@@ -12,14 +12,17 @@ namespace Marvel.Content.Tests.Play;
 public sealed class AttackLifecycleTests
 {
     [Rule("rr:lasting-effects.6")]
-    [Fact]
-    public void AnEndOfAttackGrantCannotBeginAfterThePlayersAttackHasEnded()
+    [Theory]
+    [InlineData("EndOfAttack", false)]
+    [InlineData("EndOfTurn", true)]
+    public void AnEndOfAttackGrantIsNotOfferedAfterThePlayersAttackHasEnded(string until, bool offered)
     {
         // rr:lasting-effects.6: "A lasting effect that expires at the end of a
         // specified time period can only be initiated during that time period."
-        // A finished player attack leaves no attack period open.
+        // A finished player attack leaves no attack period open; the turn's
+        // period is open, so the same grant until the end of the turn is offered.
         var runner = Runner(AuthoredCards.AuntMay, "Action",
-            """{ "grantUntil": { "card": "you", "trait": "AERIAL", "until": "EndOfAttack" } }""");
+            $$"""{ "grantUntil": { "card": "you", "trait": "AERIAL", "until": "{{until}}" } }""");
         Card? source = null;
         var (game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay),
             hero: true, abilities: runner);
@@ -31,22 +34,22 @@ public sealed class AttackLifecycleTests
         Assert.NotNull(world.CharacterAttack);
         Assert.Null(ActiveAttack.From(world));
 
-        var grant = game.Pending!.Affordances.FirstOrDefault(offer => offer.AnchorId == source!.ObjectId);
-        if (grant is not null)
-            Assert.Throws<RulesNotImplementedException>(() => game.Resolve(Decision.Take(grant.Id)));
+        Assert.Equal(offered, game.Pending!.Affordances.Any(offer => offer.AnchorId == source!.ObjectId));
         Assert.False(Traits.Has(world, world.Seats[0].IdentityCard, "AERIAL", world.Facts));
     }
 
     [Rule("rr:lasting-effects.6")]
     [Rule("rr:attack-player-ability-type.step.7")]
-    [Fact]
-    public void AnEndOfAttackGrantCannotBeginInTheResponseToThatAttacksEnd()
+    [Theory]
+    [InlineData("EndOfAttack", false)]
+    [InlineData("EndOfTurn", true)]
+    public void AnEndOfAttackGrantIsNotOfferedInTheResponseToThatAttacksEnd(string until, bool offered)
     {
         // The window after the attack ends belongs to that attack's
         // occurrence, but its period is over: "can only be initiated during
-        // that time period".
+        // that time period". The turn's period is still open.
         var runner = Runner(AuthoredCards.AuntMay, "Response",
-            """{ "grantUntil": { "card": "you", "trait": "AERIAL", "until": "EndOfAttack" } }""",
+            $$"""{ "grantUntil": { "card": "you", "trait": "AERIAL", "until": "{{until}}" } }""",
             eventName: "WhenAttackEnds");
         Card? source = null;
         var (game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay),
@@ -56,9 +59,7 @@ public sealed class AttackLifecycleTests
             offer.AnchorId == world.Seats[0].IdentityCard.ObjectId && offer.Verb == BasicPowers.AttackVerb);
         game.Resolve(new Decision(attack.Id, [villain.ObjectId]));
 
-        var response = game.Pending!.Affordances.FirstOrDefault(offer => offer.AnchorId == source!.ObjectId);
-        if (response is not null)
-            Assert.Throws<RulesNotImplementedException>(() => game.Resolve(Decision.Take(response.Id)));
+        Assert.Equal(offered, game.Pending!.Affordances.Any(offer => offer.AnchorId == source!.ObjectId));
         Assert.False(Traits.Has(world, world.Seats[0].IdentityCard, "AERIAL", world.Facts));
     }
 
