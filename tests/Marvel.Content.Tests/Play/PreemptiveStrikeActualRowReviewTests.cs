@@ -54,14 +54,14 @@ public sealed class PreemptiveStrikeActualRowReviewTests : CoreCardTestBase
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void VillainSchemeFaceupDoesNotOfferTheAttackOnlyInterrupt(bool nested)
+    public void VillainSchemeFaceupDoesNotOfferTheAttackOnlyInterruptAndASchemeInsideAnAttackIsRefused(bool insideAttack)
     {
         // 05014: "while the villain attacks". The generic observer keeps the
         // exact scheme faceup window open, and no scheme begins under a live attack.
         var (world, runner, source, observer) = Board();
         var events = new List<GameEvent>();
         int villain = world.TheCardIn(DeckType.VillainArea)!.ObjectId;
-        if (nested)
+        if (insideAttack)
         {
             world.Agenda.Add(new PhaseStep(new EnemyAttackOperation(), 1, 2, Subject: villain, Seat: 0));
             _ = Faceup(world, runner, events);
@@ -70,11 +70,11 @@ public sealed class PreemptiveStrikeActualRowReviewTests : CoreCardTestBase
             world.Agenda.Now(new PhaseStep(new EnemySchemeOperation(), 1, 2, Subject: villain, Seat: 0));
         }
         else world.Agenda.Add(new PhaseStep(new EnemySchemeOperation(), 1, 2, Subject: villain, Seat: 0));
-        if (nested)
+        if (insideAttack)
         {
             // rr:activation.8: an activation initiated during another "resolves
             // after the current activation has finished resolving", so a scheme
-            // begun inside the live attack is refused rather than nested.
+            // begun inside the live attack is refused rather than insideAttack.
             Assert.Contains("rr:activation.8", Assert.Throws<RulesNotImplementedException>(
                 () => Faceup(world, runner, events)).Message, StringComparison.Ordinal);
             return;

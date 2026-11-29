@@ -17,7 +17,7 @@ public sealed class DoctorStrangeFoiledTests
     [InlineData(false)]
     [InlineData(true)]
     [Rule("rr:scheme-enemy-activation.step.2")]
-    public void FoiledCancelsExactSchemeCardIncludingSyntheticNestedOccurrence(bool nested)
+    public void FoiledCancelsExactSchemeCardAndASchemeInsideAnAttackIsRefused(bool insideAttack)
     {
         // "Resolve the following steps one card at a time" preserves each boost.
         var world = ThorActualFixture.Board("06001a", 2);
@@ -31,7 +31,7 @@ public sealed class DoctorStrangeFoiledTests
             "boost_const", 1, Affects: first.ObjectId, Lasts: Duration.UntilEndOf(TimingPoints.EndOfActivation)));
         world.CreateCard("01092", world.AreaOf(DeckType.SupportsArea, PlayArea.Of(0), cardOwner: 0));
         var events = new List<GameEvent>();
-        if (nested)
+        if (insideAttack)
         {
             world.Agenda.Add(new PhaseStep(new EnemyAttackOperation(), 1, 2, Subject: villain.ObjectId, Seat: 0));
             var attack = FindFaceup(world, events);
@@ -39,11 +39,11 @@ public sealed class DoctorStrangeFoiledTests
             world.Agenda.Now(new PhaseStep(new EnemySchemeOperation(), 1, 2, Subject: villain.ObjectId, Seat: 0));
         }
         else world.Agenda.Add(new PhaseStep(new EnemySchemeOperation(), 1, 2, Subject: villain.ObjectId, Seat: 0));
-        if (nested)
+        if (insideAttack)
         {
             // rr:activation.8: an activation initiated during another "resolves
             // after the current activation has finished resolving", so a scheme
-            // begun inside the live attack is refused rather than nested.
+            // begun inside the live attack is refused rather than insideAttack.
             Assert.Contains("rr:activation.8", Assert.Throws<RulesNotImplementedException>(
                 () => FindFaceup(world, events, source.ObjectId)).Message, StringComparison.Ordinal);
             return;

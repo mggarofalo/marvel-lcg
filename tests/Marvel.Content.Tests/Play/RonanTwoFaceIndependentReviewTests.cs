@@ -103,7 +103,7 @@ public sealed class RonanTwoFaceIndependentReviewTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void OpposeSchemeBoostCannotBorrowASuspendedOuterAttack(bool nested)
+    public void OpposeSchemeBoostHasNoAttackToBorrowAndASchemeInsideAnAttackIsRefused(bool insideAttack)
     {
         // A synthetic observer pauses the next boost after actual 90005 resolves.
         // The actual 90005 row is unchanged. A scheme begun inside the outer
@@ -123,7 +123,7 @@ public sealed class RonanTwoFaceIndependentReviewTests
         f.World.Seats[1].IdentityCard.TurnTo("01001b");
         var observer = f.World.CreateCard("01092",
             f.World.AreaOf(DeckType.SupportsArea, PlayArea.Of(1), cardOwner: 1));
-        if (nested)
+        if (insideAttack)
         {
             f.Activate(true, 0);
             var defense = Sequence.Work(f.World, f.World.Facts, runner, f.Events)!;
@@ -138,11 +138,11 @@ public sealed class RonanTwoFaceIndependentReviewTests
             host: f.Villain.ObjectId));
         f.World.Agenda.Now(new PhaseStep(new EnemySchemeOperation(), 1, 2,
             Subject: f.Villain.ObjectId, Seat: 1));
-        if (nested)
+        if (insideAttack)
         {
             // rr:activation.8: an activation initiated during another "resolves
             // after the current activation has finished resolving", so a scheme
-            // begun inside the live attack is refused rather than nested.
+            // begun inside the live attack is refused rather than insideAttack.
             Assert.Contains("rr:activation.8", Assert.Throws<RulesNotImplementedException>(
                 () => Sequence.Work(f.World, f.World.Facts, runner, f.Events)).Message, StringComparison.Ordinal);
             return;
