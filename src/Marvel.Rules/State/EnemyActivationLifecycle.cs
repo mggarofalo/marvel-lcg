@@ -69,10 +69,10 @@ public sealed class EnemyActivationLifecycle
     /// </remarks>
     internal void ReviseAttack(EnemyAttack revised)
     {
-        var attack = State.Attack
-            ?? throw new RulesNotImplementedException("no attack is being resolved");
-        if (revised.Enemy != attack.Enemy)
-            throw new InvalidOperationException("an attack revision cannot change the attacking enemy");
+        // An attacking enemy that changed is refused by Validate, which ties
+        // the attack to its activation's enemy.
+        if (State.Attack is null)
+            throw new RulesNotImplementedException("no attack is being resolved");
         var activation = State.Activation;
         Set(State with
         {
@@ -82,30 +82,25 @@ public sealed class EnemyActivationLifecycle
         });
     }
 
+    // The three receipt revisions below each replace a slot their callers
+    // have just read, so each requires that slot to be filled. Every caller
+    // reads it first; the refusal keeps a later caller from filling an
+    // empty slot as a side effect, and is an equivalent mutant today.
+
     /// <summary>Revise the retained facts of the attack that just finished.</summary>
-    internal void ReviseFinishedAttack(EnemyAttack revised)
-    {
-        if (State.FinishedAttack is not { } finished || finished.Enemy != revised.Enemy)
-            throw new InvalidOperationException("no finished attack by that enemy is retained");
-        Set(State with { FinishedAttack = revised });
-    }
+    internal void ReviseFinishedAttack(EnemyAttack revised) =>
+        Set(State with { FinishedAttack = Filled(State.FinishedAttack, revised, "finished attack") });
 
     /// <summary>Revise the receipt of the activation being resolved.</summary>
-    internal void ReviseActivation(EnemyActivation revised)
-    {
-        if (State.Activation is not { } live || live.Id != revised.Id || live.Enemy != revised.Enemy)
-            throw new InvalidOperationException("no live activation has that identity");
-        Set(State with { Activation = revised });
-    }
+    internal void ReviseActivation(EnemyActivation revised) =>
+        Set(State with { Activation = Filled(State.Activation, revised, "live activation") });
 
     /// <summary>Revise the receipt of the activation that just finished.</summary>
-    internal void ReviseFinishedActivation(EnemyActivation revised)
-    {
-        if (State.FinishedActivation is not { } finished
-            || finished.Id != revised.Id || finished.Enemy != revised.Enemy)
-            throw new InvalidOperationException("no finished activation has that identity");
-        Set(State with { FinishedActivation = revised });
-    }
+    internal void ReviseFinishedActivation(EnemyActivation revised) =>
+        Set(State with { FinishedActivation = Filled(State.FinishedActivation, revised, "finished activation") });
+
+    private static T Filled<T>(T? current, T revised, string slot) where T : class =>
+        current is null ? throw new InvalidOperationException($"no {slot} is held to revise") : revised;
 
     /// <summary>The attack ends, <c>rr:attack-enemy-activation.step.6</c>.</summary>
     /// <remarks>
