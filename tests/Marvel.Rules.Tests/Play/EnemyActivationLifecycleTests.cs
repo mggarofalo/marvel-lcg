@@ -155,6 +155,30 @@ public sealed class EnemyActivationLifecycleTests : AttackTestBase
         Assert.Null(world.Activation);
     }
 
+    [Rule("rr:activation.7")]
+    [Fact]
+    public void CompletingAStillLiveActivationReportsItsReceiptAndEndsItsAttack()
+    {
+        // The completion reads the activation's own receipt and leaves no
+        // activation, attack or receipt behind it.
+        var (world, villain, hero) = Ready();
+        world.Agenda.Abandon();
+        world.Activity.Restore(new EnemyActivationState(
+            new EnemyActivation(villain, 0, Attacking: true, Id: 7, DamageDealt: 2),
+            new EnemyAttack(villain, 0, hero)));
+        world.Agenda.Add(new PhaseStep(
+            new ActivationCompletionOperation(ActivationCompletionKind.CompleteAttackActivation),
+            1, 2, Subject: villain, Seat: 0, Plan: true) { ActivationId = 7 });
+        var abilities = new CompletionRecorder();
+
+        Sequence.Finish(world, world.Facts, abilities, []);
+
+        Assert.Equal(2, Assert.Single(abilities.Results).DamageDealt);
+        Assert.Null(world.Activation);
+        Assert.Null(world.Attack);
+        Assert.Null(world.FinishedActivation);
+    }
+
     private static (World World, int Villain, int Hero) Ready()
     {
         var world = Board(Printed(atk: 3, boost: 0));

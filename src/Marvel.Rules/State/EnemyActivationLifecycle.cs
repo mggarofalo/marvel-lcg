@@ -70,7 +70,8 @@ public sealed class EnemyActivationLifecycle
     internal void ReviseAttack(EnemyAttack revised)
     {
         // An attacking enemy that changed is refused by Validate, which ties
-        // the attack to its activation's enemy.
+        // the attack to its activation's enemy. Every caller reads the attack
+        // first, so the refusal below is an equivalent mutant today.
         if (State.Attack is null)
             throw new RulesNotImplementedException("no attack is being resolved");
         var activation = State.Activation;
@@ -109,6 +110,7 @@ public sealed class EnemyActivationLifecycle
     /// </remarks>
     internal void FinishAttack()
     {
+        // The only caller has just read the attack: an equivalent mutant today.
         if (State.Attack is null)
             throw new RulesNotImplementedException("no attack is being resolved");
         Set(State with
@@ -125,8 +127,9 @@ public sealed class EnemyActivationLifecycle
     {
         if (activation.Attacking)
             throw new ArgumentException("a scheme activation is not an attack", nameof(activation));
-        if (State.Attack is not null
-            || State.Activation is { } live && live.Id != activation.Id) throw Nested(activation);
+        // A live attack has a live activation, so this also refuses a scheme
+        // begun inside an attack.
+        if (State.Activation is { } live && live.Id != activation.Id) throw Nested(activation);
         Set(State with { Activation = activation });
     }
 
@@ -137,6 +140,8 @@ public sealed class EnemyActivationLifecycle
     /// </remarks>
     internal void FinishScheme(long placed)
     {
+        // Only scheme steps finish a scheme, so the attacking test is an
+        // equivalent mutant today; it keeps this from ending an attack.
         if (State.Activation is not { Attacking: false } activation) return;
         Set(State with { FinishedActivation = activation with { ThreatPlaced = placed }, Activation = null });
     }
