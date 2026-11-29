@@ -11,6 +11,32 @@ namespace Marvel.Content.Tests.Play;
 
 public sealed class AttackLifecycleTests
 {
+    [Rule("rr:lasting-effects.6")]
+    [Fact]
+    public void AnEndOfAttackGrantCannotBeginAfterThePlayersAttackHasEnded()
+    {
+        // rr:lasting-effects.6: "A lasting effect that expires at the end of a
+        // specified time period can only be initiated during that time period."
+        // A finished player attack leaves no attack period open.
+        var runner = Runner(AuthoredCards.AuntMay, "Action",
+            """{ "grantUntil": { "card": "you", "trait": "AERIAL", "until": "EndOfAttack" } }""");
+        Card? source = null;
+        var (game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay),
+            hero: true, abilities: runner);
+        var villain = world.TheCardIn(DeckType.VillainArea)!;
+        var attack = Assert.Single(game.Pending!.Affordances, offer =>
+            offer.AnchorId == world.Seats[0].IdentityCard.ObjectId && offer.Verb == BasicPowers.AttackVerb);
+        game.Resolve(new Decision(attack.Id, [villain.ObjectId]));
+        Assert.True(villain.Damage > 0);
+        Assert.NotNull(world.CharacterAttack);
+        Assert.Null(ActiveAttack.From(world));
+
+        var grant = game.Pending!.Affordances.FirstOrDefault(offer => offer.AnchorId == source!.ObjectId);
+        if (grant is not null)
+            Assert.Throws<RulesNotImplementedException>(() => game.Resolve(Decision.Take(grant.Id)));
+        Assert.False(Traits.Has(world, world.Seats[0].IdentityCard, "AERIAL", world.Facts));
+    }
+
     [Rule("rr:activation.6")]
     [Rule("rr:attack-enemy-activation")]
     [Fact]

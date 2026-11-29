@@ -103,8 +103,10 @@ internal static class AbilityEffectAdmissionConstraints
         until switch
         {
             TimingPoints.EndOfTurn => cast.World.Agenda.PlayerTurnOpen,
-            TimingPoints.EndOfAttack => cast.World.Attack is not null
-                || cast.World.CharacterAttack is not null
+            // rr:lasting-effects.6: "can only be initiated during that time
+            // period". An attack's period is open while it owns a lifetime;
+            // the retained last character attack does not.
+            TimingPoints.EndOfAttack => ActiveAttack.From(cast.World) is not null
                 || cast.Occurrence.Is(Steps.AttackInitiated),
             TimingPoints.EndOfActivation => cast.World.Activation is not null,
             _ => true,
