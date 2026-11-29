@@ -9,7 +9,9 @@ namespace Marvel.Server;
 /// Server choice, after the campaign host: a commit that may have reached disk
 /// freezes the table it addressed instead of claiming a rollback, and only a
 /// restart, which reads the generation the manifest names, makes it live again.
-/// The rulebook is silent on storage.
+/// The rulebook is silent on storage. Every answer uses the commit-uncertain
+/// disposition, so a client keeps its capability and any retained entry claim
+/// and synchronizes again after the restart, when both work once more.
 /// </remarks>
 internal static class EngineHostRecovery
 {
@@ -37,5 +39,5 @@ internal static class EngineHostRecovery
     /// <summary>The answer to every request while a table waits for a restart.</summary>
     internal static EngineResponse Frozen(EngineRequest request) => Failed(request, Code,
         "this table must be restored from its save; restart the server before continuing",
-        EngineFailureDisposition.SessionUnavailable);
+        EngineFailureDisposition.CommitUncertain);
 }

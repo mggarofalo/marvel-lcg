@@ -76,9 +76,9 @@ public sealed class SessionCommitOutcomeTests : IDisposable
         fault = ManifestFault.None;
         AssertRecoveryRequired(
             host.Exchange(EngineRequest.SyncGame("sync", "table", opened.Capability!)),
-            EngineFailureDisposition.SessionUnavailable);
+            EngineFailureDisposition.CommitUncertain);
         AssertRecoveryRequired(
-            host.Exchange(Keep(opened, "again")), EngineFailureDisposition.SessionUnavailable);
+            host.Exchange(Keep(opened, "again")), EngineFailureDisposition.CommitUncertain);
 
         var restarted = new EngineHost(Factory, store: new FileSessionStore(root));
         EngineResponse synced = restarted.Exchange(
@@ -104,7 +104,7 @@ public sealed class SessionCommitOutcomeTests : IDisposable
         fault = ManifestFault.None;
         AssertRecoveryRequired(
             host.Exchange(EngineRequest.SyncGame("sync", "table", opened.Capability!)),
-            EngineFailureDisposition.SessionUnavailable);
+            EngineFailureDisposition.CommitUncertain);
         var restarted = new EngineHost(Factory, store: new FileSessionStore(root));
         EngineResponse synced = restarted.Exchange(
             EngineRequest.SyncGame("restart", "table", opened.Capability!));
@@ -140,7 +140,7 @@ public sealed class SessionCommitOutcomeTests : IDisposable
         fault = ManifestFault.None;
         AssertRecoveryRequired(
             host.Exchange(open with { RequestId = "retry" }),
-            EngineFailureDisposition.SessionUnavailable);
+            EngineFailureDisposition.CommitUncertain);
 
         var restarted = new EngineHost(Factory, store: new FileSessionStore(root));
         EngineResponse recovered = restarted.Exchange(open with { RequestId = "after-restart" });
@@ -161,7 +161,7 @@ public sealed class SessionCommitOutcomeTests : IDisposable
         fault = ManifestFault.None;
         AssertRecoveryRequired(
             host.Exchange(EngineRequest.SyncGame("sync", "table", opened.Capability!)),
-            EngineFailureDisposition.SessionUnavailable);
+            EngineFailureDisposition.CommitUncertain);
 
         var restarted = new EngineHost(Factory, store: new FileSessionStore(root));
         Assert.Equal(
@@ -180,10 +180,10 @@ public sealed class SessionCommitOutcomeTests : IDisposable
 
         EngineResponse resolved = host.Exchange(Keep(opened, "keep"));
 
-        AssertRecoveryRequired(resolved, EngineFailureDisposition.SessionUnavailable);
+        AssertRecoveryRequired(resolved, EngineFailureDisposition.CommitUncertain);
         AssertRecoveryRequired(
             host.Exchange(EngineRequest.SyncGame("sync", "table", opened.Capability!)),
-            EngineFailureDisposition.SessionUnavailable);
+            EngineFailureDisposition.CommitUncertain);
         var restarted = new EngineHost(Factory, store: store);
         EngineResponse synced = restarted.Exchange(
             EngineRequest.SyncGame("restart", "table", opened.Capability!));

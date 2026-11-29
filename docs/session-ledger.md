@@ -406,8 +406,9 @@ is not committed: the prior generation stays authoritative and the client hears
 `save_failed`. A failure once the source has moved, such as the directory flush
 after the rename, may have committed: the client hears `session_recovery_required`
 with the commit-uncertain disposition, and the session it addressed (or, for an
-`open`, its entry claim) refuses every later request until a restart reads the
-generation the manifest names. A live game that cannot be rebuilt after a failed
+`open`, its entry claim) refuses every later request the same way until a
+restart reads the generation the manifest names. The disposition keeps the
+client's capability and retained entry claim, which work again after the restart. A live game that cannot be rebuilt after a failed
 change, and so would stay ahead of its save, freezes its session the same way.
 These are the server's storage choices; the rulebook is silent on them.
 
