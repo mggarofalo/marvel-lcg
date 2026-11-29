@@ -246,7 +246,7 @@ internal static class AttackCompletion
             var fallbackDefender = world.Cards[fallbackId];
             if (DeckTypes.IsInPlay(fallbackDefender.Area.Type))
             {
-                world.Activity.ReviseAttack(attack with
+                world.Activity.ChangeDefender(attack with
                 {
                     Defender = fallbackId,
                     Target = fallbackId,
@@ -257,7 +257,7 @@ internal static class AttackCompletion
             }
         }
 
-        world.Activity.ReviseAttack(attack with
+        world.Activity.ChangeDefender(attack with
         {
             Defender = -1,
             Target = world.Seats[attack.Player].IdentityCard.ObjectId,

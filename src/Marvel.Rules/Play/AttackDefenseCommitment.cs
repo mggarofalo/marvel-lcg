@@ -27,7 +27,7 @@ internal static class AttackDefenseCommitment
         //
         // `BasicDefense` is the hero's alone: `rr:defend-defense.2`'s reduction
         // belongs to the basic defense power, and `.3` gives an ally none.
-        world.Activity.ReviseAttack(attack with
+        world.Activity.ChangeDefender(attack with
         {
             Defender = defender.ObjectId,
             Target = defender.ObjectId,

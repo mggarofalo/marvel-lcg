@@ -80,7 +80,7 @@ internal static class AttackAbilityDefense
             return false;
         }
 
-        world.Activity.ReviseAttack(attack with
+        world.Activity.ChangeDefender(attack with
         {
             Defender = performer.ObjectId,
             Target = performer.ObjectId,
@@ -161,7 +161,7 @@ internal static class AttackAbilityDefense
                 Lasts: Duration.UntilEndOf(TimingPoints.EndOfAttack)));
         }
         int player = defender.Area.PlayArea.Player;
-        world.Activity.ReviseAttack(attack with
+        world.Activity.ChangeDefender(attack with
         {
             Defender = defender.ObjectId,
             Target = defender.ObjectId,

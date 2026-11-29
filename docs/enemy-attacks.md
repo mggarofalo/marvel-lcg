@@ -50,9 +50,11 @@ finished activation and attack. Its transitions are named for the step that
 makes them: an attack is prepared for its initiation window, revised while its
 steps resolve, and finished at step 6; a scheme begins and finishes; an
 activation completes. Every resulting state is validated: an attack always
-belongs to an attack activation of the same enemy against the same player, and
-a basic defense always has a defender. Revising the attack's target player moves
-its activation's player with it. Extra targets added during the initiation
+belongs to an attack activation of the same enemy, and a basic defense always
+has a defender. A changed defender that moves the target player
+(`rr:defend-defense.3.1`, `.5`) moves the activation's player with it. A
+multi-hero attack moving to its next hero does not: the activation staying
+against the player it was initiated against is our choice. Extra targets added during the initiation
 window (Whirlwind) are part of the prepared attack and end with it. Preparing an
 attack or beginning a scheme while a different activation is live raises
 `RulesNotImplementedException`, since `rr:activation.8` makes it wait.

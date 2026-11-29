@@ -61,27 +61,37 @@ public sealed class EnemyActivationLifecycle
         Set(state);
     }
 
-    /// <summary>Revise the attack being resolved, keeping its activation's player with it.</summary>
+    /// <summary>Revise the attack being resolved.</summary>
     /// <remarks>
-    /// <c>rr:defend-defense.3.1</c> and <c>.5</c> move the target player, and a
-    /// multi-hero attack moves to its next hero; the activation is against
-    /// whichever player the attack now targets.
+    /// The activation keeps its player. A multi-hero attack moving to its next
+    /// hero changes the attack's target player only: that the activation stays
+    /// against the player it was initiated against is the engine's choice, as
+    /// no rule moves it.
     /// </remarks>
-    internal void ReviseAttack(EnemyAttack revised)
+    internal void ReviseAttack(EnemyAttack revised) => Set(State with { Attack = Live(revised) });
+
+    /// <summary>Revise the attack for a changed defender, moving its activation's player with it.</summary>
+    /// <remarks>
+    /// <c>rr:defend-defense.3.1</c>: a defending ally's "controller becomes the
+    /// target player", and <c>.5</c>: "the defending player becomes the new
+    /// target of that attack". The activation is then against that player.
+    /// </remarks>
+    internal void ChangeDefender(EnemyAttack revised)
     {
-        // An attacking enemy that changed is refused by Validate, which ties
-        // the attack to its activation's enemy. Every caller reads the attack
-        // first, so the refusal below is an equivalent mutant today.
-        if (State.Attack is null)
-            throw new RulesNotImplementedException("no attack is being resolved");
         var activation = State.Activation;
         Set(State with
         {
-            Attack = revised,
+            Attack = Live(revised),
             Activation = activation is { Attacking: true } && activation.Player != revised.Player
                 ? activation with { Player = revised.Player } : activation,
         });
     }
+
+    // An attacking enemy that changed is refused by Validate, which ties the
+    // attack to its activation's enemy. Every caller reads the attack first,
+    // so the refusal below is an equivalent mutant today.
+    private EnemyAttack Live(EnemyAttack revised) => State.Attack is null
+        ? throw new RulesNotImplementedException("no attack is being resolved") : revised;
 
     // The three receipt revisions below each replace a slot their callers
     // have just read, so each requires that slot to be filled. Every caller

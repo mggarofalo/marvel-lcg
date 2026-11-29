@@ -29,20 +29,16 @@ public sealed class EnemyActivationLifecycleTests : AttackTestBase
         Assert.Same(attack, world.Attack);
     }
 
-    [Rule("rr:defend-defense.5")]
     [Rule("rr:defend-defense.2")]
     [Fact]
-    public void AnAttackAndItsActivationNameOnePlayerAndABasicDefenseNamesADefender()
+    public void ABasicDefenseNamesADefender()
     {
-        // .5: "the defending player becomes the new target of that attack";
-        // .2: the basic defense reduces damage by the defending hero's DEF.
+        // The basic defense reduces damage by the defending hero's DEF.
         var world = Board(Printed(atk: 3, boost: 0), players: 2);
         int villain = world.TheCardIn(DeckType.VillainArea)!.ObjectId;
         int hero = world.Seats[0].IdentityCard.ObjectId;
         var activation = new EnemyActivation(villain, 0, Attacking: true);
 
-        Assert.Throws<InvalidOperationException>(() => world.Activity.Restore(
-            new EnemyActivationState(activation, new EnemyAttack(villain, 1, hero))));
         Assert.Throws<InvalidOperationException>(() => world.Activity.Restore(
             new EnemyActivationState(activation, new EnemyAttack(villain, 0, hero, BasicDefense: true))));
         world.Activity.Restore(new EnemyActivationState(activation,
@@ -107,10 +103,10 @@ public sealed class EnemyActivationLifecycleTests : AttackTestBase
 
     [Rule("rr:attack-enemy-activation")]
     [Fact]
-    public void MovingToTheNextHeroMovesTheActivationWithIt()
+    public void MovingToTheNextHeroLeavesTheActivationAgainstItsFirstPlayer()
     {
-        // The attack is resolved "against that player"; the activation is
-        // against whichever player the attack now targets.
+        // No rule moves the activation with a multi-hero attack's next target;
+        // keeping it against the player it was initiated against is ours.
         var world = Board(Printed(atk: 3, boost: 0), players: 2);
         Attack.Prepare(world, world.Facts, world.Agenda.Current!.Value);
         Attack.AlsoResolveAgainstEachOtherHero(world);
@@ -118,8 +114,26 @@ public sealed class EnemyActivationLifecycleTests : AttackTestBase
         Attack.NextTarget(world, 1);
 
         Assert.Equal(1, world.Attack!.Player);
-        Assert.Equal(1, world.Activation!.Player);
+        Assert.Equal(0, world.Activation!.Player);
         Assert.Empty(world.Attack.RemainingPlayers);
+    }
+
+    [Rule("rr:defend-defense.5")]
+    [Fact]
+    public void AnotherPlayersDefenderMovesTheActivationToThatPlayer()
+    {
+        // "If a player defends against an enemy attack that targets a
+        // different player [...] by resolving a defense ability, the defending
+        // player becomes the new target of that attack."
+        var world = Board(Printed(atk: 3, boost: 0), players: 2);
+        Attack.Prepare(world, world.Facts, world.Agenda.Current!.Value);
+        var defender = world.Seats[1].IdentityCard;
+
+        Attack.BeginDefenseAbility(world, 1);
+
+        Assert.Equal(1, world.Attack!.Player);
+        Assert.Equal(defender.ObjectId, world.Attack.Defender);
+        Assert.Equal(1, world.Activation!.Player);
     }
 
     [Rule("rr:attack-enemy-activation.step.6")]

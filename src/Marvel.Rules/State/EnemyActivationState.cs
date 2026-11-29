@@ -8,8 +8,8 @@ namespace Marvel.Rules.State;
 /// <para>
 /// <c>rr:activation</c>: "whenever an enemy attacks or schemes, it is
 /// considered to have activated." An attack is therefore always part of an
-/// attack activation by the same enemy against the same player, and
-/// <see cref="Validate"/> refuses an attack with no such activation.
+/// attack activation by the same enemy, and <see cref="Validate"/> refuses an
+/// attack with no such activation.
 /// </para>
 /// <para>
 /// <c>rr:activation.8</c>: an activation initiated during another "resolves
@@ -45,12 +45,6 @@ public sealed record EnemyActivationState(
             if (Activation is not { Attacking: true } activation || activation.Enemy != attack.Enemy)
                 throw new InvalidOperationException(
                     $"the attack by card {attack.Enemy} has no attack activation of its own");
-            // rr:defend-defense.5: the defending player becomes the target of
-            // that attack, so the activation and its attack name one player.
-            if (activation.Player != attack.Player)
-                throw new InvalidOperationException(
-                    $"the attack by card {attack.Enemy} targets player {attack.Player} but its "
-                    + $"activation is against player {activation.Player}");
             // rr:defend-defense.2: only a declared hero defender reduces damage by DEF.
             if (attack.BasicDefense && !attack.IsDefended)
                 throw new InvalidOperationException(
