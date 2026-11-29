@@ -27,17 +27,13 @@ internal static class AttackDefenseCommitment
         //
         // `BasicDefense` is the hero's alone: `rr:defend-defense.2`'s reduction
         // belongs to the basic defense power, and `.3` gives an ally none.
-        world.Attack = attack with
+        world.Activity.ChangeDefender(attack with
         {
             Defender = defender.ObjectId,
             Target = defender.ObjectId,
             Player = defender.Area.PlayArea.Player,
             BasicDefense = EffectiveCards.Kind(defender, facts) != CardKind.Ally,
-        };
-        if (world.Activation is { Attacking: true } activation)
-        {
-            world.Activation = activation with { Player = defender.Area.PlayArea.Player };
-        }
+        });
         HeroDefenseTiming.Schedule(world, defender);
     }
 }

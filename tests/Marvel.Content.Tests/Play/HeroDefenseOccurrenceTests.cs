@@ -27,7 +27,7 @@ public sealed class HeroDefenseOccurrenceTests
         Assert.Equal(enemy.ObjectId, occurrence.Target);
         Assert.True(occurrence.ActorFacts!.IsHero);
         Assert.Equal(0, occurrence.Player);
-        if (changed == "activation") world.Activation = world.Activation! with { Id = 18 };
+        if (changed == "activation") world.Activity.Restore(world.Activity.State with { Activation = world.Activation! with { Id = 18 } });
         else
         {
             var card = changed == "hero" ? hero : enemy;
@@ -66,7 +66,7 @@ public sealed class HeroDefenseOccurrenceTests
     public void OutsideAnAttackDoesNotCreateADefenseOccurrence()
     {
         var (world, hero, _) = Board();
-        world.Attack = null;
+        world.Activity.Restore(world.Activity.State with { Attack = null });
         Assert.False(Attack.BeginDefenseAbility(world, 0, hero));
         Assert.Empty(world.Agenda.Outstanding);
         Assert.True(hero.Ready);
@@ -82,8 +82,7 @@ public sealed class HeroDefenseOccurrenceTests
         world.CreateCard("03033", seat.Hand);
         var enemy = world.CreateCard("01094", world.AreaOf(DeckType.VillainArea));
         world.Abilities = AuthoredCards.Runner();
-        world.Attack = new EnemyAttack(enemy.ObjectId, 0, hero.ObjectId, Defender: hero.ObjectId);
-        world.Activation = new EnemyActivation(enemy.ObjectId, 0, Attacking: true, Id: 17);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(enemy.ObjectId, 0, hero.ObjectId, Defender: hero.ObjectId), Activation = new EnemyActivation(enemy.ObjectId, 0, Attacking: true, Id: 17) });
         return (world, hero, enemy);
     }
 }

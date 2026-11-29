@@ -80,17 +80,13 @@ internal static class AttackAbilityDefense
             return false;
         }
 
-        world.Attack = attack with
+        world.Activity.ChangeDefender(attack with
         {
             Defender = performer.ObjectId,
             Target = performer.ObjectId,
             Player = player,
             BasicDefense = false,
-        };
-        if (world.Activation is { Attacking: true } activation)
-        {
-            world.Activation = activation with { Player = player };
-        }
+        });
         return HeroDefenseTiming.Schedule(world, performer);
     }
 
@@ -165,17 +161,13 @@ internal static class AttackAbilityDefense
                 Lasts: Duration.UntilEndOf(TimingPoints.EndOfAttack)));
         }
         int player = defender.Area.PlayArea.Player;
-        world.Attack = attack with
+        world.Activity.ChangeDefender(attack with
         {
             Defender = defender.ObjectId,
             Target = defender.ObjectId,
             Player = player,
             BasicDefense = EffectiveCards.Kind(defender, facts) == CardKind.Hero,
-        };
-        if (world.Activation is { Attacking: true } activation)
-        {
-            world.Activation = activation with { Player = player };
-        }
+        });
         return HeroDefenseTiming.Schedule(world, defender);
     }
 

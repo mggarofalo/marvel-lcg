@@ -45,8 +45,7 @@ public sealed class CoreHiddenChoiceMeaningTests
         Assert.DoesNotContain("01091", target.Label);
 
         Card hero = world.Seats[0].IdentityCard;
-        world.Attack = new EnemyAttack(drone!.ObjectId, 0, hero.ObjectId);
-        world.Activation = new EnemyActivation(drone.ObjectId, 0, Attacking: true);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(drone!.ObjectId, 0, hero.ObjectId), Activation = new EnemyActivation(drone.ObjectId, 0, Attacking: true) });
         Prompt defense = Assert.IsType<Prompt>(Attack.DeclareDefender(world, world.Facts, new NoCardAbilities()));
 
         Assert.StartsWith("Drone is attacking Spider-Man", defense.Description);

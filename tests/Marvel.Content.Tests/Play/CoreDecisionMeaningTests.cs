@@ -103,8 +103,7 @@ public sealed class CoreDecisionMeaningTests
         }, hero: true);
         Card identity = world.Seats[0].IdentityCard;
         int enemy = world.TheCardIn(DeckType.VillainArea)!.ObjectId;
-        world.Attack = new EnemyAttack(enemy, 0, identity.ObjectId);
-        world.Activation = new EnemyActivation(Enemy: enemy, Player: 0, Attacking: true, Id: 1);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(enemy, 0, identity.ObjectId), Activation = new EnemyActivation(Enemy: enemy, Player: 0, Attacking: true, Id: 1) });
         var before = world.Digest().Canonical();
         Prompt prompt = Assert.IsType<Prompt>(Attack.DeclareDefender(world, world.Facts, new NoCardAbilities()));
         Affordance hero = Assert.Single(prompt.Affordances, option => option.AnchorId == identity.ObjectId);
@@ -170,8 +169,7 @@ public sealed class CoreDecisionMeaningTests
         // this is not a claim that a Core card requires this defender.
         var (_, world) = Playing(_ => { }, hero: true);
         int enemy = world.TheCardIn(DeckType.VillainArea)!.ObjectId;
-        world.Attack = new EnemyAttack(enemy, 0, world.Seats[0].IdentityCard.ObjectId);
-        world.Activation = new EnemyActivation(enemy, 0, Attacking: true);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(enemy, 0, world.Seats[0].IdentityCard.ObjectId), Activation = new EnemyActivation(enemy, 0, Attacking: true) });
 
         Prompt prompt = Assert.IsType<Prompt>(Attack.DeclareDefender(world, world.Facts,
             new RequiredDefender()));

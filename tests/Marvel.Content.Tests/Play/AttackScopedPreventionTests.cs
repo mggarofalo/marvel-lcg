@@ -18,8 +18,8 @@ public sealed class AttackScopedPreventionTests
         var source = InPlay(world, "01006");
         Assert.DoesNotContain(runner.Actions(world, 0), option => option.Card == source.ObjectId);
         var villain = world.TheCardIn(DeckType.VillainArea)!;
-        world.Attack = new(villain.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId)
-            { PreventAllDamage = true };
+        world.Activity.Restore(world.Activity.State with { Attack = new(villain.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId)
+            { PreventAllDamage = true }, Activation = new EnemyActivation(villain.ObjectId, 0, Attacking: true) });
         Assert.DoesNotContain(runner.Actions(world, 0), option => option.Card == source.ObjectId);
     }
 
@@ -35,13 +35,12 @@ public sealed class AttackScopedPreventionTests
         var source = InPlay(world, "01006");
         var identity = world.Seats[0].IdentityCard;
         var villain = world.TheCardIn(DeckType.VillainArea)!;
-        world.Activation = new(villain.ObjectId, 0, Attacking: true);
-        world.Attack = new(villain.ObjectId, 0, identity.ObjectId,
-            CalculatedDamage: 5);
+        world.Activity.Restore(world.Activity.State with { Activation = new(villain.ObjectId, 0, Attacking: true), Attack = new(villain.ObjectId, 0, identity.ObjectId,
+            CalculatedDamage: 5) });
         var action = Assert.Single(runner.Actions(world, 0), option => option.Card == source.ObjectId);
         runner.ExecuteAction(world, new PlayerAction(action, [], []));
         Assert.Equal(DeckType.HandsArea, source.Area.Type);
-        Assert.True(world.Attack.PreventAllDamage);
+        Assert.True(world.Attack!.PreventAllDamage);
         var events = new List<GameEvent>();
         DamagePlacement.Resolve(world, world.Facts,
             new(villain, identity, 1, "Boost", "Damage"), events);
@@ -49,8 +48,8 @@ public sealed class AttackScopedPreventionTests
         Attack.DealDamage(world, world.Facts, events);
         Assert.Equal(1, identity.Damage);
         Assert.False(world.Attack.Damaged);
-        Assert.Equal(5, world.Activation.DamageDealt);
-        world.Attack = new(villain.ObjectId, 0, identity.ObjectId, CalculatedDamage: 2);
+        Assert.Equal(5, world.Activation!.DamageDealt);
+        world.Activity.Restore(world.Activity.State with { Attack = new(villain.ObjectId, 0, identity.ObjectId, CalculatedDamage: 2) });
         Attack.DealDamage(world, world.Facts, events);
         Assert.Equal(3, identity.Damage);
     }
@@ -63,11 +62,11 @@ public sealed class AttackScopedPreventionTests
         var (_, world) = Playing(_ => { }, hero: true);
         var identity = world.Seats[0].IdentityCard;
         var villain = world.TheCardIn(DeckType.VillainArea)!;
-        world.Activation = new(villain.ObjectId, 0, Attacking: true);
+        world.Activity.Restore(world.Activity.State with { Activation = new(villain.ObjectId, 0, Attacking: true) });
         var ally = world.CreateCard("01002", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
-        world.Attack = new(villain.ObjectId, 0, identity.ObjectId, CalculatedDamage: 8);
+        world.Activity.Restore(world.Activity.State with { Attack = new(villain.ObjectId, 0, identity.ObjectId, CalculatedDamage: 8) });
         Attack.PreventDamage(world);
-        world.Attack = world.Attack with { Target = ally.ObjectId, Defender = ally.ObjectId };
+        world.Activity.Restore(world.Activity.State with { Attack = world.Attack! with { Target = ally.ObjectId, Defender = ally.ObjectId } });
         var events = new List<GameEvent>();
         Statuses.Give(world, ally, Statuses.Tough);
         Attack.DealDamage(world, world.Facts, events);
@@ -86,9 +85,8 @@ public sealed class AttackScopedPreventionTests
         var villain = world.TheCardIn(DeckType.VillainArea)!;
         var ally = world.CreateCard("01002", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
         world.Agenda.Abandon();
-        world.Activation = new(villain.ObjectId, 0, Attacking: true);
-        world.Attack = new(villain.ObjectId, 0, identity.ObjectId, CalculatedDamage: 3, Indirect: true)
-            { PreventAllDamage = true };
+        world.Activity.Restore(world.Activity.State with { Activation = new(villain.ObjectId, 0, Attacking: true), Attack = new(villain.ObjectId, 0, identity.ObjectId, CalculatedDamage: 3, Indirect: true)
+            { PreventAllDamage = true } });
         world.Agenda.Add(new PhaseStep(new AttackStageOperation(AttackStageKind.DealAttackDamage),
             Round: 1, Number: 5, Subject: villain.ObjectId, Seat: 0));
         var events = new List<GameEvent>();
@@ -105,6 +103,6 @@ public sealed class AttackScopedPreventionTests
         }
         Assert.Equal(0, identity.Damage);
         Assert.Equal(0, ally.Damage);
-        Assert.Equal(3, world.Activation.DamageDealt);
+        Assert.Equal(3, world.Activation!.DamageDealt);
     }
 }

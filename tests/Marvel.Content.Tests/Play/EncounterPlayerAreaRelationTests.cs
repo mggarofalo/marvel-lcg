@@ -82,7 +82,7 @@ public sealed class EncounterPlayerAreaRelationTests : CoreCardTestBase
         KangTemporalFixture.Obligations(world, 0, 2);
         KangTemporalFixture.Obligations(world, 1, 1);
         world.Seats[1].IdentityCard.TurnTo("01001b");
-        if (otherActivation) world.Activation = new EnemyActivation(other.ObjectId, 1, Attacking: true);
+        if (otherActivation) world.Activity.Restore(world.Activity.State with { Activation = new EnemyActivation(other.ObjectId, 1, Attacking: true) });
 
         Assert.Equal(1 + 2, Modified(world, minion, "attack"));
         Assert.Equal(0 + 1, Modified(world, minion, "scheme"));
@@ -100,7 +100,7 @@ public sealed class EncounterPlayerAreaRelationTests : CoreCardTestBase
         KangTemporalFixture.Obligations(world, 0, 2);
         KangTemporalFixture.Obligations(world, 1, 1);
         world.Seats[1].IdentityCard.TurnTo("01001b");
-        world.Activation = new EnemyActivation(minion.ObjectId, 1, Attacking: false);
+        world.Activity.Restore(world.Activity.State with { Activation = new EnemyActivation(minion.ObjectId, 1, Attacking: false) });
 
         Assert.Equal(1 + 1, Modified(world, minion, "attack"));
         Assert.Equal(0, Modified(world, minion, "scheme"));

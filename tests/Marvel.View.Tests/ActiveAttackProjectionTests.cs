@@ -12,15 +12,14 @@ public sealed class ActiveAttackProjectionTests
         var world = VisibilityFixture.Board();
         int source = world.Cards.Single(card => card.FaceId == "public-villain").ObjectId;
         int target = world.Cards.Single(card => card.FaceId == "player-ally").ObjectId;
-        world.Attack = new EnemyAttack(source, 1, target);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(source, 1, target), Activation = new EnemyActivation(source, 1, Attacking: true) });
 
         var attack = Assert.IsType<ActiveAttackDescriptor>(
             WorldProjection.For(world, null, [], ViewScope.None).World.ActiveAttack);
 
         Assert.Equal(new ActivitySubject(source, "public-villain", ActivitySubjectRole.Source), attack.Source);
         Assert.Equal(new ActivitySubject(target, "player-ally", ActivitySubjectRole.Target), attack.Target);
-        world.Attack = null;
-        world.FinishedAttack = new EnemyAttack(source, 1, target);
+        world.Activity.Restore(world.Activity.State with { Attack = null, FinishedAttack = new EnemyAttack(source, 1, target) });
         Assert.Null(WorldProjection.For(world, null, [], ViewScope.None).World.ActiveAttack);
     }
 
@@ -33,8 +32,8 @@ public sealed class ActiveAttackProjectionTests
         var world = VisibilityFixture.Board();
         int visible = world.Cards.Single(card => card.FaceId == "public-villain").ObjectId;
         int concealed = world.Cards.Single(card => card.FaceId == "one-hand").ObjectId;
-        world.Attack = new EnemyAttack(hiddenSource ? concealed : visible, 1,
-            hiddenSource ? visible : concealed);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(hiddenSource ? concealed : visible, 1,
+            hiddenSource ? visible : concealed), Activation = new EnemyActivation(hiddenSource ? concealed : visible, 1, Attacking: true) });
         Assert.Null(WorldProjection.For(world, null, [], ViewScope.None).World.ActiveAttack);
         var authorized = new RestrictedVisibilityPolicy(1).Authorize(null, world.Players);
         Assert.NotNull(WorldProjection.For(world, null, [], authorized).World.ActiveAttack);

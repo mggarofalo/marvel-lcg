@@ -407,12 +407,14 @@ public sealed class CoreActivationAbilityTests
         var occurrence = Occurrence.ForAttack(
             1, [Steps.AttackInitiated], world, Cards,
             whirlwind.ObjectId, world.Seats[0].IdentityCard.ObjectId, 0);
+        // The initiation window prepares the attack before offering interrupts.
+        Attack.Prepare(world, Cards, world.Agenda.Current!.Value);
 
         var response = Assert.Single(
             runner.Waiting(world, occurrence, WindowKind.Interrupt));
         runner.ResolveWindow(world, occurrence, response, new Decision(response.Card, [], []));
 
-        Assert.Equal([1, 2], world.PendingAdditionalAttackPlayers);
+        Assert.Equal([1, 2], world.Attack!.RemainingPlayers);
     }
 
     [Rule("rr:boost-boost-icon.2")]

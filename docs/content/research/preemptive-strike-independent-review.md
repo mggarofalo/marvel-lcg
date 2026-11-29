@@ -108,13 +108,14 @@ suspended outer attack cannot qualify a scheme boost. Synthetic 05014 triggers
 combine the attack alias with villain actor and hero form; no authored ability
 row or public content admission changes.
 
-The existing `VillainSchemeFaceupDoesNotOfferTheAttackOnlyInterrupt` regression
-now lives in `AttackBoostFaceupQualifierTests`, with standalone and nested cases.
-A costed generic faceup observer keeps the exact scheme window open. The nested
-case first reaches a real villain attack faceup window, then synthetically
-suspends it with a scheme while `world.Attack` remains present. This isolates the
-scheduler binding; printed Boost-requested activations ordinarily wait for the
-current activation to finish. Both cases retain the event in hand and offer
+The existing regression, now
+`VillainSchemeFaceupDoesNotOfferTheAttackOnlyInterruptAndASchemeInsideAnAttackIsRefused`,
+lives in `AttackBoostFaceupQualifierTests`, with standalone and inside-attack
+cases. A costed generic faceup observer keeps the exact scheme window open. The
+inside-attack case first reaches a real villain attack faceup window, then
+queues a scheme while `world.Attack` remains present; the engine refuses to begin
+it (`rr:activation.8`), since an activation requested during another waits for
+it to finish. The standalone case retains the event in hand and offers
 only the generic observer. A minion attack carries the attack alias but does not
 offer the villain-only event. The villain positive control executes the generic
 interrupt and then the cancellation in the same occurrence, with one completed
@@ -148,7 +149,7 @@ Raw joined 05014 requires "while the villain attacks". A Defense label does not
 enforce this restriction: `AttackAbilityDefense.CanUseDefenseAbility` expressly
 permits abilities outside attacks under `rr:defend-defense.4.8`.
 
-`VillainSchemeFaceupDoesNotOfferTheAttackOnlyInterrupt` queues a villain scheme
+`VillainSchemeFaceupDoesNotOfferTheAttackOnlyInterruptAndASchemeInsideAnAttackIsRefused` queues a villain scheme
 with a hero-form paying identity, an affordable event and a two-icon boost card.
 It reaches that exact scheme faceup window and fails because the event is offered.
 This is a synthetic admission regression, not public content coverage. The actual

@@ -122,19 +122,34 @@ public sealed class Windows(World world)
     }
 
     /// <summary>
-    /// Close the innermost window without polling the rest of the table.
+    /// Close the window an occurrence owns without polling the rest of the table.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// For the case <c>rr:interrupt.4</c> describes: "If an interrupt changes
     /// (via a replacement effect) or cancels an imminent triggering condition,
     /// further interrupts to the original triggering condition cannot be
     /// triggered." The occurrence is no longer going to happen, so there is
     /// nothing left to interrupt.
+    /// </para>
+    /// <para>
+    /// Closing names its owner so that it can never take another occurrence's
+    /// window. An owner with no open window has nothing to close. An owner
+    /// whose window has another open above it is refused, because that inner
+    /// window's sequence has not finished (<c>rr:initiating-abilities.3</c>).
+    /// </para>
     /// </remarks>
-    public void Close()
+    /// <param name="owner">The occurrence whose window closes.</param>
+    /// <returns>True when a window closed.</returns>
+    public bool Close(Occurrence owner)
     {
-        Innermost();
-        open.RemoveAt(open.Count - 1);
+        ArgumentNullException.ThrowIfNull(owner);
+        int index = open.FindLastIndex(window => ReferenceEquals(window.Occurrence, owner));
+        if (index < 0) return false;
+        if (index != open.Count - 1)
+            throw new InvalidOperationException("an occurrence's window cannot close beneath a nested window");
+        open.RemoveAt(index);
+        return true;
     }
 
     // rr:in-player-order.2 -- "next player" always means the next clockwise

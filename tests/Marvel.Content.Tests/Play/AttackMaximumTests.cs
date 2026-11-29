@@ -34,7 +34,7 @@ public sealed class AttackMaximumTests : CoreCardTestBase
                     new CharacterAttack(world.Seats[0].IdentityCard.ObjectId, enemy.ObjectId, 0)), 1, 2));
                 world.Agenda.Begin(world, Cards);
             }
-            else world.Activation = new EnemyActivation(enemy.ObjectId, 0, period == "Attack", Id: attack);
+            else world.Activity.Restore(world.Activity.State with { Activation = new EnemyActivation(enemy.ObjectId, 0, period == "Attack", Id: attack) });
             var occurrence = new Occurrence(100 + attack * 2, ["WhenDamageWouldBeDealt"], Player: 0);
             var offered = runner.Waiting(world, occurrence, WindowKind.Response);
             Assert.Equal(2, offered.Count);

@@ -58,9 +58,8 @@ internal static class SequenceWindow
         if (step.What == Steps.Attack)
         {
             Attack.CancelPrepared(world, step.Subject);
-            world.PendingAdditionalAttackPlayers = [];
         }
-        if (world.Windows.Current is not null) world.Windows.Close();
+        world.Windows.Close(occurrence);
         if (cancelOccurrence) world.Agenda.Cancel(step, occurrence);
     }
 
@@ -103,7 +102,7 @@ internal static class SequenceWindow
         {
             // `rr:replacement-effect.1`: the original effect is no longer
             // imminent, so it has neither further interrupts nor responses.
-            world.Windows.Close();
+            world.Windows.Close(window.Occurrence);
             world.Agenda.Cancel(window.Occurrence);
             return;
         }

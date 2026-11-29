@@ -41,8 +41,7 @@ public sealed class TableContractTests
         Area attachment = world.CreateArea(
             DeckType.UpgradesArea, cardOwner: 0, playArea: PlayArea.Of(1), host: remoteDefender.ObjectId);
         Card attachmentCard = world.CreateCard("attachment", attachment);
-        world.Attack = new EnemyAttack(villain.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId);
-        world.Activation = new EnemyActivation(villain.ObjectId, 0, Attacking: true);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(villain.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId), Activation = new EnemyActivation(villain.ObjectId, 0, Attacking: true) });
         Prompt prompt = Assert.IsType<Prompt>(
             Attack.DeclareDefender(world, world.Facts, new NoCardAbilities())) with
         {

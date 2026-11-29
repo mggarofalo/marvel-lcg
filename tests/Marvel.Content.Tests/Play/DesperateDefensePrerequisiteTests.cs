@@ -124,9 +124,9 @@ public sealed class DesperateDefensePrerequisiteTests
         Assert.Equal(pending, world.Agenda.Outstanding);
         Assert.Equal(effects, world.Effects.Registered);
         var activation = world.Activation!;
-        world.Activation = activation with { Id = activation.Id + 1 };
+        world.Activity.Restore(world.Activity.State with { Activation = activation with { Id = activation.Id + 1 } });
         Assert.False(UndamagedDefenseReady.CanInstall(world, occurrence, 1));
-        world.Activation = activation;
+        world.Activity.Restore(world.Activity.State with { Activation = activation });
 
         UndamagedDefenseReady.Install(world, occurrence, probed.Source, 1);
         var registration = world.Effects.Registered.Single(effect => effect.Kind == UndamagedDefenseReady.Kind);

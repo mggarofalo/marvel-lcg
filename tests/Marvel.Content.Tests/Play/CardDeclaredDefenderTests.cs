@@ -102,9 +102,8 @@ public sealed class CardDeclaredDefenderTests
         world.CreateCard("01087", world.Seats[0].Deck);
         var ally = world.CreateCard(
             "01076", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
-        world.Attack = new EnemyAttack(
-            villain.ObjectId, 0, ally.ObjectId, Defender: ally.ObjectId);
-        world.Activation = new EnemyActivation(villain.ObjectId, 0, Attacking: true);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(
+            villain.ObjectId, 0, ally.ObjectId, Defender: ally.ObjectId), Activation = new EnemyActivation(villain.ObjectId, 0, Attacking: true) });
         var runner = Runner(
             "01076",
             """
@@ -145,9 +144,8 @@ public sealed class CardDeclaredDefenderTests
             "01081", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), cardOwner: 0));
         var ally = world.CreateCard(
             "01076", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
-        world.Attack = new EnemyAttack(
-            villain.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId);
-        world.Activation = new EnemyActivation(villain.ObjectId, 0, Attacking: true);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(
+            villain.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId), Activation = new EnemyActivation(villain.ObjectId, 0, Attacking: true) });
         var runner = Runner(
             "01081",
             """

@@ -3,6 +3,7 @@ using Marvel.Rules.Play;
 using Marvel.Rules.Prompts;
 using Marvel.Rules.State;
 using Marvel.Rules.Timing;
+using Marvel.Tests;
 using Xunit;
 
 namespace Marvel.Rules.Tests.Play;
@@ -15,8 +16,8 @@ public sealed class ActiveAttackTests : AttackTestBase
     public void TerminalGamesHaveNoActiveAttackEvenWithRetainedCombatState(Outcome result)
     {
         var world = Board(Printed(atk: 3, boost: 0));
-        world.Attack = new EnemyAttack(world.TheCardIn(DeckType.VillainArea)!.ObjectId,
-            0, world.Seats[0].IdentityCard.ObjectId);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(world.TheCardIn(DeckType.VillainArea)!.ObjectId,
+            0, world.Seats[0].IdentityCard.ObjectId), Activation = new EnemyActivation(world.TheCardIn(DeckType.VillainArea)!.ObjectId, 0, Attacking: true) });
         Assert.NotNull(ActiveAttack.From(world));
         world.Finish(result);
         Assert.Null(ActiveAttack.From(world));
@@ -66,14 +67,14 @@ public sealed class ActiveAttackTests : AttackTestBase
         world.Agenda.Abandon();
         int hero = world.Seats[0].IdentityCard.ObjectId;
         int villain = world.TheCardIn(DeckType.VillainArea)!.ObjectId;
-        world.Attack = new EnemyAttack(villain, 0, hero);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(villain, 0, hero), Activation = new EnemyActivation(villain, 0, Attacking: true) });
         world.Agenda.Add(new PhaseStep(new AttackCompletionOperation(), Round: 1, Number: 6));
         world.Agenda.Begin(world, world.Facts);
         world.Agenda.Advance();
         Attack.End(world, []);
         world.Agenda.Advance();
         world.Agenda.Now(new PhaseStep(new AbilityContinuationAgendaOperation(AbilityContinuationStage.Choose), 1, 7));
-        Assert.Equal(new ActiveAttack(villain, hero), ActiveAttack.From(world));
+        Assert.Equal(new ActiveAttack(villain, hero) { Identity = new(-1, true) }, ActiveAttack.From(world));
         world.Agenda.Abandon();
         Assert.NotNull(world.FinishedAttack);
         Assert.Null(ActiveAttack.From(world));
@@ -86,7 +87,7 @@ public sealed class ActiveAttackTests : AttackTestBase
         var world = Board(Printed(atk: 3, boost: 0));
         int hero = world.Seats[0].IdentityCard.ObjectId;
         int villain = world.TheCardIn(DeckType.VillainArea)!.ObjectId;
-        world.Attack = new EnemyAttack(villain, 0, hero);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(villain, 0, hero), Activation = new EnemyActivation(villain, 0, Attacking: true) });
         world.CharacterAttack = new CharacterAttack(hero, villain, 0);
         var step = new PhaseStep(new CharacterAttackOperation(Attack: world.CharacterAttack), Round: 1, Number: 3);
         world.Agenda.Now(step);
@@ -96,8 +97,8 @@ public sealed class ActiveAttackTests : AttackTestBase
         world.Agenda.Advance();
         Assert.Equal(new ActiveAttack(hero, villain) { Identity = new(Moment.Id(step.Round, step.Number, step.Index), false) }, ActiveAttack.From(world));
         world.Agenda.Advance();
-        Assert.Equal(new ActiveAttack(villain, hero), ActiveAttack.From(world));
-        world.Attack = null;
+        Assert.Equal(new ActiveAttack(villain, hero) { Identity = new(-1, true) }, ActiveAttack.From(world));
+        world.Activity.Restore(world.Activity.State with { Attack = null });
         world.Agenda.Abandon();
         Assert.Null(ActiveAttack.From(world));
         Assert.NotNull(world.CharacterAttack);
@@ -113,8 +114,7 @@ public sealed class ActiveAttackTests : AttackTestBase
         world.Agenda.Abandon();
         var hero = world.Seats[0].IdentityCard;
         var villain = world.TheCardIn(DeckType.VillainArea)!;
-        world.Attack = null;
-        world.FinishedAttack = new EnemyAttack(villain.ObjectId, 0, hero.ObjectId);
+        world.Activity.Restore(world.Activity.State with { Attack = null, FinishedAttack = new EnemyAttack(villain.ObjectId, 0, hero.ObjectId) });
         var origin = Occurrence.ForAttack(
             123, [Steps.AttackEnds], world, facts, villain.ObjectId, hero.ObjectId, 0);
 
@@ -153,5 +153,52 @@ public sealed class ActiveAttackTests : AttackTestBase
             Conditions.UnionWith(occurrence.Conditions);
             return [];
         }
+    }
+
+    [Rule("rr:lasting-effects.6")]
+    [Rule("rr:attack-enemy-activation.step.6")]
+    [Theory]
+    [InlineData(true, Steps.AttackEnds, true)]
+    [InlineData(false, Steps.AttackEnds, false)]
+    [InlineData(false, Steps.AttackInitiated, true)]
+    [InlineData(false, Steps.DamageDealt, false)]
+    public void TheAttackPeriodIsOpenFromInitiationUntilItsEnd(bool liveEnemyAttack, string condition, bool open)
+    {
+        // "Can only be initiated during that time period." The window after an
+        // attack ends is outside it; a player attack ending inside a live
+        // enemy attack leaves the enemy attack's period open.
+        var world = Board(Printed(atk: 3, boost: 0));
+        world.Agenda.Abandon();
+        int villain = world.TheCardIn(DeckType.VillainArea)!.ObjectId;
+        int hero = world.Seats[0].IdentityCard.ObjectId;
+        if (liveEnemyAttack)
+            world.Activity.Restore(new EnemyActivationState(
+                new EnemyActivation(villain, 0, Attacking: true), new EnemyAttack(villain, 0, hero)));
+
+        Assert.Equal(open, ActiveAttack.PeriodOpen(world, new Occurrence(1, [condition])));
+    }
+
+    [Rule("rr:lasting-effects.6")]
+    [Fact]
+    public void ACharacterAttackPeriodClosesWhenItsOccurrenceEnds()
+    {
+        var world = Board(Printed(atk: 3, boost: 0));
+        world.Agenda.Abandon();
+        int villain = world.TheCardIn(DeckType.VillainArea)!.ObjectId;
+        int hero = world.Seats[0].IdentityCard.ObjectId;
+        var unrelated = new Occurrence(9, [Steps.DamageDealt]);
+        Assert.False(ActiveAttack.PeriodOpen(world, unrelated));
+        // A character attack's own occurrence carries its initiation and, once
+        // it ends, its end.
+        Assert.False(ActiveAttack.PeriodOpen(world, new Occurrence(8, [Steps.AttackInitiated, Steps.AttackEnds])));
+        world.CharacterAttack = new CharacterAttack(hero, villain, 0);
+        world.Agenda.Now(new PhaseStep(new CharacterAttackOperation(Attack: world.CharacterAttack), Round: 1, Number: 3));
+        var owner = world.Agenda.Begin(world, world.Facts);
+
+        Assert.True(ActiveAttack.PeriodOpen(world, unrelated));
+        owner.Also(Steps.AttackEnds);
+        Assert.False(ActiveAttack.PeriodOpen(world, unrelated));
+        world.Finish(Outcome.PlayersWin);
+        Assert.False(ActiveAttack.PeriodOpen(world, new Occurrence(1, [Steps.AttackInitiated])));
     }
 }

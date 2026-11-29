@@ -50,13 +50,13 @@ public sealed class QueuedBoostReceiptAcceptanceTests
         Assert.Equal(held + 1, world.Seats[0].Hand.Cards.Count);
         // Synthetic unrelated live activation proves late damage never rebinds.
         var unrelated = new EnemyActivation(minion.ObjectId, 0, true, Id: 999);
-        if (unrelatedLive) world.Activation = unrelated;
+        if (unrelatedLive) world.Activity.Restore(world.Activity.State with { Activation = unrelated });
         ResolveLateOption(world, runner, prompt, events, boostCard, chooseDamage, prevent);
         if (unrelatedLive)
         {
             Assert.Same(unrelated, world.Activation);
             Assert.Equal(0, world.Activation!.DamagePlaced);
-            world.Activation = null;
+            world.Activity.Restore(world.Activity.State with { Activation = null });
         }
         Finish(world, runner, events);
         Assert.Equal(attacks, events.OfType<AttackCompleted>().ToArray());

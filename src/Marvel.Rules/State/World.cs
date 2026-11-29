@@ -126,26 +126,21 @@ public sealed class World
     /// </remarks>
     public IReadOnlyList<GameArea> GameAreas => _gameAreas;
 
+    /// <summary>The enemy activation lifecycle, the one owner of its changes.</summary>
+    public EnemyActivationLifecycle Activity { get; } = new();
+
     /// <summary>
     /// The enemy activation being resolved, of either kind, or <c>null</c>.
     /// </summary>
-    /// <remarks>
-    /// The umbrella over <see cref="Attack"/> and a scheme activation, which
-    /// had no value of its own. See <see cref="EnemyActivation"/>.
-    /// </remarks>
-    public EnemyActivation? Activation { get; set; }
+    /// <remarks>See <see cref="EnemyActivationState.Activation"/>.</remarks>
+    public EnemyActivation? Activation => Activity.State.Activation;
 
     /// <summary>
     /// The activation whose attack or scheme windows have finished, while its
     /// initiating effect is being resumed.
     /// </summary>
-    /// <remarks>
-    /// <c>rr:activation.7</c> makes the effect wait until the activation has
-    /// fully resolved. The result is captured when the attack or scheme ends,
-    /// remains available through that occurrence's response window, and is
-    /// cleared after the completion sentinel resumes waiting card effects.
-    /// </remarks>
-    public EnemyActivation? FinishedActivation { get; set; }
+    /// <remarks>See <see cref="EnemyActivationState.FinishedActivation"/>.</remarks>
+    public EnemyActivation? FinishedActivation => Activity.State.FinishedActivation;
 
     /// <summary>
     /// The enemy attack being resolved, or <c>null</c> when none is.
@@ -153,31 +148,16 @@ public sealed class World
     /// <remarks>
     /// On the board because an attack spans several steps of the agenda and a
     /// player is asked a question in the middle of it. See
-    /// <see cref="EnemyAttack"/>.
+    /// <see cref="EnemyActivationState.Attack"/>.
     /// </remarks>
-    public EnemyAttack? Attack { get; set; }
-
-    /// <summary>
-    /// Extra hero seats added while the current attack's initiation interrupt
-    /// window is open, before its attack state exists.
-    /// </summary>
-    public IReadOnlyList<int> PendingAdditionalAttackPlayers { get; set; } = [];
+    public EnemyAttack? Attack => Activity.State.Attack;
 
     /// <summary>
     /// The enemy attack that just finished, or <c>null</c> outside the window
     /// that follows one.
     /// </summary>
-    /// <remarks>
-    /// <c>rr:attack-enemy-activation.step.6.a</c> lists four printed trigger
-    /// shapes that all reason about an attack <i>after</i> it is over — "after
-    /// [character] attacks <b>and damages/defeats</b> [you/an ally]", "after
-    /// [character] is attacked", "after [character] defends <b>and takes no
-    /// damage</b>", "after [character] [takes/deals] damage". Each of them
-    /// needs a fact about the attack that <see cref="Attack"/> no longer holds:
-    /// the attack is cleared when it ends, and the abilities in question run in
-    /// the window after that.
-    /// </remarks>
-    public EnemyAttack? FinishedAttack { get; set; }
+    /// <remarks>See <see cref="EnemyActivationState.FinishedAttack"/>.</remarks>
+    public EnemyAttack? FinishedAttack => Activity.State.FinishedAttack;
 
     /// <summary>
     /// The character attack being resolved, or <c>null</c> when none is.

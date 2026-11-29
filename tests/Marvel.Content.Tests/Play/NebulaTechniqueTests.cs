@@ -154,7 +154,7 @@ public sealed class NebulaTechniqueTests : CoreCardTestBase
         var nebula = GrootBoards.Villain(world);
         for (int i = 0; i < cutthroats; i++) NebulaBoards.Technique(world, NebulaBoards.Cutthroat);
         for (int i = 0; i < stances; i++) NebulaBoards.Technique(world, NebulaBoards.WideStance);
-        world.Activation = new EnemyActivation(nebula.ObjectId, 0, Attacking: true, Id: 17);
+        world.Activity.Restore(world.Activity.State with { Activation = new EnemyActivation(nebula.ObjectId, 0, Attacking: true, Id: 17) });
 
         DamagePlacement.Resolve(world, world.Facts, new DamageRequest(
             world.Seats[0].IdentityCard, nebula, dealt, "test", "Attack") { FromAttack = true }, []);
@@ -171,7 +171,7 @@ public sealed class NebulaTechniqueTests : CoreCardTestBase
         var nebula = GrootBoards.Villain(world);
         NebulaBoards.Technique(world, NebulaBoards.Cutthroat);
         var hero = world.Seats[0].IdentityCard;
-        world.Activation = new EnemyActivation(nebula.ObjectId, 0, Attacking: true, Id: 17);
+        world.Activity.Restore(world.Activity.State with { Activation = new EnemyActivation(nebula.ObjectId, 0, Attacking: true, Id: 17) });
 
         DamagePlacement.Resolve(world, world.Facts, new DamageRequest(hero, nebula, 3, "test", "Attack") { FromAttack = true }, []);
         Assert.Equal(2, AttackDamageMaximum.Remaining(world, nebula));
@@ -179,7 +179,7 @@ public sealed class NebulaTechniqueTests : CoreCardTestBase
         Assert.Equal(5, nebula.Damage);
         Assert.Equal(0, AttackDamageMaximum.Remaining(world, nebula));
 
-        world.Activation = new EnemyActivation(nebula.ObjectId, 0, Attacking: true, Id: 18);
+        world.Activity.Restore(world.Activity.State with { Activation = new EnemyActivation(nebula.ObjectId, 0, Attacking: true, Id: 18) });
         DamagePlacement.Resolve(world, world.Facts, new DamageRequest(hero, nebula, 3, "test", "Attack") { FromAttack = true }, []);
         Assert.Equal(8, nebula.Damage);
     }

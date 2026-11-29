@@ -57,7 +57,7 @@ public sealed class AttackAllyDefenseRequirementTests
         Assert.True(Attack.CanUseDefenseAbility(world, 0));
         ally.Refresh();
         Assert.False(Attack.DeclareDefender(world, Cards, runner)!.Cancellable);
-        world.Activation = world.Activation! with { Id = 2 };
+        world.Activity.Restore(world.Activity.State with { Activation = world.Activation! with { Id = 2 } });
         Assert.True(Attack.DeclareDefender(world, Cards, runner)!.Cancellable);
     }
 
@@ -68,9 +68,9 @@ public sealed class AttackAllyDefenseRequirementTests
         Ally(world, 0);
         Ally(world, 1);
         InstallInterrupt(world, enemy, runner);
-        world.Attack = world.Attack! with { Player = 1, Target = world.Seats[1].IdentityCard.ObjectId };
+        world.Activity.Restore(world.Activity.State with { Attack = world.Attack! with { Player = 1, Target = world.Seats[1].IdentityCard.ObjectId }, Activation = world.Activation! with { Player = 1 } });
         Assert.True(Attack.DeclareDefender(world, Cards, runner)!.Cancellable);
-        world.Attack = world.Attack! with { Player = 0, Enemy = -1 };
+        world.Activity.Restore(world.Activity.State with { Attack = world.Attack! with { Player = 0, Enemy = -1 }, Activation = world.Activation! with { Player = 0, Enemy = -1 } });
         Assert.True(Attack.CanUseDefenseAbility(world, 0));
     }
 
@@ -103,8 +103,7 @@ public sealed class AttackAllyDefenseRequirementTests
         }
         var enemy = world.CreateCard("01094", world.AreaOf(DeckType.VillainArea));
         world.Abilities = runner;
-        world.Attack = new EnemyAttack(enemy.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId);
-        world.Activation = new EnemyActivation(enemy.ObjectId, 0, Attacking: true, Id: 1);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(enemy.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId), Activation = new EnemyActivation(enemy.ObjectId, 0, Attacking: true, Id: 1) });
         return (world, enemy, runner);
     }
 }

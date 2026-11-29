@@ -22,8 +22,7 @@ public sealed class NestedAttackActivityTests
         var counterPunch = world.CreateCard("01077", seat.Hand);
         var runner = AuthoredCards.Runner();
         world.Abilities = runner;
-        world.Activation = new(enemy.ObjectId, 0, true, 7);
-        world.Attack = new(enemy.ObjectId, 0, hero.ObjectId, Defender: hero.ObjectId, BasicDefense: true);
+        world.Activity.Restore(world.Activity.State with { Activation = new(enemy.ObjectId, 0, true, 7), Attack = new(enemy.ObjectId, 0, hero.ObjectId, Defender: hero.ObjectId, BasicDefense: true) });
         world.Agenda.Add(new PhaseStep(new AttackCompletionOperation(), Round: 1, Number: 2, Subject: enemy.ObjectId, Seat: 0) { ActivationId = 7 });
         List<GameEvent> events = [];
         Prompt prompt = Assert.IsType<Prompt>(Sequence.Work(world, cards, runner, events));

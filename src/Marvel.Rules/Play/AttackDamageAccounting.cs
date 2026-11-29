@@ -64,9 +64,9 @@ internal static class AttackDamageAccounting
         // rr:overkill.2 makes the spill damage part of the same attack.
         if (activationId is not >= 0 || !damage.Landed) return;
         if (world.Activation is { } active && active.Id == activationId)
-            world.Activation = active with { DamagePlaced = active.DamagePlaced + damage.Taken };
+            world.Activity.ReviseActivation(active with { DamagePlaced = active.DamagePlaced + damage.Taken });
         else if (world.FinishedActivation is { } finished && finished.Id == activationId)
-            world.FinishedActivation = finished with { DamagePlaced = finished.DamagePlaced + damage.Taken };
+            world.Activity.ReviseFinishedActivation(finished with { DamagePlaced = finished.DamagePlaced + damage.Taken });
         else
             throw new InvalidOperationException("attack placement has no matching activation receipt");
     }
@@ -81,11 +81,11 @@ internal static class AttackDamageAccounting
     {
         if (world.Attack is not null)
         {
-            world.Attack = attack with { Damaged = true };
+            world.Activity.ReviseAttack(attack with { Damaged = true });
         }
         else if (world.FinishedAttack is { } finishedAttack)
         {
-            world.FinishedAttack = finishedAttack with { Damaged = true };
+            world.Activity.ReviseFinishedAttack(finishedAttack with { Damaged = true });
         }
     }
 
@@ -93,14 +93,14 @@ internal static class AttackDamageAccounting
     {
         if (world.Activation is { } activation)
         {
-            world.Activation = activation with { DamageDealt = activation.DamageDealt + dealt };
+            world.Activity.ReviseActivation(activation with { DamageDealt = activation.DamageDealt + dealt });
         }
         else if (world.FinishedActivation is { } finishedActivation)
         {
-            world.FinishedActivation = finishedActivation with
+            world.Activity.ReviseFinishedActivation(finishedActivation with
             {
                 DamageDealt = finishedActivation.DamageDealt + dealt,
-            };
+            });
         }
     }
 
@@ -108,18 +108,18 @@ internal static class AttackDamageAccounting
     {
         if (dealt <= 0 || !world.Seats.Any(seat => seat.IdentityCard == target)) return;
         if (world.Activation is { } active && active.Enemy == source.ObjectId)
-            world.Activation = AddRecipient(active, target.ObjectId);
+            world.Activity.ReviseActivation(AddRecipient(active, target.ObjectId));
         else if (world.FinishedActivation is { } finished && finished.Enemy == source.ObjectId)
-            world.FinishedActivation = AddRecipient(finished, target.ObjectId);
+            world.Activity.ReviseFinishedActivation(AddRecipient(finished, target.ObjectId));
     }
 
     internal static void RecordIdentityDamage(World world, Card source, Damage.PlacedDamage damage)
     {
         if (!damage.Landed || !world.Seats.Any(seat => seat.IdentityCard == damage.Target)) return;
         if (world.Attack is { } active && active.Enemy == source.ObjectId)
-            world.Attack = AddIdentity(active, damage.Target.ObjectId);
+            world.Activity.ReviseAttack(AddIdentity(active, damage.Target.ObjectId));
         else if (world.FinishedAttack is { } finished && finished.Enemy == source.ObjectId)
-            world.FinishedAttack = AddIdentity(finished, damage.Target.ObjectId);
+            world.Activity.ReviseFinishedAttack(AddIdentity(finished, damage.Target.ObjectId));
     }
 
     private static EnemyAttack AddIdentity(EnemyAttack attack, int target) =>
@@ -137,11 +137,11 @@ internal static class AttackDamageAccounting
         {
             if (world.Attack is { } currentAttack)
             {
-                world.Attack = currentAttack with { Damaged = true };
+                world.Activity.ReviseAttack(currentAttack with { Damaged = true });
             }
             else if (world.FinishedAttack is { } finishedAttack)
             {
-                world.FinishedAttack = finishedAttack with { Damaged = true };
+                world.Activity.ReviseFinishedAttack(finishedAttack with { Damaged = true });
             }
         }
         if ((world.Activation ?? world.FinishedActivation) is { } activation)

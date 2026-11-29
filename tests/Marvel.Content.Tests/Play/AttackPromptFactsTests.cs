@@ -82,7 +82,7 @@ public sealed class AttackPromptFactsTests
             prompt = Sequence.Work(world, Cards, runner, events);
         }
         Assert.False(Assert.IsType<PromptAttack>(Assert.IsType<Prompt>(prompt).Attack).Prevented);
-        world.Attack = world.Attack! with { PreventAllDamage = true };
+        world.Activity.Restore(world.Activity.State with { Attack = world.Attack! with { PreventAllDamage = true } });
         bool sawPrevented = false;
         for (int answered = 0; prompt is not null && world.Attack is not null; answered++)
         {

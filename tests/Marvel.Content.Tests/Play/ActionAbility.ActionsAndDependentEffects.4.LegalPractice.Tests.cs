@@ -68,7 +68,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsLegalPracticeTests
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
         {
             source = InPlay(board, AuthoredCards.AuntMay);
-            board.Activation = new EnemyActivation(board.TheCardIn(DeckType.VillainArea)!.ObjectId, Player: 0, Attacking: true, Id: 41);
+            board.Activity.Restore(board.Activity.State with { Activation = new EnemyActivation(board.TheCardIn(DeckType.VillainArea)!.ObjectId, Player: 0, Attacking: true, Id: 41) });
         }, abilities: runner));
         Assert.Contains("suspends inside a labelled power", thrown.Message, StringComparison.Ordinal);
         Assert.True(source!.Ready);

@@ -139,10 +139,10 @@ internal static class AttackDefense
                     + "declined");
             }
 
-            world.Attack = attack with
+            world.Activity.ReviseAttack(attack with
             {
                 DefensePlayersPassed = [.. attack.DefensePlayersPassed, opportunity.Player],
-            };
+            });
             return;
         }
 

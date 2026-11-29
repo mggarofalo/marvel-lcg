@@ -123,8 +123,9 @@ internal static class ThreatProcedure
         // `rr:activation` -- the other kind, and the one that had no value on
         // the board until now. Set after `rr:stun-stunned`'s cancellation
         // above, because a cancelled activation is not one.
-        world.Activation = new EnemyActivation(
+        var activation = new EnemyActivation(
             villain.ObjectId, seat, Attacking: false, Id: world.Agenda.Current?.ActivationId ?? -1);
+        world.Activity.BeginScheme(activation);
 
         // **A scheming enemy holds boost cards, plural.**
         // `rr:scheme-enemy-activation.step.1` gives the card to the enemy --
@@ -147,14 +148,14 @@ internal static class ThreatProcedure
             1,
             Index: seat,
             Subject: villain.ObjectId
-        ) { ActivationId = world.Activation.Id });
+        ) { ActivationId = activation.Id });
         world.Agenda.Then(new PhaseStep(
             new AttackStageOperation(AttackStageKind.FlipBoostCards),
             round,
             2,
             Index: seat,
             Subject: villain.ObjectId
-        ) { ActivationId = world.Activation.Id });
+        ) { ActivationId = activation.Id });
 
         // **Step 3 is a step, because step 2 can stop and ask.** A `Boost`
         // ability that offers the player a choice suspends, and the threat used
@@ -169,7 +170,7 @@ internal static class ThreatProcedure
             Index: seat,
             Subject: villain.ObjectId,
             Seat: seat
-        ) { ActivationId = world.Activation.Id });
+        ) { ActivationId = activation.Id });
     }
 
     /// <summary>
@@ -203,19 +204,14 @@ internal static class ThreatProcedure
         // survive into somebody's attack -- `rr:activation` makes a scheme an
         // activation, and `rr:activation.6` gives an activation an end.
         world.Effects.Expire(TimingPoints.EndOfActivation, events);
-        if (world.Activation is { } activation)
-        {
-            world.FinishedActivation = activation with { ThreatPlaced = placed };
-            world.Activation = null;
-        }
+        world.Activity.FinishScheme(placed);
     }
 
     /// <summary>Ends a scheme without placing threat when its minion left play.</summary>
     internal static void EndSchemeEarly(World world, List<GameEvent> events)
     {
         world.Effects.Expire(TimingPoints.EndOfActivation, events);
-        world.FinishedActivation = world.Activation;
-        world.Activation = null;
+        world.Activity.FinishScheme(placed: 0);
     }
 
 }

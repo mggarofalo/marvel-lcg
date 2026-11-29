@@ -97,7 +97,7 @@ public sealed class AbilityFormDestinationEntryReviewTests
         var runner = Runner("setup", effect);
         var (world, source) = Board(runner, "01006");
         var enemy = world.CreateCard("01114", world.AreaOf(DeckType.VillainArea));
-        world.Activation = new EnemyActivation(enemy.ObjectId, 0, Attacking: true, Id: 41);
+        world.Activity.Restore(world.Activity.State with { Activation = new EnemyActivation(enemy.ObjectId, 0, Attacking: true, Id: 41) });
         Assert.Null(world.AbilityRuntime);
         string before = world.Digest().Canonical();
         var pending = world.Agenda.Outstanding.ToArray();
@@ -116,7 +116,7 @@ public sealed class AbilityFormDestinationEntryReviewTests
         var runner = Runner("setup", """{"afterActivation":{"effect":{"draw":{"player":"you","count":1}}}}""");
         var (world, source) = Board(runner, "01006");
         var enemy = world.CreateCard("01114", world.AreaOf(DeckType.VillainArea));
-        world.Activation = new EnemyActivation(enemy.ObjectId, 0, Attacking: true, Id: 41);
+        world.Activity.Restore(world.Activity.State with { Activation = new EnemyActivation(enemy.ObjectId, 0, Attacking: true, Id: 41) });
 
         runner.ExecuteSetup(world, source);
 

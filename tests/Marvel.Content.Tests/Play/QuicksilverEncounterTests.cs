@@ -222,7 +222,7 @@ public sealed class QuicksilverEncounterTests : CoreCardTestBase
         var villain = QuicksilverBoards.Villain(world);
         RevealDealt(world, "14027");
         var quicksilver = world.Seats[0].IdentityCard;
-        world.Activation = new EnemyActivation(villain.ObjectId, 0, Attacking: true, Id: 17);
+        world.Activity.Restore(world.Activity.State with { Activation = new EnemyActivation(villain.ObjectId, 0, Attacking: true, Id: 17) });
         Assert.Equal(1, AttackDamageReduction.Available(world, villain));
 
         DamagePlacement.Resolve(world, world.Facts,

@@ -16,7 +16,7 @@ internal static class ActivationDeparture
         {
             return false;
         }
-        if (world.Windows.Current is not null) world.Windows.Close();
+        if (world.Agenda.Occurrence is { } occurrence) world.Windows.Close(occurrence);
         Occurrence? attackOwner = AttackOwner(world, activation.Id);
         world.Agenda.EndActivationEarly(activation.Id, preserveCurrentOccurrence: false);
         world.Agenda.Now(new PhaseStep(

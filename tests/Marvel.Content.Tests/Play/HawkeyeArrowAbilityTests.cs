@@ -53,7 +53,7 @@ public sealed class HawkeyeArrowAbilityTests : CoreCardTestBase
         Assert.Same(world.Seats[0].Hand, ally.Area);
         Assert.Equal(DeckType.DiscardPile, payment.Area.Type);
         Assert.True(world.Attack!.PreventAllDamage);
-        world.Attack = world.Attack with { CalculatedDamage = 5 };
+        world.Activity.Restore(world.Activity.State with { Attack = world.Attack with { CalculatedDamage = 5 } });
         Attack.DealDamage(world, Cards, events);
         Assert.Equal(0, world.Seats[0].IdentityCard.Damage);
     }
