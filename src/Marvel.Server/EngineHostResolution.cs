@@ -222,6 +222,9 @@ internal static class EngineHostResolution
                     revision: committed.Revision,
                     history: AuthorizedSessionProjector.History(committed, access.Scope, verified, history)));
         }
+        // The host freezes a session whose commit is uncertain, so rebuilding its
+        // live game first would be replay work nothing reads: skipping it is the
+        // only effect of this filter, which no test can observe.
         catch (Exception failure) when (!PersistenceFailureException.IsUncertain(failure))
         {
             RestoreLive(host, access.Session, live);
