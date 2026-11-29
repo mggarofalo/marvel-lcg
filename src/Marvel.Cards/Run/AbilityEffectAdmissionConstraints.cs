@@ -104,10 +104,8 @@ internal static class AbilityEffectAdmissionConstraints
         {
             TimingPoints.EndOfTurn => cast.World.Agenda.PlayerTurnOpen,
             // rr:lasting-effects.6: "can only be initiated during that time
-            // period". An attack's period is open while it owns a lifetime;
-            // the retained last character attack does not.
-            TimingPoints.EndOfAttack => ActiveAttack.From(cast.World) is not null
-                || cast.Occurrence.Is(Steps.AttackInitiated),
+            // period". The retained last character attack has no period.
+            TimingPoints.EndOfAttack => ActiveAttack.PeriodOpen(cast.World, cast.Occurrence),
             TimingPoints.EndOfActivation => cast.World.Activation is not null,
             _ => true,
         };

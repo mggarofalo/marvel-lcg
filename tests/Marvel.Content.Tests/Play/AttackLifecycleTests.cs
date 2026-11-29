@@ -37,6 +37,31 @@ public sealed class AttackLifecycleTests
         Assert.False(Traits.Has(world, world.Seats[0].IdentityCard, "AERIAL", world.Facts));
     }
 
+    [Rule("rr:lasting-effects.6")]
+    [Rule("rr:attack-player-ability-type.step.7")]
+    [Fact]
+    public void AnEndOfAttackGrantCannotBeginInTheResponseToThatAttacksEnd()
+    {
+        // The window after the attack ends belongs to that attack's
+        // occurrence, but its period is over: "can only be initiated during
+        // that time period".
+        var runner = Runner(AuthoredCards.AuntMay, "Response",
+            """{ "grantUntil": { "card": "you", "trait": "AERIAL", "until": "EndOfAttack" } }""",
+            eventName: "WhenAttackEnds");
+        Card? source = null;
+        var (game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay),
+            hero: true, abilities: runner);
+        var villain = world.TheCardIn(DeckType.VillainArea)!;
+        var attack = Assert.Single(game.Pending!.Affordances, offer =>
+            offer.AnchorId == world.Seats[0].IdentityCard.ObjectId && offer.Verb == BasicPowers.AttackVerb);
+        game.Resolve(new Decision(attack.Id, [villain.ObjectId]));
+
+        var response = game.Pending!.Affordances.FirstOrDefault(offer => offer.AnchorId == source!.ObjectId);
+        if (response is not null)
+            Assert.Throws<RulesNotImplementedException>(() => game.Resolve(Decision.Take(response.Id)));
+        Assert.False(Traits.Has(world, world.Seats[0].IdentityCard, "AERIAL", world.Facts));
+    }
+
     [Rule("rr:activation.6")]
     [Rule("rr:attack-enemy-activation")]
     [Fact]

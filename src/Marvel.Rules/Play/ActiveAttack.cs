@@ -15,6 +15,39 @@ public sealed record ActiveAttack(int Source, int Target)
         return Open(world).FirstOrDefault();
     }
 
+    /// <summary>Whether an attack has begun and not yet ended — the period an
+    /// "until the end of this attack" effect may begin in.</summary>
+    /// <remarks>
+    /// <para>
+    /// <c>rr:lasting-effects.6</c>: such an effect "can only be initiated during
+    /// that time period". Unlike <see cref="From"/>, an attack in the response
+    /// window after it ends (<c>rr:attack-enemy-activation.step.6</c>) has ended:
+    /// the live enemy attack is cleared there, and the occurrence being
+    /// answered, or the character attack's own, has reached
+    /// <see cref="Steps.AttackEnds"/>.
+    /// </para>
+    /// <para>
+    /// A player attack that ends inside a live enemy attack shares that enemy
+    /// attack's period (see <see cref="CharacterAttackEnd"/>), so the period
+    /// stays open while the enemy attack is live.
+    /// </para>
+    /// </remarks>
+    /// <param name="world">The board.</param>
+    /// <param name="occurrence">The occurrence the effect is begun in.</param>
+    public static bool PeriodOpen(World world, Occurrence occurrence)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(occurrence);
+        if (world.IsOver) return false;
+        if (world.Attack is not null) return true;
+        if (occurrence.Is(Steps.AttackEnds)) return false;
+        if (occurrence.Is(Steps.AttackInitiated)) return true;
+        foreach (var (step, _, owner) in world.Agenda.items)
+            if (step.Operation is CharacterAttackOperation { Attack: not null }
+                && owner is not null && !owner.Is(Steps.AttackEnds)) return true;
+        return false;
+    }
+
     internal static IEnumerable<ActiveAttack> Open(World world)
     {
         if (world.IsOver) yield break;
