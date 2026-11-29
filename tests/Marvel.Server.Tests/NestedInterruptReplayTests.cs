@@ -37,7 +37,7 @@ public sealed class NestedInterruptReplayTests
         Game uninterrupted = factory.Game;
         Assert.Equal(DeckType.RevealingArea, uninterrupted.State.Cards[factory.Interrupt].Area.Type);
         SessionSave save = Assert.Single(store.Load()).Save;
-        Assert.Equal("open", save.Units[^1].Status);
+        Assert.Equal(JournalUnitStatus.Open, save.Units[^1].Status);
         Assert.NotEmpty(save.Units[^1].Decisions);
         string bytes = SessionSaveJson.Write(save);
         Game restored = SessionReplay.Verify(SessionSaveJson.Read(bytes), factory.Compatibility, _ =>

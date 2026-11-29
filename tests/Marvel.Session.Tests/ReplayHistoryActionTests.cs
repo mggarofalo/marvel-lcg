@@ -8,10 +8,11 @@ namespace Marvel.Session.Tests;
 public sealed class ReplayHistoryActionTests
 {
     [Theory]
-    [InlineData("phase_step", "Offered label")]
-    [InlineData("turn_action", "synthetic-identity")]
-    [InlineData("terminal", "synthetic-identity")]
-    public void AnAnchoredRootIsNamedByItsOfferOnlyInAPhaseStep(string role, string expected)
+    [InlineData(JournalUnitRole.PhaseStep, "phase_step", "Offered label")]
+    [InlineData(JournalUnitRole.TurnAction, "turn_action", "synthetic-identity")]
+    [InlineData(JournalUnitRole.Terminal, "terminal", "synthetic-identity")]
+    public void AnAnchoredRootIsNamedByItsOfferOnlyInAPhaseStep(
+        JournalUnitRole role, string spelling, string expected)
     {
         // History presentation choice: a phase step is named by the offer taken, any
         // other unit by the card that anchors it. The role is read when the unit
@@ -26,7 +27,7 @@ public sealed class ReplayHistoryActionTests
         Prompt prompt = game.Pending! with { Affordances = [offer] };
         Decision decision = Decision.Take(offer.Id);
         JournalStep step = JournalStep.From(0, prompt, decision, [], 0, "synthetic state");
-        var unit = new JournalUnit(role, "complete", 0, 0, 0, "Mulligan", [step], []);
+        var unit = new JournalUnit(role, JournalUnitStatus.Complete, 0, 0, 0, "Mulligan", [step], []);
         var history = new ReplayHistory();
         history.ObserveRoot(0, game, prompt, decision);
         var units = new List<HistoryUnitInspection>();
@@ -35,7 +36,7 @@ public sealed class ReplayHistoryActionTests
 
         HistoryUnitInspection inspected = Assert.Single(units);
         Assert.Equal(expected, inspected.Action);
-        Assert.Equal(role, inspected.Role);
+        Assert.Equal(spelling, inspected.Role);
         Assert.Equal(seat.IdentityCard.ObjectId, inspected.Subject);
     }
 

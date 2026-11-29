@@ -37,7 +37,7 @@ public sealed class AllyPaymentReplayReviewTests
         Assert.False(uninterrupted.IsRootPrompt);
         Assert.Equal(0, uninterrupted.State.Cards[factory.Ally].Tokens.GetValueOrDefault("c_test"));
         var save = Assert.Single(store.Load()).Save;
-        Assert.Equal("open", save.Units[^1].Status);
+        Assert.Equal(JournalUnitStatus.Open, save.Units[^1].Status);
         string serialized = SessionSaveJson.Write(save);
         Assert.DoesNotContain("CardPlayPayment", serialized);
         Assert.DoesNotContain("EntryPayment", serialized);

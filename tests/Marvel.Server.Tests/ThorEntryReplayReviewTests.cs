@@ -41,7 +41,7 @@ public sealed class ThorEntryReplayReviewTests
         Equivalent(control, factory.Game);
         Assert.Equal(damage, factory.Game.State.Cards[factory.Minion].Damage);
         Assert.True(factory.Game.IsRootPrompt);
-        Assert.Equal("complete", Assert.Single(store.Load()).Save.Units[^1].Status);
+        Assert.Equal(JournalUnitStatus.Complete, Assert.Single(store.Load()).Save.Units[^1].Status);
         Restart(factory, ref store, control);
     }
 

@@ -43,7 +43,7 @@ internal static class EngineHostLifecycle
             SessionSave retired = access.Session.Save with
             {
                 Compatibility = host.compatibility,
-                Session = access.Session.Save.Session with { Lifecycle = "retired" },
+                Session = access.Session.Save.Session.Retire(),
             };
             execution.ObservePersistence(() =>
                 host.store.Commit(new StoredSession(retired, host.authority.Snapshot(access.Session)
@@ -76,7 +76,7 @@ internal static class EngineHostLifecycle
                 continue;
             }
 
-            if (stored.Save.Session.Lifecycle != "retired") RestoreCandidate(host, candidate, stored);
+            if (stored.Save.Session.Lifecycle == SessionLifecycle.Active) RestoreCandidate(host, candidate, stored);
             else host.authority.RetireClaims(stored.Authorities);
         }
     }
@@ -123,7 +123,7 @@ internal static class EngineHostLifecycle
         JournalStep step,
         bool startsUnit,
         bool completesUnit,
-        string role,
+        JournalUnitRole role,
         int actor,
         int active,
         int round,
@@ -139,7 +139,7 @@ internal static class EngineHostLifecycle
         {
             units.Add(new JournalUnit(
                 role,
-                completesUnit ? "complete" : "open",
+                Status(completesUnit),
                 actor,
                 active,
                 round,
@@ -149,7 +149,7 @@ internal static class EngineHostLifecycle
         }
         else
         {
-            if (units.Count == 0 || units[^1].Status != "open")
+            if (units.Count == 0 || units[^1].IsComplete)
             {
                 throw new ReplayDivergenceException(
                     "a dependent decision has no open history unit");
@@ -158,7 +158,7 @@ internal static class EngineHostLifecycle
             JournalUnit open = units[^1];
             units[^1] = open with
             {
-                Status = completesUnit ? "complete" : "open",
+                Status = Status(completesUnit),
                 Decisions = [.. open.Decisions, step],
                 Exposures = InformationFrontier.Merge(open.Exposures, exposures),
             };
@@ -166,7 +166,7 @@ internal static class EngineHostLifecycle
 
         if (currentPrompt is null)
         {
-            units[^1] = units[^1] with { Role = "terminal", Status = "complete" };
+            units[^1] = units[^1] with { Role = JournalUnitRole.Terminal, Status = JournalUnitStatus.Complete };
         }
 
         return save with
@@ -178,6 +178,9 @@ internal static class EngineHostLifecycle
             Units = units,
         };
     }
+
+    private static JournalUnitStatus Status(bool complete) =>
+        complete ? JournalUnitStatus.Complete : JournalUnitStatus.Open;
 
     internal static SessionCompatibility TestCompatibility() => new(
         Application: "test",

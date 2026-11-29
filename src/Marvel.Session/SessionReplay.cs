@@ -115,19 +115,19 @@ public static class SessionReplay
     }
 
     /// <summary>Derives the history role of a root decision from engine truth.</summary>
-    public static string UnitRole(Game game, Prompt prompt, Decision decision)
+    public static JournalUnitRole UnitRole(Game game, Prompt prompt, Decision decision)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(prompt);
         ArgumentNullException.ThrowIfNull(decision);
         if (game.IsForcedResolutionPrompt)
         {
-            return "forced_resolution";
+            return JournalUnitRole.ForcedResolution;
         }
 
         if (game.Phase != GamePhase.PlayerTurn)
         {
-            return "phase_step";
+            return JournalUnitRole.PhaseStep;
         }
 
         string? verb = decision.IsDecline
@@ -136,8 +136,8 @@ public static class SessionReplay
         return string.Equals(verb, Game.ChangeForm, StringComparison.Ordinal)
             || string.Equals(verb, Game.EndPhaseVerb, StringComparison.Ordinal)
             || decision.IsDecline
-                ? "turn_control"
-                : "turn_action";
+                ? JournalUnitRole.TurnControl
+                : JournalUnitRole.TurnAction;
     }
 
     /// <summary>Captures hidden state together with its terminal meaning.</summary>
@@ -240,7 +240,7 @@ public static class SessionReplay
         IReadOnlyList<InformationExposure> Exposures);
 
     internal sealed record RewrittenDecision(
-        string? Role,
+        JournalUnitRole? Role,
         JournalStep Step,
         IReadOnlyList<InformationExposure> Exposures);
 

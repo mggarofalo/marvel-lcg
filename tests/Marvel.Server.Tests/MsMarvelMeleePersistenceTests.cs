@@ -26,7 +26,7 @@ public sealed class MsMarvelMeleePersistenceTests : EngineHostTestBase
         Assert.Null(opened.Error);
         var (current, minion, villain, identity, melee) = PlayThroughFirstEnemy(host, opened);
         var prefix = Assert.Single(store.Load());
-        Assert.Equal("open", prefix.Save.Units[^1].Status);
+        Assert.Equal(JournalUnitStatus.Open, prefix.Save.Units[^1].Status);
         Assert.Equal(PromptJson(current.Prompt!), JsonSerializer.Serialize(prefix.Save.CurrentPrompt));
         long rng = prefix.Save.Units[^1].Decisions[^1].RngWords;
         string beforeRestart = SessionSaveJson.Write(prefix.Save);
@@ -60,7 +60,7 @@ public sealed class MsMarvelMeleePersistenceTests : EngineHostTestBase
         actual = Resolve(restarted, opened, actual, Decision.Decline, "decline-restored");
         AssertEquivalent(expected, actual, store, restoredStore, rng);
         Assert.Equal(Question.TurnOption, actual.Prompt!.Asking);
-        Assert.Equal("complete", Assert.Single(restoredStore.Load()).Save.Units[^1].Status);
+        Assert.Equal(JournalUnitStatus.Complete, Assert.Single(restoredStore.Load()).Save.Units[^1].Status);
         Assert.Contains(actual.World!.Areas.Where(area => area.Zone == "DiscardPile" && area.Owner == 0)
             .SelectMany(area => area.Cards), card => card.Id == melee && card.Face?.Id == "05030");
     }

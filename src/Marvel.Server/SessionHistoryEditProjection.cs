@@ -10,7 +10,7 @@ internal static class SessionHistoryEditProjection
     internal static HistoryDescriptor Describe(SessionSave save, ViewScope scope,
         IReadOnlyList<HistoryEntryDescriptor> entries)
     {
-        bool actionOpen = save.Units.Any(unit => unit.Status != "complete");
+        bool actionOpen = save.HasOpenUnit();
         if (actionOpen)
         {
             return new HistoryDescriptor(save.Cursor, [], [], entries, ActionOpen: true)

@@ -77,8 +77,12 @@ internal static class StoredSessionJson
         if (session.Authorities.Any(authority => authority.Owner && authority.Invitation))
             return false;
         int owners = session.Authorities.Count(authority => authority.Owner && !authority.Revoked);
-        if (session.Save.Session.Lifecycle == "active") return owners == 1;
-        return session.Save.Session.Lifecycle != "retired" || session.Authorities.All(authority => authority.Revoked && !authority.Invitation);
+        return session.Save.Session.Lifecycle switch
+        {
+            SessionLifecycle.Active => owners == 1,
+            SessionLifecycle.Retired => session.Authorities.All(authority => authority.Revoked && !authority.Invitation),
+            _ => false,
+        };
     }
 
     private static JsonSerializerOptions CreateOptions()

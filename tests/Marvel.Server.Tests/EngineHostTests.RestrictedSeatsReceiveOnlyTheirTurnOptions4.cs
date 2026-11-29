@@ -138,7 +138,7 @@ public sealed class EngineHostRestrictedSeatsReceiveOnlyTheirTurnOptionsTests : 
         JournalStep beforeRestart = Assert.Single(openUnit.Decisions);
         string waitingDigest = factory.Game.State.Digest().Canonical();
         long waitingRng = factory.Game.State.Random.Generator.WordsConsumed;
-        Assert.Equal("open", openUnit.Status);
+        Assert.Equal(JournalUnitStatus.Open, openUnit.Status);
         Assert.Equal(Question.Option, waiting.Prompt?.Asking);
         Assert.Equal(1, factory.Game.State.Seats[0].IdentityCard.Damage);
         var restarted = new EngineHost(factory, store: store);
@@ -158,7 +158,7 @@ public sealed class EngineHostRestrictedSeatsReceiveOnlyTheirTurnOptionsTests : 
         string completedDigest = factory.Game.State.Digest().Canonical();
         long completedRng = factory.Game.State.Random.Generator.WordsConsumed;
         Assert.Null(answered.Error);
-        Assert.Equal("complete", completedUnit.Status);
+        Assert.Equal(JournalUnitStatus.Complete, completedUnit.Status);
         Assert.Equal(6, factory.Game.State.Seats[0].IdentityCard.Damage);
         EngineResponse undone = restarted.Exchange(EngineRequest.UndoGame("undo", "continuation-replay", RequiredCapability(opened), cursor: completed.Save.Cursor - 1, expectedRevision: answered.Revision));
         EngineResponse redone = restarted.Exchange(EngineRequest.RedoGame("redo", "continuation-replay", RequiredCapability(opened), cursor: completed.Save.Cursor, expectedRevision: undone.Revision));

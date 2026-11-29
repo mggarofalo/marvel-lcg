@@ -55,7 +55,7 @@ public sealed class VariableEnergyAdmissionReplayTests
         Assert.Equal(DeckType.RevealingArea, uninterrupted.State.Cards[factory.Source].Area.Type);
         Assert.Equal(0, uninterrupted.State.TheCardIn(DeckType.VillainArea)!.Damage);
         var save = SessionSaveJson.Read(SessionSaveJson.Write(Assert.Single(store.Load()).Save));
-        Assert.Equal("open", save.Units[^1].Status);
+        Assert.Equal(JournalUnitStatus.Open, save.Units[^1].Status);
         var accepted = Assert.Single(save.Units[^1].Decisions).Decision;
         Assert.Equal(2, accepted.Values["X"]);
         Assert.Equal(new[] { factory.Generator }, accepted.Resources);

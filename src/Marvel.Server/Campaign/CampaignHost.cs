@@ -65,7 +65,7 @@ public sealed class CampaignHost : IEngineEndpoint
                     ? CampaignCommands.Handle(this, request) : GameRequest(request);
                 return uncertain ? Failure(request, "campaign_recovery_required", "Restart to verify the campaign save before continuing.") : result;
             }
-            catch (CampaignCommitUncertainException)
+            catch (CommitUncertainException)
             { return Failure(request, "campaign_recovery_required", "Restart to verify the campaign save before continuing."); }
             catch (IOException)
             { return Failure(request, "save_failed", "The campaign change was not committed."); }
@@ -130,13 +130,13 @@ public sealed class CampaignHost : IEngineEndpoint
             Campaigns[campaign.Save.Identity.StorageId] = campaign;
             return generation;
         }
-        catch (CampaignCommitUncertainException) { uncertain = true; throw; }
+        catch (CommitUncertainException) { uncertain = true; throw; }
     }
 
     internal void RequireRecovery(Exception failure)
     {
         uncertain = true;
-        throw new CampaignCommitUncertainException(failure);
+        throw new CommitUncertainException(failure);
     }
 
     internal void DeleteRefused(string storageId, EngineRequest request)
@@ -153,7 +153,7 @@ public sealed class CampaignHost : IEngineEndpoint
             campaign.Authorities.SelectMany(attempt => attempt.Authorities).Select(authority => authority.Entry?.Verifier)
                 .OfType<string>().Distinct(StringComparer.Ordinal).ToArray());
         try { store.Delete(deletion); }
-        catch (CampaignCommitUncertainException) { uncertain = true; throw; }
+        catch (CommitUncertainException) { uncertain = true; throw; }
         Deleted[deletion.StorageId] = deletion;
         Campaigns.Remove(deletion.StorageId);
         Games.authority.RemoveGames(deletion.GameIds);

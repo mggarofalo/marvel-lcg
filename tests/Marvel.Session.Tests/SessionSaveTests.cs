@@ -206,7 +206,7 @@ public sealed class SessionSaveTests
             new string('a', 64),
             new string('b', 64),
             new string('c', 64)),
-        new SessionIdentity(new string('d', 32), "table", "active"),
+        new SessionIdentity(new string('d', 32), "table", SessionLifecycle.Active),
         new SessionSetup("rhino", ["spider_man"], [], 7),
         new InitialRecord([], 0, "digest"),
         Revision: 0,

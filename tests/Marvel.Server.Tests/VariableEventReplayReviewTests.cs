@@ -34,7 +34,7 @@ public sealed class VariableEventReplayReviewTests
         Assert.Equal(DeckType.RevealingArea, uninterrupted.State.Cards[factory.Source].Area.Type);
         Assert.Equal(0, uninterrupted.State.Seats[0].IdentityCard.Tokens.GetValueOrDefault("c_test"));
         var save = Assert.Single(store.Load()).Save;
-        Assert.Equal("open", save.Units[^1].Status);
+        Assert.Equal(JournalUnitStatus.Open, save.Units[^1].Status);
         string serialized = SessionSaveJson.Write(save);
         var serializedReplay = SessionReplay.Verify(SessionSaveJson.Read(serialized), factory.Compatibility, _ =>
         {

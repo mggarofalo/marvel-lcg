@@ -374,7 +374,7 @@ public sealed class SessionPersistenceTests
                 new string('a', 64),
                 new string('b', 64),
                 new string('c', 64)),
-            new SessionIdentity(storageId ?? new string('d', 32), label, "active"),
+            new SessionIdentity(storageId ?? new string('d', 32), label, SessionLifecycle.Active),
             new SessionSetup("rhino", ["spider_man"], [], 7),
             new InitialRecord([], 0, "digest"),
             revision,

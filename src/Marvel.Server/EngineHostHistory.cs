@@ -104,7 +104,7 @@ internal static class EngineHostHistory
         if (!ValidDirection(target, save, undo))
             return Failed(request, "history_direction",
                 $"{operation} cursor is not an available retained boundary");
-        if (save.Units.Any(unit => unit.Status != "complete"))
+        if (save.HasOpenUnit())
             return Failed(request, "history_open",
                 "history cannot change while an operation has dependent decisions pending");
         int first = Math.Min(target, save.Cursor);
@@ -207,7 +207,7 @@ internal static class EngineHostHistory
         && !order.SequenceEqual(Enumerable.Range(first, order.Length));
 
     private static bool SameTurnAction(JournalUnit unit, JournalUnit position) =>
-        unit.Role == "turn_action" && unit.ActiveSeat == position.ActiveSeat
+        unit.Role == JournalUnitRole.TurnAction && unit.ActiveSeat == position.ActiveSeat
         && unit.Round == position.Round
         && string.Equals(unit.Phase, position.Phase, StringComparison.Ordinal);
 
@@ -215,7 +215,7 @@ internal static class EngineHostHistory
         EngineRequest request, SessionSave save, ViewScope scope, int[] order,
         int first, int last, List<JournalUnit> affected, JournalUnit position)
     {
-        if (save.Units.Any(unit => unit.Status != "complete"))
+        if (save.HasOpenUnit())
             return Failed(request, "history_open",
                 "history cannot change while an operation has dependent decisions pending");
         if (!AuthorizedSessionProjector.EditableBy(affected, scope))

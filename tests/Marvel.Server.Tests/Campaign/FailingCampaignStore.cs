@@ -12,13 +12,13 @@ internal sealed class FailingCampaignStore : ICampaignStore
         if (!Fail) { Inner.Delete(deletion); return; }
         if (!PublishThenFail) throw new IOException("injected before deletion");
         Inner.Delete(deletion);
-        throw new CampaignCommitUncertainException(new IOException("injected after deletion"));
+        throw new CommitUncertainException(new IOException("injected after deletion"));
     }
     public string Commit(StoredCampaign campaign)
     {
         if (!Fail) return Inner.Commit(campaign);
         if (!PublishThenFail) throw new IOException("injected before publication");
         _ = Inner.Commit(campaign);
-        throw new CampaignCommitUncertainException(new IOException("injected after publication"));
+        throw new CommitUncertainException(new IOException("injected after publication"));
     }
 }

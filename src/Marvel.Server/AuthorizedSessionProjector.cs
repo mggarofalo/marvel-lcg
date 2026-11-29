@@ -57,8 +57,8 @@ internal sealed class AuthorizedSessionProjector(
 
     public HistoryDescriptor History(HostedSession session, ViewScope scope)
     {
-        session.History ??= Inspect(session.Save);
-        return History(session.Save, scope, session.Game, session.History);
+        IReadOnlyList<HistoryUnitInspection> inspection = session.RememberHistory(Inspect);
+        return History(session.Save, scope, session.Game, inspection);
     }
 
     public static HistoryDescriptor History(SessionSave save, ViewScope scope, Game game,

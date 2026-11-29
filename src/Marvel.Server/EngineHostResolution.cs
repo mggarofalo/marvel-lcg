@@ -126,7 +126,7 @@ internal static class EngineHostResolution
             int active = candidate.Active;
             int round = candidate.Round;
             string phase = candidate.Phase.ToString();
-            string role = SessionReplay.UnitRole(candidate, candidatePrompt, replayDecision);
+            JournalUnitRole role = SessionReplay.UnitRole(candidate, candidatePrompt, replayDecision);
             long rngBefore = candidate.State.Random.Generator.WordsConsumed;
             var resolved = replay.Resolve(actor, replayDecision, root);
             IReadOnlyList<InformationExposure> exposures = InformationFrontier.Classify(

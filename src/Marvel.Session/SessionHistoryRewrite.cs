@@ -59,7 +59,7 @@ public static class SessionHistoryRewrite
 
     internal static JournalUnit RewriteUnit(JournalUnit source, int sourceIndex, Game game)
     {
-        if (source.Status != "complete")
+        if (!source.IsComplete)
         {
             throw new ReplayDivergenceException(
                 $"unit {sourceIndex} is not complete for rewriting");
@@ -68,7 +68,7 @@ public static class SessionHistoryRewrite
         int active = game.Active;
         int round = game.Round;
         string phase = game.Phase.ToString();
-        string? role = null;
+        JournalUnitRole? role = null;
         var steps = new List<JournalStep>(source.Decisions.Count);
         IReadOnlyList<InformationExposure> exposures = [];
         for (int decisionIndex = 0; decisionIndex < source.Decisions.Count; decisionIndex++)
@@ -85,7 +85,7 @@ public static class SessionHistoryRewrite
         RequireRewriteBoundary(game, sourceIndex);
         return new JournalUnit(
             RewrittenRole(game, role, sourceIndex),
-            "complete",
+            JournalUnitStatus.Complete,
             source.Decisions[0].Decision.Actor,
             active,
             round,
@@ -114,7 +114,7 @@ public static class SessionHistoryRewrite
         Prompt prompt = game.Pending ?? throw new ReplayDivergenceException(
             $"unit {unitIndex} decision {decisionIndex} has no prompt");
         Decision decision = input.Decision.Resolve(prompt);
-        string? role = deriveRole ? SessionReplay.UnitRole(game, prompt, decision) : null;
+        JournalUnitRole? role = deriveRole ? SessionReplay.UnitRole(game, prompt, decision) : null;
         long rngBefore = game.State.Random.Generator.WordsConsumed;
         var resolved = game.Resolve(decision);
         IReadOnlyList<InformationExposure> rewrittenExposures = InformationFrontier.Merge(
@@ -146,9 +146,9 @@ public static class SessionHistoryRewrite
         }
     }
 
-    internal static string RewrittenRole(Game game, string? role, int unitIndex) =>
+    internal static JournalUnitRole RewrittenRole(Game game, JournalUnitRole? role, int unitIndex) =>
         game.Pending is null
-            ? "terminal"
+            ? JournalUnitRole.Terminal
             : role ?? throw new ReplayDivergenceException(
                 $"unit {unitIndex} has no root decision");
 }
