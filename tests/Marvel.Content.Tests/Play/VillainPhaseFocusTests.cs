@@ -81,7 +81,7 @@ public sealed class VillainPhaseFocusTests : CoreCardTestBase
         other.Agenda.Add(new PhaseStep(new ActivationPlanOperation(), 1, 2, Plan: true));
         EndOfPhase(other);
         Assert.Null(VillainPhaseFocus.Of(other));
-        other.Activation = new EnemyActivation(0, 0, true);
+        other.Activity.Restore(other.Activity.State with { Activation = new EnemyActivation(0, 0, true) });
         Assert.Equal(new VillainPhaseFocus(2, 0, other.GameAreaOf(PlayArea.Of(0))!.Id), VillainPhaseFocus.Of(other));
     }
 

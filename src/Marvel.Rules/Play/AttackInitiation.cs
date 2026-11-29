@@ -24,7 +24,6 @@ internal static class AttackInitiation
             world, facts, world.Cards[step.Subject], Statuses.Stunned, events))
         {
             CancelPrepared(world, step.Subject);
-            world.PendingAdditionalAttackPlayers = [];
             return;
         }
 
@@ -34,19 +33,14 @@ internal static class AttackInitiation
         // attack a player's alter-ego or an ally that player controls", and
         // `rr:attacks-against-allies.1` keeps the player attacked either way,
         // so the seat is unchanged and only the character moves.
-        Prepare(world, facts, step);
-        var additional = world.PendingAdditionalAttackPlayers;
-        world.PendingAdditionalAttackPlayers = [];
-        world.Attack = Current(world) with { AdditionalPlayers = additional };
-
+        //
         // `rr:activation` -- "whenever an enemy attacks or schemes, it is
-        // considered to have activated". The umbrella, which a scheme sets too;
-        // `world.Attack` is the six steps below it.
-        world.Activation ??= new EnemyActivation(
-            step.Subject, step.Seat, Attacking: true, Id: step.ActivationId)
-        { DealBoostCards = step.Require<EnemyAttackOperation>().DealBoostCards };
+        // considered to have activated". Preparing the attack begins its
+        // activation, the umbrella a scheme sets too.
+        Prepare(world, facts, step);
+        var additional = Current(world).RemainingPlayers;
 
-        if (world.Activation.DealBoostCards)
+        if (AttackCompletion.Activating(world).DealBoostCards)
         {
             world.Agenda.Then(new PhaseStep(
                 new AttackStageOperation(AttackStageKind.GiveBoostCard),
@@ -127,7 +121,7 @@ internal static class AttackInitiation
             new AttackCompletionOperation(
                 Owner: Occurrence.ForAttack(
                 world.Agenda.Occurrence?.Id ?? Moment.Id(step.Round, step.Number, step.Index),
-                [], world, facts, step.Subject, world.Attack.Target, step.Seat)
+                [], world, facts, step.Subject, Current(world).Target, step.Seat)
             ),
             step.Round,
             6,

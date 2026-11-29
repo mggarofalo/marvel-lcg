@@ -180,7 +180,7 @@ public sealed class IndividualBoostCancellationTests : CoreCardTestBase
         _ = Faceup(world, runner, source, events);
         var original = world.Activation!;
         var receipt = world.Agenda.Occurrence!.BoostIcons!;
-        world.Activation = original with { Id = original.Id + 1 };
+        world.Activity.Restore(world.Activity.State with { Activation = original with { Id = original.Id + 1 } });
         Attack.FinishBoostCard(world, Cards, runner, new PhaseStep(
             new BoostCompletionOperation(original.Enemy, true) { Icons = receipt },
             1, 3, Subject: boost.ObjectId, Seat: original.Player) { ActivationId = original.Id }, events);

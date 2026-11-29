@@ -42,7 +42,7 @@ public sealed class EliminationEndedOwnerTests : CoreCardTestBase
             board == "another effect is current" ? crossbones.ObjectId : gun.ObjectId, 0);
         world.Seats[0].Eliminated = board != "seat not eliminated";
         if (board == "activation still active")
-            world.Activation = new EnemyActivation(crossbones.ObjectId, 0, true, Activation);
+            world.Activity.Restore(world.Activity.State with { Activation = new EnemyActivation(crossbones.ObjectId, 0, true, Activation) });
 
         var continuation = new PhaseStep(new CompletedCardEffectOperation(), 1, 3, Subject: gun.ObjectId);
         int before = world.Agenda.Count;

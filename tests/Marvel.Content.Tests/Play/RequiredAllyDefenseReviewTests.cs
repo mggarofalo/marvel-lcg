@@ -121,8 +121,7 @@ public sealed class RequiredAllyDefenseReviewTests
         var enemy = world.CreateCard("01094", world.AreaOf(DeckType.VillainArea));
         var ally = world.CreateCard("01011",
             world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
-        world.Attack = new EnemyAttack(enemy.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId);
-        world.Activation = new EnemyActivation(enemy.ObjectId, 0, Attacking: true, Id: 1);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(enemy.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId), Activation = new EnemyActivation(enemy.ObjectId, 0, Attacking: true, Id: 1) });
         AttackAllyDefenseRequirement.Install(world, enemy);
         return (world, ally);
     }

@@ -23,14 +23,14 @@ internal static class AttackDamage
 
         AttackCompletion.RefreshDefender(world, facts);
         var attack = AttackCompletion.Current(world);
-        world.Attack = attack with { CalculatedDamage = AttackCompletion.Amount(world, facts, attack) };
+        world.Activity.ReviseAttack(attack with { CalculatedDamage = AttackCompletion.Amount(world, facts, attack) });
     }
 
     /// <summary>Make the current enemy attack deal indirect damage.</summary>
     public static void MakeIndirect(World world)
     {
         ArgumentNullException.ThrowIfNull(world);
-        world.Attack = AttackCompletion.Current(world) with { Indirect = true };
+        world.Activity.ReviseAttack(AttackCompletion.Current(world) with { Indirect = true });
     }
 
     /// <summary>
@@ -69,7 +69,7 @@ internal static class AttackDamage
         attack = attack with { Retaliation = new(attacker.ObjectId, attacker.Incarnation,
             AttackKeywords.Has(world, attacker, attacker, Keywords.Ranged),
             [new(Attacked.Capture(target, facts), target.Area.Id)], Steps.AttackInitiated) };
-        world.Attack = attack;
+        world.Activity.ReviseAttack(attack);
         MarkDamageStepResolved(world, attack);
         if (amount <= 0)
         {

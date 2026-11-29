@@ -15,7 +15,7 @@ internal static class DamageWindowPreparation
         occurrence.Damage = step.Require<IndirectDamageOperation>().Replacement;
         if (amount is null) return false;
         if (amount > 0) return true;
-        if (world.Windows.Current is not null) world.Windows.Close();
+        world.Windows.Close(occurrence);
         world.Agenda.Cancel(step, occurrence);
         return false;
     }

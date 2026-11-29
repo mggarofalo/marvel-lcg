@@ -120,7 +120,7 @@ public sealed class CombatEffectLifetimeTests
         var world = Hero();
         var hero = world.Seats[0].IdentityCard;
         var villain = world.TheCardIn(DeckType.VillainArea)!;
-        world.Activation = new EnemyActivation(villain.ObjectId, 0, true, Id: 20);
+        world.Activity.Restore(world.Activity.State with { Activation = new EnemyActivation(villain.ObjectId, 0, true, Id: 20) });
         world.Effects.Register(new ContinuousEffect(EffectSource.DelayedEffect,
             DelayedEffects.StunTheSubject, Card: villain.ObjectId,
             Lasts: new Duration(Until: TimingPoints.EndOfAttack, OnCondition: Steps.DamageDealt))

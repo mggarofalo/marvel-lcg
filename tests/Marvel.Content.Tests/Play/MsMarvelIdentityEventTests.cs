@@ -65,8 +65,7 @@ public sealed class MsMarvelIdentityEventTests
         var villain = world.TheCardIn(DeckType.VillainArea)!;
         var card = world.CreateCard("05005", world.Seats[1].Hand);
         int held = world.Seats[1].Hand.Cards.Count;
-        world.Activation = new(villain.ObjectId, 1, Attacking: true);
-        world.Attack = new(villain.ObjectId, 1, hero.ObjectId, CalculatedDamage: 5);
+        world.Activity.Restore(world.Activity.State with { Activation = new(villain.ObjectId, 1, Attacking: true), Attack = new(villain.ObjectId, 1, hero.ObjectId, CalculatedDamage: 5) });
         world.Agenda.Add(new PhaseStep(new AttackStageOperation(AttackStageKind.DealAttackDamage),
             Round: 1, Number: 5, Subject: villain.ObjectId, Seat: 1));
         var events = new List<GameEvent>();

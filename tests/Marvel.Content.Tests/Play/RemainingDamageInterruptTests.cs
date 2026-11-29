@@ -182,8 +182,7 @@ public sealed class RemainingDamageInterruptTests : CoreCardTestBase
 
     private static void BeginAttack(World world, Card villain, Card hero, int player, int amount)
     {
-        world.Activation = new(villain.ObjectId, player, Attacking: true);
-        world.Attack = new(villain.ObjectId, player, hero.ObjectId, CalculatedDamage: amount);
+        world.Activity.Restore(world.Activity.State with { Activation = new(villain.ObjectId, player, Attacking: true), Attack = new(villain.ObjectId, player, hero.ObjectId, CalculatedDamage: amount) });
         world.Agenda.Add(new PhaseStep(new AttackStageOperation(AttackStageKind.DealAttackDamage),
             1, 5, Subject: villain.ObjectId, Seat: player));
     }

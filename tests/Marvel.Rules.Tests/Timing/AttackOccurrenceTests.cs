@@ -102,13 +102,13 @@ public sealed class AttackOccurrenceTests
     public void DamageCapturesTheTargetChosenByTheDefenderWindow()
     {
         var (world, facts, hero, ally, villain, _) = Board();
-        world.Attack = new EnemyAttack(villain.ObjectId, 0, hero.ObjectId);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(villain.ObjectId, 0, hero.ObjectId), Activation = new EnemyActivation(villain.ObjectId, 0, Attacking: true) });
         world.Agenda.Add(new PhaseStep(new AttackStageOperation(AttackStageKind.DealAttackDamage), Round: 1, Number: 4, Subject: villain.ObjectId, Seat: 0));
 
         // The defender window runs after the damage step is scheduled and
         // before its interrupt window begins. An ally defending becomes the
         // attack's target character.
-        world.Attack = world.Attack with { Target = ally.ObjectId };
+        world.Activity.Restore(world.Activity.State with { Attack = world.Attack! with { Target = ally.ObjectId } });
 
         var occurrence = world.Agenda.Begin(world, facts);
 
@@ -122,7 +122,7 @@ public sealed class AttackOccurrenceTests
     public void AttackEndRetainsTheAttackerAndFinalTarget()
     {
         var (world, facts, _, ally, villain, _) = Board();
-        world.Attack = new EnemyAttack(villain.ObjectId, 0, ally.ObjectId);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(villain.ObjectId, 0, ally.ObjectId), Activation = new EnemyActivation(villain.ObjectId, 0, Attacking: true) });
         world.Agenda.Add(new PhaseStep(new AttackCompletionOperation(), Round: 1, Number: 6, Subject: villain.ObjectId, Seat: 0));
 
         var occurrence = world.Agenda.Begin(world, facts);

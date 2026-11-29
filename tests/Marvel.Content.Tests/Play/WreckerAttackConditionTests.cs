@@ -29,7 +29,7 @@ public sealed class WreckerAttackConditionTests
     {
         var (world, groups, scope) = WreckingProjectionFixture.Create();
         var first = groups[0].Villain;
-        world.Attack = new EnemyAttack(first.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(first.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId), Activation = new EnemyActivation(first.ObjectId, 0, Attacking: true) });
         var condition = new AbilityCondition.IsEnemyAttacker(new AbilityCardSelection.Titled("Wrecker"));
         var before = (world.Digest().Canonical(), world.Random.Generator.WordsConsumed, world.Attack);
         var changes = new VillainTraceChanges([first.ObjectId], new Dictionary<int, long>(),
@@ -51,9 +51,9 @@ public sealed class WreckerAttackConditionTests
         var condition = new AbilityCondition.IsEnemyAttacker(
             new AbilityCardSelection.Bound(AbilityCardBinding.Chosen));
         var attack = new EnemyAttack(source.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId);
-        world.FinishedAttack = attack;
+        world.Activity.Restore(world.Activity.State with { FinishedAttack = attack });
         Assert.False(AbilityInitiationPrimitives.Test(condition, scope));
-        world.Attack = attack;
+        world.Activity.Restore(world.Activity.State with { Attack = attack, Activation = new EnemyActivation(attack.Enemy, attack.Player, Attacking: true) });
         Assert.True(AbilityInitiationPrimitives.Test(condition, scope));
         World.MoveToTop(source, world.AreaOf(DeckType.RemovedArea));
         Assert.False(AbilityInitiationPrimitives.Test(condition, scope));
@@ -80,14 +80,14 @@ public sealed class WreckerAttackConditionTests
             """));
         var hero = world.Seats[0].IdentityCard;
         if (attackingGroup >= 0)
-            world.Attack = new EnemyAttack(groups[attackingGroup].Villain.ObjectId, 0, hero.ObjectId,
-                Defender: defended ? hero.ObjectId : -1);
+            world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(groups[attackingGroup].Villain.ObjectId, 0, hero.ObjectId,
+                Defender: defended ? hero.ObjectId : -1), Activation = new EnemyActivation(groups[attackingGroup].Villain.ObjectId, 0, Attacking: true) });
         var before = (world.Digest().Canonical(), world.Random.Generator.WordsConsumed, world.Attack);
 
         Assert.Equal(expected, StateFields.Modified(world, groups[0].Villain, "attack", world.Facts, world.Players));
 
         Assert.Equal(before, (world.Digest().Canonical(), world.Random.Generator.WordsConsumed, world.Attack));
-        world.Attack = null;
+        world.Activity.Restore(world.Activity.State with { Attack = null });
         Assert.Equal(2, StateFields.Modified(world, groups[0].Villain, "attack", world.Facts, world.Players));
     }
 }

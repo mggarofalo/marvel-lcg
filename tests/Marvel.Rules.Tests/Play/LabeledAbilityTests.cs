@@ -43,14 +43,14 @@ public sealed class LabeledAbilityTests
         var source = world.CreateCard(
             "event", world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         var enemy = world.CreateCard("villain", world.AreaOf(DeckType.VillainArea));
-        world.Attack = new EnemyAttack(enemy.ObjectId, 0, identity.ObjectId);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(enemy.ObjectId, 0, identity.ObjectId), Activation = new EnemyActivation(enemy.ObjectId, 0, Attacking: true) });
 
         var performer = LabeledAbilities.Begin(
             world, facts, 0, source, [Attack.DefenseVerb], []);
         Attack.BeginDefenseAbility(world, 0, performer!);
 
         Assert.Same(identity, performer);
-        Assert.Equal(identity.ObjectId, world.Attack.Defender);
+        Assert.Equal(identity.ObjectId, world.Attack!.Defender);
         Assert.Equal(identity.ObjectId, world.Attack.Target);
     }
 

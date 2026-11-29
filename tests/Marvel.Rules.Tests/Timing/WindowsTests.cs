@@ -29,7 +29,7 @@ public sealed class ResolutionTests
         {
             var window = world.Windows.Open(new Occurrence(1, "WhenAttacked"), kind);
             Assert.Equal(2, window.Asking);
-            world.Windows.Close();
+            world.Windows.Close(window.Occurrence);
         }
     }
 
@@ -165,11 +165,43 @@ public sealed class ResolutionTests
         // interrupt, so the remaining players are not asked.
         var world = Board(players: 4);
         var resolution = world.Windows;
-        resolution.Open(new Occurrence(1, "WhenAttacked"), WindowKind.Interrupt);
+        var cancelled = new Occurrence(1, "WhenAttacked");
+        resolution.Open(cancelled, WindowKind.Interrupt);
 
-        resolution.Close();
+        Assert.True(resolution.Close(cancelled));
 
         Assert.False(resolution.IsResolving);
+    }
+
+    [Rule("rr:interrupt.4")]
+    [Fact]
+    public void ClosingAnOccurrenceWithNoWindowLeavesAnotherOccurrencesWindowOpen()
+    {
+        // The occurrence that is no longer imminent owns only its own window.
+        var world = Board(players: 2);
+        var outer = new Occurrence(1, "WhenAttacked");
+        world.Windows.Open(outer, WindowKind.Interrupt);
+
+        Assert.False(world.Windows.Close(new Occurrence(2, "WhenAttacked")));
+
+        Assert.Same(outer, world.Windows.Current!.Value.Occurrence);
+    }
+
+    [Rule("rr:initiating-abilities.3")]
+    [Fact]
+    public void AnOccurrencesWindowCannotCloseBeneathANestedWindow()
+    {
+        // The nested sequence "does not stop from completing", so the outer
+        // occurrence's window is not taken out from under it.
+        var world = Board(players: 2);
+        var outer = new Occurrence(1, "WhenAttacked");
+        var inner = new Occurrence(2, "WhenAttacked");
+        world.Windows.Open(outer, WindowKind.Interrupt);
+        world.Windows.Open(inner, WindowKind.Interrupt);
+
+        Assert.Throws<InvalidOperationException>(() => world.Windows.Close(outer));
+
+        Assert.Equal(2, world.Windows.Depth);
     }
 
     [Fact]

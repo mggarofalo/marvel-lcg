@@ -79,12 +79,12 @@ public sealed class DefenseAbilityTests
         // and forging it is rejected before its exhaust cost changes the board.
         var (world, _, first, _, villain) = Board();
         var source = DefenseCard(world, 1);
-        world.Attack = world.Attack! with
+        world.Activity.Restore(world.Activity.State with { Attack = world.Attack! with
         {
             Defender = first.ObjectId,
             Target = first.ObjectId,
             Player = 0,
-        };
+        } });
         var runner = new AbilityRunner(AbilityCatalog.Parse(
             """
             { "cards": [ { "card": "01081", "abilities": [ {
@@ -149,12 +149,12 @@ public sealed class DefenseAbilityTests
             "01076", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(1), cardOwner: 1));
         var source = DefenseCard(world, 1);
         world.CreateCard("01087", world.Seats[1].Deck);
-        world.Attack = world.Attack! with
+        world.Activity.Restore(world.Activity.State with { Attack = world.Attack! with
         {
             Defender = ally.ObjectId,
             Target = ally.ObjectId,
             Player = 1,
-        };
+        }, Activation = world.Activation! with { Player = 1 } });
         var occurrence = AttackWindow(world, villain);
 
         var pending = Assert.Single(
@@ -174,7 +174,7 @@ public sealed class DefenseAbilityTests
         var (world, runner, _, _, _) = Board();
         var source = DefenseCard(world, 0);
         world.CreateCard("01087", world.Seats[0].Deck);
-        world.Attack = null;
+        world.Activity.Restore(world.Activity.State with { Attack = null });
         var occurrence = new Occurrence(1, ["WhenBoostCardGiven"], Player: 0);
 
         var pending = Assert.Single(
@@ -196,8 +196,8 @@ public sealed class DefenseAbilityTests
         }
 
         var villain = world.CreateCard("01094", world.AreaOf(DeckType.VillainArea));
-        world.Attack = new EnemyAttack(
-            villain.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(
+            villain.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId), Activation = new EnemyActivation(villain.ObjectId, 0, Attacking: true) });
         var runner = new AbilityRunner(AbilityCatalog.Parse(
             """
             { "cards": [

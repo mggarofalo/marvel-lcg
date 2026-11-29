@@ -217,8 +217,8 @@ public sealed class CoreCombatResponseTests
         var occurrence = Occurrence.ForAttack(
             1, [Steps.AttackEnds], world, Cards, enemy.ObjectId, hero.ObjectId, 0);
 
-        world.FinishedAttack = new EnemyAttack(
-            enemy.ObjectId, 0, hero.ObjectId, Defender: hero.ObjectId, BasicDefense: false);
+        world.Activity.Restore(world.Activity.State with { FinishedAttack = new EnemyAttack(
+            enemy.ObjectId, 0, hero.ObjectId, Defender: hero.ObjectId, BasicDefense: false) });
         var pending = Assert.Single(runner.Waiting(world, occurrence, WindowKind.Response));
         runner.ResolveWindow(world, occurrence, pending, new Decision(pending.Card, [], []));
 
@@ -240,9 +240,9 @@ public sealed class CoreCombatResponseTests
         var enemy = world.TheCardIn(DeckType.VillainArea)!;
         var runner = AuthoredCards.Runner();
         world.Abilities = runner;
-        world.Attack = new EnemyAttack(
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(
             enemy.ObjectId, 0, hero.ObjectId, Defender: hero.ObjectId,
-            BasicDefense: true, Damaged: true, CalculatedDamage: 3);
+            BasicDefense: true, Damaged: true, CalculatedDamage: 3), Activation = new EnemyActivation(enemy.ObjectId, 0, Attacking: true) });
         world.Agenda.Add(new PhaseStep(new AttackCompletionOperation(), Round: 1, Number: 2, Subject: enemy.ObjectId, Seat: 0));
 
         Prompt prompt = Assert.IsType<Prompt>(
@@ -272,9 +272,9 @@ public sealed class CoreCombatResponseTests
         var counterPunch = world.CreateCard("01077", world.Seats[0].Hand);
         var runner = AuthoredCards.Runner();
         world.Abilities = runner;
-        world.FinishedAttack = new EnemyAttack(
+        world.Activity.Restore(world.Activity.State with { FinishedAttack = new EnemyAttack(
             enemy.ObjectId, 0, hero.ObjectId,
-            Defender: hero.ObjectId, BasicDefense: true);
+            Defender: hero.ObjectId, BasicDefense: true) });
         var occurrence = Occurrence.ForAttack(
             1, [Steps.AttackEnds], world, Cards,
             enemy.ObjectId, hero.ObjectId, 0);

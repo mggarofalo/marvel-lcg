@@ -87,8 +87,8 @@ public sealed class WreckingEnergyProjectilesTests : CoreCardTestBase
 
     private static void SetAttack(World world, EnemyAttack attack, Card ally, string mode)
     {
-        if (mode == "finished") world.FinishedAttack = attack;
-        else world.Attack = attack;
+        if (mode == "finished") world.Activity.Restore(world.Activity.State with { FinishedAttack = attack });
+        else world.Activity.Restore(world.Activity.State with { Attack = attack, Activation = new EnemyActivation(attack.Enemy, attack.Player, Attacking: true, Id: 1) });
         if (mode == "departed")
             World.MoveToTop(ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
     }

@@ -36,10 +36,18 @@ public sealed class DoctorStrangeFoiledTests
             world.Agenda.Add(new PhaseStep(new EnemyAttackOperation(), 1, 2, Subject: villain.ObjectId, Seat: 0));
             var attack = FindFaceup(world, events);
             Assert.DoesNotContain(attack.Affordances, a => a.AnchorId == source.ObjectId);
-            // Synthetic suspension proves occurrence ownership; it is not a complete nested activation.
             world.Agenda.Now(new PhaseStep(new EnemySchemeOperation(), 1, 2, Subject: villain.ObjectId, Seat: 0));
         }
         else world.Agenda.Add(new PhaseStep(new EnemySchemeOperation(), 1, 2, Subject: villain.ObjectId, Seat: 0));
+        if (nested)
+        {
+            // rr:activation.8: an activation initiated during another "resolves
+            // after the current activation has finished resolving", so a scheme
+            // begun inside the live attack is refused rather than nested.
+            Assert.Contains("rr:activation.8", Assert.Throws<RulesNotImplementedException>(
+                () => FindFaceup(world, events, source.ObjectId)).Message, StringComparison.Ordinal);
+            return;
+        }
         var prompt = FindFaceup(world, events, source.ObjectId);
         Assert.False(world.Activation!.Attacking);
         var occurrence = world.Agenda.Occurrence!;
@@ -47,13 +55,6 @@ public sealed class DoctorStrangeFoiledTests
         Sequence.Answer(world, world.Facts, runner, prompt,
             Decision.Take(Assert.Single(prompt.Affordances, a => a.AnchorId == source.ObjectId).Id), events);
         Assert.Equal(0, occurrence.BoostIcons!.Remaining);
-        if (nested)
-        {
-            Assert.Equal(second.ObjectId, physical);
-            Assert.NotNull(world.Attack);
-            Assert.Equal(DeckType.DiscardPile, source.Area.Type);
-            return;
-        }
         for (int i = 0; i < 30; i++)
         {
             var remaining = Sequence.Work(world, world.Facts, runner, events);
@@ -66,14 +67,10 @@ public sealed class DoctorStrangeFoiledTests
         Assert.False(world.Agenda.IsBusy);
         Assert.Null(world.Activation);
         Assert.Equal(DeckType.EngagedEnemiesArea, first.Area.Type);
-        if (!nested)
-        {
-            Assert.Equal(first.ObjectId, physical);
-            Assert.Equal(DeckType.EngagedEnemiesArea, first.Area.Type);
-            Assert.Equal(new long[] { 0, 2 }, events.OfType<BoostResolved>().Select(e => e.Icons));
-            Assert.Equal(3, world.TheCardIn(DeckType.MainSchemesArea)!.Tokens["k_threat"]);
-            Assert.Equal(DeckType.EncounterDiscardPile, second.Area.Type);
-        }
+        Assert.Equal(first.ObjectId, physical);
+        Assert.Equal(new long[] { 0, 2 }, events.OfType<BoostResolved>().Select(e => e.Icons));
+        Assert.Equal(3, world.TheCardIn(DeckType.MainSchemesArea)!.Tokens["k_threat"]);
+        Assert.Equal(DeckType.EncounterDiscardPile, second.Area.Type);
     }
 
     [Fact]

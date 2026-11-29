@@ -44,7 +44,7 @@ public sealed class WreckingAttackConstantProjectionTests
         var scope = new AbilityAdmission.AbilityAdmissionScope(
             original.Context.WithChosen(current) with { Program = program }, []);
         if (activeAttack)
-            world.Attack = new EnemyAttack(current.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId);
+            world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(current.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId), Activation = new EnemyActivation(current.ObjectId, 0, Attacking: true) });
         var before = (world.Digest().Canonical(), world.Random.Generator.WordsConsumed, world.Attack);
         var state = AbilityPowerHealthTrace.ApplyPowerDamage(AbilityPowerStateFactory.Initial(scope),
             [current], 100, world.Seats[0].IdentityCard, scope);

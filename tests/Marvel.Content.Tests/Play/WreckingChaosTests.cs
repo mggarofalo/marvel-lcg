@@ -57,8 +57,8 @@ public sealed class WreckingChaosTests
         var upgrades = present ? Upgrades(world, player) : Array.Empty<Card>();
         var foreign = Upgrades(world, 1 - player);
         var identity = world.Seats[player].IdentityCard;
-        world.Attack = new EnemyAttack(groups[0].Villain.ObjectId, player, identity.ObjectId,
-            Defender: defended ? identity.ObjectId : -1);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(groups[0].Villain.ObjectId, player, identity.ObjectId,
+            Defender: defended ? identity.ObjectId : -1), Activation = new EnemyActivation(groups[0].Villain.ObjectId, player, Attacking: true) });
         var runner = AuthoredCards.Runner();
         world.Abilities = runner;
         runner.ExecuteBoost(world, source, player);

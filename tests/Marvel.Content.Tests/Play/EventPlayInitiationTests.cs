@@ -98,8 +98,7 @@ public sealed class EventPlayInitiationTests
         int held = world.Seats[0].Hand.Cards.Count;
         var hero = world.Seats[0].IdentityCard;
         var villain = world.TheCardIn(DeckType.VillainArea)!;
-        world.Activation = new(villain.ObjectId, 0, Attacking: true);
-        world.Attack = new(villain.ObjectId, 0, hero.ObjectId, CalculatedDamage: 1);
+        world.Activity.Restore(world.Activity.State with { Activation = new(villain.ObjectId, 0, Attacking: true), Attack = new(villain.ObjectId, 0, hero.ObjectId, CalculatedDamage: 1) });
         world.Agenda.Add(new PhaseStep(new AttackStageOperation(AttackStageKind.DealAttackDamage),
             Round: 1, Number: 5, Subject: villain.ObjectId, Seat: 0));
         var events = new List<GameEvent>();

@@ -48,7 +48,7 @@ public sealed class CorePaymentChoiceDescriptionTests
         Assert.Equal(before, world.Digest().Fingerprint());
 
         Card villain = world.CreateCard("01094", world.AreaOf(DeckType.VillainArea));
-        world.Attack = new EnemyAttack(villain.ObjectId, 0, seat.IdentityCard.ObjectId);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(villain.ObjectId, 0, seat.IdentityCard.ObjectId), Activation = new EnemyActivation(villain.ObjectId, 0, Attacking: true) });
         Prompt nested = Assert.IsType<Prompt>(Sequence.Work(world, Cards, runner, []));
         Assert.Contains("Ability choice", nested.Description);
         Assert.DoesNotContain("ChooseOption", nested.Description);

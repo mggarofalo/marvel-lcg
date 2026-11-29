@@ -95,7 +95,7 @@ internal static class AttackCompletion
             AttackDealtDamageTiming.Publish(attack, occurrence);
         }
         if (world.Activation is { } activation)
-            world.Activation = activation with { CompletedAttack = completed };
+            world.Activity.ReviseActivation(activation with { CompletedAttack = completed });
 
         world.Effects.Expire(TimingPoints.EndOfAttack, events);
 
@@ -104,15 +104,11 @@ internal static class AttackCompletion
         // no longer an activating enemy for a card to name.
         world.Effects.Expire(TimingPoints.EndOfActivation, events);
         DelayedEffects.Occur(world, Steps.AttackEnds, -1, events, world.Activation?.Id);
-        world.FinishedActivation = world.Activation;
-        world.Activation = null;
 
         // Kept for the window that follows this step. `.step.6.a`'s abilities
         // are the ones that ask what the attack did, and they run after the
-        // attack is over -- so clearing `Attack` without keeping the facts
-        // would leave them nothing to read.
-        world.FinishedAttack = world.Attack;
-        world.Attack = null;
+        // attack is over -- so ending the attack keeps its facts as finished.
+        world.Activity.FinishAttack();
 
         // rr:attack-enemy-activation.step.6: "The attack ends." Completion
         // and its defender are established facts, even when no field changed.
@@ -250,23 +246,22 @@ internal static class AttackCompletion
             var fallbackDefender = world.Cards[fallbackId];
             if (DeckTypes.IsInPlay(fallbackDefender.Area.Type))
             {
-                world.Attack = attack with
+                world.Activity.ReviseAttack(attack with
                 {
                     Defender = fallbackId,
                     Target = fallbackId,
                     Player = fallbackDefender.Area.PlayArea.Player,
                     BasicDefense = false,
-                };
+                });
                 return;
             }
         }
 
-        var retargeted = attack with
+        world.Activity.ReviseAttack(attack with
         {
             Defender = -1,
             Target = world.Seats[attack.Player].IdentityCard.ObjectId,
             BasicDefense = false,
-        };
-        world.Attack = retargeted;
+        });
     }
 }

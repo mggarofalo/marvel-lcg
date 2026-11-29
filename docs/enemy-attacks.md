@@ -42,7 +42,22 @@ amount that step 4 fixed.
 
 `World.Attack` persists the active enemy, attacked player, target, defender,
 and calculated damage across prompts. Only one attack is active because an
-activation initiated during another activation is queued to run afterwards.
+activation initiated during another activation is queued to run afterwards
+(`rr:activation.8`).
+
+`World.Activity` (`EnemyActivationLifecycle`) is the one owner of the live and
+finished activation and attack. Its transitions are named for the step that
+makes them: an attack is prepared for its initiation window, revised while its
+steps resolve, and finished at step 6; a scheme begins and finishes; an
+activation completes. Every resulting state is validated: an attack always
+belongs to an attack activation of the same enemy against the same player, and
+a basic defense always has a defender. Revising the attack's target player moves
+its activation's player with it. Extra targets added during the initiation
+window (Whirlwind) are part of the prepared attack and end with it. Preparing an
+attack or beginning a scheme while a different activation is live raises
+`RulesNotImplementedException`, since `rr:activation.8` makes it wait.
+`EnemyActivationLifecycle.Restore` writes a whole validated state, for boards
+built directly as fixtures.
 
 ## Defense
 

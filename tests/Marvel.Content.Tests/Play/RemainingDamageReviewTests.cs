@@ -117,8 +117,7 @@ public sealed class RemainingDamageReviewTests : CoreCardTestBase
         var upgrade = Upgrade(world);
         var runner = Runner();
         world.Abilities = runner;
-        world.Activation = new(source.ObjectId, 0, true);
-        world.Attack = new(source.ObjectId, 0, hero.ObjectId, CalculatedDamage: 1);
+        world.Activity.Restore(world.Activity.State with { Activation = new(source.ObjectId, 0, true), Attack = new(source.ObjectId, 0, hero.ObjectId, CalculatedDamage: 1) });
         world.Agenda.Add(new PhaseStep(new AttackStageOperation(AttackStageKind.DealAttackDamage), 1, 5));
         world.Agenda.Add(new PhaseStep(new AttackCompletionOperation(), 1, 6, Subject: source.ObjectId, Seat: 0));
         var events = new List<GameEvent>();

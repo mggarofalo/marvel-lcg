@@ -106,8 +106,8 @@ public sealed class RonanTwoFaceIndependentReviewTests
     public void OpposeSchemeBoostCannotBorrowASuspendedOuterAttack(bool nested)
     {
         // A synthetic observer pauses the next boost after actual 90005 resolves.
-        // The actual 90005 row is unchanged. Synthetic nesting isolates activation scope;
-        // printed activation requests ordinarily queue after their parent activation.
+        // The actual 90005 row is unchanged. A scheme begun inside the outer
+        // attack is refused, so it has no attack to borrow.
         var data = JsonNode.Parse(AuthoredCards.Text)!;
         var rows = data["cards"]!.AsArray();
         rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == "01092"));
@@ -138,6 +138,15 @@ public sealed class RonanTwoFaceIndependentReviewTests
             host: f.Villain.ObjectId));
         f.World.Agenda.Now(new PhaseStep(new EnemySchemeOperation(), 1, 2,
             Subject: f.Villain.ObjectId, Seat: 1));
+        if (nested)
+        {
+            // rr:activation.8: an activation initiated during another "resolves
+            // after the current activation has finished resolving", so a scheme
+            // begun inside the live attack is refused rather than nested.
+            Assert.Contains("rr:activation.8", Assert.Throws<RulesNotImplementedException>(
+                () => Sequence.Work(f.World, f.World.Facts, runner, f.Events)).Message, StringComparison.Ordinal);
+            return;
+        }
         var response = Sequence.Work(f.World, f.World.Facts, runner, f.Events)!;
         for (int i = 0; i < 5 && !f.Events.OfType<BoostResolved>().Any(item => item.Card == oppose.ObjectId); i++)
         {
@@ -147,7 +156,7 @@ public sealed class RonanTwoFaceIndependentReviewTests
         Assert.NotNull(response);
         Assert.Contains(response.Affordances, option => option.AnchorId == observer.ObjectId);
         Assert.False(f.World.Activation!.Attacking);
-        Assert.Equal(nested, f.World.Attack is not null);
+        Assert.Null(f.World.Attack);
         var boost = Assert.Single(f.Events.OfType<BoostResolved>(), item => item.Card == oppose.ObjectId);
         Assert.False(boost.Attacking);
         Assert.Equal(2, boost.Icons);

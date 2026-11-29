@@ -56,7 +56,7 @@ public sealed class WindowIntentTests : ChoosingCardsTestBase
         var runner = Synthetic("ForcedResponse", "", """
             {"chooseCard":{"from":{"query":"enemies"},"effect":{"giveStatus":{"card":"chosen","status":"stunned"}}}}
             """);
-        world.Windows.Close();
+        Assert.True(world.Windows.Close(occurrence));
         world.Abilities = runner;
         var events = new List<GameEvent>();
         Assert.Null(Offering.Work(world, runner, occurrence, WindowKind.Response, events));

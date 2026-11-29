@@ -21,7 +21,7 @@ public sealed class WreckingAttackRoutingTests
         var events = new List<GameEvent>();
         if (activationContinues)
         {
-            world.Activation = new EnemyActivation(owner.Villain.ObjectId, 0, true);
+            world.Activity.Restore(world.Activity.State with { Activation = new EnemyActivation(owner.Villain.ObjectId, 0, true) });
             World.MoveToTop(boost, world.AreaOf(DeckType.BoostCardsDeck,
                 owner.Villain.Area.PlayArea, host: owner.Villain.ObjectId));
             Attack.FlipBoostCards(world, world.Facts, world.AttackAbilities, events);

@@ -175,7 +175,7 @@ public sealed class TargetAcquiredBoostAbilityTests : CoreCardTestBase
             World.MoveToTop(boost, world.AreaOf(DeckType.EncounterDiscardPile));
             World.MoveToTop(boost, world.AreaOf(DeckType.BoostingArea));
         }
-        else world.Activation = world.Activation! with { Id = world.Activation.Id + 1 };
+        else world.Activity.Restore(world.Activity.State with { Activation = world.Activation! with { Id = world.Activation.Id + 1 } });
         Assert.False(receipt.CanCancel(world));
         Assert.Throws<InvalidOperationException>(() => receipt.Cancel(world));
         Assert.Empty(runner.Waiting(world, occurrence, WindowKind.Response));

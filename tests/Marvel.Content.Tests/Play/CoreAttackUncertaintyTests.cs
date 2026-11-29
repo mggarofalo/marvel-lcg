@@ -22,8 +22,7 @@ public sealed class CoreAttackUncertaintyTests
         var (_, world) = Playing(_ => { }, hero: true);
         Card minion = world.CreateCard(AuthoredCards.Shocker,
             world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
-        world.Attack = new EnemyAttack(minion.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId);
-        world.Activation = new EnemyActivation(minion.ObjectId, 0, true, Id: 1);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(minion.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId), Activation = new EnemyActivation(minion.ObjectId, 0, true, Id: 1) });
         if (supplied) Attack.GiveAdditionalBoostCard(world, minion, "test", []);
         string before = world.Digest().Canonical();
         Prompt prompt = Attack.DeclareDefender(world, world.Facts, new NoCardAbilities())!;
@@ -45,8 +44,7 @@ public sealed class CoreAttackUncertaintyTests
         Card minion = world.CreateCard(AuthoredCards.Shocker,
             world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
         world.CreateCard("01180", world.AreaOf(DeckType.BoostingArea));
-        world.Attack = new EnemyAttack(minion.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId);
-        world.Activation = new EnemyActivation(minion.ObjectId, 0, true, Id: 1);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(minion.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId), Activation = new EnemyActivation(minion.ObjectId, 0, true, Id: 1) });
         Prompt prompt = Attack.DeclareDefender(world, world.Facts, new NoCardAbilities())!;
         Assert.All(prompt.Affordances, option => Assert.Contains("Boosts", option.Description));
     }

@@ -26,12 +26,12 @@ public sealed class HydraFlameSoldierTests : CoreCardTestBase
         var attack = new EnemyAttack(source.ObjectId, 0, hero.ObjectId, defended ? hero.ObjectId : -1);
         if (boost)
         {
-            world.Attack = attack;
+            world.Activity.Restore(world.Activity.State with { Attack = attack, Activation = new EnemyActivation(attack.Enemy, attack.Player, Attacking: true) });
             runner.ExecuteBoost(world, source, 0);
         }
         else
         {
-            world.FinishedAttack = attack;
+            world.Activity.Restore(world.Activity.State with { FinishedAttack = attack });
             var occurrence = new Occurrence(1, [Steps.AttackEnds], Subject: source.ObjectId, Actor: source.ObjectId, Target: hero.ObjectId, Player:0, ActorFacts: new OccurrenceCard(source.ObjectId, CardKind.Minion, -1, -1));
             var responses = runner.Waiting(world, occurrence, WindowKind.Response);
             if (responses.Count > 0)

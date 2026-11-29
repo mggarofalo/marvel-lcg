@@ -241,11 +241,11 @@ public sealed class EnemyAttackDefenderTests
             "ally", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
         world.CreateCard("filler", world.Seats[0].Deck);
         Begin(world, villain, ally);
-        world.Attack = world.Attack! with
+        world.Activity.Restore(world.Activity.State with { Attack = world.Attack! with
         {
             Defender = ally.ObjectId,
             CalculatedDamage = damage,
-        };
+        } });
         world.Agenda.Add(new PhaseStep(new AttackStageOperation(AttackStageKind.DealAttackDamage), Round: 1, Number: 5, Subject: villain.ObjectId, Seat: 0));
         var occurrence = world.Agenda.Begin(world, facts);
         world.Agenda.Advance(occurrence);
@@ -274,11 +274,11 @@ public sealed class EnemyAttackDefenderTests
         var (world, facts, villain) = Board(players: 2);
         var first = world.Seats[0].IdentityCard;
         Begin(world, villain, first);
-        world.Attack = world.Attack! with
+        world.Activity.Restore(world.Activity.State with { Attack = world.Attack! with
         {
             CalculatedDamage = 0,
             AdditionalPlayers = [1],
-        };
+        } });
         world.Agenda.Add(new PhaseStep(new AttackStageOperation(AttackStageKind.DealAttackDamage), Round: 1, Number: 5, Subject: villain.ObjectId, Seat: 0));
         var occurrence = world.Agenda.Begin(world, facts);
         world.Agenda.Advance(occurrence);
@@ -287,11 +287,11 @@ public sealed class EnemyAttackDefenderTests
         Attack.NextTarget(world, 1);
         var ally = world.CreateCard(
             "ally", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(1), cardOwner: 1));
-        world.Attack = world.Attack! with
+        world.Activity.Restore(world.Activity.State with { Attack = world.Attack! with
         {
             Defender = ally.ObjectId,
             Target = ally.ObjectId,
-        };
+        } });
         World.MoveToTop(
             ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(1), cardOwner: 1));
         Attack.RefreshDefender(world, facts);
@@ -359,8 +359,7 @@ public sealed class EnemyAttackDefenderTests
 
     private static void Begin(World world, Card villain, Card target)
     {
-        world.Attack = new EnemyAttack(villain.ObjectId, 0, target.ObjectId);
-        world.Activation = new EnemyActivation(villain.ObjectId, 0, Attacking: true);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(villain.ObjectId, 0, target.ObjectId), Activation = new EnemyActivation(villain.ObjectId, 0, Attacking: true) });
     }
 
     private static PhaseStep AttackStep(Card villain, Card? target = null) => new PhaseStep(new EnemyAttackOperation(Character: target?.ObjectId ?? -1), Round: 1, Number: 2, Index: 0, Subject: villain.ObjectId, Seat: 0);

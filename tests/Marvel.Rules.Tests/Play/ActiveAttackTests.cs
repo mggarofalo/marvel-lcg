@@ -15,8 +15,8 @@ public sealed class ActiveAttackTests : AttackTestBase
     public void TerminalGamesHaveNoActiveAttackEvenWithRetainedCombatState(Outcome result)
     {
         var world = Board(Printed(atk: 3, boost: 0));
-        world.Attack = new EnemyAttack(world.TheCardIn(DeckType.VillainArea)!.ObjectId,
-            0, world.Seats[0].IdentityCard.ObjectId);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(world.TheCardIn(DeckType.VillainArea)!.ObjectId,
+            0, world.Seats[0].IdentityCard.ObjectId), Activation = new EnemyActivation(world.TheCardIn(DeckType.VillainArea)!.ObjectId, 0, Attacking: true) });
         Assert.NotNull(ActiveAttack.From(world));
         world.Finish(result);
         Assert.Null(ActiveAttack.From(world));
@@ -66,14 +66,14 @@ public sealed class ActiveAttackTests : AttackTestBase
         world.Agenda.Abandon();
         int hero = world.Seats[0].IdentityCard.ObjectId;
         int villain = world.TheCardIn(DeckType.VillainArea)!.ObjectId;
-        world.Attack = new EnemyAttack(villain, 0, hero);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(villain, 0, hero), Activation = new EnemyActivation(villain, 0, Attacking: true) });
         world.Agenda.Add(new PhaseStep(new AttackCompletionOperation(), Round: 1, Number: 6));
         world.Agenda.Begin(world, world.Facts);
         world.Agenda.Advance();
         Attack.End(world, []);
         world.Agenda.Advance();
         world.Agenda.Now(new PhaseStep(new AbilityContinuationAgendaOperation(AbilityContinuationStage.Choose), 1, 7));
-        Assert.Equal(new ActiveAttack(villain, hero), ActiveAttack.From(world));
+        Assert.Equal(new ActiveAttack(villain, hero) { Identity = new(-1, true) }, ActiveAttack.From(world));
         world.Agenda.Abandon();
         Assert.NotNull(world.FinishedAttack);
         Assert.Null(ActiveAttack.From(world));
@@ -86,7 +86,7 @@ public sealed class ActiveAttackTests : AttackTestBase
         var world = Board(Printed(atk: 3, boost: 0));
         int hero = world.Seats[0].IdentityCard.ObjectId;
         int villain = world.TheCardIn(DeckType.VillainArea)!.ObjectId;
-        world.Attack = new EnemyAttack(villain, 0, hero);
+        world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(villain, 0, hero), Activation = new EnemyActivation(villain, 0, Attacking: true) });
         world.CharacterAttack = new CharacterAttack(hero, villain, 0);
         var step = new PhaseStep(new CharacterAttackOperation(Attack: world.CharacterAttack), Round: 1, Number: 3);
         world.Agenda.Now(step);
@@ -96,8 +96,8 @@ public sealed class ActiveAttackTests : AttackTestBase
         world.Agenda.Advance();
         Assert.Equal(new ActiveAttack(hero, villain) { Identity = new(Moment.Id(step.Round, step.Number, step.Index), false) }, ActiveAttack.From(world));
         world.Agenda.Advance();
-        Assert.Equal(new ActiveAttack(villain, hero), ActiveAttack.From(world));
-        world.Attack = null;
+        Assert.Equal(new ActiveAttack(villain, hero) { Identity = new(-1, true) }, ActiveAttack.From(world));
+        world.Activity.Restore(world.Activity.State with { Attack = null });
         world.Agenda.Abandon();
         Assert.Null(ActiveAttack.From(world));
         Assert.NotNull(world.CharacterAttack);
@@ -113,8 +113,7 @@ public sealed class ActiveAttackTests : AttackTestBase
         world.Agenda.Abandon();
         var hero = world.Seats[0].IdentityCard;
         var villain = world.TheCardIn(DeckType.VillainArea)!;
-        world.Attack = null;
-        world.FinishedAttack = new EnemyAttack(villain.ObjectId, 0, hero.ObjectId);
+        world.Activity.Restore(world.Activity.State with { Attack = null, FinishedAttack = new EnemyAttack(villain.ObjectId, 0, hero.ObjectId) });
         var origin = Occurrence.ForAttack(
             123, [Steps.AttackEnds], world, facts, villain.ObjectId, hero.ObjectId, 0);
 

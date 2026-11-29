@@ -219,6 +219,7 @@ public sealed class AttackAHeroReducedToZeroTests : AttackTestBase
         var world = Board(facts);
         var villain = world.TheCardIn(DeckType.VillainArea)!;
         int deck = world.AreaOf(DeckType.EncounterDeck).Cards.Count;
+        world.Agenda.Abandon();
         Attack.Initiate(world, facts, new PhaseStep(new EnemyAttackOperation(), Round: 1, Number: 2, Subject: villain.ObjectId, Seat: 0), []);
         World.MoveToTop(villain, world.AreaOf(DeckType.RemovedArea));
         Finish(world, facts);
@@ -270,6 +271,8 @@ public sealed class AttackAHeroReducedToZeroTests : AttackTestBase
         var facts = Printed(atk: 2, boost: 1);
         var world = Board(facts, players: 2);
         var abilities = new CompletionRecorder();
+        // The initiation window prepares the attack before offering interrupts.
+        Attack.Prepare(world, facts, world.Agenda.Current!.Value);
         Attack.AlsoResolveAgainstEachOtherHero(world);
         Assert.Equal(2, world.Agenda.Count); // one attack root and its sentinel
         var events = new List<GameEvent>();
@@ -298,6 +301,8 @@ public sealed class AttackAHeroReducedToZeroTests : AttackTestBase
         var facts = Printed(atk: 2, boost: 1, def: 1);
         var world = Board(facts, players: 3);
         var abilities = new CompletionRecorder();
+        // The initiation window prepares the attack before offering interrupts.
+        Attack.Prepare(world, facts, world.Agenda.Current!.Value);
         Attack.AlsoResolveAgainstEachOtherHero(world);
         var events = new List<GameEvent>();
         var asked = Sequence.Work(world, facts, abilities, events);

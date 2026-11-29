@@ -23,8 +23,7 @@ public sealed class BoostDamageRequestAdmissionTests
         var target = world.Seats[0].IdentityCard;
         var active = new EnemyActivation(target.ObjectId, 0, true, Id: 43);
         var finished = new EnemyActivation(target.ObjectId, 0, true, Id: 42);
-        world.Activation = active;
-        world.FinishedActivation = finished;
+        world.Activity.Restore(world.Activity.State with { Activation = active, FinishedActivation = finished });
         Statuses.Give(world, target, Statuses.Tough);
         var digest = world.Digest().Canonical();
         var rng = world.Random.Generator.GetState();
@@ -73,7 +72,7 @@ public sealed class BoostDamageRequestAdmissionTests
         InPlay(world, "01092");
         var target = world.Seats[0].IdentityCard;
         var active = new EnemyActivation(target.ObjectId, 0, true, Id: 42);
-        world.Activation = active;
+        world.Activity.Restore(world.Activity.State with { Activation = active });
         var events = new List<GameEvent>();
         var result = DamagePlacement.Resolve(world, world.Facts,
             new DamageRequest(target, target, 1, "synthetic", "Damage") { ActivationId = 42 }, events);
@@ -84,8 +83,7 @@ public sealed class BoostDamageRequestAdmissionTests
             Decision.Take(choice.Affordances[0].Id), events);
         // Synthetic hostile lifecycle change after admission: a pending raw id
         // must not write to a completed receipt after its replacement resumes.
-        world.Activation = null;
-        world.FinishedActivation = active;
+        world.Activity.Restore(world.Activity.State with { Activation = null, FinishedActivation = active });
         var digest = world.Digest().Canonical();
         var error = Assert.Throws<InvalidOperationException>(() =>
             Sequence.Work(world, world.Facts, runner, events));

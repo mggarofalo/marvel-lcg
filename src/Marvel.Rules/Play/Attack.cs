@@ -64,35 +64,22 @@ public static class Attack
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(facts);
 
-        if (world.Attack is not null)
-        {
-            return;
-        }
-
-        var target = step.Require<EnemyAttackOperation>().Character >= 0
-            ? world.Cards[step.Require<EnemyAttackOperation>().Character]
+        var operation = step.Require<EnemyAttackOperation>();
+        var target = operation.Character >= 0
+            ? world.Cards[operation.Character]
             : world.Seats[step.Seat].IdentityCard;
-        world.Attack = new EnemyAttack(step.Subject, step.Seat, target.ObjectId,
-            Indirect: IndirectEnemyAttacks.Deal(world, world.Cards[step.Subject]));
-        world.Activation = new EnemyActivation(
-            step.Subject, step.Seat, Attacking: true, Id: step.ActivationId)
-        { DealBoostCards = step.Require<EnemyAttackOperation>().DealBoostCards };
-        world.FinishedAttack = null;
+        world.Activity.PrepareAttack(
+            new EnemyActivation(step.Subject, step.Seat, Attacking: true, Id: step.ActivationId)
+                { DealBoostCards = operation.DealBoostCards },
+            new EnemyAttack(step.Subject, step.Seat, target.ObjectId,
+                Indirect: IndirectEnemyAttacks.Deal(world, world.Cards[step.Subject])));
     }
 
     /// <summary>Discard an imminent attack replaced by a higher-priority status card.</summary>
     public static void CancelPrepared(World world, int enemy)
     {
         ArgumentNullException.ThrowIfNull(world);
-        if (world.Attack is { Enemy: var attacker } && attacker == enemy)
-        {
-            world.Attack = null;
-        }
-        if (world.Activation is { Enemy: var activating, Attacking: true }
-            && activating == enemy)
-        {
-            world.Activation = null;
-        }
+        world.Activity.CancelPreparedAttack(enemy);
     }
 
     /// <summary>
@@ -110,12 +97,20 @@ public static class Attack
                 "additional attack targets were requested outside an attack initiation");
         }
 
-        world.PendingAdditionalAttackPlayers = Enumerable.Range(0, world.Players)
-            .Where(player => player != step.Value.Seat)
-            .Where(player => !world.Seats[player].Eliminated)
-            .Where(player => world.Facts.Kind(world.Seats[player].IdentityCard.FaceId)
-                == CardKind.Hero)
-            .ToList();
+        // The initiation window prepared this attack before offering its
+        // interrupts, so the extra targets belong to it and end with it.
+        var attack = world.Attack is { } prepared && prepared.Enemy == step.Value.Subject
+            ? prepared : throw new RulesNotImplementedException(
+                "additional attack targets were requested before the attack was prepared");
+        world.Activity.ReviseAttack(attack with
+        {
+            AdditionalPlayers = Enumerable.Range(0, world.Players)
+                .Where(player => player != step.Value.Seat)
+                .Where(player => !world.Seats[player].Eliminated)
+                .Where(player => world.Facts.Kind(world.Seats[player].IdentityCard.FaceId)
+                    == CardKind.Hero)
+                .ToList(),
+        });
     }
 
     /// <summary>Whether a player may begin resolving a defense-labeled ability.</summary>
@@ -200,7 +195,7 @@ public static class Attack
                 $"player {player} is not a remaining target of this attack");
         }
 
-        world.Attack = attack with
+        world.Activity.ReviseAttack(attack with
         {
             Player = player,
             Target = world.Seats[player].IdentityCard.ObjectId,
@@ -209,7 +204,7 @@ public static class Attack
             CalculatedDamage = null,
             DefensePlayersPassed = [],
             AdditionalPlayers = attack.RemainingPlayers.Where(seat => seat != player).ToList(),
-        };
+        });
     }
 
     /// <summary>
@@ -246,7 +241,7 @@ public static class Attack
     public static void PreventDamage(World world)
     {
         ArgumentNullException.ThrowIfNull(world);
-        world.Attack = Current(world) with { PreventAllDamage = true };
+        world.Activity.ReviseAttack(Current(world) with { PreventAllDamage = true });
     }
     /// <inheritdoc cref="AttackDamage.DealDamage"/>
     public static void DealDamage(World world, ICardFacts facts, List<GameEvent> events) => AttackDamage.DealDamage(world, facts, events);

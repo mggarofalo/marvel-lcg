@@ -39,9 +39,8 @@ public sealed class PowerGauntletsTests : CoreCardTestBase
             world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
                 Keywords.Overkill, Amount: 1, Affects: villain.ObjectId));
         if (tough) Statuses.Give(world, identity, Statuses.Tough);
-        world.Attack = new(villain.ObjectId, player, target.ObjectId,
-            allyDefender ? target.ObjectId : -1, CalculatedDamage: AttackAmount(damaged, overkill));
-        world.Activation = new(villain.ObjectId, player, Attacking: true);
+        world.Activity.Restore(world.Activity.State with { Attack = new(villain.ObjectId, player, target.ObjectId,
+            allyDefender ? target.ObjectId : -1, CalculatedDamage: AttackAmount(damaged, overkill)), Activation = new(villain.ObjectId, player, Attacking: true) });
         Attack.DealDamage(world, Cards, []);
         Attack.End(world, []);
         var occurrence = new Occurrence(1, [Steps.AttackEnds], Subject: villain.ObjectId,

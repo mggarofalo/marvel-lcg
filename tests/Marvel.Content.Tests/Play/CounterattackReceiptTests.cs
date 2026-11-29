@@ -103,7 +103,7 @@ public sealed class CounterattackReceiptTests
         // "After [character] ... takes any amount of damage" follows placement.
         // Synthetic boost-effect shape: the live activation does not make its direct damage attack damage.
         var f = new CounterattackReceiptFixture();
-        f.World.Attack = new(f.Enemy.ObjectId, 1, f.Hero.ObjectId);
+        f.World.Activity.Restore(f.World.Activity.State with { Attack = new(f.Enemy.ObjectId, 1, f.Hero.ObjectId), Activation = new EnemyActivation(f.Enemy.ObjectId, 1, Attacking: true) });
         DamagePlacement.Resolve(f.World, f.World.Facts,
             new(f.Enemy, f.Hero, 1, "Boost", "Damage"), f.Events);
         Assert.Equal(0, f.Finish());

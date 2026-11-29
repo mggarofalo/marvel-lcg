@@ -174,18 +174,11 @@ internal static class AttackProcedure
         List<GameEvent> events)
     {
         bool attacking = step.What == Steps.CompleteAttackActivation;
-        var result = world.FinishedActivation is { } finished
-            && finished.Id == step.ActivationId
-            ? finished
-            : world.Activation is { } active && active.Id == step.ActivationId
-                ? active : new EnemyActivation(
-                step.Subject, step.Seat, attacking, step.ActivationId, Made: false);
-
         world.Effects.CompleteActivation(step.ActivationId, events);
-        world.FinishedActivation = result;
+        var result = world.Activity.BeginCompletion(new EnemyActivation(
+            step.Subject, step.Seat, attacking, step.ActivationId, Made: false));
         ActivityBatches.Append(events, abilities.CompleteActivation(world, result).Events);
-        world.FinishedActivation = null;
-        if (world.Activation?.Id == step.ActivationId) world.Activation = null;
+        world.Activity.EndCompletion(step.ActivationId);
     }
 
     private static void AllyConsequentialDamage(

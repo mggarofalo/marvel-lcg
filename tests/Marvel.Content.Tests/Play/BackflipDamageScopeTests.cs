@@ -41,7 +41,7 @@ public sealed class BackflipDamageScopeTests
         var backflip = f.World.CreateCard("01003", f.World.Seats[1].Hand);
         var prevention = f.Upgrade(stance ? "08032" : "05017");
         if (!stance) prevention.PlaceTokens("c_reflection", 1);
-        f.World.Attack = new(f.Villain.ObjectId, 1, f.Hero.ObjectId);
+        f.World.Activity.Restore(f.World.Activity.State with { Attack = new(f.Villain.ObjectId, 1, f.Hero.ObjectId), Activation = new EnemyActivation(f.Villain.ObjectId, 1, Attacking: true) });
         var result = DamagePlacement.Resolve(f.World, f.World.Facts,
             new(f.Villain, f.Hero, 2, "nested", "Attack"), f.Events);
         var prompt = f.Find(prevention);
