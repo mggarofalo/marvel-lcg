@@ -15,15 +15,8 @@ internal sealed class SessionAuthorityRegistry(ISessionCapabilityIssuer issuer)
     private readonly ConcurrentDictionary<string, PendingInvitation> invitations =
         new(StringComparer.Ordinal);
 
-    private readonly ConcurrentDictionary<string, byte> retiredClaims = new(StringComparer.Ordinal);
-
-    public bool RetiredEntry(EntryClaim claim) => retiredClaims.ContainsKey(EntryReceipts.Verifier(claim));
-
-    public void RetireClaims(IEnumerable<StoredAuthority> authorities)
-    {
-        foreach (StoredEntryReceipt receipt in authorities.Select(item => item.Entry).OfType<StoredEntryReceipt>())
-            retiredClaims.TryAdd(receipt.Verifier, 0);
-    }
+    /// <summary>Entry claims that cannot currently open or attach a table.</summary>
+    public HeldEntryClaims Held { get; } = new();
 
     private readonly SessionCapabilityPool capabilities = new(issuer);
 
@@ -34,13 +27,15 @@ internal sealed class SessionAuthorityRegistry(ISessionCapabilityIssuer issuer)
         return access is not null;
     }
 
-    public object? SessionGate(EngineRequest request)
+    /// <summary>The live session a request's entry claim, capability or invitation addresses, if any.</summary>
+    public HostedSession? SessionFor(EngineRequest request)
     {
-        if (EntryReceipts.Valid(request.Entry) && TryEntry(request.Entry!, out var claimed)) return claimed.Session.Gate;
-        if (TrySession(request, out _, out var access)) return access.Session.Gate;
+        if (EntryReceipts.Valid(request.Entry) && TryEntry(request.Entry!, out var claimed)) return claimed.Session;
+        if (TrySession(request, out _, out var access)) return access.Session;
         return TryInvitation(request.Capability ?? string.Empty, request.GameId, out _, out var invitation)
-            ? invitation.Session.Gate : null;
+            ? invitation.Session : null;
     }
+
 
     public int? AuthorizedSeat(EngineRequest request)
     {
@@ -176,7 +171,7 @@ internal sealed class SessionAuthorityRegistry(ISessionCapabilityIssuer issuer)
 
     public void Remove(HostedSession session)
     {
-        RetireClaims(Snapshot(session));
+        Held.Retire(Snapshot(session));
         foreach (string capability in sessions
                      .Where(pair => ReferenceEquals(pair.Value.Session, session))
                      .Select(pair => pair.Key)
@@ -209,7 +204,7 @@ internal sealed class SessionAuthorityRegistry(ISessionCapabilityIssuer issuer)
         foreach (StoredAuthority authority in stored.Authorities)
         {
             if (authority.Entry is { } receipt && (!claimVerifiers.Add(receipt.Verifier)
-                || retiredClaims.ContainsKey(receipt.Verifier)
+                || Held.IsRetired(receipt.Verifier)
                 || sessions.Values.Any(access => access.Entry?.Verifier == receipt.Verifier)))
                 throw new SessionSaveException("stored entry claim is duplicated");
             if (authority.Seats.Any(seat => seat >= game.State.Players))

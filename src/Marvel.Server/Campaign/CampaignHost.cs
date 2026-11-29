@@ -108,13 +108,15 @@ public sealed class CampaignHost : IEngineEndpoint
             return Failure(request, "campaign_archived", "Restore this campaign in Campaigns before returning to its game.");
         if (request.Operation != EngineProtocol.Attach && !Games.authority.TrySession(request, out _, out _))
             return Games.Exchange(request);
-        if (!CampaignGameHistory.Allowed(campaign, request))
-            return Failure(request, "campaign_history_protected", "That history crosses a committed campaign consequence.");
+        if (CampaignGameHistory.Refusal(campaign, request) is { } refused) return refused;
         // Leaving the table releases the client view; the campaign owns the durable attempt lifetime.
         if (request.Operation == EngineProtocol.Close)
         {
+            if (!EngineHostLifecycle.ValidCloseRequest(request))
+                return Failure(request, "invalid_request", "close requires an expected revision and does not accept game or decision");
             var authorized = Games.Exchange(EngineRequest.SyncGame(request.RequestId, request.GameId, request.Capability ?? ""));
-            return authorized.Error is null ? Success(request) : authorized;
+            if (authorized.Error is not null) return authorized;
+            return authorized.Revision == request.ExpectedRevision ? Success(request) : EngineHostLifecycle.StaleClose(request);
         }
         var response = Games.Exchange(request);
         return CampaignGameHistory.Project(Campaigns[campaign.Save.Identity.StorageId], response);

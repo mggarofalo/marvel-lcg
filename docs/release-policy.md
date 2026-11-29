@@ -1,5 +1,7 @@
 # Release identity, signing and compatibility
 
+Protocol 48 makes `close` carry `expected_revision`, the table revision it was composed for, like every other change to a table: a close without one is `invalid_request`, and one composed for an earlier revision is `stale_close` and leaves the table and the leaving authority as they were. Protocol 47 peers, which send a close without the revision, are rejected before gameplay. A save that may have reached disk is reported as `session_recovery_required` under the existing commit-uncertain disposition, and later requests to that table receive the same code under session-unavailable until a restart reads the save the manifest names. It changes no replay identity, save schema, digest or RNG.
+
 Protocol 47 lets Kang's `encounter_deck` and `encounter_discard` be absent: a projection names a shared encounter pile only once the world has made it, and the shared discard pile is made by the first discard. A projection no longer makes that pile itself. Protocol 46 peers, which expect both members, are rejected before gameplay. It changes no replay identity, save schema, digest or RNG: prompts and the session journal are unchanged.
 
 Protocol 46 carries the split table as typed facts: it drops each game area's label, Kang's progress sentence and the departure, acting and note sentences, and adds each seat's out-of-reach reason, the number of Kang (II) the split dealt, a prompt's and a window choice's printed `effect` (damage, threat removal, draw, stun, confuse, tough, heal, ready, exhaust, threat placement or threat movement), and an attack prompt's `boost_icons` and `boost_facedown` while a boost card is faceup; a draw choice drops its description. Protocol 45 peers are rejected before gameplay. It changes no replay identity, save schema, digest or RNG: prompts and the session journal are unchanged.
@@ -84,7 +86,7 @@ independent identities do:
 
 | Identity | Current value | Changes when |
 |---|---:|---|
-| Engine protocol | `47` | A request, response, affordance, event or descriptor change is not understood by the prior endpoint. |
+| Engine protocol | `48` | A request, response, affordance, event or descriptor change is not understood by the prior endpoint. |
 | Session schema | `7` | The strict persisted JSON shape changes. |
 | Engine replay contract | `engine-replay-v37` | The same setup and decision trace may resolve differently. |
 | RNG contract | `mt19937-iso-cxx` | The seeded random stream changes. |

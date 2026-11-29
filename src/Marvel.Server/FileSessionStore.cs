@@ -16,12 +16,21 @@ public sealed class FileSessionStore : ISessionStore
         encoderShouldEmitUTF8Identifier: false,
         throwOnInvalidBytes: true);
     private readonly string root;
+    private readonly Action<string, string> publishManifest;
 
     /// <summary>Uses one private directory beneath the supplied server storage root.</summary>
     public FileSessionStore(string root)
+        : this(root, (temporary, manifest) => DurableFiles.MoveDurably(temporary, manifest, overwrite: true))
+    {
+    }
+
+    /// <summary>Publishes each manifest through <paramref name="publishManifest"/>, so tests can fault the commit point.</summary>
+    internal FileSessionStore(string root, Action<string, string> publishManifest)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(root);
+        ArgumentNullException.ThrowIfNull(publishManifest);
         this.root = Path.GetFullPath(root);
+        this.publishManifest = publishManifest;
     }
 
     /// <inheritdoc />
@@ -200,9 +209,34 @@ public sealed class FileSessionStore : ISessionStore
 
         string temporaryManifest = Path.Combine(directory, ".current-" + generation + ".tmp");
         WriteTextFlushed(temporaryManifest, generation + "\n");
-        DurableFiles.MoveDurably(temporaryManifest, manifest, overwrite: true);
+        PublishManifest(temporaryManifest, manifest);
         RemoveObsoleteGenerationsBestEffort(directory, generation, previous);
         return generation;
+    }
+
+    /// <summary>
+    /// The commit point. Every earlier failure leaves the previous manifest
+    /// authoritative, and so does a failed rename, which leaves its source in
+    /// place. Once the source has moved, the new manifest may be the durable
+    /// one, as when the directory flush after the rename fails, so the commit
+    /// is reported as uncertain.
+    /// </summary>
+    private void PublishManifest(string temporaryManifest, string manifest)
+    {
+        try
+        {
+            publishManifest(temporaryManifest, manifest);
+        }
+        catch (Exception failure) when (failure is IOException or UnauthorizedAccessException)
+        {
+            // File.Exists answers false when it cannot tell, which reports uncertainty.
+            if (File.Exists(temporaryManifest))
+            {
+                throw;
+            }
+
+            throw new CommitUncertainException(failure);
+        }
     }
 
     private static void WriteTextFlushed(string path, string value) =>

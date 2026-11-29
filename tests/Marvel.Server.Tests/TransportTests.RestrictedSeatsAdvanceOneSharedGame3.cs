@@ -66,7 +66,7 @@ public sealed class TransportRestrictedSeatsAdvanceOneSharedGameTests : Transpor
         });
         EngineResponse resumedZero = await ExchangeOverSocket(server, EngineRequest.SyncGame("sync-zero", "shared", opened.Capability!));
         Assert.Equal(0, PromptPlayer(resumedZero));
-        Assert.Null((await ExchangeOverSocket(server, EngineRequest.CloseGame("close", "shared", opened.Capability!))).Error);
+        Assert.Null((await ExchangeOverSocket(server, EngineRequest.CloseGame("close", "shared", opened.Capability!, resumedZero.Revision))).Error);
         EngineResponse afterClose = await ExchangeOverSocket(server, EngineRequest.SyncGame("after-close", "shared", attached.Capability!));
         Assert.Equal("session_not_found", ErrorCode(afterClose));
     }
@@ -79,7 +79,7 @@ public sealed class TransportRestrictedSeatsAdvanceOneSharedGameTests : Transpor
         var specification = new GameSpecification("rhino", ["spider_man", "captain_marvel"], ModularSets: [], Seed: 7);
         EngineResponse opened = await ExchangeOverSocket(server, EngineRequest.OpenGame("open", "shared", specification));
         SeatInvitation invitation = Assert.Single(opened.Invitations!);
-        EngineResponse closed = await ExchangeOverSocket(server, EngineRequest.CloseGame("close", "shared", opened.Capability!));
+        EngineResponse closed = await ExchangeOverSocket(server, EngineRequest.CloseGame("close", "shared", opened.Capability!, opened.Revision));
         EngineResponse attachAfterClose = await ExchangeOverSocket(server, EngineRequest.AttachGame("attach", "shared", invitation.Invitation));
         Assert.Null(closed.Error);
         Assert.Equal("session_not_found", attachAfterClose.Error?.Code);
@@ -94,7 +94,7 @@ public sealed class TransportRestrictedSeatsAdvanceOneSharedGameTests : Transpor
         EngineResponse opened = await ExchangeOverSocket(server, EngineRequest.OpenGame("open", "shared", specification));
         SeatInvitation invitation = Assert.Single(opened.Invitations!);
         EngineResponse attached = await ExchangeOverSocket(server, EngineRequest.AttachGame("attach", "shared", invitation.Invitation));
-        EngineResponse closed = await ExchangeOverSocket(server, EngineRequest.CloseGame("close-guest", "shared", attached.Capability!));
+        EngineResponse closed = await ExchangeOverSocket(server, EngineRequest.CloseGame("close-guest", "shared", attached.Capability!, attached.Revision));
         EngineResponse guestAfterClose = await ExchangeOverSocket(server, EngineRequest.SyncGame("sync-guest", "shared", attached.Capability!));
         EngineResponse ownerAfterClose = await ExchangeOverSocket(server, EngineRequest.SyncGame("sync-owner", "shared", opened.Capability!));
         Assert.Null(closed.Error);

@@ -387,8 +387,9 @@ Session lifecycle commands have the same save-before-ack rule:
 - `attach` consumes the invitation and durably records the new resumable seat
   authority before returning it. One-time invitation state and resumable
   credentials remain protected metadata, never deterministic game data.
-- non-owner `close` durably revokes only that credential before acknowledging;
-  it does not retire the game.
+- `close` carries the revision it was composed for, and a stale one changes
+  nothing. A non-owner `close` durably revokes only that credential before
+  acknowledging; it does not retire the game.
 - owner `close` atomically marks the ledger `retired`, revokes every associated
   credential and invitation, and removes the live session before acknowledging.
   Recovery completes either the old active bundle or the new retired bundle;
@@ -398,6 +399,17 @@ The persistence abstraction treats a ledger and its protected authentication
 metadata as one recoverable bundle even when the operating system stores them
 in separate files. A small committed manifest or equivalent journal identifies
 the complete generation. Startup ignores incomplete generations.
+
+A commit has three outcomes, and the server reports each as itself. A failure
+before the manifest rename, including a rename that leaves its source in place,
+is not committed: the prior generation stays authoritative and the client hears
+`save_failed`. A failure once the source has moved, such as the directory flush
+after the rename, may have committed: the client hears `session_recovery_required`
+with the commit-uncertain disposition, and the session it addressed (or, for an
+`open`, its entry claim) refuses every later request until a restart reads the
+generation the manifest names. A live game that cannot be rebuilt after a failed
+change, and so would stay ahead of its save, freezes its session the same way.
+These are the server's storage choices; the rulebook is silent on them.
 
 Candidate replay has 2 modes:
 

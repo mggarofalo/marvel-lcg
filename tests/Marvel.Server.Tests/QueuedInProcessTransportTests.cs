@@ -167,7 +167,7 @@ public sealed class QueuedInProcessTransportTests : TransportTestBase
         Assert.Equal(EngineJson.Write(direct.Exchange(sync)), EngineJson.Write(current));
     }
 
-    private static EngineRequest Request(string id) => EngineRequest.CloseGame(id, "game", "authority");
+    private static EngineRequest Request(string id) => EngineRequest.CloseGame(id, "game", "authority", 0);
 
     private sealed class GatedEndpoint(bool failFirst = false) : IEngineEndpoint, IDisposable
     {

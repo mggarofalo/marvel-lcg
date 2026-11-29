@@ -109,7 +109,7 @@ public sealed class SessionPersistenceTests
             "reusable-label",
             Assert.Single(opened.Invitations!).Invitation));
         Assert.Null(first.Exchange(EngineRequest.CloseGame(
-            "leave", "reusable-label", attached.Capability!)).Error);
+            "leave", "reusable-label", attached.Capability!, attached.Revision)).Error);
 
         var afterSeatClose = new EngineHost(factory, store: store);
         Assert.Null(afterSeatClose.Exchange(EngineRequest.SyncGame(
@@ -119,7 +119,7 @@ public sealed class SessionPersistenceTests
             afterSeatClose.Exchange(EngineRequest.SyncGame(
                 "seat", "reusable-label", attached.Capability!)).Error?.Code);
         Assert.Null(afterSeatClose.Exchange(EngineRequest.CloseGame(
-            "retire", "reusable-label", opened.Capability!)).Error);
+            "retire", "reusable-label", opened.Capability!, opened.Revision)).Error);
 
         var afterRetirement = new EngineHost(
             factory,

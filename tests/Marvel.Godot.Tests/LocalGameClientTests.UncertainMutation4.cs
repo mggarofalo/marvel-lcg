@@ -165,7 +165,7 @@ public sealed class LocalGameClientUncertainMutationTests : LocalGameClientTestB
         ClientSynchronizationResult invalid = await new LocalGameClient(capture).SynchronizeAsync(new ClientSession("shared-table", ""), TestContext.Current.CancellationToken);
         var host = new EngineHost(DatasetGameFactory.Load(RepositoryPaths.Root), new SequenceCapabilityIssuer("owner"));
         EngineResponse opened = host.Exchange(EngineRequest.OpenGame("open", "shared-table", Specification()));
-        host.Exchange(EngineRequest.CloseGame("close", "shared-table", opened.Capability!));
+        host.Exchange(EngineRequest.CloseGame("close", "shared-table", opened.Capability!, opened.Revision));
         ClientSynchronizationResult expired = await new LocalGameClient(new InProcessTransport(host)).SynchronizeAsync(new ClientSession("shared-table", opened.Capability!), TestContext.Current.CancellationToken);
         Assert.Equal("session_unavailable", invalid.Error?.Code);
         Assert.Equal(ClientSessionDisposition.Unavailable, invalid.SessionDisposition);

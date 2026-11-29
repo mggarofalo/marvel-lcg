@@ -232,7 +232,7 @@ public sealed class OperationalLoggingEngineOutcomesTests : OperationalLoggingTe
 
         var sink = new CollectingSink();
         var transport = new SocketTransport(IPAddress.Loopback.ToString(), port, new OperationalLog(sink, "Marvel.Godot"));
-        await Assert.ThrowsAsync<EngineTransportException>(async () => await transport.ExchangeAsync(EngineRequest.CloseGame("transport-request", "transport-game", "transport-capability"), TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<EngineTransportException>(async () => await transport.ExchangeAsync(EngineRequest.CloseGame("transport-request", "transport-game", "transport-capability", 0), TestContext.Current.CancellationToken));
         WaitForRecords(sink, 1);
         OperationalRecord record = Assert.Single(sink.Records);
         Assert.Equal(OperationalEventIds.TransportCompleted, record.EventId);

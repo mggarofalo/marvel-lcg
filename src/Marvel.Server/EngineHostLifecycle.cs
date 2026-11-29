@@ -21,21 +21,21 @@ internal static class EngineHostLifecycle
 {
     internal static EngineResponse Close(this EngineHost host, EngineRequest request, RequestExecution execution)
     {
-        if (request.Game is not null
-            || request.Decision is not null
-            || request.Viewer is not null
-            || request.ExpectedRevision is not null
-            || request.Cursor is not null
-            || request.Order is not null)
+        if (!ValidCloseRequest(request))
         {
             return Failed(
                 request, "invalid_request",
-                "close does not accept game or decision");
+                "close requires an expected revision and does not accept game or decision");
         }
 
         if (!host.authority.TrySession(request, out string capability, out var access))
         {
             return Failed(request, "session_not_found", "the session capability is not valid");
+        }
+
+        if (request.ExpectedRevision != access.Session.Revision)
+        {
+            return StaleClose(request);
         }
 
         if (access.Owner)
@@ -66,6 +66,14 @@ internal static class EngineHostLifecycle
         return AuthorizedSessionProjector.Succeeded(request);
     }
 
+    /// <summary>Whether a close carries only its authority and the revision it was composed for.</summary>
+    internal static bool ValidCloseRequest(EngineRequest request) =>
+        request.Game is null && request.Decision is null && request.Viewer is null
+        && request.ExpectedRevision is >= 0 && request.Cursor is null && request.Order is null;
+
+    internal static EngineResponse StaleClose(EngineRequest request) => Failed(
+        request, "stale_close", "the close was composed for an earlier table revision");
+
     internal static void Restore(this EngineHost host)
     {
         foreach (SessionLoadResult candidate in host.store.LoadForRestore())
@@ -77,7 +85,7 @@ internal static class EngineHostLifecycle
             }
 
             if (stored.Save.Session.Lifecycle == SessionLifecycle.Active) RestoreCandidate(host, candidate, stored);
-            else host.authority.RetireClaims(stored.Authorities);
+            else host.authority.Held.Retire(stored.Authorities);
         }
     }
 
@@ -193,6 +201,12 @@ internal static class EngineHostLifecycle
 
     internal static EngineResponse Failed(
         EngineRequest request, string code, string message) =>
+        Failed(request, code, message,
+            code is "session_not_found" or RefusedSaves.Code ? EngineFailureDisposition.SessionUnavailable
+                : EngineFailureDisposition.Rejected);
+
+    internal static EngineResponse Failed(
+        EngineRequest request, string code, string message, EngineFailureDisposition disposition) =>
         new(
             EngineProtocol.Version,
             Bounded(request.RequestId, EngineProtocol.MaximumIdentifierLength),
@@ -204,8 +218,7 @@ internal static class EngineHostLifecycle
             Error: new EngineError(
                 Bounded(code, EngineProtocol.MaximumIdentifierLength),
                 Bounded(message, EngineProtocol.MaximumErrorLength),
-                code is "session_not_found" or RefusedSaves.Code ? EngineFailureDisposition.SessionUnavailable
-                    : EngineFailureDisposition.Rejected));
+                disposition));
 
     internal static string Bounded(string? value, int maximum) => value switch
     {

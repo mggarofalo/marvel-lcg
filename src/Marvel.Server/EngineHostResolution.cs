@@ -95,7 +95,7 @@ internal static class EngineHostResolution
         SessionAccess access, Prompt pending, Decision decision, int actor)
     {
         try { return BuildAndCommit(host, request, execution, access, pending, decision, actor); }
-        catch (Exception failure)
+        catch (Exception failure) when (!PersistenceFailureException.IsUncertain(failure))
         {
             if (!PersistenceFailure(failure))
                 return Failed(request, "candidate_failed",
@@ -192,7 +192,9 @@ internal static class EngineHostResolution
     /// Ledger choice: an independent game must reproduce the candidate's decision
     /// before the response is projected or the save committed. Advancing the live
     /// game changes it, so any failure from here on restores the live game by
-    /// verifying the live save before the failure is reported.
+    /// verifying the live save before the failure is reported. A commit that may
+    /// have reached disk is not rolled back, and a live game that cannot be
+    /// restored is not left ahead of its save: either freezes the session.
     /// </remarks>
     private static EngineResponse PublishVerified(
         EngineHost host, EngineRequest request, RequestExecution execution,
@@ -220,10 +222,23 @@ internal static class EngineHostResolution
                     revision: committed.Revision,
                     history: AuthorizedSessionProjector.History(committed, access.Scope, verified, history)));
         }
-        catch
+        catch (Exception failure) when (!PersistenceFailureException.IsUncertain(failure))
         {
-            access.Session.Recover(SessionReplay.Verify(live, host.compatibility, host.ReplayOpen));
+            RestoreLive(host, access.Session, live);
             throw;
+        }
+    }
+
+    private static void RestoreLive(EngineHost host, HostedSession session, SessionSave live)
+    {
+        try
+        {
+            session.Recover(SessionReplay.Verify(live, host.compatibility, host.ReplayOpen));
+        }
+        catch (Exception)
+        {
+            // Whatever stopped the rebuild, the live game is ahead of its save.
+            session.RequireRecovery();
         }
     }
 

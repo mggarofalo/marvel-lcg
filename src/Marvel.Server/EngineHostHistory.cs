@@ -247,7 +247,8 @@ internal static class EngineHostHistory
                 "reorder must change one contiguous range of history units") : null;
     }
 
-    private static bool HistoryFailure(Exception failure) => failure is IOException
-        or UnauthorizedAccessException or SessionSaveException or ReplayDivergenceException;
+    private static bool HistoryFailure(Exception failure) =>
+        !PersistenceFailureException.IsUncertain(failure) && failure is IOException
+            or UnauthorizedAccessException or SessionSaveException or ReplayDivergenceException;
 
 }

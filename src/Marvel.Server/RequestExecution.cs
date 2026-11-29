@@ -78,7 +78,10 @@ internal sealed class RequestExecution
             log.Write(
                 OperationalEventIds.PersistenceCompleted, "rejected",
                 persistenceElapsed.ElapsedMilliseconds, request.RequestId, request.GameId,
-                operation: "persistence", errorCode: "persistence_failed",
+                operation: "persistence",
+                errorCode: failure is CommitUncertainException
+                    ? "persistence_uncertain"
+                    : "persistence_failed",
                 expectedRevision: request.ExpectedRevision);
             throw new PersistenceFailureException(failure);
         }

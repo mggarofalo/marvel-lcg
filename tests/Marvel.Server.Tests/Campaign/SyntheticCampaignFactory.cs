@@ -16,7 +16,9 @@ internal sealed class SyntheticCampaignFactory : ICampaignGameFactory
     public SessionCompatibility Compatibility => Application is null ? core.Compatibility
         : core.Compatibility with { Application = Application };
     public OpenedGame Create(GameSpecification specification) => core.Create(specification with { Campaign = null, PlayerDecks = null });
-    public CampaignGameProgress InspectCampaign(Game game) => new([], [], null);
+    /// <summary>Reports campaign facts for a verified game; by default, none.</summary>
+    public Func<Game, CampaignGameProgress>? Inspection { get; init; }
+    public CampaignGameProgress InspectCampaign(Game game) => Inspection?.Invoke(game) ?? new([], [], null);
     public DeckAssessment AssessCampaignDeck(string hero, IReadOnlyList<string> cards, IReadOnlyList<string> bannedAllies) => new(cards.Count, []);
     public IReadOnlyDictionary<string, int[]> CampaignDeckQuantities(string hero, IReadOnlyList<string> draft, IReadOnlyList<string> bannedAllies) => new Dictionary<string, int[]>();
     public int CampaignBaseHitPoints(string hero) => 10;

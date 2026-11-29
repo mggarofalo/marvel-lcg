@@ -103,7 +103,7 @@ public sealed class CampaignHostTests
         var created = host.Exchange(Create());
         var opened = host.Exchange(Command(created, "start", 0) with { Entry = EntryClaim.Create() });
         Assert.Null(opened.Error);
-        var closed = host.Exchange(EngineRequest.CloseGame("leave", opened.GameId, opened.Capability!));
+        var closed = host.Exchange(EngineRequest.CloseGame("leave", opened.GameId, opened.Capability!, opened.Revision));
         Assert.Null(closed.Error);
         var restarted = new CampaignHost(factory, store, new MemorySessionStore());
         var resumed = restarted.Exchange(EngineRequest.SyncGame("resume", opened.GameId, opened.Capability!));
