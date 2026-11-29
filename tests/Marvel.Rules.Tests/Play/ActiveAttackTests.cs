@@ -188,6 +188,9 @@ public sealed class ActiveAttackTests : AttackTestBase
         int hero = world.Seats[0].IdentityCard.ObjectId;
         var unrelated = new Occurrence(9, [Steps.DamageDealt]);
         Assert.False(ActiveAttack.PeriodOpen(world, unrelated));
+        // A character attack's own occurrence carries its initiation and, once
+        // it ends, its end.
+        Assert.False(ActiveAttack.PeriodOpen(world, new Occurrence(8, [Steps.AttackInitiated, Steps.AttackEnds])));
         world.CharacterAttack = new CharacterAttack(hero, villain, 0);
         world.Agenda.Now(new PhaseStep(new CharacterAttackOperation(Attack: world.CharacterAttack), Round: 1, Number: 3));
         var owner = world.Agenda.Begin(world, world.Facts);
