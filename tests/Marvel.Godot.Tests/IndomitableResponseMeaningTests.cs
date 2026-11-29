@@ -34,7 +34,7 @@ public sealed class IndomitableResponseMeaningTests
         Card source = world.CreateCard("01082", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), cardOwner: 0));
         hero.Exhaust();
         world.Activity.Restore(world.Activity.State with { Attack = new EnemyAttack(villain.ObjectId, 0, hero.ObjectId,
-            Defender: hero.ObjectId, BasicDefense: true, CalculatedDamage: 0) });
+            Defender: hero.ObjectId, BasicDefense: true, CalculatedDamage: 0), Activation = new EnemyActivation(villain.ObjectId, 0, Attacking: true) });
         world.Agenda.Add(new PhaseStep(new AttackCompletionOperation(), Round: 1, Number: 2, Subject: villain.ObjectId, Seat: 0));
         Prompt prompt = Assert.IsType<Prompt>(Sequence.Work(world, cards, runner, []));
         Assert.Equal(PublicDecisionKind.Response, prompt.PublicKind);
