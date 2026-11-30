@@ -227,7 +227,7 @@ public sealed class OperationalTelemetryTests
         var first = new OperationalTelemetrySink(firstExporter);
         var restarted = new OperationalTelemetrySink(restartedExporter);
 
-        first.Write(Record(EngineProtocol.Open, "accepted"));
+        first.Write(Record(EngineProtocol.Open, "accepted", saveCommitted: true));
         restarted.Write(Record(
             operation: null,
             disposition: "accepted",

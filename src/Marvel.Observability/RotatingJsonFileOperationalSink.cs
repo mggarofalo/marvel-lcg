@@ -19,6 +19,7 @@ public sealed class RotatingJsonFileOperationalSink : IOperationalSink, IDisposa
     private readonly string root;
     private readonly object gate = new();
     private StreamWriter? writer;
+    private bool disposed;
 
     /// <summary>Creates a size- and age-bounded diagnostic destination.</summary>
     public RotatingJsonFileOperationalSink(
@@ -52,6 +53,7 @@ public sealed class RotatingJsonFileOperationalSink : IOperationalSink, IDisposa
         string line = OperationalJson.Serialize(record);
         lock (gate)
         {
+            ObjectDisposedException.ThrowIf(disposed, this);
             EnsureWriter();
             if (writer!.BaseStream.Length > 0
                 && writer.BaseStream.Length + System.Text.Encoding.UTF8.GetByteCount(line) + 1
@@ -71,6 +73,7 @@ public sealed class RotatingJsonFileOperationalSink : IOperationalSink, IDisposa
     {
         lock (gate)
         {
+            disposed = true;
             writer?.Dispose();
             writer = null;
         }

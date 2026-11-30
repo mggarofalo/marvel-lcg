@@ -1,29 +1,28 @@
 using System.Collections.Concurrent;
-using Marvel.Protocol;
 using System.Security.Cryptography;
+using Marvel.Protocol;
 using Marvel.Rules.Play;
 using Marvel.Session;
-using Marvel.View;
 
 namespace Marvel.Server;
 
-/// <summary>Owns live capabilities, invitations, and their durable authority records.</summary>
+/// <summary>Owns the live seat authority of every hosted session, one verifier at a time.</summary>
+/// <remarks>Each table's seats change only by publishing a <see cref="TableSeats"/> value
+/// whose durable form the host has already committed.</remarks>
 internal sealed class SessionAuthorityRegistry(ISessionCapabilityIssuer issuer)
 {
-    private readonly ConcurrentDictionary<string, SessionAccess> sessions =
-        new(StringComparer.Ordinal);
-    private readonly ConcurrentDictionary<string, PendingInvitation> invitations =
-        new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, SessionAccess> seats = new(StringComparer.Ordinal);
 
     /// <summary>Entry claims that cannot currently open or attach a table.</summary>
     public HeldEntryClaims Held { get; } = new();
 
     private readonly SessionCapabilityPool capabilities = new(issuer);
 
+    /// <summary>The authority an entry claim created, whether or not it still grants anything.</summary>
     public bool TryEntry(EntryClaim claim, out SessionAccess access)
     {
         string verifier = EntryReceipts.Verifier(claim);
-        access = sessions.Values.FirstOrDefault(value => value.Entry?.Verifier == verifier)!;
+        access = seats.Values.FirstOrDefault(value => value.Entry?.Verifier == verifier)!;
         return access is not null;
     }
 
@@ -31,169 +30,70 @@ internal sealed class SessionAuthorityRegistry(ISessionCapabilityIssuer issuer)
     public HostedSession? SessionFor(EngineRequest request)
     {
         if (EntryReceipts.Valid(request.Entry) && TryEntry(request.Entry!, out var claimed)) return claimed.Session;
-        if (TrySession(request, out _, out var access)) return access.Session;
-        return TryInvitation(request.Capability ?? string.Empty, request.GameId, out _, out var invitation)
-            ? invitation.Session : null;
+        return Granted(request.Capability, request.GameId)?.Session;
     }
 
+    /// <summary>The seat a request's capability or invitation is authorized for, when it names exactly one.</summary>
+    public int? AuthorizedSeat(EngineRequest request) =>
+        Granted(request.Capability, request.GameId)?.Scope.SoleSeat;
 
-    public int? AuthorizedSeat(EngineRequest request)
-    {
-        if (string.IsNullOrEmpty(request.Capability))
-        {
-            return null;
-        }
-
-        string verifier = Verifier(request.Capability);
-        return sessions.TryGetValue(verifier, out SessionAccess? access)
-            && Matches(access.Session, request.GameId)
-            ? access.Scope.SoleSeat
-            : invitations.TryGetValue(verifier, out PendingInvitation? invitation)
-                && Matches(invitation.Session, request.GameId)
-                ? invitation.Scope.SoleSeat
-                : null;
-    }
-
+    /// <summary>The revision of the session a request's capability currently holds a seat at.</summary>
     public long? CurrentRevision(EngineRequest request) =>
-        string.IsNullOrEmpty(request.Capability)
-            ? null
-            : sessions.TryGetValue(
-                Verifier(request.Capability), out SessionAccess? access)
-                && Matches(access.Session, request.GameId)
-                ? access.Session.Revision
-                : null;
+        Granted(request.Capability, request.GameId) is { Seat.Standing: SeatStanding.Attached } access
+            ? access.Session.Revision
+            : null;
 
-    public bool TrySession(
-        EngineRequest request, out string capability, out SessionAccess access)
+    public bool TrySession(EngineRequest request, out string capability, out SessionAccess access)
     {
         capability = request.Capability ?? string.Empty;
-        string verifier = Verifier(capability);
-        access = null!;
-        if (capability.Length is <= 0 or > EngineProtocol.MaximumIdentifierLength
-            || !sessions.TryGetValue(verifier, out SessionAccess? found)
-            || found.Revoked || !Matches(found.Session, request.GameId))
-        {
-            return false;
-        }
-
-        access = found;
-        return true;
+        access = Granted(capability, request.GameId) is { Seat.Standing: SeatStanding.Attached } found ? found : null!;
+        return access is not null;
     }
 
-    public bool TryInvitation(
-        string capability, string gameId, out string verifier, out PendingInvitation pending)
+    public bool TryInvitation(string capability, string gameId, out string verifier, out SessionAccess pending)
     {
         verifier = Verifier(capability);
-        pending = null!;
-        if (capability.Length is <= 0 or > EngineProtocol.MaximumIdentifierLength
-            || !invitations.TryGetValue(verifier, out PendingInvitation? found)
-            || !Matches(found.Session, gameId))
-        {
-            return false;
-        }
-
-        pending = found;
-        return true;
+        pending = Granted(capability, gameId) is { Seat.Standing: SeatStanding.Invited } found ? found : null!;
+        return pending is not null;
     }
 
-    public string Issue(HashSet<string>? reserved = null) => capabilities.Issue(
-        verifier => sessions.ContainsKey(verifier) || invitations.ContainsKey(verifier), reserved);
+    public string Issue(HashSet<string>? reserved = null) => capabilities.Issue(seats.ContainsKey, reserved);
 
-    public void PublishOpen(
-        HostedSession session,
-        string capability,
-        ViewScope scope,
-        IReadOnlyList<(SeatScope Grant, string Token)> issuedInvitations,
-        StoredEntryReceipt entry)
+    /// <summary>The current seats of <paramref name="session"/>.</summary>
+    public TableSeats Seats(HostedSession session) => TableSeats.Of(
+        seats.Where(pair => ReferenceEquals(pair.Value.Session, session))
+            .Select(pair => KeyValuePair.Create(pair.Key, pair.Value.Seat)));
+
+    /// <summary>The durable authority records of <paramref name="session"/>'s current seats.</summary>
+    public List<StoredAuthority> Stored(HostedSession session) => Seats(session).Stored(session.Game.State.Players);
+
+    /// <summary>Makes <paramref name="next"/> the live seats of <paramref name="session"/>.</summary>
+    public void Publish(HostedSession session, TableSeats next)
     {
-        sessions.TryAdd(Verifier(capability), new SessionAccess(session, scope, Owner: true, entry));
-        foreach (var (grant, token) in issuedInvitations)
-        {
-            invitations.TryAdd(Verifier(token), new PendingInvitation(session, grant.Scope));
-        }
+        foreach (string verifier in seats
+                     .Where(pair => ReferenceEquals(pair.Value.Session, session) && !next.Seats.ContainsKey(pair.Key))
+                     .Select(pair => pair.Key).ToList())
+            seats.TryRemove(verifier, out _);
+        foreach (var (verifier, seat) in next.Seats) seats[verifier] = new SessionAccess(session, seat);
     }
 
-    public void PublishAttachment(
-        string invitationVerifier,
-        string capability,
-        PendingInvitation pending, StoredEntryReceipt entry)
-    {
-        invitations.TryRemove(invitationVerifier, out _);
-        sessions.TryAdd(
-            Verifier(capability),
-            new SessionAccess(pending.Session, pending.Scope, Owner: false, entry));
-    }
-
-    public static List<StoredAuthority> OpenAuthorities(
-        string capability,
-        ViewScope scope,
-        int players,
-        IReadOnlyList<(SeatScope Grant, string Token)> issuedInvitations)
-    {
-        var proposed = new List<StoredAuthority>
-        {
-            Authority(capability, scope, players, owner: true, invitation: false),
-        };
-        proposed.AddRange(issuedInvitations.Select(pair => Authority(
-            pair.Token,
-            pair.Grant.Scope,
-            players,
-            owner: false,
-            invitation: true)));
-        return proposed;
-    }
-
-    public List<StoredAuthority> AttachmentAuthorities(
-        HostedSession session,
-        string invitationVerifier,
-        string capability,
-        ViewScope scope) =>
-        [
-            .. Snapshot(session)
-                .Where(authority => authority.Verifier != invitationVerifier)
-                .Append(Authority(
-                    capability,
-                    scope,
-                    session.Game.State.Players,
-                    owner: false,
-                    invitation: false)),
-        ];
-
-    public List<StoredAuthority> RevokedAuthorities(
-        HostedSession session, string verifier) =>
-        [.. Snapshot(session).Select(authority => authority.Verifier == verifier
-            ? authority with { Revoked = true } : authority)];
-
-    public void Revoke(string verifier)
-    {
-        if (sessions.TryGetValue(verifier, out var access)) sessions[verifier] = access with { Revoked = true };
-    }
-
+    /// <summary>Removes a closed or withdrawn table and retires its entry claims.</summary>
     public void Remove(HostedSession session)
     {
-        Held.Retire(Snapshot(session));
-        foreach (string capability in sessions
+        Held.Retire(Stored(session));
+        foreach (string verifier in seats
                      .Where(pair => ReferenceEquals(pair.Value.Session, session))
-                     .Select(pair => pair.Key)
-                     .ToList())
-        {
-            sessions.TryRemove(capability, out _);
-        }
-
-        foreach (string invitation in invitations
-                     .Where(pair => ReferenceEquals(pair.Value.Session, session))
-                     .Select(pair => pair.Key)
-                     .ToList())
-        {
-            invitations.TryRemove(invitation, out _);
-        }
+                     .Select(pair => pair.Key).ToList())
+            seats.TryRemove(verifier, out _);
     }
 
-    internal void RemoveGames(IReadOnlyList<string> gameIds)
+    /// <summary>Removes every live table among <paramref name="gameIds"/>, returning the ones removed.</summary>
+    internal IReadOnlyList<HostedSession> RemoveGames(IReadOnlyList<string> gameIds)
     {
-        foreach (var session in sessions.Values.Select(item => item.Session).Distinct()
-                     .Where(session => gameIds.Contains(session.GameId, StringComparer.Ordinal)).ToArray())
-            Remove(session);
+        HostedSession[] removed = [.. seats.Values.Select(item => item.Session).Distinct()
+            .Where(session => gameIds.Contains(session.GameId, StringComparer.Ordinal))];
+        foreach (HostedSession session in removed) Remove(session);
+        return removed;
     }
 
     public void ValidateForRestore(StoredSession stored, Game game)
@@ -205,80 +105,21 @@ internal sealed class SessionAuthorityRegistry(ISessionCapabilityIssuer issuer)
         {
             if (authority.Entry is { } receipt && (!claimVerifiers.Add(receipt.Verifier)
                 || Held.IsRetired(receipt.Verifier)
-                || sessions.Values.Any(access => access.Entry?.Verifier == receipt.Verifier)))
+                || seats.Values.Any(access => access.Entry?.Verifier == receipt.Verifier)))
                 throw new SessionSaveException("stored entry claim is duplicated");
             if (authority.Seats.Any(seat => seat >= game.State.Players))
-            {
-                throw new SessionSaveException(
-                    "stored authority seat is outside its game");
-            }
-
-            if (!authorityVerifiers.Add(authority.Verifier)
-                || sessions.ContainsKey(authority.Verifier)
-                || invitations.ContainsKey(authority.Verifier))
-            {
-                throw new SessionSaveException(
-                    "stored authority verifier is duplicated");
-            }
+                throw new SessionSaveException("stored authority seat is outside its game");
+            if (!authorityVerifiers.Add(authority.Verifier) || seats.ContainsKey(authority.Verifier))
+                throw new SessionSaveException("stored authority verifier is duplicated");
         }
     }
 
     public HostedSession PublishRestored(StoredSession stored, Game game)
     {
         var session = new HostedSession(stored.Save.Session.Label, game, stored.Save);
-        try
-        {
-            foreach (StoredAuthority authority in stored.Authorities)
-            {
-                var scope = new ViewScope(authority.Seats);
-                if (authority.Invitation)
-                {
-                    invitations.TryAdd(
-                        authority.Verifier, new PendingInvitation(session, scope));
-                }
-                else
-                {
-                    sessions.TryAdd(
-                        authority.Verifier,
-                        new SessionAccess(session, scope, authority.Owner, authority.Entry, authority.Revoked));
-                }
-            }
-
-            return session;
-        }
-        catch
-        {
-            Remove(session);
-            throw;
-        }
+        Publish(session, TableSeats.Restored(stored.Authorities));
+        return session;
     }
-
-    public List<StoredAuthority> Snapshot(HostedSession session) =>
-        [
-            .. sessions
-                .Where(pair => ReferenceEquals(pair.Value.Session, session))
-                .Select(pair => new StoredAuthority(
-                    pair.Key,
-                    ScopeSeats(pair.Value.Scope, session.Game.State.Players),
-                    pair.Value.Owner,
-                    Invitation: false, pair.Value.Entry, pair.Value.Revoked))
-                .Concat(invitations
-                    .Where(pair => ReferenceEquals(pair.Value.Session, session))
-                    .Select(pair => new StoredAuthority(
-                        pair.Key,
-                        ScopeSeats(pair.Value.Scope, session.Game.State.Players),
-                        Owner: false,
-                        Invitation: true)))
-                .OrderBy(authority => authority.Verifier, StringComparer.Ordinal),
-        ];
-
-    private static StoredAuthority Authority(
-        string capability,
-        ViewScope scope,
-        int players,
-        bool owner,
-        bool invitation) =>
-        new(Verifier(capability), ScopeSeats(scope, players), owner, invitation);
 
     public static string Verifier(string capability)
     {
@@ -286,9 +127,13 @@ internal sealed class SessionAuthorityRegistry(ISessionCapabilityIssuer issuer)
         return Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
     }
 
-    private static IReadOnlyList<int> ScopeSeats(ViewScope scope, int players) =>
-        [.. Enumerable.Range(0, players).Where(scope.Includes)];
-
-    private static bool Matches(HostedSession session, string gameId) =>
-        string.Equals(session.GameId, gameId, StringComparison.Ordinal);
+    /// <summary>The authority <paramref name="capability"/> still grants at <paramref name="gameId"/>.</summary>
+    /// <remarks>The only lookup by capability, and so the only place a revoked verifier is refused.</remarks>
+    private SessionAccess? Granted(string? capability, string gameId) =>
+        capability is { Length: > 0 and <= EngineProtocol.MaximumIdentifierLength }
+        && seats.TryGetValue(Verifier(capability), out SessionAccess? found)
+        && found.Seat.Grants
+        && string.Equals(found.Session.GameId, gameId, StringComparison.Ordinal)
+            ? found
+            : null;
 }

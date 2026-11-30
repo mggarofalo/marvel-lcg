@@ -45,31 +45,29 @@ internal static class EngineHostLifecycle
                 Compatibility = host.compatibility,
                 Session = access.Session.Save.Session.Retire(),
             };
+            List<StoredAuthority> authorities = host.authority.Seats(access.Session).Retire()
+                .Stored(access.Session.Game.State.Players);
             execution.ObservePersistence(() =>
-                host.store.Commit(new StoredSession(retired, host.authority.Snapshot(access.Session)
-                    .Where(item => !item.Invitation).Select(item => item with { Revoked = true }).ToArray())));
+                host.store.Commit(new StoredSession(retired, authorities)));
             host.authority.Remove(access.Session);
             execution.MarkSessionRetired();
         }
         else
         {
-            string verifier = SessionAuthorityRegistry.Verifier(capability);
-            List<StoredAuthority> authorities =
-                host.authority.RevokedAuthorities(access.Session, verifier);
+            TableSeats seats = host.authority.Seats(access.Session)
+                .Leave(SessionAuthorityRegistry.Verifier(capability));
             SessionSave stamped = host.Stamp(access.Session.Save);
-            execution.ObservePersistence(() =>
-                host.store.Commit(new StoredSession(stamped, authorities)));
+            execution.ObservePersistence(() => host.store.Commit(
+                new StoredSession(stamped, seats.Stored(access.Session.Game.State.Players))));
             access.Session.Publish(stamped);
-            host.authority.Revoke(verifier);
+            host.authority.Publish(access.Session, seats);
         }
 
         return AuthorizedSessionProjector.Succeeded(request);
     }
 
     /// <summary>Whether a close carries only its authority and the revision it was composed for.</summary>
-    internal static bool ValidCloseRequest(EngineRequest request) =>
-        request.Game is null && request.Decision is null && request.Viewer is null
-        && request.ExpectedRevision is >= 0 && request.Cursor is null && request.Order is null;
+    internal static bool ValidCloseRequest(EngineRequest request) => EngineOperations.Admits(request);
 
     internal static EngineResponse StaleClose(EngineRequest request) => Failed(
         request, "stale_close", "the close was composed for an earlier table revision");

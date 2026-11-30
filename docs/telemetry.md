@@ -25,8 +25,10 @@ pseudonymous request or game correlation. Save and replay work are boolean span
 attributes, not payloads.
 
 `marvel.sessions.active` is a process-local gauge, not a cumulative counter.
-Opening or restoring a session publishes the current loaded count; retiring one
-publishes the reduced count. A restarted server therefore replaces its prior
+Opening, restoring or importing a session publishes the current loaded count;
+retiring one, by an owner close or by deleting its campaign, publishes the
+reduced count. An open answered from its entry recovery claim committed nothing
+and publishes no session, so it leaves the gauge unchanged. A restarted server therefore replaces its prior
 value as it restores saves instead of adding another lifetime delta.
 
 The HTTP exporter posts each envelope once, requires HTTPS except for loopback

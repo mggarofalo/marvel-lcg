@@ -103,7 +103,7 @@ already-redacted records to `operational.jsonl`. The file rotates at 10 MiB;
 nine archives plus the active file are retained, and archives older than 30
 days are pruned on startup or rotation. On macOS and Linux the directory is
 mode `0700` and files are mode `0600`. Stable `event_id` values identify request completion,
-session restore, listener readiness, startup failure and client transport
+session restore and withdrawal, listener readiness, startup failure and client transport
 completion. Named fields correlate the process, timestamp, duration,
 pseudonymous request and game identifiers, operation, revision, authorized seat, disposition, save commit,
 replay verification and bounded error code.
@@ -111,7 +111,8 @@ replay verification and bounded error code.
 Every retained record also carries the compiled product, commit and runtime
 identity. Mutation records distinguish expected and resulting revisions;
 persistence and restore records name the selected opaque save generation and
-the `restore`, `refused` or `quarantine` stage. A diagnostics permission, disk-full
+the `restore`, `import`, `refused` or `quarantine` stage. A session withdrawn
+because its campaign was deleted records `session.retire.completed`. A diagnostics permission, disk-full
 or write failure cannot fail or delay gameplay: the asynchronous dispatcher
 continues writing standard error and may drop unavailable file observations.
 Monitor both volume capacity and the `diagnostics.sink.unavailable` startup

@@ -23,7 +23,8 @@ internal static class CampaignImports
             var game = SessionReplay.Verify(attempt, host.Factory.Compatibility,
                 setup => CampaignTransactions.Open(host.Factory, setup));
             var scope = host.Games.visibility.Authorize(null, game.State.Players);
-            var grants = SessionAuthorityRegistry.OpenAuthorities(token, scope, game.State.Players, []);
+            var grants = TableSeats.Open(SessionAuthorityRegistry.Verifier(token), SeatAuthority.Opener(scope, entry: null), [])
+                .Stored(game.State.Players);
             var stored = new StoredSession(attempt, grants);
             host.Games.authority.ValidateForRestore(stored, game);
             prepared.Add((stored, game));
@@ -39,7 +40,13 @@ internal static class CampaignImports
         host.Publish(campaign);
         try
         {
-            foreach (var item in prepared) host.Games.authority.PublishRestored(item.Stored, item.Game);
+            foreach (var item in prepared)
+            {
+                HostedSession published = host.Games.authority.PublishRestored(item.Stored, item.Game);
+                host.Games.log.Write(Marvel.Observability.OperationalEventIds.SessionRestored, "accepted",
+                    requestId: request.RequestId, gameId: published.GameId, revision: published.Revision,
+                    saveCommitted: false, replayVerified: true, stage: "import");
+            }
         }
         catch (Exception failure) { host.RequireRecovery(failure); }
         return response;

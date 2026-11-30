@@ -158,7 +158,10 @@ public sealed class CampaignHost : IEngineEndpoint
         catch (CommitUncertainException) { uncertain = true; throw; }
         Deleted[deletion.StorageId] = deletion;
         Campaigns.Remove(deletion.StorageId);
-        Games.authority.RemoveGames(deletion.GameIds);
+        foreach (HostedSession withdrawn in Games.authority.RemoveGames(deletion.GameIds))
+            Games.log.Write(Marvel.Observability.OperationalEventIds.SessionRetired, "accepted",
+                requestId: request.RequestId, gameId: withdrawn.GameId, revision: withdrawn.Revision,
+                sessionRetired: true);
     }
 
     internal EngineResponse Start(EngineRequest request, StoredCampaign campaign)

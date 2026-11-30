@@ -38,15 +38,9 @@ internal static class CampaignCommands
     private static bool ValidQuery(EngineRequest request, CampaignQuery query)
     {
         if (request.GameId is not { Length: > 0 and <= EngineProtocol.MaximumIdentifierLength }
-            || !OnlyCampaign(request)) return false;
+            || !EngineOperations.Admits(request)) return false;
         if (query.Deck is { } deck && !ValidDeck(deck)) return false;
         return query.Action != "create" || (!query.Decks.IsDefault && query.Decks.Length <= 4 && query.Decks.All(ValidDeck));
-    }
-
-    private static bool OnlyCampaign(EngineRequest request)
-    {
-        return request.Game is null && request.Deck is null && request.Decision is null
-            && request.Cursor is null && request.Order is null;
     }
 
     private static bool ValidDeck(Marvel.Rules.Setup.PlayerDeckRecipe? deck) =>
