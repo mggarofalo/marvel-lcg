@@ -37,7 +37,7 @@ public sealed partial class NativeGameWitness : RefCounted
     public bool CanResolve() => table?.lifecycle.CanResolve ?? false;
 
     /// <summary>Reports whether the displayed decision editor suppresses mutation controls.</summary>
-    public bool SubmissionLocked() => table?.decisions.submitting ?? false;
+    public bool SubmissionLocked() => table?.decisions.Submitting ?? false;
 
     /// <summary>Reports the engine's repeated-target contract on the displayed prompt.</summary>
     public bool HasRepeatedTargets() => table?.CurrentGame?.Prompt?.Affordances.Any(

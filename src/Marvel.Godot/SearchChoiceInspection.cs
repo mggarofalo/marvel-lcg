@@ -41,6 +41,6 @@ internal sealed class SearchChoiceInspection
         face.TreeExiting += () => TabletopPileInspector.CloseFor(result);
     }
 
-    private bool IsCurrent() => InteractionControl.IsUsable(panel) && !panel.submitting
+    private bool IsCurrent() => InteractionControl.IsUsable(panel) && !panel.Submitting
         && panel.CompleteChoicesOpen && panel.IsCurrentDraft(draft, generation);
 }

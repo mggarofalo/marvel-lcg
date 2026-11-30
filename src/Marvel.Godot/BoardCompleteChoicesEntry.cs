@@ -2,16 +2,17 @@ using Godot;
 
 namespace Marvel.Godot;
 
-/// <summary>One decision entry, with an explicit accepted-prompt path during prior-table playback.</summary>
+/// <summary>One decision entry, which carries its <see cref="CompleteChoicesOffers{TOpen}"/> when one exists.</summary>
 internal sealed class BoardCompleteChoicesEntry(Func<bool> isCurrent)
 {
     private Button? entry;
     private Action<Control>? open;
-    private Action<Control>? pending;
+    private readonly CompleteChoicesOffers<Action<Control>> offers = new();
     private bool opened;
     private bool available;
-    private string priorVariation = string.Empty;
+    private string restingVariation = string.Empty;
     private string disclosureLabel = "All choices";
+    private (string Heading, Action<Control> Open)? Offer => offers.Current;
 
     internal void Register(Button button)
     {
@@ -25,7 +26,7 @@ internal sealed class BoardCompleteChoicesEntry(Func<bool> isCurrent)
     internal void Open(Control source)
     {
         if (!InteractionControl.IsUsable(source)) return;
-        if (pending is not null) pending(source);
+        if (Offer is { } offer) offer.Open(source);
         else if (isCurrent()) open?.Invoke(source);
     }
 
@@ -36,33 +37,55 @@ internal sealed class BoardCompleteChoicesEntry(Func<bool> isCurrent)
         Refresh();
     }
 
-    internal void PresentPending(string heading, Action<Control> action)
+    internal void PresentAccepted(string heading, Action<Control> action)
     {
-        if (pending is null && InteractionControl.IsUsable(entry)) priorVariation = entry!.ThemeTypeVariation;
-        pending = action;
-        if (!InteractionControl.IsUsable(entry)) return;
-        SetVariation(GodotThemeVariations.ChoiceButton);
-        entry!.Text = heading;
-        entry.AccessibilityName = heading;
-        entry.SetMeta("accepted_decision_entry", true);
-        Refresh();
+        offers.PresentAccepted(heading, action);
+        Present();
     }
 
-    internal void ClearPending()
+    internal void ClearAccepted()
     {
-        if (pending is not null && InteractionControl.IsUsable(entry)) SetVariation(priorVariation);
-        pending = null;
+        offers.ClearAccepted();
+        Present();
+    }
+
+    internal void PresentResume(Action<Control> action)
+    {
+        offers.PresentResume(action);
+        Present();
+    }
+
+    internal void ClearResume()
+    {
+        offers.ClearResume();
+        Present();
+    }
+
+    private void Present()
+    {
         if (!InteractionControl.IsUsable(entry)) return;
-        entry!.Text = disclosureLabel;
+        bool offering = entry!.HasMeta("accepted_decision_entry");
+        if (Offer is { } offer)
+        {
+            if (!offering) restingVariation = entry.ThemeTypeVariation;
+            SetVariation(GodotThemeVariations.ChoiceButton);
+            entry.Text = offer.Heading;
+            entry.SetMeta("accepted_decision_entry", true);
+        }
+        else
+        {
+            if (offering) SetVariation(restingVariation);
+            entry.Text = disclosureLabel;
+            entry.RemoveMeta("accepted_decision_entry");
+        }
         entry.AccessibilityName = entry.Text;
-        entry.RemoveMeta("accepted_decision_entry");
         Refresh();
     }
 
     private void Refresh()
     {
         if (InteractionControl.IsUsable(entry))
-            entry!.Disabled = opened || !available && pending is null;
+            entry!.Disabled = opened || !available && Offer is null;
     }
 
     private void SetVariation(string variation)

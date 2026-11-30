@@ -21,7 +21,7 @@ internal static class DecisionPanelSurface
         int generation = panel.GetRenderGeneration();
         bool deferredPayment = panel.LocalDecision.IsOpen && selected.PlaysCard;
         if (!deferredPayment) AddTargets(panel, composer, selected, progress, generation);
-        var payment = new DecisionPaymentRenderer(panel, composer, panel.world!, panel.submitting, generation);
+        var payment = new DecisionPaymentRenderer(panel, composer, panel.world!, panel.Submitting, generation);
         payment.AddCosts(selected);
         if (deferredPayment) AddTargets(panel, composer, selected, progress, generation);
         payment.AddSubmit(composer.Progress());
@@ -33,7 +33,7 @@ internal static class DecisionPanelSurface
         if (selected.Targets is not null && !composer.UsesAutomaticTargetSelection)
         {
             if (!panel.CardChoices.AddVisibleTargets(generation))
-                new DecisionDraftRenderer(panel, composer, panel.world!, panel.submitting, generation)
+                new DecisionDraftRenderer(panel, composer, panel.world!, panel.Submitting, generation)
                     .AddTargets(selected, progress.Targets);
         }
     }
@@ -45,9 +45,9 @@ internal static class DecisionPanelSurface
         int generation = panel.GetRenderGeneration();
         var pass = new Button
         {
-            Name = "Decline", Text = composer.Prompt.DeclineLabel, Disabled = panel.submitting,
+            Name = "Decline", Text = composer.Prompt.DeclineLabel, Disabled = panel.Submitting,
         };
-        panel.StyleButton(pass, panel.submitting ? InteractiveVisualState.Unavailable : InteractiveVisualState.Resting);
+        panel.StyleButton(pass, panel.Submitting ? InteractiveVisualState.Unavailable : InteractiveVisualState.Resting);
         pass.SetMeta("table_mutation", true);
         pass.Pressed += () =>
         {

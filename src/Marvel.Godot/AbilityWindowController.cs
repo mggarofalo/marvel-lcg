@@ -45,7 +45,7 @@ internal sealed class AbilityWindowController(DecisionPanel panel) : IDisposable
     }
 
     private bool CanOpen(DecisionComposer draft) => !Paused && !panel.LocalDecision.Active && !panel.CompleteChoicesOpen
-        && !CardPaymentPresentation.UsesModal(draft, panel.submitting)
+        && !CardPaymentPresentation.UsesModal(draft, panel.Submitting)
         && (UsesModal(draft.Prompt) || RequiredNotification is not null);
 
     private static string[] SourceTitles(PromptPresentation prompt, DecisionComposer draft) =>
@@ -67,7 +67,7 @@ internal sealed class AbilityWindowController(DecisionPanel panel) : IDisposable
         if (offer.WindowChoices.Count == 0)
         {
             Button button = frame!.AddButton($"WindowAction{offer.Id}", DecisionCopy.AbilityLabel(offer, offer.DisplayLabel ?? offer.Label),
-                () => panel.SelectAffordance(offer.Id, generation), panel.submitting);
+                () => panel.SelectAffordance(offer.Id, generation), panel.Submitting);
             button.SetMeta("table_mutation", true);
             AttachPreview(button, offer);
             return;
@@ -75,7 +75,7 @@ internal sealed class AbilityWindowController(DecisionPanel panel) : IDisposable
         foreach (var choice in offer.WindowChoices)
         {
             Button button = frame!.AddButton($"WindowChoice{offer.Id}_{choice.TargetId?.ToString() ?? "Immediate"}", DecisionCopy.WindowChoiceLabel(offer, choice),
-                () => Commit(draft, generation, offer.Id, choice.TargetId), panel.submitting);
+                () => Commit(draft, generation, offer.Id, choice.TargetId), panel.Submitting);
             button.SetMeta("table_mutation", true);
             AttachPreview(button, offer, choice.Description);
             if (choice.Effect is { } effect) AbilityWindowHead.MarkEffect(button, effect, panel.ReadingScale);
@@ -99,7 +99,7 @@ internal sealed class AbilityWindowController(DecisionPanel panel) : IDisposable
     {
         if (!draft.Prompt.Cancellable) return;
         Button pass = frame!.AddButton("WindowPass", $"{prompt.DeclineLabel}  ·  Esc",
-            () => Decline(draft, generation), panel.submitting);
+            () => Decline(draft, generation), panel.Submitting);
         pass.SetMeta("table_mutation", true);
     }
 
@@ -113,7 +113,7 @@ internal sealed class AbilityWindowController(DecisionPanel panel) : IDisposable
             if (panel.IsCurrentDraft(draft, generation))
                 panel.CurrentBoard?.VisibleCardControls()
                     .FirstOrDefault(card => card.TargetId == id)?.GrabFocus();
-        }, panel.submitting);
+        }, panel.Submitting);
     }
 
     private void Decline(DecisionComposer draft, int generation)

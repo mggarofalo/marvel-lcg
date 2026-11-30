@@ -22,8 +22,15 @@ internal sealed class MainSessionController
 
     internal async void OnDecisionSubmitted(Decision decision)
     {
-        if (main.boardController.ResponseStaged || !main.lifecycle.CanResolve) return;
-        EngineResponse current = main.CurrentGame!;
+        if (main.CurrentGame is not { } current) return;
+        if (main.boardController.ResponseStaged || !main.lifecycle.CanResolve)
+        {
+            // Nothing was sent, so the prompt's one-answer latch is released. No test reaches this
+            // branch: while staged or locked the panel's own hold already refuses the submission, so
+            // it guards a declined submission rather than a path any current input takes.
+            main.decisions.AllowRetry(current.Revision);
+            return;
+        }
         DecisionReceiptContext? receipt = current.Prompt is { } prompt
             ? DecisionReceiptContext.From(prompt, current.World!, decision.Affordance,
                 decision.Targets, decision.Resources ?? []) : null;
@@ -50,7 +57,8 @@ internal sealed class MainSessionController
     internal async void UndoTo(int cursor)
     {
         if (main.decisions.PaymentModalOpen || !main.lifecycle.CanUndo(cursor)) return;
-        main.boardController.CancelPendingPresentation();
+        // The request may return no table, so the staged accepted table is committed before it is sent.
+        main.boardController.SettlePendingPresentation();
         await PresentOperation(main.lifecycle.UndoAsync(cursor), EngineProtocol.Undo);
     }
 
@@ -58,7 +66,7 @@ internal sealed class MainSessionController
     {
         if (!main.lifecycle.CanSynchronize) return;
         bool hadDraft = main.decisions.composer?.Selected is not null;
-        main.boardController.CancelPendingPresentation();
+        main.boardController.SettlePendingPresentation();
         await PresentOperation(main.lifecycle.SynchronizeAsync(hadDraft), EngineProtocol.Sync);
     }
 
@@ -119,9 +127,7 @@ internal sealed class MainSessionController
         }
         if (update.Error is not null && update.MutationDisposition is { } disposition)
             main.transcript.RecordFailure(kind, main.CurrentGame!.Revision, update.Error, disposition);
-        if (update.MutationAccepted && kind == EngineProtocol.Resolve && update.Response is { } accepted)
-            main.decisions.LocalDecision.Continuity.Accept(accepted.Revision);
-        else if (update.Response is not null) main.decisions.LocalDecision.Continuity.Reject();
+        main.decisions.LocalDecision.Continuity.Conclude(update, kind);
         RenderResponse(update, kind, receipt);
         PresentDraftState(update);
     }

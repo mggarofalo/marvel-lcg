@@ -18,7 +18,7 @@ internal static class VisibleTargetChoiceCard
         {
             Name = $"Target{target}", Text = selected ? "✓" : "◎", ToggleMode = true, ButtonPressed = selected,
             AccessibilityName = selected ? $"Unselect {title}" : $"Select {title}",
-            Disabled = panel.submitting || !permitted, CustomMinimumSize = new Vector2(44, 44),
+            Disabled = panel.Submitting || !permitted, CustomMinimumSize = new Vector2(44, 44),
         };
         choose.TooltipText = permitted ? choose.AccessibilityName : "Remove a selected card to choose another combination.";
         choose.Pressed += () =>

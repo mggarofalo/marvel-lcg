@@ -44,7 +44,7 @@ internal sealed class DecisionPaymentSources
                 Alignment = HorizontalAlignment.Left,
                 ToggleMode = true,
                 ButtonPressed = selected,
-                Disabled = panel.submitting || !available,
+                Disabled = panel.Submitting || !available,
                 TooltipText = selected ? "Remove this source from the payment." : "Add this source to the payment.",
             };
             ResourceIconRendering.Apply(button, source.Resources);

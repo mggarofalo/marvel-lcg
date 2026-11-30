@@ -29,10 +29,12 @@ internal sealed class LocalDecisionController(DecisionPanel panel) : IDisposable
     internal void Begin(Control source, int sourceId, AffordancePresentation offer)
     {
         receipt.Dispose();
-        Continuity.Begin(sourceId, panel.composer!.Prompt.Player,
+        bool sourceMoved = Continuity.Begin(sourceId, panel.composer!.Prompt.Player,
             panel.CurrentRevision, DecisionCopy.Choice(offer), panel.composer.Prompt.PublicKind);
-        panel.CurrentBoard?.ClearPendingChoices();
-        anchor = source.GetGlobalRect();
+        panel.CurrentBoard?.ClearResumeChoice();
+        // The workspace is placed beside the source its header names; focus returns to the control
+        // the player last used, which is current even when a nested prompt keeps the source.
+        if (sourceMoved) anchor = source.GetGlobalRect();
         opener = source;
         dismissed = false;
         notice = string.Empty;
@@ -54,8 +56,6 @@ internal sealed class LocalDecisionController(DecisionPanel panel) : IDisposable
     internal void PresentProgress(GameProgressPresentation progress)
     {
         notice = CompleteDecisionSheet.RecoveryCopy(progress);
-        if (progress.Kind is GameProgressKind.DecisionNotSent or GameProgressKind.DecisionRejected)
-            Continuity.Reject();
         if (frame?.FindChild("LocalRecovery", true, false) is Label label)
         {
             label.Text = notice;
@@ -101,7 +101,7 @@ internal sealed class LocalDecisionController(DecisionPanel panel) : IDisposable
         recovery.Visible = notice.Length > 0;
         Content.AddChild(recovery);
         var row = new HBoxContainer();
-        var back = new Button { Name = "LocalChooseAction", Text = "Clear current draft", Disabled = panel.submitting };
+        var back = new Button { Name = "LocalChooseAction", Text = "Clear current draft", Disabled = panel.Submitting };
         var draft = panel.composer;
         int generation = panel.GetRenderGeneration();
         back.Pressed += () => { if (draft is not null && panel.IsCurrentDraft(draft, generation)) ResetDraft(); };
@@ -164,7 +164,7 @@ internal sealed class LocalDecisionController(DecisionPanel panel) : IDisposable
     {
         if (panel.composer is { } composer && Continuity.LeaveForTableAction(composer.Prompt.PublicKind))
         {
-            panel.CurrentBoard?.ClearPendingChoices();
+            panel.CurrentBoard?.ClearResumeChoice();
             Dispose();
         }
     }
@@ -174,14 +174,14 @@ internal sealed class LocalDecisionController(DecisionPanel panel) : IDisposable
         if (!Active) return;
         opener = source;
         dismissed = false;
-        panel.CurrentBoard?.ClearPendingChoices();
+        panel.CurrentBoard?.ClearResumeChoice();
         panel.Rebuild(focusFirst: true);
     }
 
     private void ResetDraft()
     {
-        if (panel.submitting || panel.composer is not { } draft) return;
-        panel.composer = new DecisionComposer(draft.Prompt);
+        if (panel.Submitting || panel.composer is not { } draft) return;
+        panel.composer = InitialTableDraft.Create(draft.Prompt);
         panel.Rebuild(focusFirst: true);
     }
 
@@ -190,7 +190,7 @@ internal sealed class LocalDecisionController(DecisionPanel panel) : IDisposable
         dismissed = true;
         ClearFrame();
         panel.Rebuild();
-        panel.CurrentBoard?.PresentPendingChoices("Resume current choice", Resume);
+        panel.CurrentBoard?.PresentResumeChoice(Resume);
         if (InteractionControl.IsUsable(opener)) opener!.GrabFocus();
     }
 

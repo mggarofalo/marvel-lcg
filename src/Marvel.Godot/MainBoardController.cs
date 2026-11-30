@@ -48,11 +48,7 @@ internal sealed class MainBoardController : IDisposable
         tabletop.ResetForGame();
     }
 
-    internal void CancelPendingPresentation()
-    {
-        transition.Cancel();
-        main.SkipEventPresentation();
-    }
+    internal void SettlePendingPresentation() => transition.Settle();
 
     internal void RenderGame(
         EngineResponse response,

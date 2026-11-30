@@ -104,10 +104,14 @@ public sealed class BoardRenderResult
 
     internal void BindCompleteChoices(Action<Control> open) => completeChoicesEntry.Bind(open);
 
-    internal void PresentPendingChoices(string heading, Action<Control> open) =>
-        completeChoicesEntry.PresentPending(heading, open);
+    internal void PresentAcceptedDecision(string heading, Action<Control> open) =>
+        completeChoicesEntry.PresentAccepted(heading, open);
 
-    internal void ClearPendingChoices() => completeChoicesEntry.ClearPending();
+    internal void ClearAcceptedDecision() => completeChoicesEntry.ClearAccepted();
+
+    internal void PresentResumeChoice(Action<Control> resume) => completeChoicesEntry.PresentResume(resume);
+
+    internal void ClearResumeChoice() => completeChoicesEntry.ClearResume();
 
     internal void SetInlinePayment(bool enabled) => interactionControls.InlinePayment = enabled;
 

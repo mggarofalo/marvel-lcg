@@ -9,7 +9,7 @@ namespace Marvel.Godot;
 internal sealed class DecisionPanelLifecycle
 {
     private readonly DecisionPanel panel;
-    private readonly PromptSubmissionLatch submission = new();
+    private readonly DecisionSubmission submission = new();
     private int renderGeneration;
     private long revision;
 
@@ -22,6 +22,14 @@ internal sealed class DecisionPanelLifecycle
 
     internal long Revision => revision;
 
+    internal bool Submitting => submission.Locked;
+
+    internal void Hold(bool value)
+    {
+        submission.Hold(value);
+        panel.Rebuild();
+    }
+
     internal void Render(Prompt? prompt, WorldDescriptor world, long currentRevision)
     {
         panel.world = world ?? throw new ArgumentNullException(nameof(world));
@@ -29,21 +37,18 @@ internal sealed class DecisionPanelLifecycle
         panel.mulliganChoiceSheetOpen = false;
         revision = currentRevision;
         submission.Render(currentRevision);
-        panel.submitting = submission.IsSubmitted;
         panel.Rebuild(focusFirst: true);
     }
 
     internal void AllowRetry(long currentRevision)
     {
         submission.AllowRetry(currentRevision);
-        panel.submitting = submission.IsSubmitted;
         panel.Rebuild();
     }
 
     internal void AuthoritativeSynchronization(long currentRevision)
     {
         submission.AuthoritativeSynchronization(currentRevision);
-        panel.submitting = submission.IsSubmitted;
         panel.Rebuild();
     }
 
@@ -55,7 +60,6 @@ internal sealed class DecisionPanelLifecycle
         }
 
         panel.LocalDecision.Continuity.Submit();
-        panel.submitting = true;
         panel.Rebuild();
         return true;
     }
@@ -63,7 +67,7 @@ internal sealed class DecisionPanelLifecycle
     internal bool CanMutate(int generation, long expectedRevision) => expectedRevision == revision
         && generation == renderGeneration
         && !panel.AcknowledgementPending
-        && !panel.submitting && !submission.IsSubmitted && panel.composer is not null;
+        && !submission.Locked && panel.composer is not null;
 
     internal TableDraftBinding Bind(DecisionComposer composer, int generation) =>
         new(composer, generation, revision, CanMutate);

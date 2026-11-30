@@ -11,7 +11,7 @@ internal static class DecisionPanelPromptRenderer
 {
     internal static void RenderEditor(DecisionPanel panel, DecisionComposer composer, PromptPresentation prompt)
     {
-        if (!panel.LocalDecision.Active && CardPaymentPresentation.UsesModal(composer, panel.submitting)) panel.OpenPayment(prompt);
+        if (!panel.LocalDecision.Active && CardPaymentPresentation.UsesModal(composer, panel.Submitting)) panel.OpenPayment(prompt);
         CreateLayout(panel, composer, prompt);
         if (!panel.PaymentModalOpen && !panel.AbilityWindowOpen)
             AddAffordances(panel, prompt, panel.GetRenderGeneration());
@@ -211,9 +211,9 @@ internal static class DecisionPanelPromptRenderer
         Container? destination = null)
     {
         Affordance option = panel.composer!.Prompt.Affordances.Single(candidate => candidate.Id == view.Id);
-        bool unavailable = panel.submitting || !option.IsLegal;
+        bool unavailable = panel.Submitting || !option.IsLegal;
         bool selected = panel.composer.Selected?.Id == option.Id;
-        bool resolving = panel.submitting && selected;
+        bool resolving = panel.Submitting && selected;
         string label = ChoiceLabel(panel.composer.Prompt, view);
         var choose = new Button { Name = $"Affordance{option.Id}", Text = Text(label, unavailable, selected, resolving),
             AutowrapMode = TextServer.AutowrapMode.WordSmart, Alignment = HorizontalAlignment.Left,

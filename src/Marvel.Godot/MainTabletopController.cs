@@ -92,7 +92,7 @@ internal sealed class MainTabletopController
         // Sending closes the draft workspace. Preserve its authored card slots
         // until the authoritative response arrives; resize and history still apply.
         bool paymentChanged = renderedPayment != CardPaymentWorkspaceLayout.Active(main)
-            && !main.decisions.submitting;
+            && !main.decisions.Submitting;
         return geometryChanged || historyChanged || paymentChanged
             || DesktopTabletop.RouteChanged(renderedDesktopTabletop, viewport);
     }

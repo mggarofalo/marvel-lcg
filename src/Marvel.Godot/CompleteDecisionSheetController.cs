@@ -12,7 +12,7 @@ internal sealed class CompleteDecisionSheetController(DecisionPanel panel)
 
     internal void Open(Control source)
     {
-        if (sheet is not null || panel.submitting || panel.composer is null || panel.PaymentModalOpen) return;
+        if (sheet is not null || panel.Submitting || panel.composer is null || panel.PaymentModalOpen) return;
         sheet = CompleteDecisionSheet.Open(panel, source);
         sheet.PresentNotice(CurrentNotice);
         panel.Rebuild(focusFirst: true);

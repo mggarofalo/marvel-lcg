@@ -13,9 +13,9 @@ internal static class MulliganDecisionSurface
         DecisionProgressPresentation progress)
     {
         if (panel.CompleteChoicesOpen)
-            new DecisionDraftRenderer(panel, panel.composer!, panel.world!, panel.submitting,
+            new DecisionDraftRenderer(panel, panel.composer!, panel.world!, panel.Submitting,
                 panel.GetRenderGeneration()).AddTargets(selected, progress.Targets);
-        new DecisionPaymentRenderer(panel, panel.composer!, panel.world!, panel.submitting,
+        new DecisionPaymentRenderer(panel, panel.composer!, panel.world!, panel.Submitting,
             panel.GetRenderGeneration()).AddSubmit(progress);
     }
 }
