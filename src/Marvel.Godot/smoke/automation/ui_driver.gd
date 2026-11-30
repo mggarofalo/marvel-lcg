@@ -182,10 +182,10 @@ func _ready_point(locator: RefCounted) -> Vector2:
             return Vector2.INF
         if matches.size() == 1:
             var control: Control = matches[0]
-            reason = "disabled, clipped, moving or occluded"
-            if _enabled(control):
+            reason = "disabled, clipped, moving, occluded or outside this driver's surface"
+            if _reachable(control):
                 for fraction in [Vector2(0.5, 0.5), Vector2(0.2, 0.2), Vector2(0.8, 0.2), Vector2(0.2, 0.8), Vector2(0.8, 0.8)]:
-                    var point: Vector2 = control.get_global_transform_with_canvas() * (control.size * fraction)
+                    var point := _surface_point(control, fraction)
                     _move(point)
                     await viewport.get_tree().process_frame
                     if not is_instance_valid(control): break
@@ -193,7 +193,7 @@ func _ready_point(locator: RefCounted) -> Vector2:
                     # clicked using geometry or intent from its predecessor.
                     var current: Array = locator.all()
                     if current.size() != 1 or current[0] != control: break
-                    var fresh: Vector2 = control.get_global_transform_with_canvas() * (control.size * fraction)
+                    var fresh := _surface_point(control, fraction)
                     if point.distance_to(fresh) > 0.5: continue
                     _move(point)
                     if _owns_point(control, point): return point
@@ -201,20 +201,39 @@ func _ready_point(locator: RefCounted) -> Vector2:
     _fail("Cannot act on %s: %s" % [locator.description, reason])
     return Vector2.INF
 
+func _reachable(control: Control) -> bool:
+    return _enabled(control) and _to_surface(control, Vector2.ZERO) != Vector2.INF
+
+func _surface_point(control: Control, fraction: Vector2) -> Vector2:
+    return _to_surface(control, control.get_global_transform_with_canvas() * (control.size * fraction))
+
 func _enabled(control: Control) -> bool:
     return control.is_visible_in_tree() and not control.is_queued_for_deletion() \
         and control.mouse_filter != Control.MOUSE_FILTER_IGNORE \
         and not (control is BaseButton and control.disabled)
 
+# An embedded window is its own viewport drawn inside its embedder. A point in a
+# control's viewport reaches the surface through each embedding window's position;
+# a control in a native window or another surface is not reachable by this driver.
+func _to_surface(control: Control, point: Vector2) -> Vector2:
+    var owner := control.get_viewport()
+    while owner != viewport:
+        if not (owner is Window and (owner as Window).is_embedded()): return Vector2.INF
+        point += Vector2((owner as Window).position)
+        owner = owner.get_parent().get_viewport()
+    return point
+
 func _owns_point(control: Control, point: Vector2) -> bool:
     if not _enabled(control) or not viewport.get_visible_rect().has_point(point): return false
+    var own := control.get_viewport()
+    var at := point - (_to_surface(control, Vector2.ZERO))
     var ancestor: Node = control
     while ancestor != null and not ancestor is Viewport:
         if ancestor is Control and (ancestor == control or ancestor.clip_contents):
-            var local: Vector2 = ancestor.get_global_transform_with_canvas().affine_inverse() * point
+            var local: Vector2 = ancestor.get_global_transform_with_canvas().affine_inverse() * at
             if not Rect2(Vector2.ZERO, ancestor.size).has_point(local): return false
         ancestor = ancestor.get_parent()
-    var hovered := viewport.gui_get_hovered_control()
+    var hovered := own.gui_get_hovered_control()
     # Composite controls own their descendant hit surfaces. The caller asserts
     # the observed outcome; hit ownership alone does not establish activation.
     if hovered == control or (hovered != null and control.is_ancestor_of(hovered)): return true

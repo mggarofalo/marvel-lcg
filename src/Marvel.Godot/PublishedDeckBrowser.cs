@@ -19,22 +19,19 @@ internal sealed class PublishedDeckBrowser : IDisposable
     private readonly Button previous = new() { Text = "Previous page", Disabled = true };
     private readonly Button next = new() { Text = "Next page", Disabled = true };
     private readonly MarvelCdbDeckSearch service = new();
+    private readonly PublishedDeckSearchRequest request;
     private readonly Action<string> import;
     private readonly DeckCard[] catalog;
     private DeckCard[] visibleCards = [];
     private readonly HashSet<string> included = new(StringComparer.Ordinal);
-    private CancellationTokenSource? pending;
-    private PublishedDeckPage? current;
     private KeyValuePair<string, string>[] submitted = [];
     private string[] packKeys = [];
-    private int page = 1;
-    private bool initialized;
-    private bool disposed;
 
     internal PublishedDeckBrowser(Window parent, DeckCatalog catalog, Action<string> import)
     {
         ModalWindowFocus.Bind(window);
         this.import = import;
+        request = new((filters, page, token) => service.SearchAsync(filters, page, token));
         this.catalog = catalog.Cards.OrderBy(card => card.Title, StringComparer.Ordinal).ToArray();
         window.Theme = parent.Theme;
         parent.AddChild(window);
@@ -50,13 +47,13 @@ internal sealed class PublishedDeckBrowser : IDisposable
         var fetch = new Button { Text = "Import selected deck" };
         var close = new Button { Text = "Back to my deck" };
         foreach (var button in new[] { previous, next, fetch, close }) actions.AddChild(button);
-        previous.Pressed += () => Search(page - 1);
-        next.Pressed += () => Search(page + 1);
+        previous.Pressed += () => Search(request.Page - 1);
+        next.Pressed += () => Search(request.Page + 1);
         fetch.Pressed += Import;
         close.Pressed += () => window.QueueFree();
         window.CloseRequested += () => window.QueueFree();
         window.TreeExiting += Dispose;
-        window.PopupCenteredClamped(new(1000, 800), 0.95f);
+        DeckEditorLayout.ShowCentered(window, parent, new(1000, 800));
         Search(1);
     }
 
@@ -102,7 +99,11 @@ internal sealed class PublishedDeckBrowser : IDisposable
         var search = new Button { Text = "Search published decks" };
         search.Pressed += () =>
         {
-            if (!initialized) { status.Text = "Wait for search options to load."; return; }
+            switch (request.Press)
+            {
+                case PublishedDeckSearchPress.Wait: status.Text = "Wait for search options to load."; return;
+                case PublishedDeckSearchPress.LoadOptions: Search(1); return;
+            }
             if (packs.GetSelectedItems().Length == 0) { status.Text = "Select at least one allowed pack."; return; }
             submitted = Query().ToArray();
             Search(1);
@@ -124,7 +125,7 @@ internal sealed class PublishedDeckBrowser : IDisposable
     private IEnumerable<KeyValuePair<string, string>> Query()
     {
         foreach (var (key, select) in filters)
-            if (select.Selected >= 0 && initialized) yield return new(key, select.GetItemMetadata(select.Selected).AsString());
+            if (select.Selected >= 0 && request.OptionsLoaded) yield return new(key, select.GetItemMetadata(select.Selected).AsString());
         yield return new("author", author.Text);
         yield return new("name", name.Text);
         foreach (int index in packs.GetSelectedItems()) yield return new("packs[]", packKeys[index]);
@@ -133,34 +134,29 @@ internal sealed class PublishedDeckBrowser : IDisposable
 
     private async void Search(int requestedPage)
     {
-        pending?.Cancel();
-        pending?.Dispose();
-        pending = new();
-        var attempt = pending;
-        previous.Disabled = next.Disabled = true;
+        var running = request.RunAsync(submitted, requestedPage);
+        RenderPaging();
         status.Text = "Searching MarvelCDB…";
-        try
-        {
-            var found = await service.SearchAsync(submitted, requestedPage, attempt.Token);
-            if (attempt.IsCancellationRequested || disposed) return;
-            ShowResults(found, requestedPage);
-        }
-        catch (OperationCanceledException) { if (Current(attempt)) status.Text = "Search cancelled or timed out. Search again to retry."; }
-        catch (Exception error) { if (Current(attempt)) status.Text = "Search failed: " + error.Message; }
+        var outcome = await running;
+        if (outcome == PublishedDeckSearchOutcome.Superseded) return;
+        RenderPaging();
+        if (outcome == PublishedDeckSearchOutcome.Failed) { status.Text = request.Failure!; return; }
+        if (outcome == PublishedDeckSearchOutcome.OptionsLoaded) InitializeFilters(request.Current!);
+        ShowResults(request.Current!);
     }
 
-    private bool Current(CancellationTokenSource attempt) => !disposed && attempt == pending;
-    private void ShowResults(PublishedDeckPage found, int requestedPage)
+    private void RenderPaging()
     {
-        current = found;
-        page = requestedPage;
-        if (!initialized) InitializeFilters(found);
+        previous.Disabled = !request.CanPrevious;
+        next.Disabled = !request.CanNext;
+    }
+
+    private void ShowResults(PublishedDeckPage found)
+    {
         results.Clear();
         foreach (var deck in found.Decks) results.AddItem($"{deck.Name} · {deck.Hero} · by {deck.Author}");
         if (results.ItemCount > 0) results.Select(0);
-        status.Text = $"Page {page} · {found.Decks.Count} published decks. Import creates a local draft; the game checks Core compatibility.";
-        previous.Disabled = page <= 1;
-        next.Disabled = !found.HasNext;
+        status.Text = $"Page {request.Page} · {found.Decks.Count} published decks. Import creates a local draft; the game checks Core compatibility.";
     }
 
     private void InitializeFilters(PublishedDeckPage found)
@@ -177,22 +173,19 @@ internal sealed class PublishedDeckBrowser : IDisposable
         packKeys = found.Packs.Keys.ToArray();
         foreach (string label in found.Packs.Values) packs.AddItem(label);
         for (int index = 0; index < packs.ItemCount; index++) packs.Select(index, false);
-        initialized = true;
     }
 
     private void Import()
     {
-        if (current is null || results.GetSelectedItems() is not { Length: > 0 } selected) return;
-        string url = current.Decks[selected[0]].Url;
+        if (request.Current is not { } shown || results.GetSelectedItems() is not { Length: > 0 } selected) return;
+        string url = shown.Decks[selected[0]].Url;
         window.QueueFree();
         import(url);
     }
 
     public void Dispose()
     {
-        disposed = true;
-        pending?.Cancel();
-        pending?.Dispose();
+        request.Dispose();
         service.Dispose();
     }
 }

@@ -27,6 +27,7 @@ public sealed class PresentationBoundaryTests
             "Marvel.Client.ClientCampaignResult",
             "Marvel.Client.ClientSession",
             "Marvel.Client.ClientSynchronizationResult",
+            "Marvel.Client.ClientTableObservation",
             "Marvel.Desktop.CampaignConnectionStore",
             "Marvel.Protocol.CampaignDeckAccess",
             "Marvel.Protocol.CampaignDescriptor",
