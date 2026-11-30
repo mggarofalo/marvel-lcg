@@ -170,11 +170,11 @@ public sealed class EngineHostCardPlayHistoryNamesThePlayedCardTests : EngineHos
         JournalUnit unit = stored.Save.Units[^1];
         EngineResponse refused = first.Exchange(EngineRequest.UndoGame("undo", "open-unit-history", RequiredCapability(opened), cursor: 3, expectedRevision: responseWindow.Revision));
         Assert.Null(responseWindow.Error);
-        Assert.Equal("open", unit.Status);
+        Assert.Equal(JournalUnitStatus.Open, unit.Status);
         Assert.Empty(unit.Exposures);
         Assert.Empty(responseWindow.History!.Undo);
         Assert.Equal("history_open", refused.Error?.Code);
-        store.Commit(stored with { Save = stored.Save with { Units = [..stored.Save.Units.Take(stored.Save.Units.Count - 1), unit with { Status = "complete" }, ], }, });
+        store.Commit(stored with { Save = stored.Save with { Units = [..stored.Save.Units.Take(stored.Save.Units.Count - 1), unit with { Status = JournalUnitStatus.Complete }, ], }, });
         var restarted = new EngineHost(factory, store: store);
         Assert.Equal("session_not_found", restarted.Exchange(EngineRequest.SyncGame("quarantined", "open-unit-history", RequiredCapability(opened))).Error?.Code);
     }

@@ -23,7 +23,7 @@ internal sealed class ActiveHistory
 
     public void Record(ReplayHistory facts, JournalUnit unit, int unitIndex)
     {
-        if (unit.Status == "complete")
+        if (unit.IsComplete)
         {
             facts.Append(Complete, unit, unitIndex);
         }

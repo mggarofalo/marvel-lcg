@@ -88,7 +88,7 @@ internal static class SessionSaveValidation
         if (!StorageId(session.StorageId)
             || string.IsNullOrWhiteSpace(session.Label)
             || session.Label.Length > 256
-            || session.Lifecycle is not ("active" or "retired"))
+            || !StoredSpelling<SessionLifecycle>.Defined(session.Lifecycle))
         {
             throw new SessionSaveException("save session identity is invalid");
         }
@@ -109,7 +109,8 @@ internal static class SessionSaveValidation
         unit is null
         || unit.Decisions is not { Count: > 0 }
         || unit.Exposures is null
-        || unit.Status is not ("open" or "complete")
+        || !StoredSpelling<JournalUnitStatus>.Defined(unit.Status)
+        || !StoredSpelling<JournalUnitRole>.Defined(unit.Role)
         || unit.Decisions.Any(InvalidStep)
         || unit.Exposures.Any(exposure =>
             !InformationFrontier.IsCanonical(exposure, playerCount))
@@ -138,7 +139,7 @@ internal static class SessionSaveValidation
                 recordedFrontier = index + 1;
             }
 
-            if (unit.Status == "open")
+            if (!unit.IsComplete)
             {
                 RequireOpenUnit(open, index, save.Cursor);
                 open = index;

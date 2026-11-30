@@ -31,7 +31,7 @@ public sealed class EntryRecoveryTests
         string durable = StoredSessionJson.Write(Assert.Single(store.Load()));
         Assert.DoesNotContain(opened.Capability!, durable, StringComparison.Ordinal);
         Assert.DoesNotContain(request.Entry!.Secret, durable, StringComparison.Ordinal);
-        Assert.Null(restarted.Exchange(EngineRequest.CloseGame("close", request.GameId, opened.Capability!)).Error);
+        Assert.Null(restarted.Exchange(EngineRequest.CloseGame("close", request.GameId, opened.Capability!, opened.Revision)).Error);
         Assert.Equal("session_not_found", new EngineHost(factory, store: store).Exchange(request).Error?.Code);
         Assert.Single(store.Load());
     }
@@ -56,7 +56,7 @@ public sealed class EntryRecoveryTests
         Assert.Equal(1, recovered.World!.Table!.ViewedPrivateSeat);
         Assert.Equal("session_not_found", restarted.Exchange(claim with { Entry = EntryClaim.Create() }).Error?.Code);
         Assert.Empty(restarted.Exchange(opening).Invitations!);
-        Assert.Null(restarted.Exchange(EngineRequest.CloseGame("leave", opening.GameId, attached.Capability!)).Error);
+        Assert.Null(restarted.Exchange(EngineRequest.CloseGame("leave", opening.GameId, attached.Capability!, recovered.Revision)).Error);
         Assert.Equal("session_not_found", new EngineHost(factory, store: store).Exchange(claim).Error?.Code);
     }
 }

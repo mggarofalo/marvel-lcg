@@ -112,7 +112,7 @@ public sealed class ResolutionReplayBudgetTests
             AssertFreshReplayAgrees(datasets, store, table);
         }
 
-        Assert.Contains(Assert.Single(store.Load()).Save.Units, unit => unit.Role == "terminal");
+        Assert.Contains(Assert.Single(store.Load()).Save.Units, unit => unit.Role == JournalUnitRole.Terminal);
     }
 
     private static void AssertFreshReplayAgrees(
@@ -134,7 +134,7 @@ public sealed class ResolutionReplayBudgetTests
     private static bool Undoable(MemorySessionStore store)
     {
         SessionSave save = Assert.Single(store.Load()).Save;
-        return save.Units is [.., { Status: "complete" }] && save.EditFrontier < save.Cursor;
+        return save.Units is [.., { Status: JournalUnitStatus.Complete }] && save.EditFrontier < save.Cursor;
     }
 
     private sealed class FailingStore(ISessionStore inner, int failAtCommit) : ISessionStore

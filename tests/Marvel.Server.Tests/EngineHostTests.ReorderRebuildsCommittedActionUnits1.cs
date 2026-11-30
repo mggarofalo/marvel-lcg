@@ -178,8 +178,8 @@ public sealed class EngineHostReorderRebuildsCommittedActionUnitsTests : EngineH
         JournalUnit playedUnit = committed.Units[^1];
         EngineResponse undone = host.Exchange(EngineRequest.UndoGame("undo", "card-play-history", RequiredCapability(opened), cursor: 1, expectedRevision: played.Revision));
         Assert.Null(played.Error);
-        Assert.Equal("turn_action", playedUnit.Role);
-        Assert.Equal("complete", playedUnit.Status);
+        Assert.Equal(JournalUnitRole.TurnAction, playedUnit.Role);
+        Assert.Equal(JournalUnitStatus.Complete, playedUnit.Status);
         Assert.Empty(playedUnit.Exposures);
         Assert.Null(undone.Error);
         Assert.Equal(EngineJson.Write(beforePlay with { RequestId = "same", Events = [], Revision = 0, History = null, }), EngineJson.Write(undone with { RequestId = "same", Revision = 0, History = null, }));

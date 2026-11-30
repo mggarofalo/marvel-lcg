@@ -79,7 +79,7 @@ internal sealed class CampaignArchiveFiles : IDisposable
         DurableFiles.WriteFlushed(temporary, System.Text.Encoding.UTF8.GetBytes(CampaignSaveJson.Canonical(manifest)));
         try { DurableFiles.MoveDurably(temporary, manifestPath, overwrite: true); }
         catch (Exception failure) when (failure is IOException or UnauthorizedAccessException)
-        { throw new CampaignCommitUncertainException(failure); }
+        { throw new CommitUncertainException(failure); }
         Cleanup(directory, manifest);
         return generation;
     }

@@ -59,7 +59,7 @@ internal static class SessionReplayVerification
         RequireUnitPosition(unit, unitIndex, game);
         ReplayHistory? inspection = history is null ? null : new ReplayHistory();
         IReadOnlyList<InformationExposure> exposures = [];
-        string? derivedRole = null;
+        JournalUnitRole? derivedRole = null;
         for (int decisionIndex = 0; decisionIndex < unit.Decisions.Count; decisionIndex++)
         {
             _ = ReplayUnitDecision(
@@ -84,7 +84,7 @@ internal static class SessionReplayVerification
         int decisionIndex,
         Game game,
         ReplayHistory? inspection,
-        ref string? derivedRole,
+        ref JournalUnitRole? derivedRole,
         ref IReadOnlyList<InformationExposure> exposures)
     {
         RequireReplayContinuation(game, unitIndex, decisionIndex);
@@ -120,7 +120,7 @@ internal static class SessionReplayVerification
         }
     }
 
-    private static string DeriveReplayRole(
+    private static JournalUnitRole DeriveReplayRole(
         JournalUnit unit,
         JournalStep step,
         int unitIndex,
@@ -222,25 +222,25 @@ internal static class SessionReplayVerification
         JournalUnit unit,
         int unitIndex,
         Game game,
-        string? derivedRole)
+        JournalUnitRole? derivedRole)
     {
         bool reachedBoundary = game.Pending is null || game.IsRootPrompt;
-        if ((unit.Status == "complete") != reachedBoundary)
+        if (unit.IsComplete != reachedBoundary)
         {
             throw new ReplayDivergenceException(
                 $"unit {unitIndex} completion status diverged");
         }
 
-        string expectedRole = ReplayedRole(game, derivedRole, unitIndex);
-        if (!string.Equals(unit.Role, expectedRole, StringComparison.Ordinal))
+        JournalUnitRole expectedRole = ReplayedRole(game, derivedRole, unitIndex);
+        if (unit.Role != expectedRole)
         {
             throw new ReplayDivergenceException($"unit {unitIndex} role diverged");
         }
     }
 
-    internal static string ReplayedRole(Game game, string? role, int unitIndex) =>
+    internal static JournalUnitRole ReplayedRole(Game game, JournalUnitRole? role, int unitIndex) =>
         game.Pending is null
-            ? "terminal"
+            ? JournalUnitRole.Terminal
             : role ?? throw new ReplayDivergenceException(
                 $"unit {unitIndex} has no root decision");
 

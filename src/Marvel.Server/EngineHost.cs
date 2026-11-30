@@ -102,7 +102,7 @@ public sealed class EngineHost : IEngineEndpoint
 
     private EngineResponse HandleSerialized(EngineRequest request, RequestExecution execution)
     {
-        object? sessionGate = authority.SessionGate(request);
+        object? sessionGate = authority.SessionFor(request)?.Gate;
         if (sessionGate is null) return Handle(request, execution);
         lock (sessionGate) return Handle(request, execution);
     }
@@ -133,6 +133,29 @@ public sealed class EngineHost : IEngineEndpoint
                 $"game_id exceeds {EngineProtocol.MaximumIdentifierLength} characters");
         }
 
+        return Guarded(request, execution);
+    }
+
+    /// <summary>Runs a table request unless its table waits for recovery, and freezes it on an uncertain commit.</summary>
+    private EngineResponse Guarded(EngineRequest request, RequestExecution execution)
+    {
+        HostedSession? addressed = authority.SessionFor(request);
+        if (this.Refusal(request, addressed) is { } frozen) return frozen;
+        EngineResponse response;
+        try
+        {
+            response = Dispatch(request, execution);
+        }
+        catch (PersistenceFailureException failure) when (failure.Uncertain)
+        {
+            return this.Uncertain(request, addressed);
+        }
+
+        return addressed is { RequiresRecovery: true } ? EngineHostRecovery.Frozen(request) : response;
+    }
+
+    private EngineResponse Dispatch(EngineRequest request, RequestExecution execution)
+    {
         EngineResponse? entryResponse = RecoverOrRejectEntry(request);
         if (entryResponse is not null) return entryResponse;
 
@@ -182,7 +205,7 @@ public sealed class EngineHost : IEngineEndpoint
         if (request.Operation is EngineProtocol.Open or EngineProtocol.Attach)
         {
             if (!EntryReceipts.Valid(request.Entry)) return Failed(request, "invalid_request", "entry requires a valid recovery claim");
-            if (authority.RetiredEntry(request.Entry!)) return Failed(request, "session_not_found", "the entry authority has been retired");
+            if (authority.Held.IsRetired(request.Entry!)) return Failed(request, "session_not_found", "the entry authority has been retired");
             if (authority.TryEntry(request.Entry!, out var existing))
                 return this.RecoverEntry(request, existing);
         }

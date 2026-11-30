@@ -71,7 +71,7 @@ public sealed class DamageCostPreventionReplayTests
         Assert.Equal(target == 0 ? 1 : 0, factory.Game.State.Cards[factory.Villain].Damage);
         Assert.Equal(target == 1 ? 1 : 0, factory.Game.State.Cards[factory.Minion].Damage);
         Assert.False(factory.Game.State.Agenda.IsBusy);
-        Assert.Equal("complete", Assert.Single(store.Load()).Save.Units[^1].Status);
+        Assert.Equal(JournalUnitStatus.Complete, Assert.Single(store.Load()).Save.Units[^1].Status);
         // Completed units also reconstruct without a repeated draw or reflected damage.
         Restart(factory, ref store, control);
     }

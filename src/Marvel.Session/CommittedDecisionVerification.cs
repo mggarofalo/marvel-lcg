@@ -31,7 +31,7 @@ internal static class CommittedDecisionVerification
             RequireUnitPosition(unit, unitIndex, game);
         }
 
-        string? role = extended?.Role;
+        JournalUnitRole? role = extended?.Role;
         IReadOnlyList<InformationExposure> exposures = extended?.Exposures ?? [];
         _ = ReplayUnitDecision(
             unit, unitIndex, decisionIndex, game, inspection: null, ref role, ref exposures);

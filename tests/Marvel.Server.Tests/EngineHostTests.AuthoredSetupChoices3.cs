@@ -250,7 +250,7 @@ public sealed class EngineHostAuthoredSetupChoicesTests : EngineHostTestBase
         var factory = new UnusedFactory();
         var host = new EngineHost(factory);
         var rejected = host.Exchange(new EngineRequest(version, "old-client", EngineProtocol.Open, "game", Game: new GameSpecification("rhino", ["spider_man"], null, 1)));
-        Assert.Equal(47, EngineProtocol.Version);
+        Assert.Equal(48, EngineProtocol.Version);
         Assert.Equal(EngineProtocol.Version, rejected.Version);
         Assert.Equal("unsupported_version", rejected.Error?.Code);
         Assert.Equal(0, factory.Calls);
@@ -263,7 +263,7 @@ public sealed class EngineHostAuthoredSetupChoicesTests : EngineHostTestBase
         var specification = new GameSpecification("rhino", ["spider_man"], ModularSets: [], Seed: 7);
         var opened = host.Exchange(EngineRequest.OpenGame("open", "reusable", specification));
         Assert.Null(opened.Error);
-        Assert.Null(host.Exchange(EngineRequest.CloseGame("close", "reusable", RequiredCapability(opened))).Error);
+        Assert.Null(host.Exchange(EngineRequest.CloseGame("close", "reusable", RequiredCapability(opened), opened.Revision)).Error);
         Assert.Null(host.Exchange(EngineRequest.OpenGame("reopen", "reusable", specification)).Error);
     }
 

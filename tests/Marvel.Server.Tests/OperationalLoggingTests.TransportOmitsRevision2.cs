@@ -18,7 +18,7 @@ public sealed class OperationalLoggingTransportOmitsRevisionTests : OperationalL
     [InlineData(EngineProtocol.Close)]
     public async Task TransportOmitsRevisionWhenTheResponseHasNoAuthoritativeRevision(string operation)
     {
-        EngineRequest request = operation == EngineProtocol.Setup ? EngineRequest.ReadSetup("request") : EngineRequest.CloseGame("request", "game", "owner");
+        EngineRequest request = operation == EngineProtocol.Setup ? EngineRequest.ReadSetup("request") : EngineRequest.CloseGame("request", "game", "owner", 0);
         var endpoint = new ConstantEndpoint(new EngineResponse(EngineProtocol.Version, request.RequestId, request.GameId, Capability: null, Prompt: null, Events: []));
         var server = new SocketEngineServer(endpoint, IPAddress.Loopback, port: 0);
         using var listener = new TcpListener(IPAddress.Loopback, 0);

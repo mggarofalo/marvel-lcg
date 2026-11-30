@@ -76,7 +76,7 @@ public sealed class CandidateReplay
     public ReplayCheckpoint Checkpoint(SessionSave committed)
     {
         IReadOnlyList<HistoryUnitInspection> complete = History(committed);
-        bool open = committed.Units[committed.Cursor - 1].Status != "complete";
+        bool open = !committed.Units[committed.Cursor - 1].IsComplete;
         return new ReplayCheckpoint(
             committed, Game, new ActiveHistory(complete, open ? unit : null));
     }
@@ -90,7 +90,7 @@ public sealed class CandidateReplay
         int index = proposed.Cursor - 1;
         JournalUnit last = proposed.Units[index];
         var complete = new List<HistoryUnitInspection>(history.Complete);
-        if (last.Status == "complete")
+        if (last.IsComplete)
         {
             facts.Append(complete, last, index);
         }

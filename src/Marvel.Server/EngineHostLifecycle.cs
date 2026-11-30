@@ -21,16 +21,11 @@ internal static class EngineHostLifecycle
 {
     internal static EngineResponse Close(this EngineHost host, EngineRequest request, RequestExecution execution)
     {
-        if (request.Game is not null
-            || request.Decision is not null
-            || request.Viewer is not null
-            || request.ExpectedRevision is not null
-            || request.Cursor is not null
-            || request.Order is not null)
+        if (!ValidCloseRequest(request))
         {
             return Failed(
                 request, "invalid_request",
-                "close does not accept game or decision");
+                "close requires an expected revision and does not accept game or decision");
         }
 
         if (!host.authority.TrySession(request, out string capability, out var access))
@@ -38,12 +33,17 @@ internal static class EngineHostLifecycle
             return Failed(request, "session_not_found", "the session capability is not valid");
         }
 
+        if (request.ExpectedRevision != access.Session.Revision)
+        {
+            return StaleClose(request);
+        }
+
         if (access.Owner)
         {
             SessionSave retired = access.Session.Save with
             {
                 Compatibility = host.compatibility,
-                Session = access.Session.Save.Session with { Lifecycle = "retired" },
+                Session = access.Session.Save.Session.Retire(),
             };
             execution.ObservePersistence(() =>
                 host.store.Commit(new StoredSession(retired, host.authority.Snapshot(access.Session)
@@ -66,6 +66,14 @@ internal static class EngineHostLifecycle
         return AuthorizedSessionProjector.Succeeded(request);
     }
 
+    /// <summary>Whether a close carries only its authority and the revision it was composed for.</summary>
+    internal static bool ValidCloseRequest(EngineRequest request) =>
+        request.Game is null && request.Decision is null && request.Viewer is null
+        && request.ExpectedRevision is >= 0 && request.Cursor is null && request.Order is null;
+
+    internal static EngineResponse StaleClose(EngineRequest request) => Failed(
+        request, "stale_close", "the close was composed for an earlier table revision");
+
     internal static void Restore(this EngineHost host)
     {
         foreach (SessionLoadResult candidate in host.store.LoadForRestore())
@@ -76,8 +84,8 @@ internal static class EngineHostLifecycle
                 continue;
             }
 
-            if (stored.Save.Session.Lifecycle != "retired") RestoreCandidate(host, candidate, stored);
-            else host.authority.RetireClaims(stored.Authorities);
+            if (stored.Save.Session.Lifecycle == SessionLifecycle.Active) RestoreCandidate(host, candidate, stored);
+            else host.authority.Held.Retire(stored.Authorities);
         }
     }
 
@@ -123,7 +131,7 @@ internal static class EngineHostLifecycle
         JournalStep step,
         bool startsUnit,
         bool completesUnit,
-        string role,
+        JournalUnitRole role,
         int actor,
         int active,
         int round,
@@ -139,7 +147,7 @@ internal static class EngineHostLifecycle
         {
             units.Add(new JournalUnit(
                 role,
-                completesUnit ? "complete" : "open",
+                Status(completesUnit),
                 actor,
                 active,
                 round,
@@ -149,7 +157,7 @@ internal static class EngineHostLifecycle
         }
         else
         {
-            if (units.Count == 0 || units[^1].Status != "open")
+            if (units.Count == 0 || units[^1].IsComplete)
             {
                 throw new ReplayDivergenceException(
                     "a dependent decision has no open history unit");
@@ -158,7 +166,7 @@ internal static class EngineHostLifecycle
             JournalUnit open = units[^1];
             units[^1] = open with
             {
-                Status = completesUnit ? "complete" : "open",
+                Status = Status(completesUnit),
                 Decisions = [.. open.Decisions, step],
                 Exposures = InformationFrontier.Merge(open.Exposures, exposures),
             };
@@ -166,7 +174,7 @@ internal static class EngineHostLifecycle
 
         if (currentPrompt is null)
         {
-            units[^1] = units[^1] with { Role = "terminal", Status = "complete" };
+            units[^1] = units[^1] with { Role = JournalUnitRole.Terminal, Status = JournalUnitStatus.Complete };
         }
 
         return save with
@@ -179,6 +187,9 @@ internal static class EngineHostLifecycle
         };
     }
 
+    private static JournalUnitStatus Status(bool complete) =>
+        complete ? JournalUnitStatus.Complete : JournalUnitStatus.Open;
+
     internal static SessionCompatibility TestCompatibility() => new(
         Application: "test",
         ReplayContract: EngineBuildIdentity.ReplayContract,
@@ -190,6 +201,12 @@ internal static class EngineHostLifecycle
 
     internal static EngineResponse Failed(
         EngineRequest request, string code, string message) =>
+        Failed(request, code, message,
+            code is "session_not_found" or RefusedSaves.Code ? EngineFailureDisposition.SessionUnavailable
+                : EngineFailureDisposition.Rejected);
+
+    internal static EngineResponse Failed(
+        EngineRequest request, string code, string message, EngineFailureDisposition disposition) =>
         new(
             EngineProtocol.Version,
             Bounded(request.RequestId, EngineProtocol.MaximumIdentifierLength),
@@ -201,8 +218,7 @@ internal static class EngineHostLifecycle
             Error: new EngineError(
                 Bounded(code, EngineProtocol.MaximumIdentifierLength),
                 Bounded(message, EngineProtocol.MaximumErrorLength),
-                code is "session_not_found" or RefusedSaves.Code ? EngineFailureDisposition.SessionUnavailable
-                    : EngineFailureDisposition.Rejected));
+                disposition));
 
     internal static string Bounded(string? value, int maximum) => value switch
     {

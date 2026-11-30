@@ -66,10 +66,10 @@ internal sealed class ReplayHistory
                     $"unit {unitIndex} has no history actor"),
                 actorName ?? throw new ReplayDivergenceException(
                     $"unit {unitIndex} has no history actor name"),
-                unit.Role,
+                StoredSpelling<JournalUnitRole>.Of(unit.Role),
                 unit.Phase,
                 verb,
-                (unit.Role == "phase_step" ? phaseStepAction : action)
+                (unit.Role == JournalUnitRole.PhaseStep ? phaseStepAction : action)
                     ?? throw new ReplayDivergenceException(
                         $"unit {unitIndex} has no history action"),
                 subject,

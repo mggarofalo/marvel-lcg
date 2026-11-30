@@ -26,7 +26,7 @@ public sealed class CommittedDecisionVerificationTests
     public void AUnitWhoseCompletionDisagreesIsRefused() =>
         Commit.Next().Refuses(unit => unit with
         {
-            Status = unit.Status == "complete" ? "open" : "complete",
+            Status = unit.IsComplete ? JournalUnitStatus.Open : JournalUnitStatus.Complete,
         });
 
     [Fact]

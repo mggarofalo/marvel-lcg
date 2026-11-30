@@ -89,6 +89,6 @@ public sealed class CampaignSaveTests
 
     private static CampaignSave Save() => CampaignSave.Create(
         new("1.0.0", "replay", "rng", "digest", new('a', 64), new('b', 64), new('c', 64)),
-        new(new string('d', 32), "campaign", "active"),
+        new(new string('d', 32), "campaign", SessionLifecycle.Active),
         new("trors", false, 42, [new("hero", new(["signature"]), 10)]), Definition());
 }

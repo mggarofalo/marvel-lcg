@@ -72,7 +72,7 @@ public sealed class StealthStrikeReplayReviewTests
         Assert.Equal(side ? 3 : 5, factory.Game.State.Cards[factory.Side].Tokens["k_threat"]);
         Assert.Equal(DeckType.DiscardPile, factory.Game.State.Cards[factory.Strike].Area.Type);
         Assert.True(uninterrupted.IsRootPrompt);
-        Assert.Equal("complete", Assert.Single(store.Load()).Save.Units[^1].Status);
+        Assert.Equal(JournalUnitStatus.Complete, Assert.Single(store.Load()).Save.Units[^1].Status);
         Equivalent(uninterrupted, Replay(factory, store, specification));
     }
 

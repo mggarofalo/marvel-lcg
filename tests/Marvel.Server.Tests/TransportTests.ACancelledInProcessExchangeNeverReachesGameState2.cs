@@ -23,14 +23,14 @@ public sealed class TransportACancelledInProcessExchangeNeverReachesGameStateTes
         var transport = new InProcessTransport(endpoint);
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
-        await Assert.ThrowsAsync<OperationCanceledException>(async () => await transport.ExchangeAsync(EngineRequest.CloseGame("cancelled", "game", "capability"), cancelled.Token));
+        await Assert.ThrowsAsync<OperationCanceledException>(async () => await transport.ExchangeAsync(EngineRequest.CloseGame("cancelled", "game", "capability", 0), cancelled.Token));
         Assert.Equal(0, endpoint.Calls);
     }
 
     [Fact]
     public async Task CallerCancellationAfterTheCompletedWriteReportsUncertainty()
     {
-        var request = EngineRequest.CloseGame("commit", "game", "capability");
+        var request = EngineRequest.CloseGame("commit", "game", "capability", 0);
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
         int port = ((IPEndPoint)listener.LocalEndpoint).Port;
@@ -56,7 +56,7 @@ public sealed class TransportACancelledInProcessExchangeNeverReachesGameStateTes
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
         var transport = new SocketTransport(IPAddress.Loopback.ToString(), 1);
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await transport.ExchangeAsync(EngineRequest.CloseGame("cancelled", "game", "capability"), cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await transport.ExchangeAsync(EngineRequest.CloseGame("cancelled", "game", "capability", 0), cancelled.Token));
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public sealed class TransportACancelledInProcessExchangeNeverReachesGameStateTes
         {
             using TcpClient accepted = listener.AcceptTcpClient();
         }, TestContext.Current.CancellationToken);
-        EngineTransportException failure = await Assert.ThrowsAsync<EngineTransportException>(async () => await transport.ExchangeAsync(EngineRequest.CloseGame("cancelled", "game", "capability"), cancelled.Token));
+        EngineTransportException failure = await Assert.ThrowsAsync<EngineTransportException>(async () => await transport.ExchangeAsync(EngineRequest.CloseGame("cancelled", "game", "capability", 0), cancelled.Token));
         await accepting;
         Assert.True(failure.RequestMayHaveCommitted);
         Assert.IsAssignableFrom<OperationCanceledException>(failure.InnerException);
@@ -84,7 +84,7 @@ public sealed class TransportACancelledInProcessExchangeNeverReachesGameStateTes
     {
         string oversizedGameId = new('g', SocketFrame.MaximumPayload);
         var transport = new SocketTransport(IPAddress.Loopback.ToString(), 1);
-        EngineTransportException failure = await Assert.ThrowsAsync<EngineTransportException>(async () => await transport.ExchangeAsync(EngineRequest.CloseGame("oversized", oversizedGameId, "capability"), TestContext.Current.CancellationToken));
+        EngineTransportException failure = await Assert.ThrowsAsync<EngineTransportException>(async () => await transport.ExchangeAsync(EngineRequest.CloseGame("oversized", oversizedGameId, "capability", 0), TestContext.Current.CancellationToken));
         Assert.False(failure.RequestMayHaveCommitted);
         Assert.IsType<InvalidDataException>(failure.InnerException);
     }
@@ -95,7 +95,7 @@ public sealed class TransportACancelledInProcessExchangeNeverReachesGameStateTes
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
         int port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        var request = EngineRequest.CloseGame("hook", "game", "capability");
+        var request = EngineRequest.CloseGame("hook", "game", "capability", 0);
         Task serving = Task.Run(() =>
         {
             using TcpClient accepted = listener.AcceptTcpClient();
@@ -129,7 +129,7 @@ public sealed class TransportACancelledInProcessExchangeNeverReachesGameStateTes
 
         const string secret = "capability-that-must-not-enter-the-message";
         var transport = new SocketTransport(IPAddress.Loopback.ToString(), port);
-        EngineTransportException failure = await Assert.ThrowsAsync<EngineTransportException>(async () => await transport.ExchangeAsync(EngineRequest.CloseGame("refused", "game", secret), TestContext.Current.CancellationToken));
+        EngineTransportException failure = await Assert.ThrowsAsync<EngineTransportException>(async () => await transport.ExchangeAsync(EngineRequest.CloseGame("refused", "game", secret, 0), TestContext.Current.CancellationToken));
         Assert.False(failure.RequestMayHaveCommitted);
         Assert.IsType<SocketException>(failure.InnerException);
         Assert.Equal("the engine transport exchange failed", failure.Message);
@@ -143,7 +143,7 @@ public sealed class TransportACancelledInProcessExchangeNeverReachesGameStateTes
         listener.Start();
         int port = ((IPEndPoint)listener.LocalEndpoint).Port;
         const string secret = "capability-that-must-not-enter-the-message";
-        var request = EngineRequest.CloseGame("closed", "game", secret);
+        var request = EngineRequest.CloseGame("closed", "game", secret, 0);
         Task serving = Task.Run(() =>
         {
             using TcpClient accepted = listener.AcceptTcpClient();
@@ -172,8 +172,8 @@ public sealed class TransportACancelledInProcessExchangeNeverReachesGameStateTes
     {
         var server = new SocketEngineServer(new EngineHost(new UnusedFactory()), IPAddress.Loopback, port: 0);
         string largeGameId = new('g', 2_200_000);
-        var rejected = await ExchangeOverSocket(server, EngineRequest.CloseGame("large", largeGameId, "capability"));
-        var next = await ExchangeOverSocket(server, EngineRequest.CloseGame("next", "missing", "capability"));
+        var rejected = await ExchangeOverSocket(server, EngineRequest.CloseGame("large", largeGameId, "capability", 0));
+        var next = await ExchangeOverSocket(server, EngineRequest.CloseGame("next", "missing", "capability", 0));
         Assert.Equal("invalid_request", rejected.Error?.Code);
         Assert.Equal(EngineProtocol.MaximumIdentifierLength, rejected.GameId.Length);
         Assert.True(EngineJson.Write(rejected).Length < SocketFrame.MaximumPayload);
@@ -186,8 +186,8 @@ public sealed class TransportACancelledInProcessExchangeNeverReachesGameStateTes
         var normal = new EngineResponse(EngineProtocol.Version, "next", "game", Capability: null, Prompt: null, Events: []);
         var endpoint = new SequenceEndpoint(new EngineResponse(EngineProtocol.Version, "large", new string ('g', SocketFrame.MaximumPayload), Capability: null, Prompt: null, Events: []), normal);
         var server = new SocketEngineServer(endpoint, IPAddress.Loopback, port: 0);
-        var failed = await ExchangeOverSocket(server, EngineRequest.CloseGame("first", "game", "capability"));
-        var next = await ExchangeOverSocket(server, EngineRequest.CloseGame("second", "game", "capability"));
+        var failed = await ExchangeOverSocket(server, EngineRequest.CloseGame("first", "game", "capability", 0));
+        var next = await ExchangeOverSocket(server, EngineRequest.CloseGame("second", "game", "capability", 0));
         Assert.Equal("response_failed", failed.Error?.Code);
         Assert.Equal(EngineJson.Write(normal), EngineJson.Write(next));
     }
@@ -200,8 +200,8 @@ public sealed class TransportACancelledInProcessExchangeNeverReachesGameStateTes
         var specification = new GameSpecification("rhino", ["spider_man"], ModularSets: [], Seed: 7);
         var first = await ExchangeOverSocket(server, EngineRequest.OpenGame("first", "same-id", specification));
         var second = await ExchangeOverSocket(server, EngineRequest.OpenGame("second", "same-id", specification));
-        var guessed = await ExchangeOverSocket(server, EngineRequest.CloseGame("guess", "same-id", "not-the-capability"));
-        var closeSecond = await ExchangeOverSocket(server, EngineRequest.CloseGame("close-second", "same-id", second.Capability!));
+        var guessed = await ExchangeOverSocket(server, EngineRequest.CloseGame("guess", "same-id", "not-the-capability", 0));
+        var closeSecond = await ExchangeOverSocket(server, EngineRequest.CloseGame("close-second", "same-id", second.Capability!, second.Revision));
         var resolveFirst = await ExchangeOverSocket(server, EngineRequest.ResolveGame("resolve-first", "same-id", first.Capability!, TakeOnly(first)));
         Assert.NotEqual(first.Capability, second.Capability);
         Assert.Equal("session_not_found", guessed.Error?.Code);

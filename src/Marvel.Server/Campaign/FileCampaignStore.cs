@@ -35,7 +35,7 @@ public sealed class FileCampaignStore : ICampaignStore, IDisposable
         _ = deleted.Commit(deletion.StorageId, Encoding.UTF8.GetBytes(CampaignSaveJson.Canonical(deletion)));
         try { files.Purge(deletion.StorageId); }
         catch (Exception failure) when (failure is IOException or UnauthorizedAccessException)
-        { throw new CampaignCommitUncertainException(failure); }
+        { throw new CommitUncertainException(failure); }
     }
 
     /// <inheritdoc />

@@ -129,10 +129,11 @@ public sealed record EngineRequest(
             ExpectedRevision: expectedRevision,
             Order: order);
 
-    /// <summary>Builds a close-game request for the current protocol.</summary>
+    /// <summary>Builds a close-game request composed for <paramref name="expectedRevision"/>.</summary>
     public static EngineRequest CloseGame(
-        string requestId, string gameId, string capability) =>
+        string requestId, string gameId, string capability, long expectedRevision) =>
         new(
             EngineProtocol.Version, requestId, EngineProtocol.Close, gameId,
-            Capability: capability);
+            Capability: capability,
+            ExpectedRevision: expectedRevision);
 }

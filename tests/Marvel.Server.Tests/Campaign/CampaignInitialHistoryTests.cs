@@ -1,3 +1,4 @@
+using Marvel.Session;
 using System.Text.Json;
 using Marvel.Protocol;
 using Marvel.Rules.Campaign;
@@ -52,7 +53,7 @@ public sealed class CampaignInitialHistoryTests : EngineHostTestBase
             response = resumed;
         }
         Assert.Equal(seats, recoveries);
-        Assert.Equal("complete", Assert.Single(Assert.Single(store.Load()).Save!.Units).Status);
+        Assert.Equal(JournalUnitStatus.Complete, Assert.Single(Assert.Single(store.Load()).Save!.Units).Status);
         // Recovery samples a hidden obligation; declining preserves the information frontier.
         Assert.Equal(recover ? 1 : 0, Assert.Single(store.Load()).Save!.EditFrontier);
         var undo = host.Exchange(EngineRequest.UndoGame("undo", "recovery", capability, 0, response.Revision));

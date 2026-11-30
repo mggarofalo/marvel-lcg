@@ -19,7 +19,7 @@ public sealed class ReplayHistoryActivityTests
         Game game = Game.BeginWithoutCardAbilities(world, facts);
         var prompt = game.Pending!;
         JournalStep step = JournalStep.From(0, prompt, Decision.Decline, [], 0, "synthetic state");
-        var unit = new JournalUnit("phase_step", "complete", 0, 0, 0, "Mulligan", [step, step], []);
+        var unit = new JournalUnit(JournalUnitRole.PhaseStep, JournalUnitStatus.Complete, 0, 0, 0, "Mulligan", [step, step], []);
         var history = new ReplayHistory();
         history.ObserveRoot(0, game, prompt, Decision.Decline);
         GameEvent[] first = Discard(7);

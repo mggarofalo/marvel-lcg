@@ -54,10 +54,10 @@ internal static class CampaignImports
         string id = EngineHostLifecycle.NewStorageId();
         var identities = original.Attempts.ToDictionary(attempt => attempt.Session.StorageId,
             attempt => new SessionIdentity(EngineHostLifecycle.NewStorageId(),
-                id + ":" + attempt.Setup.Campaign!.Attempt, "active"), StringComparer.Ordinal);
+                id + ":" + attempt.Setup.Campaign!.Attempt, SessionLifecycle.Active), StringComparer.Ordinal);
         return original with
         {
-            Identity = new(id, CampaignManagement.CopyName(original.Identity.Label), "active"),
+            Identity = new(id, CampaignManagement.CopyName(original.Identity.Label), SessionLifecycle.Active),
             Attempts = [.. original.Attempts.Select(attempt => attempt with { Session = identities[attempt.Session.StorageId] })],
             Journal = [.. original.Journal.Select(entry => entry.Proof is { } proof
                 ? entry with { Proof = proof with { Session = identities[proof.Session.StorageId] } } : entry)],

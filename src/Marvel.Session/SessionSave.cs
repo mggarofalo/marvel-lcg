@@ -39,7 +39,7 @@ public sealed record SessionSave(
             FormatName,
             CurrentSchema,
             compatibility,
-            new SessionIdentity(storageId, label, "active"),
+            new SessionIdentity(storageId, label, SessionLifecycle.Active),
             setup.Snapshot(),
             new InitialRecord(
                 JournalValues.List(setupEvents.Select(JournalJson.Event)),
@@ -50,4 +50,7 @@ public sealed record SessionSave(
             EditFrontier: 0,
             game.Pending is null ? null : PromptRecord.From(game.Pending),
             []);
+
+    /// <summary>Whether a history unit still awaits dependent answers, which freezes history edits.</summary>
+    public bool HasOpenUnit() => Units.Any(unit => !unit.IsComplete);
 }
