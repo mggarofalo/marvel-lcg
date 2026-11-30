@@ -123,6 +123,12 @@ internal sealed class GameLifecycle
     }
 
     /// <summary>A player's turn begins and its turn-ending timing point becomes reachable.</summary>
+    /// <remarks>
+    /// The turn closes at its own ending timing point, which
+    /// <see cref="PhaseTransitionProcedure"/> resolves before <see cref="FinishTurn"/>,
+    /// or at <see cref="Conclude"/>. The player phase is left only through
+    /// <see cref="FinishTurn"/>, so no turn is open outside it.
+    /// </remarks>
     internal void BeginTurn(int player)
     {
         Require(GamePhase.PlayerTurn, PlayerPhaseStage.TakingTurn);
@@ -150,7 +156,6 @@ internal sealed class GameLifecycle
     {
         Require(GamePhase.PlayerTurn, PlayerPhaseStage.EndingTurn);
         Stage = PlayerPhaseStage.TakingTurn;
-        world.Agenda.PlayerTurnOpen = false;
         finishedTurns.Add(Active);
         for (int offset = 1; offset < world.Players; offset++)
         {
@@ -193,8 +198,6 @@ internal sealed class GameLifecycle
     {
         underway = phase;
         Stage = PlayerPhaseStage.TakingTurn;
-        // A turn is open only inside the player phase.
-        if (phase != GamePhase.PlayerTurn) world.Agenda.PlayerTurnOpen = false;
     }
 
     private void Require(GamePhase phase, PlayerPhaseStage stage)
