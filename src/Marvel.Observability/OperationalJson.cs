@@ -55,6 +55,7 @@ internal static class OperationalJson
         record.EventId is OperationalEventIds.RequestCompleted
             or OperationalEventIds.SessionRestored
             or OperationalEventIds.SessionRestoreFailed
+            or OperationalEventIds.SessionRetired
             or OperationalEventIds.ServerListening
             or OperationalEventIds.ServerStopped
             or OperationalEventIds.ServerStartFailed
