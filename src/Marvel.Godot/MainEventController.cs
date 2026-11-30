@@ -203,14 +203,7 @@ internal sealed class MainEventController : IDisposable
         main.title.Text = progress.Title;
         main.description.Text = progress.Description;
         SyncIndicator.Apply(main.syncStatus, progress);
-        main.status.Text = main.boardController.ResponseStaged ? "RESOLVING" : progress.Status;
-        bool danger = GameProgressKindTraits.Of(progress.Kind).Adverse;
-        main.statusPanel.ThemeTypeVariation = danger
-            ? GodotThemeVariations.DangerStatusPanel
-            : GodotThemeVariations.StatusPanel;
-        main.status.ThemeTypeVariation = danger
-            ? GodotThemeVariations.DangerText
-            : GodotThemeVariations.StatusText;
+        main.statusLine.Show(StatusMessage.For(progress, main.boardController.ResponseStaged));
         main.decisions.SetSubmitting(progress.LocksDecisions || main.boardController.ResponseStaged);
         TableSidebarContent.RefreshProgress(main);
     }

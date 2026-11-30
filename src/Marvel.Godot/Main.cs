@@ -99,8 +99,7 @@ public sealed partial class Main : Control
     internal SetupChoices? setupChoices;
     internal Button start = null!;
     internal Button startFlow = null!;
-    internal Label status = null!;
-    internal PanelContainer statusPanel = null!;
+    internal StatusLine statusLine = null!;
     internal Button synchronize = null!;
     internal Label syncStatus = null!;
     internal HBoxContainer handRail = null!;
@@ -315,8 +314,7 @@ public sealed partial class Main : Control
         briefingHero = GetNode<Label>($"{content}/Setup/Briefing/Frame/Copy/Hero");
         briefingModular = GetNode<Label>(
             $"{content}/Setup/Briefing/Frame/Copy/Modular");
-        status = GetNode<Label>($"{content}/Status/Text");
-        statusPanel = GetNode<PanelContainer>($"{content}/Status");
+        statusLine = new StatusLine(GetNode<Label>($"{content}/Status/Text"), GetNode<PanelContainer>($"{content}/Status"));
         ShowEntryMode(joinMode: false);
         CallDeferred(MethodName.ApplyResponsivePlayLayout);
     }

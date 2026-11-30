@@ -66,7 +66,7 @@ internal sealed class MainTabletopChromeController
         main.promptEyebrow.Visible = false;
         main.title.Visible = !compact;
         main.description.Visible = !compact;
-        main.statusPanel.Visible = !compact && !string.IsNullOrWhiteSpace(main.status.Text);
+        main.statusLine.Visible = !compact && main.statusLine.HasText;
         ApplyTableThemes(compact);
         main.promptPanel.ThemeTypeVariation = compact
             ? GodotThemeVariations.TabletopDock

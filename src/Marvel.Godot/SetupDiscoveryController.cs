@@ -14,8 +14,7 @@ internal sealed class SetupDiscoveryController(Main main, MainSetupController co
         main.reloadSetup.Disabled = true;
         main.start.Disabled = true;
         main.SetAssignmentControlsEnabled(false);
-        main.status.Text = "Loading setup choices…";
-        main.statusPanel.Visible = true;
+        main.statusLine.Reveal(StatusMessage.Notice("Loading setup choices…"));
         SourceTableauWarmup.Prepare(main);
         try
         {
@@ -48,10 +47,7 @@ internal sealed class SetupDiscoveryController(Main main, MainSetupController co
             main.reloadSetup.Disabled = false;
             main.title.Text = "Assemble the table.";
             main.description.Text = string.Empty;
-            main.status.Text = string.Empty;
-            main.statusPanel.Visible = false;
-            main.statusPanel.ThemeTypeVariation = GodotThemeVariations.StatusPanel;
-            main.status.ThemeTypeVariation = GodotThemeVariations.StatusText;
+            main.statusLine.Clear();
         }
         catch (Exception)
         {

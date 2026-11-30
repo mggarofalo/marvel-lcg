@@ -60,8 +60,7 @@ internal sealed class MainSetupController
         main.setupChoices = null;
         main.SetAssignmentControlsEnabled(false);
         main.reloadSetup.Disabled = false;
-        main.status.Text = "Endpoint changed. Reload the setup choices.";
-        main.statusPanel.Visible = true;
+        main.statusLine.Reveal(StatusMessage.Notice("Endpoint changed. Reload the setup choices."));
         RefreshEntryAvailability();
     }
 
@@ -94,7 +93,7 @@ internal sealed class MainSetupController
         {
             main.start.Disabled = true;
             main.SetSetupControlsEnabled(false);
-            main.status.Text = "DEALING GAME  ·  ONE MOMENT";
+            main.statusLine.Show(StatusMessage.Notice("DEALING GAME  ·  ONE MOMENT"));
 
             if (string.IsNullOrWhiteSpace(main.seed.Text))
             {
@@ -206,7 +205,7 @@ internal sealed class MainSetupController
         {
             main.join.Disabled = true;
             main.SetSetupControlsEnabled(false);
-            main.status.Text = "JOINING GAME  ·  ONE MOMENT";
+            main.statusLine.Show(StatusMessage.Notice("JOINING GAME  ·  ONE MOMENT"));
             var prepared = await PrepareEntryAsync(generation, requestedEndpoint);
             if (prepared is null) return;
             using SetupConnectionLease candidate = prepared.Value.Lease;
@@ -253,24 +252,24 @@ internal sealed class MainSetupController
         if (!InvitationClipboard.TryCopy(ref main.transientInvitation,
                 DisplayServer.ClipboardSet, DisplayServer.ClipboardGet))
         {
-            main.status.Text = "CLIPBOARD UNAVAILABLE";
+            main.statusLine.Show(StatusMessage.Alert("CLIPBOARD UNAVAILABLE"));
             return;
         }
         main.invitationOffer.Visible = false;
-        main.status.Text = "INVITATION COPIED";
+        main.statusLine.Show(StatusMessage.Notice("INVITATION COPIED"));
     }
 
     internal void CopyInteractionReport()
     {
         DisplayServer.ClipboardSet(main.transcript.Export());
-        main.status.Text = "INTERACTION REPORT COPIED  ·  AUTHORIZED GAME CONTENT INCLUDED";
+        main.statusLine.Show(StatusMessage.Notice("INTERACTION REPORT COPIED  ·  AUTHORIZED GAME CONTENT INCLUDED"));
     }
 
     internal void SaveInteractionReport()
     {
         string path = Path.Combine(OS.GetUserDataDir(), "marvel-interaction-report.json");
         File.WriteAllText(path, main.transcript.Export());
-        main.status.Text = $"INTERACTION REPORT SAVED  ·  {path}";
+        main.statusLine.Show(StatusMessage.Notice($"INTERACTION REPORT SAVED  ·  {path}"));
     }
 
     private void RestoreEntryAfterFailure(long generation, ClientStartupError error)

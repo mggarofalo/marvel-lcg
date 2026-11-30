@@ -206,13 +206,11 @@ internal sealed class SetupSelectionControls
             || !validSeed || main.gameId.Text.Length == 0;
         if (main.setupChoices is not null && !validSeed)
         {
-            main.status.Text = "Enter a seed from 0 to 4294967295, or leave it blank.";
-            main.statusPanel.Visible = true;
+            main.statusLine.Reveal(StatusMessage.Notice("Enter a seed from 0 to 4294967295, or leave it blank."));
         }
         else if (main.setupChoices is not null && main.CurrentGame is null)
         {
-            main.status.Text = string.Empty;
-            main.statusPanel.Visible = false;
+            main.statusLine.Clear();
         }
         SetupEntryPresentation.RefreshAvailability(main);
     }
@@ -226,8 +224,7 @@ internal sealed class SetupSelectionControls
             || main.invitation.Text.Length == 0;
         if (!main.joining) return;
         // The readiness tracker names what is missing on hover; the status line is for failures.
-        main.status.Text = string.Empty;
-        main.statusPanel.Visible = false;
+        main.statusLine.Clear();
         SetupJoinReadiness.Refresh(main, main.joinFields);
     }
 
