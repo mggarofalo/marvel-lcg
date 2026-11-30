@@ -25,12 +25,22 @@ internal sealed class CardInspectorState
 
     internal bool Shows(int? cardId) => Mode != CardInspectorMode.Hidden && CardId == cardId;
 
-    /// <summary>Shows a card and returns the token its deferred detail focus must still hold.</summary>
+    /// <summary>
+    /// Shows a card and returns the token its deferred detail focus must still hold.
+    /// Re-showing the pinned card keeps a dismissal in progress, because the player
+    /// dismissed that inspection; any other inspection supersedes it. Our choice.
+    /// </summary>
     internal int Show(int? cardId, bool pinned)
     {
+        bool sameInspection = pinned && CardId == cardId;
         Mode = pinned ? CardInspectorMode.Pinned : CardInspectorMode.Preview;
         CardId = cardId;
         previewHide.Cancel();
+        if (!sameInspection)
+        {
+            backdropPressed = false;
+            backdropDismissal.Cancel();
+        }
         if (pinned) restoration.Cancel();
         return detailFocus.Begin();
     }

@@ -79,6 +79,16 @@ public sealed class CardInspectorStateTests
     }
 
     [Fact]
+    public void APointerLeavingTheFrameLeavesAScheduledHideStanding()
+    {
+        var state = new CardInspectorState();
+        state.Show(7, pinned: false);
+        int token = state.SchedulePreviewHide();
+        state.Hover(inside: false);
+        Assert.True(state.TryExpirePreview(token, held: false));
+    }
+
+    [Fact]
     public void APointerOverTheFrameKeepsAPreviewOpen()
     {
         var state = new CardInspectorState();
@@ -140,6 +150,45 @@ public sealed class CardInspectorStateTests
         Assert.True(state.PressBackdrop());
         Assert.NotNull(state.ReleaseBackdrop());
         Assert.Null(state.ReleaseBackdrop());
+    }
+
+    [Fact]
+    public void PinningAnotherCardSupersedesABackdropDismissalInProgress()
+    {
+        var state = new CardInspectorState();
+        state.Show(7, pinned: true);
+        Assert.True(state.PressBackdrop());
+        int released = state.ReleaseBackdrop()!.Value;
+        state.Show(8, pinned: true);
+        Assert.False(state.DismissalStands(released));
+        Assert.True(state.PressBackdrop());
+        state.Show(9, pinned: true);
+        Assert.Null(state.ReleaseBackdrop());
+    }
+
+    [Fact]
+    public void ReshowingTheDismissedPinnedCardKeepsItsDismissal()
+    {
+        var state = new CardInspectorState();
+        state.Show(7, pinned: true);
+        Assert.True(state.PressBackdrop());
+        int released = state.ReleaseBackdrop()!.Value;
+        state.Show(7, pinned: true);
+        Assert.True(state.DismissalStands(released));
+        Assert.True(state.PressBackdrop());
+        state.Show(7, pinned: true);
+        Assert.NotNull(state.ReleaseBackdrop());
+    }
+
+    [Fact]
+    public void PreviewingTheDismissedCardSupersedesItsDismissal()
+    {
+        var state = new CardInspectorState();
+        state.Show(7, pinned: true);
+        Assert.True(state.PressBackdrop());
+        int released = state.ReleaseBackdrop()!.Value;
+        state.Show(7, pinned: false);
+        Assert.False(state.DismissalStands(released));
     }
 
     [Fact]
