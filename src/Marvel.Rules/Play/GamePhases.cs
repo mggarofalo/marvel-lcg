@@ -90,7 +90,6 @@ internal static class GamePhases
                 PlayerPhaseStage.ResolvingForcedActions => game.ContinueForcedActions(happened),
                 _ => game.ContinueTurn(happened),
             },
-            GamePhase.VillainPhase => game.Work(happened),
             _ => throw new InvalidOperationException(
                 $"the {game.lifecycle.Underway} phase does not continue from agenda work"),
         };

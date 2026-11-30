@@ -7,9 +7,10 @@ namespace Marvel.Rules.Play;
 
 /// <summary>Where a game is in the round structure.</summary>
 /// <remarks>
-/// The order is <c>rr:round-overview</c>'s: a round is a player phase and then a
-/// villain phase, and the player phase is each player's turn in player order,
-/// each turn ending with that player's end phase.
+/// The order is <c>rr:round-overview</c>'s: "1. Player phase begins. 2. Each
+/// player takes a turn. 3. Player phase ends. 4. Villain phase begins." The
+/// player phase is each player's turn in player order; once every turn has
+/// ended, the player phase's end steps resolve once, as <see cref="EndPhase"/>.
 /// </remarks>
 public enum GamePhase
 {
@@ -24,7 +25,7 @@ public enum GamePhase
     /// <summary>A player is taking their turn.</summary>
     PlayerTurn,
 
-    /// <summary>That player's turn has ended and they are resolving their end phase.</summary>
+    /// <summary>Every turn has ended and the player phase's end steps are resolving — <c>rr:end-of-player-phase</c>.</summary>
     EndPhase,
 
     /// <summary>Every player has finished. The villain acts.</summary>

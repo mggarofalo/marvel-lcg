@@ -13,7 +13,7 @@ public sealed class ActivityTransportTests : TransportTestBase
     [Fact]
     public void LegalCoreGameEmitsRoundAndPhaseAtTheirOccurrenceBoundaries()
     {
-        // Marker shape is an engine choice; rr:game-round orders player then villain phase.
+        // Marker shape is an engine choice; rr:round-overview orders player then villain phase.
         Game game = DatasetGameFactory.Load(RepositoryPaths.Root)
             .Create(new GameSpecification("rhino", ["spider_man"], [], Seed: 1)).Game;
         Resolution opening = game.Resolve(new Decision(Assert.Single(game.Pending!.Affordances).Id, []));

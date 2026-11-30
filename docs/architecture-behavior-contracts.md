@@ -56,9 +56,9 @@ dotnet test tests/PROJECT/PROJECT.csproj -c Release \
 | Mutation | Exact edit | Observed failure |
 |---|---|---|
 | M1: lose payment | In `Game.TriggerAction`, replace `[.. input.Spent]` with `[]` in the `PlayerAction` constructor. | First Aid fails at the initial resolve: the cost is 1 but the payment generates an empty resource string. |
-| M2: lose continuation routing | In `Game.Resolve`, add `&& Phase != GamePhase.PlayerTurn` to the branch guarded by `asking == Asker.Sequence`. | First Aid's target answer throws because `Choose_Option` reaches the root verb dispatcher. |
+| M2: lose continuation routing | In `GameResolution.ResolveInput`, add `&& game.Phase != GamePhase.PlayerTurn` to the branch guarded by `game.lifecycle.Asker == GameAsker.Sequence`. | First Aid's target answer throws because `Choose_Option` reaches the root verb dispatcher. |
 | M3: wrong event payload | In `Damage.Heal`, replace the `FieldSet` constructor's final `after` argument with `before`. | First Aid's HP event assertion expects 10 and receives 8, even though the character was healed. |
-| M4: skip a turn | In `Game.FinishTurn`, change `offset < world.Players` to `offset < world.Players - 1`. | The two-player test expects `PlayerTurn` and receives `EndPhase` after only the first player passes. |
+| M4: skip a turn | In `GameLifecycle.FinishTurn`, change `offset < world.Players` to `offset < world.Players - 1`. | The two-player test expects `PlayerTurn` and receives `EndPhase` after only the first player passes. |
 | M5: reverse tiers | In `AbilityWindow.Tiers`, change `byTier.Select` to `byTier.Reverse().Select`. | The component tier test expects `[ForcedInterrupt, Interrupt]` and receives the reverse order. |
 | M6: wrong terminal outcome | In `Defeat`'s final villain branch, replace `world.Finish(Outcome.PlayersWin)` with `world.Finish(Outcome.VillainWins)`. | The public terminal test expects `PlayersWin` and receives `VillainWins`. |
 | M7: retain the old bonus | In `ContinuousEffects.CardLeftPlay`, change `entry.Effect.Affects == card.ObjectId` to `!=`. | Vision's post-return THW assertion expects 1 and receives 3. |

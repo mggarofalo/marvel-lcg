@@ -63,8 +63,10 @@ internal sealed class GameLifecycle
     /// <exception cref="InvalidOperationException">The world already has a result.</exception>
     internal Resolution Ask(Prompt prompt, GameAsker asker, List<GameEvent> happened)
     {
-        // rr:villain-defeat and rr:winning-and-losing end the game outright;
-        // nothing is asked of anybody after a game is over.
+        // rr:winning-the-game: "If the final villain stage is defeated, the
+        // players win the game. If the final stage of the main scheme deck is
+        // completed, the villain wins the game." Nothing is asked of anybody
+        // after a game is over.
         if (world.IsOver)
             throw new InvalidOperationException("the game is over; no question may be put");
         Pending = prompt;
@@ -86,6 +88,9 @@ internal sealed class GameLifecycle
         if (!world.IsOver)
             throw new InvalidOperationException("a game concludes only once its world has a result");
         world.Agenda.PlayerTurnOpen = false;
+        // Resetting the stage and asker is unobservable once no question is open,
+        // so their mutants are equivalent; it keeps a finished game's position
+        // free of a stale mid-phase stage.
         Stage = PlayerPhaseStage.TakingTurn;
         Pending = null;
         Asker = GameAsker.Game;

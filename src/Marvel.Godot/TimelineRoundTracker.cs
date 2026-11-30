@@ -9,7 +9,7 @@ namespace Marvel.Godot;
 /// </summary>
 internal static class TimelineRoundTracker
 {
-    // rr:game-round — a round is a player phase and then a villain phase.
+    // rr:round-overview — a round is a player phase and then a villain phase.
     private static readonly string[] Phases = ["Player", "Villain"];
 
     /// <summary>

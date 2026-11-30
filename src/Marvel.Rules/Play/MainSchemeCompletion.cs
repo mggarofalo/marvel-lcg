@@ -8,9 +8,11 @@ internal static class MainSchemeCompletion
 {
     /// <summary>The marker a completed main scheme stage carries.</summary>
     /// <remarks>
-    /// Engine choice: the spelling is a recorded state digest field (see
-    /// <see cref="StateFields"/>). It is placed once, with value 1, when a stage
-    /// completes, and any nonzero value reads as completed.
+    /// Engine choice: the spelling is a recorded state digest field. The digest
+    /// (<see cref="StateFields"/>, <c>StateFieldCatalog</c>) and the view's event
+    /// wording spell it independently, as wire formats. Within the rules, this
+    /// constant is the one spelling: the marker is placed once, with value 1,
+    /// when a stage completes, and any nonzero value reads as completed.
     /// </remarks>
     internal const string Marker = "is_completed";
 
