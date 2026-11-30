@@ -7,7 +7,7 @@ namespace Marvel.Godot;
 internal sealed class StatusLine(Label text, PanelContainer panel)
 {
     /// <summary>The message the line shows.</summary>
-    internal StatusMessage Current { get; private set; } = StatusMessage.None;
+    internal StatusMessage Current { get; private set; } = StatusMessage.Notice(text.Text);
 
     /// <summary>Whether the line has anything to say.</summary>
     internal bool HasText => !string.IsNullOrWhiteSpace(Current.Text);
