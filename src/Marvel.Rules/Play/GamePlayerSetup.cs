@@ -13,7 +13,7 @@ internal static class GamePlayerSetup
     /// </summary>
     internal static Resolution BeginPlayerSetup(this Game game, List<GameEvent> happened)
     {
-        game.Phase = GamePhase.PlayerSetup;
+        game.lifecycle.EnterPlayerSetup();
 
         // pack:mc08:the-invocation-deck: the top is faceup "During the game".
         // Every player's mulligan has completed before this setup boundary.
@@ -47,12 +47,7 @@ internal static class GamePlayerSetup
         while (true)
         {
             if (Sequence.WorkWithWorldAbilities(game.world, game.facts, happened) is { } asked)
-            {
-                game.Active = asked.Player;
-                game.Pending = asked;
-                game.asking = Asker.Sequence;
-                return new Resolution(game.world, game.Pending, happened);
-            }
+                return game.lifecycle.AskForSeat(asked, happened);
 
             if (game.playerSetup.TryDequeue(out var card))
             {
@@ -60,11 +55,7 @@ internal static class GamePlayerSetup
                 continue;
             }
 
-            game.Round = 1;
-            happened.Add(new PhaseStarted("Player") { Round = game.Round, Trigger = "WhenPlayerPhaseBegins", Verb = "Phase_Started" });
-            game.finishedTurns.Clear();
-            game.Active = game.world.FirstPlayer;
-            game.Phase = GamePhase.PlayerTurn;
+            game.lifecycle.BeginPlayerPhase(happened);
             return game.BeginTurn(happened);
         }
     }

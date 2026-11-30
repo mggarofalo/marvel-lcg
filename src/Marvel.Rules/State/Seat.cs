@@ -123,6 +123,13 @@ public sealed class Seat
     public int FormChangedInRound { get; set; }
 
     /// <summary>
+    /// Whether this player has used their voluntary form change in the round —
+    /// <c>rr:form-change-form.1</c>: "Once each round, during their turn, each
+    /// player is permitted to change form by flipping their identity card."
+    /// </summary>
+    internal bool HasChangedFormIn(int round) => FormChangedInRound == round;
+
+    /// <summary>
     /// Whether this player has been eliminated — <c>rr:player-elimination</c>.
     /// </summary>
     /// <remarks>

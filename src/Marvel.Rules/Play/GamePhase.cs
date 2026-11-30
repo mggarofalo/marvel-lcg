@@ -7,7 +7,7 @@ namespace Marvel.Rules.Play;
 
 /// <summary>Where a game is in the round structure.</summary>
 /// <remarks>
-/// The order is <c>rr:game-round</c>'s: a round is a player phase and then a
+/// The order is <c>rr:round-overview</c>'s: a round is a player phase and then a
 /// villain phase, and the player phase is each player's turn in player order,
 /// each turn ending with that player's end phase.
 /// </remarks>

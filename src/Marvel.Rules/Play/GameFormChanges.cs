@@ -8,7 +8,7 @@ internal static class GameFormChanges
 {
     internal static void AddOffers(Game game, Seat seat, List<Affordance> options)
     {
-        if (seat.FormChangedInRound == game.Round
+        if (seat.HasChangedFormIn(game.Round)
             || !FormChangePermissions.CanChange(game.world, seat.IdentityCard)) return;
         if (seat.IdentityCard.Faces.Count == 2)
         {
@@ -52,7 +52,7 @@ internal static class GameFormChanges
     private static bool StillLegal(Game game, Affordance offer, string? destination)
     {
         var seat = game.world.Seats[game.Active];
-        return seat.FormChangedInRound != game.Round
+        return !seat.HasChangedFormIn(game.Round)
             && offer.AnchorId == seat.IdentityCard.ObjectId
             && FormChangePermissions.CanChange(game.world, seat.IdentityCard)
             && (destination is null || Forms.Destinations(seat, game.facts).Contains(destination));

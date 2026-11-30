@@ -36,7 +36,7 @@ internal static class GameSeatPrompts
         };
 
     private static bool IsRootTurn(Game game) => game.Phase == GamePhase.PlayerTurn
-        && game.asking == Game.Asker.Game && !game.endingPlayerPhase;
+        && game.IsRootPrompt && game.lifecycle.Stage == PlayerPhaseStage.TakingTurn;
 
     private static bool OfferedTo(Affordance option, Prompt pending, int player) =>
         string.Equals(option.Verb, Game.ActionVerb, StringComparison.Ordinal)

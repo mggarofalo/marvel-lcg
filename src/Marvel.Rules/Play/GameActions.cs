@@ -36,7 +36,7 @@ internal static class GameActions
     internal static Resolution ChangeFormNow(this Game game, Decision input)
     {
         var seat = game.world.Seats[game.Active];
-        if (seat.FormChangedInRound == game.Round)
+        if (seat.HasChangedFormIn(game.Round))
         {
             throw new RulesNotImplementedException(
                 $"'{seat.Name}' has already changed form in round {game.Round}, and "
@@ -50,7 +50,7 @@ internal static class GameActions
             new IdentityFormChangeOperation(identity.ObjectId, identity.Incarnation,
                 destination, TurnTrigger, new EffectCompletion(1, 1), Voluntary: true),
             game.Round, 0, Index: seat.Index, Subject: identity.ObjectId, Seat: seat.Index));
-        return game.Turn([]);
+        return game.Continue([]);
     }
 
     /// <summary>
@@ -97,7 +97,7 @@ internal static class GameActions
 
         if (!UseBasicPower(game, input, verb, user, happened)) return null;
 
-        return game.Turn(happened);
+        return game.Continue(happened);
     }
 
     private static bool ValidBasicTargets(string verb, Affordance? taken, Decision input) =>
@@ -175,12 +175,10 @@ internal static class GameActions
             // Resolving the ability once satisfies rr:action.2 for this player
             // phase even when the printed ability remains legal afterwards.
             // Printed use limits are a separate card-ability rule.
-            game.satisfiedForcedActions.Add(
-                (ability.Card, game.world.Cards[ability.Card].Incarnation,
-                    game.world.Cards[ability.Card].FaceId, ability.Type, ability.Ordinal));
+            game.lifecycle.SatisfyForcedAction(ability);
         }
 
-        return game.endingPlayerPhase ? game.ContinueForcedActions([]) : game.Turn([]);
+        return game.Continue([]);
     }
 
     /// <summary>
@@ -206,7 +204,7 @@ internal static class GameActions
             game.world, game.facts, game.world.CardPlayAbilities, seat,
             game.world.Cards[affordance.AnchorId], input, happened);
 
-        return game.Turn(happened);
+        return game.Continue(happened);
     }
 
     /// <summary>The one target a basic power takes.</summary>

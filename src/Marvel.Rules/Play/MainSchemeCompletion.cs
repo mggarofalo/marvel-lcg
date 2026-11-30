@@ -6,6 +6,17 @@ namespace Marvel.Rules.Play;
 /// <summary>Settles scheme completion after all completion interrupts finish.</summary>
 internal static class MainSchemeCompletion
 {
+    /// <summary>The marker a completed main scheme stage carries.</summary>
+    /// <remarks>
+    /// Engine choice: the spelling is a recorded state digest field (see
+    /// <see cref="StateFields"/>). It is placed once, with value 1, when a stage
+    /// completes, and any nonzero value reads as completed.
+    /// </remarks>
+    internal const string Marker = "is_completed";
+
+    /// <summary>Whether this main scheme stage has completed.</summary>
+    internal static bool IsCompleted(Card scheme) => scheme.Tokens.GetValueOrDefault(Marker) != 0;
+
     internal static void Check(World world, ICardFacts facts,
         IThreatCardAbilities abilities, Card scheme, List<GameEvent> events)
     {
@@ -68,7 +79,7 @@ internal static class MainSchemeCompletion
     }
 
     private static bool AlreadyCompleting(World world, Card scheme) =>
-        scheme.Tokens.GetValueOrDefault("is_completed") != 0
+        IsCompleted(scheme)
         || world.Agenda.Outstanding.Any(step => step.Subject == scheme.ObjectId
             && step.Operation is MainSchemeCompletionOperation);
 
@@ -78,8 +89,8 @@ internal static class MainSchemeCompletion
         bool local = KangLocalCompletion.IsLocal(scheme);
         if (local) KangLocalCompletion.Preflight(world, scheme);
 
-        scheme.PlaceTokens("is_completed", 1);
-        events.Add(new FieldSet(scheme.ObjectId, "is_completed", 0, 1)
+        scheme.PlaceTokens(Marker, 1);
+        events.Add(new FieldSet(scheme.ObjectId, Marker, 0, 1)
         {
             Trigger = "main scheme completed",
             Verb = "Complete",

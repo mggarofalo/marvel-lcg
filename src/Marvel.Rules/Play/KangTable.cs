@@ -53,7 +53,7 @@ public static class KangTable
             new(KangNoteKind.EachPlayerIsArea, null), new(KangNoteKind.SharedEncounterDeck, null),
         ];
         var stages = world.Cards.Where(card => KangLocalCompletion.IsLocal(card)
-                && card.Area.Type == DeckType.MainSchemesArea && card.Tokens.GetValueOrDefault("is_completed") != 1)
+                && card.Area.Type == DeckType.MainSchemesArea && !MainSchemeCompletion.IsCompleted(card))
             .Select(card => new KangNote(KangNoteKind.CompletionStoresDominion, card.ObjectId));
         return [.. table, .. central.Select(id => new KangNote(KangNoteKind.CentralTokensWaitFor4A, id)), .. stages];
     }

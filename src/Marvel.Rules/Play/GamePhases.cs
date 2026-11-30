@@ -64,16 +64,36 @@ internal static class GamePhases
 
         if (game.Next(game.Active) is { } player)
         {
-            game.Active = player;
-            game.Pending = game.MulliganPrompt();
-            game.asking = Asker.Game;
-            return new Resolution(game.world, game.Pending, happened);
+            game.lifecycle.Activate(player);
+            return game.lifecycle.Ask(game.MulliganPrompt(), GameAsker.Game, happened);
         }
 
         return game.BeginPlayerSetup(happened);
     }
 
 
+
+    /// <summary>Carries on with whatever the game's position says follows.</summary>
+    /// <remarks>
+    /// The one place that maps the lifecycle's position to the procedure that
+    /// continues it, after an agenda question is answered or a turn option has
+    /// been put on the agenda.
+    /// </remarks>
+    internal static Resolution Continue(this Game game, List<GameEvent> happened) =>
+        game.lifecycle.Underway switch
+        {
+            GamePhase.ScenarioSetup => game.ContinueScenarioSetup(happened),
+            GamePhase.PlayerSetup => game.ContinuePlayerSetup(happened),
+            GamePhase.PlayerTurn => game.lifecycle.Stage switch
+            {
+                PlayerPhaseStage.EndingTurn => game.ContinueTurnEnd(happened),
+                PlayerPhaseStage.ResolvingForcedActions => game.ContinueForcedActions(happened),
+                _ => game.ContinueTurn(happened),
+            },
+            GamePhase.VillainPhase => game.Work(happened),
+            _ => throw new InvalidOperationException(
+                $"the {game.lifecycle.Underway} phase does not continue from agenda work"),
+        };
 
     /// <summary>
     /// Runs out whatever the turn just put on the agenda, then asks again.
@@ -92,90 +112,41 @@ internal static class GamePhases
     /// the player is able", so a turn is not over because one option was taken.
     /// </para>
     /// </remarks>
-    internal static Resolution Turn(this Game game, List<GameEvent> happened)
+    internal static Resolution ContinueTurn(this Game game, List<GameEvent> happened)
     {
-        if (game.endingTurn) return game.ContinueTurnEnd(happened);
         if (Sequence.WorkWithWorldAbilities(game.world, game.facts, happened) is { } asked)
-        {
-            game.Pending = asked;
-            game.asking = Asker.Sequence;
-            return new Resolution(game.world, game.Pending, happened);
-        }
+            return game.lifecycle.Ask(asked, GameAsker.Sequence, happened);
 
-        if (game.world.IsOver)
-        {
-            // `rr:villain-defeat` -- the players can win in the middle of their
-            // own turn, and nothing is asked of anybody after a game is over.
-            game.world.Agenda.PlayerTurnOpen = false;
-            game.Phase = GamePhase.Over;
-            game.Pending = null;
-            game.asking = Asker.Game;
-            return new Resolution(game.world, null, happened);
-        }
+        // `rr:villain-defeat` -- the players can win in the middle of their own turn.
+        if (game.world.IsOver) return game.lifecycle.Conclude(happened);
 
-        if (game.world.Seats[game.Active].Eliminated)
-        {
-            return game.FinishTurn(happened);
-        }
+        if (game.world.Seats[game.Active].Eliminated) return game.FinishTurn(happened);
 
-        game.Pending = game.TurnPrompt();
-        game.asking = Asker.Game;
-        return new Resolution(game.world, game.Pending, happened);
+        return game.lifecycle.Ask(game.TurnPrompt(), GameAsker.Game, happened);
     }
 
+    /// <summary>Runs out the villain phase, then begins the next round's player phase.</summary>
     internal static Resolution Work(this Game game, List<GameEvent> happened)
     {
         if (Sequence.WorkWithWorldAbilities(game.world, game.facts, happened) is { } asked)
-        {
-            game.Pending = asked;
-            game.asking = Asker.Sequence;
-            return new Resolution(game.world, game.Pending, happened);
-        }
+            return game.lifecycle.Ask(asked, GameAsker.Sequence, happened);
 
-        if (game.world.IsOver)
-        {
-            // The only thing that makes a prompt absent. Nothing is asked of a
-            // player after a game is over.
-            game.world.Agenda.PlayerTurnOpen = false;
-            game.Phase = GamePhase.Over;
-            game.Pending = null;
-            game.asking = Asker.Game;
-            return new Resolution(game.world, null, happened);
-        }
+        if (game.world.IsOver) return game.lifecycle.Conclude(happened);
 
-        game.Round++;
-        happened.Add(new PhaseStarted("Player") { Round = game.Round, Trigger = "WhenPlayerPhaseBegins", Verb = "Phase_Started" });
-        game.finishedTurns.Clear();
-        game.satisfiedForcedActions.Clear();
-        game.endingPlayerPhase = false;
-        game.Phase = GamePhase.PlayerTurn;
-        game.Active = game.world.FirstPlayer;
+        game.lifecycle.BeginPlayerPhase(happened);
         return game.BeginTurn(happened);
     }
 
-    /// <summary>Finish the active turn and find the next participating player.</summary>
-    /// <remarks>
-    /// <c>rr:player-elimination.5</c> finishes an ability after eliminating its
-    /// resolving player, while <c>rr:player-elimination.step.5</c> says that
-    /// player no longer participates. Remembering completed seats avoids
-    /// relying on the first-player token, which elimination itself may pass.
-    /// </remarks>
+    /// <summary>Begins the next participating player's turn, or settles the phase's Forced Actions.</summary>
     internal static Resolution AdvanceTurn(this Game game, List<GameEvent> happened)
     {
-        game.world.Agenda.PlayerTurnOpen = false;
-        game.finishedTurns.Add(game.Active);
-        for (int offset = 1; offset < game.world.Players; offset++)
+        if (game.lifecycle.FinishTurn() is { } player)
         {
-            int player = (game.Active + offset) % game.world.Players;
-            if (!game.finishedTurns.Contains(player) && !game.world.Seats[player].Eliminated)
-            {
-                game.Active = player;
-                return game.BeginTurn(happened);
-            }
+            game.lifecycle.Activate(player);
+            return game.BeginTurn(happened);
         }
 
-        game.Active = game.world.FirstPlayer;
-        game.endingPlayerPhase = true;
+        game.lifecycle.BeginForcedActions();
         return game.ContinueForcedActions(happened);
     }
 
@@ -183,28 +154,14 @@ internal static class GamePhases
     internal static Resolution ContinueForcedActions(this Game game, List<GameEvent> happened)
     {
         if (Sequence.WorkWithWorldAbilities(game.world, game.facts, happened) is { } asked)
-        {
-            game.Pending = asked;
-            game.asking = Asker.Sequence;
-            return new Resolution(game.world, game.Pending, happened);
-        }
+            return game.lifecycle.Ask(asked, GameAsker.Sequence, happened);
 
-        if (game.world.IsOver)
-        {
-            game.world.Agenda.PlayerTurnOpen = false;
-            game.Phase = GamePhase.Over;
-            game.Pending = null;
-            game.asking = Asker.Game;
-            return new Resolution(game.world, null, happened);
-        }
+        if (game.world.IsOver) return game.lifecycle.Conclude(happened);
 
-        game.Active = game.world.FirstPlayer;
+        game.lifecycle.Activate(game.world.FirstPlayer);
         var forced = game.TurnActions()
             .Where(ability => ability.Type == AbilityType.ForcedAction
-                && !game.satisfiedForcedActions.Contains(
-                    (ability.Card, game.world.Cards[ability.Card].Incarnation,
-                        game.world.Cards[ability.Card].FaceId,
-                        ability.Type, ability.Ordinal)))
+                && !game.lifecycle.HasSatisfied(ability))
             .ToList();
         if (forced.Count > 0)
         {
@@ -212,13 +169,10 @@ internal static class GamePhases
             // player phase can end. The player still chooses its timing during
             // the phase; once the phase would end, declining is no longer an
             // answer. Costs and targets remain ordinary action questions.
-            game.Pending = game.ForcedActionsPrompt(forced);
-            game.asking = Asker.Game;
-            return new Resolution(game.world, game.Pending, happened);
+            return game.lifecycle.Ask(game.ForcedActionsPrompt(forced), GameAsker.Game, happened);
         }
 
-        game.endingPlayerPhase = false;
-        game.Phase = GamePhase.EndPhase;
+        game.lifecycle.EnterEndPhase();
         return game.BeginPhaseDiscards(happened);
     }
 
