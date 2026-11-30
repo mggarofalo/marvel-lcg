@@ -29,14 +29,13 @@ internal sealed class LocalDecisionController(DecisionPanel panel) : IDisposable
     internal void Begin(Control source, int sourceId, AffordancePresentation offer)
     {
         receipt.Dispose();
-        bool rebased = Continuity.Begin(sourceId, panel.composer!.Prompt.Player,
+        bool sourceMoved = Continuity.Begin(sourceId, panel.composer!.Prompt.Player,
             panel.CurrentRevision, DecisionCopy.Choice(offer), panel.composer.Prompt.PublicKind);
         panel.CurrentBoard?.ClearResumeChoice();
-        if (rebased)
-        {
-            anchor = source.GetGlobalRect();
-            opener = source;
-        }
+        // The workspace is placed beside the source its header names; focus returns to the control
+        // the player last used, which is current even when a nested prompt keeps the source.
+        if (sourceMoved) anchor = source.GetGlobalRect();
+        opener = source;
         dismissed = false;
         notice = string.Empty;
     }

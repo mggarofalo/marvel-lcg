@@ -25,7 +25,9 @@ internal sealed class MainSessionController
         if (main.CurrentGame is not { } current) return;
         if (main.boardController.ResponseStaged || !main.lifecycle.CanResolve)
         {
-            // Nothing was sent, so the prompt's one-answer latch is released.
+            // Nothing was sent, so the prompt's one-answer latch is released. No test reaches this
+            // branch: while staged or locked the panel's own hold already refuses the submission, so
+            // it guards a declined submission rather than a path any current input takes.
             main.decisions.AllowRetry(current.Revision);
             return;
         }
@@ -125,21 +127,9 @@ internal sealed class MainSessionController
         }
         if (update.Error is not null && update.MutationDisposition is { } disposition)
             main.transcript.RecordFailure(kind, main.CurrentGame!.Revision, update.Error, disposition);
-        ConcludeLocalDecision(update, kind);
+        main.decisions.LocalDecision.Continuity.Conclude(update, kind);
         RenderResponse(update, kind, receipt);
         PresentDraftState(update);
-    }
-
-    // The local intention awaits acceptance until its operation concludes: accepted, replaced by an
-    // authoritative table, or proven not committed. An unconfirmed result leaves it awaiting.
-    private void ConcludeLocalDecision(ClientLifecycleUpdate update, string kind)
-    {
-        LocalDecisionContinuity continuity = main.decisions.LocalDecision.Continuity;
-        if (update.MutationAccepted && kind == EngineProtocol.Resolve && update.Response is { } accepted)
-            continuity.Accept(accepted.Revision);
-        else if (update.Response is not null
-            || update.Progress.Kind is GameProgressKind.DecisionNotSent or GameProgressKind.DecisionRejected)
-            continuity.Reject();
     }
 
     private void RenderResponse(ClientLifecycleUpdate update, string kind, DecisionReceiptContext? receipt)

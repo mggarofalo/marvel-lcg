@@ -1,3 +1,5 @@
+using Marvel.Client;
+using Marvel.Protocol;
 using Marvel.Rules.Prompts;
 
 namespace Marvel.Godot;
@@ -37,6 +39,19 @@ internal sealed class LocalDecisionContinuity
     internal void Accept(long revision)
     { if (Awaiting && revision == Revision + 1) AcceptedRevision = revision; }
     internal void Reject() { Awaiting = false; AcceptedRevision = null; }
+
+    /// <summary>
+    /// The one place a finished operation ends the wait for acceptance: accepted, replaced by an
+    /// authoritative table, or proven not committed. An unconfirmed result leaves it awaiting.
+    /// </summary>
+    internal void Conclude(ClientLifecycleUpdate update, string kind)
+    {
+        if (update.MutationAccepted && kind == EngineProtocol.Resolve && update.Response is { } accepted)
+            Accept(accepted.Revision);
+        else if (update.Response is not null
+            || update.Progress.Kind is GameProgressKind.DecisionNotSent or GameProgressKind.DecisionRejected)
+            Reject();
+    }
     internal void Clear() { Active = false; Reject(); }
 
     internal bool LeaveForTableAction(PublicDecisionKind kind)

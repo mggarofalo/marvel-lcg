@@ -93,6 +93,9 @@ internal sealed partial class EventActivityPresenter : Node
         sequence.Complete();
         UpdateText();
         RefreshPulse();
+        // Settling only an interrupted sequence is equivalent, for the staged response, to settling
+        // on every clear: a completion is bound to its staged generation and commits at most once.
+        // The condition keeps an idle clear from announcing a settlement that did not happen.
         if (wasActive) Settled?.Invoke();
     }
 

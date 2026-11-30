@@ -2,25 +2,17 @@ using Godot;
 
 namespace Marvel.Godot;
 
-/// <summary>
-/// One decision entry. During prior-table playback it opens the accepted next decision; after a local
-/// decision is set aside it resumes that choice. The two offers are separate slots, each cleared only by
-/// its owner, and the accepted decision takes precedence while both exist.
-/// </summary>
+/// <summary>One decision entry, which carries its <see cref="CompleteChoicesOffers{TOpen}"/> when one exists.</summary>
 internal sealed class BoardCompleteChoicesEntry(Func<bool> isCurrent)
 {
     private Button? entry;
     private Action<Control>? open;
-    private (string Heading, Action<Control> Open)? accepted;
-    private Action<Control>? resume;
+    private readonly CompleteChoicesOffers<Action<Control>> offers = new();
     private bool opened;
     private bool available;
     private string restingVariation = string.Empty;
     private string disclosureLabel = "All choices";
-    private const string ResumeHeading = "Resume current choice";
-
-    private (string Heading, Action<Control> Open)? Offer =>
-        accepted ?? (resume is { } action ? (ResumeHeading, action) : null);
+    private (string Heading, Action<Control> Open)? Offer => offers.Current;
 
     internal void Register(Button button)
     {
@@ -47,25 +39,25 @@ internal sealed class BoardCompleteChoicesEntry(Func<bool> isCurrent)
 
     internal void PresentAccepted(string heading, Action<Control> action)
     {
-        accepted = (heading, action);
+        offers.PresentAccepted(heading, action);
         Present();
     }
 
     internal void ClearAccepted()
     {
-        accepted = null;
+        offers.ClearAccepted();
         Present();
     }
 
     internal void PresentResume(Action<Control> action)
     {
-        resume = action;
+        offers.PresentResume(action);
         Present();
     }
 
     internal void ClearResume()
     {
-        resume = null;
+        offers.ClearResume();
         Present();
     }
 
