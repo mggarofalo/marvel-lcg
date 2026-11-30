@@ -1,12 +1,20 @@
 # The player phase
 
-`src/Marvel.Rules/Play/Game.cs`, `src/Marvel.Rules/Play/PhaseEnd.cs`,
-`src/Marvel.Rules/Play/PlayerDeck.cs`.
+`src/Marvel.Rules/Play/Game.cs`, `src/Marvel.Rules/Play/GameLifecycle.cs`,
+`src/Marvel.Rules/Play/PhaseEnd.cs`, `src/Marvel.Rules/Play/PlayerDeck.cs`.
 
 `rr:player-phase` gives each participating player one turn in player order,
 starting with the first player. The engine re-reads the first-player token when
 the phase begins and skips eliminated players. A turn continues until its player
 chooses to end it; taking another option does not end the turn.
+
+`GameLifecycle` owns the game's position: the phase, the round, the active
+seat, the open question and who asked it, and the player-phase stage — taking a
+turn, ending a turn, or settling the Forced Actions `rr:action.2` owes before
+the phase ends. Every transition is one of its methods, and `GamePhases.Continue`
+is the one place that maps that position to the procedure that carries on.
+A game is over exactly when its world has a result; `GameLifecycle.Conclude`
+is the single transition that withdraws the open question and closes any turn.
 
 ## Turn options
 

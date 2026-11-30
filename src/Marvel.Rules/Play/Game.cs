@@ -44,63 +44,31 @@ public sealed class Game
     // can recognise it next turn. The numbers themselves are allocated per
     // session and must never be compared across one -- see the remarks on
     // `Affordance.Id`.
-    /// <summary>Who put the pending question, which decides who takes its answer.</summary>
-    /// <remarks>
-    /// Not derivable from the prompt. A turn option and a step's own question
-    /// can both be a <c>Question.TurnOption</c> asked of the same player in the
-    /// same phase, and only one of them is answered by
-    /// <see cref="Sequence.Answer"/>. Guessing from the agenda's state instead
-    /// was wrong in the other direction: a turn prompt is put while the agenda
-    /// still has steps left on it, so "the agenda has a current step" is not
-    /// "the agenda asked this".
-    /// </remarks>
-    internal enum Asker
-    {
-        /// <summary>This class built the prompt — a turn option, a mulligan, an end phase.</summary>
-        Game,
-
-        /// <summary>A step or a window asked, through <see cref="Sequence.Work"/>.</summary>
-        Sequence,
-    }
-
     internal readonly Dictionary<(string Verb, int Anchor), int> handles = [];
     internal readonly World world;
     internal readonly ICardFacts facts;
+    internal readonly GameLifecycle lifecycle;
     internal readonly Queue<Card> playerSetup = [];
-    internal readonly HashSet<int> finishedTurns = [];
-    internal readonly HashSet<(
-        int Card, int Incarnation, string Face, AbilityType Type, int Ordinal)>
-        satisfiedForcedActions = [];
 
     internal int nextHandle;
-
-    internal Asker asking = Asker.Game;
-    internal bool endingPlayerPhase;
-    internal bool endingTurn;
 
     private Game(World world, ICardFacts facts)
     {
         this.world = world;
         this.facts = facts;
-        Phase = GamePhase.Mulligan;
-        Active = world.FirstPlayer;
-        Round = 0;
-        asking = Asker.Game;
+        lifecycle = new GameLifecycle(world);
         if (world.IsOver)
         {
-            Phase = GamePhase.Over;
-            Pending = null;
+            lifecycle.Conclude([]);
         }
         else if (world.ScenarioSetup?.Pending is { } setupPrompt)
         {
-            Phase = GamePhase.ScenarioSetup;
-            Pending = setupPrompt;
-            Active = setupPrompt.Player;
-            asking = Asker.Sequence;
+            lifecycle.EnterScenarioSetup();
+            lifecycle.AskForSeat(setupPrompt, []);
         }
         else
         {
-            Pending = this.MulliganPrompt();
+            lifecycle.Ask(this.MulliganPrompt(), GameAsker.Game, []);
         }
     }
 
@@ -111,16 +79,16 @@ public sealed class Game
     public World State => world;
 
     /// <summary>Where the game is in the round structure.</summary>
-    public GamePhase Phase { get; internal set; }
+    public GamePhase Phase => lifecycle.Phase;
 
     /// <summary>The round number, from 1. Zero before round one begins.</summary>
-    public int Round { get; internal set; }
+    public int Round => lifecycle.Round;
 
     /// <summary>Whose decision is open.</summary>
-    public int Active { get; internal set; }
+    public int Active => lifecycle.Active;
 
     /// <summary>The open decision, or <c>null</c> when the game is over.</summary>
-    public Prompt? Pending { get; internal set; }
+    public Prompt? Pending => lifecycle.Pending;
 
     /// <summary>Whether the pending prompt begins a root game operation.</summary>
     /// <remarks>
@@ -129,11 +97,11 @@ public sealed class Game
     /// shape cannot provide the answer because a sequence may ask the same
     /// question kind as the root menu.
     /// </remarks>
-    public bool IsRootPrompt => Pending is not null && asking == Asker.Game;
+    public bool IsRootPrompt => Pending is not null && lifecycle.Asker == GameAsker.Game;
 
     /// <summary>Whether the root prompt is a deferred mandatory resolution.</summary>
     public bool IsForcedResolutionPrompt =>
-        Pending is not null && asking == Asker.Game && endingPlayerPhase;
+        IsRootPrompt && lifecycle.Stage == PlayerPhaseStage.ResolvingForcedActions;
 
     /// <summary>Projects the open decision into the options one seat may submit.</summary>
     /// <remarks>

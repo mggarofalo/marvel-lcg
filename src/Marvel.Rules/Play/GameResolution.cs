@@ -50,7 +50,7 @@ public static class GameResolution
         // rr:attack-player-ability-type.step.7-.8 puts windows around powers;
         // rr:attack-enemy-activation.step.2 asks who defends an enemy attack.
         if (game.Phase is GamePhase.ScenarioSetup or GamePhase.PlayerSetup or GamePhase.PlayerTurn
-            && game.asking == Asker.Sequence) return ResolveSequence(game, input);
+            && game.lifecycle.Asker == GameAsker.Sequence) return ResolveSequence(game, input);
 
         if (!input.IsDecline && game.Phase != GamePhase.VillainPhase)
         {
@@ -62,7 +62,7 @@ public static class GameResolution
 
     private static void ValidateContinuation(Game game, Decision input)
     {
-        if (game.asking == Asker.Sequence && game.Pending!.ExecutionBinding is { Window: null }
+        if (game.lifecycle.Asker == GameAsker.Sequence && game.Pending!.ExecutionBinding is { Window: null }
             && game.world.Agenda.Current is { What: Steps.ChooseOption } continuation)
         {
             PromptExecutionBinding.RequireCurrent(game.world, game.Pending);
@@ -149,7 +149,8 @@ public static class GameResolution
                 // `rr:player-phase`: "during the player phase, **each player**
                 // *(in player order)* takes one turn". So the phase is over
                 // when the last of them has had theirs, not when the first has.
-                return game.endingPlayerPhase ? game.ContinueForcedActions([]) : game.FinishTurn([]);
+                return game.lifecycle.Stage == PlayerPhaseStage.ResolvingForcedActions
+                    ? game.ContinueForcedActions([]) : game.FinishTurn([]);
 
             case GamePhase.EndPhase:
                 return game.EndOfPlayerPhase(input);
@@ -169,9 +170,7 @@ public static class GameResolution
     {
         var during = new List<GameEvent>();
         Sequence.AnswerWithWorldAbilities(game.world, game.facts, game.Pending!, input, during);
-        if (game.Phase == GamePhase.ScenarioSetup) return game.ContinueScenarioSetup(during);
-        if (game.Phase == GamePhase.PlayerSetup) return game.ContinuePlayerSetup(during);
-        return game.endingPlayerPhase ? game.ContinueForcedActions(during) : game.Turn(during);
+        return game.Continue(during);
     }
 
     private static Resolution ResolveAffordance(Game game, Decision input)

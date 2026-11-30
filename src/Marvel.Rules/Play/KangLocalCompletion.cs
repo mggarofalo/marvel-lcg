@@ -48,7 +48,7 @@ public static class KangLocalCompletion
     {
         if (!IsLocal(scheme) || !occurrence.Is(MainSchemeCompletionOperation.Completed)
             || occurrence.Subject != scheme.ObjectId || scheme.Area.Type != DeckType.MainSchemesArea
-            || scheme.Tokens.GetValueOrDefault("is_completed") != 1)
+            || !MainSchemeCompletion.IsCompleted(scheme))
             throw new RulesNotImplementedException("Kang local capture requires its exact completed stage");
         var (host, dominion, villain) = Require(world, scheme);
         var destination = world.AreaOf(DeckType.BeneathCardsPile, PlayArea.Villains, host.ObjectId);

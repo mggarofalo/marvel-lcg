@@ -1,7 +1,6 @@
 using Marvel.Rules.Events;
 using Marvel.Rules.Prompts;
 using Marvel.Rules.Timing;
-using static Marvel.Rules.Play.Game;
 
 namespace Marvel.Rules.Play;
 
@@ -41,19 +40,15 @@ internal static class GamePhaseEnd
     {
         while (player is { } current)
         {
-            game.Active = current;
+            game.lifecycle.Activate(current);
             // rr:end-of-player-phase.step.1: "each player may discard any
             // number of cards from their hand". With none, no selection exists.
             if (game.world.Seats[current].Hand.Cards.Count > 0)
-            {
-                game.Pending = game.EndPhasePrompt();
-                game.asking = Asker.Game;
-                return new Resolution(game.world, game.Pending, happened);
-            }
+                return game.lifecycle.Ask(game.EndPhasePrompt(), GameAsker.Game, happened);
             player = game.Next(current);
         }
 
-        game.Phase = GamePhase.VillainPhase;
+        game.lifecycle.EnterVillainPhase();
         game.world.Agenda.Add(new PhaseStep(new PhaseTransitionOperation(PhaseTransitionKind.DrawToHandSize), game.Round, 2));
         game.world.Agenda.Add(new PhaseStep(new PhaseTransitionOperation(PhaseTransitionKind.ReadyCards), game.Round, 3));
         game.world.Agenda.Add(new PhaseStep(new PhaseTransitionOperation(PhaseTransitionKind.EndPlayerPhase), game.Round, 4));

@@ -24,7 +24,7 @@ public sealed record IdentityFormChangeOperation(
         // rr:leaves-play.1 makes a returning card a new copy. The engine binds
         // pending work to the physical identity and incarnation selected at scheduling.
         // rr:cannot.1: "the ability with 'cannot' takes precedence".
-        if (seat.Eliminated || (Voluntary && seat.FormChangedInRound == step.Round)
+        if (seat.Eliminated || (Voluntary && seat.HasChangedFormIn(step.Round))
             || identity.ObjectId != Identity
             || identity.Incarnation != Incarnation || !DeckTypes.IsInPlay(identity.Area.Type)
             || !FormChangePermissions.CanChange(world, identity)
