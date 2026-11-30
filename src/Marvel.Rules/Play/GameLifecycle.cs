@@ -200,6 +200,9 @@ internal sealed class GameLifecycle
         Stage = PlayerPhaseStage.TakingTurn;
     }
 
+    // Fail-fast guard. No sequence of accepted answers reaches a transition from
+    // the wrong position, so removing it changes no observable game; it turns a
+    // future ordering fault into an exception rather than a plausible board.
     private void Require(GamePhase phase, PlayerPhaseStage stage)
     {
         if (underway != phase || Stage != stage)
