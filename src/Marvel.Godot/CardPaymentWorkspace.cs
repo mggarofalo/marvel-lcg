@@ -22,7 +22,7 @@ internal sealed class CardPaymentWorkspace : IDisposable
         draft = panel.composer!;
         generation = panel.GetRenderGeneration();
         main = ClientSceneHost.MainFor(panel);
-        if (!main.cardInspectorPinned) main.HideCardInspector();
+        if (!main.boardController.CardInspectorPinned) main.HideCardInspector();
         frame = new PanelContainer
         {
             Name = "PaymentWorkspace", Theme = panel.Theme,

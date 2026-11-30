@@ -224,7 +224,9 @@ internal sealed class MainBoardController : IDisposable
     internal void RecordAbilityNotifications(EngineResponse response, IReadOnlyList<EventPresentation> cues,
         bool accepted, bool reset) => forcedAbilities.Record(response, cues, accepted, reset);
     internal void ScheduleCardInspectorHide() => cardInspector.ScheduleHide();
-    internal void BindCardInspectorFocus(Control control) => cardInspector.BindFocus(control);
+    internal void BindCardInspectorFrame() => cardInspector.BindFrame();
+    internal bool CardInspectorPinned => cardInspector.Pinned;
+    internal bool InspectsCard(int? cardId) => cardInspector.Shows(cardId);
     internal bool CardInspectorHasFocus() => cardInspector.HasFocus();
     internal void HideCardInspector() => cardInspector.Hide();
     public void Dispose()

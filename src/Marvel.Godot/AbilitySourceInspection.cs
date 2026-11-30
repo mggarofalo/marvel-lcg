@@ -14,7 +14,7 @@ internal static class AbilitySourceInspection
         TooltipPolicy.Inspect(title, face.Title);
         void Preview()
         {
-            if (!main.cardInspectorPinned) main.boardController.ShowCardInspector(face, title, false);
+            if (!main.boardController.CardInspectorPinned) main.boardController.ShowCardInspector(face, title, false);
         }
         title.MouseEntered += Preview;
         title.MouseExited += main.boardController.ScheduleCardInspectorHide;

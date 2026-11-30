@@ -12,7 +12,7 @@ internal static class MainBoardInputRouter
     {
         if (CardContextMenu.RouteInput()) return;
         inspector.ObservePreviewPointer(input);
-        if (main.cardInspector.Visible && main.cardInspectorPinned)
+        if (main.boardController.CardInspectorPinned)
         {
             inspector.Input(input);
             return;

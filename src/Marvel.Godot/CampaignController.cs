@@ -234,7 +234,6 @@ internal sealed class CampaignController
         main.boardController.ResetForSession();
         main.decisions.ClearDecision();
         main.board.Visible = false;
-        main.cardInspector.Visible = false;
         main.setupPanel.Visible = true;
         main.SetSetupControlsEnabled(true);
     }
