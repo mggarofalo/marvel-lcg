@@ -35,7 +35,13 @@ internal sealed class MainShutdownController(Main main)
         main.SetSetupControlsEnabled(false);
         main.status.Text = "Finishing the current request…";
         main.statusPanel.Visible = true;
-        await ReleaseHosts();
+        try { await ReleaseHosts(); }
+        catch (Exception failure)
+        {
+            // The window must still close: a host that could not be released is reported, and
+            // the process exit that follows releases whatever it still holds.
+            GD.PushWarning($"Embedded host shutdown failed before close: {failure.GetType().Name}");
+        }
         // The captured Godot context resumes here before scene teardown. The existing
         // root TreeExited finalizer drain still runs after Quit releases the scene.
         tree.Quit();

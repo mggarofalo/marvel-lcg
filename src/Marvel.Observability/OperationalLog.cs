@@ -140,6 +140,7 @@ public sealed class OperationalLog
             or "replay_diverged" or "replay_failed"
             or "restore_failed" or "save_failed"
             or "server_start_failed"
+            or "host_closing" or "save_storage_unavailable"
             or "diagnostics_unavailable"
             or "save_incompatible"
             or "session_not_found" or "session_recovery_required"

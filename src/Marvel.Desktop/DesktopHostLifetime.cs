@@ -29,10 +29,11 @@ internal sealed class DesktopHostLifetime(OperationalLog log) : IAsyncDisposable
     {
         lock (gate)
         {
+            if (state != DesktopHostState.Open) return Refuse("host_closing",
+                "The local game is closing. Start it again to continue.");
             QueuedInProcessTransport transport;
             try
             {
-                if (state != DesktopHostState.Open) throw new InvalidOperationException("The desktop host lifetime is closing.");
                 transport = new QueuedInProcessTransport(persistent.Get(dataRoot, log, saveDirectory));
             }
             catch (DesktopStorageException)
