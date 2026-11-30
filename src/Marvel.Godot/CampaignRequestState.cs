@@ -38,6 +38,17 @@ internal sealed class CampaignRequestState
         return true;
     }
 
+    /// <summary>
+    /// Stops acting for the current campaign so a new campaign or import can connect, unless a
+    /// request runs or a choice awaits recovery.
+    /// </summary>
+    internal bool TryRelease()
+    {
+        if (!CanBegin) return false;
+        Connection = null;
+        return true;
+    }
+
     /// <summary>Starts a request when none is running.</summary>
     internal bool TryBegin(CampaignActivity activity)
     {

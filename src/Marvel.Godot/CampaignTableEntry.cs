@@ -7,13 +7,15 @@ namespace Marvel.Godot;
 /// <summary>Installs a resumed campaign attempt through the ordinary validated table lifecycle.</summary>
 internal static class CampaignTableEntry
 {
-    internal static async Task<string?> OpenAsync(Main main, CampaignConnection connection, CampaignDescriptor campaign)
+    /// <param name="observed">The table displayed when the campaign request began; anything newer wins.</param>
+    internal static async Task<string?> OpenAsync(Main main, CampaignConnection connection, CampaignDescriptor campaign,
+        ClientTableObservation observed)
     {
         if (connection.Game is not { } game) return "The current game authority is missing. Recover its start request.";
         var connected = ClientComposition.Connect(DesktopDataRoot.Current(), connection.Endpoint);
         if (!connected.Succeeded) return connected.Error!.Message;
         var (installed, error) = await CampaignTableInstall.RunAsync(main.lifecycle, connected.Client!, game,
-            () => GodotObject.IsInstanceValid(main));
+            observed, () => GodotObject.IsInstanceValid(main));
         if (installed is not { } response) return error;
         main.boardController.ResetForSession();
         main.currentProgress = null;

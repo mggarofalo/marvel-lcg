@@ -62,6 +62,31 @@ public sealed class CampaignRequestStateTests
     }
 
     [Fact]
+    public void ANewCampaignOrImportReleasesTheCampaignOnScreenFirst()
+    {
+        var state = new CampaignRequestState { Connection = Campaign() };
+        Assert.True(state.TryRelease());
+        Assert.Null(state.Connection);
+        Assert.True(state.TryBegin(CampaignActivity.RecordingChoice));
+        Assert.Throws<IOException>(() => state.Record(Campaign() with { CampaignId = null }, Choice, _ => throw new IOException("disk full")));
+        Assert.Null(state.Connection);
+        Assert.False(state.CanRecover);
+    }
+
+    [Fact]
+    public void CreateIsRefusedWhileAResumedChoiceAwaitsRecoveryOrARequestRuns()
+    {
+        var waiting = Campaign() with { Pending = Choice };
+        var state = new CampaignRequestState { Connection = waiting };
+        Assert.False(state.TryRelease());
+        Assert.Same(waiting, state.Connection);
+        var running = new CampaignRequestState { Connection = Campaign() };
+        Assert.True(running.TryBegin(CampaignActivity.Connecting));
+        Assert.False(running.TryRelease());
+        Assert.NotNull(running.Connection);
+    }
+
+    [Fact]
     public void AChoiceAwaitingRecoveryCannotBeReplacedByANewCampaign()
     {
         var waiting = Campaign() with { Pending = Choice };

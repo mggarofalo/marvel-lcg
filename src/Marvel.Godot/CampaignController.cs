@@ -69,6 +69,7 @@ internal sealed class CampaignController
         try
         {
             client?.Dispose();
+            client = null;
             var connected = ClientComposition.Connect(DesktopDataRoot.Current(), endpoint);
             if (!connected.Succeeded) { ui.Status.Text = connected.Error!.Message; return false; }
             client = connected.Client!;
@@ -88,8 +89,8 @@ internal sealed class CampaignController
 
     private async void New()
     {
-        if (!request.CanBegin) return;
-        request.Connection = null; campaign = null;
+        if (!request.TryRelease()) return;
+        campaign = null;
         ui.Management.Visible = false;
         ReloadSaved();
         if (!await Connect(main.endpoint.Text) || catalog is null) return;
@@ -102,9 +103,9 @@ internal sealed class CampaignController
     {
         var created = new CampaignConnection(Guid.NewGuid().ToString("N"), main.endpoint.Text,
             string.IsNullOrWhiteSpace(label) ? "Rise of Red Skull" : label, null, null, null, null);
-        if (!request.CanBegin)
+        if (!request.TryRelease())
         {
-            if (request.AwaitingRecovery) ui.Status.Text = "A choice is awaiting confirmation. Recover that exact choice before creating a campaign.";
+            if (request.AwaitingRecovery) ui.Status.Text = CampaignWording.RecoverBeforeCreating;
             RefreshRecovery();
             return;
         }
@@ -118,6 +119,7 @@ internal sealed class CampaignController
         var resumed = saved[ui.Selected];
         if (!request.TryAdopt(resumed)) return;
         campaign = null;
+        ui.Clear();
         if (!await Connect(resumed.Endpoint)) return;
         if (request.AwaitingRecovery) { ui.Status.Text = "A choice was awaiting confirmation. Recover that exact choice before continuing."; RefreshRecovery(); }
         else Choose(new("sync"));
@@ -125,10 +127,17 @@ internal sealed class CampaignController
 
     private async void Import(string transfer)
     {
-        if (!request.CanBegin) return;
+        // The connection about to be made serves the import, so the panel stops acting for the
+        // campaign on screen first; a failed import never pairs that campaign with this client.
+        if (!request.TryRelease()) return;
+        campaign = null;
+        ui.Clear(); ui.Management.Visible = false;
+        ReloadSaved();
         if (!await Connect(main.endpoint.Text)) return;
-        await Send(new(Guid.NewGuid().ToString("N"), main.endpoint.Text, "Imported campaign", null, null, null, null), new(EngineProtocol.Version, Guid.NewGuid().ToString("N"), EngineProtocol.Campaign,
-            "Imported campaign", Entry: EntryClaim.Create()) { Campaign = new("import") { Transfer = transfer } });
+        var imported = new CampaignConnection(Guid.NewGuid().ToString("N"), main.endpoint.Text, "Imported campaign",
+            null, null, null, null);
+        await Send(imported, new(EngineProtocol.Version, Guid.NewGuid().ToString("N"), EngineProtocol.Campaign,
+            imported.Label, Entry: EntryClaim.Create()) { Campaign = new("import") { Transfer = transfer } });
     }
 
     private async void Choose(CampaignQuery query)
@@ -150,6 +159,7 @@ internal sealed class CampaignController
     {
         if (client is null || store is null) return;
         if (!request.TryBegin(CampaignActivity.RecordingChoice)) return;
+        var observed = main.lifecycle.Observe();
         RefreshRecovery();
         ui.Status.Text = "Saving campaign choice…";
         try
@@ -158,7 +168,7 @@ internal sealed class CampaignController
             var result = await client.ExchangeCampaignAsync(choice);
             if (disposed) return;
             request.Advance(CampaignActivity.SavingResult);
-            if (result.Succeeded) await Accept(result, choice);
+            if (result.Succeeded) await Accept(result, choice, observed);
             else Reject(result);
         }
         catch (Exception) { if (!disposed) ui.Status.Text = CampaignWording.RequestFailure(request.Activity); }
@@ -184,7 +194,7 @@ internal sealed class CampaignController
         ui.Status.Text = result.Error!.Message;
     }
 
-    private async Task Accept(ClientCampaignResult result, EngineRequest choice)
+    private async Task Accept(ClientCampaignResult result, EngineRequest choice, ClientTableObservation observed)
     {
         var response = result.Response!;
         if (response.CampaignDeleted)
@@ -206,7 +216,7 @@ internal sealed class CampaignController
         if (response.CampaignTransfer is { } transfer) CampaignManagementDialogs.Export(ui, transfer);
         if (result.Entry is null) return;
         request.Advance(CampaignActivity.OpeningTable);
-        await OpenTable();
+        await OpenTable(observed);
     }
 
     private void AcceptDeletion()
@@ -243,15 +253,16 @@ internal sealed class CampaignController
     {
         if (!request.TryBegin(CampaignActivity.OpeningTable)) return;
         RefreshRecovery();
-        try { await OpenTable(); }
+        try { await OpenTable(main.lifecycle.Observe()); }
         catch (Exception) { if (!disposed) ui.Status.Text = CampaignWording.RequestFailure(request.Activity); }
         finally { request.End(); if (!disposed) RefreshRecovery(); }
     }
 
-    private async Task OpenTable()
+    /// <param name="observed">The table displayed when the request began; a newer one is kept.</param>
+    private async Task OpenTable(ClientTableObservation observed)
     {
         if (request.Connection is not { } current || campaign is null) return;
-        string? error = await CampaignTableEntry.OpenAsync(main, current, campaign);
+        string? error = await CampaignTableEntry.OpenAsync(main, current, campaign, observed);
         if (disposed) return;
         if (error is null) ui.Window.Hide(); else ui.Status.Text = error;
     }

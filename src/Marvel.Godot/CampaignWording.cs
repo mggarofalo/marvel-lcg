@@ -118,6 +118,10 @@ internal static class CampaignWording
     /// <summary>A saved campaign whose progress has not been read yet.</summary>
     internal static readonly Wording NotLoaded = new("", "Not loaded", "Open the campaign to load its progress.");
 
+    /// <summary>Why Create was refused while a resumed campaign's choice awaits recovery.</summary>
+    internal const string RecoverBeforeCreating =
+        "A choice is awaiting confirmation. Recover that exact choice before creating a campaign.";
+
     /// <summary>Why a campaign request stopped, and what remains safe, by the step it stopped at.</summary>
     internal static string RequestFailure(CampaignActivity activity) => activity switch
     {

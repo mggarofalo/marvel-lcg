@@ -76,18 +76,24 @@ public sealed class ClientGameLifecycle
     /// <summary>Whether an asynchronous setup or entry result still belongs to this lifetime.</summary>
     public bool IsCurrentEntry(long ticket) => EntryPending && IsCurrentLifetime(ticket);
 
+    /// <summary>The displayed table and its lifetime, for a later <see cref="TryReplace"/>.</summary>
+    public ClientTableObservation Observe() { lock (gate) return new(generation, CurrentGame); }
+
     /// <summary>
-    /// The current entry or table lifetime, read without superseding it. A later entry, detach
-    /// or replacement changes it, so <see cref="IsCurrentLifetime"/> can tell whether anything
-    /// newer happened since it was read.
+    /// Installs a validated entry in place of the observed table, unless an entry, detach,
+    /// accepted change or table request began since. The newer action wins; a client choice.
     /// </summary>
-    public long CurrentLifetime
+    public bool TryReplace(ClientTableObservation observed, LocalGameClient connection, ClientEntryResult entry)
     {
-        get { lock (gate) return generation; }
+        lock (gate)
+        {
+            if (observed.Lifetime != generation || !ReferenceEquals(observed.Table, CurrentGame) || busy) return false;
+            return Enter(BeginEntry(), connection, entry);
+        }
     }
 
     /// <summary>Whether a continuation belongs to the active entry or table lifetime.</summary>
-    public bool IsCurrentLifetime(long ticket) => ticket == generation;
+    public bool IsCurrentLifetime(long ticket) { lock (gate) return ticket == generation; }
 
     /// <summary>Ends setup discovery or a failed entry without installing a table.</summary>
     public bool FinishEntry(long ticket)
