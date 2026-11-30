@@ -86,6 +86,9 @@ internal static class MainSchemeCompletion
     internal static void Commit(World world, ICardFacts facts,
         IThreatCardAbilities abilities, Card scheme, List<GameEvent> events)
     {
+        if (IsCompleted(scheme))
+            throw new InvalidOperationException(
+                $"main scheme {scheme.ObjectId} has already completed and cannot complete again");
         bool local = KangLocalCompletion.IsLocal(scheme);
         if (local) KangLocalCompletion.Preflight(world, scheme);
 
