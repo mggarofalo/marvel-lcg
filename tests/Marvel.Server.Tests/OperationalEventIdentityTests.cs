@@ -1,5 +1,6 @@
 using System.Reflection;
 using Marvel.Observability;
+using Marvel.Protocol;
 using Xunit;
 
 namespace Marvel.Server.Tests;
@@ -21,5 +22,14 @@ public sealed class OperationalEventIdentityTests : OperationalLoggingTestBase
         Assert.Equal(events.Order(StringComparer.Ordinal), sink.Records
             .Select(record => OperationalJson.ReadVerified(OperationalJson.Serialize(record)).EventId)
             .Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void EveryProtocolOperationIsRecordedByItsOwnName()
+    {
+        Assert.All(EngineOperations.All, operation =>
+            Assert.Equal(operation.Name, OperationalLog.SafeOperation(operation.Name)));
+        Assert.Equal(EngineProtocol.Campaign, OperationalLog.SafeOperation(EngineProtocol.Campaign));
+        Assert.Equal("unknown", OperationalLog.SafeOperation("not-an-operation"));
     }
 }

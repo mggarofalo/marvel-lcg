@@ -91,6 +91,29 @@ public sealed class SeatAuthorityObservationTests : OperationalLoggingTestBase
         Assert.Empty(host.Games.authority.RemoveGames([started.GameId]));
     }
 
+    [Fact]
+    public void ActiveSessionGaugeRisesWhenACampaignImportPublishesItsGame()
+    {
+        var exporter = new CollectingExporter();
+        var records = new CollectingSink();
+        var log = new OperationalLog(new CompositeOperationalSink(records, new OperationalTelemetrySink(exporter)), "Marvel.Server");
+        var host = new CampaignHost(new SyntheticCampaignFactory(), new MemoryCampaignStore(), new MemorySessionStore(), log: log);
+        EngineResponse created = host.Exchange(CampaignHostTests.Create());
+        EngineResponse started = host.Exchange(CampaignHostTests.Command(created, "start", 0) with { Entry = EntryClaim.Create() });
+        EngineResponse exported = host.Exchange(CampaignHostTests.Command(created, "export", started.Campaign!.Revision));
+
+        EngineResponse copied = host.Exchange(new EngineRequest(EngineProtocol.Version, "import", EngineProtocol.Campaign, "copy",
+            Entry: EntryClaim.Create()) { Campaign = new("import") { Transfer = exported.CampaignTransfer } });
+        log.Flush(TimeSpan.FromSeconds(2));
+
+        Assert.Null(copied.Error);
+        Assert.Null(host.Exchange(EngineRequest.SyncGame("copy", copied.CampaignGame!.GameId, copied.CampaignGame.Capability)).Error);
+        Assert.Equal([1, 2], exporter.ActiveSessions);
+        OperationalRecord imported = Assert.Single(records.Records, item => item.EventId == OperationalEventIds.SessionRestored);
+        Assert.Equal("import", imported.Stage);
+        Assert.Equal("import", OperationalJson.ReadVerified(OperationalJson.Serialize(imported)).Stage);
+    }
+
     private sealed class CollectingExporter : ITelemetryExporter
     {
         private readonly ConcurrentQueue<TelemetryEnvelope> envelopes = new();

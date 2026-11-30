@@ -19,6 +19,7 @@ internal sealed class SeatAuthority
     /// <summary>The seats this verifier sees and acts for.</summary>
     public ViewScope Scope { get; }
 
+    /// <summary>Whether this verifier is a pending invitation, an attached capability or a revoked one.</summary>
     public SeatStanding Standing { get; }
 
     /// <summary>Whether this verifier opened the table, so its close retires the table.</summary>

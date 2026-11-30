@@ -55,6 +55,10 @@ public sealed class EngineOperationsTests
         Assert.False(EngineOperations.Admits(EngineRequest.CloseGame("r", "g", "c", 0) with { Entry = EntryClaim.Create() }));
         Assert.False(EngineOperations.Admits(EngineRequest.ReadSetup("r") with { Deck = new DeckQuery("spider_man", []) }));
         Assert.True(EngineOperations.Admits(EngineRequest.ReadDecks("r", new DeckQuery("spider_man", []))));
+        EngineRequest campaign = CampaignHostTests.Create();
+        Assert.True(EngineOperations.Admits(campaign with { Viewer = new ViewerClaim(0), ExpectedRevision = 0 }));
+        Assert.False(EngineOperations.Admits(campaign with { Game = Game }));
+        Assert.False(EngineOperations.Admits(campaign with { Campaign = null }));
     }
 
     [Fact]

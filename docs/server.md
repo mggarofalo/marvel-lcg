@@ -373,7 +373,10 @@ docker run --rm \
 The schema-1 manifest contains the complete runtime identity, an explicit
 `offline_evidence_only` health assessment, hashes and selection status for save
 generation pairs, log-file hashes, and at most 2,000 parsed redacted records
-per retained file. Malformed log lines are counted but never copied. The command
+per retained file. Malformed log lines are counted but never copied. Export
+with the image that wrote the log: an older image counts as malformed any
+record whose event, stage or operation it does not know, such as
+`session.retire.completed`, the `import` stage or the `campaign` operation. The command
 does not instantiate an engine host, replay a decision, migrate a schema,
 change a manifest, select a generation, or repair a file.
 
