@@ -20,6 +20,7 @@ internal static class CampaignTableInstall
         ArgumentNullException.ThrowIfNull(lifecycle);
         ArgumentNullException.ThrowIfNull(client);
         ArgumentNullException.ThrowIfNull(alive);
+        long observed = lifecycle.CurrentLifetime;
         ClientSynchronizationResult synchronized;
         try { synchronized = await client.SynchronizeAsync(game); }
         catch { client.Dispose(); throw; }
@@ -28,6 +29,11 @@ internal static class CampaignTableInstall
         {
             client.Dispose();
             return (null, synchronized.Error?.Message ?? "The campaign table could not be loaded.");
+        }
+        if (Superseded(lifecycle, observed))
+        {
+            client.Dispose();
+            return (null, "The table changed while this campaign game was loading.");
         }
         // The current table stays installed until the replacement is validated; nothing
         // awaits between superseding it and installing the campaign attempt.
@@ -38,4 +44,8 @@ internal static class CampaignTableInstall
         }
         return (response, null);
     }
+
+    /// <summary>A newer entry, detach or table decision during the read wins over this older request.</summary>
+    private static bool Superseded(ClientGameLifecycle lifecycle, long observed) =>
+        !lifecycle.IsCurrentLifetime(observed) || (lifecycle.CurrentGame is not null && !lifecycle.CanSynchronize);
 }

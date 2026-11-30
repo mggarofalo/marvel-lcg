@@ -102,14 +102,13 @@ internal sealed class CampaignController
     {
         var created = new CampaignConnection(Guid.NewGuid().ToString("N"), main.endpoint.Text,
             string.IsNullOrWhiteSpace(label) ? "Rise of Red Skull" : label, null, null, null, null);
-        if (!request.TryAdopt(created))
+        if (!request.CanBegin)
         {
             if (request.AwaitingRecovery) ui.Status.Text = "A choice is awaiting confirmation. Recover that exact choice before creating a campaign.";
             RefreshRecovery();
             return;
         }
-        campaign = null;
-        await Send(new(EngineProtocol.Version, Guid.NewGuid().ToString("N"), EngineProtocol.Campaign,
+        await Send(created, new(EngineProtocol.Version, Guid.NewGuid().ToString("N"), EngineProtocol.Campaign,
             created.Label, Entry: EntryClaim.Create()) { Campaign = query });
     }
 
@@ -128,9 +127,7 @@ internal sealed class CampaignController
     {
         if (!request.CanBegin) return;
         if (!await Connect(main.endpoint.Text)) return;
-        if (!request.TryAdopt(new(Guid.NewGuid().ToString("N"), main.endpoint.Text, "Imported campaign", null, null, null, null))) return;
-        campaign = null;
-        await Send(new(EngineProtocol.Version, Guid.NewGuid().ToString("N"), EngineProtocol.Campaign,
+        await Send(new(Guid.NewGuid().ToString("N"), main.endpoint.Text, "Imported campaign", null, null, null, null), new(EngineProtocol.Version, Guid.NewGuid().ToString("N"), EngineProtocol.Campaign,
             "Imported campaign", Entry: EntryClaim.Create()) { Campaign = new("import") { Transfer = transfer } });
     }
 
@@ -138,25 +135,26 @@ internal sealed class CampaignController
     {
         if (request.Busy || request.Connection is not { } current || client is null) return;
         if (request.AwaitingRecovery) { RefreshRecovery(); return; }
-        await Send(new(EngineProtocol.Version, Guid.NewGuid().ToString("N"), EngineProtocol.Campaign,
+        await Send(current, new(EngineProtocol.Version, Guid.NewGuid().ToString("N"), EngineProtocol.Campaign,
             current.CampaignId!, Capability: current.Capability, ExpectedRevision: campaign?.Revision,
             Entry: query.Action == "start" ? EntryClaim.Create() : null) { Campaign = query });
     }
 
     private async void Recover()
     {
-        if (request.CanRecover) await Send(request.Connection!.Pending!);
+        if (request.CanRecover) await Send(request.Connection!, request.Connection!.Pending!);
     }
 
-    private async Task Send(EngineRequest choice)
+    /// <summary>Records and sends a choice for <paramref name="acting"/>, which a new campaign or import has not yet replaced.</summary>
+    private async Task Send(CampaignConnection acting, EngineRequest choice)
     {
-        if (request.Connection is null || client is null || store is null) return;
+        if (client is null || store is null) return;
         if (!request.TryBegin(CampaignActivity.RecordingChoice)) return;
         RefreshRecovery();
         ui.Status.Text = "Saving campaign choice…";
         try
         {
-            request.Record(choice, store.Save);
+            if (request.Record(acting, choice, store.Save)) campaign = null;
             var result = await client.ExchangeCampaignAsync(choice);
             if (disposed) return;
             request.Advance(CampaignActivity.SavingResult);

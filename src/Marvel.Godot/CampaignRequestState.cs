@@ -55,17 +55,24 @@ internal sealed class CampaignRequestState
     }
 
     /// <summary>
-    /// Records the exact choice through <paramref name="save"/>, then marks it sent. A choice
-    /// that cannot be recorded is never sent and never retained for recovery.
+    /// Records the exact choice for <paramref name="campaign"/> through <paramref name="save"/>,
+    /// then acts for that campaign and marks the choice sent. A choice that cannot be recorded
+    /// is never sent, never retained for recovery, and leaves the panel acting for the campaign
+    /// it acted for before.
     /// </summary>
-    internal void Record(EngineRequest request, Action<CampaignConnection> save)
+    /// <returns>Whether the panel now acts for a different campaign than before.</returns>
+    internal bool Record(CampaignConnection campaign, EngineRequest request, Action<CampaignConnection> save)
     {
+        ArgumentNullException.ThrowIfNull(campaign);
         ArgumentNullException.ThrowIfNull(save);
+        bool switching = campaign.LocalId != Connection?.LocalId;
+        if (switching && AwaitingRecovery) throw new InvalidOperationException("A recorded choice awaits recovery.");
         Advance(CampaignActivity.RecordingChoice);
-        var recorded = Connection! with { Pending = request };
+        var recorded = campaign with { Pending = request };
         save(recorded);
         Connection = recorded;
         Advance(CampaignActivity.Sending);
+        return switching;
     }
 
     internal void End() => Activity = CampaignActivity.Idle;

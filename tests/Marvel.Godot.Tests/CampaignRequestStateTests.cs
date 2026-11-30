@@ -15,7 +15,7 @@ public sealed class CampaignRequestStateTests
     {
         var state = new CampaignRequestState { Connection = Campaign() };
         Assert.True(state.TryBegin(CampaignActivity.RecordingChoice));
-        Assert.Throws<IOException>(() => state.Record(Choice, _ => throw new IOException("disk full")));
+        Assert.Throws<IOException>(() => state.Record(state.Connection!, Choice, _ => throw new IOException("disk full")));
         Assert.Equal(CampaignActivity.RecordingChoice, state.Activity);
         Assert.False(state.AwaitingRecovery);
         Assert.Contains("not sent", CampaignWording.RequestFailure(state.Activity), StringComparison.Ordinal);
@@ -29,11 +29,36 @@ public sealed class CampaignRequestStateTests
         var state = new CampaignRequestState { Connection = Campaign() };
         CampaignConnection? saved = null;
         Assert.True(state.TryBegin(CampaignActivity.RecordingChoice));
-        state.Record(Choice, connection => saved = connection);
+        Assert.False(state.Record(state.Connection!, Choice, connection => saved = connection));
         Assert.Same(Choice, saved!.Pending);
         Assert.Same(saved, state.Connection);
         Assert.Equal(CampaignActivity.Sending, state.Activity);
         Assert.Contains("Recover this exact choice", CampaignWording.RequestFailure(state.Activity), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ANewCampaignThatCannotBeRecordedLeavesThePreviousCampaignInCharge()
+    {
+        var previous = Campaign();
+        var state = new CampaignRequestState { Connection = previous };
+        Assert.True(state.TryBegin(CampaignActivity.RecordingChoice));
+        Assert.Throws<IOException>(() => state.Record(Campaign() with { CampaignId = null }, Choice, _ => throw new IOException("disk full")));
+        Assert.Same(previous, state.Connection);
+        state.End();
+        Assert.True(state.TryBegin(CampaignActivity.RecordingChoice));
+        var created = Campaign() with { CampaignId = null };
+        Assert.True(state.Record(created, Choice, _ => { }));
+        Assert.Equal(created.LocalId, state.Connection!.LocalId);
+        Assert.Same(Choice, state.Connection.Pending);
+    }
+
+    [Fact]
+    public void ANewCampaignCannotBeRecordedWhileAChoiceAwaitsRecovery()
+    {
+        var state = new CampaignRequestState { Connection = Campaign() with { Pending = Choice } };
+        Assert.True(state.TryBegin(CampaignActivity.RecordingChoice));
+        Assert.Throws<InvalidOperationException>(() => state.Record(Campaign(), Choice, _ => { }));
+        Assert.Same(Choice, state.Connection!.Pending);
     }
 
     [Fact]

@@ -76,6 +76,16 @@ public sealed class ClientGameLifecycle
     /// <summary>Whether an asynchronous setup or entry result still belongs to this lifetime.</summary>
     public bool IsCurrentEntry(long ticket) => EntryPending && IsCurrentLifetime(ticket);
 
+    /// <summary>
+    /// The current entry or table lifetime, read without superseding it. A later entry, detach
+    /// or replacement changes it, so <see cref="IsCurrentLifetime"/> can tell whether anything
+    /// newer happened since it was read.
+    /// </summary>
+    public long CurrentLifetime
+    {
+        get { lock (gate) return generation; }
+    }
+
     /// <summary>Whether a continuation belongs to the active entry or table lifetime.</summary>
     public bool IsCurrentLifetime(long ticket) => ticket == generation;
 
