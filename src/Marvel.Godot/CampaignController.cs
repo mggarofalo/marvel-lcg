@@ -14,11 +14,10 @@ internal sealed class CampaignController
     private readonly CampaignControls ui;
     private CampaignConnectionStore? store;
     private IReadOnlyList<CampaignConnection> saved = [];
-    private CampaignConnection? connection;
+    private readonly CampaignRequestState request = new();
     private CampaignDescriptor? campaign;
     private LocalGameClient? client;
     private DeckCatalog? catalog;
-    private bool busy;
     private bool disposed;
 
     internal CampaignController(Main main)
@@ -32,11 +31,11 @@ internal sealed class CampaignController
         ui.Refresh.Pressed += () => Choose(new("sync"));
         ui.ShowArchived.Toggled += _ => ReloadSaved();
         ui.Import.Pressed += () => CampaignManagementDialogs.Import(ui, Import);
-        ui.Rename.Pressed += () => CampaignManagementDialogs.Rename(ui, connection!.Label,
+        ui.Rename.Pressed += () => CampaignManagementDialogs.Rename(ui, request.Connection!.Label,
             name => Choose(new("rename") { Name = name }));
         ui.Archive.Pressed += () => Choose(new(campaign!.Archived ? "restore" : "archive"));
         ui.Export.Pressed += () => Choose(new("export"));
-        ui.Delete.Pressed += () => CampaignManagementDialogs.Delete(ui, connection!.Label, () => Choose(new("delete")));
+        ui.Delete.Pressed += () => CampaignManagementDialogs.Delete(ui, request.Connection!.Label, () => Choose(new("delete")));
         ui.Retry.Pressed += Recover;
         RefreshEntry();
         main.TreeExiting += () => { disposed = true; client?.Dispose(); store?.Dispose(); };
@@ -44,7 +43,7 @@ internal sealed class CampaignController
 
     private void Show()
     {
-        if (busy) return;
+        if (request.Busy) return;
         try
         {
             store ??= new CampaignConnectionStore(System.Environment.GetEnvironmentVariable("MARVEL_CAMPAIGN_ACCESS_DIRECTORY")
@@ -52,7 +51,7 @@ internal sealed class CampaignController
             saved = store.Load();
             ReloadSaved();
             ui.Window.PopupCentered();
-            if (connection is null)
+            if (request.Connection is null)
             {
                 int resumable = CampaignConnection.FirstResumable(saved);
                 if (saved.Count == 0) New();
@@ -65,7 +64,7 @@ internal sealed class CampaignController
 
     private async Task<bool> Connect(string endpoint)
     {
-        busy = true;
+        if (!request.TryBegin(CampaignActivity.Connecting)) return false;
         RefreshRecovery();
         try
         {
@@ -81,16 +80,16 @@ internal sealed class CampaignController
         }
         catch (Exception)
         {
-            if (!disposed) ui.Status.Text = "The campaign service could not be reached. Saved campaigns are preserved.";
+            if (!disposed) ui.Status.Text = CampaignWording.RequestFailure(request.Activity);
             return false;
         }
-        finally { busy = false; if (!disposed) RefreshRecovery(); }
+        finally { request.End(); if (!disposed) RefreshRecovery(); }
     }
 
     private async void New()
     {
-        if (busy || connection?.Pending is not null) return;
-        connection = null; campaign = null;
+        if (!request.CanBegin) return;
+        request.Connection = null; campaign = null;
         ui.Management.Visible = false;
         ReloadSaved();
         if (!await Connect(main.endpoint.Text) || catalog is null) return;
@@ -101,30 +100,29 @@ internal sealed class CampaignController
 
     private async void Create(string label, CampaignQuery query)
     {
-        if (busy) return;
-        connection = new(Guid.NewGuid().ToString("N"), main.endpoint.Text,
+        if (request.Busy) return;
+        var created = request.Connection = new(Guid.NewGuid().ToString("N"), main.endpoint.Text,
             string.IsNullOrWhiteSpace(label) ? "Rise of Red Skull" : label, null, null, null, null);
         campaign = null;
-        var request = new EngineRequest(EngineProtocol.Version, Guid.NewGuid().ToString("N"), EngineProtocol.Campaign,
-            connection.Label, Entry: EntryClaim.Create()) { Campaign = query };
-        await Send(request);
+        await Send(new(EngineProtocol.Version, Guid.NewGuid().ToString("N"), EngineProtocol.Campaign,
+            created.Label, Entry: EntryClaim.Create()) { Campaign = query });
     }
 
     private async void ResumeSaved()
     {
-        if (busy || connection?.Pending is not null || ui.Selected < 0 || ui.Selected >= saved.Count) return;
-        connection = saved[ui.Selected];
+        if (!request.CanBegin || ui.Selected < 0 || ui.Selected >= saved.Count) return;
+        var resumed = request.Connection = saved[ui.Selected];
         campaign = null;
-        if (!await Connect(connection.Endpoint)) return;
-        if (connection.Pending is not null) { ui.Status.Text = "A choice was awaiting confirmation. Recover that exact choice before continuing."; RefreshRecovery(); }
+        if (!await Connect(resumed.Endpoint)) return;
+        if (request.AwaitingRecovery) { ui.Status.Text = "A choice was awaiting confirmation. Recover that exact choice before continuing."; RefreshRecovery(); }
         else Choose(new("sync"));
     }
 
     private async void Import(string transfer)
     {
-        if (busy || connection?.Pending is not null) return;
+        if (!request.CanBegin) return;
         if (!await Connect(main.endpoint.Text)) return;
-        connection = new(Guid.NewGuid().ToString("N"), main.endpoint.Text, "Imported campaign", null, null, null, null);
+        request.Connection = new(Guid.NewGuid().ToString("N"), main.endpoint.Text, "Imported campaign", null, null, null, null);
         campaign = null;
         await Send(new(EngineProtocol.Version, Guid.NewGuid().ToString("N"), EngineProtocol.Campaign,
             "Imported campaign", Entry: EntryClaim.Create()) { Campaign = new("import") { Transfer = transfer } });
@@ -132,63 +130,57 @@ internal sealed class CampaignController
 
     private async void Choose(CampaignQuery query)
     {
-        if (busy || connection is null || client is null) return;
-        if (connection.Pending is not null) { RefreshRecovery(); return; }
-        var request = new EngineRequest(EngineProtocol.Version, Guid.NewGuid().ToString("N"), EngineProtocol.Campaign,
-            connection.CampaignId!, Capability: connection.Capability, ExpectedRevision: campaign?.Revision,
-            Entry: query.Action == "start" ? EntryClaim.Create() : null) { Campaign = query };
-        await Send(request);
+        if (request.Busy || request.Connection is not { } current || client is null) return;
+        if (request.AwaitingRecovery) { RefreshRecovery(); return; }
+        await Send(new(EngineProtocol.Version, Guid.NewGuid().ToString("N"), EngineProtocol.Campaign,
+            current.CampaignId!, Capability: current.Capability, ExpectedRevision: campaign?.Revision,
+            Entry: query.Action == "start" ? EntryClaim.Create() : null) { Campaign = query });
     }
 
     private async void Recover()
     {
-        if (!busy && connection?.Pending is { } pending) await Send(pending);
+        if (request.CanRecover) await Send(request.Connection!.Pending!);
     }
 
-    private async Task Send(EngineRequest request)
+    private async Task Send(EngineRequest choice)
     {
-        if (connection is null || client is null || store is null) return;
-        busy = true; RefreshRecovery();
+        if (request.Connection is null || client is null || store is null) return;
+        if (!request.TryBegin(CampaignActivity.RecordingChoice)) return;
+        RefreshRecovery();
         ui.Status.Text = "Saving campaign choice…";
         try
         {
-            connection = connection with { Pending = request };
-            store.Save(connection);
-            var result = await client.ExchangeCampaignAsync(request);
+            request.Record(choice, store.Save);
+            var result = await client.ExchangeCampaignAsync(choice);
             if (disposed) return;
-            if (result.Succeeded)
-            {
-                await Accept(result, request);
-            }
-            else
-            {
-                Reject(result);
-            }
+            request.Advance(CampaignActivity.SavingResult);
+            if (result.Succeeded) await Accept(result, choice);
+            else Reject(result);
         }
-        catch (Exception) { if (!disposed) ui.Status.Text = "The campaign result could not be saved locally. Recover this exact choice before continuing."; }
-        finally { busy = false; if (!disposed) RefreshRecovery(); }
+        catch (Exception) { if (!disposed) ui.Status.Text = CampaignWording.RequestFailure(request.Activity); }
+        finally { request.End(); if (!disposed) RefreshRecovery(); }
     }
 
     private void Reject(ClientCampaignResult result)
     {
-        connection = connection!.Rejected(result);
-        if (connection.CampaignId is null && result.Pending is null)
+        var rejected = request.Connection = request.Connection!.Rejected(result);
+        if (rejected.CampaignId is null && result.Pending is null)
         {
-            store!.Delete(connection.LocalId);
-            connection = null; campaign = null; saved = store.Load();
+            store!.Delete(rejected.LocalId);
+            request.Connection = null; campaign = null; saved = store.Load();
             ReloadSaved(); ui.Clear(); ui.Management.Visible = false;
             ui.Status.Text = result.Error!.Message;
             return;
         }
-        store!.Save(connection);
+        store!.Save(rejected);
         if (result.Response?.Campaign is { } latest) campaign = latest;
         Render();
         // A refused save offers only permanent deletion through the existing management row.
-        if (connection.Refused) { saved = store.Load(); ReloadSaved(); ui.Management.Visible = true; RefreshRecovery(); }
+        if (rejected.Refused) { saved = store.Load(); ReloadSaved(); ui.Management.Visible = true; RefreshRecovery(); }
         ui.Status.Text = result.Error!.Message;
     }
 
-    private async Task Accept(ClientCampaignResult result, EngineRequest request)
+    private async Task Accept(ClientCampaignResult result, EngineRequest choice)
     {
         var response = result.Response!;
         if (response.CampaignDeleted)
@@ -196,13 +188,14 @@ internal sealed class CampaignController
             AcceptDeletion();
             return;
         }
-        var proposed = connection! with { CampaignId = response.Campaign!.Id,
-            Capability = request.Campaign!.Action is "create" or "import" ? response.Capability : connection!.Capability,
+        var current = request.Connection!;
+        var proposed = current with { CampaignId = response.Campaign!.Id,
+            Capability = choice.Campaign!.Action is "create" or "import" ? response.Capability : current.Capability,
             Label = response.Campaign.Name, Snapshot = response.Campaign,
             Game = response.CampaignGame is { } imported ? new(imported.GameId, imported.Capability)
-                : result.Entry?.Session ?? connection!.Game, Pending = null };
+                : result.Entry?.Session ?? current.Game, Pending = null };
         store!.Save(proposed);
-        connection = proposed;
+        request.Connection = proposed;
         campaign = response.Campaign;
         saved = store.Load(); ReloadSaved(); Render();
         ui.Status.Text = "Saved";
@@ -212,9 +205,9 @@ internal sealed class CampaignController
 
     private void AcceptDeletion()
     {
-        if (main.CurrentGame?.GameId == connection!.Game?.GameId) CloseDeletedTable();
-        store!.Delete(connection!.LocalId);
-        connection = null; campaign = null; saved = store.Load();
+        if (main.CurrentGame?.GameId == request.Connection!.Game?.GameId) CloseDeletedTable();
+        store!.Delete(request.Connection.LocalId);
+        request.Connection = null; campaign = null; saved = store.Load();
         ReloadSaved(); ui.Clear(); ui.Management.Visible = false;
         ui.Status.Text = "Campaign and its saved games permanently deleted.";
     }
@@ -236,36 +229,34 @@ internal sealed class CampaignController
         ui.Management.Visible = true;
         ui.Archive.Text = campaign.Archived ? "Restore" : "Archive";
         CampaignPresentation.Render(ui, campaign, catalog, Choose, seat =>
-            CampaignDeckEditor.Open(main, ui, connection!, campaign, catalog, seat, Choose), ResumeTable);
-        ui.SetBusy(busy);
+            CampaignDeckEditor.Open(main, ui, request.Connection!, campaign, catalog, seat, Choose), ResumeTable);
+        ui.SetBusy(request.Busy);
     }
 
     private async void ResumeTable()
     {
-        if (busy) return;
-        busy = true; RefreshRecovery();
+        if (!request.TryBegin(CampaignActivity.OpeningTable)) return;
+        RefreshRecovery();
         try { await OpenTable(); }
-        catch (Exception) { if (!disposed) ui.Status.Text = "The campaign table could not be opened. Its saved attempt is preserved."; }
-        finally { busy = false; if (!disposed) RefreshRecovery(); }
+        catch (Exception) { if (!disposed) ui.Status.Text = CampaignWording.RequestFailure(request.Activity); }
+        finally { request.End(); if (!disposed) RefreshRecovery(); }
     }
 
     private async Task OpenTable()
     {
-        if (connection is null || campaign is null) return;
-        string? error = await CampaignTableEntry.OpenAsync(main, connection, campaign);
+        if (request.Connection is not { } current || campaign is null) return;
+        string? error = await CampaignTableEntry.OpenAsync(main, current, campaign);
         if (disposed) return;
         if (error is null) ui.Window.Hide(); else ui.Status.Text = error;
     }
 
     private void RefreshRecovery()
     {
-        ui.SetBusy(busy);
-        ui.Retry.Visible = connection?.Pending is not null;
-        ui.Retry.Disabled = busy;
-        ui.New.Disabled = ui.Refresh.Disabled = busy || connection?.Pending is not null;
-        ui.Import.Disabled = ui.Delete.Disabled = busy || connection?.Pending is not null;
-        ui.Rename.Disabled = ui.Archive.Disabled = ui.Export.Disabled
-            = busy || connection?.Pending is not null || connection?.Refused == true;
+        ui.SetBusy(request.Busy);
+        ui.Retry.Visible = request.AwaitingRecovery;
+        ui.Retry.Disabled = request.Busy;
+        ui.New.Disabled = ui.Refresh.Disabled = ui.Import.Disabled = ui.Delete.Disabled = !request.CanBegin;
+        ui.Rename.Disabled = ui.Archive.Disabled = ui.Export.Disabled = !request.CanManage;
     }
 
     /// <summary>
@@ -276,7 +267,7 @@ internal sealed class CampaignController
 
     private void ReloadSaved()
     {
-        CampaignLibrary.Render(ui, saved, connection, catalog, index => { ui.Selected = index; ResumeSaved(); });
+        CampaignLibrary.Render(ui, saved, request.Connection, catalog, index => { ui.Selected = index; ResumeSaved(); });
         RefreshEntry();
     }
 }

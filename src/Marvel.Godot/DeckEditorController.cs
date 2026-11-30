@@ -15,8 +15,8 @@ internal sealed class DeckEditorController : IDisposable
     private readonly DeckEditingActions editing;
     private readonly CancellationTokenSource lifetime = new();
     private readonly MarvelCdbDeckImporter importer = new();
+    private readonly DeckImportRequest acquisition;
     private CancellationTokenSource? validation;
-    private CancellationTokenSource? acquisition;
     private IReadOnlyList<SavedDeck> saved = [];
     private Action? confirmed;
     private bool rendering;
@@ -30,6 +30,7 @@ internal sealed class DeckEditorController : IDisposable
         this.workspace = workspace;
         this.store = store;
         this.assign = assign;
+        acquisition = new((url, token) => importer.ImportAsync(url, token), lifetime.Token);
         browser = new(ui, workspace);
         editing = new(ui, workspace, client, browser, () => DisplayDraft(false));
         Bind();
@@ -71,7 +72,7 @@ internal sealed class DeckEditorController : IDisposable
         ui.File.FileSelected += FileSelected;
         ui.Fetch.Pressed += ImportUrl;
         ui.Published.Pressed += () => _ = new PublishedDeckBrowser(ui.Window, workspace.Catalog, url => { ui.Url.Text = url; ImportUrl(); });
-        ui.CancelFetch.Pressed += () => acquisition?.Cancel();
+        ui.CancelFetch.Pressed += acquisition.Cancel;
         ui.Window.TreeExiting += Dispose;
     }
 
@@ -210,34 +211,35 @@ internal sealed class DeckEditorController : IDisposable
 
     private async void ImportUrl()
     {
-        acquisition?.Cancel();
-        acquisition?.Dispose();
-        acquisition = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
-        var attempt = acquisition;
-        long revision = workspace.Revision;
+        var running = acquisition.RunAsync(ui.Url.Text, () => workspace.Revision);
+        RenderImportControls();
         ui.ImportStatus.Text = "Downloading and checking the deck…";
-        ui.Fetch.Disabled = true;
-        ui.CancelFetch.Disabled = false;
         DeckEditorStatus.Say(ui, "Downloading deck…", "Your current draft remains open until the import finishes.");
-        try
+        var outcome = await running;
+        if (outcome.Result == DeckImportResult.Superseded) return;
+        RenderImportControls();
+        switch (outcome.Result)
         {
-            var draft = await importer.ImportAsync(ui.Url.Text, attempt.Token);
-            if (attempt.IsCancellationRequested) return;
-            if (revision != workspace.Revision) { ui.ImportStatus.Text = "Your draft changed during import. Import again when ready to replace it."; DeckEditorStatus.Say(ui, ui.ImportStatus.Text, ""); return; }
-            PreserveThen(() => Replace(draft));
-            ui.ImportDialog?.Hide();
-        }
-        catch (OperationCanceledException) { ReportImportFailure("Import cancelled or timed out. Your draft is unchanged."); }
-        catch (Exception error) { ReportImportFailure("Import failed: " + error.Message); }
-        finally
-        {
-            if (!lifetime.IsCancellationRequested) { ui.Fetch.Disabled = false; ui.CancelFetch.Disabled = true; }
+            case DeckImportResult.Imported:
+                PreserveThen(() => Replace(outcome.Draft!));
+                ui.ImportDialog?.Hide();
+                break;
+            case DeckImportResult.DraftChanged: ReportImport("Your draft changed during import. Import again when ready to replace it."); break;
+            case DeckImportResult.Cancelled: ReportImport("Import cancelled or timed out. Your draft is unchanged."); break;
+            case DeckImportResult.Failed: ReportImport("Import failed: " + outcome.Failure); break;
         }
     }
 
-    private void ReportImportFailure(string message)
+    private void RenderImportControls()
     {
-        if (!lifetime.IsCancellationRequested) { ui.ImportStatus.Text = message; DeckEditorStatus.Say(ui, message, ""); }
+        ui.Fetch.Disabled = acquisition.Importing;
+        ui.CancelFetch.Disabled = !acquisition.Importing;
+    }
+
+    private void ReportImport(string message)
+    {
+        ui.ImportStatus.Text = message;
+        DeckEditorStatus.Say(ui, message, "");
     }
 
     private void PreserveThen(Action action) => Try(() =>
@@ -262,11 +264,10 @@ internal sealed class DeckEditorController : IDisposable
         editing.Dispose();
         lifetime.Cancel();
         validation?.Cancel();
-        acquisition?.Cancel();
+        acquisition.Dispose();
         client.Dispose();
         importer.Dispose();
         validation?.Dispose();
-        acquisition?.Dispose();
         lifetime.Dispose();
     }
 }

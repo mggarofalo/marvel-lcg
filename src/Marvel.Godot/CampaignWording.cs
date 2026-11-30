@@ -118,6 +118,16 @@ internal static class CampaignWording
     /// <summary>A saved campaign whose progress has not been read yet.</summary>
     internal static readonly Wording NotLoaded = new("", "Not loaded", "Open the campaign to load its progress.");
 
+    /// <summary>Why a campaign request stopped, and what remains safe, by the step it stopped at.</summary>
+    internal static string RequestFailure(CampaignActivity activity) => activity switch
+    {
+        CampaignActivity.Connecting => "The campaign service could not be reached. Saved campaigns are preserved.",
+        CampaignActivity.RecordingChoice or CampaignActivity.Sending or CampaignActivity.SavingResult =>
+            "The campaign result could not be saved locally. Recover this exact choice before continuing.",
+        CampaignActivity.OpeningTable => "The campaign table could not be opened. Its saved attempt is preserved.",
+        _ => throw new ArgumentOutOfRangeException(nameof(activity)),
+    };
+
     /// <summary>An empty campaign list.</summary>
     internal static string Empty(bool archived) => archived ? "No archived campaigns" : "No campaigns";
 
