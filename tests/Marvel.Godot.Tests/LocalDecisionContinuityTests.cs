@@ -193,4 +193,19 @@ public sealed class LocalDecisionContinuityTests
 
         Assert.False(state.Awaiting);
     }
+
+    [Fact]
+    public void ARejectedResolveWithATableCannotClaimTheNextPromptAsItsFollowup()
+    {
+        var state = Started();
+        state.Submit();
+        var table = new EngineResponse(EngineProtocol.Version, "local-resolve", "table", null, null, [], Revision: 8);
+        var error = new ClientStartupError("stale_decision", "The prompt changed.");
+
+        state.Conclude(new ClientLifecycleUpdate(table, GameProgressPresentation.DecisionRejected(error),
+            ClientDraftDisposition.Replace, error), EngineProtocol.Resolve);
+
+        Assert.False(state.Refresh(0, PublicDecisionKind.Choice, 8));
+        Assert.False(state.Committed);
+    }
 }
