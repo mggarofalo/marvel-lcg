@@ -59,9 +59,7 @@ internal static class EngineHostResolution
         return CommitResolution(host, request, execution, access, pending, decision, actor);
     }
 
-    private static bool ValidResolveRequest(EngineRequest request) =>
-        request.Decision is not null && request.Game is null && request.Viewer is null
-        && request.ExpectedRevision is >= 0 && request.Cursor is null && request.Order is null;
+    private static bool ValidResolveRequest(EngineRequest request) => EngineOperations.Admits(request);
 
     private static bool TryActor(
         EngineRequest request, Prompt pending, Decision decision, SessionAccess access,
@@ -211,7 +209,7 @@ internal static class EngineHostResolution
             };
             return transaction.CommitAndPublish(
                 access.Session,
-                host.authority.Snapshot(access.Session),
+                host.authority.Stored(access.Session),
                 stored => execution.ObservePersistence(() => host.store.Commit(stored)),
                 (verified, committed) => AuthorizedSessionProjector.Succeeded(
                     request,

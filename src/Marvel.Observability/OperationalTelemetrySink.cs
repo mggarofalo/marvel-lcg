@@ -41,8 +41,10 @@ public sealed class OperationalTelemetrySink(ITelemetryExporter exporter)
 
     private void AddSessionMetric(OperationalRecord record, List<TelemetryMetric> metrics)
     {
+        // An open that recovered an earlier answer committed nothing and publishes no session.
         bool opened = record.EventId == OperationalEventIds.RequestCompleted
-            && record.Operation == EngineProtocol.Open && record.Disposition == "accepted";
+            && record.Operation == EngineProtocol.Open && record.Disposition == "accepted"
+            && record.SaveCommitted is true;
         bool restored = record.EventId == OperationalEventIds.SessionRestored
             && record.Disposition == "accepted";
         bool closed = record.SessionRetired is true;

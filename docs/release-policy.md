@@ -215,6 +215,12 @@ it already understands and shows the server's bounded message. This is the
 engine's choice, not a rulebook requirement; a new disposition or field is a
 wire change and bumps the protocol.
 
+A request whose operation does not define one of its fields is refused with
+`invalid_request`, the code a malformed request already receives; an operation
+never ignores a field it does not take. No shipped client sends such a field.
+The fields each operation requires or permits are the one table in
+`EngineOperations`.
+
 Consequently, mixed product versions are allowed only when both artifacts
 declare the same protocol integer. Patch or minor releases may retain that
 integer when the wire is unchanged. A new optional-looking union variant still

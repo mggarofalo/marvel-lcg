@@ -15,6 +15,7 @@ internal sealed class RequestExecution
     private readonly Stopwatch elapsed = Stopwatch.StartNew();
     private bool replayDiverged;
     private bool sessionRetired;
+    private bool saveCommitted;
 
     public RequestExecution(
         OperationalLog log,
@@ -64,6 +65,7 @@ internal sealed class RequestExecution
         {
             string? saveGeneration = work();
             persistenceElapsed.Stop();
+            saveCommitted = true;
             log.Write(
                 OperationalEventIds.PersistenceCompleted, "accepted",
                 persistenceElapsed.ElapsedMilliseconds, request.RequestId, request.GameId,
@@ -95,29 +97,15 @@ internal sealed class RequestExecution
     {
         elapsed.Stop();
         bool accepted = response.Error is null;
-        bool mutates = request.Operation is EngineProtocol.Open
-            or EngineProtocol.Attach
-            or EngineProtocol.Resolve
-            or EngineProtocol.Undo
-            or EngineProtocol.Redo
-            or EngineProtocol.Reorder
-            or EngineProtocol.Close;
-        bool replays = request.Operation is EngineProtocol.Resolve
-            or EngineProtocol.Undo
-            or EngineProtocol.Redo
-            or EngineProtocol.Reorder;
+        EngineOperation? operation = EngineOperations.Find(request.Operation);
         string disposition = accepted
             ? "accepted"
             : response.Error!.Code.StartsWith("stale_", StringComparison.Ordinal)
                 ? "stale"
                 : "rejected";
-        long? observedRevision = request.Operation switch
-        {
-            EngineProtocol.Setup or EngineProtocol.Decks => null,
-            EngineProtocol.Close => priorRevision,
-            _ when accepted => response.Revision,
-            _ => priorRevision,
-        };
+        long? observedRevision = accepted && operation is { AnswersWithRevision: true }
+            ? response.Revision
+            : priorRevision;
         log.Write(
             OperationalEventIds.RequestCompleted,
             disposition,
@@ -127,8 +115,8 @@ internal sealed class RequestExecution
             request.Operation,
             observedRevision,
             authorizedSeat,
-            saveCommitted: accepted && mutates,
-            replayVerified: accepted && replays,
+            saveCommitted: accepted && saveCommitted,
+            replayVerified: accepted && operation is { Replays: true },
             replayDiverged: replayDiverged,
             sessionRetired: sessionRetired,
             errorCode: response.Error?.Code,

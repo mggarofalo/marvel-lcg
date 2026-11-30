@@ -8,8 +8,7 @@ internal static class DeckRequests
 {
     internal static EngineResponse Handle(EngineRequest request, IGameFactory factory)
     {
-        if (request is not { GameId: "", Entry: null, Capability: null, Game: null, Decision: null,
-            Viewer: null, ExpectedRevision: null, Cursor: null, Order: null })
+        if (request.GameId.Length != 0 || !EngineOperations.Admits(request))
             return Failed(request, "invalid_request", "deck queries accept only a request id and optional draft");
         if (factory is not IDeckDiscovery discovery)
             return Failed(request, "decks_unavailable", "deck construction is unavailable from this host");

@@ -119,10 +119,8 @@ public sealed class OperationalLog
     internal static string? SafeOperation(string? value) => value switch
     {
         null => null,
-        EngineProtocol.Setup or EngineProtocol.Decks or EngineProtocol.Open or EngineProtocol.Attach
-            or EngineProtocol.Sync or EngineProtocol.Resolve or EngineProtocol.Undo
-            or EngineProtocol.Redo or EngineProtocol.Reorder or EngineProtocol.Close
-            or "listen" or "start" or "embedded_start" or "reconnect"
+        _ when EngineOperations.Find(value) is not null => value,
+        "listen" or "start" or "embedded_start" or "reconnect"
             or "replay" or "persistence" => value,
         _ => "unknown",
     };
@@ -178,7 +176,7 @@ public sealed class OperationalLog
 
     internal static string? SafeStage(string? value) => value switch
     {
-        null or "restore" or "refused" or "quarantine" => value,
+        null or "restore" or "import" or "refused" or "quarantine" => value,
         _ => "unknown",
     };
 

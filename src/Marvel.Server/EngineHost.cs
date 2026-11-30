@@ -71,7 +71,7 @@ public sealed class EngineHost : IEngineEndpoint
 
         try
         {
-            if (request.Operation is EngineProtocol.Open or EngineProtocol.Attach && EntryReceipts.Valid(request.Entry))
+            if (EngineOperations.Find(request.Operation) is { ClaimsEntry: true } && EntryReceipts.Valid(request.Entry))
             {
                 int stripe = Convert.ToInt32(EntryReceipts.Verifier(request.Entry!)[..2], 16) % entryGates.Length;
                 lock (entryGates[stripe]) response = HandleSerialized(request, execution);
@@ -202,7 +202,7 @@ public sealed class EngineHost : IEngineEndpoint
     private EngineResponse? RecoverOrRejectEntry(EngineRequest request)
     {
         if (refused.Answer(request) is { } refusal) return refusal;
-        if (request.Operation is EngineProtocol.Open or EngineProtocol.Attach)
+        if (EngineOperations.Find(request.Operation) is { ClaimsEntry: true })
         {
             if (!EntryReceipts.Valid(request.Entry)) return Failed(request, "invalid_request", "entry requires a valid recovery claim");
             if (authority.Held.IsRetired(request.Entry!)) return Failed(request, "session_not_found", "the entry authority has been retired");
@@ -237,20 +237,12 @@ public sealed class EngineHost : IEngineEndpoint
             Setup: choices);
     }
 
-    private static bool SetupRequest(EngineRequest request) => request is
-    {
-        GameId: "", Entry: null, Capability: null, Game: null, Decision: null,
-        Viewer: null, ExpectedRevision: null, Cursor: null, Order: null,
-    };
+    private static bool SetupRequest(EngineRequest request) =>
+        request.GameId.Length == 0 && EngineOperations.Admits(request);
 
     private EngineResponse Sync(EngineRequest request)
     {
-        if (request.Game is not null
-            || request.Decision is not null
-            || request.Viewer is not null
-            || request.ExpectedRevision is not null
-            || request.Cursor is not null
-            || request.Order is not null)
+        if (!EngineOperations.Admits(request))
         {
             return Failed(request, "invalid_request", "sync accepts only a session capability");
         }

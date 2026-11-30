@@ -47,35 +47,23 @@ internal static class EngineHostEntry
             issuedInvitations.Select(pair =>
                 new SeatInvitation(pair.grant.Seat, pair.token)).ToList(),
             history: host.projector.History(session, scope));
-        List<StoredAuthority> proposedAuthorities =
-            SessionAuthorityRegistry.OpenAuthorities(
-                capability,
-                scope,
-                request.Game!.Heroes.Count,
-                issuedInvitations.Select(pair => (pair.grant, pair.token)).ToList());
-        StoredEntryReceipt receipt = EntryReceipts.Protect(request, response);
-        proposedAuthorities[0] = proposedAuthorities[0] with { Entry = receipt };
+        TableSeats seats = TableSeats.Open(
+            SessionAuthorityRegistry.Verifier(capability),
+            SeatAuthority.Opener(scope, EntryReceipts.Protect(request, response)),
+            issuedInvitations.Select(pair => (SessionAuthorityRegistry.Verifier(pair.token), pair.grant.Scope)));
         execution.ObservePersistence(() =>
-            host.store.Commit(new StoredSession(save, proposedAuthorities)));
-        host.authority.PublishOpen(
-            session,
-            capability,
-            scope,
-            issuedInvitations.Select(pair => (pair.grant, pair.token)).ToList(), receipt);
+            host.store.Commit(new StoredSession(save, seats.Stored(opened.Game.State.Players))));
+        host.authority.Publish(session, seats);
 
         return response;
     }
 
     private static EngineResponse? OpenRequestError(EngineRequest request)
     {
-        if (request.Game is null || request.Decision is not null
-            || request.ExpectedRevision is not null || request.Cursor is not null
-            || request.Order is not null)
+        if (!EngineOperations.Admits(request))
             return Failed(request, "invalid_request",
-                "open requires game and does not accept decision");
-        if (request.Capability is not null)
-            return Failed(request, "invalid_request", "open does not accept capability");
-        if (string.IsNullOrWhiteSpace(request.Game.Scenario))
+                "open requires game and accepts only a viewer beside it");
+        if (string.IsNullOrWhiteSpace(request.Game!.Scenario))
             return Failed(request, "invalid_request", "a game requires a scenario");
         if (request.Game.Heroes is not { Count: > 0 }
             || request.Game.Heroes.Any(string.IsNullOrWhiteSpace))
@@ -152,12 +140,7 @@ internal static class EngineHostEntry
 
     internal static EngineResponse Attach(this EngineHost host, EngineRequest request, RequestExecution execution)
     {
-        if (request.Game is not null
-            || request.Decision is not null
-            || request.Viewer is not null
-            || request.ExpectedRevision is not null
-            || request.Cursor is not null
-            || request.Order is not null)
+        if (!EngineOperations.Admits(request))
         {
             return Failed(
                 request, "invalid_request",
@@ -181,16 +164,13 @@ internal static class EngineHostEntry
             capability,
             revision: pending.Session.Revision,
             history: host.projector.History(pending.Session, pending.Scope));
-        List<StoredAuthority> authorities = host.authority.AttachmentAuthorities(
-            pending.Session, invitationVerifier, capability, pending.Scope);
-        StoredEntryReceipt receipt = EntryReceipts.Protect(request, response);
-        int authorityIndex = authorities.FindIndex(item => item.Verifier == SessionAuthorityRegistry.Verifier(capability));
-        authorities[authorityIndex] = authorities[authorityIndex] with { Entry = receipt };
+        TableSeats seats = host.authority.Seats(pending.Session).Attach(
+            invitationVerifier, SessionAuthorityRegistry.Verifier(capability), EntryReceipts.Protect(request, response));
         SessionSave stamped = host.Stamp(pending.Session.Save);
-        execution.ObservePersistence(() =>
-            host.store.Commit(new StoredSession(stamped, authorities)));
+        execution.ObservePersistence(() => host.store.Commit(
+            new StoredSession(stamped, seats.Stored(pending.Session.Game.State.Players))));
         pending.Session.Publish(stamped);
-        host.authority.PublishAttachment(invitationVerifier, capability, pending, receipt);
+        host.authority.Publish(pending.Session, seats);
         return response;
     }
 

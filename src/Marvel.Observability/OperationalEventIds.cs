@@ -17,6 +17,9 @@ public static class OperationalEventIds
     /// <summary>One durable session was verified and published during startup.</summary>
     public const string SessionRestored = "session.restore.completed";
 
+    /// <summary>A live session was withdrawn outside a protocol close, as when its campaign is deleted.</summary>
+    public const string SessionRetired = "session.retire.completed";
+
     /// <summary>Startup rejected a durable session before publication.</summary>
     public const string SessionRestoreFailed = "session.restore.failed";
 

@@ -60,7 +60,7 @@ internal static class EngineHostHistory
             var transaction = new SessionTransaction(verified, proposed, history);
             return transaction.CommitAndPublish(
                 access.Session,
-                host.authority.Snapshot(access.Session),
+                host.authority.Stored(access.Session),
                 stored => execution.ObservePersistence(() => host.store.Commit(stored)),
                 (published, committed) => AuthorizedSessionProjector.Succeeded(
                     request,
@@ -85,10 +85,7 @@ internal static class EngineHostHistory
         }
     }
 
-    private static bool ValidMoveRequest(EngineRequest request) =>
-        request.Game is null && request.Decision is null && request.Viewer is null
-        && request.ExpectedRevision is >= 0 && request.Cursor is >= 0
-        && request.Order is null;
+    private static bool ValidMoveRequest(EngineRequest request) => EngineOperations.Admits(request);
 
     private static bool ValidDirection(int target, SessionSave save, bool undo) =>
         target <= save.Units.Count
@@ -172,7 +169,7 @@ internal static class EngineHostHistory
             var transaction = new SessionTransaction(verified, proposed, history);
             return transaction.CommitAndPublish(
                 access.Session,
-                host.authority.Snapshot(access.Session),
+                host.authority.Stored(access.Session),
                 stored => execution.ObservePersistence(() => host.store.Commit(stored)),
                 (published, committed) => AuthorizedSessionProjector.Succeeded(
                     request,
@@ -193,10 +190,7 @@ internal static class EngineHostHistory
         }
     }
 
-    private static bool ValidReorderRequest(EngineRequest request) =>
-        request.Game is null && request.Decision is null && request.Viewer is null
-        && request.ExpectedRevision is >= 0 && request.Cursor is null
-        && request.Order is { Count: >= 2 };
+    private static bool ValidReorderRequest(EngineRequest request) => EngineOperations.Admits(request);
 
     private static bool ValidOrderIndexes(int[] order, int cursor) =>
         order.All(index => index >= 0 && index < cursor)

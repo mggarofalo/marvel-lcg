@@ -492,6 +492,13 @@ suffix.
 The host revision never moves backward and is not the cursor. Resolve, undo,
 redo and accepted reorder each advance it exactly once. Loading restores the
 saved revision; issuing new runtime capabilities does not alter gameplay state.
+Seat authority changes — an attach redeeming an invitation, a non-owner close
+revoking its credential — commit a new authority generation but leave the
+revision where it is. This is the engine's choice: the revision versions the
+journal that a decision or history edit is composed against, and a seat change
+leaves that journal unchanged, so advancing it would make every other seat's
+in-flight answer stale whenever a seat joined or left. The store's committed
+manifest, not the revision, orders authority generations.
 
 Capabilities, invitations and plaintext bearer secrets never enter the game
 save. Restart-safe authentication needs separate protected server metadata,
