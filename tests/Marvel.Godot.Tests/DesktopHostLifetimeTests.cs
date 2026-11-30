@@ -35,7 +35,8 @@ public sealed class DesktopHostLifetimeTests
     public async Task ConnectAfterShutdownReportsTheClosingHostRatherThanMissingContent()
     {
         var sink = new CollectingSink();
-        await using var lifetime = new DesktopHostLifetime(new OperationalLog(sink, "Marvel.Godot"));
+        var log = new OperationalLog(sink, "Marvel.Godot");
+        await using var lifetime = new DesktopHostLifetime(log);
         await lifetime.ShutdownAsync();
 
         var refused = lifetime.Connect(RepositoryPaths.Root, TemporaryRoot());
@@ -44,6 +45,7 @@ public sealed class DesktopHostLifetimeTests
         Assert.Null(refused.Client);
         Assert.Equal("host_closing", refused.Error?.Code);
         Assert.Contains("closing", refused.Error!.Message, StringComparison.Ordinal);
+        log.Flush(TimeSpan.FromSeconds(10));
         var record = Assert.Single(sink.Records);
         Assert.Equal(OperationalEventIds.ServerStartFailed, record.EventId);
         Assert.Equal("host_closing", record.ErrorCode);
