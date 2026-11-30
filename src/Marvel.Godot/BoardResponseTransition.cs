@@ -99,7 +99,8 @@ internal sealed class BoardResponseTransition(Main main) : IDisposable
         int generation = pending.Generation;
         Callable.From(() =>
         {
-            if (main.IsInsideTree()) pending.Complete(generation);
+            // Clearing playback during teardown also settles; a freed table commits nothing.
+            if (GodotObject.IsInstanceValid(main) && main.IsInsideTree()) pending.Complete(generation);
         }).CallDeferred();
     }
 
