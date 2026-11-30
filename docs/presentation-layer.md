@@ -346,6 +346,11 @@ accepted requests before the owner exits. Client detach requests shutdown withou
 waiting on the UI thread; temporary setup connections release their owners too.
 Normal window close asynchronously drains every application-owned embedded host
 before quitting Godot, including setup and detached requests still finishing.
+One `DesktopHostLifetime` owns those hosts and moves only from open to closing
+to closed: a connect after shutdown begins is refused as `host_closing`, and the
+window still quits, with a warning, if releasing the hosts fails. A remote socket
+connection is not drained: its server owns the authority and commits each
+admitted request independently of the client process.
 No scheduling choice enters the seed, digest, ledger or protocol version.
 
 The current socket framing and bearer capabilities are plaintext. A remote
