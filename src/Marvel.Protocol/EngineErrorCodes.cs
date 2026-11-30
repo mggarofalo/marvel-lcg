@@ -1,14 +1,16 @@
 namespace Marvel.Protocol;
 
 /// <summary>
-/// The error codes a client must tell apart beyond <see cref="EngineError.Disposition"/>, spelled once
-/// for the host that sends them and the client that reads them.
+/// The error codes the host and the client share beyond <see cref="EngineError.Disposition"/>, spelled
+/// once for the host that sends them and the client that reads them.
 /// </summary>
 /// <remarks>
 /// The spellings are protocol choices of this project; the rulebook is silent on wire formats.
-/// A recovery decision reads <see cref="EngineFailureDisposition"/>. A code is listed here only when
-/// the client must still distinguish it within one disposition, for its explanation or its storage
-/// lock. Every other code is diagnostic text the client shows and never compares.
+/// A recovery decision reads <see cref="EngineFailureDisposition"/>. A code is listed here when the
+/// client distinguishes it within one disposition, for its explanation or its storage lock, or when
+/// the host and its observers share it as the one code a disposition is answered with
+/// (<see cref="SessionRecoveryRequired"/>, which the client reads only as its disposition). Every
+/// other code is diagnostic text the client shows and never compares.
 /// </remarks>
 public static class EngineErrorCodes
 {

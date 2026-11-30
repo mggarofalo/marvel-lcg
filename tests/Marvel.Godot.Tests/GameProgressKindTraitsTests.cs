@@ -15,7 +15,8 @@ public sealed class GameProgressKindTraitsTests
 
     [Fact]
     public void AnUndefinedKindHasNoTraits() =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => GameProgressKindTraits.Of((GameProgressKind)(-1)));
+        Assert.Throws<System.Runtime.CompilerServices.SwitchExpressionException>(
+            () => GameProgressKindTraits.Of((GameProgressKind)(-1)));
 
     [Fact]
     public void LossesAndFailuresAreTheAdverseKinds()

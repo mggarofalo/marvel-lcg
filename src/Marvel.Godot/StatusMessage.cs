@@ -14,12 +14,25 @@ internal readonly record struct StatusMessage(string Text, StatusTone Tone)
     /// <summary>A local action that failed.</summary>
     internal static StatusMessage Alert(string text) => new(text, StatusTone.Danger);
 
-    /// <summary>The line for one table state; a staged accepted response reads as resolving until it settles.</summary>
+    /// <summary>
+    /// The line for one table state. A staged accepted response reads as resolving until it settles,
+    /// unless the table state is adverse: a failure is never masked by playback.
+    /// </summary>
     internal static StatusMessage For(GameProgressPresentation progress, bool responseStaged)
     {
         ArgumentNullException.ThrowIfNull(progress);
-        if (responseStaged) return Notice("RESOLVING");
-        return new(progress.Status,
-            GameProgressKindTraits.Of(progress.Kind).Adverse ? StatusTone.Danger : StatusTone.Ordinary);
+        bool adverse = GameProgressKindTraits.Of(progress.Kind).Adverse;
+        if (responseStaged && !adverse) return Notice("RESOLVING");
+        return new(progress.Status, adverse ? StatusTone.Danger : StatusTone.Ordinary);
     }
+
+    /// <summary>
+    /// A local notice over a standing table status. An adverse table status keeps its words and its
+    /// warning, and the notice follows it; any other table status gives way to the notice.
+    /// </summary>
+    /// <remarks>Our presentation choice: a completed local action never hides a failure that still locks the table.</remarks>
+    internal static StatusMessage Over(StatusMessage table, StatusMessage notice) =>
+        table.Tone == StatusTone.Danger && !string.IsNullOrWhiteSpace(table.Text)
+            ? new(table.Text + "  ·  " + notice.Text, StatusTone.Danger)
+            : notice;
 }

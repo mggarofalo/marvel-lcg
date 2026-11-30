@@ -252,24 +252,24 @@ internal sealed class MainSetupController
         if (!InvitationClipboard.TryCopy(ref main.transientInvitation,
                 DisplayServer.ClipboardSet, DisplayServer.ClipboardGet))
         {
-            main.statusLine.Show(StatusMessage.Alert("CLIPBOARD UNAVAILABLE"));
+            main.statusLine.Notify(StatusMessage.Alert("CLIPBOARD UNAVAILABLE"));
             return;
         }
         main.invitationOffer.Visible = false;
-        main.statusLine.Show(StatusMessage.Notice("INVITATION COPIED"));
+        main.statusLine.Notify(StatusMessage.Notice("INVITATION COPIED"));
     }
 
     internal void CopyInteractionReport()
     {
         DisplayServer.ClipboardSet(main.transcript.Export());
-        main.statusLine.Show(StatusMessage.Notice("INTERACTION REPORT COPIED  ·  AUTHORIZED GAME CONTENT INCLUDED"));
+        main.statusLine.Notify(StatusMessage.Notice("INTERACTION REPORT COPIED  ·  AUTHORIZED GAME CONTENT INCLUDED"));
     }
 
     internal void SaveInteractionReport()
     {
         string path = Path.Combine(OS.GetUserDataDir(), "marvel-interaction-report.json");
         File.WriteAllText(path, main.transcript.Export());
-        main.statusLine.Show(StatusMessage.Notice($"INTERACTION REPORT SAVED  ·  {path}"));
+        main.statusLine.Notify(StatusMessage.Notice($"INTERACTION REPORT SAVED  ·  {path}"));
     }
 
     private void RestoreEntryAfterFailure(long generation, ClientStartupError error)

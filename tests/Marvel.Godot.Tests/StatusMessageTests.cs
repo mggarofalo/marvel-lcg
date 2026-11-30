@@ -36,10 +36,42 @@ public sealed class StatusMessageTests
     }
 
     [Fact]
-    public void AStagedResponseReadsAsResolvingWhateverItsOutcome()
+    public void AStagedResponseReadsAsResolvingWhileTheTableIsNotAdverse()
     {
-        StatusMessage staged = StatusMessage.For(GameProgressPresentation.Unconfirmed(Stale), responseStaged: true);
+        StatusMessage staged = StatusMessage.For(GameProgressPresentation.Resolving(), responseStaged: true);
 
         Assert.Equal(new StatusMessage("RESOLVING", StatusTone.Ordinary), staged);
+    }
+
+    // A presentation that failed during playback locks the table; playback never masks that failure.
+    [Fact]
+    public void AnAdverseTableStateIsNeverMaskedByAStagedResponse()
+    {
+        GameProgressPresentation unconfirmed = GameProgressPresentation.Unconfirmed(Stale);
+
+        StatusMessage staged = StatusMessage.For(unconfirmed, responseStaged: true);
+
+        Assert.Equal(new StatusMessage(unconfirmed.Status, StatusTone.Danger), staged);
+    }
+
+    [Fact]
+    public void ANoticeOverAnAdverseTableKeepsTheWarningAndFollowsIt()
+    {
+        StatusMessage table = StatusMessage.For(GameProgressPresentation.Unconfirmed(Stale), responseStaged: false);
+
+        StatusMessage shown = StatusMessage.Over(table, StatusMessage.Notice("INTERACTION REPORT COPIED"));
+
+        Assert.Equal(new StatusMessage(table.Text + "  ·  INTERACTION REPORT COPIED", StatusTone.Danger), shown);
+    }
+
+    [Fact]
+    public void ANoticeReplacesAnOrdinaryOrEmptyTableStatus()
+    {
+        StatusMessage notice = StatusMessage.Notice("INVITATION COPIED");
+        StatusMessage ordinary = StatusMessage.For(GameProgressPresentation.Resolving(), responseStaged: false);
+
+        Assert.Equal(notice, StatusMessage.Over(ordinary, notice));
+        Assert.Equal(notice, StatusMessage.Over(StatusMessage.None, notice));
+        Assert.Equal(notice, StatusMessage.Over(new StatusMessage(" ", StatusTone.Danger), notice));
     }
 }

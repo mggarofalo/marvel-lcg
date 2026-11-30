@@ -13,6 +13,11 @@ public readonly record struct GameProgressKindTraits(bool Adverse, bool MayBeSta
     private static readonly GameProgressKindTraits Failed = new(true, true, false);
 
     /// <summary>The one table of kind traits. A kind it does not name fails rather than defaulting.</summary>
+    /// <remarks>
+    /// The switch has no discard, so a named kind it omits is a CS8509 build error. CS8524 (an unnamed
+    /// numeric value) is waived: such a value is no kind at all and throws at run time.
+    /// </remarks>
+#pragma warning disable CS8524
     public static GameProgressKindTraits Of(GameProgressKind kind) => kind switch
     {
         GameProgressKind.AwaitingDecision => Current,
@@ -32,6 +37,6 @@ public readonly record struct GameProgressKindTraits(bool Adverse, bool MayBeSta
         GameProgressKind.VersionMismatch => Failed,
         GameProgressKind.SessionUnavailable => Failed,
         GameProgressKind.StorageFailure => Failed,
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "the progress kind has no traits"),
     };
+#pragma warning restore CS8524
 }

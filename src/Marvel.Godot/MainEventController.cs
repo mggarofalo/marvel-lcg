@@ -203,7 +203,7 @@ internal sealed class MainEventController : IDisposable
         main.title.Text = progress.Title;
         main.description.Text = progress.Description;
         SyncIndicator.Apply(main.syncStatus, progress);
-        main.statusLine.Show(StatusMessage.For(progress, main.boardController.ResponseStaged));
+        main.statusLine.ShowTable(StatusMessage.For(progress, main.boardController.ResponseStaged));
         main.decisions.SetSubmitting(progress.LocksDecisions || main.boardController.ResponseStaged);
         TableSidebarContent.RefreshProgress(main);
     }
