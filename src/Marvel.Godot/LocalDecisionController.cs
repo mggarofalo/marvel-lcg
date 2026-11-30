@@ -29,11 +29,14 @@ internal sealed class LocalDecisionController(DecisionPanel panel) : IDisposable
     internal void Begin(Control source, int sourceId, AffordancePresentation offer)
     {
         receipt.Dispose();
-        Continuity.Begin(sourceId, panel.composer!.Prompt.Player,
+        bool rebased = Continuity.Begin(sourceId, panel.composer!.Prompt.Player,
             panel.CurrentRevision, DecisionCopy.Choice(offer), panel.composer.Prompt.PublicKind);
         panel.CurrentBoard?.ClearResumeChoice();
-        anchor = source.GetGlobalRect();
-        opener = source;
+        if (rebased)
+        {
+            anchor = source.GetGlobalRect();
+            opener = source;
+        }
         dismissed = false;
         notice = string.Empty;
     }

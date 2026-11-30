@@ -79,7 +79,7 @@ public sealed class LocalDecisionContinuityTests
     private static LocalDecisionContinuity Started()
     {
         var state = new LocalDecisionContinuity();
-        state.Begin(42, 0, 7, "Play event", PublicDecisionKind.PlayerAction);
+        Assert.True(state.Begin(42, 0, 7, "Play event", PublicDecisionKind.PlayerAction));
         return state;
     }
 
@@ -117,10 +117,19 @@ public sealed class LocalDecisionContinuityTests
         state.Submit();
         state.Accept(8);
         Assert.True(state.Refresh(0, kind, 8));
-        state.Begin(99, 0, 8, "Select target", kind);
+        Assert.False(state.Begin(99, 0, 8, "Select target", kind));
         Assert.True(state.Active);
         Assert.True(state.Committed);
         Assert.Equal(42, state.Source);
         Assert.Equal("Play event", state.Origin);
+    }
+
+    [Fact]
+    public void AFreshTableActionInTheSamePromptMovesTheSource()
+    {
+        var state = Started();
+        Assert.True(state.Begin(99, 0, 7, "Attack", PublicDecisionKind.PlayerAction));
+        Assert.Equal(99, state.Source);
+        Assert.Equal("Attack", state.Origin);
     }
 }

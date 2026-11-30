@@ -103,6 +103,14 @@ internal sealed class BoardResponseTransition(Main main) : IDisposable
         }).CallDeferred();
     }
 
+    /// <summary>Commits the staged response now, ending its playback, so the table shows the current authority.</summary>
+    internal void Settle()
+    {
+        int generation = pending.Generation;
+        main.SkipEventPresentation();
+        pending.Complete(generation);
+    }
+
     internal void Cancel()
     {
         pending.Cancel();

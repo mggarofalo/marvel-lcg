@@ -102,13 +102,16 @@ internal sealed partial class EventActivityPresenter : Node
         Complete();
     }
 
+    /// <summary>Stops the cues without finishing them; an interrupted sequence has still settled.</summary>
     internal void Clear()
     {
+        bool wasActive = sequence.Active;
         cards!.Clear();
         sequence.Clear();
         UpdateText();
         RefreshPulse();
         SetProcess(attack is not null);
+        if (wasActive) Settled?.Invoke();
     }
 
     private bool RefreshHost()

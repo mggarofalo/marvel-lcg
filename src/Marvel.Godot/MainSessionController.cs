@@ -22,8 +22,13 @@ internal sealed class MainSessionController
 
     internal async void OnDecisionSubmitted(Decision decision)
     {
-        if (main.boardController.ResponseStaged || !main.lifecycle.CanResolve) return;
-        EngineResponse current = main.CurrentGame!;
+        if (main.CurrentGame is not { } current) return;
+        if (main.boardController.ResponseStaged || !main.lifecycle.CanResolve)
+        {
+            // Nothing was sent, so the prompt's one-answer latch is released.
+            main.decisions.AllowRetry(current.Revision);
+            return;
+        }
         DecisionReceiptContext? receipt = current.Prompt is { } prompt
             ? DecisionReceiptContext.From(prompt, current.World!, decision.Affordance,
                 decision.Targets, decision.Resources ?? []) : null;
@@ -50,7 +55,8 @@ internal sealed class MainSessionController
     internal async void UndoTo(int cursor)
     {
         if (main.decisions.PaymentModalOpen || !main.lifecycle.CanUndo(cursor)) return;
-        main.boardController.CancelPendingPresentation();
+        // The request may return no table, so the staged accepted table is committed before it is sent.
+        main.boardController.SettlePendingPresentation();
         await PresentOperation(main.lifecycle.UndoAsync(cursor), EngineProtocol.Undo);
     }
 
@@ -58,7 +64,7 @@ internal sealed class MainSessionController
     {
         if (!main.lifecycle.CanSynchronize) return;
         bool hadDraft = main.decisions.composer?.Selected is not null;
-        main.boardController.CancelPendingPresentation();
+        main.boardController.SettlePendingPresentation();
         await PresentOperation(main.lifecycle.SynchronizeAsync(hadDraft), EngineProtocol.Sync);
     }
 

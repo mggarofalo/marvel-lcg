@@ -42,6 +42,7 @@ internal static class GeneratedPartialTypePolicy
             "src/Marvel.Godot/smoke/ScenarioSetupControlsProbe.cs" => (Namespace: "Marvel.Godot", Type: "ScenarioSetupControlsProbe"),
             "src/Marvel.Godot/smoke/DecisionDialogNativeProbe.cs" => (Namespace: "Marvel.Godot", Type: "DecisionDialogNativeProbe"),
             "src/Marvel.Godot/smoke/CloseFailureNativeProbe.cs" => (Namespace: "Marvel.Godot", Type: "CloseFailureNativeProbe"),
+            "src/Marvel.Godot/smoke/StagedResponseRecoveryProbe.cs" => (Namespace: "Marvel.Godot", Type: "StagedResponseRecoveryProbe"),
             "src/Marvel.Godot/smoke/NativeGameWitness.cs" => (Namespace: "Marvel.Godot", Type: "NativeGameWitness"),
             // This read-only RefCounted witness requires generated GDScript bindings.
             "src/Marvel.Godot/smoke/KangNativeWitness.cs" => (Namespace: "Marvel.Godot", Type: "KangNativeWitness"),
