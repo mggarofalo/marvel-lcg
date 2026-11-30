@@ -117,6 +117,8 @@ public sealed class PresentationBoundaryTests
             "Marvel.Client.ClientSetupResult",
             "Marvel.Client.ClientStartupError",
             "Marvel.Client.GameProgressKind",
+            // Client-owned presentation traits per progress kind: tone, staleness and history review.
+            "Marvel.Client.GameProgressKindTraits",
             "Marvel.Client.GameProgressPresentation",
             "Marvel.Client.GameSeed",
             "Marvel.Client.GameSetupSelection",

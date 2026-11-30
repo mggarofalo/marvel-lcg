@@ -33,8 +33,7 @@ internal sealed class MainShutdownController(Main main)
         SceneTree tree = main.GetTree();
         main.lifecycle.Detach();
         main.SetSetupControlsEnabled(false);
-        main.status.Text = "Finishing the current request…";
-        main.statusPanel.Visible = true;
+        main.statusLine.Reveal(StatusMessage.Notice("Finishing the current request…"));
         try { await ReleaseHosts(); }
         catch (Exception failure)
         {

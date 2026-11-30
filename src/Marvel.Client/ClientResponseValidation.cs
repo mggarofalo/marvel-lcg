@@ -29,10 +29,10 @@ internal static class ClientResponseValidation
 
     // A refused save keeps the server's typed reason; every other loss reads the same.
     private static ClientStartupError SessionLoss(EngineError? cause) =>
-        cause is { Code: "save_incompatible" }
+        cause is { Code: EngineErrorCodes.SaveIncompatible }
             ? Error(cause.Code, cause.Message)
             : Error(
-                "session_unavailable",
+                ClientErrorCodes.SessionUnavailable,
                 "This game session is unavailable. Return to the connection screen.");
 
     internal static ClientSynchronizationResult SynchronizationFailed(
@@ -141,7 +141,7 @@ internal static class ClientResponseValidation
         if (response.Version != EngineProtocol.Version)
         {
             return Error(
-                "unsupported_version",
+                EngineErrorCodes.UnsupportedVersion,
                 "The game service uses an unsupported protocol version.");
         }
 

@@ -22,6 +22,17 @@ public sealed class ProtocolRecoveryContractTests
         })));
     }
 
+    // The spellings are wire format: a holder of an older client compares the same strings.
+    [Fact]
+    public void ErrorCodesTheClientDistinguishesKeepTheirWireSpelling()
+    {
+        Assert.Equal("save_failed", EngineErrorCodes.SaveFailed);
+        Assert.Equal("save_incompatible", EngineErrorCodes.SaveIncompatible);
+        Assert.Equal("session_not_found", EngineErrorCodes.SessionNotFound);
+        Assert.Equal("unsupported_version", EngineErrorCodes.UnsupportedVersion);
+        Assert.Equal("session_recovery_required", EngineErrorCodes.SessionRecoveryRequired);
+    }
+
     [Theory]
     [InlineData("true")]
     [InlineData("{}")]

@@ -136,15 +136,15 @@ public sealed class OperationalLog
             or "reorder_shape" or "response_failed"
             or "persistence_failed" or "persistence_uncertain"
             or "replay_diverged" or "replay_failed"
-            or "restore_failed" or "save_failed"
+            or "restore_failed" or EngineErrorCodes.SaveFailed
             or "server_start_failed"
             or "host_closing" or "save_storage_unavailable"
             or "diagnostics_unavailable"
-            or "save_incompatible"
-            or "session_not_found" or "session_recovery_required"
+            or EngineErrorCodes.SaveIncompatible
+            or EngineErrorCodes.SessionNotFound or EngineErrorCodes.SessionRecoveryRequired
             or "setup_unavailable" or "stale_close" or "stale_decision"
             or "stale_history" or "transport_cancelled" or "transport_failed"
-            or "unsupported_version"
+            or EngineErrorCodes.UnsupportedVersion
             or "unsupported_downgrade"
             or "replay_identity_mismatch"
             or "rng_identity_mismatch"

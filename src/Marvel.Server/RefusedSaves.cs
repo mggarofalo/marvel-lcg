@@ -11,7 +11,7 @@ namespace Marvel.Server;
 internal sealed class RefusedSaves
 {
     /// <summary>The protocol error code for a save written under another identity.</summary>
-    internal const string Code = "save_incompatible";
+    internal const string Code = EngineErrorCodes.SaveIncompatible;
 
     private readonly ConcurrentDictionary<string, Refusal> capabilities = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, Refusal> entries = new(StringComparer.Ordinal);

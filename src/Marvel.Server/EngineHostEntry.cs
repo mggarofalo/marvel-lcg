@@ -151,7 +151,7 @@ internal static class EngineHostEntry
         if (!host.authority.TryInvitation(
                 invitation, request.GameId, out string invitationVerifier, out var pending))
         {
-            return Failed(request, "session_not_found", "the seat invitation is not valid");
+            return Failed(request, EngineErrorCodes.SessionNotFound, "the seat invitation is not valid");
         }
 
         string capability = host.authority.Issue();

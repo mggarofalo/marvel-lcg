@@ -123,7 +123,7 @@ public sealed class SocketTransport(
         {
             var mismatch = new EngineResponse(version, request.RequestId, request.GameId,
                 Capability: null, Prompt: null, Events: []);
-            Observe(request, elapsed, "rejected", "unsupported_version");
+            Observe(request, elapsed, "rejected", EngineErrorCodes.UnsupportedVersion);
             return mismatch;
         }
         EngineResponse parsed = EngineJson.ReadResponse(response);

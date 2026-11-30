@@ -26,7 +26,7 @@ internal static class DeckClient
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
         catch (Exception)
         {
-            return new(null, new("transport_unavailable", "Deck data could not be loaded. Your draft has not changed."));
+            return new(null, new(ClientErrorCodes.TransportUnavailable, "Deck data could not be loaded. Your draft has not changed."));
         }
     }
 

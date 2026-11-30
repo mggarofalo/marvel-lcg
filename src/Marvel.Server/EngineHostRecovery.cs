@@ -15,7 +15,7 @@ namespace Marvel.Server;
 /// </remarks>
 internal static class EngineHostRecovery
 {
-    internal const string Code = "session_recovery_required";
+    internal const string Code = EngineErrorCodes.SessionRecoveryRequired;
 
     /// <summary>The refusal for a request to a frozen table or entry claim, if it addresses one.</summary>
     internal static EngineResponse? Refusal(this EngineHost host, EngineRequest request, HostedSession? addressed)

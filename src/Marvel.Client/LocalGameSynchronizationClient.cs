@@ -33,7 +33,7 @@ internal static class LocalGameSynchronizationClient
         catch (Exception)
         {
             return SynchronizationFailed(
-                "transport_unavailable",
+                ClientErrorCodes.TransportUnavailable,
                 "The current table could not be read. Try reconnecting again.");
         }
     }

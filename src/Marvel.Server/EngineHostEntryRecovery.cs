@@ -8,7 +8,7 @@ internal static class EngineHostEntryRecovery
 {
     public static EngineResponse RecoverEntry(this EngineHost host, EngineRequest request, SessionAccess access)
     {
-        if (!access.Seat.Grants) return Failed(request, "session_not_found", "the entry authority has been revoked");
+        if (!access.Seat.Grants) return Failed(request, EngineErrorCodes.SessionNotFound, "the entry authority has been revoked");
         StoredEntryReceipt receipt = access.Entry!;
         if (receipt.Fingerprint != EntryReceipts.Fingerprint(request))
             return Failed(request, "entry_conflict", "the recovery claim belongs to a different entry request");
