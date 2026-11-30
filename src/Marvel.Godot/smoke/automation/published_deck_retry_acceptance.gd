@@ -42,6 +42,7 @@ func _retry() -> bool:
     if not await ui.expect(func() -> bool: return _refuse() == 2 or _browser_status().begins_with("Wait for"),
             "Search either retries or answers without a request", 30000): return false
     if attempts != 2:
+        await _capture_checkpoint("published-search-not-retried")
         _fail("Search answered '%s' instead of retrying the failed options load" % _browser_status())
         return false
     if not await ui.expect(func() -> bool: _refuse(); return _failed(),
