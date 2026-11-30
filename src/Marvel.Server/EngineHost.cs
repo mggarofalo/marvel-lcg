@@ -82,7 +82,7 @@ public sealed class EngineHost : IEngineEndpoint
         {
             response = Failed(
                 request,
-                "save_failed",
+                EngineErrorCodes.SaveFailed,
                 "the requested change was not committed and prior durable state remains authoritative");
         }
         catch (Exception)
@@ -180,7 +180,7 @@ public sealed class EngineHost : IEngineEndpoint
         if (request.Version != EngineProtocol.Version)
         {
             return Failed(
-                request, "unsupported_version",
+                request, EngineErrorCodes.UnsupportedVersion,
                 $"protocol {request.Version} is not supported; expected {EngineProtocol.Version}");
         }
 
@@ -205,7 +205,7 @@ public sealed class EngineHost : IEngineEndpoint
         if (EngineOperations.Find(request.Operation) is { ClaimsEntry: true })
         {
             if (!EntryReceipts.Valid(request.Entry)) return Failed(request, "invalid_request", "entry requires a valid recovery claim");
-            if (authority.Held.IsRetired(request.Entry!)) return Failed(request, "session_not_found", "the entry authority has been retired");
+            if (authority.Held.IsRetired(request.Entry!)) return Failed(request, EngineErrorCodes.SessionNotFound, "the entry authority has been retired");
             if (authority.TryEntry(request.Entry!, out var existing))
                 return this.RecoverEntry(request, existing);
         }
@@ -249,7 +249,7 @@ public sealed class EngineHost : IEngineEndpoint
 
         if (!authority.TrySession(request, out _, out var access))
         {
-            return Failed(request, "session_not_found", "the session capability is not valid");
+            return Failed(request, EngineErrorCodes.SessionNotFound, "the session capability is not valid");
         }
 
         return AuthorizedSessionProjector.Succeeded(

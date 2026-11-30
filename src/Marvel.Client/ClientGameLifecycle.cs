@@ -189,7 +189,7 @@ public sealed class ClientGameLifecycle
         catch (Exception)
         {
             // Once dispatched, cancellation or an unexpected failure cannot prove non-delivery.
-            result = new(null, new("transport_unavailable",
+            result = new(null, new(ClientErrorCodes.TransportUnavailable,
                 "The response was interrupted. Synchronize the table before taking another action."),
                 ClientMutationDisposition.Uncertain);
         }

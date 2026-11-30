@@ -5,6 +5,6 @@ internal static class HistoryRequestAdmission
 {
     internal static bool Allows(GameProgressPresentation? progress) =>
         progress?.OperationalLock is null
-        && (progress?.LocksDecisions == false || progress?.Kind is GameProgressKind.WaitingForOtherPlayer
-            or GameProgressKind.PlayersWin or GameProgressKind.PlayersLose or GameProgressKind.VillainWins);
+        && progress is { } current
+        && (!current.LocksDecisions || GameProgressKindTraits.Of(current.Kind).ReviewableWhileLocked);
 }

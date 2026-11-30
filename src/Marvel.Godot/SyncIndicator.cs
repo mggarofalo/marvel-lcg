@@ -7,16 +7,13 @@ namespace Marvel.Godot;
 /// The status bar's connection mark: an icon shown only while the displayed table may differ from the
 /// authoritative one, with the client's explanation on hover. A current table shows nothing.
 /// </summary>
-/// <remarks>Which lifecycle states count as stale, and the icon, are our presentation choices.</remarks>
+/// <remarks>The icon is our presentation choice; which states may be stale is <see cref="GameProgressKindTraits"/>.</remarks>
 internal static class SyncIndicator
 {
     private const string Icon = "sync_stale";
 
     /// <summary>Whether the displayed table may not match the authority, or a decision did not reach it.</summary>
-    internal static bool Stale(GameProgressKind kind) => kind is GameProgressKind.SynchronizationUnavailable
-        or GameProgressKind.DecisionRejected or GameProgressKind.DecisionNotSent or GameProgressKind.Unconfirmed
-        or GameProgressKind.ServiceUnavailable or GameProgressKind.SessionUnavailable
-        or GameProgressKind.StorageFailure or GameProgressKind.VersionMismatch or GameProgressKind.Unavailable;
+    internal static bool Stale(GameProgressKind kind) => GameProgressKindTraits.Of(kind).MayBeStale;
 
     /// <summary>The mark's tooltip: the state's title, then its explanation when it has one.</summary>
     internal static string Tooltip(string title, string description) =>

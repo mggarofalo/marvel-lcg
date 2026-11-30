@@ -59,7 +59,7 @@ internal sealed class LocalGameEntryClient(LocalGameClient client)
         }
         catch (Exception)
         {
-            return EntryFailed(Error("transport_unavailable", "The entry response was lost. Retry this same attempt to recover it."))
+            return EntryFailed(Error(ClientErrorCodes.TransportUnavailable, "The entry response was lost. Retry this same attempt to recover it."))
                 with { PendingEntry = attempt };
         }
     }
@@ -146,10 +146,10 @@ internal sealed class LocalGameEntryClient(LocalGameClient client)
             return EntryFailed(Error(error.Code, error.Message));
         return EntryFailed(error.Code switch
         {
-            "save_incompatible" => Error(error.Code, error.Message),
-            "session_not_found" => Error("invitation_unavailable",
+            EngineErrorCodes.SaveIncompatible => Error(error.Code, error.Message),
+            EngineErrorCodes.SessionNotFound => Error(ClientErrorCodes.InvitationUnavailable,
                 "That seat invitation is unavailable. Ask the host for a new invitation."),
-            "save_failed" => Error("save_failed",
+            EngineErrorCodes.SaveFailed => Error(EngineErrorCodes.SaveFailed,
                 "The game service could not durably accept that seat invitation."),
             _ => Error("attach_failed",
                 "The game service could not accept that seat invitation."),

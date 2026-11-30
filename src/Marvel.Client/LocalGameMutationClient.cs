@@ -64,7 +64,7 @@ internal static class LocalGameMutationClient
             return new ClientResolutionResult(
                 Response: null,
                 Error(
-                    "transport_unavailable",
+                    ClientErrorCodes.TransportUnavailable,
                     "The decision was not sent. Try it again when the game service is available."),
                 ClientMutationDisposition.NotSent,
                 ClientSessionDisposition.Active);
@@ -72,7 +72,7 @@ internal static class LocalGameMutationClient
         catch (Exception)
         {
             failure = Error(
-                "transport_unavailable",
+                ClientErrorCodes.TransportUnavailable,
                 "The decision response was lost. The client will read the current table without repeating it.");
         }
 
@@ -143,7 +143,7 @@ internal static class LocalGameMutationClient
             return new ClientResolutionResult(
                 Response: null,
                 Error(
-                    "transport_unavailable",
+                    ClientErrorCodes.TransportUnavailable,
                     "The history change was not sent. Try it again when the game service is available."),
                 ClientMutationDisposition.NotSent,
                 ClientSessionDisposition.Active);
@@ -151,7 +151,7 @@ internal static class LocalGameMutationClient
         catch (Exception)
         {
             failure = Error(
-                "transport_unavailable",
+                ClientErrorCodes.TransportUnavailable,
                 "The undo response was lost. The client will read the current table without repeating it.");
         }
 

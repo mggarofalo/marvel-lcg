@@ -29,7 +29,7 @@ internal static class EngineHostResolution
 
         if (!host.authority.TrySession(request, out _, out var access))
         {
-            return Failed(request, "session_not_found", "the session capability is not valid");
+            return Failed(request, EngineErrorCodes.SessionNotFound, "the session capability is not valid");
         }
 
         if (request.Decision!.Targets is null)
@@ -99,7 +99,7 @@ internal static class EngineHostResolution
                 return Failed(request, "candidate_failed",
                     "the candidate decision failed and the prior game remains authoritative");
             if (failure is ReplayDivergenceException) execution.MarkReplayDiverged();
-            return Failed(request, "save_failed",
+            return Failed(request, EngineErrorCodes.SaveFailed,
                 "the decision was not committed and the prior game remains authoritative");
         }
     }

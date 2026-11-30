@@ -99,6 +99,29 @@ public sealed class ClientGameLifecycleRecoveryTests : LocalGameClientTestBase
     }
 
     [Fact]
+    public async Task AChangeThatMayHaveCommittedPresentsAnUnconfirmedTableNotARejection()
+    {
+        EngineResponse original = Initial();
+        var frozen = new EngineError(EngineErrorCodes.SessionRecoveryRequired,
+            "the change may have been saved; restart the server", EngineFailureDisposition.CommitUncertain);
+        var transport = new ScriptedTransport(
+            original with { RequestId = "local-resolve", Error = frozen },
+            original with { RequestId = "local-recover", Error = frozen, Prompt = null, World = null, Events = [] });
+        ClientGameLifecycle lifecycle = Enter(transport, original);
+
+        ClientLifecycleUpdate update = Assert.IsType<ClientLifecycleUpdate>(
+            await lifecycle.ResolveAsync(0, Decision.Decline, TestContext.Current.CancellationToken));
+
+        Assert.Equal(ClientMutationDisposition.Uncertain, update.MutationDisposition);
+        Assert.Equal(GameProgressKind.Unconfirmed, update.Progress.Kind);
+        Assert.Equal(ClientDraftDisposition.Preserve, update.Draft);
+        Assert.Contains("MUTATION NOT REPEATED", update.Progress.Status);
+        Assert.True(GameProgressKindTraits.Of(update.Progress.Kind).Adverse);
+        Assert.False(lifecycle.CanResolve);
+        Assert.True(lifecycle.CanSynchronize);
+    }
+
+    [Fact]
     public async Task FailedPresentationLocksAnAcceptedResponseUntilAuthorityCanBeRenderedAgain()
     {
         EngineResponse original = Initial();

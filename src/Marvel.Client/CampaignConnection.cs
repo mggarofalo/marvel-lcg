@@ -15,7 +15,7 @@ public sealed record CampaignConnection(string LocalId, string Endpoint, string 
     public CampaignConnection Rejected(ClientCampaignResult result) => this with
     {
         Pending = result.Pending,
-        Refused = Refused || result.Error?.Code == "save_incompatible",
+        Refused = Refused || result.Error?.Code == EngineErrorCodes.SaveIncompatible,
     };
 
     /// <summary>The first saved campaign worth reopening automatically, or -1 when none is.</summary>

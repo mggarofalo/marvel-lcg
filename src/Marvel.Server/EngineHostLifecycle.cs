@@ -30,7 +30,7 @@ internal static class EngineHostLifecycle
 
         if (!host.authority.TrySession(request, out string capability, out var access))
         {
-            return Failed(request, "session_not_found", "the session capability is not valid");
+            return Failed(request, EngineErrorCodes.SessionNotFound, "the session capability is not valid");
         }
 
         if (request.ExpectedRevision != access.Session.Revision)
@@ -200,7 +200,7 @@ internal static class EngineHostLifecycle
     internal static EngineResponse Failed(
         EngineRequest request, string code, string message) =>
         Failed(request, code, message,
-            code is "session_not_found" or RefusedSaves.Code ? EngineFailureDisposition.SessionUnavailable
+            code is EngineErrorCodes.SessionNotFound or RefusedSaves.Code ? EngineFailureDisposition.SessionUnavailable
                 : EngineFailureDisposition.Rejected);
 
     internal static EngineResponse Failed(

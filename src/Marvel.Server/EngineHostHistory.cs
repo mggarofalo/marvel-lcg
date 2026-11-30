@@ -32,7 +32,7 @@ internal static class EngineHostHistory
 
         if (!host.authority.TrySession(request, out _, out var access))
         {
-            return Failed(request, "session_not_found", "the session capability is not valid");
+            return Failed(request, EngineErrorCodes.SessionNotFound, "the session capability is not valid");
         }
 
         SessionSave save = access.Session.Save;
@@ -128,7 +128,7 @@ internal static class EngineHostHistory
 
         if (!host.authority.TrySession(request, out _, out var access))
         {
-            return Failed(request, "session_not_found", "the session capability is not valid");
+            return Failed(request, EngineErrorCodes.SessionNotFound, "the session capability is not valid");
         }
 
         SessionSave save = access.Session.Save;

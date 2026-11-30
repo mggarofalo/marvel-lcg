@@ -68,7 +68,7 @@ public sealed class CampaignHost : IEngineEndpoint
             catch (CommitUncertainException)
             { return Failure(request, "campaign_recovery_required", "Restart to verify the campaign save before continuing."); }
             catch (IOException)
-            { return Failure(request, "save_failed", "The campaign change was not committed."); }
+            { return Failure(request, EngineErrorCodes.SaveFailed, "The campaign change was not committed."); }
             catch (SessionCompatibilityException error)
             { return Failure(request, RefusedSaves.Code, RefusedSaves.Message(error.Category)); }
             catch (Exception error) when (error is SessionSaveException or ReplayDivergenceException or InvalidOperationException or ArgumentException or FormatException)

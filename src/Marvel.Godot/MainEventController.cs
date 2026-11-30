@@ -204,16 +204,7 @@ internal sealed class MainEventController : IDisposable
         main.description.Text = progress.Description;
         SyncIndicator.Apply(main.syncStatus, progress);
         main.status.Text = main.boardController.ResponseStaged ? "RESOLVING" : progress.Status;
-        bool danger = progress.Kind is GameProgressKind.VillainWins
-            or GameProgressKind.PlayersLose
-            or GameProgressKind.DecisionRejected
-            or GameProgressKind.SynchronizationUnavailable
-            or GameProgressKind.Unconfirmed
-            or GameProgressKind.Unavailable
-            or GameProgressKind.ServiceUnavailable
-            or GameProgressKind.VersionMismatch
-            or GameProgressKind.SessionUnavailable
-            or GameProgressKind.StorageFailure;
+        bool danger = GameProgressKindTraits.Of(progress.Kind).Adverse;
         main.statusPanel.ThemeTypeVariation = danger
             ? GodotThemeVariations.DangerStatusPanel
             : GodotThemeVariations.StatusPanel;

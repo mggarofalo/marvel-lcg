@@ -140,7 +140,7 @@ public sealed record GameProgressPresentation(
             };
         }
 
-        if (error.Code == "unsupported_version" || IsStorageFailure(error.Code))
+        if (error.Code == EngineErrorCodes.UnsupportedVersion || IsStorageFailure(error.Code))
         {
             return Unavailable(error);
         }
@@ -230,25 +230,25 @@ public sealed record GameProgressPresentation(
         // describe evidence in the wire response, never inferred game state.
         return error.Code switch
         {
-            "transport_unavailable" => new(
+            ClientErrorCodes.TransportUnavailable => new(
                 GameProgressKind.ServiceUnavailable,
                 "Game service unavailable.",
                 error.Message,
                 "SERVICE UNAVAILABLE  ·  RECONNECT WHEN THE SERVER IS READY",
                 LocksDecisions: true),
-            "unsupported_version" => new(
+            EngineErrorCodes.UnsupportedVersion => new(
                 GameProgressKind.VersionMismatch,
                 "Client and server versions do not match.",
                 error.Message,
                 "VERSION MISMATCH  ·  UPDATE THE CLIENT OR SERVER",
                 LocksDecisions: true),
-            "save_incompatible" => new(
+            EngineErrorCodes.SaveIncompatible => new(
                 GameProgressKind.SessionUnavailable,
                 "Saved game cannot be loaded.",
                 error.Message,
                 "SAVE INCOMPATIBLE  ·  START A NEW GAME",
                 LocksDecisions: true),
-            "session_unavailable" or "session_not_found" or "invitation_unavailable" => new(
+            ClientErrorCodes.SessionUnavailable or EngineErrorCodes.SessionNotFound or ClientErrorCodes.InvitationUnavailable => new(
                 GameProgressKind.SessionUnavailable,
                 "Session or invitation unavailable.",
                 error.Message,
@@ -274,8 +274,9 @@ public sealed record GameProgressPresentation(
     private static string Sentences(string first, string second) =>
         first.Length == 0 ? second : first + " " + second;
 
-    private static bool IsStorageFailure(string code) => code is
-        "save_failed" or "persistence_failed" or "restore_failed";
+    // Of the storage outcomes the service reports, only a failed save reaches a client;
+    // an uncertain commit arrives as a disposition and presents as an unconfirmed table.
+    private static bool IsStorageFailure(string code) => code == EngineErrorCodes.SaveFailed;
 
     internal static string Humanize(string value)
     {

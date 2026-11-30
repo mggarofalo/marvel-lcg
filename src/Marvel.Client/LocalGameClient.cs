@@ -119,7 +119,7 @@ public sealed class LocalGameClient : IDisposable, IAsyncDisposable
         catch (Exception)
         {
             return SetupFailed(
-                "transport_unavailable",
+                ClientErrorCodes.TransportUnavailable,
                 "The game service could not be reached. Try loading setup again.");
         }
     }
