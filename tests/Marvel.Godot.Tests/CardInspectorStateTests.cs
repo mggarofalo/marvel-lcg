@@ -44,6 +44,15 @@ public sealed class CardInspectorStateTests
         Assert.False(state.Hovered);
         Assert.False(state.FocusStands(focus));
         Assert.False(state.DismissalStands(dismissal));
+    }
+
+    [Fact]
+    public void HidingAbandonsABackdropPress()
+    {
+        var state = new CardInspectorState();
+        state.Show(7, pinned: true);
+        Assert.True(state.PressBackdrop());
+        state.Hide();
         Assert.Null(state.ReleaseBackdrop());
     }
 
