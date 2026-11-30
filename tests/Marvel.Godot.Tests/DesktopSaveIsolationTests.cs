@@ -38,9 +38,10 @@ public sealed class DesktopSaveIsolationTests
     public async Task BusyStorageReportsRecoveryWithoutFallbackAndCanRetryAfterRelease()
     {
         string root = TemporaryRoot();
+        await using var lifetime = new DesktopHostLifetime(ClientComposition.ProcessLog);
         using (var lease = new FileCampaignStore(Path.Combine(root, "Campaigns")))
         {
-            var blocked = LocalClientConnectionFactory.Connect(RepositoryPaths.Root, root);
+            var blocked = lifetime.Connect(RepositoryPaths.Root, root);
             Assert.False(blocked.Succeeded);
             Assert.Null(blocked.Client);
             Assert.Equal("save_storage_unavailable", blocked.Error?.Code);
@@ -48,16 +49,17 @@ public sealed class DesktopSaveIsolationTests
             Assert.DoesNotContain(root, blocked.Error.Message, StringComparison.Ordinal);
             Assert.DoesNotContain("Core Set", blocked.Error.Message, StringComparison.Ordinal);
         }
-        var recovered = LocalClientConnectionFactory.Connect(RepositoryPaths.Root, root);
+        var recovered = lifetime.Connect(RepositoryPaths.Root, root);
         Assert.True(recovered.Succeeded, recovered.Error?.Message);
         await using var client = recovered.Client!;
         Assert.True((await client.ReadSetupAsync(TestContext.Current.CancellationToken)).Succeeded);
     }
 
     [Fact]
-    public void InvalidExplicitSavePathDoesNotBecomeAContentErrorOrFallback()
+    public async Task InvalidExplicitSavePathDoesNotBecomeAContentErrorOrFallback()
     {
-        var connection = LocalClientConnectionFactory.Connect(RepositoryPaths.Root, "invalid\0save");
+        await using var lifetime = new DesktopHostLifetime(ClientComposition.ProcessLog);
+        var connection = lifetime.Connect(RepositoryPaths.Root, "invalid\0save");
         Assert.False(connection.Succeeded);
         Assert.Null(connection.Client);
         Assert.Equal("save_storage_unavailable", connection.Error?.Code);

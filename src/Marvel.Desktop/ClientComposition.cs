@@ -11,13 +11,14 @@ public static class ClientComposition
     private const int MaximumEndpointLength = 512;
     private const int MaximumHostLength = 253;
     private static readonly OperationalLog Log = CreateLog();
+    private static readonly DesktopHostLifetime Embedded = new(Log);
 
     /// <summary>Connects to the embedded engine by default or an explicitly configured socket.</summary>
     public static LocalClientConnection Connect(string dataRoot, string? configuredEndpoint)
     {
         if (string.IsNullOrEmpty(configuredEndpoint))
         {
-            return LocalClientConnectionFactory.Connect(dataRoot);
+            return Embedded.Connect(dataRoot);
         }
 
         if (!TryReadEndpoint(configuredEndpoint, out string host, out int port))
@@ -40,7 +41,12 @@ public static class ClientComposition
     public static void Flush(TimeSpan timeout) => Log.Flush(timeout);
 
     /// <summary>Stops embedded admission and awaits all application-owned host work before process shutdown.</summary>
-    public static Task ShutdownAsync() => LocalClientConnectionFactory.ShutdownAsync();
+    /// <remarks>
+    /// A socket connection is not drained here: its remote server owns the authority, commits each
+    /// admitted request independently of this process, and a client that exits mid-request only
+    /// abandons the response, which the next attach synchronizes. This boundary is our choice.
+    /// </remarks>
+    public static Task ShutdownAsync() => Embedded.ShutdownAsync();
 
     private static OperationalLog CreateLog()
     {

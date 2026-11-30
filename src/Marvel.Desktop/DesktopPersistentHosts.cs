@@ -22,8 +22,9 @@ internal sealed class DesktopPersistentHosts : IDisposable
             if (factory is ICampaignGameFactory campaign)
             {
                 var store = new FileCampaignStore(Path.Combine(root, "Campaigns"));
+                try { endpoint = new CampaignHost(campaign, store, sessions, log: log); }
+                catch { store.Dispose(); throw; }
                 lifetimes.Add(store);
-                endpoint = new CampaignHost(campaign, store, sessions, log: log);
             }
             else endpoint = new EngineHost(factory, store: sessions, log: log);
             endpoints.Add(key, endpoint);

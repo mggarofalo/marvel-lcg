@@ -19,8 +19,10 @@ internal sealed class MainSetupController
         this.main = main;
         selection = new SetupSelectionControls(main);
         discovery = new SetupDiscoveryController(main, this);
-        new MainShutdownController(main).Attach();
+        Shutdown = new MainShutdownController(main);
+        Shutdown.Attach();
     }
+    internal MainShutdownController Shutdown { get; }
     internal Task LoadSetupAsync() => discovery.LoadAsync();
 
     internal GameSetupSelection SelectDecks(GameSetupSelection setup) => selection.ApplyDecks(setup);

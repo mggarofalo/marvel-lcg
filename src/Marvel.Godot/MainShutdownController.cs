@@ -9,6 +9,9 @@ internal sealed class MainShutdownController(Main main)
 {
     private bool closing;
 
+    /// <summary>Releases application-owned hosts before quitting; the native close probe replaces it.</summary>
+    internal Func<Task> ReleaseHosts { get; set; } = ClientComposition.ShutdownAsync;
+
     internal void Attach()
     {
         SceneTree tree = main.GetTree();
@@ -32,7 +35,13 @@ internal sealed class MainShutdownController(Main main)
         main.SetSetupControlsEnabled(false);
         main.status.Text = "Finishing the current request…";
         main.statusPanel.Visible = true;
-        await ClientComposition.ShutdownAsync();
+        try { await ReleaseHosts(); }
+        catch (Exception failure)
+        {
+            // The window must still close: a host that could not be released is reported, and
+            // the process exit that follows releases whatever it still holds.
+            GD.PushWarning($"Embedded host shutdown failed before close: {failure.GetType().Name}");
+        }
         // The captured Godot context resumes here before scene teardown. The existing
         // root TreeExited finalizer drain still runs after Quit releases the scene.
         tree.Quit();
