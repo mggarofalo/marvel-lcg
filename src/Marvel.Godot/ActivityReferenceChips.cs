@@ -28,7 +28,7 @@ internal static class ActivityReferenceChips
             }
             void Preview()
             {
-                if (!main.cardInspectorPinned) main.boardController.ShowCardInspector(face, chip, false);
+                if (!main.boardController.CardInspectorPinned) main.boardController.ShowCardInspector(face, chip, false);
             }
             chip.MouseEntered += Preview;
             chip.FocusEntered += Preview;

@@ -8,7 +8,7 @@ internal static class StagedResponseInput
     internal static bool Consume(Main main, InputEvent input)
     {
         // A pinned inspector owns its complete dismissal gesture, including the backdrop release.
-        if (main.cardInspector.Visible && main.cardInspectorPinned) return false;
+        if (main.boardController.CardInspectorPinned) return false;
         if (input is InputEventKey { Keycode: Key.Escape or Key.Tab }) return false;
         Control? target = input is InputEventKey ? main.GetViewport().GuiGetFocusOwner()
             : main.GetViewport().GuiGetHoveredControl();
@@ -42,7 +42,7 @@ internal static class StagedResponseInput
     }
 
     private static bool ShouldHover(Main main, InputEvent input, int? id) =>
-        input is InputEventMouseMotion && (!main.cardInspector.Visible || main.inspectedCardId != id);
+        input is InputEventMouseMotion && !main.boardController.InspectsCard(id);
 
     private static CardControl? FindCard(Node? node)
     {

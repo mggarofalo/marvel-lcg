@@ -7,25 +7,22 @@ namespace Marvel.Godot;
 internal sealed class CardInspectorFocus
 {
     private readonly Main main;
+    private readonly CardInspectorState state;
     internal Control? PreviewSource { get; set; }
-    private int? returnTargetId;
-    private Control? returnReference;
-    private string? returnPaymentControl;
-    private Marvel.Decisions.DecisionComposer? returnPaymentDraft;
-    private bool backdropDismissalPending;
-    private int restorationGeneration;
+    private CardInspectorReturn? returnTo;
 
-    internal CardInspectorFocus(Main main)
+    internal CardInspectorFocus(Main main, CardInspectorState state)
     {
         this.main = main;
+        this.state = state;
     }
 
-    internal void FocusDetail(int generation)
+    internal void FocusDetail(int token)
     {
         if (!InteractionControl.IsUsable(main)
-            || generation != main.cardInspectorGeneration
+            || !state.FocusStands(token)
             || !InteractionControl.IsUsable(main.cardInspector)
-            || !main.cardInspector.Visible || main.cardInspectorContent.GetChildCount() != 1
+            || main.cardInspectorContent.GetChildCount() != 1
             || main.cardInspectorContent.GetChild(0) is not Control detail
             || !InteractionControl.IsUsable(detail) || !main.cardInspector.IsAncestorOf(detail))
         {
@@ -37,12 +34,33 @@ internal sealed class CardInspectorFocus
 
     internal void RememberSource(int? targetId, Control? source)
     {
-        restorationGeneration++;
-        returnTargetId = targetId;
-        returnPaymentControl = source?.HasMeta("payment_inspection") == true
+        string? paymentControl = source?.HasMeta("payment_inspection") == true
             ? source.Name.ToString() : null;
-        returnPaymentDraft = returnPaymentControl is null ? null : main.decisions.composer;
-        returnReference = source is not CardControl && returnPaymentControl is null ? source : null;
+        returnTo = new CardInspectorReturn(
+            targetId,
+            source is not CardControl && paymentControl is null ? source : null,
+            paymentControl,
+            paymentControl is null ? null : main.decisions.composer);
+    }
+
+    /// <summary>Binds the frame's pointer and the inspector's own controls to its state.</summary>
+    internal void BindFrame()
+    {
+        main.cardInspectorFrame.MouseEntered += () =>
+        {
+            state.Hover(inside: true);
+            main.cardInspectorFrame.FocusMode = Control.FocusModeEnum.Click;
+            main.cardInspectorScroll.FocusMode = Control.FocusModeEnum.Click;
+        };
+        main.cardInspectorFrame.MouseExited += () =>
+        {
+            state.Hover(inside: false);
+            ScheduleHide();
+        };
+        main.cardInspectorClose.Pressed += () => Hide();
+        BindFocus(main.cardInspectorFrame);
+        BindFocus(main.cardInspectorClose);
+        BindFocus(main.cardInspectorScroll);
     }
 
     internal void Input(InputEvent input)
@@ -55,30 +73,26 @@ internal sealed class CardInspectorFocus
         {
             return;
         }
-        if (OutsideClick(input) && main.cardInspectorPinned)
+        if (OutsideClick(input) && state.PressBackdrop())
         {
-            backdropDismissalPending = true;
             main.GetViewport().SetInputAsHandled();
         }
     }
 
     internal void ObservePreviewPointer(InputEvent input)
     {
-        if (!main.cardInspector.Visible || main.cardInspectorPinned
+        if (state.Mode != CardInspectorMode.Preview
             || input is not InputEventMouseMotion motion) return;
         bool inside = main.cardInspectorFrame.GetGlobalRect().HasPoint(motion.Position);
-        if (inside == main.cardInspectorHovered) return;
-        main.cardInspectorHovered = inside;
-        if (inside) main.cardInspectorGeneration++;
-        else ScheduleHide();
+        if (inside == state.Hovered) return;
+        state.Hover(inside);
+        if (!inside) ScheduleHide();
     }
 
     private bool CompleteBackdropDismissal(InputEvent input)
     {
-        if (!backdropDismissalPending
-            || input is not InputEventMouseButton
-                { ButtonIndex: MouseButton.Left, Pressed: false }) return false;
-        backdropDismissalPending = false;
+        if (input is not InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false }
+            || state.ReleaseBackdrop() is not { } token) return false;
         main.GetViewport().SetInputAsHandled();
         int framesRemaining = 2;
         void HideAfterInputFrame()
@@ -86,7 +100,7 @@ internal sealed class CardInspectorFocus
             framesRemaining--;
             if (framesRemaining > 0) return;
             main.GetTree().ProcessFrame -= HideAfterInputFrame;
-            Hide();
+            if (state.DismissalStands(token)) Hide();
         }
         main.GetTree().ProcessFrame += HideAfterInputFrame;
         return true;
@@ -94,7 +108,7 @@ internal sealed class CardInspectorFocus
 
     private bool CycleModalFocus(InputEvent input)
     {
-        if (!main.cardInspector.Visible || !main.cardInspectorPinned
+        if (!state.Pinned
             || input is not InputEventKey { Keycode: Key.Tab, Pressed: true } tab) return false;
         CycleFocus(tab.ShiftPressed);
         main.GetViewport().SetInputAsHandled();
@@ -103,7 +117,7 @@ internal sealed class CardInspectorFocus
 
     private bool DismissWithKeyboard(InputEvent input)
     {
-        if (!main.cardInspector.Visible || !input.IsActionPressed("ui_cancel")) return false;
+        if (state.Mode == CardInspectorMode.Hidden || !input.IsActionPressed("ui_cancel")) return false;
         Hide();
         main.GetViewport().SetInputAsHandled();
         return true;
@@ -111,17 +125,14 @@ internal sealed class CardInspectorFocus
 
     internal void ScheduleHide()
     {
-        int generation = ++main.cardInspectorGeneration;
+        int token = state.SchedulePreviewHide();
         main.GetTree().CreateTimer(0.3).Timeout += () =>
         {
-            if (InteractionControl.IsUsable(main)
-                && generation == main.cardInspectorGeneration
-                && InteractionControl.IsUsable(main.cardInspector) && !main.cardInspectorPinned
-                && !main.cardInspectorHovered && !HasFocus() && !SourceHasPointer())
+            if (InteractionControl.IsUsable(main) && InteractionControl.IsUsable(main.cardInspector)
+                && state.TryExpirePreview(token, held: HasFocus() || SourceHasPointer()))
             {
                 main.cardInspectorFrame.FocusMode = Control.FocusModeEnum.None;
                 main.cardInspectorScroll.FocusMode = Control.FocusModeEnum.None;
-                main.inspectedCardId = null;
                 main.cardInspector.Visible = false;
             }
         };
@@ -135,9 +146,9 @@ internal sealed class CardInspectorFocus
             && (hovered == PreviewSource || PreviewSource!.IsAncestorOf(hovered));
     }
 
-    internal void BindFocus(Control control)
+    private void BindFocus(Control control)
     {
-        control.FocusEntered += () => main.cardInspectorGeneration++;
+        control.FocusEntered += state.HoldPreview;
         control.FocusExited += ScheduleHide;
     }
 
@@ -150,42 +161,28 @@ internal sealed class CardInspectorFocus
 
     internal void Hide(bool restoreFocus = true)
     {
-        int? targetId = main.cardInspectorPinned && restoreFocus ? returnTargetId : null;
-        string? paymentControl = main.cardInspectorPinned ? returnPaymentControl : null;
-        var paymentDraft = returnPaymentDraft;
-        Control? reference = main.cardInspectorPinned && restoreFocus ? returnReference : null;
-        main.cardInspectorGeneration++;
-        int generation = checked(++restorationGeneration);
-        main.cardInspectorPinned = false;
-        backdropDismissalPending = false;
-        main.cardInspectorHovered = false;
+        CardInspectorReturn? restore = state.Pinned && restoreFocus ? returnTo : null;
+        int token = state.Hide();
         main.cardInspectorFrame.FocusMode = Control.FocusModeEnum.None;
         main.cardInspectorScroll.FocusMode = Control.FocusModeEnum.None;
-        main.inspectedCardId = null;
         if (main.cardInspector.HasMeta("inspected_card_anchor"))
             main.cardInspector.RemoveMeta("inspected_card_anchor");
-        returnTargetId = null;
-        returnPaymentControl = null;
-        returnPaymentDraft = null;
-        returnReference = null;
+        returnTo = null;
         main.cardInspector.Visible = false;
-        ScheduleRestoration(targetId, reference, paymentControl, paymentDraft, generation);
+        if (restore is not null) ScheduleRestoration(restore, token);
     }
 
-    private void ScheduleRestoration(int? targetId, Control? reference, string? paymentControl,
-        Marvel.Decisions.DecisionComposer? paymentDraft, int generation)
+    private void ScheduleRestoration(CardInspectorReturn restore, int token)
     {
-        if (reference is not null)
-            Callable.From(() => RestoreReference(reference, generation)).CallDeferred();
-        else if (targetId is not null)
-        {
-            Callable.From(() => RestoreSource(targetId.Value, paymentControl, paymentDraft, generation)).CallDeferred();
-        }
+        if (restore.Reference is { } reference)
+            Callable.From(() => RestoreReference(reference, token)).CallDeferred();
+        else if (restore.TargetId is { } targetId)
+            Callable.From(() => RestoreSource(targetId, restore.PaymentControl, restore.PaymentDraft, token)).CallDeferred();
     }
 
-    private void RestoreReference(Control reference, int generation)
+    private void RestoreReference(Control reference, int token)
     {
-        if (generation == restorationGeneration && !main.cardInspectorPinned
+        if (state.RestorationStands(token)
             && InteractionControl.IsUsable(reference) && reference.IsVisibleInTree())
             CardFocusPreview.Restore(reference);
     }
@@ -246,7 +243,7 @@ internal sealed class CardInspectorFocus
         }
     }
 
-    private bool OutsideClick(InputEvent input) => main.cardInspector.Visible
+    private bool OutsideClick(InputEvent input) => state.Mode != CardInspectorMode.Hidden
         && input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click
         && !main.cardInspectorFrame.GetGlobalRect().HasPoint(click.Position);
 
@@ -273,10 +270,10 @@ internal sealed class CardInspectorFocus
     }
 
     private void RestoreSource(int targetId, string? paymentControl,
-        Marvel.Decisions.DecisionComposer? paymentDraft, int generation)
+        Marvel.Decisions.DecisionComposer? paymentDraft, int token)
     {
         if (InteractionControl.IsUsable(main)
-            && generation == restorationGeneration && !main.cardInspectorPinned
+            && state.RestorationStands(token)
             && (paymentControl is null || ReferenceEquals(main.decisions.composer, paymentDraft))
             && (paymentControl is not null
                 ? main.decisions.FocusHost.FindChild(paymentControl, true, false) as Control

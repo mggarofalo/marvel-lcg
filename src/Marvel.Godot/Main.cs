@@ -33,10 +33,6 @@ public sealed partial class Main : Control
     internal Label cardInspectorTitle = null!;
     internal ScrollContainer cardInspectorScroll = null!;
     internal VBoxContainer cardInspectorContent = null!;
-    internal int cardInspectorGeneration;
-    internal bool cardInspectorHovered;
-    internal bool cardInspectorPinned;
-    internal int? inspectedCardId;
     internal Label briefingHero = null!;
     internal Label briefingMode = null!;
     internal Label briefingModular = null!;
@@ -277,22 +273,7 @@ public sealed partial class Main : Control
         cardInspectorScroll = GetNode<ScrollContainer>("CardInspector/Frame/Stack/Scroll");
         cardInspectorContent = GetNode<VBoxContainer>(
             "CardInspector/Frame/Stack/Scroll/Content");
-        cardInspectorFrame.MouseEntered += () =>
-        {
-            cardInspectorHovered = true;
-            cardInspectorGeneration++;
-            cardInspectorFrame.FocusMode = FocusModeEnum.Click;
-            cardInspectorScroll.FocusMode = FocusModeEnum.Click;
-        };
-        cardInspectorFrame.MouseExited += () =>
-        {
-            cardInspectorHovered = false;
-            ScheduleCardInspectorHide();
-        };
-        cardInspectorClose.Pressed += HideCardInspector;
-        BindCardInspectorFocus(cardInspectorFrame);
-        BindCardInspectorFocus(cardInspectorClose);
-        BindCardInspectorFocus(cardInspectorScroll);
+        boardController.BindCardInspectorFrame();
         interfaceScaleSlider = GetNode<HSlider>("StatusBar/InterfaceScale");
         interfaceScaleValue = GetNode<Label>("StatusBar/ScaleValue");
         buildIdentity = GetNode<Label>("StatusBar/BuildIdentity");
@@ -391,7 +372,6 @@ public sealed partial class Main : Control
         CardInspectorFocus.FittedScale(card, requested, viewportHeight);
     internal static bool IsInsideCard(Node? node) => CardInspectorFocus.IsInsideCard(node);
     internal void ScheduleCardInspectorHide() => boardController.ScheduleCardInspectorHide();
-    internal void BindCardInspectorFocus(Control control) => boardController.BindCardInspectorFocus(control);
     internal bool CardInspectorHasFocus() => boardController.CardInspectorHasFocus();
     internal void HideCardInspector() => boardController.HideCardInspector();
     internal static void IgnoreMouseRecursively(Node node) =>

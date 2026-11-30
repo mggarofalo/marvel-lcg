@@ -12,6 +12,7 @@ internal sealed class BoardCardInspectorController
     private readonly CardInspectorFocus inspector;
     private readonly CardInspectorCardNavigation cardNavigation;
     private readonly MainTabletopController tabletop;
+    private readonly CardInspectorState state = new();
     private Control? previewSource;
 
     internal BoardCardInspectorController(Main main, MainTabletopController tabletop)
@@ -21,14 +22,18 @@ internal sealed class BoardCardInspectorController
         layout = new CardInspectorLayout(main);
         main.AddChild(layout);
         this.tabletop = tabletop;
-        inspector = new CardInspectorFocus(main);
+        inspector = new CardInspectorFocus(main, state);
         cardNavigation = new CardInspectorCardNavigation(
             main, (card, source, stages) => Show(card, source, pinned: true, stages: stages));
     }
 
+    internal bool Pinned => state.Pinned;
+
+    internal bool Shows(int? cardId) => state.Shows(cardId);
+
     internal void PreviewHandCard(int? id)
     {
-        if (main.cardInspectorPinned)
+        if (state.Pinned)
         {
             return;
         }
@@ -54,13 +59,13 @@ internal sealed class BoardCardInspectorController
 
     internal void PreviewCard(BoardCardPresentation card, Control source)
     {
-        if (!card.Concealed && !main.cardInspectorPinned && InteractionControl.IsUsable(source))
+        if (!card.Concealed && !state.Pinned && InteractionControl.IsUsable(source))
             Show(card, source, pinned: false);
     }
 
     internal void LeaveCardPreview(Control source)
     {
-        if (!main.cardInspectorPinned && ReferenceEquals(source, previewSource))
+        if (!state.Pinned && ReferenceEquals(source, previewSource))
         {
             inspector.ScheduleHide();
         }
@@ -73,8 +78,7 @@ internal sealed class BoardCardInspectorController
             return;
         }
 
-        if (main.cardInspector.Visible && main.cardInspectorPinned
-            && main.inspectedCardId == card.TargetId)
+        if (state.Pinned && state.CardId == card.TargetId)
         {
             inspector.Hide();
             return;
@@ -90,10 +94,9 @@ internal sealed class BoardCardInspectorController
         IReadOnlyList<BoardCardPresentation>? stages = null,
         int? maximumScale = null)
     {
-        int inspectorGeneration = checked(++main.cardInspectorGeneration);
+        int focusToken = state.Show(card.TargetId, pinned);
         previewSource = pinned ? null : source;
         inspector.PreviewSource = previewSource;
-        main.inspectedCardId = card.TargetId;
         main.cardInspector.SetMeta("inspected_card_anchor", card.TargetId ?? -1);
         int? sourceId = source is CardControl sourceCard
             ? sourceCard.TargetId
@@ -115,7 +118,7 @@ internal sealed class BoardCardInspectorController
         layout.Track(detail, card, source, pinned, () => Show(card, source, pinned, stages,
             detail.GetMeta("inspection_scale").AsInt32() - 10));
         layout.Position(card, source, pinned);
-        Present(detail, sourceId, source, pinned, inspectorGeneration);
+        Present(detail, sourceId, source, pinned, focusToken);
     }
 
     private Control CreateFittedDetail(BoardCardPresentation card, Control? source, bool pinned, int? maximumScale)
@@ -147,9 +150,9 @@ internal sealed class BoardCardInspectorController
 
     internal void Refresh(BoardPresentation board, BoardRenderResult rendered)
     {
-        BoardCardPresentation? current = BoardInspectorSequences.Current(board, main.inspectedCardId);
+        BoardCardPresentation? current = BoardInspectorSequences.Current(board, state.CardId);
         Control? source = current?.TargetId is { } id ? rendered.ControlFor(id) : null;
-        if (!main.cardInspectorPinned || current is null || source is null) inspector.Hide();
+        if (!state.Pinned || current is null || source is null) inspector.Hide();
         else Show(current, source, pinned: true);
     }
 
@@ -157,10 +160,10 @@ internal sealed class BoardCardInspectorController
         MainBoardInputRouter.Route(main, inspector, input);
 
     internal void ScheduleHide() => inspector.ScheduleHide();
-    internal void BindFocus(Control control) => inspector.BindFocus(control);
+    internal void BindFrame() => inspector.BindFrame();
     internal bool HasFocus() => inspector.HasFocus();
     internal void Hide() => inspector.Hide();
-    internal void HidePreview() { if (!main.cardInspectorPinned) inspector.Hide(restoreFocus: false); }
+    internal void HidePreview() { if (!state.Pinned) inspector.Hide(restoreFocus: false); }
     internal void Reset() { previewSource = null; inspector.Hide(restoreFocus: false); }
 
     private void OpenValueSource(BoardCardPresentation source, BoardCardPresentation host, Control? opener)
@@ -201,9 +204,8 @@ internal sealed class BoardCardInspectorController
     }
 
 
-    private void Present(Control detail, int? sourceId, Control? source, bool pinned, int inspectorGeneration)
+    private void Present(Control detail, int? sourceId, Control? source, bool pinned, int focusToken)
     {
-        main.cardInspectorPinned = pinned;
         if (pinned)
         {
             CardInspectorFocus.RestoreMouseRecursively(main.cardInspectorFrame);
@@ -227,7 +229,7 @@ internal sealed class BoardCardInspectorController
         if (pinned)
         {
             inspector.RememberSource(sourceId, source);
-            Callable.From(() => inspector.FocusDetail(inspectorGeneration)).CallDeferred();
+            Callable.From(() => inspector.FocusDetail(focusToken)).CallDeferred();
         }
     }
 }

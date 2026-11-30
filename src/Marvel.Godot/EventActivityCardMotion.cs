@@ -97,8 +97,8 @@ internal sealed class EventActivityCardMotion(Main main)
             if (board.ControlFor(subject.Card) is not CardControl card || card.DisplayedPresentation is not { } shown) continue;
             EventActivityCardRendering.Apply(card, EventActivityCardFacts.Apply(shown, activity));
             displayed[subject.Card] = card.DisplayedPresentation!;
-            if (main.cardInspector.Visible && main.inspectedCardId == subject.Card)
-                main.boardController.ShowCardInspector(card.DisplayedPresentation!, card, main.cardInspectorPinned);
+            if (main.boardController.InspectsCard(subject.Card))
+                main.boardController.ShowCardInspector(card.DisplayedPresentation!, card, main.boardController.CardInspectorPinned);
         }
     }
 

@@ -32,7 +32,6 @@ internal sealed class MainSessionLossRecovery
         main.synchronize.Disabled = true;
         main.synchronize.Visible = false;
         main.syncStatus.Visible = false;
-        main.cardInspector.Visible = false;
         main.SetSetupControlsEnabled(true);
         main.ShowEntryMode(joinMode: true);
         main.ShowFailure(error);
