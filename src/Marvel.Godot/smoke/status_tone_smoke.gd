@@ -28,9 +28,7 @@ func _failed_reload_reads_as_warning() -> bool:
 	if not await _wait_for(func() -> bool: return _tone() == [&"DangerStatusPanel", &"DangerText"]):
 		_fail("an unusable endpoint did not report a warning: %s %s" % [_status().text, _tone()])
 		return false
-	if not (_node("Status") as Control).visible:
-		_fail("the setup failure was not shown")
-		return false
+	if not await _status_is_on_screen(): return false
 	return await _capture_checkpoint("status-setup-failure")
 
 
@@ -40,9 +38,19 @@ func _guidance_replaces_the_warning_tone() -> bool:
 	if not await _wait_for(func() -> bool: return _status().text.begins_with("Endpoint changed")):
 		_fail("editing the endpoint did not replace the failure with guidance: " + _status().text)
 		return false
+	if not await _status_is_on_screen(): return false
 	if not await _capture_checkpoint("status-endpoint-guidance"): return false
 	if _tone() != [&"StatusPanel", &"StatusText"]:
 		_fail("guidance kept the replaced failure's warning style (%s): %s" % [failure, _tone()])
+		return false
+	return true
+
+
+func _status_is_on_screen() -> bool:
+	var panel := _node("Status") as Control
+	await _scroll_control_into_view(panel)
+	if not panel.is_visible_in_tree() or not _control_is_fully_visible(panel):
+		_fail("the status line is not on screen: " + _status().text)
 		return false
 	return true
 
