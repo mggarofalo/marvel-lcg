@@ -55,10 +55,18 @@ public sealed class CloseRevisionTests
         EngineResponse attached = host.Exchange(EngineRequest.AttachGame(
             "attach", "table", Assert.Single(opened.Invitations!).Invitation));
 
-        EngineResponse stale = host.Exchange(
+        EngineResponse future = host.Exchange(
             EngineRequest.CloseGame("leave", "table", attached.Capability!, attached.Revision + 1));
+        EngineResponse owner = host.Exchange(EngineRequest.SyncGame("owner", "table", opened.Capability!));
+        Assert.Null(host.Exchange(EngineRequest.ResolveGame(
+            "advance", "table", opened.Capability!,
+            new Decision(Assert.Single(Assert.IsType<Marvel.Rules.Prompts.Prompt>(owner.Prompt).Affordances).Id, []),
+            owner.Revision)).Error);
+        EngineResponse earlier = host.Exchange(
+            EngineRequest.CloseGame("leave-earlier", "table", attached.Capability!, attached.Revision));
 
-        Assert.Equal("stale_close", stale.Error?.Code);
+        Assert.Equal("stale_close", future.Error?.Code);
+        Assert.Equal("stale_close", earlier.Error?.Code);
         Assert.Null(host.Exchange(EngineRequest.SyncGame("sync", "table", attached.Capability!)).Error);
     }
 

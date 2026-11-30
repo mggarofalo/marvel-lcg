@@ -27,6 +27,8 @@ public sealed class SessionCommitOutcomeTests : IDisposable
         None,
         BeforeRename,
         AfterRename,
+        UnexpectedAfterRename,
+        UnexpectedBeforeRename,
     }
 
     public void Dispose()
@@ -47,6 +49,30 @@ public sealed class SessionCommitOutcomeTests : IDisposable
         Assert.Throws<CommitUncertainException>(() => store.Commit(Stored(revision: 1)));
 
         Assert.Equal(1, Assert.Single(new FileSessionStore(root).Load()).Save.Revision);
+    }
+
+    [Fact]
+    public void AnyFailureTypeAfterTheRenameIsUncertain()
+    {
+        var store = FaultingStore();
+        _ = store.Commit(Stored(revision: 0));
+        fault = ManifestFault.UnexpectedAfterRename;
+
+        Assert.Throws<CommitUncertainException>(() => store.Commit(Stored(revision: 1)));
+
+        Assert.Equal(1, Assert.Single(new FileSessionStore(root).Load()).Save.Revision);
+    }
+
+    [Fact]
+    public void AnyFailureTypeBeforeTheRenameIsNotCommitted()
+    {
+        var store = FaultingStore();
+        _ = store.Commit(Stored(revision: 0));
+        fault = ManifestFault.UnexpectedBeforeRename;
+
+        Assert.Throws<InvalidOperationException>(() => store.Commit(Stored(revision: 1)));
+
+        Assert.Equal(0, Assert.Single(new FileSessionStore(root).Load()).Save.Revision);
     }
 
     [Fact]
@@ -213,10 +239,20 @@ public sealed class SessionCommitOutcomeTests : IDisposable
             throw new IOException("simulated rename failure");
         }
 
+        if (fault == ManifestFault.UnexpectedBeforeRename)
+        {
+            throw new InvalidOperationException("simulated unexpected publisher failure");
+        }
+
         DurableFiles.MoveDurably(temporary, manifest, overwrite: true);
         if (fault == ManifestFault.AfterRename)
         {
             throw new IOException("simulated directory flush failure");
+        }
+
+        if (fault == ManifestFault.UnexpectedAfterRename)
+        {
+            throw new InvalidOperationException("simulated unexpected flush failure");
         }
     });
 

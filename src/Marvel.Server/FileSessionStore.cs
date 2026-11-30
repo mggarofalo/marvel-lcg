@@ -219,7 +219,7 @@ public sealed class FileSessionStore : ISessionStore
     /// authoritative, and so does a failed rename, which leaves its source in
     /// place. Once the source has moved, the new manifest may be the durable
     /// one, as when the directory flush after the rename fails, so the commit
-    /// is reported as uncertain.
+    /// is reported as uncertain, whatever the failure's type.
     /// </summary>
     private void PublishManifest(string temporaryManifest, string manifest)
     {
@@ -227,7 +227,7 @@ public sealed class FileSessionStore : ISessionStore
         {
             publishManifest(temporaryManifest, manifest);
         }
-        catch (Exception failure) when (failure is IOException or UnauthorizedAccessException)
+        catch (Exception failure)
         {
             // File.Exists answers false when it cannot tell, which reports uncertainty.
             if (File.Exists(temporaryManifest))
