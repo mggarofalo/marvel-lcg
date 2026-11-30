@@ -2,7 +2,7 @@ extends "res://smoke/local_game_smoke.gd"
 
 # The published-deck browser's first search also loads its search options. With
 # MarvelCDB unreachable that search fails; pressing Search must try again rather
-# than wait for options that are no longer loading. Run with HTTPS_PROXY set to
+# than wait for options that are no longer loading. The native manifest sets HTTPS_PROXY to
 # http://127.0.0.1:<port>: this script listens there and refuses every tunnel, so
 # each search attempt is observed as one proxy connection and then fails.
 const Driver = preload("res://smoke/automation/ui_driver.gd")

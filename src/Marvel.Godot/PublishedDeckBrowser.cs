@@ -53,7 +53,7 @@ internal sealed class PublishedDeckBrowser : IDisposable
         close.Pressed += () => window.QueueFree();
         window.CloseRequested += () => window.QueueFree();
         window.TreeExiting += Dispose;
-        window.PopupCenteredClamped(new(1000, 800), 0.95f);
+        DeckEditorLayout.ShowCentered(window, parent, new(1000, 800));
         Search(1);
     }
 
