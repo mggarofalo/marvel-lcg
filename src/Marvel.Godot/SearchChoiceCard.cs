@@ -14,7 +14,7 @@ internal static class SearchChoiceCard
         {
             Name = $"Affordance{option.Id}", Text = selected ? "✓" : "◎",
             AccessibilityName = $"Select {option.SourceName ?? card?.Title ?? option.Label}",
-            Disabled = panel.submitting || option.Illegal is not null,
+            Disabled = panel.Submitting || option.Illegal is not null,
             CustomMinimumSize = new Vector2(44, 44),
         };
         choice.TooltipText = choice.AccessibilityName;

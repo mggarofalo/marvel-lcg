@@ -39,7 +39,7 @@ internal static class BoardInteractionBinder
     }
 
     private static bool CanUseTable(DecisionPanel panel) =>
-        !panel.AcknowledgementPending && !panel.submitting;
+        !panel.AcknowledgementPending && !panel.Submitting;
 
     private static void SelectContextAction(DecisionPanel panel, DecisionComposer composer, int id)
     {

@@ -14,10 +14,14 @@ internal sealed class LocalDecisionContinuity
     internal long Revision { get; private set; }
     internal string Origin { get; private set; } = string.Empty;
 
-    internal void Begin(int source, int seat, long revision, string origin, PublicDecisionKind kind)
+    /// <summary>
+    /// Starts a local intention, or keeps the active one when the player re-anchors within the same
+    /// nested prompt. Returns whether the source changed, so callers move their anchors only with it.
+    /// </summary>
+    internal bool Begin(int source, int seat, long revision, string origin, PublicDecisionKind kind)
     {
         if (Active && Seat == seat && Revision == revision && kind != PublicDecisionKind.PlayerAction)
-            return;
+            return false;
         Active = true;
         Committed = false;
         Awaiting = false;
@@ -26,6 +30,7 @@ internal sealed class LocalDecisionContinuity
         Seat = seat;
         Revision = revision;
         Origin = origin;
+        return true;
     }
 
     internal void Submit() { if (Active) Awaiting = true; }

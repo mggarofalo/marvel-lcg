@@ -8,8 +8,7 @@ namespace Marvel.Godot;
 /// <summary>Reserves prior table slots while receipt-driven consequences settle before the next decision.</summary>
 internal sealed class BoardResponseTransition(Main main) : IDisposable
 {
-    private readonly PendingResponsePresentation pending = new();
-    private EngineResponse? next;
+    private readonly PendingResponsePresentation<EngineResponse> pending = new();
     private bool subscribed;
     private readonly Dictionary<Control, bool> spentPromptCopy = [];
     internal bool Pending => pending.Pending;
@@ -28,18 +27,12 @@ internal sealed class BoardResponseTransition(Main main) : IDisposable
         }
         main.decisions.ClearDecision(preserveLocalContinuity: true);
         main.decisions.BindMulliganTargets(main.boardRender);
-        pending.Begin(() =>
+        pending.Begin(response, () =>
         {
-            RestorePromptCopy();
-            next = null;
-            main.boardRender?.ClearPendingChoices();
-            main.SetMeta("response_staged", false);
+            Leave();
             apply();
         });
-        next = response;
-        main.SetMeta("response_staged", true);
-        main.SetMeta("staged_revision", response.Revision);
-        if (main.boardRender is { } board) board.IsCurrent = static () => false;
+        Publish();
         main.boardController.HideCardInspector();
         main.eventController.RecordTimeline(response, EventActivityBeats.From(AcceptedActivityOccurrence.From(cues, options.Receipt)), false);
         main.eventController.FitTimeline();
@@ -48,7 +41,7 @@ internal sealed class BoardResponseTransition(Main main) : IDisposable
         main.eventController.PresentAttack(AttackActivityPresentation.DuringTransition(
             previous.World.ActiveAttack, response.World!.ActiveAttack, playback));
         main.PresentEvents(playback);
-        main.status.Text = "RESOLVING";
+        main.ApplyProgress(main.lifecycle.Progress!);
         PresentNextDecision(main.boardRender);
         return true;
     }
@@ -56,10 +49,10 @@ internal sealed class BoardResponseTransition(Main main) : IDisposable
     internal void PresentNextDecision(BoardRenderResult? board)
     {
         HideSpentPromptCopy();
-        if (next is not { Prompt: { } prompt, World: { } world } response) return;
+        if (pending.Staged is not { Prompt: { } prompt, World: { } world } response) return;
         int generation = pending.Generation;
         string heading = PromptPresentation.From(prompt, world).Heading;
-        board?.PresentPendingChoices(heading, _ => OpenNextDecision(response, generation));
+        board?.PresentAcceptedDecision(heading, _ => OpenNextDecision(response, generation));
     }
 
     private void HideSpentPromptCopy()
@@ -92,7 +85,7 @@ internal sealed class BoardResponseTransition(Main main) : IDisposable
     }
 
     private bool CanOpenNextDecision(EngineResponse response, int generation) =>
-        pending.Pending && generation == pending.Generation && ReferenceEquals(next, response)
+        generation == pending.Generation && ReferenceEquals(pending.Staged, response)
         && main.CurrentGame is { } current && current.Revision == response.Revision && current.GameId == response.GameId;
 
     private bool Eligible(EngineResponse response, EngineResponse? previous, BoardResponsePresentation.Options options) =>
@@ -112,11 +105,23 @@ internal sealed class BoardResponseTransition(Main main) : IDisposable
 
     internal void Cancel()
     {
-        RestorePromptCopy();
         pending.Cancel();
-        next = null;
-        main.boardRender?.ClearPendingChoices();
-        main.SetMeta("response_staged", false);
+        Leave();
+    }
+
+    /// <summary>Removes everything the staged state put on the prior table, then mirrors the state.</summary>
+    private void Leave()
+    {
+        RestorePromptCopy();
+        main.boardRender?.ClearAcceptedDecision();
+        Publish();
+    }
+
+    // Native acceptance scripts observe the staged state through these metadata keys.
+    private void Publish()
+    {
+        main.SetMeta("response_staged", pending.Pending);
+        if (pending.Staged is { } staged) main.SetMeta("staged_revision", staged.Revision);
     }
 
     public void Dispose()

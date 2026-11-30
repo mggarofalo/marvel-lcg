@@ -55,7 +55,7 @@ internal sealed class CardPaymentWorkspace : IDisposable
     {
         var cancel = new Button
         {
-            Name = "CancelCardPlay", Text = "Cancel card play", Disabled = panel.submitting,
+            Name = "CancelCardPlay", Text = "Cancel card play", Disabled = panel.Submitting,
         };
         panel.StyleButton(cancel, InteractiveVisualState.Resting);
         cancel.Pressed += Cancel;
@@ -84,8 +84,8 @@ internal sealed class CardPaymentWorkspace : IDisposable
 
     private void Cancel()
     {
-        if (panel.submitting || !panel.IsCurrentDraft(draft, generation)) return;
-        var fresh = new DecisionComposer(draft.Prompt);
+        if (panel.Submitting || !panel.IsCurrentDraft(draft, generation)) return;
+        var fresh = InitialTableDraft.Create(draft.Prompt);
         int anchor = draft.Selected!.AnchorId;
         panel.composer = fresh;
         panel.Rebuild();

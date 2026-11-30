@@ -73,7 +73,7 @@ internal sealed class SearchChoiceGallery(DecisionPanel panel)
 
     private void AddPageButton(HBoxContainer row, string name, string symbol, bool enabled, int offset, int generation)
     {
-        var button = new Button { Name = name, Text = symbol, Disabled = !enabled || panel.submitting,
+        var button = new Button { Name = name, Text = symbol, Disabled = !enabled || panel.Submitting,
             CustomMinimumSize = new Vector2(56, 44),
             AccessibilityName = offset < 0 ? "Previous cards" : "Next cards" };
         button.Pressed += () =>

@@ -6,7 +6,7 @@ namespace Marvel.Godot;
 internal static class CardPaymentWorkspaceLayout
 {
     internal static bool Active(Main main) =>
-        CardPaymentPresentation.UsesModal(main.decisions.composer, main.decisions.submitting);
+        CardPaymentPresentation.UsesModal(main.decisions.composer, main.decisions.Submitting);
 
     internal static float Width(Vector2 viewport) => Math.Min(560, Math.Max(280, viewport.X - 1360));
 

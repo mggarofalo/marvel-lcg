@@ -60,7 +60,8 @@ public sealed partial class DecisionPanel : VBoxContainer
     }
     private VBoxContainer? content;
     private Container? commit;
-    internal bool submitting;
+    /// <summary>Whether the rendered prompt is locked against another answer, from its sole submission owner.</summary>
+    internal bool Submitting => lifecycle.Submitting;
     internal bool mulliganChoiceSheetOpen;
     private bool compactMulliganChrome;
     private BoardRenderResult? mulliganBoard;
@@ -148,12 +149,8 @@ public sealed partial class DecisionPanel : VBoxContainer
     /// <summary>Reopens the prompt after an authoritative table synchronization.</summary>
     internal void AuthoritativeSynchronization(long revision) =>
         lifecycle.AuthoritativeSynchronization(revision);
-    /// <summary>Prevents a second mutation while one response is outstanding.</summary>
-    public void SetSubmitting(bool value)
-    {
-        submitting = value;
-        Rebuild();
-    }
+    /// <summary>Holds every answer while an operation is outstanding or an accepted response is staged.</summary>
+    public void SetSubmitting(bool value) => lifecycle.Hold(value);
     internal void NotifyAnchorFocused(IReadOnlyList<int> ids) =>
         AnchorFocused?.Invoke(ids);
 
@@ -215,7 +212,7 @@ public sealed partial class DecisionPanel : VBoxContainer
     private void RestoreDecisionFocus(string? name, bool first, int generation, int? scroll) =>
         Callable.From(() => lifecycle.RestoreFocus(name, first || PaymentModalOpen, generation, scroll)).CallDeferred();
 
-    private bool BoardInteractionsSuppressed => AcknowledgementPending || submitting;
+    private bool BoardInteractionsSuppressed => AcknowledgementPending || Submitting;
 
     private bool RenderPrompt()
     {

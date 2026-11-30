@@ -33,7 +33,7 @@ public sealed class InteractionLifecycleTests
     [Fact]
     public void OnePromptRevisionAcceptsOnlyOneMixedSubmission()
     {
-        var latch = new PromptSubmissionLatch();
+        var latch = new DecisionSubmission();
 
         latch.Render(7);
 
@@ -45,7 +45,7 @@ public sealed class InteractionLifecycleTests
     [Fact]
     public void ANewRevisionReopensButAnUncertainOneRemainsLatched()
     {
-        var latch = new PromptSubmissionLatch();
+        var latch = new DecisionSubmission();
 
         latch.Render(7);
         Assert.True(latch.TrySubmit(7));
@@ -58,7 +58,7 @@ public sealed class InteractionLifecycleTests
     [Fact]
     public void AProvenNotSentDecisionCanBeRetried()
     {
-        var latch = new PromptSubmissionLatch();
+        var latch = new DecisionSubmission();
 
         latch.Render(7);
         Assert.True(latch.TrySubmit(7));
@@ -70,7 +70,7 @@ public sealed class InteractionLifecycleTests
     [Fact]
     public void ARejectedAuthoritativeViewCanReopenItsSameRevision()
     {
-        var latch = new PromptSubmissionLatch();
+        var latch = new DecisionSubmission();
 
         latch.Render(7);
         Assert.True(latch.TrySubmit(7));
@@ -84,7 +84,7 @@ public sealed class InteractionLifecycleTests
     [Fact]
     public void AnUncertainRecoveryViewReopensOnlyAfterAuthoritativeSynchronization()
     {
-        var latch = new PromptSubmissionLatch();
+        var latch = new DecisionSubmission();
 
         latch.Render(7);
         Assert.True(latch.TrySubmit(7));
@@ -97,4 +97,38 @@ public sealed class InteractionLifecycleTests
         Assert.True(latch.TrySubmit(7));
     }
 
+    [Fact]
+    public void AnOperationalHoldLocksEveryAnswerAndSurvivesARenderOfTheSameOrANewRevision()
+    {
+        var submission = new DecisionSubmission();
+
+        submission.Render(7);
+        submission.Hold(true);
+        Assert.True(submission.Locked);
+        Assert.False(submission.TrySubmit(7));
+        submission.Render(8); // A staged response commits its board while the operation still holds.
+        Assert.True(submission.Locked);
+        Assert.False(submission.TrySubmit(8));
+        submission.AllowRetry(8); // Retry reopens a sent answer, never an operational hold.
+        Assert.True(submission.Locked);
+        submission.Hold(false);
+
+        Assert.False(submission.Locked);
+        Assert.True(submission.TrySubmit(8));
+        Assert.True(submission.Locked);
+    }
+
+    [Fact]
+    public void ReleasingAHoldDoesNotReopenASentAnswer()
+    {
+        var submission = new DecisionSubmission();
+
+        submission.Render(7);
+        Assert.True(submission.TrySubmit(7));
+        submission.Hold(true);
+        submission.Hold(false);
+
+        Assert.True(submission.Locked);
+        Assert.False(submission.TrySubmit(7));
+    }
 }

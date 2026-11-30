@@ -119,11 +119,21 @@ internal sealed class MainSessionController
         }
         if (update.Error is not null && update.MutationDisposition is { } disposition)
             main.transcript.RecordFailure(kind, main.CurrentGame!.Revision, update.Error, disposition);
-        if (update.MutationAccepted && kind == EngineProtocol.Resolve && update.Response is { } accepted)
-            main.decisions.LocalDecision.Continuity.Accept(accepted.Revision);
-        else if (update.Response is not null) main.decisions.LocalDecision.Continuity.Reject();
+        ConcludeLocalDecision(update, kind);
         RenderResponse(update, kind, receipt);
         PresentDraftState(update);
+    }
+
+    // The local intention awaits acceptance until its operation concludes: accepted, replaced by an
+    // authoritative table, or proven not committed. An unconfirmed result leaves it awaiting.
+    private void ConcludeLocalDecision(ClientLifecycleUpdate update, string kind)
+    {
+        LocalDecisionContinuity continuity = main.decisions.LocalDecision.Continuity;
+        if (update.MutationAccepted && kind == EngineProtocol.Resolve && update.Response is { } accepted)
+            continuity.Accept(accepted.Revision);
+        else if (update.Response is not null
+            || update.Progress.Kind is GameProgressKind.DecisionNotSent or GameProgressKind.DecisionRejected)
+            continuity.Reject();
     }
 
     private void RenderResponse(ClientLifecycleUpdate update, string kind, DecisionReceiptContext? receipt)
