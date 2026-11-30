@@ -32,9 +32,10 @@ internal sealed class DeckImportRequest : IDisposable
     internal async Task<DeckImportOutcome> RunAsync(string url, Func<long> revision)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        attempt?.Cancel();
-        attempt?.Dispose();
+        var older = attempt;
         var mine = attempt = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
+        older?.Cancel();
+        older?.Dispose();
         long started = revision();
         try
         {
@@ -48,12 +49,9 @@ internal sealed class DeckImportRequest : IDisposable
 
     private DeckImportOutcome Finish(CancellationTokenSource mine, DeckImportOutcome outcome)
     {
-        if (disposed || lifetime.IsCancellationRequested) return DeckImportOutcome.Superseded;
-        if (ReferenceEquals(mine, attempt))
-        {
-            attempt.Dispose();
-            attempt = null;
-        }
+        if (disposed || lifetime.IsCancellationRequested || !ReferenceEquals(mine, attempt)) return DeckImportOutcome.Superseded;
+        attempt.Dispose();
+        attempt = null;
         return outcome;
     }
 

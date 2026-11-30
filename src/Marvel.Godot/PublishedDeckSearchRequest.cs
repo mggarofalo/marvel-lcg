@@ -37,7 +37,8 @@ internal sealed class PublishedDeckSearchRequest : IDisposable
     /// <summary>What pressing Search does now.</summary>
     internal PublishedDeckSearchPress Press => Phase switch
     {
-        PublishedDeckSearchPhase.LoadingOptions or PublishedDeckSearchPhase.OptionsUnavailable => PublishedDeckSearchPress.Wait,
+        PublishedDeckSearchPhase.LoadingOptions => PublishedDeckSearchPress.Wait,
+        PublishedDeckSearchPhase.OptionsUnavailable => PublishedDeckSearchPress.LoadOptions,
         _ => PublishedDeckSearchPress.Search,
     };
 
@@ -45,9 +46,10 @@ internal sealed class PublishedDeckSearchRequest : IDisposable
     internal async Task<PublishedDeckSearchOutcome> RunAsync(IReadOnlyList<KeyValuePair<string, string>> filters, int page)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        attempt?.Cancel();
-        attempt?.Dispose();
+        var older = attempt;
         var mine = attempt = new CancellationTokenSource();
+        older?.Cancel();
+        older?.Dispose();
         bool loadingOptions = !OptionsLoaded;
         Phase = loadingOptions ? PublishedDeckSearchPhase.LoadingOptions : PublishedDeckSearchPhase.Searching;
         Failure = null;

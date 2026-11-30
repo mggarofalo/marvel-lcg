@@ -100,9 +100,14 @@ internal sealed class CampaignController
 
     private async void Create(string label, CampaignQuery query)
     {
-        if (request.Busy) return;
-        var created = request.Connection = new(Guid.NewGuid().ToString("N"), main.endpoint.Text,
+        var created = new CampaignConnection(Guid.NewGuid().ToString("N"), main.endpoint.Text,
             string.IsNullOrWhiteSpace(label) ? "Rise of Red Skull" : label, null, null, null, null);
+        if (!request.TryAdopt(created))
+        {
+            if (request.AwaitingRecovery) ui.Status.Text = "A choice is awaiting confirmation. Recover that exact choice before creating a campaign.";
+            RefreshRecovery();
+            return;
+        }
         campaign = null;
         await Send(new(EngineProtocol.Version, Guid.NewGuid().ToString("N"), EngineProtocol.Campaign,
             created.Label, Entry: EntryClaim.Create()) { Campaign = query });
@@ -110,8 +115,9 @@ internal sealed class CampaignController
 
     private async void ResumeSaved()
     {
-        if (!request.CanBegin || ui.Selected < 0 || ui.Selected >= saved.Count) return;
-        var resumed = request.Connection = saved[ui.Selected];
+        if (ui.Selected < 0 || ui.Selected >= saved.Count) return;
+        var resumed = saved[ui.Selected];
+        if (!request.TryAdopt(resumed)) return;
         campaign = null;
         if (!await Connect(resumed.Endpoint)) return;
         if (request.AwaitingRecovery) { ui.Status.Text = "A choice was awaiting confirmation. Recover that exact choice before continuing."; RefreshRecovery(); }
@@ -122,7 +128,7 @@ internal sealed class CampaignController
     {
         if (!request.CanBegin) return;
         if (!await Connect(main.endpoint.Text)) return;
-        request.Connection = new(Guid.NewGuid().ToString("N"), main.endpoint.Text, "Imported campaign", null, null, null, null);
+        if (!request.TryAdopt(new(Guid.NewGuid().ToString("N"), main.endpoint.Text, "Imported campaign", null, null, null, null))) return;
         campaign = null;
         await Send(new(EngineProtocol.Version, Guid.NewGuid().ToString("N"), EngineProtocol.Campaign,
             "Imported campaign", Entry: EntryClaim.Create()) { Campaign = new("import") { Transfer = transfer } });
@@ -200,7 +206,9 @@ internal sealed class CampaignController
         saved = store.Load(); ReloadSaved(); Render();
         ui.Status.Text = "Saved";
         if (response.CampaignTransfer is { } transfer) CampaignManagementDialogs.Export(ui, transfer);
-        if (result.Entry is not null) await OpenTable();
+        if (result.Entry is null) return;
+        request.Advance(CampaignActivity.OpeningTable);
+        await OpenTable();
     }
 
     private void AcceptDeletion()

@@ -30,6 +30,14 @@ internal sealed class CampaignRequestState
     /// <summary>Whether rename, archive and export may be offered.</summary>
     internal bool CanManage => CanBegin && Connection?.Refused != true;
 
+    /// <summary>Begins acting for a new or another saved campaign, unless a request runs or a choice awaits recovery.</summary>
+    internal bool TryAdopt(CampaignConnection campaign)
+    {
+        if (!CanBegin) return false;
+        Connection = campaign;
+        return true;
+    }
+
     /// <summary>Starts a request when none is running.</summary>
     internal bool TryBegin(CampaignActivity activity)
     {
@@ -46,13 +54,17 @@ internal sealed class CampaignRequestState
         Activity = activity;
     }
 
-    /// <summary>Records the exact choice through <paramref name="save"/>, then marks it sent.</summary>
+    /// <summary>
+    /// Records the exact choice through <paramref name="save"/>, then marks it sent. A choice
+    /// that cannot be recorded is never sent and never retained for recovery.
+    /// </summary>
     internal void Record(EngineRequest request, Action<CampaignConnection> save)
     {
         ArgumentNullException.ThrowIfNull(save);
         Advance(CampaignActivity.RecordingChoice);
-        Connection = Connection! with { Pending = request };
-        save(Connection);
+        var recorded = Connection! with { Pending = request };
+        save(recorded);
+        Connection = recorded;
         Advance(CampaignActivity.Sending);
     }
 

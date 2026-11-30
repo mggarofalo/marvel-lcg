@@ -122,7 +122,10 @@ internal static class CampaignWording
     internal static string RequestFailure(CampaignActivity activity) => activity switch
     {
         CampaignActivity.Connecting => "The campaign service could not be reached. Saved campaigns are preserved.",
-        CampaignActivity.RecordingChoice or CampaignActivity.Sending or CampaignActivity.SavingResult =>
+        CampaignActivity.RecordingChoice =>
+            "The campaign choice could not be saved locally, so it was not sent. Your campaign is unchanged; choose again to retry.",
+        CampaignActivity.Sending => "The campaign service did not confirm this choice. Recover this exact choice before continuing.",
+        CampaignActivity.SavingResult =>
             "The campaign result could not be saved locally. Recover this exact choice before continuing.",
         CampaignActivity.OpeningTable => "The campaign table could not be opened. Its saved attempt is preserved.",
         _ => throw new ArgumentOutOfRangeException(nameof(activity)),

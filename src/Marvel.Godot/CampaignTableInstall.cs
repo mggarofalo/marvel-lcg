@@ -4,7 +4,8 @@ using Marvel.Protocol;
 namespace Marvel.Godot;
 
 /// <summary>
-/// Reads a campaign attempt's table and installs it through the ordinary validated lifecycle.
+/// Reads a campaign attempt's table and installs it through the ordinary validated lifecycle,
+/// replacing the current table only once the read succeeds.
 /// Takes ownership of the connection: an installed table keeps it, every other ending disposes
 /// it. When the table can be opened is a client product choice; the tabletop rules do not
 /// define it.
@@ -19,7 +20,6 @@ internal static class CampaignTableInstall
         ArgumentNullException.ThrowIfNull(lifecycle);
         ArgumentNullException.ThrowIfNull(client);
         ArgumentNullException.ThrowIfNull(alive);
-        long ticket = lifecycle.BeginEntry();
         ClientSynchronizationResult synchronized;
         try { synchronized = await client.SynchronizeAsync(game); }
         catch { client.Dispose(); throw; }
@@ -27,13 +27,14 @@ internal static class CampaignTableInstall
         if (synchronized.Response is not { } response || synchronized.Error is not null)
         {
             client.Dispose();
-            lifecycle.FinishEntry(ticket);
             return (null, synchronized.Error?.Message ?? "The campaign table could not be loaded.");
         }
-        if (!lifecycle.Enter(ticket, client, new ClientEntryResult(game, response, [], null)))
+        // The current table stays installed until the replacement is validated; nothing
+        // awaits between superseding it and installing the campaign attempt.
+        if (!lifecycle.Enter(lifecycle.BeginEntry(), client, new ClientEntryResult(game, response, [], null)))
         {
             client.Dispose();
-            return (null, "The table changed while this game was loading.");
+            return (null, "The campaign table could not be installed.");
         }
         return (response, null);
     }
