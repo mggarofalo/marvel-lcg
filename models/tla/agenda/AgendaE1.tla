@@ -1,12 +1,12 @@
 ------------------------------ MODULE AgendaE1 ------------------------------
-\* E1 spike (MARVEL-928): a bounded abstraction of agenda stages, Then
-\* insertion and invocation suspension in Agenda.cs, AgendaAdvancement.cs,
-\* AgendaContinuationScheduling.cs and AbilityExecutions.cs (file:line refs are
-\* to 88c1c09e). It is not rule authority; rule ids name the clauses the C#
-\* cites. A C# InvalidOperationException is a disabled action, so a TLC
-\* deadlock means the engine would throw. One engine entry (Work or Answer on
-\* the head) is split into sub-steps under `pc`; only that entry's sub-steps
-\* are enabled until it returns to "idle", so the split adds no interleaving.
+\* A bounded abstraction of agenda stages, Then insertion and invocation
+\* suspension in Agenda.cs, AgendaAdvancement.cs, AgendaContinuationScheduling.cs
+\* and AbilityExecutions.cs (file:line refs as of 2ccf31a6; models/tla/README.md
+\* maps each property to its guard). It is not rule authority; rule ids name
+\* the clauses the C# cites. A C# InvalidOperationException is a disabled
+\* action, so a TLC deadlock means the engine would throw. One engine entry
+\* (Work or Answer on the head) is split into sub-steps under `pc`; only its
+\* sub-steps are enabled until it returns to "idle", so the split adds none.
 EXTENDS Naturals, Sequences, FiniteSets
 
 CONSTANTS MaxLive,      \* frames on the agenda at once

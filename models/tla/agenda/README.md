@@ -1,37 +1,20 @@
 # AgendaE1: agenda stages, Then insertion and invocation suspension
 
-This is the E1 spike model for MARVEL-928, part of epic MARVEL-927. It sits in
-`models/tla/agenda/` for now. MARVEL-929 owns the final `models/tla/` layout,
-the pinned toolchain and the check script, and will move this model into them.
-Nothing runs it in CI, and no build or test depends on Java.
+A bounded abstraction of `Agenda.cs`, `AgendaAdvancement.cs`,
+`AgendaContinuationScheduling.cs` and `AbilityExecutions.cs`. It is not rule
+authority. A rule id in it names the clause the C# already cites. Its
+properties, the C# guarding each and the expected results are in
+[the models README](../README.md); run it with
+`pwsh tools/tla-check.ps1 -Model AgendaE1`.
 
-The model is a bounded abstraction of `Agenda.cs`, `AgendaAdvancement.cs`,
-`AgendaContinuationScheduling.cs` and `AbilityExecutions.cs` at 88c1c09e. It is
-not rule authority. A rule id in it names the clause the C# already cites.
-
-## Running it
-
-Run it by hand from this directory, with one worker:
-
-```sh
-java -cp tla2tools.jar tlc2.TLC -workers 1 -config AgendaE1.cfg AgendaE1.tla
-```
-
-| Config | Expect |
+| Config | Seeded fault |
 |---|---|
-| `AgendaE1.cfg` | No error. 24,416 distinct states, depth 35. |
-| `AgendaE1_faultA.cfg` | `NoAdvanceWhileOwnedWorkWaits` is violated (7 states). |
-| `AgendaE1_faultB.cfg` | `StageOrder` is violated (9 states). |
+| `AgendaE1.cfg` | none |
+| `AgendaE1_faultA.cfg` | (a) `RequireAdvance` is skipped |
+| `AgendaE1_faultB.cfg` | (b) `Applied` advances by occurrence, not by frame |
 
-Do not pass `-deadlock`: that flag turns deadlock checking **off**. The model
-relies on deadlock checking, because a state where the agenda is not empty and
-no action is enabled is a state where the engine would throw.
-
-The spike used Temurin JRE 21.0.13.1+2 and the `tla2tools.jar` asset of the
-GitHub release `v1.8.0`, which reported itself as TLC2 2026.12.01.164731
-(rev faafd17). That release asset is rebuilt in place, so pin the jar by
-SHA-256, not by tag:
-`607ef32cc10405104aecbec6c985e867115baa2f2825b55be52a133a423c1ef1`.
+The model relies on deadlock checking: a state where the agenda is not empty
+and no action is enabled is a state where the engine would throw.
 
 ## Bounds
 
