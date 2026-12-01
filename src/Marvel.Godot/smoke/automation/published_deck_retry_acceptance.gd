@@ -3,12 +3,18 @@ extends "res://smoke/local_game_smoke.gd"
 # The published-deck browser's first search also loads its search options. With
 # MarvelCDB unreachable that search fails; pressing Search must try again rather
 # than wait for options that are no longer loading. The native manifest sets HTTPS_PROXY to
-# http://127.0.0.1:<port>: this script listens there and refuses every tunnel, so
-# each search attempt is observed as one proxy connection and then fails.
+# http://127.0.0.1:<port>: this script listens there and answers every tunnel request
+# with 502 Bad Gateway, so each search attempt is observed as one proxy connection and
+# then fails. The proxy must answer rather than drop the connection: .NET resends a
+# request whose connection closes before any response, so a dropped tunnel is seen
+# as a timing-dependent number of connections (up to 16 per search on Linux).
 const Driver = preload("res://smoke/automation/ui_driver.gd")
+const REFUSAL := "HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
 var ui: RefCounted
 var proxy := TCPServer.new()
 var attempts := 0
+# Each accepted connection whose tunnel request has not been read in full, with the bytes so far.
+var tunnels := {}
 
 func _run() -> void:
     var port := int(OS.get_environment("HTTPS_PROXY").get_slice(":", 2))
@@ -49,11 +55,26 @@ func _retry() -> bool:
             "the retried search reports its failure", 30000): return false
     return await _capture_checkpoint("published-search-retried")
 
-# Accepts and closes every pending proxy connection, returning the count so far.
+# Accepts every pending proxy connection and refuses each tunnel request once it has
+# been read in full, returning the count of connections so far.
 func _refuse() -> int:
     while proxy.is_connection_available():
-        proxy.take_connection().disconnect_from_host()
+        tunnels[proxy.take_connection()] = PackedByteArray()
         attempts += 1
+    for peer: StreamPeerTCP in tunnels.keys():
+        peer.poll()
+        if peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:
+            tunnels.erase(peer)
+            continue
+        var received: PackedByteArray = tunnels[peer]
+        var available := peer.get_available_bytes()
+        if available > 0:
+            received.append_array(peer.get_data(available)[1])
+            tunnels[peer] = received
+        if received.get_string_from_ascii().contains("\r\n\r\n"):
+            peer.put_data(REFUSAL.to_ascii_buffer())
+            peer.disconnect_from_host()
+            tunnels.erase(peer)
     return attempts
 
 func _failed() -> bool:
