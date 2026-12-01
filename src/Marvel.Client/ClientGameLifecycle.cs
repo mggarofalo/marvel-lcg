@@ -26,6 +26,9 @@ public sealed class ClientGameLifecycle
     public bool CanSynchronize => session is not null && !busy;
     /// <summary>Whether a new answer can begin on the current authoritative prompt.</summary>
     public bool CanResolve => CanSynchronize && Progress?.LocksDecisions == false;
+    /// <summary>Withdraws the held table's pending invitation to a seat; null when no table is held.</summary>
+    public Task<ClientWithdrawalResult>? WithdrawInvitationAsync(int seat)
+    { lock (gate) return session is null ? null : client!.WithdrawInvitationAsync(session, seat).AsTask(); }
     /// <summary>Whether setup discovery or entry is in progress.</summary>
     public bool EntryPending { get; private set; }
 

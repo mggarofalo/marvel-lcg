@@ -7,7 +7,7 @@ namespace Marvel.Server;
 /// <remarks>
 /// Campaign choice: once the campaign records an attempt's result, by leaving
 /// play or by moving to a later attempt, that attempt is sealed. Its table can
-/// still be read, joined and left, but no decision or history change reaches it,
+/// still be read, joined and left, and its invitations withdrawn, but no decision or history change reaches it,
 /// because none could change what the campaign already recorded.
 /// </remarks>
 internal static class CampaignGameHistory
@@ -27,7 +27,8 @@ internal static class CampaignGameHistory
     /// <summary>The refusal for a request a campaign attempt cannot accept, if any.</summary>
     internal static EngineResponse? Refusal(StoredCampaign campaign, EngineRequest request)
     {
-        if (request.Operation is EngineProtocol.Attach or EngineProtocol.Sync or EngineProtocol.Close) return null;
+        if (request.Operation is EngineProtocol.Attach or EngineProtocol.Sync or EngineProtocol.Close
+            or EngineProtocol.Withdraw) return null;
         var attempt = Attempt(campaign, request.GameId);
         if (Sealed(campaign, attempt))
             return request.Operation == EngineProtocol.Resolve

@@ -390,6 +390,10 @@ Session lifecycle commands have the same save-before-ack rule:
 - `close` carries the revision it was composed for, and a stale one changes
   nothing. A non-owner `close` durably revokes only that credential before
   acknowledging; it does not retire the game.
+- owner `withdraw` names a seat and durably removes that seat's pending
+  invitation before acknowledging; the table and every redeemed seat are
+  unchanged. Only the owner may withdraw, and a seat whose invitation was
+  already redeemed or withdrawn reports `invitation_not_pending`.
 - owner `close` atomically marks the ledger `retired`, revokes every associated
   credential and invitation, and removes the live session before acknowledging.
   Recovery completes either the old active bundle or the new retired bundle;
@@ -493,7 +497,7 @@ The host revision never moves backward and is not the cursor. Resolve, undo,
 redo and accepted reorder each advance it exactly once. Loading restores the
 saved revision; issuing new runtime capabilities does not alter gameplay state.
 Seat authority changes — an attach redeeming an invitation, a non-owner close
-revoking its credential — commit a new authority generation but leave the
+revoking its credential, an owner withdrawing an invitation — commit a new authority generation but leave the
 revision where it is. This is the engine's choice: the revision versions the
 journal that a decision or history edit is composed against, and a seat change
 leaves that journal unchanged, so advancing it would make every other seat's

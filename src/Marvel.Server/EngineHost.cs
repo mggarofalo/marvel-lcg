@@ -169,6 +169,7 @@ public sealed class EngineHost : IEngineEndpoint
             EngineProtocol.Redo => this.MoveHistory(request, execution, undo: false),
             EngineProtocol.Reorder => this.ReorderHistory(request, execution),
             EngineProtocol.Close => this.Close(request, execution),
+            EngineProtocol.Withdraw => this.Withdraw(request, execution),
             _ => Failed(
                 request, "invalid_request",
                 $"operation '{request.Operation}' is not supported"),

@@ -48,7 +48,7 @@ func _run() -> void:
 	invitation = ""
 	if not guest_opened:
 		return
-	if not _restricted_guest_surface_is_safe():
+	if not await _guest_joined_safely():
 		return
 	if not await _initial_hosted_checkpoint():
 		return
@@ -109,6 +109,30 @@ func _copy_invitation() -> String:
 		_fail("the host retained or displayed the copied invitation")
 		return ""
 	return invitation
+
+
+# Once the guest joins, its surface is restricted and the host's invitation is spent.
+func _guest_joined_safely() -> bool:
+	return _restricted_guest_surface_is_safe() and await _withdraw_redeemed_invitation()
+
+
+# The copied offer stays so the host can withdraw it; once the guest has joined,
+# withdrawing reports that the invitation was used and closes the offer.
+func _withdraw_redeemed_invitation() -> bool:
+	var withdraw := _button(host, "Withdraw invitation")
+	if withdraw == null:
+		_fail("the host cannot withdraw the copied invitation")
+		return false
+	if not await _pointer_activate(withdraw):
+		return false
+	if not await _wait_for(func() -> bool:
+		return _button(host, "Withdraw invitation") == null):
+		_fail("withdrawing a redeemed invitation left the offer open: %s" % _status(host).text)
+		return false
+	if not "ALREADY USED" in _status(host).text:
+		_fail("withdrawing a redeemed invitation did not explain it: %s" % _status(host).text)
+		return false
+	return true
 
 
 func _open_guest(packed: PackedScene, invitation: String) -> bool:

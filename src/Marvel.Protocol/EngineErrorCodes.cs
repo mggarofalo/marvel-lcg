@@ -26,6 +26,9 @@ public static class EngineErrorCodes
     /// <summary>The request's protocol version is not the one the service speaks.</summary>
     public const string UnsupportedVersion = "unsupported_version";
 
+    /// <summary>The table holds no pending invitation to the named seat: it was redeemed, withdrawn or never issued.</summary>
+    public const string InvitationNotPending = "invitation_not_pending";
+
     /// <summary>A change may have committed; the table answers nothing until its save is restored.</summary>
     public const string SessionRecoveryRequired = "session_recovery_required";
 }

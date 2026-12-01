@@ -294,7 +294,9 @@ A client claim is validated input, never authority or a hide-cards setting. The
 server policy decides the scope and binds it to the session capability.
 
 Restricted multiplayer uses one-time seat invitations. Attaching consumes an
-invitation and returns a new capability bound to that seat. Another seat cannot
+invitation and returns a new capability bound to that seat. Until then the
+table's owner may withdraw the invitation by naming its seat, so a leaked
+invitation stops working without closing the table. Another seat cannot
 answer the pending prompt, even if it can guess the game label or request body.
 
 Face-up cards in public areas remain public. Under restricted policy, cards in
@@ -373,7 +375,7 @@ Protocol 43 adds a conditional resource bonus with its generated types and quali
 The socket protocol uses source-generated JSON inside a 4-byte big-endian length
 frame. Frames are bounded. Unknown operations, unsupported protocol versions and
 unknown JSON members fail before they reach the engine. Both endpoints must use
-protocol 48. Setup and decisions replay under engine-replay-v37, with session
+protocol 49. Setup and decisions replay under engine-replay-v37, with session
 schema 7 retaining the exact ordered decks. Requests carry engine-authored
 commitments and explicit payment allocations; authorized responses include
 readable choices, active attack participants, attack completion events and
@@ -417,7 +419,8 @@ hint pre-fills a reversible draft; it does not weaken authoritative payment
 validation or choose among several beneficial outcomes.
 
 The protocol supports discovering setup choices, opening, attaching,
-synchronizing, resolving and closing a game. Setup discovery is a read-only,
+synchronizing, resolving and closing a game, and withdrawing a pending seat
+invitation. Setup discovery is a read-only,
 session-free query over the same transport as play. Its scenario records carry
 their authored keys and mode, and its modular-set list is classified by the
 same content rule that validates an open request. The client groups and renders
@@ -430,7 +433,11 @@ seeded RNG stream.
 The client keeps its game id and session capability together in memory. It
 removes capabilities and invitations from responses before those responses
 reach rendering code. A host may copy one returned invitation once; an attaching
-client masks and clears the invitation field before sending the request.
+client masks and clears the invitation field before sending the request. The
+host's offer remains after the copy so that the host can withdraw the
+invitation; it closes once the service reports the invitation withdrawn or
+no longer pending. A lost withdrawal response is not retried automatically:
+withdrawing again is safe and reports what the service holds.
 
 Once a complete gameplay mutation request has been sent, cancelling the response
 read cannot imply rollback. The client synchronizes the current state without

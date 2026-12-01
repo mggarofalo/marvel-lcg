@@ -619,7 +619,7 @@ or human enjoyment.
 The hosted multiplayer smoke starts a real restricted server, loads two
 independent `Main.tscn` instances at the supported 1920×1080 desktop viewport,
 and drives the visible Start, Copy
-invitation, Join, decision, synchronization and terminal controls. It requires
+invitation, Join, Withdraw invitation, decision, synchronization and terminal controls. It requires
 a working system clipboard, so Linux runs it under Xvfb rather than Godot's
 clipboard-free headless display:
 

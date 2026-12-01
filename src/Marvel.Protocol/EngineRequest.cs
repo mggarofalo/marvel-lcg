@@ -9,7 +9,7 @@ namespace Marvel.Protocol;
 /// <param name="Entry">The retained proof for idempotent open and attach operations.</param>
 /// <param name="Version">The protocol version.</param>
 /// <param name="RequestId">An opaque client correlation id.</param>
-/// <param name="Operation"><c>setup</c>, <c>open</c>, <c>attach</c>, <c>sync</c>, <c>resolve</c>, <c>undo</c>, <c>redo</c>, <c>reorder</c>, or <c>close</c>.</param>
+/// <param name="Operation"><c>setup</c>, <c>open</c>, <c>attach</c>, <c>sync</c>, <c>resolve</c>, <c>undo</c>, <c>redo</c>, <c>reorder</c>, <c>close</c>, or <c>withdraw</c>.</param>
 /// <param name="GameId">An opaque id chosen by the client for this game.</param>
 /// <param name="Capability">The server-issued session capability; absent only for <c>open</c>.</param>
 /// <param name="Game">Present only for <c>open</c>.</param>
@@ -50,6 +50,11 @@ public sealed record EngineRequest(
 
     /// <summary>An optional editable draft, accepted only by the read-only deck operation.</summary>
     public DeckQuery? Deck { get; init; }
+
+    /// <summary>The seat whose pending invitation a <c>withdraw</c> names.</summary>
+    /// <remarks>The protocol's choice: a withdrawal names the seat rather than the invitation,
+    /// so an owner who has already handed the one-time invitation on can still withdraw it.</remarks>
+    public int? Seat { get; init; }
 
     /// <summary>Reads the public catalog, or assesses the supplied draft.</summary>
     public static EngineRequest ReadDecks(string requestId, DeckQuery? draft = null) =>
@@ -136,4 +141,12 @@ public sealed record EngineRequest(
             EngineProtocol.Version, requestId, EngineProtocol.Close, gameId,
             Capability: capability,
             ExpectedRevision: expectedRevision);
+
+    /// <summary>Builds a request withdrawing the table's pending invitation to <paramref name="seat"/>.</summary>
+    public static EngineRequest WithdrawInvitation(
+        string requestId, string gameId, string capability, int seat) =>
+        new(EngineProtocol.Version, requestId, EngineProtocol.Withdraw, gameId, Capability: capability)
+        {
+            Seat = seat,
+        };
 }
