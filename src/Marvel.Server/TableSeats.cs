@@ -56,6 +56,11 @@ internal sealed class TableSeats
         .Where(pair => pair.Value.Standing == SeatStanding.Invited && pair.Value.Scope.IsExactly(seat))
         .Select(pair => pair.Key).SingleOrDefault();
 
+    /// <summary>The seats whose invitation is still pending, in seat order.</summary>
+    public IReadOnlyList<int> PendingSeats() => [.. Seats.Values
+        .Where(seat => seat.Standing == SeatStanding.Invited)
+        .Select(seat => seat.Scope.SoleSeat!.Value).Order()];
+
     /// <summary>The seats after the owner withdraws the pending <paramref name="invitation"/>.</summary>
     /// <remarks>A withdrawn invitation leaves no record, exactly as an owner's close withdraws every one.</remarks>
     public TableSeats Withdraw(string invitation) => Seats[invitation].Standing == SeatStanding.Invited

@@ -28,4 +28,8 @@ public sealed class HostInvitationOfferTests
     public void AnUnsettledWithdrawalKeepsTheOfferSoTheHostCanWithdrawAgain(
         ClientMutationDisposition disposition, string code) =>
         Assert.Null(HostInvitationOffer.Settled(new(disposition, new(code, "message"))));
+
+    [Fact]
+    public void AJoinedSeatIsNamedByItsPlayerNumber() =>
+        Assert.Equal(new StatusMessage("SEAT 2 JOINED  ·  INVITATION USED", StatusTone.Ordinary), HostInvitationOffer.Joined(1));
 }

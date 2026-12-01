@@ -40,6 +40,7 @@ public sealed class LocalGameClientWithdrawalTests : RestrictedMultiplayerJourne
         ClientEntryResult opened = await host.OpenSessionAsync("table", TwoSeats, token);
         Assert.True(opened.Succeeded, opened.Error?.Message);
         SeatInvitation invitation = Assert.Single(opened.Invitations);
+        ClientInvitationsResult before = await host.ReadPendingInvitationsAsync(opened.Session!, token);
 
         ClientWithdrawalResult withdrawn = await host.WithdrawInvitationAsync(opened.Session!, invitation.Seat, token);
         ClientWithdrawalResult again = await host.WithdrawInvitationAsync(opened.Session!, invitation.Seat, token);
@@ -52,6 +53,60 @@ public sealed class LocalGameClientWithdrawalTests : RestrictedMultiplayerJourne
         Assert.False(attached.Succeeded);
         Assert.Equal(ClientErrorCodes.InvitationUnavailable, attached.Error?.Code);
         Assert.True((await host.SynchronizeAsync(opened.Session!, token)).Succeeded);
+        Assert.Equal([invitation.Seat], before.Pending);
+        Assert.Equal([], (await host.ReadPendingInvitationsAsync(opened.Session!, token)).Pending);
+    }
+
+    [Fact(Timeout = 60_000)]
+    public async Task TheHostSeesAJoinedSeatLeaveThePendingListOverASocket()
+    {
+        CancellationToken token = TestContext.Current.CancellationToken;
+        await using RunningServer server = await RunningServer.StartAsync(Restricted(), port: 0);
+        LocalGameClient NewClient() => new(new SocketTransport(server.Endpoint.Address.ToString(), server.Endpoint.Port));
+        LocalGameClient host = NewClient();
+        ClientEntryResult opened = await host.OpenSessionAsync("table", TwoSeats, token);
+        SeatInvitation invitation = Assert.Single(opened.Invitations);
+
+        ClientEntryResult joined = await NewClient().AttachAsync("table", invitation.Invitation, token);
+        ClientInvitationsResult after = await host.ReadPendingInvitationsAsync(opened.Session!, token);
+        ClientInvitationsResult guest = await NewClient().ReadPendingInvitationsAsync(joined.Session!, token);
+
+        Assert.True(joined.Succeeded, joined.Error?.Message);
+        Assert.Equal([], after.Pending);
+        Assert.Null(guest.Pending);
+        Assert.Equal("not_table_owner", guest.Error?.Code);
+    }
+
+    [Theory]
+    [InlineData(new[] { 2, 1 })]
+    [InlineData(new[] { 1, 1 })]
+    [InlineData(new[] { -1 })]
+    public async Task AMalformedPendingListIsNotBelieved(int[] seats)
+    {
+        var client = new LocalGameClient(new AnsweringTransport(request =>
+            new EngineResponse(EngineProtocol.Version, request.RequestId, request.GameId, null, null, [])
+            {
+                PendingInvitations = seats,
+            }));
+
+        ClientInvitationsResult read = await client.ReadPendingInvitationsAsync(
+            new ClientSession("table", "capability"), TestContext.Current.CancellationToken);
+
+        Assert.Null(read.Pending);
+        Assert.Equal("invalid_response", read.Error?.Code);
+    }
+
+    [Fact]
+    public async Task AnAnswerWithoutAPendingListIsNotBelieved()
+    {
+        var client = new LocalGameClient(new AnsweringTransport(request =>
+            new EngineResponse(EngineProtocol.Version, request.RequestId, request.GameId, null, null, [])));
+
+        ClientInvitationsResult read = await client.ReadPendingInvitationsAsync(
+            new ClientSession("table", "capability"), TestContext.Current.CancellationToken);
+
+        Assert.Null(read.Pending);
+        Assert.Equal("invalid_response", read.Error?.Code);
     }
 
     [Fact]

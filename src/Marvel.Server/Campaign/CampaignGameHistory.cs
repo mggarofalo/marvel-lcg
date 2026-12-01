@@ -28,7 +28,7 @@ internal static class CampaignGameHistory
     internal static EngineResponse? Refusal(StoredCampaign campaign, EngineRequest request)
     {
         if (request.Operation is EngineProtocol.Attach or EngineProtocol.Sync or EngineProtocol.Close
-            or EngineProtocol.Withdraw) return null;
+            or EngineProtocol.Invitations or EngineProtocol.Withdraw) return null;
         var attempt = Attempt(campaign, request.GameId);
         if (Sealed(campaign, attempt))
             return request.Operation == EngineProtocol.Resolve

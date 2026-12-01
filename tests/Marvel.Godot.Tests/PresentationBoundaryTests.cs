@@ -29,7 +29,8 @@ public sealed class PresentationBoundaryTests
             "Marvel.Client.ClientSynchronizationResult",
             "Marvel.Client.ClientTableObservation",
             "Marvel.Desktop.CampaignConnectionStore",
-            // The host withdraws its pending invitation; the service decides whether one remains.
+            // The host reads and withdraws its pending invitations; the service decides which remain.
+            "Marvel.Client.ClientInvitationsResult",
             "Marvel.Client.ClientWithdrawalResult",
             "Marvel.Protocol.CampaignDeckAccess",
             "Marvel.Protocol.CampaignDescriptor",

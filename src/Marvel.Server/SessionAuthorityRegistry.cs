@@ -50,6 +50,14 @@ internal sealed class SessionAuthorityRegistry(ISessionCapabilityIssuer issuer)
         return access is not null;
     }
 
+    /// <summary><paramref name="response"/> with its table's pending invitations, when it answers the table's owner.</summary>
+    /// <remarks>An open answers with its new capability; every other table request presents its own.</remarks>
+    public EngineResponse WithPendingInvitations(EngineRequest request, EngineResponse response) =>
+        Granted(response.Capability ?? request.Capability, response.GameId) is
+            { Owner: true, Seat.Standing: SeatStanding.Attached } owner
+            ? response with { PendingInvitations = Seats(owner.Session).PendingSeats() }
+            : response;
+
     public bool TryInvitation(string capability, string gameId, out string verifier, out SessionAccess pending)
     {
         verifier = Verifier(capability);

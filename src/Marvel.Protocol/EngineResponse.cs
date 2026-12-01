@@ -49,4 +49,9 @@ public sealed record EngineResponse(
 
     /// <summary>Read-only deck data, absent from game responses.</summary>
     public DeckResponse? Decks { get; init; }
+
+    /// <summary>The seats whose one-time invitation is still pending, in seat order.</summary>
+    /// <remarks>The protocol's choice: present only on a table owner's accepted table response,
+    /// and never naming an invitation's secret, so an owner can tell which seats have joined.</remarks>
+    public IReadOnlyList<int>? PendingInvitations { get; init; }
 }

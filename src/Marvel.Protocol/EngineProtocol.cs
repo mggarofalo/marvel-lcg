@@ -53,6 +53,9 @@ public static class EngineProtocol
     /// <summary>Releases an open game.</summary>
     public const string Close = "close";
 
+    /// <summary>Reads which seats' invitations are still pending, at the table owner's request.</summary>
+    public const string Invitations = "invitations";
+
     /// <summary>Withdraws the table's pending invitation to one seat, at its owner's request.</summary>
     public const string Withdraw = "withdraw";
 }

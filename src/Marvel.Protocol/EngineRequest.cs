@@ -9,7 +9,7 @@ namespace Marvel.Protocol;
 /// <param name="Entry">The retained proof for idempotent open and attach operations.</param>
 /// <param name="Version">The protocol version.</param>
 /// <param name="RequestId">An opaque client correlation id.</param>
-/// <param name="Operation"><c>setup</c>, <c>open</c>, <c>attach</c>, <c>sync</c>, <c>resolve</c>, <c>undo</c>, <c>redo</c>, <c>reorder</c>, <c>close</c>, or <c>withdraw</c>.</param>
+/// <param name="Operation"><c>setup</c>, <c>open</c>, <c>attach</c>, <c>sync</c>, <c>resolve</c>, <c>undo</c>, <c>redo</c>, <c>reorder</c>, <c>close</c>, <c>invitations</c>, or <c>withdraw</c>.</param>
 /// <param name="GameId">An opaque id chosen by the client for this game.</param>
 /// <param name="Capability">The server-issued session capability; absent only for <c>open</c>.</param>
 /// <param name="Game">Present only for <c>open</c>.</param>
@@ -141,6 +141,10 @@ public sealed record EngineRequest(
             EngineProtocol.Version, requestId, EngineProtocol.Close, gameId,
             Capability: capability,
             ExpectedRevision: expectedRevision);
+
+    /// <summary>Builds a read of which seats' invitations are still pending.</summary>
+    public static EngineRequest ReadInvitations(string requestId, string gameId, string capability) =>
+        new(EngineProtocol.Version, requestId, EngineProtocol.Invitations, gameId, Capability: capability);
 
     /// <summary>Builds a request withdrawing the table's pending invitation to <paramref name="seat"/>.</summary>
     public static EngineRequest WithdrawInvitation(

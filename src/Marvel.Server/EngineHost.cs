@@ -151,7 +151,8 @@ public sealed class EngineHost : IEngineEndpoint
             return this.Uncertain(request, addressed);
         }
 
-        return addressed is { RequiresRecovery: true } ? EngineHostRecovery.Frozen(request) : response;
+        return addressed is { RequiresRecovery: true } ? EngineHostRecovery.Frozen(request)
+            : response.Error is null ? authority.WithPendingInvitations(request, response) : response;
     }
 
     private EngineResponse Dispatch(EngineRequest request, RequestExecution execution)
@@ -169,6 +170,7 @@ public sealed class EngineHost : IEngineEndpoint
             EngineProtocol.Redo => this.MoveHistory(request, execution, undo: false),
             EngineProtocol.Reorder => this.ReorderHistory(request, execution),
             EngineProtocol.Close => this.Close(request, execution),
+            EngineProtocol.Invitations => this.ReadInvitations(request),
             EngineProtocol.Withdraw => this.Withdraw(request, execution),
             _ => Failed(
                 request, "invalid_request",

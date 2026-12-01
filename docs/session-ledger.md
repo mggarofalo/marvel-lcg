@@ -394,6 +394,10 @@ Session lifecycle commands have the same save-before-ack rule:
   invitation before acknowledging; the table and every redeemed seat are
   unchanged. Only the owner may withdraw, and a seat whose invitation was
   already redeemed or withdrawn reports `invitation_not_pending`.
+- every accepted table response to the owner lists `pending_invitations`, the
+  seats whose invitation is still pending; the owner-only `invitations`
+  operation reads that list alone. Neither changes the table or names an
+  invitation's secret, and no other seat receives the list.
 - owner `close` atomically marks the ledger `retired`, revokes every associated
   credential and invitation, and removes the live session before acknowledging.
   Recovery completes either the old active bundle or the new retired bundle;

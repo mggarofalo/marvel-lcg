@@ -111,26 +111,20 @@ func _copy_invitation() -> String:
 	return invitation
 
 
-# Once the guest joins, its surface is restricted and the host's invitation is spent.
+# Once the guest joins, its surface is restricted and the host is told its invitation is spent.
 func _guest_joined_safely() -> bool:
-	return _restricted_guest_surface_is_safe() and await _withdraw_redeemed_invitation()
+	return _restricted_guest_surface_is_safe() and await _offer_closes_when_guest_joins()
 
 
-# The copied offer stays so the host can withdraw it; once the guest has joined,
-# withdrawing reports that the invitation was used and closes the offer.
-func _withdraw_redeemed_invitation() -> bool:
-	var withdraw := _button(host, "Withdraw invitation")
-	if withdraw == null:
-		_fail("the host cannot withdraw the copied invitation")
-		return false
-	if not await _pointer_activate(withdraw):
-		return false
+# The copied offer stays so the host can withdraw it. Once the guest has joined,
+# the offer closes by itself and says so, without the host pressing anything.
+func _offer_closes_when_guest_joins() -> bool:
 	if not await _wait_for(func() -> bool:
 		return _button(host, "Withdraw invitation") == null):
-		_fail("withdrawing a redeemed invitation left the offer open: %s" % _status(host).text)
+		_fail("the host's invitation offer stayed open after the guest joined")
 		return false
-	if not "ALREADY USED" in _status(host).text:
-		_fail("withdrawing a redeemed invitation did not explain it: %s" % _status(host).text)
+	if not "JOINED" in _status(host).text:
+		_fail("the host was not told the guest joined: %s" % _status(host).text)
 		return false
 	return true
 
