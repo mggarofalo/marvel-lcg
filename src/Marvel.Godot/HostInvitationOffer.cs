@@ -14,6 +14,7 @@ internal sealed class HostInvitationOffer
     private readonly Button withdraw;
     private string? invitation;
     private int? seat;
+    private long offer;
 
     internal HostInvitationOffer(Main main)
     {
@@ -41,6 +42,7 @@ internal sealed class HostInvitationOffer
     /// <summary>Forgets the secret and the seat and hides the offer.</summary>
     internal void Clear()
     {
+        offer++;
         invitation = null;
         seat = null;
         main.invitationOffer.Visible = false;
@@ -61,12 +63,14 @@ internal sealed class HostInvitationOffer
     internal async void Withdraw()
     {
         if (seat is not { } pending || withdraw.Disabled) return;
+        long requested = offer;
         if (main.lifecycle.WithdrawInvitationAsync(pending) is not { } request) return;
         withdraw.Disabled = true;
         ClientWithdrawalResult result;
         try { result = await request; }
         catch (Exception) { result = new(ClientMutationDisposition.Uncertain, null); }
-        if (!GodotObject.IsInstanceValid(main) || seat != pending) return;
+        // A table opened or lost meanwhile owns the offer now; this answer is about the old one.
+        if (!GodotObject.IsInstanceValid(main) || offer != requested) return;
         withdraw.Disabled = false;
         if (Settled(result) is { } notice)
         {
