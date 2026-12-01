@@ -34,7 +34,11 @@ func _run() -> void:
 
 func _open_browser() -> bool:
     if not await ui.click_revealed(ui.button("Deck library")): return false
-    if not await ui.expect_visible(ui.button("Use deck")): return false
+    # Opening the library first reads the whole card catalog from the host, which has
+    # taken 1.5-3.6 s on a busy workstation; the 30 s bound is our choice for that load.
+    var use_deck: RefCounted = ui.button("Use deck")
+    if not await ui.expect(func() -> bool: return use_deck.all().size() == 1,
+            "exactly one visible " + use_deck.description, 30000): return false
     # The deck library and its popups are embedded windows; scope each locator to one.
     if not await ui.click(_in("Deck library", "Deck ▾")): return false
     if not await ui.click(_in("Deck actions", "Import…")): return false
