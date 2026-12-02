@@ -6,7 +6,7 @@ namespace Marvel.Godot.Tests;
 public sealed class DisplayedSeatStateTests
 {
     [Fact]
-    public void UserWorkspaceChoiceRemainsExpandedWhilePromptOwnershipStaysDistinct()
+    public void UserWorkspaceChoiceKeepsItsOwnHandWhilePromptOwnershipStaysDistinct()
     {
         var state = new DisplayedSeatState();
         DisplayedSeatSnapshot waiting = Snapshot("game-a", [0, 1], promptOwner: null,
@@ -19,6 +19,7 @@ public sealed class DisplayedSeatStateTests
 
         Assert.Equal(1, prompted.ExpandedSeat);
         Assert.Equal(0, prompted.PromptOwner);
+        Assert.False(prompted.ExpandsPromptOwner);
         Assert.Equal(1, released.ExpandedSeat);
     }
 
@@ -35,7 +36,9 @@ public sealed class DisplayedSeatStateTests
             promptOwner: 1, activePlayer: 0, viewedPrivateSeat: 1, publicFocusSeat: 0));
 
         Assert.Equal(0, returned.ExpandedSeat);
+        Assert.True(returned.ExpandsPromptOwner);
         Assert.Equal(1, secondOpeningHand.ExpandedSeat);
+        Assert.True(secondOpeningHand.ExpandsPromptOwner);
         Assert.Equal(1, secondOpeningHand.PromptOwner);
     }
 
