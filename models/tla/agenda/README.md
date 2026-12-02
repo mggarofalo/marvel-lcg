@@ -61,3 +61,117 @@ It also relies on two assumptions:
   list is a set of step kinds.
 - **A cancel removes an unowned, unstarted procedure child other than the
   running frame.** That matches the two call sites in `BasicPowerResolution.cs`.
+
+# AgendaE3: execution ownership and completion
+
+A bounded abstraction of the ownership design in
+[docs/timing.md](../../../docs/timing.md#execution-ownership-and-completion):
+`AbilityExecutions.cs`, `AbilityExecution.cs`, `AbilityOwnedWork.cs`,
+`AbilityWorkOrdering.cs`, `AgendaContinuationScheduling.cs`,
+`ResponseContinuationScheduling.cs`, `AgendaActivationScheduling.cs`,
+`AgendaAdvancement.cs`, `DefeatInterruption.cs` and `DefeatScheduling.cs`. It
+is a separate model, not an extension of AgendaE1: E1 checks stage order and
+`Then` insertion, and E3 takes those as given and checks the invocation tree,
+continuation permits and the two ordering passes. Run it with
+`pwsh tools/tla-check.ps1 -Model AgendaE3`.
+
+| Config | What it checks |
+|---|---|
+| `AgendaE3.cfg` | every invariant and `CancelNeverCompletesParent`, at the full bounds |
+| `AgendaE3_liveness.cfg` | `SuspendedResolves`, at three decisions |
+| `AgendaE3_faultC.cfg` | seeded fault (c): `ReadyToComplete` ignores unfinished children |
+| `AgendaE3_faultD.cfg` | seeded fault (d): `DeferActivation` is skipped |
+| `AgendaE3_faultE.cfg` | seeded fault (e): `EnterProcedure` skips the `CompletionPrerequisite` check |
+
+## Bounds
+
+At most 5 frames on the agenda at once (`MaxLive`), 8 frame ids ever
+allocated, 3 invocations, 2 enemy activations and scheduling depth 3. The
+clean run and the seeded faults allow 5 card-effect decisions; the liveness
+run allows 3.
+
+The issue asked for 4 frames. Four cannot hold the case `rr:activation.8` is
+about: the enclosing activation's root and completion sentinel, the nested
+activation's root and sentinel, and the continuation waiting for it are five
+frames. At four, a deferred activation is reachable only after its enclosing
+root has left the agenda, and seeded fault (d) is not caught. So the bound is
+five.
+
+The smaller liveness bound keeps the CI job, which runs every model twice
+(once directly, once inside `tla-check-tests.ps1`), inside its ten-minute
+limit. Liveness at five decisions alone runs for more than ten minutes. Five
+decisions are needed to reach a response at a character power's own window
+that suspends while the power's invocation waits behind it.
+
+## How the C# maps onto the model
+
+- **A throw is a disabled action**, as in E1. `RequireAdvance`, `Removed`'s
+  permit guard, `Resume`'s checks, `EnterProcedure`'s prerequisite check,
+  `CompletionIndex` and `ContinueBeforeOwner` are enabling conditions.
+  `ByDependencies` throwing on a cycle sets `cyc`, which
+  `NoDependencyCycle` rejects.
+- **One engine entry is one `pc` cycle**: `body`, then `position` each time an
+  invocation stops, then `settle` (`Applied`), then `sort` (the
+  `ProcedureScope.Dispose` reorder). The entry kinds are a window ability, an
+  applying body (as a procedure or an invocation), and a `Resume` at a
+  continuation or a character power step.
+- **A card effect is a nondeterministic choice**: `Then`, `Now`, a
+  continuation, a character power step (a non-plan step whose Apply resumes
+  its invocation, as `CharacterAttackOperation` does), `AfterResponseWindow`
+  with or without its consequential-damage prerequisite, scheduling an
+  activation, a cancel, or a would-defeat batch.
+- **Frame state is a set of functions from frame id; invocation state is a set
+  of functions from invocation id.** `WaitsNow`, `All`, `Segment`,
+  `WindowPrerequisites`, `ReadyToComplete` and `ByDependencies` are each one
+  recursive operator over those functions.
+- **Weak fairness is written without `ENABLED`.** Outside a deadlock, which TLC
+  reports separately, only a terminal state has no step that changes the
+  variables, so `[]<><<Next>>_vars \/ <>[]Terminal` is `WF_vars(Next)` here.
+  TLC evaluates `ENABLED` on this model slowly enough to miss the time limit.
+
+## What it leaves out
+
+- completion obligations (`AbilityCompletionObligation`);
+- the question path's `Advance(occurrence)`, which E1 covers;
+- `BeforeResponses`, `AfterRunningAbility` and `BeforeOwnerAfterContinuations`;
+- `EndActivationEarly` and the `queuedAfterActivation` chain beyond one
+  nested activation;
+- a would-defeat batch begun with an empty agenda (`DefeatScheduling` then
+  adds the defeat at the end);
+- `RejectUnstarted`, the abandonment of an invocation whose resolver threw.
+
+## What it assumes
+
+- **A cancel never targets a frame carrying an unconsumed permit.** `Removed`
+  throws if one does. The callers cancel enemy activations, attack and scheme
+  occurrences, replaced threat placements and consequential damage, none of
+  which carries a permit.
+- **A cancel never removes the frame a running would-defeat batch began
+  under.** `DefeatScheduling.Finalize` puts the defeat before that frame and
+  throws if it has gone. Nothing in scope cancels the head from inside a
+  would-defeat interrupt, but nothing prevents it either.
+- **An invocation suspends only after registering a continuation.**
+  `Suspend` checks only that the invocation owns some frame. With that check
+  alone, the model reaches a suspended invocation whose owned frames all
+  finish, which nothing can then resume: `SuspendedResolves` fails, and the
+  engine either throws at its host's `RequireAdvance` or, if the host was
+  cancelled, leaves the invocation suspended for good. Every current `Yield`
+  and `Suspend` caller registers a continuation first.
+- **Several plain continuations may be registered before one suspension**
+  (`EachPlayerEffects`), but a character power step, a response boundary or
+  an activation ends the segment.
+
+## What the run found
+
+No engine defect. Within the bounds every property holds and no state is
+stuck. Three things are worth knowing:
+
+- **`AbilityResponseBoundary.RequireFinished` never refuses anything here.**
+  Removing it from `Resume` leaves the reachable state space identical. The
+  continuation's permit already depends on the owner frame, so
+  `ByDependencies` keeps the continuation behind the owner's response window.
+  The check is defence in depth, not the guard that keeps the order.
+- **`Suspend` is weaker than the invariant it serves.** See the third
+  assumption above.
+- **`DefeatScheduling.Finalize` needs the frame the batch began under.** See
+  the second assumption above.
