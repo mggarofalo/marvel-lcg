@@ -70,6 +70,42 @@ public sealed class ContinuousIntegrationPolicyTests
     }
 
     [Fact]
+    public void ModelCheckingRunsOnceOnLinuxOnlyWhenItsPathsChange()
+    {
+        string workflow = Read(".github", "workflows", "ci.yml");
+        string scope = workflow.Split("  changes:\n", StringSplitOptions.None)[1]
+            .Split("  managed:\n", StringSplitOptions.None)[0];
+        string tla = workflow.Split("\n  tla:\n", StringSplitOptions.None)[1]
+            .Split("  platform:\n", StringSplitOptions.None)[0];
+        string required = workflow.Split("  platform:\n", StringSplitOptions.None)[1]
+            .Split("  desktop-package:\n", StringSplitOptions.None)[0];
+
+        Assert.Contains("tla: ${{ inputs.exhaustive || (github.event_name != 'push' && github.event_name != 'pull_request') || steps.filter.outputs.tla == 'true' }}",
+            scope, StringComparison.Ordinal);
+        foreach (string path in new[]
+        {
+            "models/tla/**", "src/Marvel.Rules/Play/Agenda*.cs", "src/Marvel.Rules/Play/AbilityExecutions.cs",
+            "src/Marvel.Session/**", "src/Marvel.Server/EngineHostHistory.cs",
+            "src/Marvel.Server/FileSessionStore.cs", "src/Marvel.Server/SessionTransaction.cs",
+        })
+        {
+            Assert.Contains($"- '{path}'", scope, StringComparison.Ordinal);
+        }
+
+        Assert.Contains("if: ${{ needs.changes.outputs.tla == 'true' }}", tla, StringComparison.Ordinal);
+        Assert.Contains("timeout-minutes: 10", tla, StringComparison.Ordinal);
+        Assert.Contains("os: ${{ fromJSON(inputs.exhaustive && '[\"ubuntu-latest\",\"windows-latest\"]' || '[\"ubuntu-latest\"]') }}",
+            tla, StringComparison.Ordinal);
+        Assert.Contains("key: tla2tools-${{ runner.os }}-${{ steps.lock.outputs.sha256 }}", tla, StringComparison.Ordinal);
+        Assert.Contains("run: ./tools/tla-check.ps1 -All", tla, StringComparison.Ordinal);
+        Assert.Contains("run: ./tools/tla-check-tests.ps1", tla, StringComparison.Ordinal);
+
+        // Not a required check until it has a record of passing.
+        Assert.Contains("needs: [changes, platform-gates, native-journeys]", required, StringComparison.Ordinal);
+        Assert.DoesNotContain("needs.tla", required, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void NativeSmokeDefaultsToTheExhaustiveProfile()
     {
         string bash = Read("tools", "godot-smoke.sh");

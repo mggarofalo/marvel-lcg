@@ -4,7 +4,8 @@ Runs the TLA+ models under models/tla/ with the pinned TLC and checks each
 configuration's recorded expectation.
 
 .DESCRIPTION
-Hand-run, never on a game or dataset path. See docs/model-checking.md.
+Run by hand and by the TLA+ models CI job, never on a game or dataset path.
+See docs/model-checking.md.
 
 The jar named by models/tla/toolchain.lock is downloaded once into -Cache and
 verified against its SHA-256 on every run, so later runs need no network. A
@@ -216,3 +217,6 @@ if ($failed) {
     Write-Host "$failed configuration(s) did not meet their expectation."
     exit 1
 }
+# TLC exits non-zero on every expected violation, and a caller that runs this
+# script with -Command (as GitHub Actions does) exits with $LASTEXITCODE.
+exit 0
