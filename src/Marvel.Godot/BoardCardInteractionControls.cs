@@ -34,10 +34,11 @@ internal sealed class BoardCardInteractionControls
 
     internal void BindContextual(
         Action<int> handler, Action decline, Action submit, Action cancel,
-        Action<int> selectCost, Func<string> commitmentLabel) =>
+        Action<int> selectCost, Func<string?, string> commitmentLabel) =>
         contextual.Bind(handler, decline, submit, cancel, selectCost, commitmentLabel);
 
-    internal void RegisterContextualHost(Container host) => contextual.Register(host);
+    internal void RegisterContextualHost(Container host, bool anotherSeatShown) =>
+        contextual.Register(host, anotherSeatShown);
     internal void AnchorDraft(Vector2 position, int offer) => contextual.AnchorDraft(position, offer);
     internal void SetContextualVisible(bool visible) => contextual.SetVisible(visible);
 

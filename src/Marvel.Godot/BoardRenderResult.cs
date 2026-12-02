@@ -90,10 +90,10 @@ public sealed class BoardRenderResult
     internal void TranslateRestingPose(Control control, Vector2 delta) => pointer.TranslateRestingPose(control, delta);
     internal void RegisterMulliganStage(Control control) => pointer.RegisterMulliganStage(control);
 
-    internal void RegisterContextualActions(Container host)
+    internal void RegisterContextualActions(Container host, bool anotherSeatShown = false)
     {
         contextualActions = host;
-        interactionControls.RegisterContextualHost(host);
+        interactionControls.RegisterContextualHost(host, anotherSeatShown);
     }
 
     internal void RegisterCompleteChoices(Button entry)
@@ -212,7 +212,7 @@ public sealed class BoardRenderResult
 
     internal void BindContextualInteraction(
         Action<int> activate, Action decline, Action submit, Action cancel,
-        Action<int> selectCost, Func<string> commitmentLabel) =>
+        Action<int> selectCost, Func<string?, string> commitmentLabel) =>
         interactionControls.BindContextual(activate, decline, submit, cancel, selectCost, commitmentLabel);
 
     internal bool IsDroppedOnLivePlayerLane(int seat, Vector2 position) =>

@@ -14,7 +14,9 @@ internal sealed class BoardContextualInteractionControls(Func<bool> isCurrent)
     private Action? submit;
     private Action? cancel;
     private Action<int>? selectCost;
-    private Func<string>? commitmentLabel;
+    private Func<string?, string>? commitmentLabel;
+    private bool anotherSeatShown;
+    private string? decidingSeat;
     private int generation;
     private Vector2? releaseAnchor;
     private int? releaseOffer;
@@ -28,11 +30,15 @@ internal sealed class BoardContextualInteractionControls(Func<bool> isCurrent)
             layer.Visible = visible;
     }
 
-    internal void Register(Container container) => host = container;
+    internal void Register(Container container, bool showsAnotherSeat)
+    {
+        host = container;
+        anotherSeatShown = showsAnotherSeat;
+    }
 
     internal void Bind(
         Action<int> action, Action pass, Action commit, Action clear,
-        Action<int> cost, Func<string> label)
+        Action<int> cost, Func<string?, string> label)
     {
         activate = action;
         decline = pass;
@@ -57,6 +63,7 @@ internal sealed class BoardContextualInteractionControls(Func<bool> isCurrent)
         IReadOnlySet<int> installedActions)
     {
         if (!InteractionControl.IsUsable(host)) return;
+        decidingSeat = DecidingSeatWording.Elsewhere(prompt, anotherSeatShown);
         if (composer.Selected is null)
         {
             releaseAnchor = null;
@@ -119,7 +126,8 @@ internal sealed class BoardContextualInteractionControls(Func<bool> isCurrent)
 
     private void AddDecline(PromptPresentation prompt)
     {
-        Button button = Add("ContextualDecline", prompt.DeclineLabel, () => decline?.Invoke(), prompt.DeclineLabel);
+        string label = DecidingSeatWording.Qualify(prompt.DeclineLabel, decidingSeat);
+        Button button = Add("ContextualDecline", label, () => decline?.Invoke(), label);
         button.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
         button.CustomMinimumSize = new Vector2(160, 44);
     }
@@ -152,8 +160,8 @@ internal sealed class BoardContextualInteractionControls(Func<bool> isCurrent)
         PromptPresentation prompt, PublicDecisionKind kind)
     {
         int id = offer.Id;
-        string label = kind == PublicDecisionKind.Choice
-            ? offer.DisplayLabel ?? DecisionCopy.Choice(offer) : DecisionCopy.Choice(offer);
+        string label = DecidingSeatWording.Qualify(kind == PublicDecisionKind.Choice
+            ? offer.DisplayLabel ?? DecisionCopy.Choice(offer) : DecisionCopy.Choice(offer), decidingSeat);
         string? description = kind is not (PublicDecisionKind.Choice or PublicDecisionKind.PlayerAction)
             && ContextualOfferDescription.SingleResponse(prompt, kind) is null ? offer.Description : null;
         Container row = ActionRow(choices, description);
@@ -213,7 +221,8 @@ internal sealed class BoardContextualInteractionControls(Func<bool> isCurrent)
 
     private string CommitmentLabel(DecisionComposer composer, DecisionProgressPresentation progress) =>
         DecisionCopy.WithPaymentConsequence(
-            commitmentLabel?.Invoke() ?? composer.Selected!.Label, progress.Payment);
+            commitmentLabel?.Invoke(decidingSeat)
+            ?? DecidingSeatWording.Qualify(composer.Selected!.Label, decidingSeat), progress.Payment);
 
     internal static bool CanClearDraft(DecisionComposer composer) =>
         !(MulliganPrompt.IsOpening(composer.Prompt) || InitialTableDraft.IsRequiredEndPhase(composer.Prompt))

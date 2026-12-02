@@ -35,7 +35,7 @@ internal static class BoardInteractionBinder
             () => Submit(panel, composer, panel.GetRenderGeneration()),
             () => CancelDraft(panel, composer),
             index => SelectCost(panel, composer, index),
-            () => DecisionPanelCopy.SubmitAction(composer, panel.world!));
+            seat => DecisionPanelCopy.SubmitAction(composer, panel.world!, seat));
     }
 
     private static bool CanUseTable(DecisionPanel panel) =>
