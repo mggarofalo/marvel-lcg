@@ -37,11 +37,7 @@ func _record_caption(now: int) -> void:
 
 
 func _run() -> void:
-	if not await _legal_enemy_attack_is_causal(): return
-	if not saw_attack_intro:
-		_fail("no source/target introduction before attack consequences")
-		return
-	if not await _basic_attack_stages(): return
+	if not await _attack_lifecycle_holds(): return
 	if motion_enabled and motion_frames == 0:
 		_fail("motion probe did not observe intermediate accepted activity frames")
 		return
