@@ -4,7 +4,7 @@ namespace Marvel.Godot;
 /// <remarks>
 /// The rulebook is silent on how a client labels a pile, so these spellings are our choice. They
 /// hold two promises: a count agrees with its noun ("1 card", "2 cards"), and every empty pile
-/// shows the same face, its kind over "Empty".
+/// says "Empty", never "0".
 /// </remarks>
 internal static class PileWording
 {
@@ -32,9 +32,17 @@ internal static class PileWording
     internal static string EmptyFace(string kind) => $"{kind}\n{Empty}";
 
     /// <summary>The face of a named pile, inline or stacked for a narrow upright pile.</summary>
-    /// <remarks>An empty pile takes the same two-line face as every other empty pile.</remarks>
-    internal static string NamedFace(string kind, int count, bool stacked) =>
-        count == 0 ? EmptyFace(kind) : stacked ? $"{count}\n{kind}" : $"{kind} · {count}";
+    /// <remarks>
+    /// An inline pile has one line, too narrow for its kind beside "Empty", so an empty one shows
+    /// "Empty" alone; its accessible name and tooltip still name the pile.
+    /// </remarks>
+    internal static string NamedFace(string kind, int count, bool stacked) => (count, stacked) switch
+    {
+        (0, true) => EmptyFace(kind),
+        (0, false) => Empty,
+        (_, true) => $"{count}\n{kind}",
+        _ => $"{kind} · {count}",
+    };
 
     /// <summary>A pile's accessible name and tooltip: its title and how many cards it holds.</summary>
     internal static string Named(string title, int count) => $"{title} · {Cards(count)}";

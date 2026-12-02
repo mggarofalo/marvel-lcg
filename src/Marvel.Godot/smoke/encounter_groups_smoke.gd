@@ -57,11 +57,13 @@ func _check_pile_wording(piles: Array[Node]) -> String:
     for index in range(piles.size()):
         var pile: Button = piles[index]
         var wording: Array = ["Deck · 15", "15 cards"] if index % 2 == 0 \
-            else (["Discard · 1", "1 card"] if index == 1 else ["Discard\nEmpty", "empty"])
+            else (["Discard · 1", "1 card"] if index == 1 else ["Empty", "empty"])
         if pile.text != wording[0] or not pile.accessibility_name.ends_with(" · " + wording[1]) \
                 or pile.tooltip_text != pile.accessibility_name:
             return "pile %s reads %s / %s, expected %s / … · %s" % [
                 pile.name, pile.text.c_escape(), pile.accessibility_name, wording[0], wording[1]]
+        if not is_equal_approx(pile.size.y, piles[0].size.y):
+            return "pile %s is %.0fpx tall, outgrowing its row of %.0fpx" % [pile.name, pile.size.y, piles[0].size.y]
     return ""
 
 func _printed(fixture: Dictionary) -> Dictionary:
