@@ -601,15 +601,15 @@ tools/godot-smoke.ps1 -GodotBin "C:\path\to\Godot_v4.7.1-stable_mono_win64_conso
 tools/godot-smoke.ps1 -GodotBin "C:\path\to\Godot_v4.7.1-stable_mono_win64_console.exe" -Representative
 ```
 
-The focused payment comparison probe uses the same real seeded Core setup and
-native pointer/keyboard helpers. It checks unpaid source inspection by exact
-card identity, focus restoration, removal of a selected source, history access,
-cancellation, recovery visibility and explicit play. Run after building:
+The focused payment probe, `source_preparation_smoke.gd`, uses the same real
+seeded Core setup and native pointer/keyboard helpers. Through one Web-Shooter
+play it checks unpaid source inspection by exact card identity, focus
+restoration, removal of a selected source, history access, cancellation,
+recovery visibility and explicit play. Its native cases run it at 100% and
+150% UI scale:
 
 ```bash
-MARVEL_UI_SCALE=150 MARVEL_SMOKE_VIEWPORT=1920x1080 \
-  "$GODOT_BIN" --headless --audio-driver Dummy --path src/Marvel.Godot \
-  --script res://smoke/payment_comparison_smoke.gd
+pwsh tools/native-cases.ps1 -GodotBin "$GODOT_BIN" -Case 'source-preparation-*'
 ```
 
 This is bounded interaction evidence. It does not establish the MARVEL-431

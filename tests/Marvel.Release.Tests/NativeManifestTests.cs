@@ -70,6 +70,41 @@ public sealed class NativeManifestTests
     }
 
     [Fact]
+    public void EverySmokeEntryPointIsReachedByARunner()
+    {
+        // A top-level smoke script that defines _run is an entry point; the
+        // smoke/automation/ probes are run one at a time through
+        // tools/godot-acceptance.ps1 instead. Native evidence cited from
+        // it is real only when a runner reaches it: a tools/ script names its path,
+        // or another Godot file loads it. Inheriting from it does not, because a
+        // subclass that defines its own _run replaces this one.
+        string godot = RepositoryPaths.Repository("src", "Marvel.Godot");
+        string[] runners = Directory.EnumerateFiles(RepositoryPaths.Repository("tools"), "*", SearchOption.AllDirectories)
+            .Select(File.ReadAllText).ToArray();
+        (string Path, string[] Lines)[] godotFiles = Directory.EnumerateFiles(godot, "*.*", SearchOption.AllDirectories)
+            .Where(path => path.EndsWith(".gd", StringComparison.Ordinal) || path.EndsWith(".tscn", StringComparison.Ordinal))
+            .Select(path => (path, File.ReadAllLines(path))).ToArray();
+        string smoke = Path.Combine(godot, "smoke");
+        string[] unreached = godotFiles
+            .Where(file => Path.GetDirectoryName(file.Path) == smoke && file.Path.EndsWith(".gd", StringComparison.Ordinal))
+            .Where(file => file.Lines.Any(line => line.StartsWith("func _run(", StringComparison.Ordinal)))
+            .Select(file => "res://" + Path.GetRelativePath(godot, file.Path).Replace('\\', '/'))
+            .Where(script => !runners.Any(text => text.Contains(script, StringComparison.Ordinal))
+                && !godotFiles.Any(file => file.Lines.Any(line => line.Contains(script, StringComparison.Ordinal)
+                    && !line.StartsWith("extends ", StringComparison.Ordinal))))
+            .Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(HandRunReviewProbes, unreached);
+    }
+
+    // Our choice: these review probes capture evidence for a person to look at
+    // and are run by hand; no runner schedules them.
+    private static readonly string[] HandRunReviewProbes =
+    [
+        "res://smoke/card_occlusion_smoke.gd",
+        "res://smoke/setup_footer_review.gd",
+    ];
+
+    [Fact]
     public async Task IndependentCaseSelectionDoesNotSilentlyDropAnUnknownSelector()
     {
         // The runner's selection boundary is executable without Godot or a build.
