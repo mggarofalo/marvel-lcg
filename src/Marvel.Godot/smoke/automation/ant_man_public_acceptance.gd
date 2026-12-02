@@ -61,7 +61,7 @@ func _close_seed_options() -> bool:
     return await ui.expect(func(): return false, "keyboard reaches connection and seed", 0)
 
 func _opening_hand() -> bool:
-    if not await ui.expect_visible(ui.button("Keep hand")): return false
+    if not await ui.expect_table_opened(ui.button("Keep hand")): return false
     if not await ui.expect(func(): return witness.Revision() == 0 and witness.HandCount() == 6,
         "Scott Lang starts with six cards and no accepted decision"): return false
     identity = witness.Anchor("Scott Lang")

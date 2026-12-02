@@ -35,7 +35,7 @@ func _entry() -> bool:
         if not await ui.press_key(KEY_TAB): return false
     if not await ui.click(ui.button("Start game")): return false
     witness.Bind(main)
-    if not await ui.expect(func(): return witness.CanResolve() and witness.DecisionKind() == "PlayerAction", "prepared seat 1 action prompt"): return false
+    if not await ui.expect(func(): return witness.CanResolve() and witness.DecisionKind() == "PlayerAction", "prepared seat 1 action prompt: table opened", Driver.COMMIT_DEADLINE_MS): return false
     if not await _capture("entry"): return false
     return true
 

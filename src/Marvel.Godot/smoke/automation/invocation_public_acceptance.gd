@@ -23,7 +23,7 @@ func _entry_public() -> bool:
     if not await _setup(): return false
     witness.Bind(main)
     invocation.Bind(main)
-    if not await ui.expect_visible(ui.button("Keep hand")): return false
+    if not await ui.expect_table_opened(ui.button("Keep hand")): return false
     if not await ui.click(ui.button("Keep hand")): return false
     if not await ui.expect(func(): return witness.Revision() == 1, "normal mulligan commits once: commitment accepted", Driver.COMMIT_DEADLINE_MS): return false
     if not await ui.expect(func(): return witness.Revision() == 1 and witness.DecisionKind() == "PlayerAction", "normal mulligan commits once"): return false

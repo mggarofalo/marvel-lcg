@@ -44,6 +44,14 @@ func expect_visible(locator: RefCounted) -> bool:
     return await expect(func() -> bool: return locator.all().size() == 1,
         "exactly one visible " + locator.description)
 
+# Starting a game is a commitment: the table's first prompt appears only once the host
+# has created the session and durably saved it. A hosted Windows runner has taken 5.4 s
+# for that save, so the first prompt waits under the commitment deadline rather than
+# the interface default.
+func expect_table_opened(prompt: RefCounted) -> bool:
+    return await expect(func() -> bool: return prompt.all().size() == 1,
+        "exactly one visible " + prompt.description + ": table opened", COMMIT_DEADLINE_MS)
+
 func expect_fully_visible_enabled(locator: RefCounted) -> bool:
     return await expect(func() -> bool:
         var matches: Array = locator.all()

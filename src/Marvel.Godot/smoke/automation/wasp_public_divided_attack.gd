@@ -66,12 +66,13 @@ func _close_seed_options() -> bool:
     return await ui.expect(func(): return false, "keyboard reaches connection and seed", 0)
 
 func _opening_hand() -> bool:
-    if not await ui.expect_visible(ui.button("Keep hand")): return false
+    if not await ui.expect_table_opened(ui.button("Keep hand")): return false
     if not await ui.expect(func(): return witness.Revision() == 0, "no accepted decision before the hand is kept"): return false
     identity = witness.Anchor("Nadia Van Dyne")
     if not await ui.expect(func(): return identity >= 0 and witness.Face(identity) == "13001b",
         "public setup displays Nadia Van Dyne"): return false
     if not await ui.click(ui.button("Keep hand")): return false
+    if not await ui.expect(func(): return witness.Revision() == 1, "keeping the hand commits once: commitment accepted", Driver.COMMIT_DEADLINE_MS): return false
     return await ui.expect(func(): return witness.Revision() == 1 and witness.DecisionKind() == "PlayerAction" and \
         witness.CanResolve() and not bool(main.get_meta("response_staged", false)),
         "keeping the hand commits once and the player-action table settles")
@@ -85,6 +86,7 @@ func _choose_giant() -> bool:
     if not await ui.expect_fully_visible_enabled(giant): return false
     if not await _capture_checkpoint("wasp-destinations"): return false
     if not await ui.click(giant): return false
+    if not await ui.expect(func(): return witness.Revision() == 2, "one form commitment changes Wasp: commitment accepted", Driver.COMMIT_DEADLINE_MS): return false
     if not await ui.expect(func(): return witness.Revision() == 2 and witness.Face(identity) == "13001c" and \
         witness.DecisionKind() == "PlayerAction" and witness.CanResolve(),
         "one form commitment changes the same identity to Giant Wasp"): return false
@@ -151,7 +153,7 @@ func _pass_window() -> bool:
     var pass_button = ui.button("Pass this opportunity", false)
     var revision := witness.Revision()
     if not await ui.click(pass_button): return false
-    return await ui.expect(func(): return witness.Revision() == revision + 1, "passing an optional window commits once")
+    return await ui.expect(func(): return witness.Revision() == revision + 1, "passing an optional window commits once", Driver.COMMIT_DEADLINE_MS)
 
 func _divide() -> bool:
     if not await _open_allocation(ultron): return false
@@ -188,7 +190,8 @@ func _allocate_and_commit(first: int, second: int, checkpoint: String) -> bool:
     commit = _submit()
     if not await ui.expect(func(): return commit != null and not commit.disabled and witness.Revision() == revision,
         "a complete allocation awaits explicit commitment"): return false
-    return await ui.click(Locator.control(commit))
+    if not await ui.click(Locator.control(commit)): return false
+    return await ui.expect(func(): return witness.Revision() == revision + 1, "one allocation commitment: commitment accepted", Driver.COMMIT_DEADLINE_MS)
 
 func _open_allocation(anchor: int) -> bool:
     if main.find_child("Target%dAdd" % anchor, true, false) != null: return true
