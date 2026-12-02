@@ -23,6 +23,8 @@ public static class EngineOperations
         new(EngineProtocol.Reorder, RequestFields.ExpectedRevision | RequestFields.Order, Authority,
             Replays: true, AnswersWithRevision: true),
         new(EngineProtocol.Close, RequestFields.ExpectedRevision, Authority),
+        new(EngineProtocol.Invitations, RequestFields.None, Authority),
+        new(EngineProtocol.Withdraw, RequestFields.Seat, Authority),
         new(EngineProtocol.Campaign, RequestFields.Campaign,
             Authority | RequestFields.Viewer | RequestFields.ExpectedRevision | RequestFields.Entry),
     ];

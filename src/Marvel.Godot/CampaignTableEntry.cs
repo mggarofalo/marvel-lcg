@@ -21,8 +21,7 @@ internal static class CampaignTableEntry
         main.currentProgress = null;
         main.transcript.Reset(null, main.setupChoices?.Runtime,
             InteractionTranscriptSetup.Unavailable("campaign_archive"));
-        main.transientInvitation = null;
-        main.invitationOffer.Visible = false;
+        main.hostInvitation.Clear();
         main.boardController.RenderGame(response, resetEvents: true, operation: EngineProtocol.Sync);
         main.setupPanel.Visible = false;
         main.board.Visible = true;

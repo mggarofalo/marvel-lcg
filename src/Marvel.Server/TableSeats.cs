@@ -50,6 +50,23 @@ internal sealed class TableSeats
         ? throw new InvalidOperationException("an owner leaves by retiring the table")
         : new(Seats.SetItem(capability, Seats[capability].Revoke()));
 
+    /// <summary>The verifier of the pending invitation to <paramref name="seat"/>, if the table holds one.</summary>
+    /// <remarks>Every invitation authorizes exactly the one seat it was issued for, so a seat has at most one.</remarks>
+    public string? PendingInvitation(int seat) => Seats
+        .Where(pair => pair.Value.Standing == SeatStanding.Invited && pair.Value.Scope.IsExactly(seat))
+        .Select(pair => pair.Key).SingleOrDefault();
+
+    /// <summary>The seats whose invitation is still pending, in seat order.</summary>
+    public IReadOnlyList<int> PendingSeats() => [.. Seats.Values
+        .Where(seat => seat.Standing == SeatStanding.Invited)
+        .Select(seat => seat.Scope.SoleSeat!.Value).Order()];
+
+    /// <summary>The seats after the owner withdraws the pending <paramref name="invitation"/>.</summary>
+    /// <remarks>A withdrawn invitation leaves no record, exactly as an owner's close withdraws every one.</remarks>
+    public TableSeats Withdraw(string invitation) => Seats[invitation].Standing == SeatStanding.Invited
+        ? new(Seats.Remove(invitation))
+        : throw new InvalidOperationException("only a pending invitation can be withdrawn");
+
     /// <summary>The seats of a table its owner closed: every capability revoked, every invitation withdrawn.</summary>
     public TableSeats Retire() => new(Seats
         .Where(pair => pair.Value.Standing != SeatStanding.Invited)

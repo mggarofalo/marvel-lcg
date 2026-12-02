@@ -111,7 +111,7 @@ public sealed partial class Main : Control
     internal int lastResultGeneration;
     internal bool lastResultExpanded;
     internal Label title = null!;
-    internal string? transientInvitation;
+    internal HostInvitationOffer hostInvitation = null!;
     internal bool joining;
     /// <summary>The latest complete visibility-safe response accepted as authoritative.</summary>
     public EngineResponse? CurrentGame => lifecycle.CurrentGame;
@@ -164,7 +164,7 @@ public sealed partial class Main : Control
         joinFlow.Pressed += () => ShowEntryMode(joinMode: true);
         start.Pressed += OnStartPressed;
         join.Pressed += OnJoinPressed;
-        invitationCopy.Pressed += CopyInvitation;
+        hostInvitation = new HostInvitationOffer(this);
         synchronize.Pressed += OnSynchronizePressed;
         reloadSetup.Pressed += () => _ = LoadSetupAsync();
         endpoint.Text = OS.GetEnvironment("MARVEL_ENGINE_ENDPOINT");
@@ -345,7 +345,6 @@ public sealed partial class Main : Control
     internal void RefreshEntryAvailability() => setupController.RefreshEntryAvailability();
     internal void OnStartPressed() => setupController.OnStartPressed();
     internal void OnJoinPressed() => setupController.OnJoinPressed();
-    internal void CopyInvitation() => setupController.CopyInvitation();
     internal void CopyInteractionReport() => setupController.CopyInteractionReport();
     internal void SaveInteractionReport() => setupController.SaveInteractionReport();
     internal void OnDecisionSubmitted(Decision decision) =>

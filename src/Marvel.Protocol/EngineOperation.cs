@@ -38,16 +38,18 @@ public sealed record EngineOperation(
         (RequestFields.Entry, request => request.Entry),
         (RequestFields.Deck, request => request.Deck),
         (RequestFields.Campaign, request => request.Campaign),
+        (RequestFields.Seat, request => request.Seat),
     ];
 
     private static RequestFields Present(EngineRequest request) => Fields
         .Where(item => item.Value(request) is not null)
         .Aggregate(RequestFields.None, (present, item) => present | item.Field);
 
-    // The protocol's choice: a revision or cursor counts table positions and is never
+    // The protocol's choice: a revision, cursor or seat counts table positions and is never
     // negative, and a reorder that names fewer than two units changes nothing.
     private static bool WellFormed(EngineRequest request, RequestFields required) =>
         (!required.HasFlag(RequestFields.ExpectedRevision) || request.ExpectedRevision >= 0)
         && (!required.HasFlag(RequestFields.Cursor) || request.Cursor >= 0)
+        && (!required.HasFlag(RequestFields.Seat) || request.Seat >= 0)
         && (!required.HasFlag(RequestFields.Order) || request.Order!.Count >= 2);
 }

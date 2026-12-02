@@ -12,6 +12,9 @@ internal static class SetupWording
     /// <summary>The seed field's explanation, shown on hover instead of beneath the field.</summary>
     internal const string SeedTooltip = "Leave the seed blank for a fresh deal. The chosen seed stays visible for replay.";
 
+    /// <summary>The host's cancel control's explanation, shown on hover.</summary>
+    internal const string WithdrawInvitationTooltip = "Cancel this invitation so nobody can join the table with it.";
+
     /// <summary>The invitation field's explanation, shown on hover instead of beneath the field.</summary>
     internal const string InvitationTooltip = "Paste the one-time seat invitation the host shared. It is cleared as soon as you join.";
 

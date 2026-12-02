@@ -16,9 +16,8 @@ internal sealed class MainSessionLossRecovery
     {
         main.boardController.ResetForSession();
         main.decisions.ClearDecision();
-        main.transientInvitation = null;
         main.invitation.Clear();
-        main.invitationOffer.Visible = false;
+        main.hostInvitation.Clear();
         main.boardRender = null;
         main.events.Reset([]);
         main.activeResolution.Visible = false;

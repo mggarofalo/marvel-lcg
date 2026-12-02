@@ -142,6 +142,7 @@ public sealed class OperationalLog
             or "diagnostics_unavailable"
             or EngineErrorCodes.SaveIncompatible
             or EngineErrorCodes.SessionNotFound or EngineErrorCodes.SessionRecoveryRequired
+            or EngineErrorCodes.InvitationNotPending or "not_table_owner"
             or "setup_unavailable" or "stale_close" or "stale_decision"
             or "stale_history" or "transport_cancelled" or "transport_failed"
             or EngineErrorCodes.UnsupportedVersion

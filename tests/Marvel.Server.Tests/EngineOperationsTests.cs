@@ -67,6 +67,8 @@ public sealed class EngineOperationsTests
         Assert.False(EngineOperations.Admits(EngineRequest.CloseGame("r", "g", "c", -1)));
         Assert.False(EngineOperations.Admits(EngineRequest.UndoGame("r", "g", "c", -1, 0)));
         Assert.False(EngineOperations.Admits(EngineRequest.ReorderGame("r", "g", "c", [0], 0)));
+        Assert.False(EngineOperations.Admits(EngineRequest.WithdrawInvitation("r", "g", "c", -1)));
+        Assert.True(EngineOperations.Admits(EngineRequest.WithdrawInvitation("r", "g", "c", 0)));
         Assert.False(EngineOperations.Admits(EngineRequest.SyncGame("r", "g", "c") with { Operation = "unknown" }));
     }
 
