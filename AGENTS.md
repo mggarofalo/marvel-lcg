@@ -19,6 +19,7 @@ tests/      the test suite, plus wall probes (projects that must fail to build)
 tools/      repo-level scripts, and the six that read a dataset in or out
 datasets/   the rules, the cards, and what a scenario is dealt from
 specs/      authority-derived executable Core Gherkin, plus inherited drafts
+models/     TLA+ models of engine ordering, checked by hand; never rule authority
 docs/       design documents and wire-format specifications
 ```
 
@@ -207,6 +208,7 @@ Seven, all run by hand and none on any path a game takes.
 | Plane issues, modules, labels, priority | [plane.md](docs/plane.md) |
 | why the engine is shaped as it is | [migration.md](docs/migration.md) |
 | an architecture boundary, enforcement exception or content extension | [architecture-invariants.md](docs/architecture-invariants.md) |
+| `Agenda*.cs`, `AbilityExecutions.cs`, `EngineHostHistory.cs`, `FileSessionStore.cs`, `ReplayCheckpoint.cs`, or `models/tla/` | [models/tla/README.md](models/tla/README.md) and [model-checking.md](docs/model-checking.md) |
 
 ## Commands
 
