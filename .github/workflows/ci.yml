@@ -39,6 +39,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       run: ${{ inputs.exhaustive || (github.event_name != 'push' && github.event_name != 'pull_request') || steps.filter.outputs.non_markdown != 'false' || steps.filter.outputs.any != 'true' }}
+      tla: ${{ inputs.exhaustive || (github.event_name != 'push' && github.event_name != 'pull_request') || steps.filter.outputs.tla == 'true' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -56,6 +57,19 @@ jobs:
               - '**'
             non_markdown:
               - '!**/*.[mM][dD]'
+            # The TLA+ models, the C# they abstract (see models/tla/README.md),
+            # and the check and workflow that run them.
+            tla:
+              - 'models/tla/**'
+              - 'src/Marvel.Rules/Play/Agenda*.cs'
+              - 'src/Marvel.Rules/Play/AbilityExecutions.cs'
+              - 'src/Marvel.Session/**'
+              - 'src/Marvel.Server/EngineHostHistory.cs'
+              - 'src/Marvel.Server/FileSessionStore.cs'
+              - 'src/Marvel.Server/SessionTransaction.cs'
+              - 'tools/tla-check.ps1'
+              - 'tools/tla-check-tests.ps1'
+              - '.github/workflows/ci.yml'
 
   managed:
     name: Managed correctness
@@ -471,6 +485,51 @@ jobs:
           path: ${{ runner.temp }}/native-evidence-${{ matrix.shard }}
           retention-days: 7
           if-no-files-found: ignore
+
+  tla:
+    name: TLA+ models (${{ matrix.os }})
+    needs: changes
+    if: ${{ needs.changes.outputs.tla == 'true' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # TLC is platform-neutral, so routine runs check once on Linux;
+        # certification repeats it on Windows.
+        os: ${{ fromJSON(inputs.exhaustive && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest"]') }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # tools/tla-check.ps1 verifies the vendor and major version against
+      # models/tla/toolchain.lock, so this must stay Temurin 21.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          java-package: jre
+
+      - name: Read the pinned jar hash
+        id: lock
+        shell: pwsh
+        run: |
+          $sha = ((Get-Content models/tla/toolchain.lock) -match '^tla2tools\.sha256' -split '=\s*')[1].Trim()
+          "sha256=$sha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      # The cache only saves the download; the check verifies the jar's hash
+      # on every run, restored or not.
+      - uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/tla-cache
+          key: tla2tools-${{ runner.os }}-${{ steps.lock.outputs.sha256 }}
+
+      - name: Every model meets its recorded expectation
+        shell: pwsh
+        run: ./tools/tla-check.ps1 -All -Cache "$env:RUNNER_TEMP/tla-cache"
+
+      - name: The check fails on every seeded mismatch
+        shell: pwsh
+        run: ./tools/tla-check-tests.ps1 -Cache "$env:RUNNER_TEMP/tla-cache"
 
   platform:
     name: Native integration (${{ matrix.os }})

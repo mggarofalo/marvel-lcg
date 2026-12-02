@@ -19,7 +19,7 @@ tests/      the test suite, plus wall probes (projects that must fail to build)
 tools/      repo-level scripts, and the six that read a dataset in or out
 datasets/   the rules, the cards, and what a scenario is dealt from
 specs/      authority-derived executable Core Gherkin, plus inherited drafts
-models/     TLA+ models of engine ordering, checked by hand; never rule authority
+models/     TLA+ models of engine ordering, checked by TLC in CI; never rule authority
 docs/       design documents and wire-format specifications
 ```
 

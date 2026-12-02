@@ -60,7 +60,25 @@ its hash, rerunning every model, and updating any count that moves.
 
 Java is a tool here, as Lizard is for the complexity gate. Nothing on a game,
 test or dataset path depends on it, and the .NET build does not need it. The
-check is run by hand; it is not part of any test lane or CI job.
+check is not part of any test lane.
+
+## In CI
+
+The `TLA+ models` job in `ci.yml` runs `tla-check.ps1 -All` and
+`tla-check-tests.ps1` when a pull request or push to `main` touches
+`models/tla/`, the C# the models abstract (the agenda, `AbilityExecutions.cs`,
+`src/Marvel.Session/`, and the server's history, session store and
+transaction), the two scripts, or the workflow itself. The `tla` filter of the
+`Select CI scope` job holds the list; a model that abstracts new C# adds its
+paths there. TLC is platform-neutral, so routine runs check once on Linux and
+exhaustive certification repeats the job on Windows.
+
+CI installs Temurin 21 and caches the jar under a key that names the lock's
+SHA-256, so a moved pin misses the cache and downloads afresh. A restored jar
+is still hash-checked on every run. The job has a ten-minute ceiling.
+
+It is not a required check. Our choice: it becomes one after it has passed on
+ten consecutive pull requests that trigger it.
 
 ## Running
 

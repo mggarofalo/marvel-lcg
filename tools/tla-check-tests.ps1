@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
 Proves tools/tla-check.ps1 fails when it should, and that a passing run leaves
-the repository untouched. Hand-run, with the same -Java and -Cache as the
+the repository untouched. Run by hand and in CI, with the same -Java and -Cache as the
 check itself; the jar must already be cached, and nothing here needs a network.
 #>
 param(
