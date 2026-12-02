@@ -59,7 +59,7 @@ internal sealed class MainBoardController : IDisposable
     {
         transition.Cancel();
         main.SkipEventPresentation();
-        main.hostInvitation.Reconcile(response.PendingInvitations);
+        main.hostInvitation.Reconcile(response.PendingInvitations, response.World);
         var options = new BoardResponsePresentation.Options(resetEvents, preserveEvents, operation, acceptedReceipt);
         if (transition.TryBegin(response, displayedResponse, options,
             () => ApplyResponse(response, options with { AlreadyPresented = true }))) return;

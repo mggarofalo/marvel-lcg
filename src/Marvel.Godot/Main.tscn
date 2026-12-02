@@ -513,7 +513,7 @@ text = "Copy invitation"
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_type_variation = &"TertiaryButton"
-text = "Withdraw invitation"
+text = "Cancel invitation"
 
 [node name="PromptHeader" type="VBoxContainer" parent="Margin/Shell/Content/Play/Prompt/Margin/Stack" unique_id=1000000083]
 layout_mode = 2

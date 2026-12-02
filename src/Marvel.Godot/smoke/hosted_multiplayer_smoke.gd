@@ -120,7 +120,7 @@ func _guest_joined_safely() -> bool:
 # the offer closes by itself and says so, without the host pressing anything.
 func _offer_closes_when_guest_joins() -> bool:
 	if not await _wait_for(func() -> bool:
-		return _button(host, "Withdraw invitation") == null):
+		return _button(host, "Cancel invitation") == null):
 		_fail("the host's invitation offer stayed open after the guest joined")
 		return false
 	if not "JOINED" in _status(host).text:

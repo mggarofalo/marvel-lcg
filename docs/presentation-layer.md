@@ -436,11 +436,14 @@ The client keeps its game id and session capability together in memory. It
 removes capabilities and invitations from responses before those responses
 reach rendering code. A host may copy one returned invitation once; an attaching
 client masks and clears the invitation field before sending the request. The
-host's offer remains after the copy so that the host can withdraw the
-invitation, for as long as the service lists it pending. The protocol pushes
+host's offer remains after the copy, with a Cancel invitation control that
+withdraws it, for as long as the service lists it pending. The protocol pushes
 nothing, so while the offer is open the client reads the pending seats every
 two seconds without replacing the table view; when a guest redeems the
-invitation the offer closes and the host is told the seat joined. A lost withdrawal response is not retried automatically:
+invitation the offer closes and the host is told who joined, by the seat's
+public name. The player-facing words describe the table — who joined, or that
+nobody can join with the invitation — not the protocol's pending, redeemed or
+withdrawn. A lost withdrawal response is not retried automatically:
 withdrawing again is safe and reports what the service holds.
 
 Once a complete gameplay mutation request has been sent, cancelling the response

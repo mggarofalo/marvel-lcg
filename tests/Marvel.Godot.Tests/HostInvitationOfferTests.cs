@@ -4,21 +4,20 @@ using Xunit;
 
 namespace Marvel.Godot.Tests;
 
-/// <summary>The host's invitation offer closes only when the service establishes the invitation is gone.</summary>
+/// <summary>The host's invitation offer closes only when the service establishes the invitation is gone,
+/// and says what happened at the table in the player's words.</summary>
 public sealed class HostInvitationOfferTests
 {
     [Fact]
-    public void AWithdrawnOrNoLongerPendingInvitationClosesTheOffer()
-    {
-        StatusMessage? withdrawn = HostInvitationOffer.Settled(new(ClientMutationDisposition.Accepted, null));
-        StatusMessage? used = HostInvitationOffer.Settled(new(ClientMutationDisposition.Rejected,
-            new(EngineErrorCodes.InvitationNotPending, "none pending")));
+    public void ACancelledInvitationTellsTheHostNobodyCanJoinWithIt() =>
+        Assert.Equal(new StatusMessage("INVITATION CANCELLED  ·  NOBODY CAN JOIN WITH IT", StatusTone.Ordinary),
+            HostInvitationOffer.Settled(new(ClientMutationDisposition.Accepted, null), "Spider-Man"));
 
-        Assert.Equal(StatusTone.Ordinary, withdrawn?.Tone);
-        Assert.Contains("WITHDRAWN", withdrawn?.Text, StringComparison.Ordinal);
-        Assert.Equal(StatusTone.Ordinary, used?.Tone);
-        Assert.Contains("ALREADY USED", used?.Text, StringComparison.Ordinal);
-    }
+    [Fact]
+    public void ACancelThatArrivesAfterTheGuestJoinedNamesWhoJoined() =>
+        Assert.Equal(new StatusMessage("TOO LATE TO CANCEL  ·  SPIDER-MAN ALREADY JOINED", StatusTone.Ordinary),
+            HostInvitationOffer.Settled(new(ClientMutationDisposition.Rejected,
+                new(EngineErrorCodes.InvitationNotPending, "none pending")), "Spider-Man"));
 
     [Theory]
     [InlineData(ClientMutationDisposition.Uncertain, ClientErrorCodes.TransportUnavailable)]
@@ -27,9 +26,18 @@ public sealed class HostInvitationOfferTests
     [InlineData(ClientMutationDisposition.Uncertain, EngineErrorCodes.InvitationNotPending)]
     public void AnUnsettledWithdrawalKeepsTheOfferSoTheHostCanWithdrawAgain(
         ClientMutationDisposition disposition, string code) =>
-        Assert.Null(HostInvitationOffer.Settled(new(disposition, new(code, "message"))));
+        Assert.Null(HostInvitationOffer.Settled(new(disposition, new(code, "message")), "Spider-Man"));
+
+    [Theory]
+    [InlineData(ClientMutationDisposition.NotSent, "INVITATION NOT CANCELLED  ·  THE GAME CAN'T BE REACHED, TRY AGAIN")]
+    [InlineData(ClientMutationDisposition.Rejected, "INVITATION NOT CANCELLED")]
+    [InlineData(ClientMutationDisposition.Uncertain, "NO ANSWER  ·  CANCEL AGAIN TO BE SURE")]
+    public void AnUnsettledCancelAlertsInThePlayersWordsNotTheServicesDiagnostic(
+        ClientMutationDisposition disposition, string expected) =>
+        Assert.Equal(new StatusMessage(expected, StatusTone.Danger),
+            HostInvitationOffer.Unsettled(new(disposition, new("not_table_owner", "only the table's owner can withdraw an invitation"))));
 
     [Fact]
-    public void AJoinedSeatIsNamedByItsPlayerNumber() =>
-        Assert.Equal(new StatusMessage("SEAT 2 JOINED  ·  INVITATION USED", StatusTone.Ordinary), HostInvitationOffer.Joined(1));
+    public void AJoinedSeatIsAnnouncedOnlyByWhoSatDown() =>
+        Assert.Equal(new StatusMessage("SPIDER-MAN JOINED", StatusTone.Ordinary), HostInvitationOffer.Joined("Spider-Man"));
 }

@@ -1,6 +1,7 @@
 using Godot;
 using Marvel.Client;
 using Marvel.Protocol;
+using Marvel.View;
 
 namespace Marvel.Godot;
 
@@ -11,7 +12,8 @@ namespace Marvel.Godot;
 /// client reads the pending seats every <see cref="WatchSeconds"/> seconds; that read leaves the
 /// table view alone. Our choice: a seat that leaves the pending list without this client's
 /// withdrawal is announced as joined, since only its invitation's redemption or the owner's own
-/// withdrawal removes it.</remarks>
+/// withdrawal removes it. The player-facing words say what happened at the table — who joined, or
+/// that nobody can join with the invitation — and never the protocol's pending or withdraw.</remarks>
 internal sealed class HostInvitationOffer
 {
     /// <summary>How often an open offer reads the pending seats; a product choice, not a rule.</summary>
@@ -22,6 +24,7 @@ internal sealed class HostInvitationOffer
     private readonly Button withdraw;
     private string? invitation;
     private int? seat;
+    private string? player;
     private long offer;
     private long withdrawals;
 
@@ -55,16 +58,21 @@ internal sealed class HostInvitationOffer
         offer++;
         invitation = null;
         seat = null;
+        player = null;
         main.invitationOffer.Visible = false;
     }
 
     /// <summary>Closes the offer once the service no longer lists its seat as pending.</summary>
-    /// <remarks>An unknown list, or one read while a withdrawal is in flight, changes nothing.</remarks>
-    internal void Reconcile(IReadOnlyList<int>? pending)
+    /// <remarks>An unknown list, or one read while a withdrawal is in flight, changes nothing. A rendered
+    /// table names the offered seat's player, so the notice can say who joined.</remarks>
+    internal void Reconcile(IReadOnlyList<int>? pending, WorldDescriptor? world = null)
     {
-        if (seat is not { } held || withdraw.Disabled || pending is null || pending.Contains(held)) return;
+        if (seat is not { } held) return;
+        if (world is not null) player = PendingSituationPresentation.SeatName(world, held);
+        if (withdraw.Disabled || pending is null || pending.Contains(held)) return;
+        string joined = Player(held);
         Clear();
-        main.statusLine.Notify(Joined(held));
+        main.statusLine.Notify(Joined(joined));
     }
 
     internal void Copy()
@@ -83,6 +91,7 @@ internal sealed class HostInvitationOffer
     {
         if (seat is not { } pending || withdraw.Disabled) return;
         long requested = offer;
+        string named = Player(pending);
         if (main.lifecycle.WithSession((client, session) => client.WithdrawInvitationAsync(session, pending))
             is not { } request) return;
         withdrawals++;
@@ -93,15 +102,13 @@ internal sealed class HostInvitationOffer
         // A table opened or lost meanwhile owns the offer now; this answer is about the old one.
         if (!GodotObject.IsInstanceValid(main) || offer != requested) return;
         withdraw.Disabled = false;
-        if (Settled(result) is { } notice)
+        if (Settled(result, named) is { } notice)
         {
             Clear();
             main.statusLine.Notify(notice);
             return;
         }
-        main.statusLine.Notify(StatusMessage.Alert(result.Error?.Message is { Length: > 0 } message
-            ? message.ToUpperInvariant()
-            : "WITHDRAWAL UNCONFIRMED  ·  WITHDRAW AGAIN"));
+        main.statusLine.Notify(Unsettled(result));
     }
 
     // Reads the pending seats while this offer is open. A read that overlaps a withdrawal is
@@ -124,13 +131,25 @@ internal sealed class HostInvitationOffer
 
     private bool Watching(long watched) => GodotObject.IsInstanceValid(main) && offer == watched;
 
-    /// <summary>The notice for a seat whose invitation was redeemed.</summary>
-    internal static StatusMessage Joined(int seat) =>
-        StatusMessage.Notice($"SEAT {seat + 1} JOINED  ·  INVITATION USED");
+    private string Player(int held) => player ?? $"Player {held + 1}";
 
-    /// <summary>The notice for a result that leaves no pending invitation; null when one may remain.</summary>
-    internal static StatusMessage? Settled(ClientWithdrawalResult result) =>
-        result.Withdrawn ? StatusMessage.Notice("INVITATION WITHDRAWN  ·  IT CAN NO LONGER JOIN")
-        : result.NoLongerPending ? StatusMessage.Notice("INVITATION ALREADY USED OR WITHDRAWN")
+    /// <summary>The notice that the offered seat's player sat down at the table.</summary>
+    internal static StatusMessage Joined(string player) =>
+        StatusMessage.Notice($"{player.ToUpperInvariant()} JOINED");
+
+    /// <summary>The notice for a cancel that leaves nobody able to join with the invitation; null when it still might.</summary>
+    /// <remarks>Our choice: an invitation that was already gone when the cancel arrived is reported as the
+    /// player having joined first, the same reading the open offer gives a seat that leaves the list.</remarks>
+    internal static StatusMessage? Settled(ClientWithdrawalResult result, string player) =>
+        result.Withdrawn ? StatusMessage.Notice("INVITATION CANCELLED  ·  NOBODY CAN JOIN WITH IT")
+        : result.NoLongerPending ? StatusMessage.Notice($"TOO LATE TO CANCEL  ·  {player.ToUpperInvariant()} ALREADY JOINED")
         : null;
+
+    /// <summary>The alert for a cancel that may not have happened, so the offer stays to try again.</summary>
+    internal static StatusMessage Unsettled(ClientWithdrawalResult result) => StatusMessage.Alert(result.Disposition switch
+    {
+        ClientMutationDisposition.NotSent => "INVITATION NOT CANCELLED  ·  THE GAME CAN'T BE REACHED, TRY AGAIN",
+        ClientMutationDisposition.Rejected => "INVITATION NOT CANCELLED",
+        _ => "NO ANSWER  ·  CANCEL AGAIN TO BE SURE",
+    });
 }
