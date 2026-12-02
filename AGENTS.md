@@ -208,7 +208,7 @@ Seven, all run by hand and none on any path a game takes.
 | Plane issues, modules, labels, priority | [plane.md](docs/plane.md) |
 | why the engine is shaped as it is | [migration.md](docs/migration.md) |
 | an architecture boundary, enforcement exception or content extension | [architecture-invariants.md](docs/architecture-invariants.md) |
-| `Agenda*.cs`, `AbilityExecution*.cs`, `AbilityOwnedWork.cs`, `AbilityWorkOrdering.cs`, `ResponseContinuationScheduling.cs`, `Defeat{Interruption,Scheduling}.cs`, `EngineHostHistory.cs`, `FileSessionStore.cs`, `ReplayCheckpoint.cs`, or `models/tla/` | [models/tla/README.md](models/tla/README.md) and [model-checking.md](docs/model-checking.md) |
+| `Agenda*.cs`, `AbilityExecution{,s}.cs`, `AbilityOwnedWork.cs`, `AbilityWorkOrdering.cs`, `ResponseContinuationScheduling.cs`, `Defeat{Interruption,Scheduling}.cs`, `EngineHostHistory.cs`, `FileSessionStore.cs`, `ReplayCheckpoint.cs`, or `models/tla/` | [models/tla/README.md](models/tla/README.md) and [model-checking.md](docs/model-checking.md) |
 
 ## Commands
 

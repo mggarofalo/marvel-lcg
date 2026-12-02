@@ -62,7 +62,8 @@ jobs:
             tla:
               - 'models/tla/**'
               - 'src/Marvel.Rules/Play/Agenda*.cs'
-              - 'src/Marvel.Rules/Play/AbilityExecution*.cs'
+              - 'src/Marvel.Rules/Play/AbilityExecutions.cs'
+              - 'src/Marvel.Rules/Play/AbilityExecution.cs'
               - 'src/Marvel.Rules/Play/AbilityOwnedWork.cs'
               - 'src/Marvel.Rules/Play/AbilityWorkOrdering.cs'
               - 'src/Marvel.Rules/Play/AbilityResponseBoundary.cs'
