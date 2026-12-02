@@ -144,7 +144,14 @@ internal sealed class MainLayoutController
             CardPaymentWorkspaceLayout.Fit(main, payment);
         ResetPlayContainers();
         SetupEntryPresentation.Configure(main);
-        Callable.From(main.eventController.FitTimeline).CallDeferred();
+        Callable.From(FitLiveTimeline).CallDeferred();
+    }
+
+    // A layout can land in the frame Main leaves the tree; the deferred fit then finds
+    // the board freed, so it fits only a live table.
+    private void FitLiveTimeline()
+    {
+        if (GodotObject.IsInstanceValid(main) && main.IsInsideTree()) main.eventController.FitTimeline();
     }
 
     private void ConfigureDecisionDock(

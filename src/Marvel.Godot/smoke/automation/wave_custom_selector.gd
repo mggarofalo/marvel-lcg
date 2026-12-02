@@ -13,7 +13,7 @@ func _run() -> void:
     if not await _select_custom_setup(): return
     if not await ui.expect(func(): return _revision() == -1, "selectors do not open a game"): return
     if not await ui.click(ui.button("Start game")): return
-    if not await ui.expect_visible(ui.button("Keep hand")): return
+    if not await ui.expect_table_opened(ui.button("Keep hand")): return
     if not await _assert_opening_table(): return
     if not await _release_table_resources(): return
     print("UI_ACCEPTANCE_OK wave_custom_selector BABA revision=0")
