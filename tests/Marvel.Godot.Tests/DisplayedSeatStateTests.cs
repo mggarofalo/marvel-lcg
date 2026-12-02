@@ -23,6 +23,23 @@ public sealed class DisplayedSeatStateTests
     }
 
     [Fact]
+    public void ReturningToThePromptOwnersSeatFollowsTheNextSeatBoundPrompt()
+    {
+        var state = new DisplayedSeatState();
+        DisplayedSeatSnapshot firstOpeningHand = Snapshot("game-a", [0, 1], promptOwner: 0,
+            activePlayer: 0, viewedPrivateSeat: 0, publicFocusSeat: 0);
+        state.Select(1, firstOpeningHand);
+
+        DisplayedSeatSelection returned = state.Select(0, firstOpeningHand);
+        DisplayedSeatSelection secondOpeningHand = state.Update(Snapshot("game-a", [0, 1],
+            promptOwner: 1, activePlayer: 0, viewedPrivateSeat: 1, publicFocusSeat: 0));
+
+        Assert.Equal(0, returned.ExpandedSeat);
+        Assert.Equal(1, secondOpeningHand.ExpandedSeat);
+        Assert.Equal(1, secondOpeningHand.PromptOwner);
+    }
+
+    [Fact]
     public void SeatBoundPromptChoosesItsOwnerBeforeTheUserSelectsAWorkspace()
     {
         var state = new DisplayedSeatState();
