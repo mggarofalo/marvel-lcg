@@ -40,7 +40,15 @@ function New-Tree([string]$file, [scriptblock]$edit) {
 }
 
 $before = git -C $repo status --porcelain --untracked-files=all
-$clean = Invoke-Check @('-All')
+# The clean run goes through -Command, as GitHub Actions runs a pwsh step, so a
+# stray $LASTEXITCODE from an expected TLC violation would fail it.
+function Quote([string]$value) { "'" + ($value -replace "'", "''") + "'" }
+$command = ". $(Quote $check) -All"
+if ($Java) { $command += " -Java $(Quote $Java)" }
+if ($Cache) { $command += " -Cache $(Quote $Cache)" }
+$clean = & $pwsh -NoProfile -Command "$command; if (Test-Path -LiteralPath variable:\LASTEXITCODE) { exit `$LASTEXITCODE }" 2>&1 |
+    ForEach-Object { "$_" }
+$clean = [pscustomobject]@{ Exit = $LASTEXITCODE; Text = $clean -join "`n" }
 if ($clean.Exit -ne 0) { throw "The pinned models do not meet their expectations:`n$($clean.Text)" }
 $after = git -C $repo status --porcelain --untracked-files=all
 if ("$before" -ne "$after") { throw "A check run changed git status:`n$after" }
@@ -81,3 +89,6 @@ try {
 finally {
     foreach ($t in $trees) { Remove-Item -LiteralPath $t -Recurse -Force -ErrorAction SilentlyContinue }
 }
+# Every probe above leaves a non-zero $LASTEXITCODE on purpose, and a caller
+# that runs this script with -Command (as GitHub Actions does) exits with it.
+exit 0

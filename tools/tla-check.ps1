@@ -217,3 +217,6 @@ if ($failed) {
     Write-Host "$failed configuration(s) did not meet their expectation."
     exit 1
 }
+# TLC exits non-zero on every expected violation, and a caller that runs this
+# script with -Command (as GitHub Actions does) exits with $LASTEXITCODE.
+exit 0
