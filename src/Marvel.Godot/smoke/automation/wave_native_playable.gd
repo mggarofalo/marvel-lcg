@@ -28,10 +28,10 @@ func _run() -> void:
 func _open_public_game() -> bool:
     if not await _select_public_setup(): return false
     if not await ui.click(ui.button("Start game")): return false
-    if not await ui.expect_visible(ui.button("Keep hand")): return false
+    if not await ui.expect_table_opened(ui.button("Keep hand")): return false
     if not await ui.expect(func(): return _revision() == 0, "uncommitted opening hand"): return false
     if not await ui.click(ui.button("Keep hand")): return false
-    if not await ui.expect(func(): return _revision() == 1, "keep hand commits once"): return false
+    if not await ui.expect(func(): return _revision() == 1, "keep hand commits once", Driver.COMMIT_DEADLINE_MS): return false
     # Seed 1 deals the Shield into the opening hand; Setup requires no search.
     if not await ui.expect(func(): return _card("Captain America's Shield") != null,
         "opening hand already contains Captain America's Shield"): return false
@@ -115,7 +115,7 @@ func _menu_choice(text: String) -> RefCounted:
 func _change_form_and_attack() -> bool:
     if not await ui.click(Locator.control(_card("Steve Rogers")), MOUSE_BUTTON_RIGHT): return false
     if not await ui.click(_menu_choice("Change form")): return false
-    if not await ui.expect(func(): return _revision() == 2, "change form commits once"): return false
+    if not await ui.expect(func(): return _revision() == 2, "change form commits once", Driver.COMMIT_DEADLINE_MS): return false
     var inactive := "Wrecker"
     var active_before := ""
     for label in _group_labels():
@@ -131,7 +131,7 @@ func _attack_inactive(inactive: String, active_before: String) -> bool:
     if not await ui.click(Locator.control(_card("Captain America")), MOUSE_BUTTON_RIGHT): return false
     if not await ui.click(_menu_choice("Attack")): return false
     if not await ui.click(_menu_choice(inactive)): return false
-    if not await ui.expect(func(): return _revision() == 3, "attack commits once"): return false
+    if not await ui.expect(func(): return _revision() == 3, "attack commits once", Driver.COMMIT_DEADLINE_MS): return false
     var after := _health(inactive)
     if not await ui.expect(func(): return int(after.get_slice("/", 0)) == int(before.get_slice("/", 0)) - 2,
         "inactive villain loses exactly Captain America's 2 basic attack damage"): return false

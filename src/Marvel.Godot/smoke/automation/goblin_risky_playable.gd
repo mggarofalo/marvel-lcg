@@ -25,9 +25,9 @@ func _run() -> void:
 
 func _open_goblin_table() -> bool:
     if not await ui.click(ui.button("Start game")): return false
-    if not await ui.expect_visible(ui.button("Keep hand")): return false
+    if not await ui.expect_table_opened(ui.button("Keep hand")): return false
     if not await ui.click(ui.button("Keep hand")): return false
-    if not await ui.expect(func(): return _revision() == 1, "keep hand commits once"): return false
+    if not await ui.expect(func(): return _revision() == 1, "keep hand commits once", Driver.COMMIT_DEADLINE_MS): return false
     return await ui.expect(func(): return _card("Norman Osborn") != null and _card("Criminal Enterprise") != null,
         "Norman and Criminal Enterprise are visible before the attack")
 
@@ -45,13 +45,13 @@ func _select_goblin_setup() -> bool:
 func _attack_norman() -> bool:
     if not await ui.click(Locator.control(_card("Peter Parker")), MOUSE_BUTTON_RIGHT): return false
     if not await ui.click(_menu_choice("Change form")): return false
-    if not await ui.expect(func(): return _revision() == 2, "form change commits once"): return false
+    if not await ui.expect(func(): return _revision() == 2, "form change commits once", Driver.COMMIT_DEADLINE_MS): return false
     var health := _health("Norman Osborn")
     if not await ui.expect(func(): return not health.is_empty(), "Norman has visible health"): return false
     if not await ui.click(Locator.control(_card("Spider-Man")), MOUSE_BUTTON_RIGHT): return false
     if not await ui.click(_menu_choice("Attack")): return false
     if not await ui.click(_menu_choice("Norman Osborn")): return false
-    if not await ui.expect(func(): return _revision() == 3, "basic attack commits once", 15000): return false
+    if not await ui.expect(func(): return _revision() == 3, "basic attack commits once", Driver.COMMIT_DEADLINE_MS): return false
     return await _assert_flipped(health)
 
 func _assert_flipped(health: String) -> bool:

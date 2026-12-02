@@ -11,12 +11,12 @@ func _run() -> void:
     await _configure_seeded_game()
     ui = Driver.new(main, render_viewport, _fail)
     if not await ui.click(ui.button("Start game")): return
-    if not await ui.expect_visible(ui.button("Keep hand")): return
+    if not await ui.expect_table_opened(ui.button("Keep hand")): return
     if not await ui.expect(func() -> bool: return _revision() == 0,
             "opening mulligan has no committed decisions"): return
     if not await ui.click(ui.button("Keep hand")): return
     if not await ui.expect(func() -> bool: return _revision() == 1,
-            "keeping the hand commits exactly one decision"): return
+            "keeping the hand commits exactly one decision", Driver.COMMIT_DEADLINE_MS): return
     if not await ui.expect_visible(ui.button("End turn")): return
     if not await ui.expect(func() -> bool: return ui.button("Keep hand").all().is_empty(),
             "mulligan commitment is no longer offered"): return
