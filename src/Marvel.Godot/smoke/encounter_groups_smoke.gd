@@ -64,6 +64,8 @@ func _check_pile_wording(piles: Array[Node]) -> String:
                 pile.name, pile.text.c_escape(), pile.accessibility_name, wording[0], wording[1]]
         if not is_equal_approx(pile.size.y, piles[0].size.y):
             return "pile %s is %.0fpx tall, outgrowing its row of %.0fpx" % [pile.name, pile.size.y, piles[0].size.y]
+        var geometry: String = preload("res://smoke/pile_face_checks.gd").failure(pile, pile.get_parent())
+        if not geometry.is_empty(): return geometry
     return ""
 
 func _printed(fixture: Dictionary) -> Dictionary:

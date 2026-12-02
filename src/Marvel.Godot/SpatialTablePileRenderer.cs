@@ -25,7 +25,8 @@ internal sealed class SpatialTablePileRenderer(
         panel.AddChild(inspect);
         surface.AddChild(panel);
         if (pile.Count > 0) PileMaterialDepth.Add(surface, panel);
-        TableCompactButtonStyle.Apply(inspect);
+        PileFaceStyle.ApplyFrame(panel);
+        PileFaceStyle.Apply(inspect);
         if (area.Zone.Contains("Discard", StringComparison.Ordinal) && pile.Top is { } top)
             result.TrackPreviewOnly(inspect, top);
         if (openingMulligan && area.Zone == "DiscardPile")
@@ -47,7 +48,8 @@ internal sealed class SpatialTablePileRenderer(
         inspect.Pressed += () => TabletopPileInspector.Show(inspect, pile, result, scale, art);
         panel.AddChild(inspect);
         surface.AddChild(panel);
-        TableCompactButtonStyle.Apply(inspect);
+        PileFaceStyle.ApplyFrame(panel);
+        PileFaceStyle.Apply(inspect);
         if (area.Zone.Contains("Discard", StringComparison.Ordinal) && pile.Top is { } top)
             result.TrackPreviewOnly(inspect, top);
     }
@@ -78,15 +80,18 @@ internal sealed class SpatialTablePileRenderer(
             mulliganDiscard
                 ? "Drop an opening-hand card here to select it for replacement."
                 : "Empty pile.");
-        panel.AddChild(new Label
+        var face = new Label
         {
             Text = text,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             ThemeTypeVariation = GodotThemeVariations.Caption,
             MouseFilter = Control.MouseFilterEnum.Ignore,
-        });
+        };
+        panel.AddChild(face);
         surface.AddChild(panel);
+        PileFaceStyle.ApplyFrame(panel);
+        PileFaceStyle.Apply(face);
         if (mulliganDiscard)
         {
             result.RegisterMulliganDiscard(panel);
