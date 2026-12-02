@@ -85,6 +85,10 @@ public sealed class ContinuousIntegrationPolicyTests
         foreach (string path in new[]
         {
             "models/tla/**", "src/Marvel.Rules/Play/Agenda*.cs", "src/Marvel.Rules/Play/AbilityExecutions.cs",
+            "src/Marvel.Rules/Play/AbilityExecution.cs", "src/Marvel.Rules/Play/AbilityOwnedWork.cs",
+            "src/Marvel.Rules/Play/AbilityWorkOrdering.cs", "src/Marvel.Rules/Play/AbilityResponseBoundary.cs",
+            "src/Marvel.Rules/Play/ResponseContinuationScheduling.cs",
+            "src/Marvel.Rules/Play/DefeatInterruption.cs", "src/Marvel.Rules/Play/DefeatScheduling.cs",
             "src/Marvel.Session/**", "src/Marvel.Server/EngineHostHistory.cs",
             "src/Marvel.Server/FileSessionStore.cs", "src/Marvel.Server/SessionTransaction.cs",
         })
