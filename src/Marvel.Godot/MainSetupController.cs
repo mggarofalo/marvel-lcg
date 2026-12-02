@@ -173,11 +173,7 @@ internal sealed class MainSetupController
             uint.Parse(main.seed.Text, CultureInfo.InvariantCulture),
             available.Runtime,
             InteractionTranscriptSetup.FromSelection(available, selection));
-        main.transientInvitation = startup.Invitations.Count == 0
-            ? null
-            : startup.Invitations[0].Invitation;
-        main.invitationOffer.Visible = main.transientInvitation is not null;
-        if (startup.Invitations.Count > 0) TableSidebarContent.ShowInvitation(main, startup.Invitations[0].Seat);
+        main.hostInvitation.Show(startup.Invitations);
         main.boardController.RenderGame(startup.Response!, resetEvents: true, operation: EngineProtocol.Open);
         main.setupPanel.Visible = false;
         main.board.Visible = true;
@@ -240,23 +236,6 @@ internal sealed class MainSetupController
                 "startup_failed",
                 "The invitation could not be attached. Check the endpoint and ask the host for a new invitation."));
         }
-    }
-
-    internal void CopyInvitation()
-    {
-        if (main.transientInvitation is null)
-        {
-            return;
-        }
-
-        if (!InvitationClipboard.TryCopy(ref main.transientInvitation,
-                DisplayServer.ClipboardSet, DisplayServer.ClipboardGet))
-        {
-            main.statusLine.Notify(StatusMessage.Alert("CLIPBOARD UNAVAILABLE"));
-            return;
-        }
-        main.invitationOffer.Visible = false;
-        main.statusLine.Notify(StatusMessage.Notice("INVITATION COPIED"));
     }
 
     internal void CopyInteractionReport()

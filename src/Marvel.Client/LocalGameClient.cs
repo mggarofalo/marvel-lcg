@@ -94,6 +94,19 @@ public sealed class LocalGameClient : IDisposable, IAsyncDisposable
         CancellationToken cancellationToken = default) =>
         LocalGameMutationClient.UndoAsync(this, session, cursor, cancellationToken);
 
+    /// <summary>Reads which seats' invitations are still pending; only the owner may.</summary>
+    public ValueTask<ClientInvitationsResult> ReadPendingInvitationsAsync(
+        ClientSession session,
+        CancellationToken cancellationToken = default) =>
+        LocalGameInvitationClient.ReadPendingAsync(this, session, cancellationToken);
+
+    /// <summary>Withdraws the table's pending invitation to <paramref name="seat"/>; only the owner may.</summary>
+    public ValueTask<ClientWithdrawalResult> WithdrawInvitationAsync(
+        ClientSession session,
+        int seat,
+        CancellationToken cancellationToken = default) =>
+        LocalGameInvitationClient.WithdrawAsync(this, session, seat, cancellationToken);
+
     /// <summary>Reads one complete current view without mutating game state.</summary>
     public ValueTask<ClientSynchronizationResult> SynchronizeAsync(
         ClientSession session,

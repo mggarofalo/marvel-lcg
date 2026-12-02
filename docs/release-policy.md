@@ -1,5 +1,7 @@
 # Release identity, signing and compatibility
 
+Protocol 49 adds `withdraw`, which lets a table's owner withdraw the pending invitation to one seat without closing the table. The request carries the owner's capability and the `seat` it names; it carries no `expected_revision`, because a seat change leaves the journal a revision versions unchanged. A non-owner is refused with `not_table_owner`, and a seat with no pending invitation, whether redeemed, already withdrawn or never issued, with `invitation_not_pending`. The withdrawal is durable before it is acknowledged, and a withdrawn invitation then attaches nowhere. Every accepted table response to the owner carries `pending_invitations`, the seats whose invitation is still pending, and the owner-only `invitations` operation reads that list alone without a table view; no other seat receives it, and it never names an invitation's secret. Protocol 48 peers are rejected before gameplay. It changes no replay identity, save schema, digest or RNG: a withdrawn invitation simply leaves the stored authorities, as an owner's close already removes every invitation.
+
 Protocol 48 makes `close` carry `expected_revision`, the table revision it was composed for, like every other change to a table: a close without one is `invalid_request`, and one composed for an earlier revision is `stale_close` and leaves the table and the leaving authority as they were. Protocol 47 peers, which send a close without the revision, are rejected before gameplay. A save that may have reached disk is reported as `session_recovery_required` under the existing commit-uncertain disposition, and later requests to that table receive the same answer until a restart reads the save the manifest names; a client therefore keeps its capability and entry claim. It changes no replay identity, save schema, digest or RNG.
 
 Protocol 47 lets Kang's `encounter_deck` and `encounter_discard` be absent: a projection names a shared encounter pile only once the world has made it, and the shared discard pile is made by the first discard. A projection no longer makes that pile itself. Protocol 46 peers, which expect both members, are rejected before gameplay. It changes no replay identity, save schema, digest or RNG: prompts and the session journal are unchanged.
@@ -86,7 +88,7 @@ independent identities do:
 
 | Identity | Current value | Changes when |
 |---|---:|---|
-| Engine protocol | `48` | A request, response, affordance, event or descriptor change is not understood by the prior endpoint. |
+| Engine protocol | `49` | A request, response, affordance, event or descriptor change is not understood by the prior endpoint. |
 | Session schema | `7` | The strict persisted JSON shape changes. |
 | Engine replay contract | `engine-replay-v37` | The same setup and decision trace may resolve differently. |
 | RNG contract | `mt19937-iso-cxx` | The seeded random stream changes. |

@@ -36,7 +36,7 @@ static func _bounded_caption(button: Button) -> bool:
 		or str(button.name).begins_with("InspectPile") \
 		or str(button.name).begins_with("InspectAttachments") \
 		or str(button.name).begins_with("Contextual") \
-		or button.name in [&"Earlier", &"More", &"CopyInvitation", &"CompleteChoiceSheet",
+		or button.name in [&"Earlier", &"More", &"CopyInvitation", &"WithdrawInvitation", &"CompleteChoiceSheet",
 			&"Submit", &"LocalChooseAction", &"LocalReturnToTable", &"CloseChoiceSheet"]
 
 

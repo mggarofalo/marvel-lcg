@@ -37,4 +37,7 @@ public enum RequestFields
 
     /// <summary>A campaign intention.</summary>
     Campaign = 1 << 9,
+
+    /// <summary>A seat of the table; never negative.</summary>
+    Seat = 1 << 10,
 }

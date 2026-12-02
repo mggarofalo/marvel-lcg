@@ -509,6 +509,12 @@ layout_mode = 2
 theme_type_variation = &"TertiaryButton"
 text = "Copy invitation"
 
+[node name="WithdrawInvitation" type="Button" parent="Margin/Shell/Content/Play/Prompt/Margin/Stack/InvitationOffer/Margin/Row" unique_id=1000000110]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"TertiaryButton"
+text = "Cancel invitation"
+
 [node name="PromptHeader" type="VBoxContainer" parent="Margin/Shell/Content/Play/Prompt/Margin/Stack" unique_id=1000000083]
 layout_mode = 2
 theme_type_variation = &"TightStack"

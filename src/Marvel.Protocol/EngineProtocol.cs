@@ -12,7 +12,7 @@ public static class EngineProtocol
     /// The sole accepted wire contract: visibility-scoped prompts and events, explicit
     /// entry recovery claims, typed failure outcomes, and complete engine decisions.
     /// </summary>
-    public const int Version = 48;
+    public const int Version = 49;
 
     /// <summary>Creates or advances an owner-authenticated persistent campaign.</summary>
     public const string Campaign = "campaign";
@@ -52,4 +52,10 @@ public static class EngineProtocol
 
     /// <summary>Releases an open game.</summary>
     public const string Close = "close";
+
+    /// <summary>Reads which seats' invitations are still pending, at the table owner's request.</summary>
+    public const string Invitations = "invitations";
+
+    /// <summary>Withdraws the table's pending invitation to one seat, at its owner's request.</summary>
+    public const string Withdraw = "withdraw";
 }

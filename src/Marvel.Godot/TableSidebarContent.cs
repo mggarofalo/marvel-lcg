@@ -30,9 +30,13 @@ internal static class TableSidebarContent
     internal static void ConfigureInvitation(Main main)
     {
         // The invitation belongs to the fixed-width table sidebar.
-        TableCompactButtonStyle.Apply(main.invitationCopy);
-        main.invitationCopy.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        main.invitationCopy.CustomMinimumSize = new Vector2(0, 44);
+        foreach (Button button in new[] { main.invitationCopy,
+                     main.invitationOffer.GetNode<Button>("Margin/Row/WithdrawInvitation") })
+        {
+            TableCompactButtonStyle.Apply(button);
+            button.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            button.CustomMinimumSize = new Vector2(0, 44);
+        }
         main.invitationOffer.GetNode<Label>("Margin/Row/Copy")
             .AddThemeFontSizeOverride("font_size", 14);
     }

@@ -31,6 +31,7 @@ public sealed class ButtonMaterialTests
     [Theory]
     [InlineData("ToggleHistory")]
     [InlineData("CopyInvitation")]
+    [InlineData("WithdrawInvitation")]
     [InlineData("CopyReport")]
     [InlineData("SaveReport")]
     [InlineData("Synchronize")]
