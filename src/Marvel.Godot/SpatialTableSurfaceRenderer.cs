@@ -142,15 +142,12 @@ internal static class SpatialTableSurfaceRenderer
             Size = geometry.Hand.Size, MouseFilter = Control.MouseFilterEnum.Ignore };
         surface.AddChild(handArea);
         TableCanvasReflow.AnchorBottom(surface, handArea);
-        result.RegisterHandArea(handArea, prompt?.Player ?? selection.ExpandedSeat, geometry.HandCard);
+        int handSeat = prompt?.Player ?? selection.ExpandedSeat;
+        result.RegisterHandArea(handArea, handSeat, geometry.HandCard);
+        Label caption = AddHandCaption(surface, geometry, board, handSeat, prompt);
         if (MulliganPrompt.IsOpening(prompt))
         {
-            var stage = new Control { Name = "MulliganStage", Position = new Vector2(22, geometry.Hand.Position.Y),
-                Size = new Vector2(geometry.Hand.Position.X - 36, geometry.Hand.Size.Y), MouseFilter = Control.MouseFilterEnum.Ignore };
-            stage.AddChild(Chip.Create("MulliganStageLabel", TableWording.StagedForRedraw, null, main.interfaceScale));
-            surface.AddChild(stage);
-            TableCanvasReflow.AnchorBottom(surface, stage);
-            result.RegisterMulliganStage(stage);
+            AddMulliganStage(main, result, surface, geometry, caption);
         }
         BoardAreaPresentation[] separated = RenderScenarioTable(objects, surface, geometry, board, scenario, player,
             selection.ExpandedSeat);
@@ -159,12 +156,10 @@ internal static class SpatialTableSurfaceRenderer
         PendingEncounterIndicator.Add(surface, geometry.PendingEncounters,
             board.PendingEncounterCount(selection.ExpandedSeat), selection.ExpandedSeat);
         objects.RenderHosted([.. scenario.Concat(player).Concat(separated)]);
-        int handSeat = prompt?.Player ?? selection.ExpandedSeat;
         objects.RenderHand(board.Areas.FirstOrDefault(area =>
             area.Zone == "HandsArea" && area.Seat == handSeat));
         objects.RenderOverflow([.. scenario.Concat(player).Concat(Lane(board, "other"))]);
 
-        AddHandCaption(surface, geometry, board, handSeat, prompt);
         SpatialTableContextRenderer.Add(surface, result, geometry, main.boardController.PresentedGame?.World, prompt);
     }
 
@@ -208,7 +203,22 @@ internal static class SpatialTableSurfaceRenderer
         surface.AccessibilityDescription = $"Expanded player {expandedSeat + 1} tableau; engaged enemies are on the far right.";
     }
 
-    private static void AddHandCaption(
+    // Placement is ours: the hand caption and the staged-redraw column share the hand row's left
+    // edge, so the column starts below the caption and the staged cards never cover it.
+    private static void AddMulliganStage(Main main, BoardRenderResult result, Control surface,
+        AstraTableGeometry geometry, Label caption)
+    {
+        float top = caption.Position.Y + caption.GetCombinedMinimumSize().Y + 6;
+        var stage = new Control { Name = "MulliganStage", Position = new Vector2(caption.Position.X, top),
+            Size = new Vector2(geometry.Hand.Position.X - 14 - caption.Position.X, geometry.Hand.End.Y - top),
+            MouseFilter = Control.MouseFilterEnum.Ignore };
+        stage.AddChild(Chip.Create("MulliganStageLabel", TableWording.StagedForRedraw, null, main.interfaceScale));
+        surface.AddChild(stage);
+        TableCanvasReflow.AnchorBottom(surface, stage);
+        result.RegisterMulliganStage(stage);
+    }
+
+    private static Label AddHandCaption(
         Control surface,
         AstraTableGeometry geometry,
         BoardPresentation board,
@@ -235,6 +245,7 @@ internal static class SpatialTableSurfaceRenderer
         };
         surface.AddChild(caption);
         TableCanvasReflow.AnchorBottom(surface, caption);
+        return caption;
     }
 
     private static void AddSeats(

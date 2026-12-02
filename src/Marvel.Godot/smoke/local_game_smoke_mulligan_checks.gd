@@ -87,12 +87,25 @@ func _submit_mulligan() -> bool:
 				and main.find_child("MulliganStage", true, false) != null):
 			_fail("the first player's submission did not hand the opening decision to player 2")
 			return false
-		return true
+		return _hand_sits_on_expanded_mat()
 	if not await _wait_for(func() -> bool:
 		return _attached(_attached_name(IDENTITY, "Action")) != null):
 		_fail("the seeded mulligan did not reach the player-action affordances")
 		return false
 	return await _protected_mulligan_undo_is_explained()
+
+
+# The hand row belongs to the expanded player mat above it. Returning to the
+# answering seat earlier must not leave that seat's mat over the next seat's hand.
+func _hand_sits_on_expanded_mat() -> bool:
+	var heading := _hand_heading()
+	var expanded := _expanded_seat_surface()
+	var seat := int(expanded.get_meta("expanded_seat", -1)) if expanded != null else -1
+	if heading == null or not heading.text.to_lower().begins_with("player %d " % (seat + 1)):
+		_fail("the hand is not under its own player mat: expanded seat=%d heading=%s" % [
+			seat, heading.text if heading != null else "none"])
+		return false
+	return true
 
 
 func _protected_mulligan_undo_is_explained() -> bool:
@@ -204,6 +217,8 @@ func _mulligan_result_is_operable() -> bool:
 			prompt_rect,
 			viewport_rect,
 		])
+		return false
+	if OS.get_environment("MARVEL_SMOKE_TWO_PLAYER") == "true" and not _hand_sits_on_expanded_mat():
 		return false
 	if not await _capture_checkpoint("mulligan-result"):
 		return false
