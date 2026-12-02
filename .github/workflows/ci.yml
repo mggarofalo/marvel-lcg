@@ -497,7 +497,7 @@ jobs:
       matrix:
         # TLC is platform-neutral, so routine runs check once on Linux;
         # certification repeats it on Windows.
-        os: ${{ fromJSON(inputs.exhaustive && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest"]') }}
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v7
 
