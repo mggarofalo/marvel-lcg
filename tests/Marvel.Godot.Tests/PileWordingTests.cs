@@ -18,9 +18,9 @@ public sealed class PileWordingTests
         Assert.Equal(expected, PileWording.Concealed(count));
 
     [Theory]
-    [InlineData(false, "Empty")]
+    [InlineData(false, "Deck · 0")]
     [InlineData(true, "Deck\nEmpty")]
-    public void EmptyNamedPileReadsEmptyLikeEveryOtherEmptyPile(bool stacked, string expected)
+    public void EmptyNamedPileKeepsItsKind(bool stacked, string expected)
     {
         Assert.Equal(expected, PileWording.NamedFace("Deck", 0, stacked));
         Assert.Equal("Deck\nEmpty", PileWording.EmptyFace("Deck"));
