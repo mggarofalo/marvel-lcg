@@ -72,12 +72,12 @@ public sealed class NativeManifestTests
     [Fact]
     public void EverySmokeEntryPointIsReachedByARunner()
     {
-        // A top-level smoke script that defines _run is an entry point; the
-        // smoke/automation/ probes are run one at a time through
-        // tools/godot-acceptance.ps1 instead. Native evidence cited from
-        // it is real only when a runner reaches it: a tools/ script names its path,
-        // or another Godot file loads it. Inheriting from it does not, because a
-        // subclass that defines its own _run replaces this one.
+        // A top-level smoke script that defines _run is an entry point. Native
+        // evidence cited from an entry point is real only when a runner reaches it:
+        // a tools/ script names its path, or another Godot file loads it.
+        // Inheriting from it does not, because a subclass that defines its own
+        // _run replaces this one. The smoke/automation/ probes are outside this
+        // rule; tools/godot-acceptance.ps1 runs any one of them by name.
         string godot = RepositoryPaths.Repository("src", "Marvel.Godot");
         string[] runners = Directory.EnumerateFiles(RepositoryPaths.Repository("tools"), "*", SearchOption.AllDirectories)
             .Select(File.ReadAllText).ToArray();
