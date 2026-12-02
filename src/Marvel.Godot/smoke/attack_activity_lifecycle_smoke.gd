@@ -3,14 +3,14 @@ extends "res://smoke/event_activity_smoke.gd"
 var saw_attack_intro := false
 var attack_revision := ""
 
-func _run() -> void:
-	if not await _legal_enemy_attack_is_causal(): return
+# A defended enemy attack and a basic hero attack each show source and target
+# before their consequences, and leave nothing over the next decision.
+func _attack_lifecycle_holds() -> bool:
+	if not await _legal_enemy_attack_is_causal(): return false
 	if not saw_attack_intro:
 		_fail("no source/target introduction before attack consequences")
-		return
-	if not await _basic_attack_stages(): return
-	print("ATTACK_ACTIVITY_LIFECYCLE_OK before=true during=true next_decision_clear=true")
-	quit(0)
+		return false
+	return await _basic_attack_stages()
 
 func _declare_probe_defender() -> bool:
 	if not _causal_copy_is_readable(): return false

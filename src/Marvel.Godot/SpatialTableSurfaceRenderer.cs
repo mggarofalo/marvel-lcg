@@ -135,23 +135,11 @@ internal static class SpatialTableSurfaceRenderer
         BoardAreaPresentation[] scenario = Lane(board, "scenario");
         BoardAreaPresentation[] player = Lane(board, $"player-{selection.ExpandedSeat}");
         InterfaceScale cardScale = SpatialCardMetrics.TableScale(main.interfaceScale, geometry.Height);
+        bool openingHand = MulliganPrompt.IsOpening(prompt) && selection.ExpandsPromptOwner;
         var objects = new SpatialTableObjectRenderer(
             surface, result, geometry, new SpatialCardFactory(cardScale, main.art, faces, main.interfaceScale),
-            MulliganPrompt.IsOpening(prompt));
-        var handArea = new Control { Name = "HandDropArea", Position = geometry.Hand.Position,
-            Size = geometry.Hand.Size, MouseFilter = Control.MouseFilterEnum.Ignore };
-        surface.AddChild(handArea);
-        TableCanvasReflow.AnchorBottom(surface, handArea);
-        result.RegisterHandArea(handArea, prompt?.Player ?? selection.ExpandedSeat, geometry.HandCard);
-        if (MulliganPrompt.IsOpening(prompt))
-        {
-            var stage = new Control { Name = "MulliganStage", Position = new Vector2(22, geometry.Hand.Position.Y),
-                Size = new Vector2(geometry.Hand.Position.X - 36, geometry.Hand.Size.Y), MouseFilter = Control.MouseFilterEnum.Ignore };
-            stage.AddChild(Chip.Create("MulliganStageLabel", TableWording.StagedForRedraw, null, main.interfaceScale));
-            surface.AddChild(stage);
-            TableCanvasReflow.AnchorBottom(surface, stage);
-            result.RegisterMulliganStage(stage);
-        }
+            openingHand);
+        SpatialTableHandRow.Add(main, result, surface, geometry, selection, openingHand);
         BoardAreaPresentation[] separated = RenderScenarioTable(objects, surface, geometry, board, scenario, player,
             selection.ExpandedSeat);
         objects.RenderRevealing(board.Areas, Context(main, prompt));
@@ -159,12 +147,10 @@ internal static class SpatialTableSurfaceRenderer
         PendingEncounterIndicator.Add(surface, geometry.PendingEncounters,
             board.PendingEncounterCount(selection.ExpandedSeat), selection.ExpandedSeat);
         objects.RenderHosted([.. scenario.Concat(player).Concat(separated)]);
-        int handSeat = prompt?.Player ?? selection.ExpandedSeat;
         objects.RenderHand(board.Areas.FirstOrDefault(area =>
-            area.Zone == "HandsArea" && area.Seat == handSeat));
+            area.Zone == "HandsArea" && area.Seat == selection.ExpandedSeat));
         objects.RenderOverflow([.. scenario.Concat(player).Concat(Lane(board, "other"))]);
 
-        AddHandCaption(surface, geometry, board, handSeat, prompt);
         SpatialTableContextRenderer.Add(surface, result, geometry, main.boardController.PresentedGame?.World, prompt);
     }
 
@@ -206,35 +192,6 @@ internal static class SpatialTableSurfaceRenderer
         };
         surface.AddChild(seam);
         surface.AccessibilityDescription = $"Expanded player {expandedSeat + 1} tableau; engaged enemies are on the far right.";
-    }
-
-    private static void AddHandCaption(
-        Control surface,
-        AstraTableGeometry geometry,
-        BoardPresentation board,
-        int seat,
-        Prompt? prompt)
-    {
-        BoardAreaPresentation? hand = board.Areas.FirstOrDefault(area =>
-            area.Zone == "HandsArea" && area.Seat == seat);
-        int visible = hand?.Cards.Where(card => !card.Concealed).Sum(card => card.Count) ?? 0;
-        int concealed = hand?.Cards.Where(card => card.Concealed).Sum(card => card.Count) ?? 0;
-        string heading = MulliganPrompt.IsOpening(prompt)
-            ? $"Player {seat + 1} opening hand"
-            : $"Player {seat + 1} hand";
-        float left = geometry.PlayerMat.Position.X + 22;
-        float top = geometry.Hand.Position.Y + 12;
-        var caption = new Label
-        {
-            Name = "SpatialHandHeading",
-            Text = $"{heading} · {visible}" + (concealed > 0 ? $" · {concealed} concealed" : string.Empty),
-            Position = new Vector2(left, top),
-            ThemeTypeVariation = GodotThemeVariations.Caption,
-            ZIndex = 60,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-        };
-        surface.AddChild(caption);
-        TableCanvasReflow.AnchorBottom(surface, caption);
     }
 
     private static void AddSeats(

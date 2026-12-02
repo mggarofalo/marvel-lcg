@@ -29,13 +29,17 @@ internal sealed class DisplayedSeatState
     }
 
     /// <summary>Records a user workspace choice when that seat is present in this snapshot.</summary>
+    /// <remarks>
+    /// Choosing the seat that owns the pending prompt returns to following the decision rather
+    /// than pinning that seat, so the next seat-bound prompt opens its own owner's workspace.
+    /// </remarks>
     internal DisplayedSeatSelection Select(int seat, DisplayedSeatSnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         ArgumentException.ThrowIfNullOrWhiteSpace(snapshot.SessionKey);
         int[] seats = OrderedSeats(snapshot.Seats);
         ResetForSessionChange(snapshot.SessionKey);
-        selectedSeat = Contains(seats, seat) ? seat : null;
+        selectedSeat = Contains(seats, seat) && seat != KnownSeat(snapshot.Roles?.PromptOwner, seats) ? seat : null;
         focusedSeat = null;
         return Choose(seats, snapshot.Roles);
     }
