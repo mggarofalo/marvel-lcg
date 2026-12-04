@@ -15,4 +15,8 @@ internal sealed record DisplayedSeatSelection(
     /// decision-only table affordances appear only while that seat is the one expanded.
     /// </remarks>
     internal bool ExpandsPromptOwner => PromptOwner == ExpandedSeat;
+
+    /// <summary>Whether a seat owes the pending decision while another seat's workspace is expanded.</summary>
+    /// <remarks>The table's decision controls then name the deciding seat beside the expanded seat's hand.</remarks>
+    internal bool ShowsAnotherSeatThanPromptOwner => PromptOwner is not null && !ExpandsPromptOwner;
 }

@@ -151,7 +151,8 @@ internal static class SpatialTableSurfaceRenderer
             area.Zone == "HandsArea" && area.Seat == selection.ExpandedSeat));
         objects.RenderOverflow([.. scenario.Concat(player).Concat(Lane(board, "other"))]);
 
-        SpatialTableContextRenderer.Add(surface, result, geometry, main.boardController.PresentedGame?.World, prompt);
+        SpatialTableContextRenderer.Add(surface, result, geometry, main.boardController.PresentedGame?.World, prompt,
+            selection.ShowsAnotherSeatThanPromptOwner);
     }
 
     private static PanelContainer AddMat(

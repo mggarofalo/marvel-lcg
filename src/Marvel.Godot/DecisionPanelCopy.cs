@@ -30,23 +30,35 @@ internal static class DecisionPanelCopy
         "Attack" => "Attack", "Thwart" => "Thwart", _ => selected ? "Selected" : "Select",
     };
 
-    internal static string SubmitAction(DecisionComposer composer, WorldDescriptor world)
+    /// <summary>The commitment control's label for the composed draft.</summary>
+    /// <param name="decidingSeat">The deciding seat's public name while another seat is shown, or null.</param>
+    internal static string SubmitAction(DecisionComposer composer, WorldDescriptor world, string? decidingSeat = null)
     {
         Affordance selected = composer.Selected!;
         if (composer.Targets.Count == 1 && selected.WindowChoices
                 .FirstOrDefault(choice => choice.TargetId == composer.Targets[0]) is { } windowChoice)
-            return windowChoice.Label;
-        if (selected.CommitLabel is { Length: > 0 } commitment) return commitment;
+            return DecidingSeatWording.Qualify(windowChoice.Label, decidingSeat);
+        if (selected.CommitLabel is { Length: > 0 } commitment)
+            return DecidingSeatWording.Qualify(commitment, decidingSeat);
         int count = composer.Targets.Count;
         return selected.Verb switch
         {
-            "Resolve Mulligans" when count == 0 => "Keep hand", "Resolve Mulligans" => $"Redraw {count} card{(count == 1 ? string.Empty : "s")}",
-            "End Phase" when count == 0 => "Keep hand", "End Phase" => $"Discard {count}",
-            "Play" => $"Play {PromptPresentation.Describe(selected.AnchorId, world)}",
-            Attack.DefenseVerb => $"Defend with {PromptPresentation.Describe(selected.AnchorId, world)}",
-            "Attack" when count == 1 => $"Attack {PromptPresentation.Describe(composer.Targets[0], world)}",
-            "Thwart" when count == 1 => $"Thwart {PromptPresentation.Describe(composer.Targets[0], world)}",
-            _ => DecisionCopy.GenericCommit(selected.Verb, selected.DisplayLabel ?? selected.Label, PromptPresentation.Describe(selected.AnchorId, world)),
+            "Resolve Mulligans" or "End Phase" when count == 0 => DecidingSeatWording.KeepHand(decidingSeat),
+            "Resolve Mulligans" => decidingSeat is { } seat ? DecidingSeatWording.HandCards("Redraw", count, seat)
+                : $"Redraw {count} card{(count == 1 ? string.Empty : "s")}",
+            "End Phase" => decidingSeat is { } seat ? DecidingSeatWording.HandCards("Discard", count, seat)
+                : $"Discard {count}",
+            _ => DecidingSeatWording.Qualify(Commitment(selected, composer.Targets, world), decidingSeat),
         };
     }
+
+    private static string Commitment(Affordance selected, IReadOnlyList<int> targets, WorldDescriptor world) =>
+        selected.Verb switch
+        {
+            "Play" => $"Play {PromptPresentation.Describe(selected.AnchorId, world)}",
+            Attack.DefenseVerb => $"Defend with {PromptPresentation.Describe(selected.AnchorId, world)}",
+            "Attack" when targets.Count == 1 => $"Attack {PromptPresentation.Describe(targets[0], world)}",
+            "Thwart" when targets.Count == 1 => $"Thwart {PromptPresentation.Describe(targets[0], world)}",
+            _ => DecisionCopy.GenericCommit(selected.Verb, selected.DisplayLabel ?? selected.Label, PromptPresentation.Describe(selected.AnchorId, world)),
+        };
 }

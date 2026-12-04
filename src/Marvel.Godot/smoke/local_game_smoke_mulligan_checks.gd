@@ -10,6 +10,7 @@ func _mulligan_result_and_payment_are_operable() -> bool:
 	if OS.get_environment("MARVEL_SMOKE_TWO_PLAYER") == "true":
 		if not await _collapse_mulligan_history_for_next_seat() \
 				or not await _complete_second_opening_hand() \
+				or not await _action_prompt_names_the_deciding_seat() \
 				or not await _post_mulligan_desktop_resize_is_safe():
 			return false
 	if not await _post_mulligan_table_is_safe():
@@ -43,12 +44,54 @@ func _cooperative_seat_switch_is_safe() -> bool:
 		return false
 	if not await _pointer_activate(switch_two) \
 			or not await _capture_checkpoint("inspect-other-seat-during-decision") \
-			or not _inspected_seat_shows_its_own_hand():
+			or not _inspected_seat_shows_its_own_hand() \
+			or not _dock_control_reads("ContextualCommit", "Keep Spider-Man's hand"):
 		return false
 	switch_one = main.find_child("SeatSwitch0", true, false) as Button
 	if switch_one == null or not await _pointer_activate(switch_one):
 		return false
-	return _deciding_seat_hand_is_restored()
+	return _deciding_seat_hand_is_restored() and _dock_control_reads("ContextualCommit", "Keep hand") \
+		and await _capture_checkpoint("deciding-seat-shown-during-decision")
+
+
+# While another seat is shown during the first player's action prompt, the task dock
+# names the deciding seat; returning to that seat restores the plain wording.
+func _action_prompt_names_the_deciding_seat() -> bool:
+	if not await _show_seat(1) \
+			or not await _capture_checkpoint("inspect-other-seat-during-action") \
+			or not _dock_control_reads("ContextualDecline", "Spider-Man: End turn"):
+		return false
+	return await _show_seat(0) and _dock_control_reads("ContextualDecline", "End turn") \
+		and await _capture_checkpoint("deciding-seat-shown-during-action")
+
+
+func _show_seat(seat: int) -> bool:
+	var switch := _visible_seat_switch(seat)
+	if switch == null or not await _pointer_activate(switch) \
+			or not await _wait_for(func() -> bool: return _expanded_seat() == seat):
+		_fail("the table did not expand seat %d" % seat)
+		return false
+	return true
+
+
+# A decision control reads exactly as expected and its words fit inside the task dock.
+func _dock_control_reads(node_name: String, expected: String) -> bool:
+	var control := _live_node(node_name) as Button
+	var text := control.text if control != null else "none"
+	if text == expected and _fits_task_dock(control):
+		return true
+	_fail("%s reads %s (expected %s, fits=%s)" % [
+		node_name, text, expected, control != null and _fits_task_dock(control)])
+	return false
+
+
+func _fits_task_dock(control: Button) -> bool:
+	var dock: Node = control
+	while dock != null and not dock is ScrollContainer:
+		dock = dock.get_parent()
+	var needed := control.get_combined_minimum_size()
+	return dock != null and needed.x <= control.size.x + 0.5 and needed.y <= control.size.y + 0.5 \
+		and (dock as Control).get_global_rect().grow(0.5).encloses(control.get_global_rect())
 
 
 # The inspected seat shows its own hand, never the deciding seat's, and names who is answering.
