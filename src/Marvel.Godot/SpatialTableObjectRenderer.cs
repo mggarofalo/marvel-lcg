@@ -47,7 +47,7 @@ internal sealed class SpatialTableObjectRenderer
         }
         if (!piles.Render(areas, "EncounterDiscardPile", geometry.EncounterDiscard))
         {
-            piles.RenderEmpty("EncounterDiscard", "Discard\nEmpty", geometry.EncounterDiscard, false);
+            piles.RenderEmpty("EncounterDiscard", PileWording.EmptyFace("Discard"), geometry.EncounterDiscard, false);
         }
         piles.Render(areas, "EncounterDeck", geometry.EncounterDeck);
         RenderCards(areas, "MainSchemesArea", geometry.MainScheme, CardDisplaySize.Board);
@@ -76,7 +76,7 @@ internal sealed class SpatialTableObjectRenderer
         int lowerStart = surface.GetChildCount();
         if (!piles.Render(areas, "DiscardPile", geometry.PlayerDiscard))
         {
-            piles.RenderEmpty("PlayerDiscard", "Discard\nEmpty", geometry.PlayerDiscard, openingMulligan);
+            piles.RenderEmpty("PlayerDiscard", PileWording.EmptyFace("Discard"), geometry.PlayerDiscard, openingMulligan);
         }
         piles.Render(areas, "PlayerDeck", geometry.PlayerDeck);
         TableCanvasReflow.MoveAddedMiddle(surface, lowerStart);

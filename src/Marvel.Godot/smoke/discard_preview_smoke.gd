@@ -7,6 +7,7 @@ func _run() -> void:
 	if not await _pointer_activate(_button_named("Start game")): return
 	if not await _wait_for(func(): return _task_commit() != null): return
 	if not await _empty_and_hidden_piles_are_private(): return
+	if not _pile_faces_are_centred_and_padded(): return
 	if not await _pointer_activate(_task_commit()): return
 	if not await _play_with_known_payment(): return
 	if not await _known_discard_preview(45): return
@@ -45,6 +46,23 @@ func _empty_and_hidden_piles_are_private() -> bool:
 			_fail("empty or concealed pile exposed a card preview")
 			return false
 	_position_pointer_without_settle(Vector2(4, 4))
+	return true
+
+# Full-size piles and the empty-discard caption share the one-line piles' centring and padding.
+func _pile_faces_are_centred_and_padded() -> bool:
+	var faces: Array[Control] = []
+	for pile in _hand_surface().find_children("PileEmpty*", "PanelContainer", true, false):
+		faces.append(pile.find_children("*", "Label", false, false)[0])
+	for face in _hand_surface().find_children("InspectPile*", "Button", true, false):
+		faces.append(face)
+	if faces.size() < 4:
+		_fail("legal opening fixture lacks its decks and empty discards")
+		return false
+	for face in faces:
+		var failure: String = preload("res://smoke/pile_face_checks.gd").failure(face, face.get_parent())
+		if not failure.is_empty():
+			_fail(failure)
+			return false
 	return true
 
 func _known_discard_preview(expected: int) -> bool:
