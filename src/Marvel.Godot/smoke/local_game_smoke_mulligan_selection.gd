@@ -78,7 +78,39 @@ func _select_mulligan_cards() -> bool:
 	for title in ["Avengers Mansion", "Aunt May"]:
 		if not await _keyboard_stage_card(_mulligan_card(title)): return false
 	if not await _drag_capture_is_safe(): return false
-	return await _keyboard_stage_card(_mulligan_card("Swinging Web Kick"))
+	if not await _keyboard_stage_card(_mulligan_card("Swinging Web Kick")): return false
+	return await _hand_caption_is_clear_of_staging()
+
+
+# The opening-hand caption, the staged-redraw chip and the staged cards share the
+# hand row's left edge; each must stay readable rather than drawn over another.
+func _hand_caption_is_clear_of_staging() -> bool:
+	var overlap := [""]
+	if not await _wait_for(func() -> bool:
+		overlap[0] = _hand_caption_overlap()
+		return overlap[0].is_empty()):
+		_fail("the opening-hand caption is covered by the mulligan staging column: %s" % overlap[0])
+		return false
+	return true
+
+
+func _hand_caption_overlap() -> String:
+	var heading := _hand_heading()
+	var chip := main.find_child("MulliganStageLabel", true, false) as Control
+	if heading == null or chip == null or not chip.is_visible_in_tree():
+		return "heading=%s chip=%s" % [heading != null, chip != null]
+	var caption := heading.get_global_rect()
+	if caption.intersects(chip.get_global_rect()):
+		return "Redraw chip %s over caption %s" % [chip.get_global_rect(), caption]
+	var staged := 0
+	for candidate in _hand_surface().find_children("ProceduralCard*", "", true, false):
+		var card := candidate as Control
+		if not bool(card.get_meta("mulligan_staged", false)):
+			continue
+		staged += 1
+		if caption.intersects(card.get_global_rect()):
+			return "staged card %s over caption %s" % [card.get_global_rect(), caption]
+	return "" if staged == 3 else "staged=%d" % staged
 
 
 func _keyboard_stage_card(card: Control) -> bool:

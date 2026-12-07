@@ -8,7 +8,7 @@ namespace Marvel.Godot;
 internal static class SpatialTableContextRenderer
 {
     internal static void Add(Control surface, BoardRenderResult result, AstraTableGeometry geometry,
-        WorldDescriptor? world, Prompt? prompt)
+        WorldDescriptor? world, Prompt? prompt, bool anotherSeatShown)
     {
         if (world is null) return;
         result.RegisterContextualWorld(world);
@@ -57,7 +57,7 @@ internal static class SpatialTableContextRenderer
         panel.AddChild(scroll);
         var actions = new VBoxContainer { Name = "ContextualActionObjects", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         scroll.AddChild(actions);
-        result.RegisterContextualActions(actions);
+        result.RegisterContextualActions(actions, anotherSeatShown);
         var complete = new Button { Name = "CompleteChoiceSheet", Text = ChoiceDisclosure.Label(prompt),
             CustomMinimumSize = new Vector2(148, 44), Visible = prompt is not null };
         panel.AddChild(complete);

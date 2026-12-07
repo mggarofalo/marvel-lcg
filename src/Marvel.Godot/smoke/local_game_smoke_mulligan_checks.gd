@@ -10,6 +10,7 @@ func _mulligan_result_and_payment_are_operable() -> bool:
 	if OS.get_environment("MARVEL_SMOKE_TWO_PLAYER") == "true":
 		if not await _collapse_mulligan_history_for_next_seat() \
 				or not await _complete_second_opening_hand() \
+				or not await _action_prompt_names_the_deciding_seat() \
 				or not await _post_mulligan_desktop_resize_is_safe():
 			return false
 	if not await _post_mulligan_table_is_safe():
@@ -41,36 +42,107 @@ func _cooperative_seat_switch_is_safe() -> bool:
 				or "CAROL DANVERS" in _visible_text(strip).to_upper()):
 		_fail("the cooperative opening table has no public second-seat summary")
 		return false
-	if not await _pointer_activate(switch_two):
-		return false
-	var expanded := _expanded_seat_surface()
-	var heading := _hand_heading()
-	var destination := main.find_child("PileEmptyPlayerDiscard", true, false) as Control
-	if destination == null:
-		destination = main.find_child("ExpandedDiscardPile", true, false) as Control
-	var cards: Array[Node] = []
-	for candidate in _hand_surface().find_children(
-			"ProceduralCard*", "PanelContainer", true, false):
-		if candidate.has_meta("spatial_hand_index"):
-			cards.append(candidate)
-	if expanded == null or heading == null or destination == null \
-			or int(expanded.get_meta("expanded_seat", -1)) != 1 \
-			or not heading.text.to_lower().begins_with("player 1 opening hand") \
-			or not _hand_surface().is_ancestor_of(destination) \
-			or cards.size() != 6 or _task_commit() == null:
-		_fail("switching public workspaces changed the prompt-owner surface: " \
-				+ "expanded=%s heading=%s destination=%s ancestor=%s hand_cards=%d submit=%s" % [
-				expanded != null and int(expanded.get_meta("expanded_seat", -1)) == 1,
-				heading != null and heading.text.to_lower().begins_with("player 1 opening hand"),
-				destination != null,
-				destination != null and _hand_surface().is_ancestor_of(destination),
-				cards.size(), _task_commit() != null])
+	if not await _pointer_activate(switch_two) \
+			or not await _capture_checkpoint("inspect-other-seat-during-decision") \
+			or not _inspected_seat_shows_its_own_hand() \
+			or not _dock_control_reads("ContextualCommit", "Keep Spider-Man's hand"):
 		return false
 	switch_one = main.find_child("SeatSwitch0", true, false) as Button
 	if switch_one == null or not await _pointer_activate(switch_one):
 		return false
-	return main.find_child("SeatSwitch0", true, false) is Button \
-		and _task_commit() != null
+	return _deciding_seat_hand_is_restored() and _dock_control_reads("ContextualCommit", "Keep hand") \
+		and await _capture_checkpoint("deciding-seat-shown-during-decision")
+
+
+# While another seat is shown during the first player's action prompt, the task dock
+# names the deciding seat; returning to that seat restores the plain wording.
+func _action_prompt_names_the_deciding_seat() -> bool:
+	if not await _show_seat(1) \
+			or not await _capture_checkpoint("inspect-other-seat-during-action") \
+			or not _dock_control_reads("ContextualDecline", "Spider-Man: End turn"):
+		return false
+	return await _show_seat(0) and _dock_control_reads("ContextualDecline", "End turn") \
+		and await _capture_checkpoint("deciding-seat-shown-during-action")
+
+
+func _show_seat(seat: int) -> bool:
+	var switch := _visible_seat_switch(seat)
+	if switch == null or not await _pointer_activate(switch) \
+			or not await _wait_for(func() -> bool: return _expanded_seat() == seat):
+		_fail("the table did not expand seat %d" % seat)
+		return false
+	return true
+
+
+# A decision control reads exactly as expected and its words fit inside the task dock.
+func _dock_control_reads(node_name: String, expected: String) -> bool:
+	var control := _live_node(node_name) as Button
+	var text := control.text if control != null else "none"
+	if text == expected and _fits_task_dock(control):
+		return true
+	_fail("%s reads %s (expected %s, fits=%s)" % [
+		node_name, text, expected, control != null and _fits_task_dock(control)])
+	return false
+
+
+func _fits_task_dock(control: Button) -> bool:
+	var dock: Node = control
+	while dock != null and not dock is ScrollContainer:
+		dock = dock.get_parent()
+	var needed := control.get_combined_minimum_size()
+	return dock != null and needed.x <= control.size.x + 0.5 and needed.y <= control.size.y + 0.5 \
+		and (dock as Control).get_global_rect().grow(0.5).encloses(control.get_global_rect())
+
+
+# The inspected seat shows its own hand, never the deciding seat's, and names who is answering.
+func _inspected_seat_shows_its_own_hand() -> bool:
+	var heading := _hand_heading()
+	var seat := _expanded_seat()
+	var text := heading.text.to_lower() if heading != null else "none"
+	if seat == 1 and text.begins_with("player 2 hand") and "player 1 is answering" in text \
+			and _live_node("MulliganStage") == null and _task_commit() != null:
+		return true
+	_fail("inspecting another seat did not show that seat's own hand: " \
+			+ "expanded=%d heading=%s stage=%s submit=%s" % [
+			seat, text, _live_node("MulliganStage") != null, _task_commit() != null])
+	return false
+
+
+# Returning to the deciding seat brings its hand, its staging column and its decision back.
+func _deciding_seat_hand_is_restored() -> bool:
+	var heading := _hand_heading()
+	var text := heading.text.to_lower() if heading != null else "none"
+	var destination := main.find_child("PileEmptyPlayerDiscard", true, false) as Control
+	if destination == null:
+		destination = main.find_child("ExpandedDiscardPile", true, false) as Control
+	var cards := 0
+	for candidate in _hand_surface().find_children(
+			"ProceduralCard*", "PanelContainer", true, false):
+		if candidate.has_meta("spatial_hand_index"):
+			cards += 1
+	var anchored := destination != null and _hand_surface().is_ancestor_of(destination)
+	if _expanded_seat() == 0 and text.begins_with("player 1 opening hand") \
+			and not "is answering" in text and _live_node("MulliganStage") != null \
+			and anchored and cards == 6 and _task_commit() != null:
+		return true
+	_fail("returning to the deciding seat did not restore its opening hand: " \
+			+ "expanded=%d heading=%s stage=%s discard=%s hand_cards=%d submit=%s" % [
+			_expanded_seat(), text, _live_node("MulliganStage") != null, anchored, cards,
+			_task_commit() != null])
+	return false
+
+
+func _expanded_seat() -> int:
+	var expanded := _expanded_seat_surface()
+	return int(expanded.get_meta("expanded_seat", -1)) if expanded != null else -1
+
+
+func _live_node(node_name: String) -> Node:
+	for candidate in main.find_children(node_name, "", true, false):
+		if is_instance_valid(candidate) and not candidate.is_queued_for_deletion() \
+				and candidate is CanvasItem and (candidate as CanvasItem).is_visible_in_tree():
+			return candidate
+	return null
 
 
 func _submit_mulligan() -> bool:
@@ -87,12 +159,25 @@ func _submit_mulligan() -> bool:
 				and main.find_child("MulliganStage", true, false) != null):
 			_fail("the first player's submission did not hand the opening decision to player 2")
 			return false
-		return true
+		return _hand_sits_on_expanded_mat()
 	if not await _wait_for(func() -> bool:
 		return _attached(_attached_name(IDENTITY, "Action")) != null):
 		_fail("the seeded mulligan did not reach the player-action affordances")
 		return false
 	return await _protected_mulligan_undo_is_explained()
+
+
+# The hand row belongs to the expanded player mat above it. Returning to the
+# answering seat earlier must not leave that seat's mat over the next seat's hand.
+func _hand_sits_on_expanded_mat() -> bool:
+	var heading := _hand_heading()
+	var expanded := _expanded_seat_surface()
+	var seat := int(expanded.get_meta("expanded_seat", -1)) if expanded != null else -1
+	if heading == null or not heading.text.to_lower().begins_with("player %d " % (seat + 1)):
+		_fail("the hand is not under its own player mat: expanded seat=%d heading=%s" % [
+			seat, heading.text if heading != null else "none"])
+		return false
+	return true
 
 
 func _protected_mulligan_undo_is_explained() -> bool:
@@ -204,6 +289,8 @@ func _mulligan_result_is_operable() -> bool:
 			prompt_rect,
 			viewport_rect,
 		])
+		return false
+	if OS.get_environment("MARVEL_SMOKE_TWO_PLAYER") == "true" and not _hand_sits_on_expanded_mat():
 		return false
 	if not await _capture_checkpoint("mulligan-result"):
 		return false
