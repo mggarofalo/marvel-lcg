@@ -90,6 +90,8 @@ public sealed class ContinuousIntegrationPolicyTests
             "src/Marvel.Rules/Play/ResponseContinuationScheduling.cs",
             "src/Marvel.Rules/Play/DefeatInterruption.cs", "src/Marvel.Rules/Play/DefeatScheduling.cs",
             "src/Marvel.Session/**", "src/Marvel.Server/EngineHostHistory.cs",
+            "src/Marvel.Server/EngineHostLifecycle.cs", "src/Marvel.Server/EngineHostResolution.cs",
+            "src/Marvel.Server/HostedSession.cs",
             "src/Marvel.Server/FileSessionStore.cs", "src/Marvel.Server/SessionTransaction.cs",
         })
         {
@@ -101,8 +103,9 @@ public sealed class ContinuousIntegrationPolicyTests
         Assert.Contains("os: ${{ fromJSON(inputs.exhaustive && '[\"ubuntu-latest\",\"windows-latest\"]' || '[\"ubuntu-latest\"]') }}",
             tla, StringComparison.Ordinal);
         Assert.Contains("key: tla2tools-${{ runner.os }}-${{ steps.lock.outputs.sha256 }}", tla, StringComparison.Ordinal);
-        Assert.Contains("run: ./tools/tla-check.ps1 -All", tla, StringComparison.Ordinal);
+        // The test script runs every model itself, so the job runs each once.
         Assert.Contains("run: ./tools/tla-check-tests.ps1", tla, StringComparison.Ordinal);
+        Assert.DoesNotContain("run: ./tools/tla-check.ps1", tla, StringComparison.Ordinal);
 
         // Not a required check until it has a record of passing.
         Assert.Contains("needs: [changes, platform-gates, native-journeys]", required, StringComparison.Ordinal);

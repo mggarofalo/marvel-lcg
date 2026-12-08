@@ -64,12 +64,15 @@ check is not part of any test lane.
 
 ## In CI
 
-The `TLA+ models` job in `ci.yml` runs `tla-check.ps1 -All` and
-`tla-check-tests.ps1` when a pull request or push to `main` touches
-`models/tla/`, the C# the models abstract (the agenda, invocation ownership and
-ordering, response continuations, defeat interruption, `src/Marvel.Session/`,
-and the server's history, session store and transaction), the two scripts, or
-the workflow itself. The `tla` filter of the
+The `TLA+ models` job in `ci.yml` runs `tla-check-tests.ps1`, which runs
+`tla-check.ps1 -All` first and fails with its output unless every model meets
+its expectation, when a pull request or push to `main` touches `models/tla/`,
+the C# the models abstract (the agenda, invocation ownership and ordering,
+response continuations, defeat interruption, `src/Marvel.Session/`, and the
+server's resolution, history, lifecycle, hosted session, session store and
+transaction), the two scripts, or the workflow itself. Each model runs once
+per job: our choice, as a separate `-All` step would only repeat the same
+checks inside the ten-minute ceiling. The `tla` filter of the
 `Select CI scope` job holds the list; a model that abstracts new C# adds its
 paths there. TLC is platform-neutral, so routine runs check once on Linux and
 exhaustive certification repeats the job on Windows.
