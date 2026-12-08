@@ -19,13 +19,15 @@ func _hand_surface() -> Control:
 	return _node("Play/Board/HandShelf") as Control
 
 
-# The heroes the seeded journey seats, in seat order; each seat's public name.
-const SEAT_HEROES := ["Spider-Man", "Captain Marvel"]
+# The hero setup seated at <seat>, which is that seat's public name; a journey may seat other heroes.
+func _seated_hero(seat: int) -> String:
+	var field := _node("Setup/Selections/Fields/Grid/%s" % ("Hero" if seat == 0 else "SecondHero")) as OptionButton
+	return field.get_item_text(field.selected)
 
 
 # The lower-cased start of a hand caption naming the seat by its public name.
 func _hand_caption_start(seat: int, opening: bool) -> String:
-	return ("%s's opening hand" if opening else "%s's hand") % SEAT_HEROES[seat].to_lower()
+	return ("%s's opening hand" if opening else "%s's hand") % _seated_hero(seat).to_lower()
 
 
 func _hand_heading() -> Label:

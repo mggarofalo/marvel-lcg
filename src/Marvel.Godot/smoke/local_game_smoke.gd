@@ -88,9 +88,9 @@ func _wait_for_setup() -> bool:
 
 
 func _configure_seeded_game() -> void:
-	_select_named_option(_node("Setup/Selections/Fields/Grid/Hero"), SEAT_HEROES[0])
+	_select_named_option(_node("Setup/Selections/Fields/Grid/Hero"), "Spider-Man")
 	if OS.get_environment("MARVEL_SMOKE_TWO_PLAYER") == "true":
-		_select_named_option(_node("Setup/Selections/Fields/Grid/SecondHero"), SEAT_HEROES[1])
+		_select_named_option(_node("Setup/Selections/Fields/Grid/SecondHero"), "Captain Marvel")
 	_select_named_option(_node("Setup/Selections/Fields/Grid/Scenario"), "Rhino")
 	_select_named_option(_node("Setup/Selections/Fields/Grid/Mode"), "Standard")
 	var seed := _node("Setup/Selections/Fields/Grid/Seed") as LineEdit

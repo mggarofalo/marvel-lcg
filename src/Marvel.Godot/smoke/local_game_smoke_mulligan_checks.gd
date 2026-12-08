@@ -101,7 +101,7 @@ func _inspected_seat_shows_its_own_hand() -> bool:
 	var seat := _expanded_seat()
 	var text := heading.text.to_lower() if heading != null else "none"
 	if seat == 1 and text.begins_with(_hand_caption_start(1, false)) \
-			and text.ends_with(" · %s is answering" % SEAT_HEROES[0].to_lower()) and not "player" in text \
+			and text.ends_with(" · %s is answering" % _seated_hero(0).to_lower()) and not "player" in text \
 			and _seat_tiles_use_public_names() \
 			and _live_node("MulliganStage") == null and _task_commit() != null:
 		return true
@@ -113,9 +113,9 @@ func _inspected_seat_shows_its_own_hand() -> bool:
 
 # The seat rail names each seat as the caption and the decision controls do, whichever form is face up.
 func _seat_tiles_use_public_names() -> bool:
-	for seat in SEAT_HEROES.size():
+	for seat in 2:
 		var tile := _visible_seat_switch(seat)
-		if tile == null or tile.accessibility_name != SEAT_HEROES[seat]:
+		if tile == null or tile.accessibility_name != _seated_hero(seat):
 			return false
 	return true
 
