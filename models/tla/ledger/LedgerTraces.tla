@@ -32,13 +32,14 @@ traceVars == <<historyVars, trail>>
 \* cursor and the frontier. Unit ids and the game only tell the fold's
 \* decisions apart, and the theory cannot observe them, so two states that
 \* differ only there have the same future refusals and one trace stands for
-\* both. The kind of the newest request is kept, so an undo, redo or reorder
-\* that reaches a state already reached another way still ends a trace of its
-\* own. As in HistoryView, the revision is left out: every accepted step
+\* both. The newest accepted request is kept, with its seat and arguments,
+\* so every distinct accepted request into a state ends a trace of its own,
+\* even one that returns to a state already reached another way. As in HistoryView, the revision is left out: every accepted step
 \* advances it, so BFS keeps the representative with the most bound left.
 GuardView ==
   <<[i \in 1..Len(units) |-> <<units[i].seats, units[i].steps, units[i].exposes,
-                                units[i].complete>>], cursor, frontier, last.op>>
+                                units[i].complete>>], cursor, frontier,
+    IF trail = <<>> THEN "" ELSE trail[Len(trail)]>>
 
 Q(s) == "\"" \o s \o "\""
 B(b) == IF b THEN "true" ELSE "false"

@@ -34,9 +34,9 @@ units from 1 and cursors from 0, all after the scenario's setup.
 
 TLC explores `LedgerHistory`'s accepted requests, with 2 seats, 4 units,
 2 decisions per unit, 1 turn and at most 4 accepted requests in a trace. It
-keeps one trace for each state, as the guards see it, and kind of request
-that reached it, so every accepted undo, redo and reorder appears even when
-it returns to a state already seen. Before each accepted request and at the
+keeps one trace for each state, as the guards see it, and accepted request
+(seat and arguments included) that reached it, so every distinct accepted
+undo, redo and reorder appears even when it returns to a state already seen. Before each accepted request and at the
 end, a trace probes every refusal the model offers in that state: a stale
 request of each kind, a decision the prompt does not offer, and one request
 for each guard refusal undo, redo and reorder can give there. The file keeps
@@ -46,9 +46,9 @@ The narrowings that let one fixed scenario realize every trace are listed in
 the model's header: one turn, a dependent answer from the seat that opened
 the unit, and no replay failure in undo, redo or reorder.
 
-Four accepted requests is our choice, made for time: the 994 traces take
-about 55 s in one test thread, while five gives 2,924 traces and about three
-minutes, more than the integration lane can spend on one theory. Raising
+Four accepted requests is our choice, made for time: the 1,066 traces take
+about a minute in one test thread, while five gives several thousand and
+well over three minutes, more than the integration lane can spend on one theory. Raising
 `MaxRevision` in the export configuration and regenerating is the whole
 change.
 
