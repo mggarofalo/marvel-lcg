@@ -98,9 +98,8 @@ frames. At four, a deferred activation is reachable only after its enclosing
 root has left the agenda, and seeded fault (d) is not caught. So the bound is
 five.
 
-The smaller liveness bound keeps the CI job, which runs every model twice
-(once directly, once inside `tla-check-tests.ps1`), inside its ten-minute
-limit. Liveness at five decisions alone runs for more than ten minutes. Five
+The smaller liveness bound keeps the CI job, which runs every model alongside
+the others, inside its ten-minute limit. Liveness at five decisions alone runs for more than ten minutes. Five
 decisions are needed to reach a response at a character power's own window
 that suspends while the power's invocation waits behind it.
 

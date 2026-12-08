@@ -71,7 +71,11 @@ jobs:
               - 'src/Marvel.Rules/Play/DefeatInterruption.cs'
               - 'src/Marvel.Rules/Play/DefeatScheduling.cs'
               - 'src/Marvel.Session/**'
+              - 'src/Marvel.Server/AuthorizedSessionProjector.cs'
               - 'src/Marvel.Server/EngineHostHistory.cs'
+              - 'src/Marvel.Server/EngineHostLifecycle.cs'
+              - 'src/Marvel.Server/EngineHostResolution.cs'
+              - 'src/Marvel.Server/HostedSession.cs'
               - 'src/Marvel.Server/FileSessionStore.cs'
               - 'src/Marvel.Server/SessionTransaction.cs'
               - 'tools/tla-check.ps1'
@@ -530,11 +534,10 @@ jobs:
           path: ${{ runner.temp }}/tla-cache
           key: tla2tools-${{ runner.os }}-${{ steps.lock.outputs.sha256 }}
 
-      - name: Every model meets its recorded expectation
-        shell: pwsh
-        run: ./tools/tla-check.ps1 -All -Cache "$env:RUNNER_TEMP/tla-cache"
-
-      - name: The check fails on every seeded mismatch
+      # tla-check-tests.ps1 first runs tla-check.ps1 -All and fails with its
+      # output unless every model meets its recorded expectation, so a
+      # separate -All step would check every model twice.
+      - name: Every model meets its expectation and the check fails on every seeded mismatch
         shell: pwsh
         run: ./tools/tla-check-tests.ps1 -Cache "$env:RUNNER_TEMP/tla-cache"
 
