@@ -106,8 +106,8 @@ func _inspected_seat_shows_its_own_hand() -> bool:
 			and _live_node("MulliganStage") == null and _task_commit() != null:
 		return true
 	_fail("inspecting another seat did not show that seat's own hand: " \
-			+ "expanded=%d heading=%s stage=%s submit=%s" % [
-			seat, text, _live_node("MulliganStage") != null, _task_commit() != null])
+			+ "expanded=%d heading=%s tiles=%s stage=%s submit=%s" % [
+			seat, text, _seat_tiles_use_public_names(), _live_node("MulliganStage") != null, _task_commit() != null])
 	return false
 
 
