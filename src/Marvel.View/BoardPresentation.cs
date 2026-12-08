@@ -36,6 +36,9 @@ public sealed record BoardPresentation(IReadOnlyList<BoardAreaPresentation> Area
     /// <summary>Public seat facts in seat order, including each seat's game area and out-of-reach cards.</summary>
     public IReadOnlyList<PlayerDescriptor> Players { get; init; } = [];
 
+    /// <summary>The seat's public name, the same one the decision frame uses.</summary>
+    public string SeatName(int seat) => PublicSeatName.Of(Players, seat);
+
     /// <summary>The public count of encounter cards waiting in this player's dealt area.</summary>
     public int PendingEncounterCount(int seat) => Areas
         .Where(area => area.Seat == seat && area.Zone == "DealtEncounterCardsDeck")

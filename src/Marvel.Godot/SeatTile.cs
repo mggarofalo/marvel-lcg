@@ -41,10 +41,12 @@ internal static class SeatTile
         _ => null,
     };
 
-    /// <summary>The seat's identity card title as published, or the seat's number when no identity is on the board.</summary>
-    internal static string Hero(BoardPresentation board, PlayerSummaryDescriptor summary) => summary.Identity is { } id
-        && board.Areas.SelectMany(SpatialTableZones.Current).FirstOrDefault(card => card.TargetId == id) is { Title.Length: > 0 } card
-            ? card.Title : TableWording.Seat(summary.Seat);
+    /// <summary>The seat's public name, the one the decision controls and the hand caption use.</summary>
+    /// <remarks>
+    /// The name stays the same when the seat changes form: the form badge and the identity card on the
+    /// table say which side is face up, so the name line need not, and a seat keeps one name everywhere.
+    /// </remarks>
+    internal static string Hero(BoardPresentation board, PlayerSummaryDescriptor summary) => board.SeatName(summary.Seat);
 
     /// <summary>The tile, as the seat's workspace switch.</summary>
     internal static Button Create(BoardPresentation board, PlayerSummaryDescriptor summary, DisplayedSeatSelection selection,
