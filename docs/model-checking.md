@@ -58,9 +58,21 @@ the prerelease tags (`v1.8.0`, `rolling`) are rebuilt in place, so their URL
 does not name one jar. Moving the pin means downloading the new jar, recording
 its hash, rerunning every model, and updating any count that moves.
 
-Java is a tool here, as Lizard is for the complexity gate. Nothing on a game,
-test or dataset path depends on it, and the .NET build does not need it. The
-check is not part of any test lane.
+Java is a tool here, as Lizard is for the complexity gate. Nothing on a game
+path depends on it, and neither the .NET build nor any test lane needs it:
+the ledger conformance traces are generated with TLC and checked in, so the
+theory that runs them reads only the file. The check is not part of any test
+lane.
+
+## Conformance traces
+
+A model abstracts named C#, and nothing in the model notices when that C#
+changes. The ledger closes the gap the other way:
+`models/tla/ledger/LedgerTraces.tla` prints request sequences from
+`LedgerHistory`, `tools/ledger-traces.ps1` keeps them as a Generated dataset
+with a `-Check` gate, and `LedgerConformanceTests` drives a public
+`EngineHost` through every one. See
+[the dataset's README](../tests/Marvel.Server.Tests/Ledger/Traces/README.md).
 
 ## In CI
 
@@ -74,7 +86,10 @@ session store and transaction), the two scripts, or the workflow itself. Each mo
 per job: our choice, as a separate `-All` step would only repeat the same
 checks inside the ten-minute ceiling. The `tla` filter of the
 `Select CI scope` job holds the list; a model that abstracts new C# adds its
-paths there. TLC is platform-neutral, so routine runs check once on Linux and
+paths there. The job then runs `ledger-traces.ps1 -Check`, which runs
+`LedgerTraces` once more and fails unless the checked-in traces are exactly
+what it prints; the filter also covers that script, `tla-toolchain.ps1` and
+the traces. TLC is platform-neutral, so routine runs check once on Linux and
 exhaustive certification repeats the job on Windows.
 
 CI installs Temurin 21 and caches the jar under a key that names the lock's

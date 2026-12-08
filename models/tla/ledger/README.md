@@ -16,6 +16,7 @@ with `pwsh tools/tla-check.ps1 -Model LedgerHistory` (or `LedgerCheckpoint`,
 | | `LedgerCheckpoint_faultK.cfg` | seeded fault (k): a failed candidate keeps the checkpoint it changed |
 | `LedgerCommit` | `LedgerCommit.cfg` | `SessionTransaction` and the generation commit, with crashes and restarts |
 | | `LedgerCommit_faultM.cfg` | seeded fault (m): the manifest moves before the authority file |
+| `LedgerTraces` | `LedgerTraces.export.cfg` | not a check: prints the [ledger conformance traces](../../../tests/Marvel.Server.Tests/Ledger/Traces/README.md) |
 
 ## The game is an opaque step
 
@@ -133,3 +134,19 @@ Five things are worth knowing:
   save. Seeded fault (k) is caught by the invariant, not by a bad commit.
 - **Redo's frontier check never refuses.** A redo target is past the cursor,
   and the cursor is never below the frontier (`CursorNeverBelowFrontier`).
+
+## Conformance traces
+
+`LedgerTraces` runs `LedgerHistory`'s accepted requests, narrowed to what one
+fixed scenario realizes, and prints each request sequence it reaches with the
+refusals the model offers along the way. `pwsh tools/ledger-traces.ps1` keeps
+the sequences no other extends as a Generated dataset, and
+`LedgerConformanceTests` replays each one through a public `EngineHost`,
+comparing the outcome, revision, cursor, frontier and unit statuses after
+every request. That ties the model to the C# it abstracts: a guard that
+drifts from the model fails the theory, where the property map above would
+only go stale. `TracesRefineHistory` checks that every accepted step is a
+`LedgerHistory` step. The export configuration is not one `tla-check.ps1`
+runs; `ledger-traces.ps1 -Check` runs it once in CI. The bounds, narrowings
+and format are in the
+[dataset's README](../../../tests/Marvel.Server.Tests/Ledger/Traces/README.md).

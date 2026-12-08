@@ -58,7 +58,8 @@ jobs:
             non_markdown:
               - '!**/*.[mM][dD]'
             # The TLA+ models, the C# they abstract (see models/tla/README.md),
-            # and the check and workflow that run them.
+            # the ledger traces generated from them, and the checks and
+            # workflow that run them.
             tla:
               - 'models/tla/**'
               - 'src/Marvel.Rules/Play/Agenda*.cs'
@@ -80,6 +81,9 @@ jobs:
               - 'src/Marvel.Server/SessionTransaction.cs'
               - 'tools/tla-check.ps1'
               - 'tools/tla-check-tests.ps1'
+              - 'tools/tla-toolchain.ps1'
+              - 'tools/ledger-traces.ps1'
+              - 'tests/Marvel.Server.Tests/Ledger/Traces/**'
               - '.github/workflows/ci.yml'
 
   managed:
@@ -540,6 +544,12 @@ jobs:
       - name: Every model meets its expectation and the check fails on every seeded mismatch
         shell: pwsh
         run: ./tools/tla-check-tests.ps1 -Cache "$env:RUNNER_TEMP/tla-cache"
+
+      # The ledger conformance traces are a Generated dataset; the theory that
+      # runs them is in the integration lane and needs no Java.
+      - name: The ledger traces are what LedgerTraces generates
+        shell: pwsh
+        run: ./tools/ledger-traces.ps1 -Check -Cache "$env:RUNNER_TEMP/tla-cache"
 
   platform:
     name: Native integration (${{ matrix.os }})
