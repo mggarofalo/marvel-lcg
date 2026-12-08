@@ -17,12 +17,15 @@ CONSTANTS FaultKeepCheckpointOnFailure  \* seeded fault (k): no TakeCheckpoint
 
 VARIABLES
   checkpoint,  \* the checkpoint that answers the live save: [has, game]
-  otherOp      \* the newest save-only publish or restart: "none" | "attach" | "load"
+  otherOp      \* what the newest step was besides a request: "none" | "attach" | "load"
 
 vars == <<historyVars, checkpoint, otherOp>>
-\* As HistoryView; `otherOp` is read only primed. An attach or a restart only
-\* drops the checkpoint, so neither needs a bound.
-CheckpointView == <<HistoryView, checkpoint>>
+\* `otherOp` is read only primed. Unlike HistoryView this keeps the revision:
+\* a failed decision, an attach and a restart change the checkpoint without
+\* advancing it, so the first state found with a view need not have the most
+\* bound left. An attach or a restart only drops the checkpoint, so neither
+\* needs a bound.
+CheckpointView == <<HistoryView, revision, checkpoint>>
 None == [has |-> FALSE, game |-> <<>>]
 Cp(g) == [has |-> TRUE, game |-> g]
 
@@ -41,7 +44,7 @@ CpResolveAccepted ==
   /\ ResolveAccepted
   /\ Base = game
   /\ checkpoint' = Cp(Append(Base, game'[Len(game')]))
-  /\ UNCHANGED otherOp
+  /\ otherOp' = "none"
 
 \* A failed candidate took the checkpoint, and building on it changed its game.
 \* Fault (k) leaves it in place, changed.
@@ -50,7 +53,7 @@ CpResolveFailed ==
   /\ checkpoint' = IF FaultKeepCheckpointOnFailure /\ Continues
                    THEN Cp(Append(checkpoint.game, <<0, 0>>))
                    ELSE None
-  /\ UNCHANGED otherOp
+  /\ otherOp' = "none"
 
 \* An accepted history edit publishes with no checkpoint (HostedSession.Publish's
 \* default), so the next decision replays from setup. A refused edit publishes
@@ -58,11 +61,11 @@ CpResolveFailed ==
 CpEdit(op) ==
   /\ IF op = "reorder" THEN Reorder ELSE Move(op)
   /\ checkpoint' = IF last'.outcome = "ok" THEN None ELSE checkpoint
-  /\ UNCHANGED otherOp
+  /\ otherOp' = "none"
 
 \* A stale request is refused before the checkpoint is taken
 \* (EngineHostResolution.cs:40, :111).
-CpStale(op) == Stale(op) /\ UNCHANGED <<checkpoint, otherOp>>
+CpStale(op) == Stale(op) /\ UNCHANGED checkpoint /\ otherOp' = "none"
 
 \* A save-only publish (HostedSession.Publish(SessionSave), as an attach makes)
 \* keeps the game and leaves the checkpoint in place, but the save is a new
@@ -111,6 +114,6 @@ FailedCandidateLeavesNoCheckpoint ==
   [][last'.op = "resolve" /\ last'.outcome = "failed" => checkpoint' = None]_vars
 
 EditOrLoadDropsCheckpoint ==
-  [][(last'.op \in Edits /\ last'.outcome = "ok") \/ (otherOp' = "load" /\ otherOp # "load") =>
+  [][(last'.op \in Edits /\ last'.outcome = "ok") \/ otherOp' = "load" =>
        checkpoint' = None]_vars
 =============================================================================

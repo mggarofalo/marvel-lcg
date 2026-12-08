@@ -91,7 +91,7 @@ public sealed class ContinuousIntegrationPolicyTests
             "src/Marvel.Rules/Play/DefeatInterruption.cs", "src/Marvel.Rules/Play/DefeatScheduling.cs",
             "src/Marvel.Session/**", "src/Marvel.Server/EngineHostHistory.cs",
             "src/Marvel.Server/EngineHostLifecycle.cs", "src/Marvel.Server/EngineHostResolution.cs",
-            "src/Marvel.Server/HostedSession.cs",
+            "src/Marvel.Server/HostedSession.cs", "src/Marvel.Server/AuthorizedSessionProjector.cs",
             "src/Marvel.Server/FileSessionStore.cs", "src/Marvel.Server/SessionTransaction.cs",
         })
         {

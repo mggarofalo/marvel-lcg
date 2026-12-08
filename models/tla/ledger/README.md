@@ -37,7 +37,7 @@ refusal from replay or persistence is the nondeterministic outcome `failed`.
 | Model | Bounds | Clean run |
 |---|---|---|
 | `LedgerHistory` | 2 seats, 4 units, 2 decisions per unit, 2 turns, 8 accepted mutations | 274,077 distinct states, depth 9, about 40 s |
-| `LedgerCheckpoint` | 2 seats, 3 units, 2 decisions per unit, 2 turns, 5 accepted mutations; attaches and restarts unbounded | 13,415 distinct states, depth 7, about 15 s |
+| `LedgerCheckpoint` | 2 seats, 3 units, 2 decisions per unit, 2 turns, 5 accepted mutations; attaches and restarts unbounded | 15,637 distinct states, depth 7, about 15 s |
 | `LedgerCommit` | 3 generations, the opening one included; 2 crashes | 2,269 distinct states, depth 25, about 2 s |
 
 The issue asked for 5 units and 8 requests. Five units at 8 mutations ran for
@@ -56,7 +56,9 @@ Three reductions keep the search small without hiding a reachable outcome:
   `RevisionAdvancesExactlyOnce`, which is checked on every step. TLC searches
   breadth first and every step that changes the view advances the revision,
   so the first state found with a view has the fewest mutations behind it and
-  the most bound left.
+  the most bound left. `LedgerCheckpoint` keeps the revision in its view: a
+  failed decision, an attach and a restart change the checkpoint without
+  advancing the revision, so that argument does not hold there.
 - **A reorder offers the two rotations of each range** (a swap when the range
   holds two units). The guards read the range, never the order inside it.
 - **A reorder re-derives at most one exposure**, the last in the rewritten

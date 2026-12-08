@@ -56,7 +56,7 @@ encode an engine exception as a deadlock.
 | [`AgendaE1`](agenda/README.md) | Agenda stages, `Then` insertion, invocation suspension | 24,416 distinct states, depth 35 |
 | [`AgendaE3`](agenda/README.md#agendae3-execution-ownership-and-completion) | Continuations and permits, response boundaries, deferred activations, `ByDependencies`, cancellation, abandonment, the would-defeat batch | 3,900,445 distinct states, depth 82; liveness 25,811, depth 65 |
 | [`LedgerHistory`](ledger/README.md) | Session history: new decisions, undo, redo, reorder, the information frontier, stale revisions | 274,077 distinct states, depth 9 |
-| [`LedgerCheckpoint`](ledger/README.md) | The verified replay checkpoint, refining `LedgerHistory` | 13,415 distinct states, depth 7 |
+| [`LedgerCheckpoint`](ledger/README.md) | The verified replay checkpoint, refining `LedgerHistory` | 15,637 distinct states, depth 7 |
 | [`LedgerCommit`](ledger/README.md) | `SessionTransaction` and the generation commit, with crashes and restart | 2,269 distinct states, depth 25 |
 
 ## Properties and the C# that guards them
