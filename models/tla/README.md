@@ -6,8 +6,9 @@ TLC checks each one exhaustively within its bounds. What that proves, and what
 it cannot, is in [docs/model-checking.md](../../docs/model-checking.md). A
 model is never rule authority; the Rules Reference is.
 
-Nothing here is on a game, test or dataset path, and nothing outside this
-directory and `tools/tla-check*.ps1` needs Java.
+Nothing here is on a game path. `LedgerTraces` generates the ledger
+conformance traces a test reads, and only `tools/tla-check*.ps1` and
+`tools/ledger-traces.ps1` need Java.
 
 ## Layout
 
