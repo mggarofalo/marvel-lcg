@@ -165,12 +165,12 @@ public sealed class AbilityExecutions
         running.Push(invocation);
     }
 
-    /// <summary>Yield an invocation whose continuation was registered before suspension.</summary>
+    /// <summary>Yield an invocation holding an unconsumed continuation, since only <see cref="Resume"/> ends a suspension.</summary>
     public void Suspend(AbilityExecution invocation)
     {
         RequireActive(invocation);
-        if (invocation.Frames.Count == 0)
-            throw new InvalidOperationException("suspension requires registered owned work");
+        if (!agenda.items.Any(item => item.Step.ContinuationPermit is { Consumed: false } p && p.Execution == invocation))
+            throw new InvalidOperationException("suspension requires an unconsumed continuation");
         invocation.State = AbilityExecutionState.Suspended;
         running.Pop();
         PositionOwnedWork(invocation);

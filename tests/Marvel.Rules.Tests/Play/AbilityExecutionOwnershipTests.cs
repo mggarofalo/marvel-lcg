@@ -127,6 +127,52 @@ public sealed class AbilityExecutionOwnershipTests
         Assert.True(invocation.IsComplete);
     }
 
+    [Fact]
+    public void SuspensionRequiresAContinuationNotJustOwnedWork()
+    {
+        // Our choice: owned work can all finish with nothing left to resume
+        // the invocation, so Suspend refuses it.
+        var agenda = AgendaWithOwner();
+        var invocation = agenda.Executions.Begin(agenda.Occurrence!, new(7, AbilityType.Response, 0));
+        agenda.Then(new PhaseStep(new LifecycleOperation(LifecycleKind.CardPlayed), 1, 1));
+
+        Assert.Throws<InvalidOperationException>(() => agenda.Executions.Suspend(invocation));
+        invocation.Finish([]);
+        Assert.False(invocation.IsComplete);
+        Assert.Equal(2, agenda.Count);
+    }
+
+    [Fact]
+    public void AConsumedContinuationCannotSuspendItsInvocationAgain()
+    {
+        var agenda = AgendaWithOwner();
+        var invocation = agenda.Executions.Begin(agenda.Occurrence!, new(7, AbilityType.Response, 0));
+        ScheduleChoice(agenda, invocation);
+        invocation.Yield([]);
+        agenda.Executions.Resume(invocation);
+
+        Assert.Throws<InvalidOperationException>(() => invocation.Yield([]));
+        invocation.Finish([]);
+        Assert.True(invocation.IsComplete);
+    }
+
+    [Fact]
+    public void AnotherInvocationsContinuationCannotSuspendThisOne()
+    {
+        var agenda = AgendaWithOwner();
+        var occurrence = agenda.Occurrence!;
+        var waiting = agenda.Executions.Begin(occurrence, new(7, AbilityType.Response, 0));
+        ScheduleChoice(agenda, waiting);
+        waiting.Yield([]);
+        var running = agenda.Executions.Begin(occurrence, new(8, AbilityType.Response, 0));
+        agenda.Then(new PhaseStep(new LifecycleOperation(LifecycleKind.CardPlayed), 1, 1));
+
+        Assert.Throws<InvalidOperationException>(() => running.Yield([]));
+        running.Finish([]);
+        Assert.False(running.IsComplete);
+        Assert.False(waiting.IsComplete);
+    }
+
     private static Agenda AgendaWithOwner()
     {
         var agenda = new Agenda();
