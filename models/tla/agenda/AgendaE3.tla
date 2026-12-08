@@ -19,7 +19,8 @@ CONSTANTS MaxLive,      \* frames on the agenda at once
           MaxAct,       \* enemy activations ever scheduled
           MaxDepth,     \* scheduling depth below the root
           MaxDecisions, \* card-effect choices across the run
-          FaultCompleteWithChildren, FaultNoDeferral, FaultSkipPrerequisite
+          FaultCompleteWithChildren, FaultNoDeferral, FaultSkipPrerequisite,
+          FaultSuspendOwnedWork
 
 Ids == 1..MaxIds
 Invs == 1..MaxInv
@@ -394,13 +395,21 @@ BatchOp ==
 Effect == ThenOp \/ NowOp \/ ContOp("cont") \/ ContOp("pow") \/ BoundaryOp
           \/ ActivationOp \/ CancelOp \/ BatchOp
 
+\* Suspend's guard (AbilityExecutions.cs:169): the invocation owns a frame
+\* carrying its unconsumed permit.
+OwnsOpenPermit(i) == \E f \in iframes[i] : permit[f] = "open"
+
 \* The running invocation stops: Complete, or Suspend once it registered a
-\* continuation (AbilityExecutions.cs:180, :169).
+\* continuation (AbilityExecutions.cs:180, :169). Seeded fault (f): a caller
+\* also suspends with only plain owned work, and Suspend asks only for some
+\* owned frame.
 EndInv ==
   LET t == Top IN
   /\ pc = "body" /\ stack # <<>>
   /\ \/ t \notin ylds \cup cyl /\ ist' = [ist EXCEPT ![t] = "completing"]
-     \/ t \in ylds \cup cyl /\ iframes[t] # {} /\ ist' = [ist EXCEPT ![t] = "suspended"]
+     \/ /\ t \in ylds \cup cyl \/ FaultSuspendOwnedWork
+        /\ IF FaultSuspendOwnedWork THEN iframes[t] # {} ELSE OwnsOpenPermit(t)
+        /\ ist' = [ist EXCEPT ![t] = "suspended"]
   /\ stack' = SubSeq(stack, 1, Len(stack) - 1) /\ pc' = "position" /\ pinv' = t
   /\ UNCHANGED <<items, frameVars, iframes, isegf, treeVars, actVars,
                  h0, entry, ylds, cyl, decisions, scheduled, cyc, over>>
@@ -504,6 +513,10 @@ WouldInterruptsFirst ==
 
 \* AbilityExecutions.cs:261: an unconsumed continuation stays on the agenda.
 NoDiscardedContinuation == ~over => \A f \in Ids : permit[f] = "open" => f \in Live
+
+\* Only Resume ends a suspension, so a suspended invocation keeps a frame whose
+\* permit can resume it (Suspend's guard, AbilityExecutions.cs:169).
+SuspendedOwnsPermit == \A i \in Invs : ist[i] = "suspended" => OwnsOpenPermit(i)
 
 \* rr:winning-the-game: afterwards nothing runs and nothing can resume.
 AbandonClears ==

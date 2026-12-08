@@ -82,6 +82,7 @@ continuation permits and the two ordering passes. Run it with
 | `AgendaE3_faultC.cfg` | seeded fault (c): `ReadyToComplete` ignores unfinished children |
 | `AgendaE3_faultD.cfg` | seeded fault (d): `DeferActivation` is skipped |
 | `AgendaE3_faultE.cfg` | seeded fault (e): `EnterProcedure` skips the `CompletionPrerequisite` check |
+| `AgendaE3_faultF.cfg` | seeded fault (f): a caller suspends with only plain owned work, and `Suspend` asks only for some owned frame |
 
 ## Bounds
 
@@ -97,16 +98,15 @@ frames. At four, a deferred activation is reachable only after its enclosing
 root has left the agenda, and seeded fault (d) is not caught. So the bound is
 five.
 
-The smaller liveness bound keeps the CI job, which runs every model twice
-(once directly, once inside `tla-check-tests.ps1`), inside its ten-minute
-limit. Liveness at five decisions alone runs for more than ten minutes. Five
+The smaller liveness bound keeps the CI job, which runs every model alongside
+the others, inside its ten-minute limit. Liveness at five decisions alone runs for more than ten minutes. Five
 decisions are needed to reach a response at a character power's own window
 that suspends while the power's invocation waits behind it.
 
 ## How the C# maps onto the model
 
 - **A throw is a disabled action**, as in E1. `RequireAdvance`, `Removed`'s
-  permit guard, `Resume`'s checks, `EnterProcedure`'s prerequisite check,
+  permit guard, `Resume`'s checks, `Suspend`'s permit check, `EnterProcedure`'s prerequisite check,
   `CompletionIndex` and `ContinueBeforeOwner` are enabling conditions.
   `ByDependencies` throwing on a cycle sets `cyc`, which
   `NoDependencyCycle` rejects.
@@ -150,13 +150,6 @@ that suspends while the power's invocation waits behind it.
   under.** `DefeatScheduling.Finalize` puts the defeat before that frame and
   throws if it has gone. Nothing in scope cancels the head from inside a
   would-defeat interrupt, but nothing prevents it either.
-- **An invocation suspends only after registering a continuation.**
-  `Suspend` checks only that the invocation owns some frame. With that check
-  alone, the model reaches a suspended invocation whose owned frames all
-  finish, which nothing can then resume: `SuspendedResolves` fails, and the
-  engine either throws at its host's `RequireAdvance` or, if the host was
-  cancelled, leaves the invocation suspended for good. Every current `Yield`
-  and `Suspend` caller registers a continuation first.
 - **Several plain continuations may be registered before one suspension**
   (`EachPlayerEffects`), but a character power step, a response boundary or
   an activation ends the segment.
@@ -171,7 +164,13 @@ stuck. Three things are worth knowing:
   continuation's permit already depends on the owner frame, so
   `ByDependencies` keeps the continuation behind the owner's response window.
   The check is defence in depth, not the guard that keeps the order.
-- **`Suspend` is weaker than the invariant it serves.** See the third
-  assumption above.
+- **`Suspend` needs an unconsumed continuation, not just owned work.** Owned
+  work can all finish with nothing left to resume the invocation, which then
+  either blocks its host at `RequireAdvance` or, if the host was cancelled,
+  stays suspended for good. `Suspend` refuses an invocation whose permits are
+  all consumed or absent, and `SuspendedOwnsPermit` checks the result; seeded
+  fault (f) relaxes the check to any owned frame and breaks it. The clean run
+  reaches the same states with the check as without it: no modelled caller
+  suspends without a continuation.
 - **`DefeatScheduling.Finalize` needs the frame the batch began under.** See
   the second assumption above.

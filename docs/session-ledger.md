@@ -237,7 +237,9 @@ first answer would split one operation into an invented history.
 
 A history unit starts when the engine accepts a root menu decision, or the
 first decision in an initial setup sequence before any history exists. It ends
-when the game reaches the next root menu, a phase boundary or a terminal state.
+when the game reaches the next root menu, a phase boundary or a terminal state:
+that is, when the next prompt is one the game builds itself
+(`Game.IsRootPrompt`) rather than one a step or window asks, or there is none.
 Every dependent answer between those points belongs to the same unit, including
 answers from another seat.
 
@@ -357,8 +359,10 @@ Resolve, undo, redo and reorder follow one gameplay transaction:
 4. Deal a fresh game and replay the complete proposed active prefix.
 5. Validate prompts, selectors, events, RNG consumption and state digests.
 6. Construct the visibility-safe response from the verified candidate.
-7. Write the complete proposed save to a sibling temporary file.
-8. Flush it and atomically replace the prior save.
+7. Write the complete proposed save and its authority metadata as a new
+   generation: each to a sibling temporary file, flushed and moved into place.
+8. Atomically move the manifest to name the new generation. That move is the
+   commit point; the prior generation stays authoritative until it.
 9. Swap the candidate ledger, game and next revision into the live session.
 10. Return the already-projected authorized response.
 
@@ -486,7 +490,10 @@ tests on every supported server platform.
 
 The active prefix may end with one open unit. No other unit may be open, and a
 redo suffix may contain only complete units. History editing requires every
-unit in the active prefix to be complete.
+unit in the active prefix to be complete. Since the decision that opens a unit
+first removes any redo suffix, and no edit runs while a unit is open, an open
+unit is always the last unit in the save; save validation admits the wider
+shape above, but the server never writes it.
 
 Undo decrements the cursor to an allowed unit boundary and replays the shorter
 prefix. Redo increments it and replays the retained suffix. Neither operation
@@ -603,6 +610,11 @@ attack upgrade before an attack and leave an excess-damage healing Action after
 it. Fresh replay determines the new attack, excess damage and healing. The
 server does not patch those values.
 
+Replay derives every rewritten unit's frontier signals afresh, so a reorder
+whose new order draws, reveals or consumes randomness moves the frontier
+forward to the last unit that now does. The frontier never moves back: the
+prefix before the range replays unchanged.
+
 The whole rewrite fails without mutation when any unit crosses the frontier,
 an affordance disappears, a target or payment becomes illegal, another seat's
 unit enters the range, or a dependent prompt changes incompatibly. Error detail
@@ -689,6 +701,10 @@ The subsystem requires executable examples for:
 - simultaneous seat commands at one revision accepting exactly one;
 - structured-log and telemetry redaction; and
 - no gameplay difference when every observer is disabled or failing.
+
+Three bounded TLA+ models in [`models/tla/ledger/`](../models/tla/ledger/README.md)
+check the history algebra, the replay checkpoint and the generation commit
+against this document, treating the game as an opaque deterministic step.
 
 The final native journey uses 2 clients and one persistent server. It plays,
 saves, disconnects, restarts, restores, reconnects, edits reversible history
