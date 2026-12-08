@@ -94,18 +94,30 @@ func _fits_task_dock(control: Button) -> bool:
 		and (dock as Control).get_global_rect().grow(0.5).encloses(control.get_global_rect())
 
 
-# The inspected seat shows its own hand, never the deciding seat's, and names who is answering.
+# The inspected seat shows its own hand, never the deciding seat's, and names who is answering by
+# the same public seat name the decision controls use.
 func _inspected_seat_shows_its_own_hand() -> bool:
 	var heading := _hand_heading()
 	var seat := _expanded_seat()
 	var text := heading.text.to_lower() if heading != null else "none"
-	if seat == 1 and text.begins_with("player 2 hand") and "player 1 is answering" in text \
+	if seat == 1 and text.begins_with(_hand_caption_start(1, false)) \
+			and text.ends_with(" · %s is answering" % _seated_hero(0).to_lower()) and not "player" in text \
+			and _seat_tiles_use_public_names() \
 			and _live_node("MulliganStage") == null and _task_commit() != null:
 		return true
 	_fail("inspecting another seat did not show that seat's own hand: " \
-			+ "expanded=%d heading=%s stage=%s submit=%s" % [
-			seat, text, _live_node("MulliganStage") != null, _task_commit() != null])
+			+ "expanded=%d heading=%s tiles=%s stage=%s submit=%s" % [
+			seat, text, _seat_tiles_use_public_names(), _live_node("MulliganStage") != null, _task_commit() != null])
 	return false
+
+
+# The seat rail names each seat as the caption and the decision controls do, whichever form is face up.
+func _seat_tiles_use_public_names() -> bool:
+	for seat in 2:
+		var tile := _visible_seat_switch(seat)
+		if tile == null or tile.accessibility_name != _seated_hero(seat):
+			return false
+	return true
 
 
 # Returning to the deciding seat brings its hand, its staging column and its decision back.
@@ -121,7 +133,7 @@ func _deciding_seat_hand_is_restored() -> bool:
 		if candidate.has_meta("spatial_hand_index"):
 			cards += 1
 	var anchored := destination != null and _hand_surface().is_ancestor_of(destination)
-	if _expanded_seat() == 0 and text.begins_with("player 1 opening hand") \
+	if _expanded_seat() == 0 and text.begins_with(_hand_caption_start(0, true)) \
 			and not "is answering" in text and _live_node("MulliganStage") != null \
 			and anchored and cards == 6 and _task_commit() != null:
 		return true
@@ -155,7 +167,7 @@ func _submit_mulligan() -> bool:
 	if OS.get_environment("MARVEL_SMOKE_TWO_PLAYER") == "true":
 		if not await _wait_for(func() -> bool:
 			var heading := _hand_heading()
-			return heading != null and heading.text.to_lower().begins_with("player 2 opening hand") \
+			return heading != null and heading.text.to_lower().begins_with(_hand_caption_start(1, true)) \
 				and main.find_child("MulliganStage", true, false) != null):
 			_fail("the first player's submission did not hand the opening decision to player 2")
 			return false
@@ -173,7 +185,8 @@ func _hand_sits_on_expanded_mat() -> bool:
 	var heading := _hand_heading()
 	var expanded := _expanded_seat_surface()
 	var seat := int(expanded.get_meta("expanded_seat", -1)) if expanded != null else -1
-	if heading == null or not heading.text.to_lower().begins_with("player %d " % (seat + 1)):
+	if heading == null or seat < 0 \
+			or not heading.text.to_lower().begins_with(_hand_caption_start(seat, false).trim_suffix("hand")):
 		_fail("the hand is not under its own player mat: expanded seat=%d heading=%s" % [
 			seat, heading.text if heading != null else "none"])
 		return false
@@ -253,7 +266,7 @@ func _collapse_mulligan_history_for_next_seat() -> bool:
 	var heading := _hand_heading()
 	if history.is_visible_in_tree() or str(history.get_meta("chronology", "")) != chronology \
 			or str((_node("Toolbar/SyncStatus") as Label).get_meta("response_revision", -1)) != revision \
-			or heading == null or not heading.text.to_lower().begins_with("player 2 opening hand"):
+			or heading == null or not heading.text.to_lower().begins_with(_hand_caption_start(1, true)):
 		_fail("collapsing the first mulligan account lost its receipt or changed the next seat's decision")
 		return false
 	return true

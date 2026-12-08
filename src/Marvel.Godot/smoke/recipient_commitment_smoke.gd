@@ -37,7 +37,7 @@ func _recipient_opening_is_ready(seat: int) -> bool:
 	var heading := _hand_heading()
 	var keep := _button_named("Keep hand")
 	return _recipient_revision() == seat and heading != null \
-		and heading.text.to_lower().begins_with("player %d opening hand" % (seat + 1)) \
+		and heading.text.to_lower().begins_with(_hand_caption_start(seat, true)) \
 		and keep != null and not keep.disabled \
 		and not bool(main.get_meta("response_staged", false))
 

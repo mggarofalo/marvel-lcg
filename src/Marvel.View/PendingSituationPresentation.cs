@@ -49,8 +49,7 @@ public static class PendingSituationPresentation
             .OfType<string>().Distinct()];
 
     /// <summary>Names a public seat.</summary>
-    public static string SeatName(WorldDescriptor world, int seat) =>
-        world.Players.FirstOrDefault(player => player.Seat == seat)?.Name ?? $"Player {seat + 1}";
+    public static string SeatName(WorldDescriptor world, int seat) => PublicSeatName.Of(world.Players, seat);
 
     private static string Purpose(PublicDecisionKind? kind) => kind switch
     {
