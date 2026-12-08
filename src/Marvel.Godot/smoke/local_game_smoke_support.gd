@@ -19,6 +19,15 @@ func _hand_surface() -> Control:
 	return _node("Play/Board/HandShelf") as Control
 
 
+# The heroes the seeded journey seats, in seat order; each seat's public name.
+const SEAT_HEROES := ["Spider-Man", "Captain Marvel"]
+
+
+# The lower-cased start of a hand caption naming the seat by its public name.
+func _hand_caption_start(seat: int, opening: bool) -> String:
+	return ("%s's opening hand" if opening else "%s's hand") % SEAT_HEROES[seat].to_lower()
+
+
 func _hand_heading() -> Label:
 	var headings := main.find_children("SpatialHandHeading", "Label", true, false)
 	headings.reverse()

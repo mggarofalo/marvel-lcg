@@ -113,8 +113,7 @@ public sealed record PromptPresentation(
         Prompt prompt, WorldDescriptor world,
         IReadOnlyList<BoardCardPresentation> contextCards)
     {
-        string player = world.Players.FirstOrDefault(candidate => candidate.Seat == prompt.Player)
-            ?.Name ?? $"Player {prompt.Player + 1}";
+        string player = PublicSeatName.Of(world.Players, prompt.Player);
         DecisionSubject subject = prompt.PublicKind == PublicDecisionKind.MinionActivationOrder
             ? DecisionSubject.MinionActivation
             : contextCards.Count == 0 ? DecisionSubject.None

@@ -42,13 +42,15 @@ public sealed class SeatTileTests
         Assert.Equal(form, SeatTile.Form(kind)?.ToString());
 
     [Fact]
-    public void TheHeroIsTheIdentityCardsPublishedTitle()
+    public void TheTileNamesTheSeatByItsPublicNameWhicheverFormIsFaceUp()
     {
-        var identity = new BoardCardPresentation(9, 1, false, "Spider-Man · Peter", "", "HERO", "", []);
-        var board = new BoardPresentation([new BoardAreaPresentation(1, "HeroArea", "", [identity], []) { Zone = "HeroArea" }]);
-        Assert.Equal("Spider-Man · Peter", SeatTile.Hero(board, Summary(2, 9)));
-        Assert.Equal("Player 3", SeatTile.Hero(board, Summary(2, null)));
-        Assert.Equal("Player 3", SeatTile.Hero(board, Summary(2, 404)));
+        var alterEgo = new BoardCardPresentation(9, 1, false, "Peter Parker", "", "ALTER-EGO", "", []);
+        var board = new BoardPresentation([new BoardAreaPresentation(1, "HeroArea", "", [alterEgo], []) { Zone = "HeroArea" }])
+        {
+            Players = [new PlayerDescriptor(2, "Spider-Man", false)],
+        };
+        Assert.Equal("Spider-Man", SeatTile.Hero(board, Summary(2, 9)));
+        Assert.Equal("Player 2", SeatTile.Hero(board, Summary(1, null)));
     }
 
     [Theory]

@@ -14,9 +14,7 @@ internal static class SpatialTableHandRow
         surface.AddChild(handArea);
         TableCanvasReflow.AnchorBottom(surface, handArea);
         result.RegisterHandArea(handArea, selection.ExpandedSeat, geometry.HandCard);
-        BoardAreaPresentation? hand = main.boardPresentation!.Areas.FirstOrDefault(area =>
-            area.Zone == "HandsArea" && area.Seat == selection.ExpandedSeat);
-        Label caption = AddHandCaption(surface, geometry, Caption(hand, selection, openingHand));
+        Label caption = AddHandCaption(surface, geometry, Caption(main.boardPresentation!, selection, openingHand));
         if (openingHand)
         {
             AddMulliganStage(main, result, surface, geometry, caption);
@@ -27,20 +25,28 @@ internal static class SpatialTableHandRow
     /// <remarks>
     /// The counts come from the visibility-filtered presentation: a card concealed from this viewer
     /// is counted, never named. When another seat owes the pending decision, the caption says so,
-    /// because this row then shows the expanded seat's hand rather than the deciding seat's.
+    /// because this row then shows the expanded seat's hand rather than the deciding seat's. Both seats
+    /// carry their public seat name, the one the decision controls use, so a seat has one name on the table.
     /// </remarks>
-    internal static string Caption(BoardAreaPresentation? hand, DisplayedSeatSelection selection, bool openingHand)
+    internal static string Caption(BoardPresentation board, DisplayedSeatSelection selection, bool openingHand)
     {
+        ArgumentNullException.ThrowIfNull(board);
         ArgumentNullException.ThrowIfNull(selection);
         int seat = selection.ExpandedSeat;
+        string heading = $"{board.SeatName(seat)}'s {(openingHand ? "opening hand" : "hand")}";
+        string answering = selection.PromptOwner is { } owner && !selection.ExpandsPromptOwner
+            ? $" · {board.SeatName(owner)} is answering"
+            : string.Empty;
+        return $"{heading} · {Counts(board, seat)}{answering}";
+    }
+
+    // What this viewer may see of the seat's hand: the visible count, then any concealed count.
+    private static string Counts(BoardPresentation board, int seat)
+    {
+        BoardAreaPresentation? hand = board.Areas.FirstOrDefault(area => area.Zone == "HandsArea" && area.Seat == seat);
         int visible = hand?.Cards.Where(card => !card.Concealed).Sum(card => card.Count) ?? 0;
         int concealed = hand?.Cards.Where(card => card.Concealed).Sum(card => card.Count) ?? 0;
-        string heading = openingHand ? $"Player {seat + 1} opening hand" : $"Player {seat + 1} hand";
-        string hidden = concealed > 0 ? $" · {concealed} concealed" : string.Empty;
-        string answering = selection.PromptOwner is { } owner && !selection.ExpandsPromptOwner
-            ? $" · Player {owner + 1} is answering"
-            : string.Empty;
-        return $"{heading} · {visible}{hidden}{answering}";
+        return concealed > 0 ? $"{visible} · {concealed} concealed" : $"{visible}";
     }
 
     // Placement is ours: the hand caption and the staged-redraw column share the hand row's left
