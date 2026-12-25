@@ -107,17 +107,21 @@ internal static class DslVocabularyInventory
             BinaryExpressionSyntax binary when binary.IsKind(SyntaxKind.EqualsExpression)
                 || binary.IsKind(SyntaxKind.NotEqualsExpression) => [binary.Left, binary.Right],
             InvocationExpressionSyntax invocation when IsStringEquality(model, invocation) =>
-                invocation.ArgumentList.Arguments.Take(2).Select(argument => argument.Expression)
+                invocation.ArgumentList.Arguments.Select(argument => argument.Expression)
+                    .Where(argument => IsString(model, argument))
                     .Concat(invocation.Expression is MemberAccessExpressionSyntax { Expression: var receiver }
                         && model.GetSymbolInfo(invocation).Symbol is IMethodSymbol { IsStatic: false }
                         ? [receiver] : []).ToArray(),
             _ => [],
         };
         return operands.Length >= 2
-            && operands.All(operand => model.GetTypeInfo(operand).Type?.SpecialType == SpecialType.System_String)
+            && operands.All(operand => IsString(model, operand))
             && !operands.Any(operand => model.GetConstantValue(operand).HasValue
                 || NamedEnum(model, operand) is not null);
     }
+
+    private static bool IsString(SemanticModel model, ExpressionSyntax expression) =>
+        model.GetTypeInfo(expression).Type?.SpecialType == SpecialType.System_String;
 
     private static bool IsStringEquality(SemanticModel model, InvocationExpressionSyntax invocation) =>
         model.GetSymbolInfo(invocation).Symbol is IMethodSymbol

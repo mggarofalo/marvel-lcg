@@ -84,7 +84,8 @@ public sealed class DslVocabularyGateTests
 
     internal static IEnumerable<string> CardCodeSites(string directory) =>
         Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .Where(path => !Path.GetRelativePath(directory, path).Split(Path.DirectorySeparatorChar)
+                .Any(part => part is "bin" or "obj"))
             .Order(StringComparer.Ordinal)
             .SelectMany(path => CardCodeSites(path, File.ReadAllText(path)));
 

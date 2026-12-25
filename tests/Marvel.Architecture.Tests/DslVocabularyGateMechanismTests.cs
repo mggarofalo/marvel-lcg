@@ -44,6 +44,12 @@ public sealed class DslVocabularyGateMechanismTests
     [InlineData("static bool M(string a, string b) => a == b;", "Lower.cs: a == b")]
     [InlineData("static bool M(string a, string b) => a.StartsWith(b);", "Lower.cs: a.StartsWith(b)")]
     [InlineData("static bool M(string a, string b) => string.Equals(a, b);", "Lower.cs: string.Equals(a, b)")]
+    [InlineData("static bool M(string a, string b) => a.Equals(b, System.StringComparison.Ordinal);",
+        "Lower.cs: a.Equals(b, System.StringComparison.Ordinal)")]
+    [InlineData("static bool M(string a, string b) => a.StartsWith(b, System.StringComparison.Ordinal);",
+        "Lower.cs: a.StartsWith(b, System.StringComparison.Ordinal)")]
+    [InlineData("static bool M(string a, string b) => string.Equals(a, b, System.StringComparison.Ordinal);",
+        "Lower.cs: string.Equals(a, b, System.StringComparison.Ordinal)")]
     [InlineData("static object M(string a) => System.Enum.Parse(typeof(System.DayOfWeek), a);",
         "Lower.cs: System.Enum.Parse(typeof(System.DayOfWeek), a)")]
     public void ComparisonsWithNoConstantSideAreEscapes(string member, string escape)

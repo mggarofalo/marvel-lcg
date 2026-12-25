@@ -629,7 +629,10 @@ no white space or slash; prose and error-path labels are excluded. A second
 test refuses any string comparison in the lowering with no constant side,
 apart from four reviewed comparisons of one data value with another, so a word
 cannot be matched where the inventory does not look. Argument fields, bindings,
-named queries, results and areas are all words to the gate.
+named queries, results and areas are all words to the gate. The gate does not read
+engine catalogs the lowering consults by membership, such as granted keywords,
+step conditions, state fields and resource types in `src/Marvel.Rules`: a name
+added there is an engine change, reviewed as one.
 
 `tests/Marvel.Architecture.Tests/dsl-vocabulary.txt` holds the reviewed split:
 
