@@ -163,10 +163,11 @@ as important.
 
 ## The tools
 
-Seven, all run by hand and none on any path a game takes.
+Eight, all run by hand and none on any path a game takes.
 
 | | |
 |---|---|
+| `tools/Marvel.Abilities.Lowered` | records a digest of what each ability face lowers to, which `LoweredAbilityTests` holds the shipped book to; `dump` prints the canonical lowered text to diff. |
 | `tools/Marvel.Behavior.Index` | builds, checks and reports the authority-derived behavioral obligation catalog under `specs/behavior/`. |
 | `tools/Marvel.Cards.Extract` | builds `datasets/cards/` from the vendored MarvelSDB snapshot. `-- check` is a CI gate. |
 | `tools/Marvel.Rules.Harvest` | reads the Rules Reference PDF into `datasets/rules-reference/`. Not a gate: the document is copyrighted and CI has no copy. |
