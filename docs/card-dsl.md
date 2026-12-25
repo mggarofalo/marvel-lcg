@@ -1072,6 +1072,35 @@ Use this order:
 Do not author from an old implementation or a live card website. Printed text
 comes from `datasets/cards/`, and rules come from the vendored authorities.
 
+### Proving a rewrite changes nothing
+
+A rewrite of ability rows or of lowering that should change no behaviour must
+leave every face lowering to the same program. `LoweredAbilityTests` holds the
+shipped book to `tests/Marvel.Content.Tests/Cards/lowered-abilities.digest`,
+one digest per face of the canonical text of its lowered program, and names
+each face whose program changed, appeared or disappeared. Reformatting
+`abilities.json` changes no digest; changing what a face does changes that
+face's.
+
+The canonical text is the compiled abilities and the per-face facts the
+program keeps (authored, placement-only, setup controller, attachment, counter
+pool, scheme destination, hand resource form), written field by field with
+lists in order and sets and dictionaries sorted. To read a difference, print it
+on both sides and diff them:
+
+```bash
+dotnet run --project tools/Marvel.Abilities.Lowered -- dump 01001a > after.txt
+# the same command on the base branch, into before.txt
+diff -u before.txt after.txt
+```
+
+When the difference is intended, record the new baseline and review the
+changed digest lines with the change:
+
+```bash
+dotnet run --project tools/Marvel.Abilities.Lowered -- write
+```
+
 ## Fail-closed contract
 
 Malformed authored data raises `AbilityException` before gameplay. A valid
