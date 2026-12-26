@@ -24,7 +24,7 @@ public sealed class SimultaneousAttackIncarnationReviewTests
         world.Abilities = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01083","abilities":[{
               "trigger":{"event":"WhenCardWouldBeDefeated","timing":"ForcedInterrupt","subject":"this"},
-              "effect":{"seq":[{"returnToHand":"this"},
+              "effect":{"seq":[{"moveCard":{"cards":"this","to":"ownerHand"}},
                 {"putIntoPlay":{"card":"this","where":"yourPlayArea"}}]}
             }]}]}
             """));

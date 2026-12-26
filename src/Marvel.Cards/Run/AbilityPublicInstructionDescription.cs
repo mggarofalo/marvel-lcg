@@ -15,6 +15,8 @@ internal static class AbilityPublicInstructionDescription
         AbilityEffect.Dependent { OnFull: true } dependent => Dependent(context, dependent, chosenTitle),
         AbilityEffect.ChooseCard choice => Choice(context, choice),
         AbilityEffect.CardAction action => CardAction(context, action, chosenTitle),
+        AbilityEffect.MoveCard move => Recipient(context, move.Cards, chosenTitle) is { } moved
+            ? AbilityMoveDescription.Instruction(move, moved) : null,
         AbilityEffect.ChangeForm { Player: AbilityPlayer.You, Destination: AbilityFormDestination.Form { Name: Forms.AlterEgo } } => "Change to alter-ego form",
         AbilityEffect.ChangeForm { Player: AbilityPlayer.You, Destination: AbilityFormDestination.Form { Name: Forms.Hero } } => "Change to hero form",
         _ => StateInstruction(context, effect),
@@ -67,7 +69,6 @@ internal static class AbilityPublicInstructionDescription
         {
             AbilityCardInstruction.Exhaust => $"Exhaust {recipient}",
             AbilityCardInstruction.Discard => $"Discard {recipient}",
-            AbilityCardInstruction.RemoveFromGame => $"Remove {recipient} from the game",
             AbilityCardInstruction.Ready => $"Ready {recipient}",
             AbilityCardInstruction.RevealFromVillainDeck => $"Reveal the top encounter card from {recipient}'s deck",
             AbilityCardInstruction.MoveActiveCounter => $"Move the active counter to {recipient}",

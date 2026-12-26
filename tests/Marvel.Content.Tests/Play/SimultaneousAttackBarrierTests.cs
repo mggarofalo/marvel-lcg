@@ -130,7 +130,7 @@ public sealed class SimultaneousAttackBarrierTests
         // rr:leaves-play.1: a card returning to play is a new copy.
         string trigger = prevented ? "WhenCardWouldBeDefeated" : "WhenCardDefeated";
         string effect = prevented ? "{\"heal\":{\"card\":\"this\",\"amount\":10}}"
-            : "{\"seq\":[{\"returnToHand\":\"this\"},{\"putIntoPlay\":{\"card\":\"this\",\"where\":\"yourPlayArea\"}}]}";
+            : "{\"seq\":[{\"moveCard\":{\"cards\": \"this\", \"to\": \"ownerHand\"}},{\"putIntoPlay\":{\"card\":\"this\",\"where\":\"yourPlayArea\"}}]}";
         var book = "{\"cards\":[{\"card\":\"01083\",\"abilities\":[{\"trigger\":{\"event\":\"" + trigger
             + "\",\"timing\":\"ForcedInterrupt\",\"subject\":\"this\"},\"effect\":" + effect + "}]}]}";
         var world = Board(book);

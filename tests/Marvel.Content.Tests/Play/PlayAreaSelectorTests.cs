@@ -11,8 +11,8 @@ public sealed class PlayAreaSelectorTests : CoreCardTestBase
     {
         // Synthetic action isolates Marked for Death's printed search boundary.
         var runner = Runner("01006", "Action", """
-            {"removeFromGame":{"cardsIn":{"area":"yourPlayArea",
-              "kind":"Ally","title":"Mockingbird","cardClass":"Hero"}}}
+            {"moveCard":{"card":{"cardsIn":{"area":"yourPlayArea",
+              "kind":"Ally","title":"Mockingbird","cardClass":"Hero"}},"to":"removedFromGame"}}
             """);
         var world = Hero("04001a", 2);
         world.Abilities = runner;

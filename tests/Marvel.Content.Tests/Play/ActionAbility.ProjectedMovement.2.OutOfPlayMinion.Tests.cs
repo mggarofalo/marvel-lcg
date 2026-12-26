@@ -177,8 +177,8 @@ public sealed class ActionAbilityProjectedMovementOutOfPlayMinionTests
     [Rule("rr:permanent.4")]
     [Rule("rr:target.3.4")]
     [Theory]
-    [InlineData("discard")]
-    [InlineData("removeFromGame")]
+    [InlineData("""{ "discard": "chosen" }""")]
+    [InlineData("""{ "moveCard": { "card": "chosen", "to": "removedFromGame" } }""")]
     public void InvalidPermanentRemovalComponentDoesNotAbortAValidSibling(string removal)
     {
         // One valid target makes the combined effect legal, but an invalid
@@ -190,7 +190,7 @@ public sealed class ActionAbilityProjectedMovementOutOfPlayMinionTests
               "from": { "titled": "Compact Darts" },
               "effect": { "seq": [
                 { "exhaust": "chosen" },
-                { "{{removal}}": "chosen" }
+                {{removal}}
               ] }
             } }
             """);
@@ -219,7 +219,7 @@ public sealed class ActionAbilityProjectedMovementOutOfPlayMinionTests
         // does nothing rather than trying to move the terminal card again.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
-              { "removeFromGame": "this" },
+              { "moveCard": {"cards": "this", "to": "removedFromGame"} },
               { "discard": "this" }
             ] }
             """);
@@ -240,7 +240,7 @@ public sealed class ActionAbilityProjectedMovementOutOfPlayMinionTests
         // hand and therefore cannot discard the card from there.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
-              { "returnToHand": "this" },
+              { "moveCard": {"cards": "this", "to": "ownerHand"} },
               { "discard": "this" }
             ] }
             """);

@@ -10,14 +10,17 @@ namespace Marvel.Content.Tests.Play;
 public sealed class ActionAbilityTypedMovementMovementKeepsCompiledTargetTests
 {
     [Theory]
-    [InlineData("addToHand")]
-    [InlineData("returnToHand")]
-    [InlineData("returnOwnedToHand")]
-    [InlineData("discard")]
-    [InlineData("removeFromGame")]
-    public void MovementKeepsCompiledTargetAndDistinctOwnerDestination(string operation)
+    [InlineData("card", "yourHand")]
+    [InlineData("cards", "ownerHand")]
+    [InlineData("card", "ownerHand")]
+    [InlineData("card", "discard")]
+    [InlineData("card", "removedFromGame")]
+    public void MovementKeepsCompiledTargetAndDistinctOwnerDestination(string selection, string operation)
     {
-        var(runner, fields) = MutableEffectRunner(operation, """{"titled":"Avengers Mansion"}""", false);
+        bool discard = operation == "discard";
+        var(runner, fields) = discard
+            ? MutableEffectRunner(operation, """{"titled":"Avengers Mansion"}""", false)
+            : MutableEffectRunner("moveCard", $$"""{"{{selection}}":{"titled":"Avengers Mansion"},"to":"{{operation}}"}""", false);
         Card? source = null;
         Card? target = null;
         var(game, world) = Playing(board =>
@@ -31,16 +34,18 @@ public sealed class ActionAbilityTypedMovementMovementKeepsCompiledTargetTests
         Assert.Equal(PlayArea.Of(0), from.PlayArea);
         var destination = operation switch
         {
-            "removeFromGame" => world.AreaOf(DeckType.RemovedArea),
+            "removedFromGame" => world.AreaOf(DeckType.RemovedArea),
             "discard" => world.AreaOf(DeckType.DiscardPile, PlayArea.Of(1), cardOwner: 1),
-            "addToHand" => world.Seats[0].Hand,
+            "yourHand" => world.Seats[0].Hand,
             _ => world.Seats[1].Hand,
         };
         int position = destination.Cards.Count;
         var action = Assert.Single(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
         // Engine choice: compilation fixes the selector; ownership, control
         // and the resolving player remain distinct inputs to movement.
-        fields["titled"] = new AbilityValue.Word("Aunt May");
+        var auntMay = new AbilityValue.Word("Aunt May");
+        if (discard) fields["titled"] = auntMay;
+        else fields[selection] = new AbilityValue.Map(new Dictionary<string, AbilityValue>(StringComparer.Ordinal) { ["titled"] = auntMay });
         var result = game.Resolve(Decision.Take(action.Id));
         Assert.Same(destination, target.Area);
         Assert.Equal(DeckType.SupportsArea, source!.Area.Type);

@@ -92,9 +92,9 @@ public sealed class ResolutionStatusAResolvedSurgeAbilityResolvesAnOtherwiseNoOp
     public void ShuffleIntoResolvesWhenItsCardQueryIsEmpty()
     {
         var(world, card, occurrence, runner) = Revealing(AuthoredCards.ShadowOfThePast, """
-            { "shuffleInto": {
+            { "moveCard": {
               "cards": { "query": "yourAsidePile" },
-              "deck": "encounterDeck"
+              "to": "encounterDeck", "position": "shuffled"
             } }
             """);
         foreach (var aside in world.Seats[0].Nemesis.Cards.ToList())
@@ -112,9 +112,9 @@ public sealed class ResolutionStatusAResolvedSurgeAbilityResolvesAnOtherwiseNoOp
     public void ShuffleIntoIsUnresolvedForAnEmptyQueryAndOneCardDeck()
     {
         var(world, card, occurrence, runner) = Revealing(AuthoredCards.ShadowOfThePast, """
-            { "shuffleInto": {
+            { "moveCard": {
               "cards": { "query": "yourAsidePile" },
-              "deck": "encounterDeck"
+              "to": "encounterDeck", "position": "shuffled"
             } }
             """);
         var deck = world.AreaOf(DeckType.EncounterDeck);

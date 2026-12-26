@@ -135,7 +135,7 @@ public sealed class IgnoreToughDamageTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$$$$"""
             {"seq":[
               {"dealDamage":{"cards":{"titled":"Hydra Mercenary"},"amount":100{{{{{{marker}}}}}}}},
-              {"removeFromGame":{"cardsIn":{"area":"encounterDiscardPile","title":"Hydra Mercenary"}}}
+              {"moveCard":{"card":{"cardsIn":{"area":"encounterDiscardPile","title":"Hydra Mercenary"}},"to":"removedFromGame"}}
             ]}
             """, cost: """{"exhaust":"this"}""");
         Card? source = null;

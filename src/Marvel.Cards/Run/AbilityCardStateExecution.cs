@@ -121,11 +121,6 @@ internal static class AbilityCardStateExecution
             case AbilityCardInstruction.Exhaust: Exhaust(action.Selection, context); return true;
             case AbilityCardInstruction.Ready: Ready(action.Selection, context); return true;
             case AbilityCardInstruction.Discard: Discard(action.Selection, context); return true;
-            case AbilityCardInstruction.RemoveFromGame: RemoveFromGame(action.Selection, context); return true;
-            case AbilityCardInstruction.AddToHand: AddToHand(action.Selection, context); return true;
-            case AbilityCardInstruction.ReturnOwnedToDiscard: ReturnOwnedToDiscard(action.Selection, context); return true;
-            case AbilityCardInstruction.ReturnOwnedToHand: ReturnOwnedToHand(action.Selection, context); return true;
-            case AbilityCardInstruction.ReturnToHand: ReturnToHand(action.Selection, context); return true;
             case AbilityCardInstruction.AttachTo: AttachTo(action.Selection, context); return true;
             default: return false;
         }
@@ -210,27 +205,6 @@ internal static class AbilityCardStateExecution
             && CanRemove(selection, target, context))
             Rules.Play.Discard.CardFromEffect(context.World, context.World.Facts, context.Source, target,
                 context.Trigger, context.Events);
-    }
-
-    private static void RemoveFromGame(AbilityCardSelection selection, AbilityCardStateContext context)
-    {
-        var card = Find(selection, context) ?? throw new RulesNotImplementedException(
-            $"'{context.Source.FaceId}' would remove a card that is not there");
-        if (!CanRemove(selection, card, context)) return;
-        var from = card.Area;
-        var removed = context.World.AreaOf(DeckType.RemovedArea);
-        var ending = context.World.Effects.PreflightConstantsEnding(card);
-        using var departure = ending.Begin();
-        if (DeckTypes.IsInPlay(from.Type))
-        {
-            Rules.Play.Discard.Attachments(context.World, card, context.Trigger, context.Events);
-            Rules.Play.Discard.ResetLeavingState(context.World, card, context.Trigger, context.Events);
-        }
-        World.MoveToTop(card, removed);
-        context.Events.Add(new CardsMoved(Places.Reference(from), Places.Reference(removed),
-            [new Landing(card.ObjectId, removed.Cards.Count - 1)])
-        { Trigger = context.Trigger, Verb = "Remove_From_Game" });
-        ending.Complete(context.Trigger, context.Events);
     }
 
     private static void PlaceAtRandom(AbilityEffect.PlaceAtRandom placement, AbilityCardStateContext context)

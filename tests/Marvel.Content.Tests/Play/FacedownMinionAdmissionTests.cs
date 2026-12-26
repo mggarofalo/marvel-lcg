@@ -12,10 +12,10 @@ namespace Marvel.Content.Tests.Play;
 public sealed class FacedownMinionAdmissionTests
 {
     [Theory]
-    [InlineData("discardPile", "returnOwnedToHand")]
-    [InlineData("engagedEnemies", "returnOwnedToHand")]
-    [InlineData("discardPile", "addToHand")]
-    [InlineData("engagedEnemies", "addToHand")]
+    [InlineData("discardPile", "ownerHand")]
+    [InlineData("engagedEnemies", "ownerHand")]
+    [InlineData("discardPile", "yourHand")]
+    [InlineData("engagedEnemies", "yourHand")]
     public void SingularQueriesAfterEngagementAreRejectedBeforeMutation(string area, string operation)
     {
         // Synthetic composition: no Core card combines these effects. The
@@ -36,8 +36,8 @@ public sealed class FacedownMinionAdmissionTests
     }
 
     [Theory]
-    [InlineData("returnOwnedToHand")]
-    [InlineData("addToHand")]
+    [InlineData("ownerHand")]
+    [InlineData("yourHand")]
     public void AnUnchangedPublicAreaQueryStillRunsAfterEngagement(string operation)
     {
         var (world, runner, source) = Board("supports", operation);
@@ -55,7 +55,7 @@ public sealed class FacedownMinionAdmissionTests
     [Fact]
     public void ReturningToAnOwnersHandRequiresAPhysicalPlayerOwner()
     {
-        var (world, runner, source) = Board("engagedEnemies", "returnOwnedToHand", engage: false);
+        var (world, runner, source) = Board("engagedEnemies", "ownerHand", engage: false);
         var minion = Assert.Single(world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)).Cards);
         Assert.Equal(World.Scenario, minion.Owner);
         string before = world.Digest().Canonical();
@@ -66,12 +66,12 @@ public sealed class FacedownMinionAdmissionTests
     }
 
     [Theory]
-    [InlineData("returnOwnedToHand", "returnOwnedToHand")]
-    [InlineData("returnOwnedToHand", "addToHand")]
-    [InlineData("addToHand", "returnOwnedToHand")]
-    [InlineData("addToHand", "addToHand")]
-    [InlineData("returnOwnedToDiscard", "returnOwnedToHand")]
-    [InlineData("returnOwnedToDiscard", "addToHand")]
+    [InlineData("ownerHand", "ownerHand")]
+    [InlineData("ownerHand", "yourHand")]
+    [InlineData("yourHand", "ownerHand")]
+    [InlineData("yourHand", "yourHand")]
+    [InlineData("ownerDiscardPile", "ownerHand")]
+    [InlineData("ownerDiscardPile", "yourHand")]
     public void SingularQueriesAfterHandMovementAreRejectedBeforeMutation(string prior, string next)
     {
         var (world, runner, _) = Board("discardPile", next, priorMovement: prior);
@@ -97,13 +97,13 @@ public sealed class FacedownMinionAdmissionTests
             [{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
               "effect":{"seq":[
                 {"engageTopAsMinion":{"player":"you","count":1,"profile":"effective-drone"}},
-                {"OPERATION":{"last":{"inPlayerArea":{"area":"AREA","player":"you"}}}}
+                {"moveCard":{"card":{"last":{"inPlayerArea":{"area":"AREA","player":"you"}}},"to":"OPERATION"}}
               ]}}]
             """.Replace("AREA", area, StringComparison.Ordinal).Replace("OPERATION", operation, StringComparison.Ordinal));
         if (!engage) sourceDefinition["abilities"]![0]!["effect"]!["seq"]!.AsArray().RemoveAt(0);
         if (priorMovement is not null)
         {
-            string priorArea = priorMovement == "returnOwnedToDiscard" ? "supports" : "discardPile";
+            string priorArea = priorMovement == "ownerDiscardPile" ? "supports" : "discardPile";
             var selection = new JsonObject
             {
                 ["last"] = new JsonObject
@@ -111,7 +111,13 @@ public sealed class FacedownMinionAdmissionTests
                     ["inPlayerArea"] = new JsonObject { ["area"] = priorArea, ["player"] = "you" },
                 },
             };
-            sourceDefinition["abilities"]![0]!["effect"]!["seq"]![0] = new JsonObject { [priorMovement] = selection };
+            sourceDefinition["abilities"]![0]!["effect"]!["seq"]![0] = new JsonObject
+            {
+                ["moveCard"] = new JsonObject
+                {
+                    [priorMovement == "ownerDiscardPile" ? "cards" : "card"] = selection, ["to"] = priorMovement,
+                },
+            };
         }
         var runner = new AbilityRunner(AbilityLowering.Book(AbilityCatalog.Parse(json.ToJsonString())));
         var facts = CardCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));

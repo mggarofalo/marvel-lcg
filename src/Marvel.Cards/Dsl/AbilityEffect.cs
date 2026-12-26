@@ -226,8 +226,8 @@ public abstract record AbilityEffect
         /// <summary>A status card the same sentence gives the revealed match.</summary>
         public string? RevealStatus { get; init; }
     }
-    /// <summary>Move selected cards into a deck and shuffle it.</summary>
-    public sealed record ShuffleInto(AbilityCardSelection Cards, AbilityShuffleDestination Deck) : AbilityEffect;
+    /// <summary>Move the selected card, or with <paramref name="Each"/> every one, to <paramref name="To"/>; a deck names its <paramref name="Position"/> (<c>rr:move</c>).</summary>
+    public sealed record MoveCard(AbilityCardSelection Cards, AbilityMoveDestination To, AbilityDeckPosition? Position, bool Each) : AbilityEffect;
     /// <summary>Search ordered areas for a printed face and reveal it.</summary>
     public sealed record Search(string Face, ImmutableArray<AbilitySearchArea> Areas) : AbilityEffect;
     /// <summary>Put a matching physical discarded minion into play engaged with the resolver.</summary>

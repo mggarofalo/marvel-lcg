@@ -21,7 +21,7 @@ internal static class PrintedSetSearchFixture
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"alter-ego"},
           "effect":{"if":{"test":{"exists":GUARD},
             "then":{"chooseCard":{"from":SELECTION,"effect":{"seq":[
-              {"addToHand":"chosen"},{"shuffle":"yourDeck"}]}}},
+              {"moveCard":{"card":"chosen","to":"yourHand"}},{"shuffle":"yourDeck"}]}}},
             "else":{"shuffle":"yourDeck"}}}
         }]}]}
         """.Replace("SELECTION", selection, StringComparison.Ordinal)

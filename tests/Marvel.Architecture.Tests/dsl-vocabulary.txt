@@ -48,6 +48,13 @@ kernel giveStatus rr:status-cards A character is given a status card.
 kernel exhaust rr:exhausted A card is rotated to its exhausted state.
 kernel ready rr:ready A card is returned to its ready state.
 kernel putIntoPlay rr:play-put-into-play A card enters play without being played.
+kernel moveCard rr:move An ability moves cards from where they are to a named area.
+kernel removedFromGame rr:removed-from-the-game A removed card is set aside, out of play, for the rest of the game.
+kernel ownerHand rr:ownership-and-control A card returns to the hand of the player who owns it.
+kernel ownerDiscardPile rr:ownership-and-control A card goes to its owner's discard pile without being discarded.
+kernel position rr:deck A card ability that changes a deck says where in it a card goes.
+kernel bottom rr:deck A card goes to the bottom of a deck.
+kernel shuffled rr:shuffle A card goes into a deck, which is then randomised.
 kernel reveal rr:reveal A card is revealed and its revelation abilities resolve.
 kernel search rr:search A player looks through an area for a card that meets criteria.
 kernel shuffle rr:shuffle A deck is randomised.
@@ -97,7 +104,6 @@ legacy actor
 legacy add
 legacy additional
 legacy additionalWhenRevealed
-legacy addToHand
 legacy advanceMainScheme
 legacy afterActivation
 legacy against
@@ -459,8 +465,6 @@ legacy perPlayer
 legacy piercing
 legacy placeAccelerationToken
 legacy placeAtRandom
-legacy placeOnBottomOfDeck
-legacy placeOnTopOfDeck
 legacy placeThreatOnMainScheme
 legacy player
 legacy playerOrder
@@ -515,7 +519,6 @@ legacy reduction
 legacy reflectAttackDamage
 legacy releaseBeneath
 legacy remainingHealth
-legacy removeFromGame
 legacy removeFromGameAtRandom
 legacy removeHost
 legacy removeStatuses
@@ -537,10 +540,7 @@ legacy Response
 legacy rest
 legacy result
 legacy returnInvocation
-legacy returnOwnedToDiscard
-legacy returnOwnedToHand
 legacy returnTitledToHand
-legacy returnToHand
 legacy revealAuxiliaryTop
 legacy revealed
 legacy revealedFromEncounterDeck
@@ -557,7 +557,6 @@ legacy schemesCleared
 legacy seqEachTargeted
 legacy set
 legacy Setup
-legacy shuffleInto
 legacy sideScheme
 legacy sideSchemes
 legacy simultaneous

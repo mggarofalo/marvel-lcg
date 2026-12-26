@@ -15,7 +15,7 @@ public sealed class TeenSpiritTests
         {"cards":[{"card":"05001b","abilities":[{
           "name":"Teen Spirit","limitPerRound":1,
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"alter-ego"},
-          "effect":{"discardUntil":{"from":"yourDeck","set":"ms_marvel","then":"addToHand"}}
+          "effect":{"discardUntil":{"from":"yourDeck","set":"ms_marvel","then":"yourHand"}}
         }]}]}
         """));
 

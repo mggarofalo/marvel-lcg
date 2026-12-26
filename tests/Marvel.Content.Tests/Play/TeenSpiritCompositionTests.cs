@@ -22,7 +22,7 @@ public sealed class TeenSpiritCompositionTests
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
               "cost":{"exhaust":"this"},
               "effect":{"seq":[
-                {"discardUntil":{"from":"yourDeck","set":"ms_marvel","then":"addToHand"}},
+                {"discardUntil":{"from":"yourDeck","set":"ms_marvel","then":"yourHand"}},
                 {"placeCounters":{"card":LOOKUP,"counter":"review","count":1}}
               ]}
             }]}]}

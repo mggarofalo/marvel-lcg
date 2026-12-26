@@ -11,7 +11,7 @@ internal static class ActionAbilityTypedAreaDependenciesFixtures
 {
     internal static string DependencySuffix(string operand, string selection, string condition, string number) => operand switch
     {
-        "selector" => $$$$$$"""{"removeFromGame":{{{{{{selection}}}}}}} """,
+        "selector" => $$$$$$"""{"moveCard":{"card":{{{{{{selection}}}}}},"to":"removedFromGame"}} """,
         "condition" => $$$$$$"""{"if":{"test":{{{{{{condition}}}}}},"then":{"heal":{"card":"you","amount":1}}}}""",
         _ => $$$$$$"""{"heal":{"card":"you","amount":{{{{{{number}}}}}}}}""",
     };

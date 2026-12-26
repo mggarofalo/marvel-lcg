@@ -1,0 +1,126 @@
+using System.Collections.Immutable;
+using Marvel.Cards.Dsl;
+using Marvel.Rules.Events;
+using Marvel.Rules.Play;
+using Marvel.Rules.State;
+
+namespace Marvel.Cards.Run;
+
+/// <summary>Executes <c>moveCard</c>: each selected card goes to one destination.</summary>
+/// <remarks>
+/// <c>rr:move.2</c>: "If there is no valid source or destination for a move, the
+/// move cannot be made." A selection with no cards moves nothing. A destination
+/// and position the engine cannot perform raises rather than guessing.
+/// </remarks>
+internal static class AbilityCardMoveExecution
+{
+    internal static AbilityDeckAndRevealResult Run(AbilityEffect.MoveCard move, AbilityDeckAndRevealContext context)
+    {
+        var evaluation = new AbilitySelectorEvaluation(context.Expressions.Bindings);
+        IReadOnlyList<Card> cards;
+        if (move.Each)
+        {
+            var every = evaluation.Result(evaluation.Every(move.Cards));
+            foreach (var observation in every.Information) context.World.RecordInformation(observation);
+            cards = every.Value;
+        }
+        else
+        {
+            var one = evaluation.Result(evaluation.Find(move.Cards));
+            foreach (var observation in one.Information) context.World.RecordInformation(observation);
+            cards = one.Value is { } card ? [card] : [];
+        }
+        bool applied = Move(move, cards, context);
+        return new(true, applied, null, ImmutableDictionary<string, long>.Empty);
+    }
+
+    internal static bool Move(AbilityEffect.MoveCard move, IReadOnlyList<Card> cards, AbilityDeckAndRevealContext context)
+    {
+        switch (move.To, move.Position)
+        {
+            case (AbilityMoveDestination.RemovedFromGame, null):
+                return Each(cards, card => RemoveFromGame(move.Cards, card, context));
+            case (AbilityMoveDestination.YourHand, null):
+                return Each(cards, card => ToHand(card, context.World.Seats[context.Player].Hand, linked: true, context));
+            case (AbilityMoveDestination.OwnerHand, null):
+                return Each(cards, card => ToHand(card, context.World.Seats[Owner(card, move, context)].Hand, linked: false, context));
+            case (AbilityMoveDestination.OwnerDiscardPile, null):
+                return Each(cards, card => ToOwnerDiscard(card, move, context));
+            case (AbilityMoveDestination.YourDeck, AbilityDeckPosition.Top or AbilityDeckPosition.Bottom):
+                return Each(cards, card => AbilityDeckPlacement.Place(card, context, top: move.Position == AbilityDeckPosition.Top));
+            case (_, AbilityDeckPosition.Shuffled):
+                return AbilityShuffleIntoExecution.Run(cards, move.To, context);
+            default:
+                throw new RulesNotImplementedException(
+                    $"'{context.Source.FaceId}' moves cards to {move.To} at {move.Position?.ToString() ?? "no position"}, which the engine cannot perform");
+        }
+    }
+
+    /// <summary>The event verb of a move to <paramref name="to"/>; the spelling is ours.</summary>
+    internal static string Verb(AbilityMoveDestination to, AbilityDeckPosition? position) => (to, position) switch
+    {
+        (AbilityMoveDestination.RemovedFromGame, _) => "Remove_From_Game",
+        (AbilityMoveDestination.YourHand, _) => "Add_To_Hand",
+        (AbilityMoveDestination.OwnerHand, _) => "Return",
+        (AbilityMoveDestination.OwnerDiscardPile, _) => "Return_To_Discard",
+        (_, AbilityDeckPosition.Top) => "Place_On_Top",
+        (_, AbilityDeckPosition.Bottom) => "Place_On_Bottom",
+        _ => "Shuffle_Into",
+    };
+
+    private static bool Each(IReadOnlyList<Card> cards, Func<Card, bool> move)
+    {
+        bool applied = false;
+        foreach (var card in cards) applied |= move(card);
+        return applied;
+    }
+
+    // rr:ownership-and-control: "A card's owner is the player whose deck contained the card at the start of setup."
+    private static int Owner(Card card, AbilityEffect.MoveCard move, AbilityDeckAndRevealContext context) =>
+        card.Owner >= 0 && card.Owner < context.World.Seats.Count ? card.Owner
+            : throw new RulesNotImplementedException(
+                $"'{context.Source.FaceId}' moves card {card.ObjectId} to its owner's {move.To}, but no player owns it");
+
+    private static bool RemoveFromGame(AbilityCardSelection selection, Card card, AbilityDeckAndRevealContext context)
+    {
+        if (!new AbilitySelectorEvaluation(context.Expressions.Bindings).CanRemove(selection, card)) return false;
+        var from = card.Area;
+        var removed = context.World.AreaOf(DeckType.RemovedArea);
+        var ending = context.World.Effects.PreflightConstantsEnding(card);
+        using var departure = ending.Begin();
+        if (DeckTypes.IsInPlay(from.Type))
+        {
+            Discard.Attachments(context.World, card, context.Trigger, context.Events);
+            Discard.ResetLeavingState(context.World, card, context.Trigger, context.Events);
+        }
+        World.MoveToTop(card, removed);
+        context.Events.Add(new CardsMoved(Places.Reference(from), Places.Reference(removed),
+            [new Landing(card.ObjectId, removed.Cards.Count - 1)])
+        { Trigger = context.Trigger, Verb = Verb(AbilityMoveDestination.RemovedFromGame, null) });
+        ending.Complete(context.Trigger, context.Events);
+        return true;
+    }
+
+    // Only a move into your own hand transfers a linked card. A hand conceals what
+    // enters it; a card returned from play to its owner keeps the face everyone saw,
+    // which is our choice.
+    private static bool ToHand(Card card, Area hand, bool linked, AbilityDeckAndRevealContext context)
+    {
+        int? linkedOwner = linked && !Characteristics.IsLost(context.World, card, "linked")
+            && context.World.Facts.Attributes(card.FaceId).ContainsKey("Linked") ? context.Player : null;
+        bool fromPlay = DeckTypes.IsInPlay(card.Area.Type);
+        int before = context.Events.Count;
+        AbilityCardMovementExecution.MoveToHand(context.World, card, hand, context.Trigger, context.Events,
+            Verb(linked ? AbilityMoveDestination.YourHand : AbilityMoveDestination.OwnerHand, null), linkedOwner);
+        if (!linked && fromPlay) card.TurnFaceUp();
+        return context.Events.Count > before;
+    }
+
+    private static bool ToOwnerDiscard(Card card, AbilityEffect.MoveCard move, AbilityDeckAndRevealContext context)
+    {
+        Owner(card, move, context);
+        Discard.Card(context.World, card, context.Trigger, context.Events,
+            verb: Verb(AbilityMoveDestination.OwnerDiscardPile, null));
+        return true;
+    }
+}

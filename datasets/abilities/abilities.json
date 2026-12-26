@@ -561,7 +561,7 @@
           "name": "Ultron Drones",
           "trigger": { "event": "WhenCardDefeated", "timing": "ForcedResponse", "subject": "game" },
           "when": { "exists": { "defeatedWithProfile": { "profile": "effective-drone", "faceDown": "true" } } },
-          "effect": { "returnOwnedToDiscard": { "defeatedWithProfile": { "profile": "effective-drone", "faceDown": "true" } } }
+          "effect": { "moveCard": {"cards": { "defeatedWithProfile": { "profile": "effective-drone", "faceDown": "true" } }, "to": "ownerDiscardPile"} }
         }
       ]
     },
@@ -1204,9 +1204,9 @@
                 }
               },
               {
-                "shuffleInto": {
+                "moveCard": {
                   "cards": { "query": "yourAsidePile" },
-                  "deck": "encounterDeck"
+                  "to": "encounterDeck", "position": "shuffled"
                 }
               }
             ]
@@ -1385,7 +1385,7 @@
                     "Discard 1 random card, give Eviction Notice surge, and discard it"
                   ],
                   "options": [
-                    { "then": { "effect": { "exhaust": "yourAlterEgo" }, "then": { "removeFromGame": "this" } } },
+                    { "then": { "effect": { "exhaust": "yourAlterEgo" }, "then": { "moveCard": {"card": "this", "to": "removedFromGame"} } } },
                     {
                       "seq": [
                         { "discardAtRandom": { "player": "you", "count": 1 } },
@@ -1436,7 +1436,7 @@
         },
         {
           "trigger": { "event": "WhenCardDefeated", "timing": "WhenDefeated", "subject": "this" },
-          "effect": { "returnToHand": { "query": "attachedToThis" } }
+          "effect": { "moveCard": {"cards": { "query": "attachedToThis" }, "to": "ownerHand"} }
         }
       ]
     },
@@ -1656,7 +1656,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
-          "effect": { "returnToHand": "this" }
+          "effect": { "moveCard": {"cards": "this", "to": "ownerHand"} }
         }
       ]
     },
@@ -2422,7 +2422,7 @@
           "effect": { "seq": [
             { "choose": { "options": [ { "changeForm": { "player": "you", "to": "alter-ego" } }, { "seq": [] } ] } },
             { "choose": { "options": [
-              { "then": { "effect": { "exhaust": "yourAlterEgo" }, "then": { "removeFromGame": "this" } } },
+              { "then": { "effect": { "exhaust": "yourAlterEgo" }, "then": { "moveCard": {"card": "this", "to": "removedFromGame"} } } },
               { "seq": [ { "placeAccelerationToken": 1 }, { "discard": "this" } ] }
             ] } }
           ] }
@@ -2468,7 +2468,7 @@
           "effect": { "seq": [
             { "choose": { "options": [ { "changeForm": { "player": "you", "to": "alter-ego" } }, { "seq": [] } ] } },
             { "choose": { "options": [
-              { "then": { "effect": { "exhaust": "yourAlterEgo" }, "then": { "removeFromGame": "this" } } },
+              { "then": { "effect": { "exhaust": "yourAlterEgo" }, "then": { "moveCard": {"card": "this", "to": "removedFromGame"} } } },
               { "chooseCard": { "from": { "withTrait": { "cards": { "query": "upgradesYouControl" }, "trait": "BLACK_PANTHER" } }, "effect": { "seq": [ { "discard": "chosen" }, { "discard": "this" } ] } } }
             ] } }
           ] }
@@ -2485,7 +2485,7 @@
           "effect": { "seq": [
             { "choose": { "options": [ { "changeForm": { "player": "you", "to": "alter-ego" } }, { "seq": [] } ] } },
             { "choose": { "options": [
-              { "then": { "effect": { "exhaust": "yourAlterEgo" }, "then": { "removeFromGame": "this" } } },
+              { "then": { "effect": { "exhaust": "yourAlterEgo" }, "then": { "moveCard": {"card": "this", "to": "removedFromGame"} } } },
               { "seq": [ { "exhaust": { "query": "upgradesYouControl" } }, { "discard": "this" } ] }
             ] } }
           ] }
@@ -2502,7 +2502,7 @@
           "effect": { "seq": [
             { "choose": { "options": [ { "changeForm": { "player": "you", "to": "alter-ego" } }, { "seq": [] } ] } },
             { "choose": { "options": [
-              { "then": { "effect": { "exhaust": "yourAlterEgo" }, "then": { "removeFromGame": "this" } } },
+              { "then": { "effect": { "exhaust": "yourAlterEgo" }, "then": { "moveCard": {"card": "this", "to": "removedFromGame"} } } },
               { "seq": [ { "giveStatus": { "card": "you", "status": "stunned" } }, { "gainSurge": 1 }, { "discard": "this" } ] }
             ] } }
           ] }
@@ -2699,7 +2699,7 @@
               "then": { "chooseCard": {
                 "from": { "withTrait": { "cards": { "cardsIn": { "area": "yourDeck", "kind": "Upgrade" } }, "trait": "BLACK_PANTHER" } },
                 "effect": { "seq": [
-                  { "addToHand": "chosen" },
+                  { "moveCard": {"card": "chosen", "to": "yourHand"} },
                   { "shuffle": "yourDeck" }
                 ] }
               } },
@@ -2742,7 +2742,7 @@
               "then": { "chooseCard": {
                 "from": { "cardsIn": { "area": "yourDeck", "kind": "Upgrade" } },
                 "effect": { "seq": [
-                  { "addToHand": "chosen" },
+                  { "moveCard": {"card": "chosen", "to": "yourHand"} },
                   { "shuffle": "yourDeck" }
                 ] }
               } },
@@ -2801,7 +2801,7 @@
           "cost": { "exhaust": "this" },
           "effect": { "chooseCard": {
             "from": {"withMatchingPlayerArea": {"cards": {"query": "identities"}, "area": "discardPile", "kind": "upgrade", "trait": "TECH"}},
-            "effect": { "returnOwnedToHand": {"last": {"withTrait": {"cards": {"inPlayerArea": {"area": "discardPile", "player": "chosenPlayer"}}, "trait": "TECH"}}} }
+            "effect": { "moveCard": {"card": {"last": {"withTrait": {"cards": {"inPlayerArea": {"area": "discardPile", "player": "chosenPlayer"}}, "trait": "TECH"}}}, "to": "ownerHand"} }
           } }
         }
       ]
@@ -3961,7 +3961,7 @@
                   "effect": {
                     "seq": [
                       {
-                        "addToHand": "chosen"
+                        "moveCard": {"card": "chosen", "to": "yourHand"}
                       },
                       {
                         "shuffle": "yourDeck"
@@ -4885,7 +4885,7 @@
                         }
                       },
                       "effect": {
-                        "returnOwnedToHand": "chosen"
+                        "moveCard": {"card": "chosen", "to": "ownerHand"}
                       }
                     }
                   }
@@ -6231,9 +6231,9 @@
             "event": "WhenCardRevealed"
           },
           "effect": {
-            "shuffleInto": {
+            "moveCard": {
               "cards": "this",
-              "deck": "encounterDeck"
+              "to": "encounterDeck", "position": "shuffled"
             }
           }
         }
@@ -6734,7 +6734,7 @@
                 "use": { "spendAny": { "count": 1 } }
               },
               {
-                "returnToHand": "this"
+                "moveCard": {"card": "this", "to": "ownerHand"}
               }
             ]
           },
@@ -7166,13 +7166,13 @@
                 }
               },
               {
-                "shuffleInto": {
+                "moveCard": {
                   "cards": {
                     "cardsIn": {
                       "area": "encounterDiscardPile"
                     }
                   },
-                  "deck": "encounterDeck"
+                  "to": "encounterDeck", "position": "shuffled"
                 }
               }
             ]
@@ -7498,9 +7498,9 @@
             "spend": "R"
           },
           "effect": {
-            "shuffleInto": {
+            "moveCard": {
               "cards": "this",
-              "deck": "encounterDeck"
+              "to": "encounterDeck", "position": "shuffled"
             }
           }
         },
@@ -8157,7 +8157,7 @@
                           "exhaust": "yourAlterEgo"
                         },
                         "then": {
-                          "removeFromGame": "this"
+                          "moveCard": {"card": "this", "to": "removedFromGame"}
                         }
                       }
                     },
@@ -9738,7 +9738,7 @@
                       "exhaust": "yourAlterEgo"
                     },
                     "then": {
-                      "removeFromGame": "this"
+                      "moveCard": {"card": "this", "to": "removedFromGame"}
                     }
                   }
                 },
@@ -10460,7 +10460,7 @@
             "event": "WhenCardDefeated"
           },
           "effect": {
-            "removeFromGame": "this"
+            "moveCard": {"card": "this", "to": "removedFromGame"}
           }
         }
       ]
@@ -10888,7 +10888,7 @@
             "event": "WhenCardDefeated"
           },
           "effect": {
-            "removeFromGame": "this"
+            "moveCard": {"card": "this", "to": "removedFromGame"}
           },
           "when": {
             "isTitle": {
@@ -13076,7 +13076,7 @@
                   "effect": {
                     "seq": [
                       {
-                        "addToHand": "chosen"
+                        "moveCard": {"card": "chosen", "to": "yourHand"}
                       },
                       {
                         "shuffle": "yourDeck"
@@ -14041,7 +14041,7 @@
                           "exhaust": "yourAlterEgo"
                         },
                         "then": {
-                          "removeFromGame": "this"
+                          "moveCard": {"card": "this", "to": "removedFromGame"}
                         }
                       }
                     },
@@ -15882,9 +15882,9 @@
           "effect": {
             "afterActivation": {
               "effect": {
-                "shuffleInto": {
+                "moveCard": {
                   "cards": "this",
-                  "deck": "encounterDeck"
+                  "to": "encounterDeck", "position": "shuffled"
                 }
               }
             }
@@ -15993,9 +15993,9 @@
           "effect": {
             "afterActivation": {
               "effect": {
-                "shuffleInto": {
+                "moveCard": {
                   "cards": "this",
-                  "deck": "encounterDeck"
+                  "to": "encounterDeck", "position": "shuffled"
                 }
               }
             }
@@ -16364,7 +16364,7 @@
             "exhaust": "this"
           },
           "effect": {
-            "returnToHand": "trigger.discardedEvent"
+            "moveCard": {"cards": "trigger.discardedEvent", "to": "ownerHand"}
           }
         }
       ]
@@ -16387,7 +16387,7 @@
             "discardUntil": {
               "from": "yourDeck",
               "set": "ms_marvel",
-              "then": "addToHand"
+              "then": "yourHand"
             }
           }
         }
@@ -16680,7 +16680,7 @@
               "effect": {
                 "then": {
                   "effect": {
-                    "placeOnBottomOfDeck": "chosen"
+                    "moveCard": {"card": "chosen", "to": "yourDeck", "position": "bottom"}
                   },
                   "then": {
                     "draw": {
@@ -16822,7 +16822,7 @@
                     }
                   },
                   {
-                    "returnToHand": "this"
+                    "moveCard": {"cards": "this", "to": "ownerHand"}
                   }
                 ]
               }
@@ -17163,7 +17163,7 @@
                           "exhaust": "yourAlterEgo"
                         },
                         "then": {
-                          "removeFromGame": "this"
+                          "moveCard": {"card": "this", "to": "removedFromGame"}
                         }
                       }
                     },
@@ -17620,7 +17620,7 @@
                   "effect": {
                     "seq": [
                       {
-                        "addToHand": "chosen"
+                        "moveCard": {"card": "chosen", "to": "yourHand"}
                       },
                       {
                         "shuffle": "yourDeck"
@@ -17900,7 +17900,7 @@
                   "effect": {
                     "seq": [
                       {
-                        "addToHand": "chosen"
+                        "moveCard": {"card": "chosen", "to": "yourHand"}
                       },
                       {
                         "shuffle": "yourDeck"
@@ -18150,9 +18150,9 @@
                         }
                       },
                       {
-                        "returnToHand": {
+                        "moveCard": {"cards": {
                           "titled": "Mjolnir"
-                        }
+                        }, "to": "ownerHand"}
                       }
                     ]
                   }
@@ -18367,7 +18367,7 @@
                           "exhaust": "yourAlterEgo"
                         },
                         "then": {
-                          "removeFromGame": "this"
+                          "moveCard": {"card": "this", "to": "removedFromGame"}
                         }
                       }
                     },
@@ -18928,7 +18928,7 @@
                   "effect": {
                     "seq": [
                       {
-                        "addToHand": "chosen"
+                        "moveCard": {"card": "chosen", "to": "yourHand"}
                       },
                       {
                         "shuffle": "yourDeck"
@@ -18995,7 +18995,7 @@
             ]
           },
           "effect": {
-            "addToHand": "chosen"
+            "moveCard": {"card": "chosen", "to": "yourHand"}
           }
         }
       ]
@@ -19190,7 +19190,7 @@
                           "exhaust": "yourAlterEgo"
                         },
                         "then": {
-                          "removeFromGame": "this"
+                          "moveCard": {"card": "this", "to": "removedFromGame"}
                         }
                       }
                     },
@@ -20298,9 +20298,9 @@
                         }
                       },
                       "effect": {
-                        "shuffleInto": {
+                        "moveCard": {
                           "cards": "chosen",
-                          "deck": "yourDeck"
+                          "to": "yourDeck", "position": "shuffled"
                         }
                       }
                     }
@@ -20352,7 +20352,7 @@
                   "effect": {
                     "seq": [
                       {
-                        "addToHand": "chosen"
+                        "moveCard": {"card": "chosen", "to": "yourHand"}
                       },
                       {
                         "shuffle": "yourDeck"
@@ -20607,7 +20607,7 @@
                   "effect": {
                     "seq": [
                       {
-                        "addToHand": "chosen"
+                        "moveCard": {"card": "chosen", "to": "yourHand"}
                       },
                       {
                         "shuffle": "yourDeck"
@@ -20800,9 +20800,9 @@
             "subject": "this"
           },
           "effect": {
-            "shuffleInto": {
+            "moveCard": {
               "cards": "this",
-              "deck": "ownerDeck"
+              "to": "ownerDeck", "position": "shuffled"
             }
           }
         }
@@ -21202,7 +21202,7 @@
                           "exhaust": "yourAlterEgo"
                         },
                         "then": {
-                          "removeFromGame": "this"
+                          "moveCard": {"card": "this", "to": "removedFromGame"}
                         }
                       }
                     },
@@ -22967,7 +22967,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "effect": { "discardUntil": { "from": "yourDeck", "kind": "ally", "trait": "AVENGER", "then": "addToHand" } }
+          "effect": { "discardUntil": { "from": "yourDeck", "kind": "ally", "trait": "AVENGER", "then": "yourHand" } }
         }
       ]
     },
@@ -23847,7 +23847,7 @@
                           "exhaust": "yourAlterEgo"
                         },
                         "then": {
-                          "removeFromGame": "this"
+                          "moveCard": {"card": "this", "to": "removedFromGame"}
                         }
                       }
                     },
@@ -23950,7 +23950,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardDefeated", "timing": "ForcedInterrupt", "subject": "this" },
-          "effect": { "shuffleInto": { "cards": "this", "deck": "encounterDeck" } }
+          "effect": { "moveCard": { "cards": "this", "to": "encounterDeck", "position": "shuffled" } }
         }
       ]
     },
@@ -24043,7 +24043,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardDefeated", "timing": "WhenDefeated", "subject": "this" },
-          "effect": { "shuffleInto": { "cards": { "cardsIn": { "area": "encounterDiscardPile", "trait": "TEMPORAL" } }, "deck": "encounterDeck" } }
+          "effect": { "moveCard": { "cards": { "cardsIn": { "area": "encounterDiscardPile", "trait": "TEMPORAL" } }, "to": "encounterDeck", "position": "shuffled" } }
         }
       ]
     },
@@ -24590,7 +24590,7 @@
       "name": "Red Dreams",
       "note": "Obligation: you may flip to alter-ego form, then choose: exhaust Nadia Van Dyne to remove Red Dreams from the game, or discard each hand card with a printed mental resource, take 1 damage and discard this obligation. rr:then: removal requires the exhaustion.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Nadia Van Dyne and remove Red Dreams from the game", "Discard each card with a printed mental resource from your hand, take 1 damage and discard Red Dreams"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"removeFromGame": "this"}}}, {"seq": [{"discardHandWithResource": "B"}, {"dealDamage": {"cards": "you", "amount": 1}}, {"discard": "this"}]}]}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Nadia Van Dyne and remove Red Dreams from the game", "Discard each card with a printed mental resource from your hand, take 1 damage and discard Red Dreams"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"discardHandWithResource": "B"}, {"dealDamage": {"cards": "you", "amount": 1}}, {"discard": "this"}]}]}}]}}
       ]
     },
     {
@@ -24598,7 +24598,7 @@
       "name": "Beetle",
       "note": "Guard is read from the printed keyword line. Forced Interrupt when Beetle is defeated: the defeating player chooses to spend a physical resource or shuffle Beetle into the encounter deck (ruling 30744014e3139d48).",
       "abilities": [
-        {"trigger": {"event": "WhenCardDefeated", "timing": "ForcedInterrupt", "subject": "this"}, "effect": {"eachPlayer": {"player": "defeater", "effect": {"payOrEffect": {"resources": "R", "otherwise": {"shuffleInto": {"cards": "this", "deck": "encounterDeck"}}}}}}}
+        {"trigger": {"event": "WhenCardDefeated", "timing": "ForcedInterrupt", "subject": "this"}, "effect": {"eachPlayer": {"player": "defeater", "effect": {"payOrEffect": {"resources": "R", "otherwise": {"moveCard": {"cards": "this", "to": "encounterDeck", "position": "shuffled"}}}}}}}
       ]
     },
     {
@@ -25254,7 +25254,7 @@
       "name": "Need for Speed",
       "note": "Give to the Pietro Maximoff player through obligation routing. You may flip to alter-ego form, then choose: exhaust Pietro Maximoff to remove Need for Speed from the game (rr:then: removal requires the exhaustion), or exhaust your identity, be unable to ready it until your next turn ends, and discard this obligation. The exhaustion is not an arrow cost: the prohibition and discard resolve even if the identity was already exhausted.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Pietro Maximoff and remove Need for Speed from the game", "Exhaust your identity; you cannot ready it until your next turn ends; discard Need for Speed"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"removeFromGame": "this"}}}, {"seq": [{"exhaust": "you"}, {"grantUntil": {"card": "you", "keyword": "ready_prohibited", "amount": 1, "until": "EndOfNextPlayerTurn"}}, {"discard": "this"}]}]}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Pietro Maximoff and remove Need for Speed from the game", "Exhaust your identity; you cannot ready it until your next turn ends; discard Need for Speed"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"exhaust": "you"}, {"grantUntil": {"card": "you", "keyword": "ready_prohibited", "amount": 1, "until": "EndOfNextPlayerTurn"}}, {"discard": "this"}]}]}}]}}
       ]
     },
     {
@@ -25411,7 +25411,7 @@
       "name": "Starhawk",
       "note": "Interrupt: when Starhawk takes damage exactly equal to his remaining hit points, return him to your hand. Ruling dc116cb456de74af: a card can take damage beyond its remaining hit points, so the comparison uses all the damage he would take after prevention; ruling 7e6dab4d8d2f1fc9: overkill does not reduce what he takes. The engine reads rr:damage step 4 ('when [character] takes any amount of damage') at the damage-taken interrupt, where incomingDamage is the damage remaining after pending prevention. Returning him to hand leaves the damage no recipient.",
       "abilities": [
-        {"trigger": {"event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "this"}, "when": {"and": [{"atLeast": {"value": {"incomingDamage": "trigger"}, "count": {"remainingHealth": "this"}}}, {"atLeast": {"value": {"remainingHealth": "this"}, "count": {"incomingDamage": "trigger"}}}]}, "effect": {"returnToHand": "this"}}
+        {"trigger": {"event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "this"}, "when": {"and": [{"atLeast": {"value": {"incomingDamage": "trigger"}, "count": {"remainingHealth": "this"}}}, {"atLeast": {"value": {"remainingHealth": "this"}, "count": {"incomingDamage": "trigger"}}}]}, "effect": {"moveCard": {"cards": "this", "to": "ownerHand"}}}
       ]
     },
     {
@@ -25469,7 +25469,7 @@
       "name": "Wilt",
       "note": "Obligation. You may flip to alter-ego form, then choose: exhaust your alter-ego -> remove Wilt from the game; or remove 3 growth counters from Groot, gaining surge if none were removed, and discard Wilt. The removal does as much as it can: nested conditions remove 3, 2 or 1 by the counters present; with no counters there is nothing to remove and the card gains surge. The structure follows Need for Speed (14024).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust your alter-ego and remove Wilt from the game", "Remove 3 growth counters from Groot (surge if none are removed); discard Wilt"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"removeFromGame": "this"}}}, {"seq": [{"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 3}}, "then": {"removeCounters": {"card": "you", "counter": "growth", "count": 3}}, "else": {"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 2}}, "then": {"removeCounters": {"card": "you", "counter": "growth", "count": 2}}, "else": {"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 1}}, "then": {"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, "else": {"gainSurge": 1}}}}}}}, {"discard": "this"}]}]}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust your alter-ego and remove Wilt from the game", "Remove 3 growth counters from Groot (surge if none are removed); discard Wilt"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 3}}, "then": {"removeCounters": {"card": "you", "counter": "growth", "count": 3}}, "else": {"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 2}}, "then": {"removeCounters": {"card": "you", "counter": "growth", "count": 2}}, "else": {"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 1}}, "then": {"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, "else": {"gainSurge": 1}}}}}}}, {"discard": "this"}]}]}}]}}
       ]
     },
     {
@@ -25583,7 +25583,7 @@
       "name": "Salvage",
       "note": "Response: after you spend this card, put a [tech] upgrade from your discard pile on top of your deck. The spent card responds after the completed cost, as Pym Particles does. Not offered without a TECH upgrade in your discard pile.",
       "abilities": [
-        {"trigger": {"event": "WhenResourceCardSpent", "timing": "Response", "subject": "this", "player": "you"}, "effect": {"chooseCard": {"from": {"cardsIn": {"area": "yourDiscardPile", "kind": "Upgrade", "trait": "TECH"}}, "effect": {"placeOnTopOfDeck": "chosen"}}}}
+        {"trigger": {"event": "WhenResourceCardSpent", "timing": "Response", "subject": "this", "player": "you"}, "effect": {"chooseCard": {"from": {"cardsIn": {"area": "yourDiscardPile", "kind": "Upgrade", "trait": "TECH"}}, "effect": {"moveCard": {"card": "chosen", "to": "yourDeck", "position": "top"}}}}}
       ]
     },
     {
@@ -25743,7 +25743,7 @@
       "name": "Crisis on Halfworld",
       "note": "Obligation. You may flip to alter-ego form, then choose: exhaust your alter-ego -> remove Crisis on Halfworld from the game; or discard the highest cost upgrade you control, gaining surge if no upgrade was discarded this way, and discard this obligation. Only upgrades that can be discarded are ranked (rr:permanent.4.1) and the first player breaks a tie for highest cost (rr:first-player.1), as for Oversized Hands (07042). The structure follows Wilt (16025).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust your alter-ego and remove Crisis on Halfworld from the game", "Discard your highest cost upgrade (surge if none is discarded); discard Crisis on Halfworld"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"removeFromGame": "this"}}}, {"seq": [{"if": {"test": {"exists": {"discardable": {"query": "upgradesYouControl"}}}, "then": {"chooseCard": {"chooser": "firstPlayer", "from": {"maxBy": {"of": {"discardable": {"query": "upgradesYouControl"}}, "by": "cost"}}, "effect": {"discard": "chosen"}}}, "else": {"gainSurge": 1}}}, {"discard": "this"}]}]}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust your alter-ego and remove Crisis on Halfworld from the game", "Discard your highest cost upgrade (surge if none is discarded); discard Crisis on Halfworld"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"if": {"test": {"exists": {"discardable": {"query": "upgradesYouControl"}}}, "then": {"chooseCard": {"chooser": "firstPlayer", "from": {"maxBy": {"of": {"discardable": {"query": "upgradesYouControl"}}, "by": "cost"}}, "effect": {"discard": "chosen"}}}, "else": {"gainSurge": 1}}}, {"discard": "this"}]}]}}]}}
       ]
     },
     {
@@ -25957,7 +25957,7 @@
       "name": "Slipping Sanity",
       "note": "Obligation: you may flip to alter-ego form, then choose: exhaust Wanda Maximoff to remove Slipping Sanity from the game, or discard the top 5 cards of the encounter deck, place 1 threat on the main scheme for each star icon in the boost area of a card discarded this way, and discard this obligation. rr:then: removal requires the exhaustion. rr:boost-boost-icon.1: a star icon is not a boost icon, so this is not a boost-icon count. Ruling b29d66914e946389: the pack has two copies.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Wanda Maximoff and remove Slipping Sanity from the game", "Discard the top 5 cards of the encounter deck, place 1 threat on the main scheme for each star icon discarded, and discard Slipping Sanity"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"removeFromGame": "this"}}}, {"seq": [{"discardTop": {"from": "encounterDeck", "count": 5}}, {"placeThreat": {"scheme": {"query": "mainScheme"}, "amount": {"measure": {"of": "discarded", "total": "star"}}}}, {"discard": "this"}]}]}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Wanda Maximoff and remove Slipping Sanity from the game", "Discard the top 5 cards of the encounter deck, place 1 threat on the main scheme for each star icon discarded, and discard Slipping Sanity"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"discardTop": {"from": "encounterDeck", "count": 5}}, {"placeThreat": {"scheme": {"query": "mainScheme"}, "amount": {"measure": {"of": "discarded", "total": "star"}}}}, {"discard": "this"}]}]}}]}}
       ]
     },
     {
@@ -26381,7 +26381,7 @@
       "note": "Attach to Ronan the Accuser. The printed ATK and SCH modifiers are read from the attachment (rr:attachment.1). Ronan gains stalwart: he cannot be stunned or confused (rr:stalwart). Hero Action: take 2 damage and deal yourself 1 facedown encounter card -> shuffle Universal Weapon into the encounter deck, as for Ball and Chain (04084). Both are costs before the arrow, so a player who cannot take the damage cannot initiate it, as for Focused Rage (01027). Boost: attach Universal Weapon to Ronan the Accuser, as for Red Skull's Luger (04132); it stays in play rather than being discarded with the other boost cards. Attached to Ronan, it follows his next stage (rr:villain-defeat.3.1).",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "stalwart", "amount": 1}}},
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"seq": [{"takeDamage": {"cards": "you", "amount": 2}}, {"dealEncounterCard": "you"}]}, "effect": {"shuffleInto": {"cards": "this", "deck": "encounterDeck"}}},
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"seq": [{"takeDamage": {"cards": "you", "amount": 2}}, {"dealEncounterCard": "you"}]}, "effect": {"moveCard": {"cards": "this", "to": "encounterDeck", "position": "shuffled"}}},
         {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"attachTo": {"titled": "Ronan the Accuser"}}}
       ]
     },

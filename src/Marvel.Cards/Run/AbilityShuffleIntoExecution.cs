@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Events;
 using Marvel.Rules.Play;
@@ -9,15 +8,11 @@ namespace Marvel.Cards.Run;
 /// <summary>Moves selected physical cards and shuffles their destination decks.</summary>
 internal static class AbilityShuffleIntoExecution
 {
-    internal static AbilityDeckAndRevealResult Run(
-        AbilityEffect.ShuffleInto shuffle, AbilityDeckAndRevealContext context)
+    internal static bool Run(
+        IReadOnlyList<Card> cards, AbilityMoveDestination to, AbilityDeckAndRevealContext context)
     {
-        var evaluation = new AbilitySelectorEvaluation(context.Expressions.Bindings);
-        var selected = evaluation.Result(evaluation.Every(shuffle.Cards));
-        foreach (var observation in selected.Information) context.World.RecordInformation(observation);
-        var cards = selected.Value;
         bool applied = false;
-        if (shuffle.Deck == AbilityShuffleDestination.OwnerDeck)
+        if (to == AbilityMoveDestination.OwnerDeck)
         {
             // rr:ownership-and-control: ownership belongs to the starting deck, not the controller.
             // Validate every owner before moving any selected card; scenario ownership is not a player deck.
@@ -31,15 +26,16 @@ internal static class AbilityShuffleIntoExecution
         }
         else
         {
-            var deck = shuffle.Deck switch
+            var deck = to switch
             {
-                AbilityShuffleDestination.YourDeck => context.World.Seats[context.Player].Deck,
-                AbilityShuffleDestination.EncounterDeck => context.World.AreaOf(DeckType.EncounterDeck),
-                _ => throw new InvalidOperationException("Unknown compiled shuffle destination"),
+                AbilityMoveDestination.YourDeck => context.World.Seats[context.Player].Deck,
+                AbilityMoveDestination.EncounterDeck => context.World.AreaOf(DeckType.EncounterDeck),
+                _ => throw new RulesNotImplementedException(
+                    $"'{context.Source.FaceId}' shuffles cards into {to}, which is not a deck"),
             };
             applied = MoveAndShuffle(cards, deck, context);
         }
-        return new(true, applied, null, ImmutableDictionary<string, long>.Empty);
+        return applied;
     }
 
     private static bool MoveAndShuffle(
@@ -74,7 +70,7 @@ internal static class AbilityShuffleIntoExecution
             context.Events.Add(new CardsMoved(
                 Places.Reference(from), Places.Reference(deck),
                 [new Landing(card.ObjectId, deck.Cards.Count - 1)])
-            { Trigger = context.Trigger, Verb = "Shuffle_Into" });
+            { Trigger = context.Trigger, Verb = AbilityCardMoveExecution.Verb(AbilityMoveDestination.YourDeck, AbilityDeckPosition.Shuffled) });
             applied = true;
         }
         return applied;

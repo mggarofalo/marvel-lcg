@@ -25,9 +25,9 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
               { "dealDamage": {
                 "cards": { "query": "villain" }, "amount": 100
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -58,9 +58,9 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
               { "dealDamage": {
                 "cards": { "query": "attackableEnemies" }, "amount": 100
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -87,9 +87,9 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
               { "dealDamage": {
                 "cards": { "titled": "Badoon Headhunter" }, "amount": 1
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """);
         Card? source = null;
@@ -125,9 +125,9 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
                   } }
                 } }
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """);
         Card? source = null;
@@ -154,9 +154,9 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
                   "cards": "chosen", "amount": 1
                 } }
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""", labels: "[ \"attack\" ]");
         Card? source = null;
@@ -192,9 +192,9 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
                   } }
                 } }
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Breakin' & Takin'"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""", labels: "[ \"thwart\" ]");
         Card? source = null;
@@ -220,9 +220,9 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
                 "test": { "inForm": { "player": "you", "form": "alter-ego" } },
                 "then": { "discard": { "titled": "Hydra Mercenary" } }
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;

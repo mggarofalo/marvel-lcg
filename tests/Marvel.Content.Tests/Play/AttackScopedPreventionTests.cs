@@ -30,7 +30,7 @@ public sealed class AttackScopedPreventionTests
         // "The attacking character is considered to have dealt damage", but has not attacked and damaged.
         // Synthetic ability isolates the printed return cost from attack-scoped prevention.
         var runner = Runner("01006", "Action", """{"preventAttackDamage":"attack"}""",
-            cost: """{"returnToHand":"this"}""");
+            cost: """{"moveCard":{"card": "this", "to": "ownerHand"}}""");
         var (_, world) = Playing(_ => { }, hero: true, abilities: runner);
         var source = InPlay(world, "01006");
         var identity = world.Seats[0].IdentityCard;

@@ -12,45 +12,6 @@ namespace Marvel.Cards.Run;
 /// committed state changes and semantic events.</remarks>
 internal static class AbilityCardMovementExecution
 {
-    internal static void AddToHand(AbilityCardSelection selection, AbilityCardStateContext context)
-    {
-        var card = Find(selection, context) ?? throw new RulesNotImplementedException(
-            $"'{context.Source.FaceId}' cannot find the card added to hand");
-        MoveToHand(card, context.World.Seats[context.Player].Hand, "Add_To_Hand", context, linked: true);
-    }
-
-    internal static void ReturnOwnedToDiscard(AbilityCardSelection selection, AbilityCardStateContext context)
-    {
-        foreach (var card in Every(selection, context))
-        {
-            if (card.Owner < 0) throw new RulesNotImplementedException("a returned physical card has no owning player");
-            Rules.Play.Discard.Card(context.World, card, context.Trigger, context.Events, verb: "Return_To_Discard");
-        }
-    }
-
-    internal static void ReturnOwnedToHand(AbilityCardSelection selection, AbilityCardStateContext context)
-    {
-        var card = Find(selection, context) ?? throw new RulesNotImplementedException(
-            $"'{context.Source.FaceId}' cannot find the card returned to hand");
-        if (card.Owner < 0) throw new RulesNotImplementedException(
-            $"'{context.Source.FaceId}' returns a card with no owning player");
-        MoveToHand(card, context.World.Seats[card.Owner].Hand, "Return", context, linked: false);
-    }
-
-    internal static void ReturnToHand(AbilityCardSelection selection, AbilityCardStateContext context)
-    {
-        foreach (var card in Every(selection, context))
-        {
-            MoveToHand(card, context.World.Seats[card.Owner].Hand, "Return", context, linked: false);
-            card.TurnFaceUp();
-        }
-    }
-
-    internal static void MoveToHand(Card card, Area hand, string verb, AbilityCardStateContext context, bool linked)
-        => MoveToHand(context.World, card, hand, context.Trigger, context.Events, verb,
-            linked && !Characteristics.IsLost(context.World, card, "linked")
-                && context.World.Facts.Attributes(card.FaceId).ContainsKey("Linked") ? context.Player : null);
-
     internal static void MoveToHand(World world, Card card, Area hand, string trigger,
         List<Marvel.Rules.Events.GameEvent> events, string verb, int? linkedOwner = null)
     {

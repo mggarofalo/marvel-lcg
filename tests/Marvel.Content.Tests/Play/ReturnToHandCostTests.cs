@@ -15,7 +15,7 @@ public sealed class ReturnToHandCostTests
     public void PaysResourceAndReturnsExactSourceWhileDiscardingItsAttachments(string resourceFace)
     {
         var runner = Runner("04004", "Action", """{"draw":{"player":"you","count":1}}""",
-            cost: """{"seq":[{"spend":{"generic":1}},{"returnToHand":"this"}]}""");
+            cost: """{"seq":[{"spend":{"generic":1}},{"moveCard":{"card": "this", "to": "ownerHand"}}]}""");
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = InPlay(world, "04004");
         var attached = world.CreateCard("01069", world.AreaOf(DeckType.UpgradesArea,
@@ -39,7 +39,7 @@ public sealed class ReturnToHandCostTests
     public void StaleSourceDepartureCannotPayOrResolveTheEffect()
     {
         var runner = Runner("04004", "Action", """{"draw":{"player":"you","count":1}}""",
-            cost: """{"returnToHand":"this"}""");
+            cost: """{"moveCard":{"card": "this", "to": "ownerHand"}}""");
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = InPlay(world, "04004");
         var action = Assert.Single(runner.Actions(world, 0), option => option.Card == source.ObjectId);

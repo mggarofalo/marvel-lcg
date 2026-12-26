@@ -17,10 +17,10 @@ internal static class AbilityDiscardChoiceLowering
             || sequence.Costs.Count(step => step is AbilityCost.ChooseFromDiscard) != 1
             || ability.Trigger.Timing != AbilityType.Action
             || ability.Labels is { Count: > 0 }
-            || effect is not AbilityEffect.CardAction
-                { Instruction: AbilityCardInstruction.AddToHand,
-                  Selection: AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen } })
-            throw location.Error("chooseFromDiscard requires source exhaustion and addToHand chosen in an Action");
+            || effect is not AbilityEffect.MoveCard
+                { To: AbilityMoveDestination.YourHand,
+                  Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen } })
+            throw location.Error("chooseFromDiscard requires source exhaustion and moving the chosen card to your hand in an Action");
     }
 
     private static bool Contains(AbilityCost? cost) => cost switch

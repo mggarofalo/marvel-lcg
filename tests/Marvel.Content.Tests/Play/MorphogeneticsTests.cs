@@ -27,7 +27,7 @@ public sealed class MorphogeneticsTests
             {"hasTrait":{"card":"trigger.subject","trait":"THWART"}},
             {"hasTrait":{"card":"trigger.subject","trait":"DEFENSE"}}
           ]}]},
-          "cost":{"exhaust":"this"},"effect":{"returnToHand":"BINDING"}
+          "cost":{"exhaust":"this"},"effect":{"moveCard":{"cards":"BINDING","to":"ownerHand"}}
         }]},{"card":"05003","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
           "effect":{"draw":{"player":"you","count":1}}

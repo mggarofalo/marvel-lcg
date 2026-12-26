@@ -29,7 +29,7 @@ internal static class AbilityAdmissionAreaDependencies
 
     private static readonly ImmutableArray<Type> SelectionDependencyTypes =
     [
-        typeof(AbilityEffect.CardAction), typeof(AbilityEffect.Heal), typeof(AbilityEffect.SetHitPoints),
+        typeof(AbilityEffect.CardAction), typeof(AbilityEffect.MoveCard), typeof(AbilityEffect.Heal), typeof(AbilityEffect.SetHitPoints),
         typeof(AbilityEffect.MoveThreat), typeof(AbilityEffect.MoveDamage), typeof(AbilityEffect.RemoveThreat),
         typeof(AbilityEffect.GrantTrait), typeof(AbilityEffect.GrantField),
         typeof(AbilityEffect.PreventDamageWhile),
@@ -257,7 +257,7 @@ internal static class AbilityAdmissionAreaDependencies
                 or AbilityEffect.ChooseCardsToHand or AbilityEffect.ReleaseBeneath or AbilityEffect.AllowPlayBeneath or AbilityEffect.AllowPlayFromDiscard or AbilityPricingEffect.ReduceSelfCostPerEngagedMinion or AbilityPricingEffect.ReduceSelfCostPerControlledTrait or AbilityPricingEffect.ReduceFirstAllyCost or AbilityEffect.DoubleResourceFor or AbilityEffect.Shuffle
                 or AbilityEffect.PreventDamageFrom or AbilityEffect.DelayedStun
                 or AbilityEffect.DealEncounterCards or AbilityEffect.EngageTopAsMinion
-                or AbilityEffect.DiscardUntil or AbilityEffect.ShuffleInto
+                or AbilityEffect.DiscardUntil
                 // Inspection reads the deck only at its own prompt; admission
                 // neither binds a hidden top card nor predicts its numeric result.
                 or AbilityEffect.InspectEncounterTop

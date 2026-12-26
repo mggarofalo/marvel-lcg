@@ -17,16 +17,19 @@ internal static class AbilityBeneathReleaseExecution
             return new(true, returned, null, ImmutableDictionary<string, long>.Empty);
         }
         bool applied = effect.RemoveHost || BeneathCards.Of(context.World, context.Source).Count > 0;
-        var state = new AbilityCardStateContext(context.Expressions, context.Trigger,
-            context.Events, context.CardPlayAbilities, context.Readiness, new AbilityCardStateResult());
         if (effect.Rescue) Rescue(context);
         // rr:when-defeated-abilities.2.1 resolves the printed instruction before
         // the defeated card leaves play. Return is not a discard: detach these
         // cards before host removal can perform the ordinary attachment cascade.
-        AbilityCardMovementExecution.ReturnToHand(new AbilityCardSelection.Query(AbilityCardQuery.BeneathThis), state);
+        // A released card is turned face up in its owner's hand, which is our choice:
+        // every player sees what was returned.
+        var released = BeneathCards.Of(context.World, context.Source).ToArray();
+        AbilityCardMoveExecution.Run(new AbilityEffect.MoveCard(new AbilityCardSelection.Query(AbilityCardQuery.BeneathThis),
+            AbilityMoveDestination.OwnerHand, null, Each: true), context);
+        foreach (var card in released.Where(card => card.Area.Type == DeckType.HandsArea)) card.TurnFaceUp();
         if (effect.RemoveHost)
-            AbilityCardStateExecution.TryRun(new AbilityEffect.CardAction(AbilityCardInstruction.RemoveFromGame,
-                new AbilityCardSelection.Bound(AbilityCardBinding.This)), state);
+            AbilityCardMoveExecution.Run(new AbilityEffect.MoveCard(new AbilityCardSelection.Bound(AbilityCardBinding.This),
+                AbilityMoveDestination.RemovedFromGame, null, Each: false), context);
         return new(true, applied, null, ImmutableDictionary<string, long>.Empty);
     }
 

@@ -18,11 +18,11 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
-              { "removeFromGame": { "titled": "Hydra Mercenary" } },
+              { "moveCard": {"card": { "titled": "Hydra Mercenary" }, "to": "removedFromGame"} },
               { "discard": { "titled": "Hydra Mercenary" } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """);
         Card? source = null;
@@ -50,9 +50,9 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
               { "dealDamage": {
                 "cards": { "query": "villain" }, "amount": 100
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -87,9 +87,9 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
               { "dealDamage": {
                 "cards": { "query": "minionsEngagedWithYou" }, "amount": 100
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hired Gun"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -124,9 +124,9 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
                 } },
                 "amount": 100
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hired Gun"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -163,9 +163,9 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
               { "dealDamage": {
                 "cards": { "titled": "Hired Gun" }, "amount": 100
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hired Gun"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -186,12 +186,12 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
     {
         var runner = Runner("02007", "Action", """
             { "seq": [
-              { "removeFromGame": "this" },
+              { "moveCard": {"card": "this", "to": "removedFromGame"} },
               { "putIntoPlay": { "card": "this", "where": "engagedWithYou" } },
               { "discard": "this" },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hired Gun"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """);
         Card? source = null;
@@ -220,9 +220,9 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
                 } },
                 "then": { "discard": { "titled": "Hired Gun" } }
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hired Gun"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;

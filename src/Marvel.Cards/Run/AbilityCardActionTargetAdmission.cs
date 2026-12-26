@@ -16,13 +16,11 @@ internal static class AbilityCardActionTargetAdmission
         {
             "moveActiveCounter" => AbilityActiveCounterExecution.CanMove(node, cast)
                 ? TargetLegality.Valid : TargetLegality.Invalid,
-            "removeFromGame" => RemoveFromGameTargetLegality(node, cast),
+            "moveCard" => AbilityCardMovementAdmission.Target((AbilityEffect.MoveCard)node, cast),
             "revealFromVillainDeck" => AbilitySelectedDeckReveal.HasTarget(node, cast)
                 ? TargetLegality.Valid : TargetLegality.Invalid,
-            "reveal" or "returnToHand" => CardsLegality(
+            "reveal" => CardsLegality(
                 Every(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast)),
-            "placeOnBottomOfDeck" or "placeOnTopOfDeck" or "returnOwnedToHand" or "addToHand" => AbilityCardMovementAdmission.HasHandTarget(node, cast)
-                ? TargetLegality.Valid : TargetLegality.Invalid,
             "exhaust" or "ready" => Readiness(node, cast),
             "giveStatus" => CardsLegality(StatusTargets(node, cast)),
             "declareDefender" => DeclaredDefenderLegality(node, cast),
@@ -51,13 +49,5 @@ internal static class AbilityCardActionTargetAdmission
         CardsLegality(Every(((AbilityEffect.CardAction)node).Selection, cast).Where(card =>
             node.OperationName() == "exhaust" ? card.Ready
                 : !card.Ready && AbilityProgramQueries.CanReady(cast.World, cast.Context.Program, card)));
-
-    internal static TargetLegality RemoveFromGameTargetLegality(
-        AbilityEffect node, AbilityAdmissionScope cast)
-    {
-        return Find(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast) is { } removed
-            && CanRemoveByEffect(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast, removed)
-                ? TargetLegality.Valid : TargetLegality.Invalid;
-    }
 
 }

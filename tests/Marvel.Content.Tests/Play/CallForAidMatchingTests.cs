@@ -14,7 +14,7 @@ namespace Marvel.Content.Tests.Play;
 public sealed class CallForAidMatchingTests
 {
     private const string Discard = """
-        {"discardUntil":{"from":"yourDeck","kind":"ally","trait":"AVENGER","then":"addToHand"}}
+        {"discardUntil":{"from":"yourDeck","kind":"ally","trait":"AVENGER","then":"yourHand"}}
         """;
 
     private static AbilityRunner Runner(bool choice = false, bool kindOnly = false)
@@ -209,7 +209,7 @@ public sealed class CallForAidMatchingTests
     [InlineData("\"trait\":\"AVENGER\"")]
     public void AmbiguousOrUnboundedPlayerMatchersAreRejected(string fields)
     {
-        string json = "{\"discardUntil\":{\"from\":\"yourDeck\",\"then\":\"addToHand\"," + fields + "}}";
+        string json = "{\"discardUntil\":{\"from\":\"yourDeck\",\"then\":\"yourHand\"," + fields + "}}";
         string program = "{\"cards\":[{\"card\":\"12015\",\"abilities\":[{"
             + "\"trigger\":{\"event\":\"WhenActionTriggered\",\"timing\":\"Action\",\"subject\":\"this\"},"
             + "\"effect\":" + json + "}]}]}";

@@ -19,7 +19,7 @@ namespace Marvel.Architecture.Tests;
 public sealed class DslVocabularyGateTests
 {
     /// <summary>Our choice: the ceilings are today's counts. Lower them as words are retired.</summary>
-    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 599, Instructions: 38, Ours: 8);
+    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 591, Instructions: 38, Ours: 8);
 
     private static readonly (string Project, int Ceiling)[] CardCodeCeilings =
         [("Marvel.Rules", 129), ("Marvel.Cards", 0)];

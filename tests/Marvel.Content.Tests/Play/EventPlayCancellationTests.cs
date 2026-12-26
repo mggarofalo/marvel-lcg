@@ -20,7 +20,7 @@ public sealed class EventPlayCancellationTests
         }]},{"card":"05001a","abilities":[{
           "trigger":{"event":"WhenCardPlayed","timing":"Response","subject":"you","form":"hero"},
           "when":{"exists":"trigger.discardedEvent"},
-          "cost":{"exhaust":"this"},"effect":{"returnToHand":"trigger.discardedEvent"}
+          "cost":{"exhaust":"this"},"effect":{"moveCard":{"cards":"trigger.discardedEvent","to":"ownerHand"}}
         }]},{"card":"05003","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
           "effect":{"draw":{"player":"you","count":1}}

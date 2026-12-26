@@ -23,9 +23,9 @@ public sealed class ActionAbilityProjectedMovementCompiledCostsProjectCombinedDa
         // healing first can keep it and its hosted card in play.
         string healing = healFirst ? """{ "heal": { "card": "this", "amount": 1 } },""" : "";
         var runner = Runner("01030", "Action", """
-            { "removeFromGame": { "cardsIn": {
+            { "moveCard": {"card": { "cardsIn": {
               "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
-            } } }
+            } }, "to": "removedFromGame"} }
             """, cost: $$$"""
             { "seq": [
               { "exhaust": "this" },
@@ -80,9 +80,9 @@ public sealed class ActionAbilityProjectedMovementCompiledCostsProjectCombinedDa
                 } },
                 "otherwise": { "draw": { "player": "you", "count": 1 } }
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """);
         Card? source = null;
@@ -104,9 +104,9 @@ public sealed class ActionAbilityProjectedMovementCompiledCostsProjectCombinedDa
               { "dealDamage": {
                 "cards": { "titled": "Badoon Headhunter" }, "amount": 1
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Badoon Headhunter"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """);
         Card? source = null;
@@ -133,9 +133,9 @@ public sealed class ActionAbilityProjectedMovementCompiledCostsProjectCombinedDa
               { "dealDamage": {
                 "cards": { "titled": "Hydra Mercenary" }, "amount": 1
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """);
         Card? source = null;
@@ -179,9 +179,9 @@ public sealed class ActionAbilityProjectedMovementCompiledCostsProjectCombinedDa
               { "removeThreat": {
                 "scheme": { "titled": "Kree Supremacy" }, "amount": 1
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Kree Supremacy"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """);
         Card? source = null;
@@ -208,9 +208,9 @@ public sealed class ActionAbilityProjectedMovementCompiledCostsProjectCombinedDa
                 "cards": { "titled": "Badoon Headhunter" }, "amount": 1
               } },
               { "discard": { "titled": "Badoon Headhunter" } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """);
         Card? source = null;
@@ -244,9 +244,9 @@ public sealed class ActionAbilityProjectedMovementCompiledCostsProjectCombinedDa
                   "titled": "Hydra Mercenary"
                 } }
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;

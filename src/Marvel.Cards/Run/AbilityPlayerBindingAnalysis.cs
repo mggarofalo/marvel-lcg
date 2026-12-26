@@ -90,8 +90,7 @@ internal static class AbilityPlayerBindingAnalysis
 
     private static bool ContainsBasicCard(AbilityEffect effect) => effect switch
     {
-        AbilityEffect.CardAction action => action.Instruction is AbilityCardInstruction.PlaceOnBottomOfDeck or AbilityCardInstruction.PlaceOnTopOfDeck
-            || Contains(action.Selection),
+        AbilityEffect.CardAction action => Contains(action.Selection),
         AbilityEffect.Heal heal => Contains(heal.Card) || Contains(heal.Amount),
         AbilityEffect.SetHitPoints assignment => Contains(assignment.Card),
         AbilityEffect.Damage damage => Contains(damage.Cards) || Contains(damage.Amount),
@@ -141,8 +140,8 @@ internal static class AbilityPlayerBindingAnalysis
             Contains(place.Players) || Contains(place.Count) || Contains(place.Host),
         AbilityEffect.DiscardTop discard => discard.From == AbilitySearchArea.YourDeck
             || discard.Players is { } players && Contains(players) || Contains(discard.Count),
-        AbilityEffect.ShuffleInto shuffle =>
-            Contains(shuffle.Cards) || shuffle.Deck == AbilityShuffleDestination.YourDeck,
+        AbilityEffect.MoveCard move => Contains(move.Cards)
+            || move.To is AbilityMoveDestination.YourHand or AbilityMoveDestination.YourDeck,
         AbilityEffect.PutIntoPlay entering =>
             entering is { PrintedDestination: false, FirstPlayer: false } || Contains(entering.Card),
         AbilityCounterEffect counters => ContainsCounters(counters),

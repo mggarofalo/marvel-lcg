@@ -23,7 +23,7 @@ public sealed class ActionAbilityProjectedMovementChosenBindingRemembersTheTests
             { "chooseCard": {
               "from": { "titled": "Helicarrier" },
               "effect": { "seq": [
-                { "returnToHand": "chosen" },
+                { "moveCard": {"cards": "chosen", "to": "ownerHand"} },
                 { "discard": "chosen" }
               ] }
             } }
@@ -50,9 +50,9 @@ public sealed class ActionAbilityProjectedMovementChosenBindingRemembersTheTests
         // may affect its matching out-of-play card. This is distinct from a
         // stale binding that merely follows a target after an earlier move.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            { "removeFromGame": { "cardsIn": {
+            { "moveCard": {"card": { "cardsIn": {
               "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-            } } }
+            } }, "to": "removedFromGame"} }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
         Card? target = null;
@@ -77,9 +77,9 @@ public sealed class ActionAbilityProjectedMovementChosenBindingRemembersTheTests
         // results. The ambiguity is found while the action is offered, before
         // its exhaust cost can change the source.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            { "removeFromGame": { "cardsIn": {
+            { "moveCard": {"card": { "cardsIn": {
               "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-            } } }
+            } }, "to": "removedFromGame"} }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
         Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
@@ -103,9 +103,9 @@ public sealed class ActionAbilityProjectedMovementChosenBindingRemembersTheTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "discard": { "titled": "Hydra Mercenary" } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -189,9 +189,9 @@ public sealed class ActionAbilityProjectedMovementChosenBindingRemembersTheTests
                 { "discard": { "titled": "Hydra Mercenary" } },
                 { "draw": { "player": "you", "count": 1 } }
               ] } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -220,9 +220,9 @@ public sealed class ActionAbilityProjectedMovementChosenBindingRemembersTheTests
                 { "discard": { "titled": "Hydra Mercenary" } },
                 { "discard": { "titled": "Hydra Mercenary" } }
               ] } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;

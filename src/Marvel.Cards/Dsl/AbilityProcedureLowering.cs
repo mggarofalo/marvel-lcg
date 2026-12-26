@@ -121,7 +121,8 @@ internal static class AbilityProcedureLowering
         bool identitySet = fields.ContainsKey("set");
         if (identitySet && (fields.ContainsKey("kind") || fields.ContainsKey("trait")))
             throw location.Error("player discardUntil requires either an identity set or a kind and optional trait");
-        FixedWord(Required(fields, "then", location), location.Child("then"), "addToHand");
+        // A player-deck match goes to the hand of the player who revealed it.
+        FixedWord(Required(fields, "then", location), location.Child("then"), "yourHand");
         return new(identitySet ? null : ConditionCardKind(Required(fields, "kind", location), location.Child("kind")),
             OptionalText(fields, "trait", location), AbilityDiscardUntilResult.AddToHand)
         {
@@ -130,20 +131,6 @@ internal static class AbilityProcedureLowering
             Player = fields.TryGetValue("player", out var owner)
                 ? AbilityLowering.Player(owner, location.Child("player")) : AbilityPlayer.You,
         };
-    }
-
-    internal static AbilityEffect.ShuffleInto ShuffleIntoEffect(AbilityValue value, AbilityLocation location)
-    {
-        var fields = Fields(value, location, "cards", "deck");
-        var at = location.Child("deck");
-        var deck = Text(Required(fields, "deck", location), at) switch
-        {
-            "yourDeck" => AbilityShuffleDestination.YourDeck,
-            "encounterDeck" => AbilityShuffleDestination.EncounterDeck,
-            "ownerDeck" => AbilityShuffleDestination.OwnerDeck,
-            var name => throw at.Error($"'{name}' is not a supported shuffle destination"),
-        };
-        return new(Selected(fields, "cards", location), deck);
     }
 
     internal static AbilityEffect.Search SearchEffect(AbilityValue value, AbilityLocation location)

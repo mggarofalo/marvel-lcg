@@ -121,7 +121,7 @@ public sealed class DistinctArrowPaymentTests
                 "cost":{"spendDistinct":2},
                 "effect":{"seq":[
                   {"dealDamage":{"cards":{"query":"enemies"},"amount":2}},
-                  {"returnToHand":"this"}
+                  {"moveCard":{"cards":"this","to":"ownerHand"}}
                 ]}
               }]},
               {"card":"01030","abilities":[{

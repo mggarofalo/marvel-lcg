@@ -10,7 +10,7 @@ namespace Marvel.Content.Tests.Play;
 internal static class ActionAbilityTypedAreaProjectionFixtures
 {
     internal const string RemoveDiscardedMercenary = """
-        {"removeFromGame":{"cardsIn":{"area":"encounterDiscardPile","title":"Hydra Mercenary"}}}
+        {"moveCard":{"card":{"cardsIn":{"area":"encounterDiscardPile","title":"Hydra Mercenary"}},"to":"removedFromGame"}}
         """;
     internal static (World World, Card Source, Card Minion, Card Discarded) AreaProjectionBoard(bool tough = false)
     {

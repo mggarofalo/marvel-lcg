@@ -61,7 +61,7 @@ internal static class AbilityEffectBindingAnalysis
     [
         typeof(AbilityEffect.DelayedDiscard), typeof(AbilityEffect.DiscardAtRandom),
         typeof(AbilityEffect.PlaceAtRandom), typeof(AbilityEffect.DiscardTop),
-        typeof(AbilityEffect.ShuffleInto), typeof(AbilityEffect.PutIntoPlay),
+        typeof(AbilityEffect.MoveCard), typeof(AbilityEffect.PutIntoPlay),
         typeof(AbilityCounterEffect.PlaceCounters), typeof(AbilityCounterEffect.RemoveCounters),
         typeof(AbilityCounterEffect.MoveCounters),
     ];
@@ -180,7 +180,7 @@ internal static class AbilityEffectBindingAnalysis
         AbilityEffect.PlaceAtRandom place => BindingCanChange(place.Players)
             || BindingCanChange(place.Count) || BindingCanChange(place.Host),
         AbilityEffect.DiscardTop discard => (discard.Players is { } players && BindingCanChange(players)) || BindingCanChange(discard.Count),
-        AbilityEffect.ShuffleInto shuffle => BindingCanChange(shuffle.Cards),
+        AbilityEffect.MoveCard move => BindingCanChange(move.Cards),
         AbilityEffect.Search => false,
         AbilityEffect.PutIntoPlay entering => BindingCanChange(entering.Card),
         AbilityCounterEffect.PlaceCounters counters => BindingCanChange(counters.Card) || BindingCanChange(counters.Count),

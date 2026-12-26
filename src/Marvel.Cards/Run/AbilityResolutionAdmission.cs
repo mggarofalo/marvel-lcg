@@ -153,8 +153,8 @@ internal static class AbilityResolutionAdmission
             "generate" or "soakDamage" or "preventDamage" or "cancelWhenRevealed"
                 or "dealEncounterCards" or "dealEncounterCard"
                 or "revealFromVillainDeck" or "revealTop" or "reveal" or "placeAtRandom"
-                or "returnToHand" or "discardUntil" or "recoverDiscardedByResource" or "recruitDiscarded"
-                or "shuffleInto" or "search" or "giveStatus" or "declareDefender"
+                or "moveCard" or "discardUntil" or "recoverDiscardedByResource" or "recruitDiscarded"
+                or "search" or "giveStatus" or "declareDefender"
                 or "attachTo"
                 or "grantUntil" or "delayUntil" or "discard" or "enemyAttacks"
                 or "enemySchemes" or "putIntoPlay" or "shuffle" =>

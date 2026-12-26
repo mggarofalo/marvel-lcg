@@ -90,7 +90,7 @@ public sealed class HammerThrowStageContinuationTests
         // Synthetic constant: revealing the named scheme changes a character's
         // health, so the public reveal's otherwise harmless shape is insufficient.
         var runner = HammerThrowRecoveryPreflightTests.Runner(continuation: """
-            {"seq":[{"returnToHand":{"titled":"Mjolnir"}},
+            {"seq":[{"moveCard":{"cards": {"titled":"Mjolnir"}, "to": "ownerHand"}},
             {"dealDamage":{"cards":"you","amount":1}}]}
             """, helmet: """
             {"if":{"test":{"titleInPlay":"Breakin' & Takin'"},
