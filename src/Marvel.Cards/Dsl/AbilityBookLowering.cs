@@ -71,7 +71,7 @@ internal static class AbilityBookLowering
         catch (AbilityException failure) when (failure.Location is { } location)
         {
             throw AbilityMacroExpansion.Traced(failure, program.Expansions
-                .Where(pair => pair.Key.Card == location.Card && pair.Key.Ability == location.Ability)
+                .Where(pair => pair.Key == location with { Path = pair.Key.Path })
                 .ToDictionary(pair => pair.Key.Path, pair => pair.Value, StringComparer.Ordinal));
         }
     }
