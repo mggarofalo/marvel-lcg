@@ -21,7 +21,10 @@ internal static class AbilityProjectedDefeat
         {
             return false;
         }
-        return HostedDefeatChangesArea(root, queried, context);
+        // rr:hit-points.3: a defeated ally or minion "is defeated and placed in the
+        // appropriate discard pile", so it leaves the area it was in.
+        return queried.Contains(root.Area.Type)
+            || HostedDefeatChangesArea(root, queried, context);
     }
 
     private static bool RootDestinationChanges(
@@ -64,7 +67,8 @@ internal static class AbilityProjectedDefeat
             RequireAcyclicDefeat(card, seen, context);
             var destination = card.Owner < 0
                 ? DeckType.EncounterDiscardPile : DeckType.DiscardPile;
-            if (queried.Contains(destination))
+            // rr:leaves-play.2.1: "Discard each card attached to or tucked under that card."
+            if (queried.Contains(destination) || queried.Contains(card.Area.Type))
             {
                 return true;
             }
