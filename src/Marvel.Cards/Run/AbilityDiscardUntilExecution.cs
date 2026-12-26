@@ -19,7 +19,7 @@ internal static class AbilityDiscardUntilExecution
         switch (effect.Result)
         {
             case AbilityDiscardUntilResult.AddToHand:
-                AbilityCardMovementExecution.MoveToHand(context.World, found,
+                AbilityCardMovementExecution.Relocate(context.World, found,
                     context.World.Seats[found.Owner].Hand, context.Trigger, context.Events, "Add_To_Hand");
                 break;
             case AbilityDiscardUntilResult.Reveal:

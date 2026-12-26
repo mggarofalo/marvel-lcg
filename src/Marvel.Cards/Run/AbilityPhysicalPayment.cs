@@ -16,7 +16,7 @@ internal sealed class AbilityPhysicalPayment(World world, Card source)
     {
         if (!CanReturnToHand(world, target))
             throw new RulesNotImplementedException("source cannot pay its required return-to-hand cost");
-        AbilityCardMovementExecution.MoveToHand(world, target, world.Seats[target.Owner].Hand, trigger, events, "Return");
+        AbilityCardMovementExecution.Relocate(world, target, world.Seats[target.Owner].Hand, trigger, events, "Return");
         target.TurnFaceUp();
     }
 

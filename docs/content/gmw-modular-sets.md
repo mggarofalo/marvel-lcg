@@ -108,7 +108,7 @@ cannot play is not offered. The replay identity is therefore
 - `attacks_deal_indirect_damage` is a modifiable field read when an enemy attack
   is prepared (`IndirectEnemyAttacks`).
 - `moveCard` of `atRandom` cards or of `{"topOf": "yourDeck"}` to `removedFromGame`
-  removes player cards from the game (`PlayerCardRemoval`).
+  removes player cards from the game (`AbilityTakenCardsExecution` takes them).
 - `placeThreatOnMainScheme` is a cost (`AbilityThreatCost`).
 - A player's elimination whose departing upgrade defeats the last other identity
   ends the game once (rr:player-elimination.4), as when Endurance (05023) leaves

@@ -17,9 +17,18 @@ internal static class AbilityCardMovementAdmission
     internal static IReadOnlyList<Card> Selected(AbilityEffect.MoveCard move, AbilityAdmissionScope cast) =>
         move.Each ? Every(move.Cards, cast) : Find(move.Cards, cast) is { } card ? [card] : [];
 
+    /// <summary>Whether the move can move a card now, without reading a hidden one.</summary>
+    /// <remarks>
+    /// A deck top or a random hand card is known here only by how many there are. A
+    /// hidden card that turns out unable to move is a move that cannot be made
+    /// (<c>rr:move.2</c>) when it is taken.
+    /// </remarks>
+    private static bool MovesACard(AbilityEffect.MoveCard move, AbilityAdmissionScope cast) =>
+        AbilityTakenCardsAdmission.Hidden(move.Cards) ? AbilityTakenCardsAdmission.Available(move.Cards, cast) > 0 : Movable(move, cast).Any();
+
     /// <summary>Whether the move changes the game: a shuffle does even when it moves no card.</summary>
     internal static bool HasEffect(AbilityEffect.MoveCard move, AbilityAdmissionScope cast) =>
-        move.Position == AbilityDeckPosition.Shuffled || Movable(move, cast).Any();
+        move.Position == AbilityDeckPosition.Shuffled || MovesACard(move, cast);
 
     /// <summary>The move's targets: the cards it can move.</summary>
     /// <remarks>
@@ -28,7 +37,7 @@ internal static class AbilityCardMovementAdmission
     /// </remarks>
     internal static TargetLegality Target(AbilityEffect.MoveCard move, AbilityAdmissionScope cast) =>
         move.Position == AbilityDeckPosition.Shuffled ? TargetLegality.None
-            : AbilityCardActionTargetAdmission.CardsLegality(Movable(move, cast));
+            : MovesACard(move, cast) ? TargetLegality.Valid : TargetLegality.Invalid;
 
     /// <summary>Full when the move can move a selected card, otherwise none.</summary>
     internal static AdmissionResolution Resolution(AbilityEffect.MoveCard move, AbilityAdmissionScope cast) =>

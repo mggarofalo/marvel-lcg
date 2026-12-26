@@ -10,8 +10,8 @@ namespace Marvel.Cards.Dsl;
 /// (<c>rr:search</c>), so selecting it shows nobody the card. Only the action that
 /// takes the card reads it, because taking it applies the deck's own empty-deck
 /// rule: <c>reveal</c> takes from the encounter, auxiliary and villain decks, and
-/// <c>moveCard</c> takes from your deck. Any other place refuses the selector,
-/// which is our choice.
+/// <c>moveCard</c> takes from your deck and the encounter deck. Any other place
+/// refuses the selector, which is our choice.
 /// </remarks>
 internal static class AbilityDeckTopLowering
 {
@@ -26,9 +26,9 @@ internal static class AbilityDeckTopLowering
     /// <summary>Lowers the card a <c>moveCard</c> names.</summary>
     internal static AbilityCardSelection Moved(AbilityValue value, AbilityLocation location) =>
         TopOf(value, location) is { } top
-            ? top.Deck is AbilityDeck.Yours
+            ? top.Deck is AbilityDeck.Yours or AbilityDeck.Encounter
                 ? top
-                : throw location.Child("topOf").Error("a move takes the top of your deck only")
+                : throw location.Child("topOf").Error("a move takes the top of your deck or the encounter deck")
             : SelectCards(value, location);
 
     private static AbilityCardSelection.TopOf? TopOf(AbilityValue value, AbilityLocation location)

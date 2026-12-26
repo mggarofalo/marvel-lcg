@@ -2,12 +2,13 @@ using Marvel.Cards.Dsl;
 
 namespace Marvel.Cards.Run;
 
-/// <summary>Recognises the actions that take a deck's top card or random cards from a hand.</summary>
+/// <summary>Recognises the reveal and discard that take a deck's top card or random cards from a hand.</summary>
 /// <remarks>
 /// A <see cref="AbilityCardSelection.TopOf"/> or <see cref="AbilityCardSelection.AtRandom"/>
 /// selection is read only by the action that takes its cards: reading a hidden top card
 /// would answer from what nobody may see, and drawing early would consume the seeded
-/// stream. Every check and projection asks here instead of evaluating the selection.
+/// stream. Every check and projection asks here instead of evaluating the selection;
+/// a <c>moveCard</c> asks <see cref="AbilityTakenCardsAdmission"/>.
 /// </remarks>
 internal static class AbilityTakenCards
 {
@@ -34,19 +35,7 @@ internal static class AbilityTakenCards
             Instruction: AbilityCardInstruction.Discard, Selection: AbilityCardSelection.AtRandom random,
         } ? random : null;
 
-    /// <summary>The random cards a <c>moveCard</c> removes from the game.</summary>
-    internal static AbilityCardSelection.AtRandom? RemovedAtRandom(AbilityEffect effect) =>
-        effect is AbilityEffect.MoveCard { Cards: AbilityCardSelection.AtRandom random } ? random : null;
-
-    /// <summary>Whether a <c>moveCard</c> removes the top card of your deck from the game.</summary>
-    internal static bool RemovesDeckTop(AbilityEffect effect) =>
-        effect is AbilityEffect.MoveCard { Cards: AbilityCardSelection.TopOf };
-
-    /// <summary>Whether a move takes its cards from a deck top or at random.</summary>
-    internal static bool TakesUnseen(AbilityEffect effect) =>
-        RemovedAtRandom(effect) is not null || RemovesDeckTop(effect);
-
     /// <summary>Whether an action reads a selection that only it may read.</summary>
     internal static bool Takes(AbilityEffect effect) =>
-        RevealedTop(effect) is not null || DiscardedAtRandom(effect) is not null || TakesUnseen(effect);
+        RevealedTop(effect) is not null || DiscardedAtRandom(effect) is not null;
 }

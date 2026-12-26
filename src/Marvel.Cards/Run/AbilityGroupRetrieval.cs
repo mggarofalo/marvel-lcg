@@ -63,7 +63,7 @@ internal static class AbilityGroupRetrieval
         foreach (int id in targets)
         {
             var card = cast.World.Cards[id];
-            AbilityCardMovementExecution.MoveToHand(cast.World, card, cast.World.Seats[cast.Player].Hand,
+            AbilityCardMovementExecution.Relocate(cast.World, card, cast.World.Seats[cast.Player].Hand,
                 cast.Trigger, cast.Events, "Add_To_Hand");
             card.TurnFaceUp();
         }

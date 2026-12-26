@@ -12,23 +12,27 @@ namespace Marvel.Cards.Run;
 /// committed state changes and semantic events.</remarks>
 internal static class AbilityCardMovementExecution
 {
-    internal static void MoveToHand(World world, Card card, Area hand, string trigger,
-        List<Marvel.Rules.Events.GameEvent> events, string verb, int? linkedOwner = null)
+    /// <summary>Moves a card into a hand, or onto the top or bottom of a deck, leaving play first if it was in play.</summary>
+    /// <returns>Whether the card moved: a side scheme that may not leave play stays.</returns>
+    internal static bool Relocate(World world, Card card, Area into, string trigger,
+        List<Marvel.Rules.Events.GameEvent> events, string verb, bool bottom = false)
     {
-        if (!SideSchemeDeparture.Allowed(world, card)) return;
+        if (!SideSchemeDeparture.Allowed(world, card)) return false;
         var from = card.Area;
         var ending = world.Effects.PreflightConstantsEnding(card);
         using var departure = ending.Begin();
         if (DeckTypes.IsInPlay(from.Type)) Rules.Play.Discard.Attachments(world, card, trigger, events);
-        if (linkedOwner is { } owner) card.TransferLinkedOwnership(owner);
-        World.MoveToTop(card, hand);
-        events.Add(new CardsMoved(Places.Reference(from), Places.Reference(hand),
-            [new Landing(card.ObjectId, hand.Cards.Count - 1)])
+        if (bottom) CardPlacement.MoveToBottom(card, into);
+        else World.MoveToTop(card, into);
+        // Engine choice: the landing index counts from the area's bottom.
+        events.Add(new CardsMoved(Places.Reference(from), Places.Reference(into),
+            [new Landing(card.ObjectId, bottom ? 0 : into.Cards.Count - 1)])
         { Trigger = trigger, Verb = verb });
         if (from.Host >= 0)
             events.Add(new CardDetached(card.ObjectId, from.Host)
             { Trigger = trigger, Verb = verb });
         ending.Complete(trigger, events);
+        return true;
     }
 
     internal static void AttachTo(AbilityCardSelection selection, AbilityCardStateContext context)

@@ -296,6 +296,8 @@ internal sealed class AbilitySelectorEvaluation(
         AbilityCardSelection.WithoutAnotherCopyAttached unoccupied => ExplicitlySelectsOutOfPlayCard(unoccupied.Cards, target),
         AbilityCardSelection.Discardable discardable => ExplicitlySelectsOutOfPlayCard(discardable.Cards, target),
         AbilityCardSelection.Ranked ranked => ExplicitlySelectsOutOfPlayCard(ranked.Cards, target),
+        // A deck top and random hand cards name their deck or hand; only its card is ever taken.
+        AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom => true,
         _ => false,
     };
 }

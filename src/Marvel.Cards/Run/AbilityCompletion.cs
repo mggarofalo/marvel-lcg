@@ -61,6 +61,8 @@ internal static class AbilityCompletion
     {
         _ when AbilityTakenCards.Takes(effect) => 0,
         AbilityEffect.CardAction { Instruction: AbilityCardInstruction.MoveActiveCounter } => 1,
+        AbilityEffect.MoveCard { Cards: AbilityCardSelection.AtRandom random } => execution.Amount(random.Count, cast)
+            * (random.Players is AbilityPlayerSelection.AllPlayers ? EachPlayerEffects.Players(cast.World, cast.Source).Count : 1),
         AbilityEffect.MoveCard { Each: true } move => execution.Every(move.Cards, cast).Count,
         AbilityEffect.MoveCard => 1,
         AbilityEffect.Draw draw => draw.Count * (long)(draw.Players is AbilityPlayerSelection.AllPlayers ? EachPlayerEffects.Players(cast.World, cast.Source).Count : 1),

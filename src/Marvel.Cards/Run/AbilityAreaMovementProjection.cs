@@ -96,6 +96,13 @@ internal static class AbilityAreaMovementProjection
         this AbilityAreaProjection projection, AbilityEffect effect, List<AreaProjectionState> states,
         long repetitions, long baseMultiplier)
     {
+        // A move of hidden cards changes only the areas it takes from and puts into.
+        if (effect is AbilityEffect.MoveCard hidden && AbilityTakenCardsAdmission.Hidden(hidden.Cards))
+        {
+            projection.couldDiscard |= AbilityTakenCardsAdmission.Areas(hidden.Cards)
+                .Concat(AbilityCardMovementAdmission.Destinations(hidden)).Any(projection.queried.Contains);
+            return states;
+        }
         // A move into a deck is opaque: a deck's order is hidden and a shuffle randomises it.
         var traced = effect switch
         {

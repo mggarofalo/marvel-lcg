@@ -9,33 +9,19 @@ namespace Marvel.Cards.Run;
 /// <summary>Executes <c>moveCard</c>: each selected card goes to one destination.</summary>
 /// <remarks>
 /// <c>rr:move.2</c>: "If there is no valid source or destination for a move, the
-/// move cannot be made." A selection with no cards moves nothing. A destination
-/// and position the engine cannot perform raises rather than guessing.
+/// move cannot be made." A selection with no cards moves nothing. Lowering refuses
+/// every destination and position this does not perform.
 /// </remarks>
 internal static class AbilityCardMoveExecution
 {
     internal static AbilityDeckAndRevealResult Run(AbilityEffect.MoveCard move, AbilityDeckAndRevealContext context)
     {
-        if (AbilityTakenCards.TakesUnseen(move)) return AbilityTakenCardsExecution.Remove(move, context);
-        var evaluation = new AbilitySelectorEvaluation(context.Expressions.Bindings);
-        IReadOnlyList<Card> cards;
-        if (move.Each)
-        {
-            var every = evaluation.Result(evaluation.Every(move.Cards));
-            foreach (var observation in every.Information) context.World.RecordInformation(observation);
-            cards = every.Value;
-        }
-        else
-        {
-            var one = evaluation.Result(evaluation.Find(move.Cards));
-            foreach (var observation in one.Information) context.World.RecordInformation(observation);
-            cards = one.Value is { } card ? [card] : [];
-        }
-        bool applied = Move(move, cards, context);
+        bool applied = Move(move, AbilityTakenCardsExecution.Take(move, context), context);
+        if (applied) AbilityTakenCardsExecution.Settle(move.Cards, context);
         return new(true, applied, null, ImmutableDictionary<string, long>.Empty);
     }
 
-    internal static bool Move(AbilityEffect.MoveCard move, IReadOnlyList<Card> cards, AbilityDeckAndRevealContext context)
+    internal static bool Move(AbilityEffect.MoveCard move, IEnumerable<Card> cards, AbilityDeckAndRevealContext context)
     {
         switch (move.To, move.Position)
         {
@@ -48,12 +34,13 @@ internal static class AbilityCardMoveExecution
             case (AbilityMoveDestination.OwnerDiscardPile, null):
                 return Each(cards, card => ToOwnerDiscard(card, move, context));
             case (AbilityMoveDestination.YourDeck, AbilityDeckPosition.Top or AbilityDeckPosition.Bottom):
-                return Each(cards, card => AbilityDeckPlacement.Place(card, context, top: move.Position == AbilityDeckPosition.Top));
+                return Each(cards, card => AbilityCardMovementExecution.Relocate(context.World, card, context.World.Seats[context.Player].Deck,
+                    context.Trigger, context.Events, Verb(move.To, move.Position), bottom: move.Position == AbilityDeckPosition.Bottom));
             case (_, AbilityDeckPosition.Shuffled):
-                return AbilityShuffleIntoExecution.Run(cards, move.To, context);
+                return AbilityShuffleIntoExecution.Run([.. cards], move.To, context);
             default:
-                throw new RulesNotImplementedException(
-                    $"'{context.Source.FaceId}' moves cards to {move.To} at {move.Position?.ToString() ?? "no position"}, which the engine cannot perform");
+                throw new InvalidOperationException(
+                    $"'{context.Source.FaceId}' moves cards to {move.To} at {move.Position?.ToString() ?? "no position"}, which lowering refuses");
         }
     }
 
@@ -69,7 +56,7 @@ internal static class AbilityCardMoveExecution
         _ => "Shuffle_Into",
     };
 
-    private static bool Each(IReadOnlyList<Card> cards, Func<Card, bool> move)
+    private static bool Each(IEnumerable<Card> cards, Func<Card, bool> move)
     {
         bool applied = false;
         foreach (var card in cards) applied |= move(card);
@@ -107,14 +94,14 @@ internal static class AbilityCardMoveExecution
     // which is our choice.
     private static bool ToHand(Card card, Area hand, bool linked, AbilityDeckAndRevealContext context)
     {
-        int? linkedOwner = linked && !Characteristics.IsLost(context.World, card, "linked")
-            && context.World.Facts.Attributes(card.FaceId).ContainsKey("Linked") ? context.Player : null;
         bool fromPlay = DeckTypes.IsInPlay(card.Area.Type);
-        int before = context.Events.Count;
-        AbilityCardMovementExecution.MoveToHand(context.World, card, hand, context.Trigger, context.Events,
-            Verb(linked ? AbilityMoveDestination.YourHand : AbilityMoveDestination.OwnerHand, null), linkedOwner);
+        bool transfers = linked && !Characteristics.IsLost(context.World, card, "linked")
+            && context.World.Facts.Attributes(card.FaceId).ContainsKey("Linked");
+        if (!AbilityCardMovementExecution.Relocate(context.World, card, hand, context.Trigger, context.Events,
+                Verb(linked ? AbilityMoveDestination.YourHand : AbilityMoveDestination.OwnerHand, null))) return false;
+        if (transfers) card.TransferLinkedOwnership(context.Player);
         if (!linked && fromPlay) card.TurnFaceUp();
-        return context.Events.Count > before;
+        return true;
     }
 
     private static bool ToOwnerDiscard(Card card, AbilityEffect.MoveCard move, AbilityDeckAndRevealContext context)

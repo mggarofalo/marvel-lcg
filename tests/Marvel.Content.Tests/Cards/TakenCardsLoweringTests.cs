@@ -74,22 +74,43 @@ public sealed class TakenCardsLoweringTests
             Lower("""{"moveCard":{"card":{"topOf":"yourDeck"},"to":"removedFromGame"}}"""));
     }
 
-    [Fact]
-    public void AMoveRefusesTheTopOfAnotherDeck()
+    [Theory]
+    [InlineData("""{"auxiliaryDeck":"sideSchemes"}""")]
+    [InlineData("""{"villainDeckOf":"chosen"}""")]
+    public void AMoveTakesTheTopOfYourDeckOrTheEncounterDeckOnly(string deck)
     {
         var error = Assert.Throws<AbilityException>(() =>
-            Lower("""{"moveCard":{"card":{"topOf":"encounterDeck"},"to":"removedFromGame"}}"""));
-        Assert.Contains("a move takes the top of your deck only", error.Message, StringComparison.Ordinal);
+            Lower($$$"""{"moveCard":{"card":{"topOf":{{{deck}}}},"to":"removedFromGame"}}"""));
+        Assert.Contains("a move takes the top of your deck or the encounter deck", error.Message, StringComparison.Ordinal);
     }
 
+    [Rule("rr:ownership-and-control")]
     [Theory]
-    [InlineData("""{"card":{"topOf":"yourDeck"},"to":"yourHand"}""")]
-    [InlineData("""{"cards":{"atRandom":{"player":"you","count":1}},"to":"ownerHand"}""")]
-    public void ADeckTopOrRandomCardsMoveOnlyOutOfTheGame(string fields)
+    [InlineData("yourHand", "")]
+    [InlineData("ownerHand", "")]
+    [InlineData("ownerDiscardPile", "")]
+    [InlineData("yourDeck", ""","position":"bottom" """)]
+    [InlineData("ownerDeck", ""","position":"shuffled" """)]
+    public void AnEncounterDeckTopGoesNowhereAPlayerOwns(string to, string position)
     {
-        var error = Assert.Throws<AbilityException>(() => Lower($$"""{"moveCard":{{fields}}}"""));
+        // "The scenario is considered to be the owner of the encounter deck and each encounter card."
+        var error = Assert.Throws<AbilityException>(() =>
+            Lower($$$"""{"moveCard":{"card":{"topOf":"encounterDeck"},"to":"{{{to}}}"{{{position}}}}}"""));
         Assert.Contains("effect/moveCard/to", error.Message, StringComparison.Ordinal);
-        Assert.Contains("a deck top or random cards move only out of the game", error.Message, StringComparison.Ordinal);
+        Assert.Contains("an encounter card moves only out of the game or into the encounter deck", error.Message, StringComparison.Ordinal);
+    }
+
+    [Rule("rr:move.1")]
+    [Theory]
+    [InlineData("""{"card":{"topOf":"yourDeck"},"to":"yourDeck","position":"top"}""", "the top card of your deck cannot move to the top of your deck")]
+    [InlineData("""{"cards":{"atRandom":{"player":"you","count":1}},"to":"ownerHand"}""", "a random hand card does not move into a hand")]
+    [InlineData("""{"cards":{"atRandom":{"player":"each","count":1}},"to":"yourHand"}""", "a random hand card does not move into a hand")]
+    public void AHiddenCardIsNotMovedToWhereItAlreadyIs(string fields, string message)
+    {
+        // "When an element moves, it cannot move to its same (current) placement."
+        var error = Assert.Throws<AbilityException>(() => Lower($$$"""{"moveCard":{{{fields}}}}"""));
+        Assert.Contains("effect/moveCard/to", error.Message, StringComparison.Ordinal);
+        Assert.Contains(message, error.Message, StringComparison.Ordinal);
     }
 
     [Theory]

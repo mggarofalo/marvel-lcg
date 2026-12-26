@@ -115,21 +115,17 @@ public sealed class DeckBottomMovementTests
     [Theory]
     [InlineData("ownerDeck", "top")]
     [InlineData("encounterDeck", "bottom")]
-    public void AnOrderedPlacementOutsideYourDeckRaisesRatherThanGuessing(string to, string position)
+    public void AnOrderedPlacementOutsideYourDeckIsRefusedWhenTheBookLoads(string to, string position)
     {
-        // Only your own deck has an ordered placement; any other deck's top or bottom is not implemented.
-        var runner = new AbilityRunner(AbilityCatalog.Parse($$"""
+        // Only your own deck has an ordered placement; any other deck's top or bottom never reaches a game.
+        var error = Assert.Throws<AbilityException>(() => new AbilityRunner(AbilityCatalog.Parse($$"""
             { "cards": [{ "card": "05006", "abilities": [{
               "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
               "cost": { "exhaust": "this" },
               "effect": { "moveCard": { "card": "this", "to": "{{to}}", "position": "{{position}}" } }
             }] }] }
-            """));
-        Card? source = null;
-        var (game, _) = Playing(board => source = InPlay(board, "05006"), abilities: runner);
-        var error = Assert.Throws<RulesNotImplementedException>(() =>
-            game.Resolve(Decision.Take(Assert.Single(game.Pending!.Affordances, a => a.AnchorId == source!.ObjectId).Id)));
-        Assert.Contains(position, error.Message, StringComparison.OrdinalIgnoreCase);
+            """)));
+        Assert.Contains("only your deck takes a 'top' or 'bottom' position", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]

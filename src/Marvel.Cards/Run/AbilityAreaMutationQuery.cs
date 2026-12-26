@@ -117,8 +117,9 @@ internal sealed class AbilityAreaMutationQuery(
         {
             "discard" or "discardEach" => SelectedCardMovesToDiscard(
                 EffectOf<AbilityEffect.CardAction>(effect, context).Selection),
-            "moveCard" when effect is AbilityEffect.MoveCard move => SelectedCardMoves(
-                move.Cards, AbilityCardMovementAdmission.Destinations(move)),
+            "moveCard" when effect is AbilityEffect.MoveCard move => AbilityTakenCardsAdmission.Hidden(move.Cards)
+                ? Includes([.. AbilityTakenCardsAdmission.Areas(move.Cards), .. AbilityCardMovementAdmission.Destinations(move)])
+                : SelectedCardMoves(move.Cards, AbilityCardMovementAdmission.Destinations(move)),
             "reveal" => SelectedCardMoves(
                 EffectOf<AbilityEffect.CardAction>(effect, context).Selection,
                 DeckType.RevealingArea),
