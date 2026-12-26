@@ -694,6 +694,41 @@ All of these choices are ours:
 - the names of the sorts and homes;
 - the ceilings.
 
+### The soundness harness
+
+The vocabulary gate counts words; `tests/Marvel.Content.Tests/Soundness` checks
+what they do. `SoundnessGrammar` builds well-sorted programs from the
+card-moving and token words: every operation with every value of each
+argument's sort, then 160 programs of depth 2 drawn from a seeded MT19937 stream,
+joined by `seq`, `and`, `then` or `otherwise`. Each runs as Black Cat's Action
+on three canonical Core scenes shared by every program, so no cell has a
+fixture of its own. A program the loader accepts is sound on a scene when:
+
+- nothing throws except `RulesNotImplementedException`, and that only before the
+  Action is offered;
+- an offered Action changes the state when it resolves
+  (`rr:initiating-abilities.step.2`);
+- reversing every deck changes neither whether it is offered nor its affordance;
+- offering draws nothing from the seeded stream, and two runs of one deal with
+  the same answers end in the same state having drawn as many words;
+- every area a card enters or leaves is one the engine's area-mutation query
+  declares;
+- every change is one `World.Digest()` records;
+- the offer has a description.
+
+The grammar has no cost position yet, so "decided before cost" is untested, and
+the harness does not observe interrupt and response windows.
+`soundness-allowlist.txt` holds the failures known today. The test holds the
+cells to it exactly, so a fix removes its line and the ceiling falls; the list
+is the work queue.
+
+`held-out-cards.json` beside it measures what the DSL can author. It holds two
+samples of 60 unimplemented printed cards, six of each type, drawn by one rule
+at two sets of offsets. Each card is classified by reading: authorable in kernel
+words, needing a legacy word, or needing a primitive no word provides. Rows are
+authored for the first sample and the loader is run on them. Nobody authors
+against the second sample. The class counts may only improve.
+
 ### Macros
 
 A macro names a composition of DSL words in book data, so a composite needs no

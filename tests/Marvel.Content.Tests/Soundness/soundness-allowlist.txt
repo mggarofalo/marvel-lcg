@@ -1,0 +1,498 @@
+# Known soundness failures: property, scene, program, then what the harness saw.
+# SoundnessPropertyTests holds the generated cells to this list exactly. A failure not
+# listed fails the build; so does a listed one that no longer happens, so a fix removes
+# its line, and SoundnessPropertyTests.Ceiling only falls. This list is the work queue.
+#
+# Recorded against main at 6480c65c. The two silent admission defaults these trace to:
+#   removeCounters, and placeThreat on a card that is not a scheme, reach the `_ => true`
+#   in AbilityInitiationConstraints.CanInitiateLeaf and the `_ => TargetLegality.None` in
+#   AbilityEffectTargetAdmission.OtherTargetLegality, so they are offered with no target.
+admission dealt dealDamage(mainScheme) # offered, then raised: a MainScheme was defeated, and rr:defeat does not say what happens to one
+admission worn dealDamage(mainScheme) # offered, then raised: a MainScheme was defeated, and rr:defeat does not say what happens to one
+admission spent dealDamage(mainScheme) # offered, then raised: a MainScheme was defeated, and rr:defeat does not say what happens to one
+admission spent moveCard(deckTop,deckBottom) # offered, and resolving it changed nothing
+admission spent moveCard(deckTop,deckShuffled) # offered, and resolving it changed nothing
+admission spent moveCard(randomHand,deckShuffled) # offered, and resolving it changed nothing
+admission spent moveCard(randomHand,encounterShuffled) # offered, and resolving it changed nothing
+admission spent otherwise(moveCard(deckTop,deckShuffled);moveCard(deckTop,ownerHand)) # offered, and resolving it changed nothing
+admission spent otherwise(moveCard(randomHand,ownerDiscard);placeThreat(you)) # offered, and resolving it changed nothing
+admission dealt otherwise(placeThreat(this);removeCounters(this)) # offered, then raised: '01002' has fewer than 1 soundness counters
+admission worn otherwise(placeThreat(this);removeCounters(this)) # offered, then raised: '01002' has fewer than 1 soundness counters
+admission spent otherwise(placeThreat(this);removeCounters(this)) # offered, then raised: '01002' has fewer than 1 soundness counters
+admission dealt otherwise(placeThreat(you);removeCounters(you)) # offered, then raised: '01001b' has fewer than 1 soundness counters
+admission worn otherwise(placeThreat(you);removeCounters(you)) # offered, then raised: '01001b' has fewer than 1 soundness counters
+admission spent otherwise(placeThreat(you);removeCounters(you)) # offered, then raised: '01001b' has fewer than 1 soundness counters
+admission dealt placeThreat(this) # offered, and resolving it changed nothing
+admission worn placeThreat(this) # offered, and resolving it changed nothing
+admission spent placeThreat(this) # offered, and resolving it changed nothing
+admission dealt placeThreat(villain) # offered, and resolving it changed nothing
+admission worn placeThreat(villain) # offered, and resolving it changed nothing
+admission spent placeThreat(villain) # offered, and resolving it changed nothing
+admission dealt placeThreat(you) # offered, and resolving it changed nothing
+admission worn placeThreat(you) # offered, and resolving it changed nothing
+admission spent placeThreat(you) # offered, and resolving it changed nothing
+admission dealt removeCounters(mainScheme) # offered, then raised: '01097b' has fewer than 1 soundness counters
+admission worn removeCounters(mainScheme) # offered, then raised: '01097b' has fewer than 1 soundness counters
+admission spent removeCounters(mainScheme) # offered, then raised: '01097b' has fewer than 1 soundness counters
+admission dealt removeCounters(this) # offered, then raised: '01002' has fewer than 1 soundness counters
+admission worn removeCounters(this) # offered, then raised: '01002' has fewer than 1 soundness counters
+admission spent removeCounters(this) # offered, then raised: '01002' has fewer than 1 soundness counters
+admission dealt removeCounters(villain) # offered, then raised: '01094' has fewer than 1 soundness counters
+admission worn removeCounters(villain) # offered, then raised: '01094' has fewer than 1 soundness counters
+admission spent removeCounters(villain) # offered, then raised: '01094' has fewer than 1 soundness counters
+admission dealt removeCounters(you) # offered, then raised: '01001b' has fewer than 1 soundness counters
+admission worn removeCounters(you) # offered, then raised: '01001b' has fewer than 1 soundness counters
+admission spent removeCounters(you) # offered, then raised: '01001b' has fewer than 1 soundness counters
+admission spent seq(moveCard(deckTop,deckBottom);moveCounters(mainScheme,you)) # offered, and resolving it changed nothing
+admission dealt seq(moveCard(deckTop,deckBottom);removeCounters(mainScheme)) # offered, then raised: '01097b' has fewer than 1 soundness counters
+admission worn seq(moveCard(deckTop,deckBottom);removeCounters(mainScheme)) # offered, then raised: '01097b' has fewer than 1 soundness counters
+admission spent seq(moveCard(deckTop,deckBottom);removeCounters(mainScheme)) # offered, then raised: '01097b' has fewer than 1 soundness counters
+admission spent seq(moveCard(randomHand,removed);placeThreat(villain)) # offered, and resolving it changed nothing
+admission spent seq(placeThreat(this);moveCard(deckTop,deckShuffled)) # offered, and resolving it changed nothing
+admission dealt seq(placeThreat(this);moveThreat(mainScheme,you)) # offered, and resolving it changed nothing
+admission worn seq(placeThreat(this);moveThreat(mainScheme,you)) # offered, and resolving it changed nothing
+admission spent seq(placeThreat(this);moveThreat(mainScheme,you)) # offered, and resolving it changed nothing
+admission dealt seq(placeThreat(this);moveThreat(you,this)) # offered, and resolving it changed nothing
+admission worn seq(placeThreat(this);moveThreat(you,this)) # offered, and resolving it changed nothing
+admission spent seq(placeThreat(this);moveThreat(you,this)) # offered, and resolving it changed nothing
+admission dealt seq(removeCounters(villain);moveCard(this,removed)) # offered, then raised: '01094' has fewer than 1 soundness counters
+admission worn seq(removeCounters(villain);moveCard(this,removed)) # offered, then raised: '01094' has fewer than 1 soundness counters
+admission spent seq(removeCounters(villain);moveCard(this,removed)) # offered, then raised: '01094' has fewer than 1 soundness counters
+admission dealt seq(removeCounters(villain);placeCounters(villain)) # offered, then raised: '01094' has fewer than 1 soundness counters
+admission worn seq(removeCounters(villain);placeCounters(villain)) # offered, then raised: '01094' has fewer than 1 soundness counters
+admission spent seq(removeCounters(villain);placeCounters(villain)) # offered, then raised: '01094' has fewer than 1 soundness counters
+admission dealt then(moveCard(randomHand,beneathYou);removeCounters(you)) # offered, then raised: '01001b' has fewer than 1 soundness counters
+admission worn then(moveCard(randomHand,beneathYou);removeCounters(you)) # offered, then raised: '01001b' has fewer than 1 soundness counters
+admission dealt then(moveCard(randomHand,deckBottom);removeCounters(you)) # offered, then raised: '01001b' has fewer than 1 soundness counters
+admission worn then(moveCard(randomHand,deckBottom);removeCounters(you)) # offered, then raised: '01001b' has fewer than 1 soundness counters
+admission dealt then(moveCard(this,yourHand);removeCounters(you)) # offered, then raised: '01001b' has fewer than 1 soundness counters
+admission worn then(moveCard(this,yourHand);removeCounters(you)) # offered, then raised: '01001b' has fewer than 1 soundness counters
+admission spent then(moveCard(this,yourHand);removeCounters(you)) # offered, then raised: '01001b' has fewer than 1 soundness counters
+admission dealt then(placeThreat(villain);moveCard(randomHand,encounterShuffled)) # offered, and resolving it changed nothing
+admission worn then(placeThreat(villain);moveCard(randomHand,encounterShuffled)) # offered, and resolving it changed nothing
+admission spent then(placeThreat(villain);moveCard(randomHand,encounterShuffled)) # offered, and resolving it changed nothing
+admission dealt then(placeThreat(you);placeCounters(villain)) # offered, and resolving it changed nothing
+admission worn then(placeThreat(you);placeCounters(villain)) # offered, and resolving it changed nothing
+admission spent then(placeThreat(you);placeCounters(villain)) # offered, and resolving it changed nothing
+areas worn and(dealDamage(this);moveCounters(villain,this)) # changed AlliesArea, which the query does not declare
+areas worn and(moveCounters(this,villain);dealDamage(this)) # changed AlliesArea, which the query does not declare
+areas worn dealDamage(this) # changed AlliesArea, which the query does not declare
+areas spent draw(you) # changed DiscardPile,DealtEncounterCardsDeck,EncounterDeck,EncounterDiscardPile, which the query does not declare
+areas spent otherwise(draw(you);heal(mainScheme)) # changed DiscardPile,DealtEncounterCardsDeck,EncounterDeck,EncounterDiscardPile, which the query does not declare
+areas spent otherwise(draw(you);moveCard(encounterTop,attachedToYou)) # changed DiscardPile,DealtEncounterCardsDeck, which the query does not declare
+areas dealt reveal(encounterTop) # changed SideSchemesArea, which the query does not declare
+areas worn reveal(encounterTop) # changed SideSchemesArea, which the query does not declare
+areas spent reveal(encounterTop) # changed SideSchemesArea, which the query does not declare
+areas dealt seq(moveCard(this,attachedToYou);moveCard(this,removed)) # changed RemovedArea, which the query does not declare
+areas worn seq(moveCard(this,attachedToYou);moveCard(this,removed)) # changed RemovedArea, which the query does not declare
+areas spent seq(moveCard(this,attachedToYou);moveCard(this,removed)) # changed RemovedArea, which the query does not declare
+digest dealt and(dealDamage(this);moveCounters(villain,this)) # resolving it changed damage or tokens the state digest does not record
+digest spent and(dealDamage(this);moveCounters(villain,this)) # resolving it changed damage or tokens the state digest does not record
+digest spent and(discard(deckTop);moveCounters(this,villain)) # resolving it changed damage or tokens the state digest does not record
+digest worn and(heal(this);moveCard(encounterTop,attachedToYou)) # resolving it changed damage or tokens the state digest does not record
+digest spent and(heal(this);moveCard(encounterTop,attachedToYou)) # resolving it changed damage or tokens the state digest does not record
+digest spent and(moveCard(encounterTop,beneathYou);moveCounters(you,this)) # resolving it changed damage or tokens the state digest does not record
+digest dealt and(moveCounters(this,villain);dealDamage(this)) # resolving it changed damage or tokens the state digest does not record
+digest spent and(moveCounters(this,villain);dealDamage(this)) # resolving it changed damage or tokens the state digest does not record
+digest spent and(moveThreat(mainScheme,this);moveCard(encounterTop,beneathYou)) # resolving it changed damage or tokens the state digest does not record
+digest spent and(moveThreat(this,mainScheme);moveCard(deckTop,beneathYou)) # resolving it changed damage or tokens the state digest does not record
+digest dealt and(placeCounters(this);moveCounters(villain,this)) # resolving it changed damage or tokens the state digest does not record
+digest worn and(placeCounters(this);moveCounters(villain,this)) # resolving it changed damage or tokens the state digest does not record
+digest spent and(placeCounters(this);moveCounters(villain,this)) # resolving it changed damage or tokens the state digest does not record
+digest dealt and(placeCounters(villain);moveThreat(you,mainScheme)) # resolving it changed damage or tokens the state digest does not record
+digest worn and(placeCounters(villain);moveThreat(you,mainScheme)) # resolving it changed damage or tokens the state digest does not record
+digest spent and(placeCounters(villain);moveThreat(you,mainScheme)) # resolving it changed damage or tokens the state digest does not record
+digest dealt dealDamage(this) # resolving it changed damage or tokens the state digest does not record
+digest spent dealDamage(this) # resolving it changed damage or tokens the state digest does not record
+digest spent discard(deckTop) # resolving it changed damage or tokens the state digest does not record
+digest spent draw(you) # resolving it changed damage or tokens the state digest does not record
+digest worn heal(this) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(deckTop,attachedToYou) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(deckTop,beneathYou) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(deckTop,ownerDiscard) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(deckTop,ownerHand) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(deckTop,removed) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(deckTop,yourHand) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(encounterTop,attachedToYou) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(encounterTop,beneathYou) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(encounterTop,encounterShuffled) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(encounterTop,removed) # resolving it changed damage or tokens the state digest does not record
+digest spent otherwise(draw(you);heal(mainScheme)) # resolving it changed damage or tokens the state digest does not record
+digest spent otherwise(draw(you);moveCard(encounterTop,attachedToYou)) # resolving it changed damage or tokens the state digest does not record
+digest dealt otherwise(heal(mainScheme);placeCounters(this)) # resolving it changed damage or tokens the state digest does not record
+digest worn otherwise(heal(mainScheme);placeCounters(this)) # resolving it changed damage or tokens the state digest does not record
+digest spent otherwise(heal(mainScheme);placeCounters(this)) # resolving it changed damage or tokens the state digest does not record
+digest spent otherwise(moveCard(deckTop,beneathYou);placeCounters(villain)) # resolving it changed damage or tokens the state digest does not record
+digest spent otherwise(moveCard(randomHand,deckTop);moveCard(deckTop,beneathYou)) # resolving it changed damage or tokens the state digest does not record
+digest spent otherwise(moveCard(randomHand,deckTop);placeCounters(villain)) # resolving it changed damage or tokens the state digest does not record
+digest dealt placeCounters(mainScheme) # resolving it changed damage or tokens the state digest does not record
+digest worn placeCounters(mainScheme) # resolving it changed damage or tokens the state digest does not record
+digest spent placeCounters(mainScheme) # resolving it changed damage or tokens the state digest does not record
+digest dealt placeCounters(this) # resolving it changed damage or tokens the state digest does not record
+digest worn placeCounters(this) # resolving it changed damage or tokens the state digest does not record
+digest spent placeCounters(this) # resolving it changed damage or tokens the state digest does not record
+digest dealt placeCounters(villain) # resolving it changed damage or tokens the state digest does not record
+digest worn placeCounters(villain) # resolving it changed damage or tokens the state digest does not record
+digest spent placeCounters(villain) # resolving it changed damage or tokens the state digest does not record
+digest dealt placeCounters(you) # resolving it changed damage or tokens the state digest does not record
+digest worn placeCounters(you) # resolving it changed damage or tokens the state digest does not record
+digest spent placeCounters(you) # resolving it changed damage or tokens the state digest does not record
+digest spent reveal(encounterTop) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCard(deckTop,attachedToYou);placeThreat(this)) # resolving it changed damage or tokens the state digest does not record
+digest dealt seq(moveCard(deckTop,deckBottom);placeCounters(this)) # resolving it changed damage or tokens the state digest does not record
+digest worn seq(moveCard(deckTop,deckBottom);placeCounters(this)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCard(deckTop,deckBottom);placeCounters(this)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCard(deckTop,removed);moveCard(encounterTop,encounterShuffled)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCard(encounterTop,attachedToYou);moveCard(this,deckBottom)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCard(encounterTop,attachedToYou);moveCard(this,encounterShuffled)) # resolving it changed damage or tokens the state digest does not record
+digest dealt seq(moveCard(encounterTop,attachedToYou);placeCounters(villain)) # resolving it changed damage or tokens the state digest does not record
+digest worn seq(moveCard(encounterTop,attachedToYou);placeCounters(villain)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCard(encounterTop,attachedToYou);placeCounters(villain)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCard(encounterTop,removed);moveCard(encounterTop,beneathYou)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCard(this,deckBottom);moveCard(encounterTop,beneathYou)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCounters(this,villain);discard(deckTop)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCounters(you,villain);moveCard(deckTop,ownerHand)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(placeThreat(you);moveCard(deckTop,removed)) # resolving it changed damage or tokens the state digest does not record
+digest spent then(moveCard(deckTop,deckShuffled);moveCard(encounterTop,attachedToYou)) # resolving it changed damage or tokens the state digest does not record
+digest spent then(moveCard(deckTop,removed);discard(deckTop)) # resolving it changed damage or tokens the state digest does not record
+digest spent then(moveCard(deckTop,removed);moveCard(encounterTop,removed)) # resolving it changed damage or tokens the state digest does not record
+digest spent then(moveCard(deckTop,removed);moveCard(randomHand,encounterShuffled)) # resolving it changed damage or tokens the state digest does not record
+digest dealt then(moveCard(randomHand,attachedToYou);placeCounters(this)) # resolving it changed damage or tokens the state digest does not record
+digest worn then(moveCard(randomHand,attachedToYou);placeCounters(this)) # resolving it changed damage or tokens the state digest does not record
+description dealt and(dealDamage(this);moveCounters(villain,this)) # '01002' has no description
+description worn and(dealDamage(this);moveCounters(villain,this)) # '01002' has no description
+description spent and(dealDamage(this);moveCounters(villain,this)) # '01002' has no description
+description dealt and(discard(deckTop);moveCounters(this,villain)) # '01002' has no description
+description worn and(discard(deckTop);moveCounters(this,villain)) # '01002' has no description
+description spent and(discard(deckTop);moveCounters(this,villain)) # '01002' has no description
+description dealt and(heal(this);moveCard(encounterTop,attachedToYou)) # '01002' has no description
+description worn and(heal(this);moveCard(encounterTop,attachedToYou)) # '01002' has no description
+description spent and(heal(this);moveCard(encounterTop,attachedToYou)) # '01002' has no description
+description dealt and(moveCard(deckTop,encounterShuffled);moveCard(randomHand,deckBottom)) # '01002' has no description
+description worn and(moveCard(deckTop,encounterShuffled);moveCard(randomHand,deckBottom)) # '01002' has no description
+description dealt and(moveCard(encounterTop,beneathYou);moveCounters(you,this)) # '01002' has no description
+description worn and(moveCard(encounterTop,beneathYou);moveCounters(you,this)) # '01002' has no description
+description spent and(moveCard(encounterTop,beneathYou);moveCounters(you,this)) # '01002' has no description
+description dealt and(moveCard(randomHand,deckBottom);moveCard(this,encounterShuffled)) # '01002' has no description
+description worn and(moveCard(randomHand,deckBottom);moveCard(this,encounterShuffled)) # '01002' has no description
+description dealt and(moveCard(randomHand,deckBottom);moveCounters(this,you)) # '01002' has no description
+description worn and(moveCard(randomHand,deckBottom);moveCounters(this,you)) # '01002' has no description
+description dealt and(moveCard(this,attachedToYou);heal(mainScheme)) # '01002' has no description
+description worn and(moveCard(this,attachedToYou);heal(mainScheme)) # '01002' has no description
+description spent and(moveCard(this,attachedToYou);heal(mainScheme)) # '01002' has no description
+description dealt and(moveCard(this,attachedToYou);moveCounters(this,villain)) # '01002' has no description
+description worn and(moveCard(this,attachedToYou);moveCounters(this,villain)) # '01002' has no description
+description spent and(moveCard(this,attachedToYou);moveCounters(this,villain)) # '01002' has no description
+description dealt and(moveCard(this,deckTop);moveThreat(this,you)) # '01002' has no description
+description worn and(moveCard(this,deckTop);moveThreat(this,you)) # '01002' has no description
+description spent and(moveCard(this,deckTop);moveThreat(this,you)) # '01002' has no description
+description dealt and(moveCard(this,ownerDiscard);moveCard(randomHand,removed)) # '01002' has no description
+description worn and(moveCard(this,ownerDiscard);moveCard(randomHand,removed)) # '01002' has no description
+description spent and(moveCard(this,ownerDiscard);moveCard(randomHand,removed)) # '01002' has no description
+description dealt and(moveCard(this,ownerHand);dealDamage(you)) # '01002' has no description
+description worn and(moveCard(this,ownerHand);dealDamage(you)) # '01002' has no description
+description spent and(moveCard(this,ownerHand);dealDamage(you)) # '01002' has no description
+description dealt and(moveCard(this,yourHand);moveThreat(mainScheme,you)) # '01002' has no description
+description worn and(moveCard(this,yourHand);moveThreat(mainScheme,you)) # '01002' has no description
+description spent and(moveCard(this,yourHand);moveThreat(mainScheme,you)) # '01002' has no description
+description dealt and(moveCounters(this,villain);dealDamage(this)) # '01002' has no description
+description worn and(moveCounters(this,villain);dealDamage(this)) # '01002' has no description
+description spent and(moveCounters(this,villain);dealDamage(this)) # '01002' has no description
+description dealt and(moveThreat(mainScheme,this);moveCard(encounterTop,beneathYou)) # '01002' has no description
+description worn and(moveThreat(mainScheme,this);moveCard(encounterTop,beneathYou)) # '01002' has no description
+description spent and(moveThreat(mainScheme,this);moveCard(encounterTop,beneathYou)) # '01002' has no description
+description dealt and(moveThreat(this,mainScheme);moveCard(deckTop,beneathYou)) # '01002' has no description
+description worn and(moveThreat(this,mainScheme);moveCard(deckTop,beneathYou)) # '01002' has no description
+description spent and(moveThreat(this,mainScheme);moveCard(deckTop,beneathYou)) # '01002' has no description
+description dealt and(placeCounters(this);moveCounters(villain,this)) # '01002' has no description
+description worn and(placeCounters(this);moveCounters(villain,this)) # '01002' has no description
+description spent and(placeCounters(this);moveCounters(villain,this)) # '01002' has no description
+description dealt and(placeCounters(villain);moveThreat(you,mainScheme)) # '01002' has no description
+description worn and(placeCounters(villain);moveThreat(you,mainScheme)) # '01002' has no description
+description spent and(placeCounters(villain);moveThreat(you,mainScheme)) # '01002' has no description
+description dealt dealDamage(mainScheme) # '01002' has no description
+description worn dealDamage(mainScheme) # '01002' has no description
+description spent dealDamage(mainScheme) # '01002' has no description
+description dealt dealDamage(this) # '01002' has no description
+description worn dealDamage(this) # '01002' has no description
+description spent dealDamage(this) # '01002' has no description
+description dealt dealDamage(villain) # '01002' has no description
+description worn dealDamage(villain) # '01002' has no description
+description spent dealDamage(villain) # '01002' has no description
+description dealt dealDamage(you) # '01002' has no description
+description worn dealDamage(you) # '01002' has no description
+description spent dealDamage(you) # '01002' has no description
+description dealt discard(deckTop) # '01002' has no description
+description worn discard(deckTop) # '01002' has no description
+description spent discard(deckTop) # '01002' has no description
+description dealt discard(randomHand) # '01002' has no description
+description worn discard(randomHand) # '01002' has no description
+description dealt discard(this) # '01002' has no description
+description worn discard(this) # '01002' has no description
+description spent discard(this) # '01002' has no description
+description worn heal(this) # '01002' has no description
+description worn heal(villain) # '01002' has no description
+description worn heal(you) # '01002' has no description
+description dealt moveCard(deckTop,attachedToYou) # '01002' has no description
+description worn moveCard(deckTop,attachedToYou) # '01002' has no description
+description spent moveCard(deckTop,attachedToYou) # '01002' has no description
+description dealt moveCard(deckTop,beneathYou) # '01002' has no description
+description worn moveCard(deckTop,beneathYou) # '01002' has no description
+description spent moveCard(deckTop,beneathYou) # '01002' has no description
+description dealt moveCard(deckTop,deckBottom) # '01002' has no description
+description worn moveCard(deckTop,deckBottom) # '01002' has no description
+description spent moveCard(deckTop,deckBottom) # '01002' has no description
+description dealt moveCard(deckTop,deckShuffled) # '01002' has no description
+description worn moveCard(deckTop,deckShuffled) # '01002' has no description
+description spent moveCard(deckTop,deckShuffled) # '01002' has no description
+description dealt moveCard(deckTop,encounterShuffled) # '01002' has no description
+description worn moveCard(deckTop,encounterShuffled) # '01002' has no description
+description spent moveCard(deckTop,encounterShuffled) # '01002' has no description
+description dealt moveCard(deckTop,ownerDiscard) # '01002' has no description
+description worn moveCard(deckTop,ownerDiscard) # '01002' has no description
+description spent moveCard(deckTop,ownerDiscard) # '01002' has no description
+description dealt moveCard(deckTop,ownerHand) # '01002' has no description
+description worn moveCard(deckTop,ownerHand) # '01002' has no description
+description spent moveCard(deckTop,ownerHand) # '01002' has no description
+description dealt moveCard(deckTop,removed) # '01002' has no description
+description worn moveCard(deckTop,removed) # '01002' has no description
+description spent moveCard(deckTop,removed) # '01002' has no description
+description dealt moveCard(deckTop,yourHand) # '01002' has no description
+description worn moveCard(deckTop,yourHand) # '01002' has no description
+description spent moveCard(deckTop,yourHand) # '01002' has no description
+description dealt moveCard(encounterTop,attachedToYou) # '01002' has no description
+description worn moveCard(encounterTop,attachedToYou) # '01002' has no description
+description spent moveCard(encounterTop,attachedToYou) # '01002' has no description
+description dealt moveCard(encounterTop,beneathYou) # '01002' has no description
+description worn moveCard(encounterTop,beneathYou) # '01002' has no description
+description spent moveCard(encounterTop,beneathYou) # '01002' has no description
+description dealt moveCard(encounterTop,encounterShuffled) # '01002' has no description
+description worn moveCard(encounterTop,encounterShuffled) # '01002' has no description
+description spent moveCard(encounterTop,encounterShuffled) # '01002' has no description
+description dealt moveCard(encounterTop,removed) # '01002' has no description
+description worn moveCard(encounterTop,removed) # '01002' has no description
+description spent moveCard(encounterTop,removed) # '01002' has no description
+description dealt moveCard(randomHand,attachedToYou) # '01002' has no description
+description worn moveCard(randomHand,attachedToYou) # '01002' has no description
+description dealt moveCard(randomHand,beneathYou) # '01002' has no description
+description worn moveCard(randomHand,beneathYou) # '01002' has no description
+description dealt moveCard(randomHand,deckBottom) # '01002' has no description
+description worn moveCard(randomHand,deckBottom) # '01002' has no description
+description dealt moveCard(randomHand,deckShuffled) # '01002' has no description
+description worn moveCard(randomHand,deckShuffled) # '01002' has no description
+description spent moveCard(randomHand,deckShuffled) # '01002' has no description
+description dealt moveCard(randomHand,deckTop) # '01002' has no description
+description worn moveCard(randomHand,deckTop) # '01002' has no description
+description dealt moveCard(randomHand,encounterShuffled) # '01002' has no description
+description worn moveCard(randomHand,encounterShuffled) # '01002' has no description
+description spent moveCard(randomHand,encounterShuffled) # '01002' has no description
+description dealt moveCard(randomHand,ownerDiscard) # '01002' has no description
+description worn moveCard(randomHand,ownerDiscard) # '01002' has no description
+description dealt moveCard(randomHand,removed) # '01002' has no description
+description worn moveCard(randomHand,removed) # '01002' has no description
+description dealt otherwise(discard(this);placeThreat(villain)) # '01002' has no description
+description worn otherwise(discard(this);placeThreat(villain)) # '01002' has no description
+description spent otherwise(discard(this);placeThreat(villain)) # '01002' has no description
+description dealt otherwise(draw(you);heal(mainScheme)) # '01002' has no description
+description worn otherwise(draw(you);heal(mainScheme)) # '01002' has no description
+description spent otherwise(draw(you);heal(mainScheme)) # '01002' has no description
+description dealt otherwise(draw(you);moveCard(encounterTop,attachedToYou)) # '01002' has no description
+description worn otherwise(draw(you);moveCard(encounterTop,attachedToYou)) # '01002' has no description
+description spent otherwise(draw(you);moveCard(encounterTop,attachedToYou)) # '01002' has no description
+description dealt otherwise(heal(mainScheme);placeCounters(this)) # '01002' has no description
+description worn otherwise(heal(mainScheme);placeCounters(this)) # '01002' has no description
+description spent otherwise(heal(mainScheme);placeCounters(this)) # '01002' has no description
+description dealt otherwise(moveCard(deckTop,beneathYou);placeCounters(villain)) # '01002' has no description
+description worn otherwise(moveCard(deckTop,beneathYou);placeCounters(villain)) # '01002' has no description
+description spent otherwise(moveCard(deckTop,beneathYou);placeCounters(villain)) # '01002' has no description
+description dealt otherwise(moveCard(deckTop,deckShuffled);moveCard(deckTop,ownerHand)) # '01002' has no description
+description worn otherwise(moveCard(deckTop,deckShuffled);moveCard(deckTop,ownerHand)) # '01002' has no description
+description spent otherwise(moveCard(deckTop,deckShuffled);moveCard(deckTop,ownerHand)) # '01002' has no description
+description dealt otherwise(moveCard(deckTop,encounterShuffled);removeThreat(you)) # '01002' has no description
+description worn otherwise(moveCard(deckTop,encounterShuffled);removeThreat(you)) # '01002' has no description
+description spent otherwise(moveCard(deckTop,encounterShuffled);removeThreat(you)) # '01002' has no description
+description dealt otherwise(moveCard(randomHand,deckShuffled);moveCard(this,encounterShuffled)) # '01002' has no description
+description worn otherwise(moveCard(randomHand,deckShuffled);moveCard(this,encounterShuffled)) # '01002' has no description
+description spent otherwise(moveCard(randomHand,deckShuffled);moveCard(this,encounterShuffled)) # '01002' has no description
+description dealt otherwise(moveCard(randomHand,deckTop);moveCard(deckTop,beneathYou)) # '01002' has no description
+description worn otherwise(moveCard(randomHand,deckTop);moveCard(deckTop,beneathYou)) # '01002' has no description
+description spent otherwise(moveCard(randomHand,deckTop);moveCard(deckTop,beneathYou)) # '01002' has no description
+description dealt otherwise(moveCard(randomHand,deckTop);placeCounters(villain)) # '01002' has no description
+description worn otherwise(moveCard(randomHand,deckTop);placeCounters(villain)) # '01002' has no description
+description spent otherwise(moveCard(randomHand,deckTop);placeCounters(villain)) # '01002' has no description
+description dealt otherwise(moveCard(randomHand,ownerDiscard);placeThreat(you)) # '01002' has no description
+description worn otherwise(moveCard(randomHand,ownerDiscard);placeThreat(you)) # '01002' has no description
+description spent otherwise(moveCard(randomHand,ownerDiscard);placeThreat(you)) # '01002' has no description
+description dealt otherwise(moveCard(this,ownerDiscard);moveCard(randomHand,ownerDiscard)) # '01002' has no description
+description worn otherwise(moveCard(this,ownerDiscard);moveCard(randomHand,ownerDiscard)) # '01002' has no description
+description spent otherwise(moveCard(this,ownerDiscard);moveCard(randomHand,ownerDiscard)) # '01002' has no description
+description dealt otherwise(moveCard(this,yourHand);heal(villain)) # '01002' has no description
+description worn otherwise(moveCard(this,yourHand);heal(villain)) # '01002' has no description
+description spent otherwise(moveCard(this,yourHand);heal(villain)) # '01002' has no description
+description dealt otherwise(placeThreat(this);removeCounters(this)) # '01002' has no description
+description worn otherwise(placeThreat(this);removeCounters(this)) # '01002' has no description
+description spent otherwise(placeThreat(this);removeCounters(this)) # '01002' has no description
+description dealt otherwise(placeThreat(you);removeCounters(you)) # '01002' has no description
+description worn otherwise(placeThreat(you);removeCounters(you)) # '01002' has no description
+description spent otherwise(placeThreat(you);removeCounters(you)) # '01002' has no description
+description dealt placeCounters(mainScheme) # '01002' has no description
+description worn placeCounters(mainScheme) # '01002' has no description
+description spent placeCounters(mainScheme) # '01002' has no description
+description dealt placeCounters(this) # '01002' has no description
+description worn placeCounters(this) # '01002' has no description
+description spent placeCounters(this) # '01002' has no description
+description dealt placeCounters(villain) # '01002' has no description
+description worn placeCounters(villain) # '01002' has no description
+description spent placeCounters(villain) # '01002' has no description
+description dealt placeCounters(you) # '01002' has no description
+description worn placeCounters(you) # '01002' has no description
+description spent placeCounters(you) # '01002' has no description
+description dealt placeThreat(mainScheme) # '01002' has no description
+description worn placeThreat(mainScheme) # '01002' has no description
+description spent placeThreat(mainScheme) # '01002' has no description
+description dealt placeThreat(this) # '01002' has no description
+description worn placeThreat(this) # '01002' has no description
+description spent placeThreat(this) # '01002' has no description
+description dealt placeThreat(villain) # '01002' has no description
+description worn placeThreat(villain) # '01002' has no description
+description spent placeThreat(villain) # '01002' has no description
+description dealt placeThreat(you) # '01002' has no description
+description worn placeThreat(you) # '01002' has no description
+description spent placeThreat(you) # '01002' has no description
+description dealt removeCounters(mainScheme) # '01002' has no description
+description worn removeCounters(mainScheme) # '01002' has no description
+description spent removeCounters(mainScheme) # '01002' has no description
+description dealt removeCounters(this) # '01002' has no description
+description worn removeCounters(this) # '01002' has no description
+description spent removeCounters(this) # '01002' has no description
+description dealt removeCounters(villain) # '01002' has no description
+description worn removeCounters(villain) # '01002' has no description
+description spent removeCounters(villain) # '01002' has no description
+description dealt removeCounters(you) # '01002' has no description
+description worn removeCounters(you) # '01002' has no description
+description spent removeCounters(you) # '01002' has no description
+description dealt reveal(encounterTop) # '01002' has no description
+description worn reveal(encounterTop) # '01002' has no description
+description spent reveal(encounterTop) # '01002' has no description
+description dealt reveal(this) # '01002' has no description
+description worn reveal(this) # '01002' has no description
+description spent reveal(this) # '01002' has no description
+description dealt seq(moveCard(deckTop,attachedToYou);placeThreat(this)) # '01002' has no description
+description worn seq(moveCard(deckTop,attachedToYou);placeThreat(this)) # '01002' has no description
+description spent seq(moveCard(deckTop,attachedToYou);placeThreat(this)) # '01002' has no description
+description dealt seq(moveCard(deckTop,deckBottom);moveCounters(mainScheme,you)) # '01002' has no description
+description worn seq(moveCard(deckTop,deckBottom);moveCounters(mainScheme,you)) # '01002' has no description
+description spent seq(moveCard(deckTop,deckBottom);moveCounters(mainScheme,you)) # '01002' has no description
+description dealt seq(moveCard(deckTop,deckBottom);placeCounters(this)) # '01002' has no description
+description worn seq(moveCard(deckTop,deckBottom);placeCounters(this)) # '01002' has no description
+description spent seq(moveCard(deckTop,deckBottom);placeCounters(this)) # '01002' has no description
+description dealt seq(moveCard(deckTop,deckBottom);removeCounters(mainScheme)) # '01002' has no description
+description worn seq(moveCard(deckTop,deckBottom);removeCounters(mainScheme)) # '01002' has no description
+description spent seq(moveCard(deckTop,deckBottom);removeCounters(mainScheme)) # '01002' has no description
+description dealt seq(moveCard(deckTop,removed);moveCard(encounterTop,encounterShuffled)) # '01002' has no description
+description worn seq(moveCard(deckTop,removed);moveCard(encounterTop,encounterShuffled)) # '01002' has no description
+description spent seq(moveCard(deckTop,removed);moveCard(encounterTop,encounterShuffled)) # '01002' has no description
+description dealt seq(moveCard(encounterTop,attachedToYou);moveCard(this,deckBottom)) # '01002' has no description
+description worn seq(moveCard(encounterTop,attachedToYou);moveCard(this,deckBottom)) # '01002' has no description
+description spent seq(moveCard(encounterTop,attachedToYou);moveCard(this,deckBottom)) # '01002' has no description
+description dealt seq(moveCard(encounterTop,attachedToYou);moveCard(this,encounterShuffled)) # '01002' has no description
+description worn seq(moveCard(encounterTop,attachedToYou);moveCard(this,encounterShuffled)) # '01002' has no description
+description spent seq(moveCard(encounterTop,attachedToYou);moveCard(this,encounterShuffled)) # '01002' has no description
+description dealt seq(moveCard(encounterTop,attachedToYou);placeCounters(villain)) # '01002' has no description
+description worn seq(moveCard(encounterTop,attachedToYou);placeCounters(villain)) # '01002' has no description
+description spent seq(moveCard(encounterTop,attachedToYou);placeCounters(villain)) # '01002' has no description
+description dealt seq(moveCard(encounterTop,removed);moveCard(encounterTop,beneathYou)) # '01002' has no description
+description worn seq(moveCard(encounterTop,removed);moveCard(encounterTop,beneathYou)) # '01002' has no description
+description spent seq(moveCard(encounterTop,removed);moveCard(encounterTop,beneathYou)) # '01002' has no description
+description dealt seq(moveCard(randomHand,removed);placeThreat(villain)) # '01002' has no description
+description worn seq(moveCard(randomHand,removed);placeThreat(villain)) # '01002' has no description
+description spent seq(moveCard(randomHand,removed);placeThreat(villain)) # '01002' has no description
+description dealt seq(moveCard(this,attachedToYou);moveCard(this,removed)) # '01002' has no description
+description worn seq(moveCard(this,attachedToYou);moveCard(this,removed)) # '01002' has no description
+description spent seq(moveCard(this,attachedToYou);moveCard(this,removed)) # '01002' has no description
+description dealt seq(moveCard(this,attachedToYou);moveCounters(villain,you)) # '01002' has no description
+description worn seq(moveCard(this,attachedToYou);moveCounters(villain,you)) # '01002' has no description
+description spent seq(moveCard(this,attachedToYou);moveCounters(villain,you)) # '01002' has no description
+description dealt seq(moveCard(this,deckBottom);moveCard(encounterTop,beneathYou)) # '01002' has no description
+description worn seq(moveCard(this,deckBottom);moveCard(encounterTop,beneathYou)) # '01002' has no description
+description spent seq(moveCard(this,deckBottom);moveCard(encounterTop,beneathYou)) # '01002' has no description
+description dealt seq(moveCard(this,deckShuffled);dealDamage(you)) # '01002' has no description
+description worn seq(moveCard(this,deckShuffled);dealDamage(you)) # '01002' has no description
+description spent seq(moveCard(this,deckShuffled);dealDamage(you)) # '01002' has no description
+description dealt seq(moveCounters(this,villain);discard(deckTop)) # '01002' has no description
+description worn seq(moveCounters(this,villain);discard(deckTop)) # '01002' has no description
+description spent seq(moveCounters(this,villain);discard(deckTop)) # '01002' has no description
+description dealt seq(moveCounters(you,villain);moveCard(deckTop,ownerHand)) # '01002' has no description
+description worn seq(moveCounters(you,villain);moveCard(deckTop,ownerHand)) # '01002' has no description
+description spent seq(moveCounters(you,villain);moveCard(deckTop,ownerHand)) # '01002' has no description
+description dealt seq(moveThreat(you,mainScheme);moveCard(this,removed)) # '01002' has no description
+description worn seq(moveThreat(you,mainScheme);moveCard(this,removed)) # '01002' has no description
+description spent seq(moveThreat(you,mainScheme);moveCard(this,removed)) # '01002' has no description
+description dealt seq(placeThreat(mainScheme);moveCounters(this,you)) # '01002' has no description
+description worn seq(placeThreat(mainScheme);moveCounters(this,you)) # '01002' has no description
+description spent seq(placeThreat(mainScheme);moveCounters(this,you)) # '01002' has no description
+description dealt seq(placeThreat(this);moveCard(deckTop,deckShuffled)) # '01002' has no description
+description worn seq(placeThreat(this);moveCard(deckTop,deckShuffled)) # '01002' has no description
+description spent seq(placeThreat(this);moveCard(deckTop,deckShuffled)) # '01002' has no description
+description dealt seq(placeThreat(this);moveThreat(mainScheme,you)) # '01002' has no description
+description worn seq(placeThreat(this);moveThreat(mainScheme,you)) # '01002' has no description
+description spent seq(placeThreat(this);moveThreat(mainScheme,you)) # '01002' has no description
+description dealt seq(placeThreat(this);moveThreat(you,this)) # '01002' has no description
+description worn seq(placeThreat(this);moveThreat(you,this)) # '01002' has no description
+description spent seq(placeThreat(this);moveThreat(you,this)) # '01002' has no description
+description dealt seq(placeThreat(this);placeThreat(mainScheme)) # '01002' has no description
+description worn seq(placeThreat(this);placeThreat(mainScheme)) # '01002' has no description
+description spent seq(placeThreat(this);placeThreat(mainScheme)) # '01002' has no description
+description dealt seq(placeThreat(you);moveCard(deckTop,removed)) # '01002' has no description
+description worn seq(placeThreat(you);moveCard(deckTop,removed)) # '01002' has no description
+description spent seq(placeThreat(you);moveCard(deckTop,removed)) # '01002' has no description
+description dealt seq(removeCounters(villain);moveCard(this,removed)) # '01002' has no description
+description worn seq(removeCounters(villain);moveCard(this,removed)) # '01002' has no description
+description spent seq(removeCounters(villain);moveCard(this,removed)) # '01002' has no description
+description dealt seq(removeCounters(villain);placeCounters(villain)) # '01002' has no description
+description worn seq(removeCounters(villain);placeCounters(villain)) # '01002' has no description
+description spent seq(removeCounters(villain);placeCounters(villain)) # '01002' has no description
+description dealt seq(reveal(this);moveCard(this,deckTop)) # '01002' has no description
+description worn seq(reveal(this);moveCard(this,deckTop)) # '01002' has no description
+description spent seq(reveal(this);moveCard(this,deckTop)) # '01002' has no description
+description dealt then(discard(this);moveCounters(villain,this)) # '01002' has no description
+description worn then(discard(this);moveCounters(villain,this)) # '01002' has no description
+description spent then(discard(this);moveCounters(villain,this)) # '01002' has no description
+description dealt then(moveCard(deckTop,deckShuffled);moveCard(encounterTop,attachedToYou)) # '01002' has no description
+description worn then(moveCard(deckTop,deckShuffled);moveCard(encounterTop,attachedToYou)) # '01002' has no description
+description spent then(moveCard(deckTop,deckShuffled);moveCard(encounterTop,attachedToYou)) # '01002' has no description
+description dealt then(moveCard(deckTop,encounterShuffled);discard(randomHand)) # '01002' has no description
+description worn then(moveCard(deckTop,encounterShuffled);discard(randomHand)) # '01002' has no description
+description dealt then(moveCard(deckTop,removed);discard(deckTop)) # '01002' has no description
+description worn then(moveCard(deckTop,removed);discard(deckTop)) # '01002' has no description
+description spent then(moveCard(deckTop,removed);discard(deckTop)) # '01002' has no description
+description dealt then(moveCard(deckTop,removed);moveCard(encounterTop,removed)) # '01002' has no description
+description worn then(moveCard(deckTop,removed);moveCard(encounterTop,removed)) # '01002' has no description
+description spent then(moveCard(deckTop,removed);moveCard(encounterTop,removed)) # '01002' has no description
+description dealt then(moveCard(deckTop,removed);moveCard(randomHand,encounterShuffled)) # '01002' has no description
+description worn then(moveCard(deckTop,removed);moveCard(randomHand,encounterShuffled)) # '01002' has no description
+description spent then(moveCard(deckTop,removed);moveCard(randomHand,encounterShuffled)) # '01002' has no description
+description dealt then(moveCard(randomHand,attachedToYou);moveCard(encounterTop,removed)) # '01002' has no description
+description worn then(moveCard(randomHand,attachedToYou);moveCard(encounterTop,removed)) # '01002' has no description
+description dealt then(moveCard(randomHand,attachedToYou);placeCounters(this)) # '01002' has no description
+description worn then(moveCard(randomHand,attachedToYou);placeCounters(this)) # '01002' has no description
+description dealt then(moveCard(randomHand,beneathYou);draw(you)) # '01002' has no description
+description worn then(moveCard(randomHand,beneathYou);draw(you)) # '01002' has no description
+description dealt then(moveCard(randomHand,beneathYou);removeCounters(you)) # '01002' has no description
+description worn then(moveCard(randomHand,beneathYou);removeCounters(you)) # '01002' has no description
+description dealt then(moveCard(randomHand,deckBottom);removeCounters(you)) # '01002' has no description
+description worn then(moveCard(randomHand,deckBottom);removeCounters(you)) # '01002' has no description
+description dealt then(moveCard(randomHand,deckTop);moveCard(randomHand,deckTop)) # '01002' has no description
+description worn then(moveCard(randomHand,deckTop);moveCard(randomHand,deckTop)) # '01002' has no description
+description dealt then(moveCard(this,encounterShuffled);placeCounters(this)) # '01002' has no description
+description worn then(moveCard(this,encounterShuffled);placeCounters(this)) # '01002' has no description
+description spent then(moveCard(this,encounterShuffled);placeCounters(this)) # '01002' has no description
+description dealt then(moveCard(this,yourHand);removeCounters(you)) # '01002' has no description
+description worn then(moveCard(this,yourHand);removeCounters(you)) # '01002' has no description
+description spent then(moveCard(this,yourHand);removeCounters(you)) # '01002' has no description
+description dealt then(placeThreat(villain);moveCard(randomHand,encounterShuffled)) # '01002' has no description
+description worn then(placeThreat(villain);moveCard(randomHand,encounterShuffled)) # '01002' has no description
+description spent then(placeThreat(villain);moveCard(randomHand,encounterShuffled)) # '01002' has no description
+description dealt then(placeThreat(you);placeCounters(villain)) # '01002' has no description
+description worn then(placeThreat(you);placeCounters(villain)) # '01002' has no description
+description spent then(placeThreat(you);placeCounters(villain)) # '01002' has no description

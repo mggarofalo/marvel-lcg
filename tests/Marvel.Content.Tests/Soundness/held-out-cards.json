@@ -1,0 +1,3668 @@
+{
+ "notes": [
+  "Unimplemented printed cards, sampled by a fixed rule and classified by reading, not by running a game.",
+  "Pool: every card in datasets/cards/cards.json with printed text and no row in datasets/abilities/abilities.json, at main 6480c65c: 3,497 cards.",
+  "Rule: for each of ten types, sort that type's pool by card_id (n cards) and take the cards at the stated indexes for i = 0..5.",
+  "Class a: every printed clause is written in kernel words and lowers. Class c: needs a legacy word that exists. Class d: needs a primitive no word provides.",
+  "Families L1-L10 (legacy) and M1-M21 (missing) are defined in the measurement that drew the first sample; an X: entry names a primitive of its own."
+ ],
+ "samples": [
+  {
+   "name": "authored",
+   "indexes": "floor((2i+1)n/12)",
+   "note": "Each card was authored as the most faithful row the DSL allows; a row is the part that can be expressed.",
+   "cards": [
+    {
+     "code": "21053",
+     "name": "Major Victory",
+     "type": "Ally",
+     "class": "c",
+     "legacy": [
+      "L1",
+      "L2"
+     ],
+     "missing": [],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "21053",
+        "name": "Major Victory",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardDefeated",
+           "timing": "Interrupt",
+           "subject": "this"
+          },
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "withTrait": {
+              "cards": {
+               "query": "heroesAndAllies"
+              },
+              "trait": "GUARDIAN"
+             }
+            },
+            "effect": {
+             "ready": "chosen"
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "29022",
+     "name": "Agent 13",
+     "type": "Ally",
+     "class": "c",
+     "legacy": [
+      "L1",
+      "L2"
+     ],
+     "missing": [],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "29022",
+        "name": "Agent 13",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenAttackEnds",
+           "timing": "Response",
+           "actor": "this"
+          },
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "withTrait": {
+              "cards": {
+               "query": "supports"
+              },
+              "trait": "S.H.I.E.L.D"
+             }
+            },
+            "effect": {
+             "ready": "chosen"
+            }
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenThwartEnds",
+           "timing": "Response",
+           "actor": "this"
+          },
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "withTrait": {
+              "cards": {
+               "query": "supports"
+              },
+              "trait": "S.H.I.E.L.D"
+             }
+            },
+            "effect": {
+             "ready": "chosen"
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "36016",
+     "name": "Gentle",
+     "type": "Ally",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M1"
+     ],
+     "note": "no word adds to consequential damage; trial row is a placeholder and is not counted",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "36016",
+        "name": "Gentle",
+        "abilities": []
+       }
+      ]
+     }
+    },
+    {
+     "code": "44045",
+     "name": "Pandapool",
+     "type": "Ally",
+     "class": "a",
+     "legacy": [],
+     "missing": [],
+     "note": "Toughness is a printed keyword the engine reads from card facts; row is empty",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "44045",
+        "name": "Pandapool",
+        "abilities": []
+       }
+      ]
+     }
+    },
+    {
+     "code": "50105b",
+     "name": "Flying Inhuman",
+     "type": "Ally",
+     "class": "d",
+     "legacy": [
+      "L1",
+      "L10",
+      "L2"
+     ],
+     "missing": [
+      "M2",
+      "M4",
+      "M5"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "50105b",
+        "name": "Flying Inhuman",
+        "abilities": [
+         {
+          "trigger": {
+           "timing": "Constant",
+           "subject": "this"
+          },
+          "effect": {
+           "grant": {
+            "card": "this",
+            "keyword": "ally_limit_excluded"
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenThwartEnds",
+           "timing": "Response",
+           "actor": "this"
+          },
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "query": "schemes"
+            },
+            "effect": {
+             "removeThreat": {
+              "scheme": "chosen",
+              "amount": 1
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "59019",
+     "name": "Namora",
+     "type": "Ally",
+     "class": "c",
+     "legacy": [
+      "L2",
+      "L5"
+     ],
+     "missing": [],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "59019",
+        "name": "Namora",
+        "abilities": [
+         {
+          "trigger": {
+           "timing": "Constant",
+           "subject": "this"
+          },
+          "effect": {
+           "grant": {
+            "card": "this",
+            "keyword": "health",
+            "amount": {
+             "add": [
+              {
+               "count": {
+                "query": "alliesYouControl"
+               }
+              },
+              -1
+             ]
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "18016",
+     "name": "Impede",
+     "type": "Event",
+     "class": "d",
+     "legacy": [
+      "L2"
+     ],
+     "missing": [
+      "M10"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "18016",
+        "name": "Impede",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenActionTriggered",
+           "timing": "Action",
+           "subject": "this",
+           "form": "hero"
+          },
+          "labels": [
+           "thwart"
+          ],
+          "effect": {
+           "seq": [
+            {
+             "thwart": {
+              "target": {
+               "query": "mainScheme"
+              },
+              "effect": {
+               "removeThreat": {
+                "scheme": {
+                 "query": "mainScheme"
+                },
+                "amount": 3
+               }
+              }
+             }
+            },
+            {
+             "moveCard": {
+              "card": "this",
+              "to": "ownerHand"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "26009",
+     "name": "Superdense Strike",
+     "type": "Event",
+     "class": "d",
+     "legacy": [
+      "L1",
+      "L10",
+      "L2"
+     ],
+     "missing": [
+      "M4"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "26009",
+        "name": "Superdense Strike",
+        "abilities": [
+         {
+          "trigger": {
+           "timing": "Constant",
+           "subject": "this"
+          },
+          "effect": {
+           "grant": {
+            "card": "this",
+            "keyword": "piercing",
+            "amount": 1,
+            "attackScope": "source"
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenActionTriggered",
+           "timing": "Action",
+           "subject": "this",
+           "form": "hero"
+          },
+          "labels": [
+           "attack"
+          ],
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "query": "attackableEnemies"
+            },
+            "effect": {
+             "attack": {
+              "target": "chosen",
+              "effect": {
+               "dealAttackDamage": {
+                "cards": "chosen",
+                "amount": 5
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "33008",
+     "name": "Full Blast",
+     "type": "Event",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M1",
+      "M5"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "33008",
+        "name": "Full Blast",
+        "abilities": []
+       }
+      ]
+     }
+    },
+    {
+     "code": "42006",
+     "name": "Natural Flight",
+     "type": "Event",
+     "class": "d",
+     "legacy": [
+      "L1",
+      "L2"
+     ],
+     "missing": [
+      "M1"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "42006",
+        "name": "Natural Flight",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenActionTriggered",
+           "timing": "Action",
+           "subject": "this",
+           "form": "hero"
+          },
+          "labels": [
+           "thwart"
+          ],
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "query": "thwartableSchemes"
+            },
+            "effect": {
+             "thwart": {
+              "target": "chosen",
+              "effect": {
+               "removeThreat": {
+                "scheme": "chosen",
+                "amount": 4
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "48031",
+     "name": "Combine Forces",
+     "type": "Event",
+     "class": "d",
+     "legacy": [
+      "L1",
+      "L2"
+     ],
+     "missing": [
+      "M11",
+      "M2"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "48031",
+        "name": "Combine Forces",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenActionTriggered",
+           "timing": "Action",
+           "subject": "this",
+           "form": "hero"
+          },
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "withoutTrait": {
+              "cards": {
+               "query": "minions"
+              },
+              "trait": "ELITE"
+             }
+            },
+            "effect": {
+             "discard": "chosen"
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "58020",
+     "name": "Unified Strike",
+     "type": "Event",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M1"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "58020",
+        "name": "Unified Strike",
+        "abilities": []
+       }
+      ]
+     }
+    },
+    {
+     "code": "21002",
+     "name": "Gamma",
+     "type": "Upgrade",
+     "class": "d",
+     "legacy": [
+      "L1",
+      "L2"
+     ],
+     "missing": [
+      "M4"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "21002",
+        "name": "Gamma",
+        "abilities": [
+         {
+          "trigger": {
+           "timing": "Constant",
+           "subject": "this"
+          },
+          "effect": {
+           "grant": {
+            "card": "you",
+            "keyword": "attack",
+            "amount": 2
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenFormChanged",
+           "timing": "Response",
+           "subject": "you",
+           "form": "hero"
+          },
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "query": "enemies"
+            },
+            "effect": {
+             "dealDamage": {
+              "cards": "chosen",
+              "amount": 1
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "28016",
+     "name": "Fluid Motion",
+     "type": "Upgrade",
+     "class": "d",
+     "legacy": [
+      "L10",
+      "L2",
+      "L4",
+      "L7"
+     ],
+     "missing": [
+      "M10",
+      "M3"
+     ],
+     "note": "",
+     "lowers": false,
+     "row": {
+      "cards": [
+       {
+        "card": "28016",
+        "name": "Fluid Motion",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardPlayed",
+           "timing": "Response",
+           "subject": "game",
+           "player": "you",
+           "form": "hero"
+          },
+          "cost": {
+           "exhaust": "this"
+          },
+          "effect": {
+           "grantUntil": {
+            "card": "yourHero",
+            "keyword": "attack",
+            "amount": 1,
+            "until": "EndOfPhase"
+           }
+          },
+          "when": {
+           "and": [
+            {
+             "isKind": {
+              "card": "trigger.subject",
+              "kind": "event"
+             }
+            },
+            {
+             "hasTrait": {
+              "card": "trigger.subject",
+              "trait": "ATTACK"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "34006",
+     "name": "Rise from the Ashes",
+     "type": "Upgrade",
+     "class": "d",
+     "legacy": [
+      "L10"
+     ],
+     "missing": [
+      "M13",
+      "M3"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "34006",
+        "name": "Rise from the Ashes",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardWouldBeDefeated",
+           "timing": "Interrupt",
+           "subject": "you",
+           "would": true
+          },
+          "effect": {
+           "seq": [
+            {
+             "cancelOccurrence": "trigger"
+            },
+            {
+             "ready": "you"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "44030",
+     "name": "Stick-To-Itiveness",
+     "type": "Upgrade",
+     "class": "c",
+     "legacy": [
+      "L7",
+      "L9"
+     ],
+     "missing": [],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "44030",
+        "name": "Stick-To-Itiveness",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenActionTriggered",
+           "timing": "Action",
+           "subject": "this",
+           "form": "hero"
+          },
+          "cost": {
+           "seq": [
+            {
+             "spend": "R"
+            },
+            {
+             "exhaust": "this"
+            }
+           ]
+          },
+          "effect": {
+           "ready": "yourHero"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "52010",
+     "name": "Outwit",
+     "type": "Upgrade",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M1",
+      "M2"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "52010",
+        "name": "Outwit",
+        "abilities": []
+       }
+      ]
+     }
+    },
+    {
+     "code": "60025",
+     "name": "Chance Encounter",
+     "type": "Upgrade",
+     "class": "c",
+     "legacy": [
+      "L1",
+      "L2",
+      "L3",
+      "L8"
+     ],
+     "missing": [],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "60025",
+        "name": "Chance Encounter",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardDefeated",
+           "timing": "Interrupt",
+           "subject": "attachedTo"
+          },
+          "effect": {
+           "seq": [
+            {
+             "chooseCard": {
+              "from": {
+               "cardsIn": {
+                "areas": [
+                 "yourDeck",
+                 "yourDiscardPile"
+                ],
+                "kind": "Ally"
+               }
+              },
+              "effect": {
+               "moveCard": {
+                "card": "chosen",
+                "to": "ownerHand"
+               }
+              }
+             }
+            },
+            {
+             "shuffle": "yourDeck"
+            }
+           ]
+          }
+         }
+        ],
+        "attachTo": {
+         "withoutAnotherCopyAttached": {
+          "query": "sideSchemes"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "code": "22021",
+     "name": "Knowhere",
+     "type": "Support",
+     "class": "c",
+     "legacy": [
+      "L2",
+      "L4"
+     ],
+     "missing": [],
+     "note": "Its play restriction is read from card facts by PrintedPlayRestrictions, so M6 is not missing.",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "22021",
+        "name": "Knowhere",
+        "abilities": [
+         {
+          "trigger": {
+           "timing": "Constant",
+           "subject": "this"
+          },
+          "effect": {
+           "grant": {
+            "card": "you",
+            "keyword": "ally_limit",
+            "amount": 1
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenCardPlayed",
+           "timing": "Response",
+           "subject": "game"
+          },
+          "when": {
+           "and": [
+            {
+             "isKind": {
+              "card": "trigger.subject",
+              "kind": "ally"
+             }
+            },
+            {
+             "hasTrait": {
+              "card": "trigger.subject",
+              "trait": "GUARDIAN"
+             }
+            }
+           ]
+          },
+          "cost": {
+           "exhaust": "this"
+          },
+          "effect": {
+           "draw": {
+            "player": "trigger.player",
+            "count": 1
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "29026",
+     "name": "Helicarrier",
+     "type": "Support",
+     "class": "c",
+     "legacy": [
+      "L1",
+      "L10",
+      "L2"
+     ],
+     "missing": [],
+     "note": "identical text to Core 01092 Helicarrier; authored the same way",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "29026",
+        "name": "Helicarrier",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenActionTriggered",
+           "timing": "Action",
+           "subject": "this"
+          },
+          "cost": {
+           "exhaust": "this"
+          },
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "query": "identities"
+            },
+            "effect": {
+             "reduceNextCardCost": {
+              "player": "chosenPlayer",
+              "amount": 1
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "36024",
+     "name": "Utopia",
+     "type": "Support",
+     "class": "c",
+     "legacy": [
+      "L1",
+      "L2",
+      "L4",
+      "L5"
+     ],
+     "missing": [],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "36024",
+        "name": "Utopia",
+        "abilities": [
+         {
+          "trigger": {
+           "timing": "Constant",
+           "subject": "this"
+          },
+          "effect": {
+           "if": {
+            "test": {
+             "atLeast": {
+              "value": {
+               "count": {
+                "withTrait": {
+                 "cards": {
+                  "query": "alliesYouControl"
+                 },
+                 "trait": "X-MEN"
+                }
+               }
+              },
+              "count": {
+               "count": {
+                "query": "alliesYouControl"
+               }
+              }
+             }
+            },
+            "then": {
+             "grant": {
+              "card": "you",
+              "keyword": "ally_limit",
+              "amount": 1
+             }
+            }
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenCardEntersPlay",
+           "timing": "Response",
+           "subject": "game"
+          },
+          "when": {
+           "and": [
+            {
+             "isKind": {
+              "card": "trigger.subject",
+              "kind": "ally"
+             }
+            },
+            {
+             "hasTrait": {
+              "card": "trigger.subject",
+              "trait": "X-MEN"
+             }
+            }
+           ]
+          },
+          "cost": {
+           "exhaust": "this"
+          },
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "withTrait": {
+              "cards": {
+               "query": "characters"
+              },
+              "trait": "X-MEN"
+             }
+            },
+            "effect": {
+             "ready": "chosen"
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "45049",
+     "name": "Stepford Cuckoos",
+     "type": "Support",
+     "class": "d",
+     "legacy": [
+      "L10",
+      "L2",
+      "L8"
+     ],
+     "missing": [
+      "M14"
+     ],
+     "note": "Its play restriction is read from card facts by PrintedPlayRestrictions, so M6 is not missing.",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "45049",
+        "name": "Stepford Cuckoos",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardRevealed",
+           "timing": "Interrupt",
+           "subject": "game"
+          },
+          "cost": {
+           "seq": [
+            {
+             "exhaust": "this"
+            },
+            {
+             "removeCounters": {
+              "card": "this",
+              "counter": "psi",
+              "count": 1
+             }
+            }
+           ]
+          },
+          "effect": {
+           "seq": [
+            {
+             "cancelWhenRevealed": "trigger.subject"
+            },
+            {
+             "discard": "trigger.subject"
+            },
+            {
+             "dealEncounterCards": {
+              "player": "trigger.player",
+              "count": 1
+             }
+            }
+           ]
+          },
+          "when": {
+           "and": [
+            {
+             "isKind": {
+              "card": "trigger.subject",
+              "kind": "treachery"
+             }
+            }
+           ]
+          }
+         }
+        ],
+        "startingCounters": {
+         "type": "psi",
+         "count": 3,
+         "uses": true
+        }
+       }
+      ]
+     }
+    },
+    {
+     "code": "51030",
+     "name": "Dora Milaje",
+     "type": "Support",
+     "class": "d",
+     "legacy": [
+      "L1",
+      "L10",
+      "L6"
+     ],
+     "missing": [
+      "M6"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "51030",
+        "name": "Dora Milaje",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenActionTriggered",
+           "timing": "Action",
+           "subject": "this"
+          },
+          "cost": {
+           "exhaust": "this"
+          },
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "titled": "Dora Milaje"
+            },
+            "effect": {
+             "seq": [
+              {
+               "resolveSpecials": {
+                "cards": "chosen"
+               }
+              },
+              {
+               "heal": {
+                "card": "chosen",
+                "amount": 1
+               }
+              }
+             ]
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "60014",
+     "name": "Karen Page",
+     "type": "Support",
+     "class": "c",
+     "legacy": [
+      "L1",
+      "L3",
+      "L4"
+     ],
+     "missing": [],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "60014",
+        "name": "Karen Page",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenActionTriggered",
+           "timing": "Action",
+           "subject": "this"
+          },
+          "cost": {
+           "exhaust": "this"
+          },
+          "effect": {
+           "seq": [
+            {
+             "chooseCard": {
+              "from": {
+               "cardsIn": {
+                "area": "yourDiscardPile",
+                "set": "daredevil"
+               }
+              },
+              "effect": {
+               "moveCard": {
+                "card": "chosen",
+                "to": "yourDeck",
+                "position": "shuffled"
+               }
+              }
+             }
+            },
+            {
+             "if": {
+              "test": {
+               "inForm": {
+                "player": "you",
+                "form": "alter-ego"
+               }
+              },
+              "then": {
+               "draw": {
+                "player": "you",
+                "count": 1
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "24018",
+     "name": "Brothers Grimm",
+     "type": "Minion",
+     "class": "c",
+     "legacy": [
+      "L10",
+      "L2",
+      "L3"
+     ],
+     "missing": [],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "24018",
+        "name": "Brothers Grimm",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenEnemyActivates",
+           "timing": "ForcedInterrupt",
+           "actor": "this",
+           "player": "trigger.player"
+          },
+          "effect": {
+           "discardUntil": {
+            "from": "encounterDeck",
+            "kind": "attachment",
+            "then": "reveal"
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenCardRevealed",
+           "timing": "Boost",
+           "subject": "this"
+          },
+          "effect": {
+           "afterActivation": {
+            "effect": {
+             "putIntoPlay": {
+              "card": "this",
+              "where": "engagedWithFirstPlayer"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "32076",
+     "name": "Toad",
+     "type": "Minion",
+     "class": "a",
+     "legacy": [],
+     "missing": [],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "32076",
+        "name": "Toad",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenAttackDealtDamage",
+           "timing": "ForcedResponse",
+           "actor": "this",
+           "target": "friendly"
+          },
+          "effect": {
+           "discard": {
+            "atRandom": {
+             "player": "you",
+             "count": 1
+            }
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenCardRevealed",
+           "timing": "Boost",
+           "subject": "this"
+          },
+          "effect": {
+           "discard": {
+            "atRandom": {
+             "player": "you",
+             "count": 1
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "40133",
+     "name": "Creeping Willow",
+     "type": "Minion",
+     "class": "a",
+     "legacy": [],
+     "missing": [],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "40133",
+        "name": "Creeping Willow",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenAttackDealtDamage",
+           "timing": "ForcedResponse",
+           "actor": "this"
+          },
+          "effect": {
+           "giveStatus": {
+            "card": "trigger.target",
+            "status": "stunned"
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenCardRevealed",
+           "timing": "Boost",
+           "subject": "this"
+          },
+          "effect": {
+           "giveStatus": {
+            "card": "you",
+            "status": "stunned"
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "47024",
+     "name": "Nanny",
+     "type": "Minion",
+     "class": "c",
+     "legacy": [
+      "L2",
+      "L3",
+      "L4"
+     ],
+     "missing": [],
+     "note": "'Lost' Child is 47027",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "47024",
+        "name": "Nanny",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenAttackEnds",
+           "timing": "ForcedResponse",
+           "actor": "this",
+           "target": "you"
+          },
+          "effect": {
+           "if": {
+            "test": {
+             "exists": {
+              "query": "alliesYouControl"
+             }
+            },
+            "then": {
+             "search": {
+              "in": [
+               {
+                "encounterDeck": 1
+               },
+               {
+                "encounterDiscardPile": 1
+               },
+               {
+                "scenarioSetAside": 1
+               }
+              ],
+              "for": "47027"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "55057",
+     "name": "Titania",
+     "type": "Minion",
+     "class": "d",
+     "legacy": [
+      "L3"
+     ],
+     "missing": [
+      "M7"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "55057",
+        "name": "Titania",
+        "abilities": [
+         {
+          "trigger": {
+           "timing": "Constant",
+           "subject": "this"
+          },
+          "effect": {
+           "grant": {
+            "card": "this",
+            "keyword": "overkill",
+            "amount": 1
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenCardDefeated",
+           "timing": "WhenDefeated",
+           "subject": "this"
+          },
+          "effect": {
+           "putIntoPlay": {
+            "card": {
+             "cardsIn": {
+              "area": "scenarioSetAside",
+              "title": "Titania"
+             }
+            },
+            "where": "yourPlayArea"
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "60101",
+     "name": "Firefighter",
+     "type": "Minion",
+     "class": "d",
+     "legacy": [
+      "L10",
+      "L2"
+     ],
+     "missing": [
+      "M15"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "60101",
+        "name": "Firefighter",
+        "abilities": [
+         {
+          "trigger": {
+           "timing": "Constant",
+           "subject": "this"
+          },
+          "effect": {
+           "grant": {
+            "card": "this",
+            "keyword": "piercing",
+            "amount": 1
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenCardDefeated",
+           "timing": "WhenDefeated",
+           "subject": "this"
+          },
+          "effect": {
+           "discard": {
+            "maxBy": {
+             "of": {
+              "query": "upgradesAndSupportsYouControl"
+             },
+             "by": "cost"
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "21151",
+     "name": "The Wastes of Niffleheim",
+     "type": "Treachery",
+     "class": "d",
+     "legacy": [
+      "L2"
+     ],
+     "missing": [
+      "M8",
+      "M9"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "21151",
+        "name": "The Wastes of Niffleheim",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardRevealed",
+           "timing": "WhenRevealed",
+           "subject": "this"
+          },
+          "effect": {
+           "indirectDamage": {
+            "among": {
+             "query": "charactersYouControl"
+            },
+            "amount": 1
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "28025",
+     "name": "\"The War's Been Brought\"",
+     "type": "Treachery",
+     "class": "d",
+     "legacy": [
+      "L10",
+      "L3"
+     ],
+     "missing": [
+      "M3"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "28025",
+        "name": "\"The War's Been Brought\"",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardRevealed",
+           "timing": "WhenRevealed",
+           "subject": "this"
+          },
+          "effect": {
+           "discardTop": {
+            "from": "encounterDeck",
+            "count": 0
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "40080",
+     "name": "Hide!",
+     "type": "Treachery",
+     "class": "c",
+     "legacy": [
+      "L1",
+      "L2",
+      "L7"
+     ],
+     "missing": [],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "40080",
+        "name": "Hide!",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardRevealed",
+           "timing": "WhenRevealed",
+           "subject": "this"
+          },
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "withTrait": {
+              "cards": {
+               "query": "allies"
+              },
+              "trait": "MORLOCK"
+             }
+            },
+            "effect": {
+             "giveStatus": {
+              "card": "chosen",
+              "status": "tough"
+             }
+            }
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenCardRevealed",
+           "timing": "Boost",
+           "subject": "this"
+          },
+          "effect": {
+           "seq": [
+            {
+             "chooseCard": {
+              "from": {
+               "withTrait": {
+                "cards": {
+                 "query": "allies"
+                },
+                "trait": "MORLOCK"
+               }
+              },
+              "effect": {
+               "giveStatus": {
+                "card": "chosen",
+                "status": "tough"
+               }
+              }
+             }
+            },
+            {
+             "giveAdditionalBoost": {
+              "enemy": "activatingEnemy"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "48030",
+     "name": "Brimstone Strike",
+     "type": "Treachery",
+     "class": "c",
+     "legacy": [
+      "L10",
+      "L2",
+      "L3",
+      "L6"
+     ],
+     "missing": [],
+     "note": "'Find' = search in-play-or-out; reveal of a found minion approximated by cardsIn",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "48030",
+        "name": "Brimstone Strike",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardRevealed",
+           "timing": "WhenRevealed",
+           "subject": "this",
+           "form": "alter-ego"
+          },
+          "effect": {
+           "seq": [
+            {
+             "reveal": {
+              "cardsIn": {
+               "areas": [
+                "encounterDeck",
+                "encounterDiscardPile",
+                "scenarioSetAside"
+               ],
+               "title": "Azazel"
+              }
+             }
+            },
+            {
+             "enemySchemes": {
+              "enemies": {
+               "titled": "Azazel"
+              }
+             }
+            }
+           ]
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenCardRevealed",
+           "timing": "WhenRevealed",
+           "subject": "this",
+           "form": "hero"
+          },
+          "effect": {
+           "seq": [
+            {
+             "reveal": {
+              "cardsIn": {
+               "areas": [
+                "encounterDeck",
+                "encounterDiscardPile",
+                "scenarioSetAside"
+               ],
+               "title": "Azazel"
+              }
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "56085",
+     "name": "Executive Order",
+     "type": "Treachery",
+     "class": "d",
+     "legacy": [
+      "L2",
+      "L4"
+     ],
+     "missing": [
+      "M8"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "56085",
+        "name": "Executive Order",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardRevealed",
+           "timing": "WhenRevealed",
+           "subject": "this"
+          },
+          "effect": {
+           "seq": [
+            {
+             "placeThreat": {
+              "scheme": {
+               "query": "schemes"
+              },
+              "amount": 2
+             }
+            },
+            {
+             "if": {
+              "test": {
+               "namedInPlay": "Maria Hill"
+              },
+              "then": {
+               "gainSurge": 1
+              }
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "57080",
+     "name": "Targeted Strike",
+     "type": "Treachery",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M16",
+      "M8"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "57080",
+        "name": "Targeted Strike",
+        "abilities": []
+       }
+      ]
+     }
+    },
+    {
+     "code": "21178",
+     "name": "Beguiled",
+     "type": "Attachment",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M3",
+      "M7"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "21178",
+        "name": "Beguiled",
+        "abilities": []
+       }
+      ]
+     }
+    },
+    {
+     "code": "29038",
+     "name": "Haywire",
+     "type": "Attachment",
+     "class": "d",
+     "legacy": [
+      "L8"
+     ],
+     "missing": [
+      "M17",
+      "M3"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "29038",
+        "name": "Haywire",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenActionTriggered",
+           "timing": "Action",
+           "subject": "this",
+           "form": "hero"
+          },
+          "effect": {
+           "discard": "this"
+          }
+         }
+        ],
+        "attachTo": "you"
+       }
+      ]
+     }
+    },
+    {
+     "code": "40122b",
+     "name": "Juggernaut Exposed",
+     "type": "Attachment",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M3",
+      "M4"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "40122b",
+        "name": "Juggernaut Exposed",
+        "abilities": []
+       }
+      ]
+     }
+    },
+    {
+     "code": "50068",
+     "name": "Black Widow's Gauntlet",
+     "type": "Attachment",
+     "class": "d",
+     "legacy": [
+      "L6",
+      "L7",
+      "L8"
+     ],
+     "missing": [
+      "M12"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "50068",
+        "name": "Black Widow's Gauntlet",
+        "abilities": [
+         {
+          "trigger": {
+           "timing": "Constant",
+           "subject": "this"
+          },
+          "effect": {
+           "grant": {
+            "card": "attachedTo",
+            "keyword": "retaliate",
+            "amount": 1
+           }
+          }
+         }
+        ],
+        "attachTo": {
+         "titled": "Black Widow"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "code": "56026",
+     "name": "The Hood's Mantle",
+     "type": "Attachment",
+     "class": "c",
+     "legacy": [
+      "L2",
+      "L6",
+      "L8",
+      "L9"
+     ],
+     "missing": [],
+     "note": "'spend energy physical' is a typed two-resource cost; spend string 'YR' assumed",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "56026",
+        "name": "The Hood's Mantle",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenBasicAttackEnds",
+           "timing": "Response",
+           "actor": "you",
+           "target": "attachedTo"
+          },
+          "cost": {
+           "spend": "YR"
+          },
+          "effect": {
+           "discard": "this"
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenCardRevealed",
+           "timing": "Boost",
+           "subject": "this"
+          },
+          "effect": {
+           "attachTo": {
+            "firstAvailable": [
+             {
+              "titled": "The Hood"
+             },
+             {
+              "query": "villain"
+             }
+            ]
+           }
+          }
+         }
+        ],
+        "attachTo": {
+         "firstAvailable": [
+          {
+           "titled": "The Hood"
+          },
+          {
+           "query": "villain"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "code": "60090",
+     "name": "Hardheaded",
+     "type": "Attachment",
+     "class": "c",
+     "legacy": [
+      "L6",
+      "L7",
+      "L8",
+      "L9"
+     ],
+     "missing": [],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "60090",
+        "name": "Hardheaded",
+        "abilities": [
+         {
+          "trigger": {
+           "timing": "Constant",
+           "subject": "this"
+          },
+          "effect": {
+           "grant": {
+            "card": "attachedTo",
+            "keyword": "stalwart",
+            "amount": 1
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenActionTriggered",
+           "timing": "Action",
+           "subject": "this",
+           "form": "hero"
+          },
+          "cost": {
+           "spend": "YBR"
+          },
+          "effect": {
+           "discard": "this"
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenCardRevealed",
+           "timing": "Boost",
+           "subject": "this"
+          },
+          "effect": {
+           "giveStatus": {
+            "card": "activatingEnemy",
+            "status": "tough"
+           }
+          }
+         }
+        ],
+        "attachTo": {
+         "titled": "Hammerhead"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "code": "21141",
+     "name": "Hall of Nastrond",
+     "type": "SideScheme",
+     "class": "d",
+     "legacy": [
+      "L10"
+     ],
+     "missing": [
+      "M7"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "21141",
+        "name": "Hall of Nastrond",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardDefeated",
+           "timing": "WhenDefeated",
+           "subject": "this"
+          },
+          "effect": {
+           "eachPlayer": {
+            "effect": {
+             "dealEncounterCards": {
+              "player": "you",
+              "count": 1
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "27176",
+     "name": "Back Alley Burglary",
+     "type": "SideScheme",
+     "class": "c",
+     "legacy": [
+      "L9"
+     ],
+     "missing": [],
+     "note": "payOrEffect shape guessed",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "27176",
+        "name": "Back Alley Burglary",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenThwartEnds",
+           "timing": "ForcedResponse",
+           "target": "this",
+           "actor": "you"
+          },
+          "effect": {
+           "payOrEffect": {
+            "resources": "R",
+            "otherwise": {
+             "discard": {
+              "atRandom": {
+               "player": "you",
+               "count": 1
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "38034",
+     "name": "The Reavers",
+     "type": "SideScheme",
+     "class": "c",
+     "legacy": [
+      "L10",
+      "L2",
+      "L3",
+      "L7"
+     ],
+     "missing": [],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "38034",
+        "name": "The Reavers",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardDefeated",
+           "timing": "WhenDefeated",
+           "subject": "this"
+          },
+          "effect": {
+           "eachPlayer": {
+            "player": "defeater",
+            "effect": {
+             "discardUntil": {
+              "from": "encounterDeck",
+              "kind": "minion",
+              "trait": "REAVER",
+              "then": "reveal"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "45126",
+     "name": "Time-Travel Shenanigans",
+     "type": "SideScheme",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M2"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "45126",
+        "name": "Time-Travel Shenanigans",
+        "abilities": []
+       }
+      ]
+     }
+    },
+    {
+     "code": "51033",
+     "name": "Manipulated M.U.S.I.C.",
+     "type": "SideScheme",
+     "class": "c",
+     "legacy": [
+      "L3",
+      "L6"
+     ],
+     "missing": [],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "51033",
+        "name": "Manipulated M.U.S.I.C.",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardRevealed",
+           "timing": "WhenRevealed",
+           "subject": "this"
+          },
+          "effect": {
+           "putIntoPlay": {
+            "card": {
+             "cardsIn": {
+              "areas": [
+               "encounterDeck",
+               "encounterDiscardPile",
+               "scenarioSetAside"
+              ],
+              "title": "M.U.S.I.C."
+             }
+            },
+            "where": "engagedWithYou"
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenCardDefeated",
+           "timing": "WhenDefeated",
+           "subject": "this"
+          },
+          "effect": {
+           "discard": {
+            "titled": "M.U.S.I.C."
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "57068",
+     "name": "Khonshu's Avatar",
+     "type": "SideScheme",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M12"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "57068",
+        "name": "Khonshu's Avatar",
+        "abilities": []
+       }
+      ]
+     }
+    },
+    {
+     "code": "21001a",
+     "name": "Spectrum",
+     "type": "Hero",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M4"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "21001a",
+        "name": "Spectrum",
+        "abilities": []
+       }
+      ]
+     }
+    },
+    {
+     "code": "29001a",
+     "name": "Ironheart",
+     "type": "Hero",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M4"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "29001a",
+        "name": "Ironheart",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenActionTriggered",
+           "timing": "Action",
+           "subject": "this"
+          },
+          "cost": {
+           "removeCounters": {
+            "card": "this",
+            "counter": "progress",
+            "count": 6
+           }
+          },
+          "effect": {
+           "seq": [
+            {
+             "ready": "you"
+            },
+            {
+             "changeForm": {
+              "player": "you",
+              "to": {
+               "face": "29001c"
+              }
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "35001a",
+     "name": "Wolverine",
+     "type": "Hero",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M5"
+     ],
+     "note": "no player-phase-begins event in the book; WhenPlayerPhaseBegins tried",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "35001a",
+        "name": "Wolverine",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenPlayerPhaseBegins",
+           "timing": "Response",
+           "subject": "game",
+           "form": "hero"
+          },
+          "effect": {
+           "heal": {
+            "card": "you",
+            "amount": 2
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "42001c",
+     "name": "Archangel",
+     "type": "Hero",
+     "class": "d",
+     "legacy": [
+      "L1",
+      "L2",
+      "L4"
+     ],
+     "missing": [
+      "M3"
+     ],
+     "note": "",
+     "lowers": false,
+     "row": {
+      "cards": [
+       {
+        "card": "42001c",
+        "name": "Archangel",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardPlayed",
+           "timing": "Response",
+           "subject": "game",
+           "player": "you",
+           "form": "hero"
+          },
+          "limitPerPhase": 1,
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "query": "enemies"
+            },
+            "effect": {
+             "dealDamage": {
+              "cards": "chosen",
+              "amount": 1
+             }
+            }
+           }
+          },
+          "when": {
+           "and": [
+            {
+             "isKind": {
+              "card": "trigger.subject",
+              "kind": "event"
+             }
+            },
+            {
+             "hasTrait": {
+              "card": "trigger.subject",
+              "trait": "AERIAL"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "50001a",
+     "name": "Maria Hill",
+     "type": "Hero",
+     "class": "d",
+     "legacy": [
+      "L1",
+      "L10",
+      "L2"
+     ],
+     "missing": [
+      "M2"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "50001a",
+        "name": "Maria Hill",
+        "abilities": [
+         {
+          "trigger": {
+           "timing": "Constant",
+           "subject": "this"
+          },
+          "effect": {
+           "grantEach": {
+            "cards": {
+             "query": "alliesYouControl"
+            },
+            "trait": "S.H.I.E.L.D"
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenActionTriggered",
+           "timing": "Action",
+           "subject": "this",
+           "form": "hero"
+          },
+          "limitPerRound": 1,
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "withTrait": {
+              "cards": {
+               "query": "supports"
+              },
+              "trait": "S.H.I.E.L.D"
+             }
+            },
+            "effect": {
+             "moveCounters": {
+              "from": "chosen",
+              "to": "chosen",
+              "counter": "any",
+              "count": 1
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "59001a",
+     "name": "Hercules",
+     "type": "Hero",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M5",
+      "M9"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "59001a",
+        "name": "Hercules",
+        "abilities": []
+       }
+      ]
+     }
+    },
+    {
+     "code": "21095",
+     "name": "Corvus Glaive",
+     "type": "Villain",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M11",
+      "M18"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "21095",
+        "name": "Corvus Glaive",
+        "abilities": []
+       }
+      ]
+     }
+    },
+    {
+     "code": "27097",
+     "name": "Kraven the Hunter",
+     "type": "Villain",
+     "class": "d",
+     "legacy": [
+      "L1",
+      "L2"
+     ],
+     "missing": [
+      "M11",
+      "M19"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "27097",
+        "name": "Kraven the Hunter",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenAttackDealtDamage",
+           "timing": "ForcedResponse",
+           "actor": "this",
+           "target": "you"
+          },
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "query": "upgradesAndSupportsYouControl"
+            },
+            "effect": {
+             "discard": "chosen"
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "39012b",
+     "name": "Spiral",
+     "type": "Villain",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M20",
+      "M4"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "39012b",
+        "name": "Spiral",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenEnemyActivates",
+           "timing": "ForcedResponse",
+           "actor": "this"
+          },
+          "effect": {
+           "placeCounters": {
+            "card": "this",
+            "counter": "teleport",
+            "count": 1
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "40165",
+     "name": "Stryfe",
+     "type": "Villain",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M3"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "40165",
+        "name": "Stryfe",
+        "abilities": []
+       }
+      ]
+     }
+    },
+    {
+     "code": "50065",
+     "name": "Black Widow",
+     "type": "Villain",
+     "class": "d",
+     "legacy": [
+      "L2",
+      "L5"
+     ],
+     "missing": [
+      "M12"
+     ],
+     "note": "",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "50065",
+        "name": "Black Widow",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardRevealed",
+           "timing": "WhenRevealed",
+           "subject": "this"
+          },
+          "effect": {
+           "placeThreat": {
+            "scheme": {
+             "query": "mainScheme"
+            },
+            "amount": {
+             "perPlayer": 2
+            }
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "code": "60078",
+     "name": "Electro",
+     "type": "Villain",
+     "class": "c",
+     "legacy": [
+      "L5",
+      "L6"
+     ],
+     "missing": [],
+     "note": "amplify is a printed icon the engine reads",
+     "lowers": true,
+     "row": {
+      "cards": [
+       {
+        "card": "60078",
+        "name": "Electro",
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardRevealed",
+           "timing": "WhenRevealed",
+           "subject": "this"
+          },
+          "effect": {
+           "placeCounters": {
+            "card": {
+             "titled": "Electric Charge"
+            },
+            "counter": "charge",
+            "count": {
+             "perPlayer": 3
+            }
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenSchemeEnds",
+           "timing": "ForcedResponse",
+           "actor": "this"
+          },
+          "effect": {
+           "placeCounters": {
+            "card": {
+             "titled": "Electric Charge"
+            },
+            "counter": "charge",
+            "count": 2
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "untuned",
+   "indexes": "floor((4i+1)n/24)",
+   "note": "Classified by reading only; no row was authored against it.",
+   "cards": [
+    {
+     "code": "19020",
+     "name": "Gamora",
+     "type": "Ally",
+     "class": "c",
+     "legacy": [
+      "L10",
+      "L2",
+      "L3"
+     ],
+     "missing": [],
+     "note": "Play-only-if is a card fact (PrintedPlayRestrictions); discardUntil yourDeck kind event then yourHand."
+    },
+    {
+     "code": "27046",
+     "name": "Agent 13",
+     "type": "Ally",
+     "class": "c",
+     "legacy": [
+      "L1",
+      "L2"
+     ],
+     "missing": [],
+     "note": "Same text as 29022 Agent 13: chooseCard over query supports withTrait, ready chosen."
+    },
+    {
+     "code": "33019",
+     "name": "Angel",
+     "type": "Ally",
+     "class": "d",
+     "legacy": [
+      "L4"
+     ],
+     "missing": [
+      "M6"
+     ],
+     "note": "Conditional self-cost reduction keyed to identity trait (MUTANT or X-MEN); only per-controlled-trait/per-minion reductions exist."
+    },
+    {
+     "code": "42020",
+     "name": "Cannonball",
+     "type": "Ally",
+     "class": "d",
+     "legacy": [
+      "L3",
+      "L5"
+     ],
+     "missing": [
+      "M1"
+     ],
+     "note": "No trigger or modifier for consequential damage specifically; X = count of AERIAL cards in hand needs count+cardsIn."
+    },
+    {
+     "code": "49036",
+     "name": "Indra",
+     "type": "Ally",
+     "class": "c",
+     "legacy": [
+      "L10",
+      "L4"
+     ],
+     "missing": [],
+     "note": "if/or/hasTrait on you, grant health 2 and ally_limit_excluded; Linked line treated as setup (not a row)."
+    },
+    {
+     "code": "56019",
+     "name": "Yellow Jacket",
+     "type": "Ally",
+     "class": "c",
+     "legacy": [
+      "L1",
+      "L2",
+      "L3",
+      "L4"
+     ],
+     "missing": [],
+     "note": "Play-only-if is a card fact; Jessica Drew's Apartment pattern: if exists cardsIn yourDeck top 5 kind upgrade, chooseCard, moveCard to yourHand."
+    },
+    {
+     "code": "16177",
+     "name": "Triple Threat",
+     "type": "Event",
+     "class": "c",
+     "legacy": [
+      "L10",
+      "L2"
+     ],
+     "missing": [],
+     "note": "Unit Cost is a campaign-market cost (not executable); ready up to 3 via query characters + maximum; moveCard this removedFromGame is kernel."
+    },
+    {
+     "code": "23011",
+     "name": "Full Auto",
+     "type": "Event",
+     "class": "c",
+     "legacy": [
+      "L1",
+      "L10",
+      "L2"
+     ],
+     "missing": [],
+     "note": "removeCounters ammo on you is kernel; chooseCard attackableEnemies, chosen, dealAttackDamage with overkill."
+    },
+    {
+     "code": "31016",
+     "name": "Repurpose",
+     "type": "Event",
+     "class": "c",
+     "legacy": [
+      "L10",
+      "L2",
+      "L7"
+     ],
+     "missing": [],
+     "note": "Discard-Tech-upgrade cost, ready yourHero, choose power, grantUntil EndOfRound with X from measure of discarded cost; assumes measure reads a cost discard."
+    },
+    {
+     "code": "40040",
+     "name": "A Good Workout",
+     "type": "Event",
+     "class": "c",
+     "legacy": [
+      "L1",
+      "L10",
+      "L2",
+      "L3"
+     ],
+     "missing": [],
+     "note": "discard topOf yourDeck, measure of discarded printedResources (discarded is legacy), chooseCard enemies, dealAttackDamage."
+    },
+    {
+     "code": "47007c",
+     "name": "Firecracker",
+     "type": "Event",
+     "class": "d",
+     "legacy": [
+      "L1",
+      "L10",
+      "L2",
+      "L4"
+     ],
+     "missing": [
+      "X:paid-with-N-distinct-types"
+     ],
+     "note": "No condition for 'paid using 2 different resource types' (paidWithResource tests one type)."
+    },
+    {
+     "code": "56129",
+     "name": "The Futurist",
+     "type": "Event",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M16"
+     ],
+     "note": "Civil War leader: 'your Iron Man leader schemes' without a boost card; no word for a player-side leader activation."
+    },
+    {
+     "code": "18017",
+     "name": "Combat Training",
+     "type": "Upgrade",
+     "class": "a",
+     "legacy": [],
+     "missing": [],
+     "note": "Reprint of 01057: card-fact control line; grant card you attack 1 (book row uses legacy yourHero; you suffices as in the 21002 trial)."
+    },
+    {
+     "code": "27182b",
+     "name": "Compact Darts",
+     "type": "Upgrade",
+     "class": "c",
+     "legacy": [
+      "L10",
+      "L2"
+     ],
+     "missing": [],
+     "note": "Permanent is a fact; removeCounters this cost, dealDamage query enemies maximum 2; spendAny macro and placeCounters are kernel."
+    },
+    {
+     "code": "32193",
+     "name": "Rescue Operation",
+     "type": "Upgrade",
+     "class": "d",
+     "legacy": [
+      "L10",
+      "L2"
+     ],
+     "missing": [
+      "M1",
+      "X:campaign-pool removal"
+     ],
+     "note": "No word prevents consequential damage from thwarting for a duration; removal from the campaign pool has no general word."
+    },
+    {
+     "code": "43002",
+     "name": "X-23's Claws",
+     "type": "Upgrade",
+     "class": "c",
+     "legacy": [
+      "L10"
+     ],
+     "missing": [],
+     "note": "Cost exhaust this + dealDamage you 2 (kernel cost); +2 ATK until end of round needs grantUntil."
+    },
+    {
+     "code": "50046",
+     "name": "Secret Agent",
+     "type": "Upgrade",
+     "class": "d",
+     "legacy": [
+      "L1",
+      "L2"
+     ],
+     "missing": [
+      "M4"
+     ],
+     "note": "WhenPreparationAbilityResolved trigger exists; threat on Nick Fury's suit form upgrade (form-keyword upgrade) has no word."
+    },
+    {
+     "code": "58032",
+     "name": "Coordinated Effort",
+     "type": "Upgrade",
+     "class": "d",
+     "legacy": [
+      "L8"
+     ],
+     "missing": [
+      "X:shared cost payment"
+     ],
+     "note": "attachTo encounter card + max 1 per card; 'any player may help pay costs on attached card' has no word."
+    },
+    {
+     "code": "20007",
+     "name": "Project Rebirth 2.0",
+     "type": "Support",
+     "class": "a",
+     "legacy": [],
+     "missing": [],
+     "note": "exhaust this; choose between draw player you 1 and heal card you 3 (Flash Thompson is your identity)."
+    },
+    {
+     "code": "27054",
+     "name": "Government Liaison",
+     "type": "Support",
+     "class": "d",
+     "legacy": [
+      "L10"
+     ],
+     "missing": [
+      "M21"
+     ],
+     "note": "playFromHand takes only a reduction, no trait filter; 'play a S.H.I.E.L.D. card from hand now' has no word."
+    },
+    {
+     "code": "36003",
+     "name": "Hurricane",
+     "type": "Support",
+     "class": "c",
+     "legacy": [
+      "L1",
+      "L10",
+      "L2"
+     ],
+     "missing": [],
+     "note": "grantEach query characters keyword retaliate 1; Special chooseCard schemes removeThreat 2."
+    },
+    {
+     "code": "43025",
+     "name": "IPAC",
+     "type": "Support",
+     "class": "c",
+     "legacy": [
+      "L1",
+      "L10",
+      "L2"
+     ],
+     "missing": [],
+     "note": "Play-only-if is a card fact; dealEncounterCard is a legacy cost op to a chosen player, then chosenPlayer draws 2."
+    },
+    {
+     "code": "50041",
+     "name": "Safe House #221",
+     "type": "Support",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M4"
+     ],
+     "note": "choose heal you 2 is kernel; placing threat on the suit form upgrade needs the form-keyword state."
+    },
+    {
+     "code": "58034",
+     "name": "Avengers Compound",
+     "type": "Support",
+     "class": "d",
+     "legacy": [
+      "L10",
+      "L2",
+      "L3",
+      "L4"
+     ],
+     "missing": [
+      "M21"
+     ],
+     "note": "Play-only-if is a fact, Max 1 per deck is deck-building; tuck (faceup, rr:tuck) via storeBeneath, but 'play the tucked ally as if in hand' as an action effect has no word."
+    },
+    {
+     "code": "21125",
+     "name": "Corvus Glaive",
+     "type": "Minion",
+     "class": "c",
+     "legacy": [
+      "L1",
+      "L2"
+     ],
+     "missing": [],
+     "note": "Retaliate/Toughness facts; Boost chooseCard alliesAndSupportsYouControl discard chosen."
+    },
+    {
+     "code": "30036",
+     "name": "Morlun",
+     "type": "Minion",
+     "class": "c",
+     "legacy": [
+      "L10",
+      "L2",
+      "L4"
+     ],
+     "missing": [],
+     "note": "grantEach withTrait minions INHERITOR attack 1; if exists Web-Warrior character then dealDamage you 2."
+    },
+    {
+     "code": "40032",
+     "name": "Stryfe",
+     "type": "Minion",
+     "class": "c",
+     "legacy": [
+      "L10",
+      "L4"
+     ],
+     "missing": [],
+     "note": "Villainous fact; WhenEventPlayInitiated + hasTrait trigger.subject PSIONIC, cancelOccurrence, dealDamage this 1; unsure cancelOccurrence cancels an event's effects."
+    },
+    {
+     "code": "45160",
+     "name": "Scarab",
+     "type": "Minion",
+     "class": "c",
+     "legacy": [
+      "L4",
+      "L6"
+     ],
+     "missing": [],
+     "note": "Quickstrike fact; placeThreat on titled Ancient Ritual, 3 if result activationDefeatedCharacters shows an ally."
+    },
+    {
+     "code": "54031",
+     "name": "Hydra Mercenary",
+     "type": "Minion",
+     "class": "a",
+     "legacy": [],
+     "missing": [],
+     "note": "Guard only; engine reads it from card facts, empty row."
+    },
+    {
+     "code": "57069",
+     "name": "Janus",
+     "type": "Minion",
+     "class": "c",
+     "legacy": [
+      "L10",
+      "L3",
+      "L4"
+     ],
+     "missing": [],
+     "note": "if hasTrait you HUNTED then enemyAttacks/enemySchemes by inForm against you, otherwise discardTop yourDeck 2."
+    },
+    {
+     "code": "21080",
+     "name": "Agent of Thanos",
+     "type": "Treachery",
+     "class": "c",
+     "legacy": [
+      "L2",
+      "L3",
+      "L4",
+      "L5"
+     ],
+     "missing": [],
+     "note": "inForm split; amount = count of Spell environments in your play area onto mainScheme / dealDamage you; surge if zero via if atLeast."
+    },
+    {
+     "code": "27111",
+     "name": "Partnership of Pain",
+     "type": "Treachery",
+     "class": "d",
+     "legacy": [
+      "L10",
+      "L2",
+      "L4"
+     ],
+     "missing": [
+      "M19",
+      "M2",
+      "M3"
+     ],
+     "note": "Lowest/highest activation-order villain, and total SCH/ATK of all other villains (sum printed values excluding a bound card)."
+    },
+    {
+     "code": "39011",
+     "name": "Stage Fright",
+     "type": "Treachery",
+     "class": "c",
+     "legacy": [
+      "L2",
+      "L4",
+      "L5",
+      "L6"
+     ],
+     "missing": [],
+     "note": "giveStatus you confused is kernel; mainScheme threat 2 or 4 by comparing countersOn of two titled cards."
+    },
+    {
+     "code": "45096",
+     "name": "Rough Riders",
+     "type": "Treachery",
+     "class": "d",
+     "legacy": [
+      "L10"
+     ],
+     "missing": [
+      "M12",
+      "M19"
+     ],
+     "note": "Resolve the active villain's printed Forced Response as if it attacked; move active counter to the next villain in activation order."
+    },
+    {
+     "code": "53042",
+     "name": "Techno",
+     "type": "Treachery",
+     "class": "d",
+     "legacy": [
+      "L10",
+      "L3",
+      "L4",
+      "L6"
+     ],
+     "missing": [
+      "M7"
+     ],
+     "note": "'Find Fixer and reveal him (if in play, he engages you)': no word engages an in-play minion; activation via enemyAttacks/enemySchemes titled; Boost piercing conditional on attack."
+    },
+    {
+     "code": "57030",
+     "name": "Jester's Yo-Yo",
+     "type": "Treachery",
+     "class": "c",
+     "legacy": [
+      "L1",
+      "L10",
+      "L2"
+     ],
+     "missing": [],
+     "note": "Oversized Hands pattern: maxBy cost over discardable cardsYouControl, otherwise gainSurge; Boost discard chosen upgrade you control."
+    },
+    {
+     "code": "21118",
+     "name": "Thanos's Helmet",
+     "type": "Attachment",
+     "class": "c",
+     "legacy": [
+      "L6",
+      "L7",
+      "L8",
+      "L9"
+     ],
+     "missing": [],
+     "note": "attachTo titled Thanos, grant attachedTo retaliate 1; response after basic attack against host, spend mental+physical, discard this."
+    },
+    {
+     "code": "27151",
+     "name": "Spiked Gauntlet",
+     "type": "Attachment",
+     "class": "c",
+     "legacy": [
+      "L10",
+      "L2",
+      "L4",
+      "L5",
+      "L8"
+     ],
+     "missing": [],
+     "note": "Surge fact; attachTo villain; enemyAttacks villain against you, then discard this if activationDamageToYou is 0."
+    },
+    {
+     "code": "40034",
+     "name": "Telekinetic Force Field",
+     "type": "Attachment",
+     "class": "d",
+     "legacy": [
+      "L10",
+      "L6",
+      "L7",
+      "L8"
+     ],
+     "missing": [
+      "X:amount prevented"
+     ],
+     "note": "attachTo firstAvailable titled Stryfe/villain, preventDamage on attachedTo; no result for '2 or more damage was prevented this way'; Boost attach to activatingEnemy."
+    },
+    {
+     "code": "45123",
+     "name": "Genetic Enhancement",
+     "type": "Attachment",
+     "class": "c",
+     "legacy": [
+      "L10",
+      "L2",
+      "L6",
+      "L7",
+      "L8"
+     ],
+     "missing": [],
+     "note": "attachTo titled Dark Beast; cost exhaust yourHero, resolveSpecials on the Setting environment, discard this; Boost attaches this to Dark Beast."
+    },
+    {
+     "code": "55011a",
+     "name": "Hypnotic Gaze",
+     "type": "Attachment",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M20",
+      "M4"
+     ],
+     "note": "grant you trait DEFIANT is kernel; 'if 5+ charm counters, remove them and flip' is a state-triggered constant plus a flip."
+    },
+    {
+     "code": "59002",
+     "name": "Defeat the Hydra",
+     "type": "Attachment",
+     "class": "d",
+     "legacy": [
+      "L10",
+      "L2",
+      "L7"
+     ],
+     "missing": [
+      "M3",
+      "X:damage only from a named source"
+     ],
+     "note": "Find a non-Elite minion with at least 6 printed HP (printed-value filter); 'cannot take damage except from Hercules's attacks' has no word."
+    },
+    {
+     "code": "18025",
+     "name": "Sibling Rivalry",
+     "type": "SideScheme",
+     "class": "d",
+     "legacy": [
+      "L10",
+      "L6"
+     ],
+     "missing": [
+      "X:per-player exception to a prohibition"
+     ],
+     "note": "preventThreatRemoval is blanket; 'players other than Gamora' exception has no word; deal encounter card to Gamora's player."
+    },
+    {
+     "code": "27102b",
+     "name": "Light at the End",
+     "type": "SideScheme",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M11",
+      "M5"
+     ],
+     "note": "No trigger for the last threat removed from a scheme by any means; 'players cannot win unless they escape' is a win prohibition (playersWin itself is kernel)."
+    },
+    {
+     "code": "32173a",
+     "name": "Find the Prisoners",
+     "type": "SideScheme",
+     "class": "d",
+     "legacy": [
+      "L1",
+      "L2",
+      "L3"
+     ],
+     "missing": [
+      "M4",
+      "X:Future Past auxiliary deck"
+     ],
+     "note": "eachPlayer search deck for ally, moveCard beneath this; auxiliaryDeck has no Future Past name; flip to Rescue Captives."
+    },
+    {
+     "code": "45068",
+     "name": "Endless Ranks",
+     "type": "SideScheme",
+     "class": "c",
+     "legacy": [
+      "L6"
+     ],
+     "missing": [],
+     "note": "When Defeated placeThreat on titled Gene Pool 3."
+    },
+    {
+     "code": "50122",
+     "name": "Psionic Enhancement",
+     "type": "SideScheme",
+     "class": "c",
+     "legacy": [
+      "L7"
+     ],
+     "missing": [],
+     "note": "Hinder fact; Boost giveAdditionalBoost enemy activatingEnemy."
+    },
+    {
+     "code": "56193",
+     "name": "Defend Hell's Kitchen",
+     "type": "SideScheme",
+     "class": "c",
+     "legacy": [
+      "L10",
+      "L2",
+      "L4"
+     ],
+     "missing": [],
+     "note": "Hinder fact; Total Destruction pattern: if exists withTrait minions DEFENDER then preventThreatRemoval this."
+    },
+    {
+     "code": "19001a",
+     "name": "Drax",
+     "type": "Hero",
+     "class": "c",
+     "legacy": [
+      "L4",
+      "L5"
+     ],
+     "missing": [],
+     "note": "grant this attack countersOn vengeance; response after villain attacks you: placeCounters if below 3, otherwise draw 1."
+    },
+    {
+     "code": "27030a",
+     "name": "Spider-Man",
+     "type": "Hero",
+     "class": "c",
+     "legacy": [
+      "L1",
+      "L2"
+     ],
+     "missing": [],
+     "note": "Two Specials: chooseCard enemies dealDamage 2 + giveStatus chosen stunned; giveStatus you tough, chooseCard enemies confused."
+    },
+    {
+     "code": "32030a",
+     "name": "Shadowcat",
+     "type": "Hero",
+     "class": "d",
+     "legacy": [
+      "L10"
+     ],
+     "missing": [
+      "M1",
+      "M4"
+     ],
+     "note": "Phased mass form is a form-keyword state; ignoring guard and patrol has no word (ignoresCrisis exists)."
+    },
+    {
+     "code": "41001a",
+     "name": "Psylocke",
+     "type": "Hero",
+     "class": "d",
+     "legacy": [
+      "L1",
+      "L2"
+     ],
+     "missing": [
+      "M4"
+     ],
+     "note": "WhenHeroBasicUseInitiated interrupt exists; flipping a PSI-ENERGY upgrade has no word."
+    },
+    {
+     "code": "48001a",
+     "name": "Nightcrawler",
+     "type": "Hero",
+     "class": "c",
+     "legacy": [
+      "L1",
+      "L3",
+      "L6"
+     ],
+     "missing": [],
+     "note": "spendAny macro cost; chooseCard cardsIn yourDiscardPile titled Bamf!, moveCard to yourHand; limitPerPhase is plumbing."
+    },
+    {
+     "code": "56029a",
+     "name": "Hulkling",
+     "type": "Hero",
+     "class": "d",
+     "legacy": [
+      "L2",
+      "L4"
+     ],
+     "missing": [
+      "M2"
+     ],
+     "note": "Trigger on a Shapeshift upgrade entering play (subject game + hasTrait); 'each other Shapeshift upgrade' excludes the bound trigger card."
+    },
+    {
+     "code": "16081b",
+     "name": "Collector",
+     "type": "Villain",
+     "class": "d",
+     "legacy": [],
+     "missing": [
+      "M11",
+      "M3",
+      "M4"
+     ],
+     "note": "Cannot be defeated; flip a villain; set HP to printed hit points."
+    },
+    {
+     "code": "27074",
+     "name": "Venom",
+     "type": "Villain",
+     "class": "c",
+     "legacy": [
+      "L3",
+      "L7"
+     ],
+     "missing": [],
+     "note": "Toughness/Steady facts; kernel search with encounterDeck/encounterDiscardPile; moveCard topOf encounterDeck to attachedTo you for the facedown boost card; unsure that attachment matches 'place on your identity'."
+    },
+    {
+     "code": "32124b",
+     "name": "Toad",
+     "type": "Villain",
+     "class": "a",
+     "legacy": [],
+     "missing": [],
+     "note": "Toughness/Victory facts; WhenAttackDealtDamage actor this, discard atRandom player you count 1."
+    },
+    {
+     "code": "40118",
+     "name": "Juggernaut",
+     "type": "Villain",
+     "class": "c",
+     "legacy": [
+      "L5"
+     ],
+     "missing": [],
+     "note": "grant this attack countersOn momentum; When Revealed placeCounters this 1 and giveStatus this tough are kernel."
+    },
+    {
+     "code": "45185a",
+     "name": "Apocalypse",
+     "type": "Villain",
+     "class": "d",
+     "legacy": [
+      "L2"
+     ],
+     "missing": [
+      "M5"
+     ],
+     "note": "grant this overkill is kernel; no trigger for a villain changing to this form; indirectDamage among charactersYouControl per player."
+    },
+    {
+     "code": "55031b",
+     "name": "Fading Figment",
+     "type": "Villain",
+     "class": "d",
+     "legacy": [
+      "L6"
+     ],
+     "missing": [
+      "M16",
+      "X:shatter the illusion"
+     ],
+     "note": "Pod groups and shattering the illusion (scenario mechanic) have no words."
+    }
+   ]
+  }
+ ]
+}
