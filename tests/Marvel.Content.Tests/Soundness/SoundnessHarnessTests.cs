@@ -23,6 +23,45 @@ public sealed class SoundnessHarnessTests
     }
 
     [Fact]
+    public void ReplacingTheHiddenMembershipKeepsEachDecksSizeAndNoneOfItsCards()
+    {
+        // The membership property compares offers before and after; a replacement that left
+        // a dealt card in a deck, or changed a deck's size, would hide nothing or change a public fact.
+        foreach (string scene in SoundnessScenes.Names)
+        {
+            var world = SoundnessScenes.Deal(scene, AuthoredCards.Runner()).World;
+            var dealt = SoundnessScenes.HiddenDecks(world).Select(deck => deck.Cards.ToList()).ToList();
+            var faces = world.Cards.Select(card => card.FaceId).ToHashSet(StringComparer.Ordinal);
+
+            SoundnessScenes.ReplaceHiddenMembership(world);
+
+            Assert.DoesNotContain(SoundnessScenes.PlayerReplacement, faces);
+            Assert.DoesNotContain(SoundnessScenes.EncounterReplacement, faces);
+            Assert.All(SoundnessScenes.HiddenDecks(world).Zip(dealt), pair =>
+            {
+                Assert.Equal(pair.Second.Count, pair.First.Cards.Count);
+                Assert.Empty(pair.First.Cards.Intersect(pair.Second));
+            });
+        }
+    }
+
+    [Fact]
+    public void FilledDecksHaveTheSameSizeWhicheverFacesTheyHold()
+    {
+        var one = SoundnessScenes.Deal("dealt", AuthoredCards.Runner()).World;
+        var every = SoundnessScenes.Deal("dealt", AuthoredCards.Runner()).World;
+
+        SoundnessScenes.FillHiddenDecks(one, everyFace: false);
+        SoundnessScenes.FillHiddenDecks(every, everyFace: true);
+
+        Assert.Equal(SoundnessScenes.HiddenDecks(one).Select(deck => deck.Cards.Count),
+            SoundnessScenes.HiddenDecks(every).Select(deck => deck.Cards.Count));
+        Assert.All(SoundnessScenes.HiddenDecks(one), deck => Assert.Single(deck.Cards.Select(card => card.FaceId).Distinct()));
+        Assert.All(SoundnessScenes.HiddenDecks(every), deck =>
+            Assert.Equal(deck.Cards.Count, deck.Cards.Select(card => card.FaceId).Distinct().Count()));
+    }
+
+    [Fact]
     public void TheGeneratorEnumeratesTheSameProgramsInTheSameOrder()
     {
         var first = SoundnessGrammar.Programs();
