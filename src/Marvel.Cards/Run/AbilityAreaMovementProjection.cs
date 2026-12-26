@@ -105,7 +105,7 @@ internal static class AbilityAreaMovementProjection
         long repetitions, long baseMultiplier)
     {
         // A move of hidden cards changes only the areas it takes from and puts into.
-        if (effect is AbilityEffect.MoveCard hidden && AbilityTakenCardsAdmission.Hidden(hidden.Cards))
+        if (effect is AbilityEffect.MoveCard hidden && AbilityTakenCardsAdmission.ReadOnTake(hidden.Cards))
         {
             projection.couldDiscard |= AbilityTakenCardsAdmission.Areas(hidden.Cards)
                 .Concat(AbilityCardMovementAdmission.Destinations(hidden)).Any(projection.queried.Contains);

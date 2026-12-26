@@ -69,6 +69,12 @@ kernel ownerDiscardPile area rr:ownership-and-control A card goes to its owner's
 kernel bottom area rr:deck A card goes to the bottom of a deck.
 kernel shuffled area rr:shuffle A card goes into a deck, which is then randomised.
 kernel beneath area rr:in-play-and-out-of-play A card placed facedown beneath an in-play card is out of play.
+kernel yourHand area rr:in-play-and-out-of-play.8 The resolving player's hand, an area out of play that only its player sees.
+kernel yourDeck area rr:in-play-and-out-of-play.8 The resolving player's deck, an area out of play whose cards are hidden until searched.
+kernel yourDiscardPile area rr:discard-pile.2 The resolving player's discard pile, an area out of play that is open information.
+kernel encounterDeck area rr:in-play-and-out-of-play.9 The encounter deck, an area out of play whose cards are hidden until searched.
+kernel encounterDiscardPile area rr:discard-pile.2 The encounter discard pile, an area out of play that is open information.
+kernel scenarioSetAside area rr:set-aside-set-aside The cards a scenario sets aside, out of play until an instruction names them.
 kernel reveal effect rr:reveal A card is revealed and its revelation abilities resolve.
 kernel topOf selector rr:deck The top card of a named deck, which only the action that takes it reads.
 kernel auxiliaryDeck area rr:deck A scenario adds a deck of its own beside the four main decks.
@@ -140,7 +146,7 @@ structure where effect The entry-place slot of putIntoPlay.
 structure face effect The face slot of changeForm's destination.
 structure value effect The value slot of defineBaseValue.
 structure field effect The printed-value slot of defineBaseValue.
-structure in effect The area slot of search.
+structure in effect The area slot of search, and of select when it reads areas outside play.
 structure for effect The criteria slot of search.
 structure position effect The slot of moveCard saying where in a deck a card goes.
 structure condition duration The occurrence slot of delayUntil.
@@ -328,8 +334,6 @@ legacy doubleResourceFor
 legacy dynamic
 legacy each
 legacy else
-legacy encounterDeck
-legacy encounterDiscardPile
 legacy EncounterSideScheme
 legacy EncounterVillain
 legacy EndOfActivation
@@ -577,7 +581,6 @@ legacy revealed
 legacy revealedFromEncounterDeck
 legacy revealKangStageThree
 legacy revealStatus
-legacy scenarioSetAside
 legacy SCH
 legacy schemeDestination
 legacy schemes
@@ -681,9 +684,6 @@ legacy yourAlterEgo
 legacy yourAsideMinion
 legacy yourAsidePile
 legacy yourAsideSideScheme
-legacy yourDeck
-legacy yourDiscardPile
-legacy yourHand
 legacy yourHero
 legacy yourPlayArea
 

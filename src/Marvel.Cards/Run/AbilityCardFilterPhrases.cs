@@ -22,7 +22,7 @@ internal static class AbilityCardFilterPhrases
 
     /// <summary>One chosen card, for a choice: the selected card, or "in play" when nothing else qualifies it.</summary>
     internal static string Candidate(AbilityCardFilter filter) =>
-        Indefinite(filter) + (Qualifier(filter) is null ? " in play" : "");
+        Indefinite(filter) + (Qualifier(filter) is null && !filter.OutOfPlay ? " in play" : "");
 
     /// <summary>Every selected card: "all upgrades you control".</summary>
     internal static string Every(AbilityCardFilter filter) => "all " + Phrase(filter, plural: true);
@@ -37,6 +37,8 @@ internal static class AbilityCardFilterPhrases
             ? plural ? "cards" : "card"
             : string.Join(" or ", Nouns(filter.Kinds).Select(noun => plural ? Plural(noun) : noun)));
         if (filter.Title is { } title) words.Add($"titled {title}");
+        // A card outside play is named by where it is: "an ally in your deck or your discard pile".
+        if (filter.OutOfPlay) words.Add("in " + string.Join(" or ", filter.Areas.Select(AbilitySelectionPhrase.Area)));
         if (Qualifier(filter) is { } qualifier) words.Add(qualifier);
         return string.Join(' ', words);
     }

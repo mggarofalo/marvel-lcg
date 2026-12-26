@@ -4,8 +4,9 @@ namespace Marvel.Cards.Dsl;
 
 /// <summary>Lowers the deck top or random hand cards an action takes, and refuses a pairing no action performs.</summary>
 /// <remarks>
-/// A <c>topOf</c> or <c>atRandom</c> selection is taken unseen by the action that
-/// names it, so where its cards come from is known when the book loads.
+/// A <c>topOf</c>, <c>atRandom</c> or out-of-play <c>select</c> selection is taken by
+/// the action that names it and read by nothing before, so where its cards come from
+/// is known when the book loads.
 /// <c>moveCard</c>, <c>discard</c> and <c>reveal</c> take them through one take;
 /// each refuses here the sources its own rules forbid, citing the rule or saying
 /// the refusal is ours.
@@ -24,6 +25,9 @@ internal static class AbilityTakenCardsLowering
         // A hand holds the cards its player drew, so it holds no encounter card to reveal: our reading.
         if (cards is AbilityCardSelection.AtRandom)
             throw location.Child("atRandom").Error("a reveal takes an encounter card, and a hand holds none");
+        if (cards is AbilityCardSelection.Filtered { Filter: var filter } && filter.Areas.Any(IsPlayerArea))
+            throw location.Child("select").Error("a reveal takes an encounter card, and a player's hand, deck or discard pile holds none");
+        RefuseSingleSearch(cards, location);
         return cards ?? SelectCards(value, location);
     }
 
@@ -41,19 +45,45 @@ internal static class AbilityTakenCardsLowering
         // has entered play; where one discarded from its own deck goes is not stated, so this is our refusal.
         if (cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Auxiliary })
             throw location.Child("topOf").Error("a discard does not take an auxiliary deck's top");
+        // A discard of cards that are already out of play by criteria is not implemented, which is our refusal.
+        if (cards is AbilityCardSelection.Filtered)
+            throw location.Child("select").Error("a discard does not take cards outside play");
         return cards;
     }
 
     /// <summary>The cards a <c>moveCard</c> moves: one card, which may be a deck's top.</summary>
-    internal static AbilityCardSelection MovedCard(AbilityValue value, AbilityLocation location) =>
-        AbilityDeckTopLowering.TryLower(value, location) ?? SelectCards(value, location);
+    internal static AbilityCardSelection MovedCard(AbilityValue value, AbilityLocation location)
+    {
+        var cards = (AbilityCardSelection?)AbilityDeckTopLowering.TryLower(value, location)
+            ?? AbilityCardFilterLowering.TryLowerTaken(value, location);
+        RefuseSingleSearch(cards, location);
+        return cards ?? SelectCards(value, location);
+    }
 
-    /// <summary>The cards a <c>moveCard</c> moves: each card selected, which may be random hand cards.</summary>
+    // rr:search.1: "If a player finds multiple cards that satisfy the criteria of a search, the
+    // player chooses among those options." Asking during a take is not implemented, and how many
+    // cards a deck holds that match is unknown until it is searched, so a take of one card does
+    // not search a deck. In an open area the check knows, and refuses when several match.
+    private static void RefuseSingleSearch(AbilityCardSelection? cards, AbilityLocation location)
+    {
+        if (cards is AbilityCardSelection.Filtered { Filter.ReadsHiddenArea: true })
+            throw location.Child("select").Error("a take of one card does not search a deck; the player would choose among what it finds (rr:search.1)");
+    }
+
+    /// <summary>The cards a <c>moveCard</c> moves: each card selected, which may be random hand cards or cards outside play.</summary>
     internal static AbilityCardSelection MovedCards(AbilityValue value, AbilityLocation location) =>
-        AbilityRandomCardsLowering.TryLower(value, location) ?? SelectCards(value, location);
+        (AbilityCardSelection?)AbilityRandomCardsLowering.TryLower(value, location)
+            ?? AbilityCardFilterLowering.TryLowerTaken(value, location) ?? SelectCards(value, location);
 
     /// <summary>Refuses a move of taken cards to a place their source forbids.</summary>
     internal static void RefuseMove(
+        AbilityCardSelection cards, AbilityMoveDestination to, AbilityDeckPosition? position, AbilityLocation location)
+    {
+        if (cards is AbilityCardSelection.Filtered { Filter: var filter }) RefuseMove(filter, to, position, location);
+        else RefuseDeckMove(cards, to, position, location);
+    }
+
+    private static void RefuseDeckMove(
         AbilityCardSelection cards, AbilityMoveDestination to, AbilityDeckPosition? position, AbilityLocation location)
     {
         // rr:ownership-and-control: "The scenario is considered to be the owner of the encounter
@@ -80,7 +110,35 @@ internal static class AbilityTakenCardsLowering
             throw location.Error("a random hand card does not move into a hand");
     }
 
+    // The same rules for a selection outside play. rr:ownership-and-control: the scenario owns every
+    // encounter card, so one does not move into a player's hand, deck or discard pile. rr:move.1: a
+    // card cannot move to its same placement, so a selection does not move into an area it reads;
+    // into its own deck it may go to the bottom or be shuffled in, which a found card may not already be,
+    // and onto the top is our refusal, since the found card may be the top one.
+    private static void RefuseMove(
+        AbilityCardFilter filter, AbilityMoveDestination to, AbilityDeckPosition? position, AbilityLocation location)
+    {
+        if (!filter.Areas.All(IsPlayerArea) && to is AbilityMoveDestination.YourHand or AbilityMoveDestination.OwnerHand
+                or AbilityMoveDestination.YourDeck or AbilityMoveDestination.OwnerDeck or AbilityMoveDestination.OwnerDiscardPile)
+            throw location.Error("an encounter card does not move into a player's hand, deck or discard pile");
+        bool stays = to switch
+        {
+            AbilityMoveDestination.YourHand or AbilityMoveDestination.OwnerHand => filter.Areas.Contains(AbilitySearchArea.YourHand),
+            AbilityMoveDestination.OwnerDiscardPile => filter.Areas.Contains(AbilitySearchArea.YourDiscardPile),
+            AbilityMoveDestination.YourDeck or AbilityMoveDestination.OwnerDeck =>
+                filter.Areas.Contains(AbilitySearchArea.YourDeck) && position == AbilityDeckPosition.Top,
+            AbilityMoveDestination.EncounterDeck => filter.Areas.Contains(AbilitySearchArea.EncounterDeck)
+                && position == AbilityDeckPosition.Top,
+            _ => false,
+        };
+        if (stays) throw location.Error("a selected card cannot move to the area it is selected from (rr:move.1)");
+    }
+
+    private static bool IsPlayerArea(AbilitySearchArea area) =>
+        area is AbilitySearchArea.YourHand or AbilitySearchArea.YourDeck or AbilitySearchArea.YourDiscardPile;
+
     private static AbilityCardSelection? Taken(AbilityValue value, AbilityLocation location) =>
         (AbilityCardSelection?)AbilityDeckTopLowering.TryLower(value, location)
-            ?? AbilityRandomCardsLowering.TryLower(value, location);
+            ?? (AbilityCardSelection?)AbilityRandomCardsLowering.TryLower(value, location)
+            ?? AbilityCardFilterLowering.TryLowerTaken(value, location);
 }

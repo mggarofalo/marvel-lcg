@@ -15,7 +15,8 @@ namespace Marvel.Content.Tests.Soundness;
 /// <list type="bullet">
 /// <item><c>load</c>, <c>offer</c>, <c>execution</c>: nothing throws except the loader's
 /// refusal and <c>RulesNotImplementedException</c>.</item>
-/// <item><c>admission</c>: an offered Action changes the state when it resolves, and does not
+/// <item><c>admission</c>: an offered Action changes the state, or what its player knows by a
+/// search, when it resolves, and does not
 /// raise once offered. rr:initiating-abilities.step.2: "If the card or ability does not have at
 /// least one valid target, it cannot be played or initiated." The engine raises before it
 /// offers, not after the player has committed.</item>
@@ -116,8 +117,11 @@ internal static class SoundnessProbe
         string digest = world.Digest().Canonical(), unregistered = Unregistered(world);
         var cards = PerCard(world);
         long drawn = world.Random.Generator.WordsConsumed;
+        _ = Searched(world);
         if (!Execute(first, runner, offer, failures)) return -1;
-        if (digest == world.Digest().Canonical() && unregistered == Unregistered(world))
+        // rr:search: a search lets the resolving player "look at each of the cards in the searched
+        // area", so one that finds nothing has still changed what that player knows.
+        if (digest == world.Digest().Canonical() && unregistered == Unregistered(world) && !Searched(world))
             failures.Add(new("admission", "offered, and resolving it changed nothing"));
         var unseen = PerCard(world).Where(after => cards.TryGetValue(after.Key, out var before)
             && before.Unregistered != after.Value.Unregistered && before.Recorded == after.Value.Recorded).ToList();
@@ -244,6 +248,10 @@ internal static class SoundnessProbe
                     record.Fields.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => pair.Key + "=" + pair.Value))
                 : "unrecorded"));
     }
+
+    // Whether a search has been recorded since this was last asked: a resolve takes the signals the world holds.
+    private static bool Searched(World world) =>
+        new Resolution(world, null, []).Information.Any(signal => signal.Kind == InformationKind.Search);
 
     private static string Describe(Exception error) => error.GetType().Name + ": " + error.Message;
 }

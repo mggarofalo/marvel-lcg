@@ -6,16 +6,22 @@ using static Marvel.Cards.Run.AbilityInitiationPrimitives;
 
 namespace Marvel.Cards.Run;
 
-/// <summary>How many cards a deck top or a random selection can yield, from public facts only.</summary>
+/// <summary>How many cards a deck top, a random selection or a selection outside play can yield, from public facts only.</summary>
 /// <remarks>
-/// The check reads only public facts: how many cards a hand or a deck holds, and
-/// which villain a selection names. It never reads the hidden card and never draws.
+/// The check reads only public facts: how many cards a hand or a deck holds, which
+/// villain a selection names, and the cards of an open area. It never reads a hidden
+/// card and never draws.
 /// </remarks>
 internal static class AbilityTakenCardsAdmission
 {
-    /// <summary>Whether the selection's cards stay unknown until the action takes them.</summary>
-    internal static bool Hidden(AbilityCardSelection cards) =>
-        cards is AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom;
+    /// <summary>Whether the selection's cards are read only by the action that takes them.</summary>
+    /// <remarks>
+    /// A deck top and a random hand card are unknown until taken; a selection outside play may
+    /// read a deck, and is read once, by the take, whichever areas it names (rr:search).
+    /// </remarks>
+    internal static bool ReadOnTake(AbilityCardSelection cards) =>
+        cards is AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom
+            or AbilityCardSelection.Filtered { Filter.OutOfPlay: true };
 
     /// <summary>Whether the take's source is a deck that a card selection names: a villain's own deck.</summary>
     internal static bool NamesCard(AbilityCardSelection cards) =>
@@ -25,16 +31,19 @@ internal static class AbilityTakenCardsAdmission
     internal static bool HasCards(AbilityEffect effect, AbilityAdmissionScope cast) =>
         Available(AbilityTakenCards.Taken(effect) ?? throw new InvalidOperationException("Not a take"), cast) > 0;
 
-    /// <summary>How many cards a hidden selection asks for: a deck top is one card.</summary>
+    /// <summary>How many cards a hidden selection asks for: a deck top is one card, and so is the card a reveal finds.</summary>
     internal static AbilityNumber Count(AbilityCardSelection cards) => cards switch
     {
         AbilityCardSelection.AtRandom random => random.Count,
-        AbilityCardSelection.TopOf => new AbilityNumber.Constant(1),
+        AbilityCardSelection.TopOf or AbilityCardSelection.Filtered => new AbilityNumber.Constant(1),
         _ => throw new InvalidOperationException("Not a deck top or random cards"),
     };
 
     /// <summary>How many cards a hidden selection can yield now.</summary>
-    internal static long Available(AbilityCardSelection cards, AbilityAdmissionScope cast) => cards switch
+    /// <param name="cards">The selection taken.</param>
+    /// <param name="cast">The board the check reads.</param>
+    /// <param name="each">Whether the action takes every card selected, rather than one.</param>
+    internal static long Available(AbilityCardSelection cards, AbilityAdmissionScope cast, bool each = false) => cards switch
     {
         AbilityCardSelection.TopOf { Deck: AbilityDeck.Yours } =>
             Math.Min(1, cast.World.Seats[Seat(AbilityPlayer.You, cast)].Deck.Cards.Count),
@@ -48,6 +57,7 @@ internal static class AbilityTakenCardsAdmission
                 cast.World.Areas.Where(area => area.Type == type).Sum(area => area.Cards.Count))),
         AbilityCardSelection.AtRandom random => Amount(random.Count, cast) is var count and > 0
             ? Seats(random.Players, cast).Sum(seat => Math.Min(count, cast.World.Seats[seat].Hand.Cards.Count)) : 0,
+        AbilityCardSelection.Filtered selected => AbilityCardFilters.MayTake(selected.Filter, cast.Context.Query, each),
         _ => throw new InvalidOperationException("Not a deck top or random cards"),
     };
 
@@ -64,6 +74,7 @@ internal static class AbilityTakenCardsAdmission
             [DeckType.ExperimentalWeaponsDeck],
         AbilityCardSelection.TopOf { Deck: AbilityDeck.Auxiliary } => [DeckType.SideSchemeDeck, DeckType.SideSchemeDiscardPile],
         AbilityCardSelection.TopOf => [DeckType.EncounterDeck, DeckType.EncounterDiscardPile],
+        AbilityCardSelection.Filtered selected => AbilityCardFilters.TakenAreas(selected.Filter),
         _ => [DeckType.HandsArea],
     };
 
@@ -73,9 +84,15 @@ internal static class AbilityTakenCardsAdmission
     /// one to take. Ruling 304a4798e0b453b4: an encounter choice must be an option the
     /// player can fully resolve (<c>rr:choose-option.1</c>). A reveal from a deck no card
     /// names, the encounter deck or an auxiliary deck, has no target, which is our choice.
+    /// A reveal of a card outside play has none either, and resolves only while an open area holds
+    /// it: the loader lets it read no deck.
     /// </remarks>
-    internal static TargetLegality Legality(AbilityEffect effect, AbilityAdmissionScope cast) =>
-        effect is AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Reveal } && !AbilityTakenCards.RevealsNamedDeck(effect)
-            ? TargetLegality.None
-            : HasCards(effect, cast) ? TargetLegality.Valid : TargetLegality.Invalid;
+    internal static TargetLegality Legality(AbilityEffect effect, AbilityAdmissionScope cast) => effect switch
+    {
+        AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Reveal, Selection: AbilityCardSelection.Filtered } =>
+            HasCards(effect, cast) ? TargetLegality.None : TargetLegality.Invalid,
+        AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Reveal } when !AbilityTakenCards.RevealsNamedDeck(effect) =>
+            TargetLegality.None,
+        _ => HasCards(effect, cast) ? TargetLegality.Valid : TargetLegality.Invalid,
+    };
 }

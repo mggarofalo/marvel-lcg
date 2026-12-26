@@ -1271,11 +1271,10 @@
      "class": "c",
      "legacy": [
       "L10",
-      "L2",
-      "L3"
+      "L2"
      ],
      "missing": [],
-     "note": "",
+     "note": "Its out-of-play areas are kernel area words, so it needs no L3 word.",
      "lowers": true,
      "row": {
       "cards": [
@@ -1424,11 +1423,10 @@
      "class": "c",
      "legacy": [
       "L2",
-      "L3",
       "L4"
      ],
      "missing": [],
-     "note": "'Lost' Child is 47027",
+     "note": "'Lost' Child is 47027 Its out-of-play areas are kernel area words, so it needs no L3 word.",
      "lowers": true,
      "row": {
       "cards": [
@@ -1636,13 +1634,12 @@
      "type": "Treachery",
      "class": "d",
      "legacy": [
-      "L10",
-      "L3"
+      "L10"
      ],
      "missing": [
       "M3"
      ],
-     "note": "",
+     "note": "Its out-of-play areas are kernel area words, so it needs no L3 word.",
      "lowers": true,
      "row": {
       "cards": [
@@ -2266,11 +2263,10 @@
      "legacy": [
       "L10",
       "L2",
-      "L3",
       "L7"
      ],
      "missing": [],
-     "note": "",
+     "note": "Its out-of-play areas are kernel area words, so it needs no L3 word.",
      "lowers": true,
      "row": {
       "cards": [
@@ -2918,11 +2914,10 @@
      "class": "c",
      "legacy": [
       "L10",
-      "L2",
-      "L3"
+      "L2"
      ],
      "missing": [],
-     "note": "Play-only-if is a card fact (PrintedPlayRestrictions); discardUntil yourDeck kind event then yourHand."
+     "note": "Play-only-if is a card fact (PrintedPlayRestrictions); discardUntil yourDeck kind event then yourHand. Its out-of-play areas are kernel area words, so it needs no L3 word."
     },
     {
      "code": "27046",
@@ -3032,11 +3027,10 @@
      "legacy": [
       "L1",
       "L10",
-      "L2",
-      "L3"
+      "L2"
      ],
      "missing": [],
-     "note": "discard topOf yourDeck, measure of discarded printedResources (discarded is legacy), chooseCard enemies, dealAttackDamage."
+     "note": "discard topOf yourDeck, measure of discarded printedResources (discarded is legacy), chooseCard enemies, dealAttackDamage. Its out-of-play areas are kernel area words, so it needs no L3 word."
     },
     {
      "code": "47007c",
@@ -3276,11 +3270,10 @@
      "class": "c",
      "legacy": [
       "L10",
-      "L3",
       "L4"
      ],
      "missing": [],
-     "note": "if hasTrait you HUNTED then enemyAttacks/enemySchemes by inForm against you, otherwise discardTop yourDeck 2."
+     "note": "if hasTrait you HUNTED then enemyAttacks/enemySchemes by inForm against you, otherwise discardTop yourDeck 2. Its out-of-play areas are kernel area words, so it needs no L3 word."
     },
     {
      "code": "21080",
@@ -3630,11 +3623,10 @@
      "type": "Villain",
      "class": "c",
      "legacy": [
-      "L3",
       "L7"
      ],
      "missing": [],
-     "note": "Toughness/Steady facts; kernel search with encounterDeck/encounterDiscardPile; moveCard topOf encounterDeck to attachedTo you for the facedown boost card; unsure that attachment matches 'place on your identity'."
+     "note": "Toughness/Steady facts; kernel search with encounterDeck/encounterDiscardPile; moveCard topOf encounterDeck to attachedTo you for the facedown boost card; unsure that attachment matches 'place on your identity'. Its out-of-play areas are kernel area words, so it needs no L3 word."
     },
     {
      "code": "32124b",
