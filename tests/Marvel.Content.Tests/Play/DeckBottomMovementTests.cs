@@ -20,7 +20,7 @@ public sealed class DeckBottomMovementTests
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
           "cost": { "exhaust": "this" },
           "effect": { "chooseCard": { "from": { "cardsIn": { "area": "yourDiscardPile" } }, "effect": {
-            "then": { "effect": { "placeOnBottomOfDeck": "chosen" },
+            "then": { "effect": { "moveCard": {"card": "chosen", "to": "yourDeck", "position": "bottom"} },
                       "then": { "draw": { "player": "you", "count": 1 } } }
           } } }
         }] }] }
@@ -109,6 +109,27 @@ public sealed class DeckBottomMovementTests
         var (game, _) = Playing(board => source = InPlay(board, "05006"), abilities: Aamir());
         Assert.DoesNotContain(game.Pending!.Affordances, a => a.AnchorId == source!.ObjectId);
         Assert.True(source!.Ready);
+    }
+
+    [Rule("rr:deck.1")]
+    [Theory]
+    [InlineData("ownerDeck", "top")]
+    [InlineData("encounterDeck", "bottom")]
+    public void AnOrderedPlacementOutsideYourDeckRaisesRatherThanGuessing(string to, string position)
+    {
+        // Only your own deck has an ordered placement; any other deck's top or bottom is not implemented.
+        var runner = new AbilityRunner(AbilityCatalog.Parse($$"""
+            { "cards": [{ "card": "05006", "abilities": [{
+              "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
+              "cost": { "exhaust": "this" },
+              "effect": { "moveCard": { "card": "this", "to": "{{to}}", "position": "{{position}}" } }
+            }] }] }
+            """));
+        Card? source = null;
+        var (game, _) = Playing(board => source = InPlay(board, "05006"), abilities: runner);
+        var error = Assert.Throws<RulesNotImplementedException>(() =>
+            game.Resolve(Decision.Take(Assert.Single(game.Pending!.Affordances, a => a.AnchorId == source!.ObjectId).Id)));
+        Assert.Contains(position, error.Message, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

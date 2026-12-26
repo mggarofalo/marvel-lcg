@@ -83,7 +83,7 @@ public sealed class WorthySearchContextReviewTests
     private static Affordance DescribeSynthetic(string selector)
     {
         string effect = "{\"if\":{\"test\":{\"exists\":" + selector + "},\"then\":{\"chooseCard\":{\"from\":" + selector
-            + ",\"effect\":{\"seq\":[{\"addToHand\":\"chosen\"},{\"shuffle\":\"yourDeck\"}]}}},\"else\":{\"shuffle\":\"yourDeck\"}}}";
+            + ",\"effect\":{\"seq\":[{\"moveCard\":{\"card\":\"chosen\",\"to\":\"yourHand\"}},{\"shuffle\":\"yourDeck\"}]}}},\"else\":{\"shuffle\":\"yourDeck\"}}}";
         var runner = Runner("06001b", "Action", effect);
         var world = ThorActualFixture.Board("06001b");
         var action = Assert.Single(runner.Actions(world, 0), option => option.Card == world.Seats[0].IdentityCard.ObjectId);

@@ -119,7 +119,7 @@ public sealed class ActionAbilityTypedChoiceOperandsSimultaneousChoiceAdvertises
             "minBy" or "maxBy" => $$$"""{"{{{wrapper}}}":{"of":{{{selection}}},"by":"cost"}}""",
             _ => $$$"""{"{{{wrapper}}}":{{{selection}}}}""",
         };
-        var(runner, fields) = MutableEffectRunner("chooseCard", $$$"""{"from":{{{selection}}},"effect":{"addToHand":"chosen"}}""", false);
+        var(runner, fields) = MutableEffectRunner("chooseCard", $$$$"""{"from":{{{{selection}}}},"effect":{"moveCard":{"card":"chosen","to":"yourHand"}}}""", false);
         var(world, source) = FixedCountBoard(runner);
         var pile = area switch
         {

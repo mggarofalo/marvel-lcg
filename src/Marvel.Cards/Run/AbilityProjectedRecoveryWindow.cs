@@ -103,10 +103,10 @@ internal static class AbilityProjectedRecoveryWindow
 
     internal static bool PreservesReads(AbilityEffect node, AbilityPowerState state, AbilityAdmissionScope cast)
     {
-        if (node is not AbilityEffect.CardAction
-            { Instruction: AbilityCardInstruction.ReturnToHand, Selection: AbilityCardSelection.Titled } returned)
+        if (node is not AbilityEffect.MoveCard
+            { To: AbilityMoveDestination.OwnerHand, Cards: AbilityCardSelection.Titled } returned)
             return false;
-        var cards = Every(returned.Selection, cast).ToArray();
+        var cards = Every(returned.Cards, cast).ToArray();
         if (cards.Length != 1 || cards[0].Owner != cast.Player
             || EffectiveCards.Kind(cards[0], cast.World.Facts) != CardKind.Upgrade
             || !DeckTypes.IsInPlay(cards[0].Area.Type)

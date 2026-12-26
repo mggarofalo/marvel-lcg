@@ -11,10 +11,8 @@ internal static class AbilitySelectionAreaDependencies
     private static readonly ImmutableArray<AbilityCardInstruction> SingularCardInstructions =
     [
         AbilityCardInstruction.AttachTo, AbilityCardInstruction.Exhaust,
-        AbilityCardInstruction.RemoveFromGame, AbilityCardInstruction.Reveal,
-        AbilityCardInstruction.RevealFromVillainDeck,
-        AbilityCardInstruction.ReturnToHand, AbilityCardInstruction.AddToHand,
-        AbilityCardInstruction.ReturnOwnedToHand, AbilityCardInstruction.Discard,
+        AbilityCardInstruction.Reveal,
+        AbilityCardInstruction.RevealFromVillainDeck, AbilityCardInstruction.Discard,
         AbilityCardInstruction.SoakDamage,
     ];
 
@@ -24,9 +22,9 @@ internal static class AbilitySelectionAreaDependencies
     {
         switch (effect)
         {
-            case AbilityEffect.CardAction action:
-                if (SingularCardInstructions.Contains(action.Instruction))
-                    CollectCardsInDependencies(action.Selection, context, areas);
+            case AbilityEffect.CardAction or AbilityEffect.MoveCard:
+                if (SelectedCards(effect) is { } selection)
+                    CollectCardsInDependencies(selection, context, areas);
                 break;
             case AbilityEffect.Heal heal:
                 CollectCardsInDependencies(heal.Card, context, areas);
@@ -59,6 +57,14 @@ internal static class AbilitySelectionAreaDependencies
                 throw new InvalidOperationException("Unknown selection area dependency");
         }
     }
+
+    // Every move reads the cards it selects; a card action reads them only when singular.
+    private static AbilityCardSelection? SelectedCards(AbilityEffect effect) => effect switch
+    {
+        AbilityEffect.MoveCard move => move.Cards,
+        AbilityEffect.CardAction action when SingularCardInstructions.Contains(action.Instruction) => action.Selection,
+        _ => null,
+    };
 
     private static void CollectPreventionDependencies(
         AbilityEffect.PreventDamageWhile prevention, AbilityAdmissionContext context,

@@ -79,7 +79,7 @@ public sealed class DoctorStrangeSupportPrerequisiteTests
     }
 
     [Theory]
-    [InlineData("09013", "{\"shuffleInto\":{\"cards\":\"this\",\"deck\":\"unknownOwnerDeck\"}}", "unknownOwnerDeck")]
+    [InlineData("09013", "{\"moveCard\":{\"cards\":\"this\",\"to\":\"unknownOwnerDeck\",\"position\":\"shuffled\"}}", "unknownOwnerDeck")]
     [InlineData("09039", "{\"reduceUpgradeCostOn\":{\"card\":\"this\",\"amount\":1}}", "reduceUpgradeCostOn")]
     public void UnknownDestinationAndUpgradeOperationSpellingsAreRejected(string face, string effect, string word)
     {

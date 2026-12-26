@@ -38,6 +38,7 @@ internal static class AbilityEffectDescription
             AbilityBoundedDamageDescription.Instruction(damage.Amount, maximum),
         AbilityEffect.ChooseCard choice => ChoiceSummary(choice),
         AbilityEffect.Draw draw => DrawSummary(draw),
+        AbilityEffect.MoveCard move => AbilityMoveDescription.Summary(move),
         AbilityEffect.ForEach repeated when Summary(repeated.Effect) is { } each
             && AbilityAmountDescription.Each(repeated.Count) is { } unit => $"{each} for each {unit}",
         AbilityEffect.GiveStatus status => StatusAction(status.Status),
@@ -94,6 +95,7 @@ internal static class AbilityEffectDescription
 
     internal static string? Choice(AbilityEffect effect, string title) =>
         AbilitySearchDescription.Commitment(effect, title)
+        ?? (Moved(effect) is { } move ? AbilityMoveDescription.Instruction(move, title) : null)
         ?? (Action(effect) is { } action ? $"{Imperative(action)} {title}" : null);
 
     private static string? Action(AbilityEffect effect) => effect switch
@@ -102,6 +104,8 @@ internal static class AbilityEffectDescription
         AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Exhaust } => "exhaust",
         AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Ready } => "ready",
         AbilityEffect.CardAction { Instruction: AbilityCardInstruction.MoveActiveCounter } => "move the active counter to",
+        AbilityEffect.MoveCard { Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen } } move =>
+            AbilityMoveDescription.Purpose(move),
         AbilityEffect.Fixed { Instruction: AbilityFixedInstruction.CancelWhenRevealed } =>
             "cancel the revealed treachery's When Revealed effects",
         AbilityEffect.GiveStatus status => StatusAction(status.Status),
@@ -120,6 +124,14 @@ internal static class AbilityEffectDescription
         AbilityEffect.Power power => Action(power.Effect),
         AbilityEffect.Sequence sequence when sequence.Effects.Length == 1 =>
             Action(sequence.Effects[0]),
+        _ => null,
+    };
+
+    // Only a move of the chosen card itself is named by that card.
+    private static AbilityEffect.MoveCard? Moved(AbilityEffect effect) => effect switch
+    {
+        AbilityEffect.MoveCard { Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen } } move => move,
+        AbilityEffect.Sequence { Effects.Length: 1 } sequence => Moved(sequence.Effects[0]),
         _ => null,
     };
 

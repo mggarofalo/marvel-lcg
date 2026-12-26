@@ -30,7 +30,7 @@ admit the Ant-Man product.
 
 Player-deck `discardUntil` uses either `set` for an identity-set match or `kind`
 with an optional `trait`; when both kind and trait are supplied, both must match.
-`from: "yourDeck"` and `then: "addToHand"` retrieve the exact discarded physical
+`from: "yourDeck"` and `then: "yourHand"` retrieve the exact discarded physical
 card for the resolving player (or explicitly named `player`), including when the
 match was shuffled by the immediate empty-deck reset. The instruction stops at
 the original deck boundary. These vocabulary spellings are engine choices.
@@ -582,14 +582,14 @@ query, selector, and value names. This compact index is intentionally exhaustive
 language without documentation.
 
 ```text
-addToHand afterActivation allies alliesAndSupportsYouControl alliesYouControl
+afterActivation allies alliesAndSupportsYouControl alliesYouControl
 alsoAttackEachOtherHero among
 atLeast attachedThis attachedToThis attackDamageDealt attackDamaged attackableEnemies attackableMinions
 automaticTarget canAutomaticThwart canLegalPractice
 canMakeTheCall cancelOccurrence cancelWhenRevealed cardsIn changeForm characters countDiscardedInstead decreaseBoostCount
 charactersYouControl choose chooseCard chooseDiscardToShuffle chooseTopForHand
 countersOn damageOn damagedHero dealAttackDamage dealDamage dealEncounterCards
-deck defeatedByYou delayUntil discardAtRandom discardClassFromHand discardEach discardFromHand
+bottom deck defeatedByYou delayUntil discardAtRandom discardClassFromHand discardEach discardFromHand
 discardHandOfKind discardHandWithResource discardResourceFromHand discardTop discardUntil discardable
 doubleResourceFor drawToPrintedHandSize dynamic
 eachPlayer else encounterDeck encounterDiscardPile enemies incomingDamage
@@ -599,15 +599,15 @@ chooseHealRecipients grantCharactersControlledBy grantEach grantUntil hasStatus 
 heroes heroesAndAllies heroAndAllyTargets identities
 identitiesWithinPerPlayerLimit inForm increaseBoostCount indirectDamage initiated isEnemyAttacker isFirstPlayer isKind isTitle
 isYourIdentity keyword kind legalPractice mainScheme makeTheCall markThisRound markedThisRound maxBy measure minions
-minionsEngagedWithYou minionsInThisGameArea modified moveAttackDamage mul namedInPlay obligationsInThisGameArea onto options overkill
+minionsEngagedWithYou minionsInThisGameArea modified moveAttackDamage moveCard mul namedInPlay obligationsInThisGameArea onto options overkill
 inspectEncounterTop paidWithResource payOrEffect payOrExhaust peekTop perPlayer placeAccelerationToken
 placeAtRandom placeCounters placeThreat playFromHand playIgnoringResourceCost power powerAmount powerTargets cardsDiscarded
 preventDamage preventDamageFrom preventDamageWhile preventDamageWithCounters preventPlayerAttackDamage preventThreat
 preventThreatRemoval putIntoPlay
 recoverDiscardedByResource reduceNextCardCost remainingHealth removeCounters stunUndamagedDefendersAttacker
-removeFromGame removeThreat replaceReady replaceStatus replaceThreatWithDamage requireAllyDefender revealed
-resolveSpecials returnOwnedToHand returnToHand revealTop scheme schemes search
-seqEachTargeted shuffle shuffleInto sideSchemes soakDamage sourceKind sourceTrait spend star
+removeThreat removedFromGame replaceReady replaceStatus replaceThreatWithDamage requireAllyDefender revealed
+ownerDiscardPile ownerHand position resolveSpecials revealTop scheme schemes search
+seqEachTargeted shuffle shuffled sideSchemes soakDamage sourceKind sourceTrait spend star
 spendEnergyX spendX startingCounters startingHealth statusCards storeDeckTopBeneath takeDamage then threatCause thwartDifferentSchemes thwartSchemes
 thwartableSchemes titleInPlay titled tokensOn
 uncountedDiscarded undefendedAttack until upgradesAndSupportsYouControl
@@ -879,8 +879,8 @@ Minion, DRONE trait and facing as required by each card's printed text.
 (`"true"` or `"false"`, default false). It selects the physical cards defeated
 with that assignment in the current occurrence, using captured incarnation and
 facing facts. It requires that each selected copy has left play and has not
-reentered. `returnOwnedToDiscard` places every selected physical card on top of
-its owner's discard. Ultron Drones authors its Forced Response through these
+reentered. `moveCard` with `to: "ownerDiscardPile"` places every selected
+physical card on top of its owner's discard. Ultron Drones authors its Forced Response through these
 operations; profile loss on departure does not erase the current defeat's facts.
 An unrelated defeat or a new incarnation cannot reuse that provenance.
 
@@ -1278,7 +1278,7 @@ is a Gauntlet-specific clarification. The restriction never supplies the
 card context of an enclosing action to an unrelated nested ability payment.
 
 Discard receipts are read with a measure (below): `"total": "printedResources"` and `"count": "printedResources"` read printed resource icons, including wild as its own type, without payment multipliers. `"total": "boostIcons"` counts numeric boost icons and excludes boost stars. Empty receipts yield zero. `"total": "cost"` sums the printed resource costs of the physical cards discarded in this resolution, with undefined X equal to zero. `"count": "type"` counts distinct printed card types in that same receipt. Random hand discards retain the same physical receipt as top-deck discards.
-Arrow costs support `spend: {"generic": N}` for a positive number of resources without a required type (the book's `spendAny` macro writes it), and `returnToHand: "this"` for returning the source from play to its owner. Event payment combines generic arrow costs with its printed price without charging twice. Returning a source discards attachments and ends its continuous effects before the post-arrow effect.
+Arrow costs support `spend: {"generic": N}` for a positive number of resources without a required type (the book's `spendAny` macro writes it), and `moveCard: {"card": "this", "to": "ownerHand"}` for returning the source from play to its owner; a `moveCard` cost may name no other card or destination. Event payment combines generic arrow costs with its printed price without charging twice. Returning a source discards attachments and ends its continuous effects before the post-arrow effect.
 ### Environment trait copying
 
 `{"gainEnvironmentTraits":"this"}` is an unconditional, cost-free Constant
@@ -1762,15 +1762,41 @@ remain explicit authored trigger requirements. This mechanism alone does not adm
 Embiggen!, Shrink, or Ms. Marvel's pack; printed removal caps and characteristic
 nested/cancellation/prevention proofs remain separate delivery work.
 
-### Ordered deck-bottom placement
+### Moving cards
 
-`{"placeOnBottomOfDeck":"chosen"}` moves one selected card to the resolving
-player's deck at its bottom, preserving the other cards' order without shuffling.
-The selection uses the same typed selectors as other card instructions. A
-`chooseCard` over `cardsIn: { area: "yourDiscardPile" }` supplies an exact discard
-selection. The committed movement supplies completion evidence for `then`; an
-absent or blocked card does not complete the instruction. Normal draw and deck
-reset rules apply to a following draw.
+`{"moveCard": {"card": <selector>, "to": <destination>, "position": <position>}}`
+moves the selected card to one area (`rr:move`); with `cards` in place of `card`
+it moves each selected card. `card` is printed "it": the one card a selection
+names, read the way other single-card instructions read it, so an ambiguous
+selection after an earlier effect is refused before any cost is paid. It is the one word for a move
+between areas; discarding and putting into play keep words of their own, because
+the rules attach leave-play and enter-play consequences to them. The destinations
+are:
+
+| `to` | Area |
+|---|---|
+| `removedFromGame` | out of play for the rest of the game (`rr:removed-from-the-game`) |
+| `yourHand` | the resolving player's hand; a Linked card changes owner |
+| `ownerHand` | each moved card's owner's hand (`rr:ownership-and-control`) |
+| `ownerDiscardPile` | each moved card's owner's discard pile, without discarding it |
+| `yourDeck`, `ownerDeck`, `encounterDeck` | a deck, which needs a `position` |
+
+A move into a deck names its `position`: `top`, `bottom` or `shuffled`
+(`rr:deck.1`); any other destination refuses one. `top` and `bottom` keep the
+other cards' order and consume no randomness; `shuffled` moves every selected
+card and then shuffles each destination deck once (`rr:shuffle`), and an
+eliminated owner's cards are removed from the game instead
+(`rr:ownership-and-control.7.2`). Today only `yourDeck` takes `top` or `bottom`;
+another deck at those positions raises `RulesNotImplementedException` when it
+is reached.
+
+A selection with no card moves nothing (`rr:move.2`). A card in an owner's area
+needs an owning player, and a side scheme that may not leave play stays. A card
+leaving play loses its attachments and ends its continuous effects; one removed
+from the game also resets its in-play state. A move's completion for `then`
+counts the cards it actually moved against the one card, or every card, it names. A hand conceals what enters it,
+except that a card returned from play to its owner's hand keeps its public face. The spellings of the destinations and positions are ours, and so are
+the event verbs of each destination.
 
 ### Distinct resource arrow costs
 
@@ -1959,7 +1985,7 @@ defeat windows. The property is retained in area, labelled-power and repeated-ef
 follow-on projections still raise before costs; in particular, a changing
 singular area query and unprojected defeat windows remain unsupported.
 One continuation after an unprojected defeat window is not a read: a labelled
-power's final `returnToHand` of your one in-play upgrade by title, such as Hammer
+power's final `moveCard` to `ownerHand` of your one in-play upgrade by title, such as Hammer
 Throw returning Mjolnir after Goblin Soldier's When Defeated damage, finds its
 card on the live board once the window resolves (`rr:when-defeated-abilities.2.1`,
 ruling `cef917d276a31694`). A defeat-triggered encounter deal is the same: Hammer
@@ -1999,7 +2025,7 @@ evidence against the eventual admitted candidate.
 
 The bounded cost `{"seq":[{"exhaust":"this"},{"chooseFromDiscard":"PREPARATION"}]}`
 requires one explicit own-discard card in the activation's target request before
-any exhaustion is paid. Its only admitted effect is `{"addToHand":"chosen"}` in
+any exhaustion is paid. Its only admitted effect is `{"moveCard":{"card":"chosen","to":"yourHand"}}` in
 an unlabelled Action. This models the cost-side choice printed on Safe House #29
 (08005); it does not admit Black Widow as a playable product.
 
@@ -2498,9 +2524,6 @@ from it. It resolves at each damage instance, including overkill (ruling
 moves up to N counters of a type from one card to another. A destination that
 is the source is not a valid target (`rr:target.3`), and a source without the
 counter leaves nothing to move.
-
-`{"placeOnTopOfDeck": <card>}` is the top-of-deck sibling of
-`placeOnBottomOfDeck`, with the same selection and completion semantics.
 
 `cardsIn` accepts `area: "playerPlayAreas"`, every player's in-play areas, for
 card selection only (Flora and Fauna's "a Rocket Raccoon upgrade").

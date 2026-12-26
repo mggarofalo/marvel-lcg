@@ -29,7 +29,7 @@ internal static class AbilityCostLowering
             "exhaust" => new AbilityCost.Exhaust(CostCard(argument, child)),
             "exhaustTitled" => new AbilityCost.ExhaustTitled(NamedCostTitle(argument, child)),
             "discard" => DiscardCost(argument, child),
-            "returnToHand" => ReturnCost(argument, child),
+            "moveCard" => AbilityMoveLowering.Cost(argument, child),
             "returnTitledToHand" => new AbilityCost.ReturnTitledToHand(NamedCostTitle(argument, child)),
             "discardTop" => DeckDiscardCost(argument, child),
             "discardUntilMinionEngaged" => MinionEntryCost(argument, child),
@@ -92,12 +92,6 @@ internal static class AbilityCostLowering
         string title = Text(value, location);
         return !string.IsNullOrWhiteSpace(title) ? title
             : throw location.Error("expected a nonempty printed title");
-    }
-
-    private static AbilityCost.ReturnSourceToHand ReturnCost(AbilityValue value, AbilityLocation location)
-    {
-        FixedWord(value, location, "this");
-        return new();
     }
 
     private static AbilityCost.DiscardTop DeckDiscardCost(AbilityValue value, AbilityLocation location)

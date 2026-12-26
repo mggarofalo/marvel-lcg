@@ -17,10 +17,10 @@ public sealed class OwnerDeckEliminationTests
         var (_, _, scope) = WreckingProjectionFixture.Create();
         var selection = new AbilityCardSelection.Bound(AbilityCardBinding.This);
         var removed = new HashSet<DeckType> { DeckType.RemovedArea };
-        foreach (var destination in Enum.GetValues<AbilityShuffleDestination>())
+        foreach (var destination in new[] { AbilityMoveDestination.YourDeck, AbilityMoveDestination.EncounterDeck, AbilityMoveDestination.OwnerDeck })
         {
-            AbilityEffect[] effects = [new AbilityEffect.ShuffleInto(selection, destination)];
-            Assert.Equal(destination == AbilityShuffleDestination.OwnerDeck,
+            AbilityEffect[] effects = [new AbilityEffect.MoveCard(selection, destination, AbilityDeckPosition.Shuffled, Each: true)];
+            Assert.Equal(destination == AbilityMoveDestination.OwnerDeck,
                 AbilityAreaProjectionQueries.EffectsMayChangeAnyArea(effects, removed, scope.Context));
         }
     }
@@ -111,7 +111,7 @@ public sealed class OwnerDeckEliminationTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"09013","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "effect":{"shuffleInto":{"cards":{"query":"allies"},"deck":"ownerDeck"}}}]}]}
+              "effect":{"moveCard":{"cards":{"query":"allies"},"to":"ownerDeck","position":"shuffled"}}}]}]}
             """));
         var world = ThorActualFixture.Board("06001a", players: 3);
         world.Abilities = runner;

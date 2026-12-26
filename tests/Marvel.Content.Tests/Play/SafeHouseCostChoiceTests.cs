@@ -16,7 +16,7 @@ public sealed class SafeHouseCostChoiceTests : ChoosingCardsTestBase
         {"cards":[{"card":"08005","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"alter-ego"},
           "cost":{"seq":[{"exhaust":"this"},{"chooseFromDiscard":"PREPARATION"}]},
-          "effect":{"addToHand":"chosen"}
+          "effect":{"moveCard":{"card":"chosen","to":"yourHand"}}
         }]}]}
         """;
 
@@ -173,10 +173,10 @@ public sealed class SafeHouseCostChoiceTests : ChoosingCardsTestBase
 
     [Theory]
     [InlineData("\"draw\":{\"player\":\"you\",\"count\":1}")]
-    [InlineData("\"addToHand\":\"this\"")]
+    [InlineData("\"moveCard\":{\"card\":\"this\",\"to\":\"yourHand\"}")]
     public void LoweringRefusesEffectsOutsideTheBoundedRecovery(string effect)
     {
-        Assert.Throws<AbilityException>(() => RunnerFor(Json.Replace("\"addToHand\":\"chosen\"", effect)));
+        Assert.Throws<AbilityException>(() => RunnerFor(Json.Replace("\"moveCard\":{\"card\":\"chosen\",\"to\":\"yourHand\"}", effect)));
     }
 
     private static AbilityRunner RunnerFor(string json) => new(AbilityCatalog.Parse(json));

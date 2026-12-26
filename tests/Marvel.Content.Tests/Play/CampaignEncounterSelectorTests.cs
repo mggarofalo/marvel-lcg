@@ -95,12 +95,12 @@ public sealed class CampaignEncounterSelectorTests
         var effect = AbilityCatalog.Parse($$$"""
             {"cards":[{"card":"04122","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
-              "effect":{"returnToHand":{{{json}}}}
+              "effect":{"moveCard":{"cards":{{{json}}},"to":"ownerHand"}}
             }]}]}
             """).Abilities[0].Effect;
-        return Assert.IsType<AbilityEffect.CardAction>(AbilityLowering.Effect(
+        return Assert.IsType<AbilityEffect.MoveCard>(AbilityLowering.Effect(
             new AbilityValue.Map(new Dictionary<string, AbilityValue>(StringComparer.Ordinal)
-            { [effect.Kind] = effect.Argument }), new AbilityLocation("04122", 0, "effect"))).Selection;
+            { [effect.Kind] = effect.Argument }), new AbilityLocation("04122", 0, "effect"))).Cards;
     }
 
     private static AbilityQueryContext Context(World world, Card source) =>

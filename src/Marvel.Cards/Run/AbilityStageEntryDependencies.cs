@@ -13,12 +13,12 @@ internal static class AbilityStageEntryDependencies
     internal static bool PreservesReads(AbilityEffect node, AbilityPowerState state,
         AbilityAdmissionScope cast)
     {
-        if (node is not AbilityEffect.CardAction
-            { Instruction: AbilityCardInstruction.ReturnToHand,
-              Selection: AbilityCardSelection.Titled } returned
+        if (node is not AbilityEffect.MoveCard
+            { To: AbilityMoveDestination.OwnerHand,
+              Cards: AbilityCardSelection.Titled } returned
             || state.EncounterStages is not null || state.CurrentVillain < 0)
             return false;
-        var cards = Every(returned.Selection, cast).ToArray();
+        var cards = Every(returned.Cards, cast).ToArray();
         if (cards.Length != 1 || !StableUpgrade(cards[0], state, cast)) return false;
 
         // Only public definitions are inspected. The search may find its named

@@ -73,7 +73,7 @@ public sealed class WreckingDamageReceiptLifetimeTests
             ]}}}
         }]},{"card":"01083","abilities":[{
           "trigger":{"event":"WhenCardDefeated","timing":"WhenDefeated","subject":"this"},
-          "effect":{"seq":[{"returnToHand":"this"},{"putIntoPlay":{"card":"this","where":"yourPlayArea"}}]}
+          "effect":{"seq":[{"moveCard":{"cards":"this","to":"ownerHand"}},{"putIntoPlay":{"card":"this","where":"yourPlayArea"}}]}
         }]}]}
         """));
         world.Abilities = runner;

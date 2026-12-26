@@ -33,12 +33,8 @@ internal static class AbilityDeckAndRevealExecution
             AbilityEffect.StoreDeckTopBeneath store => AbilityBeneathExecution.Run(store, context),
             AbilityEffect.InitializeAuxiliaryDeck or AbilityEffect.RevealAuxiliaryTop =>
                 AbilityAuxiliaryDeckExecution.Run(effect, context),
-            AbilityEffect.CardAction { Instruction: AbilityCardInstruction.PlaceOnBottomOfDeck } bottom =>
-                AbilityDeckBottomMovement.Run(bottom.Selection, context, top: false),
-            AbilityEffect.CardAction { Instruction: AbilityCardInstruction.PlaceOnTopOfDeck } top =>
-                AbilityDeckBottomMovement.Run(top.Selection, context, top: true),
+            AbilityEffect.MoveCard move => AbilityCardMoveExecution.Run(move, context),
             AbilityEffect.Shuffle shuffle => Shuffle(shuffle, context),
-            AbilityEffect.ShuffleInto shuffle => AbilityShuffleIntoExecution.Run(shuffle, context),
             AbilityEffect.Search search => Search(search, context),
             AbilityEffect.RecruitDiscarded recruit => AbilityDiscardedRecruitment.Run(recruit, context),
             AbilityEffect.PutIntoPlay placement => PutIntoPlay(placement, context),

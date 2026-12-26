@@ -35,9 +35,9 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
                 } },
                 "amount": 100
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] } } ] } ] }
             """);
         var titaniaAbility = Assert.Single(AuthoredCards.Book.Abilities, ability => ability.Card == "01162");
@@ -92,9 +92,9 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
                 } },
                 "amount": 100
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Titania"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""", includeAuthored: true);
         Card? source = null;
@@ -123,9 +123,9 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
               { "dealDamage": {
                 "cards": { "titled": "Hydra Mercenary" }, "amount": 3
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, includeAuthored: true);
         Card? attachment = null;
@@ -149,13 +149,13 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
         var runner = Runner("01163", "Action", """
             { "seq": [
               { "attachTo": { "titled": "Hydra Mercenary" } },
-              { "removeFromGame": "this" },
+              { "moveCard": {"card": "this", "to": "removedFromGame"} },
               { "dealDamage": {
                 "cards": { "titled": "Hydra Mercenary" }, "amount": 3
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""", includeAuthored: true);
         Card? attachment = null;
@@ -187,9 +187,9 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
               { "dealDamage": {
                 "cards": { "query": "villain" }, "amount": 100
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """);
         Card? attachment = null;
@@ -217,9 +217,9 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
               { "dealDamage": {
                 "cards": { "titled": "Sandman" }, "amount": 100
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;

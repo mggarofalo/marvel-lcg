@@ -28,9 +28,9 @@ public sealed class ActionAbilityProjectedStateEnteredEnemyParticipatesInProject
               { "dealDamage": {
                 "cards": { "enemiesWithTrait": "CRIMINAL" }, "amount": 100
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hired Gun"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -61,10 +61,10 @@ public sealed class ActionAbilityProjectedStateEnteredEnemyParticipatesInProject
               { "dealDamage": {
                 "cards": { "enemiesWithTrait": "CRIMINAL" }, "amount": 100
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile",
                 "title": "Private Security Specialist"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -92,9 +92,9 @@ public sealed class ActionAbilityProjectedStateEnteredEnemyParticipatesInProject
               { "dealDamage": {
                 "cards": { "enemiesWithTrait": "CRIMINAL" }, "amount": 100
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -131,9 +131,9 @@ public sealed class ActionAbilityProjectedStateEnteredEnemyParticipatesInProject
                 } },
                 "amount": 100
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -161,9 +161,9 @@ public sealed class ActionAbilityProjectedStateEnteredEnemyParticipatesInProject
               { "dealDamage": {
                 "cards": { "titled": "Hydra Mercenary" }, "amount": 3
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -196,9 +196,9 @@ public sealed class ActionAbilityProjectedStateEnteredEnemyParticipatesInProject
               { "dealDamage": {
                 "cards": { "query": "attackableEnemies" }, "amount": 100
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;

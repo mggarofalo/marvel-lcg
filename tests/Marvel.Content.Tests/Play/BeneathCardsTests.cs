@@ -18,7 +18,7 @@ public sealed class BeneathCardsTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"seq":[
                 {"storeBeneath":{"cards":{"cardsIn":{"area":"yourDeck","title":"Swinging Web Kick"}},"host":"this","randomCount":1}},
-                {"returnToHand":{"query":"beneathThis"}}
+                {"moveCard":{"cards":{"query":"beneathThis"},"to":"ownerHand"}}
             ]}
             """, cost: """{"exhaust":"this"}""");
         var (game, world) = Playing(board =>

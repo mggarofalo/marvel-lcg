@@ -61,8 +61,8 @@ public sealed class WreckingEngineReviewDefeatTests
         // ruling:28d343ac007bd784: "he is still defeated even if you return him to your hand".
         // A synthetic self-defeat Forced Interrupt probes the retained receipt, without Red Dagger admission.
         var (world, groups, source) = WreckingEncounterCardFixture.Create("07016", 0);
-        var runner = Runner(reenter ? """{"seq":[{"returnToHand":"this"},{"putIntoPlay":{"card":"this","where":"yourPlayArea"}}]}"""
-            : """{"returnToHand":"this"}""");
+        var runner = Runner(reenter ? """{"seq":[{"moveCard":{"cards":"this","to":"ownerHand"}},{"putIntoPlay":{"card":"this","where":"yourPlayArea"}}]}"""
+            : """{"moveCard":{"cards": "this", "to": "ownerHand"}}""");
         world.Abilities = runner;
         var ally = world.CreateCard("01083", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
         ally.TakeDamage(2);

@@ -25,9 +25,9 @@ public sealed class ActionAbilityProjectedStateDepartedGuardReaddsVillainToProje
               { "dealDamage": {
                 "cards": { "query": "attackableEnemies" }, "amount": 100
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -61,9 +61,9 @@ public sealed class ActionAbilityProjectedStateDepartedGuardReaddsVillainToProje
               { "dealDamage": {
                 "cards": { "query": "villain" }, "amount": 1
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""", includeAuthored: true);
         Card? source = null;
@@ -101,10 +101,10 @@ public sealed class ActionAbilityProjectedStateDepartedGuardReaddsVillainToProje
                         } },
                         "amount": 100
                       } },
-                      { "removeFromGame": { "cardsIn": {
+                      { "moveCard": {"card": { "cardsIn": {
                         "area": "encounterDiscardPile",
                         "title": "Hydra Mercenary"
-                      } } }
+                      } }, "to": "removedFromGame"} }
                     ] }
                   } ] },
                   { "card": "08028", "abilities": [ {
@@ -166,10 +166,10 @@ public sealed class ActionAbilityProjectedStateDepartedGuardReaddsVillainToProje
                         } },
                         "amount": 100
                       } },
-                      { "removeFromGame": { "cardsIn": {
+                      { "moveCard": {"card": { "cardsIn": {
                         "area": "encounterDiscardPile",
                         "title": "Hydra Mercenary"
-                      } } }
+                      } }, "to": "removedFromGame"} }
                     ] }
                   } ] },
                   { "card": "08028", "abilities": [ {
@@ -209,9 +209,9 @@ public sealed class ActionAbilityProjectedStateDepartedGuardReaddsVillainToProje
               { "dealDamage": {
                 "cards": { "query": "villain" }, "amount": 1
               } },
-              { "removeFromGame": { "cardsIn": {
+              { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
-              } } }
+              } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""", includeAuthored: true);
         Card? source = null;

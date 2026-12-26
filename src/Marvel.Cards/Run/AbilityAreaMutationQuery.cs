@@ -53,8 +53,7 @@ internal sealed class AbilityAreaMutationQuery(
     {
         string operation = effect.OperationName();
         if (DeckOperationChange(effect) is { } deckChange) return deckChange;
-        if (operation is "discard" or "removeFromGame" or "returnToHand"
-            or "placeOnBottomOfDeck" or "placeOnTopOfDeck" or "returnOwnedToHand" or "addToHand" or "returnOwnedToDiscard"
+        if (operation is "discard" or "moveCard"
             or "discardEach" or "reveal" or "putIntoPlay")
         {
             return CardMovementChange(effect);
@@ -63,10 +62,6 @@ internal sealed class AbilityAreaMutationQuery(
         if (operation == "search")
             return SearchAreaTypes(effect, context).Any(queried.Contains)
                 || queried.Contains(DeckType.RevealingArea);
-        if (operation == "shuffleInto")
-            return effect is AbilityEffect.ShuffleInto { Deck: AbilityShuffleDestination.OwnerDeck } ownerShuffle
-                ? SelectedCardMoves(ownerShuffle.Cards, DeckType.PlayerDeck, DeckType.RemovedArea)
-                : Includes(DeckType.EncounterDeck, DeckType.EncounterDiscardPile, DeckType.AsideDeck);
         if (HandPaymentOperations.Contains(operation))
             return Includes(DeckType.HandsArea, DeckType.DiscardPile);
         return null;
@@ -109,16 +104,10 @@ internal sealed class AbilityAreaMutationQuery(
     private bool CardMovementChange(AbilityEffect effect) =>
         effect.OperationName() switch
         {
-            "discard" or "returnOwnedToDiscard" or "discardEach" => SelectedCardMovesToDiscard(
+            "discard" or "discardEach" => SelectedCardMovesToDiscard(
                 EffectOf<AbilityEffect.CardAction>(effect, context).Selection),
-            "removeFromGame" => SelectedCardMoves(
-                EffectOf<AbilityEffect.CardAction>(effect, context).Selection,
-                DeckType.RemovedArea),
-            "returnToHand" or "returnOwnedToHand" or "addToHand" => SelectedCardMoves(
-                EffectOf<AbilityEffect.CardAction>(effect, context).Selection,
-                DeckType.HandsArea),
-            "placeOnBottomOfDeck" or "placeOnTopOfDeck" => SelectedCardMoves(
-                EffectOf<AbilityEffect.CardAction>(effect, context).Selection, DeckType.PlayerDeck),
+            "moveCard" when effect is AbilityEffect.MoveCard move => SelectedCardMoves(
+                move.Cards, AbilityCardMovementAdmission.Destinations(move)),
             "reveal" => SelectedCardMoves(
                 EffectOf<AbilityEffect.CardAction>(effect, context).Selection,
                 DeckType.RevealingArea),

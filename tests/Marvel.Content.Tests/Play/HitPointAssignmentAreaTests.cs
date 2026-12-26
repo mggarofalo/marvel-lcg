@@ -20,7 +20,7 @@ public sealed class HitPointAssignmentAreaTests
             {"seq":[
               {"setHitPoints":{"card":{"query":"villain"},"amount":1}},
               {"dealDamage":{"cards":{"query":"villain"},"amount":1}},
-              {"removeFromGame":{"cardsIn":{"area":"encounterDiscardPile","title":"Charge"}}}
+              {"moveCard":{"card":{"cardsIn":{"area":"encounterDiscardPile","title":"Charge"}},"to":"removedFromGame"}}
             ]}
             """, cost: """{"exhaust":"this"}""");
         Assert.Throws<RulesNotImplementedException>(() => runner.Actions(world, 0));

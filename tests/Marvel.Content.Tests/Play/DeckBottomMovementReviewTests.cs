@@ -51,7 +51,7 @@ public sealed class DeckBottomMovementReviewTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "then": {
-              "effect": { "placeOnBottomOfDeck": { "titled": "Avengers Mansion" } },
+              "effect": { "moveCard": {"card": { "titled": "Avengers Mansion" }, "to": "yourDeck", "position": "bottom"} },
               "then": { "draw": { "player": "you", "count": 1 } }
             } }
             """, cost: """{ "exhaust": "this" }""");
@@ -98,11 +98,11 @@ public sealed class DeckBottomMovementReviewTests
             board.CreateCard("01091", board.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
             board.CreateCard("01091", board.Seats[0].Deck);
         }, abilities: AuthoredCards.Runner());
-        string read = $$"""{ "removeFromGame": { "cardsIn": { "area": "{{area}}", "title": "Avengers Mansion" } } }""";
+        string read = $$"""{ "moveCard": {"card": { "cardsIn": { "area": "{{area}}", "title": "Avengers Mansion" } }, "to": "removedFromGame"} }""";
         var control = Runner(AuthoredCards.AuntMay, "Action", read, cost: """{ "exhaust": "this" }""");
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$"""
             { "seq": [
-              { "placeOnBottomOfDeck": { "cardsIn": { "area": "yourDiscardPile", "title": "Avengers Mansion" } } },
+              { "moveCard": {"card": { "cardsIn": { "area": "yourDiscardPile", "title": "Avengers Mansion" } }, "to": "yourDeck", "position": "bottom"} },
               {{read}}
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -124,7 +124,7 @@ public sealed class DeckBottomMovementReviewTests
         // rr:otherwise.1.2: "It has an effect that cannot at least partially resolve."
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "otherwise": {
-              "effect": { "placeOnBottomOfDeck": { "titled": "Avengers Mansion" } },
+              "effect": { "moveCard": {"card": { "titled": "Avengers Mansion" }, "to": "yourDeck", "position": "bottom"} },
               "otherwise": { "draw": { "player": "you", "count": 1 } }
             } }
             """);

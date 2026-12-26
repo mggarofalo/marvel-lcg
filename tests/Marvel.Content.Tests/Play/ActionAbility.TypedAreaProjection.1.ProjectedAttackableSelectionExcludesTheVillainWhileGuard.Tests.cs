@@ -19,7 +19,7 @@ public sealed class ActionAbilityTypedAreaProjectionProjectedAttackableSelection
         var(runner, _) = MutableAreaSequenceRunner("""
             [{"giveStatus":{"card":{"titled":"Hydra Mercenary"},"status":"tough"} },
              {"dealDamage":{"cards":{"query":"attackableEnemies"},"amount":100} },
-             {"removeFromGame":{"cardsIn":{"area":"encounterDiscardPile","title":"Armored Rhino Suit"}}}]
+             {"moveCard":{"card":{"cardsIn":{"area":"encounterDiscardPile","title":"Armored Rhino Suit"}},"to":"removedFromGame"}}]
             """, 0);
         var(world, source, minion, _) = AreaProjectionBoard();
         long damageBefore = minion.Damage;

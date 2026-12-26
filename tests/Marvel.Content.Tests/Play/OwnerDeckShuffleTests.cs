@@ -121,14 +121,14 @@ public sealed class OwnerDeckShuffleTests
     }
 
     [Theory]
-    [InlineData("yourDiscardPile")]
-    [InlineData("ownerHand")]
-    [InlineData("OwnerDeck")]
-    public void UnsupportedDestinationsAreRejectedDuringLowering(string destination)
+    [InlineData("yourDiscardPile", "effect/moveCard/to", "'yourDiscardPile' is not a supported move destination")]
+    [InlineData("OwnerDeck", "effect/moveCard/to", "'OwnerDeck' is not a supported move destination")]
+    [InlineData("ownerHand", "effect/moveCard/position", "only a move into a deck takes a 'position'")]
+    public void UnsupportedDestinationsAreRejectedDuringLowering(string destination, string at, string reason)
     {
         var error = Assert.Throws<AbilityException>(() => Runner(destination));
-        Assert.Contains("effect/shuffleInto/deck", error.Message, StringComparison.Ordinal);
-        Assert.Contains(destination, error.Message, StringComparison.Ordinal);
+        Assert.Contains(at, error.Message, StringComparison.Ordinal);
+        Assert.Contains(reason, error.Message, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -176,8 +176,8 @@ public sealed class OwnerDeckShuffleTests
     public void OwnerShuffleProjectionRecognizesTheSourceAreaAndPlayerDeck()
     {
         var (_, _, scope) = WreckingProjectionFixture.Create();
-        AbilityEffect[] effects = [new AbilityEffect.ShuffleInto(
-            new AbilityCardSelection.Bound(AbilityCardBinding.This), AbilityShuffleDestination.OwnerDeck)];
+        AbilityEffect[] effects = [new AbilityEffect.MoveCard(
+            new AbilityCardSelection.Bound(AbilityCardBinding.This), AbilityMoveDestination.OwnerDeck, AbilityDeckPosition.Shuffled, Each: true)];
         Assert.True(AbilityAreaProjectionQueries.EffectsMayChangeAnyArea(effects,
             new HashSet<DeckType> { DeckType.PlayerDeck }, scope.Context));
         Assert.True(AbilityAreaProjectionQueries.EffectsMayChangeAnyArea(effects,
@@ -207,7 +207,7 @@ public sealed class OwnerDeckShuffleTests
         new(AbilityCatalog.Parse("""
             {"cards":[{"card":"09013","abilities":[{
               "trigger":{"event":"EVENT","timing":"TIMING","subject":"this"},
-              "effect":{"shuffleInto":{"cards":SELECTION,"deck":"DESTINATION"}}}]}]}
+              "effect":{"moveCard":{"cards":SELECTION,"to":"DESTINATION","position":"shuffled"}}}]}]}
             """.Replace("EVENT", interrupt ? "WhenCardDefeated" : "WhenActionTriggered", StringComparison.Ordinal)
             .Replace("TIMING", interrupt ? "Interrupt" : "Action", StringComparison.Ordinal)
             .Replace("SELECTION", selection, StringComparison.Ordinal)

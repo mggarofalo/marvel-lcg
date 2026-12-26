@@ -159,7 +159,7 @@ public sealed class HealingCounterDependencyTests : CoreCardTestBase
     {
         // "Pay the cost(s)": source departure alone does not prohibit the remaining identity costs.
         const string cost = """
-            {"returnToHand":"this"},{"dealDamage":{"cards":"you","amount":2}},
+            {"moveCard":{"card": "this", "to": "ownerHand"}},{"dealDamage":{"cards":"you","amount":2}},
             {"heal":{"card":"you","amount":2}}
             """;
         var (world, runner, source) = Board(cost, null, 0);

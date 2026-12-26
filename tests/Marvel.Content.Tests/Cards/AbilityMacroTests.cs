@@ -111,10 +111,10 @@ public sealed class AbilityMacroTests
     public void AProfileReferenceInAMacroBodyIsCheckedAtItsUseSite()
     {
         const string macro = """
-            "defeatedTypo": { "body": { "returnOwnedToDiscard": { "defeatedWithProfile": { "profile": "typo" } } } }
+            "defeatedTypo": { "body": { "moveCard": {"cards": { "defeatedWithProfile": { "profile": "typo" } }, "to": "ownerDiscardPile"} } }
             """;
 
-        Assert.Contains("at 'effect': in macro 'defeatedTypo' at 'returnOwnedToDiscard/defeatedWithProfile/profile': unknown profile 'typo'",
+        Assert.Contains("at 'effect': in macro 'defeatedTypo' at 'moveCard/cards/defeatedWithProfile/profile': unknown profile 'typo'",
             Failure(macro, """{"use":{"defeatedTypo":{}}}"""), StringComparison.Ordinal);
     }
 

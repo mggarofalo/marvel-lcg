@@ -77,14 +77,14 @@ public sealed class ActionAbilityQueryIsolationRepetitionReadsPublishAtTheirLive
     }
 
     [Theory]
-    [InlineData("addToHand")]
-    [InlineData("returnToHand")]
-    public void SingleAndPluralEffectReadsPublishTheirObservations(string operation)
+    [InlineData("card", "yourHand")]
+    [InlineData("cards", "ownerHand")]
+    public void SingleAndPluralEffectReadsPublishTheirObservations(string moved, string destination)
     {
         // Both cardinalities of a direct effect selection expose the search.
         // Previewing the same selection must not publish that exposure.
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$$$$"""
-            {"{{{{{{operation}}}}}}":{"cardsIn":{"area":"yourDeck","title":"Genius"}}}
+            {"moveCard":{"{{{{{{moved}}}}}}":{"cardsIn":{"area":"yourDeck","title":"Genius"}},"to":"{{{{{{destination}}}}}}"}}
             """);
         Card? source = null;
         var(game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner);

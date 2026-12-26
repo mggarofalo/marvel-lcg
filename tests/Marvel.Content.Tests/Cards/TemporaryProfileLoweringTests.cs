@@ -13,7 +13,7 @@ public sealed class TemporaryProfileLoweringTests
 
     [Theory]
     [InlineData("""{"engageTopAsMinion":{"player":"you","count":1,"profile":"missing"}}""")]
-    [InlineData("""{"returnOwnedToDiscard":{"defeatedWithProfile":{"profile":"missing","faceDown":"true"}}}""")]
+    [InlineData("""{"moveCard":{"cards":{"defeatedWithProfile":{"profile":"missing","faceDown":"true"}},"to":"ownerDiscardPile"}}""")]
     [InlineData("""{"chooseCard":{"from":{"last":{"defeatedWithProfile":{"profile":"missing"}}},"effect":{"ready":"chosen"}}}""")]
     public void AssignmentReferencesAreResolvedBeforeAnyGameCanRun(string effect)
     {

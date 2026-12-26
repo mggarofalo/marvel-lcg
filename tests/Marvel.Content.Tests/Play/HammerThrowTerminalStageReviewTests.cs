@@ -80,8 +80,8 @@ public sealed class HammerThrowTerminalStageReviewTests
     }
 
     [Theory]
-    [InlineData("{\"seq\":[{\"returnToHand\":{\"titled\":\"Mjolnir\"}}]}")]
-    [InlineData("{\"if\":{\"test\":{\"titleInPlay\":\"Mjolnir\"},\"then\":{\"returnToHand\":{\"titled\":\"Mjolnir\"}}}}")]
+    [InlineData("{\"seq\":[{\"moveCard\":{\"cards\": {\"titled\":\"Mjolnir\"}, \"to\": \"ownerHand\"}}]}")]
+    [InlineData("{\"if\":{\"test\":{\"titleInPlay\":\"Mjolnir\"},\"then\":{\"moveCard\":{\"cards\":{\"titled\":\"Mjolnir\"},\"to\":\"ownerHand\"}}}}")]
     public void NestedReturnCannotBypassAnOuterFollowingBoardRead(string nested)
     {
         // Synthetic power: the return ends its nested branch, but not the containing power.

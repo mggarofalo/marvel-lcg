@@ -84,22 +84,24 @@ internal static class AbilityAreaMovementProjection
         this AbilityAreaProjection projection, AbilityEffect effect, List<AreaProjectionState> states,
         long repetitions, long baseMultiplier)
     {
-        if (effect.OperationName() is "removeFromGame" or "returnToHand" or "reveal")
+        // A move into a deck is opaque: a deck's order is hidden and a shuffle randomises it.
+        var traced = effect switch
         {
-            var instruction = EffectOf<AbilityEffect.CardAction>(effect, projection.context);
-            var destination = effect.OperationName() switch
-            {
-                "removeFromGame" => DeckType.RemovedArea,
-                "returnToHand" => DeckType.HandsArea,
-                _ => DeckType.RevealingArea,
-            };
+            AbilityEffect.MoveCard { Position: null } move =>
+                (move.Cards, AbilityCardMovementAdmission.Destinations(move)),
+            AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Reveal } reveal =>
+                (reveal.Selection, [DeckType.RevealingArea]),
+            _ => ((AbilityCardSelection, DeckType[])?)null,
+        };
+        if (traced is (var selection, var destinations))
+        {
             foreach (var state in states)
             {
                 foreach (var card in ProjectedEvery(
-                             instruction.Selection, state, projection.context))
+                             selection, state, projection.context))
                 {
                     projection.couldDiscard |= projection.queried.Contains(card.Area.Type)
-                        || projection.queried.Contains(destination)
+                        || destinations.Any(projection.queried.Contains)
                         || projection.HostedCardsChangeArea(state, card.ObjectId);
                     projection.MarkDiscardedTree(state, card);
                 }
@@ -163,10 +165,9 @@ internal static class AbilityAreaMovementProjection
         long repetitions, long baseMultiplier)
     {
         if (effect.OperationName() is "draw" or "drawToHandSize" or "search"
-            or "placeOnBottomOfDeck" or "placeOnTopOfDeck" or "shuffleInto" or "dealEncounterCard" or "dealEncounterCards"
+            or "moveCard" or "dealEncounterCard" or "dealEncounterCards"
             or "revealTop" or "discardTop" or "discardUntil"
             or "engageTopAsMinion" or "indirectDamage" or "discardFromHand"
-            or "returnOwnedToHand" or "addToHand" or "returnOwnedToDiscard"
             or "spend"
             or "discardHandCards" or "discardResourceIcons"
             or "spendPrinted" or "spendEnergyX")

@@ -21,8 +21,9 @@ internal static class AbilityLeafTargetAvailability
         "boostBasicUse" => BasicUseAllyReceipt.CanApply((AbilityEffect.BoostBasicUse)node, cast.Context),
         "modifyPlayedEvent" => AbilityPlayedEventModifier.CanModify(EffectOf<AbilityEffect.ModifyPlayedEvent>(node, cast), cast.Context),
         "revealFromVillainDeck" => AbilitySelectedDeckReveal.HasTarget(node, cast),
-        "reveal" or "returnToHand" =>
+        "reveal" =>
             Every(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast).Count > 0,
+        "moveCard" => AbilityCardMovementAdmission.HasEffect((AbilityEffect.MoveCard)node, cast),
         "soakDamage" or "attachTo" or "discard" =>
             Find(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast) is not null,
         "giveStatus" => StatusTargets(node, cast).Count > 0,
@@ -58,7 +59,7 @@ internal static class AbilityLeafTargetAvailability
         "delayUntil" => true,
         "generate" or "preventDamage" or "cancelWhenRevealed" or "cancelOccurrence" or "replaceReady"
             or "dealEncounterCards" or "revealTop"
-            or "recoverDiscardedByResource" or "shuffleInto" or "recruitDiscarded" or "shuffle" => true,
+            or "recoverDiscardedByResource" or "recruitDiscarded" or "shuffle" => true,
         _ => throw new RulesNotImplementedException(
             $"'{cast.Source.FaceId}' uses '{node.OperationName()}' in an option whose target "
             + "legality is not implemented"),

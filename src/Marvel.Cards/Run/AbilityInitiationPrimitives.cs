@@ -245,10 +245,9 @@ internal static class AbilityInitiationPrimitives
 
     internal static bool ContainsForEachTarget(AbilityEffect node) =>
         node is AbilityEffect.DelayedStun
-        || node.OperationName() is "removeFromGame" or "exhaust" or "ready" or "revealFromVillainDeck" or "reveal"
-            or "returnToHand" or "returnOwnedToHand" or "soakDamage"
-            or "placeOnBottomOfDeck" or "placeOnTopOfDeck" or "addToHand" or "giveStatus" or "attachTo" or "grantUntil"
-            or "discard" or "heal" or "placeCounters" or "shuffleInto" or "search"
+        || node.OperationName() is "moveCard" or "exhaust" or "ready" or "revealFromVillainDeck" or "reveal"
+            or "soakDamage" or "giveStatus" or "attachTo" or "grantUntil"
+            or "discard" or "heal" or "placeCounters" or "search"
             or "indirectDamage" or "dealDamage" or "moveDamage"
             or "dealAttackDamage" or "moveAttackDamage" or "placeThreat"
             or "removeThreat" or "replaceThreatWithDamage" or "enemyAttacks"

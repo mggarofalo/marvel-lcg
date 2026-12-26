@@ -119,8 +119,8 @@ public sealed class HammerThrowHydraSoldierDefeatTests
             DefeatWindowDeferred = recoveryWindow,
             RecoveryWindowDeferred = recoveryWindow,
         };
-        var returned = new AbilityEffect.CardAction(
-            AbilityCardInstruction.ReturnToHand, new AbilityCardSelection.Titled("Mjolnir"));
+        var returned = new AbilityEffect.MoveCard(
+            new AbilityCardSelection.Titled("Mjolnir"), AbilityMoveDestination.OwnerHand, null, Each: true);
 
         Assert.Equal(finishesLive, AbilityLiveUpgradeReturn.CanFinish(returned, cast, terminal: true, [path]));
     }

@@ -17,8 +17,7 @@ internal static class AbilityCardResolutionAdmission
                 ? AdmissionResolution.Full : AdmissionResolution.None,
             "putIntoPlay" when node is AbilityEffect.PutIntoPlay { AllyUnderYourControl: true } entry =>
                 AbilityAllyEntry.HasTarget(entry, cast) ? AdmissionResolution.Full : AdmissionResolution.None,
-            "placeOnBottomOfDeck" or "placeOnTopOfDeck" => AbilityDeckBottomMovement.Resolution(
-                ((AbilityEffect.CardAction)node).Selection, cast),
+            "moveCard" => AbilityCardMovementAdmission.Resolution((AbilityEffect.MoveCard)node, cast),
             "exhaust" => ResolutionOfCards(
                 Every(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast), card => card.Ready),
             "ready" => ResolutionOfCards(

@@ -36,10 +36,10 @@ internal static class AbilitySearchDescription
 
     private static bool IsAddAndShuffle(AbilityEffect effect) => effect is AbilityEffect.Sequence
     {
-        Effects: [AbilityEffect.CardAction
+        Effects: [AbilityEffect.MoveCard
         {
-            Instruction: AbilityCardInstruction.AddToHand,
-            Selection: AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen },
+            To: AbilityMoveDestination.YourHand,
+            Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen },
         }, AbilityEffect.Shuffle { Area: AbilitySearchArea.YourDeck }],
     };
 

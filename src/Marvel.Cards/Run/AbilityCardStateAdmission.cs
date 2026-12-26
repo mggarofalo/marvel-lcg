@@ -33,15 +33,11 @@ internal static class AbilityCardStateAdmission
             "replaceStatus" => AbilityStatusReplacement.CanReplace((AbilityEffect.ReplaceStatus)node, cast),
             "removeStatuses" => AbilityStatusRemoval.Candidates((AbilityEffect.RemoveStatuses)node, cast).Count > 0,
             "moveActiveCounter" => AbilityActiveCounterExecution.CanMove(node, cast),
-            "removeFromGame" => Find(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast) is { } card
-                && CanRemoveByEffect(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast, card),
+            "moveCard" => AbilityCardMovementAdmission.HasEffect((AbilityEffect.MoveCard)node, cast),
             "exhaust" => Find(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast)?.Ready == true,
-            "returnOwnedToDiscard" => Every(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast)
-                .Any(card => card.Owner >= 0),
             "discardEach" => Every(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast)
                 .Any(card => DeckTypes.IsInPlay(card.Area.Type)
                     && CanRemoveByEffect(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast, card)),
-            "placeOnBottomOfDeck" or "placeOnTopOfDeck" or "returnOwnedToHand" or "addToHand" => AbilityCardMovementAdmission.HasHandTarget(node, cast),
             "ready" => Every(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast).Any(card =>
                 !card.Ready && AbilityProgramQueries.CanReady(cast.World, cast.Context.Program, card)),
             "moveCounters" => AbilityCounterTargetAdmission.CanMove(EffectOf<AbilityCounterEffect.MoveCounters>(node, cast), cast),

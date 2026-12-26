@@ -117,7 +117,7 @@ public sealed class ForEachTests
         // different card on the next iteration.
         var world = Deal();
         var runner = Runner(
-            """{ "forEach": { "count": 2, "effect": { "addToHand": "this" } } }""");
+            """{ "forEach": { "count": 2, "effect": { "moveCard": {"card": "this", "to": "yourHand"} } } }""");
         var source = world.CreateCard(SourceFace, world.AreaOf(DeckType.RevealingArea));
 
         var refused = Assert.Throws<RulesNotImplementedException>(() =>

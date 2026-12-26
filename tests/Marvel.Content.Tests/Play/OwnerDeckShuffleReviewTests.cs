@@ -62,7 +62,7 @@ public sealed class OwnerDeckShuffleReviewTests
     [InlineData(true)]
     public void AnAmbiguousDeckReadAfterOwnerShuffleRaisesBeforeExhaustingTheSource(bool nested)
     {
-        const string shuffle = """{"shuffleInto":{"cards":"this","deck":"ownerDeck"}}""";
+        const string shuffle = """{"moveCard":{"cards":"this","to":"ownerDeck","position":"shuffled"}}""";
         string first = nested ? $$"""{"seq":[{{shuffle}}]}""" : shuffle;
         string effect = $$$"""
             {"seq":[{{{first}}},
@@ -86,8 +86,8 @@ public sealed class OwnerDeckShuffleReviewTests
     public void AnIndependentDeckReadAfterNestedOwnerShuffleRemainsExecutable()
     {
         const string effect = """
-            {"seq":[{"seq":[{"shuffleInto":{"cards":"this","deck":"ownerDeck"}}]},
-              {"removeFromGame":{"cardsIn":{"area":"encounterDeck","title":"Clea"}}}]}
+            {"seq":[{"seq":[{"moveCard":{"cards":"this","to":"ownerDeck","position":"shuffled"}}]},
+              {"moveCard":{"card":{"cardsIn":{"area":"encounterDeck","title":"Clea"}},"to":"removedFromGame"}}]}
             """;
         var (world, runner, source) = Board(effect, exhaust: true);
         var independent = world.CreateCard("09013", world.AreaOf(DeckType.EncounterDeck));
@@ -101,7 +101,7 @@ public sealed class OwnerDeckShuffleReviewTests
     }
 
     private static (World World, AbilityRunner Runner, Card Source) Board(
-        string effect = """{"shuffleInto":{"cards":"this","deck":"ownerDeck"}}""", bool exhaust = false, int owner = 1)
+        string effect = """{"moveCard":{"cards":"this","to":"ownerDeck","position":"shuffled"}}""", bool exhaust = false, int owner = 1)
     {
         var runner = new AbilityRunner(AbilityCatalog.Parse($$"""
             {"cards":[{"card":"09013","abilities":[{
