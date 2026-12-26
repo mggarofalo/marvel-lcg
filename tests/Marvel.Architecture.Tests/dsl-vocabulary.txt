@@ -9,7 +9,9 @@
 #
 # A kernel word is a distinct mechanic that a rule names, and says which sort
 # of term it is: effect, amount, condition, selector, binding, area, duration
-# or trigger. A structure word is not a mechanic: it is the shape of a row (an
+# or trigger. A kernel word of sort value is not a term: it is one value of a
+# closed set a rule defines, standing in a slot a kernel word reads, where one
+# general path handles every value of the set. A structure word is not a mechanic: it is the shape of a row (an
 # envelope: row, ability, trigger or macro) or an argument slot of a sort, and
 # says which. A legacy word is today's tail: bindings, named queries, results,
 # conditions and single-card operations, kept until a generalisation retires
@@ -30,7 +32,9 @@
 # mechanic under this spelling. The structure class, the sort and home names
 # and their closed sets are ours too. A word is structure only where it is an
 # envelope field, a macro's shape, or a slot of a kernel word; a slot that only
-# a legacy word reads, or a field that names a mechanic, stays legacy.
+# a legacy word reads, or a field that names a mechanic, stays legacy. So does
+# a value that only a legacy word's slot reads, such as the card kinds of
+# cardsIn, and a value of a set no rule closes, such as a timing point.
 
 # Kernel
 kernel seq effect rr:then Sentences of one effect resolve in order, each fully before the next.
@@ -101,7 +105,7 @@ kernel withTrait selector rr:traits A selection is narrowed to cards with a trai
 kernel measure amount rr:non-numerical-variable A card ability defines X from the cards an earlier part of it acted on this way.
 kernel star amount rr:star-icon A star icon in a card's boost field marks text to check; a measure can count the cards that print one.
 kernel select selector rr:in-play-and-out-of-play Abilities interact only with cards in play; the general selector names those meeting stated criteria.
-kernel hero selector rr:identity A player's identity in hero form, as a card kind the general selector keeps.
+kernel hero selector rr:identity A player's identity in hero form, as a card kind the general selector keeps; also the hero form, as a value of the destination slot of changeForm.
 kernel alterEgo selector rr:identity A player's identity in alter-ego form, as a card kind the general selector keeps.
 kernel ally selector rr:ally Allies, as a card kind the general selector keeps.
 kernel support selector rr:support Supports, as a card kind the general selector keeps.
@@ -111,6 +115,29 @@ kernel attachment selector rr:attachment Encounter attachments, as a card kind t
 kernel obligation selector rr:obligation Obligations, as a card kind the general selector keeps.
 kernel environment selector rr:environment Environments, as a card kind the general selector keeps.
 kernel sideScheme selector rr:player-side-scheme.5 Side schemes, player side schemes included, as a card kind the general selector and the kind condition keep.
+
+# Values of closed sets the rulebook defines. The ability types are sort trigger: each is the
+# bold timing trigger a rule names, read by the trigger's timing field. The status card types and
+# the alter-ego form are sort value: each stands in a slot a kernel word reads. Keyword and
+# StatusForcedInterrupt stay legacy: no card prints either as a timing trigger.
+kernel Constant trigger rr:ability.5 An ability without a bold timing trigger is a constant ability, active while its card is in play.
+kernel Setup trigger rr:setup-triggered-ability A Setup ability resolves during setup.
+kernel Resource trigger rr:resource-ability.1 A Resource ability may be triggered while a cost is paid. The kind slot of the legacy cardsIn reads the word too.
+kernel Action trigger rr:action An Action ability may be triggered during a player's turn.
+kernel ForcedAction trigger rr:action.2 A Forced Action ability must be resolved before the player phase can end.
+kernel Interrupt trigger rr:interrupt An Interrupt ability may be triggered before its triggering condition resolves.
+kernel ForcedInterrupt trigger rr:forced.1 A Forced Interrupt ability must resolve before its triggering condition does.
+kernel WhenDefeated trigger rr:when-defeated-abilities.1 A When Defeated ability is a Forced Interrupt to its own card's defeat.
+kernel WhenCompleted trigger rr:when-completed-abilities.1 A When Completed ability is a Forced Interrupt to its own scheme's completion.
+kernel Boost trigger rr:boost-boost-icon A Boost ability resolves when its card is turned faceup as a boost card.
+kernel WhenRevealed trigger rr:when-revealed-abilities A When Revealed ability resolves when its card is revealed.
+kernel Response trigger rr:response A Response ability may be triggered after its triggering condition resolves.
+kernel ForcedResponse trigger rr:forced.1 A Forced Response ability must resolve after its triggering condition does.
+kernel Special trigger rr:special A Special ability resolves only when another card ability instructs it.
+kernel stunned value rr:status-cards.2 One of the three status card types; a value of the status slot of giveStatus.
+kernel confused value rr:status-cards.2 One of the three status card types; a value of the status slot of giveStatus.
+kernel tough value rr:status-cards.2 One of the three status card types; a value of the status slot of giveStatus.
+kernel alter-ego value rr:form-change-form One of the two forms a player can be in; a value of the destination slot of changeForm.
 
 # Structure: the envelopes a row is built from, and the argument slots of sorts.
 structure abilities row A row's list of abilities.
@@ -172,7 +199,6 @@ structure except selector The slot of select leaving out one bound card.
 structure engagedWith selector The slot of select keeping minions engaged with a bound player.
 
 # Legacy
-legacy Action
 legacy activatedOrEngagedPlayer
 legacy activatingEnemy
 legacy activationAttacksAgainstYou
@@ -201,7 +227,6 @@ legacy Ally
 legacy ally_limit_excluded
 legacy alsoAttackEachOtherHero
 legacy alsoHappened
-legacy alter-ego
 legacy AlterEgo
 legacy any
 legacy anyDeck
@@ -240,7 +265,6 @@ legacy Basic
 legacy beneathThis
 legacy blankPrintedTextUntilEndOfPhase
 legacy blankTechPlayerCards
-legacy Boost
 legacy boostBasicUse
 legacy boostIcons
 legacy boostIconsLookedAt
@@ -277,9 +301,7 @@ legacy chooseStatusRecipients
 legacy chooseTopForHand
 legacy class
 legacy completedAttackDamageDealt
-legacy confused
 legacy consequentialDamage
-legacy Constant
 legacy consumeCampaignCard
 legacy controlledBy
 legacy correspondingSideScheme
@@ -382,9 +404,6 @@ legacy first
 legacy firstAvailable
 legacy firstPlayer
 legacy floorDiv
-legacy ForcedAction
-legacy ForcedInterrupt
-legacy ForcedResponse
 legacy forEachDiscarded
 legacy form
 legacy form_change_prohibited
@@ -435,7 +454,6 @@ legacy inPlayerArea
 legacy Insert
 legacy inspectDiscardOrderEncounterTop
 legacy inspectEncounterTop
-legacy Interrupt
 legacy invocationDeck
 legacy invocationTop
 legacy isEnemyAttacker
@@ -568,11 +586,9 @@ legacy requireAttackedPlayerAllyDefender
 legacy rescue
 legacy resolveInvocation
 legacy resolveSpecials
-legacy Resource
 legacy resourceRestriction
 legacy resources
 legacy resourceTypes
-legacy Response
 legacy rest
 legacy result
 legacy returnInvocation
@@ -587,14 +603,12 @@ legacy schemes
 legacy schemesCleared
 legacy seqEachTargeted
 legacy set
-legacy Setup
 legacy sideSchemes
 legacy simultaneous
 legacy soakDamage
 legacy source
 legacy sourceKind
 legacy sourceTrait
-legacy Special
 legacy spend
 legacy spendDistinct
 legacy spendEnergyX
@@ -609,7 +623,6 @@ legacy statusCardsOn
 legacy statuses
 legacy StatusForcedInterrupt
 legacy storeBeneath
-legacy stunned
 legacy stunUndamagedDefendersAttacker
 legacy sumPrintedCost
 legacy Support
@@ -631,7 +644,6 @@ legacy titled
 legacy titleInPlay
 legacy tokensOn
 legacy top
-legacy tough
 legacy traits
 legacy treacheriesLookedAt
 legacy treachery
@@ -666,14 +678,11 @@ legacy wasDefeated
 legacy wasDefeatedByDamage
 legacy WhenAllyBasicAttackInitiated
 legacy WhenAttackExcessDamageWouldBeDealt
-legacy WhenCompleted
 legacy WhenDamageDealt
 legacy WhenDamageWouldBeDealt
-legacy WhenDefeated
 legacy WhenHeroBasicAttackInitiated
 legacy WhenHeroBasicUseInitiated
 legacy WhenPreparationAbilityResolved
-legacy WhenRevealed
 legacy withMatchingPlayerArea
 legacy withoutAnotherCopyAttached
 legacy withoutTrait

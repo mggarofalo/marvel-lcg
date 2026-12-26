@@ -655,9 +655,46 @@ added there is an engine change, reviewed as one.
 Every sort and home comes from a closed set:
 
 - **Sorts**: `effect`, `amount`, `condition`, `selector`, `binding`, `area`,
-  `duration` and `trigger`.
-- **Homes**: those sorts, plus the envelopes `row`, `ability`, `trigger` and
-  `macro`.
+  `duration` and `trigger`, which are sorts of term, and `value`.
+- **Homes**: the sorts of term, plus the envelopes `row`, `ability`, `trigger`
+  and `macro`.
+
+A kernel word of sort `value` is not a term. It is one value of a closed set a
+rule defines, standing in a slot a kernel word reads: `stunned`, `confused` and
+`tough` in the `status` slot of `giveStatus` (`rr:status-cards.2`: "The three
+status card types are"), and `alter-ego` in the `to` slot of `changeForm`
+(`rr:form-change-form`: "A player can be in either hero or alter-ego form").
+`hero` is the other form, and keeps its one line as a selector. A value is
+kernel only when all three of these hold:
+
+- a rule defines the set and closes it;
+- one general path handles every value at run time, with nothing written in
+  the card runner to execute one of them;
+- a kernel word reads the slot it stands in.
+
+The gate checks the rule id and nothing else of this: each line is a reviewed
+claim. What a status card then does is rules-engine code that names it, at the
+rule's own site, as the rule does.
+
+The ability types are kernel words of sort `trigger`, values of the trigger's
+`timing` field: `Constant`, `Setup`, `Resource`, `Action`, `ForcedAction`,
+`Interrupt`, `ForcedInterrupt`, `WhenDefeated`, `WhenCompleted`, `Boost`,
+`WhenRevealed`, `Response`, `ForcedResponse` and `Special`. Each is a bold
+timing trigger with a rule of its own, or the absence of one (`rr:ability.5`).
+They do not share one run-time path. The windowed types are placed by one
+table (`AbilityTypes.PriorityOf` and `IsMandatory`); each of the others has an
+entry point where its rule says it resolves. None is written for a card or a
+scenario, so each is a distinct mechanic that a rule names. `Keyword` and
+`StatusForcedInterrupt` stay legacy: no card prints either as a timing
+trigger, and no row uses one.
+
+These values stay legacy:
+
+- a value of a set no rule closes: the timing points (`EndOfPhase` and the
+  rest), because `rr:lasting-effects` introduces durations with "such as";
+- a value that only a legacy word's slot reads, which goes when its word goes:
+  the card kinds that `cardsIn` reads (`Ally`, `Treachery`), the aspect names;
+- a value one operation is written for, such as `R`, `Y` and `other-hero`.
 
 A cost is a position that effects stand in, not a sort, so no kernel word has
 the sort cost. A line whose sort or home is outside these sets is malformed and
@@ -673,7 +710,7 @@ A word is structure only where it is one of these:
 
 A slot that only a legacy word reads, such as `by` for `maxBy` or `else` for
 `if`, stays legacy and goes when its word goes. So does a field whose name is a
-mechanic, such as `limitPerRound`, `startingCounters` or a timing value.
+mechanic, such as `limitPerRound` or `startingCounters`.
 
 The legacy, instruction, `ours` and structure counts have ceilings in the test,
 and the count of card-code literals in `src/Marvel.Rules` and `src/Marvel.Cards`
@@ -693,6 +730,7 @@ All of these choices are ours:
   current spelling;
 - the structure class;
 - the names of the sorts and homes;
+- the three conditions on a value;
 - the ceilings.
 
 ### The soundness harness
@@ -748,8 +786,8 @@ needs and no word provides. Its class is computed, not recorded:
 - **d**: it does not load, or its list of missing primitives is not empty.
 
 A row's words are its field names and the string values that are ledger words.
-The ledger lists trigger timing values, status names and named queries as
-legacy, so a row with a Response, a Boost or a `query` is class c. Rows for the
+The ledger lists named queries and the trigger's `form` field as legacy, so a
+row with a `query` or a Hero Action is class c. Rows for the
 first sample were authored against the DSL; nobody tunes the second toward
 passing. Each sample's counts may only improve. The rule is our choice.
 
