@@ -9,19 +9,35 @@ internal static class AbilityMeasureEvaluation
 {
     internal static long Amount(AbilityExpressionContext context, AbilityNumber.Measure measure)
     {
-        IEnumerable<Card> cards = measure.Of switch
+        var world = context.World;
+        var cards = AbilityReceiptCards.Of(measure.Of, context.Discarded, context.Bindings.ExhaustedForCost, world);
+        return (measure.Reading, measure.Field) switch
         {
-            AbilityReceipt.Discarded => context.Discarded,
-            // Engine choice: object-id order, so the read never depends on set order.
-            AbilityReceipt.Exhausted => context.Bindings.ExhaustedForCost.Order().Select(id => context.World.Cards[id]),
-            _ => throw new InvalidOperationException("Unknown compiled receipt"),
+            (AbilityMeasureReading.Total, AbilityReceiptField.PrintedCost) => cards.Sum(card =>
+                world.Facts.PrintedValue(card.FaceId, "Cost", world.Players)),
+            (AbilityMeasureReading.Total, AbilityReceiptField.BoostIcons) => cards.Sum(card =>
+                AbilityBoostCounting.Counted(world, context.Results, card)),
+            (AbilityMeasureReading.Total, _) => cards.Sum(card => Values(world, measure, card).LongCount()),
+            (AbilityMeasureReading.Distinct, _) => cards.SelectMany(card => Values(world, measure, card))
+                .Distinct(StringComparer.Ordinal).LongCount(),
+            _ => throw new InvalidOperationException("Unknown compiled measure reading"),
         };
-        return measure.Field switch
+    }
+
+    // The values a field gives one card, before matching. A printed resource is
+    // its one-letter symbol, so wild is a value of its own.
+    private static IEnumerable<string> Values(World world, AbilityNumber.Measure measure, Card card)
+    {
+        IEnumerable<string> values = measure.Field switch
         {
-            AbilityReceiptField.Cards => cards.LongCount(),
-            AbilityReceiptField.PrintedResources => cards.Sum(card =>
-                (long)Resources.GeneratedBy(card.FaceId, context.World.Facts).Length),
+            AbilityReceiptField.Cards => [string.Empty],
+            AbilityReceiptField.PrintedResources => Resources.GeneratedBy(card.FaceId, world.Facts).Select(icon => icon.ToString()),
+            AbilityReceiptField.CardType => [world.Facts.Kind(card.FaceId).ToString()],
+            AbilityReceiptField.Traits => world.Facts.Traits(card.FaceId),
+            AbilityReceiptField.StarIcon => AbilityBoostCounting.HasStarIcon(world, card) ? [string.Empty] : [],
             _ => throw new InvalidOperationException("Unknown compiled receipt field"),
         };
+        return measure.Matching is { } matching
+            ? values.Where(value => string.Equals(value, matching, StringComparison.Ordinal)) : values;
     }
 }

@@ -86,7 +86,7 @@ public sealed class DiscardCountAdmissionTests
     public void VariablePhysicalReceiptQueriesRaiseWithoutMutatingInsteadOfApproximating()
     {
         var runner = Runner("04011", "Action",
-            """{"placeCounters":{"card":"you","counter":"seen","count":{"measure":{"of":"discarded","field":"printedResources"}}}}""",
+            """{"placeCounters":{"card":"you","counter":"seen","count":{"measure":{"of":"discarded","total":"printedResources"}}}}""",
             cost: Cost("any"));
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = InPlay(world, "04011");

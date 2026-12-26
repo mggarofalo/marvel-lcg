@@ -50,7 +50,7 @@ public sealed class ResourceDiscardCountAnalysisTests
     public void PrintedCountRejectsUnmodelledPhysicalCostReceiptsBeforeMutation(string cost, string reason)
     {
         var runner = Runner("01007", "Action", """
-            {"discardResourceIcons":{"measure":{"of":"discarded","field":"printedResources"}}}
+            {"discardResourceIcons":{"measure":{"of":"discarded","total":"printedResources"}}}
             """, cost: cost);
         var (_, world) = Playing(_ => { }, abilities: new NoCardAbilities());
         world.Abilities = runner;

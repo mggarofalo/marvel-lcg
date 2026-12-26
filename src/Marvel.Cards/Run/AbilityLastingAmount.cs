@@ -14,8 +14,7 @@ internal static class AbilityLastingAmount
         return number switch
         {
             AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result
-                or AbilityNumber.ResolutionValue or AbilityNumber.PrintedResourcesDiscarded
-                or AbilityNumber.DiscardedWithResource or AbilityNumber.Measure => null,
+                or AbilityNumber.ResolutionValue or AbilityNumber.Measure => null,
             AbilityNumber.Count { Cards: AbilityCardSelection.Query
                 { Kind: AbilityCardQuery.UpgradesYouControl } } =>
                 new ContinuousAmount.ControlledUpgrades(AbilityCardQueries.Resolver(context.Query)),

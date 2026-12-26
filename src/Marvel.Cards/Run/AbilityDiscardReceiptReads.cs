@@ -13,12 +13,7 @@ internal static class AbilityDiscardReceiptReads
 
     private static bool NeedsPhysicalMembers(AbilityNumber number) => number switch
     {
-        AbilityNumber.PrintedResourcesDiscarded or AbilityNumber.DiscardedWithResource => true,
         AbilityNumber.Measure { Of: AbilityReceipt.Discarded, Field: not AbilityReceiptField.Cards } => true,
-        AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.BoostIconsDiscarded
-            or AbilityResolutionNumber.PrintedCostDiscarded
-            or AbilityResolutionNumber.DistinctCardTypesDiscarded
-            or AbilityResolutionNumber.DistinctPrintedResourceTypesDiscarded } => true,
         AbilityNumber.Sum sum => sum.Operands.Any(NeedsPhysicalMembers),
         AbilityNumber.Product product => product.Operands.Any(NeedsPhysicalMembers),
         AbilityNumber.Minimum minimum => minimum.Operands.Any(NeedsPhysicalMembers),
@@ -30,7 +25,6 @@ internal static class AbilityDiscardReceiptReads
 
     private static bool NeedsPhysicalMembers(AbilityCondition condition) => condition switch
     {
-        AbilityCondition.DiscardedWithResource or AbilityCondition.DiscardedWithTrait => true,
         AbilityCondition.All all => all.Operands.Any(NeedsPhysicalMembers),
         AbilityCondition.Any any => any.Operands.Any(NeedsPhysicalMembers),
         AbilityCondition.Negated negated => NeedsPhysicalMembers(negated.Operand),

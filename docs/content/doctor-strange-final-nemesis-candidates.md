@@ -35,7 +35,7 @@ zero without changing its highest printed rank or three-point penalty.
 The faithful candidate binds `chosen` through discard and reads
 `sumPrintedCost: "chosen"` inside that choice. The alternative retained
 `doctor-strange-thoughtcasting-receipt-probe.json` discards the correct copy
-but `printedCostDiscarded: "game"` reads zero: direct discard does not record
+but the measure `{"of": "discarded", "total": "cost"}` reads zero: direct discard does not record
 that receipt. This is a limitation of that composition, not a required new
 engine feature for Thoughtcasting.
 

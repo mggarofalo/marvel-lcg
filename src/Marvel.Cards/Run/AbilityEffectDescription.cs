@@ -38,8 +38,8 @@ internal static class AbilityEffectDescription
             AbilityBoundedDamageDescription.Instruction(damage.Amount, maximum),
         AbilityEffect.ChooseCard choice => ChoiceSummary(choice),
         AbilityEffect.Draw draw => DrawSummary(draw),
-        AbilityEffect.ForEach { Count: AbilityNumber.Measure measure } repeated
-            when Summary(repeated.Effect) is { } each => $"{each} for each {AbilityMeasureDescription.Each(measure)}",
+        AbilityEffect.ForEach repeated when Summary(repeated.Effect) is { } each
+            && AbilityAmountDescription.Each(repeated.Count) is { } unit => $"{each} for each {unit}",
         AbilityEffect.GiveStatus status => StatusAction(status.Status),
         AbilityEffect.ReplaceStatus status => $"Replace with {status.Status}",
         AbilityEffect.RemoveStatuses => "Remove status cards",
@@ -76,17 +76,19 @@ internal static class AbilityEffectDescription
     // Target-specific engine previews account for the current board and modifiers.
     private static string? PrintedAmount(AbilityEffect effect) => effect switch
     {
-        AbilityEffect.AttackDamage { Amount: AbilityNumber.Constant amount } =>
-            $"Printed damage: {amount.Value}",
-        AbilityEffect.Damage { Amount: AbilityNumber.Constant amount } =>
-            $"Printed damage: {amount.Value}",
-        AbilityEffect.Damage { Amount: AbilityNumber.Measure measure } =>
-            $"Damage equals {AbilityMeasureDescription.Total(measure)}",
-        AbilityEffect.RemoveThreat { Amount: AbilityNumber.Constant amount } threat =>
-            $"Printed threat removal: {amount.Value}"
-            + (threat.Maximum is { } maximum ? $" (maximum {maximum})" : ""),
+        AbilityEffect.AttackDamage damage => Amount("damage", damage.Amount),
+        AbilityEffect.Damage damage => Amount("damage", damage.Amount),
+        AbilityEffect.RemoveThreat threat => Amount("threat removal", threat.Amount) is { } amount
+            ? amount + (threat.Maximum is { } maximum ? $" (maximum {maximum})" : "") : null,
         AbilityEffect.Power power => PrintedAmount(power.Effect),
         AbilityEffect.Sequence { Effects.Length: 1 } sequence => PrintedAmount(sequence.Effects[0]),
+        _ => null,
+    };
+
+    private static string? Amount(string quantity, AbilityNumber amount) => amount switch
+    {
+        AbilityNumber.Constant constant => $"Printed {quantity}: {constant.Value}",
+        _ when AbilityAmountDescription.Total(amount) is { } total => $"{Imperative(quantity)} equals {total}",
         _ => null,
     };
 

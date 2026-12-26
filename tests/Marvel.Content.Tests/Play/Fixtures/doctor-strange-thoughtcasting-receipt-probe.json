@@ -40,7 +40,7 @@
                 "dealDamage": {
                   "cards": "you",
                   "amount": {
-                    "printedCostDiscarded": "game"
+                    "measure": { "of": "discarded", "total": "cost" }
                   }
                 }
               },
@@ -50,7 +50,7 @@
                     "query": "mainScheme"
                   },
                   "amount": {
-                    "printedCostDiscarded": "game"
+                    "measure": { "of": "discarded", "total": "cost" }
                   }
                 }
               }

@@ -13,7 +13,7 @@ public sealed class RandomHandCostReceiptTests
     [InlineData(true)]
     public void OnlyOutcomeIndependentReceiptCountsAreAdmitted(bool readsPrintedCost)
     {
-        string number = readsPrintedCost ? """{"printedCostDiscarded":"game"}""" : """{"measure":{"of":"discarded"}}""";
+        string number = readsPrintedCost ? """{"measure":{"of":"discarded","total":"cost"}}""" : """{"measure":{"of":"discarded"}}""";
         var runner = Runner("""{"discardRandomFromHand":2}""", """
             {"placeCounters":{"card":"you","counter":"paid","count":NUMBER}}
             """.Replace("NUMBER", number, StringComparison.Ordinal));

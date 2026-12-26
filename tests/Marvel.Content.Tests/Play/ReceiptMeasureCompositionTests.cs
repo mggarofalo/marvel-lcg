@@ -57,7 +57,7 @@ public sealed class ReceiptMeasureCompositionTests
         // and Black Cat prints one, so the measure reads one, not two.
         var runner = Runner("01006", "Action", """
             {"chooseCard":{"from":{"query":"enemies"},"effect":{"dealDamage":{"cards":"chosen",
-              "amount":{"measure":{"of":"exhausted","field":"printedResources"}}}}}}
+              "amount":{"measure":{"of":"exhausted","total":"printedResources"}}}}}}
             """, cost: """{"exhaustChosen":{"from":{"query":"heroesAndAllies"},"count":{"min":1}}}""");
         Card? source = null;
         Card? ally = null;
@@ -79,13 +79,35 @@ public sealed class ReceiptMeasureCompositionTests
         Assert.Equal(1, villain.Damage);
     }
 
+    [Theory]
+    [InlineData("""{"chooseCard":{"from":{"query":"enemies"},"effect":{"dealDamage":{"cards":"chosen","amount":{"add":[1,{"measure":{"of":"discarded","count":"type"}}]}}}}}""",
+        "Choose an enemy to deal damage to. Damage equals 1 plus the number of different card types among the cards discarded this way")]
+    [InlineData("""{"chooseCard":{"from":{"query":"enemies"},"effect":{"dealDamage":{"cards":"chosen","amount":{"measure":{"of":"discarded","total":"cost"}}}}}}""",
+        "Choose an enemy to deal damage to. Damage equals the printed costs of the cards discarded this way")]
+    [InlineData("""{"chooseCard":{"from":{"query":"schemes"},"effect":{"removeThreat":{"scheme":"chosen","amount":{"measure":{"of":"discarded","total":"printedResources","resource":"Y"}}}}}}""",
+        "Choose a scheme to remove threat from. Threat removal equals the printed energy resources on the cards discarded this way")]
+    public void AnyAmountTakingInstructionPhrasesAMeasureFromItsParts(string effect, string description)
+    {
+        // The consumer asks for the amount's phrase; no consumer names the field.
+        var runner = Runner("01006", "Action", effect, cost: """{"discardFromHand":1}""");
+        Card? source = null;
+        var (game, _) = Playing(board =>
+        {
+            source = InPlay(board, "01006");
+            board.CreateCard("01002", board.Seats[0].Hand);
+            board.TheCardIn(DeckType.MainSchemesArea)!.PlaceTokens("k_threat", 3);
+        }, abilities: runner);
+        var action = Assert.Single(game.Pending!.Affordances, offer => offer.AnchorId == source!.ObjectId);
+        Assert.Equal(description + "; modifiers, prevention and later effects can change the result.", action.Description);
+    }
+
     [Fact]
     public void ARepeatCountedByAPrintedFieldRaisesRatherThanGuessItsStability()
     {
         // Only a receipt's card count is known not to change after payment, so a
         // repeat counted by a printed field of those cards is not admitted yet.
         var runner = Runner("01006", "Action", """
-            {"forEach":{"count":{"measure":{"of":"exhausted","field":"printedResources"}},
+            {"forEach":{"count":{"measure":{"of":"exhausted","total":"printedResources"}},
               "effect":{"draw":{"player":"you","count":1}}}}
             """, cost: """{"exhaustChosen":{"from":{"query":"alliesYouControl"},"count":{"min":1}}}""");
         var (_, world) = Playing(board => InPlay(board, "01006"), abilities: new NoCardAbilities());
@@ -101,7 +123,7 @@ public sealed class ReceiptMeasureCompositionTests
         // Admission projects a multi-card hand discard by count alone, so a
         // reader of the discarded cards' printed icons cannot be admitted yet.
         var runner = Runner("01006", "Action", """
-            {"dealDamage":{"cards":{"query":"villain"},"amount":{"measure":{"of":"discarded","field":"printedResources"}}}}
+            {"dealDamage":{"cards":{"query":"villain"},"amount":{"measure":{"of":"discarded","total":"printedResources"}}}}
             """, cost: """{"discardFromHand":{"min":1}}""");
         var (_, world) = Playing(board => InPlay(board, "01006"), abilities: new NoCardAbilities());
         world.Abilities = runner;

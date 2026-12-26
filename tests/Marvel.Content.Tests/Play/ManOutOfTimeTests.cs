@@ -110,7 +110,7 @@ public sealed class ManOutOfTimeTests
         var runner = Runner("01007", "Action", $$$$"""
             {"seq":[{"discardHandCards":{{{{count}}}}},
               {"placeCounters":{"card":"this","counter":"icons",
-                "count":{"add":[1,{"measure":{"of":"discarded","field":"printedResources"}}]}}}]}
+                "count":{"add":[1,{"measure":{"of":"discarded","total":"printedResources"}}]}}}]}
             """);
         var (_, world) = Playing(_ => { }, abilities: runner);
         Hand(world, "01088", 2);

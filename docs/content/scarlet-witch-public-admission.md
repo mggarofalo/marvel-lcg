@@ -21,8 +21,8 @@ interrupt window that Chaos Control and Scarlet Witch's Crest answer.
   Crest changes it before Preemptive Strike cancels icons (ruling
   937d6ff4f970a1da).
 - An authored ability counts the encounter cards a node reads immediately
-  before that node resolves (`boostIconsDiscarded`,
-  `topEncounterDiscardBoostPlusOne`, `boostIcons: <card>`). A "2 or more" test
+  before that node resolves (a measure totalling `boostIcons`, and
+  `boostIcons: <card>`). A "2 or more" test
   is a count (ruling 310c4caa404d0f5a). Another player's count qualifies
   (ruling 4e1ff06e6c235760).
 - Engine choice: a count no interrupt could observe completes without a window,

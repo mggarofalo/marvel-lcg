@@ -75,8 +75,6 @@ public static class AbilityLowering
             "measure" => AbilityMeasureLowering.Lower(argument, child),
             "sumPrintedCost" => new AbilityNumber.SumPrintedCost(SelectCards(argument, child)),
             "if" => ConditionalNumber(argument, child),
-            "printedResourceCountDiscarded" => new AbilityNumber.PrintedResourcesDiscarded(Resource(argument, child)),
-            "discardedWithResource" => new AbilityNumber.DiscardedWithResource(Resource(argument, child)),
             // Engine choice: this expression reads the current source's entry receipt.
             "entryResourceExcess" => EntryExcess(argument, child),
             "receivedAttackDamage" => FixedNumber(argument, child, "game", AbilityResolutionNumber.ReceivedAttackDamage),
@@ -88,13 +86,7 @@ public static class AbilityLowering
             // Engine choice: this spelling names the interrupted damage occurrence.
             "incomingDamage" => FixedNumber(argument, child, "trigger", AbilityResolutionNumber.IncomingDamage),
             "activationAttacksAgainstYou" => FixedNumber(argument, child, "game", AbilityResolutionNumber.ActivationAttacksAgainstYou),
-            "printedCostDiscarded" => FixedNumber(argument, child, "game", AbilityResolutionNumber.PrintedCostDiscarded),
-            "distinctCardTypesDiscarded" => FixedNumber(argument, child, "game", AbilityResolutionNumber.DistinctCardTypesDiscarded),
             "powerAmount" => FixedNumber(argument, child, "cardsDiscarded", AbilityResolutionNumber.PowerAmount),
-            "boostIconsDiscarded" => FixedNumber(argument, child, "game", AbilityResolutionNumber.BoostIconsDiscarded),
-            "starIconsDiscarded" => FixedNumber(argument, child, "game", AbilityResolutionNumber.StarIconsDiscarded),
-            "distinctPrintedResourceTypesDiscarded" => FixedNumber(argument, child, "game", AbilityResolutionNumber.DistinctPrintedResourceTypesDiscarded),
-            "topEncounterDiscardBoostPlusOne" => FixedNumber(argument, child, "game", AbilityResolutionNumber.TopEncounterDiscardBoostPlusOne),
             _ => throw child.Error($"'{kind}' is not a numeric operation"),
         };
     }

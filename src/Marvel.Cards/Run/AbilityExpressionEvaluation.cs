@@ -38,9 +38,6 @@ internal sealed class AbilityExpressionEvaluation(
         AbilityNumber.SumPrintedCost sum => AbilityAmounts.SaturatingSum(0,
             selectors.Every(sum.Cards).Select(card => context.World.Facts.PrintedValue(card.FaceId, "Cost", context.World.Players))),
         AbilityNumber.Conditional conditional => Amount(Test(conditional.Test) ? conditional.Then : conditional.Else),
-        AbilityNumber.PrintedResourcesDiscarded resource => Resources.PrintedCount(context.Discarded, resource.Resource, context.World.Facts),
-        AbilityNumber.DiscardedWithResource resource => context.Discarded.Count(card =>
-            Resources.GeneratedBy(card.FaceId, context.World.Facts).Contains(resource.Resource)),
         AbilityNumber.Measure measure => AbilityMeasureEvaluation.Amount(context, measure),
         AbilityNumber.ResolutionValue value => ResolutionAmount(value.Kind),
         _ => throw new InvalidOperationException("Unknown compiled numeric expression"),
@@ -58,10 +55,6 @@ internal sealed class AbilityExpressionEvaluation(
         AbilityResolutionNumber.EntryEnergyExcess => AbilityEntryResourceQuery.EnergyExcess(context),
         AbilityResolutionNumber.ReceivedAttackDamage => ReceivedAttackDamageQuery.Amount(context),
         AbilityResolutionNumber.IncomingDamage => DamageWindowEligibility.RemainingDamage(context.World, context.Occurrence),
-        AbilityResolutionNumber.PrintedCostDiscarded => context.Discarded.Sum(card =>
-            context.World.Facts.PrintedValue(card.FaceId, "Cost", context.World.Players)),
-        AbilityResolutionNumber.DistinctCardTypesDiscarded => context.Discarded.Select(card =>
-            context.World.Facts.Kind(card.FaceId)).Distinct().LongCount(),
         // rr:overkill.3: excess uses the same value as overkill, captured at defeat.
         AbilityResolutionNumber.AttackExcessDamage => context.Bindings.TriggeringAttack?.ExcessDamage ?? 0,
         AbilityResolutionNumber.AttackDamageDealt => context.Bindings.TriggeringAttack?.DamageDealt ?? 0,
@@ -69,14 +62,6 @@ internal sealed class AbilityExpressionEvaluation(
             context.Occurrence.CompletedEnemyAttack?.DamageDealt ?? 0,
         AbilityResolutionNumber.ActivationAttacksAgainstYou =>
             context.Results.GetValueOrDefault(AbilityActivationReceipts.PlayerKey(context.Player)),
-        AbilityResolutionNumber.BoostIconsDiscarded => context.Discarded.Sum(card =>
-            AbilityBoostCounting.Counted(context.World, context.Results, card)),
-        AbilityResolutionNumber.StarIconsDiscarded => context.Discarded.LongCount(card =>
-            AbilityBoostCounting.HasStarIcon(context.World, card)),
-        AbilityResolutionNumber.DistinctPrintedResourceTypesDiscarded => context.Discarded.SelectMany(card =>
-            Resources.GeneratedBy(card.FaceId, context.World.Facts)).Distinct().LongCount(),
-        AbilityResolutionNumber.TopEncounterDiscardBoostPlusOne => 1 + (context.Discarded.LastOrDefault() is { } card
-            ? AbilityBoostCounting.Counted(context.World, context.Results, card) : 0),
         _ => throw new InvalidOperationException("Unknown compiled resolution number"),
     };
 
@@ -101,10 +86,6 @@ internal sealed class AbilityExpressionEvaluation(
         AbilityCondition.Negated negated => !Test(negated.Operand),
         AbilityCondition.Flag flag => TestFact(flag.Kind),
         AbilityCondition.PaidWithResource resource => AbilityPaidResourceQuery.Includes(context, resource.Resource),
-        AbilityCondition.DiscardedWithTrait trait => context.Discarded.Any(card =>
-            context.World.Facts.Traits(card.FaceId).Contains(trait.Trait, StringComparer.Ordinal)),
-        AbilityCondition.DiscardedWithResource resource => context.Discarded.Any(card =>
-            Resources.GeneratedBy(card.FaceId, context.World.Facts).Contains(resource.Resource)),
         AbilityCondition.CausedThreat threat => context.Occurrence.Threat?.Cause == threat.Cause,
         AbilityCondition.Exists exists => selectors.Every(exists.Cards).Count > 0,
         AbilityCondition.LegalPractice practice => context.World.Seats[context.Player].Hand.Cards
