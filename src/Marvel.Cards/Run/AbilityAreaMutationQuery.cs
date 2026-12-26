@@ -130,7 +130,7 @@ internal sealed class AbilityAreaMutationQuery(
                 EffectOf<AbilityEffect.PutIntoPlay>(effect, context).Card,
                 DeckType.AlliesArea, DeckType.SupportsArea, DeckType.UpgradesArea,
                 DeckType.EngagedEnemiesArea, DeckType.SideSchemesArea,
-                DeckType.EnvironmentArea, DeckType.ObligationsArea),
+                DeckType.EnvironmentArea, DeckType.ObligationsArea, DeckType.VillainArea),
             _ => false,
         };
 
