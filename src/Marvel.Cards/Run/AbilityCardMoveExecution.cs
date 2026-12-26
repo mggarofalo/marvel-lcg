@@ -9,8 +9,8 @@ namespace Marvel.Cards.Run;
 /// <summary>Executes <c>moveCard</c>: each selected card goes to one destination.</summary>
 /// <remarks>
 /// <c>rr:move.2</c>: "If there is no valid source or destination for a move, the
-/// move cannot be made." A selection with no cards moves nothing. A destination
-/// and position the engine cannot perform raises rather than guessing.
+/// move cannot be made." A selection with no cards moves nothing. Lowering refuses
+/// every destination and position this does not perform.
 /// </remarks>
 internal static class AbilityCardMoveExecution
 {
@@ -52,8 +52,8 @@ internal static class AbilityCardMoveExecution
             case (_, AbilityDeckPosition.Shuffled):
                 return AbilityShuffleIntoExecution.Run(cards, move.To, context);
             default:
-                throw new RulesNotImplementedException(
-                    $"'{context.Source.FaceId}' moves cards to {move.To} at {move.Position?.ToString() ?? "no position"}, which the engine cannot perform");
+                throw new InvalidOperationException(
+                    $"'{context.Source.FaceId}' moves cards to {move.To} at {move.Position?.ToString() ?? "no position"}, which lowering refuses");
         }
     }
 

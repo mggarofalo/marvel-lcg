@@ -32,6 +32,10 @@ internal static class AbilityMoveLowering
             throw location.Error("a move into a deck needs a 'position'");
         if (!deck && position is not null)
             throw location.Child("position").Error("only a move into a deck takes a 'position'");
+        // Our choice: the engine places a card on top of or under your deck only; any
+        // other deck is shuffled into. Refusing here keeps an unperformable move out of a game.
+        if (position is AbilityDeckPosition.Top or AbilityDeckPosition.Bottom && to != AbilityMoveDestination.YourDeck)
+            throw location.Child("position").Error("only your deck takes a 'top' or 'bottom' position; another deck is 'shuffled'");
         return new(Moved(fields, each, to, location), to, position, each);
     }
 

@@ -62,6 +62,43 @@ public sealed class MoveCardLoweringTests
         Assert.Contains("only a move into a deck takes a 'position'", error.Message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("ownerDeck", "top")]
+    [InlineData("ownerDeck", "bottom")]
+    [InlineData("encounterDeck", "top")]
+    [InlineData("encounterDeck", "bottom")]
+    public void OnlyYourDeckTakesATopOrBottomPosition(string to, string position)
+    {
+        var error = Assert.Throws<AbilityException>(() =>
+            Lower($$"""{"card":"this","to":"{{to}}","position":"{{position}}"}"""));
+        Assert.Contains("effect/moveCard/position", error.Message, StringComparison.Ordinal);
+        Assert.Contains("only your deck takes a 'top' or 'bottom' position", error.Message, StringComparison.Ordinal);
+    }
+
+    [Rule("rr:deck.1")]
+    [Fact]
+    public void EveryDestinationAndPositionEitherLowersToAPerformedMoveOrIsRefused()
+    {
+        // The pairs the move execution performs; lowering refuses every other pair,
+        // so no game reaches a move the engine cannot make.
+        var performed = new HashSet<(string, string?)>
+        {
+            ("removedFromGame", null), ("yourHand", null), ("ownerHand", null), ("ownerDiscardPile", null),
+            ("yourDeck", "top"), ("yourDeck", "bottom"), ("yourDeck", "shuffled"),
+            ("ownerDeck", "shuffled"), ("encounterDeck", "shuffled"),
+        };
+        foreach (string to in new[] { "removedFromGame", "yourHand", "ownerHand", "ownerDiscardPile", "yourDeck", "ownerDeck", "encounterDeck" })
+        {
+            foreach (string? position in new[] { null, "top", "bottom", "shuffled" })
+            {
+                string at = position is null ? "" : $$""","position":"{{position}}" """;
+                string fields = $$"""{"card":"this","to":"{{to}}"{{at}}}""";
+                if (performed.Contains((to, position))) Lower(fields);
+                else Assert.Throws<AbilityException>(() => Lower(fields));
+            }
+        }
+    }
+
     [Fact]
     public void AnUnknownPositionIsRejected()
     {
