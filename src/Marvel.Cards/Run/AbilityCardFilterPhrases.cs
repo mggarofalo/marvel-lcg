@@ -35,21 +35,45 @@ internal static class AbilityCardFilterPhrases
         if (filter.NotTrait is { } notTrait) words.Add("non-" + notTrait.Replace('_', ' '));
         words.Add(filter.Kinds.IsEmpty
             ? plural ? "cards" : "card"
-            : string.Join(" or ", filter.Kinds.Select(kind => Noun(kind, plural))));
+            : string.Join(" or ", Nouns(filter.Kinds).Select(noun => plural ? Plural(noun) : noun)));
         if (filter.Title is { } title) words.Add($"titled {title}");
         if (Qualifier(filter) is { } qualifier) words.Add(qualifier);
         return string.Join(' ', words);
     }
 
-    private static string? Qualifier(AbilityCardFilter filter) =>
-        filter.ControlledByYou ? "you control" : filter.OwnedByYou ? "you own" : null;
-
-    private static string Noun(CardKind kind, bool plural) => (kind, plural) switch
+    private static string? Qualifier(AbilityCardFilter filter) => filter switch
     {
-        (CardKind.Ally, true) => "allies",
-        (CardKind.AlterEgo, false) => "alter-ego",
-        (CardKind.AlterEgo, true) => "alter-egos",
-        (_, false) => kind.ToString().ToLowerInvariant(),
-        (_, true) => kind.ToString().ToLowerInvariant() + "s",
+        { ControlledByYou: true } => "you control",
+        { OwnedByYou: true } => "you own",
+        { EngagedWith: AbilityPlayer.You } => "engaged with you",
+        { EngagedWith: AbilityPlayer.ChosenPlayer } => "engaged with the chosen player",
+        _ => null,
+    };
+
+    // rr:enemy: villains and minions are enemies. rr:scheme-card-type: main and side schemes are schemes.
+    private static IEnumerable<string> Nouns(IReadOnlyCollection<CardKind> kinds)
+    {
+        if (kinds.Count == 2 && kinds.Contains(CardKind.EncounterVillain) && kinds.Contains(CardKind.Minion))
+            return ["enemy"];
+        if (kinds.Count == 2 && kinds.Contains(CardKind.MainScheme) && kinds.Contains(CardKind.EncounterSideScheme))
+            return ["scheme"];
+        return kinds.Select(Noun);
+    }
+
+    private static string Noun(CardKind kind) => kind switch
+    {
+        CardKind.AlterEgo => "alter-ego",
+        CardKind.EncounterVillain => "villain",
+        CardKind.MainScheme => "main scheme",
+        CardKind.EncounterSideScheme => "side scheme",
+        _ => kind.ToString().ToLowerInvariant(),
+    };
+
+    private static string Plural(string noun) => noun switch
+    {
+        "ally" => "allies",
+        "enemy" => "enemies",
+        "hero" => "heroes",
+        _ => noun + "s",
     };
 }

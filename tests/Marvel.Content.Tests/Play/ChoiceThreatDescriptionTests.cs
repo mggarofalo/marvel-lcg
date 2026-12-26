@@ -24,7 +24,7 @@ public sealed class ChoiceThreatDescriptionTests
         string amount = shape == "unsupported-number" ? """{"add":[1,1]}""" : "2";
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$$$$"""
             {"chooseCard": {
-                "from": {"query":"schemes"},
+                "from": {"select": {"kind": ["mainScheme", "sideScheme"]}},
                 "effect": {"thwart": {
                     "target": {{{{{{target}}}}}},
                     "effect": {"removeThreat": {

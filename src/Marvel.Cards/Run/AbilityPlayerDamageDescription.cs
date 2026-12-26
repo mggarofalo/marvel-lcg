@@ -46,8 +46,8 @@ internal static class AbilityPlayerDamageDescription
             || choice.Effect is not AbilityEffect.Sequence sequence) return null;
         if (sequence.Effects is [
             AbilityEffect.Damage { Cards: AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain } } villain,
-            AbilityEffect.Damage { Cards: AbilityCardSelection.Query
-                { Kind: AbilityCardQuery.EnemiesEngagedWithChosenPlayer } } enemies]
+            AbilityEffect.Damage { Cards: AbilityCardSelection.Filtered
+                { Filter.EngagedWith: AbilityPlayer.ChosenPlayer } } enemies]
             && AbilityPublicAmounts.IsCurrentStep(villain.Amount) && AbilityPublicAmounts.IsCurrentStep(enemies.Amount))
             return (villain, enemies);
         return null;

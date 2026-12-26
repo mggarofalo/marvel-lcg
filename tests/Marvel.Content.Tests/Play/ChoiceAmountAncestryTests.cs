@@ -82,7 +82,7 @@ public sealed class ChoiceAmountAncestryTests
 
     private static string Choice(bool thwart, int amount) => thwart
         ? $$$$$$"""
-            {"chooseCard": {"from":{"query":"schemes"},"effect":{"thwart":{
+            {"chooseCard": {"from":{"select": {"kind": ["mainScheme", "sideScheme"]}},"effect":{"thwart":{
                 "target":"chosen","effect":{"removeThreat":{"scheme":"chosen","amount":{{{{{{amount}}}}}}}}
             }}}}
             """

@@ -157,7 +157,7 @@ public sealed class ActionAbilityContinuationBindingsANestedDependentChoiceTests
                 } }
               } },
               { "chooseCard": {
-                "from": { "query": "enemiesEngagedWithChosenPlayer" },
+                "from": {"select": {"kind": "minion", "engagedWith": "chosenPlayer"}},
                 "effect": { "seq": [] }
               } }
             ] }

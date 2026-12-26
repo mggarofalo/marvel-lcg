@@ -13,7 +13,7 @@ namespace Marvel.Content.Tests.Play;
 internal static class CrimsonIndependentDiscardFixture
 {
     internal const string EnemySentence = """
-        {"chooseCard":{"from":{"query":"enemies"},"effect":{"seq":[
+        {"chooseCard":{"from":{"select": {"kind": ["villain", "minion"]}},"effect":{"seq":[
           {"giveStatus":{"card":"chosen","status":"stunned"}},
           {"dealDamage":{"cards":"chosen","amount":7}}]}}}
         """;

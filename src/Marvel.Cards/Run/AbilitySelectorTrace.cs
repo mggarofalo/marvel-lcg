@@ -59,7 +59,7 @@ internal static class AbilitySelectorTrace
             [.. (cast.World.EncounterTopology?.Groups
                 ?? throw new Marvel.Rules.Play.RulesNotImplementedException("ranked encounter schemes require encounter topology"))
                 .SelectMany(group => group.Stages)],
-        AbilityCardSelection.Filtered => [.. AbilityCardFilters.TraceCandidates(cast)],
+        AbilityCardSelection.Filtered select => [.. AbilityCardFilters.TraceCandidates(select.Filter, cast)],
         AbilityCardSelection.Ranked ranked => TraceCandidateCards(ranked.Cards, cast),
         AbilityCardSelection.WithTrait filtered => TraceCandidateCards(filtered.Cards, cast),
         AbilityCardSelection.WithStatus filtered => TraceCandidateCards(filtered.Cards, cast),
@@ -78,11 +78,7 @@ internal static class AbilitySelectorTrace
                 .Where(card => CardKinds.IsEnemy(EffectiveCards.Kind(card, cast.World.Facts)))
                 // Engine choice: this simultaneous cohort names the villain before its minions.
                 .OrderByDescending(card => CardKinds.IsVillain(EffectiveCards.Kind(card, cast.World.Facts)))],
-        AbilityCardSelection.EnemiesWithTrait or AbilityCardSelection.Query
-        {
-            Kind: AbilityCardQuery.Villains or AbilityCardQuery.Enemies or AbilityCardQuery.AttackableEnemies
-                or AbilityCardQuery.MinionsEngagedWithYou or AbilityCardQuery.EnemiesEngagedWithChosenPlayer
-        } => [.. cast.World.Areas.SelectMany(area => area.Cards)
+        AbilityCardSelection.EnemiesWithTrait or AbilityCardSelection.Query { Kind: AbilityCardQuery.AttackableEnemies } => [.. cast.World.Areas.SelectMany(area => area.Cards)
             .Where(card => CardKinds.IsEnemy(EffectiveCards.Kind(card, cast.World.Facts)))],
         _ => [.. Every(selector, cast)],
     };
@@ -215,8 +211,8 @@ internal static class AbilitySelectorTrace
     private static bool UsesEngagedAreaOrder(AbilityCardSelection selector) => selector switch
     {
         AbilityCardSelection.InPlayerArea { Area: DeckType.EngagedEnemiesArea } => true,
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.VillainAndMinionsEngagedWithYou or AbilityCardQuery.MinionsEngagedWithYou
-            or AbilityCardQuery.EnemiesEngagedWithChosenPlayer } => true,
+        AbilityCardSelection.Query { Kind: AbilityCardQuery.VillainAndMinionsEngagedWithYou } => true,
+        AbilityCardSelection.Filtered select => select.Filter.ReadsEngagement,
         AbilityCardSelection.WithTrait filtered => UsesEngagedAreaOrder(filtered.Cards),
         AbilityCardSelection.WithStatus filtered => UsesEngagedAreaOrder(filtered.Cards),
         AbilityCardSelection.FaceDown filtered => UsesEngagedAreaOrder(filtered.Cards),

@@ -104,7 +104,7 @@ public sealed class WreckingThreatRankingTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"07043","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
-              "effect":{"placeThreat":{"scheme":{"RANK":{"of":{"query":"sideSchemes"},"by":"threat"}},"amount":2}}
+              "effect":{"placeThreat":{"scheme":{"RANK":{"of":{"select": {"kind": "sideScheme"}},"by":"threat"}},"amount":2}}
             }]}]}
             """.Replace("RANK", operation, StringComparison.Ordinal)));
         world.Abilities = runner;
@@ -116,5 +116,5 @@ public sealed class WreckingThreatRankingTests
     }
 
     private static AbilityCardSelection.Ranked Selection(bool maximum) =>
-        new(new AbilityCardSelection.Query(AbilityCardQuery.SideSchemes), AbilityCardRank.Threat, maximum);
+        new(new AbilityCardSelection.Filtered(new([CardKind.EncounterSideScheme])), AbilityCardRank.Threat, maximum);
 }

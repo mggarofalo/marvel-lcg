@@ -17,7 +17,7 @@ public sealed class InvocationEmptyChoiceReviewTests
     {
         const string removal = """{"removeThreat":{"scheme":"chosen","amount":4}}""";
         string choiceBody = shape == "nested" ? $$$"""{"seq":[{{{removal}}}]}""" : removal;
-        string choice = $$$"""{"chooseCard":{"from":{"query":"schemes"},"effect":{{{choiceBody}}}}}""";
+        string choice = $$$"""{"chooseCard":{"from":{"select": {"kind": ["mainScheme", "sideScheme"]}},"effect":{{{choiceBody}}}}}""";
         if (shape == "dependent")
             choice = "{\"then\":{\"effect\":" + choice + ",\"then\":{\"draw\":{\"player\":\"you\",\"count\":1}}}}";
         string body = $$$"""

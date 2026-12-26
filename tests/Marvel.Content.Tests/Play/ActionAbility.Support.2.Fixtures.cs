@@ -241,9 +241,7 @@ internal static class ActionAbilitySupportFixtures2
         ] }
         """, """
         { "atLeast": {
-          "value": { "count": {
-            "query": "minionsEngagedWithYou"
-          } },
+          "value": { "count": {"select": {"kind": "minion", "engagedWith": "you"}} },
           "count": 1
         } }
         """);

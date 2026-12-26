@@ -56,7 +56,7 @@ public sealed class ReceiptMeasureCompositionTests
         // rr:cost.1: "pay cost resolve effect". The identity prints no resource
         // and Black Cat prints one, so the measure reads one, not two.
         var runner = Runner("01006", "Action", """
-            {"chooseCard":{"from":{"query":"enemies"},"effect":{"dealDamage":{"cards":"chosen",
+            {"chooseCard":{"from":{"select": {"kind": ["villain", "minion"]}},"effect":{"dealDamage":{"cards":"chosen",
               "amount":{"measure":{"of":"exhausted","total":"printedResources"}}}}}}
             """, cost: """{"exhaustChosen":{"from":{"query":"heroesAndAllies"},"count":{"min":1}}}""");
         Card? source = null;
@@ -67,7 +67,7 @@ public sealed class ReceiptMeasureCompositionTests
             ally = board.CreateCard("01002", board.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
         }, hero: true, abilities: runner);
         var action = Assert.Single(game.Pending!.Affordances, offer => offer.AnchorId == source!.ObjectId);
-        Assert.Equal("Choose one of the enemies: deal damage equal to the printed resources on the cards exhausted this way "
+        Assert.Equal("Choose an enemy in play: deal damage equal to the printed resources on the cards exhausted this way "
             + "to the chosen card.", action.Description);
         Assert.Equal([world.Seats[0].IdentityCard.ObjectId, ally!.ObjectId], action.Targets!.Legal.Order());
         game.Resolve(new Decision(action.Id, [world.Seats[0].IdentityCard.ObjectId, ally!.ObjectId]));
@@ -80,12 +80,12 @@ public sealed class ReceiptMeasureCompositionTests
     }
 
     [Theory]
-    [InlineData("""{"chooseCard":{"from":{"query":"enemies"},"effect":{"dealDamage":{"cards":"chosen","amount":{"add":[1,{"measure":{"of":"discarded","count":"type"}}]}}}}}""",
-        "Choose one of the enemies: deal damage equal to 1 plus the number of different card types among the cards discarded this way to the chosen card.")]
-    [InlineData("""{"chooseCard":{"from":{"query":"enemies"},"effect":{"dealDamage":{"cards":"chosen","amount":{"measure":{"of":"discarded","total":"cost"}}}}}}""",
-        "Choose one of the enemies: deal damage equal to the printed costs of the cards discarded this way to the chosen card.")]
-    [InlineData("""{"chooseCard":{"from":{"query":"schemes"},"effect":{"removeThreat":{"scheme":"chosen","amount":{"measure":{"of":"discarded","total":"printedResources","resource":"Y"}}}}}}""",
-        "Choose one of the schemes: remove threat equal to the printed energy resources on the cards discarded this way from the chosen card.")]
+    [InlineData("""{"chooseCard":{"from":{"select": {"kind": ["villain", "minion"]}},"effect":{"dealDamage":{"cards":"chosen","amount":{"add":[1,{"measure":{"of":"discarded","count":"type"}}]}}}}}""",
+        "Choose an enemy in play: deal damage equal to 1 plus the number of different card types among the cards discarded this way to the chosen card.")]
+    [InlineData("""{"chooseCard":{"from":{"select": {"kind": ["villain", "minion"]}},"effect":{"dealDamage":{"cards":"chosen","amount":{"measure":{"of":"discarded","total":"cost"}}}}}}""",
+        "Choose an enemy in play: deal damage equal to the printed costs of the cards discarded this way to the chosen card.")]
+    [InlineData("""{"chooseCard":{"from":{"select": {"kind": ["mainScheme", "sideScheme"]}},"effect":{"removeThreat":{"scheme":"chosen","amount":{"measure":{"of":"discarded","total":"printedResources","resource":"Y"}}}}}}""",
+        "Choose a scheme in play: remove threat equal to the printed energy resources on the cards discarded this way from the chosen card.")]
     public void AnyAmountTakingInstructionPhrasesAMeasureFromItsParts(string effect, string description)
     {
         // The consumer asks for the amount's phrase; no consumer names the field.

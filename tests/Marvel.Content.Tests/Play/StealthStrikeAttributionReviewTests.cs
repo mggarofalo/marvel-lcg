@@ -47,7 +47,7 @@ public sealed class StealthStrikeAttributionReviewTests
         observerRow["abilities"] = System.Text.Json.Nodes.JsonNode.Parse("""
               [{
                 "trigger":{"event":"WhenDamageDealt","timing":"Response","subject":"game"},
-                "effect":{"chooseCard":{"from":{"query":"enemies"},"effect":{"dealDamage":{"cards":"chosen","amount":10}}}}
+                "effect":{"chooseCard":{"from":{"select": {"kind": ["villain", "minion"]}},"effect":{"dealDamage":{"cards":"chosen","amount":10}}}}
               }]
             """);
         var runner = new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString()));

@@ -57,7 +57,7 @@ public sealed class WreckingSelectedDeckProjectionTests
     public void LivingVillainQueryCountsGroupsAfterPromotionAndDefeat()
     {
         var (world, groups, scope) = WreckingProjectionFixture.Create();
-        var select = new AbilityCardSelection.Query(AbilityCardQuery.Villains);
+        var select = AbilityCardFilters.Villains;
         var power = AbilityPowerStateFactory.Initial(scope);
         var area = new AreaProjectionState(scope.Context);
         var promoted = groups[0].Stages[1];
@@ -75,7 +75,7 @@ public sealed class WreckingSelectedDeckProjectionTests
             .Select(card => card.ObjectId).Order());
         Assert.Equal(expected.Order(), AbilityProjectedStateQueries.ProjectedEvery(select, area, scope.Context)
             .Select(card => card.ObjectId).Order());
-        Assert.Equal(4, AbilityCardQueries.Cards(AbilityCardQuery.Villains, scope.Context.Query).Count);
+        Assert.Equal(4, AbilityCardFilters.Live(AbilityCardFilters.Villains.Filter, scope.Context.Query).Count);
         Assert.Equal(before, (world.Digest().Canonical(), world.Random.Generator.WordsConsumed));
     }
 }

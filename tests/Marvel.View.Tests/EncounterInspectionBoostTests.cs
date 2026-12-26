@@ -180,7 +180,7 @@ public sealed class EncounterInspectionBoostTests
             {"cards":[{"card":"01001a","abilities":[{
               "trigger":{"timing":"Action","event":"WhenActionTriggered","subject":"this"},
               "cost":{"exhaust":"this"},
-              "effect":{"chooseCard":{"from":{"query":"schemes"},"effect":{"seq":[
+              "effect":{"chooseCard":{"from":{"select": {"kind": ["mainScheme", "sideScheme"]}},"effect":{"seq":[
                 {{{{predecessor}}}},
                 {"removeThreat":{"scheme":"chosen","amount":{"result":"boostIconsLookedAt"}}}
               ]}}}

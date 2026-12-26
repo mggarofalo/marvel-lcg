@@ -61,7 +61,7 @@ public sealed class WreckingActivationCompletionTests
             world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0))))];
         foreach (var minion in minions.Take(cancelled)) Statuses.Give(world, minion, Statuses.Confused);
         var runner = WithEffect("""
-        {"then":{"effect":{"enemySchemes":{"enemies":{"query":"minionsEngagedWithYou"}}},
+        {"then":{"effect":{"enemySchemes":{"enemies":{"select": {"kind": "minion", "engagedWith": "you"}}}},
           "then":{"giveStatus":{"card":"you","status":"tough"}}}}
         """);
         world.Abilities = runner;

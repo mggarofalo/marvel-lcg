@@ -75,6 +75,9 @@ internal static class SoundnessGrammar
         ("titled", "{\"title\":\"Black Cat\"}"),
         ("traited", "{\"trait\":\"HERO_FOR_HIRE\"}"),
         ("villain", "{\"kind\":\"villain\"}"),
+        ("enemy", "{\"kind\":[\"villain\",\"minion\"]}"),
+        ("scheme", "{\"kind\":[\"mainScheme\",\"sideScheme\"]}"),
+        ("engagedMinion", "{\"kind\":\"minion\",\"engagedWith\":\"you\"}"),
         ("event", "{\"kind\":\"event\"}"),
     ];
 

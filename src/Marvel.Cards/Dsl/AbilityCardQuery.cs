@@ -34,8 +34,6 @@ public enum AbilityCardQuery
     YourAsideMinion,
     /// <summary>The authored yourAsideSideScheme relation.</summary>
     YourAsideSideScheme,
-    /// <summary>The authored minionsEngagedWithYou relation.</summary>
-    MinionsEngagedWithYou,
     /// <summary>The authored identitiesWithinPerPlayerLimit relation.</summary>
     IdentitiesWithinPerPlayerLimit,
     /// <summary>The authored attachedToThis relation.</summary>
@@ -54,16 +52,10 @@ public enum AbilityCardQuery
     HeroesAndAllies,
     /// <summary>Hero-form identities and allies; alter-egos are excluded.</summary>
     HeroAndAllyTargets,
-    /// <summary>The authored sideSchemes relation.</summary>
-    SideSchemes,
-    /// <summary>The authored enemies relation.</summary>
-    Enemies,
     /// <summary>The authored attackableEnemies relation.</summary>
     AttackableEnemies,
     /// <summary>The authored attackableMinions relation.</summary>
     AttackableMinions,
-    /// <summary>The authored schemes relation.</summary>
-    Schemes,
     /// <summary>The authored thwartableSchemes relation.</summary>
     ThwartableSchemes,
     /// <summary>The authored powerTargets relation.</summary>
@@ -76,8 +68,6 @@ public enum AbilityCardQuery
     CharactersYouControl,
     /// <summary>Controlled characters other than those exhausted for this ability cost.</summary>
     CharactersYouControlExceptCost,
-    /// <summary>The authored enemiesEngagedWithChosenPlayer relation.</summary>
-    EnemiesEngagedWithChosenPlayer,
     /// <summary>The current villain and each effective minion engaged with the resolving player.</summary>
     VillainAndMinionsEngagedWithYou,
     /// <summary>The authored alliesYouControl relation.</summary>
@@ -90,8 +80,6 @@ public enum AbilityCardQuery
     Characters,
     /// <summary>In-play environments other than the card entering in this occurrence.</summary>
     OtherEnvironments,
-    /// <summary>All living villains, independently of the active counter.</summary>
-    Villains,
     /// <summary>Live schemes paired with living villains other than this attachment's host.</summary>
     OtherVillainSideSchemes,
     /// <summary>Every physical in-play card reachable from the source.</summary>

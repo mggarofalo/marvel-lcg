@@ -16,7 +16,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsThenIgnoresSchemesTha
     [Fact]
     public void ThenIgnoresSchemesThatAreNotValidThreatTargets()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "then": { "effect": { "removeThreat": { "scheme": { "query": "sideSchemes" }, "amount": 2 } }, "then": { "draw": { "player": "you", "count": 1 } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "then": { "effect": { "removeThreat": { "scheme": {"select": {"kind": "sideScheme"}}, "amount": 2 } }, "then": { "draw": { "player": "you", "count": 1 } } } }""");
         Card? source = null;
         Card? empty = null;
         Card? threatened = null;

@@ -46,7 +46,7 @@ internal static class AbilitySelectionPhrase
         _ => throw new InvalidOperationException($"selection '{selection.GetType().Name}' has no phrase"),
     };
 
-    /// <summary>One card of the selection: "an ally in play", "one of the enemies", "the villain".</summary>
+    /// <summary>One card of the selection: "an ally in play", "an enemy in play", "the villain".</summary>
     internal static string Candidate(AbilityCardSelection selection) => selection switch
     {
         AbilityCardSelection.Filtered filtered => AbilityCardFilterPhrases.Candidate(filtered.Filter),

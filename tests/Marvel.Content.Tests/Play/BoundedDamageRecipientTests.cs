@@ -14,7 +14,7 @@ namespace Marvel.Content.Tests.Play;
 
 public sealed class BoundedDamageRecipientTests
 {
-    private const string Effect = """{"dealDamage":{"cards":{"query":"enemies"},"amount":3,"maximum":3}}""";
+    private const string Effect = """{"dealDamage":{"cards":{"select": {"kind": ["villain", "minion"]}},"amount":3,"maximum":3}}""";
 
     [Theory]
     [InlineData(0)]

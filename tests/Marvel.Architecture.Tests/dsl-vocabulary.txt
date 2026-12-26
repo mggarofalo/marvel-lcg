@@ -104,6 +104,7 @@ kernel minion selector rr:minion Minions, as a card kind the general selector ke
 kernel attachment selector rr:attachment Encounter attachments, as a card kind the general selector keeps.
 kernel obligation selector rr:obligation Obligations, as a card kind the general selector keeps.
 kernel environment selector rr:environment Environments, as a card kind the general selector keeps.
+kernel sideScheme selector rr:player-side-scheme.5 Side schemes, player side schemes included, as a card kind the general selector and the kind condition keep.
 
 # Structure: the envelopes a row is built from, and the argument slots of sorts.
 structure abilities row A row's list of abilities.
@@ -162,6 +163,7 @@ structure owner selector The slot of select keeping cards the resolving player o
 structure notTrait selector The slot of select keeping cards that lack a trait.
 structure title selector The title slot of select.
 structure except selector The slot of select leaving out one bound card.
+structure engagedWith selector The slot of select keeping minions engaged with a bound player.
 
 # Legacy
 legacy Action
@@ -339,7 +341,6 @@ legacy EndOfRound
 legacy EndOfTurn
 legacy EndOfVillainPhase
 legacy enemies
-legacy enemiesEngagedWithChosenPlayer
 legacy enemiesWithTrait
 legacy enemy
 legacy enemyAttacks
@@ -448,6 +449,7 @@ legacy legalPractice
 legacy limitGroup
 legacy limitPerPhase
 legacy limitPerRound
+# mainScheme is also a card kind of select; it stays legacy while it names the one main scheme as a query.
 legacy mainScheme
 legacy MainScheme
 legacy makeAttackIndirect
@@ -468,7 +470,6 @@ legacy maxPerRound
 legacy min
 legacy minBy
 legacy Minion
-legacy minionsEngagedWithYou
 legacy minionsInThisGameArea
 legacy modified
 legacy modifier
@@ -584,7 +585,6 @@ legacy schemesCleared
 legacy seqEachTargeted
 legacy set
 legacy Setup
-legacy sideScheme
 legacy sideSchemes
 legacy simultaneous
 legacy soakDamage
@@ -650,13 +650,13 @@ legacy upgradesOnThis
 legacy upgradesOnYourHero
 legacy useAttackForThwart
 legacy uses
+# villain is also a card kind of select; it stays legacy while it names the active villain as a query.
 legacy villain
 legacy villainAndMinionsEngagedWithYou
 legacy villainInThisGameArea
 legacy villainOfAttachedScheme
 legacy villainPhase
 legacy villainPlayArea
-legacy villains
 legacy villainsWithLeastSchemeThreat
 legacy villainsWithMostSchemeThreat
 legacy wasDefeated

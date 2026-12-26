@@ -22,7 +22,7 @@ public sealed class ActionAbilityProjectedMovementOutOfPlayMinionTests
               "effect": { "seq": [
                 { "dealDamage": {
                   "cards": { "maxBy": {
-                    "of": { "query": "enemies" }, "by": "attack"
+                    "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack"
                   } },
                   "amount": 1
                 } },
@@ -74,7 +74,7 @@ public sealed class ActionAbilityProjectedMovementOutOfPlayMinionTests
                 } },
                 { "dealDamage": {
                   "cards": { "maxBy": {
-                    "of": { "query": "enemies" }, "by": "attack"
+                    "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack"
                   } },
                   "amount": 1
                 } },

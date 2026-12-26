@@ -39,6 +39,8 @@ internal sealed class NonattackPreventionReplayReviewFactory(bool simultaneous, 
         foreach (string face in new[] { "08032", "05017", "08001a", "08009" })
             book["cards"]!.AsArray().Add(authored["cards"]!.AsArray()
                 .Single(row => row!["card"]!.GetValue<string>() == face)!.DeepClone());
+        // The copied rows use the shipped macros, so the fixture carries them too.
+        book["macros"] = authored["macros"]!.DeepClone();
         var runner = new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString()));
         var world = WorldSetup.DealWithoutCardAbilities(cards,
             Blueprints.From(Dealer.DealOrder(setup, "rhino", ["spider_man"]), cards),

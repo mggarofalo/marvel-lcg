@@ -26,7 +26,7 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
                 { "dealDamage": { "cards": { "query": "villain" }, "amount": 100 } },
                 { "dealDamage": {
                   "cards": { "minBy": {
-                    "of": { "query": "enemies" }, "by": "attack"
+                    "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack"
                   } },
                   "amount": 1
                 } },
@@ -60,7 +60,7 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
         // Rhino I is below Sandman's attack, while Rhino II ties it. The live
         // maximum therefore gains the new stage after the defeat; its damage
         // must be visible to the following move before the action is offered.
-        var runner = RepeatedDynamicTargetRunner("""{ "query": "villain" }""", """{ "maxBy": { "of": { "query": "enemies" }, "by": "attack" } }""");
+        var runner = RepeatedDynamicTargetRunner("""{ "query": "villain" }""", """{ "maxBy": { "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack" } }""");
         World? world = null;
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
@@ -189,7 +189,7 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
                 { "discard": { "titled": "Enhanced Ivory Horn" } },
                 { "dealDamage": {
                   "cards": { "minBy": {
-                    "of": { "query": "enemies" }, "by": "attack"
+                    "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack"
                   } },
                   "amount": 1
                 } },
@@ -237,7 +237,7 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
                 } },
                 { "dealDamage": {
                   "cards": { "withTrait": {
-                    "cards": { "query": "enemies" }, "trait": "AERIAL"
+                    "cards": {"select": {"kind": ["villain", "minion"]}}, "trait": "AERIAL"
                   } },
                   "amount": 1
                 } },

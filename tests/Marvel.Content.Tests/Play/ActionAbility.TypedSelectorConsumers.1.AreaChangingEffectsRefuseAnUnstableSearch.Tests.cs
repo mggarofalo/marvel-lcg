@@ -113,7 +113,7 @@ public sealed class ActionAbilityTypedSelectorConsumersAreaChangingEffectsRefuse
     public void GroupThwartSchedulingKeepsItsCompiledSchemeSet(bool choice)
     {
         var(runner, fields) = MutableNumericRunner("thwartSchemes", """
-            {"schemes":{"query":"sideSchemes"},"power":{"thwart":{
+            {"schemes":{"select": {"kind": "sideScheme"}},"power":{"thwart":{
               "target":"chosen","effect":{"removeThreat":{"scheme":{"query":"powerTargets"},"amount":1}}}}}
             """, false, cards: choice ? "sideSchemes" : null);
         fields["schemes"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["query"] = new AbilityValue.Word("mainScheme"), });

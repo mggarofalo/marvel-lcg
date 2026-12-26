@@ -182,7 +182,7 @@ public sealed class ActionAbilityContinuationsDiscardingTests
                 } },
                 { "dealDamage": {
                   "cards": { "maxBy": {
-                    "of": { "query": "enemies" }, "by": "attack"
+                    "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack"
                   } },
                   "amount": 1
                 } },

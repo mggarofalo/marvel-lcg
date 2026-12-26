@@ -162,16 +162,14 @@
      "type": "Ally",
      "class": "d",
      "legacy": [
-      "L1",
-      "L10",
-      "L2"
+      "L10"
      ],
      "missing": [
       "M2",
       "M4",
       "M5"
      ],
-     "note": "",
+     "note": "The schemes pool is select over the scheme kinds.",
      "lowers": true,
      "row": {
       "cards": [
@@ -200,7 +198,12 @@
           "effect": {
            "chooseCard": {
             "from": {
-             "query": "schemes"
+             "select": {
+              "kind": [
+               "mainScheme",
+               "sideScheme"
+              ]
+             }
             },
             "effect": {
              "removeThreat": {
@@ -543,14 +546,11 @@
      "name": "Gamma",
      "type": "Upgrade",
      "class": "d",
-     "legacy": [
-      "L1",
-      "L2"
-     ],
+     "legacy": [],
      "missing": [
       "M4"
      ],
-     "note": "",
+     "note": "The enemies pool is select over villains and minions.",
      "lowers": true,
      "row": {
       "cards": [
@@ -581,7 +581,12 @@
           "effect": {
            "chooseCard": {
             "from": {
-             "query": "enemies"
+             "select": {
+              "kind": [
+               "villain",
+               "minion"
+              ]
+             }
             },
             "effect": {
              "dealDamage": {
@@ -826,7 +831,9 @@
         ],
         "attachTo": {
          "withoutAnotherCopyAttached": {
-          "query": "sideSchemes"
+          "select": {
+           "kind": "sideScheme"
+          }
          }
         }
        }
@@ -1834,13 +1841,12 @@
      "type": "Treachery",
      "class": "d",
      "legacy": [
-      "L2",
       "L4"
      ],
      "missing": [
       "M8"
      ],
-     "note": "",
+     "note": "The schemes pool is select over the scheme kinds.",
      "lowers": true,
      "row": {
       "cards": [
@@ -1859,7 +1865,12 @@
             {
              "placeThreat": {
               "scheme": {
-               "query": "schemes"
+               "select": {
+                "kind": [
+                 "mainScheme",
+                 "sideScheme"
+                ]
+               }
               },
               "amount": 2
              }
@@ -2532,7 +2543,12 @@
           "effect": {
            "chooseCard": {
             "from": {
-             "query": "enemies"
+             "select": {
+              "kind": [
+               "villain",
+               "minion"
+              ]
+             }
             },
             "effect": {
              "dealDamage": {
@@ -2912,13 +2928,10 @@
      "code": "27046",
      "name": "Agent 13",
      "type": "Ally",
-     "class": "c",
-     "legacy": [
-      "L1",
-      "L2"
-     ],
+     "class": "a",
+     "legacy": [],
      "missing": [],
-     "note": "Same text as 29022 Agent 13: chooseCard over query supports withTrait, ready chosen."
+     "note": "Same text as 29022 Agent 13: chooseCard over query supports withTrait, ready chosen. Reclassified: supports with a trait is select with kind and trait, and chosen a kernel binding."
     },
     {
      "code": "33019",
@@ -3205,13 +3218,10 @@
      "code": "21125",
      "name": "Corvus Glaive",
      "type": "Minion",
-     "class": "c",
-     "legacy": [
-      "L1",
-      "L2"
-     ],
+     "class": "a",
+     "legacy": [],
      "missing": [],
-     "note": "Retaliate/Toughness facts; Boost chooseCard alliesAndSupportsYouControl discard chosen."
+     "note": "Retaliate/Toughness facts; Boost chooseCard alliesAndSupportsYouControl discard chosen. Reclassified: alliesAndSupportsYouControl is select with kind and controller, and chosen a kernel binding."
     },
     {
      "code": "30036",
@@ -3541,13 +3551,10 @@
      "code": "27030a",
      "name": "Spider-Man",
      "type": "Hero",
-     "class": "c",
-     "legacy": [
-      "L1",
-      "L2"
-     ],
+     "class": "a",
+     "legacy": [],
      "missing": [],
-     "note": "Two Specials: chooseCard enemies dealDamage 2 + giveStatus chosen stunned; giveStatus you tough, chooseCard enemies confused."
+     "note": "Two Specials: chooseCard enemies dealDamage 2 + giveStatus chosen stunned; giveStatus you tough, chooseCard enemies confused. Reclassified: enemies is select over villains and minions, and chosen a kernel binding."
     },
     {
      "code": "32030a",
