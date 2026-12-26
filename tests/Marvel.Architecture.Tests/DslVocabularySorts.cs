@@ -4,18 +4,28 @@ namespace Marvel.Architecture.Tests;
 /// <remarks>
 /// Both sets are ours: no rule names the sorts of a card DSL. A cost is a position an
 /// effect stands in, not a sort of its own, so no kernel word is of sort cost.
+/// <see cref="Value"/> is the one sort that is not a term: a word of it is a value of a closed
+/// set a rule defines, such as a status card type, standing in a slot a kernel word reads. It
+/// has no slots of its own, so it is not a home.
 /// </remarks>
 internal static class DslVocabularySorts
 {
-    /// <summary>The sorts a kernel word may be.</summary>
-    internal static readonly IReadOnlySet<string> Kernel = new HashSet<string>(StringComparer.Ordinal)
+    /// <summary>The sort of a value of a rule-defined closed set.</summary>
+    internal const string Value = "value";
+
+    /// <summary>The sorts of term: each may have argument slots.</summary>
+    internal static readonly IReadOnlySet<string> Terms = new HashSet<string>(StringComparer.Ordinal)
         { "effect", "amount", "condition", "selector", "binding", "area", "duration", "trigger" };
+
+    /// <summary>The sorts a kernel word may be: a term, or a value.</summary>
+    internal static readonly IReadOnlySet<string> Kernel =
+        new HashSet<string>(Terms.Append(Value), StringComparer.Ordinal);
 
     /// <summary>The envelopes a row is built from: the row, one ability in it, its trigger, and a macro.</summary>
     internal static readonly IReadOnlySet<string> Envelopes = new HashSet<string>(StringComparer.Ordinal)
         { "row", "ability", "trigger", "macro" };
 
-    /// <summary>Where a structure word may belong: an envelope, or a sort whose argument slot it is.</summary>
+    /// <summary>Where a structure word may belong: an envelope, or a sort of term whose argument slot it is.</summary>
     internal static readonly IReadOnlySet<string> Homes =
-        new HashSet<string>(Kernel.Concat(Envelopes), StringComparer.Ordinal);
+        new HashSet<string>(Terms.Concat(Envelopes), StringComparer.Ordinal);
 }

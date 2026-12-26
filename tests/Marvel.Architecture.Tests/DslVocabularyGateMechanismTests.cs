@@ -106,6 +106,17 @@ public sealed class DslVocabularyGateMechanismTests
     }
 
     [Fact]
+    public void AValueIsAKernelSortWithARuleAndNotAHomeForAStructureWord()
+    {
+        var one = new DslVocabularyCeilings(Legacy: 1, Instructions: 1, Ours: 0, Structure: 1);
+        Assert.Empty(Failures(["kernel tough value rr:heal A status card type.", "legacy old", "instruction Fixed"],
+            ["tough", "old"], ["Fixed"], one with { Structure = 0 }));
+        Assert.Contains(Failures(["structure tough value A slot of a value.", "legacy old", "instruction Fixed"],
+                ["tough", "old"], ["Fixed"], one),
+            failure => failure.Contains("'structure tough value A slot of a value.' is not", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void AStructureWordTheLoweringNoLongerMatchesMustBeDeleted()
     {
         var one = new DslVocabularyCeilings(Legacy: 1, Instructions: 1, Ours: 0, Structure: 1);
