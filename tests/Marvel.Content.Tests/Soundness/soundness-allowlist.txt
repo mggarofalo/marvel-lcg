@@ -88,8 +88,14 @@ areas worn seq(moveCard(this,attachedToYou);moveCard(this,removed)) # changed Re
 areas spent seq(moveCard(this,attachedToYou);moveCard(this,removed)) # changed RemovedArea, which the query does not declare
 digest dealt and(dealDamage(this);moveCounters(villain,this)) # resolving it changed damage or tokens the state digest does not record
 digest spent and(dealDamage(this);moveCounters(villain,this)) # resolving it changed damage or tokens the state digest does not record
+digest spent and(discard(deckTop);moveCounters(this,villain)) # resolving it changed damage or tokens the state digest does not record
+digest worn and(heal(this);moveCard(encounterTop,attachedToYou)) # resolving it changed damage or tokens the state digest does not record
+digest spent and(heal(this);moveCard(encounterTop,attachedToYou)) # resolving it changed damage or tokens the state digest does not record
+digest spent and(moveCard(encounterTop,beneathYou);moveCounters(you,this)) # resolving it changed damage or tokens the state digest does not record
 digest dealt and(moveCounters(this,villain);dealDamage(this)) # resolving it changed damage or tokens the state digest does not record
 digest spent and(moveCounters(this,villain);dealDamage(this)) # resolving it changed damage or tokens the state digest does not record
+digest spent and(moveThreat(mainScheme,this);moveCard(encounterTop,beneathYou)) # resolving it changed damage or tokens the state digest does not record
+digest spent and(moveThreat(this,mainScheme);moveCard(deckTop,beneathYou)) # resolving it changed damage or tokens the state digest does not record
 digest dealt and(placeCounters(this);moveCounters(villain,this)) # resolving it changed damage or tokens the state digest does not record
 digest worn and(placeCounters(this);moveCounters(villain,this)) # resolving it changed damage or tokens the state digest does not record
 digest spent and(placeCounters(this);moveCounters(villain,this)) # resolving it changed damage or tokens the state digest does not record
@@ -98,10 +104,26 @@ digest worn and(placeCounters(villain);moveThreat(you,mainScheme)) # resolving i
 digest spent and(placeCounters(villain);moveThreat(you,mainScheme)) # resolving it changed damage or tokens the state digest does not record
 digest dealt dealDamage(this) # resolving it changed damage or tokens the state digest does not record
 digest spent dealDamage(this) # resolving it changed damage or tokens the state digest does not record
+digest spent discard(deckTop) # resolving it changed damage or tokens the state digest does not record
+digest spent draw(you) # resolving it changed damage or tokens the state digest does not record
 digest worn heal(this) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(deckTop,attachedToYou) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(deckTop,beneathYou) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(deckTop,ownerDiscard) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(deckTop,ownerHand) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(deckTop,removed) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(deckTop,yourHand) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(encounterTop,attachedToYou) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(encounterTop,beneathYou) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(encounterTop,encounterShuffled) # resolving it changed damage or tokens the state digest does not record
+digest spent moveCard(encounterTop,removed) # resolving it changed damage or tokens the state digest does not record
+digest spent otherwise(draw(you);heal(mainScheme)) # resolving it changed damage or tokens the state digest does not record
+digest spent otherwise(draw(you);moveCard(encounterTop,attachedToYou)) # resolving it changed damage or tokens the state digest does not record
 digest dealt otherwise(heal(mainScheme);placeCounters(this)) # resolving it changed damage or tokens the state digest does not record
 digest worn otherwise(heal(mainScheme);placeCounters(this)) # resolving it changed damage or tokens the state digest does not record
 digest spent otherwise(heal(mainScheme);placeCounters(this)) # resolving it changed damage or tokens the state digest does not record
+digest spent otherwise(moveCard(deckTop,beneathYou);placeCounters(villain)) # resolving it changed damage or tokens the state digest does not record
+digest spent otherwise(moveCard(randomHand,deckTop);moveCard(deckTop,beneathYou)) # resolving it changed damage or tokens the state digest does not record
 digest spent otherwise(moveCard(randomHand,deckTop);placeCounters(villain)) # resolving it changed damage or tokens the state digest does not record
 digest dealt placeCounters(mainScheme) # resolving it changed damage or tokens the state digest does not record
 digest worn placeCounters(mainScheme) # resolving it changed damage or tokens the state digest does not record
@@ -115,7 +137,28 @@ digest spent placeCounters(villain) # resolving it changed damage or tokens the 
 digest dealt placeCounters(you) # resolving it changed damage or tokens the state digest does not record
 digest worn placeCounters(you) # resolving it changed damage or tokens the state digest does not record
 digest spent placeCounters(you) # resolving it changed damage or tokens the state digest does not record
+digest spent reveal(encounterTop) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCard(deckTop,attachedToYou);placeThreat(this)) # resolving it changed damage or tokens the state digest does not record
+digest dealt seq(moveCard(deckTop,deckBottom);placeCounters(this)) # resolving it changed damage or tokens the state digest does not record
+digest worn seq(moveCard(deckTop,deckBottom);placeCounters(this)) # resolving it changed damage or tokens the state digest does not record
 digest spent seq(moveCard(deckTop,deckBottom);placeCounters(this)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCard(deckTop,removed);moveCard(encounterTop,encounterShuffled)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCard(encounterTop,attachedToYou);moveCard(this,deckBottom)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCard(encounterTop,attachedToYou);moveCard(this,encounterShuffled)) # resolving it changed damage or tokens the state digest does not record
+digest dealt seq(moveCard(encounterTop,attachedToYou);placeCounters(villain)) # resolving it changed damage or tokens the state digest does not record
+digest worn seq(moveCard(encounterTop,attachedToYou);placeCounters(villain)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCard(encounterTop,attachedToYou);placeCounters(villain)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCard(encounterTop,removed);moveCard(encounterTop,beneathYou)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCard(this,deckBottom);moveCard(encounterTop,beneathYou)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCounters(this,villain);discard(deckTop)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(moveCounters(you,villain);moveCard(deckTop,ownerHand)) # resolving it changed damage or tokens the state digest does not record
+digest spent seq(placeThreat(you);moveCard(deckTop,removed)) # resolving it changed damage or tokens the state digest does not record
+digest spent then(moveCard(deckTop,deckShuffled);moveCard(encounterTop,attachedToYou)) # resolving it changed damage or tokens the state digest does not record
+digest spent then(moveCard(deckTop,removed);discard(deckTop)) # resolving it changed damage or tokens the state digest does not record
+digest spent then(moveCard(deckTop,removed);moveCard(encounterTop,removed)) # resolving it changed damage or tokens the state digest does not record
+digest spent then(moveCard(deckTop,removed);moveCard(randomHand,encounterShuffled)) # resolving it changed damage or tokens the state digest does not record
+digest dealt then(moveCard(randomHand,attachedToYou);placeCounters(this)) # resolving it changed damage or tokens the state digest does not record
+digest worn then(moveCard(randomHand,attachedToYou);placeCounters(this)) # resolving it changed damage or tokens the state digest does not record
 description dealt and(dealDamage(this);moveCounters(villain,this)) # '01002' has no description
 description worn and(dealDamage(this);moveCounters(villain,this)) # '01002' has no description
 description spent and(dealDamage(this);moveCounters(villain,this)) # '01002' has no description

@@ -89,15 +89,15 @@ internal static class SoundnessProbe
         var world = first.World;
         var areas = AreasOf(world);
         string digest = world.Digest().Canonical(), unregistered = Unregistered(world);
+        var cards = PerCard(world);
         long drawn = world.Random.Generator.WordsConsumed;
         if (!Execute(first, runner, offer, failures)) return -1;
-        bool digestChanged = digest != world.Digest().Canonical();
-        if (!digestChanged)
-        {
-            failures.Add(unregistered == Unregistered(world)
-                ? new("admission", "offered, and resolving it changed nothing")
-                : new("digest", "resolving it changed damage or tokens the state digest does not record"));
-        }
+        if (digest == world.Digest().Canonical() && unregistered == Unregistered(world))
+            failures.Add(new("admission", "offered, and resolving it changed nothing"));
+        var unseen = PerCard(world).Where(after => cards.TryGetValue(after.Key, out var before)
+            && before.Unregistered != after.Value.Unregistered && before.Recorded == after.Value.Recorded).ToList();
+        if (unseen.Count > 0)
+            failures.Add(new("digest", "resolving it changed damage or tokens the state digest does not record"));
         var undeclared = ChangedAreas(areas, world).Except(declared ?? ChangedAreas(areas, world)).ToList();
         if (undeclared.Count > 0)
             failures.Add(new("areas", "changed " + string.Join(",", undeclared) + ", which the query does not declare"));
@@ -200,9 +200,23 @@ internal static class SoundnessProbe
     // The digest holds each card's registered fields only; an ally registers no health, and
     // no card registers a generated counter. The damage and tokens on every card are
     // compared beside it, and a change the digest alone misses is reported.
-    private static string Unregistered(World world) => string.Concat(world.Cards.Select(card =>
-        card.ObjectId + ":" + card.Damage + ":" + string.Join(",", card.Tokens.OrderBy(pair => pair.Key, StringComparer.Ordinal)
-            .Select(pair => pair.Key + "=" + pair.Value)) + ";"));
+    private static string Unregistered(World world) => string.Concat(world.Cards.Select(card => card.ObjectId + ":" + Unregistered(card) + ";"));
+
+    private static string Unregistered(Card card) => card.Damage + ":" + string.Join(",",
+        card.Tokens.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => pair.Key + "=" + pair.Value));
+
+    // Each card's damage and tokens beside what the digest records of it: where it is, which
+    // way up, and its registered fields. A card whose damage or tokens change while its
+    // record stays the same is a change the digest misses, whatever else changed.
+    private static Dictionary<int, (string Unregistered, string Recorded)> PerCard(World world)
+    {
+        var records = world.Digest().Cards.ToDictionary(record => record.Id);
+        return world.Cards.ToDictionary(card => card.ObjectId, card => (Unregistered(card),
+            records.TryGetValue(card.ObjectId, out var record)
+                ? record.Zone + ":" + record.Host + ":" + record.FaceUp + ":" + string.Join(",",
+                    record.Fields.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => pair.Key + "=" + pair.Value))
+                : "unrecorded"));
+    }
 
     private static string Describe(Exception error) => error.GetType().Name + ": " + error.Message;
 }
