@@ -98,11 +98,13 @@ internal static class SoundnessGrammar
     /// <summary>Every leaf, then the drawn programs of depth 2, then the selector family, then the out-of-play family.</summary>
     internal static IReadOnlyList<SoundnessProgram> Programs() => [.. MovingAndTokenPrograms(), .. Selectors(), .. OutOfPlay()];
 
-    /// <summary>Every selection outside play in every position that takes cards, and in two that must refuse it.</summary>
+    /// <summary>Every selection outside play in every position that takes cards, and in those that read an open area.</summary>
     /// <remarks>
-    /// Only an action that takes cards reads an area outside play, so <c>moveCard</c> of each card
-    /// selected goes to every destination, <c>moveCard</c> of one card and <c>reveal</c> take one, and
-    /// <c>discard</c>, <c>exhaust</c> and <c>chooseCard</c> are refused when the book loads.
+    /// <c>moveCard</c> of each card selected goes to every destination, and <c>moveCard</c> of one card
+    /// and <c>reveal</c> take one. Only such a take reads a hidden area, so <c>exhaust</c> and
+    /// <c>chooseCard</c> over a deck are refused when the book loads. Over open areas they load:
+    /// <c>chooseCard</c> asks among the cards of a discard pile, the set-aside area or your hand,
+    /// and moves its answer. <c>discard</c> takes no card outside play.
     /// </remarks>
     internal static IReadOnlyList<SoundnessProgram> OutOfPlay()
     {
@@ -119,6 +121,10 @@ internal static class SoundnessGrammar
             programs.Add(Leaf($"exhaust({name})", "{\"exhaust\":" + cards + "}"));
             programs.Add(Leaf($"chooseCard({name},exhaust)",
                 "{\"chooseCard\":{\"from\":" + cards + ",\"effect\":{\"exhaust\":\"chosen\"}}}"));
+            programs.Add(Leaf($"chooseCard({name},moveCard(yourHand))",
+                "{\"chooseCard\":{\"from\":" + cards + ",\"effect\":{\"moveCard\":{\"card\":\"chosen\",\"to\":\"yourHand\"}}}}"));
+            programs.Add(Leaf($"chooseCard({name},moveCard(removed))",
+                "{\"chooseCard\":{\"from\":" + cards + ",\"effect\":{\"moveCard\":{\"card\":\"chosen\",\"to\":\"removedFromGame\"}}}}"));
         }
         return programs;
     }

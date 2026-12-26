@@ -916,9 +916,10 @@ out of play when its text "specifically refers to an out-of-play area", and
 ```json
 { "moveCard": { "cards": { "select": { "in": "encounterDiscardPile", "trait": "TEMPORAL" } }, "to": "encounterDeck", "position": "shuffled" } }
 { "moveCard": { "cards": { "select": { "in": ["yourDeck", "yourDiscardPile"], "kind": "upgrade" } }, "to": "yourHand" } }
+{ "chooseCard": { "from": { "select": { "in": "yourDiscardPile", "title": "Bamf!" } }, "effect": { "moveCard": { "card": "chosen", "to": "yourHand" } } } }
 ```
 
-Which areas are hidden:
+Which areas are open and which hidden:
 
 | Area | Admission may read it | Why |
 |---|---|---|
@@ -929,19 +930,42 @@ Which areas are hidden:
 
 The contract:
 
-- **Only a take reads it.** A selection outside play is read once, by the
-  action that takes its cards: `moveCard` and `reveal`, through
+- **An open area is read like play.** A selection that names only open areas
+  loads wherever a card selector does: the candidates of `chooseCard`, the card
+  of `putIntoPlay`, the cards of `attachCards`, a condition such as `exists`,
+  an amount such as `count`. `AbilityCardFilters.Open` reads it, for the live
+  board, a projected one and a trace alike. Every card it reads is public, so
+  admission may count them, and the hidden-membership twin holds: replacing
+  what the decks hold changes no offer.
+- **A choice there is a choice of target.** "Return a copy of Bamf! from your
+  discard pile" chooses a card; it does not search. rr:choose-game-element.2:
+  "If a player card ability requires the choosing of one or more targets, and
+  there are no valid targets for any part of the ability, the ability cannot be
+  initiated", so `chooseCard` over an open area
+  is offered only while a card there is a valid target, and asks the player
+  among them (rr:choose-game-element.1), however many match. A printed *search*
+  is exempt from that rule (ruling:3bdad6b3608ce352) and is not written this
+  way.
+- **One card named, several found.** A position that names one card without
+  asking, such as the card of `putIntoPlay`, takes the only match, finds
+  nothing when none matches, and raises `RulesNotImplementedException` when
+  several do: rr:choose-game-element.1 makes that the player's choice, and
+  only `chooseCard` asks.
+- **Only a take reads a hidden area.** A selection that names a deck is read
+  once, by the action that takes its cards: `moveCard` and `reveal`, through
   `AbilityTakenCardsExecution.Take`, as `topOf` and `atRandom` are. Reading a
   deck there is a search: it publishes `InformationKind.Search`, and the cards
   searched do not leave the area (rr:search.2). No check, projection, trace or
   description reads the cards before.
-- **Admission sees a public plan.** An open area is counted as it is: its
-  matching cards. A hidden area is known only by how many cards it holds, so an
-  ability that searches a deck is offered whenever the deck holds a card, and
-  may find nothing. Permuting a deck changes no offer and no description.
+- **Admission of a take sees a public plan.** An open area is counted as it is:
+  its matching cards. A hidden area is known only by how many cards it holds,
+  so an ability that searches a deck is offered whenever the deck holds a card,
+  and may find nothing. Permuting a deck changes no offer and no description.
 - **Order.** Area by area as `in` lists them, each from its first card to its
   last; a deck's last card is its top. The order is ours.
-- **Refused at load.** `in` anywhere but `moveCard` and `reveal`; `controller`
+- **Refused at load.** A hidden area in `in` anywhere but `moveCard` and
+  `reveal`: in `chooseCard`, `putIntoPlay`, `attachCards`, `exists` and every
+  other position that reads cards; `controller`
   with `in` (rr:ownership-and-control.8: "you control" refers only to cards in
   play); `engagedWith` with `in`; the kinds `hero`, `alterEgo`, `villain` and
   `mainScheme` with `in`; an area named twice; a play area. A take of one card
@@ -952,17 +976,20 @@ The contract:
   a player's hand, deck or discard pile (rr:ownership-and-control), and a card
   into an area it is selected from, or onto the top of the deck it is selected
   from (rr:move.1).
-- **Several in an open area.** A take of one card from open areas raises
-  `RulesNotImplementedException` before the offer when several cards match,
-  since rr:search.1 makes that the player's choice.
+- **Several in an open area.** A take of one card from open areas (`moveCard`
+  with `card`, or `reveal`) raises `RulesNotImplementedException` before the
+  offer when several cards match, since the take does not ask; `chooseCard`
+  over the same selection asks.
 - **Empty decks.** A take that moves the last card out of your deck applies
   rr:player-deck.1, and out of the encounter deck rr:encounter-deck.1.
 - **Shuffling is written.** rr:search.3 shuffles a searched deck once the
   ability completes; a row says so with `shuffle`, as rows that use `cardsIn`
   do.
-- **Not yet.** `chooseCard`, `putIntoPlay` and conditions do not read a
-  selection outside play, so `cardsIn` and the set-aside queries stay for them.
-  A choice among what a search finds needs the choice inside the take.
+- **Not yet.** Nothing but a take reads a deck, so `cardsIn` stays for the rows
+  that choose, test or put into play a card of a hidden deck, until a search
+  holds the choice inside the take. `cardsIn` also stays where a row filters by
+  `set`, `cardClass`, `aspectOnly`, `top` or `differentTitleFromRevealed`, or
+  names a play area, none of which `select` with `in` states.
 
 ### Choice bindings
 

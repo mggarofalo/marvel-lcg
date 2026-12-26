@@ -1362,8 +1362,8 @@
           "effect": {
            "putIntoPlay": {
             "card": {
-             "cardsIn": {
-              "area": "scenarioSetAside",
+             "select": {
+              "in": "scenarioSetAside",
               "title": "Titania"
              }
             },
@@ -4664,8 +4664,8 @@
           "effect": {
            "chooseCard": {
             "from": {
-             "cardsIn": {
-              "area": "yourDiscardPile",
+             "select": {
+              "in": "yourDiscardPile",
               "title": "Bamf!"
              }
             },
