@@ -54,8 +54,6 @@ public enum AbilityFixedInstruction
     ReflectAttackDamage,
     /// <summary>Prevent all damage the active player attack would deal to the attacked enemy.</summary>
     PreventPlayerAttackDamage,
-    /// <summary>Reveal the top encounter card.</summary>
-    RevealTop,
     /// <summary>Place one acceleration token.</summary>
     PlaceAccelerationToken,
     /// <summary>Generate the resources printed on the top discarded card.</summary>

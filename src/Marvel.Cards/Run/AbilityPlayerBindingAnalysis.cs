@@ -135,7 +135,6 @@ internal static class AbilityPlayerBindingAnalysis
     private static bool ContainsPlacement(AbilityEffect effect) => effect switch
     {
         AbilityEffect.DelayedDiscard delayed => Contains(delayed.Card),
-        AbilityEffect.DiscardAtRandom discard => Contains(discard.Players) || Contains(discard.Count),
         AbilityEffect.PlaceAtRandom place =>
             Contains(place.Players) || Contains(place.Count) || Contains(place.Host),
         AbilityEffect.DiscardTop discard => discard.From == AbilitySearchArea.YourDeck
@@ -184,7 +183,6 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityEffect.StoreBeneath store => Contains(store.Cards) || Contains(store.Host),
         AbilityEffect.StoreDeckTopBeneath => true,
         AbilityEffect.InitializeAuxiliaryDeck initialize => Contains(initialize.Cards),
-        AbilityEffect.RevealAuxiliaryTop => false,
         AbilityEffect.Shuffle shuffle => shuffle.Area == AbilitySearchArea.YourDeck,
         AbilityEffect.Search search => search.Areas.Contains(AbilitySearchArea.YourDeck),
         AbilityEffect.DefineProfile or AbilityEffect.GainSurge or AbilityRoundEffect.MarkThisRound or AbilityEffect.Fixed or AbilityEffect.Generate
@@ -231,6 +229,13 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityCardSelection.WithoutAnotherCopyAttached unoccupied => Contains(unoccupied.Cards),
         AbilityCardSelection.Discardable discardable => Contains(discardable.Cards),
         AbilityCardSelection.Ranked ranked => Contains(ranked.Cards),
+        AbilityCardSelection.TopOf top => top.Deck switch
+        {
+            AbilityDeck.Yours => true,
+            AbilityDeck.VillainDeckOf villain => Contains(villain.Villain),
+            _ => false,
+        },
+        AbilityCardSelection.AtRandom random => Contains(random.Players) || Contains(random.Count),
         AbilityCardSelection.InPlayerArea area => area.Player is AbilityPlayer.You or AbilityPlayer.Controller,
         AbilityCardSelection.DefeatedAllyInYourDiscardPile => true,
         AbilityCardSelection.InAreas areas => areas.Areas.Any(area => area is AbilitySearchArea.YourDeck or AbilitySearchArea.YourDiscardPile or AbilitySearchArea.YourHand or AbilitySearchArea.YourPlayArea),

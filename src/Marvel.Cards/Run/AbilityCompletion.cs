@@ -22,6 +22,7 @@ internal static class AbilityCompletion
         AbilityEffect effect, IReadOnlyList<GameEvent> events, int start, long requested)
     {
         var committed = events.Skip(start);
+        if (AbilityTakenCards.Takes(effect)) return null;
         return ObserveFieldChanges(effect.OperationName(), committed.OfType<FieldSet>(), requested)
             ?? effect.OperationName() switch
         {
@@ -58,6 +59,7 @@ internal static class AbilityCompletion
     internal static long Requested(AbilityResolutionExecution execution, AbilityEffect effect,
         AbilityResolutionState cast) => effect switch
     {
+        _ when AbilityTakenCards.Takes(effect) => 0,
         AbilityEffect.CardAction { Instruction: AbilityCardInstruction.MoveActiveCounter } => 1,
         AbilityEffect.MoveCard { Each: true } move => execution.Every(move.Cards, cast).Count,
         AbilityEffect.MoveCard => 1,

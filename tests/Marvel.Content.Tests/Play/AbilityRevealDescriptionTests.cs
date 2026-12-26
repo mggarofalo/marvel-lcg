@@ -20,7 +20,7 @@ public sealed class AbilityRevealDescriptionTests
         AbilityEffect cancel = new AbilityEffect.Fixed(AbilityFixedInstruction.CancelWhenRevealed);
         var discard = new AbilityEffect.CardAction(AbilityCardInstruction.Discard,
             new AbilityCardSelection.Bound(AbilityCardBinding.TriggerSubject));
-        AbilityEffect reveal = new AbilityEffect.Fixed(AbilityFixedInstruction.RevealTop);
+        AbilityEffect reveal = new AbilityEffect.CardAction(AbilityCardInstruction.Reveal, new AbilityCardSelection.TopOf(new AbilityDeck.Encounter()));
         AbilityEffect other = new AbilityEffect.Fixed(AbilityFixedInstruction.PlaceAccelerationToken);
         AbilityEffect.Sequence program = shape switch
         {

@@ -18,7 +18,11 @@ internal static class AbilityRevealDescription
                     Instruction: AbilityCardInstruction.Discard,
                     Selection: AbilityCardSelection.Bound { Binding: AbilityCardBinding.TriggerSubject },
                 },
-                AbilityEffect.Fixed { Instruction: AbilityFixedInstruction.RevealTop },
+                AbilityEffect.CardAction
+                {
+                    Instruction: AbilityCardInstruction.Reveal,
+                    Selection: AbilityCardSelection.TopOf { Deck: AbilityDeck.Encounter },
+                },
             ],
         } => "Cancel the revealed encounter card's effects and discard it, then reveal the next encounter card. "
             + "The replacement card's effects remain unresolved.",

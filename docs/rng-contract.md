@@ -189,6 +189,11 @@ single-result generator calls still consume according to their contracts.
 Iterating candidates from an unordered collection before a random selection is
 forbidden because the same index could name a different game element.
 
+Cards taken at random from a hand (the DSL's `atRandom`) call `Choice` once per
+card on that hand in its current order, after the previous card has left it,
+player by player in player order. The draw happens when the action resolves;
+checking whether an ability can be used never draws.
+
 Changing any algorithm, short-circuit or call order changes the game identified
 by a seed. Treat such a change as a wire-format change and update the published
 contract before the implementation.

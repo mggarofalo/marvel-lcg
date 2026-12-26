@@ -31,6 +31,18 @@ internal static class AbilityAreaMovementProjection
         return null;
     }
 
+    /// <summary>Traces a take of a deck top or random cards without reading the cards.</summary>
+    /// <remarks>A reveal from the encounter deck is opaque; the other takes move nothing the projection follows.</remarks>
+    internal static List<AreaProjectionState>? TryTraceTakenCards(
+        this AbilityAreaProjection projection, AbilityEffect effect, List<AreaProjectionState> states,
+        long baseMultiplier)
+    {
+        if (!AbilityTakenCards.Takes(effect)) return null;
+        if (AbilityTakenCards.RevealsEncounterTop(effect))
+            projection.couldDiscard |= MayChangeAnyArea(effect, projection.queried, projection.context, baseMultiplier);
+        return states;
+    }
+
     internal static List<AreaProjectionState>? TryTraceDiscard(
         this AbilityAreaProjection projection, AbilityEffect effect, List<AreaProjectionState> states,
         long repetitions, long baseMultiplier)
@@ -166,7 +178,7 @@ internal static class AbilityAreaMovementProjection
     {
         if (effect.OperationName() is "draw" or "drawToHandSize" or "search"
             or "moveCard" or "dealEncounterCard" or "dealEncounterCards"
-            or "revealTop" or "discardTop" or "discardUntil"
+            or "discardTop" or "discardUntil"
             or "engageTopAsMinion" or "indirectDamage" or "discardFromHand"
             or "spend"
             or "discardHandCards" or "discardResourceIcons"

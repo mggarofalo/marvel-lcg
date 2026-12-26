@@ -101,8 +101,8 @@ the event trace could differ. The words are documented in
 - `attack_damage_maximum` is a modifiable field; damage placement applies the
   smallest maximum to an attack's damage after its reductions
   (`AttackDamageMaximum`).
-- A sequence continues after resolving ordered Special abilities, and
-  `removeTopFromGame` has a valid target only while the named deck holds a card.
+- A sequence continues after resolving ordered Special abilities, and removing
+  `{"topOf": "yourDeck"}` from the game has a valid target only while that deck holds a card.
 - Lowering refuses a `when` on a When Revealed ability, which nothing reads
   (rr:when-revealed-abilities); the condition is an `if` inside the effect.
 

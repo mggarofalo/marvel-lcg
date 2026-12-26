@@ -20,7 +20,7 @@ internal static class AbilityLeafTargetAvailability
             AbilityBoostCountEffects.CanApply(node, cast.Occurrence, cast.World),
         "boostBasicUse" => BasicUseAllyReceipt.CanApply((AbilityEffect.BoostBasicUse)node, cast.Context),
         "modifyPlayedEvent" => AbilityPlayedEventModifier.CanModify(EffectOf<AbilityEffect.ModifyPlayedEvent>(node, cast), cast.Context),
-        "revealFromVillainDeck" => AbilitySelectedDeckReveal.HasTarget(node, cast),
+        _ when AbilityTakenCards.Takes(node) => AbilityTakenCardsAdmission.HasCards(node, cast),
         "reveal" =>
             Every(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast).Count > 0,
         "moveCard" => AbilityCardMovementAdmission.HasEffect((AbilityEffect.MoveCard)node, cast),
@@ -58,7 +58,7 @@ internal static class AbilityLeafTargetAvailability
         "revealKangStageThree" or "putKangNemesesIntoPlay" => true,
         "delayUntil" => true,
         "generate" or "preventDamage" or "cancelWhenRevealed" or "cancelOccurrence" or "replaceReady"
-            or "dealEncounterCards" or "revealTop"
+            or "dealEncounterCards"
             or "recoverDiscardedByResource" or "recruitDiscarded" or "shuffle" => true,
         _ => throw new RulesNotImplementedException(
             $"'{cast.Source.FaceId}' uses '{node.OperationName()}' in an option whose target "

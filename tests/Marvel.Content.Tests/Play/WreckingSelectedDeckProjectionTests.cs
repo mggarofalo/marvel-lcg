@@ -12,8 +12,8 @@ public sealed class WreckingSelectedDeckProjectionTests
     public void UnresolvedRevealNeverPretendsToPreserveAProjectedBoard()
     {
         var (world, _, scope) = WreckingProjectionFixture.Create();
-        var effect = new AbilityEffect.CardAction(AbilityCardInstruction.RevealFromVillainDeck,
-            new AbilityCardSelection.Query(AbilityCardQuery.Villain));
+        var effect = new AbilityEffect.CardAction(AbilityCardInstruction.Reveal,
+            new AbilityCardSelection.TopOf(new AbilityDeck.VillainDeckOf(new AbilityCardSelection.Query(AbilityCardQuery.Villain))));
         var power = AbilityPowerStateFactory.Initial(scope);
         var area = new AreaProjectionState(scope.Context);
         var projection = new AbilityAreaProjection([effect], null,
@@ -41,16 +41,15 @@ public sealed class WreckingSelectedDeckProjectionTests
     {
         var (world, groups, scope) = WreckingProjectionFixture.Create();
         var foreign = world.CreateCard(groups[0].Villain.FaceId, world.AreaOf(DeckType.VillainArea));
-        var effect = new AbilityEffect.CardAction(AbilityCardInstruction.RevealFromVillainDeck,
-            new AbilityCardSelection.Bound(AbilityCardBinding.Chosen));
+        var deck = new AbilityDeck.VillainDeckOf(new AbilityCardSelection.Bound(AbilityCardBinding.Chosen));
         var valid = new AbilityAdmission.AbilityAdmissionScope(scope.Context.WithChosen(groups[0].Villain), []);
         var invalid = new AbilityAdmission.AbilityAdmissionScope(scope.Context.WithChosen(foreign), []);
         var absent = new AbilityAdmission.AbilityAdmissionScope(scope.Context.WithChosen(null), []);
         var before = (world.Digest().Canonical(), world.Random.Generator.WordsConsumed);
 
-        Assert.True(AbilitySelectedDeckReveal.HasTarget(effect, valid));
-        Assert.False(AbilitySelectedDeckReveal.HasTarget(effect, absent));
-        Assert.Throws<RulesNotImplementedException>(() => AbilitySelectedDeckReveal.HasTarget(effect, invalid));
+        Assert.True(AbilitySelectedDeckReveal.HasTarget(deck, valid));
+        Assert.False(AbilitySelectedDeckReveal.HasTarget(deck, absent));
+        Assert.Throws<RulesNotImplementedException>(() => AbilitySelectedDeckReveal.HasTarget(deck, invalid));
         Assert.Equal(before, (world.Digest().Canonical(), world.Random.Generator.WordsConsumed));
     }
 

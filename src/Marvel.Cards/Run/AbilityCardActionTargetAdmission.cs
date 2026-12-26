@@ -14,11 +14,10 @@ internal static class AbilityCardActionTargetAdmission
         AbilityEffect node, AbilityAdmissionScope cast) =>
         node.OperationName() switch
         {
+            _ when AbilityTakenCards.Takes(node) => AbilityTakenCardsAdmission.Legality(node, cast),
             "moveActiveCounter" => AbilityActiveCounterExecution.CanMove(node, cast)
                 ? TargetLegality.Valid : TargetLegality.Invalid,
             "moveCard" => AbilityCardMovementAdmission.Target((AbilityEffect.MoveCard)node, cast),
-            "revealFromVillainDeck" => AbilitySelectedDeckReveal.HasTarget(node, cast)
-                ? TargetLegality.Valid : TargetLegality.Invalid,
             "reveal" => CardsLegality(
                 Every(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast)),
             "exhaust" or "ready" => Readiness(node, cast),

@@ -58,7 +58,7 @@ internal static class AbilityTargetAdmission
         {
             return StructuralTargetLegality(node, cast, bindingMayChange);
         }
-        if (operation is "moveCard" or "revealFromVillainDeck" or "reveal"
+        if (operation is "moveCard" or "reveal"
             or "exhaust" or "ready" or "moveActiveCounter" or "giveStatus" or "declareDefender"
             or "attachTo" or "grantUntil" or "discard")
         {

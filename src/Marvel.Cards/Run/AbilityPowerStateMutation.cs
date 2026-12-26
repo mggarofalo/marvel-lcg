@@ -25,13 +25,15 @@ internal static class AbilityPowerStateMutation
         RefuseMutableAmountAfterDamage(node, cast, state);
         return node.OperationName() switch
         {
-            "revealFromVillainDeck" => throw new RulesNotImplementedException(
+            _ when AbilityTakenCards.RevealsVillainDeck(node) => throw new RulesNotImplementedException(
                 "projected selected-deck reveal requires unresolved encounter effects"),
             "moveActiveCounter" => AbilityActiveCounterProjection.MovePower(node, cast, state),
             "exhaust" or "ready" => Readiness(node, cast, state),
             "grantUntil" => Grant(node, cast, state),
             "putIntoPlay" => AbilityPowerCardMovement.Enter(node, cast, state),
             "draw" => AbilityPowerCardMovement.Draw(node, cast, state),
+            // A power does not project random cards from a hand.
+            _ when AbilityTakenCards.DiscardedAtRandom(node) is not null => state,
             "discard" => AbilityPowerCardMovement.Discard(node, cast, state),
             "removeThreat" => RemoveThreat(node, cast, state, multiplier),
             "setHitPoints" => AbilityHitPointAssignment.ProjectPower(node, cast, state),

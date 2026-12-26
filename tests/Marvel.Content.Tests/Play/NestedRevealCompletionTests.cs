@@ -62,7 +62,7 @@ public sealed class NestedRevealCompletionTests : CoreCardTestBase
         var deck = world.AreaOf(DeckType.EncounterDeck);
         world.CreateCard("01121", deck);
         var child = world.CreateCard("01188", deck);
-        var runner = Runner("{\"revealTop\":1}");
+        var runner = Runner("{\"reveal\":{\"topOf\":\"encounterDeck\"}}");
         if (canceled)
             world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
                 Kind: "cancelWhenRevealed", Affects: child.ObjectId, Lasts: new Duration(Uses: 1)));
@@ -84,8 +84,10 @@ public sealed class NestedRevealCompletionTests : CoreCardTestBase
         var (world, _, scope) = WreckingProjectionFixture.Create();
         AbilityEffect[] effects = [
             new AbilityEffect.CardAction(AbilityCardInstruction.Reveal, new AbilityCardSelection.Bound(AbilityCardBinding.Chosen)),
-            new AbilityEffect.Fixed(AbilityFixedInstruction.RevealTop),
-            new AbilityEffect.RevealAuxiliaryTop(AuxiliaryDeckKind.SideSchemes),
+            new AbilityEffect.CardAction(AbilityCardInstruction.Reveal,
+                new AbilityCardSelection.TopOf(new AbilityDeck.Encounter())),
+            new AbilityEffect.CardAction(AbilityCardInstruction.Reveal,
+                new AbilityCardSelection.TopOf(new AbilityDeck.Auxiliary(AuxiliaryDeckKind.SideSchemes))),
             new AbilityEffect.Search("01188", [AbilitySearchArea.EncounterDeck]),
             new AbilityEffect.DiscardUntil(CardKind.Treachery, null, AbilityDiscardUntilResult.Reveal)
         ];

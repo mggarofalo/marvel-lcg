@@ -52,12 +52,11 @@ internal static class AbilityEffectLowering
             "chooseCard" => ChooseCardEffect(argument, child),
             "exhaust" => CardInstruction(argument, child, AbilityCardInstruction.Exhaust),
             "ready" => CardInstruction(argument, child, AbilityCardInstruction.Ready),
-            "revealFromVillainDeck" => CardInstruction(argument, child, AbilityCardInstruction.RevealFromVillainDeck),
             "moveActiveCounter" => CardInstruction(argument, child, AbilityCardInstruction.MoveActiveCounter),
             "discard" => DiscardEffect(argument, child),
             "moveCard" => AbilityMoveLowering.Lower(argument, child),
             "discardEach" => new AbilityEffect.CardAction(AbilityCardInstruction.DiscardEach, SelectCards(argument, child)),
-            "reveal" => CardInstruction(argument, child, AbilityCardInstruction.Reveal),
+            "reveal" => new AbilityEffect.CardAction(AbilityCardInstruction.Reveal, AbilityDeckTopLowering.Revealed(argument, child)),
             "attachCards" => AbilityAttachmentLowering.Attach(argument, child),
             "attachTo" => CardInstruction(argument, child, AbilityCardInstruction.AttachTo),
             "preventThreatRemoval" => CardInstruction(argument, child, AbilityCardInstruction.PreventThreatRemoval),
@@ -114,7 +113,6 @@ internal static class AbilityEffectLowering
             "reflectAttackDamage" => FixedEffect(argument, child, "attack", AbilityFixedInstruction.ReflectAttackDamage),
             "preventPlayerAttackDamage" => FixedEffect(argument, child, "trigger.target", AbilityFixedInstruction.PreventPlayerAttackDamage),
             "preventAttackDamage" => FixedEffect(argument, child, "attack", AbilityFixedInstruction.PreventAttackDamage),
-            "revealTop" => FixedEffect(argument, child, 1, AbilityFixedInstruction.RevealTop),
             "inspectEncounterTop" => AbilityInspectionLowering.Lower(argument, child),
             "inspectDiscardOrderEncounterTop" => AbilityInspectionLowering.DiscardOrder(argument, child),
             "peekTop" => FixedEffect(argument, child, "anyDeck", AbilityFixedInstruction.PeekAnyDeck),
@@ -140,7 +138,6 @@ internal static class AbilityEffectLowering
             "storeBeneath" => AbilityBeneathLowering.Store(argument, child),
             "storeDeckTopBeneath" => AbilityBeneathLowering.StoreDeckTop(argument, child),
             "initializeAuxiliaryDeck" => AbilityAuxiliaryDeckLowering.Initialize(argument, child),
-            "revealAuxiliaryTop" => new AbilityEffect.RevealAuxiliaryTop(AbilityAuxiliaryDeckLowering.Deck(argument, child)),
             "shuffle" => new AbilityEffect.Shuffle(SearchArea(argument, child)),
             "payOrEffect" or "payOrExhaust" => AbilityPaymentAlternativeLowering.PayAlternative(argument, child, node.Kind == "payOrExhaust"),
             "blankPrintedTextUntilEndOfPhase" => AbilityPrintedTextLowering.Lower(argument, child),
@@ -155,8 +152,8 @@ internal static class AbilityEffectLowering
             "engageTopAsMinion" => AbilityProfileLowering.Engage(argument, child),
             "defineProfile" => new AbilityEffect.DefineProfile(AbilityProfileLowering.Profile(argument, child)),
             "dealEncounterCard" => DealCardEffect(argument, child),
-            "discardAtRandom" or "placeAtRandom" or "removeFromGameAtRandom" => RandomCardsEffect(argument, child, node.Kind),
-            "discardTop" or "removeTopFromGame" => DeckTopEffect(argument, child, node.Kind),
+            "placeAtRandom" => PlaceAtRandomEffect(argument, child),
+            "discardTop" => DiscardTopEffect(argument, child),
             "discardUntil" => DiscardUntilEffect(argument, child),
             "search" => SearchEffect(argument, child),
             "putIntoPlay" => PutIntoPlayEffect(argument, child),
@@ -194,7 +191,9 @@ internal static class AbilityEffectLowering
     }
 
     internal static AbilityEffect.CardAction DiscardEffect(AbilityValue value, AbilityLocation location) =>
-        value is AbilityValue.Map map && map.Entries.ContainsKey("card")
+        AbilityRandomCardsLowering.TryLower(value, location) is { } random
+            ? new(AbilityCardInstruction.Discard, random)
+        : value is AbilityValue.Map map && map.Entries.ContainsKey("card")
             ? FieldCardInstruction(value, location, "card", AbilityCardInstruction.Discard)
             : CardInstruction(value, location, AbilityCardInstruction.Discard);
 

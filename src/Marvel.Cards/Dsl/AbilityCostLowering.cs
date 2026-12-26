@@ -42,7 +42,6 @@ internal static class AbilityCostLowering
             "spendPrinted" => new AbilityCost.Spend(ResourceString(argument, child), PrintedOnly: true),
             "spendEnergyX" => EnergyCost(argument, child),
             "spendX" => PrintedXCost(argument, child),
-            "discardRandomFromHand" => new AbilityCost.RandomDiscardFromHand(PositiveCount(argument, child)),
             "discardFromHand" => new AbilityCost.DiscardFromHand(CountRange(argument, child)),
             "discardResourceFromHand" => new AbilityCost.DiscardFromHand(new AbilityCostRange.Exact(1))
                 { Filter = new AbilityHandFilter.PrintedResource(Resource(argument, child)) },
@@ -147,15 +146,28 @@ internal static class AbilityCostLowering
             var name => throw location.Error($"'{name}' is not a card supported by this cost"),
         };
 
-    internal static AbilityCost.Discard DiscardCost(AbilityValue value, AbilityLocation location)
+    internal static AbilityCost DiscardCost(AbilityValue value, AbilityLocation location)
     {
+        if (AbilityRandomCardsLowering.TryLower(value, location) is { } random) return RandomDiscardCost(random, location);
         if (value is AbilityValue.Map)
         {
             var fields = Fields(value, location, "card");
-            return new(CostCard(Required(fields, "card", location), location.Child("card")));
+            return new AbilityCost.Discard(CostCard(Required(fields, "card", location), location.Child("card")));
         }
-        return new(CostCard(value, location));
+        return new AbilityCost.Discard(CostCard(value, location));
     }
+
+    // A cost is paid before the effect, so its random cards come from your own hand,
+    // and a fixed count lets the payment check the hand. Both limits are ours.
+    private static AbilityCost.RandomDiscardFromHand RandomDiscardCost(
+        AbilityCardSelection.AtRandom random, AbilityLocation location) =>
+        random is
+        {
+            Players: AbilityPlayerSelection.OnePlayer { Player: AbilityPlayer.You },
+            Count: AbilityNumber.Constant { Value: > 0 and <= int.MaxValue } count,
+        }
+            ? new((int)count.Value)
+            : throw location.Child("atRandom").Error("a random discard cost takes a fixed positive count from your hand");
 
     internal static AbilityCost.RemoveCounters RemoveCounterCost(AbilityValue value, AbilityLocation location)
     {

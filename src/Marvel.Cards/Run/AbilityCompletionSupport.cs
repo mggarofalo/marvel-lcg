@@ -16,6 +16,9 @@ internal static class AbilityCompletionSupport
             return;
         }
         if (effect is AbilityEffect.PutIntoPlay { AllyUnderYourControl: true }) return;
+        if (AbilityTakenCards.Takes(effect))
+            throw new RulesNotImplementedException(
+                $"'{source}' has no completed-result semantics for '{effect.OperationName()}' of a deck top or random cards");
         if (effect.OperationName() is "resolveInvocation" or "cancelOccurrence" or "replaceReady" or "cancelBoostAbility" or "cancelBoostIcons"
             or "increaseBoostCount" or "decreaseBoostCount" or "countDiscardedInstead" or "draw" or "heal" or "setHitPoints" or "removeThreat" or "dealDamage" or "placeThreat"
             or "moveCard" or "moveThreat" or "exhaust" or "ready" or "moveActiveCounter" or "discard" or "changeForm" or "declareDefender" or "giveStatus" or "replaceStatus" or "removeStatuses") return;

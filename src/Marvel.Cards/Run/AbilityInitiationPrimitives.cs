@@ -245,7 +245,9 @@ internal static class AbilityInitiationPrimitives
 
     internal static bool ContainsForEachTarget(AbilityEffect node) =>
         node is AbilityEffect.DelayedStun
-        || node.OperationName() is "moveCard" or "exhaust" or "ready" or "revealFromVillainDeck" or "reveal"
+        // A take of a deck top or random cards has no target, except a reveal from a villain's deck.
+        || (!AbilityTakenCards.Takes(node) || AbilityTakenCards.RevealsVillainDeck(node))
+            && node.OperationName() is "moveCard" or "exhaust" or "ready" or "reveal"
             or "soakDamage" or "giveStatus" or "attachTo" or "grantUntil"
             or "discard" or "heal" or "placeCounters" or "search"
             or "indirectDamage" or "dealDamage" or "moveDamage"

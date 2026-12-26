@@ -32,7 +32,21 @@ internal static class AbilityMoveLowering
             throw location.Error("a move into a deck needs a 'position'");
         if (!deck && position is not null)
             throw location.Child("position").Error("only a move into a deck takes a 'position'");
-        return new(Selected(fields, each ? "cards" : "card", location), to, position, each);
+        return new(Moved(fields, each, to, location), to, position, each);
+    }
+
+    private static AbilityCardSelection Moved(
+        IReadOnlyDictionary<string, AbilityValue> fields, bool each, AbilityMoveDestination to, AbilityLocation location)
+    {
+        var cards = each
+            ? AbilityRandomCardsLowering.TryLower(Required(fields, "cards", location), location.Child("cards"))
+                ?? Selected(fields, "cards", location)
+            : AbilityDeckTopLowering.Moved(Required(fields, "card", location), location.Child("card"));
+        // Our choice: a deck top or a random draw moves only out of the game, the one move a card needs.
+        if (cards is AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom
+            && to != AbilityMoveDestination.RemovedFromGame)
+            throw location.Child("to").Error("a deck top or random cards move only out of the game");
+        return cards;
     }
 
     /// <summary>Lowers a <c>moveCard</c> cost, which may only return its source to its owner's hand.</summary>

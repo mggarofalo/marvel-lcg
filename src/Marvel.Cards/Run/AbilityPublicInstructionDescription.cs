@@ -63,6 +63,19 @@ internal static class AbilityPublicInstructionDescription
 
     private static string? CardAction(AbilityStructuralContext context, AbilityEffect.CardAction action, string? chosenTitle)
     {
+        if (action is
+            {
+                Instruction: AbilityCardInstruction.Discard,
+                Selection: AbilityCardSelection.AtRandom
+                {
+                    Players: AbilityPlayerSelection.OnePlayer { Player: AbilityPlayer.You },
+                    Count: AbilityNumber.Constant count,
+                },
+            })
+            return $"Discard {count.Value} random card{(count.Value == 1 ? "" : "s")} from your hand";
+        if (action is { Instruction: AbilityCardInstruction.Reveal, Selection: AbilityCardSelection.TopOf { Deck: AbilityDeck.VillainDeckOf villain } })
+            return Recipient(context, villain.Villain, chosenTitle) is { } owner
+                ? $"Reveal the top encounter card from {owner}'s deck" : null;
         string? recipient = Recipient(context, action.Selection, chosenTitle);
         if (recipient is null) return null;
         return action.Instruction switch
@@ -70,7 +83,6 @@ internal static class AbilityPublicInstructionDescription
             AbilityCardInstruction.Exhaust => $"Exhaust {recipient}",
             AbilityCardInstruction.Discard => $"Discard {recipient}",
             AbilityCardInstruction.Ready => $"Ready {recipient}",
-            AbilityCardInstruction.RevealFromVillainDeck => $"Reveal the top encounter card from {recipient}'s deck",
             AbilityCardInstruction.MoveActiveCounter => $"Move the active counter to {recipient}",
             _ => null,
         };
@@ -102,12 +114,6 @@ internal static class AbilityPublicInstructionDescription
             $"Give {Source(context)} surge (deal yourself 1 facedown encounter card to reveal after this card and its responses resolve)",
         AbilityEffect.GiveStatus { Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.You } } status =>
             Status(context, status),
-        AbilityEffect.DiscardAtRandom
-        {
-            RemovesFromGame: false,
-            Players: AbilityPlayerSelection.OnePlayer { Player: AbilityPlayer.You },
-            Count: AbilityNumber.Constant count,
-        } => $"Discard {count.Value} random card{(count.Value == 1 ? "" : "s")} from your hand",
         _ => null,
     };
 

@@ -16,6 +16,7 @@ internal static class AbilityCardMoveExecution
 {
     internal static AbilityDeckAndRevealResult Run(AbilityEffect.MoveCard move, AbilityDeckAndRevealContext context)
     {
+        if (AbilityTakenCards.TakesUnseen(move)) return AbilityTakenCardsExecution.Remove(move, context);
         var evaluation = new AbilitySelectorEvaluation(context.Expressions.Bindings);
         IReadOnlyList<Card> cards;
         if (move.Each)
