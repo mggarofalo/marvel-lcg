@@ -6,11 +6,12 @@ using Xunit;
 
 namespace Marvel.Content.Tests.Play;
 
-// The general game-area primitives, on actual Kang faces but outside any Kang procedure.
+// The general game-area primitives of pack:mc11:areas, on actual Kang faces but
+// outside any Kang procedure. [Rule] cites only Rules Reference ids, so the pack
+// rule is quoted in each test instead.
 public sealed class GameAreaSetupTests : CoreCardTestBase
 {
     [Fact]
-    [Rule("pack:mc11:areas")]
     public void CreatingAGameAreaMovesOnlyThatPlayerAndPlacesTheSchemeInFrontOfThem()
     {
         // pack:mc11:areas: "create your own game area and place this scheme in it.
@@ -42,9 +43,10 @@ public sealed class GameAreaSetupTests : CoreCardTestBase
     [Theory]
     [InlineData("11009a,11009b", DeckType.MainSchemesArea)]
     [InlineData("01098", DeckType.AsideDeck)]
-    [Rule("pack:mc11:areas")]
     public void CreatingAGameAreaRefusesAnythingButAnOutOfPlayMainScheme(string face, DeckType where)
     {
+        // pack:mc11:areas places "this scheme", the stage 3A being revealed; a card
+        // in play or of another kind has no placement the rule gives, so it raises.
         var world = new World(Cards, 2, 42);
         var card = world.CreateCard(face, world.AreaOf(where));
         var events = new List<GameEvent>();
@@ -57,7 +59,6 @@ public sealed class GameAreaSetupTests : CoreCardTestBase
     }
 
     [Fact]
-    [Rule("pack:mc11:areas")]
     [Rule("rr:toughness.1")]
     public void AnAddedVillainEntersPlayInThePlayersOwnGameArea()
     {
@@ -81,9 +82,10 @@ public sealed class GameAreaSetupTests : CoreCardTestBase
     [Theory]
     [InlineData("01101", DeckType.AsideDeck)]
     [InlineData("11002", DeckType.VillainArea)]
-    [Rule("pack:mc11:areas")]
     public void OnlyAnOutOfPlayVillainIsAddedToAGameArea(string face, DeckType where)
     {
+        // pack:mc11:areas adds "the specified version of Kang (II)"; no rule says where
+        // another kind, or a villain already in play, would go.
         var world = new World(Cards, 2, 42);
         var card = world.CreateCard(face, world.AreaOf(where));
         var events = new List<GameEvent>();
