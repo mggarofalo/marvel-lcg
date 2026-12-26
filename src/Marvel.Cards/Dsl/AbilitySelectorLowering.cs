@@ -47,6 +47,7 @@ internal static class AbilitySelectorLowering
         return node.Kind switch
         {
             "query" => new AbilityCardSelection.Query(Query(Text(node.Argument, child), child)),
+            "select" => new AbilityCardSelection.Filtered(AbilityCardFilterLowering.Lower(node.Argument, child)),
             "statusCardsOn" => AbilityStatusSelectorLowering.StatusCardsOn(node.Argument, child),
             "titled" => new AbilityCardSelection.Titled(Text(node.Argument, child)),
             "enemiesWithTrait" => new AbilityCardSelection.EnemiesWithTrait(Text(node.Argument, child)),

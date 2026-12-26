@@ -92,6 +92,16 @@ kernel playersWin effect rr:winning-the-game The players win the game.
 kernel withTrait selector rr:traits A selection is narrowed to cards with a trait.
 kernel measure amount rr:non-numerical-variable A card ability defines X from the cards an earlier part of it acted on this way.
 kernel star amount rr:star-icon A star icon in a card's boost field marks text to check; a measure can count the cards that print one.
+kernel select selector rr:in-play-and-out-of-play Abilities interact only with cards in play; the general selector names those meeting stated criteria.
+kernel hero selector rr:identity A player's identity in hero form, as a card kind the general selector keeps.
+kernel alterEgo selector rr:identity A player's identity in alter-ego form, as a card kind the general selector keeps.
+kernel ally selector rr:ally Allies, as a card kind the general selector keeps.
+kernel support selector rr:support Supports, as a card kind the general selector keeps.
+kernel upgrade selector rr:upgrade Upgrades, as a card kind the general selector keeps.
+kernel minion selector rr:minion Minions, as a card kind the general selector keeps.
+kernel attachment selector rr:attachment Encounter attachments, as a card kind the general selector keeps.
+kernel obligation selector rr:obligation Obligations, as a card kind the general selector keeps.
+kernel environment selector rr:environment Environments, as a card kind the general selector keeps.
 
 # Structure: the envelopes a row is built from, and the argument slots of sorts.
 structure abilities row A row's list of abilities.
@@ -132,7 +142,7 @@ structure for effect The criteria slot of search.
 structure position effect The slot of moveCard saying where in a deck a card goes.
 structure condition duration The occurrence slot of delayUntil.
 structure within duration The slot of delayUntil bounding how long it waits.
-structure trait selector The trait slot of withTrait and grant.
+structure trait selector The trait slot of withTrait, select and grant.
 structure of amount The selection slot of measure.
 structure total amount The printed field measure totals.
 structure resource amount The resource-type slot of measure.
@@ -144,6 +154,12 @@ structure caption macro A macro's label template, for descriptions only.
 structure selector macro The parameter sort name for a card selection.
 structure duration macro The parameter sort name for a timing point that ends a lasting effect.
 structure word macro The parameter sort name for a bare word.
+structure kind selector The card-kind slot of select.
+structure controller selector The slot of select keeping cards the resolving player controls.
+structure owner selector The slot of select keeping cards the resolving player owns.
+structure notTrait selector The slot of select keeping cards that lack a trait.
+structure title selector The title slot of select.
+structure except selector The slot of select leaving out one bound card.
 
 # Legacy
 legacy Action
@@ -172,7 +188,6 @@ legacy alliesAndSupportsYouControl
 legacy alliesYouControl
 legacy allowPlayBeneath
 legacy allowPlayFromDiscard
-legacy ally
 legacy Ally
 legacy ally_limit_excluded
 legacy alsoAttackEachOtherHero
@@ -193,7 +208,6 @@ legacy attachCards
 legacy attachedThis
 legacy attachedTo
 legacy attachedToThis
-legacy attachment
 legacy Attachment
 legacy attachmentsOnThis
 legacy attachmentsOnVillain
@@ -262,7 +276,6 @@ legacy consequentialDamage
 legacy Constant
 legacy consumeCampaignCard
 legacy controlledBy
-legacy controller
 legacy correspondingSideScheme
 legacy countDiscardedInstead
 legacy countersOn
@@ -342,7 +355,6 @@ legacy engagedWithFirstPlayer
 legacy engagedWithYou
 legacy engageTopAsMinion
 legacy entryResourceExcess
-legacy environment
 legacy Environment
 legacy Event
 legacy eventDamage
@@ -389,7 +401,6 @@ legacy hasStatus
 legacy hasTrait
 legacy healEachTimeYouDamageAnEnemy
 legacy healed
-legacy hero
 legacy Hero
 legacy heroAndAllyTargets
 legacy heroBasicDefended
@@ -432,7 +443,6 @@ legacy isTitle
 legacy isYourIdentity
 legacy Justice
 legacy Keyword
-legacy kind
 legacy last
 legacy Leader
 legacy Leadership
@@ -459,7 +469,6 @@ legacy maxPerPhase
 legacy maxPerRound
 legacy min
 legacy minBy
-legacy minion
 legacy Minion
 legacy minions
 legacy minionsEngagedWithYou
@@ -619,7 +628,6 @@ legacy thwartableSchemes
 legacy thwartDifferentSchemes
 legacy thwartEvent
 legacy thwartSchemes
-legacy title
 legacy titled
 legacy titleInPlay
 legacy tokensOn
@@ -640,7 +648,6 @@ legacy uncountedDiscarded
 legacy undefendedAttack
 legacy Unknown
 legacy until
-legacy upgrade
 legacy Upgrade
 legacy upgrades
 legacy upgradesAndSupportsYouControl

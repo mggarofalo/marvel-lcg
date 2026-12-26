@@ -14,6 +14,8 @@ internal static class AbilityProjectedStateQueries
         AbilityAdmissionContext context)
     {
         AbilityInPlayCardQuery.ValidateProjection(selector, state);
+        if (selector is AbilityCardSelection.Filtered select)
+            return AbilityCardFilters.Projected(select.Filter, state, context);
         if (selector is AbilityCardSelection.Query relation
             && AbilityProjectedRelationQueries.Select(relation.Kind, state, context) is { } related)
             return related;

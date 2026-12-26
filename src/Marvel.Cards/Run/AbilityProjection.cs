@@ -40,6 +40,7 @@ internal static class AbilityProjection
         AbilityCardSelection.StatusCardsOn => true,
         AbilityCardSelection.FirstAvailable or AbilityCardSelection.FaceDown or AbilityCardSelection.Last or AbilityCardSelection.WithMatchingPlayerArea => true,
         AbilityCardSelection.InObjectIdOrder ordered => SelectorMembershipCanChange(ordered.Cards),
+        AbilityCardSelection.Filtered select => AbilityCardFilters.MembershipCanChange(select.Filter),
         AbilityCardSelection.InPlayerArea { Area: DeckType.EngagedEnemiesArea } => true,
         AbilityCardSelection.WithTrait or AbilityCardSelection.WithStatus or AbilityCardSelection.EnemiesWithTrait
             or AbilityCardSelection.Ranked or AbilityCardSelection.WithoutAnotherCopyAttached => true,

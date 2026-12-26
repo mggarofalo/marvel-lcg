@@ -33,6 +33,8 @@ internal static class AbilitySelectorTrace
             SeatMayChange(formsMayChange, Resolver(cast)),
         AbilityCardSelection.Query { Kind: AbilityCardQuery.Heroes } =>
             Enumerable.Range(0, cast.World.Seats.Count).Any(seat => SeatMayChange(formsMayChange, seat)),
+        AbilityCardSelection.Filtered select => AbilityCardFilters.ReadsForm(select.Filter)
+            && Enumerable.Range(0, cast.World.Seats.Count).Any(seat => SeatMayChange(formsMayChange, seat)),
         AbilityCardSelection.WithTrait filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),
         AbilityCardSelection.WithStatus filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Any(option => CountSelectorFormsMayChange(option, cast, formsMayChange)),
@@ -57,6 +59,7 @@ internal static class AbilitySelectorTrace
             [.. (cast.World.EncounterTopology?.Groups
                 ?? throw new Marvel.Rules.Play.RulesNotImplementedException("ranked encounter schemes require encounter topology"))
                 .SelectMany(group => group.Stages)],
+        AbilityCardSelection.Filtered => [.. AbilityCardFilters.TraceCandidates(cast)],
         AbilityCardSelection.Ranked ranked => TraceCandidateCards(ranked.Cards, cast),
         AbilityCardSelection.WithTrait filtered => TraceCandidateCards(filtered.Cards, cast),
         AbilityCardSelection.WithStatus filtered => TraceCandidateCards(filtered.Cards, cast),
@@ -100,6 +103,7 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection selector, Card candidate, AbilitySelectorTraceContext trace) => selector switch
     {
         AbilityCardSelection.Query query => TraceQueryMatches(query.Kind, candidate, trace),
+        AbilityCardSelection.Filtered select => AbilityCardFilters.TraceMatches(select.Filter, candidate, trace),
         AbilityCardSelection.Titled titled => string.Equals(titled.Title,
             EffectiveCards.Title(candidate, trace.Cast.World.Facts), StringComparison.Ordinal),
         AbilityCardSelection.EnemiesWithTrait filtered => HasTrait(candidate, filtered.Trait, trace),

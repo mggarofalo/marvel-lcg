@@ -2,7 +2,7 @@ using Marvel.Core.Random;
 
 namespace Marvel.Content.Tests.Soundness;
 
-/// <summary>Well-sorted programs over the card-moving and token families, in a fixed order.</summary>
+/// <summary>Well-sorted programs over the card-moving, token and selector families, in a fixed order.</summary>
 /// <remarks>
 /// A leaf fills each argument of one operation with a value of that argument's sort: a
 /// card source, a destination, a card or a scheme. A program of depth 2 joins two leaves
@@ -11,6 +11,12 @@ namespace Marvel.Content.Tests.Soundness;
 /// only what each program does. A value may be of the right sort and the wrong kind, a
 /// scheme operation on an ally for instance; the loader or admission is then expected to
 /// refuse it, so those values stay in.
+/// <para>
+/// The selector family puts each general selector of <see cref="Filters"/> in every card
+/// position the selector words read: the candidates of <c>chooseCard</c>, whose answer
+/// <c>chosen</c> then names, and the cards of <c>exhaust</c> and <c>dealDamage</c>. Two
+/// nested choices, the second leaving out the first's answer, name two distinct cards.
+/// </para>
 /// </remarks>
 internal static class SoundnessGrammar
 {
@@ -53,8 +59,52 @@ internal static class SoundnessGrammar
 
     private static readonly string[] Combinators = ["seq", "and", "then", "otherwise"];
 
-    /// <summary>Every leaf, then the drawn programs of depth 2.</summary>
-    internal static IReadOnlyList<SoundnessProgram> Programs()
+    // Each criterion of select alone, some together, and two the loader must refuse.
+    private static readonly (string Name, string Json)[] Filters =
+    [
+        ("every", "{}"),
+        ("ally", "{\"kind\":\"ally\"}"),
+        ("yourAlly", "{\"kind\":\"ally\",\"controller\":\"you\"}"),
+        ("otherAlly", "{\"kind\":\"ally\",\"except\":\"this\"}"),
+        ("minion", "{\"kind\":\"minion\"}"),
+        ("nonEliteMinion", "{\"kind\":\"minion\",\"notTrait\":\"ELITE\"}"),
+        ("yourUpgradeOrSupport", "{\"kind\":[\"upgrade\",\"support\"],\"controller\":\"you\"}"),
+        ("identity", "{\"kind\":[\"hero\",\"alterEgo\"]}"),
+        ("hero", "{\"kind\":\"hero\"}"),
+        ("owned", "{\"owner\":\"you\"}"),
+        ("titled", "{\"title\":\"Black Cat\"}"),
+        ("traited", "{\"trait\":\"HERO_FOR_HIRE\"}"),
+        ("villain", "{\"kind\":\"villain\"}"),
+        ("event", "{\"kind\":\"event\"}"),
+    ];
+
+    /// <summary>Every leaf, then the drawn programs of depth 2, then the selector family.</summary>
+    internal static IReadOnlyList<SoundnessProgram> Programs() => [.. MovingAndTokenPrograms(), .. Selectors()];
+
+    /// <summary>Every general selector in every card position, then two nested choices over each.</summary>
+    internal static IReadOnlyList<SoundnessProgram> Selectors()
+    {
+        var programs = new List<SoundnessProgram>();
+        foreach (var (filterName, filter) in Filters)
+        {
+            string name = "[" + filterName + "]";
+            string cards = "{\"select\":" + filter + "}";
+            programs.Add(Leaf($"chooseCard({name},exhaust)",
+                "{\"chooseCard\":{\"from\":" + cards + ",\"effect\":{\"exhaust\":\"chosen\"}}}"));
+            programs.Add(Leaf($"chooseCard({name},dealDamage)",
+                "{\"chooseCard\":{\"from\":" + cards + ",\"effect\":{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":1}}}}"));
+            programs.Add(Leaf($"exhaust({name})", "{\"exhaust\":" + cards + "}"));
+            programs.Add(Leaf($"dealDamage({name})", "{\"dealDamage\":{\"cards\":" + cards + ",\"amount\":1}}"));
+            string another = "{\"select\":" + filter.Insert(filter.Length - 1, filter == "{}" ? "\"except\":\"chosen\"" : ",\"except\":\"chosen\"") + "}";
+            if (!filter.Contains("except", StringComparison.Ordinal))
+                programs.Add(new($"chooseCard({name},chooseCard([another],exhaust))",
+                    "{\"chooseCard\":{\"from\":" + cards + ",\"effect\":{\"seq\":[{\"exhaust\":\"chosen\"},"
+                    + "{\"chooseCard\":{\"from\":" + another + ",\"effect\":{\"exhaust\":\"chosen\"}}}]}}}", Depth: 2));
+        }
+        return programs;
+    }
+
+    private static IReadOnlyList<SoundnessProgram> MovingAndTokenPrograms()
     {
         var leaves = Leaves();
         var programs = new List<SoundnessProgram>(leaves);

@@ -700,7 +700,11 @@ The vocabulary gate counts words; `tests/Marvel.Content.Tests/Soundness` checks
 what they do. `SoundnessGrammar` builds well-sorted programs from the
 card-moving and token words: every operation with every value of each
 argument's sort, then 160 programs of depth 2 drawn from a seeded MT19937 stream,
-joined by `seq`, `and`, `then` or `otherwise`. Each runs as Black Cat's Action
+joined by `seq`, `and`, `then` or `otherwise`. A selector family then puts each of a
+fixed set of general selectors, every criterion of `select` alone and some
+together, in each card position: the candidates of `chooseCard`, whose answer
+`chosen` names, the cards of `exhaust` and `dealDamage`, and a second choice
+that leaves out the first's answer. Each runs as Black Cat's Action
 on three canonical Core scenes shared by every program, so no cell has a
 fixture of its own. A program the loader accepts is sound on a scene when:
 
@@ -780,6 +784,66 @@ or `when`. All of this spelling is ours; no rule names macros.
 
 A caption placeholder may name only an `amount`, `word` or `player`
 parameter, and the argument must then be a literal number or word.
+
+### The general selector
+
+`select` is the one general card selector. It names every card in play that
+meets a closed filter:
+
+```json
+{ "select": { "kind": ["upgrade", "support"], "controller": "you" } }
+{ "select": { "kind": "ally", "trait": "AVENGER", "except": "this" } }
+```
+
+Each field is optional and narrows the selection; an empty `select` names
+every card in play.
+
+| Field | Keeps a card when | Rule |
+|---|---|---|
+| `kind` | its current kind is the one named, or one of a list: `hero`, `alterEgo`, `ally`, `support`, `upgrade`, `minion`, `attachment`, `obligation`, `environment` | rr:in-play-and-out-of-play.1, .2 |
+| `controller` | `you`: the resolving player controls it | rr:ownership-and-control.8 |
+| `owner` | `you`: the resolving player owns it | rr:ownership-and-control |
+| `trait` | it has that trait now, granted traits included | rr:traits.1 |
+| `notTrait` | it lacks that trait now | rr:traits.1 |
+| `title` | its current title is exactly that | ours |
+| `except` | it is not the card a binding names (`this`, `chosen`, `trigger.target`, …): "another" | ours |
+
+The contract:
+
+- **What it reads.** Only cards in play (rr:in-play-and-out-of-play.4: "Card
+  abilities only interact with, and can only target, cards that are in play"),
+  and only their public characteristics: effective kind, current traits and
+  title, controller and owner. It never reads a deck, a hand, a discard pile or
+  a card stored facedown, so evaluating it reveals nothing and draws nothing
+  from the seeded stream. A selection of a hidden area stays with the take step
+  (`topOf`, `atRandom`) and `cardsIn`. Under `pack:mc11:game-areas` a card the
+  source cannot affect is never selected.
+- **Order.** The board's physical order: area by area as the world holds them,
+  each from its first card to its last. The order is ours and depends only on
+  the board. `inObjectIdOrder` re-sorts it where printed text needs the stable
+  object order.
+- **Closed.** No arithmetic, no joins and no predicates of its own. The only
+  relation it reads between two game elements is `except`.
+- **Refused at load.** An unknown field or kind, an empty kind list, a kind
+  named twice, a trait both required and excluded, and `except` naming
+  anything but a card binding. `villain` and `mainScheme` are refused as kinds:
+  each is a stack whose top stage is in play, and the filter does not follow a
+  stage as it is replaced. The `villain`, `villains` and `mainScheme` relations
+  do, and stay.
+- **Projected boards.** Admission asks the same filter of a board projected
+  through earlier steps: a card that left play is gone, a card that entered is
+  kept when it meets the filter, and traits are the projected ones. A
+  projection records that a card entered play but not where, so a filter on
+  control that such a card would otherwise meet raises
+  `RulesNotImplementedException` rather than guess its controller.
+- **Traces.** A trace over repeated or ordered steps follows a filter on
+  control or traits, which can change while an ability resolves, and reads a
+  kind or title once.
+
+`AbilityCardFilters` is the one owner of these semantics; every analysis asks
+it. `AbilityCardFilterPhrases` words a description from the criteria: "an
+upgrade you control", "another ally", "all upgrades or supports you control".
+That wording is ours.
 
 ### Boost-icon counts
 

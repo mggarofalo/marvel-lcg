@@ -12,6 +12,8 @@ public abstract record AbilityCardSelection
     public sealed record Bound(AbilityCardBinding Binding) : AbilityCardSelection;
     /// <summary>A named engine query.</summary>
     public sealed record Query(AbilityCardQuery Kind) : AbilityCardSelection;
+    /// <summary>Every card in play that meets a closed filter, in physical order.</summary>
+    public sealed record Filtered(AbilityCardFilter Filter) : AbilityCardSelection;
     /// <summary>Physical status cards on one currently bound character.</summary>
     public sealed record StatusCardsOn(AbilityCardBinding Host) : AbilityCardSelection
     {
