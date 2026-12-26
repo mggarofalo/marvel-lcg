@@ -97,6 +97,7 @@ internal sealed class AbilitySelectorEvaluation(
         AbilityCardSelection.Bound bound => AbilityCardQueries.Named(bound.Binding, context) is { } card ? [card] : [],
         AbilityCardSelection.StatusCardsOn statuses => StatusCardsOn(statuses),
         AbilityCardSelection.Query query => AbilityCardQueries.Cards(query.Kind, context, program),
+        AbilityCardSelection.Filtered { Filter.OutOfPlay: true } => RefuseTaken(selector),
         AbilityCardSelection.Filtered select => AbilityCardFilters.Live(select.Filter, context),
         AbilityCardSelection.DefeatedAllyInYourDiscardPile => AbilityDefeatedAllySelection.Every(context),
         AbilityCardSelection.Titled titled => AbilityCardQueries.ReferencedByTitle(titled.Title, context),
@@ -128,11 +129,11 @@ internal sealed class AbilitySelectorEvaluation(
         _ => throw new InvalidOperationException("Unknown compiled card selection"),
     };
 
-    // A deck top is hidden and a random draw consumes the seeded stream, so only the
-    // action that takes these cards reads them (AbilityTakenCards).
+    // A deck top is hidden, a random draw consumes the seeded stream, and a selection outside
+    // play may search a deck, so only the action that takes these cards reads them (AbilityTakenCards).
     private static IReadOnlyList<Card> RefuseTaken(AbilityCardSelection selector) =>
-        selector is AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom
-            ? throw new InvalidOperationException("A deck top or random cards are read only by the action that takes them")
+        AbilityTakenCardsAdmission.ReadOnTake(selector)
+            ? throw new InvalidOperationException("A deck top, random cards or cards outside play are read only by the action that takes them")
             : [];
 
     private IReadOnlyList<Card> StatusCardsOn(AbilityCardSelection.StatusCardsOn selection)
@@ -218,13 +219,16 @@ internal sealed class AbilitySelectorEvaluation(
     private bool IsAspect(Card card) => context.World.Facts.Attributes(card.FaceId).GetValueOrDefault("Class")
         is "Aggression" or "Justice" or "Leadership" or "Protection";
 
-    private IReadOnlyList<Card> AreaCards(AbilitySearchArea area)
+    private IReadOnlyList<Card> AreaCards(AbilitySearchArea area) => AreaCards(context.World, context.Player, area);
+
+    /// <summary>The cards of one searched area, from its first card to its last; a deck's last card is its top.</summary>
+    internal static IReadOnlyList<Card> AreaCards(World world, int player, AbilitySearchArea area)
     {
-        if (area == AbilitySearchArea.YourDeck) return context.World.Seats[context.Player].Deck.Cards;
-        if (area == AbilitySearchArea.YourHand) return context.World.Seats[context.Player].Hand.Cards;
-        if (AbilityPlayAreaCards.For(context.World, area, context.Player) is { } inPlay) return inPlay;
-        var playArea = area == AbilitySearchArea.YourDiscardPile ? PlayArea.Of(context.Player) : PlayArea.Villains;
-        return context.World.Areas.FirstOrDefault(candidate => candidate.Type == AreaType(area)
+        if (area == AbilitySearchArea.YourDeck) return world.Seats[player].Deck.Cards;
+        if (area == AbilitySearchArea.YourHand) return world.Seats[player].Hand.Cards;
+        if (AbilityPlayAreaCards.For(world, area, player) is { } inPlay) return inPlay;
+        var playArea = area == AbilitySearchArea.YourDiscardPile ? PlayArea.Of(player) : PlayArea.Villains;
+        return world.Areas.FirstOrDefault(candidate => candidate.Type == AreaType(area)
             && candidate.PlayArea == playArea && candidate.Host == -1)?.Cards ?? [];
     }
 
@@ -297,8 +301,9 @@ internal sealed class AbilitySelectorEvaluation(
         AbilityCardSelection.WithoutAnotherCopyAttached unoccupied => ExplicitlySelectsOutOfPlayCard(unoccupied.Cards, target),
         AbilityCardSelection.Discardable discardable => ExplicitlySelectsOutOfPlayCard(discardable.Cards, target),
         AbilityCardSelection.Ranked ranked => ExplicitlySelectsOutOfPlayCard(ranked.Cards, target),
-        // A deck top and random hand cards name their deck or hand; only its card is ever taken.
+        // A deck top, random hand cards and a selection outside play name their area; only its cards are ever taken.
         AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom => true,
+        AbilityCardSelection.Filtered { Filter.OutOfPlay: true } => true,
         _ => false,
     };
 }

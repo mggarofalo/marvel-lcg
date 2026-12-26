@@ -18,11 +18,11 @@ internal static class AbilityTakenCards
         effect is AbilityEffect.CardAction
         {
             Instruction: AbilityCardInstruction.Reveal or AbilityCardInstruction.Discard,
-        } action && AbilityTakenCardsAdmission.Hidden(action.Selection) ? action.Selection : null;
+        } action && AbilityTakenCardsAdmission.ReadOnTake(action.Selection) ? action.Selection : null;
 
     /// <summary>The hidden cards any action takes, a <c>moveCard</c>'s included, or null.</summary>
     internal static AbilityCardSelection? TakenByAnyAction(AbilityEffect effect) =>
-        Taken(effect) ?? (effect is AbilityEffect.MoveCard move && AbilityTakenCardsAdmission.Hidden(move.Cards) ? move.Cards : null);
+        Taken(effect) ?? (effect is AbilityEffect.MoveCard move && AbilityTakenCardsAdmission.ReadOnTake(move.Cards) ? move.Cards : null);
 
     /// <summary>Whether a <c>reveal</c> or <c>discard</c> takes hidden cards.</summary>
     internal static bool Takes(AbilityEffect effect) => Taken(effect) is not null;

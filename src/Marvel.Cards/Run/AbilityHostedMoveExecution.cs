@@ -29,7 +29,7 @@ internal static class AbilityHostedMoveExecution
         foreach (var card in AbilityTakenCardsExecution.Take(
                      move.Cards, move.Each, context.Expressions, context.Trigger, context.Events))
             applied |= card != host && Place(move.To, card, host, context);
-        if (applied) AbilityTakenCardsExecution.Settle(move.Cards, context.Expressions, context.Events);
+        if (applied) AbilityTakenCardsExecution.Settle(move.Cards, context.Expressions, context.Trigger, context.Events);
         return applied ? new(true, true, null, ImmutableDictionary<string, long>.Empty) : NotMoved;
     }
 

@@ -24,8 +24,8 @@ internal static class AbilityCardMovementAdmission
     /// (<c>rr:move.2</c>) when it is taken.
     /// </remarks>
     private static bool MovesACard(AbilityEffect.MoveCard move, AbilityAdmissionScope cast) =>
-        HasDestination(move, cast) && !StaysInPlace(move, cast) && (AbilityTakenCardsAdmission.Hidden(move.Cards)
-            ? AbilityTakenCardsAdmission.Available(move.Cards, cast) > 0 : Movable(move, cast).Any());
+        HasDestination(move, cast) && !StaysInPlace(move, cast) && (AbilityTakenCardsAdmission.ReadOnTake(move.Cards)
+            ? AbilityTakenCardsAdmission.Available(move.Cards, cast, move.Each) > 0 : Movable(move, cast).Any());
 
     private static bool StaysInPlace(AbilityEffect.MoveCard move, AbilityAdmissionScope cast) =>
         StaysInPlace(move, () => cast.World.Seats[Seat(AbilityPlayer.You, cast)].Deck.Cards.Count);

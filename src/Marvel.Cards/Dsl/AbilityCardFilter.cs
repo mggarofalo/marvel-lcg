@@ -4,12 +4,14 @@ using Marvel.Rules.State;
 namespace Marvel.Cards.Dsl;
 
 /// <summary>
-/// The general card selector: a closed filter over the cards in play.
+/// The general card selector: a closed filter over the cards in play, or over named areas outside play.
 /// </summary>
 /// <remarks>
 /// rr:in-play-and-out-of-play.4: "Card abilities only interact with, and can only target, cards that
-/// are in play." Every criterion is a public characteristic of an in-play card, so evaluating the
-/// filter reads nothing hidden. An empty criterion places no constraint. The filter has no arithmetic,
+/// are in play (unless the ability text specifically refers to an out-of-play area)." Without
+/// <see cref="Areas"/> every criterion is a public characteristic of an in-play card, so evaluating
+/// the filter reads nothing hidden. With them, only the action that takes the cards reads it.
+/// An empty criterion places no constraint. The filter has no arithmetic,
 /// no joins and no predicates of its own; the only relations it reads between two game elements are
 /// <see cref="Except"/>, which leaves one bound card out, and <see cref="EngagedWith"/>, which keeps
 /// minions engaged with one bound player.
@@ -20,6 +22,13 @@ namespace Marvel.Cards.Dsl;
 /// </param>
 public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
 {
+    /// <summary>The out-of-play areas read instead of play, in the order read; empty reads the cards in play.</summary>
+    /// <remarks>
+    /// rr:in-play-and-out-of-play.8 and .9 name the hand, deck and discard pile of a player and
+    /// the encounter deck and discard pile as out of play; rr:set-aside-set-aside names set-aside cards.
+    /// </remarks>
+    public ImmutableArray<AbilitySearchArea> Areas { get; init; } = [];
+
     /// <summary>Keep only cards the resolving player controls (rr:ownership-and-control.8).</summary>
     public bool ControlledByYou { get; init; }
 
@@ -41,6 +50,22 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// <summary>Leave out the card this binding names, when it names one (“another”).</summary>
     public AbilityCardBinding? Except { get; init; }
 
+    /// <summary>Whether the filter reads areas outside play, which only the action that takes its cards may read.</summary>
+    public bool OutOfPlay => !Areas.IsEmpty;
+
+    /// <summary>Whether one of the areas read is one no player may look through.</summary>
+    public bool ReadsHiddenArea => Areas.Any(IsHidden);
+
+    /// <summary>Whether no player may look through an area unless an ability instructs them to.</summary>
+    /// <remarks>
+    /// rr:search: a player searching "is permitted to look at each of the cards in the searched
+    /// area", and rr:look-looked-at speaks of cards "otherwise hidden from the players"; a deck is
+    /// such an area. rr:discard-pile.2: "Each discard pile is open information, and may be looked
+    /// at by any player at any time." That the resolving player sees their own hand, and every
+    /// player the set-aside cards a scenario names, is ours: no rule says either.
+    /// </remarks>
+    public static bool IsHidden(AbilitySearchArea area) => area is AbilitySearchArea.YourDeck or AbilitySearchArea.EncounterDeck;
+
     /// <summary>Whether a card's control decides membership.</summary>
     public bool ReadsControl => ControlledByYou;
 
@@ -51,7 +76,8 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     public bool ReadsTraits => Trait is not null || NotTrait is not null;
 
     /// <summary>Whether membership depends on which player resolves the ability.</summary>
-    public bool ReadsResolver => ControlledByYou || OwnedByYou || EngagedWith == AbilityPlayer.You;
+    public bool ReadsResolver => ControlledByYou || OwnedByYou || EngagedWith == AbilityPlayer.You
+        || Areas.Any(area => area is AbilitySearchArea.YourHand or AbilitySearchArea.YourDeck or AbilitySearchArea.YourDiscardPile);
 
     /// <summary>Whether membership depends on the player the latest choice named.</summary>
     public bool ReadsChosenPlayer => EngagedWith == AbilityPlayer.ChosenPlayer;

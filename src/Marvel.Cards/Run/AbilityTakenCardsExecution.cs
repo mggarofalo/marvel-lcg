@@ -5,7 +5,7 @@ using Marvel.Rules.State;
 
 namespace Marvel.Cards.Run;
 
-/// <summary>Takes an action's cards: the one place a deck's top card is read or the seeded stream drawn for random hand cards.</summary>
+/// <summary>Takes an action's cards: the one place a deck's top card is read, a selection outside play searched, or the seeded stream drawn for random hand cards.</summary>
 internal static class AbilityTakenCardsExecution
 {
     /// <summary>The cards a <c>moveCard</c>, <c>discard</c> or <c>reveal</c> takes, each taken when the action is ready for it.</summary>
@@ -21,16 +21,34 @@ internal static class AbilityTakenCardsExecution
     {
         AbilityCardSelection.TopOf top => TakeTop(top.Deck, context, trigger, events) is { } card ? [card] : [],
         AbilityCardSelection.AtRandom random => Random(random, context),
+        AbilityCardSelection.Filtered { Filter.OutOfPlay: true } selected => Search(selected.Filter, each, context),
         _ when each => Read(context, selectors => selectors.Every(cards)),
         _ => Find(cards, context) is { } card ? [card] : [],
     };
 
-    /// <summary>Applies the empty-deck rule of the player deck a moved card left.</summary>
-    /// <remarks><c>rr:player-deck.1</c>: "If a player deck empties, the player shuffles their discard pile to make a new deck."</remarks>
-    internal static void Settle(AbilityCardSelection cards, AbilityExpressionContext context, List<GameEvent> events)
+    /// <summary>Applies the empty-deck rule of the deck a moved card left.</summary>
+    /// <remarks>
+    /// <c>rr:player-deck.1</c>: "If a player deck empties, the player shuffles their discard pile to make a new deck."
+    /// <c>rr:encounter-deck.1</c>: "If the encounter deck is empty, the encounter discard pile is immediately
+    /// shuffled to create a new encounter deck." Each reset does nothing while its deck holds a card.
+    /// </remarks>
+    internal static void Settle(AbilityCardSelection cards, AbilityExpressionContext context, string trigger, List<GameEvent> events)
     {
-        if (cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Yours })
+        if (cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Yours }
+            || cards is AbilityCardSelection.Filtered { Filter: var mine } && mine.Areas.Contains(AbilitySearchArea.YourDeck))
             PlayerDeck.Reset(context.World, context.Player, events);
+        if (cards is AbilityCardSelection.Filtered { Filter: var searched } && searched.Areas.Contains(AbilitySearchArea.EncounterDeck))
+            EncounterDeck.Reset(context.World, trigger, events);
+    }
+
+    // rr:search.1: "If a player finds multiple cards that satisfy the criteria of a search, the player
+    // chooses among those options." A take of one card that finds several raises rather than choose.
+    private static IEnumerable<Card> Search(AbilityCardFilter filter, bool each, AbilityExpressionContext context)
+    {
+        var found = Publish(AbilityCardFilters.Searched(filter, context.Bindings), context.World);
+        if (each || found.Count <= 1) return found;
+        throw new RulesNotImplementedException(
+            $"'{context.Source.FaceId}' found {found.Count} matching cards; rr:search.1 gives the player that choice and asking is not implemented");
     }
 
     private static Card? TakeTop(AbilityDeck deck, AbilityExpressionContext context, string trigger, List<GameEvent> events) => deck switch
