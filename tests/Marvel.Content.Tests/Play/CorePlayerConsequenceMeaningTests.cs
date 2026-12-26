@@ -37,7 +37,8 @@ public sealed class CorePlayerConsequenceMeaningTests
 
         Assert.Equal(final, prompt.Description!.StartsWith("Final step.", StringComparison.Ordinal));
         Assert.Contains("choose a player", prompt.DisplayQuestion);
-        Assert.Contains("villain and their engaged enemies", prompt.Description);
+        Assert.Contains("to the villain; deal", prompt.Description);
+        Assert.Contains("to all enemies engaged with the chosen player", prompt.Description);
         Assert.Contains("Spider-Man", choice.CommitLabel);
         Assert.Contains($"Deal {amount} damage to the villain and {amount} to each enemy engaged with Spider-Man", choice.Description);
         Assert.Contains("prevention", choice.Description);
@@ -121,8 +122,8 @@ public sealed class CorePlayerConsequenceMeaningTests
         Prompt prompt = Sequence.Work(world, Cards, runner, [])!;
         Assert.Equal(["Remove 2 threat", "Draw 3 cards", "Deal 4 damage"],
             prompt.Affordances.Select(offer => offer.DisplayLabel));
-        Assert.Contains("choose a scheme", prompt.Affordances[0].Description!, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("choose an enemy", prompt.Affordances[2].Description!, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("choose one of the schemes", prompt.Affordances[0].Description!, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("choose one of the enemies", prompt.Affordances[2].Description!, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(2, scheme.Tokens["k_threat"]);
     }
 

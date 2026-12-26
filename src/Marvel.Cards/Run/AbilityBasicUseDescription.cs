@@ -3,49 +3,25 @@ using Marvel.Rules.Play;
 
 namespace Marvel.Cards.Run;
 
-/// <summary>Describes occurrence-bound bonuses and unresolved resource conditions.</summary>
+/// <summary>Names the basic power a basic-use bonus adds to, from the trigger that offers it.</summary>
+/// <remarks>
+/// A context wrapper of the offer's description: the bonus record says only
+/// "this basic use", and the trigger alone knows whether that use is an
+/// attack or a thwart. The wording is ours.
+/// </remarks>
 internal static class AbilityBasicUseDescription
 {
-    /// <summary>Describes <paramref name="effect"/>; <paramref name="trigger"/> names the basic use it answers.</summary>
-    internal static string? Summary(AbilityEffect effect, string? trigger = null) => effect switch
+    /// <summary>The bonus named by its power, or null when the effect holds anything but plain bonuses.</summary>
+    internal static string? Summary(AbilityEffect effect, string? trigger) => effect switch
     {
-        AbilityEffect.BoostBasicUse { Overkill: true } => "Grant overkill to this basic attack only",
-        AbilityEffect.BoostBasicUse { Variable: not null } =>
-            "Add 1 to this basic power use for each boost icon on the discarded card",
-        AbilityEffect.BoostBasicUse { MatchingAlly: false } bonus => Bonus(bonus.Amount, trigger),
-        AbilityEffect.Conditional { Then: AbilityEffect.BoostBasicUse { Overkill: true }, Else: null } conditional
-            when Condition(conditional.Test) is { } condition =>
-            $"If {condition}, grant overkill to this basic attack only",
-        AbilityEffect.Sequence sequence => Sequence(sequence, trigger),
+        AbilityEffect.BoostBasicUse { Overkill: false, MatchingAlly: false, Variable: null } bonus =>
+            trigger == BasicPowerTiming.HeroThwartInitiated
+                ? $"Add {bonus.Amount} THW for this basic thwart only."
+                : trigger == BasicPowerTiming.HeroAttackInitiated
+                    ? $"Add {bonus.Amount} ATK for this basic attack only." : null,
+        AbilityEffect.Sequence { Effects: [var first, .. var rest] } when Summary(first, trigger) is { } named
+            && rest.All(other => other is AbilityEffect.BoostBasicUse) =>
+            named[..^1] + string.Concat(rest.Select(other => "; " + AbilityEffectPhrase.Clause(other))) + ".",
         _ => null,
-    };
-
-    // The trigger names the power: a thwart-only interrupt boosts THW, and any
-    // other bonus is described as ATK.
-    private static string Bonus(int amount, string? trigger) =>
-        trigger == BasicPowerTiming.HeroThwartInitiated
-            ? $"Add {amount} THW for this basic thwart only"
-            : $"Add {amount} ATK for this basic attack only";
-
-    private static string? Sequence(AbilityEffect.Sequence sequence, string? trigger)
-    {
-        string?[] parts = [.. sequence.Effects.Select(effect => Summary(effect, trigger))];
-        return parts.Length == 0 || parts.Any(part => part is null) ? null : string.Join("; ", parts);
-    }
-
-    private static string? Condition(AbilityCondition condition) => condition switch
-    {
-        AbilityCondition.PaidWithResource paid => $"{Resource(paid.Resource)} resources were spent",
-        AbilityCondition.Negated { Operand: AbilityCondition.Any any }
-            when any.Operands.All(item => item is AbilityCondition.PaidWithResource) =>
-            "no " + string.Join(", ", any.Operands.Cast<AbilityCondition.PaidWithResource>().Select(item => Resource(item.Resource)))
-                + " resources were spent",
-        _ => null,
-    };
-
-    internal static string Resource(char resource) => resource switch
-    {
-        'R' => "physical", 'B' => "mental", 'Y' => "energy", 'G' => "wild",
-        _ => throw new InvalidOperationException("Unknown checked resource"),
     };
 }

@@ -67,8 +67,8 @@ public sealed class ReceiptMeasureCompositionTests
             ally = board.CreateCard("01002", board.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
         }, hero: true, abilities: runner);
         var action = Assert.Single(game.Pending!.Affordances, offer => offer.AnchorId == source!.ObjectId);
-        Assert.Equal("Choose an enemy to deal damage to. Damage equals the printed resources on the cards exhausted this way; "
-            + "modifiers, prevention and later effects can change the result.", action.Description);
+        Assert.Equal("Choose one of the enemies: deal damage equal to the printed resources on the cards exhausted this way "
+            + "to the chosen card.", action.Description);
         Assert.Equal([world.Seats[0].IdentityCard.ObjectId, ally!.ObjectId], action.Targets!.Legal.Order());
         game.Resolve(new Decision(action.Id, [world.Seats[0].IdentityCard.ObjectId, ally!.ObjectId]));
         Assert.False(world.Seats[0].IdentityCard.Ready);
@@ -81,11 +81,11 @@ public sealed class ReceiptMeasureCompositionTests
 
     [Theory]
     [InlineData("""{"chooseCard":{"from":{"query":"enemies"},"effect":{"dealDamage":{"cards":"chosen","amount":{"add":[1,{"measure":{"of":"discarded","count":"type"}}]}}}}}""",
-        "Choose an enemy to deal damage to. Damage equals 1 plus the number of different card types among the cards discarded this way")]
+        "Choose one of the enemies: deal damage equal to 1 plus the number of different card types among the cards discarded this way to the chosen card.")]
     [InlineData("""{"chooseCard":{"from":{"query":"enemies"},"effect":{"dealDamage":{"cards":"chosen","amount":{"measure":{"of":"discarded","total":"cost"}}}}}}""",
-        "Choose an enemy to deal damage to. Damage equals the printed costs of the cards discarded this way")]
+        "Choose one of the enemies: deal damage equal to the printed costs of the cards discarded this way to the chosen card.")]
     [InlineData("""{"chooseCard":{"from":{"query":"schemes"},"effect":{"removeThreat":{"scheme":"chosen","amount":{"measure":{"of":"discarded","total":"printedResources","resource":"Y"}}}}}}""",
-        "Choose a scheme to remove threat from. Threat removal equals the printed energy resources on the cards discarded this way")]
+        "Choose one of the schemes: remove threat equal to the printed energy resources on the cards discarded this way from the chosen card.")]
     public void AnyAmountTakingInstructionPhrasesAMeasureFromItsParts(string effect, string description)
     {
         // The consumer asks for the amount's phrase; no consumer names the field.
@@ -98,7 +98,7 @@ public sealed class ReceiptMeasureCompositionTests
             board.TheCardIn(DeckType.MainSchemesArea)!.PlaceTokens("k_threat", 3);
         }, abilities: runner);
         var action = Assert.Single(game.Pending!.Affordances, offer => offer.AnchorId == source!.ObjectId);
-        Assert.Equal(description + "; modifiers, prevention and later effects can change the result.", action.Description);
+        Assert.Equal(description, action.Description);
     }
 
     [Fact]

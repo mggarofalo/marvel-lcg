@@ -48,7 +48,7 @@ public sealed class ThorSearchCardTests
     {
         Assert.Equal("Search your deck and discard pile for the Mjolnir upgrade and add it to your hand", offer.DisplayLabel);
         Assert.Equal(offer.DisplayLabel, offer.CommitLabel);
-        Assert.Contains("Choose a matching card if available, then shuffle your deck", offer.Description);
+        Assert.Contains("if there is one: add the chosen card to your hand; either way, shuffle your deck", offer.Description);
         Assert.Null(offer.Targets);
     }
 

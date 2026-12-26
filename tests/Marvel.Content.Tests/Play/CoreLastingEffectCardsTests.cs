@@ -61,8 +61,8 @@ public sealed class CoreLastingEffectCardsTests
         Assert.False(action.DeferredTargetSelection);
         Assert.True(action.DirectRecipientCommit);
         Assert.Contains(world.Seats[1].IdentityCard.ObjectId, action.Targets!.Legal);
-        Assert.Contains("choose a player", action.Description, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("next card this phase costs 1 fewer resources", action.Description);
+        Assert.Contains("choose one of the identities", action.Description, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("the next card the chosen player plays costs 1 less, until the end of the player phase", action.Description);
         runner.ExecuteAction(world, new PlayerAction(new PendingAbility(support.ObjectId, AbilityType.Action, 0), [], []));
         var choice = Assert.Single(world.Agenda.Outstanding);
         var prompt = runner.Choosing(world, choice)!;

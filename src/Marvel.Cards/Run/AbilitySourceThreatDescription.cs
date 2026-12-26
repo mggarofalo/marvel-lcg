@@ -12,7 +12,7 @@ internal static class AbilitySourceThreatDescription
             || choice.Effect is not AbilityEffect.Damage { Maximum: null } damage
             || !AllowsAmount(context, choice, damage.Amount)) return null;
         long amount = AbilityStructuralQueries.Amount(damage.Amount, context.Expressions);
-        return $"{AbilityEffectDescription.Summary(choice)}. Current damage: {amount} before prevention/replacement. Later effects may change it.";
+        return $"{AbilityEffectPhrase.Sentence(choice)} Current damage: {amount} before prevention/replacement. Later effects may change it.";
     }
 
     internal static bool AllowsAmount(AbilityStructuralContext context,

@@ -22,5 +22,5 @@ internal static class AbilityTargetedOptionDescription
         AbilityStructuralContext context, AbilityEffect.ChooseCard choice, AbilityNumber number,
         string verb, string unit) =>
         ($"{verb} {AbilityStructuralQueries.Amount(number, context.Expressions)} {unit}",
-            AbilityEffectDescription.Summary(choice));
+            AbilityEffectPhrase.Sentence(choice));
 }

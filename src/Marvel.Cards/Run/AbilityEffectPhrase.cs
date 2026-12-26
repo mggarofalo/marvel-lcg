@@ -18,10 +18,10 @@ namespace Marvel.Cards.Run;
 /// say anything about a hidden card that the printed instruction does not.
 /// </para>
 /// <para>
-/// The phrase is the floor of a description. The shape-specific describers
-/// that <see cref="AbilityAffordanceDescription"/> asks first word the
-/// shipped cards precisely, some from the board, and a macro's caption names
-/// what it wrote; a phrase is used only where none of them answers.
+/// The phrase is an offer's description. Only a fact the record cannot know
+/// is added around it, by the named context wrappers of
+/// <see cref="AbilityAffordanceDescription"/>: the board, a pending
+/// assignment or the triggering occurrence.
 /// </para>
 /// </remarks>
 internal static class AbilityEffectPhrase
@@ -30,8 +30,11 @@ internal static class AbilityEffectPhrase
     internal delegate string PhraseRule(AbilityEffect node);
 
     /// <summary>The effect's phrase as a sentence, or null when it says nothing.</summary>
-    internal static string? Sentence(AbilityEffect effect) =>
-        Clause(effect) is { Length: > 0 } clause ? char.ToUpperInvariant(clause[0]) + clause[1..] + "." : null;
+    internal static string? Sentence(AbilityEffect effect) => Label(effect) is { } label ? label + "." : null;
+
+    /// <summary>The effect's phrase as a control's label: a capitalised clause without a full stop.</summary>
+    internal static string? Label(AbilityEffect effect) =>
+        Clause(effect) is { Length: > 0 } clause ? char.ToUpperInvariant(clause[0]) + clause[1..] : null;
 
     /// <summary>The effect's phrase as a clause, for a frame to join with others.</summary>
     internal static string Clause(AbilityEffect effect) => For(effect)(effect);

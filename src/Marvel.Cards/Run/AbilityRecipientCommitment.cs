@@ -99,7 +99,7 @@ internal static class AbilityRecipientCommitment
     private static string? Detail(AbilityStructuralContext context, AbilityEffect.ChooseCard choice, Card card) =>
         EffectiveCards.Kind(context.Expressions.Source, context.Expressions.World.Facts) == CardKind.Event
             // Payment-sensitive quantities are unresolved until the actual effect.
-            ? $"{EffectiveCards.Title(card, context.Expressions.World.Facts)}: {AbilityEffectDescription.Summary(choice)}"
+            ? $"{EffectiveCards.Title(card, context.Expressions.World.Facts)}: {AbilityEffectPhrase.Sentence(choice)}"
             : AbilityPlayerChoiceDescription.Description(context, choice, card);
 
     internal static AbilityEffect.ChooseCard? Validate(AbilityResolutionExecution execution,

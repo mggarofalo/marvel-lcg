@@ -53,7 +53,7 @@ internal static class AbilityChoicePromptDescription
     {
         string? summary = choice is AbilityEffect.ChooseCard card
             ? AbilityDamageTransferDescription.Summary(context, card)
-                ?? AbilitySourceThreatDescription.Summary(context, card) ?? AbilityEffectDescription.Summary(card)
+                ?? AbilitySourceThreatDescription.Summary(context, card) ?? AbilityEffectPhrase.Sentence(card)
             : null;
         if (TieBreak(choice) is { } tie) summary = summary is null ? tie : $"{tie} {summary}";
         return context.Expressions.FinalStep ? $"Final step. {summary}".TrimEnd() : summary;

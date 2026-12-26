@@ -56,5 +56,18 @@ public sealed class AbilityPhraseWordingTests
             Sentence(new AbilityEffect.Conditional(test, discard, ready)));
     }
 
+    [Theory]
+    [InlineData("16011", "WhenHeroBasicAttackInitiated", "Add 2 ATK for this basic attack only.")]
+    [InlineData("16008", "WhenHeroBasicThwartInitiated", "Add 2 THW for this basic thwart only.")]
+    [InlineData("16019", "WhenHeroBasicAttackInitiated", "Add 3 ATK for this basic attack only; give this basic attack overkill.")]
+    [InlineData("16011", "WhenHeroBasicUseInitiated", null)]
+    public void ABasicUseBonusIsNamedByThePowerItsTriggerAnswers(string card, string trigger, string? expected)
+    {
+        var effect = AuthoredCards.Program.Abilities.Single(found => found.Card == card && found.Address.Ability == 0
+            && found.Address.Path == "effect").Effect;
+
+        Assert.Equal(expected, AbilityBasicUseDescription.Summary(effect, trigger));
+    }
+
     private static string? Sentence(AbilityEffect effect) => AbilityEffectPhrase.Sentence(effect);
 }

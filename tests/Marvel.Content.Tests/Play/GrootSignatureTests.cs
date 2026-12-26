@@ -209,7 +209,7 @@ public sealed class GrootSignatureTests : CoreCardTestBase
             return GrootBoards.Take(vines)(prompt);
         });
 
-        Assert.Equal("Add 2 THW for this basic thwart only", described);
+        Assert.Equal("Add 2 THW for this basic thwart only.", described);
         Assert.Equal(2, main.Tokens["k_threat"]);
         Assert.Equal(1, GrootBoards.Growth(groot));
         Assert.False(vines.Ready);
@@ -236,7 +236,7 @@ public sealed class GrootSignatureTests : CoreCardTestBase
             return GrootBoards.Take(spikes)(prompt);
         });
 
-        Assert.Equal("Add 2 ATK for this basic attack only", described);
+        Assert.Equal("Add 2 ATK for this basic attack only.", described);
         Assert.Equal(4, villain.Damage);
         Assert.Equal(0, GrootBoards.Growth(groot));
         Assert.False(spikes.Ready);

@@ -36,9 +36,8 @@ public sealed class CoreTargetEffectDescriptionTests
         Assert.False(offered.DeferredTargetSelection);
         Assert.False(offered.DirectRecipientCommit);
         Assert.Equal(world.TheCardIn(DeckType.VillainArea)!.ObjectId, Assert.Single(offered.Targets!.Legal));
-        Assert.Contains("Choose an enemy to attack", offered.Description);
-        Assert.Contains("Printed damage: 8", offered.Description);
-        Assert.Contains("modifiers, prevention and later effects can change the result", offered.Description);
+        Assert.Equal("Choose one of the enemies that can be attacked: attack: deal 8 attack damage to the chosen card.",
+            offered.Description);
 
         var events = runner.ExecuteAction(world, new PlayerAction(action, [genius.ObjectId, energy.ObjectId], [])).Events.ToList();
         Prompt prompt = Assert.IsType<Prompt>(Sequence.Work(world, Cards, runner, events));
@@ -75,7 +74,7 @@ public sealed class CoreTargetEffectDescriptionTests
         Prompt prompt = Assert.IsType<Prompt>(Sequence.Work(world, Cards, runner, []));
 
         Assert.Equal("Tac Team: choose an enemy to deal damage to", prompt.DisplayQuestion);
-        Assert.Contains("Printed damage: 2", prompt.Description);
+        Assert.Contains("deal 2 damage", prompt.Description);
         Assert.DoesNotContain("attack", prompt.Description);
         Assert.Contains("14/14 → 12/14 HP", Assert.Single(prompt.Affordances).Description);
         Assert.Equal("Deal damage to Rhino", Assert.Single(prompt.Affordances).CommitLabel);
@@ -98,7 +97,7 @@ public sealed class CoreTargetEffectDescriptionTests
         Prompt prompt = Assert.IsType<Prompt>(Sequence.Work(world, Cards, runner, []));
 
         Assert.Equal("Surveillance Team: choose a scheme to remove threat from", prompt.DisplayQuestion);
-        Assert.Contains("Printed threat removal: 1", prompt.Description);
+        Assert.Contains("remove 1 threat", prompt.Description);
         Assert.Contains("3/7 → 2/7 threat", Assert.Single(prompt.Affordances).Description);
         Assert.Equal("Remove threat from The Break-In!", Assert.Single(prompt.Affordances).CommitLabel);
     }
@@ -119,7 +118,8 @@ public sealed class CoreTargetEffectDescriptionTests
         Prompt prompt = Assert.IsType<Prompt>(Sequence.Work(world, Cards, runner, []));
 
         Assert.Equal("For Justice!: choose a scheme to remove threat from", prompt.DisplayQuestion);
-        Assert.Equal("Choose a scheme to remove threat from", prompt.Description);
+        Assert.Equal("Choose one of the schemes that can be thwarted: thwart: remove threat equal to 4 if a mental resource was spent, "
+            + "otherwise 3 from the chosen card.", prompt.Description);
         Assert.Equal("Remove threat from The Break-In!", Assert.Single(prompt.Affordances).Description);
         Assert.Equal("Remove threat from The Break-In!", Assert.Single(prompt.Affordances).CommitLabel);
         Sequence.Answer(world, Cards, runner, prompt, Decision.Take(scheme.ObjectId), []);
@@ -171,7 +171,7 @@ public sealed class CoreTargetEffectDescriptionTests
 
         Assert.True(offered.DeferredTargetSelection);
         Assert.Equal(offered.Description, prompt.Description);
-        Assert.Contains("Printed damage: 2", prompt.Description);
+        Assert.Contains("deal 2 damage", prompt.Description);
         Assert.Contains("14/14 → 12/14 HP", Assert.Single(prompt.Affordances).Description);
         Assert.Equal("Deal damage to Rhino", Assert.Single(prompt.Affordances).CommitLabel);
     }

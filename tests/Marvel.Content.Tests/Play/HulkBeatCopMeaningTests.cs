@@ -26,7 +26,7 @@ public sealed class HulkBeatCopMeaningTests
         int count = probed.World.Agenda.Count;
         var current = probed.World.Agenda.Current;
         var actions = probed.Runner.Actions(probed.World, 1).Where(a => a.Card == source.ObjectId).ToArray();
-        Assert.Contains("move 1 threat onto this card from", probed.Runner.Describe(probed.World, actions.Single(a => a.Ordinal == 0)).Description);
+        Assert.Contains("move 1 threat from the chosen card to this card", probed.Runner.Describe(probed.World, actions.Single(a => a.Ordinal == 0)).Description);
         Assert.Contains("Current damage: 3 before prevention/replacement", probed.Runner.Describe(probed.World, actions.Single(a => a.Ordinal == 1)).Description);
         Assert.Equal(digest, probed.World.Digest().Canonical());
         Assert.Equal(random, JsonSerializer.Serialize(probed.World.Random.Generator.GetState()));

@@ -78,7 +78,7 @@ public sealed class BeatCopSourceMeaningTests
             var initial = new Prompt(0, Question.Option, TimingPriority.Untimed, Steps.TurnAction,
                 "Choose action", true, [offer]);
             string summary = Summary(world, initial, offer.Id, restricted);
-            Assert.Contains(action.Ordinal == 0 ? "move 1 threat onto this card from" : "Current damage: 3", summary);
+            Assert.Contains(action.Ordinal == 0 ? "move 1 threat from the chosen card to this card" : "Current damage: 3", summary);
             Assert.Contains("Exhaust Beat Cop", summary);
             if (action.Ordinal == 1) Assert.Contains("Discard Beat Cop", summary);
         }

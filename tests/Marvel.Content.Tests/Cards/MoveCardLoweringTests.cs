@@ -136,18 +136,9 @@ public sealed class MoveCardLoweringTests
     {
         string at = position is null ? "" : $$""","position":"{{position}}" """;
         var move = Lower($$"""{"card":"this","to":"{{to}}"{{at}}}""");
-        Assert.Equal(summary, AbilityMoveDescription.Summary(move));
         Assert.Equal(purpose, AbilityMoveDescription.Purpose(move));
         Assert.Equal(summary.Replace("this card", "Hulk", StringComparison.Ordinal),
             AbilityMoveDescription.Instruction(move, "Hulk"));
-    }
-
-    [Fact]
-    public void OnlyABoundSelectionHasASummary()
-    {
-        Assert.Null(AbilityMoveDescription.Summary(Lower("""{"cards":{"titled":"Hulk"},"to":"ownerHand"}""")));
-        Assert.Equal("Add the chosen card to your hand",
-            AbilityMoveDescription.Summary(Lower("""{"card":"chosen","to":"yourHand"}""")));
     }
 
     private static AbilityEffect.MoveCard Lower(string fields) =>

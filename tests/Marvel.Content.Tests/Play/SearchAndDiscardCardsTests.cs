@@ -74,7 +74,7 @@ public sealed class SearchAndDiscardCardsTests
         Assert.Equal(
             "Caught Off Guard: choose an upgrade or support to discard",
             asked.DisplayQuestion);
-        Assert.Equal("Choose an upgrade or support to discard", asked.Description);
+        Assert.Equal("Choose one of the upgrades or supports you control that can be discarded: discard the chosen card.", asked.Description);
         Assert.Equal([card.ObjectId], asked.ContextCardIds);
         Assert.Equal("Discard Avengers Mansion", asked.Affordances[1].Description);
         Assert.Equal("Discard Avengers Mansion", asked.Affordances[1].CommitLabel);
