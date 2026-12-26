@@ -40,7 +40,7 @@ internal static class AbilityCardPhrases
         $"deal {Count(deal.Count, "facedown encounter card")} to {(deal.Players is AbilityPlayerSelection.AllPlayers ? "each player" : Players(deal.Players))}";
 
     internal static string EngageTopAsMinion(AbilityEffect.EngageTopAsMinion engage) =>
-        $"{Players(engage.Players)} {Verb(engage.Players, "engage")} the top {Count(engage.Count, "card")} of {(engage.Players is AbilityPlayerSelection.AllPlayers ? "their" : Possessive(Single(engage.Players)))} deck as {engage.Profile} minions";
+        $"{Players(engage.Players)} {Verb(engage.Players, "engage")} the top {Count(engage.Count, "card")} of {(engage.Players is AbilityPlayerSelection.AllPlayers ? "their" : Possessive(Single(engage.Players)))} deck as minions";
 
     internal static string DiscardTop(AbilityEffect.DiscardTop discard) =>
         $"discard the top {Count(discard.Count, "card")} of {Area(discard.From)}"

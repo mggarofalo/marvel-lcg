@@ -12,10 +12,10 @@ namespace Marvel.Cards.Run;
 /// </remarks>
 internal static class AbilityFramePhrases
 {
-    internal static string Sequence(AbilityEffect.Sequence sequence) => string.Join("; ", sequence.Effects.Select(Clause));
+    internal static string Sequence(AbilityEffect.Sequence sequence) => Join("; ", sequence.Effects);
 
     internal static string Simultaneous(AbilityEffect.Simultaneous simultaneous) =>
-        "at the same time, " + string.Join(" and ", simultaneous.Effects.Select(Clause));
+        Join(" and ", simultaneous.Effects) is { Length: > 0 } both ? "at the same time, " + both : "";
 
     internal static string Conditional(AbilityEffect.Conditional conditional)
     {
@@ -29,9 +29,12 @@ internal static class AbilityFramePhrases
         };
     }
 
-    internal static string Dependent(AbilityEffect.Dependent dependent) => dependent.OnFull
-        ? $"{Clause(dependent.Effect)}, then {Clause(dependent.Continuation)}"
-        : $"{Clause(dependent.Effect)}; if that changes nothing, {Clause(dependent.Continuation)}";
+    internal static string Dependent(AbilityEffect.Dependent dependent) => (Clause(dependent.Effect), Clause(dependent.Continuation)) switch
+    {
+        (var first, "") => first,
+        ("", var next) => dependent.OnFull ? "" : next,
+        (var first, var next) => dependent.OnFull ? $"{first}, then {next}" : $"{first}; if that changes nothing, {next}",
+    };
 
     internal static string EachPlayer(AbilityEffect.EachPlayer each) => each.DefeaterOnly
         ? $"the defeating player: {Clause(each.Effect)}"
@@ -43,8 +46,10 @@ internal static class AbilityFramePhrases
     internal static string EachTime(AbilityEffect.EachTime each) =>
         $"{Clause(each.Effect)}; for each result where {AbilityConditionPhrase.Of(each.When)}, {Clause(each.Then)}";
 
+    // An option that does nothing is the printed choice to decline.
     internal static string Choose(AbilityEffect.Choose choose) => "choose one: " + string.Join("; or ",
-        choose.Descriptions.Length == choose.Options.Length ? choose.Descriptions : choose.Options.Select(Clause));
+        choose.Descriptions.Length == choose.Options.Length ? choose.Descriptions
+            : choose.Options.Select(option => Clause(option) is { Length: > 0 } clause ? clause : "do nothing"));
 
     internal static string ChooseCard(AbilityEffect.ChooseCard choice) =>
         $"{(choice.FirstPlayerChooses ? "the first player chooses" : "choose")} {AbilitySelectionPhrase.Candidate(choice.From)}: {Clause(choice.Effect)}";
@@ -67,6 +72,10 @@ internal static class AbilityFramePhrases
 
     internal static string PayOrEffect(AbilityEffect.PayOrEffect pay) =>
         $"{(pay.ExhaustOnly ? "exhaust a card to " : "")}pay {Resources(pay)} or {Clause(pay.Otherwise)}";
+
+    // A child that says nothing leaves no joining word behind.
+    private static string Join(string separator, IEnumerable<AbilityEffect> effects) =>
+        string.Join(separator, effects.Select(Clause).Where(clause => clause.Length > 0));
 
     private static string Resources(AbilityEffect.PayOrEffect pay)
     {

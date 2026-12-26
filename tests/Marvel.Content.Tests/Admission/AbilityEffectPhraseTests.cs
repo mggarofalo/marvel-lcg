@@ -97,5 +97,26 @@ public sealed class AbilityEffectPhraseTests
         Assert.Null(AbilityEffectPhrase.Sentence(new AbilityEffect.Sequence(ImmutableArray<AbilityEffect>.Empty)));
     }
 
+    [Fact]
+    public void AChildThatSaysNothingLeavesNoJoiningWord()
+    {
+        var nothing = new AbilityEffect.Sequence(ImmutableArray<AbilityEffect>.Empty);
+
+        Assert.Equal("Deal 1 damage to this card.", AbilityEffectPhrase.Sentence(new AbilityEffect.Sequence([Damage, nothing])));
+        Assert.Equal("Deal 1 damage to this card.", AbilityEffectPhrase.Sentence(new AbilityEffect.Dependent(Damage, nothing, OnFull: true)));
+        Assert.Equal("Choose one: deal 1 damage to this card; or do nothing.",
+            AbilityEffectPhrase.Sentence(new AbilityEffect.Choose([Damage, nothing], ImmutableArray<string>.Empty)));
+    }
+
+    [Fact]
+    public void ASelectionOfStatusCardsNamesItsStatusesAndOneOfThemIsOneCard()
+    {
+        var statuses = new AbilityCardSelection.StatusCardsOn(AbilityCardBinding.YourHero) { Statuses = ["stunned", "confused"] };
+        var choice = new AbilityEffect.ChooseCard(statuses,
+            new AbilityEffect.CardAction(AbilityCardInstruction.Discard, new AbilityCardSelection.Bound(AbilityCardBinding.Chosen)));
+
+        Assert.Equal("Choose a stunned or confused status card on your hero: discard the chosen card.", AbilityEffectPhrase.Sentence(choice));
+    }
+
     private sealed record Unphrased : AbilityEffect;
 }

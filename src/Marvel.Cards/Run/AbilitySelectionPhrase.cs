@@ -19,7 +19,7 @@ internal static class AbilitySelectionPhrase
         AbilityCardSelection.Bound bound => Binding(bound.Binding),
         AbilityCardSelection.Query query => AbilityQueryPhrase.Of(query.Kind),
         AbilityCardSelection.Filtered filtered => AbilityCardFilterPhrases.Every(filtered.Filter),
-        AbilityCardSelection.StatusCardsOn statuses => $"the status cards on {Binding(statuses.Host)}",
+        AbilityCardSelection.StatusCardsOn statuses => $"the {Statuses(statuses)}status cards on {Binding(statuses.Host)}",
         AbilityCardSelection.Titled titled => titled.Title,
         AbilityCardSelection.EnemiesWithTrait trait => $"all {Trait(trait.Trait)} enemies",
         AbilityCardSelection.WithTrait { Exclude: true } trait => $"{Of(trait.Cards)} without the {Trait(trait.Trait)} trait",
@@ -31,7 +31,8 @@ internal static class AbilitySelectionPhrase
         AbilityCardSelection.InPlayerArea area => $"the cards in {AbilityValuePhrase.Possessive(area.Player)} {Area(area.Area)}",
         AbilityCardSelection.WithMatchingPlayerArea matching =>
             $"{Of(matching.Cards)} whose player has a {Kinded(matching.Kind, matching.Trait)} in their {Area(matching.Area)}",
-        AbilityCardSelection.DefeatedWithProfile defeated => $"the defeated {defeated.Profile}",
+        // A profile is named by an id, not a title, so the card is named by what happened to it.
+        AbilityCardSelection.DefeatedWithProfile => "the defeated card",
         AbilityCardSelection.DefeatedAllyInYourDiscardPile => "a defeated ally in your discard pile",
         AbilityCardSelection.InObjectIdOrder ordered => Of(ordered.Cards),
         AbilityCardSelection.WithoutAnotherCopyAttached cards => $"{Of(cards.Cards)} without another copy attached",
@@ -49,6 +50,11 @@ internal static class AbilitySelectionPhrase
     internal static string Candidate(AbilityCardSelection selection) => selection switch
     {
         AbilityCardSelection.Filtered filtered => AbilityCardFilterPhrases.Candidate(filtered.Filter),
+        AbilityCardSelection.StatusCardsOn statuses =>
+            AbilityConditionPhrase.Article($"{Statuses(statuses)}status card on {Binding(statuses.Host)}"),
+        AbilityCardSelection.InPlayerArea area => $"a card in {AbilityValuePhrase.Possessive(area.Player)} {Area(area.Area)}",
+        AbilityCardSelection.Query { Kind: AbilityCardQuery.VillainAndMinionsEngagedWithYou } =>
+            "the villain or a minion engaged with you",
         // Every phrase of a set opens "all" or "each", by this class's own wording, so
         // one card of it is named by swapping that opening; any other names one card.
         _ => Of(selection) switch
@@ -113,6 +119,9 @@ internal static class AbilitySelectionPhrase
     };
 
     internal static string Trait(string trait) => trait.Replace('_', ' ');
+
+    private static string Statuses(AbilityCardSelection.StatusCardsOn statuses) =>
+        statuses.Statuses.IsDefaultOrEmpty ? "" : string.Join(" or ", statuses.Statuses) + " ";
 
     internal static string Kinded(CardKind? kind, string? trait) =>
         (trait is null ? "" : Trait(trait) + " ") + (kind is { } named ? Kind(named) : "card");
