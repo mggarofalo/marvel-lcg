@@ -92,7 +92,7 @@ independent identities do:
 | Session schema | `7` | The strict persisted JSON shape changes. |
 | Engine replay contract | `engine-replay-v37` | The same setup and decision trace may resolve differently. |
 | RNG contract | `mt19937-iso-cxx` | The seeded random stream changes. |
-| State digest | `state-digest-v3` | The canonical hidden-state serialization changes. |
+| State digest | `state-digest-v4` | The canonical hidden-state serialization changes. |
 | Runtime datasets | Three SHA-256 values | Any byte in `cards.json`, `setup.json` or `abilities.json` changes. |
 
 A save loads only when its replay contract, RNG contract, state digest and

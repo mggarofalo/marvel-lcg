@@ -100,7 +100,7 @@ public sealed class SchemeDefeatGameRegressionTests : SimulationHarnessTestBase
                 ? source.Events.Concat(ReadStep(lines, 17).Events).ToList() : source.Events;
             JournalReplay.RequireEvents(expectedEvents, result.Events, $"current source {index}");
             JournalReplay.RequireFingerprint(ReadStep(lines, index == 16 ? 17 : index).Digest,
-                game.State.Digest().Fingerprint(), $"current source {index}");
+                FrozenDigestCompatibility.Fingerprint(game.State), $"current source {index}");
         }
         Assert.Equal(45, journal.Count);
 
@@ -136,7 +136,7 @@ public sealed class SchemeDefeatGameRegressionTests : SimulationHarnessTestBase
                 ? source.Events.Concat(ReadStep(lines, 17).Events).ToList() : source.Events;
             JournalReplay.RequireEvents(expectedEvents, result.Events, $"control source {index}");
             JournalReplay.RequireFingerprint(ReadStep(lines, index == 16 ? 17 : index).Digest,
-                game.State.Digest().Fingerprint(), $"control source {index}");
+                FrozenDigestCompatibility.Fingerprint(game.State), $"control source {index}");
             if (index == 87)
             {
                 Assert.Equal("01064: choose a card", prompt.Label);
@@ -149,7 +149,7 @@ public sealed class SchemeDefeatGameRegressionTests : SimulationHarnessTestBase
         Assert.Equal(89, terminal.Decisions);
         Assert.Equal("VillainWins", terminal.Outcome);
         Assert.Equal(terminal.Outcome, game.State.Result.ToString());
-        Assert.Equal(terminal.TerminalDigest, game.State.Digest().Canonical());
+        Assert.Equal(terminal.TerminalDigest, FrozenDigestCompatibility.Canonical(game.State));
         Assert.Null(game.Pending);
     }
 
@@ -229,7 +229,7 @@ public sealed class SchemeDefeatGameRegressionTests : SimulationHarnessTestBase
             FrozenPromptCompatibility.Require(step.Prompt, game.Pending!, game.State, $"step {index}");
             var result = game.Resolve(DecisionFor(game, step).Resolve(game.Pending!));
             JournalReplay.RequireEvents(step.Events, result.Events, $"step {index}");
-            JournalReplay.RequireFingerprint(step.Digest, game.State.Digest().Fingerprint(), $"step {index}");
+            JournalReplay.RequireFingerprint(step.Digest, FrozenDigestCompatibility.Fingerprint(game.State), $"step {index}");
         }
     }
 
@@ -259,7 +259,7 @@ public sealed class SchemeDefeatGameRegressionTests : SimulationHarnessTestBase
             header.DecisionLimit, null, RepositoryRoot());
         var data = SimulationData.Load(RepositoryRoot());
         var opened = Marvel.Sim.OpenedGame.Open(content is null ? data : content(data), config, start.Seed);
-        Assert.Equal(start.InitialDigest, opened.Game.State.Digest().Canonical());
+        Assert.Equal(start.InitialDigest, FrozenDigestCompatibility.Canonical(opened.Game.State));
         JournalReplay.RequireEvents(start.SetupEvents, opened.SetupEvents, "setup");
         return (lines, opened.Game);
     }

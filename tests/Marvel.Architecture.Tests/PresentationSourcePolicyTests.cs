@@ -432,6 +432,8 @@ public sealed class PresentationSourcePolicyTests
             "Marvel.Rules.State.Seat.InvocationDeck",
             "Marvel.Rules.State.Seat.Name",
             "Marvel.Rules.State.StateFields.For(Marvel.Rules.State.Card, Marvel.Rules.State.ICardFacts, int, bool, bool, bool, Marvel.Rules.State.World?)",
+            // The registered key set, so a face carries registered fields and counters stay in Counters.
+            "Marvel.Rules.State.StateFields.Keys(Marvel.Rules.State.CardKind, bool)",
             "Marvel.Rules.State.Traits.Of(Marvel.Rules.State.World, Marvel.Rules.State.Card, Marvel.Rules.State.ICardFacts)",
             "Marvel.Rules.State.World.Areas",
             // A projection reads inside a read that allocates nothing.

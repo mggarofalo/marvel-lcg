@@ -87,6 +87,8 @@ public sealed class CommunityReleasePolicyTests
         Assert.Contains("engine-replay-v37 · protocol 49 · save 7", serverUpgrade,
             StringComparison.Ordinal);
         Assert.Contains("protocol:49,save_schema:7", workflow, StringComparison.Ordinal);
+        // ReleaseAcceptanceRecord requires the server provenance to name the engine's digest identity.
+        Assert.Contains("state_digest:\"state-digest-v4\"", workflow, StringComparison.Ordinal);
         Assert.DoesNotContain("protocol:14", workflow, StringComparison.Ordinal);
         Assert.Contains("tar -C /source -czf - . > \"$backup\"", serverUpgrade,
             StringComparison.Ordinal);

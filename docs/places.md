@@ -199,7 +199,7 @@ wrong is invisible until a scenario needs both.
 
 ## What is not here
 
-**Game-area topology is not part of digest v3.** Digest v3 adds active copy profiles and does not add topology for research-only
+**Game-area topology is not part of the state digest.** The digest records active copy profiles and does not record topology for research-only
 scenarios. These
 rules are held against published pack text and focused tests; opening a scenario
 that uses them also requires an explicit state-contract decision.

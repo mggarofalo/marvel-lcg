@@ -5,7 +5,7 @@ using Xunit;
 namespace Marvel.Core.Tests.Digest;
 
 /// <summary>
-/// The canonical serialisation of a board — <c>docs/state-digest-v3.md</c>.
+/// The canonical serialisation of a board — <c>docs/state-digest-v4.md</c>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -110,10 +110,12 @@ public sealed class StateDigestTests
     {
         // A document from a format this does not implement is not a board with
         // a few unknown keys -- it is a board this cannot compare at all.
-        string wrong = StateDigest.Empty.Replace("\"v\":3", "\"v\":4", StringComparison.Ordinal);
+        // Version 3 has the same shape and omits held counters and ally health,
+        // so a v3 document parses cleanly and would describe a different board.
+        string wrong = StateDigest.Empty.Replace("\"v\":4", "\"v\":3", StringComparison.Ordinal);
 
         var thrown = Assert.Throws<NotSupportedException>(() => StateDigest.Parse(wrong));
-        Assert.Contains("version 4", thrown.Message, StringComparison.Ordinal);
+        Assert.Contains("version 3", thrown.Message, StringComparison.Ordinal);
     }
 
     [Theory]

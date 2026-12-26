@@ -19,6 +19,14 @@ Do not replace recorded outcomes to accommodate a changed engine. Investigate
 divergence, preserve the original evidence, and make any compatibility decision
 explicit. Running tests reads these files without modifying them.
 
+`FrozenDigestCompatibility` reads the current board in the state digest v3
+spelling these journals record. Version 4 adds an ally's remaining `health` and
+the token and counter keys a card holds that its kind does not register; the
+projection removes exactly those and writes version 3, so each recorded state is
+still compared byte for byte. Production replay accepts version 4 only, and no
+recording is rewritten. The same projection reads
+`retaliate-predecessor-91098022.jsonl.gz`.
+
 The current replay records The Power of Justice (01062) as one {G} with a conditional {G}
 for Justice costs; both journals record the unconditional `GG` (first at seed-10
 decision 21 and seed-13 decision 15). `FrozenPromptCompatibility` projects the

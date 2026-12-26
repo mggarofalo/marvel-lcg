@@ -89,7 +89,7 @@ defend enemies in other game areas"). See [places.md](places.md).
 
 Engine replay v4 versions this changed decision sequence. Protocol 19 and save
 schema 4 already represent prompt ownership and accepted declines; their shapes
-are unchanged. Digest v3 still serializes cards, not attack continuation state.
+are unchanged. The state digest serializes cards, not attack continuation state.
 Passed opportunities are reconstructed from the accepted decision trace. Earlier
 replay contracts are rejected; they are not silently migrated.
 

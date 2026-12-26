@@ -1,4 +1,4 @@
-# State digest v3
+# State digest v4
 
 `World.Digest()` serializes the complete internal card state of one game.
 `Marvel.Core.Digest.StateDigest` writes and fingerprints the canonical document.
@@ -28,7 +28,7 @@ changing the implementation.
 The canonical document is:
 
 ```json
-{"v":3,"cards":[]}
+{"v":4,"cards":[]}
 ```
 
 `cards` contains one record for every card object, sorted by ascending `id`.
@@ -70,12 +70,28 @@ physical face under the assignment; `fields` uses the effective identity.
 Departure clears the assignment together with damage, exhaustion and counters.
 An in-play move preserves it. Profile presence is never inferred from a zone.
 
-This is an intentional incompatible version change. The parser rejects v2, and
-the server advertises `state-digest-v3` in save compatibility. Old saves must not
-be replayed as if they represented the new lifecycle. RNG, physical object ids
-and ordered physical card movement retain their contracts. Tests pin canonical
-profile text and compare affected gameplay against the base under an explicit
-version/assignment/departure-state policy.
+Tests pin canonical profile text and compare affected gameplay against the
+base under an explicit version/assignment/departure-state policy.
+
+## Version 4
+
+Version 4 has the same document shape and record keys as version 3. It records
+two quantities that version 3 left out:
+
+- an ally's `health`, as remaining hit points, the same quantity an identity,
+  minion and villain record; and
+- every token or counter key the card holds, beside the keys its kind
+  registers.
+
+Under version 3 an ally wrote `health` as zero whether damaged or not, and a
+counter of a kind no card registers (`c_` keys, `k_acceleration` on a main
+scheme, `k_threat` on a support or ally) changed no byte of the digest. Two
+different boards could share a digest.
+
+The parser accepts version 4 only. The server advertises `state-digest-v4` in
+save compatibility, so a save written under version 3 is refused as
+incompatible before any game is dealt. RNG, physical object ids and ordered
+physical card movement keep their contracts.
 
 ## Object ids
 
@@ -110,7 +126,7 @@ every index makes full deck and discard order observable.
 
 The digest does not serialize play-area membership in game areas. That topology
 is covered by direct rule tests and semantic events. Adding it would require a
-new digest version, not another field silently appended to v3.
+new digest version, not another field silently appended to v4.
 
 ## Ownership and hosts
 
@@ -155,6 +171,21 @@ Keys use these namespaces:
 Zero-valued registered fields are emitted. Their presence makes the registered
 key set part of the contract, so forgetting a field cannot pass because its
 current value happened to be zero.
+
+A token or counter key the card holds that its kind does not register is
+emitted beside the registered keys with its current count. Once a key has been
+placed on a physical card it stays at zero after the count is removed or the
+card leaves play, as a registered pool does, so its presence records that the
+card has held it. Which keys a kind registers is unchanged; registration still
+decides which keys are present before anything is placed.
+
+Damage is not a field of its own. Each character records `health`, its printed
+hit points less the damage on it, and never below zero. Damage equal to or past
+a character's hit points therefore writes `health` as zero whatever the excess.
+That limit is our choice. `rr:damage` reads "If a character has zero or fewer
+remaining hit points, it is defeated", so a character in that state is being
+defeated, and two boards that differ only in how far past zero it went share a
+digest.
 
 Printed constants remain in the digest. Named fields cannot collide by arithmetic
 and the constants verify that both state construction and card facts agree.
@@ -230,7 +261,7 @@ Doctor Strange's nonpublic Invocation lifecycle uses the existing
 `AdditionalDeck` and `AdditionalDiscardPile` zone spellings. Each belongs to
 the identity's player, and each physical Invocation retains that player as its
 `owner`. The draw pile is facedown through every mulligan; during play only its
-top is faceup. The discard is faceup. These choices use existing v3 record
+top is faceup. The discard is faceup. These choices use the existing record
 fields and add no zones, fields, allocation changes or areas to ordinary Core
 games. The typed binding is reconstructed by setup, rather than serialized as
 a new digest field. Complete public setup, replay/save admission and
@@ -239,7 +270,7 @@ visibility-safe Invocation projections remain outside this foundation.
 Rise of Red Skull uses three additional zone names: `ExperimentalWeaponsDeck`,
 `SideSchemeDeck`, and `SideSchemeDiscardPile`. They are engine-chosen spellings
 for the separate piles required by `pack:mc10:experimental-weapons-deck` and
-`pack:mc10:side-scheme-deck`. They use the existing v3 zone and index fields;
+`pack:mc10:side-scheme-deck`. They use the existing zone and index fields;
 Core games create none of these areas and retain their existing digest bytes.
 Both draw piles are concealed and the discard pile is face up.
 

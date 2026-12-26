@@ -111,6 +111,9 @@ public sealed class CardFaceVisibilityTests
         Assert.Equal("public-villain", face.ArtFaceId);
         Assert.Equal(2, face.Damage);
         Assert.Equal(3, face.Counters["test"]);
+        // The digest writes the held counter as a field; the face carries it once, as a counter.
+        Assert.DoesNotContain("c_test", face.Fields.Keys);
+        Assert.Contains("c_test", board.Digest().Cards.Single(record => record.Id == villain.ObjectId).Fields.Keys);
         Assert.Null(hidden.Face);
     }
 

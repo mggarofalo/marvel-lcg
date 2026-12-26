@@ -967,7 +967,7 @@ ordinary minion defeat returns the underlying physical card to its owner's
 public discard and restores printed characteristics. Active resolutions retain
 only their own last-known source quantities, serialized under reserved
 `__continuation.source_state.` result keys; a new resolution reads the new copy.
-The hidden digest explicitly records the assignment in version 3.
+The hidden digest records the assignment.
 
 ## Questions and continuations
 
