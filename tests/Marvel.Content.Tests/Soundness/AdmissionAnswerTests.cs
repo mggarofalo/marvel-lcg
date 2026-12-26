@@ -1,0 +1,89 @@
+using Marvel.Tests;
+using Xunit;
+
+namespace Marvel.Content.Tests.Soundness;
+
+/// <summary>Effects whose admission answer comes from a rule, checked on the canonical soundness scenes.</summary>
+/// <remarks>
+/// <c>dealt</c> is the deal itself, <c>worn</c> adds damage, and <c>spent</c> leaves one card in each
+/// deck and none in hand (see <see cref="SoundnessScenes"/>). No scene puts a soundness counter anywhere.
+/// </remarks>
+public sealed class AdmissionAnswerTests
+{
+    private static Dictionary<string, SoundnessCell> Cells(string leaf) =>
+        SoundnessProbe.Run(SoundnessGrammar.Leaves().Single(program => program.Name == leaf))
+            .ToDictionary(cell => cell.Scene, StringComparer.Ordinal);
+
+    private static void AssertOffered(string leaf, SoundnessOutcome dealt, SoundnessOutcome spent)
+    {
+        var cells = Cells(leaf);
+        Assert.Equal(dealt, cells["dealt"].Outcome);
+        Assert.Equal(spent, cells["spent"].Outcome);
+        Assert.DoesNotContain(cells.Values.SelectMany(cell => cell.Failures), failure => failure.Property == "admission");
+    }
+
+    // "Threat tokens are used to track the amount of threat on scheme cards."
+    [Theory]
+    [Rule("rr:threat")]
+    [InlineData("placeThreat(this)")]
+    [InlineData("placeThreat(you)")]
+    [InlineData("placeThreat(villain)")]
+    public void ThreatCannotBePlacedOnACardThatIsNotAScheme(string leaf) =>
+        AssertOffered(leaf, SoundnessOutcome.NotOffered, SoundnessOutcome.NotOffered);
+
+    [Fact]
+    [Rule("rr:threat")]
+    public void ThreatCanBePlacedOnTheMainScheme() =>
+        AssertOffered("placeThreat(mainScheme)", SoundnessOutcome.Ran, SoundnessOutcome.Ran);
+
+    // "Damage reduces a character's hit points."
+    [Fact]
+    [Rule("rr:damage")]
+    public void DamageCannotBeDealtToTheMainScheme() =>
+        AssertOffered("dealDamage(mainScheme)", SoundnessOutcome.NotOffered, SoundnessOutcome.NotOffered);
+
+    [Fact]
+    [Rule("rr:damage")]
+    public void DamageCanBeDealtToTheVillain() =>
+        AssertOffered("dealDamage(villain)", SoundnessOutcome.Ran, SoundnessOutcome.Ran);
+
+    // "A target is valid for an ability or game function if any part of that ability can affect that target."
+    [Theory]
+    [Rule("rr:target.3")]
+    [InlineData("removeCounters(this)")]
+    [InlineData("removeCounters(villain)")]
+    public void CountersCannotBeRemovedFromACardWithoutThem(string leaf) =>
+        AssertOffered(leaf, SoundnessOutcome.NotOffered, SoundnessOutcome.NotOffered);
+
+    // "When an element moves, it cannot move to its same (current) placement."
+    [Theory]
+    [Rule("rr:move.1")]
+    [InlineData("moveCard(deckTop,deckBottom)")]
+    [InlineData("moveCard(deckTop,deckShuffled)")]
+    public void TheTopCardOfAOneCardDeckStaysWhereItIs(string leaf) =>
+        AssertOffered(leaf, SoundnessOutcome.Ran, SoundnessOutcome.NotOffered);
+
+    // "Shuffling is the game function of randomizing the contents of a deck."
+    [Theory]
+    [Rule("rr:shuffle")]
+    [InlineData("moveCard(randomHand,deckShuffled)")]
+    [InlineData("moveCard(randomHand,encounterShuffled)")]
+    public void ShufflingNothingIntoAOneCardDeckChangesNothing(string leaf) =>
+        AssertOffered(leaf, SoundnessOutcome.Ran, SoundnessOutcome.NotOffered);
+
+    // "That ability or game function does not resolve against any of those game elements that is not a
+    // valid target." The villain holds no soundness counter, so the removal passes it by.
+    [Fact]
+    [Rule("rr:target.4.1")]
+    public void ARemovalWithNothingToRemoveDoesNotStopTheRestOfTheSequence()
+    {
+        var removal = SoundnessGrammar.Leaves().Single(program => program.Name == "removeCounters(villain)");
+        var placement = SoundnessGrammar.Leaves().Single(program => program.Name == "placeCounters(villain)");
+        var cells = SoundnessProbe.Run(new SoundnessProgram("seq(removeCounters(villain);placeCounters(villain))",
+            "{\"seq\":[" + removal.Effect + "," + placement.Effect + "]}", Depth: 2));
+
+        Assert.All(cells, cell => Assert.Equal(SoundnessOutcome.Ran, cell.Outcome));
+        Assert.DoesNotContain(cells.SelectMany(cell => cell.Failures),
+            failure => failure.Property is "admission" or "execution");
+    }
+}

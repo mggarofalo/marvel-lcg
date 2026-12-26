@@ -1,4 +1,5 @@
 using Marvel.Cards.Dsl;
+using Marvel.Rules.State;
 using static Marvel.Cards.Run.AbilityAdmission;
 using static Marvel.Cards.Run.AbilityInitiationPrimitives;
 using static Marvel.Cards.Run.AbilityTargetAdmission;
@@ -24,6 +25,18 @@ internal static class AbilityCounterTargetAdmission
         return Find(effect.Card, scope) is not null
             ? TargetLegality.Valid : TargetLegality.Invalid;
     }
+
+    /// <summary>A removal affects its card only when the card holds the counters it removes.</summary>
+    /// <remarks>
+    /// rr:target.3: a card with none of the named counters cannot be affected.
+    /// Removing fewer counters than the effect names is our refusal rather than a
+    /// partial removal, because execution removes the whole count or raises; the
+    /// two read the same <see cref="AbilityCostSelection.CounterKeyForRemoval(Card, string, long)"/>.
+    /// </remarks>
+    internal static TargetLegality Of(AbilityCounterEffect.RemoveCounters effect, AbilityAdmissionScope scope) =>
+        Find(effect.Card, scope) is { } card
+            && AbilityCostSelection.CounterKeyForRemoval(card, effect.Counter, effect.Count) is not null
+                ? TargetLegality.Valid : TargetLegality.Invalid;
 
     internal static TargetLegality Of(AbilityCounterEffect.MoveCounters effect, AbilityAdmissionScope scope) =>
         // rr:target.3: moving a counter onto the card it would leave changes nothing.
