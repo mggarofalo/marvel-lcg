@@ -27,7 +27,7 @@ public sealed class DslVocabularyGateMechanismTests
         static class Names { internal const string Beta = "beta"; const string Unused = "delta"; }
         """;
 
-    private static readonly DslVocabularyCeilings Open = new(Legacy: 1, Instructions: 1, Ours: 0);
+    private static readonly DslVocabularyCeilings Open = new(Legacy: 1, Instructions: 1, Ours: 0, Structure: 0);
 
     [Fact]
     public void InventoryReadsConstantsFromAnywhereAndEnumsParsedOrPrintedByName()
@@ -72,22 +72,47 @@ public sealed class DslVocabularyGateMechanismTests
     [Fact]
     public void AReviewedLedgerThatMatchesPasses()
     {
-        Assert.Empty(Failures(["kernel heal rr:heal Healing removes damage.", "legacy old", "instruction Fixed"],
+        Assert.Empty(Failures(["kernel heal effect rr:heal Healing removes damage.", "legacy old", "instruction Fixed"],
             ["heal", "old"], ["Fixed"]));
     }
 
     [Fact]
     public void AKernelWordTheEngineChoseCitesOursUnderItsOwnCeiling()
     {
-        var one = new DslVocabularyCeilings(Legacy: 1, Instructions: 1, Ours: 1);
-        Assert.Empty(Failures(["kernel use ours A macro use.", "legacy old", "instruction Fixed"],
+        var one = new DslVocabularyCeilings(Legacy: 1, Instructions: 1, Ours: 1, Structure: 0);
+        Assert.Empty(Failures(["kernel use effect ours A macro use.", "legacy old", "instruction Fixed"],
             ["use", "old"], ["Fixed"], one));
         Assert.Equal(["2 kernel words citing 'ours', and the ceiling is 1. It may only go down: express the "
                 + "behaviour with kernel words in card data instead."],
-            Failures(["kernel use ours A macro use.", "kernel body ours A macro body.", "legacy old", "instruction Fixed"],
+            Failures(["kernel use effect ours A macro use.", "kernel body effect ours A macro body.", "legacy old", "instruction Fixed"],
                 ["use", "body", "old"], ["Fixed"], one));
-        Assert.Contains(Failures(["kernel use ours", "legacy old", "instruction Fixed"], ["use", "old"], ["Fixed"], one),
-            failure => failure.Contains("'kernel use ours' is not", StringComparison.Ordinal));
+        Assert.Contains(Failures(["kernel use effect ours", "legacy old", "instruction Fixed"], ["use", "old"], ["Fixed"], one),
+            failure => failure.Contains("'kernel use effect ours' is not", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AStructureWordNamesItsHomeAndHasItsOwnCeiling()
+    {
+        var one = new DslVocabularyCeilings(Legacy: 1, Instructions: 1, Ours: 0, Structure: 1);
+        Assert.Empty(Failures(["structure amount effect The quantity slot of heal.", "legacy old", "instruction Fixed"],
+            ["amount", "old"], ["Fixed"], one));
+        Assert.Equal(["2 structure words, and the ceiling is 1. It may only go down: express the behaviour with "
+                + "kernel words in card data instead."],
+            Failures(["structure amount effect The quantity slot.", "structure abilities row A row's abilities.",
+                "legacy old", "instruction Fixed"], ["amount", "abilities", "old"], ["Fixed"], one));
+        Assert.Equal(["0 structure words, below the ceiling of 1. Lower the ceiling to 0 in DslVocabularyGateTests, "
+                + "so it cannot grow back."],
+            Failures(["legacy old", "instruction Fixed"], ["old"], ["Fixed"], one));
+    }
+
+    [Fact]
+    public void AStructureWordTheLoweringNoLongerMatchesMustBeDeleted()
+    {
+        var one = new DslVocabularyCeilings(Legacy: 1, Instructions: 1, Ours: 0, Structure: 1);
+        Assert.Equal(["'amount' is no longer a word the lowering matches. Delete its line from "
+                + "tests/Marvel.Architecture.Tests/dsl-vocabulary.txt."],
+            Failures(["structure amount effect The quantity slot.", "legacy old", "instruction Fixed"],
+                ["old"], ["Fixed"], one));
     }
 
     [Fact]
@@ -96,7 +121,9 @@ public sealed class DslVocabularyGateMechanismTests
         string failure = Assert.Single(Failures(["legacy old", "instruction Fixed"], ["old", "fresh"], ["Fixed"]));
 
         Assert.StartsWith("'fresh' is a new card DSL word.", failure, StringComparison.Ordinal);
-        Assert.Contains("add 'kernel fresh <rr:|pack: rule id> <one-line justification>'", failure,
+        Assert.Contains("add 'kernel fresh <sort> <rr:|pack: rule id> <one-line justification>'", failure,
+            StringComparison.Ordinal);
+        Assert.Contains("add 'structure fresh <envelope or sort> <one-line justification>'", failure,
             StringComparison.Ordinal);
     }
 
@@ -109,8 +136,8 @@ public sealed class DslVocabularyGateMechanismTests
     }
 
     [Theory]
-    [InlineData("kernel heal rr:no-such-rule Healing removes damage.")]
-    [InlineData("kernel heal ruling:heal Healing removes damage.")]
+    [InlineData("kernel heal effect rr:no-such-rule Healing removes damage.")]
+    [InlineData("kernel heal effect ruling:heal Healing removes damage.")]
     public void AKernelWordMustCiteARuleThatExists(string line)
     {
         string failure = Assert.Single(Failures([line, "legacy old", "instruction Fixed"], ["heal", "old"], ["Fixed"]));
@@ -119,10 +146,15 @@ public sealed class DslVocabularyGateMechanismTests
     }
 
     [Theory]
-    [InlineData("kernel heal rr:heal")]
+    [InlineData("kernel heal effect rr:heal")]
+    [InlineData("kernel heal rr:heal Healing removes damage.")]
+    [InlineData("kernel heal spell rr:heal Healing removes damage.")]
     [InlineData("legacy heal rr:heal")]
     [InlineData("legacy old")]
-    [InlineData("kernel old rr:heal Duplicates a legacy word.")]
+    [InlineData("kernel old effect rr:heal Duplicates a legacy word.")]
+    [InlineData("structure old row Duplicates a legacy word.")]
+    [InlineData("structure amount effect")]
+    [InlineData("structure amount envelope The quantity slot.")]
     [InlineData("insruction Fixed")]
     public void AMalformedOrRepeatedLineFails(string line)
     {
