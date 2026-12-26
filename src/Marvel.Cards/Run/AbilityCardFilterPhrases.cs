@@ -24,6 +24,10 @@ internal static class AbilityCardFilterPhrases
     internal static string Candidate(AbilityCardFilter filter) =>
         Indefinite(filter) + (Qualifier(filter) is null && !filter.OutOfPlay ? " in play" : "");
 
+    /// <summary>What one selected card is, by its kinds alone: "enemy", "upgrade or support"; null for any card.</summary>
+    internal static string? Noun(AbilityCardFilter filter) =>
+        filter.Kinds.IsEmpty ? null : string.Join(" or ", Nouns(filter.Kinds));
+
     /// <summary>Every selected card: "all upgrades you control".</summary>
     internal static string Every(AbilityCardFilter filter) => "all " + Phrase(filter, plural: true);
 

@@ -3,53 +3,9 @@ using Marvel.Rules.State;
 
 namespace Marvel.Cards.Run;
 
-/// <summary>Readable effect vocabulary derived from checked ability instructions.</summary>
+/// <summary>The question and commitment words of a card choice, derived from checked ability instructions.</summary>
 internal static class AbilityEffectDescription
 {
-    internal static string? Summary(AbilityEffect effect) => Summary(effect, null);
-
-    /// <summary>Describes <paramref name="effect"/> offered on <paramref name="trigger"/>.</summary>
-    internal static string? Summary(AbilityEffect effect, string? trigger) => AbilityBasicUseDescription.Summary(effect, trigger)
-        ?? AbilityCostReductionDescription.Summary(effect)
-        ?? AbilitySearchDescription.Summary(effect)
-        ?? AbilityRevealDescription.Summary(effect)
-        ?? AbilityReadinessDescription.Summary(effect) ?? (effect switch
-    {
-        AbilityEffect.Fixed { Instruction: AbilityFixedInstruction.UseAttackForThwart } =>
-            "Use ATK instead of THW for this thwart, including ally consequential damage",
-        AbilityEffect.Fixed { Instruction: AbilityFixedInstruction.ReadyUndamagedDefender } =>
-            "At the end of this attack, ready your defending hero if it took no damage from that attack",
-        AbilityEffect.Fixed { Instruction: AbilityFixedInstruction.StunUndamagedDefendersAttacker } =>
-            "At the end of this attack, stun the attacking enemy if your defending hero took no damage from that attack",
-        AbilityEffect.BoostBasicUse { MatchingAlly: true } => "Add the exhausted ally's matching modified power to this basic use only; no ally consequential damage",
-        AbilityEffect.ModifyPlayedEvent modifier =>
-            $"Increase each {(modifier.Kind == "eventDamage" ? "damage" : "threat removal")} instance of this event by {modifier.Amount} until this play finishes",
-        AbilityPricingEffect.IncreaseNextEventCost increase => $"Your next event costs {increase.Amount} additional resources; discard this obligation after that event",
-        AbilityEnemyDamageEffect.HealOnEnemyDamage heal => $"Until the end of the turn, heal {heal.Amount} damage from your identity each time you deal damage to an enemy",
-        AbilityEnemyDamageEffect.IncreaseExcessDamage increase => $"Increase this attack's excess damage by {increase.Amount}",
-        AbilityEffect.ResolveInvocation => "Resolve your captured Invocation top Special",
-        AbilityEffect.Fixed { Instruction: AbilityFixedInstruction.PlaySharedHeroTraitCard } =>
-            "Play a card from your hand that shares a trait with your hero, reducing its cost by 1",
-        AbilityEffect.Fixed { Instruction: AbilityFixedInstruction.PlayIgnoringResourceCost } =>
-            "Play a card from your hand, ignoring its resource cost",
-        AbilityCardPlayEffect.PlayFromHand play =>
-            $"{(play.Optional ? "You may play" : "Play")} a card from your hand, reducing its resource cost by {play.Reduction}",
-        AbilityEffect.Damage { Maximum: { } maximum } damage =>
-            AbilityBoundedDamageDescription.Instruction(damage.Amount, maximum),
-        AbilityEffect.ChooseCard choice => ChoiceSummary(choice),
-        AbilityEffect.Draw draw => DrawSummary(draw),
-        AbilityEffect.MoveCard move => AbilityMoveDescription.Summary(move),
-        AbilityEffect.ForEach repeated when Summary(repeated.Effect) is { } each
-            && AbilityAmountDescription.Each(repeated.Count) is { } unit => $"{each} for each {unit}",
-        AbilityEffect.GiveStatus status => StatusAction(status.Status),
-        AbilityEffect.ReplaceStatus status => $"Replace with {status.Status}",
-        AbilityEffect.RemoveStatuses => "Remove status cards",
-        AbilityEffect.Power power => Summary(power.Effect),
-        AbilityEffect.Sequence sequence when sequence.Effects.Length == 1 =>
-            Summary(sequence.Effects[0]),
-        _ => null,
-    });
-
     internal static string? Question(
         World world, string sourceFace, AbilityEffect.ChooseCard choice)
     {
@@ -63,35 +19,6 @@ internal static class AbilityEffectDescription
         AbilitySearchDescription.Selection(choice) ?? AbilityPlayerChoiceDescription.Selection(choice) ?? (Action(choice.Effect) is { } action
             ? $"choose {Article(Noun(choice.From))} to {action}"
             : null);
-
-    private static string? ChoiceSummary(AbilityEffect.ChooseCard choice)
-    {
-        if (Selection(choice) is not { } selection) return null;
-        string summary = Imperative(selection);
-        return PrintedAmount(choice.Effect) is { } amount
-            ? $"{summary}. {amount}; modifiers, prevention and later effects can change the result."
-            : summary;
-    }
-
-    // Printed constants describe the instruction, not its eventual result.
-    // Target-specific engine previews account for the current board and modifiers.
-    private static string? PrintedAmount(AbilityEffect effect) => effect switch
-    {
-        AbilityEffect.AttackDamage damage => Amount("damage", damage.Amount),
-        AbilityEffect.Damage damage => Amount("damage", damage.Amount),
-        AbilityEffect.RemoveThreat threat => Amount("threat removal", threat.Amount) is { } amount
-            ? amount + (threat.Maximum is { } maximum ? $" (maximum {maximum})" : "") : null,
-        AbilityEffect.Power power => PrintedAmount(power.Effect),
-        AbilityEffect.Sequence { Effects.Length: 1 } sequence => PrintedAmount(sequence.Effects[0]),
-        _ => null,
-    };
-
-    private static string? Amount(string quantity, AbilityNumber amount) => amount switch
-    {
-        AbilityNumber.Constant constant => $"Printed {quantity}: {constant.Value}",
-        _ when AbilityAmountDescription.Total(amount) is { } total => $"{Imperative(quantity)} equals {total}",
-        _ => null,
-    };
 
     internal static string? Choice(AbilityEffect effect, string title) =>
         AbilitySearchDescription.Commitment(effect, title)
@@ -134,19 +61,6 @@ internal static class AbilityEffectDescription
         AbilityEffect.Sequence { Effects.Length: 1 } sequence => Moved(sequence.Effects[0]),
         _ => null,
     };
-
-    private static string DrawSummary(AbilityEffect.Draw draw)
-    {
-        string count = $"{draw.Count} card{(draw.Count == 1 ? string.Empty : "s")}";
-        return draw.Players switch
-        {
-            AbilityPlayerSelection.OnePlayer { Player: AbilityPlayer.You } => $"Draw {count}",
-            AbilityPlayerSelection.OnePlayer { Player: AbilityPlayer.TriggerPlayer } => $"The triggering player draws {count}",
-            AbilityPlayerSelection.OnePlayer { Player: AbilityPlayer.Controller } => $"This card's controller draws {count}",
-            AbilityPlayerSelection.AllPlayers => $"Each player draws {count}",
-            _ => $"The designated player draws {count}",
-        };
-    }
 
     private static string StatusAction(string status) => status switch
     {

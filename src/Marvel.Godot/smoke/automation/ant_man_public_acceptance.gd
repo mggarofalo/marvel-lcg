@@ -114,7 +114,7 @@ func _giant_response() -> bool:
     var copy := _visible_text(window)
     # Who answers and that it is optional are chips; the offered response states its printed damage.
     if not await ui.expect(func(): return "Ant-Man" in copy and "Optional" in copy and "Pass this opportunity" in copy and \
-        "Choose an enemy" in copy and "damage: 1" in copy,
+        "enem" in copy and "deal 1 damage" in copy,
         "optional response explains the answering seat and one damage"): return false
     if not await _capture_checkpoint("ant-man-giant-response"): return false
     var responses: Array = window.find_children("Affordance*", "Button", true, false).filter(func(n):

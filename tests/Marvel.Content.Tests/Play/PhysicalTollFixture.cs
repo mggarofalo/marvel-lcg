@@ -29,7 +29,7 @@ internal static class PhysicalTollFixture
         var choice = Sequence.Work(world, world.Facts, runner, events)!;
         Assert.Equal(1, choice.Player);
         var branch = Assert.Single(choice.Affordances, offer => offer.Id == (remove ? 0 : 1));
-        Assert.Contains(remove ? "Exhaust Stephen" : "3 additional", branch.DisplayLabel);
+        Assert.Contains(remove ? "Exhaust Stephen" : "costs 3 more", branch.DisplayLabel);
         Sequence.Answer(world, world.Facts, runner, choice, Decision.Take(branch.Id), events);
         Sequence.Finish(world, world.Facts, runner, events);
         return (world, runner, source);

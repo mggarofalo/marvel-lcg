@@ -75,7 +75,7 @@ public sealed class IndomitableResponseMeaningTests
 
     private static void AssertMeaning(string summary)
     {
-        Assert.Equal("Discard this card, then ready your identity.", summary);
+        Assert.Equal("Discard this card; ready your identity.", summary);
         Assert.DoesNotContain("Rhino", summary);
     }
 }

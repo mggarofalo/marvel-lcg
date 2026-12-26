@@ -37,7 +37,7 @@ internal static class AbilityInstructionPhrases
         AbilityFixedInstruction.RevealKangStageThree => "reveal the final Kang stage",
         AbilityFixedInstruction.PutKangNemesesIntoPlay => "search for each Kang nemesis and put it into play",
         AbilityFixedInstruction.AdvanceMainScheme => "advance to the next main scheme",
-        AbilityFixedInstruction.UseAttackForThwart => "use ATK instead of THW for this thwart",
+        AbilityFixedInstruction.UseAttackForThwart => "use ATK instead of THW for this thwart, including ally consequential damage",
         AbilityFixedInstruction.ReadyUndamagedDefender => "ready your defending hero if that attack deals it no damage",
         AbilityFixedInstruction.CancelOccurrence => "cancel it",
         AbilityFixedInstruction.ReplaceReady => "instead of readying this card's host, leave it exhausted",

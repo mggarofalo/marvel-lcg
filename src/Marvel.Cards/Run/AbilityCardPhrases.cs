@@ -81,13 +81,13 @@ internal static class AbilityCardPhrases
         $"discard {Count(discard.Count, "card")} from your hand";
 
     internal static string DiscardHandWithResource(AbilityEffect.DiscardHandWithResource discard) =>
-        $"discard each card in your hand with a printed {AbilityBasicUseDescription.Resource(discard.Resource)} resource";
+        $"discard each card in your hand with a printed {AbilityValuePhrase.Resource(discard.Resource)} resource";
 
     internal static string DiscardHandOfKind(AbilityEffect.DiscardHandOfKind discard) =>
         $"discard each {Kind(discard.Kind)} in your hand";
 
     internal static string RecoverDiscardedByResource(AbilityEffect.RecoverDiscardedByResource recover) =>
-        $"return the cards discarded this way with a printed {AbilityBasicUseDescription.Resource(recover.Resource)} resource to your hand";
+        $"return the cards discarded this way with a printed {AbilityValuePhrase.Resource(recover.Resource)} resource to your hand";
 
     internal static string AttachCards(AbilityEffect.AttachCards attach) => $"attach {Of(attach.Cards)} to {Of(attach.Host)}";
 

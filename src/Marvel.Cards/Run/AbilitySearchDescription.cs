@@ -12,10 +12,6 @@ internal static class AbilitySearchDescription
             ? $"Search {extent} for {criterion} and add it to your hand"
             : null;
 
-    internal static string? Summary(AbilityEffect effect) => Action(effect) is { } action
-        ? $"{action}. Choose a matching card if available, then shuffle your deck."
-        : null;
-
     internal static string? Selection(AbilityEffect.ChooseCard choice) => IsAddAndShuffle(choice.Effect)
         && Criterion(choice.From) is { } criterion ? $"choose {criterion} to add to your hand" : null;
 

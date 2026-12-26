@@ -11,6 +11,13 @@ namespace Marvel.Cards.Run;
 /// </remarks>
 internal static class AbilityValuePhrase
 {
+    /// <summary>The resource a symbol names: "physical", "mental", "energy" or "wild".</summary>
+    internal static string Resource(char resource) => resource switch
+    {
+        'R' => "physical", 'B' => "mental", 'Y' => "energy", 'G' => "wild",
+        _ => throw new InvalidOperationException("Unknown checked resource"),
+    };
+
     /// <summary>The amount: "2", "the threat on the main scheme".</summary>
     internal static string Amount(AbilityNumber amount) => amount switch
     {
@@ -43,8 +50,27 @@ internal static class AbilityValuePhrase
     };
 
     /// <summary>A quantity of an uncounted token: "2 damage", "damage equal to the threat on the villain".</summary>
-    internal static string Quantity(AbilityNumber amount, string token) => amount is AbilityNumber.Constant constant
-        ? $"{constant.Value.ToString(CultureInfo.InvariantCulture)} {token}" : $"{token} equal to {Amount(amount)}";
+    internal static string Quantity(AbilityNumber amount, string token) => amount switch
+    {
+        AbilityNumber.Constant constant => $"{constant.Value.ToString(CultureInfo.InvariantCulture)} {token}",
+        // Two printed values under one test read as the printed choice between them.
+        AbilityNumber.Conditional { Then: AbilityNumber.Constant then, Else: AbilityNumber.Constant otherwise } conditional =>
+            $"{then.Value.ToString(CultureInfo.InvariantCulture)} {token} if {AbilityConditionPhrase.Of(conditional.Test)}, "
+            + $"otherwise {otherwise.Value.ToString(CultureInfo.InvariantCulture)}",
+        _ => $"{token} equal to {Amount(amount)}",
+    };
+
+    /// <summary>A character statistic as cards print it: "ATK", "THW"; any other field by its own word.</summary>
+    internal static string Stat(string field) => field switch
+    {
+        "attack" => "ATK",
+        "thwart" => "THW",
+        "defense" => "DEF",
+        "recover" or "recovery" => "REC",
+        "scheme" => "SCH",
+        "health" => "hit points",
+        _ => field.Replace('_', ' '),
+    };
 
     internal static string Count(long count, string noun) =>
         $"{count.ToString(CultureInfo.InvariantCulture)} {noun}{(count == 1 ? "" : "s")}";

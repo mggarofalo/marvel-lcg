@@ -71,7 +71,7 @@ internal static class AbilityScopedEvent
         return new Affordance(card.ObjectId, AbilityStructuralExecution.ChooseVerb, card.ObjectId, player,
             ability.Name, Targets: AbilityAffordanceDescription.AdmittedCostTargets(queries, world, card, ability, player, reduction),
             Costs: [price], Description: AbilityScopedPlay.PlayDescription(world, program, card, source, reduction.Amount)
-                + (AbilityEffectDescription.Summary(ability.Effect) is { } effect ? $" {effect}" : string.Empty))
+                + (AbilityEffectPhrase.Sentence(ability.Effect) is { } effect ? $" {effect}" : string.Empty))
             { PlaysCard = true, SelectionSourceId = source.ObjectId,
                 DeferredTargetSelection = ability.Effect is AbilityEffect.ChooseCard };
     }

@@ -54,8 +54,9 @@ public sealed class PublicInstructionChoiceMeaningTests : ChoosingCardsTestBase
         Prompt prompt = runner.Choosing(world, AbilityContinuationFixtures.Pending(world, source))!;
 
         Affordance unknown = prompt.Affordances.Single(offer => offer.Id == 0);
-        Assert.Null(unknown.DisplayLabel);
-        Assert.Null(unknown.CommitLabel);
+        // The whole instruction is named, and its amount by what it counts, never by the concealed count.
+        Assert.StartsWith("Exhaust your identity; deal damage equal to the number of", unknown.DisplayLabel);
+        Assert.DoesNotContain(concealed.ToString(System.Globalization.CultureInfo.InvariantCulture), unknown.DisplayLabel);
         Assert.True(string.IsNullOrEmpty(unknown.Description));
         Assert.Equal("Continue without this effect", prompt.Affordances.Single(offer => offer.Id == 1).DisplayLabel);
         Assert.Equal(before, world.Digest().Fingerprint());

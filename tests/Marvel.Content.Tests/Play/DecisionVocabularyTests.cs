@@ -30,7 +30,7 @@ public sealed class DecisionVocabularyTests
             Sequence.Work(world, CardCatalogData, runner, []));
 
         Assert.Equal("Mockingbird: choose an enemy to stun", prompt.DisplayQuestion);
-        Assert.Equal("Choose an enemy to stun", prompt.Description);
+        Assert.Equal("Choose an enemy in play: stun the chosen enemy.", prompt.Description);
         Assert.Contains(prompt.Affordances,
             option => option.Description == "Stun Rhino");
     }
