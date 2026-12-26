@@ -21,14 +21,15 @@ internal static class AbilityCardFilterLowering
     /// <param name="value">The filter's fields.</param>
     /// <param name="location">Where the filter is written.</param>
     /// <param name="taken">
-    /// Whether an action takes the cards. Only one may read an area outside play; a selection there is
-    /// read once, by that action, so no check reads a hidden card before it (rr:search).
+    /// Whether an action takes the cards. Only one may read a hidden area; a selection there is
+    /// read once, by that action, so no check reads a hidden card before it (rr:search). Any
+    /// position reads an open area, whose cards are public (rr:discard-pile.2).
     /// </param>
     internal static AbilityCardFilter Lower(AbilityValue value, AbilityLocation location, bool taken = false)
     {
         var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "except");
         var areas = fields.TryGetValue("in", out var place) ? Areas(place, location.Child("in")) : [];
-        if (!areas.IsEmpty) RefuseOutOfPlay(fields, taken, location);
+        if (!areas.IsEmpty) RefuseOutOfPlay(fields, taken || !areas.Any(AbilityCardFilter.IsHidden), location);
         var kinds = fields.TryGetValue("kind", out var kind) ? Kinds(kind, areas, location.Child("kind")) : [];
         return new AbilityCardFilter(kinds)
         {
@@ -46,10 +47,10 @@ internal static class AbilityCardFilterLowering
 
     // rr:ownership-and-control.8: "you control" refers "only to cards in play"; rr:engage: only a
     // minion in play engages a player.
-    private static void RefuseOutOfPlay(IReadOnlyDictionary<string, AbilityValue> fields, bool taken, AbilityLocation location)
+    private static void RefuseOutOfPlay(IReadOnlyDictionary<string, AbilityValue> fields, bool readable, AbilityLocation location)
     {
-        if (!taken)
-            throw location.Child("in").Error("cards outside play are selected only by an action that takes them: moveCard or reveal");
+        if (!readable)
+            throw location.Child("in").Error("a deck is hidden: its cards are selected only by an action that takes them, moveCard or reveal");
         if (fields.ContainsKey("controller"))
             throw location.Child("controller").Error("only cards in play are controlled; a card outside play is selected by owner");
         if (fields.ContainsKey("engagedWith"))

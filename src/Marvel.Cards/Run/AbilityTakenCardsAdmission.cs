@@ -14,14 +14,24 @@ namespace Marvel.Cards.Run;
 /// </remarks>
 internal static class AbilityTakenCardsAdmission
 {
-    /// <summary>Whether the selection's cards are read only by the action that takes them.</summary>
+    /// <summary>Whether an action that takes the selection's cards reads them itself, when it takes them.</summary>
     /// <remarks>
-    /// A deck top and a random hand card are unknown until taken; a selection outside play may
-    /// read a deck, and is read once, by the take, whichever areas it names (rr:search).
+    /// A deck top and a random hand card are unknown until taken; a taken selection outside play may
+    /// read a deck, and the take reads it once, whichever areas it names (rr:search).
     /// </remarks>
     internal static bool ReadOnTake(AbilityCardSelection cards) =>
         cards is AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom
             or AbilityCardSelection.Filtered { Filter.OutOfPlay: true };
+
+    /// <summary>Whether no analysis but the take may read the selection's cards.</summary>
+    /// <remarks>
+    /// A deck top, a random hand card and the cards of a hidden area (rr:search). A selection that
+    /// names only open areas outside play is public, and a choice among its cards reads it as a
+    /// choice of target does (rr:choose-game-element.2).
+    /// </remarks>
+    internal static bool Hidden(AbilityCardSelection cards) =>
+        cards is AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom
+            or AbilityCardSelection.Filtered { Filter.ReadsHiddenArea: true };
 
     /// <summary>Whether the take's source is a deck that a card selection names: a villain's own deck.</summary>
     internal static bool NamesCard(AbilityCardSelection cards) =>

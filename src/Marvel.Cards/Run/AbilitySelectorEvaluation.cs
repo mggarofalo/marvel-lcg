@@ -36,6 +36,7 @@ internal sealed class AbilitySelectorEvaluation(
             return LastCard(Every(last.Cards));
         }
         if (selector is AbilityCardSelection.InAreas areas) return FindInAreas(areas);
+        if (selector is AbilityCardSelection.Filtered { Filter.OutOfPlay: true } open) return FindOpen(open);
         return FindNamedPlace(selector);
     }
 
@@ -72,6 +73,23 @@ internal sealed class AbilitySelectorEvaluation(
         };
     }
 
+    // rr:choose-game-element.1: several matching cards are the player's choice, which chooseCard
+    // asks; an effect that names one card and finds several raises rather than choose.
+    private Card? FindOpen(AbilityCardSelection.Filtered open)
+    {
+        if (admitSingularArea is not null && !admitSingularArea(AbilitySelectionAreaReads.For(open)))
+            return null;
+        var found = AbilityCardFilters.Open(open.Filter, context);
+        return found.Count switch
+        {
+            0 => null,
+            1 => found[0],
+            _ => throw new RulesNotImplementedException(
+                $"'{context.Source.FaceId}' names one card and {found.Count} cards match; "
+                + "rr:choose-game-element.1 gives the player that choice, which only chooseCard asks"),
+        };
+    }
+
     private Card? FindTitle(AbilityCardSelection.Titled titled)
     {
         var found = AbilityCardQueries.ReferencedByTitle(titled.Title, context);
@@ -97,7 +115,7 @@ internal sealed class AbilitySelectorEvaluation(
         AbilityCardSelection.Bound bound => AbilityCardQueries.Named(bound.Binding, context) is { } card ? [card] : [],
         AbilityCardSelection.StatusCardsOn statuses => StatusCardsOn(statuses),
         AbilityCardSelection.Query query => AbilityCardQueries.Cards(query.Kind, context, program),
-        AbilityCardSelection.Filtered { Filter.OutOfPlay: true } => RefuseTaken(selector),
+        AbilityCardSelection.Filtered { Filter.ReadsHiddenArea: true } => RefuseTaken(selector),
         AbilityCardSelection.Filtered select => AbilityCardFilters.Live(select.Filter, context),
         AbilityCardSelection.DefeatedAllyInYourDiscardPile => AbilityDefeatedAllySelection.Every(context),
         AbilityCardSelection.Titled titled => AbilityCardQueries.ReferencedByTitle(titled.Title, context),
@@ -129,11 +147,11 @@ internal sealed class AbilitySelectorEvaluation(
         _ => throw new InvalidOperationException("Unknown compiled card selection"),
     };
 
-    // A deck top is hidden, a random draw consumes the seeded stream, and a selection outside
-    // play may search a deck, so only the action that takes these cards reads them (AbilityTakenCards).
+    // A deck top is hidden, a random draw consumes the seeded stream, and a selection that names a
+    // deck searches it, so only the action that takes these cards reads them (AbilityTakenCards).
     private static IReadOnlyList<Card> RefuseTaken(AbilityCardSelection selector) =>
-        AbilityTakenCardsAdmission.ReadOnTake(selector)
-            ? throw new InvalidOperationException("A deck top, random cards or cards outside play are read only by the action that takes them")
+        AbilityTakenCardsAdmission.Hidden(selector)
+            ? throw new InvalidOperationException("A deck top, random cards or the cards of a hidden area are read only by the action that takes them")
             : [];
 
     private IReadOnlyList<Card> StatusCardsOn(AbilityCardSelection.StatusCardsOn selection)

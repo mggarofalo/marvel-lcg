@@ -16,6 +16,7 @@ internal static class AbilitySelectionAreaReads
     private static void Collect(AbilityCardSelection selection, HashSet<DeckType> areas)
     {
         AbilityInPlayCardQuery.CollectAreas(selection, areas);
+        areas.UnionWith(OpenAreas(selection));
         if (Operand(selection) is { } child) Collect(child, areas);
         switch (selection)
         {
@@ -36,14 +37,18 @@ internal static class AbilitySelectionAreaReads
                 or AbilityCardSelection.Ranked:
             case AbilityCardSelection.StatusCardsOn or AbilityCardSelection.DefeatedWithProfile or AbilityCardSelection.Bound
                 or AbilityCardSelection.Titled or AbilityCardSelection.EnemiesWithTrait
-                // In-play membership: a projection follows what enters and leaves play. A selection
-                // outside play, a deck top and a random draw are read when their action takes them,
-                // never before; AbilityTakenCardsAdmission.Areas names the areas a take reads.
+                // In-play membership: a projection follows what enters and leaves play; OpenAreas names
+                // the open areas a selection outside play reads. A deck top, a random draw and a hidden
+                // area are read when their action takes them, never before;
+                // AbilityTakenCardsAdmission.Areas names the areas a take reads.
                 or AbilityCardSelection.Filtered
                 or AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom: break;
             default: throw new InvalidOperationException("Unknown compiled selector in area-dependency analysis");
         }
     }
+
+    private static IEnumerable<DeckType> OpenAreas(AbilityCardSelection selection) =>
+        selection is AbilityCardSelection.Filtered select ? AbilityCardFilters.OpenAreasRead(select.Filter) : [];
 
     private static IEnumerable<DeckType> QueryAreas(AbilityCardQuery query) => query switch
     {
