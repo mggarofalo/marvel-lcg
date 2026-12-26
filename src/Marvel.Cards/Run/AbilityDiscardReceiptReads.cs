@@ -14,8 +14,8 @@ internal static class AbilityDiscardReceiptReads
     private static bool NeedsPhysicalMembers(AbilityNumber number) => number switch
     {
         AbilityNumber.PrintedResourcesDiscarded or AbilityNumber.DiscardedWithResource => true,
+        AbilityNumber.Measure { Of: AbilityReceipt.Discarded, Field: not AbilityReceiptField.Cards } => true,
         AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.BoostIconsDiscarded
-            or AbilityResolutionNumber.PrintedResourceIconsDiscarded
             or AbilityResolutionNumber.PrintedCostDiscarded
             or AbilityResolutionNumber.DistinctCardTypesDiscarded
             or AbilityResolutionNumber.DistinctPrintedResourceTypesDiscarded } => true,

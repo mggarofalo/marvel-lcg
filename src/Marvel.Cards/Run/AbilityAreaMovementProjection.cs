@@ -168,7 +168,7 @@ internal static class AbilityAreaMovementProjection
             or "revealTop" or "discardTop" or "discardUntil"
             or "engageTopAsMinion" or "indirectDamage" or "discardFromHand"
             or "returnOwnedToHand" or "addToHand" or "returnOwnedToDiscard"
-            or "discardUpToFromHand" or "discardAnyFromHand" or "spend"
+            or "spend"
             or "discardHandCards" or "discardResourceIcons"
             or "spendPrinted" or "spendEnergyX")
         {

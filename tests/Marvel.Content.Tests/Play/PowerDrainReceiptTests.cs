@@ -25,7 +25,7 @@ public sealed class PowerDrainReceiptTests
         var runner = RevealRunner("02041", """
             {"seq":[{"discardTop":{"from":"encounterDeck","count":7}},
               {"placeCounters":{"card":"you","counter":"observed","count":{"add":[1,{"boostIconsDiscarded":"game"}]}}},
-              {"placeCounters":{"card":"you","counter":"milled","count":{"cardsDiscarded":"game"}}}]}
+              {"placeCounters":{"card":"you","counter":"milled","count":{"measure":{"of":"discarded"}}}}]}
             """);
         var world = Board(runner);
         world.CreateCard("02041", world.AreaOf(DeckType.EncounterDiscardPile));

@@ -26,7 +26,7 @@ internal sealed class AbilityAreaMutationQuery(
 
     private static readonly ImmutableArray<string> HandPaymentOperations =
     [
-        "discardFromHand", "discardUpToFromHand", "discardAnyFromHand",
+        "discardFromHand",
         "discardHandCards", "discardResourceIcons",
         "spend", "spendPrinted", "spendEnergyX",
     ];

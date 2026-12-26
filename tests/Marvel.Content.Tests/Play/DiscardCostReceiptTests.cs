@@ -12,7 +12,7 @@ public sealed class DiscardCostReceiptTests
     public void EffectCountsOnlyTheCardDiscardedAsItsPhysicalCost(string discardedFace, int expected)
     {
         var runner = Runner("04011", "Action",
-            """{"placeCounters":{"card":"you","counter":"observed","count":{"printedResourceIconsDiscarded":"game"}}}""",
+            """{"placeCounters":{"card":"you","counter":"observed","count":{"measure":{"of":"discarded","field":"printedResources"}}}}""",
             cost: """{"seq":[{"exhaust":"this"},{"spendAny":1},{"discardFromHand":1}]}""");
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = InPlay(world, "04011");
@@ -34,7 +34,7 @@ public sealed class DiscardCostReceiptTests
         // Synthetic Shield Toss receipt shape: each physical hand discard is
         // one unit of X, regardless of its printed resource icons.
         var runner = Runner("04011", "Action",
-            """{"placeCounters":{"card":"you","counter":"observed","count":{"cardsDiscarded":"game"}}}""",
+            """{"placeCounters":{"card":"you","counter":"observed","count":{"measure":{"of":"discarded"}}}}""",
             cost: $$"""{"seq":[{"exhaust":"this"},{"spendAny":1},{"discardFromHand":{{count}}}]}""");
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = InPlay(world, "04011");

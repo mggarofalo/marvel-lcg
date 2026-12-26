@@ -54,7 +54,7 @@ internal static class AbilityCostDescription
             $"Discard a card with a printed {AbilityBasicUseDescription.Resource(printed.Resource)} resource from your hand",
         AbilityCost.DiscardFromHand { Filter: AbilityHandFilter.PrintedClass printed } =>
             $"Discard a {CardClassification.Describe(printed.Class)} card from your hand",
-        AbilityCost.DiscardFromHand discard => $"Discard {Range(discard.Range)} cards from your hand",
+        AbilityCost.DiscardFromHand discard => $"Discard {Range(discard.Range)} {(discard.Range is AbilityCostRange.Exact { Count: 1 } ? "card" : "cards")} from your hand",
         AbilityCost.ChooseScheme => "Choose one scheme before paying for the thwart",
         AbilityCost.ChooseFromDiscard choice => $"Choose one {choice.Trait} card in your discard pile",
         AbilityCost.ExhaustChosen exhaust => $"Exhaust {Range(exhaust.Range)} {exhaust.Trait + (exhaust.Trait is null ? "" : " ")}{Relation(exhaust.From)}",

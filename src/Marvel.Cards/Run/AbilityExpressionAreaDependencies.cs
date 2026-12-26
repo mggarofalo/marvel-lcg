@@ -80,7 +80,7 @@ internal static class AbilityExpressionAreaDependencies
             case AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result
                 or AbilityNumber.CardValue or AbilityNumber.Counters or AbilityNumber.Modified
                 or AbilityNumber.Count or AbilityNumber.PrintedResourcesDiscarded
-                or AbilityNumber.DiscardedWithResource or AbilityNumber.ResolutionValue:
+                or AbilityNumber.DiscardedWithResource or AbilityNumber.Measure or AbilityNumber.ResolutionValue:
                 break;
             default: throw new InvalidOperationException("Unknown compiled number in area-dependency analysis");
         }

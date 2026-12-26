@@ -13,9 +13,9 @@ public sealed class RandomHandCostReceiptTests
     [InlineData(true)]
     public void OnlyOutcomeIndependentReceiptCountsAreAdmitted(bool readsPrintedCost)
     {
-        string number = readsPrintedCost ? "printedCostDiscarded" : "cardsDiscarded";
+        string number = readsPrintedCost ? """{"printedCostDiscarded":"game"}""" : """{"measure":{"of":"discarded"}}""";
         var runner = Runner("""{"discardRandomFromHand":2}""", """
-            {"placeCounters":{"card":"you","counter":"paid","count":{"NUMBER":"game"}}}
+            {"placeCounters":{"card":"you","counter":"paid","count":NUMBER}}
             """.Replace("NUMBER", number, StringComparison.Ordinal));
         Card? source = null;
         var (_, world) = Playing(board => source = InPlay(board, "01007"), abilities: new NoCardAbilities());

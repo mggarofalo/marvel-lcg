@@ -85,7 +85,7 @@ public sealed class HarvestEffectReceiptTests : CoreCardTestBase
             {"seq":[{"exhaust":{{{{{{Persona}}}}}}},
               {"choose":{"options":[{"choose":{"options":[{"ready":{{{{{{Persona}}}}}}},{"exhaust":"you"}]}},{"exhaust":"you"}]}},
               {"placeCounters":{"card":"you","counter":"observed","count":{"result":"exhausted"}}},
-              {"placeCounters":{"card":"you","counter":"cost","count":{"cardsExhaustedForCost":"game"}}}]}
+              {"placeCounters":{"card":"you","counter":"cost","count":{"measure":{"of":"exhausted"}}}}]}
             """);
         var a = Support(f.World, "05006", 0);
         var b = Support(f.World, "05008", 1);

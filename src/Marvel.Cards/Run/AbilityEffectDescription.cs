@@ -38,6 +38,8 @@ internal static class AbilityEffectDescription
             AbilityBoundedDamageDescription.Instruction(damage.Amount, maximum),
         AbilityEffect.ChooseCard choice => ChoiceSummary(choice),
         AbilityEffect.Draw draw => DrawSummary(draw),
+        AbilityEffect.ForEach { Count: AbilityNumber.Measure measure } repeated
+            when Summary(repeated.Effect) is { } each => $"{each} for each {AbilityMeasureDescription.Each(measure)}",
         AbilityEffect.GiveStatus status => StatusAction(status.Status),
         AbilityEffect.ReplaceStatus status => $"Replace with {status.Status}",
         AbilityEffect.RemoveStatuses => "Remove status cards",
@@ -78,6 +80,8 @@ internal static class AbilityEffectDescription
             $"Printed damage: {amount.Value}",
         AbilityEffect.Damage { Amount: AbilityNumber.Constant amount } =>
             $"Printed damage: {amount.Value}",
+        AbilityEffect.Damage { Amount: AbilityNumber.Measure measure } =>
+            $"Damage equals {AbilityMeasureDescription.Total(measure)}",
         AbilityEffect.RemoveThreat { Amount: AbilityNumber.Constant amount } threat =>
             $"Printed threat removal: {amount.Value}"
             + (threat.Maximum is { } maximum ? $" (maximum {maximum})" : ""),

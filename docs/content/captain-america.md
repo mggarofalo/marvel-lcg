@@ -167,7 +167,7 @@ before paying the event's remaining hand discard. An adversarial synthetic
 interrupt that removes that reserved discard remains unsupported; MARVEL-633
 records the reproduction and unresolved nested-payment abort authority.
 
-The numeric expression `{"cardsDiscarded":"game"}` reads the physical discard
+The numeric expression `{"measure":{"of":"discarded"}}` reads the physical discard
 receipt, separately from resource payment and printed resource icon counts.
 Synthetic cost cases cover one, two and three double-resource cards; a compiled
 icon-count substitution fails all three. This binding does not itself provide

@@ -48,6 +48,8 @@ public abstract record AbilityNumber
     public sealed record PrintedResourcesDiscarded(char Resource) : AbilityNumber;
     /// <summary>The number of discarded cards generating the named resource.</summary>
     public sealed record DiscardedWithResource(char Resource) : AbilityNumber;
+    /// <summary>The number of cards in a receipt, or the sum of one field over them.</summary>
+    public sealed record Measure(AbilityReceipt Of, AbilityReceiptField Field) : AbilityNumber;
     /// <summary>A numeric value supplied directly by the resolution.</summary>
     public sealed record ResolutionValue(AbilityResolutionNumber Kind) : AbilityNumber;
 }

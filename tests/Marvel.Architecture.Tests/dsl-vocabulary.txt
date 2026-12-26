@@ -61,6 +61,7 @@ kernel grant rr:gains A card gains a characteristic for a stated duration.
 kernel defineBaseValue rr:base-value A value is defined before modifiers apply.
 kernel playersWin rr:winning-the-game The players win the game.
 kernel withTrait rr:traits A selection is narrowed to cards with a trait.
+kernel measure rr:non-numerical-variable A card ability defines X from the cards an earlier part of it acted on this way.
 
 # Legacy
 legacy abilities
@@ -103,7 +104,6 @@ legacy among
 legacy amount
 legacy any
 legacy anyDeck
-legacy anyNumber
 legacy anyPlayer
 legacy area
 legacy areas
@@ -164,7 +164,6 @@ legacy cardClass
 legacy cards
 legacy cardsDiscarded
 legacy cardSet
-legacy cardsExhaustedForCost
 legacy cardsIn
 legacy cardsInPlay
 legacy cardsYouControl
@@ -228,7 +227,6 @@ legacy destinationForcedResponseTriggered
 legacy differentTitleFromRevealed
 legacy differentTitles
 legacy discardable
-legacy discardAnyFromHand
 legacy discardAtRandom
 legacy discardClassFromHand
 legacy discardEach
@@ -248,7 +246,6 @@ legacy discardResourceIcons
 legacy discardTop
 legacy discardUntil
 legacy discardUntilMinionEngaged
-legacy discardUpToFromHand
 legacy distinctCardTypesDiscarded
 legacy distinctPrintedResourceTypesDiscarded
 legacy distributeThreat
@@ -485,7 +482,6 @@ legacy printedCostResource
 legacy printedDestination
 legacy printedHealth
 legacy printedResourceCountDiscarded
-legacy printedResourceIconsDiscarded
 legacy printedResources
 legacy printedTextBlanked
 legacy profile
@@ -636,7 +632,6 @@ legacy upgradesAndSupportsYouControl
 legacy upgradesOnThis
 legacy upgradesOnYourHero
 legacy upgradesYouControl
-legacy upTo
 legacy useAttackForThwart
 legacy uses
 legacy value
