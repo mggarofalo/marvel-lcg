@@ -63,8 +63,8 @@ internal static class SoundnessScenes
         }
     }
 
-    /// <summary>The face every card of the player's deck is replaced with: a basic resource no Core scene deals.</summary>
-    internal const string PlayerReplacement = "01089";
+    /// <summary>The face every card of the player's deck is replaced with: another hero's resource, which no scene deals.</summary>
+    internal const string PlayerReplacement = "01044";
 
     /// <summary>The face every card of the encounter deck is replaced with: another hero's obligation.</summary>
     internal const string EncounterReplacement = "01155";

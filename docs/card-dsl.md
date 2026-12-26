@@ -714,12 +714,21 @@ fixture of its own. A program the loader accepts is sound on a scene when:
 - an offered Action changes the state when it resolves
   (`rr:initiating-abilities.step.2`);
 - reversing every deck changes neither whether it is offered nor its affordance;
+- neither changes when the cards of every deck are replaced, each deck keeping
+  its size (`membership`): the dealt board is compared with the same board whose
+  decks hold copies of one face it never deals, and two boards of equal decks,
+  one holding every printed face of the deck's kinds and one a single face;
 - offering draws nothing from the seeded stream, and two runs of one deal with
   the same answers end in the same state having drawn as many words;
 - every area a card enters or leaves is one the engine's area-mutation query
   declares;
 - every change is one `World.Digest()` records;
 - the offer has a description.
+
+The membership property also runs over every shipped ability whose effect or
+condition names a pool outside play. Its effect and condition become the
+mover's Action, without its trigger, cost or form, so a Core scene can offer it;
+each failure in the allowlist names the admission path that reads the deck.
 
 The grammar has no cost position yet, so "decided before cost" is untested, and
 the harness does not observe interrupt and response windows.
@@ -729,10 +738,20 @@ is the work queue.
 
 `held-out-cards.json` beside it measures what the DSL can author. It holds two
 samples of 60 unimplemented printed cards, six of each type, drawn by one rule
-at two sets of offsets. Each card is classified by reading: authorable in kernel
-words, needing a legacy word, or needing a primitive no word provides. Rows are
-authored for the first sample and the loader is run on them. Nobody authors
-against the second sample. The class counts may only improve.
+at two sets of offsets. Every card has a row, written from its printed text as
+the most faithful one the DSL allows, and a list of the primitives that text
+needs and no word provides. Its class is computed, not recorded:
+
+- **a**: the row loads, and every word in it is a kernel or structure word in
+  the vocabulary ledger;
+- **c**: it loads and uses a legacy word;
+- **d**: it does not load, or its list of missing primitives is not empty.
+
+A row's words are its field names and the string values that are ledger words.
+The ledger lists trigger timing values, status names and named queries as
+legacy, so a row with a Response, a Boost or a `query` is class c. Rows for the
+first sample were authored against the DSL; nobody tunes the second toward
+passing. Each sample's counts may only improve. The rule is our choice.
 
 ### Every effect record describes itself
 
