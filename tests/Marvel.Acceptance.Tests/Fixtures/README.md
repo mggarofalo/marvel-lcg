@@ -35,6 +35,12 @@ recorded prompt. It changes no other prompt field, and events, RNG and state
 fingerprints remain strict. The seed-10 boundary test proves that the strict
 comparison still rejects the recorded spelling.
 
+A target's detail reads `<card>: <effect>`, and the current engine words the
+effect with the effect record's phrase rather than the wording these journals
+record (seed-13 decision 16 records "Crossbones: Choose an enemy to attack.
+Printed damage: 3; ..."). `FrozenPromptCompatibility` compares only the card
+each detail names, on both sides. Every other prompt field is unchanged.
+
 The seed-10 history is explicitly incompatible with the current damage-window
 eligibility correction. `SchemeDefeatReplayBoundaryTests` pins its original gzip
 SHA-256, verifies setup and every prompt, event and fingerprint through decision

@@ -19,7 +19,7 @@ public sealed class ReceiptMeasureDescriptionTests
         });
         var action = Assert.Single(game.Pending!.Affordances, offer => offer.AnchorId == source!.ObjectId);
         Assert.Equal("Exhaust one or more allies you control", action.CostDescription);
-        Assert.Equal("Draw 1 card for each card exhausted this way", action.Description);
+        Assert.Equal("Draw 1 card for each card exhausted this way.", action.Description);
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public sealed class ReceiptMeasureDescriptionTests
         });
         var use = Assert.Single(game.Pending!.Affordances, offer => offer.AnchorId == hawkeye!.ObjectId && offer.Label == "Hawkeye");
         Assert.Equal("Exhaust Hawkeye; Discard 1 card from your hand", use.CostDescription);
-        Assert.Equal("Choose an enemy to deal damage to. Damage equals the printed resources on the cards discarded this way; "
-            + "modifiers, prevention and later effects can change the result.", use.Description);
+        Assert.Equal("Choose an enemy in play: deal damage equal to the printed resources on the cards discarded this way "
+            + "to the chosen enemy. Modifiers, prevention and later effects can change the result.", use.Description);
     }
 }

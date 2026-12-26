@@ -109,7 +109,7 @@ public sealed class BoundedDamageDescriptionTests
         var offer = runner.Describe(world, action);
         Assert.True(offer.DeferredTargetSelection);
         Assert.Contains("up to 1", offer.Description);
-        Assert.Contains("each chosen recipient", offer.Description);
+        Assert.Contains("choosing none deals no damage", offer.Description);
         Assert.DoesNotContain("up to 2", offer.Description);
         Assert.Equal(before, Snapshot(world));
     }

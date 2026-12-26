@@ -159,7 +159,7 @@ public sealed class CoreDecisionMeaningTests
         PendingAbility ability = Assert.Single(abilities.Waiting(world, occurrence, WindowKind.Interrupt),
             candidate => candidate.Card == identity.ObjectId);
 
-        Assert.Equal("The triggering player draws 1 card", abilities.Describe(world, ability).Description);
+        Assert.Equal("The triggering player draws 1 card.", abilities.Describe(world, ability).Description);
     }
 
     [Fact]

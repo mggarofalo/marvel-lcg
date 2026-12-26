@@ -84,7 +84,7 @@ public sealed class WreckingActiveCounterExecutionTests
         {
             var choice = Assert.IsType<Prompt>(prompt);
             Assert.Contains("villain whose side scheme has the least threat", choice.Description);
-            Assert.Contains("move the active counter", choice.Description);
+            Assert.Contains("move the active villain counter to the chosen card", choice.Description);
             Assert.Equal(new[] { groups[0].Villain.ObjectId, groups[2].Villain.ObjectId },
                 choice.Affordances.Select(option => option.Id));
             Assert.Equal(world.FirstPlayer, choice.Player);

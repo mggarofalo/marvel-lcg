@@ -33,7 +33,7 @@ public sealed class CoreSearchDescriptionTests
         // The wording is an engine presentation choice, independent of hidden matches.
         Assert.Equal("Search your deck for an upgrade and add it to your hand", offered.DisplayLabel);
         Assert.Equal(offered.DisplayLabel, offered.CommitLabel);
-        Assert.Contains("Choose a matching card if available, then shuffle your deck", offered.Description);
+        Assert.Contains("Choose an upgrade in your deck, if there is one: add the chosen upgrade to your hand; either way, shuffle your deck", offered.Description);
         Assert.Null(offered.Targets);
         Assert.Equal(before, world.Digest().Fingerprint());
         Assert.Empty(world.Agenda.Outstanding);
