@@ -21,11 +21,12 @@ namespace Marvel.Content.Tests.Soundness;
 internal static class SoundnessShippedRows
 {
     // The words that name a pool outside play, or read one: what a deck, a discard pile or a
-    // set-aside pile holds. An ability with any of them is probed. Which words is our choice; an
-    // ability that names a pool only as a destination is probed too, and cannot fail.
+    // set-aside pile holds; "in" is the field of select that names areas outside play. An ability
+    // with any of them is probed. Which words is our choice; an ability that names a pool only as
+    // a destination is probed too, and cannot fail.
     private static readonly HashSet<string> Pools = new(StringComparer.Ordinal)
     {
-        "cardsIn", "search", "topOf", "discardUntil", "discardUntilMinionEngaged", "anyDeck", "deck",
+        "cardsIn", "in", "search", "topOf", "discardUntil", "discardUntilMinionEngaged", "anyDeck", "deck",
         "yourDeck", "ownerDeck", "encounterDeck", "auxiliaryDeck", "villainDeckOf", "invocationDeck",
         "discardPile", "yourDiscardPile", "encounterDiscardPile", "defeatedAllyInYourDiscardPile",
         "scenarioSetAside", "yourAsidePile", "yourAsideMinion", "yourAsideSideScheme",

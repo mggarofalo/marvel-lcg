@@ -10,12 +10,12 @@ using Xunit;
 
 namespace Marvel.Content.Tests.Play;
 
-/// <summary><c>select</c> with <c>in</c>: cards outside play, read only by the action that takes them.</summary>
+/// <summary><c>select</c> with <c>in</c>: cards outside play, a hidden area's read only by the action that takes them.</summary>
 public sealed class OutOfPlaySelectorTests
 {
     [Theory]
-    [InlineData("{\"exhaust\":{\"select\":{\"in\":\"yourDiscardPile\"}}}", "select/in")]
-    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourHand\"}},\"effect\":{\"exhaust\":\"chosen\"}}}", "select/in")]
+    [InlineData("{\"exhaust\":{\"select\":{\"in\":\"encounterDeck\"}}}", "select/in")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":[\"yourHand\",\"yourDeck\"]}},\"effect\":{\"exhaust\":\"chosen\"}}}", "select/in")]
     [InlineData("{\"discard\":{\"select\":{\"in\":\"yourHand\"}}}", "discard/select")]
     [InlineData("{\"moveCard\":{\"cards\":{\"select\":{\"in\":\"yourHand\",\"controller\":\"you\"}},\"to\":\"removedFromGame\"}}", "select/controller")]
     [InlineData("{\"moveCard\":{\"cards\":{\"select\":{\"in\":\"encounterDeck\",\"kind\":\"minion\",\"engagedWith\":\"you\"}},\"to\":\"removedFromGame\"}}", "select/engagedWith")]
@@ -30,7 +30,7 @@ public sealed class OutOfPlaySelectorTests
     [InlineData("{\"moveCard\":{\"cards\":{\"select\":{\"in\":\"yourHand\"}},\"to\":\"ownerHand\"}}", "moveCard/to")]
     [InlineData("{\"moveCard\":{\"cards\":{\"select\":{\"in\":\"yourDiscardPile\"}},\"to\":\"ownerDiscardPile\"}}", "moveCard/to")]
     [InlineData("{\"moveCard\":{\"cards\":{\"select\":{\"in\":\"yourDeck\"}},\"to\":\"yourDeck\",\"position\":\"top\"}}", "moveCard/to")]
-    public void ASelectionOutsidePlayLoadsOnlyWhereAnActionTakesItsCards(string effect, string path)
+    public void ASelectionOutsidePlayLoadsOnlyWhereItsAreasAndItsActionAllow(string effect, string path)
     {
         var failure = Assert.Throws<AbilityException>(() => SoundnessBook.Program(effect));
 
@@ -46,12 +46,12 @@ public sealed class OutOfPlaySelectorTests
 
     [Rule("rr:in-play-and-out-of-play.4")]
     [Fact]
-    public void NoCheckReadsASelectionOutsidePlay()
+    public void NoCheckReadsASelectionInAHiddenArea()
     {
         // rr:in-play-and-out-of-play.4: an ability reaches a card out of play only where it
-        // "specifically refers to an out-of-play area"; the take that refers to it reads it.
+        // "specifically refers to an out-of-play area"; the take that refers to a deck reads it.
         var (world, source) = Board("dealt");
-        var selection = new AbilityCardSelection.Filtered(new AbilityCardFilter([]) { Areas = [AbilitySearchArea.YourDiscardPile] });
+        var selection = new AbilityCardSelection.Filtered(new AbilityCardFilter([]) { Areas = [AbilitySearchArea.YourDeck] });
 
         Assert.Throws<InvalidOperationException>(() => new AbilitySelectorEvaluation(Context(world, source)).Every(selection));
     }

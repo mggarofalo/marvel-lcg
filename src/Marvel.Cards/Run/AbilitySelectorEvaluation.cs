@@ -36,6 +36,7 @@ internal sealed class AbilitySelectorEvaluation(
             return LastCard(Every(last.Cards));
         }
         if (selector is AbilityCardSelection.InAreas areas) return FindInAreas(areas);
+        if (selector is AbilityCardSelection.Filtered { Filter.OutOfPlay: true } open) return FindOpen(open);
         return FindNamedPlace(selector);
     }
 
@@ -72,6 +73,23 @@ internal sealed class AbilitySelectorEvaluation(
         };
     }
 
+    // rr:choose-game-element.1: several matching cards are the player's choice, which chooseCard
+    // asks; an effect that names one card and finds several raises rather than choose.
+    private Card? FindOpen(AbilityCardSelection.Filtered open)
+    {
+        if (admitSingularArea is not null && !admitSingularArea(AbilitySelectionAreaReads.For(open)))
+            return null;
+        var found = AbilityCardFilters.Open(open.Filter, context);
+        return found.Count switch
+        {
+            0 => null,
+            1 => found[0],
+            _ => throw new RulesNotImplementedException(
+                $"'{context.Source.FaceId}' names one card and {found.Count} cards match; "
+                + "rr:choose-game-element.1 gives the player that choice, which only chooseCard asks"),
+        };
+    }
+
     private Card? FindTitle(AbilityCardSelection.Titled titled)
     {
         var found = AbilityCardQueries.ReferencedByTitle(titled.Title, context);
@@ -97,7 +115,7 @@ internal sealed class AbilitySelectorEvaluation(
         AbilityCardSelection.Bound bound => AbilityCardQueries.Named(bound.Binding, context) is { } card ? [card] : [],
         AbilityCardSelection.StatusCardsOn statuses => StatusCardsOn(statuses),
         AbilityCardSelection.Query query => AbilityCardQueries.Cards(query.Kind, context, program),
-        AbilityCardSelection.Filtered { Filter.OutOfPlay: true } => RefuseTaken(selector),
+        AbilityCardSelection.Filtered { Filter.ReadsHiddenArea: true } => RefuseTaken(selector),
         AbilityCardSelection.Filtered select => AbilityCardFilters.Live(select.Filter, context),
         AbilityCardSelection.DefeatedAllyInYourDiscardPile => AbilityDefeatedAllySelection.Every(context),
         AbilityCardSelection.Titled titled => AbilityCardQueries.ReferencedByTitle(titled.Title, context),
@@ -129,11 +147,11 @@ internal sealed class AbilitySelectorEvaluation(
         _ => throw new InvalidOperationException("Unknown compiled card selection"),
     };
 
-    // A deck top is hidden, a random draw consumes the seeded stream, and a selection outside
-    // play may search a deck, so only the action that takes these cards reads them (AbilityTakenCards).
+    // A deck top is hidden, a random draw consumes the seeded stream, and a selection that names a
+    // deck searches it, so only the action that takes these cards reads them (AbilityTakenCards).
     private static IReadOnlyList<Card> RefuseTaken(AbilityCardSelection selector) =>
-        AbilityTakenCardsAdmission.ReadOnTake(selector)
-            ? throw new InvalidOperationException("A deck top, random cards or cards outside play are read only by the action that takes them")
+        AbilityTakenCardsAdmission.Hidden(selector)
+            ? throw new InvalidOperationException("A deck top, random cards or the cards of a hidden area are read only by the action that takes them")
             : [];
 
     private IReadOnlyList<Card> StatusCardsOn(AbilityCardSelection.StatusCardsOn selection)
@@ -261,49 +279,6 @@ internal sealed class AbilitySelectorEvaluation(
         return [.. among.Where(card => Rank(card) == extreme)];
     }
 
-    internal bool CanRemove(AbilityCardSelection selector, Card target)
-    {
-        var binding = (selector as AbilityCardSelection.Bound)?.Binding;
-        bool reachable = RemovalAreaIsReachable(binding, target) || ExplicitlySelectsOutOfPlayCard(selector, target);
-        bool current = binding switch
-        {
-            AbilityCardBinding.This => context.SourceBindingIsCurrent(target),
-            AbilityCardBinding.Chosen => context.ChosenBindingIsCurrent(target),
-            _ => true,
-        };
-        return reachable && current && Rules.Play.Discard.EffectCanRemove(context.World, context.World.Facts, context.Source, target);
-    }
-
-    // rr:in-play-and-out-of-play.4 permits out-of-play targets only when text
-    // "specifically refers to an out-of-play area". Current choices and the
-    // revealed-card interrupt retain the area they explicitly selected.
-    private bool RemovalAreaIsReachable(AbilityCardBinding? binding, Card target) =>
-        DeckTypes.IsInPlay(target.Area.Type)
-        || target.Area.Type is DeckType.BoostingArea or DeckType.ProcessingArea or DeckType.RevealingArea
-        || target.Area.Type == DeckType.DealtEncounterCardsDeck && binding == AbilityCardBinding.TriggerSubject
-            && context.Occurrence.Conditions.Contains(Steps.CardRevealed, StringComparer.Ordinal)
-        || binding == AbilityCardBinding.Chosen && context.WasSelectedInCurrentArea(target);
-
-    private bool ExplicitlySelectsOutOfPlayCard(AbilityCardSelection selector, Card target) => selector switch
-    {
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.InvocationTop } => Every(selector).Contains(target),
-        AbilityCardSelection.InAreas areas => CardsIn(areas).Any(card => card.ObjectId == target.ObjectId),
-        AbilityCardSelection.WithTrait trait => ExplicitlySelectsOutOfPlayCard(trait.Cards, target),
-        AbilityCardSelection.WithStatus => false,
-        AbilityCardSelection.InObjectIdOrder ordered => ExplicitlySelectsOutOfPlayCard(ordered.Cards, target),
-        AbilityCardSelection.DefeatedWithProfile defeated => Every(defeated).Contains(target),
-        AbilityCardSelection.DefeatedAllyInYourDiscardPile => Every(selector).Contains(target),
-        AbilityCardSelection.FaceDown filtered => ExplicitlySelectsOutOfPlayCard(filtered.Cards, target),
-        AbilityCardSelection.FirstAvailable fallback => fallback.Options.Any(option => ExplicitlySelectsOutOfPlayCard(option, target)),
-        AbilityCardSelection.Last last => ExplicitlySelectsOutOfPlayCard(last.Cards, target),
-        AbilityCardSelection.InPlayerArea area => !DeckTypes.IsInPlay(area.Area)
-            && Every(area).Any(card => card == target),
-        AbilityCardSelection.WithoutAnotherCopyAttached unoccupied => ExplicitlySelectsOutOfPlayCard(unoccupied.Cards, target),
-        AbilityCardSelection.Discardable discardable => ExplicitlySelectsOutOfPlayCard(discardable.Cards, target),
-        AbilityCardSelection.Ranked ranked => ExplicitlySelectsOutOfPlayCard(ranked.Cards, target),
-        // A deck top, random hand cards and a selection outside play name their area; only its cards are ever taken.
-        AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom => true,
-        AbilityCardSelection.Filtered { Filter.OutOfPlay: true } => true,
-        _ => false,
-    };
+    internal bool CanRemove(AbilityCardSelection selector, Card target) =>
+        new AbilityRemovalReach(context, this).CanRemove(selector, target);
 }

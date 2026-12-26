@@ -12,9 +12,10 @@ namespace Marvel.Cards.Run;
 /// This is the one owner of <see cref="AbilityCardFilter"/> semantics; every analysis asks it rather
 /// than reading the filter's fields. It reads only cards in play (rr:in-play-and-out-of-play.4) and
 /// only their public characteristics: effective kind, current traits, current title, controller,
-/// owner and the player a minion is engaged with. Outside play it reads only the areas a filter names,
-/// and only for the action that takes their cards (<see cref="Searched"/>); admission sees how many
-/// cards a hidden area holds and nothing more (<see cref="MayTake"/>). It draws nothing.
+/// owner and the player a minion is engaged with. Outside play it reads only the areas a filter names.
+/// An open area is read by any analysis (<see cref="Open"/>). A hidden one is read only for the
+/// action that takes its cards (<see cref="Searched"/>); admission sees how many cards it holds and
+/// nothing more (<see cref="MayTake"/>). It draws nothing.
 /// </para>
 /// <para>
 /// The order is ours: the board's physical order, area by area as the world holds them and each
@@ -39,13 +40,33 @@ internal static class AbilityCardFilters
 
     // pack:mc11:game-areas: a card the source cannot affect is never selected.
     internal static IReadOnlyList<Card> Live(AbilityCardFilter filter, AbilityQueryContext context) =>
-        [.. Board(filter, context).Where(card => HasTraits(filter, card, context.World))];
+        filter.OutOfPlay ? Open(filter, context) : [.. Board(filter, context).Where(card => HasTraits(filter, card, context.World))];
+
+    /// <summary>The cards the filter selects in open areas outside play, which any analysis may read.</summary>
+    /// <remarks>
+    /// rr:choose-game-element.2: a card chosen there is a target, so admission counts the valid ones.
+    /// Every card read is open information: rr:discard-pile.2 for a discard pile; the resolving
+    /// player's own hand and the set-aside cards a scenario names are ours
+    /// (<see cref="AbilityCardFilter.IsHidden"/>). A filter that names a hidden area is refused: no
+    /// analysis may read a deck (rr:search). Area by area in the order the filter names them, each
+    /// from its first card to its last; the order is ours.
+    /// </remarks>
+    internal static IReadOnlyList<Card> Open(AbilityCardFilter filter, AbilityQueryContext context)
+    {
+        if (!filter.OutOfPlay) throw new InvalidOperationException("Not a selection outside play");
+        if (filter.ReadsHiddenArea)
+            throw new InvalidOperationException("A hidden area is read only by the action that takes its cards");
+        return [.. OutOfPlayCandidates(filter, context, filter.Areas).Where(card => HasTraits(filter, card, context.World))];
+    }
+
+    /// <summary>The area types an open selection outside play reads; a selection in play follows projected membership instead.</summary>
+    internal static IEnumerable<DeckType> OpenAreasRead(AbilityCardFilter filter) =>
+        filter.ReadsHiddenArea ? [] : filter.Areas.Select(AbilitySelectorEvaluation.AreaType);
 
     /// <summary>The live cards meeting every criterion but the traits, which a projection decides itself.</summary>
     internal static IEnumerable<Card> Board(AbilityCardFilter filter, AbilityQueryContext context)
     {
-        // The loader admits a filter outside play only where an action takes its cards.
-        if (filter.OutOfPlay) throw new InvalidOperationException("A selection outside play is read only by the action that takes it");
+        if (filter.OutOfPlay) throw new InvalidOperationException("A selection outside play has no cards in play");
         // An encounter card's ability has no resolving player; only a filter on one asks for it.
         int you = filter.ReadsResolver ? AbilityCardQueries.Resolver(context) : -1;
         int engaged = EngagedPlayer(filter, context);
@@ -131,6 +152,9 @@ internal static class AbilityCardFilters
     internal static List<Card> Projected(
         AbilityCardFilter filter, AreaProjectionState state, AbilityAdmissionContext context)
     {
+        // A projection records which cards left their area; an open area's other cards stay.
+        if (filter.OutOfPlay)
+            return [.. Open(filter, context.Query).Where(card => !state.Departed.Contains(card.ObjectId))];
         int except = Excluded(filter, context.Query);
         var entered = state.Entered.Select(id => context.World.Cards[id])
             .Where(card => !state.Departed.Contains(card.ObjectId) && card.ObjectId != except
@@ -156,7 +180,7 @@ internal static class AbilityCardFilters
     /// play (rr:engage.2), wherever the live board still holds it.
     /// </remarks>
     internal static bool TraceMatches(AbilityCardFilter filter, Card candidate, AbilitySelectorTraceContext trace) =>
-        !filter.OutOfPlay && TraceInPlay(candidate, trace)
+        filter.OutOfPlay ? Open(filter, trace.Cast.Context.Query).Contains(candidate) : TraceInPlay(candidate, trace)
         && candidate.ObjectId != Excluded(filter, trace.Cast.Context.Query)
         && Printed(filter, candidate, trace.Cast.World)
         && TracePlayers(filter, candidate, trace)
@@ -193,7 +217,7 @@ internal static class AbilityCardFilters
     /// with a player (rr:engage.2); <see cref="TraceMatches"/> keeps it only once the trace says so.
     /// </remarks>
     internal static IEnumerable<Card> TraceCandidates(AbilityCardFilter filter, AbilityAdmissionScope cast) =>
-        cast.World.Areas.SelectMany(area => area.Cards)
+        filter.OutOfPlay ? Open(filter, cast.Context.Query) : cast.World.Areas.SelectMany(area => area.Cards)
             .Where(card => (DeckTypes.IsInPlay(card.Area.Type) || EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Minion)
                 && Printed(filter, card, cast.World));
 
@@ -201,13 +225,14 @@ internal static class AbilityCardFilters
     /// <remarks>
     /// Control moves with a card's placement, a minion can engage another player, traits can be gained,
     /// and a villain's stage can be replaced by the next; a kind or title does not otherwise change.
+    /// A trace follows none of these outside play: it reads an open area as the board holds it.
     /// </remarks>
     internal static bool MembershipCanChange(AbilityCardFilter filter) =>
-        filter.ReadsControl || filter.ReadsEngagement || filter.ReadsTraits || MaySelectVillain(filter);
+        !filter.OutOfPlay && (filter.ReadsControl || filter.ReadsEngagement || filter.ReadsTraits || MaySelectVillain(filter));
 
     /// <summary>Whether the filter can keep a villain, whose stages a projected defeat can replace.</summary>
     internal static bool MaySelectVillain(AbilityCardFilter filter) =>
-        filter.Kinds.IsEmpty || filter.Kinds.Contains(CardKind.EncounterVillain);
+        !filter.OutOfPlay && (filter.Kinds.IsEmpty || filter.Kinds.Contains(CardKind.EncounterVillain));
 
     /// <summary>Whether the filter keeps the current villain now, so a trace may follow it to its next stage.</summary>
     internal static bool CanTrackVillain(AbilityCardFilter filter, Card current, AbilityAdmissionScope cast) =>

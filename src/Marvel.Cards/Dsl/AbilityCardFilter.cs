@@ -10,7 +10,8 @@ namespace Marvel.Cards.Dsl;
 /// rr:in-play-and-out-of-play.4: "Card abilities only interact with, and can only target, cards that
 /// are in play (unless the ability text specifically refers to an out-of-play area)." Without
 /// <see cref="Areas"/> every criterion is a public characteristic of an in-play card, so evaluating
-/// the filter reads nothing hidden. With them, only the action that takes the cards reads it.
+/// the filter reads nothing hidden. With open areas it still reads nothing hidden; once one of
+/// them is hidden (<see cref="IsHidden"/>), only the action that takes the cards reads it.
 /// An empty criterion places no constraint. The filter has no arithmetic,
 /// no joins and no predicates of its own; the only relations it reads between two game elements are
 /// <see cref="Except"/>, which leaves one bound card out, and <see cref="EngagedWith"/>, which keeps
@@ -50,7 +51,7 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// <summary>Leave out the card this binding names, when it names one (“another”).</summary>
     public AbilityCardBinding? Except { get; init; }
 
-    /// <summary>Whether the filter reads areas outside play, which only the action that takes its cards may read.</summary>
+    /// <summary>Whether the filter reads areas outside play instead of the cards in play.</summary>
     public bool OutOfPlay => !Areas.IsEmpty;
 
     /// <summary>Whether one of the areas read is one no player may look through.</summary>
