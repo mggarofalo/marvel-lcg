@@ -25,7 +25,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsContinuationFiltering
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "chooseCard": {
-                "from": { "query": "enemies" },
+                "from": {"select": {"kind": ["villain", "minion"]}},
                 "effect": { "seq": [] }
               } },
               { "choose": { "options": [
@@ -108,7 +108,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsContinuationFiltering
                 "effect": { "seq": [] }
               } },
               { "eachPlayer": { "effect": { "chooseCard": {
-                "from": { "query": "minionsEngagedWithYou" },
+                "from": {"select": {"kind": "minion", "engagedWith": "you"}},
                 "effect": { "seq": [] }
               } } } },
               { "attack": {
@@ -143,7 +143,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsContinuationFiltering
                 "effect": { "seq": [] }
               } },
               { "chooseCard": {
-                "from": { "query": "enemiesEngagedWithChosenPlayer" },
+                "from": {"select": {"kind": "minion", "engagedWith": "chosenPlayer"}},
                 "effect": { "seq": [] }
               } }
             ] }
@@ -173,7 +173,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsContinuationFiltering
                 "effect": { "seq": [] }
               } },
               { "chooseCard": {
-                "from": { "query": "enemiesEngagedWithChosenPlayer" },
+                "from": {"select": {"kind": "minion", "engagedWith": "chosenPlayer"}},
                 "effect": { "seq": [] }
               } }
             ] }

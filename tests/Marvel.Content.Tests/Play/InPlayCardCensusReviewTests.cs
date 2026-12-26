@@ -109,7 +109,7 @@ public sealed class InPlayCardCensusReviewTests : CoreCardTestBase
             {"cards":[
               {"card":"02031","abilities":[{
                 "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
-                "effect":{"placeThreat":{"scheme":{"query":"sideSchemes"},"amount":{"count":{
+                "effect":{"placeThreat":{"scheme":{"select": {"kind": "sideScheme"}},"amount":{"count":{
                   "withTrait":{"cards":{"query":"cardsInPlay"},"trait":"ASGARD"}}}}}}]},
               {"card":"06007","abilities":[{
                 "trigger":{"event":"WhenThreatWouldBePlaced","timing":"ForcedInterrupt","subject":"game"},

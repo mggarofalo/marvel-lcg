@@ -82,7 +82,7 @@ public sealed class ActionAbilityProjectedMovementDependentHealTests
                 } },
                 { "dealDamage": {
                   "cards": { "minBy": {
-                    "of": { "query": "enemies" }, "by": "attack"
+                    "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack"
                   } },
                   "amount": 1
                 } },
@@ -127,7 +127,7 @@ public sealed class ActionAbilityProjectedMovementDependentHealTests
                 } },
                 { "dealDamage": {
                   "cards": { "maxBy": {
-                    "of": { "query": "enemies" }, "by": "attack"
+                    "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack"
                   } },
                   "amount": 1
                 } },
@@ -177,7 +177,7 @@ public sealed class ActionAbilityProjectedMovementDependentHealTests
                 } },
                 { "dealDamage": {
                   "cards": { "maxBy": {
-                    "of": { "query": "enemies" }, "by": "attack"
+                    "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack"
                   } },
                   "amount": 1
                 } },
@@ -229,7 +229,7 @@ public sealed class ActionAbilityProjectedMovementDependentHealTests
                 } },
                 { "dealDamage": {
                   "cards": { "minBy": {
-                    "of": { "query": "enemies" }, "by": "attack"
+                    "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack"
                   } },
                   "amount": 1
                 } }

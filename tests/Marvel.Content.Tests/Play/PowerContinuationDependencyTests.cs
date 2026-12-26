@@ -39,7 +39,7 @@ public sealed class PowerContinuationDependencyTests : CoreCardTestBase
     {
         var runner = Runner("01006", "Action", """
             {"attack":{"target":{"query":"villain"},"effect":{"seq":[
-              {"dealAttackDamage":{"cards":{"query":"enemies"},"amount":100}},
+              {"dealAttackDamage":{"cards":{"select": {"kind": ["villain", "minion"]}},"amount":100}},
               {"draw":{"player":"you","count":1}}
             ]}}}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);

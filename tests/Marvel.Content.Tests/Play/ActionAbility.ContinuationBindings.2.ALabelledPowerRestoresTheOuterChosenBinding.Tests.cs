@@ -66,7 +66,7 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "eachPlayer": { "effect": { "chooseCard": {
-                "from": { "query": "minionsEngagedWithYou" },
+                "from": {"select": {"kind": "minion", "engagedWith": "you"}},
                 "effect": { "seq": [] }
               } } } },
               { "attack": {
@@ -101,7 +101,7 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "eachPlayer": { "effect": { "chooseCard": {
-                "from": { "query": "minionsEngagedWithYou" },
+                "from": {"select": {"kind": "minion", "engagedWith": "you"}},
                 "effect": { "seq": [] }
               } } } },
               { "attack": {

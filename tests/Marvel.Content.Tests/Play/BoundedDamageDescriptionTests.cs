@@ -63,7 +63,7 @@ public sealed class BoundedDamageDescriptionTests
         var runner = Runner("01006", "Action", """
             {"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[
               {"dealDamage":{"cards":{"query":"villain"},"amount":1VILLAIN_MAXIMUM}},
-              {"dealDamage":{"cards":{"query":"enemiesEngagedWithChosenPlayer"},"amount":3MAXIMUM}}
+              {"dealDamage":{"cards":{"select": {"kind": "minion", "engagedWith": "chosenPlayer"}},"amount":3MAXIMUM}}
             ]}}}
             """.Replace("VILLAIN_MAXIMUM", villainBounded ? ",\"maximum\":1" : string.Empty, StringComparison.Ordinal)
                 .Replace("MAXIMUM", maximum, StringComparison.Ordinal));
@@ -96,7 +96,7 @@ public sealed class BoundedDamageDescriptionTests
     public void SourceActionSummaryRetainsTheCompiledLaterSelection()
     {
         var (runner, fields) = MutableEffectRunner("dealDamage",
-            """{"cards":{"query":"minionsEngagedWithYou"},"amount":3,"maximum":1}""", false);
+            """{"cards":{"select": {"kind": "minion", "engagedWith": "you"}},"amount":3,"maximum":1}""", false);
         Card? source = null;
         var (_, world) = Playing(board =>
         {

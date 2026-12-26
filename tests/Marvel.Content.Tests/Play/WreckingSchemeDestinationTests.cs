@@ -74,7 +74,7 @@ public sealed class WreckingSchemeDestinationTests
     [InlineData("null")]
     [InlineData("7")]
     [InlineData("\"activeSideScheme\"")]
-    [InlineData("{\"query\":\"sideSchemes\"}")]
+    [InlineData("{\"select\":{\"kind\":\"sideScheme\"}}")]
     public void UnknownOrAmbiguousDestinationDeclarationsFailAtParsing(string declaration)
     {
         Assert.Throws<AbilityException>(() => AbilityCatalog.Parse(

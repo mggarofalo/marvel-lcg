@@ -200,9 +200,10 @@ deck. Admission inspects the public group relation, never hidden deck contents.
 Power, area and repeated traces refuse to invent the board after an unresolved
 selected-deck reveal.
 
-`villains` selects all living villains independently of the active counter.
-Projected queries use projected stage membership, so promotion replaces one
-physical stage and final defeat removes that villain from the count.
+`{"select": {"kind": "villain"}}`, the book's `villains` macro, selects all
+living villains independently of the active counter. Projected and traced
+selections use projected stage membership, so promotion replaces one physical
+stage and final defeat removes that villain from the count.
 
 `moveActiveCounter: <single-card selection>` moves the scenario counter only to a
 different living physical villain. It does not change an activation in progress.
@@ -800,9 +801,10 @@ every card in play.
 
 | Field | Keeps a card when | Rule |
 |---|---|---|
-| `kind` | its current kind is the one named, or one of a list: `hero`, `alterEgo`, `ally`, `support`, `upgrade`, `minion`, `attachment`, `obligation`, `environment` | rr:in-play-and-out-of-play.1, .2 |
+| `kind` | its current kind is the one named, or one of a list: `hero`, `alterEgo`, `ally`, `support`, `upgrade`, `minion`, `attachment`, `obligation`, `environment`, `villain`, `mainScheme`, `sideScheme` | rr:in-play-and-out-of-play.1, .2 |
 | `controller` | `you`: the resolving player controls it | rr:ownership-and-control.8 |
 | `owner` | `you`: the resolving player owns it | rr:ownership-and-control |
+| `engagedWith` | `you` or `chosenPlayer`: it is a minion engaged with that player | rr:engage, rr:player-s-play-area.3 |
 | `trait` | it has that trait now, granted traits included | rr:traits.1 |
 | `notTrait` | it lacks that trait now | rr:traits.1 |
 | `title` | its current title is exactly that | ours |
@@ -813,7 +815,7 @@ The contract:
 - **What it reads.** Only cards in play (rr:in-play-and-out-of-play.4: "Card
   abilities only interact with, and can only target, cards that are in play"),
   and only their public characteristics: effective kind, current traits and
-  title, controller and owner. It never reads a deck, a hand, a discard pile or
+  title, controller, owner, and the player a minion is engaged with. It never reads a deck, a hand, a discard pile or
   a card stored facedown, so evaluating it reveals nothing and draws nothing
   from the seeded stream. A selection of a hidden area stays with the take step
   (`topOf`, `atRandom`) and `cardsIn`. Under `pack:mc11:game-areas` a card the
@@ -822,23 +824,37 @@ The contract:
   each from its first card to its last. The order is ours and depends only on
   the board. `inObjectIdOrder` re-sorts it where printed text needs the stable
   object order.
+- **Kinds that name a rule's group.** `villain` keeps leaders too
+  (`pack:mc56:leaders`: a leader functions exactly like a villain), and
+  `sideScheme` keeps player side schemes (rr:player-side-scheme.5: effects that
+  refer to "side schemes" also refer to them). A villain or main scheme is the
+  top stage of its stack, and the filter keeps whichever stage is in play when
+  it reads. A description names `["villain", "minion"]` "enemy" (rr:enemy) and
+  `["mainScheme", "sideScheme"]` "scheme" (rr:scheme-card-type).
 - **Closed.** No arithmetic, no joins and no predicates of its own. The only
-  relation it reads between two game elements is `except`.
+  relations it reads between two game elements are `except` and `engagedWith`.
 - **Refused at load.** An unknown field or kind, an empty kind list, a kind
   named twice, and `except` naming anything but a card binding. A trait both
-  required and excluded loads, and selects nothing. `villain` and `mainScheme` are refused as kinds:
-  each is a stack whose top stage is in play, and the filter does not follow a
-  stage as it is replaced. The `villain`, `villains` and `mainScheme` relations
-  do, and stay.
+  required and excluded loads, and selects nothing. `engagedWith` loads only
+  with `kind: "minion"` alone: only a minion engages a player (rr:engage), and
+  `engagedWith` names no other player. `chosenPlayer` raises
+  `RulesNotImplementedException` when no choice has named a player.
 - **Projected boards.** Admission asks the same filter of a board projected
   through earlier steps: a card that left play is gone, a card that entered is
   kept when it meets the filter, and traits are the projected ones. A
   projection records that a card entered play but not where, so a filter on
   control that such a card would otherwise meet raises
-  `RulesNotImplementedException` rather than guess its controller.
+  `RulesNotImplementedException` rather than guess its controller. A projection
+  does record whom a minion engages, and `engagedWith` reads that.
 - **Traces.** A trace over repeated or ordered steps follows a filter on
-  control or traits, which can change while an ability resolves, and reads a
-  kind or title once.
+  control, engagement or traits, which can change while an ability resolves,
+  and one that can keep a villain, whose stage a traced defeat can replace by
+  the next: the trace's villain is the stage it has in play. It reads a kind or
+  title once.
+- **The singular relations stay.** `villain` and `mainScheme` as queries name
+  the one active villain and the one main scheme of the source's game area,
+  not a set; they are references, not filters, and stay until bindings cover
+  them.
 
 `AbilityCardFilters` is the one owner of these semantics; every analysis asks
 it. `AbilityCardFilterPhrases` words a description from the criteria: "an
@@ -1784,8 +1800,10 @@ from the constant `requireAllyDefender: "engagedPlayer"` policy.
 
 ### Ordered threat-move endpoints
 
-`moveThreat` accepts singular endpoint selectors and the public `sideSchemes`
-pool, optionally wrapped in `minBy` or `maxBy` with `by: "threat"`. Both pools
+`moveThreat` accepts singular endpoint selectors and a `select` that keeps
+only scheme kinds, such as the book's `sideSchemes` macro, optionally wrapped
+in `minBy` or `maxBy` with `by: "threat"` (rr:move: threat moves between
+schemes). Both pools
 are evaluated independently before identical source/destination pairs are
 excluded (`rr:move.1`). More than one legal ordered pair asks the first player
 to choose; one pair resolves directly and no legal pair completes without moving.

@@ -6,7 +6,7 @@ namespace Marvel.Content.Tests.Play;
 public sealed class LabelledPowerActivationAdmissionTests
 {
     [Theory]
-    [InlineData("{\"query\":\"enemies\"}", "\"chosen\"")]
+    [InlineData("{\"select\":{\"kind\":[\"villain\",\"minion\"]}}", "\"chosen\"")]
     [InlineData("\"chosen\"", "{\"query\":\"villain\"}")]
     public void UnsupportedActivationOrDamageSelectionRaisesBeforePayment(string enemies, string recipient)
     {

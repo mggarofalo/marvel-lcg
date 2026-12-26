@@ -34,7 +34,7 @@ public sealed class WreckingRepeatedSelectionTests
         var (world, groups, scope) = WreckingProjectionFixture.Create();
         var target = groups[0].Villain;
         var effect = new AbilityEffect.Damage(
-            new AbilityCardSelection.Query(AbilityCardQuery.Enemies), new AbilityNumber.Constant(1), false);
+            AbilityCardFilters.Enemies, new AbilityNumber.Constant(1), false);
         var trace = Assert.Single(AbilityRepeatedDamageAnalysis.DamageTraces(
             effect, scope, AbilityRepeatedEffectAnalysis.RepeatedChange.None, false));
         Assert.Equal(4, trace.Count);

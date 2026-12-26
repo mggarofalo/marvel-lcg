@@ -75,7 +75,7 @@ public sealed class WouldBeDefeatedLethalDamageTests : WouldBeDefeatedTestBase
                            "subject":"attachedTo"},
                 "effect":{"seq":[
                   {"chooseCard":{
-                    "from":{"query":"schemes"},
+                    "from":{"select": {"kind": ["mainScheme", "sideScheme"]}},
                     "effect":{"removeThreat":{"scheme":"chosen","amount":3}}
                   }},
                   {"placeThreat":{"scheme":{"titled":"Gene Pool"},"amount":1}}

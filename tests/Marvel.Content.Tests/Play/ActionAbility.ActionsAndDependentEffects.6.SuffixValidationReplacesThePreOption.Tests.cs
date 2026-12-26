@@ -35,7 +35,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsSuffixValidationRepla
                 { "seq": [] }
               ] } },
               { "chooseCard": {
-                "from": { "query": "enemiesEngagedWithChosenPlayer" },
+                "from": {"select": {"kind": "minion", "engagedWith": "chosenPlayer"}},
                 "effect": { "seq": [] }
               } }
             ] }
@@ -77,7 +77,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsSuffixValidationRepla
                   "effect": { "seq": [] }
                 } },
                 "else": { "chooseCard": {
-                  "from": { "query": "enemiesEngagedWithChosenPlayer" },
+                  "from": {"select": {"kind": "minion", "engagedWith": "chosenPlayer"}},
                   "effect": { "seq": [] }
                 } }
               } }
@@ -143,7 +143,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsSuffixValidationRepla
                 } }
               } },
               "then": { "chooseCard": {
-                "from": { "query": "enemiesEngagedWithChosenPlayer" },
+                "from": {"select": {"kind": "minion", "engagedWith": "chosenPlayer"}},
                 "effect": { "seq": [] }
               } }
             } }
@@ -174,7 +174,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsSuffixValidationRepla
                 "from": "you", "effect": { "seq": [] }
               } } } },
               { "chooseCard": {
-                "from": { "query": "enemiesEngagedWithChosenPlayer" },
+                "from": {"select": {"kind": "minion", "engagedWith": "chosenPlayer"}},
                 "effect": { "seq": [] }
               } }
             ] }

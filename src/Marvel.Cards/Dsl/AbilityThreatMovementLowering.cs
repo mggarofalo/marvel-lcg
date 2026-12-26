@@ -14,13 +14,19 @@ internal static class AbilityThreatMovementLowering
             all ? new AbilityNumber.Constant(0) : Numeric(fields, "amount", location)) { All = all };
     }
     private static AbilityCardSelection Endpoint(AbilityCardSelection selection, AbilityLocation location) =>
-        selection is AbilityCardSelection.Ranked { Cards: AbilityCardSelection.Query { Kind: AbilityCardQuery.SideSchemes }, By: AbilityCardRank.Threat }
-            or AbilityCardSelection.Query { Kind: AbilityCardQuery.SideSchemes }
-            or AbilityCardSelection.Bound or AbilityCardSelection.Titled
+        selection is AbilityCardSelection.Ranked { Cards: AbilityCardSelection.Filtered ranked, By: AbilityCardRank.Threat }
+                && KeepsOnlySchemes(ranked.Filter)
+            || selection is AbilityCardSelection.Filtered filtered && KeepsOnlySchemes(filtered.Filter)
+            || selection is AbilityCardSelection.Bound or AbilityCardSelection.Titled
             or AbilityCardSelection.FirstAvailable or AbilityCardSelection.Last
             or AbilityCardSelection.InAreas
             or AbilityCardSelection.Query { Kind: AbilityCardQuery.MainScheme
                 or AbilityCardQuery.YourAsideSideScheme or AbilityCardQuery.ActiveVillainSideScheme
                 or AbilityCardQuery.VillainOfAttachedScheme }
-            ? selection : throw location.Error("moveThreat endpoints require a single-card selector, sideSchemes, or threat-ranked sideSchemes");
+            ? selection : throw location.Error("moveThreat endpoints require a single-card selector, a selection of schemes, or threat-ranked schemes");
+
+    // rr:move: threat moves only between schemes, so a selected endpoint keeps nothing else.
+    private static bool KeepsOnlySchemes(AbilityCardFilter filter) =>
+        !filter.Kinds.IsEmpty && filter.Kinds.All(kind => kind is Marvel.Rules.State.CardKind.MainScheme
+            or Marvel.Rules.State.CardKind.EncounterSideScheme);
 }

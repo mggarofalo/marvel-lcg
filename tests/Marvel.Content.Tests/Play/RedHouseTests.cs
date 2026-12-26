@@ -102,7 +102,7 @@ public sealed class RedHouseTests
         var runner = new AbilityRunner(AbilityCatalog.Parse(RedHouseJson.Replace("EVENT", """
             ,{"card":"01007","name":"Synthetic THW action","abilities":[{
               "trigger":{"timing":"Action","event":"WhenActionTriggered","subject":"this"},
-              "effect":{"seq":[{"chooseCard":{"from":{"query":"schemes"},"effect":{
+              "effect":{"seq":[{"chooseCard":{"from":{"select": {"kind": ["mainScheme", "sideScheme"]}},"effect":{
                 "thwart":{"target":"chosen","effect":{"removeThreat":{"scheme":"chosen","amount":AMOUNT}}}
               }}},{"placeCounters":{"card":"this","counter":"energy",
                 "count":{"modified":{"card":"you","field":"thwart"}}}}]}

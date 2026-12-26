@@ -82,8 +82,8 @@ public sealed class ThreatMovePairReviewTests : CoreCardTestBase
             {"cards":[{"card":"01168","abilities":[{
               "trigger":{"event":"WhenCardRevealed","subject":"this","timing":"WhenRevealed"},
               "effect":{"seq":[{"moveThreat":{
-                "from":{"minBy":{"of":{"query":"sideSchemes"},"by":"threat"}},
-                "to":{"maxBy":{"of":{"query":"sideSchemes"},"by":"threat"}},"amount":"all"}},
+                "from":{"minBy":{"of":{"select": {"kind": "sideScheme"}},"by":"threat"}},
+                "to":{"maxBy":{"of":{"select": {"kind": "sideScheme"}},"by":"threat"}},"amount":"all"}},
                 {"dealDamage":{"cards":"you","amount":1}}]}
             }]}]}
             """));

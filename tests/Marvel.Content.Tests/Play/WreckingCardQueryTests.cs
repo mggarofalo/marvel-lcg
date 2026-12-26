@@ -57,14 +57,14 @@ public sealed class WreckingCardQueryTests : CoreCardTestBase
         world.BindEncounterTopology(new EncounterTopology(world, groups, groups[2].Villain));
         var evaluator = Query(world, world.Seats[0].IdentityCard);
         Assert.Equal(groups.Select(group => group.Villain.ObjectId),
-            evaluator.Evaluate(AbilityCardQuery.Enemies).Select(card => card.ObjectId));
+            AbilityCardFilters.Live(AbilityCardFilters.Enemies.Filter, Context(world, world.Seats[0].IdentityCard)).Select(card => card.ObjectId));
         Assert.Equal(groups.Select(group => group.Villain.ObjectId),
             BasicPowers.Attackable(world, Cards, 0).Select(card => card.ObjectId));
         var guard = world.CreateCard(guardFace, world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
         var runner = AuthoredCards.Runner();
         Assert.Empty(runner.ExecuteReveal(world, guard, 0).Events);
         Assert.Same(guard, Assert.Single(BasicPowers.Attackable(world, Cards, 0)));
-        Assert.Equal(5, evaluator.Evaluate(AbilityCardQuery.Enemies).Count);
+        Assert.Equal(5, AbilityCardFilters.Live(AbilityCardFilters.Enemies.Filter, Context(world, world.Seats[0].IdentityCard)).Count);
         World.MoveToTop(guard, world.AreaOf(DeckType.RemovedArea));
         Assert.Equal(groups.Select(group => group.Villain.ObjectId),
             BasicPowers.Attackable(world, Cards, 0).Select(card => card.ObjectId));
@@ -82,9 +82,10 @@ public sealed class WreckingCardQueryTests : CoreCardTestBase
         Assert.Same(attachment, Assert.Single(evaluator.Evaluate(AbilityCardQuery.AttachmentsOnVillain)));
     }
 
-    private static CardQueryEvaluator Query(World world, Card source) =>
-        new(new AbilityQueryContext(world, source, new Occurrence(0, []), 0,
-            source.Incarnation, null, null, null, []), null);
+    private static CardQueryEvaluator Query(World world, Card source) => new(Context(world, source), null);
+
+    private static AbilityQueryContext Context(World world, Card source) =>
+        new(world, source, new Occurrence(0, []), 0, source.Incarnation, null, null, null, []);
 
     private static EncounterDeckGroup[] Groups(World world)
     {

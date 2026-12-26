@@ -233,6 +233,7 @@ public sealed class SwarmTacticsFormReadyTests
     private static AbilityRunner Runner(bool responses = false)
     {
         var root = JsonNode.Parse("""{"cards":[]}""")!;
+        root["macros"] = JsonNode.Parse(AuthoredCards.Text)!["macros"]!.DeepClone();
         root["cards"]!.AsArray().Add(JsonNode.Parse(AuthoredCards.Text)!["cards"]!.AsArray()
             .Single(row => row!["card"]!.GetValue<string>() == "12020")!.DeepClone());
         if (responses)

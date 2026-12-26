@@ -152,7 +152,7 @@ public sealed class SchemeDefeatResponsibilityTests : CoreCardTestBase
         var removal = AbilityCatalog.Parse("""
             {"cards":[{"card":"04067","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
-              "effect":{"removeThreat":{"scheme":{"query":"schemes"},"amount":1}}
+              "effect":{"removeThreat":{"scheme":{"select": {"kind": ["mainScheme", "sideScheme"]}},"amount":1}}
             }]}]}
             """);
         var runner = new AbilityRunner(AuthoredCards.Book with

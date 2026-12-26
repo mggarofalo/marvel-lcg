@@ -18,8 +18,10 @@ public sealed class GeneralCardSelectorTests
     private static readonly AbilityLocation Location = new("01005", 0, "effect");
 
     [Theory]
-    [InlineData("{\"select\":{\"kind\":\"villain\"}}", "select/kind")]
-    [InlineData("{\"select\":{\"kind\":\"mainScheme\"}}", "select/kind")]
+    [InlineData("{\"select\":{\"kind\":\"treachery\"}}", "select/kind")]
+    [InlineData("{\"select\":{\"engagedWith\":\"you\"}}", "select/engagedWith")]
+    [InlineData("{\"select\":{\"kind\":[\"villain\",\"minion\"],\"engagedWith\":\"you\"}}", "select/engagedWith")]
+    [InlineData("{\"select\":{\"kind\":\"minion\",\"engagedWith\":\"trigger.player\"}}", "select/engagedWith")]
     [InlineData("{\"select\":{\"kind\":\"event\"}}", "select/kind")]
     [InlineData("{\"select\":{\"kind\":[]}}", "select/kind")]
     [InlineData("{\"select\":{\"kind\":[\"ally\",\"ally\"]}}", "select/kind")]
@@ -151,12 +153,90 @@ public sealed class GeneralCardSelectorTests
             Select(new AbilityCardFilter([CardKind.Ally]) { ControlledByYou = true }), state, context));
     }
 
+    [Rule("rr:enemy")]
+    [Rule("rr:player-side-scheme.5")]
+    [Rule("rr:scheme-card-type")]
+    [Fact]
+    public void VillainKeepsLeadersAndSideSchemeKeepsPlayerSideSchemes()
+    {
+        // pack:mc56:leaders: leaders "function exactly like villains". rr:player-side-scheme.5: "Any
+        // rules or card effects that refer to 'schemes' or 'side schemes' also refer to player side
+        // schemes." rr:enemy: "An enemy is a minion or villain."
+        var (world, source) = Board();
+        var villain = world.CreateCard("01094", world.AreaOf(DeckType.VillainArea));
+        var leader = world.CreateCard("56059", world.AreaOf(DeckType.VillainArea));
+        world.CreateCard("01095", world.AreaOf(DeckType.VillainDeck));
+        var minion = world.CreateCard("01101", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
+        var main = world.CreateCard("01097a", world.AreaOf(DeckType.MainSchemesArea));
+        var side = world.CreateCard("01108", world.AreaOf(DeckType.SideSchemesArea));
+        var player = world.CreateCard("40006", world.AreaOf(DeckType.SideSchemesArea));
+
+        Assert.Equal([villain, leader], Evaluate(world, source).Every(Select(new AbilityCardFilter([CardKind.EncounterVillain]))));
+        Assert.Equal([villain, leader, minion], Evaluate(world, source).Every(
+            Select(new AbilityCardFilter([CardKind.EncounterVillain, CardKind.Minion]))));
+        Assert.Equal([side, player], Evaluate(world, source).Every(Select(new AbilityCardFilter([CardKind.EncounterSideScheme]))));
+        Assert.Equal([main, side, player], Evaluate(world, source).Every(
+            Select(new AbilityCardFilter([CardKind.MainScheme, CardKind.EncounterSideScheme]))));
+    }
+
+    [Rule("rr:engage")]
+    [Rule("rr:player-s-play-area.3")]
+    [Fact]
+    public void EngagedWithKeepsOnlyMinionsEngagedWithThatPlayer()
+    {
+        // rr:player-s-play-area.3: "Minion cards engaged with a player are in that player's play area."
+        var (world, source) = Board();
+        var mine = world.CreateCard("01101", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
+        var theirs = world.CreateCard("01101", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(1)));
+        var ally = world.CreateCard("01002", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0), cardOwner: 0));
+        var you = Select(new AbilityCardFilter([CardKind.Minion]) { EngagedWith = AbilityPlayer.You });
+        var chosen = Select(new AbilityCardFilter([CardKind.Minion]) { EngagedWith = AbilityPlayer.ChosenPlayer });
+        var choice = Context(world, source) with
+        {
+            ChosenBinding = new AbilityCardReference(world.Seats[1].IdentityCard, world.Seats[1].IdentityCard.Area.Id,
+                world.Seats[1].IdentityCard.Incarnation),
+        };
+
+        Assert.Equal([mine], Evaluate(world, source).Every(you));
+        Assert.DoesNotContain(ally, Evaluate(world, source).Every(you));
+        Assert.Equal([theirs], new AbilitySelectorEvaluation(choice).Every(chosen));
+        Assert.Throws<RulesNotImplementedException>(() => Evaluate(world, source).Every(chosen));
+    }
+
+    [Rule("rr:engage.2")]
+    [Fact]
+    public void AProjectedEngagementDecidesWhichMinionsAreEngaged()
+    {
+        // rr:engage.2: a minion a card ability instructs a player to engage "is also considered to
+        // have engaged that player"; a projection records the engagement it has not yet made.
+        var (world, source) = Board();
+        var moving = world.CreateCard("01101", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(1)));
+        var staying = world.CreateCard("01101", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
+        var entering = world.CreateCard("01101", world.AreaOf(DeckType.EncounterDiscardPile));
+        var expression = new AbilityExpressionContext(Context(world, source),
+            System.Collections.Immutable.ImmutableDictionary<string, long>.Empty, [], "", 0, false, null);
+        var context = new AbilityAdmissionContext(AuthoredCards.Program, world.ResourceAbilities, expression, new(), null);
+        var state = new AreaProjectionState(context);
+        state.EngagedWith[moving.ObjectId] = 0;
+        state.Entered.Add(entering.ObjectId);
+        state.EngagedWith[entering.ObjectId] = 0;
+        state.EngagedWith[staying.ObjectId] = 1;
+
+        Assert.Equal([moving, entering], AbilityProjectedStateQueries.ProjectedEvery(
+            Select(new AbilityCardFilter([CardKind.Minion]) { EngagedWith = AbilityPlayer.You }), state, context));
+    }
+
     [Theory]
     [InlineData("{\"kind\":\"upgrade\",\"controller\":\"you\"}", "an upgrade you control", "all upgrades you control")]
     [InlineData("{\"kind\":[\"ally\",\"support\"],\"controller\":\"you\"}", "an ally or support you control", "all allies or supports you control")]
     [InlineData("{\"kind\":\"ally\",\"except\":\"this\"}", "another ally in play", "all other allies")]
     [InlineData("{\"kind\":\"minion\",\"notTrait\":\"ELITE\"}", "a non-ELITE minion in play", "all non-ELITE minions")]
     [InlineData("{\"owner\":\"you\"}", "a card you own", "all cards you own")]
+    [InlineData("{\"kind\":[\"villain\",\"minion\"]}", "an enemy in play", "all enemies")]
+    [InlineData("{\"kind\":[\"mainScheme\",\"sideScheme\"]}", "a scheme in play", "all schemes")]
+    [InlineData("{\"kind\":\"sideScheme\"}", "a side scheme in play", "all side schemes")]
+    [InlineData("{\"kind\":\"hero\"}", "a hero in play", "all heroes")]
+    [InlineData("{\"kind\":\"minion\",\"engagedWith\":\"you\"}", "a minion engaged with you", "all minions engaged with you")]
     public void ADescriptionNamesEveryCriterion(string filter, string candidate, string every)
     {
         var selection = (AbilityCardSelection.Filtered)AbilityLowering.Cards(Selector("{\"select\":" + filter + "}"), Location);

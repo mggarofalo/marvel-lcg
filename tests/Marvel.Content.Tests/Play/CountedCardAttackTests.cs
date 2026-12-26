@@ -103,7 +103,7 @@ public sealed class CountedCardAttackTests
 
     [Theory]
     [InlineData(",\"simultaneous\":1", "")]
-    [InlineData("\"powerTargets\"", "\"enemies\"")]
+    [InlineData("\"powerTargets\"", "\"attackableEnemies\"")]
     [InlineData("\"amount\":1", "\"amount\":{\"measure\":{\"of\":\"discarded\"}}")]
     public void CountedAttackRejectsUnsupportedBodyShapes(string original, string replacement)
     {

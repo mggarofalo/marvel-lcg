@@ -142,7 +142,7 @@ public sealed class ComposableCardSelectionTests
         var minion = world.CreateCard("01162", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
         var next = world.CreateCard("01095", world.AreaOf(DeckType.VillainDeck));
         var selector = new AbilityCardSelection.Last(new AbilityCardSelection.WithTrait(
-            new AbilityCardSelection.InObjectIdOrder(new AbilityCardSelection.Query(AbilityCardQuery.Enemies)), "BRUTE"));
+            new AbilityCardSelection.InObjectIdOrder(AbilityCardFilters.Enemies), "BRUTE"));
         var expression = new AbilityExpressionContext(Context(world, source),
             System.Collections.Immutable.ImmutableDictionary<string, long>.Empty, [], "", 0, false, null);
         var admission = new AbilityAdmission.AbilityAdmissionScope(new AbilityAdmissionContext(

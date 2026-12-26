@@ -115,7 +115,7 @@ public sealed class WreckingThwartPermissionTests
         var context = original.Context.WithPower(BasicPowers.ThwartVerb);
         var area = new AreaProjectionState(context);
         area.Hosts[attachment.ObjectId] = groups[1].Scheme.ObjectId;
-        var removal = new AbilityEffect.RemoveThreat(new AbilityCardSelection.Query(AbilityCardQuery.SideSchemes),
+        var removal = new AbilityEffect.RemoveThreat(new AbilityCardSelection.Filtered(new([CardKind.EncounterSideScheme])),
             new AbilityNumber.Constant(3), false, null);
         var projection = new AbilityAreaProjection([removal], null, new HashSet<DeckType>(), context, 1);
         var changed = Assert.Single(projection.Trace(removal, [area]));

@@ -20,8 +20,9 @@ internal static class AbilityLastingAmount
                 ControlledByYou: true, OwnedByYou: false, Trait: null, NotTrait: null, Title: null, Except: null } } } =>
                 new ContinuousAmount.ControlledUpgrades(AbilityCardQueries.Resolver(context.Query)),
             AbilityNumber.Count { Cards: AbilityCardSelection.WithTrait
-                { Cards: AbilityCardSelection.Query { Kind: AbilityCardQuery.MinionsEngagedWithYou },
-                    Exclude: false } trait } =>
+                { Cards: AbilityCardSelection.Filtered { Filter: { Kinds: [CardKind.Minion],
+                    EngagedWith: AbilityPlayer.You, ControlledByYou: false, OwnedByYou: false, Trait: null, NotTrait: null,
+                    Title: null, Except: null } }, Exclude: false } trait } =>
                 new ContinuousAmount.EngagedMinionsWithTrait(
                     AbilityCardQueries.Resolver(context.Query), trait.Trait),
             AbilityNumber.Count { Cards: AbilityCardSelection.InPlayerArea

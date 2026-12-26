@@ -11,6 +11,12 @@
     "alliesAndSupportsYouControl": {"note": "Every ally and support the resolving player controls (rr:ownership-and-control.8).", "body": {"select": {"kind": ["ally", "support"], "controller": "you"}}},
     "cardsYouControl": {"note": "Every card in play the resolving player controls, in stable object order (rr:ownership-and-control.8).", "body": {"inObjectIdOrder": {"select": {"controller": "you"}}}},
     "minions": {"note": "Every minion in play; rr:minion.3 engages each with a player.", "body": {"select": {"kind": "minion"}}},
+    "villains": {"note": "Every villain in play, leaders included (pack:mc56:leaders), whichever is active.", "body": {"select": {"kind": "villain"}}},
+    "enemies": {"note": "Every enemy in play: each villain and minion (rr:enemy).", "body": {"select": {"kind": ["villain", "minion"]}}},
+    "schemes": {"note": "Every scheme in play: the main scheme and each side scheme (rr:scheme-card-type).", "body": {"select": {"kind": ["mainScheme", "sideScheme"]}}},
+    "sideSchemes": {"note": "Every side scheme in play, player side schemes included (rr:player-side-scheme.5).", "body": {"select": {"kind": "sideScheme"}}},
+    "minionsEngagedWithYou": {"note": "Every minion engaged with the resolving player (rr:engage).", "body": {"select": {"kind": "minion", "engagedWith": "you"}}},
+    "enemiesEngagedWithChosenPlayer": {"note": "Every minion engaged with the player the latest choice named (rr:engage); the villain engages no one.", "body": {"select": {"kind": "minion", "engagedWith": "chosenPlayer"}}},
     "spendAny": {
       "note": "Spend N resources of any type: the generic resource cost the kernel spells {\"spend\": {\"generic\": N}}.",
       "params": { "count": "amount" },
@@ -119,7 +125,7 @@
         {
           "trigger": { "event": "WhenCardDefeated", "timing": "ForcedInterrupt", "subject": "attachedTo" },
           "effect": { "chooseCard": {
-            "from": { "query": "schemes" },
+            "from": {"use": {"schemes": {}}},
             "effect": { "removeThreat": { "scheme": "chosen", "amount": 3 } }
           } }
         }
@@ -143,7 +149,7 @@
       "card": "01009",
       "name": "Webbed Up",
       "note": "Hero form only. Attach to an enemy. Max 1 per enemy. Forced Interrupt: When attached enemy would attack, discard Webbed Up instead. Then, stun that enemy. Webbed Up replaces the current attack occurrence; its new stunned status remains to replace the following attack, as faq:01009 requires.",
-      "attachTo": { "withoutAnotherCopyAttached": { "query": "enemies" } },
+      "attachTo": { "withoutAnotherCopyAttached": {"select": {"kind": ["villain", "minion"]}} },
       "abilities": [
         {
           "trigger": {
@@ -256,7 +262,7 @@
             { "exhaust": "this" },
             { "dealDamage": { "cards": "this", "amount": 2 } }
           ] },
-          "effect": { "dealDamage": { "cards": { "query": "enemies" }, "amount": 1 } }
+          "effect": { "dealDamage": { "cards": {"use": {"enemies": {}}}, "amount": 1 } }
         }
       ]
     },
@@ -288,7 +294,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenSchemeEnds", "timing": "ForcedResponse", "subject": "attachedTo" },
-          "effect": { "placeThreat": { "scheme": { "query": "sideSchemes" }, "amount": 1 } }
+          "effect": { "placeThreat": { "scheme": {"use": {"sideSchemes": {}}}, "amount": 1 } }
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
@@ -308,7 +314,7 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "seq": [
-            { "heal": { "card": { "query": "villain" }, "amount": { "mul": [ 2, { "count": {"withTrait":{"cards":{"query":"minionsEngagedWithYou"},"trait":"DRONE"}} } ] } } },
+            { "heal": { "card": { "query": "villain" }, "amount": { "mul": [ 2, { "count": {"withTrait":{"cards":{"use": {"minionsEngagedWithYou": {}}},"trait":"DRONE"}} } ] } } },
             {
               "if": {
                 "test": { "not": { "atLeast": { "value": { "result": "healed" }, "count": 1 } } },
@@ -319,7 +325,7 @@
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
-          "effect": { "heal": { "card": { "query": "villain" }, "amount": { "count": {"withTrait":{"cards":{"query":"minionsEngagedWithYou"},"trait":"DRONE"}} } } }
+          "effect": { "heal": { "card": { "query": "villain" }, "amount": { "count": {"withTrait":{"cards":{"use": {"minionsEngagedWithYou": {}}},"trait":"DRONE"}} } } }
         }
       ]
     },
@@ -461,9 +467,7 @@
                   "amount": {
                     "count": {
                       "withTrait": {
-                        "cards": {
-                          "query": "minionsEngagedWithYou"
-                        },
+                        "cards": {"use": {"minionsEngagedWithYou": {}}},
                         "trait": "DRONE"
                       }
                     }
@@ -638,9 +642,7 @@
                   {
                     "exists": {
                       "withTrait": {
-                        "cards": {
-                          "query": "minionsEngagedWithYou"
-                        },
+                        "cards": {"use": {"minionsEngagedWithYou": {}}},
                         "trait": "DRONE"
                       }
                     }
@@ -653,9 +655,7 @@
                     "enemyAttacks": {
                       "enemies": {
                         "withTrait": {
-                          "cards": {
-                            "query": "minionsEngagedWithYou"
-                          },
+                          "cards": {"use": {"minionsEngagedWithYou": {}}},
                           "trait": "DRONE"
                         }
                       },
@@ -961,7 +961,7 @@
               "then": {
                 "seq": [
                   { "enemyAttacks": { "enemies": { "query": "villain" } } },
-                  { "enemyAttacks": { "enemies": { "query": "minionsEngagedWithYou" } } }
+                  { "enemyAttacks": { "enemies": {"use": {"minionsEngagedWithYou": {}}} } }
                 ]
               },
               "else": { "gainSurge": 1 }
@@ -1229,8 +1229,8 @@
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": {
             "if": {
-              "test": { "exists": { "query": "sideSchemes" } },
-              "then": { "placeThreat": { "scheme": { "query": "sideSchemes" }, "amount": 4 } },
+              "test": { "exists": {"use": {"sideSchemes": {}}} },
+              "then": { "placeThreat": { "scheme": {"use": {"sideSchemes": {}}}, "amount": 4 } },
               "else": { "discardUntil": { "from": "encounterDeck", "kind": "sideScheme", "then": "reveal" } }
             }
           }
@@ -1673,7 +1673,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "effect": { "dealDamage": { "cards": { "query": "enemies" }, "amount": 1 } }
+          "effect": { "dealDamage": { "cards": {"use": {"enemies": {}}}, "amount": 1 } }
         }
       ]
     },
@@ -1685,7 +1685,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "alter-ego" },
           "cost": { "seq": [ { "exhaust": "this" }, { "spend": "B" } ] },
-          "effect": { "chooseCard": { "from": { "query": "schemes" }, "effect": { "removeThreat": { "scheme": "chosen", "amount": 2 } } } }
+          "effect": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "removeThreat": { "scheme": "chosen", "amount": 2 } } } }
         }
       ]
     },
@@ -1748,7 +1748,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
           "cost": { "seq": [ { "exhaust": "this" }, { "removeCounters": { "card": "this", "counter": "attack", "count": 1 } } ] },
-          "effect": { "chooseCard": { "from": { "query": "enemies" }, "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } } } }
+          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } } } }
         }
       ]
     },
@@ -1773,7 +1773,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
           "cost": { "seq": [ { "exhaust": "this" }, { "removeCounters": { "card": "this", "counter": "snoop", "count": 1 } } ] },
-          "effect": { "chooseCard": { "from": { "query": "schemes" }, "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } }
+          "effect": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } }
         }
       ]
     },
@@ -1858,7 +1858,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardEntersPlay", "timing": "Response", "subject": "this" },
-          "effect": { "chooseCard": { "from": { "query": "enemies" }, "effect": { "giveStatus": { "card": "chosen", "status": "stunned" } } } }
+          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "giveStatus": { "card": "chosen", "status": "stunned" } } } }
         }
       ]
     },
@@ -2040,7 +2040,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "seq": [ { "giveStatus": { "card": { "query": "villain" }, "status": "tough" } }, { "giveStatus": { "card": { "query": "minionsEngagedWithYou" }, "status": "tough" } } ] }
+          "effect": { "seq": [ { "giveStatus": { "card": { "query": "villain" }, "status": "tough" } }, { "giveStatus": { "card": {"use": {"minionsEngagedWithYou": {}}}, "status": "tough" } } ] }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
@@ -2233,7 +2233,7 @@
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
-          "effect": { "grant": { "card": "this", "keyword": "thwart", "amount": { "count": { "query": "sideSchemes" } } } }
+          "effect": { "grant": { "card": "this", "keyword": "thwart", "amount": { "count": {"use": {"sideSchemes": {}}} } } }
         }
       ]
     },
@@ -2365,9 +2365,9 @@
               "Draw 3 cards",
               "Deal 4 damage to an enemy"
             ], "options": [
-              { "chooseCard": { "from": { "query": "schemes" }, "effect": { "removeThreat": { "scheme": "chosen", "amount": 2 } } } },
+              { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "removeThreat": { "scheme": "chosen", "amount": 2 } } } },
               { "draw": { "player": "you", "count": 3 } },
-              { "chooseCard": { "from": { "query": "enemies" }, "effect": { "dealDamage": { "cards": "chosen", "amount": 4 } } } }
+              { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 4 } } } }
             ] } },
             { "delayUntil": { "condition": "WhenRoundEnds", "effect": { "discard": "this" } } }
           ] }
@@ -2687,7 +2687,7 @@
         {
           "name": "Do You Even Lift?",
           "trigger": { "event": "WhenFormChanged", "timing": "Response", "subject": "this" },
-          "effect": { "chooseCard": { "from": { "query": "enemies" }, "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } } } }
+          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } } } }
         }
       ]
     },
@@ -2867,7 +2867,7 @@
       "abilities": [
         { "trigger": { "event": "ResolveSpecial", "timing": "Special", "subject": "this" }, "effect": { "chooseCard": { "from": { "query": "identities" }, "effect": { "seq": [
           { "dealDamage": { "cards": { "query": "villain" }, "amount": { "if": { "test": { "finalStep": "true" }, "then": 2, "else": 1 } } } },
-          { "dealDamage": { "cards": { "query": "enemiesEngagedWithChosenPlayer" }, "amount": { "if": { "test": { "finalStep": "true" }, "then": 2, "else": 1 } } } }
+          { "dealDamage": { "cards": {"use": {"enemiesEngagedWithChosenPlayer": {}}}, "amount": { "if": { "test": { "finalStep": "true" }, "then": 2, "else": 1 } } } }
         ] } } } }
       ]
     },
@@ -2904,7 +2904,7 @@
           "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "this" },
           "effect": { "seq": [
             { "discardTop": { "from": "yourDeck", "count": 1 } },
-            { "if": { "test": { "or": [ { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "R" } }, "count": 1 } }, { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 } } ] }, "then": { "chooseCard": { "from": { "query": "enemies" }, "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } } } } } },
+            { "if": { "test": { "or": [ { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "R" } }, "count": 1 } }, { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 } } ] }, "then": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } } } } } },
             { "if": { "test": { "or": [ { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "Y" } }, "count": 1 } }, { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 } } ] }, "then": { "dealDamage": { "cards": { "query": "characters" }, "amount": 1 } } } },
             { "if": { "test": { "or": [ { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "B" } }, "count": 1 } }, { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 } } ] }, "then": { "discard": "this" } } }
           ] }
@@ -2942,7 +2942,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCharacterThwarts", "timing": "Response", "actor": "this" },
-          "effect": { "chooseCard": { "from": { "query": "enemies" }, "effect": { "dealDamage": { "cards": "chosen", "amount": 1 } } } }
+          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 1 } } } }
         }
       ]
     },
@@ -2955,7 +2955,7 @@
           "trigger": { "event": "WhenCardDefeated", "timing": "Response", "subject": "game" },
           "when": { "and": [ { "isKind": { "card": "defeated", "kind": "minion" } }, { "defeatedByYou": "you" } ] },
           "cost": { "exhaust": "this" },
-          "effect": { "chooseCard": { "from": { "query": "schemes" }, "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } }
+          "effect": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } }
         }
       ]
     },
@@ -3353,9 +3353,7 @@
                   },
                   {
                     "dealDamage": {
-                      "cards": {
-                        "query": "enemiesEngagedWithChosenPlayer"
-                      },
+                      "cards": {"use": {"enemiesEngagedWithChosenPlayer": {}}},
                       "amount": 3
                     }
                   }
@@ -3517,9 +3515,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "enemies"
-              },
+              "from": {"use": {"enemies": {}}},
               "effect": {
                 "seq": [
                   {
@@ -3656,9 +3652,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "enemies"
-              },
+              "from": {"use": {"enemies": {}}},
               "effect": {
                 "dealDamage": {
                   "cards": "chosen",
@@ -3722,9 +3716,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "schemes"
-              },
+              "from": {"use": {"schemes": {}}},
               "effect": {
                 "removeThreat": {
                   "scheme": "chosen",
@@ -4018,9 +4010,7 @@
               },
               {
                 "dealDamage": {
-                  "cards": {
-                    "query": "minionsEngagedWithYou"
-                  },
+                  "cards": {"use": {"minionsEngagedWithYou": {}}},
                   "amount": 5
                 }
               }
@@ -4424,9 +4414,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "sideSchemes"
-              },
+              "from": {"use": {"sideSchemes": {}}},
               "effect": {
                 "removeThreat": {
                   "scheme": "chosen",
@@ -4941,9 +4929,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "enemies"
-              },
+              "from": {"use": {"enemies": {}}},
               "effect": {
                 "dealDamage": {
                   "cards": "chosen",
@@ -6890,9 +6876,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "schemes"
-              },
+              "from": {"use": {"schemes": {}}},
               "effect": {
                 "thwart": {
                   "target": "chosen",
@@ -8593,9 +8577,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "enemies"
-              },
+              "from": {"use": {"enemies": {}}},
               "effect": {
                 "giveStatus": {
                   "card": "chosen",
@@ -8623,9 +8605,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "schemes"
-              },
+              "from": {"use": {"schemes": {}}},
               "effect": {
                 "removeThreat": {
                   "scheme": "chosen",
@@ -8653,9 +8633,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "enemies"
-              },
+              "from": {"use": {"enemies": {}}},
               "effect": {
                 "dealDamage": {
                   "cards": "chosen",
@@ -9430,9 +9408,7 @@
           },
           "effect": {
             "distributeThreat": {
-              "schemes": {
-                "query": "schemes"
-              },
+              "schemes": {"use": {"schemes": {}}},
               "amount": 3
             }
           }
@@ -10250,9 +10226,7 @@
               "card": "this",
               "keyword": "attack",
               "amount": {
-                "count": {
-                  "query": "sideSchemes"
-                }
+                "count": {"use": {"sideSchemes": {}}}
               }
             }
           }
@@ -10274,9 +10248,7 @@
               "card": "this",
               "keyword": "attack",
               "amount": {
-                "count": {
-                  "query": "sideSchemes"
-                }
+                "count": {"use": {"sideSchemes": {}}}
               }
             }
           }
@@ -10310,9 +10282,7 @@
               "card": "this",
               "keyword": "attack",
               "amount": {
-                "count": {
-                  "query": "sideSchemes"
-                }
+                "count": {"use": {"sideSchemes": {}}}
               }
             }
           }
@@ -10597,9 +10567,7 @@
               {
                 "forEach": {
                   "count": {
-                    "count": {
-                      "query": "sideSchemes"
-                    }
+                    "count": {"use": {"sideSchemes": {}}}
                   },
                   "effect": {
                     "giveAdditionalBoost": {
@@ -10639,9 +10607,7 @@
           }
         }
       ],
-      "attachTo": {
-        "query": "sideSchemes"
-      }
+      "attachTo": {"select": {"kind": "sideScheme"}}
     },
     {
       "card": "04136",
@@ -10657,9 +10623,7 @@
           "effect": {
             "forEach": {
               "count": {
-                "count": {
-                  "query": "sideSchemes"
-                }
+                "count": {"use": {"sideSchemes": {}}}
               },
               "effect": {
                 "chooseCard": {
@@ -10706,9 +10670,7 @@
           },
           "effect": {
             "placeThreat": {
-              "scheme": {
-                "query": "schemes"
-              },
+              "scheme": {"use": {"schemes": {}}},
               "amount": 2
             }
           }
@@ -11344,7 +11306,7 @@
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego" },
-          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "maxBy": { "of": { "query": "sideSchemes" }, "by": "threat" } },
+          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "maxBy": { "of": {"use": {"sideSchemes": {}}}, "by": "threat" } },
             "effect": { "placeThreat": { "scheme": "chosen", "amount": 3 } } } }
         }
       ]
@@ -11370,9 +11332,7 @@
                   "test": {
                     "atLeast": {
                       "value": {
-                        "count": {
-                          "query": "villains"
-                        }
+                        "count": {"use": {"villains": {}}}
                       },
                       "count": 2
                     }
@@ -11436,9 +11396,7 @@
                   "test": {
                     "atLeast": {
                       "value": {
-                        "count": {
-                          "query": "villains"
-                        }
+                        "count": {"use": {"villains": {}}}
                       },
                       "count": 2
                     }
@@ -11502,9 +11460,7 @@
                   "test": {
                     "atLeast": {
                       "value": {
-                        "count": {
-                          "query": "villains"
-                        }
+                        "count": {"use": {"villains": {}}}
                       },
                       "count": 2
                     }
@@ -11568,9 +11524,7 @@
                   "test": {
                     "atLeast": {
                       "value": {
-                        "count": {
-                          "query": "villains"
-                        }
+                        "count": {"use": {"villains": {}}}
                       },
                       "count": 2
                     }
@@ -11687,9 +11641,7 @@
           },
           "effect": {
             "dealDamage": {
-              "cards": {
-                "query": "enemies"
-              },
+              "cards": {"use": {"enemies": {}}},
               "amount": 1
             }
           }
@@ -12280,9 +12232,7 @@
             "otherwise": {
               "effect": {
                 "removeStatuses": {
-                  "cards": {
-                    "query": "villains"
-                  },
+                  "cards": {"use": {"villains": {}}},
                   "statuses": [
                     "stunned",
                     "confused"
@@ -12392,9 +12342,7 @@
               "chooser": "firstPlayer",
               "from": {
                 "minBy": {
-                  "of": {
-                    "query": "sideSchemes"
-                  },
+                  "of": {"use": {"sideSchemes": {}}},
                   "by": "threat"
                 }
               },
@@ -12790,9 +12738,7 @@
             "seq": [
               {
                 "placeThreat": {
-                  "scheme": {
-                    "query": "sideSchemes"
-                  },
+                  "scheme": {"use": {"sideSchemes": {}}},
                   "amount": 1
                 }
               },
@@ -12819,7 +12765,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "placeThreat": { "scheme": { "query": "sideSchemes" }, "amount": 2 } }
+          "effect": { "placeThreat": { "scheme": {"use": {"sideSchemes": {}}}, "amount": 2 } }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
@@ -12931,8 +12877,8 @@
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "seq": [
             { "moveThreat": {
-              "from": { "minBy": { "of": { "query": "sideSchemes" }, "by": "threat" } },
-              "to": { "maxBy": { "of": { "query": "sideSchemes" }, "by": "threat" } },
+              "from": { "minBy": { "of": {"use": {"sideSchemes": {}}}, "by": "threat" } },
+              "to": { "maxBy": { "of": {"use": {"sideSchemes": {}}}, "by": "threat" } },
               "amount": "all"
             } },
             { "if": {
@@ -13307,9 +13253,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "enemies"
-              },
+              "from": {"use": {"enemies": {}}},
               "effect": {
                 "giveStatus": {
                   "card": "chosen",
@@ -13658,10 +13602,10 @@
       "card": "03032",
       "name": "Followed",
       "note": "Attach to a side scheme, max one per scheme. Optional Interrupt when that scheme is defeated deals four nonattack damage to a chosen enemy before the scheme and attachment leave play.",
-      "attachTo": { "withoutAnotherCopyAttached": { "query": "sideSchemes" } },
+      "attachTo": { "withoutAnotherCopyAttached": {"select": {"kind": "sideScheme"}} },
       "abilities": [{
         "trigger": { "event": "WhenCardDefeated", "timing": "Interrupt", "subject": "attachedTo" },
-        "effect": { "chooseCard": { "from": { "query": "enemies" }, "effect": { "dealDamage": { "cards": "chosen", "amount": 4 } } } }
+        "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 4 } } } }
       }]
     },
     {
@@ -13687,13 +13631,13 @@
         "effect": { "seq": [
           { "inspectEncounterTop": { "count": 3, "result": "treacheriesLookedAt" } },
           { "if": { "test": { "atLeast": { "value": { "result": "treacheriesLookedAt" }, "count": 1 } },
-            "then": { "chooseCard": { "from": { "query": "schemes" }, "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } }
+            "then": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } }
           } },
           { "if": { "test": { "atLeast": { "value": { "result": "treacheriesLookedAt" }, "count": 2 } },
-            "then": { "chooseCard": { "from": { "query": "schemes" }, "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } }
+            "then": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } }
           } },
           { "if": { "test": { "atLeast": { "value": { "result": "treacheriesLookedAt" }, "count": 3 } },
-            "then": { "chooseCard": { "from": { "query": "schemes" }, "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } }
+            "then": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } }
           } }
         ] }
       }]
@@ -14104,9 +14048,7 @@
       "attachTo": {
         "maxBy": {
           "of": {
-            "withoutAnotherCopyAttached": {
-              "query": "enemies"
-            }
+            "withoutAnotherCopyAttached": {"select": {"kind": ["villain", "minion"]}}
           },
           "by": "printedHealth"
         }
@@ -14123,9 +14065,7 @@
               "test": {
                 "not": {
                   "exists": {
-                    "withoutAnotherCopyAttached": {
-                      "query": "enemies"
-                    }
+                    "withoutAnotherCopyAttached": {"use": {"enemies": {}}}
                   }
                 }
               },
@@ -14339,7 +14279,7 @@
           "test": { "inForm": { "player": "you", "form": "hero" } },
           "then": { "seq": [
             { "enemyAttacks": { "enemies": { "query": "villain" } } },
-            { "enemyAttacks": { "enemies": { "query": "minionsEngagedWithYou" } } }
+            { "enemyAttacks": { "enemies": {"use": {"minionsEngagedWithYou": {}}} } }
           ] },
           "else": { "gainSurge": 1 }
         } }
@@ -15573,9 +15513,7 @@
                     "not": {
                       "exists": {
                         "withTrait": {
-                          "cards": {
-                            "query": "minionsEngagedWithYou"
-                          },
+                          "cards": {"use": {"minionsEngagedWithYou": {}}},
                           "trait": "GOBLIN"
                         }
                       }
@@ -15639,9 +15577,7 @@
       "attachTo": {
         "maxBy": {
           "of": {
-            "withoutAnotherCopyAttached": {
-              "query": "enemies"
-            }
+            "withoutAnotherCopyAttached": {"select": {"kind": ["villain", "minion"]}}
           },
           "by": "printedHealth"
         }
@@ -15658,9 +15594,7 @@
               "test": {
                 "not": {
                   "exists": {
-                    "withoutAnotherCopyAttached": {
-                      "query": "enemies"
-                    }
+                    "withoutAnotherCopyAttached": {"use": {"enemies": {}}}
                   }
                 }
               },
@@ -16232,9 +16166,7 @@
               "test": {
                 "exists": {
                   "withTrait": {
-                    "cards": {
-                      "query": "minionsEngagedWithYou"
-                    },
+                    "cards": {"use": {"minionsEngagedWithYou": {}}},
                     "trait": "GOBLIN"
                   }
                 }
@@ -16374,9 +16306,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "schemes"
-              },
+              "from": {"use": {"schemes": {}}},
               "effect": {
                 "thwart": {
                   "target": "chosen",
@@ -16744,9 +16674,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "enemies"
-              },
+              "from": {"use": {"enemies": {}}},
               "effect": {
                 "seq": [
                   {
@@ -17350,9 +17278,7 @@
               },
               {
                 "chooseCard": {
-                  "from": {
-                    "query": "enemies"
-                  },
+                  "from": {"use": {"enemies": {}}},
                   "effect": {
                     "dealDamage": {
                       "cards": "chosen",
@@ -18167,7 +18093,7 @@
       "abilities": [ {
         "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": "enemy", "form": "hero" },
         "cost": { "spend": "R" },
-        "effect": { "chooseCard": { "from": { "query": "enemies" }, "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } } } }
+        "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } } } }
       } ]
     },
     {
@@ -18590,9 +18516,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "schemes"
-              },
+              "from": {"use": {"schemes": {}}},
               "effect": {
                 "removeThreat": {
                   "scheme": "chosen",
@@ -18636,9 +18560,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "schemes"
-              },
+              "from": {"use": {"schemes": {}}},
               "effect": {
                 "removeThreat": {
                   "scheme": "chosen",
@@ -18673,9 +18595,7 @@
                   "options": [
                     {
                       "chooseCard": {
-                        "from": {
-                          "query": "schemes"
-                        },
+                        "from": {"use": {"schemes": {}}},
                         "effect": {
                           "removeThreat": {
                             "scheme": "chosen",
@@ -18692,9 +18612,7 @@
                     },
                     {
                       "chooseCard": {
-                        "from": {
-                          "query": "enemies"
-                        },
+                        "from": {"use": {"enemies": {}}},
                         "effect": {
                           "dealDamage": {
                             "cards": "chosen",
@@ -18880,9 +18798,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "enemies"
-              },
+              "from": {"use": {"enemies": {}}},
               "effect": {
                 "dealDamage": {
                   "cards": "chosen",
@@ -19473,9 +19389,7 @@
           ],
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "enemies"
-              },
+              "from": {"use": {"enemies": {}}},
               "effect": {
                 "seq": [
                   {
@@ -19496,9 +19410,7 @@
                       },
                       "then": {
                         "chooseCard": {
-                          "from": {
-                            "query": "schemes"
-                          },
+                          "from": {"use": {"schemes": {}}},
                           "effect": {
                             "removeThreat": {
                               "scheme": "chosen",
@@ -20402,9 +20314,7 @@
               },
               {
                 "chooseCard": {
-                  "from": {
-                    "query": "schemes"
-                  },
+                  "from": {"use": {"schemes": {}}},
                   "effect": {
                     "removeThreat": {
                       "scheme": "chosen",
@@ -20600,9 +20510,7 @@
             "seq": [
               {
                 "chooseCard": {
-                  "from": {
-                    "query": "enemies"
-                  },
+                  "from": {"use": {"enemies": {}}},
                   "effect": {
                     "seq": [
                       {
@@ -22058,9 +21966,7 @@
           },
           "effect": {
             "dealDamage": {
-              "cards": {
-                "query": "enemies"
-              },
+              "cards": {"use": {"enemies": {}}},
               "amount": 3,
               "maximum": 3
             }
@@ -22304,9 +22210,7 @@
                     "enemyAttacks": {
                       "enemies": {
                         "maxBy": {
-                          "of": {
-                            "query": "enemies"
-                          },
+                          "of": {"use": {"enemies": {}}},
                           "by": "attack"
                         }
                       },
@@ -22382,9 +22286,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "schemes"
-              },
+              "from": {"use": {"schemes": {}}},
               "effect": {
                 "moveThreat": {
                   "from": "chosen",
@@ -22885,11 +22787,11 @@
       "abilities": [
         {
           "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "attachedTo" },
-          "effect": { "chooseCard": { "from": { "query": "enemies" }, "effect": { "dealDamage": { "cards": "chosen", "amount": 1 } } } }
+          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 1 } } } }
         },
         {
           "trigger": { "event": "WhenThwartEnds", "timing": "Response", "actor": "attachedTo" },
-          "effect": { "chooseCard": { "from": { "query": "enemies" }, "effect": { "dealDamage": { "cards": "chosen", "amount": 1 } } } }
+          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 1 } } } }
         }
       ]
     },
@@ -22899,7 +22801,7 @@
       "note": "After changing to this face, the optional response removes 1 threat from a scheme. Trigger and selector spellings are engine choices.",
       "abilities": [
         { "trigger": { "event": "WhenFormChanged", "timing": "Response", "subject": "this" },
-          "effect": { "chooseCard": { "from": { "query": "schemes" }, "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } } }
+          "effect": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } } }
       ]
     },
     {
@@ -22917,7 +22819,7 @@
       "note": "After changing to this face, the optional response deals 1 damage to an enemy. Trigger and selector spellings are engine choices.",
       "abilities": [
         { "trigger": { "event": "WhenFormChanged", "timing": "Response", "subject": "this" },
-          "effect": { "chooseCard": { "from": { "query": "enemies" }, "effect": { "dealDamage": { "cards": "chosen", "amount": 1 } } } } }
+          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 1 } } } } }
       ]
     },
     {
@@ -22962,9 +22864,7 @@
               },
               "then": {
                 "chooseCard": {
-                  "from": {
-                    "query": "enemies"
-                  },
+                  "from": {"use": {"enemies": {}}},
                   "effect": {
                     "dealDamage": {
                       "cards": "chosen",
@@ -22983,9 +22883,7 @@
                   },
                   "then": {
                     "chooseCard": {
-                      "from": {
-                        "query": "schemes"
-                      },
+                      "from": {"use": {"schemes": {}}},
                       "effect": {
                         "removeThreat": {
                           "scheme": "chosen",
@@ -23076,9 +22974,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "enemies"
-              },
+              "from": {"use": {"enemies": {}}},
               "effect": {
                 "dealDamage": {
                   "cards": "chosen",
@@ -23120,9 +23016,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "enemies"
-              },
+              "from": {"use": {"enemies": {}}},
               "effect": {
                 "giveStatus": {
                   "card": "chosen",
@@ -23157,9 +23051,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "enemies"
-              },
+              "from": {"use": {"enemies": {}}},
               "effect": {
                 "giveStatus": {
                   "card": "chosen",
@@ -23260,9 +23152,7 @@
       ],
       "effect": {
         "chooseCard": {
-          "from": {
-            "query": "schemes"
-          },
+          "from": {"use": {"schemes": {}}},
           "effect": {
             "thwart": {
               "target": "chosen",
@@ -24336,7 +24226,7 @@
       "name": "Giant Help",
       "note": "Hero Action (thwart): in Giant hero form remove a total of 4 threat divided among schemes (pack:mc13:wasp-hero-pack#rules-clarifications: each scheme is thwarted); otherwise remove 3 threat from one scheme. Each reading is its own form-gated Action, so the form is read when the card is played; distributeThreat schedules its own thwart, as Inconspicuous (04038) does. Both readings carry the thwart label, so a hero who cannot thwart (rr:cannot) is offered neither.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "when": {"hasTrait": {"card": "you", "trait": "GIANT"}}, "effect": {"distributeThreat": {"schemes": {"query": "schemes"}, "amount": 4}}},
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "when": {"hasTrait": {"card": "you", "trait": "GIANT"}}, "effect": {"distributeThreat": {"schemes": {"use": {"schemes": {}}}, "amount": 4}}},
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "when": {"not": {"hasTrait": {"card": "you", "trait": "GIANT"}}}, "effect": {"chooseCard": {"from": {"query": "thwartableSchemes"}, "effect": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": "chosen", "amount": 3}}}}}}}
       ]
     },
@@ -25108,7 +24998,7 @@
       "name": "Double Time",
       "note": "Hero Action: choose two options, the same one twice if you like. Ruling 5a46f4ebeb92ff9d: the options are chosen after costs and before resolving, each needs a valid target on its own, and they resolve in either order as separate sentences, each choosing its target when it resolves. The four listed options are the two-choice combinations in each resolution order, and seqEachTargeted offers one only when each of its sentences has a valid target. Ruling fc2d762cb30f31fa: removing 2 threat may remove only 1 from a scheme holding 1. Neither option is an attack or a thwart: the event has no label.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"choose": {"descriptions": ["Deal 2 damage to an enemy, then deal 2 damage to an enemy", "Remove 2 threat from a scheme, then remove 2 threat from a scheme", "Deal 2 damage to an enemy, then remove 2 threat from a scheme", "Remove 2 threat from a scheme, then deal 2 damage to an enemy"], "options": [{"seqEachTargeted": [{"chooseCard": {"from": {"query": "enemies"}, "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}, {"chooseCard": {"from": {"query": "enemies"}, "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}]}, {"seqEachTargeted": [{"chooseCard": {"from": {"query": "schemes"}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}, {"chooseCard": {"from": {"query": "schemes"}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}]}, {"seqEachTargeted": [{"chooseCard": {"from": {"query": "enemies"}, "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}, {"chooseCard": {"from": {"query": "schemes"}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}]}, {"seqEachTargeted": [{"chooseCard": {"from": {"query": "schemes"}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}, {"chooseCard": {"from": {"query": "enemies"}, "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}]}]}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"choose": {"descriptions": ["Deal 2 damage to an enemy, then deal 2 damage to an enemy", "Remove 2 threat from a scheme, then remove 2 threat from a scheme", "Deal 2 damage to an enemy, then remove 2 threat from a scheme", "Remove 2 threat from a scheme, then deal 2 damage to an enemy"], "options": [{"seqEachTargeted": [{"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}, {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}]}, {"seqEachTargeted": [{"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}, {"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}]}, {"seqEachTargeted": [{"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}, {"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}]}, {"seqEachTargeted": [{"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}, {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}]}]}}}
       ]
     },
     {
@@ -25235,7 +25125,7 @@
       "name": "Speed Cyclone",
       "note": "Printed cost X: the player defines a positive X and pays X resources of any type (rr:non-numerical-variable.1); X is recorded in the energy result, the receipt every variable X cost writes. Hero Action: stun X different enemies, as many as can be stunned when fewer are available (rr:choose-game-element.3). A cost reduction lowers the amount paid for X without changing X; ruling 5636cf3904ac9370 reads its cost in hand as 0 for other abilities.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spendX": "printed"}, "effect": {"chooseStatusRecipients": {"from": {"query": "enemies"}, "status": "stunned", "count": {"result": "energy"}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spendX": "printed"}, "effect": {"chooseStatusRecipients": {"from": {"use": {"enemies": {}}}, "status": "stunned", "count": {"result": "energy"}}}}
       ]
     },
     {
@@ -25549,7 +25439,7 @@
       "startingCounters": {"type": "charge", "count": 2, "uses": false},
       "note": "Restricted. Enters play with 2 charge counters (not Uses; ruling c0c1782ca297d006). Hero Action: exhaust Rocket Launcher and remove 1 charge counter from it -> choose a player; deal 2 damage to the villain and each minion engaged with that player. Not an attack. The player is chosen through their identity and the villain is dealt damage first, as for Explosive Arrow (04006).",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"query": "identities"}, "effect": {"seq": [{"dealDamage": {"cards": {"query": "villain"}, "amount": 2}}, {"dealDamage": {"cards": {"query": "enemiesEngagedWithChosenPlayer"}, "amount": 2}}]}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"query": "identities"}, "effect": {"seq": [{"dealDamage": {"cards": {"query": "villain"}, "amount": 2}}, {"dealDamage": {"cards": {"use": {"enemiesEngagedWithChosenPlayer": {}}}, "amount": 2}}]}}}}
       ]
     },
     {
@@ -25836,7 +25726,7 @@
       "name": "Wiccan",
       "note": "Response: After Wiccan thwarts, discard the top card of the encounter deck. For each boost icon discarded this way, deal 1 damage to an enemy. Ruling 0870bc11f295fbb0 and rr:for-each.1: one enemy is dealt the whole amount, as one instance (rr:for-each.2). With no boost icon there is no damage to deal.",
       "abilities": [
-        {"trigger": {"event": "WhenThwartEnds", "timing": "Response", "actor": "this"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 1}}, "then": {"chooseCard": {"from": {"query": "enemies"}, "effect": {"dealDamage": {"cards": "chosen", "amount": {"measure": {"of": "discarded", "total": "boostIcons"}}}}}}}}]}}
+        {"trigger": {"event": "WhenThwartEnds", "timing": "Response", "actor": "this"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 1}}, "then": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"dealDamage": {"cards": "chosen", "amount": {"measure": {"of": "discarded", "total": "boostIcons"}}}}}}}}]}}
       ]
     },
     {
@@ -25903,7 +25793,7 @@
       "name": "Hex Bolt",
       "note": "Hero Action: Discard the top 3 cards of the encounter deck. For each card discarded this way that has boost icons equal to 0, deal 2 damage to an enemy; 1, remove 2 threat from a scheme; 2, draw 1 card; 3 or more, place a status card on a character. Ruling 123a79b5c8900e0c: the discard resolves completely first. Rulings a5028ed150b39433 and 805b3f9b199ca68b: the player chooses the order the cards resolve, and each card is counted as it resolves, so a constant that leaves play changes the later counts. Ruling 0870bc11f295fbb0 and 89231097b60d9dfe: each card resolves separately and may choose a different target. rr:encounter-deck.2: the discard stops when the encounter deck empties and does not continue into the reshuffled deck, so fewer than three cards may be discarded; an iteration with no uncounted card left does nothing. The status card is chosen from tough, stunned and confused.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 3}}, {"forEach": {"count": 3, "effect": {"if": {"test": {"exists": {"query": "uncountedDiscarded"}}, "then": {"chooseCard": {"from": {"query": "uncountedDiscarded"}, "effect": {"if": {"test": {"atLeast": {"value": {"boostIcons": "chosen"}, "count": 3}}, "then": {"chooseCard": {"from": {"query": "characters"}, "effect": {"choose": {"descriptions": ["Give it a tough status card", "Give it a stunned status card", "Give it a confused status card"], "options": [{"giveStatus": {"card": "chosen", "status": "tough"}}, {"giveStatus": {"card": "chosen", "status": "stunned"}}, {"giveStatus": {"card": "chosen", "status": "confused"}}]}}}}, "else": {"if": {"test": {"atLeast": {"value": {"boostIcons": "chosen"}, "count": 2}}, "then": {"draw": {"player": "you", "count": 1}}, "else": {"if": {"test": {"atLeast": {"value": {"boostIcons": "chosen"}, "count": 1}}, "then": {"chooseCard": {"from": {"query": "schemes"}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}, "else": {"chooseCard": {"from": {"query": "enemies"}, "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}}}}}}}}}}}}}]}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 3}}, {"forEach": {"count": 3, "effect": {"if": {"test": {"exists": {"query": "uncountedDiscarded"}}, "then": {"chooseCard": {"from": {"query": "uncountedDiscarded"}, "effect": {"if": {"test": {"atLeast": {"value": {"boostIcons": "chosen"}, "count": 3}}, "then": {"chooseCard": {"from": {"query": "characters"}, "effect": {"choose": {"descriptions": ["Give it a tough status card", "Give it a stunned status card", "Give it a confused status card"], "options": [{"giveStatus": {"card": "chosen", "status": "tough"}}, {"giveStatus": {"card": "chosen", "status": "stunned"}}, {"giveStatus": {"card": "chosen", "status": "confused"}}]}}}}, "else": {"if": {"test": {"atLeast": {"value": {"boostIcons": "chosen"}, "count": 2}}, "then": {"draw": {"player": "you", "count": 1}}, "else": {"if": {"test": {"atLeast": {"value": {"boostIcons": "chosen"}, "count": 1}}, "then": {"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}, "else": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}}}}}}}}}}}}}]}}
       ]
     },
     {
@@ -26392,7 +26282,7 @@
       "name": "Badoon Grunt",
       "note": "Forced Response: after Badoon Grunt engages you, if there are no other minions engaged with you, deal yourself 1 facedown encounter card. The dealt card is revealed in this round's villain phase (ruling 8dd7dbf8820fdcfb). Boost: put Badoon Grunt into play engaged with you, as for Weapons Runner (01121).",
       "abilities": [
-        {"trigger": {"event": "WhenMinionEngaged", "timing": "ForcedResponse", "subject": "this"}, "effect": {"if": {"test": {"not": {"atLeast": {"value": {"count": {"query": "minionsEngagedWithYou"}}, "count": 2}}}, "then": {"dealEncounterCards": {"player": "you", "count": 1}}}}},
+        {"trigger": {"event": "WhenMinionEngaged", "timing": "ForcedResponse", "subject": "this"}, "effect": {"if": {"test": {"not": {"atLeast": {"value": {"count": {"use": {"minionsEngagedWithYou": {}}}}, "count": 2}}}, "then": {"dealEncounterCards": {"player": "you", "count": 1}}}}},
         {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"putIntoPlay": {"card": "this", "where": "engagedWithYou"}}}
       ]
     },
@@ -26493,7 +26383,7 @@
     {
       "card": "16122",
       "name": "Cloak of Hercules",
-      "attachTo": {"minBy": {"of": {"query": "enemies"}, "by": "attack"}},
+      "attachTo": {"minBy": {"of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack"}},
       "note": "Attach to the enemy with the lowest ATK. The printed ATK+3 is read from the attachment (rr:attachment.1), so the ranking reads each enemy's current ATK before the cloak attaches (rr:attach-to.3). Enemies tied for the lowest ATK are the first player's choice (rr:first-player.1). Hero Action: spend three physical resources to discard this card; a wild resource may be declared physical (rr:wild-resource.1). Unique is a printed keyword the engine reads. MarvelCDB has no FAQ entry for this card.",
       "abilities": [
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": "RRR"}, "effect": {"discard": "this"}}
@@ -26512,7 +26402,7 @@
     {
       "card": "16124",
       "name": "The Beyonder's Blazer",
-      "attachTo": {"maxBy": {"of": {"query": "enemies"}, "by": "scheme"}},
+      "attachTo": {"maxBy": {"of": {"select": {"kind": ["villain", "minion"]}}, "by": "scheme"}},
       "note": "Attach to the enemy with the highest SCH, read when the blazer would attach (rr:attach-to.3); enemies tied for the highest SCH are the first player's choice (rr:first-player.1). Amplify is a printed icon the engine reads (rr:amplify-icon). Hero Action: place 2 threat on the main scheme and spend 2 resources of any type to discard this card. Placing the threat is part of the cost, paid before the effect (rr:cost); a cost is not prevented by an effect that prevents threat (ruling 00217fa2dcbc0f88 treats the analogous Hero Action damage as an unpreventable cost). Unique is a printed keyword the engine reads.",
       "abilities": [
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"seq": [{"placeThreatOnMainScheme": 2}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"discard": "this"}}
@@ -26531,7 +26421,7 @@
     {
       "card": "16126",
       "name": "Vandarian Power Stone",
-      "attachTo": {"minBy": {"of": {"query": "enemies"}, "by": "scheme"}},
+      "attachTo": {"minBy": {"of": {"select": {"kind": ["villain", "minion"]}}, "by": "scheme"}},
       "note": "Attach to the enemy with the lowest SCH, read when the stone would attach (rr:attach-to.3); enemies tied for the lowest SCH are the first player's choice (rr:first-player.1). Hazard is a printed icon the engine reads (rr:hazard-icon). Hero Action: spend three energy resources to discard this card; a wild resource may be declared energy (rr:wild-resource.1). Unique is a printed keyword the engine reads.",
       "abilities": [
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": "YYY"}, "effect": {"discard": "this"}}
@@ -26572,7 +26462,7 @@
     {
       "card": "16131",
       "name": "Kree Combat Armor",
-      "attachTo": {"maxBy": {"of": {"query": "enemies"}, "by": "attack"}},
+      "attachTo": {"maxBy": {"of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack"}},
       "note": "Attach to the enemy with the highest ATK, read when the armor would attach (rr:attach-to.3); enemies tied for the highest ATK are the first player's choice (rr:first-player.1). The attached enemy takes 1 less damage from each attack, applied once per attack after tough (ruling d7dcff2da6228c89) as for Vibration Resistance (14027); the damage dealt is unchanged (ruling 05670207b5acc4d9). Hero Action: spend 3 resources of the same type to discard this card. Our encoding: one action per type, physical, mental or energy. A wild resource may be declared any type (rr:wild-resource.1), so three resources declared wild can always be declared one of those types instead and no payment is lost.",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "attack_damage_reduction", "amount": 1}}},
@@ -26652,7 +26542,7 @@
       "name": "Sound the Alarms",
       "note": "Starting threat 2 per player is a printed value the engine reads. Each enemy gets +1 ATK while this scheme is in play. Boost: reveal this card, as for Ball and Chain (04084).",
       "abilities": [
-        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grantEach": {"cards": {"query": "enemies"}, "keyword": "attack", "amount": 1}}},
+        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grantEach": {"cards": {"use": {"enemies": {}}}, "keyword": "attack", "amount": 1}}},
         {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"reveal": "this"}}
       ]
     },

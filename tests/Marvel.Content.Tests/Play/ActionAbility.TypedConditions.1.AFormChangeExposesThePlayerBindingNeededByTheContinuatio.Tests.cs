@@ -53,7 +53,7 @@ public sealed class ActionAbilityTypedConditionsAFormChangeExposesThePlayerBindi
     public void ConditionalBindsTheSelectedPlayerBeforeTesting(string wrapper, int drawn)
     {
         const string form = """{"inForm":{"player":"chosenPlayer","form":"hero"}}""";
-        const string count = """{"count":{"query":"enemiesEngagedWithChosenPlayer"}}""";
+        const string count = """{"count":{"select": {"kind": "minion", "engagedWith": "chosenPlayer"}}}""";
         string amount = wrapper switch
         {
             "add" => $$"""{"add":[0,{{count}}]}""",

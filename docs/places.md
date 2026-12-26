@@ -167,11 +167,12 @@ A central card naming "the villain" while two Kangs stand raises, because nothin
 says which it means, and so does a source-less lookup such as a captured
 main-scheme counter.
 
-The `sideSchemes`, `schemes` and `villains` queries search every play area while
-the table is separated, since each split area holds its own Kang and side
-schemes. In an ordinary game, side schemes and villains only ever sit in the
-villain's play area, so the answer is unchanged there. Every card query then
-drops a card its source cannot affect.
+The general selector, which the book's `sideSchemes`, `schemes` and `villains`
+macros use, searches every play area, since while the table is separated each
+split area holds its own Kang and side schemes. In an ordinary game, side
+schemes and villains only ever sit in the villain's play area, so the answer is
+the same. Every card query and the general selector drop a card their source
+cannot affect.
 
 ### Reach — `pack:mc11:game-areas`, `pack:mc55:game-areas`
 

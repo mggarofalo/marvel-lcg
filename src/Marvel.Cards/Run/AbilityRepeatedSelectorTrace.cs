@@ -87,8 +87,9 @@ internal static class AbilityRepeatedSelectorTrace
         AbilityCardSelection selector, Card current, AbilityAdmissionScope cast) => selector switch
         {
             AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.VillainAndMinionsEngagedWithYou or AbilityCardQuery.Villain
-                or AbilityCardQuery.Villains or AbilityCardQuery.Enemies or AbilityCardQuery.AttackableEnemies or AbilityCardQuery.Characters
+                or AbilityCardQuery.AttackableEnemies or AbilityCardQuery.Characters
                 || AbilityEncounterSchemeQueries.IsRanked(query.Kind),
+            AbilityCardSelection.Filtered select => AbilityCardFilters.CanTrackVillain(select.Filter, current, cast),
             AbilityCardSelection.Titled titled => string.Equals(
                 titled.Title, cast.World.Facts.Title(current.FaceId), StringComparison.Ordinal),
             AbilityCardSelection.EnemiesWithTrait trait => TraceHasTrait(current, trait.Trait, cast, []),
@@ -137,16 +138,9 @@ internal static class AbilityRepeatedSelectorTrace
             AbilityCardQuery.VillainAndMinionsEngagedWithYou =>
                 candidate.ObjectId == trace.CurrentVillain
                 || IsEngagedMinion(kind, candidate, cast.Player, engagement),
-            AbilityCardQuery.Villains => villain,
-            AbilityCardQuery.Enemies => villain
-                || kind == CardKind.Minion,
             AbilityCardQuery.Characters => IsCharacter(villain, kind),
             AbilityCardQuery.AttackableEnemies => IsAttackableEnemy(
                 villain, kind, candidate, trace),
-            AbilityCardQuery.MinionsEngagedWithYou => IsEngagedMinion(
-                kind, candidate, cast.Player, engagement),
-            AbilityCardQuery.EnemiesEngagedWithChosenPlayer =>
-                IsEngagedWithChosenPlayer(kind, candidate, cast, engagement),
             _ => QueryCards(query, cast).Any(card =>
                 card.ObjectId == candidate.ObjectId),
         };
@@ -178,13 +172,6 @@ internal static class AbilityRepeatedSelectorTrace
     private static bool IsEngagedMinion(
         CardKind kind, Card candidate, int player, Dictionary<int, int> engagement) =>
         kind == CardKind.Minion && TraceEngagedWith(candidate, player, engagement);
-
-    private static bool IsEngagedWithChosenPlayer(
-        CardKind kind, Card candidate, AbilityAdmissionScope cast,
-        Dictionary<int, int> engagement) =>
-        kind == CardKind.Minion
-        && cast.Chosen is { Owner: >= 0 } chosen
-        && TraceEngagedWith(candidate, chosen.Owner, engagement);
 
     internal static bool TraceEngagedWith(
         Card card, int player, Dictionary<int, int> engagement) =>

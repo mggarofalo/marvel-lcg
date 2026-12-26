@@ -75,7 +75,7 @@ public sealed class EncounterInspectionBoostReviewTests
     {
         // Individual effects connected by "and" "are not dependent on each other".
         var (world, runner) = Board("01107", """
-            {"chooseCard":{"from":{"query":"schemes"},"effect":{"seq":[
+            {"chooseCard":{"from":{"select": {"kind": ["mainScheme", "sideScheme"]}},"effect":{"seq":[
               {"and":[
                 {"removeThreat":{"scheme":"chosen","amount":3}},
                 {"inspectEncounterTop":{"count":1,"result":"boostIconsLookedAt"}}

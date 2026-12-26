@@ -92,7 +92,7 @@ public sealed class CorePlayerConsequenceMeaningTests
               "effect": { "chooseCard": { "from": { "query": "identities" }, "effect": { "seq": [
                 { "dealDamage": { "cards": { "query": "villain" }, "amount":
                   { "count": { "cardsIn": { "area": "yourDeck", "kind": "Upgrade" } } } } },
-                { "dealDamage": { "cards": { "query": "enemiesEngagedWithChosenPlayer" }, "amount": 1 } }
+                { "dealDamage": { "cards": {"select": {"kind": "minion", "engagedWith": "chosenPlayer"}}, "amount": 1 } }
               ] } } }
             }]}]}
             """));

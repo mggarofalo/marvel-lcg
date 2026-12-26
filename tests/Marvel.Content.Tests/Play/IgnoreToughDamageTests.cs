@@ -20,7 +20,7 @@ public sealed class IgnoreToughDamageTests
         // damage, not an attack. This does not admit Lightning Strike.
         string marker = ignores ? ",\"ignoresTough\":1" : "";
         var (runner, fields) = MutableEffectRunner("dealDamage",
-            $$$$$$"""{"cards":{"query":"minionsEngagedWithYou"},"amount":2{{{{{{marker}}}}}}}""", false);
+            $$$$$$"""{"cards":{"select": {"kind": "minion", "engagedWith": "you"}},"amount":2{{{{{{marker}}}}}}}""", false);
         Card? source = null;
         Card? target = null;
         Card? other = null;
@@ -60,7 +60,7 @@ public sealed class IgnoreToughDamageTests
         // placement on every recipient. The following draw still waits.
         string marker = ignores ? ",\"ignoresTough\":1" : "";
         var runner = DamageContinuationRunner($$$$$$"""
-            {"dealDamage":{"cards":{"query":"minionsEngagedWithYou"},"amount":1{{{{{{marker}}}}}}}}
+            {"dealDamage":{"cards":{"select": {"kind": "minion", "engagedWith": "you"}},"amount":1{{{{{{marker}}}}}}}}
             """);
         Card? source = null;
         Card? first = null;

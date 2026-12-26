@@ -9,9 +9,9 @@ namespace Marvel.Cards.Run;
 internal static class AbilitySchemeChoice
 {
     internal static IReadOnlyList<Card> Candidates(World world, Card source, int player) =>
-        new CardQueryEvaluator(new AbilityQueryContext(world, source,
+        AbilityCardFilters.Live(AbilityCardFilters.Schemes.Filter, new AbilityQueryContext(world, source,
             new Occurrence(0, [Steps.TurnAction], Subject: source.ObjectId, Player: player),
-            player, source.Incarnation, null, null, null, []), null).Evaluate(AbilityCardQuery.Schemes);
+            player, source.Incarnation, null, null, null, []));
 
     internal static void Validate(World world, Card source, int player, IReadOnlyList<int> chosen)
     {
