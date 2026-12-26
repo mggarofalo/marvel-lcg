@@ -14,4 +14,7 @@ internal enum SoundnessOutcome
 
     /// <summary>The Action was offered and executed.</summary>
     Ran,
+
+    /// <summary>A shipped row's card was offered an Action, which is compared and not executed.</summary>
+    Offered,
 }

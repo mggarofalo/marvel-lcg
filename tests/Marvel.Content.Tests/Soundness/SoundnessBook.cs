@@ -16,13 +16,17 @@ internal static class SoundnessBook
     /// <summary>Black Cat: an ally in Spider-Man's deck, whose own abilities the generated one replaces.</summary>
     internal const string Mover = "01002";
 
-    /// <summary>Lowers the effect as the mover's Action and joins it to the shipped program.</summary>
+    /// <summary>Lowers the effect, and the condition if one is given, as the mover's Action and joins it to the shipped program.</summary>
+    /// <param name="effect">The effect's DSL text.</param>
+    /// <param name="when">The ability's condition, or null.</param>
+    /// <param name="macros">A macros section the effect may use, or null.</param>
     /// <exception cref="AbilityException">The loader refuses the program.</exception>
-    internal static AbilityProgram Program(string effect)
+    internal static AbilityProgram Program(string effect, string? when = null, string? macros = null)
     {
-        var local = AbilityLowering.Book(AbilityCatalog.Parse("{\"cards\":[{\"card\":\"" + Mover + "\",\"abilities\":[{"
+        var local = AbilityLowering.Book(AbilityCatalog.Parse("{" + (macros is null ? "" : "\"macros\":" + macros + ",")
+            + "\"cards\":[{\"card\":\"" + Mover + "\",\"abilities\":[{"
             + "\"trigger\":{\"event\":\"WhenActionTriggered\",\"timing\":\"Action\",\"subject\":\"this\"},"
-            + "\"effect\":" + effect + "}]}]}"));
+            + "\"effect\":" + effect + (when is null ? "" : ",\"when\":" + when) + "}]}]}"));
         var shipped = AuthoredCards.Program;
         return new AbilityProgram(
             [.. shipped.Abilities.Where(ability => ability.Card != Mover), .. local.Abilities],

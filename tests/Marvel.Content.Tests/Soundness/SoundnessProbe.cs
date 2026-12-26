@@ -21,6 +21,8 @@ namespace Marvel.Content.Tests.Soundness;
 /// offers, not after the player has committed.</item>
 /// <item><c>hidden</c>: whether the Action is offered, and its affordance, do not change when
 /// every deck's order is reversed.</item>
+/// <item><c>membership</c>: whether the Action is offered, and its affordance, do not change
+/// when every card of every deck is replaced by another, each deck keeping its size.</item>
 /// <item><c>rng</c>: asking for offers and descriptions draws nothing from the seeded stream;
 /// <c>determinism</c>: the same deal and the same answers give the same digest, the same damage
 /// and tokens, and the same number of words drawn.</item>
@@ -63,7 +65,8 @@ internal static class SoundnessProbe
         var first = SoundnessScenes.Deal(scene, runner);
         var (offer, view) = Offer(first, runner, failures, out bool raised);
         if (raised) return new(scene, program, SoundnessOutcome.RaisedBeforeOffer, failures);
-        CheckHiddenOrder(scene, runner, view, failures);
+        CheckHidden("hidden", scene, runner, view, failures, SoundnessScenes.ReverseHiddenOrder);
+        CheckMembership(scene, runner, view, failures);
         if (offer is null) return new(scene, program, SoundnessOutcome.NotOffered, failures);
 
         var twin = SoundnessScenes.Deal(scene, runner);
@@ -73,13 +76,35 @@ internal static class SoundnessProbe
         return new(scene, program, SoundnessOutcome.Ran, failures, Math.Max(drawn, 0));
     }
 
-    private static void CheckHiddenOrder(string scene, AbilityRunner runner, string view, List<SoundnessFailure> failures)
+    // Deals the scene again, changes only what the hidden decks hide, and compares the offer.
+    private static void CheckHidden(string property, string scene, AbilityRunner runner, string view,
+        List<SoundnessFailure> failures, Action<World> hide)
     {
-        var reversed = SoundnessScenes.Deal(scene, runner);
-        SoundnessScenes.ReverseHiddenOrder(reversed.World);
-        var (_, reversedView) = Offer(reversed, runner, [], out _);
-        if (view != reversedView)
-            failures.Add(new("hidden", $"offered {view} with the decks in order, {reversedView} reversed"));
+        string changed = View(scene, runner, hide);
+        if (view != changed)
+            failures.Add(new(property, $"offered {view} as dealt, {changed} with the decks changed"));
+    }
+
+    /// <summary>Compares the mover's offer on boards whose hidden decks hold other cards.</summary>
+    /// <remarks>
+    /// Twice: the dealt board against the same board with every deck's cards replaced, which
+    /// takes away every match a deck held, and two boards of equal decks of which one holds
+    /// every printed face and the other one face, which adds every match.
+    /// </remarks>
+    internal static void CheckMembership(string scene, AbilityRunner runner, string view, List<SoundnessFailure> failures)
+    {
+        CheckHidden("membership", scene, runner, view, failures, SoundnessScenes.ReplaceHiddenMembership);
+        string none = View(scene, runner, world => SoundnessScenes.FillHiddenDecks(world, everyFace: false));
+        string every = View(scene, runner, world => SoundnessScenes.FillHiddenDecks(world, everyFace: true));
+        if (none != every)
+            failures.Add(new("membership", $"offered {none} with decks of one face, {every} with decks of every face"));
+    }
+
+    private static string View(string scene, AbilityRunner runner, Action<World> change)
+    {
+        var changed = SoundnessScenes.Deal(scene, runner);
+        change(changed.World);
+        return Offer(changed, runner, [], out _).View;
     }
 
     // Resolves the offer and checks what changed; the words drawn, or -1 when it did not finish.
@@ -117,13 +142,15 @@ internal static class SoundnessProbe
     private static string Observed(World world) =>
         world.Digest().Canonical() + Unregistered(world) + world.Random.Generator.WordsConsumed;
 
-    // The mover's offer, and a text that holds everything a player sees of it.
     private static (PendingAbility? Offer, string View) Offer(CanonicalCoreScene scene, AbilityRunner runner,
+        List<SoundnessFailure> failures, out bool raised) =>
+        Offer(scene.World, scene.Find(new SceneCard(SoundnessBook.Mover)), runner, failures, out raised);
+
+    /// <summary>The first of a card's Action offers, and a text that holds everything a player sees of them all.</summary>
+    internal static (PendingAbility? Offer, string View) Offer(World world, Card mover, AbilityRunner runner,
         List<SoundnessFailure> failures, out bool raised)
     {
         raised = false;
-        var world = scene.World;
-        var mover = scene.Find(new SceneCard(SoundnessBook.Mover));
         long drawn = world.Random.Generator.WordsConsumed;
         try
         {
