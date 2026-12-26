@@ -824,6 +824,7 @@ every card in play.
 
 | Field | Keeps a card when | Rule |
 |---|---|---|
+| `in` | it is in one of the named areas outside play rather than in play; only `moveCard` and `reveal` take such cards ("Cards outside play") | rr:in-play-and-out-of-play.4, .8, .9 |
 | `kind` | its current kind is the one named, or one of a list: `hero`, `alterEgo`, `ally`, `support`, `upgrade`, `minion`, `attachment`, `obligation`, `environment`, `villain`, `mainScheme`, `sideScheme` | rr:in-play-and-out-of-play.1, .2 |
 | `controller` | `you`: the resolving player controls it | rr:ownership-and-control.8 |
 | `owner` | `you`: the resolving player owns it | rr:ownership-and-control |
@@ -835,13 +836,13 @@ every card in play.
 
 The contract:
 
-- **What it reads.** Only cards in play (rr:in-play-and-out-of-play.4: "Card
+- **What it reads.** Without `in`, only cards in play (rr:in-play-and-out-of-play.4: "Card
   abilities only interact with, and can only target, cards that are in play"),
   and only their public characteristics: effective kind, current traits and
-  title, controller, owner, and the player a minion is engaged with. It never reads a deck, a hand, a discard pile or
+  title, controller, owner, and the player a minion is engaged with. It then never reads a deck, a hand, a discard pile or
   a card stored facedown, so evaluating it reveals nothing and draws nothing
-  from the seeded stream. A selection of a hidden area stays with the take step
-  (`topOf`, `atRandom`) and `cardsIn`. Under `pack:mc11:game-areas` a card the
+  from the seeded stream. With `in`, only the take step reads it, as it reads
+  `topOf` and `atRandom` ("Cards outside play", below). Under `pack:mc11:game-areas` a card the
   source cannot affect is never selected.
 - **Order.** The board's physical order: area by area as the world holds them,
   each from its first card to its last. The order is ours and depends only on
@@ -883,6 +884,66 @@ The contract:
 it. `AbilityCardFilterPhrases` words a description from the criteria: "an
 upgrade you control", "another ally", "all upgrades or supports you control".
 That wording is ours.
+
+#### Cards outside play
+
+`in` names the areas outside play the filter reads instead of play, in the
+order it reads them: one area or a list of `yourHand`, `yourDeck`,
+`yourDiscardPile`, `encounterDeck`, `encounterDiscardPile` and
+`scenarioSetAside`. rr:in-play-and-out-of-play.4 lets an ability reach a card
+out of play when its text "specifically refers to an out-of-play area", and
+.8, .9 and rr:set-aside-set-aside name these.
+
+```json
+{ "moveCard": { "cards": { "select": { "in": "encounterDiscardPile", "trait": "TEMPORAL" } }, "to": "encounterDeck", "position": "shuffled" } }
+{ "moveCard": { "cards": { "select": { "in": ["yourDeck", "yourDiscardPile"], "kind": "upgrade" } }, "to": "yourHand" } }
+```
+
+Which areas are hidden:
+
+| Area | Admission may read it | Why |
+|---|---|---|
+| `yourDiscardPile`, `encounterDiscardPile` | yes | rr:discard-pile.2: "Each discard pile is open information" |
+| `yourHand` | yes, for the resolving player | ours: no rule says a player sees their own hand |
+| `scenarioSetAside` | yes | ours: the set-aside cards are the ones a scenario names |
+| `yourDeck`, `encounterDeck` | only how many cards it holds | rr:search: a player looks through a deck only when searching it; rr:look-looked-at |
+
+The contract:
+
+- **Only a take reads it.** A selection outside play is read once, by the
+  action that takes its cards: `moveCard` and `reveal`, through
+  `AbilityTakenCardsExecution.Take`, as `topOf` and `atRandom` are. Reading a
+  deck there is a search: it publishes `InformationKind.Search`, and the cards
+  searched do not leave the area (rr:search.2). No check, projection, trace or
+  description reads the cards before.
+- **Admission sees a public plan.** An open area is counted as it is: its
+  matching cards. A hidden area is known only by how many cards it holds, so an
+  ability that searches a deck is offered whenever the deck holds a card, and
+  may find nothing. Permuting a deck changes no offer and no description.
+- **Order.** Area by area as `in` lists them, each from its first card to its
+  last; a deck's last card is its top. The order is ours.
+- **Refused at load.** `in` anywhere but `moveCard` and `reveal`; `controller`
+  with `in` (rr:ownership-and-control.8: "you control" refers only to cards in
+  play); `engagedWith` with `in`; the kinds `hero`, `alterEgo`, `villain` and
+  `mainScheme` with `in`; an area named twice; a play area. A take of one card
+  (`moveCard` with `card`, or `reveal`) that would search a deck: rr:search.1
+  gives the player the choice among what a search finds, which a take does not
+  ask. A `reveal` of a player's area, which holds no encounter card
+  (rr:reveal.step.4). A `discard` of cards outside play. An encounter card into
+  a player's hand, deck or discard pile (rr:ownership-and-control), and a card
+  into an area it is selected from, or onto the top of the deck it is selected
+  from (rr:move.1).
+- **Several in an open area.** A take of one card from open areas raises
+  `RulesNotImplementedException` before the offer when several cards match,
+  since rr:search.1 makes that the player's choice.
+- **Empty decks.** A take that moves the last card out of your deck applies
+  rr:player-deck.1, and out of the encounter deck rr:encounter-deck.1.
+- **Shuffling is written.** rr:search.3 shuffles a searched deck once the
+  ability completes; a row says so with `shuffle`, as rows that use `cardsIn`
+  do.
+- **Not yet.** `chooseCard`, `putIntoPlay` and conditions do not read a
+  selection outside play, so `cardsIn` and the set-aside queries stay for them.
+  A choice among what a search finds needs the choice inside the take.
 
 ### Choice bindings
 

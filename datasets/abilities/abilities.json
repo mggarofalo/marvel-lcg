@@ -7148,8 +7148,8 @@
               {
                 "moveCard": {
                   "cards": {
-                    "cardsIn": {
-                      "area": "encounterDiscardPile"
+                    "select": {
+                      "in": "encounterDiscardPile"
                     }
                   },
                   "to": "encounterDeck", "position": "shuffled"
@@ -23839,7 +23839,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardDefeated", "timing": "WhenDefeated", "subject": "this" },
-          "effect": { "moveCard": { "cards": { "cardsIn": { "area": "encounterDiscardPile", "trait": "TEMPORAL" } }, "to": "encounterDeck", "position": "shuffled" } }
+          "effect": { "moveCard": { "cards": { "select": { "in": "encounterDiscardPile", "trait": "TEMPORAL" } }, "to": "encounterDeck", "position": "shuffled" } }
         }
       ]
     },

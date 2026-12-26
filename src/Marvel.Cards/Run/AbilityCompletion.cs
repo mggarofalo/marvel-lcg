@@ -18,11 +18,15 @@ internal static class AbilityCompletion
     private static AbilityStructuralOutcome Moved(IEnumerable<GameEvent> committed, string verb, long requested) =>
         Amount(committed.OfType<CardsMoved>().Where(item => item.Verb == verb).Sum(item => (long)item.Cards.Count), requested);
 
+    /// <summary>Whether a move takes a selection outside play, whose request is not known until it is taken.</summary>
+    internal static bool Searches(AbilityEffect effect) =>
+        AbilityTakenCards.TakenByAnyAction(effect) is AbilityCardSelection.Filtered;
+
     internal static AbilityStructuralOutcome? Observe(
         AbilityEffect effect, IReadOnlyList<GameEvent> events, int start, long requested)
     {
         var committed = events.Skip(start);
-        if (AbilityTakenCards.Takes(effect)) return null;
+        if (AbilityTakenCards.Takes(effect) || Searches(effect)) return null;
         return ObserveFieldChanges(effect.OperationName(), committed.OfType<FieldSet>(), requested)
             ?? effect.OperationName() switch
         {
@@ -59,7 +63,7 @@ internal static class AbilityCompletion
     internal static long Requested(AbilityResolutionExecution execution, AbilityEffect effect,
         AbilityResolutionState cast) => effect switch
     {
-        _ when AbilityTakenCards.Takes(effect) => 0,
+        _ when AbilityTakenCards.Takes(effect) || Searches(effect) => 0,
         AbilityEffect.CardAction { Instruction: AbilityCardInstruction.MoveActiveCounter } => 1,
         AbilityEffect.MoveCard { Cards: AbilityCardSelection.AtRandom random } => execution.Amount(random.Count, cast)
             * (random.Players is AbilityPlayerSelection.AllPlayers ? EachPlayerEffects.Players(cast.World, cast.Source).Count : 1),

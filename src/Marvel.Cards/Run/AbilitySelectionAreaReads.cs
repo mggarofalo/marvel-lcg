@@ -36,9 +36,10 @@ internal static class AbilitySelectionAreaReads
                 or AbilityCardSelection.Ranked:
             case AbilityCardSelection.StatusCardsOn or AbilityCardSelection.DefeatedWithProfile or AbilityCardSelection.Bound
                 or AbilityCardSelection.Titled or AbilityCardSelection.EnemiesWithTrait
-                // In-play membership: a projection follows what enters and leaves play.
+                // In-play membership: a projection follows what enters and leaves play. A selection
+                // outside play, a deck top and a random draw are read when their action takes them,
+                // never before; AbilityTakenCardsAdmission.Areas names the areas a take reads.
                 or AbilityCardSelection.Filtered
-                // A deck top and a random draw are read when their action takes them, never before.
                 or AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom: break;
             default: throw new InvalidOperationException("Unknown compiled selector in area-dependency analysis");
         }

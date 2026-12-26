@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Play;
 using Marvel.Rules.State;
@@ -11,8 +12,9 @@ namespace Marvel.Cards.Run;
 /// This is the one owner of <see cref="AbilityCardFilter"/> semantics; every analysis asks it rather
 /// than reading the filter's fields. It reads only cards in play (rr:in-play-and-out-of-play.4) and
 /// only their public characteristics: effective kind, current traits, current title, controller,
-/// owner and the player a minion is engaged with. It never reads a deck, a hand or a facedown card out of play, so it reveals nothing and
-/// draws nothing.
+/// owner and the player a minion is engaged with. Outside play it reads only the areas a filter names,
+/// and only for the action that takes their cards (<see cref="Searched"/>); admission sees how many
+/// cards a hidden area holds and nothing more (<see cref="MayTake"/>). It draws nothing.
 /// </para>
 /// <para>
 /// The order is ours: the board's physical order, area by area as the world holds them and each
@@ -42,6 +44,8 @@ internal static class AbilityCardFilters
     /// <summary>The live cards meeting every criterion but the traits, which a projection decides itself.</summary>
     internal static IEnumerable<Card> Board(AbilityCardFilter filter, AbilityQueryContext context)
     {
+        // The loader admits a filter outside play only where an action takes its cards.
+        if (filter.OutOfPlay) throw new InvalidOperationException("A selection outside play is read only by the action that takes it");
         // An encounter card's ability has no resolving player; only a filter on one asks for it.
         int you = filter.ReadsResolver ? AbilityCardQueries.Resolver(context) : -1;
         int engaged = EngagedPlayer(filter, context);
@@ -55,6 +59,68 @@ internal static class AbilityCardFilters
                 && (!filter.OwnedByYou || card.Owner == you)
                 && (!filter.ReadsEngagement || EngagedWith(card) == engaged));
     }
+
+    /// <summary>The cards outside play the filter selects, which only the action that takes them reads.</summary>
+    /// <remarks>
+    /// Area by area in the order the filter names them, each from its first card to its last, as
+    /// <c>cardsIn</c> reads them; the order is ours. Reading a deck is a search (rr:search), which
+    /// shows the resolving player its cards, so it is published; rr:search.2: the cards searched do
+    /// not leave the area. Called only from <see cref="AbilityTakenCardsExecution"/>.
+    /// </remarks>
+    internal static AbilityQueryResult<IReadOnlyList<Card>> Searched(AbilityCardFilter filter, AbilityQueryContext context)
+    {
+        if (!filter.OutOfPlay) throw new InvalidOperationException("Not a selection outside play");
+        IReadOnlyList<Card> found = [.. OutOfPlayCandidates(filter, context, filter.Areas).Where(card => HasTraits(filter, card, context.World))];
+        return new(found, filter.ReadsHiddenArea ? [InformationKind.Search] : []);
+    }
+
+    /// <summary>How many cards the take of an out-of-play filter may yield, from public facts only.</summary>
+    /// <remarks>
+    /// An open area is read as it is: its matching cards. A hidden one is known only by how many
+    /// cards it holds, any of which may match, so an ability that searches it may find nothing.
+    /// A take of one card reads only open areas, which the loader ensures; when several of their
+    /// cards match, rr:search.1 gives the player the choice, and asking is not implemented.
+    /// </remarks>
+    internal static long MayTake(AbilityCardFilter filter, AbilityQueryContext context, bool each)
+    {
+        var open = filter.Areas.Where(area => !AbilityCardFilter.IsHidden(area)).ToImmutableArray();
+        long matching = OutOfPlayCandidates(filter, context, open).Count(card => HasTraits(filter, card, context.World));
+        if (!each && matching > 1)
+            throw new RulesNotImplementedException(
+                $"'{context.Source.FaceId}' would take one of {matching} matching cards; rr:search.1 gives the player that choice and asking is not implemented");
+        return matching + filter.Areas.Where(AbilityCardFilter.IsHidden)
+            .Sum(area => (long)AbilitySelectorEvaluation.AreaCards(context.World, Player(filter, area, context), area).Count);
+    }
+
+    /// <summary>The areas a take of an out-of-play filter reads, or its deck's empty-deck rule changes.</summary>
+    /// <remarks>
+    /// rr:player-deck.1: an emptied player deck is rebuilt from its discard pile, and its player is
+    /// dealt an encounter card; rr:encounter-deck.1: an emptied encounter deck is rebuilt from its
+    /// discard pile.
+    /// </remarks>
+    internal static DeckType[] TakenAreas(AbilityCardFilter filter) =>
+    [
+        .. filter.Areas.Select(AbilitySelectorEvaluation.AreaType),
+        .. filter.Areas.Contains(AbilitySearchArea.YourDeck)
+            ? new[] { DeckType.DiscardPile, DeckType.EncounterDeck, DeckType.EncounterDiscardPile, DeckType.DealtEncounterCardsDeck } : [],
+        .. filter.Areas.Contains(AbilitySearchArea.EncounterDeck) ? new[] { DeckType.EncounterDiscardPile } : [],
+    ];
+
+    private static IEnumerable<Card> OutOfPlayCandidates(
+        AbilityCardFilter filter, AbilityQueryContext context, IEnumerable<AbilitySearchArea> areas)
+    {
+        int except = Excluded(filter, context);
+        int you = filter.OwnedByYou ? AbilityCardQueries.Resolver(context) : -1;
+        return areas.SelectMany(area => AbilitySelectorEvaluation.AreaCards(context.World, Player(filter, area, context), area))
+            .Where(card => Places.CanAffect(context.World, context.Source, card))
+            .Where(card => card.ObjectId != except && Printed(filter, card, context.World)
+                && (!filter.OwnedByYou || card.Owner == you));
+    }
+
+    // A player's own area is the resolving player's; an encounter area names no player.
+    private static int Player(AbilityCardFilter filter, AbilitySearchArea area, AbilityQueryContext context) =>
+        area is AbilitySearchArea.YourHand or AbilitySearchArea.YourDeck or AbilitySearchArea.YourDiscardPile
+            ? AbilityCardQueries.Resolver(context) : context.Player;
 
     /// <summary>The cards a projected board selects: the live board less what left, with what entered.</summary>
     /// <remarks>
@@ -90,7 +156,7 @@ internal static class AbilityCardFilters
     /// play (rr:engage.2), wherever the live board still holds it.
     /// </remarks>
     internal static bool TraceMatches(AbilityCardFilter filter, Card candidate, AbilitySelectorTraceContext trace) =>
-        TraceInPlay(candidate, trace)
+        !filter.OutOfPlay && TraceInPlay(candidate, trace)
         && candidate.ObjectId != Excluded(filter, trace.Cast.Context.Query)
         && Printed(filter, candidate, trace.Cast.World)
         && TracePlayers(filter, candidate, trace)

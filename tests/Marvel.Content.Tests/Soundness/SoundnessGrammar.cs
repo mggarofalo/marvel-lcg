@@ -81,8 +81,47 @@ internal static class SoundnessGrammar
         ("event", "{\"kind\":\"event\"}"),
     ];
 
-    /// <summary>Every leaf, then the drawn programs of depth 2, then the selector family.</summary>
-    internal static IReadOnlyList<SoundnessProgram> Programs() => [.. MovingAndTokenPrograms(), .. Selectors()];
+    // Each area outside play, hidden and open, alone and together, and two the loader must refuse.
+    private static readonly (string Name, string Json)[] OutOfPlayFilters =
+    [
+        ("deckAlly", "{\"in\":\"yourDeck\",\"kind\":\"ally\"}"),
+        ("deckOrDiscardUpgrade", "{\"in\":[\"yourDeck\",\"yourDiscardPile\"],\"kind\":\"upgrade\"}"),
+        ("discardPile", "{\"in\":\"yourDiscardPile\"}"),
+        ("handAlly", "{\"in\":\"yourHand\",\"kind\":\"ally\"}"),
+        ("encounterMinion", "{\"in\":\"encounterDeck\",\"kind\":\"minion\"}"),
+        ("encounterDiscard", "{\"in\":\"encounterDiscardPile\"}"),
+        ("setAside", "{\"in\":\"scenarioSetAside\"}"),
+        ("controlledInHand", "{\"in\":\"yourHand\",\"controller\":\"you\"}"),
+        ("heroInDeck", "{\"in\":\"yourDeck\",\"kind\":\"hero\"}"),
+    ];
+
+    /// <summary>Every leaf, then the drawn programs of depth 2, then the selector family, then the out-of-play family.</summary>
+    internal static IReadOnlyList<SoundnessProgram> Programs() => [.. MovingAndTokenPrograms(), .. Selectors(), .. OutOfPlay()];
+
+    /// <summary>Every selection outside play in every position that takes cards, and in two that must refuse it.</summary>
+    /// <remarks>
+    /// Only an action that takes cards reads an area outside play, so <c>moveCard</c> of each card
+    /// selected goes to every destination, <c>moveCard</c> of one card and <c>reveal</c> take one, and
+    /// <c>discard</c>, <c>exhaust</c> and <c>chooseCard</c> are refused when the book loads.
+    /// </remarks>
+    internal static IReadOnlyList<SoundnessProgram> OutOfPlay()
+    {
+        var programs = new List<SoundnessProgram>();
+        foreach (var (filterName, filter) in OutOfPlayFilters)
+        {
+            string name = "{" + filterName + "}";
+            string cards = "{\"select\":" + filter + "}";
+            foreach (var (destination, to) in Destinations)
+                programs.Add(Leaf($"moveCard({name},{destination})", "{\"moveCard\":{\"cards\":" + cards + "," + to + "}}"));
+            programs.Add(Leaf($"moveCardOne({name},removed)", "{\"moveCard\":{\"card\":" + cards + ",\"to\":\"removedFromGame\"}}"));
+            programs.Add(Leaf($"reveal({name})", "{\"reveal\":" + cards + "}"));
+            programs.Add(Leaf($"discard({name})", "{\"discard\":" + cards + "}"));
+            programs.Add(Leaf($"exhaust({name})", "{\"exhaust\":" + cards + "}"));
+            programs.Add(Leaf($"chooseCard({name},exhaust)",
+                "{\"chooseCard\":{\"from\":" + cards + ",\"effect\":{\"exhaust\":\"chosen\"}}}"));
+        }
+        return programs;
+    }
 
     /// <summary>Every general selector in every card position, then two nested choices over each.</summary>
     internal static IReadOnlyList<SoundnessProgram> Selectors()

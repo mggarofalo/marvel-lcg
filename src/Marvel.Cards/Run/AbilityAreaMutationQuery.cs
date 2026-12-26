@@ -84,13 +84,13 @@ internal sealed class AbilityAreaMutationQuery(
         || queried.Contains(DeckType.RevealingArea);
 
     internal bool MoveCardChange(AbilityEffect.MoveCard move) =>
-        AbilityTakenCardsAdmission.Hidden(move.Cards)
+        AbilityTakenCardsAdmission.ReadOnTake(move.Cards)
             ? Includes([.. AbilityTakenCardsAdmission.Areas(move.Cards), .. AbilityCardMovementAdmission.Destinations(move)])
             : SelectedCardMoves(move.Cards, AbilityCardMovementAdmission.Destinations(move));
 
     // A hidden selection is not evaluated: its areas are the ones it takes from.
     internal bool CardsMove(AbilityCardSelection cards, params DeckType[] destinations) =>
-        AbilityTakenCardsAdmission.Hidden(cards)
+        AbilityTakenCardsAdmission.ReadOnTake(cards)
             ? Includes([.. AbilityTakenCardsAdmission.Areas(cards), .. destinations])
             : SelectedCardMoves(cards, destinations);
 
