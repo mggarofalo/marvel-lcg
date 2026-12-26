@@ -20,14 +20,25 @@ internal static class AbilityFramePhrases
     internal static string Conditional(AbilityEffect.Conditional conditional)
     {
         string test = AbilityConditionPhrase.Of(conditional.Test);
+        if (conditional is { Then: { } chosen, Else: { } fallback } && Clause(fallback) is { Length: > 0 } always
+            && Clause(chosen).EndsWith("; " + always, StringComparison.Ordinal))
+            return $"{Guarded(conditional, test, Clause(chosen)[..^(always.Length + 2)])}; either way, {always}";
         return (conditional.Then, conditional.Else) switch
         {
             ({ } then, { } otherwise) => $"if {test}, {Clause(then)}; otherwise, {Clause(otherwise)}",
-            ({ } then, null) => $"if {test}, {Clause(then)}",
+            ({ } then, null) => Guarded(conditional, test, Clause(then)),
             (null, { } otherwise) => $"unless {test}, {Clause(otherwise)}",
             (null, null) => string.Empty,
         };
     }
+
+    // A test that a choice has a candidate reads as the choice's own proviso.
+    private static string Guarded(AbilityEffect.Conditional conditional, string test, string then) =>
+        conditional is { Test: AbilityCondition.Exists exists, Then: AbilityEffect.ChooseCard choice }
+            && AbilitySelectionPhrase.Candidate(exists.Cards) == AbilitySelectionPhrase.Candidate(choice.From)
+            && then.IndexOf(':', StringComparison.Ordinal) is var colon and > 0
+            ? $"{then[..colon]}, if there is one{then[colon..]}"
+            : $"if {test}, {then}";
 
     internal static string Dependent(AbilityEffect.Dependent dependent) => (Clause(dependent.Effect), Clause(dependent.Continuation)) switch
     {
@@ -40,8 +51,9 @@ internal static class AbilityFramePhrases
         ? $"the defeating player: {Clause(each.Effect)}"
         : $"each player{(each.InPlayerOrder ? ", in player order" : "")}: {Clause(each.Effect)}";
 
-    internal static string ForEach(AbilityEffect.ForEach repeated) =>
-        $"{Clause(repeated.Effect)}, repeated {AbilityValuePhrase.Amount(repeated.Count)} times";
+    internal static string ForEach(AbilityEffect.ForEach repeated) => AbilityAmountDescription.Each(repeated.Count) is { } unit
+        ? $"{Clause(repeated.Effect)} for each {unit}"
+        : $"{Clause(repeated.Effect)}, repeated {AbilityValuePhrase.Amount(repeated.Count)} times";
 
     internal static string EachTime(AbilityEffect.EachTime each) =>
         $"{Clause(each.Effect)}; for each result where {AbilityConditionPhrase.Of(each.When)}, {Clause(each.Then)}";
@@ -52,12 +64,43 @@ internal static class AbilityFramePhrases
             : choose.Options.Select(option => Clause(option) is { Length: > 0 } clause ? clause : "do nothing"));
 
     internal static string ChooseCard(AbilityEffect.ChooseCard choice) =>
-        $"{(choice.FirstPlayerChooses ? "the first player chooses" : "choose")} {AbilitySelectionPhrase.Candidate(choice.From)}: {Clause(choice.Effect)}";
+        $"{(choice.FirstPlayerChooses ? "the first player chooses" : "choose")} {AbilitySelectionPhrase.Candidate(choice.From)}: "
+        + Named(Clause(choice.Effect), AbilitySelectionPhrase.Noun(choice.From));
+
+    // The chosen card is named by what the choice was among: "the chosen enemy".
+    private static string Named(string clause, string? noun) => noun is null ? clause
+        : clause.Replace(AbilitySelectionPhrase.Binding(AbilityCardBinding.Chosen), "the chosen " + noun, StringComparison.Ordinal);
 
     internal static string AfterActivation(AbilityEffect.AfterActivation after) =>
         $"after this activation, {Clause(after.Effect)}";
 
-    internal static string Power(AbilityEffect.Power power) => $"{Kind(power.Kind)}: {Clause(power.Effect)}";
+    // A power that deals its own damage or removes its own threat reads as the
+    // power done to its target for that amount: "attack the chosen enemy for 8
+    // damage". Any other power names its kind before what it does.
+    internal static string Power(AbilityEffect.Power power) => power.Effect switch
+    {
+        AbilityEffect.AttackDamage damage when power.TargetCount is { } count =>
+            Counted(power, count, AbilityValuePhrase.Quantity(damage.Amount, "damage")) + (damage.Overkill ? ", with overkill" : ""),
+        AbilityEffect.AttackDamage damage =>
+            $"{Kind(power.Kind)} {AbilitySelectionPhrase.Of(damage.Cards)} for {AbilityValuePhrase.Quantity(damage.Amount, "damage")}"
+            + Suffixes(damage),
+        AbilityEffect.RemoveThreat threat =>
+            $"{Kind(power.Kind)} {AbilitySelectionPhrase.Of(threat.Schemes)} for {AbilityValuePhrase.Quantity(threat.Amount, "threat")}"
+            + (threat.Maximum is { } maximum ? $" (maximum {maximum})" : "") + (threat.IgnoresCrisis ? ", ignoring crisis" : ""),
+        _ => $"{Kind(power.Kind)}: {Clause(power.Effect)}",
+    };
+
+    // A counted set of targets is named before the damage each takes; a divided
+    // total is the number of shares of that damage the targets divide.
+    private static string Counted(AbilityEffect.Power power, AbilityNumber count, string damage) => power switch
+    {
+        { Distributed: true } => $"{Kind(power.Kind)}, dividing {AbilityValuePhrase.Amount(count)} instances of {damage} among enemies",
+        _ when AbilityAmountDescription.Each(count) is { } unit => $"{Kind(power.Kind)} one enemy for each {unit} for {damage} each",
+        _ => $"{Kind(power.Kind)} up to {AbilityValuePhrase.Amount(count)} enemies for {damage} each",
+    };
+
+    private static string Suffixes(AbilityEffect.AttackDamage damage) =>
+        (damage.Distributed ? ", divided as you choose" : "") + (damage.Overkill ? ", with overkill" : "");
 
     internal static string ThwartGroup(AbilityEffect.ThwartGroup group) => group.Selection switch
     {
@@ -79,7 +122,7 @@ internal static class AbilityFramePhrases
 
     private static string Resources(AbilityEffect.PayOrEffect pay)
     {
-        var parts = pay.Resources.Select(symbol => AbilityBasicUseDescription.Resource(symbol) + " resource").ToList();
+        var parts = pay.Resources.Select(symbol => AbilityValuePhrase.Resource(symbol) + " resource").ToList();
         if (pay.Generic > 0) parts.Add(AbilityValuePhrase.Count(pay.Generic, "resource"));
         return parts.Count == 0 ? "nothing" : string.Join(" and ", parts);
     }

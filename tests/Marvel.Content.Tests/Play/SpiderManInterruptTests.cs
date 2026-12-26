@@ -73,7 +73,7 @@ public sealed class SpiderManInterruptTests : SpiderManCardTestBase
             pending => pending.Card == sense.ObjectId);
 
         Assert.Equal(
-            "Cancel the revealed treachery's When Revealed effects",
+            "Cancel the revealed card's When Revealed effects.",
             runner.Describe(world, ability).Description);
 
         runner.ResolveWindow(world, occurrence, ability, new Decision(ability.Card, [], [payment.ObjectId]));

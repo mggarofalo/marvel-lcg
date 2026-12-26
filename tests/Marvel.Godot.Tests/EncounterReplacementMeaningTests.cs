@@ -67,8 +67,7 @@ public sealed class EncounterReplacementMeaningTests
     private static void AssertMeaning(string summary)
     {
         Assert.Contains("Exhaust Black Widow", summary);
-        Assert.Contains("Cancel the revealed encounter card's effects and discard it", summary);
-        Assert.Contains("then reveal the next encounter card", summary);
-        Assert.Contains("replacement card's effects remain unresolved", summary);
+        Assert.Contains("Cancel the revealed card's When Revealed effects; discard the triggering card", summary);
+        Assert.Contains("reveal the top card of the encounter deck", summary);
     }
 }

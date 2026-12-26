@@ -45,7 +45,7 @@ internal static class AbilityOptionDescription
                 { Schemes: AbilityCardSelection.Query { Kind: AbilityCardQuery.MainScheme }
                     or AbilityCardSelection.Bound { Binding: AbilityCardBinding.This } } threat
                 when AbilityPublicAmounts.IsFixed(threat.Amount) => ThreatOption(context, threat),
-            _ => (AbilityEffectDescription.Summary(option), null),
+            _ => (AbilityEffectPhrase.Label(option), null),
         };
     }
 

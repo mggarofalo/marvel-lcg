@@ -201,7 +201,7 @@ public sealed class ShrinkReviewProbeTests
         Assert.Equal(upgrade.ObjectId, Assert.Single(interrupt.Affordances).AnchorId);
         Sequence.Answer(world, world.Facts, runner, interrupt, Decision.Take(interrupt.Affordances[0].Id), []);
         var prompt = Assert.IsType<Prompt>(Sequence.Work(world, world.Facts, runner, []));
-        Assert.Contains("Printed threat removal: 4 (maximum 5)", prompt.Description);
+        Assert.Contains("remove 4 threat from the chosen card (maximum 5)", prompt.Description);
         Assert.Contains($"{before}/{threshold} → {before - 5}/{threshold} threat", Assert.Single(prompt.Affordances).Description);
         Sequence.Answer(world, world.Facts, runner, prompt, Decision.Take(prompt.Affordances[0].Id), []);
         Sequence.Finish(world, world.Facts, runner, []);

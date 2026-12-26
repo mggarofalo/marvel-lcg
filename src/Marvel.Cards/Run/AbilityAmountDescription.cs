@@ -45,7 +45,7 @@ internal static class AbilityAmountDescription
     private static string Noun(AbilityNumber.Measure measure) => measure.Field switch
     {
         AbilityReceiptField.PrintedResources when measure.Matching is { } resource =>
-            $"printed {AbilityBasicUseDescription.Resource(resource[0])} resources",
+            $"printed {AbilityValuePhrase.Resource(resource[0])} resources",
         AbilityReceiptField.PrintedResources => "printed resources",
         AbilityReceiptField.PrintedCost => "printed costs",
         AbilityReceiptField.BoostIcons => "boost icons",

@@ -16,14 +16,6 @@ internal static class AbilityMoveDescription
         return $"{verb} {card} {destination}";
     }
 
-    /// <summary>The instruction with the card named from the selection alone, or null when only the board could name it.</summary>
-    internal static string? Summary(AbilityEffect.MoveCard move) => move.Cards switch
-    {
-        AbilityCardSelection.Bound { Binding: AbilityCardBinding.This } => Instruction(move, "this card"),
-        AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen } => Instruction(move, "the chosen card"),
-        _ => null,
-    };
-
     /// <summary>What a chosen card is for, as in "choose a card to add to your hand".</summary>
     internal static string Purpose(AbilityEffect.MoveCard move)
     {

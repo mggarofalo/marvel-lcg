@@ -29,7 +29,7 @@ public sealed class TeamBuildingExerciseActualTests
         Assert.Equal("Play a matching card", actions[0].DisplayLabel);
         Assert.Equal("Play a matching card with Team-Building Exercise", actions[0].CommitLabel);
         Assert.Equal("Exhaust Team-Building Exercise", actions[0].CostDescription);
-        Assert.Equal("Play a card from your hand that shares a trait with your hero, reducing its cost by 1", actions[0].Description);
+        Assert.Equal("Play a card from your hand that shares a trait with your hero, reducing its cost by 1.", actions[0].Description);
         var ordinary = Assert.Single(game.Pending.Affordances, a => a.AnchorId == matching!.ObjectId);
         Assert.Equal("1", Assert.Single(ordinary.CostOptions).Cost);
         game.Resolve(Decision.Take(actions[0].Id));

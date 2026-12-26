@@ -77,7 +77,7 @@ public sealed class PrintedSetSearchReviewTests
         Assert.Equal("Search your deck and discard pile for a card from the Doctor Strange set and add it to your hand",
             offer.DisplayLabel);
         Assert.Equal(offer.DisplayLabel, offer.CommitLabel);
-        Assert.Contains("Choose a matching card if available, then shuffle your deck", offer.Description);
+        Assert.Contains("if there is one: add the chosen card to your hand; either way, shuffle your deck", offer.Description);
         Assert.Null(offer.Targets);
         Assert.Equal(before, world.Digest().Canonical());
         Assert.Equal(random.Index, world.Random.Generator.GetState().Index);

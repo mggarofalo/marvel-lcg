@@ -103,17 +103,23 @@ internal static class AbilityAffordanceDescription
             ? $"{caption ?? name} after {defeat.Title ?? EffectiveCards.Title(world.Cards[defeat.Card], world.Facts)} is defeated"
             : caption;
 
+    // The record's phrase describes every offer. Each wrapper before it
+    // answers only when the offer has a fact the record cannot know, and
+    // states that fact: the counters an entering card brings (entry), the
+    // source's current threat as a damage amount, the basic power a bonus
+    // adds to, which only its trigger names, the triggering attack's
+    // excess damage, the owned Invocation top, and the pending threat a
+    // replacement turns into damage (contextual).
     private static string? Description(AbilityResolutionExecution execution, World world, Card source,
         PendingAbility ability, CompiledCardAbility found, string? contextual, string? entry) =>
         entry ??
         AbilitySourceThreatDescription.Summary(execution.StructuralContext(
             new AbilityResolutionState(world, source, new Occurrence(0, [Steps.TurnAction],
                 Subject: source.ObjectId, Player: ability.Player), ability.Player, [])), found.Effect)
+        ?? AbilityBasicUseDescription.Summary(found.Effect, found.Trigger.Event)
         ?? AbilityAttackHealingDescription.Summary(found.Effect, ability.TriggeringAttack)
         ?? AbilityInvocationDescription.Summary(execution, world, ability.Player, found.Effect)
-        ?? (contextual is not null
-            ? contextual + ". Damage prevention and interrupts can change the result."
-            : AbilityEffectDescription.Summary(found.Effect, found.Trigger.Event) ?? AbilitySourceActionDescription.Caption(found.Effect))
+        ?? (contextual is null ? null : contextual + ". Damage prevention and interrupts can change the result.")
         ?? AbilityEffectPhrase.Sentence(found.Effect);
 
     private static bool CanCommitRecipient(TargetRequest? recipients, CardKind kind, AbilityType timing) =>

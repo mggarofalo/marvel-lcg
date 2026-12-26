@@ -79,7 +79,9 @@ public sealed class CoreHiddenChoiceMeaningTests
         runner.ExecuteSpecial(world, source, 0, finalStep: false);
         Prompt prompt = Sequence.Work(world, world.Facts, runner, [])!;
         Assert.Null(prompt.DisplayQuestion);
-        Assert.Null(prompt.Description);
+        // The amount is named by what it counts, never by the concealed count.
+        Assert.Contains("equal to the number of", prompt.Description);
+        Assert.DoesNotContain(upgrades.ToString(System.Globalization.CultureInfo.InvariantCulture), prompt.Description);
         Assert.All(prompt.Affordances, option =>
         {
             Assert.Null(option.CommitLabel);

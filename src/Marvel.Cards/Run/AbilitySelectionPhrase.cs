@@ -38,7 +38,7 @@ internal static class AbilitySelectionPhrase
         AbilityCardSelection.WithoutAnotherCopyAttached cards => $"{Of(cards.Cards)} without another copy attached",
         AbilityCardSelection.Discardable cards => $"{Of(cards.Cards)} that can be discarded",
         AbilityCardSelection.Ranked ranked =>
-            $"the one of {Of(ranked.Cards)} with the {(ranked.Maximum ? "highest" : "lowest")} {Rank(ranked.By)}",
+            $"{Definite(Candidate(ranked.Cards))} with the {(ranked.Maximum ? "highest" : "lowest")} {Rank(ranked.By)}",
         AbilityCardSelection.TopOf top => $"the top card of {Deck(top.Deck)}",
         AbilityCardSelection.AtRandom random =>
             $"{AbilityValuePhrase.Count(random.Count, "random card")} from {AbilityValuePhrase.Hands(random.Players)}",
@@ -55,15 +55,46 @@ internal static class AbilitySelectionPhrase
         AbilityCardSelection.InPlayerArea area => $"a card in {AbilityValuePhrase.Possessive(area.Player)} {Area(area.Area)}",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.VillainAndMinionsEngagedWithYou } =>
             "the villain or a minion engaged with you",
+        // An identity is chosen as its player.
+        AbilityCardSelection.Query { Kind: AbilityCardQuery.Identities } => "a player",
         // Every phrase of a set opens "all" or "each", by this class's own wording, so
-        // one card of it is named by swapping that opening; any other names one card.
+        // one card of it is named by swapping that opening for an article and the
+        // set's plural nouns for their singulars; any other names one card.
         _ => Of(selection) switch
         {
-            ['a', 'l', 'l', ' ', .. var rest] => "one of the " + rest,
-            ['e', 'a', 'c', 'h', ' ', .. var rest] => AbilityConditionPhrase.Article(rest),
+            ['a', 'l', 'l', ' ', .. var rest] => One(AbilityNounPhrase.Singular(rest)),
+            ['e', 'a', 'c', 'h', ' ', .. var rest] => One(rest),
             var one => one,
         },
     };
+
+    /// <summary>What one selected card is, as the chosen card is named: "enemy", "upgrade or support"; null when only "card" says it.</summary>
+    internal static string? Noun(AbilityCardSelection selection) => selection switch
+    {
+        AbilityCardSelection.Filtered filtered => AbilityCardFilterPhrases.Noun(filtered.Filter),
+        AbilityCardSelection.Query { Kind: AbilityCardQuery.Identities } => "player's identity",
+        AbilityCardSelection.Query query when AbilityQueryPhrase.Of(query.Kind) is ['a', 'l', 'l', ' ', .. var rest] =>
+            AbilityNounPhrase.Head(rest),
+        AbilityCardSelection.WithTrait trait => Noun(trait.Cards),
+        AbilityCardSelection.WithStatus status => Noun(status.Cards),
+        AbilityCardSelection.Discardable cards => Noun(cards.Cards),
+        AbilityCardSelection.InObjectIdOrder ordered => Noun(ordered.Cards),
+        AbilityCardSelection.InAreas { Kind: { } kind } => Kind(kind),
+        AbilityCardSelection.StatusCardsOn => "status card",
+        _ => null,
+    };
+
+    // One card named definitely: "a card in your hand" becomes "the card in your hand".
+    private static string Definite(string one) => one switch
+    {
+        ['a', ' ', .. var rest] => "the " + rest,
+        ['a', 'n', ' ', .. var rest] => "the " + rest,
+        _ => "the one of " + one,
+    };
+
+    // "other" takes "another"; any other noun its article.
+    private static string One(string noun) =>
+        noun.StartsWith("other ", StringComparison.Ordinal) ? "an" + noun : AbilityConditionPhrase.Article(noun);
 
     /// <summary>A card a binding names: "this card", "your identity".</summary>
     internal static string Binding(AbilityCardBinding binding) => binding switch

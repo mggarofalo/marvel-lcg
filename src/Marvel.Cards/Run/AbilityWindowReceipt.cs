@@ -44,6 +44,9 @@ internal static class AbilityWindowReceipt
             : $"Printed instructions: {printed}";
     }
 
+    // A forced receipt names an instruction only where its words are fixed
+    // here; otherwise it carries the printed text. Recorded games hold these
+    // words, so the receipt does not follow the offer's phrase.
     private static string? Description(AbilityEffect effect) => effect switch
     {
         AbilityEffect.Sequence sequence => Sequence(sequence),
@@ -53,7 +56,7 @@ internal static class AbilityWindowReceipt
         AbilityEffect.DelayedDiscard { Card: AbilityCardSelection.Bound
             { Binding: AbilityCardBinding.This }, Condition: "WhenAttackEnds" } =>
             "Discard this card at the end of this attack",
-        _ => AbilityEffectDescription.Summary(effect),
+        _ => null,
     };
 
     private static string? Sequence(AbilityEffect.Sequence sequence)
