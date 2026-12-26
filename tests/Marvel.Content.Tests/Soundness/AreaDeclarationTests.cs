@@ -59,6 +59,20 @@ public sealed class AreaDeclarationTests
         Assert.Contains(DeckType.RemovedArea, declared);
     }
 
+    [Theory]
+    [InlineData("{\"discardHandOfKind\":\"event\"}", DeckType.HandsArea, DeckType.DiscardPile)]
+    [InlineData("{\"discardHandWithResource\":\"Y\"}", DeckType.HandsArea, DeckType.DiscardPile)]
+    [InlineData("{\"chooseDiscardToShuffle\":{\"max\":3}}", DeckType.DiscardPile, DeckType.PlayerDeck)]
+    [InlineData("{\"chooseTopForHand\":{\"count\":3}}", DeckType.PlayerDeck, DeckType.DiscardPile)]
+    [InlineData("{\"payOrEffect\":{\"resources\":\"R\",\"otherwise\":{\"moveCard\":{\"cards\":\"this\","
+        + "\"to\":\"encounterDeck\",\"position\":\"shuffled\"}}}}", DeckType.AlliesArea, DeckType.EncounterDeck)]
+    public void AnEffectThatMovesCardsDeclaresWhereFromAndWhereTo(string effect, DeckType from, DeckType to)
+    {
+        var declared = Declared("dealt", effect);
+        Assert.Contains(from, declared);
+        Assert.Contains(to, declared);
+    }
+
     private static IReadOnlySet<DeckType> Declared(string scene, string effect)
     {
         var program = SoundnessBook.Program(effect);

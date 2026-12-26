@@ -79,6 +79,12 @@ internal sealed class AbilityAreaMutationQuery(
             ? Includes([.. AbilityTakenCardsAdmission.Areas(move.Cards), .. AbilityCardMovementAdmission.Destinations(move)])
             : SelectedCardMoves(move.Cards, AbilityCardMovementAdmission.Destinations(move));
 
+    // A hidden selection is not evaluated: its areas are the ones it takes from.
+    internal bool CardsMove(AbilityCardSelection cards, params DeckType[] destinations) =>
+        AbilityTakenCardsAdmission.Hidden(cards)
+            ? Includes([.. AbilityTakenCardsAdmission.Areas(cards), .. destinations])
+            : SelectedCardMoves(cards, destinations);
+
     internal bool SelectedCardMovesToDiscard(AbilityCardSelection selector) =>
         Every(selector, context).Any(card =>
             queried.Contains(card.Area.Type)

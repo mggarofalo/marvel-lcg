@@ -79,6 +79,39 @@ internal static class AbilityAreaWrites
     internal static bool HandDiscard(AbilityEffect node, AbilityAreaMutationQuery query) =>
         query.Includes(DeckType.HandsArea, DeckType.DiscardPile);
 
+    /// <summary>A player's matching hand cards go to their discard pile.</summary>
+    internal static bool HandMatchesDiscarded(AbilityEffect node, AbilityAreaMutationQuery query) => HandDiscard(node, query);
+
+    /// <summary>Cards discarded this way return from the discard pile to hand.</summary>
+    internal static bool DiscardRecovered(AbilityEffect node, AbilityAreaMutationQuery query) =>
+        query.Includes(DeckType.DiscardPile, DeckType.HandsArea);
+
+    /// <summary>A discarded minion enters play engaged with the resolver.</summary>
+    internal static bool Recruited(AbilityEffect node, AbilityAreaMutationQuery query) =>
+        query.Includes(DeckType.EncounterDiscardPile, DeckType.EngagedEnemiesArea);
+
+    /// <summary>One of the deck's top cards goes to hand and the rest to the discard pile or the deck bottom.</summary>
+    /// <remarks>Taking them can empty the deck, as a draw can.</remarks>
+    internal static bool TopChosenForHand(AbilityEffect node, AbilityAreaMutationQuery query) =>
+        query.Includes(DeckType.DiscardPile)
+        || query.DrawChange(query.Repeated(((AbilityEffect.ChooseTopForHand)node).Count));
+
+    /// <summary>Discarded cards are shuffled into the deck.</summary>
+    internal static bool DiscardShuffled(AbilityEffect node, AbilityAreaMutationQuery query) =>
+        query.Includes(DeckType.DiscardPile, DeckType.PlayerDeck);
+
+    /// <summary>The selected cards leave their areas for beneath a host.</summary>
+    internal static bool StoredBeneath(AbilityEffect node, AbilityAreaMutationQuery query) =>
+        query.CardsMove(((AbilityEffect.StoreBeneath)node).Cards, DeckType.BeneathCardsPile);
+
+    /// <summary>The selected attachments leave their areas to attach to a host.</summary>
+    internal static bool Attached(AbilityEffect node, AbilityAreaMutationQuery query) =>
+        query.CardsMove(((AbilityEffect.AttachCards)node).Cards, DeckType.UpgradesArea);
+
+    /// <summary>Paying discards resources from hand; not paying resolves the alternative.</summary>
+    internal static bool PaidOrResolved(AbilityEffect node, AbilityAreaMutationQuery query) =>
+        HandDiscard(node, query) || query.MayChange(((AbilityEffect.PayOrEffect)node).Otherwise);
+
     /// <summary>The searched areas and the revealing area.</summary>
     internal static bool Searched(AbilityEffect node, AbilityAreaMutationQuery query) => query.SearchChange(node);
 
