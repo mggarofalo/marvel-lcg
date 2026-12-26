@@ -159,9 +159,9 @@ internal static class AbilityAreaMovementProjection
                 {
                     state.Departed.Remove(card.ObjectId);
                     state.Entered.Add(card.ObjectId);
-                    if (!instruction.PrintedDestination && !instruction.AllyUnderYourControl)
+                    if (instruction.Engages)
                     {
-                        state.EngagedWith[card.ObjectId] = instruction.FirstPlayer
+                        state.EngagedWith[card.ObjectId] = instruction.Where == AbilityPlayDestination.EngagedWithFirstPlayer
                             ? projection.context.World.FirstPlayer : Resolver(projection.context);
                     }
                     if (StateFields.Modified(

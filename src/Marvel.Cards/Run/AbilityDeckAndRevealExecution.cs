@@ -164,8 +164,9 @@ internal static class AbilityDeckAndRevealExecution
     {
         var card = Find(placement.Card, context) ?? throw new RulesNotImplementedException(
             $"'{context.Source.FaceId}' would put a card into play that is not there");
-        int player = placement.FirstPlayer ? context.World.FirstPlayer : context.Player;
-        if (placement.PrintedDestination)
+        int player = placement.Where == AbilityPlayDestination.EngagedWithFirstPlayer
+            ? context.World.FirstPlayer : context.Player;
+        if (placement.Where == AbilityPlayDestination.PrintedDestination)
         {
             return AbilityDeckAndRevealResult.Handled with
             {

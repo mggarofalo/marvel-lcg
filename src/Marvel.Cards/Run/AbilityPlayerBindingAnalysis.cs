@@ -140,7 +140,8 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityEffect.MoveCard move => Contains(move.Cards) || move.Host is { } host && Contains(host)
             || move.To is AbilityMoveDestination.YourHand or AbilityMoveDestination.YourDeck,
         AbilityEffect.PutIntoPlay entering =>
-            entering is { PrintedDestination: false, FirstPlayer: false } || Contains(entering.Card),
+            entering.Where is AbilityPlayDestination.EngagedWithYou or AbilityPlayDestination.YourPlayArea
+                || Contains(entering.Card),
         AbilityCounterEffect counters => ContainsCounters(counters),
         _ => throw new InvalidOperationException("Unknown placement player-binding effect"),
     };
