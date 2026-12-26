@@ -81,15 +81,16 @@ public sealed class SpacePiratesTests : CoreCardTestBase
         foreach (string face in new[] { "01003", "01004", "01006", "01011", "01088", "01089" })
             GrootBoards.Hand(world, face);
         var hand = world.Seats[0].Hand.Cards.ToList();
+        var commander = GrootBoards.Engaged(world, PirateCommander);
         var before = world.Random.Generator.GetState();
         var expected = world.Random.Choice(hand);
         world.Random.Generator.SetState(before);
 
-        var removed = PlayerCardRemoval.RandomFromHand(world, 0, 1, "test", []);
+        KangTemporalFixture.Attack(world, commander, 0);
+        Drive(world);
 
-        Assert.Equal(expected, Assert.Single(removed));
+        Assert.Equal([expected], hand.Where(card => card.Area.Type == DeckType.RemovedArea));
         Assert.NotEqual(hand[^1], expected);
-        Assert.Equal(DeckType.RemovedArea, expected.Area.Type);
     }
 
     [Fact]

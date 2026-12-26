@@ -1788,9 +1788,8 @@ A move into a deck names its `position`: `top`, `bottom` or `shuffled`
 other cards' order and consume no randomness; `shuffled` moves every selected
 card and then shuffles each destination deck once (`rr:shuffle`), and an
 eliminated owner's cards are removed from the game instead
-(`rr:ownership-and-control.7.2`). Today only `yourDeck` takes `top` or `bottom`;
-another deck at those positions raises `RulesNotImplementedException` when it
-is reached.
+(`rr:ownership-and-control.7.2`). Only `yourDeck` takes `top` or `bottom`; the
+book refuses another deck at those positions when it loads, which is our choice.
 
 A selection with no card moves nothing (`rr:move.2`). A card in an owner's area
 needs an owning player, and a side scheme that may not leave play stays. A card
@@ -1820,15 +1819,29 @@ auxiliary deck:
 { "reveal": { "topOf": { "villainDeckOf": "chosen" } } }
 ```
 
-`moveCard` takes the top of your deck, and only out of the game:
-`{"moveCard": {"card": {"topOf": "yourDeck"}, "to": "removedFromGame"}}`.
+`moveCard` takes the top of your deck or of the encounter deck, and moves it to
+any destination. The take reads the card and the move places it with that
+destination's own steps; after it, the deck the card left applies its empty-deck
+rule (`rr:player-deck.1`, `rr:encounter-deck.1`). Before resolution a check knows
+only whether the deck holds a card. The book refuses, when it loads, a move that
+the card's place forbids: an encounter card goes only out of the game or into the
+encounter deck, since the scenario owns it (`rr:ownership-and-control`) and a
+player's deck holds that player's cards (`rr:player-deck`); and the top of your
+deck does not move to the top of your deck (`rr:move.1`):
+
+```json
+{ "moveCard": { "card": { "topOf": "yourDeck" }, "to": "yourHand" } }
+{ "moveCard": { "card": { "topOf": "encounterDeck" }, "to": "removedFromGame" } }
+```
 
 `{"atRandom": {"player": <player or each>, "count": <number>}}` is that many
 cards drawn at random from each named player's hand, in player order. No rule
 defines a random draw, so its order is ours, and `docs/rng-contract.md` holds it:
 one draw from the seeded stream per card, each from the hand that remains, when
 the action resolves and never when an ability is checked. `discard` takes them,
-as does `moveCard` with `cards` out of the game:
+as does `moveCard` with `cards` to any destination but a hand: a hand has no
+order, so a card has no other place in its own (`rr:move.1`), and moving one from
+another player's hand into yours is refused as our choice:
 
 ```json
 { "discard": { "atRandom": { "player": "you", "count": 1 } } }
@@ -2629,7 +2642,8 @@ effect's threat opens, since a cost cannot be prevented (ruling
 `moveCard` with `cards: {"atRandom": ...}` and `to: "removedFromGame"` removes
 random cards from each named player's hand from the game; with
 `card: {"topOf": "yourDeck"}` it removes the top card of your deck, and a deck it
-empties resets at once (rr:player-deck.1). The removed cards may be looked at
+empties resets at once (rr:player-deck.1). Both are the general take of
+"Deck tops and random cards" with the removed-from-the-game destination. The removed cards may be looked at
 (ruling `57fc672ad0921420`).
 
 `grant` with `keyword: "attacks_deal_indirect_damage"` on an enemy makes each of

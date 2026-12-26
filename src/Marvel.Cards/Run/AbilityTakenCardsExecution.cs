@@ -1,21 +1,22 @@
-using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Play;
 using Marvel.Rules.State;
 
 namespace Marvel.Cards.Run;
 
-/// <summary>Takes a deck's top card for a reveal, and removes top or random cards from the game.</summary>
+/// <summary>Takes a deck's top card or random hand cards: the one place such a card is read or the seeded stream drawn.</summary>
 internal static class AbilityTakenCardsExecution
 {
     /// <summary>Takes the top card of <paramref name="deck"/> by that deck's own rule.</summary>
     /// <remarks>
     /// <c>rr:encounter-deck.1</c>: "If the encounter deck is empty, the encounter discard
-    /// pile is immediately shuffled to create a new encounter deck." Each deck's take
-    /// applies its own empty-deck rule before the reveal sees the card.
+    /// pile is immediately shuffled to create a new encounter deck." An encounter deck's
+    /// take applies that rule before the card is seen. A player deck resets once the
+    /// card has left it (<see cref="Settle"/>), so its take leaves the card in place.
     /// </remarks>
     internal static Card? TakeTop(AbilityDeck deck, AbilityDeckAndRevealContext context) => deck switch
     {
+        AbilityDeck.Yours => context.World.Seats[context.Player].Deck.Cards is [.., var top] ? top : null,
         AbilityDeck.Encounter => EncounterDeck.TakeTop(context.World, context.Trigger, context.Events),
         AbilityDeck.Auxiliary auxiliary => AuxiliaryDeck.TakeTop(
             context.World, auxiliary.Kind, context.Trigger, context.Events),
@@ -24,44 +25,56 @@ internal static class AbilityTakenCardsExecution
         _ => throw new InvalidOperationException("Unknown compiled revealed deck"),
     };
 
-    /// <summary>Removes the top card of your deck, or random cards from players' hands, from the game.</summary>
-    /// <remarks>
-    /// <c>rr:player-deck.1</c>: "If a player deck empties, the player shuffles their
-    /// discard pile to make a new deck." <see cref="PlayerCardRemoval"/> resets the deck
-    /// after the removal and draws random cards from the seeded stream one at a time.
-    /// </remarks>
-    internal static AbilityDeckAndRevealResult Remove(AbilityEffect.MoveCard move, AbilityDeckAndRevealContext context)
+    /// <summary>The cards a <c>moveCard</c> moves, each taken when the move is ready for it.</summary>
+    internal static IEnumerable<Card> Take(AbilityEffect.MoveCard move, AbilityDeckAndRevealContext context) => move.Cards switch
     {
-        if (move.Cards is AbilityCardSelection.AtRandom random)
-        {
-            var evaluation = Evaluation(context);
-            long count = Publish(evaluation.Result(evaluation.Amount(random.Count)), context.World);
-            foreach (int player in Players(random.Players, context))
-                PlayerCardRemoval.RandomFromHand(context.World, player, count, context.Trigger, context.Events);
-        }
-        else
-        {
-            PlayerCardRemoval.TopOfDeck(context.World, context.Player, 1, context.Trigger, context.Events);
-        }
-        return AbilityDeckAndRevealResult.Handled;
+        AbilityCardSelection.TopOf top => TakeTop(top.Deck, context) is { } card ? [card] : [],
+        AbilityCardSelection.AtRandom random => Random(random, context),
+        _ when move.Each => Read(context, selectors => selectors.Every(move.Cards)),
+        _ => Find(move.Cards, context) is { } card ? [card] : [],
+    };
+
+    /// <summary>Applies the empty-deck rule of the player deck a moved card left.</summary>
+    /// <remarks><c>rr:player-deck.1</c>: "If a player deck empties, the player shuffles their discard pile to make a new deck."</remarks>
+    internal static void Settle(AbilityCardSelection cards, AbilityDeckAndRevealContext context)
+    {
+        if (cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Yours })
+            PlayerDeck.Reset(context.World, context.Player, context.Events);
     }
 
-    private static Card? Find(AbilityCardSelection selection, AbilityDeckAndRevealContext context)
+    // Each draw is Choice over the hand's cards not yet taken, in their current order,
+    // player by player; a card is drawn only when the move is ready for it.
+    private static IEnumerable<Card> Random(AbilityCardSelection.AtRandom random, AbilityDeckAndRevealContext context)
     {
-        var evaluation = new AbilitySelectorEvaluation(context.Expressions.Bindings);
-        return Publish(evaluation.Result(evaluation.Find(selection)), context.World);
-    }
-
-    private static AbilityExpressionEvaluation Evaluation(AbilityDeckAndRevealContext context) =>
-        new(context.Expressions, new AbilitySelectorEvaluation(context.Expressions.Bindings));
-
-    private static IEnumerable<int> Players(AbilityPlayerSelection players, AbilityDeckAndRevealContext context) =>
-        players switch
+        var evaluation = new AbilityExpressionEvaluation(context.Expressions, new(context.Expressions.Bindings));
+        long count = Publish(evaluation.Result(evaluation.Amount(random.Count)), context.World);
+        IEnumerable<int> players = random.Players switch
         {
             AbilityPlayerSelection.AllPlayers => EachPlayerEffects.Players(context.World, context.Source),
-            AbilityPlayerSelection.OnePlayer one => [Evaluation(context).Seat(one.Player)],
+            AbilityPlayerSelection.OnePlayer one => [evaluation.Seat(one.Player)],
             _ => throw new InvalidOperationException("Unknown compiled player selection"),
         };
+        foreach (int player in players)
+        {
+            var hand = context.World.Seats[player].Hand.Cards.ToList();
+            for (long taken = 0; taken < count && hand.Count > 0; taken++)
+            {
+                var card = context.World.Random.Choice(hand);
+                hand.Remove(card);
+                yield return card;
+            }
+        }
+    }
+
+    private static Card? Find(AbilityCardSelection selection, AbilityDeckAndRevealContext context) =>
+        Read(context, selectors => selectors.Find(selection));
+
+    // Publishes what the selection showed while it was read.
+    private static T Read<T>(AbilityDeckAndRevealContext context, Func<AbilitySelectorEvaluation, T> read)
+    {
+        var selectors = new AbilitySelectorEvaluation(context.Expressions.Bindings);
+        return Publish(selectors.Result(read(selectors)), context.World);
+    }
 
     private static T Publish<T>(AbilityQueryResult<T> result, World world)
     {
