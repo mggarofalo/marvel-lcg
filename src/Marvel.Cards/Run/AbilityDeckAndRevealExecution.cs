@@ -14,9 +14,7 @@ internal static class AbilityDeckAndRevealExecution
     {
         return effect switch
         {
-            AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Reveal } reveal =>
-                RevealCard(AbilityTakenCards.RevealedTop(reveal) is { } deck
-                    ? AbilityTakenCardsExecution.TakeTop(deck, context) : Find(reveal.Selection, context), context),
+            AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Reveal } reveal => Reveal(reveal, context),
             AbilityEffect.DealEncounterCard deal => DealEncounterCard(deal, context),
             AbilityEffect.DealEncounterCards deal => DealEncounterCards(deal, context),
             AbilityEffect.EngageTopAsMinion drones => EngageTopAsMinion(drones, context),
@@ -36,6 +34,12 @@ internal static class AbilityDeckAndRevealExecution
             _ => AbilityDeckAndRevealResult.NotHandled,
         };
     }
+
+    // A reveal takes one encounter card, then follows rr:reveal's resolution procedure.
+    // Every deck it may take from resets as its card leaves.
+    private static AbilityDeckAndRevealResult Reveal(AbilityEffect.CardAction reveal, AbilityDeckAndRevealContext context) =>
+        RevealCard(AbilityTakenCardsExecution.Take(
+            reveal.Selection, each: false, context.Expressions, context.Trigger, context.Events).FirstOrDefault(), context);
 
     internal static AbilityDeckAndRevealResult RevealCard(
         Card? card, AbilityDeckAndRevealContext context, string? status = null)

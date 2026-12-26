@@ -1558,7 +1558,8 @@ hero-specific class (rr:identity-specific-card). Offers, selection requests,
 validation and event availability all use the filtered hand. Its spelling is an
 engine choice.
 
-A `discard` of `atRandom` cards has a valid target only while a selected player holds a card.
+A `discard` of `atRandom` cards has a valid target only while a selected player holds a card,
+and one of `{"topOf": "yourDeck"}` only while your deck holds one.
 An encounter option whose only effect is that discard is therefore not offered to
 a player with an empty hand: the player must choose an option they can fully
 resolve (ruling 304a4798e0b453b4, `rr:choose-option.1`).
@@ -1809,46 +1810,51 @@ lowered, and every check of an ability answers from public facts instead.
 `encounterDeck`, `yourDeck`, `{"auxiliaryDeck": "experimentalWeapons" | "sideSchemes"}`
 or `{"villainDeckOf": <single-card selection>}`, the encounter deck of one villain
 in a scenario that gives each villain its own (`pack:mc03:additional-setup`).
-Selecting it is not a search: it shows nobody the card. Taking it applies that
-deck's own empty-deck rule; an empty encounter deck is reset first
-(`rr:encounter-deck.1`). `reveal` takes the top of an encounter, villain or
-auxiliary deck:
-
-```json
-{ "reveal": { "topOf": "encounterDeck" } }
-{ "reveal": { "topOf": { "villainDeckOf": "chosen" } } }
-```
-
-`moveCard` takes the top of your deck or of the encounter deck, and moves it to
-any destination. The take reads the card and the move places it with that
-destination's own steps; after it, the deck the card left applies its empty-deck
-rule (`rr:player-deck.1`, `rr:encounter-deck.1`). Before resolution a check knows
-only whether the deck holds a card. The book refuses, when it loads, a move that
-the card's place forbids: an encounter card goes only out of the game or into the
-encounter deck, since the scenario owns it (`rr:ownership-and-control`) and a
-player's deck holds that player's cards (`rr:player-deck`); and the top of your
-deck does not move to the top of your deck (`rr:move.1`):
-
-```json
-{ "moveCard": { "card": { "topOf": "yourDeck" }, "to": "yourHand" } }
-{ "moveCard": { "card": { "topOf": "encounterDeck" }, "to": "removedFromGame" } }
-```
+Selecting it is not a search: it shows nobody the card.
 
 `{"atRandom": {"player": <player or each>, "count": <number>}}` is that many
 cards drawn at random from each named player's hand, in player order. No rule
 defines a random draw, so its order is ours, and `docs/rng-contract.md` holds it:
 one draw from the seeded stream per card, each from the hand that remains, when
-the action resolves and never when an ability is checked. `discard` takes them,
-as does `moveCard` with `cards` to any destination but a hand: a hand has no
-order, so a card has no other place in its own (`rr:move.1`), and moving one from
-another player's hand into yours is refused as our choice:
+the action resolves and never when an ability is checked.
+
+`moveCard`, `discard` and `reveal` take these cards through one take, and then
+each applies its own rules to the card: a move's destination steps, a discard's
+(`rr:discard`), or the reveal procedure (`rr:reveal`). Taking a deck's card
+applies that deck's empty-deck rule: an encounter, villain or side-scheme deck is
+reset as its card leaves (`rr:encounter-deck.1`, `pack:mc10:side-scheme-deck`), and
+your deck once the action has placed its card (`rr:player-deck.1`). Before
+resolution a check knows only how many cards the source can yield and which
+areas the take reads.
+
+The book refuses, when it loads, a source an action's rules forbid:
+
+| | `moveCard` | `discard` | `reveal` |
+|---|---|---|---|
+| `yourDeck` | any destination but the top of your deck (`rr:move.1`) | yes | no: a reveal is of an encounter card (`rr:reveal.step.4`) |
+| `encounterDeck`, `auxiliaryDeck` | out of the game or into the encounter deck (`rr:ownership-and-control`, `rr:player-deck`) | no | yes |
+| `villainDeckOf` | out of the game only; the deck it would shuffle into is ours to refuse | no | yes |
+| `atRandom` | any destination but a hand | yes | no, our reading: a hand holds no encounter card |
+
+A discard does not take an encounter or villain deck's top, because such a deck
+resets after a discarded card is in its pile (`rr:encounter-deck.2`); `discardTop`
+discards from the encounter deck. A discard from an auxiliary deck is refused as
+our choice: `pack:mc10:experimental-weapons-deck` places a weapon in the
+encounter discard pile only once it has entered play. A random hand card has no
+other place in its own hand (`rr:move.1`), and moving one from another player's
+hand into yours is refused as our choice.
 
 ```json
+{ "reveal": { "topOf": "encounterDeck" } }
+{ "reveal": { "topOf": { "villainDeckOf": "chosen" } } }
+{ "moveCard": { "card": { "topOf": "yourDeck" }, "to": "yourHand" } }
+{ "moveCard": { "card": { "topOf": { "auxiliaryDeck": "experimentalWeapons" } }, "to": "removedFromGame" } }
+{ "discard": { "topOf": "yourDeck" } }
 { "discard": { "atRandom": { "player": "you", "count": 1 } } }
 { "moveCard": { "cards": { "atRandom": { "player": "you", "count": 1 } }, "to": "removedFromGame" } }
 ```
 
-A random discard records the discarded cards, `discarded` and `resourceTypes`
+A discard of taken cards records the discarded cards, `discarded` and `resourceTypes`
 for later sentences, as other discards do.
 
 ### Distinct resource arrow costs

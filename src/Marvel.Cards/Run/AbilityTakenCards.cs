@@ -2,40 +2,30 @@ using Marvel.Cards.Dsl;
 
 namespace Marvel.Cards.Run;
 
-/// <summary>Recognises the reveal and discard that take a deck's top card or random cards from a hand.</summary>
+/// <summary>Finds the deck top or random hand cards a <c>reveal</c> or a <c>discard</c> takes.</summary>
 /// <remarks>
 /// A <see cref="AbilityCardSelection.TopOf"/> or <see cref="AbilityCardSelection.AtRandom"/>
 /// selection is read only by the action that takes its cards: reading a hidden top card
 /// would answer from what nobody may see, and drawing early would consume the seeded
-/// stream. Every check and projection asks here instead of evaluating the selection;
-/// a <c>moveCard</c> asks <see cref="AbilityTakenCardsAdmission"/>.
+/// stream. Every check and projection asks <see cref="AbilityTakenCardsAdmission"/>
+/// about the taken selection instead of evaluating it; a <c>moveCard</c> asks it of
+/// its own cards.
 /// </remarks>
 internal static class AbilityTakenCards
 {
-    /// <summary>The deck whose top card a <c>reveal</c> takes.</summary>
-    internal static AbilityDeck? RevealedTop(AbilityEffect effect) =>
+    /// <summary>The hidden cards a <c>reveal</c> or <c>discard</c> takes, or null.</summary>
+    internal static AbilityCardSelection? Taken(AbilityEffect effect) =>
         effect is AbilityEffect.CardAction
         {
-            Instruction: AbilityCardInstruction.Reveal, Selection: AbilityCardSelection.TopOf top,
-        } ? top.Deck : null;
+            Instruction: AbilityCardInstruction.Reveal or AbilityCardInstruction.Discard,
+        } action && AbilityTakenCardsAdmission.Hidden(action.Selection) ? action.Selection : null;
 
-    /// <summary>Whether a <c>reveal</c> takes the top card of a deck that belongs to a chosen villain.</summary>
-    internal static bool RevealsVillainDeck(AbilityEffect effect) => RevealedTop(effect) is AbilityDeck.VillainDeckOf;
+    /// <summary>Whether a <c>reveal</c> or <c>discard</c> takes hidden cards.</summary>
+    internal static bool Takes(AbilityEffect effect) => Taken(effect) is not null;
 
-    /// <summary>Whether a <c>reveal</c> takes the top card of the encounter deck.</summary>
-    internal static bool RevealsEncounterTop(AbilityEffect effect) => RevealedTop(effect) is AbilityDeck.Encounter;
-
-    /// <summary>Whether a <c>reveal</c> takes the top card of an auxiliary deck.</summary>
-    internal static bool RevealsAuxiliaryTop(AbilityEffect effect) => RevealedTop(effect) is AbilityDeck.Auxiliary;
-
-    /// <summary>The random cards a <c>discard</c> takes.</summary>
-    internal static AbilityCardSelection.AtRandom? DiscardedAtRandom(AbilityEffect effect) =>
-        effect is AbilityEffect.CardAction
-        {
-            Instruction: AbilityCardInstruction.Discard, Selection: AbilityCardSelection.AtRandom random,
-        } ? random : null;
-
-    /// <summary>Whether an action reads a selection that only it may read.</summary>
-    internal static bool Takes(AbilityEffect effect) =>
-        RevealedTop(effect) is not null || DiscardedAtRandom(effect) is not null;
+    /// <summary>Whether a <c>reveal</c> takes the top of a deck that a chosen card names.</summary>
+    /// <remarks>Revealing resolves the card, so a check cannot follow it past a deck it cannot name.</remarks>
+    internal static bool RevealsNamedDeck(AbilityEffect effect) =>
+        effect is AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Reveal }
+        && Taken(effect) is { } cards && AbilityTakenCardsAdmission.NamesCard(cards);
 }

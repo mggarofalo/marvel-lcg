@@ -67,8 +67,8 @@ internal static class AbilityFutureResultAdmission
         AbilityEffect.Heal heal when name == "healed" => HealCanProduce(heal, scope),
         AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Exhaust } exhausted when name == "exhausted" =>
             AbilityCardActionTargetAdmission.Of(exhausted, scope) == AbilityTargetAdmission.TargetLegality.Valid,
-        AbilityEffect.CardAction when name is "discarded" or "resourceTypes"
-            && AbilityTakenCards.DiscardedAtRandom(effect) is { } random => AbilityInitiationPrimitives.Amount(random.Count, scope) > 0,
+        AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Discard } when name is "discarded" or "resourceTypes"
+            && AbilityTakenCards.Taken(effect) is { } taken => AbilityInitiationPrimitives.Amount(AbilityTakenCardsAdmission.Count(taken), scope) > 0,
         AbilityEffect.DiscardHandWithResource or AbilityEffect.DiscardHandOfKind when name == "discarded" => true,
         AbilityEffect.DiscardHandCards discard when name == "discarded" => AbilityInitiationPrimitives.Amount(discard.Count, scope) > 0,
         AbilityEffect.MoveThreat move when name is "threatMoved" or "threatRemovedByMove" or "destinationForcedResponseTriggered" =>

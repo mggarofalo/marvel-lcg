@@ -87,9 +87,9 @@ internal static class AbilityCardStateExecution
     internal static bool TryRun(AbilityEffect effect, AbilityCardStateContext context)
     {
         if (TryRunStateEffect(effect, context)) return true;
-        if (AbilityTakenCards.DiscardedAtRandom(effect) is { } random)
+        if (AbilityTakenCards.Taken(effect) is { } taken && effect is AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Discard })
         {
-            AbilityCardDiscardExecution.DiscardAtRandom(random, context);
+            AbilityCardDiscardExecution.DiscardTaken(taken, context);
             return true;
         }
         if (effect is AbilityEffect.CardAction { Instruction: AbilityCardInstruction.DiscardEach } each)

@@ -65,7 +65,7 @@ internal static class AbilityEffectStructure
         {
             AbilityEffect.Power power => power.TargetCount,
             AbilityEffect.ForEach repeated => repeated.Count,
-            _ when AbilityTakenCards.DiscardedAtRandom(effect) is { } random => random.Count,
+            _ when AbilityTakenCards.Taken(effect) is AbilityCardSelection.AtRandom random => random.Count,
             AbilityEffect.MoveCard { Cards: AbilityCardSelection.AtRandom random } => random.Count,
             AbilityEffect.PlaceAtRandom random => random.Count,
             AbilityEffect.DiscardTop discard => discard.Count,

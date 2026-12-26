@@ -36,7 +36,8 @@ internal static class AbilityFutureDiscardAdmission
     private static bool ProducesReceipt(AbilityEffect effect, AbilityAdmissionScope scope) => effect switch
     {
         AbilityEffect.DiscardTop discard => AbilityInitiationPrimitives.Amount(discard.Count, scope) > 0,
-        _ when AbilityTakenCards.DiscardedAtRandom(effect) is { } random => AbilityInitiationPrimitives.Amount(random.Count, scope) > 0,
+        AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Discard } when AbilityTakenCards.Taken(effect) is { } taken =>
+            AbilityInitiationPrimitives.Amount(AbilityTakenCardsAdmission.Count(taken), scope) > 0,
         _ => false,
     };
 

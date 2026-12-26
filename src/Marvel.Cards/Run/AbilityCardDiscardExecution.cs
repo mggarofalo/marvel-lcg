@@ -8,26 +8,29 @@ namespace Marvel.Cards.Run;
 /// <summary>Executes one explicit multi-card discard instruction and records its receipt.</summary>
 internal static class AbilityCardDiscardExecution
 {
-    // Our choice, held to by docs/rng-contract.md: one draw per card from the hand that
-    // remains, player by player, each card discarded before the next draw.
-    internal static void DiscardAtRandom(AbilityCardSelection.AtRandom discard, AbilityCardStateContext context)
+    // Each card is discarded before the next is taken, so a random draw sees the hand that
+    // remains (docs/rng-contract.md). The receipt of each hand or deck the cards left is
+    // completed as the take moves on; that grouping is ours. Discard.Card applies an
+    // emptied player deck's rule itself (rr:player-deck.1).
+    internal static void DiscardTaken(AbilityCardSelection cards, AbilityCardStateContext context)
     {
-        long count = Amount(discard.Count, context);
         long discarded = 0; var types = new SortedSet<char>();
-        foreach (int player in Players(discard.Players, context))
+        int start = context.Events.Count;
+        Area? from = null;
+        foreach (var card in AbilityTakenCardsExecution.Take(cards, each: false, context.Expressions, context.Trigger, context.Events))
         {
-            int start = context.Events.Count;
-            var hand = context.World.Seats[player].Hand;
-            for (long gone = 0; gone < count && hand.Cards.Count > 0; gone++)
+            if (from is not null && !ReferenceEquals(card.Area, from))
             {
-                var card = context.World.Random.Choice(hand.Cards);
-                types.UnionWith(Resources.GeneratedBy(card.FaceId, context.World.Facts));
-                Rules.Play.Discard.Card(context.World, card, context.Trigger, context.Events);
-                context.Result.Discarded.Add(card);
-                discarded++;
+                ActivityBatches.Complete(context.Events, start, "Discard", from.PlayArea.Player);
+                start = context.Events.Count;
             }
-            ActivityBatches.Complete(context.Events, start, "Discard", player);
+            from = card.Area;
+            types.UnionWith(Resources.GeneratedBy(card.FaceId, context.World.Facts));
+            Rules.Play.Discard.Card(context.World, card, context.Trigger, context.Events);
+            context.Result.Discarded.Add(card);
+            discarded++;
         }
+        if (from is not null) ActivityBatches.Complete(context.Events, start, "Discard", from.PlayArea.Player);
         context.Result.Values["discarded"] = discarded; context.Result.Values["resourceTypes"] = types.Count;
     }
 

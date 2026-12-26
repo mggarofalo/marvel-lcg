@@ -74,14 +74,53 @@ public sealed class TakenCardsLoweringTests
             Lower("""{"moveCard":{"card":{"topOf":"yourDeck"},"to":"removedFromGame"}}"""));
     }
 
-    [Theory]
-    [InlineData("""{"auxiliaryDeck":"sideSchemes"}""")]
-    [InlineData("""{"villainDeckOf":"chosen"}""")]
-    public void AMoveTakesTheTopOfYourDeckOrTheEncounterDeckOnly(string deck)
+    [Rule("rr:deck")]
+    [Fact]
+    public void AMoveTakesTheTopOfAnAuxiliaryOrAVillainsOwnDeck()
     {
-        var error = Assert.Throws<AbilityException>(() =>
-            Lower($$$"""{"moveCard":{"card":{"topOf":{{{deck}}}},"to":"removedFromGame"}}"""));
-        Assert.Contains("a move takes the top of your deck or the encounter deck", error.Message, StringComparison.Ordinal);
+        // rr:deck: "Certain identities or scenarios may add other decks to the game."
+        Assert.Equal(new AbilityEffect.MoveCard(new AbilityCardSelection.TopOf(new AbilityDeck.Auxiliary(AuxiliaryDeckKind.SideSchemes)),
+                AbilityMoveDestination.EncounterDeck, AbilityDeckPosition.Shuffled, false),
+            Lower("""{"moveCard":{"card":{"topOf":{"auxiliaryDeck":"sideSchemes"}},"to":"encounterDeck","position":"shuffled"}}"""));
+        Assert.Equal(new AbilityEffect.MoveCard(new AbilityCardSelection.TopOf(
+                    new AbilityDeck.VillainDeckOf(new AbilityCardSelection.Bound(AbilityCardBinding.Chosen))),
+                AbilityMoveDestination.RemovedFromGame, null, false),
+            Lower("""{"moveCard":{"card":{"topOf":{"villainDeckOf":"chosen"}},"to":"removedFromGame"}}"""));
+    }
+
+    [Fact]
+    public void ACardFromAVillainsOwnDeckIsNotShuffledIntoTheEncounterDeck()
+    {
+        // Our choice: which encounter deck it would join is not stated.
+        var error = Assert.Throws<AbilityException>(() => Lower(
+            """{"moveCard":{"card":{"topOf":{"villainDeckOf":"chosen"}},"to":"encounterDeck","position":"shuffled"}}"""));
+        Assert.Contains("effect/moveCard/to", error.Message, StringComparison.Ordinal);
+        Assert.Contains("a card from a villain's own deck moves only out of the game", error.Message, StringComparison.Ordinal);
+    }
+
+    [Rule("rr:discard.1")]
+    [Fact]
+    public void ADiscardTakesTheTopOfYourDeck()
+    {
+        // "If a player card is discarded, it is placed faceup on top of the owning player's discard pile."
+        Assert.Equal(new AbilityEffect.CardAction(AbilityCardInstruction.Discard, new AbilityCardSelection.TopOf(new AbilityDeck.Yours())),
+            Lower("""{"discard":{"topOf":"yourDeck"}}"""));
+    }
+
+    [Rule("rr:encounter-deck.2")]
+    [Rule("rr:reveal.step.4")]
+    [Theory]
+    [InlineData("""{"discard":{"topOf":"encounterDeck"}}""", "effect/discard/topOf", "a discard does not take an encounter deck's top, which resets after the discard")]
+    [InlineData("""{"discard":{"topOf":{"villainDeckOf":"chosen"}}}""", "effect/discard/topOf", "a discard does not take an encounter deck's top, which resets after the discard")]
+    [InlineData("""{"discard":{"topOf":{"auxiliaryDeck":"experimentalWeapons"}}}""", "effect/discard/topOf", "a discard does not take an auxiliary deck's top")]
+    [InlineData("""{"reveal":{"atRandom":{"player":"you","count":1}}}""", "effect/reveal/atRandom", "a reveal takes an encounter card, and a hand holds none")]
+    public void AnActionRefusesASourceItsRulesForbid(string effect, string at, string message)
+    {
+        // rr:encounter-deck.2: a discard from the encounter deck continues "until the discard
+        // condition is met or the encounter deck is empty"; rr:reveal.step.4 reveals "an encounter card".
+        var error = Assert.Throws<AbilityException>(() => Lower(effect));
+        Assert.Contains(at, error.Message, StringComparison.Ordinal);
+        Assert.Contains(message, error.Message, StringComparison.Ordinal);
     }
 
     [Rule("rr:ownership-and-control")]
@@ -151,8 +190,8 @@ public sealed class TakenCardsLoweringTests
     [Theory]
     [InlineData("""{"exhaust":{"topOf":"encounterDeck"}}""", "'topOf' is not a card selector")]
     [InlineData("""{"exhaust":{"atRandom":{"player":"you","count":1}}}""", "'atRandom' is not a card selector")]
-    [InlineData("""{"reveal":{"atRandom":{"player":"you","count":1}}}""", "'atRandom' is not a card selector")]
-    [InlineData("""{"discard":{"topOf":"encounterDeck"}}""", "'topOf' is not a card selector")]
+    [InlineData("""{"heal":{"card":{"topOf":"encounterDeck"},"amount":1}}""", "'topOf' is not a card selector")]
+    [InlineData("""{"ready":{"atRandom":{"player":"you","count":1}}}""", "'atRandom' is not a card selector")]
     [InlineData("""{"moveCard":{"cards":{"topOf":"yourDeck"},"to":"removedFromGame"}}""", "'topOf' is not a card selector")]
     [InlineData("""{"moveCard":{"card":{"atRandom":{"player":"you","count":1}},"to":"removedFromGame"}}""", "'atRandom' is not a card selector")]
     public void OnlyTheActionThatTakesTheCardsAcceptsTheSelectors(string effect, string message)
