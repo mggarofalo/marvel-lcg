@@ -85,10 +85,8 @@ public sealed class DoctorStrangeSearchReviewTests
         long words = world.Random.Generator.WordsConsumed;
         if (accept)
         {
+            // rr:search: the one event among the top five is added without a choice.
             Answer(world, response, Assert.Single(response.Affordances, a => a.AnchorId == brother.ObjectId).Id);
-            var selection = Prompt(world);
-            Assert.Equal(match.ObjectId, Assert.Single(selection.Affordances).AnchorId);
-            Answer(world, selection, Assert.Single(selection.Affordances).Id);
         }
         else
             Sequence.Answer(world, world.Facts, world.Abilities!, response, Decision.Decline, []);

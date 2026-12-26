@@ -23,8 +23,8 @@ public sealed class AbilityPhraseWordingTests
     [InlineData("01060", 0, "Choose a scheme that can be thwarted: thwart the chosen scheme for 4 threat if a mental resource was spent, otherwise 3." + Note)]
     // A statistic is named as printed, with its own amount.
     [InlineData("01070", 0, "Choose a player: each character the chosen player controls gets +1 THW and +1 ATK until the end of the player phase.")]
-    // A choice guarded by a test that it has a candidate, with a step taken either way.
-    [InlineData("01041", 0, "Choose an upgrade in your deck, if there is one: add the chosen upgrade to your hand; either way, shuffle your deck.")]
+    // A search, the card it finds named "it", and the shuffle that follows whatever it finds.
+    [InlineData("01041", 0, "Search your deck for an upgrade: add it to your hand; either way, shuffle your deck.")]
     // A repeat counted by a receipt names one unit of it.
     [InlineData("03017", 0, "Draw 1 card for each card exhausted this way.")]
     // A power with a counted set of targets names the count before what it does.

@@ -108,27 +108,6 @@ internal static class AbilityProcedureLowering
         };
     }
 
-    internal static AbilityEffect.Search SearchEffect(AbilityValue value, AbilityLocation location)
-    {
-        var fields = Fields(value, location, "for", "in");
-        if (Required(fields, "in", location) is not AbilityValue.List list)
-        {
-            throw location.Child("in").Error("expected an ordered list of search areas");
-        }
-        var builder = ImmutableArray.CreateBuilder<AbilitySearchArea>(list.Values.Count);
-        for (int index = 0; index < list.Values.Count; index++)
-        {
-            var at = location.Child("in").Item(index);
-            var area = Operation(list.Values[index], at);
-            if (Integer(area.Argument, at.Child(area.Kind)) != 1)
-            {
-                throw at.Child(area.Kind).Error("expected the search-area marker 1");
-            }
-            builder.Add(SearchArea(new AbilityValue.Word(area.Kind), at.Child(area.Kind)));
-        }
-        return new(Text(Required(fields, "for", location), location.Child("for")), builder.MoveToImmutable());
-    }
-
     internal static AbilityEffect.PutIntoPlay PutIntoPlayEffect(AbilityValue value, AbilityLocation location)
     {
         var fields = Fields(value, location, "card", "where");

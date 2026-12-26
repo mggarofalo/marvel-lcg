@@ -132,8 +132,8 @@ internal static class AbilityAreaWrites
     internal static bool EnvironmentsDiscarded(AbilityEffect node, AbilityAreaMutationQuery query) =>
         query.Includes(DeckType.EnvironmentArea, DeckType.EncounterDiscardPile);
 
-    /// <summary>The searched areas and the revealing area.</summary>
-    internal static bool Searched(AbilityEffect node, AbilityAreaMutationQuery query) => query.SearchChange(node);
+    /// <summary>The searched areas, and what the search's then writes.</summary>
+    internal static bool Searched(AbilityEffect node, AbilityAreaMutationQuery query) => query.SearchChange((AbilityEffect.Search)node);
 
     internal static bool Moved(AbilityEffect node, AbilityAreaMutationQuery query) =>
         query.MoveCardChange((AbilityEffect.MoveCard)node);

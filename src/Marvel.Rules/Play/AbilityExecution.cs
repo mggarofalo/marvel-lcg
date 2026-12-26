@@ -70,6 +70,30 @@ public sealed class AbilityExecution
     /// <summary>Records a card this invocation revealed.</summary>
     public void RecordReveal(int card) => revealed.Add(card);
 
+    /// <summary>Records a deck this invocation searched, to be shuffled once when the invocation completes.</summary>
+    /// <remarks>
+    /// <c>rr:search.3</c>: "If any portion of a deck is searched, upon completion of that card
+    /// ability, shuffle that entire deck." <c>rr:shuffle.2</c> makes that one shuffle however
+    /// often the ability searched the deck, so a deck is recorded once.
+    /// </remarks>
+    public void RecordSearch(Marvel.Rules.State.World world, Marvel.Rules.State.Area deck)
+    {
+        if (!searched.Any(entry => ReferenceEquals(entry.Deck, deck))) searched.Add((world, deck));
+    }
+
+    // In the order first searched, which is ours: each shuffle draws from the one seeded stream.
+    // rr:resolve.1: "An effect is resolved when it is applied to the game state", and a deck the
+    // shuffle reordered is; a deck of fewer than two cards has no order to change.
+    internal void ShuffleSearched()
+    {
+        bool reordered = false;
+        foreach (var (world, deck) in searched) reordered |= Marvel.Rules.State.WorldTopology.Shuffle(world, deck);
+        searched.Clear();
+        if (reordered && Resolution is { } ability) Occurrence.Resolution.Resolve(ability);
+    }
+
+    private readonly List<(Marvel.Rules.State.World World, Marvel.Rules.State.Area Deck)> searched = [];
+
     /// <summary>Completion includes all owned procedures and continuations, including deferred activations.</summary>
     public bool IsComplete => State == AbilityExecutionState.Complete;
 }

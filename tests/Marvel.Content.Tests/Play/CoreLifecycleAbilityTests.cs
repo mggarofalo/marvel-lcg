@@ -44,6 +44,7 @@ public sealed class CoreLifecycleAbilityTests
         var shuri = world.CreateCard(
             "01041", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
         var upgrade = world.CreateCard("01046", world.Seats[0].Deck);
+        var other = world.CreateCard("01046", world.Seats[0].Deck);
         world.CreateCard("01044", world.Seats[0].Deck);
         var runner = AuthoredCards.Runner();
         var occurrence = new Occurrence(
@@ -55,6 +56,7 @@ public sealed class CoreLifecycleAbilityTests
         var choice = Assert.Single(world.Agenda.Outstanding);
         Prompt prompt = runner.Choosing(world, choice)!;
         Assert.True(prompt.ExposesConcealedCandidates);
+        Assert.Equal(new[] { upgrade.ObjectId, other.ObjectId }.Order(), prompt.Affordances.Select(offer => offer.AnchorId).Order());
         runner.Chose(world, choice, Decision.Take(upgrade.ObjectId));
 
         Assert.Contains(upgrade, world.Seats[0].Hand.Cards);

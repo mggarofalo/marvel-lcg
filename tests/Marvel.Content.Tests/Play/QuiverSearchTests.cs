@@ -29,13 +29,8 @@ public sealed class QuiverSearchTests
         int handSize = world.Seats[0].Hand.Cards.Count;
         var action = Assert.Single(game.Pending!.Affordances, offer => offer.AnchorId == quiver!.ObjectId);
 
+        // rr:search: the one Arrow among the top five is stored without a choice.
         game.Resolve(Decision.Take(action.Id));
-        if (matchingTop)
-        {
-            var choice = Assert.Single(game.Pending!.Affordances);
-            Assert.Equal(top.ObjectId, choice.AnchorId);
-            game.Resolve(Decision.Take(choice.Id));
-        }
 
         Assert.True(world.Random.Generator.WordsConsumed > randomWords);
         Assert.False(quiver!.Ready);

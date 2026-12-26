@@ -716,30 +716,21 @@
            "subject": "attachedTo"
           },
           "effect": {
-           "seq": [
-            {
-             "chooseCard": {
-              "from": {
-               "cardsIn": {
-                "areas": [
-                 "yourDeck",
-                 "yourDiscardPile"
-                ],
-                "kind": "Ally"
-               }
-              },
-              "effect": {
-               "moveCard": {
-                "card": "chosen",
-                "to": "ownerHand"
-               }
-              }
-             }
+           "search": {
+            "in": [
+             "yourDeck",
+             "yourDiscardPile"
+            ],
+            "for": {
+             "kind": "ally"
             },
-            {
-             "shuffle": "yourDeck"
+            "then": {
+             "moveCard": {
+              "card": "chosen",
+              "to": "ownerHand"
+             }
             }
-           ]
+           }
           }
          }
         ],
@@ -1281,7 +1272,7 @@
      "name": "Nanny",
      "type": "Minion",
      "missing": [],
-     "note": "'Lost' Child is 47027 Its out-of-play areas are kernel area words, so it needs no L3 word.",
+     "note": "\"Lost\" Child is 47027, found by its title. Its out-of-play areas are kernel area words, so it needs no L3 word.",
      "row": {
       "cards": [
        {
@@ -1305,17 +1296,16 @@
             "then": {
              "search": {
               "in": [
-               {
-                "encounterDeck": 1
-               },
-               {
-                "encounterDiscardPile": 1
-               },
-               {
-                "scenarioSetAside": 1
-               }
+               "encounterDeck",
+               "encounterDiscardPile",
+               "scenarioSetAside"
               ],
-              "for": "47027"
+              "for": {
+               "title": "\"Lost\" Child"
+              },
+              "then": {
+               "reveal": "chosen"
+              }
              }
             }
            }

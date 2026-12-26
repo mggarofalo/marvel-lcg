@@ -67,6 +67,40 @@ internal static class AbilityFramePhrases
         $"{(choice.FirstPlayerChooses ? "the first player chooses" : "choose")} {AbilitySelectionPhrase.Candidate(choice.From)}: "
         + Named(Clause(choice.Effect), AbilitySelectionPhrase.Noun(choice.From));
 
+    // rr:search: the card found is named "it", as printed text names it; the areas are joined as it joins them.
+    // rr:search.3: a searched deck is shuffled when the ability completes, whatever was found.
+    internal static string Search(AbilityEffect.Search search) =>
+        $"{Searching(search)}: {Found(search)}" + (search.For.Areas.Where(AbilityCardFilter.IsHidden).ToList() is { Count: > 0 } decks
+            ? $"; either way, shuffle {Areas(decks)}" : "");
+
+    /// <summary>What a search asks when it finds several cards: "choose an upgrade to add to your hand".</summary>
+    internal static string SearchQuestion(AbilityEffect.Search search)
+    {
+        string found = Found(search);
+        int it = found.IndexOf(" it", StringComparison.Ordinal);
+        return $"choose {AbilityCardFilterPhrases.Indefinite(search.For with { Areas = [] })} to {(it < 0 ? found : found.Remove(it, 3))}";
+    }
+
+    /// <summary>A search as one instruction, the label of an offer whose whole effect it is.</summary>
+    internal static string SearchCaption(AbilityEffect.Search search) =>
+        $"S{Searching(search)[1..]} and {Found(search)}";
+
+    private static string Searching(AbilityEffect.Search search) =>
+        $"search {(search.Top is { } top ? $"the top {top} cards of " : "")}{Areas(search.For.Areas)}"
+        + $" for {AbilityCardFilterPhrases.Indefinite(search.For with { Areas = [] })}";
+
+    // Areas after the first drop the determiner they share with it: "your deck and discard pile".
+    private static string Areas(IEnumerable<AbilitySearchArea> areas)
+    {
+        var named = areas.Select(AbilitySelectionPhrase.Area).ToList();
+        string determiner = named[0][..(named[0].IndexOf(' ', StringComparison.Ordinal) + 1)];
+        return string.Join(" and ", named.Select((area, index) =>
+            index > 0 && area.StartsWith(determiner, StringComparison.Ordinal) ? area[determiner.Length..] : area));
+    }
+
+    private static string Found(AbilityEffect.Search search) =>
+        Clause(search.Then).Replace(AbilitySelectionPhrase.Binding(AbilityCardBinding.Chosen), "it", StringComparison.Ordinal);
+
     // The chosen card is named by what the choice was among: "the chosen enemy".
     private static string Named(string clause, string? noun) => noun is null ? clause
         : clause.Replace(AbilitySelectionPhrase.Binding(AbilityCardBinding.Chosen), "the chosen " + noun, StringComparison.Ordinal);

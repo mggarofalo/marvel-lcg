@@ -139,7 +139,7 @@ internal static class AbilityEffectPhrase
         AbilityEffect.DiscardTop => Rule<AbilityEffect.DiscardTop>(AbilityCardPhrases.DiscardTop),
         AbilityEffect.DiscardUntil => Rule<AbilityEffect.DiscardUntil>(AbilityCardPhrases.DiscardUntil),
         AbilityEffect.MoveCard => Rule<AbilityEffect.MoveCard>(AbilityCardPhrases.MoveCard),
-        AbilityEffect.Search => Rule<AbilityEffect.Search>(AbilityCardPhrases.Search),
+        AbilityEffect.Search => Rule<AbilityEffect.Search>(AbilityFramePhrases.Search),
         AbilityEffect.RecruitDiscarded => Rule<AbilityEffect.RecruitDiscarded>(AbilityCardPhrases.RecruitDiscarded),
         AbilityEffect.PutIntoPlay => Rule<AbilityEffect.PutIntoPlay>(AbilityCardPhrases.PutIntoPlay),
         AbilityEffect.ChooseTopForHand => Rule<AbilityEffect.ChooseTopForHand>(AbilityCardPhrases.ChooseTopForHand),

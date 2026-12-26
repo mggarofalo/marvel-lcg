@@ -78,13 +78,12 @@ public sealed class HydraPatrolPowerContinuationTests : CoreCardTestBase
         choice = Sequence.Work(world, Cards, runner, events)!;
         Sequence.Answer(world, Cards, runner, choice,
             Decision.Take(scheme.ObjectId, world.Seats.Select(seat => seat.IdentityCard.ObjectId).ToArray(), []), events);
-        for (int player = 0; player < 2; player++)
-        {
-            Assert.DoesNotContain(top, world.Seats[0].Hand.Cards);
-            choice = Sequence.Work(world, Cards, runner, events)!;
-            Assert.NotNull(choice);
-            Sequence.Answer(world, Cards, runner, choice, Decision.Take(minions[player].ObjectId), events);
-        }
+        // rr:search.1: the first player chooses between the two minions; the second finds the
+        // one that is left and takes it without a choice.
+        Assert.DoesNotContain(top, world.Seats[0].Hand.Cards);
+        choice = Sequence.Work(world, Cards, runner, events)!;
+        Assert.Equal(minions.Select(minion => minion.ObjectId).Order(), choice.Affordances.Select(offer => offer.AnchorId).Order());
+        Sequence.Answer(world, Cards, runner, choice, Decision.Take(minions[0].ObjectId), events);
         Sequence.Finish(world, Cards, runner, events);
         for (int player = 0; player < 2; player++)
             Assert.Contains(minions[player], world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(player)).Cards);

@@ -2,6 +2,7 @@ using Marvel.Rules.Setup;
 using Marvel.Content.Setup;
 using Marvel.Content.Tests.Cards;
 using Marvel.Rules.Play;
+using Marvel.Rules.Prompts;
 using Marvel.Rules.State;
 using Marvel.Tests;
 using Xunit;
@@ -125,17 +126,28 @@ public sealed class DoomsdayChairTests
 
     [Rule("rr:search.1")]
     [Fact]
-    public void ASearchWithSeveralMatchingCardsRefusesToChooseForThePlayer()
+    public void ASearchWithSeveralMatchingCardsAsksThePlayerWhichToTake()
     {
         // The core set supplies one copy. If an artificial or future board has
-        // several, rr:search.1 gives that decision to the player; the singular
-        // card source raises until it can ask instead of taking area order.
+        // several, rr:search.1: "the player chooses among those options".
         var world = Deal();
         world.CreateCard(AuthoredCards.Modok, world.AreaOf(DeckType.EncounterDeck));
-        world.CreateCard(
-            AuthoredCards.Modok, world.AreaOf(DeckType.EncounterDiscardPile));
+        world.CreateCard(AuthoredCards.Modok, world.AreaOf(DeckType.EncounterDiscardPile));
+        var copies = world.AreaOf(DeckType.EncounterDeck).Cards.Concat(world.AreaOf(DeckType.EncounterDiscardPile).Cards)
+            .Where(card => card.FaceId == AuthoredCards.Modok).Select(card => card.ObjectId).ToList();
+        var chair = world.CreateCard(AuthoredCards.DoomsdayChair, world.AreaOf(DeckType.RevealingArea));
+        var runner = AuthoredCards.Runner();
 
-        Assert.Throws<RulesNotImplementedException>(() => RevealChair(world));
+        runner.ExecuteReveal(world, chair, 0);
+        var asked = Sequence.Work(world, Cards, runner, []);
+
+        Assert.NotNull(asked);
+        Assert.Equal(0, asked.Player);
+        Assert.Equal(copies.Order(), asked.Affordances.Select(offer => offer.AnchorId).Order());
+        Sequence.Answer(world, Cards, runner, asked, Decision.Take(copies[^1]), []);
+        Agendas.Finish(world, Cards, runner);
+        Assert.Equal(copies[^1], Assert.Single(world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)).Cards,
+            card => card.FaceId == AuthoredCards.Modok).ObjectId);
     }
 
     [Rule("rr:retaliate-x")]

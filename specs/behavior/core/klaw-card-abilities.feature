@@ -579,6 +579,4 @@ Feature: Core Klaw card abilities
       | 01125     | 0    |
       | 01129     | 0    |
     When card 01133 copy 0 is revealed to seat 1
-    Then card 01129 copy 0 is offered by the pending action
-    When seat 1 chooses card 01129 copy 0 for the pending action
     Then card 01129 copy 0 is engaged with seat 1

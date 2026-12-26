@@ -256,8 +256,9 @@ public sealed class ResolutionStatusAResolvedEffectResolvesItsAbilityTests : Res
     {
         var(world, card, occurrence, runner) = Revealing("01114", """
             { "search": {
-              "in": [ { "encounterDeck": 1 }, { "encounterDiscardPile": 1 } ],
-              "for": "01116a"
+              "in": [ "encounterDeck", "encounterDiscardPile" ],
+              "for": { "title": "Underground Distribution" },
+              "then": { "reveal": "chosen" }
             } }
             """);
         runner.ExecuteReveal(world, card, 0, occurrence);
@@ -273,8 +274,9 @@ public sealed class ResolutionStatusAResolvedEffectResolvesItsAbilityTests : Res
     {
         var(world, card, occurrence, runner) = Revealing("01114", """
             { "search": {
-              "in": [ { "encounterDeck": 1 }, { "encounterDiscardPile": 1 } ],
-              "for": "01116a"
+              "in": [ "encounterDeck", "encounterDiscardPile" ],
+              "for": { "title": "Underground Distribution" },
+              "then": { "reveal": "chosen" }
             } }
             """);
         var deck = world.AreaOf(DeckType.EncounterDeck);

@@ -221,8 +221,8 @@ public abstract record AbilityEffect
         /// <summary>The card a move beneath or onto another card goes to; null for every other destination.</summary>
         public AbilityCardSelection? Host { get; init; }
     }
-    /// <summary>Search ordered areas for a printed face and reveal it.</summary>
-    public sealed record Search(string Face, ImmutableArray<AbilitySearchArea> Areas) : AbilityEffect;
+    /// <summary>Search the areas <paramref name="For"/> names, or a deck's <paramref name="Top"/> cards, for one card meeting it, then resolve <paramref name="Then"/> with that card as <c>chosen</c> (<c>rr:search</c>).</summary>
+    public sealed record Search(AbilityCardFilter For, int? Top, AbilityEffect Then) : AbilityEffect;
     /// <summary>Put a matching physical discarded minion into play engaged with the resolver.</summary>
     public sealed record RecruitDiscarded(string? Face) : AbilityEffect
     {

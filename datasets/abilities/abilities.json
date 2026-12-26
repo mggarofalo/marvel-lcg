@@ -1063,7 +1063,7 @@
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "search": { "in": [ { "encounterDeck": 1 }, { "encounterDiscardPile": 1 } ], "for": "01127" } }
+          "effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "The \"Immortal\" Klaw"}, "then": {"reveal": "chosen"}}}
         }
       ]
     },
@@ -1156,12 +1156,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": {
-            "search": {
-              "in": [{ "encounterDeck": 1 }, { "encounterDiscardPile": 1 }],
-              "for": "01107"
-            }
-          }
+          "effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Breakin' & Takin'"}, "then": {"reveal": "chosen"}}}
         }
       ]
     },
@@ -1509,40 +1504,7 @@
             "timing": "WhenRevealed",
             "subject": "this"
           },
-          "effect": {
-            "if": {
-              "test": { "not": { "titleInPlay": "M.O.D.O.K." } },
-              "then": {
-                "if": {
-                  "test": {
-                    "exists": {
-                      "cardsIn": {
-                        "areas": ["encounterDeck", "encounterDiscardPile"],
-                        "title": "M.O.D.O.K."
-                      }
-                    }
-                  },
-                  "then": {
-                    "seq": [
-                      {
-                        "putIntoPlay": {
-                          "card": {
-                            "cardsIn": {
-                              "areas": ["encounterDeck", "encounterDiscardPile"],
-                              "title": "M.O.D.O.K."
-                            }
-                          },
-                          "where": "engagedWithYou"
-                        }
-                      },
-                      { "shuffle": "encounterDeck" }
-                    ]
-                  },
-                  "else": { "shuffle": "encounterDeck" }
-                }
-              }
-            }
-          }
+          "effect": {"if": {"test": {"not": {"titleInPlay": "M.O.D.O.K."}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "M.O.D.O.K."}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}
         }
       ]
     },
@@ -2381,7 +2343,7 @@
       "abilities": [
         {
           "trigger": { "timing": "Setup", "subject": "this" },
-          "effect": { "search": { "in": [ { "encounterDeck": 1 } ], "for": "01125" } }
+          "effect": {"search": {"in": "encounterDeck", "for": {"title": "Defense Network"}, "then": {"reveal": "chosen"}}}
         }
       ]
     },
@@ -2558,13 +2520,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "seq": [
-            { "if": { "test": { "not": { "titleInPlay": "Madame Hydra" } }, "then": { "seq": [
-              { "if": { "test": { "exists": { "cardsIn": { "areas": [ "encounterDeck", "encounterDiscardPile" ], "title": "Madame Hydra" } } }, "then": { "putIntoPlay": { "card": { "cardsIn": { "areas": [ "encounterDeck", "encounterDiscardPile" ], "title": "Madame Hydra" } }, "where": "engagedWithYou" } } } },
-              { "shuffle": "encounterDeck" }
-            ] } } },
-            { "placeThreat": { "scheme": "this", "amount": { "mul": [ 2, { "count": { "enemiesWithTrait": "HYDRA" } } ] } } }
-          ] }
+          "effect": {"seq": [{"if": {"test": {"not": {"titleInPlay": "Madame Hydra"}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Madame Hydra"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}, {"placeThreat": {"scheme": "this", "amount": {"mul": [2, {"count": {"enemiesWithTrait": "HYDRA"}}]}}}]}
         }
       ]
     },
@@ -2624,7 +2580,7 @@
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "search": { "in": [ { "encounterDeck": 1 }, { "encounterDiscardPile": 1 } ], "for": "01150" } }
+          "effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Ultron's Imperative"}, "then": {"reveal": "chosen"}}}
         }
       ]
     },
@@ -2699,19 +2655,7 @@
         {
           "name": "Foresight",
           "trigger": { "timing": "Setup", "subject": "this" },
-          "effect": {
-            "if": {
-              "test": { "exists": { "withTrait": { "cards": { "cardsIn": { "area": "yourDeck", "kind": "Upgrade" } }, "trait": "BLACK_PANTHER" } } },
-              "then": { "chooseCard": {
-                "from": { "withTrait": { "cards": { "cardsIn": { "area": "yourDeck", "kind": "Upgrade" } }, "trait": "BLACK_PANTHER" } },
-                "effect": { "seq": [
-                  { "moveCard": {"card": "chosen", "to": "yourHand"} },
-                  { "shuffle": "yourDeck" }
-                ] }
-              } },
-              "else": { "shuffle": "yourDeck" }
-            }
-          }
+          "effect": {"search": {"in": "yourDeck", "for": {"kind": "upgrade", "trait": "BLACK_PANTHER"}, "then": {"moveCard": {"card": "chosen", "to": "yourHand"}}}}
         }
       ]
     },
@@ -2742,19 +2686,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardEntersPlay", "timing": "Response", "subject": "this" },
-          "effect": {
-            "if": {
-              "test": { "exists": { "cardsIn": { "area": "yourDeck", "kind": "Upgrade" } } },
-              "then": { "chooseCard": {
-                "from": { "cardsIn": { "area": "yourDeck", "kind": "Upgrade" } },
-                "effect": { "seq": [
-                  { "moveCard": {"card": "chosen", "to": "yourHand"} },
-                  { "shuffle": "yourDeck" }
-                ] }
-              } },
-              "else": { "shuffle": "yourDeck" }
-            }
-          }
+          "effect": {"search": {"in": "yourDeck", "for": {"kind": "upgrade"}, "then": {"moveCard": {"card": "chosen", "to": "yourHand"}}}}
         }
       ]
     },
@@ -3006,22 +2938,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "seq": [
-            { "enemyAttacks": { "enemies": { "withTrait": { "cards": {"use": {"minions": {}}}, "trait": "MASTERS_OF_EVIL" } }, "against": "engagedHero" } },
-            { "if": { "test": { "not": { "atLeast": { "value": { "result": "activationMade" }, "count": 1 } } }, "then": {
-              "if": {
-                "test": { "exists": { "cardsIn": { "areas": [ "encounterDeck", "encounterDiscardPile" ], "kind": "Minion", "trait": "MASTERS_OF_EVIL" } } },
-                "then": { "chooseCard": {
-                  "from": { "cardsIn": { "areas": [ "encounterDeck", "encounterDiscardPile" ], "kind": "Minion", "trait": "MASTERS_OF_EVIL" } },
-                  "effect": { "seq": [
-                    { "putIntoPlay": { "card": "chosen", "where": "engagedWithYou" } },
-                    { "shuffle": "encounterDeck" }
-                  ] }
-                } },
-                "else": { "shuffle": "encounterDeck" }
-              }
-            } } }
-          ] }
+          "effect": {"seq": [{"enemyAttacks": {"enemies": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "MASTERS_OF_EVIL"}}, "against": "engagedHero"}}, {"if": {"test": {"not": {"atLeast": {"value": {"result": "activationMade"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "MASTERS_OF_EVIL"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}]}
         }
       ]
     },
@@ -3868,58 +3785,9 @@
             "subject": "this",
             "form": "hero"
           },
-          "effect": {
-            "if": {
-              "test": {
-                "exists": {
-                  "cardsIn": {
-                    "area": "yourDeck",
-                    "top": 5,
-                    "kind": "Event",
-                    "trait": "ARROW"
-                  }
-                }
-              },
-              "then": {
-                "chooseCard": {
-                  "from": {
-                    "cardsIn": {
-                      "area": "yourDeck",
-                      "top": 5,
-                      "kind": "Event",
-                      "trait": "ARROW"
-                    }
-                  },
-                  "effect": {
-                    "seq": [
-                      {
-                        "storeBeneath": {
-                          "cards": "chosen",
-                          "host": "this",
-                          "faceUp": "true"
-                        }
-                      },
-                      {
-                        "shuffle": "yourDeck"
-                      }
-                    ]
-                  }
-                }
-              },
-              "else": {
-                "shuffle": "yourDeck"
-              }
-            }
-          },
+          "effect": {"search": {"in": "yourDeck", "top": 5, "for": {"kind": "event", "trait": "ARROW"}, "then": {"storeBeneath": {"cards": "chosen", "host": "this", "faceUp": "true"}}}},
           "cost": {
             "exhaust": "this"
-          },
-          "when": {
-            "exists": {
-              "cardsIn": {
-                "area": "yourDeck"
-              }
-            }
           }
         }
       ]
@@ -4850,44 +4718,7 @@
             "subject": "this",
             "event": "WhenActionTriggered"
           },
-          "effect": {
-            "seq": [
-              {
-                "if": {
-                  "test": {
-                    "exists": {
-                      "cardsIn": {
-                        "areas": [
-                          "yourDeck",
-                          "yourDiscardPile"
-                        ],
-                        "title": "Hawkeye's Bow"
-                      }
-                    }
-                  },
-                  "then": {
-                    "chooseCard": {
-                      "from": {
-                        "cardsIn": {
-                          "areas": [
-                            "yourDeck",
-                            "yourDiscardPile"
-                          ],
-                          "title": "Hawkeye's Bow"
-                        }
-                      },
-                      "effect": {
-                        "moveCard": {"card": "chosen", "to": "ownerHand"}
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "shuffle": "yourDeck"
-              }
-            ]
-          },
+          "effect": {"search": {"in": ["yourDeck", "yourDiscardPile"], "for": {"title": "Hawkeye's Bow"}, "then": {"moveCard": {"card": "chosen", "to": "ownerHand"}}}},
           "limitPerPhase": 1,
           "cost": {
             "use": { "spendAny": { "count": 1 } }
@@ -5162,27 +4993,7 @@
             "subject": "this",
             "event": "WhenCardRevealed"
           },
-          "effect": {
-            "seq": [
-              {
-                "attachCards": {
-                  "cards": {
-                    "cardsIn": {
-                      "areas": [
-                        "encounterDeck",
-                        "encounterDiscardPile"
-                      ],
-                      "title": "Crossbones' Machine Gun"
-                    }
-                  },
-                  "host": "this"
-                }
-              },
-              {
-                "shuffle": "encounterDeck"
-              }
-            ]
-          }
+          "effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Crossbones' Machine Gun"}, "then": {"attachCards": {"cards": "chosen", "host": "this"}}}}
         }
       ]
     },
@@ -5807,44 +5618,7 @@
             "subject": "this",
             "event": "WhenCardRevealed"
           },
-          "effect": {
-            "seq": [
-              {
-                "if": {
-                  "test": {
-                    "exists": {
-                      "cardsIn": {
-                        "areas": [
-                          "encounterDeck",
-                          "encounterDiscardPile"
-                        ],
-                        "title": "Test Subjects"
-                      }
-                    }
-                  },
-                  "then": {
-                    "chooseCard": {
-                      "from": {
-                        "cardsIn": {
-                          "areas": [
-                            "encounterDeck",
-                            "encounterDiscardPile"
-                          ],
-                          "title": "Test Subjects"
-                        }
-                      },
-                      "effect": {
-                        "reveal": "chosen"
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "shuffle": "encounterDeck"
-              }
-            ]
-          }
+          "effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Test Subjects"}, "then": {"reveal": "chosen"}}}
         }
       ]
     },
@@ -5859,48 +5633,7 @@
             "subject": "this",
             "event": "WhenCardRevealed"
           },
-          "effect": {
-            "seq": [
-              {
-                "eachPlayer": {
-                  "effect": {
-                    "if": {
-                      "test": {
-                        "exists": {
-                          "cardsIn": {
-                            "areas": [
-                              "encounterDeck",
-                              "encounterDiscardPile"
-                            ],
-                            "kind": "Minion"
-                          }
-                        }
-                      },
-                      "then": {
-                        "chooseCard": {
-                          "from": {
-                            "cardsIn": {
-                              "areas": [
-                                "encounterDeck",
-                                "encounterDiscardPile"
-                              ],
-                              "kind": "Minion"
-                            }
-                          },
-                          "effect": {
-                            "reveal": "chosen"
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "shuffle": "encounterDeck"
-              }
-            ]
-          }
+          "effect": {"eachPlayer": {"effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion"}, "then": {"reveal": "chosen"}}}}}
         }
       ]
     },
@@ -5914,70 +5647,7 @@
             "timing": "Setup",
             "subject": "this"
           },
-          "effect": {
-            "seq": [
-              {
-                "if": {
-                  "test": {
-                    "exists": {
-                      "cardsIn": {
-                        "area": "encounterDeck",
-                        "title": "Hydra Prison"
-                      }
-                    }
-                  },
-                  "then": {
-                    "chooseCard": {
-                      "from": {
-                        "cardsIn": {
-                          "area": "encounterDeck",
-                          "title": "Hydra Prison"
-                        }
-                      },
-                      "effect": {
-                        "reveal": "chosen"
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "eachPlayer": {
-                  "effect": {
-                    "if": {
-                      "test": {
-                        "exists": {
-                          "cardsIn": {
-                            "area": "encounterDeck",
-                            "title": "Ultimate Bio-Servant"
-                          }
-                        }
-                      },
-                      "then": {
-                        "chooseCard": {
-                          "from": {
-                            "cardsIn": {
-                              "area": "encounterDeck",
-                              "title": "Ultimate Bio-Servant"
-                            }
-                          },
-                          "effect": {
-                            "putIntoPlay": {
-                              "card": "chosen",
-                              "where": "engagedWithYou"
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "shuffle": "encounterDeck"
-              }
-            ]
-          }
+          "effect": {"seq": [{"search": {"in": "encounterDeck", "for": {"title": "Hydra Prison"}, "then": {"reveal": "chosen"}}}, {"eachPlayer": {"effect": {"search": {"in": "encounterDeck", "for": {"title": "Ultimate Bio-Servant"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}]}
         }
       ]
     },
@@ -6050,48 +5720,7 @@
             "subject": "this",
             "event": "WhenCardRevealed"
           },
-          "effect": {
-            "seq": [
-              {
-                "eachPlayer": {
-                  "effect": {
-                    "if": {
-                      "test": {
-                        "exists": {
-                          "cardsIn": {
-                            "areas": [
-                              "encounterDeck",
-                              "encounterDiscardPile"
-                            ],
-                            "kind": "Minion"
-                          }
-                        }
-                      },
-                      "then": {
-                        "chooseCard": {
-                          "from": {
-                            "cardsIn": {
-                              "areas": [
-                                "encounterDeck",
-                                "encounterDiscardPile"
-                              ],
-                              "kind": "Minion"
-                            }
-                          },
-                          "effect": {
-                            "reveal": "chosen"
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "shuffle": "encounterDeck"
-              }
-            ]
-          }
+          "effect": {"eachPlayer": {"effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion"}, "then": {"reveal": "chosen"}}}}}
         }
       ]
     },
@@ -6930,31 +6559,7 @@
             "subject": "this",
             "event": "WhenCardRevealed"
           },
-          "effect": {
-            "if": {
-              "test": {
-                "titleInPlay": "Super Absorbing Power"
-              },
-              "then": {
-                "dealEncounterCards": {
-                  "count": 1
-                }
-              },
-              "else": {
-                "search": {
-                  "in": [
-                    {
-                      "encounterDeck": 1
-                    },
-                    {
-                      "encounterDiscardPile": 1
-                    }
-                  ],
-                  "for": "04092"
-                }
-              }
-            }
-          }
+          "effect": {"if": {"test": {"titleInPlay": "Super Absorbing Power"}, "then": {"dealEncounterCards": {"count": 1}}, "else": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Super Absorbing Power"}, "then": {"reveal": "chosen"}}}}}
         }
       ]
     },
@@ -8474,24 +8079,7 @@
             "timing": "Setup",
             "subject": "this"
           },
-          "effect": {
-            "seq": [
-              {
-                "putIntoPlay": {
-                  "card": {
-                    "cardsIn": {
-                      "area": "encounterDeck",
-                      "title": "Hydra Patrol"
-                    }
-                  },
-                  "where": "printedDestination"
-                }
-              },
-              {
-                "shuffle": "encounterDeck"
-              }
-            ]
-          }
+          "effect": {"search": {"in": "encounterDeck", "for": {"title": "Hydra Patrol"}, "then": {"putIntoPlay": {"card": "chosen", "where": "printedDestination"}}}}
         }
       ]
     },
@@ -9216,66 +8804,7 @@
             "event": "WhenCardRevealed",
             "subject": "this"
           },
-          "effect": {
-            "seq": [
-              {
-                "enemyAttacks": {
-                  "enemies": {
-                    "withTrait": {
-                      "cards": {"use": {"minions": {}}},
-                      "trait": "HYDRA"
-                    }
-                  },
-                  "against": "engagedHero"
-                }
-              },
-              {
-                "eachPlayer": {
-                  "effect": {
-                    "if": {
-                      "test": {
-                        "not": {
-                          "atLeast": {
-                            "value": {
-                              "activationAttacksAgainstYou": "game"
-                            },
-                            "count": 1
-                          }
-                        }
-                      },
-                      "then": {
-                        "seq": [
-                          {
-                            "chooseCard": {
-                              "from": {
-                                "cardsIn": {
-                                  "areas": [
-                                    "encounterDeck",
-                                    "encounterDiscardPile"
-                                  ],
-                                  "kind": "Minion",
-                                  "trait": "HYDRA"
-                                }
-                              },
-                              "effect": {
-                                "putIntoPlay": {
-                                  "card": "chosen",
-                                  "where": "engagedWithYou"
-                                }
-                              }
-                            }
-                          },
-                          {
-                            "shuffle": "encounterDeck"
-                          }
-                        ]
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
+          "effect": {"seq": [{"enemyAttacks": {"enemies": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "against": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}}}]}
         }
       ]
     },
@@ -9288,66 +8817,7 @@
             "event": "WhenCardRevealed",
             "subject": "this"
           },
-          "effect": {
-            "seq": [
-              {
-                "enemyAttacks": {
-                  "enemies": {
-                    "withTrait": {
-                      "cards": {"use": {"minions": {}}},
-                      "trait": "HYDRA"
-                    }
-                  },
-                  "against": "engagedHero"
-                }
-              },
-              {
-                "eachPlayer": {
-                  "effect": {
-                    "if": {
-                      "test": {
-                        "not": {
-                          "atLeast": {
-                            "value": {
-                              "activationAttacksAgainstYou": "game"
-                            },
-                            "count": 1
-                          }
-                        }
-                      },
-                      "then": {
-                        "seq": [
-                          {
-                            "chooseCard": {
-                              "from": {
-                                "cardsIn": {
-                                  "areas": [
-                                    "encounterDeck",
-                                    "encounterDiscardPile"
-                                  ],
-                                  "kind": "Minion",
-                                  "trait": "HYDRA"
-                                }
-                              },
-                              "effect": {
-                                "putIntoPlay": {
-                                  "card": "chosen",
-                                  "where": "engagedWithYou"
-                                }
-                              }
-                            }
-                          },
-                          {
-                            "shuffle": "encounterDeck"
-                          }
-                        ]
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
+          "effect": {"seq": [{"enemyAttacks": {"enemies": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "against": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}}}]}
         }
       ]
     },
@@ -9360,37 +8830,7 @@
             "event": "WhenCardDefeated",
             "subject": "this"
           },
-          "effect": {
-            "eachPlayer": {
-              "player": "defeater",
-              "effect": {
-                "seq": [
-                  {
-                    "chooseCard": {
-                      "from": {
-                        "cardsIn": {
-                          "areas": [
-                            "yourDeck",
-                            "yourDiscardPile"
-                          ],
-                          "kind": "Ally"
-                        }
-                      },
-                      "effect": {
-                        "putIntoPlay": {
-                          "card": "chosen",
-                          "where": "yourPlayArea"
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "shuffle": "yourDeck"
-                  }
-                ]
-              }
-            }
-          }
+          "effect": {"eachPlayer": {"player": "defeater", "effect": {"search": {"in": ["yourDeck", "yourDiscardPile"], "for": {"kind": "ally"}, "then": {"putIntoPlay": {"card": "chosen", "where": "yourPlayArea"}}}}}}
         }
       ],
       "name": "Prison Camps",
@@ -10042,37 +9482,7 @@
             "event": "WhenCardDefeated",
             "subject": "this"
           },
-          "effect": {
-            "eachPlayer": {
-              "effect": {
-                "seq": [
-                  {
-                    "chooseCard": {
-                      "from": {
-                        "cardsIn": {
-                          "areas": [
-                            "encounterDeck",
-                            "encounterDiscardPile"
-                          ],
-                          "kind": "Minion",
-                          "trait": "HYDRA"
-                        }
-                      },
-                      "effect": {
-                        "putIntoPlay": {
-                          "card": "chosen",
-                          "where": "engagedWithYou"
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "shuffle": "encounterDeck"
-                  }
-                ]
-              }
-            }
-          }
+          "effect": {"eachPlayer": {"effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}
         }
       ]
     },
@@ -10088,42 +9498,7 @@
             "subject": "this",
             "form": "hero"
           },
-          "effect": {
-            "seq": [
-              {
-                "chooseCard": {
-                  "from": {
-                    "cardsIn": {
-                      "areas": [
-                        "yourDeck",
-                        "yourDiscardPile"
-                      ],
-                      "kind": "Ally"
-                    }
-                  },
-                  "effect": {
-                    "seq": [
-                      {
-                        "putIntoPlay": {
-                          "card": "chosen",
-                          "where": "yourPlayArea"
-                        }
-                      },
-                      {
-                        "giveStatus": {
-                          "card": "chosen",
-                          "status": "tough"
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "shuffle": "yourDeck"
-              }
-            ]
-          },
+          "effect": {"search": {"in": ["yourDeck", "yourDiscardPile"], "for": {"kind": "ally"}, "then": {"seq": [{"putIntoPlay": {"card": "chosen", "where": "yourPlayArea"}}, {"giveStatus": {"card": "chosen", "status": "tough"}}]}}},
           "cost": {
             "consumeCampaignCard": "this"
           }
@@ -12931,49 +12306,7 @@
             "timing": "Setup",
             "subject": "this"
           },
-          "effect": {
-            "if": {
-              "test": {
-                "exists": {
-                  "cardsIn": {
-                    "areas": [
-                      "yourDeck",
-                      "yourDiscardPile"
-                    ],
-                    "kind": "Upgrade",
-                    "title": "Captain America's Shield"
-                  }
-                }
-              },
-              "then": {
-                "chooseCard": {
-                  "from": {
-                    "cardsIn": {
-                      "areas": [
-                        "yourDeck",
-                        "yourDiscardPile"
-                      ],
-                      "kind": "Upgrade",
-                      "title": "Captain America's Shield"
-                    }
-                  },
-                  "effect": {
-                    "seq": [
-                      {
-                        "moveCard": {"card": "chosen", "to": "yourHand"}
-                      },
-                      {
-                        "shuffle": "yourDeck"
-                      }
-                    ]
-                  }
-                }
-              },
-              "else": {
-                "shuffle": "yourDeck"
-              }
-            }
-          }
+          "effect": {"search": {"in": ["yourDeck", "yourDiscardPile"], "for": {"kind": "upgrade", "title": "Captain America's Shield"}, "then": {"moveCard": {"card": "chosen", "to": "yourHand"}}}}
         }
       ]
     },
@@ -13966,66 +13299,7 @@
             "event": "WhenCardRevealed",
             "subject": "this"
           },
-          "effect": {
-            "seq": [
-              {
-                "enemyAttacks": {
-                  "enemies": {
-                    "withTrait": {
-                      "cards": {"use": {"minions": {}}},
-                      "trait": "HYDRA"
-                    }
-                  },
-                  "against": "engagedHero"
-                }
-              },
-              {
-                "eachPlayer": {
-                  "effect": {
-                    "if": {
-                      "test": {
-                        "not": {
-                          "atLeast": {
-                            "value": {
-                              "activationAttacksAgainstYou": "game"
-                            },
-                            "count": 1
-                          }
-                        }
-                      },
-                      "then": {
-                        "seq": [
-                          {
-                            "chooseCard": {
-                              "from": {
-                                "cardsIn": {
-                                  "areas": [
-                                    "encounterDeck",
-                                    "encounterDiscardPile"
-                                  ],
-                                  "kind": "Minion",
-                                  "trait": "HYDRA"
-                                }
-                              },
-                              "effect": {
-                                "putIntoPlay": {
-                                  "card": "chosen",
-                                  "where": "engagedWithYou"
-                                }
-                              }
-                            }
-                          },
-                          {
-                            "shuffle": "encounterDeck"
-                          }
-                        ]
-                      }
-                    }
-                  }
-                }
-              }
-            ]
-          }
+          "effect": {"seq": [{"enemyAttacks": {"enemies": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "against": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}}}]}
         }
       ]
     },
@@ -17441,49 +16715,7 @@
             "subject": "this",
             "event": "WhenActionTriggered"
           },
-          "effect": {
-            "if": {
-              "test": {
-                "exists": {
-                  "cardsIn": {
-                    "areas": [
-                      "yourDeck",
-                      "yourDiscardPile"
-                    ],
-                    "title": "Mjolnir",
-                    "kind": "Upgrade"
-                  }
-                }
-              },
-              "then": {
-                "chooseCard": {
-                  "from": {
-                    "cardsIn": {
-                      "areas": [
-                        "yourDeck",
-                        "yourDiscardPile"
-                      ],
-                      "title": "Mjolnir",
-                      "kind": "Upgrade"
-                    }
-                  },
-                  "effect": {
-                    "seq": [
-                      {
-                        "moveCard": {"card": "chosen", "to": "yourHand"}
-                      },
-                      {
-                        "shuffle": "yourDeck"
-                      }
-                    ]
-                  }
-                }
-              },
-              "else": {
-                "shuffle": "yourDeck"
-              }
-            }
-          },
+          "effect": {"search": {"in": ["yourDeck", "yourDiscardPile"], "for": {"kind": "upgrade", "title": "Mjolnir"}, "then": {"moveCard": {"card": "chosen", "to": "yourHand"}}}},
           "limitPerRound": 1
         }
       ]
@@ -17723,47 +16955,7 @@
             "subject": "this",
             "form": "alter-ego"
           },
-          "effect": {
-            "if": {
-              "test": {
-                "exists": {
-                  "cardsIn": {
-                    "areas": [
-                      "yourDeck",
-                      "yourDiscardPile"
-                    ],
-                    "trait": "ASGARD"
-                  }
-                }
-              },
-              "then": {
-                "chooseCard": {
-                  "from": {
-                    "cardsIn": {
-                      "areas": [
-                        "yourDeck",
-                        "yourDiscardPile"
-                      ],
-                      "trait": "ASGARD"
-                    }
-                  },
-                  "effect": {
-                    "seq": [
-                      {
-                        "moveCard": {"card": "chosen", "to": "yourHand"}
-                      },
-                      {
-                        "shuffle": "yourDeck"
-                      }
-                    ]
-                  }
-                }
-              },
-              "else": {
-                "shuffle": "yourDeck"
-              }
-            }
-          }
+          "effect": {"search": {"in": ["yourDeck", "yourDiscardPile"], "for": {"trait": "ASGARD"}, "then": {"moveCard": {"card": "chosen", "to": "yourHand"}}}}
         }
       ]
     },
@@ -18741,47 +17933,7 @@
             "timing": "Response",
             "subject": "this"
           },
-          "effect": {
-            "if": {
-              "test": {
-                "exists": {
-                  "cardsIn": {
-                    "areas": [
-                      "yourDeck",
-                      "yourDiscardPile"
-                    ],
-                    "trait": "PREPARATION"
-                  }
-                }
-              },
-              "then": {
-                "chooseCard": {
-                  "from": {
-                    "cardsIn": {
-                      "areas": [
-                        "yourDeck",
-                        "yourDiscardPile"
-                      ],
-                      "trait": "PREPARATION"
-                    }
-                  },
-                  "effect": {
-                    "seq": [
-                      {
-                        "moveCard": {"card": "chosen", "to": "yourHand"}
-                      },
-                      {
-                        "shuffle": "yourDeck"
-                      }
-                    ]
-                  }
-                }
-              },
-              "else": {
-                "shuffle": "yourDeck"
-              }
-            }
-          }
+          "effect": {"search": {"in": ["yourDeck", "yourDiscardPile"], "for": {"trait": "PREPARATION"}, "then": {"moveCard": {"card": "chosen", "to": "yourHand"}}}}
         }
       ]
     },
@@ -20151,43 +19303,7 @@
             "timing": "Response",
             "subject": "this"
           },
-          "effect": {
-            "if": {
-              "test": {
-                "exists": {
-                  "cardsIn": {
-                    "area": "yourDeck",
-                    "top": 5,
-                    "kind": "Event"
-                  }
-                }
-              },
-              "then": {
-                "chooseCard": {
-                  "from": {
-                    "cardsIn": {
-                      "area": "yourDeck",
-                      "top": 5,
-                      "kind": "Event"
-                    }
-                  },
-                  "effect": {
-                    "seq": [
-                      {
-                        "moveCard": {"card": "chosen", "to": "yourHand"}
-                      },
-                      {
-                        "shuffle": "yourDeck"
-                      }
-                    ]
-                  }
-                }
-              },
-              "else": {
-                "shuffle": "yourDeck"
-              }
-            }
-          }
+          "effect": {"search": {"in": "yourDeck", "top": 5, "for": {"kind": "event"}, "then": {"moveCard": {"card": "chosen", "to": "yourHand"}}}}
         }
       ]
     },
@@ -23893,28 +23009,11 @@
     {
       "card": "11051",
       "name": "Ancient Grudge",
-      "note": "When Revealed: Kang (Master of Time) activates against you. If Kang (Master of Time) is not in play, search the encounter deck and discard pile for Kang (Master of Time) and put him into play engaged with you. Shuffle the encounter deck. rr:activation.1 and rr:activation.2 read the form: an attack against a hero, a scheme against an alter-ego. rr:activation.7 completes the activation before the next sentence, so the in-play check follows it. With him absent nothing activates. rr:search.3 shuffles even when the search finds nothing, and the printed shuffle is its own sentence, so it resolves on every branch. Putting into play is not revealing (rr:when-revealed-abilities.2).",
+      "note": "When Revealed: Kang (Master of Time) activates against you. If Kang (Master of Time) is not in play, search the encounter deck and discard pile for Kang (Master of Time) and put him into play engaged with you. Shuffle the encounter deck. rr:activation.1 and rr:activation.2 read the form: an attack against a hero, a scheme against an alter-ego. rr:activation.7 completes the activation before the next sentence, so the in-play check follows it. With him absent nothing activates. The printed shuffle is its own sentence, so it resolves on every branch: rr:search.3 shuffles the searched encounter deck when the ability completes, even when the search finds nothing, and the shuffle is written where no search is made. Putting into play is not revealing (rr:when-revealed-abilities.2).",
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "seq": [
-            { "if": {
-              "test": { "titleInPlay": "Kang (Master of Time)" },
-              "then": { "if": {
-                "test": { "inForm": { "player": "you", "form": "hero" } },
-                "then": { "enemyAttacks": { "enemies": { "titled": "Kang (Master of Time)" }, "against": "you" } },
-                "else": { "enemySchemes": { "enemies": { "titled": "Kang (Master of Time)" }, "against": "you" } }
-              } }
-            } },
-            { "if": {
-              "test": { "not": { "titleInPlay": "Kang (Master of Time)" } },
-              "then": { "if": {
-                "test": { "exists": { "cardsIn": { "areas": ["encounterDeck", "encounterDiscardPile"], "title": "Kang (Master of Time)" } } },
-                "then": { "putIntoPlay": { "card": { "cardsIn": { "areas": ["encounterDeck", "encounterDiscardPile"], "title": "Kang (Master of Time)" } }, "where": "engagedWithYou" } }
-              } }
-            } },
-            { "shuffle": "encounterDeck" }
-          ] }
+          "effect": {"seq": [{"if": {"test": {"titleInPlay": "Kang (Master of Time)"}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"enemyAttacks": {"enemies": {"titled": "Kang (Master of Time)"}, "against": "you"}}, "else": {"enemySchemes": {"enemies": {"titled": "Kang (Master of Time)"}, "against": "you"}}}}}}, {"if": {"test": {"not": {"titleInPlay": "Kang (Master of Time)"}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Kang (Master of Time)"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}, "else": {"shuffle": "encounterDeck"}}}]}
         }
       ]
     },
@@ -25006,7 +24105,7 @@
       "name": "Multiple Man",
       "note": "Response: after Multiple Man enters play, search your deck and hand for a copy of Multiple Man and put it into play, then shuffle your deck. Resolving the response always searches the deck, so the shuffle follows even when the copy came from hand or none was found (rr:search). The copy is put into play, not played: no cost is paid and its own entry response may chain (rr:play-put-into-play). The ally limit applies on entry (rr:ally-limit).",
       "abilities": [
-        {"trigger": {"event": "WhenCardEntersPlay", "timing": "Response", "subject": "this"}, "effect": {"seq": [{"if": {"test": {"exists": {"cardsIn": {"areas": ["yourDeck", "yourHand"], "title": "Multiple Man"}}}, "then": {"chooseCard": {"from": {"cardsIn": {"areas": ["yourDeck", "yourHand"], "title": "Multiple Man"}}, "effect": {"putIntoPlay": {"card": "chosen", "where": "yourPlayArea"}}}}}}, {"shuffle": "yourDeck"}]}}
+        {"trigger": {"event": "WhenCardEntersPlay", "timing": "Response", "subject": "this"}, "effect": {"search": {"in": ["yourDeck", "yourHand"], "for": {"title": "Multiple Man"}, "then": {"putIntoPlay": {"card": "chosen", "where": "yourPlayArea"}}}}}
       ]
     },
     {
@@ -25769,7 +24868,7 @@
       "name": "Chaos Manipulation",
       "note": "When Revealed: Search the encounter deck and discard pile for Luminous and put her into play engaged with you. Discard the top card of the encounter deck. If 2 or more boost icons were discarded this way, Luminous activates against you. rr:activation.1 and .2: an attack against a hero, a scheme against an alter-ego. rr:search.3 shuffles the searched deck upon completion of the ability, so the discard reads the unshuffled deck. Luminous already in play still activates.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"if": {"test": {"exists": {"cardsIn": {"areas": ["encounterDeck", "encounterDiscardPile"], "title": "Luminous"}}}, "then": {"putIntoPlay": {"card": {"cardsIn": {"areas": ["encounterDeck", "encounterDiscardPile"], "title": "Luminous"}}, "where": "engagedWithYou"}}}}, {"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"and": [{"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 2}}, {"titleInPlay": "Luminous"}]}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"enemyAttacks": {"enemies": {"titled": "Luminous"}, "against": "you"}}, "else": {"enemySchemes": {"enemies": {"titled": "Luminous"}, "against": "you"}}}}}}, {"shuffle": "encounterDeck"}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Luminous"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}, {"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"and": [{"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 2}}, {"titleInPlay": "Luminous"}]}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"enemyAttacks": {"enemies": {"titled": "Luminous"}, "against": "you"}}, "else": {"enemySchemes": {"enemies": {"titled": "Luminous"}, "against": "you"}}}}}}]}}
       ]
     },
     {
@@ -25865,7 +24964,7 @@
       "name": "Drang",
       "note": "Drang (II). When Revealed: if Drang's Spear is in play, give Drang 1 facedown boost card; otherwise search the encounter deck and discard pile for Drang's Spear, reveal it and shuffle the encounter deck, as for Absorbing Man (04077). A facedown boost card dealt outside an activation waits for Drang's next activation (rr:boost-boost-icon.6). The revealed Spear attaches to Drang by its own text. Forced Response: after Drang schemes, resolve the Badoon Ship's Charge Up ability. Charge Up is the Badoon Ship's Special ability, which resolves only when another ability instructs it (rr:special); resolveSpecials resolves it on the one Badoon Ship in play and does nothing when none is in play.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"titleInPlay": "Drang's Spear"}, "then": {"giveAdditionalBoost": {"enemy": "this"}}, "else": {"search": {"in": [{"encounterDeck": 1}, {"encounterDiscardPile": 1}], "for": "16064"}}}}},
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"titleInPlay": "Drang's Spear"}, "then": {"giveAdditionalBoost": {"enemy": "this"}}, "else": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Drang's Spear"}, "then": {"reveal": "chosen"}}}}}},
         {"trigger": {"event": "WhenSchemeEnds", "timing": "ForcedResponse", "actor": "this"}, "effect": {"resolveSpecials": {"cards": {"titled": "Badoon Ship"}}}}
       ]
     },
@@ -26139,7 +25238,7 @@
       "name": "Ronan the Accuser",
       "note": "Ronan the Accuser (II). When Revealed: search the encounter deck and discard pile for the Cut the Power side scheme (16111), reveal it and shuffle the encounter deck, as for Klaw (01114); when it is already in play the search finds nothing (rr:search). Forced Interrupt: when Ronan the Accuser activates against you, give him 1 additional boost card if you control the Power Stone. An activation is an attack or a scheme (rr:activation), so the printed ability is split by the activation's kind, as for Hysteria (02020); 'you' is the player it is against (rr:you-your.7). Engine choice: the player who controls the Power Stone is the player in whose play area it is, attached to their identity. An encounter card is under the scenario's control (rr:ownership-and-control.2), but the card names a player who controls it, and the card wins (rr:the-golden-rules); an attachment's 'you' already follows the controller of the card it is attached to (rr:attachment.2). Toughness is a printed keyword the engine reads (rr:toughness).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"search": {"in": [{"encounterDeck": 1}, {"encounterDiscardPile": 1}], "for": "16111"}}},
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Cut the Power"}, "then": {"reveal": "chosen"}}}},
         {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this", "player": "trigger.player"}, "when": {"exists": {"cardsIn": {"area": "yourPlayArea", "title": "Power Stone"}}}, "effect": {"giveAdditionalBoost": {"enemy": "this"}}},
         {"trigger": {"event": "WhenEnemySchemes", "timing": "ForcedInterrupt", "subject": "this", "player": "trigger.player"}, "when": {"exists": {"cardsIn": {"area": "yourPlayArea", "title": "Power Stone"}}}, "effect": {"giveAdditionalBoost": {"enemy": "this"}}}
       ]
@@ -26149,7 +25248,7 @@
       "name": "Ronan the Accuser",
       "note": "Ronan the Accuser (III). Retaliate 1 is a printed keyword the engine reads (rr:retaliate-x). When Revealed: search the encounter deck and discard pile for the Superior Tactics side scheme (16113), reveal it and shuffle the encounter deck, as for Klaw (01114). Forced Interrupt: when Ronan the Accuser activates against you, give him 1 additional boost card if you control the Power Stone. An activation is an attack or a scheme (rr:activation), so the printed ability is split by the activation's kind, as for Hysteria (02020); 'you' is the player it is against (rr:you-your.7). Engine choice: the player who controls the Power Stone is the player in whose play area it is, attached to their identity. An encounter card is under the scenario's control (rr:ownership-and-control.2), but the card names a player who controls it, and the card wins (rr:the-golden-rules); an attachment's 'you' already follows the controller of the card it is attached to (rr:attachment.2). Toughness is a printed keyword the engine reads (rr:toughness).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"search": {"in": [{"encounterDeck": 1}, {"encounterDiscardPile": 1}], "for": "16113"}}},
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Superior Tactics"}, "then": {"reveal": "chosen"}}}},
         {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this", "player": "trigger.player"}, "when": {"exists": {"cardsIn": {"area": "yourPlayArea", "title": "Power Stone"}}}, "effect": {"giveAdditionalBoost": {"enemy": "this"}}},
         {"trigger": {"event": "WhenEnemySchemes", "timing": "ForcedInterrupt", "subject": "this", "player": "trigger.player"}, "when": {"exists": {"cardsIn": {"area": "yourPlayArea", "title": "Power Stone"}}}, "effect": {"giveAdditionalBoost": {"enemy": "this"}}}
       ]

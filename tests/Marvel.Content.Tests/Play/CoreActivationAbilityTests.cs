@@ -329,6 +329,7 @@ public sealed class CoreActivationAbilityTests
     {
         var world = Board("01001b", "01113");
         var found = world.CreateCard("01129", world.AreaOf(DeckType.EncounterDeck));
+        var left = world.CreateCard("01129", world.AreaOf(DeckType.EncounterDiscardPile));
         var card = world.CreateCard("01133", world.AreaOf(DeckType.RevealingArea));
         var runner = AuthoredCards.Runner();
 
@@ -336,8 +337,10 @@ public sealed class CoreActivationAbilityTests
         var events = new List<GameEvent>();
         Prompt prompt = Sequence.Work(world, Cards, runner, events)!;
         Assert.True(prompt.ExposesConcealedCandidates);
+        Assert.Equal(new[] { found.ObjectId, left.ObjectId }.Order(), prompt.Affordances.Select(offer => offer.AnchorId).Order());
         Sequence.Answer(world, Cards, runner, prompt, Decision.Take(found.ObjectId), events);
         Agendas.Finish(world, Cards, runner);
+        Assert.Equal(DeckType.EncounterDiscardPile, left.Area.Type);
 
         Assert.Contains(
             found,

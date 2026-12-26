@@ -228,7 +228,7 @@ internal static class AbilityInitiationPrimitives
 
     internal static HashSet<DeckType> SearchAreaTypes(
         AbilityEffect effect, AbilityAdmissionScope _) =>
-        ((AbilityEffect.Search)effect).Areas
+        ((AbilityEffect.Search)effect).For.Areas
             .Select(AbilitySelectorEvaluation.AreaType).ToHashSet();
 
     internal static Area Area(AbilitySearchArea area, AbilityAdmissionScope scope) =>

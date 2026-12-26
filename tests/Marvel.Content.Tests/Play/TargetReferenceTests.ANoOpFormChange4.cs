@@ -106,9 +106,9 @@ public sealed class TargetReferenceANoOpFormChangeTests : TargetReferenceTestBas
     public void ASearchNeedsAnAreaRatherThanAMatchingCard()
     {
         // “An ability with a search effect requires only a searchable game
-        // area.” No card matches the invented id, but the encounter deck is a
+        // area.” No card has the invented title, but the encounter deck is a
         // searchable area, so the action remains initiable.
-        var runner = Runner("01006", """{ "search": { "in": [ { "encounterDeck": 1 } ], "for": "missing-card" } }""");
+        var runner = Runner("01006", """{ "search": { "in": "encounterDeck", "for": { "title": "Missing Card" }, "then": { "reveal": "chosen" } } }""");
         Card? source = null;
         var(game, _) = Playing(board => source = InPlay(board, "01006", DeckType.SupportsArea), runner);
         Resolution resolved = ResolveAction(game, source!);

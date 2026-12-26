@@ -98,6 +98,7 @@ internal static class AbilityContinuationFrames
                 ChoiceFrame { Option: { } option } when node is AbilityEffect.Choose parent =>
                     parent.Options[option],
                 ChoiceFrame when node is AbilityEffect.ChooseCard parent => parent.Effect,
+                ChoiceFrame when node is AbilityEffect.Search parent => parent.Then,
                 ChoiceOtherwiseFrame => EffectFollowing(node),
                 DefenseFrame => EffectBody(node),
                 PowerFrame when node is AbilityEffect.Power parent => parent.Effect,

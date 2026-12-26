@@ -25,7 +25,7 @@ public sealed class ThorSearchCardTests
         long before = world.Random.Generator.WordsConsumed;
         runner.ExecuteAction(world, new PlayerAction(action, [], []));
         var prompt = Sequence.Work(world, world.Facts, runner, [])!;
-        Assert.Equal("Odinson: choose the Mjolnir upgrade to add to your hand", prompt.DisplayQuestion);
+        Assert.Equal("Odinson: choose an upgrade titled Mjolnir to add to your hand", prompt.DisplayQuestion);
         Assert.Contains("shuffle your deck", prompt.Description);
         Assert.All(prompt.Affordances, offer => Assert.Equal("Add Mjolnir to your hand", offer.CommitLabel));
         Assert.Equal(new[] { deckCopy.ObjectId, discardCopy.ObjectId }.Order(), prompt.Affordances.Select(a => a.AnchorId).Order());
@@ -46,9 +46,9 @@ public sealed class ThorSearchCardTests
 
     private static void AssertWorthyOffer(Affordance offer)
     {
-        Assert.Equal("Search your deck and discard pile for the Mjolnir upgrade and add it to your hand", offer.DisplayLabel);
+        Assert.Equal("Search your deck and discard pile for an upgrade titled Mjolnir and add it to your hand", offer.DisplayLabel);
         Assert.Equal(offer.DisplayLabel, offer.CommitLabel);
-        Assert.Contains("if there is one: add the chosen upgrade to your hand; either way, shuffle your deck", offer.Description);
+        Assert.Contains("add it to your hand; either way, shuffle your deck", offer.Description);
         Assert.Null(offer.Targets);
     }
 

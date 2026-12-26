@@ -79,9 +79,18 @@ internal sealed class AbilityAreaMutationQuery(
 
     internal long Repeated(long count) => AbilityAmounts.SaturatingMultiply(count, multiplier);
 
-    internal bool SearchChange(AbilityEffect effect) =>
-        SearchAreaTypes(effect, context).Any(queried.Contains)
-        || queried.Contains(DeckType.RevealingArea);
+    // The card found leaves a searched area, an emptied deck resets, and a searched deck is
+    // shuffled. Then resolves with a card admission cannot name, so it is asked with none chosen:
+    // its answer is where a card goes, never which card. A found card that is revealed or put
+    // into play resolves abilities of its own, which may change any area.
+    internal bool SearchChange(AbilityEffect.Search search) =>
+        Includes(AbilityCardFilters.TakenAreas(search.For))
+        || ResolvesTheFoundCard(search.Then) && queried.Count > 0
+        || new AbilityAreaMutationQuery(queried, context.WithSelection(null), multiplier).MayChange(search.Then);
+
+    private static bool ResolvesTheFoundCard(AbilityEffect effect) =>
+        effect is AbilityEffect.PutIntoPlay or AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Reveal }
+        || AbilityEffectStructure.AllEffectChildren(effect).Any(ResolvesTheFoundCard);
 
     internal bool MoveCardChange(AbilityEffect.MoveCard move) =>
         AbilityTakenCardsAdmission.ReadOnTake(move.Cards)

@@ -54,9 +54,10 @@ public sealed class PlayerlessResolutionOwnerTests
         // each-player Ultimate Bio-Servant block, in a two-player game. Each
         // rr:each-player.1 ordering lists the first player first, so the block's last
         // seat is the other player.
-        const string shuffle = "\"shuffle\": \"encounterDeck\"";
+        // The variant's step goes last in the row's seq, after the each-player search.
+        const string block = "\"Ultimate Bio-Servant\"";
         int scheme = AuthoredCards.Text.IndexOf("\"card\": \"04112a\"", StringComparison.Ordinal);
-        int after = AuthoredCards.Text.IndexOf('}', AuthoredCards.Text.IndexOf(shuffle, scheme, StringComparison.Ordinal)) + 1;
+        int after = AuthoredCards.Text.IndexOf(']', AuthoredCards.Text.IndexOf(block, scheme, StringComparison.Ordinal));
         string variant = AuthoredCards.Text[..after]
             + ",{\"inspectEncounterTop\":{\"count\":2,\"result\":\"treacheriesLookedAt\"}}"
             + AuthoredCards.Text[after..];

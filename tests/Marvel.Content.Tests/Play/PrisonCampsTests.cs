@@ -31,11 +31,7 @@ public sealed class PrisonCampsTests : CoreCardTestBase
         var events = new List<Marvel.Rules.Events.GameEvent>();
         Defeat.Scheme(world, Cards, scheme, "test", events, by: player,
             recordOn: new Occurrence(1, []));
-        var choice = Sequence.Work(world, Cards, runner, events)!;
-        Assert.Equal(player, choice.Player);
-        var offer = Assert.Single(choice.Affordances);
-        Assert.Equal(ally.ObjectId, offer.AnchorId);
-        Sequence.Answer(world, Cards, runner, choice, Decision.Take(offer.Id), events);
+        // rr:search: the defeater's one ally is found and put into play without a choice.
         Sequence.Finish(world, Cards, runner, events);
         Assert.Equal(DeckType.AlliesArea, ally.Area.Type);
         Assert.Equal(PlayArea.Of(player), ally.Area.PlayArea);
@@ -80,9 +76,6 @@ public sealed class PrisonCampsTests : CoreCardTestBase
         var entering = world.CreateCard("01011", world.Seats[0].Deck);
         world.CreateCard("01088", world.Seats[0].Deck);
         Defeat.Scheme(world, Cards, scheme, "test", [], by: 0, recordOn: new Occurrence(1, []));
-        var choice = Sequence.Work(world, Cards, runner, [])!;
-        Sequence.Answer(world, Cards, runner, choice,
-            Decision.Take(Assert.Single(choice.Affordances).Id), []);
         var limit = Sequence.Work(world, Cards, runner, [])!;
         Assert.Equal(Steps.ChooseAllyForLimit, limit.Trigger);
         Assert.Equal(DeckType.SideSchemesArea, scheme.Area.Type);
@@ -110,9 +103,6 @@ public sealed class PrisonCampsTests : CoreCardTestBase
             world.CreateCard("01090", seat.Deck);
         }
         Defeat.Scheme(world, Cards, scheme, "test", [], by: 1, recordOn: new Occurrence(1, []));
-        var choice = Sequence.Work(world, Cards, runner, [])!;
-        Sequence.Answer(world, Cards, runner, choice,
-            Decision.Take(Assert.Single(choice.Affordances).Id), []);
         var response = Sequence.Work(world, Cards, runner, [])!;
         Assert.Equal(DeckType.SideSchemesArea, scheme.Area.Type);
         Assert.Equal(1, response.Player);

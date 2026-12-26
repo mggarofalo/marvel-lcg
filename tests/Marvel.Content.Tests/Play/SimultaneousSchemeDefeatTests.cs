@@ -43,7 +43,9 @@ public sealed class SimultaneousSchemeDefeatTests : CoreCardTestBase
         var selected = Assert.Single(ordering.Affordances,
             offer => offer.AnchorId == (patrolFirst ? patrol.ObjectId : subjects.ObjectId));
         Sequence.Answer(world, Cards, runner, ordering, Decision.Take(selected.Id), events);
-        Finish(world, runner, patrolFirst, events);
+        // After Test Subjects has revealed one Hydra Soldier and its engagement has dealt another,
+        // the second player's search finds the one soldier left and asks nothing.
+        Finish(world, runner, patrolFirst, events, asked: patrolFirst ? 2 : 1);
         Assert.Equal(DeckType.EncounterDiscardPile, patrol.Area.Type);
         Assert.Equal(DeckType.EncounterDiscardPile, subjects.Area.Type);
         Assert.Equal(DeckType.DiscardPile, card.Area.Type);
@@ -126,13 +128,14 @@ public sealed class SimultaneousSchemeDefeatTests : CoreCardTestBase
         Assert.False(world.Agenda.IsBusy);
     }
 
-    private static void Finish(World world, Marvel.Cards.Run.AbilityRunner runner, bool patrolFirst, List<GameEvent> events)
+    // rr:search.1 asks only among several cards found; asked is how many of the two searches do.
+    private static void Finish(World world, Marvel.Cards.Run.AbilityRunner runner, bool patrolFirst, List<GameEvent> events, int asked = 2)
     {
         int searches = 0;
         for (int step = 0; step < 12; step++)
         {
             var prompt = Sequence.Work(world, Cards, runner, events);
-            if (prompt is null) { Assert.Equal(2, searches); return; }
+            if (prompt is null) { Assert.Equal(asked, searches); return; }
             Assert.Empty(world.Seats[0].Hand.Cards);
             var first = prompt.Affordances[0];
             if (prompt.Asking == Question.Order && first.Targets is { } targets)

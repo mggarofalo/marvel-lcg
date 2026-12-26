@@ -16,10 +16,14 @@ public sealed class CaptainAmericaSetupTests : CoreCardTestBase
     public void ActualSetupFindsShieldInEitherPrintedLocationAndShufflesDeck(string location)
     {
         // rr:search.3: "shuffle that entire deck." Printed03001b names deck and discard pile.
+        // rr:search.1: with a copy in each, the player chooses between them.
         Card? shield = null;
         var (game, world) = CaptainAmericaFixture.PlayingCaptain(board =>
-            shield = board.CreateCard("03009", location == "deck" ? board.Seats[0].Deck
-                : board.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0)), hero: false);
+        {
+            var pile = board.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0);
+            shield = board.CreateCard("03009", location == "deck" ? board.Seats[0].Deck : pile);
+            board.CreateCard("03009", location == "deck" ? pile : board.Seats[0].Deck);
+        }, hero: false);
         Assert.NotSame(world.Seats[0].Hand, shield!.Area);
         long before = world.Random.Generator.WordsConsumed;
         var offer = Assert.Single(game.Pending!.Affordances, item => item.AnchorId == shield.ObjectId);
