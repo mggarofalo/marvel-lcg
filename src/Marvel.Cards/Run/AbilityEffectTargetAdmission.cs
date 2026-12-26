@@ -117,6 +117,8 @@ internal static class AbilityEffectTargetAdmission
             "moveDamage" or "moveAttackDamage" => MoveDamageTargetLegality((AbilityEffect.MoveDamage)node, cast),
             "dealEncounterCard" => Find(EffectOf<AbilityEffect.DealEncounterCard>(node, cast).Card, cast) is null
                 ? TargetLegality.Invalid : TargetLegality.Valid,
+            "createGameArea" => Find(EffectOf<AbilityGameAreaEffect.CreateGameArea>(node, cast).Scheme, cast) is null
+                ? TargetLegality.Invalid : TargetLegality.Valid,
             "heal" => AbilityFutureResultAdmission.HealCanProduce(EffectOf<AbilityEffect.Heal>(node, cast), cast)
                     ? TargetLegality.Valid : TargetLegality.Invalid,
             "setHitPoints" => AbilityHitPointAssignment.TargetLegalityOf(node, cast),

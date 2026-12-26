@@ -15,7 +15,7 @@ printed text from `datasets/cards/cards.json`:
 | 11007b | When Revealed `dealEncounterCards`; completion loses (`KangFirstSplit.LosesWhenCompleted`) | printed text, `rr:winning-the-game.1` |
 | 11008a | When Revealed `splitKangStageTwo` | `pack:mc11:areas` |
 | 11008b | none: token placement and the reunion are engine-owned | `pack:mc11:areas`, `rr:acceleration-token.2.1` |
-| 11009a–11012a | When Revealed `createKangGameArea` | `pack:mc11:areas` |
+| 11009a–11012a | When Revealed `createGameArea`, `putIntoPlay` to `yourGameArea`, `dealEncounterCards` | `pack:mc11:areas` |
 | 11009b–11012b | Forced Response `captureKangLocalCompletion`; all-defeated completion is engine-owned | `pack:mc11:game-areas` |
 | 11013a | When Revealed `revealKangStageThree` | printed text |
 | 11013b | When Revealed `putKangNemesesIntoPlay`; generic final-stage loss | `rr:main-scheme-main-scheme-deck.2.1` |

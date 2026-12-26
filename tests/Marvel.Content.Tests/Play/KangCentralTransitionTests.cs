@@ -279,7 +279,7 @@ public sealed class KangCentralTransitionTests : CoreCardTestBase
         for (int i = 0; i < 4; i++)
         {
             rows.Add(Row((expert ? 11035 + i : 11002 + i).ToString(System.Globalization.CultureInfo.InvariantCulture), "WhenDefeated", "captureKangStageTwoDefeat"));
-            rows.Add(Row($"{11009 + i}a", "WhenRevealed", "createKangGameArea"));
+            rows.Add(KangStageThreeRows.Row(i));
             rows.Add(completion ? new { card = $"{11009 + i}b", abilities = new[] { new {
                 trigger = new { @event = "WhenMainSchemeCompleted", timing = "ForcedResponse", subject = "this" },
                 effect = new { captureKangLocalCompletion = "this" } } } }

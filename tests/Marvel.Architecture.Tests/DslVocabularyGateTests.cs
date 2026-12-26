@@ -20,10 +20,10 @@ public sealed class DslVocabularyGateTests
 {
     /// <summary>Our choice: the ceilings are today's counts. Lower them as words are retired.</summary>
     /// <remarks>The ours ceiling rises only by reviewed exception, for a general mechanic no rule names.</remarks>
-    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 581, Instructions: 37, Ours: 9);
+    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 580, Instructions: 36, Ours: 9);
 
     private static readonly (string Project, int Ceiling)[] CardCodeCeilings =
-        [("Marvel.Rules", 129), ("Marvel.Cards", 0)];
+        [("Marvel.Rules", 125), ("Marvel.Cards", 0)];
 
     private static readonly Regex CardCode = new(@"^\d{5}[A-Za-z]?$", RegexOptions.CultureInvariant);
 

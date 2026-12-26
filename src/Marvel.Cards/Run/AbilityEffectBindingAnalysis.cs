@@ -55,7 +55,7 @@ internal static class AbilityEffectBindingAnalysis
         typeof(AbilityEffect.DrawToHandSize),
         typeof(AbilityEffect.GrantControlledCharacters),
         typeof(AbilityEffect.DealEncounterCards), typeof(AbilityEffect.EngageTopAsMinion),
-        typeof(AbilityEffect.DealEncounterCard),
+        typeof(AbilityEffect.DealEncounterCard), typeof(AbilityGameAreaEffect.CreateGameArea),
     ];
     private static readonly ImmutableArray<Type> PlacementTypes =
     [
@@ -170,6 +170,8 @@ internal static class AbilityEffectBindingAnalysis
         AbilityEffect.EngageTopAsMinion create => BindingCanChange(create.Players),
         AbilityEffect.DealEncounterCard deal =>
             BindingCanChange(deal.Card) || deal.Player == AbilityPlayer.ChosenPlayer,
+        AbilityGameAreaEffect.CreateGameArea create =>
+            BindingCanChange(create.Scheme) || create.Player == AbilityPlayer.ChosenPlayer,
         _ => throw new InvalidOperationException("Unknown player binding effect"),
     };
 

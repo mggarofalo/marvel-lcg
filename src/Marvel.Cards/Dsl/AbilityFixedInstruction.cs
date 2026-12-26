@@ -16,8 +16,6 @@ public enum AbilityFixedInstruction
     CaptureKangLocalCompletion,
     /// <summary>Scenario-owned splitKangStageTwo instruction.</summary>
     SplitKangStageTwo,
-    /// <summary>Scenario-owned createKangGameArea instruction.</summary>
-    CreateKangGameArea,
     /// <summary>Reveal the final Kang stage from 4A.</summary>
     RevealKangStageThree,
     /// <summary>Resolve 4B nemesis searches and entries.</summary>

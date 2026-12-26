@@ -132,16 +132,16 @@ internal static class AbilityProcedureLowering
     internal static AbilityEffect.PutIntoPlay PutIntoPlayEffect(AbilityValue value, AbilityLocation location)
     {
         var fields = Fields(value, location, "card", "where");
-        string destination = Text(Required(fields, "where", location), location.Child("where"));
-        bool printed = destination switch
+        var where = Text(Required(fields, "where", location), location.Child("where")) switch
         {
-            "printedDestination" => true,
-            "engagedWithYou" or "engagedWithFirstPlayer" => false,
-            "yourPlayArea" => false,
+            "printedDestination" => AbilityPlayDestination.PrintedDestination,
+            "engagedWithYou" => AbilityPlayDestination.EngagedWithYou,
+            "engagedWithFirstPlayer" => AbilityPlayDestination.EngagedWithFirstPlayer,
+            "yourPlayArea" => AbilityPlayDestination.YourPlayArea,
+            "yourGameArea" => AbilityPlayDestination.YourGameArea,
             var name => throw location.Child("where").Error($"'{name}' is not a supported play destination"),
         };
-        return new(Selected(fields, "card", location), printed)
-        { AllyUnderYourControl = destination == "yourPlayArea", FirstPlayer = destination == "engagedWithFirstPlayer" };
+        return new(Selected(fields, "card", location), where);
     }
 
     private static bool TopRest(IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location) =>

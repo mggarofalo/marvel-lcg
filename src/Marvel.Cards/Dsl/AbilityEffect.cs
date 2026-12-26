@@ -229,13 +229,13 @@ public abstract record AbilityEffect
         /// <summary>Select the first discarded minion with this printed trait.</summary>
         public string? Trait { get; init; }
     }
-    /// <summary>Put a selected card into play by its printed destination or engaged with the resolver.</summary>
-    public sealed record PutIntoPlay(AbilityCardSelection Card, bool PrintedDestination) : AbilityEffect
+    /// <summary>Put a selected card into play at the destination the ability names.</summary>
+    public sealed record PutIntoPlay(AbilityCardSelection Card, AbilityPlayDestination Where) : AbilityEffect
     {
-        /// <summary>Enter an ally under the resolving player's control.</summary>
-        public bool AllyUnderYourControl { get; init; }
-        /// <summary>Engage the first player rather than the resolver.</summary>
-        public bool FirstPlayer { get; init; }
+        /// <summary>Whether the card enters engaged with a player.</summary>
+        public bool Engages => Where is AbilityPlayDestination.EngagedWithYou or AbilityPlayDestination.EngagedWithFirstPlayer;
+        /// <summary>Whether an ally enters under the resolving player's control.</summary>
+        public bool AllyUnderYourControl => Where == AbilityPlayDestination.YourPlayArea;
     }
     /// <summary>Choose one of the top cards for hand; the others are discarded or, with <paramref name="RestToBottom"/>, ordered onto the deck bottom.</summary>
     public sealed record ChooseTopForHand(int Count, bool RestToBottom = false) : AbilityEffect;

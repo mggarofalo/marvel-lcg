@@ -62,6 +62,8 @@ kernel reveal rr:reveal A card is revealed and its revelation abilities resolve.
 kernel topOf rr:deck The top card of a named deck, which only the action that takes it reads.
 kernel auxiliaryDeck rr:deck A scenario adds a deck of its own beside the four main decks.
 kernel villainDeckOf pack:mc03:additional-setup Each villain in a multi-villain scenario has its own encounter deck.
+kernel createGameArea pack:mc11:areas A player creates their own game area and places a scheme in it, in front of their play area.
+kernel yourGameArea pack:mc11:areas A villain is added to the game area of the player resolving the ability.
 kernel atRandom ours Cards drawn at random from players' hands; no rule defines a random draw, so its order is ours.
 kernel search rr:search A player looks through an area for a card that meets criteria.
 kernel shuffle rr:shuffle A deck is randomised.
@@ -224,7 +226,6 @@ legacy count
 legacy countDiscardedInstead
 legacy counter
 legacy countersOn
-legacy createKangGameArea
 legacy damage
 legacy damaged
 legacy damagedHero
@@ -681,7 +682,6 @@ instruction CaptureKangStageOneDefeat
 instruction CaptureKangStageTwoDefeat
 instruction CaptureKangLocalCompletion
 instruction SplitKangStageTwo
-instruction CreateKangGameArea
 instruction RevealKangStageThree
 instruction PutKangNemesesIntoPlay
 instruction AdvanceMainScheme
