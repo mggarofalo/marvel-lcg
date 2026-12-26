@@ -1,0 +1,208 @@
+using System.Text.Json;
+using Marvel.Cards.Dsl;
+using Marvel.Cards.Run;
+using Marvel.Content.Behavior;
+using Marvel.Rules.Play;
+using Marvel.Rules.State;
+using Marvel.Rules.Timing;
+using Marvel.Tests;
+
+namespace Marvel.Content.Tests.Soundness;
+
+/// <summary>Runs one generated program on every scene and checks each soundness property.</summary>
+/// <remarks>
+/// The properties, and the property name each failure is filed under:
+/// <list type="bullet">
+/// <item><c>load</c>, <c>offer</c>, <c>execution</c>: nothing throws except the loader's
+/// refusal and <c>RulesNotImplementedException</c>.</item>
+/// <item><c>admission</c>: an offered Action changes the state when it resolves, and does not
+/// raise once offered. rr:initiating-abilities.step.2: "If the card or ability does not have at
+/// least one valid target, it cannot be played or initiated." The engine raises before it
+/// offers, not after the player has committed.</item>
+/// <item><c>hidden</c>: whether the Action is offered, and its affordance, do not change when
+/// every deck's order is reversed.</item>
+/// <item><c>rng</c>: asking for offers and descriptions draws nothing from the seeded stream;
+/// <c>determinism</c>: the same deal and the same answers give the same digest, the same damage
+/// and tokens, and the same number of words drawn.</item>
+/// <item><c>areas</c>: every area a card entered or left is one the engine's own
+/// area-mutation query says the effect may change.</item>
+/// <item><c>description</c>: an offered Action has a description.</item>
+/// <item><c>digest</c>: every change the harness sees is one <c>World.Digest()</c> records, since
+/// the determinism property and replay compare digests.</item>
+/// </list>
+/// </remarks>
+internal static class SoundnessProbe
+{
+    private const int MaximumAnswers = 32;
+
+    internal static IReadOnlyList<SoundnessCell> Run(SoundnessProgram program)
+    {
+        AbilityProgram compiled;
+        try
+        {
+            compiled = SoundnessBook.Program(program.Effect);
+        }
+        catch (AbilityException)
+        {
+            return [.. SoundnessScenes.Names.Select(scene => new SoundnessCell(scene, program, SoundnessOutcome.RefusedAtLoad, []))];
+        }
+        catch (Exception error)
+        {
+            return [.. SoundnessScenes.Names.Select(scene => new SoundnessCell(scene, program, SoundnessOutcome.RefusedAtLoad,
+                [new SoundnessFailure("load", Describe(error))]))];
+        }
+        var runner = new AbilityRunner(compiled);
+        var effect = compiled.On(SoundnessBook.Mover)[0].Effect;
+        return [.. SoundnessScenes.Names.Select(scene => Probe(scene, program, compiled, runner, effect))];
+    }
+
+    private static SoundnessCell Probe(string scene, SoundnessProgram program, AbilityProgram compiled,
+        AbilityRunner runner, AbilityEffect effect)
+    {
+        var failures = new List<SoundnessFailure>();
+        var first = SoundnessScenes.Deal(scene, runner);
+        var (offer, view) = Offer(first, runner, failures, out bool raised);
+        if (raised) return new(scene, program, SoundnessOutcome.RaisedBeforeOffer, failures);
+        CheckHiddenOrder(scene, runner, view, failures);
+        if (offer is null) return new(scene, program, SoundnessOutcome.NotOffered, failures);
+
+        var twin = SoundnessScenes.Deal(scene, runner);
+        var declared = SoundnessAreaDeclaration.Declared(twin, compiled, runner, effect, failures);
+        long drawn = Resolve(first, runner, offer.Value, declared, failures);
+        if (drawn >= 0) CheckTwin(first, twin, runner, failures);
+        return new(scene, program, SoundnessOutcome.Ran, failures, Math.Max(drawn, 0));
+    }
+
+    private static void CheckHiddenOrder(string scene, AbilityRunner runner, string view, List<SoundnessFailure> failures)
+    {
+        var reversed = SoundnessScenes.Deal(scene, runner);
+        SoundnessScenes.ReverseHiddenOrder(reversed.World);
+        var (_, reversedView) = Offer(reversed, runner, [], out _);
+        if (view != reversedView)
+            failures.Add(new("hidden", $"offered {view} with the decks in order, {reversedView} reversed"));
+    }
+
+    // Resolves the offer and checks what changed; the words drawn, or -1 when it did not finish.
+    private static long Resolve(CanonicalCoreScene first, AbilityRunner runner, PendingAbility offer,
+        IReadOnlySet<DeckType>? declared, List<SoundnessFailure> failures)
+    {
+        var world = first.World;
+        var areas = AreasOf(world);
+        string digest = world.Digest().Canonical(), unregistered = Unregistered(world);
+        long drawn = world.Random.Generator.WordsConsumed;
+        if (!Execute(first, runner, offer, failures)) return -1;
+        bool digestChanged = digest != world.Digest().Canonical();
+        if (!digestChanged)
+        {
+            failures.Add(unregistered == Unregistered(world)
+                ? new("admission", "offered, and resolving it changed nothing")
+                : new("digest", "resolving it changed damage or tokens the state digest does not record"));
+        }
+        var undeclared = ChangedAreas(areas, world).Except(declared ?? ChangedAreas(areas, world)).ToList();
+        if (undeclared.Count > 0)
+            failures.Add(new("areas", "changed " + string.Join(",", undeclared) + ", which the query does not declare"));
+        return world.Random.Generator.WordsConsumed - drawn;
+    }
+
+    // The same deal given the same answers ends in the same state, having drawn as many words.
+    private static void CheckTwin(CanonicalCoreScene first, CanonicalCoreScene twin, AbilityRunner runner,
+        List<SoundnessFailure> failures)
+    {
+        var (offer, _) = Offer(twin, runner, [], out _);
+        if (offer is null || !Execute(twin, runner, offer.Value, [])) return;
+        if (Observed(twin.World) != Observed(first.World))
+            failures.Add(new("determinism", "two runs of one deal ended in different states"));
+    }
+
+    private static string Observed(World world) =>
+        world.Digest().Canonical() + Unregistered(world) + world.Random.Generator.WordsConsumed;
+
+    // The mover's offer, and a text that holds everything a player sees of it.
+    private static (PendingAbility? Offer, string View) Offer(CanonicalCoreScene scene, AbilityRunner runner,
+        List<SoundnessFailure> failures, out bool raised)
+    {
+        raised = false;
+        var world = scene.World;
+        var mover = scene.Find(new SceneCard(SoundnessBook.Mover));
+        long drawn = world.Random.Generator.WordsConsumed;
+        try
+        {
+            var offers = runner.Actions(world, 0).Where(item => item.Card == mover.ObjectId).ToList();
+            var affordances = offers.Select(item => runner.Describe(world, item)).ToList();
+            if (world.Random.Generator.WordsConsumed != drawn)
+                failures.Add(new("rng", $"offering drew {world.Random.Generator.WordsConsumed - drawn} words"));
+            foreach (var affordance in affordances.Where(item => string.IsNullOrWhiteSpace(item.Description)))
+                failures.Add(new("description", $"'{affordance.Label}' has no description"));
+            return (offers.Count == 0 ? null : offers[0], offers.Count == 0 ? "nothing" : JsonSerializer.Serialize(affordances));
+        }
+        catch (RulesNotImplementedException)
+        {
+            raised = true;
+            return (null, "raised");
+        }
+        catch (Exception error)
+        {
+            failures.Add(new("offer", Describe(error)));
+            return (null, "threw");
+        }
+    }
+
+    private static bool Execute(CanonicalCoreScene scene, AbilityRunner runner, PendingAbility offer,
+        List<SoundnessFailure> failures)
+    {
+        try
+        {
+            var world = scene.World;
+            runner.ExecuteAction(world, new PlayerAction(offer, [], []));
+            // Every prompt the resolution raises is answered by one seeded policy, the same
+            // for both runs of a deal, so the two runs are given the same answers.
+            var policy = new ActingPolicy((int)SoundnessGrammar.Seed, declineOneIn: int.MaxValue);
+            for (int answered = 0; answered < MaximumAnswers; answered++)
+            {
+                if (Sequence.Work(world, world.Facts, runner, []) is not { } asked) return true;
+                Sequence.Answer(world, world.Facts, runner, asked, policy.Answer(asked), []);
+            }
+            failures.Add(new("execution", $"still asking after {MaximumAnswers} answers"));
+            return false;
+        }
+        catch (RulesNotImplementedException error)
+        {
+            failures.Add(new("admission", "offered, then raised: " + error.Message));
+        }
+        catch (Exception error)
+        {
+            failures.Add(new("execution", Describe(error)));
+        }
+        return false;
+    }
+
+    private static Dictionary<int, Area> AreasOf(World world) =>
+        world.Cards.ToDictionary(card => card.ObjectId, card => card.Area);
+
+    private static SortedSet<DeckType> ChangedAreas(Dictionary<int, Area> before, World world)
+    {
+        var changed = new SortedSet<DeckType>();
+        foreach (var card in world.Cards)
+        {
+            if (!before.TryGetValue(card.ObjectId, out var area))
+            {
+                changed.Add(card.Area.Type);
+            }
+            else if (!ReferenceEquals(area, card.Area))
+            {
+                changed.Add(area.Type);
+                changed.Add(card.Area.Type);
+            }
+        }
+        return changed;
+    }
+
+    // The digest holds each card's registered fields only; an ally registers no health, and
+    // no card registers a generated counter. The damage and tokens on every card are
+    // compared beside it, and a change the digest alone misses is reported.
+    private static string Unregistered(World world) => string.Concat(world.Cards.Select(card =>
+        card.ObjectId + ":" + card.Damage + ":" + string.Join(",", card.Tokens.OrderBy(pair => pair.Key, StringComparer.Ordinal)
+            .Select(pair => pair.Key + "=" + pair.Value)) + ";"));
+
+    private static string Describe(Exception error) => error.GetType().Name + ": " + error.Message;
+}

@@ -1,0 +1,122 @@
+using Marvel.Core.Random;
+
+namespace Marvel.Content.Tests.Soundness;
+
+/// <summary>Well-sorted programs over the card-moving and token families, in a fixed order.</summary>
+/// <remarks>
+/// A leaf fills each argument of one operation with a value of that argument's sort: a
+/// card source, a destination, a card or a scheme. A program of depth 2 joins two leaves
+/// with <c>seq</c>, <c>and</c>, <c>then</c> or <c>otherwise</c>. Which values each sort
+/// offers, and how many programs of depth 2 are drawn, are our choices; the rules decide
+/// only what each program does. A value may be of the right sort and the wrong kind, a
+/// scheme operation on an ally for instance; the loader or admission is then expected to
+/// refuse it, so those values stay in.
+/// </remarks>
+internal static class SoundnessGrammar
+{
+    /// <summary>The seed of the stream that draws the programs of depth 2.</summary>
+    internal const uint Seed = 974;
+
+    /// <summary>How many programs of depth 2 the stream draws.</summary>
+    internal const int Composites = 160;
+
+    private static readonly (string Name, string Json)[] Sources =
+    [
+        ("this", "\"this\""),
+        ("deckTop", "{\"topOf\":\"yourDeck\"}"),
+        ("encounterTop", "{\"topOf\":\"encounterDeck\"}"),
+        ("randomHand", "{\"atRandom\":{\"player\":\"you\",\"count\":1}}"),
+    ];
+
+    private static readonly (string Name, string Json)[] Destinations =
+    [
+        ("removed", "\"to\":\"removedFromGame\""),
+        ("yourHand", "\"to\":\"yourHand\""),
+        ("ownerHand", "\"to\":\"ownerHand\""),
+        ("ownerDiscard", "\"to\":\"ownerDiscardPile\""),
+        ("deckTop", "\"to\":\"yourDeck\",\"position\":\"top\""),
+        ("deckBottom", "\"to\":\"yourDeck\",\"position\":\"bottom\""),
+        ("deckShuffled", "\"to\":\"yourDeck\",\"position\":\"shuffled\""),
+        ("encounterShuffled", "\"to\":\"encounterDeck\",\"position\":\"shuffled\""),
+        ("beneathYou", "\"to\":{\"beneath\":\"you\"}"),
+        ("attachedToYou", "\"to\":{\"attachedTo\":\"you\"}"),
+    ];
+
+    // Cards that hold tokens: the mover, your identity, the villain and the main scheme.
+    private static readonly (string Name, string Json)[] Holders =
+    [
+        ("this", "\"this\""),
+        ("you", "\"you\""),
+        ("villain", "{\"query\":\"villain\"}"),
+        ("mainScheme", "{\"query\":\"mainScheme\"}"),
+    ];
+
+    private static readonly string[] Combinators = ["seq", "and", "then", "otherwise"];
+
+    /// <summary>Every leaf, then the drawn programs of depth 2.</summary>
+    internal static IReadOnlyList<SoundnessProgram> Programs()
+    {
+        var leaves = Leaves();
+        var programs = new List<SoundnessProgram>(leaves);
+        var stream = new MersenneTwister(Seed);
+        for (int drawn = 0; drawn < Composites; drawn++)
+        {
+            string combinator = Combinators[(int)stream.NextBelow(Combinators.Length)];
+            var first = leaves[(int)stream.NextBelow(leaves.Count)];
+            var second = leaves[(int)stream.NextBelow(leaves.Count)];
+            programs.Add(Join(combinator, first, second));
+        }
+        // A draw can repeat an earlier one; the first occurrence keeps its place.
+        return [.. programs.DistinctBy(program => program.Name, StringComparer.Ordinal)];
+    }
+
+    /// <summary>Every operation of the two families with every value of each argument's sort.</summary>
+    internal static IReadOnlyList<SoundnessProgram> Leaves()
+    {
+        var leaves = new List<SoundnessProgram>();
+        foreach (var (source, card) in Sources)
+        {
+            string field = source == "randomHand" ? "cards" : "card";
+            foreach (var (destination, to) in Destinations)
+            {
+                leaves.Add(Leaf($"moveCard({source},{destination})",
+                    "{\"moveCard\":{\"" + field + "\":" + card + "," + to + "}}"));
+            }
+            leaves.Add(Leaf($"discard({source})", "{\"discard\":" + card + "}"));
+            leaves.Add(Leaf($"reveal({source})", "{\"reveal\":" + card + "}"));
+        }
+        leaves.Add(Leaf("draw(you)", "{\"draw\":{\"player\":\"you\",\"count\":1}}"));
+        foreach (var (holder, card) in Holders)
+        {
+            leaves.Add(Leaf($"dealDamage({holder})", "{\"dealDamage\":{\"cards\":" + card + ",\"amount\":1}}"));
+            leaves.Add(Leaf($"heal({holder})", "{\"heal\":{\"card\":" + card + ",\"amount\":1}}"));
+            leaves.Add(Leaf($"placeThreat({holder})", "{\"placeThreat\":{\"scheme\":" + card + ",\"amount\":1}}"));
+            leaves.Add(Leaf($"removeThreat({holder})", "{\"removeThreat\":{\"scheme\":" + card + ",\"amount\":1}}"));
+            leaves.Add(Leaf($"placeCounters({holder})",
+                "{\"placeCounters\":{\"card\":" + card + ",\"counter\":\"soundness\",\"count\":1}}"));
+            leaves.Add(Leaf($"removeCounters({holder})",
+                "{\"removeCounters\":{\"card\":" + card + ",\"counter\":\"soundness\",\"count\":1}}"));
+        }
+        foreach (var (from, source) in Holders)
+        {
+            foreach (var (to, destination) in Holders.Where(holder => holder.Name != from))
+            {
+                leaves.Add(Leaf($"moveThreat({from},{to})",
+                    "{\"moveThreat\":{\"from\":" + source + ",\"to\":" + destination + ",\"amount\":1}}"));
+                leaves.Add(Leaf($"moveCounters({from},{to})",
+                    "{\"moveCounters\":{\"from\":" + source + ",\"to\":" + destination
+                    + ",\"counter\":\"soundness\",\"count\":1}}"));
+            }
+        }
+        return leaves;
+    }
+
+    private static SoundnessProgram Leaf(string name, string effect) => new(name, effect, Depth: 1);
+
+    private static SoundnessProgram Join(string combinator, SoundnessProgram first, SoundnessProgram second) =>
+        new($"{combinator}({first.Name};{second.Name})", combinator switch
+        {
+            "seq" or "and" => "{\"" + combinator + "\":[" + first.Effect + "," + second.Effect + "]}",
+            _ => "{\"" + combinator + "\":{\"effect\":" + first.Effect + ",\"" + combinator + "\":" + second.Effect + "}}",
+        }, Depth: 2);
+}
