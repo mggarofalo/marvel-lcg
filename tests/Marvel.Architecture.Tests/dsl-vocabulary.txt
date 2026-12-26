@@ -44,6 +44,8 @@ kernel eachPlayer effect rr:each-player Each player resolves the effect in turn,
 kernel eachTime effect rr:each-time An effect resolves again each time its condition is met.
 kernel delayUntil effect rr:delayed-effect An effect waits for a stated future timing point.
 kernel this binding rr:this A card's own reference to itself.
+kernel chosen binding rr:choose-game-element The card the latest choice of this resolution named.
+kernel chosenPlayer binding rr:choose-game-element The owner of the card the latest choice of this resolution named.
 kernel that binding rr:that A reference to the game element an earlier part of the ability named.
 kernel you binding rr:you-your The player resolving the ability.
 kernel dealDamage effect rr:damage Damage reduces a character's hit points.
@@ -265,8 +267,6 @@ legacy chooseHealRecipients
 legacy chooseScheme
 legacy chooseStatusRecipients
 legacy chooseTopForHand
-legacy chosen
-legacy chosenPlayer
 legacy class
 legacy completedAttackDamageDealt
 legacy confused

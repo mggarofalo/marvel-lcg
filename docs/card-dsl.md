@@ -845,6 +845,39 @@ it. `AbilityCardFilterPhrases` words a description from the criteria: "an
 upgrade you control", "another ally", "all upgrades or supports you control".
 That wording is ours.
 
+### Choice bindings
+
+A choice binds its answer so that later steps of the same ability can name it.
+Two kernel words read those bindings; both cite `rr:choose-game-element`, whose
+first clause makes the resolving player the one who chooses.
+
+| Word | Names | Set by |
+|---|---|---|
+| `chosen` | a card | a `chooseCard` answer, a chosen cost card, a scheme choice, and, for the length of the power, the target a power was aimed at |
+| `chosenPlayer` | a player: the owner of the card the latest `chooseCard` answer named, or, before any answer, of the `chosen` card | a `chooseCard` answer; a power's target or a cost card does not replace an answer |
+
+- **Scope.** A binding belongs to one resolving copy of one ability. Another
+  ability, or another copy of the same one, has bindings of its own.
+- **Lifetime.** A binding holds from the answer until the next choice of the
+  same resolution replaces it, or the resolution ends. It outlives the body of
+  the `chooseCard` that made it, so a step after the choice still names it. A
+  power's target is `chosen` only while the power resolves; the outer binding
+  is back for the steps after it. The choice of a status card to remove gives
+  the outer binding back after its body too. A paused resolution keeps its
+  bindings: a continuation records them.
+- **Identity.** A binding names one card in one place, as an incarnation. When
+  that card leaves the area it was chosen in and comes back, it is a new
+  object, and `chosen` names nothing; only a villain's next stage, which
+  `rr:villain-defeat.3.1` calls the same character, is followed.
+- **Before any choice.** Reading `chosenPlayer` when no card has been chosen
+  raises; it never guesses a player.
+- **One binding per kind.** A second card choice replaces the first. A
+  resolution can name a chosen card and a chosen player apart, but not two
+  chosen cards: no word names a choice by a label, so `{"chooseCard": …}` cannot
+  say `as`, and nothing reads an earlier choice once a later one has answered.
+  The second choice can still leave the first out with `except: "chosen"`,
+  because the filter is read before the second answer binds.
+
 ### Boost-icon counts
 
 Ruling 6962a015e8597900: "Boost icons are counted whenever a game step or card

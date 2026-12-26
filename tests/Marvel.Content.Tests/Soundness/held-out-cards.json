@@ -16,13 +16,10 @@
      "code": "21053",
      "name": "Major Victory",
      "type": "Ally",
-     "class": "c",
-     "legacy": [
-      "L1",
-      "L2"
-     ],
+     "class": "a",
+     "legacy": [],
      "missing": [],
-     "note": "",
+     "note": "Friendly Guardian character: identities and allies are player card types, so every one in play is friendly (rr:friendly, rr:character).",
      "lowers": true,
      "row": {
       "cards": [
@@ -39,10 +36,12 @@
           "effect": {
            "chooseCard": {
             "from": {
-             "withTrait": {
-              "cards": {
-               "query": "heroesAndAllies"
-              },
+             "select": {
+              "kind": [
+               "hero",
+               "alterEgo",
+               "ally"
+              ],
               "trait": "GUARDIAN"
              }
             },
@@ -61,11 +60,8 @@
      "code": "29022",
      "name": "Agent 13",
      "type": "Ally",
-     "class": "c",
-     "legacy": [
-      "L1",
-      "L2"
-     ],
+     "class": "a",
+     "legacy": [],
      "missing": [],
      "note": "",
      "lowers": true,
@@ -84,14 +80,8 @@
           "effect": {
            "chooseCard": {
             "from": {
-             "withTrait": {
-              "cards": {
-               "inObjectIdOrder": {
-                "select": {
-                 "kind": "support"
-                }
-               }
-              },
+             "select": {
+              "kind": "support",
               "trait": "S.H.I.E.L.D"
              }
             },
@@ -110,14 +100,8 @@
           "effect": {
            "chooseCard": {
             "from": {
-             "withTrait": {
-              "cards": {
-               "inObjectIdOrder": {
-                "select": {
-                 "kind": "support"
-                }
-               }
-              },
+             "select": {
+              "kind": "support",
               "trait": "S.H.I.E.L.D"
              }
             },
