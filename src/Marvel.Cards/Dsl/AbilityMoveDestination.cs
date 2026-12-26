@@ -4,7 +4,8 @@ namespace Marvel.Cards.Dsl;
 /// <remarks>
 /// <c>rr:ownership-and-control</c>: "A card's owner is the player whose deck
 /// contained the card at the start of setup." An owner's area is found from each
-/// moved card; a "your" area is the resolving player's.
+/// moved card; a "your" area is the resolving player's. A card placed beneath or
+/// attached to another goes to that host, which the move names.
 /// </remarks>
 public enum AbilityMoveDestination
 {
@@ -22,4 +23,8 @@ public enum AbilityMoveDestination
     OwnerDeck,
     /// <summary>The scenario's encounter deck.</summary>
     EncounterDeck,
+    /// <summary>Facedown beneath the move's host, out of play (<c>rr:in-play-and-out-of-play</c>).</summary>
+    Beneath,
+    /// <summary>Facedown and attached to the move's host.</summary>
+    AttachedTo,
 }

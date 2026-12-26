@@ -246,14 +246,14 @@ internal static class AbilityInitiationPrimitives
     internal static bool ContainsForEachTarget(AbilityEffect node) =>
         node is AbilityEffect.DelayedStun
         // A take of a deck top or random cards has no target, except one from a deck a card names.
-        || (AbilityTakenCards.Taken(node) is not { } taken || AbilityTakenCardsAdmission.NamesCard(taken))
+        || (AbilityTakenCards.TakenByAnyAction(node) is not { } taken || AbilityTakenCardsAdmission.NamesCard(taken))
             && node.OperationName() is "moveCard" or "exhaust" or "ready" or "reveal"
             or "soakDamage" or "giveStatus" or "attachTo" or "grantUntil"
             or "discard" or "heal" or "placeCounters" or "search"
             or "indirectDamage" or "dealDamage" or "moveDamage"
             or "dealAttackDamage" or "moveAttackDamage" or "placeThreat"
             or "removeThreat" or "replaceThreatWithDamage" or "enemyAttacks"
-            or "enemySchemes" or "putIntoPlay" or "placeAtRandom" or "thwartSchemes"
+            or "enemySchemes" or "putIntoPlay" or "thwartSchemes"
             or "distributeThreat" or "thwartDifferentSchemes" or "legalPractice"
         || ContinuationChildren(node).Any(ContainsForEachTarget);
 }

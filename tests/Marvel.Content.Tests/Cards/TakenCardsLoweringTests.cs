@@ -136,7 +136,7 @@ public sealed class TakenCardsLoweringTests
         var error = Assert.Throws<AbilityException>(() =>
             Lower($$$"""{"moveCard":{"card":{"topOf":"encounterDeck"},"to":"{{{to}}}"{{{position}}}}}"""));
         Assert.Contains("effect/moveCard/to", error.Message, StringComparison.Ordinal);
-        Assert.Contains("an encounter card moves only out of the game or into the encounter deck", error.Message, StringComparison.Ordinal);
+        Assert.Contains("an encounter card does not move into a player's hand, deck or discard pile", error.Message, StringComparison.Ordinal);
     }
 
     [Rule("rr:move.1")]

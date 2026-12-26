@@ -1431,7 +1431,7 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": {
-            "placeAtRandom": { "player": "each", "count": 1, "on": "this" }
+            "moveCard": { "cards": { "atRandom": { "player": "each", "count": 1 } }, "to": { "attachedTo": "this" } }
           }
         },
         {
@@ -24218,7 +24218,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "storeDeckTopBeneath": { "count": 8, "host": "this" } }
+          "effect": { "forEach": { "count": 8, "effect": { "moveCard": { "card": { "topOf": "yourDeck" }, "to": { "beneath": "this" } } } } }
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "alter-ego" },

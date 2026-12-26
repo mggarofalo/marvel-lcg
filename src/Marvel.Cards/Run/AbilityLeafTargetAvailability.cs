@@ -41,7 +41,6 @@ internal static class AbilityLeafTargetAvailability
         "placeAccelerationToken" => cast.World.TheCardIn(DeckType.MainSchemesArea) is not null,
         "enemyAttacks" or "enemySchemes" => Every(ActivationOf(node, cast).Enemies, cast).Count > 0,
         "putIntoPlay" => AbilityAllyEntry.HasTarget(EffectOf<AbilityEffect.PutIntoPlay>(node, cast), cast),
-        "placeAtRandom" => Find(EffectOf<AbilityEffect.PlaceAtRandom>(node, cast).Host, cast) is not null,
         "search" => HasSearchableArea(node, cast),
         // Admission uses only the public deck count, never the hidden matching cards.
         "discardUntil" => node is not AbilityEffect.DiscardUntil { From: AbilitySearchArea.YourDeck } discard

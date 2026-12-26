@@ -20,7 +20,7 @@ public sealed class DslVocabularyGateTests
 {
     /// <summary>Our choice: the ceilings are today's counts. Lower them as words are retired.</summary>
     /// <remarks>The ours ceiling rises only by reviewed exception, for a general mechanic no rule names.</remarks>
-    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 584, Instructions: 37, Ours: 9);
+    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 581, Instructions: 37, Ours: 9);
 
     private static readonly (string Project, int Ceiling)[] CardCodeCeilings =
         [("Marvel.Rules", 129), ("Marvel.Cards", 0)];

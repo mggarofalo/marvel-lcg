@@ -29,13 +29,6 @@ internal static class AbilityProcedureLowering
         return new(Selected(fields, "card", location), LowerPlayer(Required(fields, "player", location), location.Child("player")));
     }
 
-    internal static AbilityEffect.PlaceAtRandom PlaceAtRandomEffect(AbilityValue value, AbilityLocation location)
-    {
-        var fields = Fields(value, location, "player", "count", "on");
-        return new(Players(Required(fields, "player", location), location.Child("player")),
-            Numeric(fields, "count", location), Selected(fields, "on", location));
-    }
-
     internal static AbilityEffect.DiscardTop DiscardTopEffect(AbilityValue value, AbilityLocation location)
     {
         var fields = Fields(value, location, "from", "count", "player");

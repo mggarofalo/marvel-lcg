@@ -59,10 +59,12 @@ internal static class AbilityTakenCardsLowering
         // rr:ownership-and-control: "The scenario is considered to be the owner of the encounter
         // deck and each encounter card." rr:player-deck: a player's deck "contains the player cards
         // ... owned by the player". A villain's own deck and an auxiliary deck hold encounter cards.
-        // A hand and a discard pile that belong to no owner are our choice.
+        // A hand and a discard pile that belong to no owner are our choice. Beneath or
+        // attached to a card is no player's area, so an encounter card may go there.
         if (cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Encounter or AbilityDeck.Auxiliary or AbilityDeck.VillainDeckOf }
-            && to is not (AbilityMoveDestination.RemovedFromGame or AbilityMoveDestination.EncounterDeck))
-            throw location.Error("an encounter card moves only out of the game or into the encounter deck");
+            && to is not (AbilityMoveDestination.RemovedFromGame or AbilityMoveDestination.EncounterDeck
+                or AbilityMoveDestination.Beneath or AbilityMoveDestination.AttachedTo))
+            throw location.Error("an encounter card does not move into a player's hand, deck or discard pile");
         // Which deck a card from a villain's own deck is shuffled into is not stated, so a move
         // of one into the encounter deck is our refusal.
         if (cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.VillainDeckOf } && to == AbilityMoveDestination.EncounterDeck)

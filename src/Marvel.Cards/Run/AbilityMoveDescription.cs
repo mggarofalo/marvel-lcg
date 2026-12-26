@@ -40,7 +40,16 @@ internal static class AbilityMoveDescription
         AbilityMoveDestination.YourDeck => Deck(move, "your deck"),
         AbilityMoveDestination.OwnerDeck => Deck(move, "its owner's deck"),
         AbilityMoveDestination.EncounterDeck => Deck(move, "the encounter deck"),
+        AbilityMoveDestination.Beneath => ("Place", $"facedown beneath {Host(move)}"),
+        AbilityMoveDestination.AttachedTo => ("Attach", $"facedown to {Host(move)}"),
         _ => throw new InvalidOperationException("Unknown compiled move destination"),
+    };
+
+    private static string Host(AbilityEffect.MoveCard move) => move.Host switch
+    {
+        AbilityCardSelection.Bound { Binding: AbilityCardBinding.This } => "this card",
+        AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen } => "the chosen card",
+        _ => "its host",
     };
 
     private static (string Verb, string Destination) Deck(AbilityEffect.MoveCard move, string deck) => move.Position switch

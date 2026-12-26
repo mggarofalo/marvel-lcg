@@ -44,9 +44,6 @@ public abstract record AbilityEffect
     /// <summary>Store selected cards out of play beneath a host, optionally choosing a random subset.</summary>
     public sealed record StoreBeneath(AbilityCardSelection Cards, AbilityCardSelection Host, bool FaceUp, int? RandomCount) : AbilityEffect;
 
-    /// <summary>Store cards from the top of the resolving player's deck facedown beneath a host, one at a time.</summary>
-    public sealed record StoreDeckTopBeneath(int Count, AbilityCardSelection Host) : AbilityEffect;
-
     /// <summary>Move and shuffle the printed setup selection into a scenario auxiliary deck.</summary>
     public sealed record InitializeAuxiliaryDeck(AuxiliaryDeckKind Deck, AbilityCardSelection Cards) : AbilityEffect;
 
@@ -204,8 +201,6 @@ public abstract record AbilityEffect
     public sealed record DefineProfile(EffectiveCardProfile Profile) : AbilityEffect;
     /// <summary>Deal one selected encounter card to a named player.</summary>
     public sealed record DealEncounterCard(AbilityCardSelection Card, AbilityPlayer Player) : AbilityEffect;
-    /// <summary>Place random cards from selected hands facedown on a host.</summary>
-    public sealed record PlaceAtRandom(AbilityPlayerSelection Players, AbilityNumber Count, AbilityCardSelection Host) : AbilityEffect;
     /// <summary>Discard cards from a supported deck or the named players' decks.</summary>
     public sealed record DiscardTop(AbilitySearchArea From, AbilityPlayerSelection? Players, AbilityNumber Count) : AbilityEffect;
     /// <summary>Discard from a bounded deck until a printed match is found.</summary>
@@ -221,7 +216,11 @@ public abstract record AbilityEffect
         public string? RevealStatus { get; init; }
     }
     /// <summary>Move the selected card, or with <paramref name="Each"/> every one, to <paramref name="To"/>; a deck names its <paramref name="Position"/> (<c>rr:move</c>).</summary>
-    public sealed record MoveCard(AbilityCardSelection Cards, AbilityMoveDestination To, AbilityDeckPosition? Position, bool Each) : AbilityEffect;
+    public sealed record MoveCard(AbilityCardSelection Cards, AbilityMoveDestination To, AbilityDeckPosition? Position, bool Each) : AbilityEffect
+    {
+        /// <summary>The card a move beneath or onto another card goes to; null for every other destination.</summary>
+        public AbilityCardSelection? Host { get; init; }
+    }
     /// <summary>Search ordered areas for a printed face and reveal it.</summary>
     public sealed record Search(string Face, ImmutableArray<AbilitySearchArea> Areas) : AbilityEffect;
     /// <summary>Put a matching physical discarded minion into play engaged with the resolver.</summary>

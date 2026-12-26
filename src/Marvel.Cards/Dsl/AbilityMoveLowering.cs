@@ -12,7 +12,13 @@ namespace Marvel.Cards.Dsl;
 /// putting into play are not moves here: the rules attach leave-play and
 /// enter-play consequences to them, and they keep words of their own.
 /// <c>card</c> moves the one card selected, as printed "it" does; <c>cards</c>
-/// moves each card selected. The spelling of the destinations and positions is ours.
+/// moves each card selected. A destination on another card names its host:
+/// <c>beneath</c> stores the card facedown out of play under it
+/// (<c>rr:in-play-and-out-of-play.10</c>: "Facedown cards attached to in-play cards
+/// are out of play"), and <c>attachedTo</c> attaches it facedown. Both place
+/// facedown because every printed placement onto a card so far says so; a faceup
+/// one is our refusal until a card prints it. The spelling of the destinations
+/// and positions is ours.
 /// </remarks>
 internal static class AbilityMoveLowering
 {
@@ -22,7 +28,7 @@ internal static class AbilityMoveLowering
         bool each = fields.ContainsKey("cards");
         if (each == fields.ContainsKey("card"))
             throw location.Error("a move names either the 'card' or the 'cards' it moves");
-        var to = Destination(Required(fields, "to", location), location.Child("to"));
+        var (to, host) = Destination(Required(fields, "to", location), location.Child("to"));
         bool deck = to is AbilityMoveDestination.YourDeck or AbilityMoveDestination.OwnerDeck
             or AbilityMoveDestination.EncounterDeck;
         AbilityDeckPosition? position = fields.TryGetValue("position", out var at)
@@ -38,7 +44,7 @@ internal static class AbilityMoveLowering
             throw location.Child("position").Error("only your deck takes a 'top' or 'bottom' position; another deck is 'shuffled'");
         var cards = Moved(fields, each, location);
         AbilityTakenCardsLowering.RefuseMove(cards, to, position, location.Child("to"));
-        return new(cards, to, position, each);
+        return new(cards, to, position, each) { Host = host };
     }
 
     private static AbilityCardSelection Moved(
@@ -55,7 +61,21 @@ internal static class AbilityMoveLowering
             ? new() : throw location.Error("a moveCard cost may only return this card to its owner's hand");
     }
 
-    private static AbilityMoveDestination Destination(AbilityValue value, AbilityLocation location) =>
+    // A destination on another card names that card: {"beneath": host} or {"attachedTo": host}.
+    private static (AbilityMoveDestination To, AbilityCardSelection? Host) Destination(AbilityValue value, AbilityLocation location)
+    {
+        if (value is not AbilityValue.Map map) return (Area(value, location), null);
+        var node = Operation(map, location);
+        var child = location.Child(node.Kind);
+        return node.Kind switch
+        {
+            "beneath" => (AbilityMoveDestination.Beneath, SelectCards(node.Argument, child)),
+            "attachedTo" => (AbilityMoveDestination.AttachedTo, SelectCards(node.Argument, child)),
+            var name => throw child.Error($"'{name}' is not a supported move destination"),
+        };
+    }
+
+    private static AbilityMoveDestination Area(AbilityValue value, AbilityLocation location) =>
         Text(value, location) switch
         {
             "removedFromGame" => AbilityMoveDestination.RemovedFromGame,

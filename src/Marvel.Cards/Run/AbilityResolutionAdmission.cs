@@ -152,7 +152,7 @@ internal static class AbilityResolutionAdmission
             "chooseHealRecipients" => AbilityHealRecipients.Candidates((AbilityRecipientEffect.ChooseHealRecipients)node, cast.Context).Count > 0,
             "generate" or "soakDamage" or "preventDamage" or "cancelWhenRevealed"
                 or "dealEncounterCards" or "dealEncounterCard"
-                or "reveal" or "placeAtRandom"
+                or "reveal"
                 or "moveCard" or "discardUntil" or "recoverDiscardedByResource" or "recruitDiscarded"
                 or "search" or "giveStatus" or "declareDefender"
                 or "attachTo"
