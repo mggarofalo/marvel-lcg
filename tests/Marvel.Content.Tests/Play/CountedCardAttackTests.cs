@@ -116,7 +116,7 @@ public sealed class CountedCardAttackTests
     public void UnsupportedDynamicCountRaisesDuringLowering()
     {
         var error = Assert.Throws<AbilityException>(() =>
-            Runner("01004", "Action", Effect("""{"measure":{"of":"discarded","field":"printedResources"}}""")));
+            Runner("01004", "Action", Effect("""{"measure":{"of":"discarded","total":"printedResources"}}""")));
         Assert.Contains("constant or a receipt's card count", error.Message);
     }
 

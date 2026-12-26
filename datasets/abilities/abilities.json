@@ -2168,7 +2168,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "effect": { "chooseCard": { "from": { "query": "attackableEnemies" }, "effect": { "attack": { "target": "chosen", "effect": { "seq": [ { "discardTop": { "from": "yourDeck", "count": 5 } }, { "dealAttackDamage": { "cards": "chosen", "amount": { "add": [ 1, { "mul": [ 2, { "printedResourceCountDiscarded": "Y" } ] } ] } } } ] } } } } }
+          "effect": { "chooseCard": { "from": { "query": "attackableEnemies" }, "effect": { "attack": { "target": "chosen", "effect": { "seq": [ { "discardTop": { "from": "yourDeck", "count": 5 } }, { "dealAttackDamage": { "cards": "chosen", "amount": { "add": [ 1, { "mul": [ 2, { "measure": { "of": "discarded", "total": "printedResources", "resource": "Y" } } ] } ] } } } ] } } } } }
         }
       ]
     },
@@ -2885,9 +2885,9 @@
           "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "this" },
           "effect": { "seq": [
             { "discardTop": { "from": "yourDeck", "count": 1 } },
-            { "if": { "test": { "or": [ { "discardedWithResource": "R" }, { "discardedWithResource": "G" } ] }, "then": { "chooseCard": { "from": { "query": "enemies" }, "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } } } } } },
-            { "if": { "test": { "or": [ { "discardedWithResource": "Y" }, { "discardedWithResource": "G" } ] }, "then": { "dealDamage": { "cards": { "query": "characters" }, "amount": 1 } } } },
-            { "if": { "test": { "or": [ { "discardedWithResource": "B" }, { "discardedWithResource": "G" } ] }, "then": { "discard": "this" } } }
+            { "if": { "test": { "or": [ { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "R" } }, "count": 1 } }, { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 } } ] }, "then": { "chooseCard": { "from": { "query": "enemies" }, "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } } } } } },
+            { "if": { "test": { "or": [ { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "Y" } }, "count": 1 } }, { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 } } ] }, "then": { "dealDamage": { "cards": { "query": "characters" }, "amount": 1 } } } },
+            { "if": { "test": { "or": [ { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "B" } }, "count": 1 } }, { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 } } ] }, "then": { "discard": "this" } } }
           ] }
         }
       ]
@@ -3226,8 +3226,8 @@
           "effect": { "seq": [
             { "discardTop": { "from": "encounterDeck", "count": 1 } },
             { "choose": { "options": [
-              { "dealDamage": { "cards": "yourHero", "amount": { "topEncounterDiscardBoostPlusOne": "game" } } },
-              { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": { "topEncounterDiscardBoostPlusOne": "game" } } }
+              { "dealDamage": { "cards": "yourHero", "amount": { "add": [ 1, { "measure": { "of": "discarded", "total": "boostIcons" } } ] } } },
+              { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": { "add": [ 1, { "measure": { "of": "discarded", "total": "boostIcons" } } ] } } }
             ] } }
           ] }
         }
@@ -3242,7 +3242,7 @@
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "eachPlayer": { "effect": { "seq": [
             { "discardTop": { "from": "yourDeck", "player": "you", "count": 5 } },
-            { "dealDamage": { "cards": "you", "amount": { "printedResourceCountDiscarded": "Y" } } }
+            { "dealDamage": { "cards": "you", "amount": { "measure": { "of": "discarded", "total": "printedResources", "resource": "Y" } } } }
           ] } } }
         }
       ]
@@ -4931,7 +4931,7 @@
                 "dealDamage": {
                   "cards": "chosen",
                   "amount": {
-                    "measure": { "of": "discarded", "field": "printedResources" }
+                    "measure": { "of": "discarded", "total": "printedResources" }
                   }
                 }
               }
@@ -5323,7 +5323,7 @@
                 "query": "charactersYouControl"
               },
               "amount": {
-                "boostIconsDiscarded": "game"
+                "measure": { "of": "discarded", "total": "boostIcons" }
               }
             }
           },
@@ -5476,7 +5476,7 @@
                     "query": "charactersYouControl"
                   },
                   "amount": {
-                    "boostIconsDiscarded": "game"
+                    "measure": { "of": "discarded", "total": "boostIcons" }
                   }
                 }
               }
@@ -5633,7 +5633,7 @@
                 "placeThreat": {
                   "scheme": "this",
                   "amount": {
-                    "boostIconsDiscarded": "game"
+                    "measure": { "of": "discarded", "total": "boostIcons" }
                   }
                 }
               }
@@ -8356,7 +8356,7 @@
                 "dealDamage": {
                   "cards": "you",
                   "amount": {
-                    "boostIconsDiscarded": "game"
+                    "measure": { "of": "discarded", "total": "boostIcons" }
                   }
                 }
               }
@@ -8407,7 +8407,7 @@
                 "dealDamage": {
                   "cards": "you",
                   "amount": {
-                    "boostIconsDiscarded": "game"
+                    "measure": { "of": "discarded", "total": "boostIcons" }
                   }
                 }
               }
@@ -8458,7 +8458,7 @@
                 "dealDamage": {
                   "cards": "you",
                   "amount": {
-                    "boostIconsDiscarded": "game"
+                    "measure": { "of": "discarded", "total": "boostIcons" }
                   }
                 }
               }
@@ -8836,7 +8836,7 @@
               {
                 "if": {
                   "test": {
-                    "discardedWithTrait": "THWART"
+                    "atLeast": { "value": { "measure": { "of": "discarded", "total": "traits", "trait": "THWART" } }, "count": 1 }
                   },
                   "then": {
                     "enemySchemes": {
@@ -8868,7 +8868,7 @@
               {
                 "if": {
                   "test": {
-                    "discardedWithTrait": "ATTACK"
+                    "atLeast": { "value": { "measure": { "of": "discarded", "total": "traits", "trait": "ATTACK" } }, "count": 1 }
                   },
                   "then": {
                     "enemyAttacks": {
@@ -10970,7 +10970,7 @@
                     "placeThreat": {
                       "scheme": "this",
                       "amount": {
-                        "distinctPrintedResourceTypesDiscarded": "game"
+                        "measure": { "of": "discarded", "count": "printedResources" }
                       }
                     }
                   }
@@ -12244,7 +12244,7 @@
                     "dealDamage": {
                       "cards": "you",
                       "amount": {
-                        "printedCostDiscarded": "game"
+                        "measure": { "of": "discarded", "total": "cost" }
                       }
                     }
                   },
@@ -12254,7 +12254,7 @@
                         "titled": "Clear the Road"
                       },
                       "amount": {
-                        "printedCostDiscarded": "game"
+                        "measure": { "of": "discarded", "total": "cost" }
                       }
                     }
                   }
@@ -12296,7 +12296,7 @@
                     "titled": "Clear the Road"
                   },
                   "amount": {
-                    "distinctCardTypesDiscarded": "game"
+                    "measure": { "of": "discarded", "count": "type" }
                   }
                 }
               }
@@ -13699,7 +13699,7 @@
         "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
         "effect": { "eachPlayer": { "order": "playerOrder", "effect": { "seq": [
           { "discardTop": { "from": "encounterDeck", "count": 1 } },
-          { "dealDamage": { "cards": "you", "amount": { "boostIconsDiscarded": "game" } } }
+          { "dealDamage": { "cards": "you", "amount": { "measure": { "of": "discarded", "total": "boostIcons" } } } }
         ] } } }
       }]
     },
@@ -15155,7 +15155,7 @@
                   "order": "playerOrder",
                   "effect": {
                     "discardResourceIcons": {
-                      "boostIconsDiscarded": "game"
+                      "measure": { "of": "discarded", "total": "boostIcons" }
                     }
                   }
                 }
@@ -15191,7 +15191,7 @@
                     "query": "charactersYouControl"
                   },
                   "amount": {
-                    "boostIconsDiscarded": "game"
+                    "measure": { "of": "discarded", "total": "boostIcons" }
                   }
                 }
               }
@@ -15293,7 +15293,7 @@
                     "query": "charactersYouControl"
                   },
                   "amount": {
-                    "boostIconsDiscarded": "game"
+                    "measure": { "of": "discarded", "total": "boostIcons" }
                   }
                 }
               }
@@ -15342,7 +15342,7 @@
                     "query": "villain"
                   },
                   "amount": {
-                    "boostIconsDiscarded": "game"
+                    "measure": { "of": "discarded", "total": "boostIcons" }
                   }
                 }
               }
@@ -18239,7 +18239,7 @@
       "note": "Only the physical receipt of this three-card discard contributes distinct printed card types, including cards shuffled by a deck reset.",
       "abilities": [ {
         "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-        "effect": { "seq": [ { "discardTop": { "from": "yourDeck", "count": 3 } }, { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": { "distinctCardTypesDiscarded": "game" } } } ] }
+        "effect": { "seq": [ { "discardTop": { "from": "yourDeck", "count": 3 } }, { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": { "measure": { "of": "discarded", "count": "type" } } } } ] }
       } ]
     },
     {
@@ -20968,10 +20968,10 @@
                           "test": {
                             "or": [
                               {
-                                "discardedWithResource": "R"
+                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "R" } }, "count": 1 }
                               },
                               {
-                                "discardedWithResource": "G"
+                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 }
                               }
                             ]
                           },
@@ -20988,10 +20988,10 @@
                           "test": {
                             "or": [
                               {
-                                "discardedWithResource": "Y"
+                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "Y" } }, "count": 1 }
                               },
                               {
-                                "discardedWithResource": "G"
+                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 }
                               }
                             ]
                           },
@@ -21008,10 +21008,10 @@
                           "test": {
                             "or": [
                               {
-                                "discardedWithResource": "B"
+                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "B" } }, "count": 1 }
                               },
                               {
-                                "discardedWithResource": "G"
+                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 }
                               }
                             ]
                           },
@@ -21264,10 +21264,10 @@
                   "test": {
                     "or": [
                       {
-                        "discardedWithResource": "R"
+                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "R" } }, "count": 1 }
                       },
                       {
-                        "discardedWithResource": "G"
+                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 }
                       }
                     ]
                   },
@@ -21284,10 +21284,10 @@
                   "test": {
                     "or": [
                       {
-                        "discardedWithResource": "Y"
+                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "Y" } }, "count": 1 }
                       },
                       {
-                        "discardedWithResource": "G"
+                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 }
                       }
                     ]
                   },
@@ -21304,10 +21304,10 @@
                   "test": {
                     "or": [
                       {
-                        "discardedWithResource": "B"
+                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "B" } }, "count": 1 }
                       },
                       {
-                        "discardedWithResource": "G"
+                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 }
                       }
                     ]
                   },
@@ -22315,7 +22315,7 @@
               {
                 "if": {
                   "test": {
-                    "discardedWithResource": "R"
+                    "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "R" } }, "count": 1 }
                   },
                   "then": {
                     "dealDamage": {
@@ -23914,7 +23914,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this", "player": "trigger.player" },
-          "effect": { "indirectDamage": { "among": { "query": "charactersYouControl" }, "amount": { "boostIconsDiscarded": "game" } } },
+          "effect": { "indirectDamage": { "among": { "query": "charactersYouControl" }, "amount": { "measure": { "of": "discarded", "total": "boostIcons" } } } },
           "cost": { "discardTop": { "from": "encounterDeck", "count": 1 } }
         }
       ]
@@ -25276,7 +25276,7 @@
       "name": "Scarlet Witch",
       "note": "Interrupt: when you use one of Scarlet Witch's basic powers (THW or ATK; an ally has no DEF), discard the top encounter card; she gets +1 to that power for this use per boost icon on it. The bonus belongs to the exact basic-use occurrence (rr:basic-power.1) and reads the printed boost icons of the card this resolution discarded; a card with none adds nothing. Her subtitle Wanda Maximoff is what Superpowered Siblings and Order and Chaos name (rr:subtitle).",
       "abilities": [
-        {"trigger": {"event": "WhenAllyBasicUseInitiated", "timing": "Interrupt", "actor": "this"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 1}}, {"boostBasicUse": {"boostIconsDiscarded": "game"}}]}}
+        {"trigger": {"event": "WhenAllyBasicUseInitiated", "timing": "Interrupt", "actor": "this"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 1}}, {"boostBasicUse": {"measure": {"of": "discarded", "total": "boostIcons"}}}]}}
       ]
     },
     {
@@ -25893,7 +25893,7 @@
       "name": "Wiccan",
       "note": "Response: After Wiccan thwarts, discard the top card of the encounter deck. For each boost icon discarded this way, deal 1 damage to an enemy. Ruling 0870bc11f295fbb0 and rr:for-each.1: one enemy is dealt the whole amount, as one instance (rr:for-each.2). With no boost icon there is no damage to deal.",
       "abilities": [
-        {"trigger": {"event": "WhenThwartEnds", "timing": "Response", "actor": "this"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"atLeast": {"value": {"boostIconsDiscarded": "game"}, "count": 1}}, "then": {"chooseCard": {"from": {"query": "enemies"}, "effect": {"dealDamage": {"cards": "chosen", "amount": {"boostIconsDiscarded": "game"}}}}}}}]}}
+        {"trigger": {"event": "WhenThwartEnds", "timing": "Response", "actor": "this"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 1}}, "then": {"chooseCard": {"from": {"query": "enemies"}, "effect": {"dealDamage": {"cards": "chosen", "amount": {"measure": {"of": "discarded", "total": "boostIcons"}}}}}}}}]}}
       ]
     },
     {
@@ -25901,7 +25901,7 @@
       "name": "Molecular Decay",
       "note": "Hero Action (attack): Deal 5 damage to an enemy and discard the top 2 cards of the encounter deck. For each boost icon discarded this way, deal 1 additional damage to that enemy. rr:for-each.2 makes the additional damage part of one instance. Engine choice, as for All for One (13032): the enemy is chosen, then the discard and count resolve before the attack begins, because the attack's damage counts them.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"query": "attackableEnemies"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 2}}, {"attack": {"target": "chosen", "effect": {"dealAttackDamage": {"cards": "chosen", "amount": {"add": [5, {"boostIconsDiscarded": "game"}]}}}}}]}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"query": "attackableEnemies"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 2}}, {"attack": {"target": "chosen", "effect": {"dealAttackDamage": {"cards": "chosen", "amount": {"add": [5, {"measure": {"of": "discarded", "total": "boostIcons"}}]}}}}}]}}}}
       ]
     },
     {
@@ -25917,8 +25917,8 @@
       "name": "Luminous",
       "note": "Elite. Forced Response: After Luminous activates against you, discard the top card of the encounter deck. If 2 or more boost icons were discarded this way, deal yourself 1 encounter card. An activation is an attack or a scheme (rr:activation). Ruling 310c4caa404d0f5a: the '2 or more' test is a count Chaos Control and the Crest can change.",
       "abilities": [
-        {"trigger": {"event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "this", "player": "trigger.player"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"atLeast": {"value": {"boostIconsDiscarded": "game"}, "count": 2}}, "then": {"dealEncounterCards": {"player": "you", "count": 1}}}}]}},
-        {"trigger": {"event": "WhenSchemeEnds", "timing": "ForcedResponse", "actor": "this", "player": "trigger.player"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"atLeast": {"value": {"boostIconsDiscarded": "game"}, "count": 2}}, "then": {"dealEncounterCards": {"player": "you", "count": 1}}}}]}}
+        {"trigger": {"event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "this", "player": "trigger.player"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 2}}, "then": {"dealEncounterCards": {"player": "you", "count": 1}}}}]}},
+        {"trigger": {"event": "WhenSchemeEnds", "timing": "ForcedResponse", "actor": "this", "player": "trigger.player"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 2}}, "then": {"dealEncounterCards": {"player": "you", "count": 1}}}}]}}
       ]
     },
     {
@@ -25936,7 +25936,7 @@
       "name": "Chaos Manipulation",
       "note": "When Revealed: Search the encounter deck and discard pile for Luminous and put her into play engaged with you. Discard the top card of the encounter deck. If 2 or more boost icons were discarded this way, Luminous activates against you. rr:activation.1 and .2: an attack against a hero, a scheme against an alter-ego. rr:search.3 shuffles the searched deck upon completion of the ability, so the discard reads the unshuffled deck. Luminous already in play still activates.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"if": {"test": {"exists": {"cardsIn": {"areas": ["encounterDeck", "encounterDiscardPile"], "title": "Luminous"}}}, "then": {"putIntoPlay": {"card": {"cardsIn": {"areas": ["encounterDeck", "encounterDiscardPile"], "title": "Luminous"}}, "where": "engagedWithYou"}}}}, {"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"and": [{"atLeast": {"value": {"boostIconsDiscarded": "game"}, "count": 2}}, {"titleInPlay": "Luminous"}]}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"enemyAttacks": {"enemies": {"titled": "Luminous"}, "against": "you"}}, "else": {"enemySchemes": {"enemies": {"titled": "Luminous"}, "against": "you"}}}}}}, {"shuffle": "encounterDeck"}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"if": {"test": {"exists": {"cardsIn": {"areas": ["encounterDeck", "encounterDiscardPile"], "title": "Luminous"}}}, "then": {"putIntoPlay": {"card": {"cardsIn": {"areas": ["encounterDeck", "encounterDiscardPile"], "title": "Luminous"}}, "where": "engagedWithYou"}}}}, {"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"and": [{"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 2}}, {"titleInPlay": "Luminous"}]}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"enemyAttacks": {"enemies": {"titled": "Luminous"}, "against": "you"}}, "else": {"enemySchemes": {"enemies": {"titled": "Luminous"}, "against": "you"}}}}}}, {"shuffle": "encounterDeck"}]}}
       ]
     },
     {
@@ -25944,7 +25944,7 @@
       "name": "Slipping Sanity",
       "note": "Obligation: you may flip to alter-ego form, then choose: exhaust Wanda Maximoff to remove Slipping Sanity from the game, or discard the top 5 cards of the encounter deck, place 1 threat on the main scheme for each star icon in the boost area of a card discarded this way, and discard this obligation. rr:then: removal requires the exhaustion. rr:boost-boost-icon.1: a star icon is not a boost icon, so this is not a boost-icon count. Ruling b29d66914e946389: the pack has two copies.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Wanda Maximoff and remove Slipping Sanity from the game", "Discard the top 5 cards of the encounter deck, place 1 threat on the main scheme for each star icon discarded, and discard Slipping Sanity"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"removeFromGame": "this"}}}, {"seq": [{"discardTop": {"from": "encounterDeck", "count": 5}}, {"placeThreat": {"scheme": {"query": "mainScheme"}, "amount": {"starIconsDiscarded": "game"}}}, {"discard": "this"}]}]}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Wanda Maximoff and remove Slipping Sanity from the game", "Discard the top 5 cards of the encounter deck, place 1 threat on the main scheme for each star icon discarded, and discard Slipping Sanity"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"removeFromGame": "this"}}}, {"seq": [{"discardTop": {"from": "encounterDeck", "count": 5}}, {"placeThreat": {"scheme": {"query": "mainScheme"}, "amount": {"measure": {"of": "discarded", "total": "star"}}}}, {"discard": "this"}]}]}}]}}
       ]
     },
     {

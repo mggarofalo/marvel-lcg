@@ -61,7 +61,9 @@ internal static class AbilityPowerSimultaneousSupport
 
     private static bool ResourceTest(AbilityCondition condition) => condition switch
     {
-        AbilityCondition.DiscardedWithResource => true,
+        AbilityCondition.AtLeast { Value: AbilityNumber.Measure { Of: AbilityReceipt.Discarded,
+            Field: AbilityReceiptField.PrintedResources, Reading: AbilityMeasureReading.Total, Matching: not null },
+            Count: AbilityNumber.Constant { Value: 1 } } => true,
         AbilityCondition.All all => all.Operands.All(ResourceTest),
         AbilityCondition.Any any => any.Operands.All(ResourceTest),
         AbilityCondition.Negated negated => ResourceTest(negated.Operand),

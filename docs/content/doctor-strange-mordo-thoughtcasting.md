@@ -35,7 +35,7 @@ only its Counterspell helper installs the candidate. The actual tests are now
 `DoctorStrangeMordoCardTests` (seven cases) and
 `DoctorStrangeThoughtcastingCardTests` (ten cases). The retained
 `doctor-strange-thoughtcasting-receipt-probe.json` remains an explicit diagnostic:
-direct discard does not supply `printedCostDiscarded`, so that alternative is
+direct discard does not supply the discarded-cost measure, so that alternative is
 not the production interpretation.
 
 Mordo cases distinguish all resource branches, wild, older-discard and other-seat

@@ -12,7 +12,7 @@ public sealed class DiscardCostReceiptTests
     public void EffectCountsOnlyTheCardDiscardedAsItsPhysicalCost(string discardedFace, int expected)
     {
         var runner = Runner("04011", "Action",
-            """{"placeCounters":{"card":"you","counter":"observed","count":{"measure":{"of":"discarded","field":"printedResources"}}}}""",
+            """{"placeCounters":{"card":"you","counter":"observed","count":{"measure":{"of":"discarded","total":"printedResources"}}}}""",
             cost: """{"seq":[{"exhaust":"this"},{"spendAny":1},{"discardFromHand":1}]}""");
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = InPlay(world, "04011");

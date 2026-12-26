@@ -77,12 +77,12 @@ public sealed class WreckingDiscardedFactsTests
         {"cards":[{"card":"01007","abilities":[{
           "trigger":{"timing":"Action","event":"WhenActionTriggered","subject":"this"},
           "effect":{"seq":[DISCARD,
-            {"placeCounters":{"card":"you","counter":"cost","count":{"printedCostDiscarded":"game"}}},
-            {"placeCounters":{"card":"you","counter":"types","count":{"distinctCardTypesDiscarded":"game"}}}]}
+            {"placeCounters":{"card":"you","counter":"cost","count":{"measure":{"of":"discarded","total":"cost"}}}},
+            {"placeCounters":{"card":"you","counter":"types","count":{"measure":{"of":"discarded","count":"type"}}}}]}
         }]}]}
         """.Replace("DISCARD", discard, StringComparison.Ordinal)
-            .Replace("{\"placeCounters\":{\"card\":\"you\",\"counter\":\"cost\",\"count\":{\"printedCostDiscarded\":\"game\"}}}",
-                damage ? "{\"dealDamage\":{\"cards\":\"you\",\"amount\":{\"printedCostDiscarded\":\"game\"}}}"
-                    : "{\"placeCounters\":{\"card\":\"you\",\"counter\":\"cost\",\"count\":{\"printedCostDiscarded\":\"game\"}}}",
+            .Replace("{\"placeCounters\":{\"card\":\"you\",\"counter\":\"cost\",\"count\":{\"measure\":{\"of\":\"discarded\",\"total\":\"cost\"}}}}",
+                damage ? "{\"dealDamage\":{\"cards\":\"you\",\"amount\":{\"measure\":{\"of\":\"discarded\",\"total\":\"cost\"}}}}"
+                    : "{\"placeCounters\":{\"card\":\"you\",\"counter\":\"cost\",\"count\":{\"measure\":{\"of\":\"discarded\",\"total\":\"cost\"}}}}",
                 StringComparison.Ordinal)));
 }

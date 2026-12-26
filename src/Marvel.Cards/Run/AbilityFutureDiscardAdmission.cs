@@ -43,12 +43,6 @@ internal static class AbilityFutureDiscardAdmission
     private static bool UsesDiscardReceipt(AbilityNumber number) => number switch
     {
         AbilityNumber.Measure { Of: AbilityReceipt.Discarded } => true,
-        AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.BoostIconsDiscarded
-            or AbilityResolutionNumber.PrintedCostDiscarded
-            or AbilityResolutionNumber.DistinctCardTypesDiscarded
-            or AbilityResolutionNumber.DistinctPrintedResourceTypesDiscarded
-            or AbilityResolutionNumber.TopEncounterDiscardBoostPlusOne } => true,
-        AbilityNumber.PrintedResourcesDiscarded or AbilityNumber.DiscardedWithResource => true,
         AbilityNumber.Sum sum => sum.Operands.Any(UsesDiscardReceipt),
         AbilityNumber.Product product => product.Operands.Any(UsesDiscardReceipt),
         AbilityNumber.Minimum minimum => minimum.Operands.Any(UsesDiscardReceipt),

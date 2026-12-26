@@ -30,7 +30,7 @@ internal static class AbilityExpressionAreaDependencies
                 or AbilityCondition.WasDefeated or AbilityCondition.DefendedBy:
                 CollectCardsInDependencies(CardReadBy(condition), cast, areas);
                 break;
-            case AbilityCondition.Flag or AbilityCondition.PaidWithResource or AbilityCondition.DiscardedWithResource or AbilityCondition.DiscardedWithTrait
+            case AbilityCondition.Flag or AbilityCondition.PaidWithResource
                 or AbilityCondition.CausedThreat or AbilityCondition.Exists or AbilityCondition.LegalPractice
                 or AbilityCondition.AutomaticThwart or AbilityCondition.TitleInPlay or AbilityCondition.NamedInPlay or AbilityCondition.InForm
                 or AbilityCondition.ActivationIs or AbilityCondition.IsYourIdentity or AbilityCondition.MarkedThisRound:
@@ -79,8 +79,7 @@ internal static class AbilityExpressionAreaDependencies
                 break;
             case AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result
                 or AbilityNumber.CardValue or AbilityNumber.Counters or AbilityNumber.Modified
-                or AbilityNumber.Count or AbilityNumber.PrintedResourcesDiscarded
-                or AbilityNumber.DiscardedWithResource or AbilityNumber.Measure or AbilityNumber.ResolutionValue:
+                or AbilityNumber.Count or AbilityNumber.Measure or AbilityNumber.ResolutionValue:
                 break;
             default: throw new InvalidOperationException("Unknown compiled number in area-dependency analysis");
         }

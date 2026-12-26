@@ -308,7 +308,7 @@ internal static class AbilityEffectLowering
 
     // The only variable basic-use bonus printed so far counts the boost icons the
     // same resolution discarded.
-    private static AbilityNumber.ResolutionValue BoostIconNumber(AbilityValue value, AbilityLocation location) =>
-        Number(value, location) is AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.BoostIconsDiscarded } number
-            ? number : throw location.Error("a variable basic-use bonus must be boostIconsDiscarded");
+    private static AbilityNumber.Measure BoostIconNumber(AbilityValue value, AbilityLocation location) =>
+        Number(value, location) is AbilityNumber.Measure { Of: AbilityReceipt.Discarded, Field: AbilityReceiptField.BoostIcons } number
+            ? number : throw location.Error("a variable basic-use bonus must total the boost icons discarded this way");
 }

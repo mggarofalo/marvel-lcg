@@ -590,7 +590,7 @@ canMakeTheCall cancelOccurrence cancelWhenRevealed cardsIn changeForm characters
 charactersYouControl choose chooseCard chooseDiscardToShuffle chooseTopForHand
 countersOn damageOn damagedHero dealAttackDamage dealDamage dealEncounterCards
 deck defeatedByYou delayUntil discardAtRandom discardClassFromHand discardEach discardFromHand
-discardHandOfKind discardHandWithResource discardResourceFromHand discardTop discardUntil discardable discardedWithResource
+discardHandOfKind discardHandWithResource discardResourceFromHand discardTop discardUntil discardable
 doubleResourceFor drawToPrintedHandSize dynamic
 eachPlayer else encounterDeck encounterDiscardPile enemies incomingDamage
 enemiesEngagedWithChosenPlayer enemiesWithTrait enemyAttacks enemySchemes exists
@@ -603,13 +603,13 @@ minionsEngagedWithYou minionsInThisGameArea modified moveAttackDamage mul namedI
 inspectEncounterTop paidWithResource payOrEffect payOrExhaust peekTop perPlayer placeAccelerationToken
 placeAtRandom placeCounters placeThreat playFromHand playIgnoringResourceCost power powerAmount powerTargets cardsDiscarded
 preventDamage preventDamageFrom preventDamageWhile preventDamageWithCounters preventPlayerAttackDamage preventThreat
-preventThreatRemoval printedResourceCountDiscarded putIntoPlay
+preventThreatRemoval putIntoPlay
 recoverDiscardedByResource reduceNextCardCost remainingHealth removeCounters stunUndamagedDefendersAttacker
 removeFromGame removeThreat replaceReady replaceStatus replaceThreatWithDamage requireAllyDefender revealed
 resolveSpecials returnOwnedToHand returnToHand revealTop scheme schemes search
-seqEachTargeted shuffle shuffleInto sideSchemes soakDamage sourceKind sourceTrait spend starIconsDiscarded
+seqEachTargeted shuffle shuffleInto sideSchemes soakDamage sourceKind sourceTrait spend star
 spendEnergyX spendX startingCounters startingHealth statusCards storeDeckTopBeneath takeDamage then threatCause thwartDifferentSchemes thwartSchemes
-thwartableSchemes titleInPlay titled tokensOn topEncounterDiscardBoostPlusOne
+thwartableSchemes titleInPlay titled tokensOn
 uncountedDiscarded undefendedAttack until upgradesAndSupportsYouControl
 upgradesYouControl villainInThisGameArea wasDefeated withStatus withTrait within withoutAnotherCopyAttached
 yourAsideMinion yourAsidePile yourAsideSideScheme
@@ -659,16 +659,16 @@ engine makes each such count an occurrence, `WhenBoostIconsCounted`, with an
 interrupt window. A boost card turned faceup during an enemy activation is
 counted in that faceup occurrence (ruling 937d6ff4f970a1da); an authored
 ability counts the encounter cards a node reads immediately before that node
-resolves, through `boostIconsDiscarded`, `topEncounterDiscardBoostPlusOne` and
+resolves, through a measure whose `total` is `boostIcons` and through
 `boostIcons: <card>`. A counted card keeps its number for the rest of that
 resolution. Engine choice: a count that no interrupt could observe completes
 without a window, so a game with no count interrupt keeps its outcomes; the
 boost faceup window's label still names `WhenBoostIconsCounted`.
 
 `boostIcons: <card>` reads one bound card's counted boost icons.
-`starIconsDiscarded: "game"` counts the cards discarded in this resolution that
-print a star in their boost area; rr:boost-boost-icon.1 says a star "is not
-itself considered a boost icon", so it is not a count.
+`{"measure": {"of": "discarded", "total": "star"}}` counts the cards discarded
+in this resolution that print a star in their boost area; rr:boost-boost-icon.1
+says a star "is not itself considered a boost icon", so it is not a boost count.
 `uncountedDiscarded` selects the cards this resolution discarded and has not
 counted yet, so the player chooses the order in which a per-card count resolves
 (rulings a5028ed150b39433 and 805b3f9b199ca68b).
@@ -1223,7 +1223,7 @@ the specific cost type without limiting it to card play; neither cited ruling
 is a Gauntlet-specific clarification. The restriction never supplies the
 card context of an enclosing action to an unrelated nested ability payment.
 
-Discard receipts expose `{"measure": {"of": "discarded", "field": "printedResources"}}` and `distinctPrintedResourceTypesDiscarded` (value `"game"`). They count printed resource icons, including wild as its own type, without payment multipliers. `boostIconsDiscarded` counts numeric boost icons and excludes boost stars. Empty receipts yield zero. `printedCostDiscarded` sums the printed resource costs of the physical cards discarded in this resolution, with undefined X equal to zero. `distinctCardTypesDiscarded` counts distinct printed card types in that same receipt. Both take `"game"`; random hand discards retain the same physical receipt as top-deck discards.
+Discard receipts are read with a measure (below): `"total": "printedResources"` and `"count": "printedResources"` read printed resource icons, including wild as its own type, without payment multipliers. `"total": "boostIcons"` counts numeric boost icons and excludes boost stars. Empty receipts yield zero. `"total": "cost"` sums the printed resource costs of the physical cards discarded in this resolution, with undefined X equal to zero. `"count": "type"` counts distinct printed card types in that same receipt. Random hand discards retain the same physical receipt as top-deck discards.
 Arrow costs support `spendAny: N` for a positive number of resources without a required type, and `returnToHand: "this"` for returning the source from play to its owner. Event payment combines generic arrow costs with its printed price without charging twice. Returning a source discards attachments and ends its continuous effects before the post-arrow effect.
 ### Environment trait copying
 
@@ -1306,7 +1306,7 @@ until the end of the phase. Nonmatching cards and price queries do not consume
 it. Kind and trait restrictions are typed effect data; they are not inferred
 from card names.
 
-The condition discardedWithTrait tests whether a card discarded by the current resolution has the named printed trait. It reads the discard receipt, including cards that have subsequently moved, rather than searching the current discard pile.
+Whether a card discarded by the current resolution has a trait is `{"atLeast": {"value": {"measure": {"of": "discarded", "total": "traits", "trait": T}}, "count": 1}}`. It reads the discard receipt, including cards that have subsequently moved, rather than searching the current discard pile. The same form with `"total": "printedResources", "resource": R` tests whether a discarded card prints resource R.
 
 The `cardsIn` filter `set` matches the canonical printed card-set identifier, independently of class or title.
 The separate `cardSet` condition tests one selected card's printed set; `cardSet`
@@ -1391,11 +1391,24 @@ with no ready candidate it asks nothing. The spelling is an engine choice.
 
 ### Measures over a receipt
 
-`{"measure": {"of": <receipt>, "field": <field>}}` is the number a card ability
-defines from the cards an earlier part of the same ability acted on "this way"
-(`rr:non-numerical-variable`). Without `field` it counts the receipt's cards;
-`"field": "printedResources"` sums every printed resource icon on them, wild
-included, without generator multipliers. The receipts are:
+`{"measure": {"of": <receipt>}}` is the number a card ability defines from the
+cards an earlier part of the same ability acted on "this way"
+(`rr:non-numerical-variable`): the number of the receipt's cards. A measure
+reads one field from each receipt card in one of two ways. `"total": <field>`
+adds up the field's values; `"count": <field>` is the number of different
+values. The fields are:
+
+- `"printedResources"`: every printed resource icon, wild included and its own
+  value, without generator multipliers. `"resource": R` keeps only icons of R.
+- `"cost"`: the printed resource cost, undefined X being zero. Total only.
+- `"boostIcons"`: the counted boost icons. Total only.
+- `"type"`: the printed card type. Count only.
+- `"traits"`: the card's traits. `"trait": T` keeps only T.
+- `"star"`: one value when the card prints a star in its boost area
+  (`rr:star-icon`). Total only.
+
+So `{"add": [1, {"measure": {"of": "discarded", "total": "boostIcons"}}]}` is one
+plus the boost icons on the cards discarded this way. The receipts are:
 
 - `"discarded"`: the physical cards this ability discarded, as costs or effects,
   in resolution order. Event resource payments are not part of it.
@@ -1404,12 +1417,14 @@ included, without generator multipliers. The receipts are:
   allies that were already exhausted. The retained receipt survives later card
   movement and resolution continuations; its cards are read in object-id order.
 
-The receipt and field spellings are engine choices. Admission projects each
+The receipt, field and reading spellings are engine choices. Admission projects each
 legal exhaustion subset, so any field composes with that receipt. A multi-card
 hand discard is projected by count alone, so a field read over it raises
 `RulesNotImplementedException` at admission rather than guessing which cards
-would be discarded. A measure is described from its parts: "for each card
-exhausted this way", "the printed resources on the cards discarded this way".
+would be discarded. A measure is described from its parts, in one place for
+every instruction that takes an amount: "for each card exhausted this way",
+"the printed resources on the cards discarded this way", "the number of
+different card types among the cards discarded this way".
 
 ### Chosen-cost ranges
 
@@ -1437,7 +1452,7 @@ damage retains its default path. Multiple simultaneous damage nodes in one power
 are explicitly unsupported; this marker does not supply multi-target selection,
 Guard admission or discard-cost cardinality by itself.
 
-An `attack` may specify `count` (a constant or a receipt's card count, `measure` without `field`) alongside its
+An `attack` may specify `count` (a constant or a receipt's card count, `measure` without `total` or `count`) alongside its
 target selector. This bounded form requires one `dealAttackDamage` body with constant `amount`,
 `simultaneous: 1`, and `cards: { "query": "powerTargets" }`. It presents one
 engine-owned selection of distinct, jointly legal enemies. Under
@@ -2343,7 +2358,7 @@ interrupt, waits for it. The spelling is an engine choice.
 `WhenHeroBasicUseInitiated`: an ally is making one basic attack or thwart, before
 it resolves. The Scarlet Witch ally (14002) answers it with `actor: "this"`.
 
-`boostBasicUse` also accepts `{ "boostIconsDiscarded": "game" }`, read when
+`boostBasicUse` also accepts `{"measure": {"of": "discarded", "total": "boostIcons"}}`, read when
 the bonus applies, for "+1 to that power for this use" per boost icon on the
 card the same resolution discarded. A card with no boost icons adds nothing.
 

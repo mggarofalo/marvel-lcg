@@ -44,12 +44,13 @@ public abstract record AbilityNumber
     public sealed record SumPrintedCost(AbilityCardSelection Cards) : AbilityNumber;
     /// <summary>A conditional number with both branches validated.</summary>
     public sealed record Conditional(AbilityCondition Test, AbilityNumber Then, AbilityNumber Else) : AbilityNumber;
-    /// <summary>The number of printed resource icons on cards discarded this way.</summary>
-    public sealed record PrintedResourcesDiscarded(char Resource) : AbilityNumber;
-    /// <summary>The number of discarded cards generating the named resource.</summary>
-    public sealed record DiscardedWithResource(char Resource) : AbilityNumber;
-    /// <summary>The number of cards in a receipt, or the sum of one field over them.</summary>
-    public sealed record Measure(AbilityReceipt Of, AbilityReceiptField Field) : AbilityNumber;
+    /// <summary>One field read from each card of a receipt, totalled or counted by distinct value.</summary>
+    /// <param name="Of">The receipt whose cards are read.</param>
+    /// <param name="Field">What is read from each card.</param>
+    /// <param name="Reading">How the values are combined.</param>
+    /// <param name="Matching">When set, only values equal to this one are read.</param>
+    public sealed record Measure(
+        AbilityReceipt Of, AbilityReceiptField Field, AbilityMeasureReading Reading, string? Matching) : AbilityNumber;
     /// <summary>A numeric value supplied directly by the resolution.</summary>
     public sealed record ResolutionValue(AbilityResolutionNumber Kind) : AbilityNumber;
 }

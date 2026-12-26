@@ -342,7 +342,7 @@ pass. The original ordinary-deck lookup is a compiled four-failure negative cont
 ### Discarded printed facts — MARVEL-661
 
 Random hand discards retain their exact physical cards in the resolution receipt.
-The numeric expressions `printedCostDiscarded` and `distinctCardTypesDiscarded`
+The measures `{"of": "discarded", "total": "cost"}` and `{"of": "discarded", "count": "type"}`
 read printed facts from that receipt, excluding older discard-pile cards. Undefined
 X costs are zero under `rr:non-numerical-variable`; empty receipts also yield zero.
 Future-discard damage admission recognizes the pending random discard without
