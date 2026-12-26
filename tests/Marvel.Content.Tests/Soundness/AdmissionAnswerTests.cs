@@ -1,3 +1,8 @@
+using Marvel.Cards.Run;
+using Marvel.Content.Behavior;
+using Marvel.Rules.Play;
+using Marvel.Rules.Prompts;
+using Marvel.Rules.State;
 using Marvel.Tests;
 using Xunit;
 
@@ -85,5 +90,29 @@ public sealed class AdmissionAnswerTests
         Assert.All(cells, cell => Assert.Equal(SoundnessOutcome.Ran, cell.Outcome));
         Assert.DoesNotContain(cells.SelectMany(cell => cell.Failures),
             failure => failure.Property is "admission" or "execution");
+    }
+
+    // "A target is valid for an ability or game function if any part of that ability can affect that
+    // target." rr:and.1: "Resolve as much of each effect as possible."
+    [Theory]
+    [Rule("rr:target.3")]
+    [Rule("rr:and.1")]
+    [InlineData(1, 2, 0)]
+    [InlineData(3, 2, 1)]
+    public void ARemovalTakesAsManyOfItsCountersAsTheCardHolds(long held, long count, long left)
+    {
+        var runner = new AbilityRunner(SoundnessBook.Program(
+            "{\"removeCounters\":{\"card\":{\"query\":\"villain\"},\"counter\":\"soundness\",\"count\":" + count + "}}"));
+        var scene = SoundnessScenes.Deal("dealt", runner);
+        var world = scene.World;
+        var villain = world.AreaOf(DeckType.VillainArea).Cards[0];
+        villain.PlaceTokens("c_soundness", held);
+        var mover = scene.Find(new SceneCard(SoundnessBook.Mover));
+
+        var offer = Assert.Single(runner.Actions(world, 0), item => item.Card == mover.ObjectId);
+        runner.ExecuteAction(world, new PlayerAction(offer, [], []));
+
+        Assert.Null(Sequence.Work(world, world.Facts, runner, []));
+        Assert.Equal(left, villain.Tokens.GetValueOrDefault("c_soundness"));
     }
 }

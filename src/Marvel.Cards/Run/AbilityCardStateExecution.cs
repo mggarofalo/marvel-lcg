@@ -166,10 +166,11 @@ internal static class AbilityCardStateExecution
             $"'{context.Source.FaceId}' cannot find the card paying its counter cost");
         // rr:target.4.1: an effect "does not resolve against" a card it cannot affect, and a
         // card holding none of the named counters is not affected (rr:target.3), so the rest of
-        // the ability resolves without it. Removing part of the count still raises.
-        if (AbilityCostSelection.CounterKeyForRemoval(card, removal.Counter, 1) is null) return;
+        // the ability resolves without it. rr:and.1: "Resolve as much of each effect as
+        // possible", so a card holding fewer than the count loses every one it holds.
+        if (AbilityCostSelection.CounterKeyForRemoval(card, removal.Counter, 1) is not { } key) return;
         AbilityCardOperations.RemoveCounters(context.World, context.CardPlayAbilities, card, removal.Counter,
-            removal.Count, context.Trigger, context.Events);
+            Math.Min(removal.Count, card.Tokens.GetValueOrDefault(key)), context.Trigger, context.Events);
     }
 
     private static void Exhaust(AbilityCardSelection selection, AbilityCardStateContext context)
