@@ -6,7 +6,12 @@ static func run(smoke) -> bool:
         _readable_context(smoke._visible_text(smoke.main)) and _title_explains(smoke),
         "individual boost interrupt identifies the attacking villain and answering hero"): return false
     await _capture(smoke, "preemptive-strike-interrupt")
-    if not await smoke.ui.click(smoke.ui.button("Preemptive Strike")): return false
+    # The window's offer is named by its card, and its next line states what it does.
+    var offer: Button = smoke._visible_button_beginning(smoke.main, "Preemptive Strike\n")
+    if offer == null or "Cancel the boost icons" not in offer.text:
+        smoke._fail("the boost interrupt's offer must name its card and state its effect")
+        return false
+    if not await smoke.ui.click(smoke.ui.Locator.control(offer)): return false
     if not await _pay(smoke): return false
     if not await smoke._commit_once("Preemptive Strike"): return false
     if not await smoke.ui.expect(func(): return smoke.witness.Revision() == 1 and smoke.witness.DecisionKind() == "PlayerAction",
