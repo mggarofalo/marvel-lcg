@@ -12,7 +12,7 @@ namespace Marvel.Content.Tests.Soundness;
 public sealed class SoundnessPropertyTests(ITestOutputHelper output)
 {
     // The allowlist's length when it was written. A reviewed fix lowers it; nothing raises it.
-    private const int Ceiling = 489;
+    private const int Ceiling = 371;
 
     private static readonly Lazy<IReadOnlyList<SoundnessCell>> Cells = new(() =>
         [.. SoundnessGrammar.Programs().SelectMany(SoundnessProbe.Run)]);

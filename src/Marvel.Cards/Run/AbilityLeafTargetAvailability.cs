@@ -38,7 +38,7 @@ internal static class AbilityLeafTargetAvailability
             Amount(EffectOf<AbilityEffect.IndirectDamage>(node, cast).Amount, cast)) <= 0
             || Assignable(DamageSelectionOf(node, cast), cast).Count > 0,
         "dealDamage" or "dealAttackDamage" => DamageTargets(DamageSelectionOf(node, cast), cast).Count > 0,
-        "placeThreat" => Every(ThreatSelectionOf(node, cast), cast).Count > 0,
+        "placeThreat" => ThreatHolders(node, cast).Count > 0,
         "placeAccelerationToken" => cast.World.TheCardIn(DeckType.MainSchemesArea) is not null,
         "enemyAttacks" or "enemySchemes" => Every(ActivationOf(node, cast).Enemies, cast).Count > 0,
         "putIntoPlay" => AbilityAllyEntry.HasTarget(EffectOf<AbilityEffect.PutIntoPlay>(node, cast), cast),
