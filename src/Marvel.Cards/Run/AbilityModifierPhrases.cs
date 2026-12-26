@@ -82,7 +82,7 @@ internal static class AbilityModifierPhrases
 
     internal static string GrantField(AbilityEffect.GrantField grant) => grant.Field == PrintedText.Blanked
         ? $"blank the printed text box of {Of(grant.Cards)}{Lasting(grant.Until)}"
-        : $"give {Of(grant.Cards)} {Signed(grant.Amount)} {grant.Field}{Lasting(grant.Until)}";
+        : $"give {Of(grant.Cards)} {Signed(grant.Amount)} {Stat(grant.Field)}{Lasting(grant.Until)}";
 
     internal static string DefineBaseValue(AbilityEffect.DefineBaseValue define) =>
         $"this card's base {define.Field} is {Amount(define.Value)}";
@@ -91,10 +91,10 @@ internal static class AbilityModifierPhrases
         $"this card is {define.Profile.Title}, {Article(Kind(define.Profile.Kind))}";
 
     internal static string GrantTraitCharacters(AbilityEffect.GrantTraitCharacters grant) =>
-        $"each {Trait(grant.Trait)} character gets +{grant.Amount} {string.Join(" and ", grant.Fields)}{Lasting(grant.Until)}";
+        $"each {Trait(grant.Trait)} character gets {Stats(grant.Fields, $"+{grant.Amount}")}{Lasting(grant.Until)}";
 
     internal static string GrantControlledCharacters(AbilityEffect.GrantControlledCharacters grant) =>
-        $"each character {Player(grant.Player)} {(grant.Player == AbilityPlayer.You ? "control" : "controls")} gets {Signed(grant.Amount)} {string.Join(" and ", grant.Fields)}{Lasting(grant.Until)}";
+        $"each character {Player(grant.Player)} {(grant.Player == AbilityPlayer.You ? "control" : "controls")} gets {Stats(grant.Fields, Signed(grant.Amount))}{Lasting(grant.Until)}";
 
     internal static string ResolveInvocation(AbilityEffect.ResolveInvocation resolve) => "resolve your captured Invocation's Special";
 
@@ -121,6 +121,10 @@ internal static class AbilityModifierPhrases
         TimingPoints.EndOfActivation => "until the end of the activation",
         _ => "for a limited time",
     };
+
+    // Each statistic is named with its own amount, as cards print "+1 THW and +1 ATK".
+    private static string Stats(IEnumerable<string> fields, string amount) =>
+        string.Join(" and ", fields.Select(field => $"{amount} {Stat(field)}"));
 
     private static string Lasting(string? until) => until is null ? "" : " " + Until(until);
 

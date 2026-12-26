@@ -64,21 +64,43 @@ internal static class AbilityFramePhrases
             : choose.Options.Select(option => Clause(option) is { Length: > 0 } clause ? clause : "do nothing"));
 
     internal static string ChooseCard(AbilityEffect.ChooseCard choice) =>
-        $"{(choice.FirstPlayerChooses ? "the first player chooses" : "choose")} {AbilitySelectionPhrase.Candidate(choice.From)}: {Clause(choice.Effect)}";
+        $"{(choice.FirstPlayerChooses ? "the first player chooses" : "choose")} {AbilitySelectionPhrase.Candidate(choice.From)}: "
+        + Named(Clause(choice.Effect), AbilitySelectionPhrase.Noun(choice.From));
+
+    // The chosen card is named by what the choice was among: "the chosen enemy".
+    private static string Named(string clause, string? noun) => noun is null ? clause
+        : clause.Replace(AbilitySelectionPhrase.Binding(AbilityCardBinding.Chosen), "the chosen " + noun, StringComparison.Ordinal);
 
     internal static string AfterActivation(AbilityEffect.AfterActivation after) =>
         $"after this activation, {Clause(after.Effect)}";
 
-    internal static string Power(AbilityEffect.Power power) => $"{Kind(power.Kind)}{Targets(power)}: {Clause(power.Effect)}";
-
-    // A counted set of targets is named before what the power does to them;
-    // a divided total is worded by the damage it divides.
-    private static string Targets(AbilityEffect.Power power) => power switch
+    // A power that deals its own damage or removes its own threat reads as the
+    // power done to its target for that amount: "attack the chosen enemy for 8
+    // damage". Any other power names its kind before what it does.
+    internal static string Power(AbilityEffect.Power power) => power.Effect switch
     {
-        { TargetCount: null } or { Distributed: true } => "",
-        { TargetCount: { } count } when AbilityAmountDescription.Each(count) is { } unit => $" one enemy for each {unit}",
-        { TargetCount: { } count } => $" up to {AbilityValuePhrase.Amount(count)} enemies",
+        AbilityEffect.AttackDamage damage when power.TargetCount is { } count =>
+            Counted(power, count, AbilityValuePhrase.Quantity(damage.Amount, "damage")) + (damage.Overkill ? ", with overkill" : ""),
+        AbilityEffect.AttackDamage damage =>
+            $"{Kind(power.Kind)} {AbilitySelectionPhrase.Of(damage.Cards)} for {AbilityValuePhrase.Quantity(damage.Amount, "damage")}"
+            + Suffixes(damage),
+        AbilityEffect.RemoveThreat threat =>
+            $"{Kind(power.Kind)} {AbilitySelectionPhrase.Of(threat.Schemes)} for {AbilityValuePhrase.Quantity(threat.Amount, "threat")}"
+            + (threat.Maximum is { } maximum ? $" (maximum {maximum})" : "") + (threat.IgnoresCrisis ? ", ignoring crisis" : ""),
+        _ => $"{Kind(power.Kind)}: {Clause(power.Effect)}",
     };
+
+    // A counted set of targets is named before the damage each takes; a divided
+    // total is the number of shares of that damage the targets divide.
+    private static string Counted(AbilityEffect.Power power, AbilityNumber count, string damage) => power switch
+    {
+        { Distributed: true } => $"{Kind(power.Kind)}, dividing {AbilityValuePhrase.Amount(count)} instances of {damage} among enemies",
+        _ when AbilityAmountDescription.Each(count) is { } unit => $"{Kind(power.Kind)} one enemy for each {unit} for {damage} each",
+        _ => $"{Kind(power.Kind)} up to {AbilityValuePhrase.Amount(count)} enemies for {damage} each",
+    };
+
+    private static string Suffixes(AbilityEffect.AttackDamage damage) =>
+        (damage.Distributed ? ", divided as you choose" : "") + (damage.Overkill ? ", with overkill" : "");
 
     internal static string ThwartGroup(AbilityEffect.ThwartGroup group) => group.Selection switch
     {

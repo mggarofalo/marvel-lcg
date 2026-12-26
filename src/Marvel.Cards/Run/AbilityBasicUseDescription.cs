@@ -15,10 +15,13 @@ internal static class AbilityBasicUseDescription
     internal static string? Summary(AbilityEffect effect, string? trigger) => effect switch
     {
         AbilityEffect.BoostBasicUse { Overkill: false, MatchingAlly: false, Variable: null } bonus =>
-            trigger == BasicPowerTiming.HeroThwartInitiated
-                ? $"Add {bonus.Amount} THW for this basic thwart only."
-                : trigger == BasicPowerTiming.HeroAttackInitiated
-                    ? $"Add {bonus.Amount} ATK for this basic attack only." : null,
+            trigger switch
+            {
+                BasicPowerTiming.HeroThwartInitiated => $"Add {bonus.Amount} THW for this basic thwart only.",
+                BasicPowerTiming.HeroAttackInitiated or BasicPowerTiming.AllyAttackInitiated =>
+                    $"Add {bonus.Amount} ATK for this basic attack only.",
+                _ => null,
+            },
         AbilityEffect.Sequence { Effects: [var first, .. var rest] } when Summary(first, trigger) is { } named
             && rest.All(other => other is AbilityEffect.BoostBasicUse) =>
             named[..^1] + string.Concat(rest.Select(other => "; " + AbilityEffectPhrase.Clause(other))) + ".",

@@ -16,7 +16,7 @@ public sealed class PlayerEffectExplanationTests
     [InlineData("01010b", "the chosen player draws 1 card", "Peter's seat draws 1 card")]
     [InlineData("01091", "the chosen player draws 1 card", "Peter's seat draws 1 card")]
     [InlineData("01092", "the next card the chosen player plays costs 1 less", "Peter's seat: next card")]
-    [InlineData("01070", "+1 thwart and attack until the end of the player phase", "Peter's seat's characters +1 THW and +1 ATK")]
+    [InlineData("01070", "+1 THW and +1 ATK until the end of the player phase", "Peter's seat's characters +1 THW and +1 ATK")]
     public void CorePlayerEffectsExplainTheRecipientAndCommitmentAcrossTheirChoice(
         string face, string effect, string commitment)
     {
@@ -64,15 +64,15 @@ public sealed class PlayerEffectExplanationTests
     }
 
     [Theory]
-    [InlineData("EndOfRound", "attack", "until the end of the round")]
-    [InlineData("EndOfPlayerPhase", "health", "until the end of the player phase")]
-    public void AModifierIsDescribedByItsOwnFieldAndDuration(string until, string field, string lasting)
+    [InlineData("EndOfRound", "attack", "ATK", "until the end of the round")]
+    [InlineData("EndOfPlayerPhase", "health", "hit points", "until the end of the player phase")]
+    public void AModifierIsDescribedByItsOwnFieldAndDuration(string until, string field, string stat, string lasting)
     {
         var choice = new AbilityEffect.ChooseCard(
             new AbilityCardSelection.Query(AbilityCardQuery.Identities),
             new AbilityEffect.GrantControlledCharacters(AbilityPlayer.ChosenPlayer,
                 [field], new AbilityNumber.Constant(1), until));
-        Assert.Equal($"Choose one of the identities: each character the chosen player controls gets +1 {field} {lasting}.",
+        Assert.Equal($"Choose a player: each character the chosen player controls gets +1 {stat} {lasting}.",
             AbilityEffectPhrase.Sentence(choice));
     }
 }

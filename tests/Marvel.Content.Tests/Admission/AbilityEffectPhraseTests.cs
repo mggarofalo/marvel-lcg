@@ -54,22 +54,24 @@ public sealed class AbilityEffectPhraseTests
     [Fact]
     public void ALeafIsASentenceOfItsPrintedInstruction()
     {
-        Assert.Equal("Deal 1 damage to this card.", AbilityEffectPhrase.Sentence(Damage));
+        // A printed damage or threat-removal amount is not a promise; the sentence says so.
+        Assert.Equal("Deal 1 damage to this card. " + AbilityEffectPhrase.CanChange, AbilityEffectPhrase.Sentence(Damage));
         Assert.Equal("Heal 2 damage from your identity.", AbilityEffectPhrase.Sentence(Heal));
+        Assert.Equal("Deal 1 damage to this card", AbilityEffectPhrase.Label(Damage));
     }
 
     [Fact]
     public void EachFrameJoinsItsChildrenByHowItResolvesThem()
     {
-        Assert.Equal("Deal 1 damage to this card; heal 2 damage from your identity.",
-            AbilityEffectPhrase.Sentence(new AbilityEffect.Sequence([Damage, Heal])));
-        Assert.Equal("At the same time, deal 1 damage to this card and heal 2 damage from your identity.",
-            AbilityEffectPhrase.Sentence(new AbilityEffect.Simultaneous([Damage, Heal])));
+        Assert.Equal("Deal 1 damage to this card; heal 2 damage from your identity",
+            AbilityEffectPhrase.Label(new AbilityEffect.Sequence([Damage, Heal])));
+        Assert.Equal("At the same time, deal 1 damage to this card and heal 2 damage from your identity",
+            AbilityEffectPhrase.Label(new AbilityEffect.Simultaneous([Damage, Heal])));
         // rr:then: the printed "then" resolves only after the effect before it fully did.
-        Assert.Equal("Deal 1 damage to this card, then heal 2 damage from your identity.",
-            AbilityEffectPhrase.Sentence(new AbilityEffect.Dependent(Damage, Heal, OnFull: true)));
-        Assert.Equal("Deal 1 damage to this card; if that changes nothing, heal 2 damage from your identity.",
-            AbilityEffectPhrase.Sentence(new AbilityEffect.Dependent(Damage, Heal, OnFull: false)));
+        Assert.Equal("Deal 1 damage to this card, then heal 2 damage from your identity",
+            AbilityEffectPhrase.Label(new AbilityEffect.Dependent(Damage, Heal, OnFull: true)));
+        Assert.Equal("Deal 1 damage to this card; if that changes nothing, heal 2 damage from your identity",
+            AbilityEffectPhrase.Label(new AbilityEffect.Dependent(Damage, Heal, OnFull: false)));
     }
 
     [Fact]
@@ -79,7 +81,7 @@ public sealed class AbilityEffectPhraseTests
             new AbilityCardSelection.Filtered(new AbilityCardFilter([CardKind.Minion])),
             new AbilityEffect.CardAction(AbilityCardInstruction.Exhaust, new AbilityCardSelection.Bound(AbilityCardBinding.Chosen)));
 
-        Assert.Equal("Choose a minion in play: exhaust the chosen card.", AbilityEffectPhrase.Sentence(choice));
+        Assert.Equal("Choose a minion in play: exhaust the chosen minion.", AbilityEffectPhrase.Sentence(choice));
     }
 
     [Fact]
@@ -102,10 +104,10 @@ public sealed class AbilityEffectPhraseTests
     {
         var nothing = new AbilityEffect.Sequence(ImmutableArray<AbilityEffect>.Empty);
 
-        Assert.Equal("Deal 1 damage to this card.", AbilityEffectPhrase.Sentence(new AbilityEffect.Sequence([Damage, nothing])));
-        Assert.Equal("Deal 1 damage to this card.", AbilityEffectPhrase.Sentence(new AbilityEffect.Dependent(Damage, nothing, OnFull: true)));
-        Assert.Equal("Choose one: deal 1 damage to this card; or do nothing.",
-            AbilityEffectPhrase.Sentence(new AbilityEffect.Choose([Damage, nothing], ImmutableArray<string>.Empty)));
+        Assert.Equal("Deal 1 damage to this card", AbilityEffectPhrase.Label(new AbilityEffect.Sequence([Damage, nothing])));
+        Assert.Equal("Deal 1 damage to this card", AbilityEffectPhrase.Label(new AbilityEffect.Dependent(Damage, nothing, OnFull: true)));
+        Assert.Equal("Choose one: deal 1 damage to this card; or do nothing",
+            AbilityEffectPhrase.Label(new AbilityEffect.Choose([Damage, nothing], ImmutableArray<string>.Empty)));
     }
 
     [Fact]
@@ -115,7 +117,7 @@ public sealed class AbilityEffectPhraseTests
         var choice = new AbilityEffect.ChooseCard(statuses,
             new AbilityEffect.CardAction(AbilityCardInstruction.Discard, new AbilityCardSelection.Bound(AbilityCardBinding.Chosen)));
 
-        Assert.Equal("Choose a stunned or confused status card on your hero: discard the chosen card.", AbilityEffectPhrase.Sentence(choice));
+        Assert.Equal("Choose a stunned or confused status card on your hero: discard the chosen status card.", AbilityEffectPhrase.Sentence(choice));
     }
 
     private sealed record Unphrased : AbilityEffect;

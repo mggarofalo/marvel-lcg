@@ -30,7 +30,19 @@ internal static class AbilityEffectPhrase
     internal delegate string PhraseRule(AbilityEffect node);
 
     /// <summary>The effect's phrase as a sentence, or null when it says nothing.</summary>
-    internal static string? Sentence(AbilityEffect effect) => Label(effect) is { } label ? label + "." : null;
+    /// <remarks>
+    /// An amount of damage or threat removal is the printed one, so a sentence
+    /// holding one says the result can still change; the wording is ours.
+    /// </remarks>
+    internal static string? Sentence(AbilityEffect effect) => Label(effect) is { } label
+        ? label + "." + (Changeable(effect) ? " " + CanChange : "") : null;
+
+    /// <summary>The note a sentence with a printed damage or threat-removal amount ends with.</summary>
+    internal const string CanChange = "Modifiers, prevention and later effects can change the result.";
+
+    private static bool Changeable(AbilityEffect effect) =>
+        effect is AbilityEffect.Damage or AbilityEffect.AttackDamage or AbilityEffect.IndirectDamage or AbilityEffect.RemoveThreat
+        || AbilityEffectStructure.AllEffectChildren(effect).Any(Changeable);
 
     /// <summary>The effect's phrase as a control's label: a capitalised clause without a full stop.</summary>
     internal static string? Label(AbilityEffect effect) =>
