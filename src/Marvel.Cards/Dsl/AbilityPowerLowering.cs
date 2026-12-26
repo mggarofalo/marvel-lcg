@@ -46,8 +46,8 @@ internal static class AbilityPowerLowering
     {
         var count = fields.ContainsKey("count") ? Numeric(fields, "count", location) : null;
         if (count is not (null or AbilityNumber.Constant
-            or AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.CardsDiscarded }))
-            throw location.Child("count").Error("a counted attack requires a constant or physical discard-receipt count");
+            or AbilityNumber.Measure { Field: AbilityReceiptField.Cards }))
+            throw location.Child("count").Error("a counted attack requires a constant or a receipt's card count");
         if (count is not null && body is not AbilityEffect.AttackDamage
             { SimultaneousPlacement: true, Amount: AbilityNumber.Constant,
               Cards: AbilityCardSelection.Query { Kind: AbilityCardQuery.PowerTargets } })

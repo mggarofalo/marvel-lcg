@@ -142,8 +142,8 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAPrintedTextBoxResource
 
     [Rule("rr:cost.9")]
     [Theory]
-    [InlineData("{ \"discardUpToFromHand\": 3 }")]
-    [InlineData("{ \"discardAnyFromHand\": \"yourHand\" }")]
+    [InlineData("{ \"discardFromHand\": { \"min\": 1, \"max\": 3 } }")]
+    [InlineData("{ \"discardFromHand\": { \"min\": 1 } }")]
     public void UpToAndAnyNumberCostsRequireAtLeastOne(string cost)
     {
         // A cost requiring "any number" or "up to" a number "requires a

@@ -41,6 +41,7 @@ internal sealed class AbilityExpressionEvaluation(
         AbilityNumber.PrintedResourcesDiscarded resource => Resources.PrintedCount(context.Discarded, resource.Resource, context.World.Facts),
         AbilityNumber.DiscardedWithResource resource => context.Discarded.Count(card =>
             Resources.GeneratedBy(card.FaceId, context.World.Facts).Contains(resource.Resource)),
+        AbilityNumber.Measure measure => AbilityMeasureEvaluation.Amount(context, measure),
         AbilityNumber.ResolutionValue value => ResolutionAmount(value.Kind),
         _ => throw new InvalidOperationException("Unknown compiled numeric expression"),
     };
@@ -57,7 +58,6 @@ internal sealed class AbilityExpressionEvaluation(
         AbilityResolutionNumber.EntryEnergyExcess => AbilityEntryResourceQuery.EnergyExcess(context),
         AbilityResolutionNumber.ReceivedAttackDamage => ReceivedAttackDamageQuery.Amount(context),
         AbilityResolutionNumber.IncomingDamage => DamageWindowEligibility.RemainingDamage(context.World, context.Occurrence),
-        AbilityResolutionNumber.CardsDiscarded => context.Discarded.Length,
         AbilityResolutionNumber.PrintedCostDiscarded => context.Discarded.Sum(card =>
             context.World.Facts.PrintedValue(card.FaceId, "Cost", context.World.Players)),
         AbilityResolutionNumber.DistinctCardTypesDiscarded => context.Discarded.Select(card =>
@@ -67,15 +67,12 @@ internal sealed class AbilityExpressionEvaluation(
         AbilityResolutionNumber.AttackDamageDealt => context.Bindings.TriggeringAttack?.DamageDealt ?? 0,
         AbilityResolutionNumber.CompletedAttackDamageDealt =>
             context.Occurrence.CompletedEnemyAttack?.DamageDealt ?? 0,
-        AbilityResolutionNumber.CardsExhaustedForCost => context.Bindings.ExhaustedForCost.Count,
         AbilityResolutionNumber.ActivationAttacksAgainstYou =>
             context.Results.GetValueOrDefault(AbilityActivationReceipts.PlayerKey(context.Player)),
         AbilityResolutionNumber.BoostIconsDiscarded => context.Discarded.Sum(card =>
             AbilityBoostCounting.Counted(context.World, context.Results, card)),
         AbilityResolutionNumber.StarIconsDiscarded => context.Discarded.LongCount(card =>
             AbilityBoostCounting.HasStarIcon(context.World, card)),
-        AbilityResolutionNumber.PrintedResourceIconsDiscarded => context.Discarded.Sum(card =>
-            (long)Resources.GeneratedBy(card.FaceId, context.World.Facts).Length),
         AbilityResolutionNumber.DistinctPrintedResourceTypesDiscarded => context.Discarded.SelectMany(card =>
             Resources.GeneratedBy(card.FaceId, context.World.Facts)).Distinct().LongCount(),
         AbilityResolutionNumber.TopEncounterDiscardBoostPlusOne => 1 + (context.Discarded.LastOrDefault() is { } card

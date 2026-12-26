@@ -71,8 +71,8 @@ public sealed class CountedCardAttackTests
         // Costs "must be paid simultaneously"; stun replaces the attack after
         // its costs are paid. Resource cards paying the event are not discards
         // made to pay its separate printed hand-discard cost.
-        var runner = Runner("01004", "Action", Effect("""{"cardsDiscarded":"game"}"""),
-            cost: """{"discardAnyFromHand":"yourHand"}""", labels: """["attack"]""");
+        var runner = Runner("01004", "Action", Effect("""{"measure":{"of":"discarded"}}"""),
+            cost: """{"discardFromHand":{"min":1}}""", labels: """["attack"]""");
         Card? source = null;
         Card? minion = null;
         Card[] held = [];
@@ -104,7 +104,7 @@ public sealed class CountedCardAttackTests
     [Theory]
     [InlineData(",\"simultaneous\":1", "")]
     [InlineData("\"powerTargets\"", "\"enemies\"")]
-    [InlineData("\"amount\":1", "\"amount\":{\"cardsDiscarded\":\"game\"}")]
+    [InlineData("\"amount\":1", "\"amount\":{\"measure\":{\"of\":\"discarded\"}}")]
     public void CountedAttackRejectsUnsupportedBodyShapes(string original, string replacement)
     {
         var error = Assert.Throws<AbilityException>(() =>
@@ -116,8 +116,8 @@ public sealed class CountedCardAttackTests
     public void UnsupportedDynamicCountRaisesDuringLowering()
     {
         var error = Assert.Throws<AbilityException>(() =>
-            Runner("01004", "Action", Effect("""{"printedResourceIconsDiscarded":"game"}""")));
-        Assert.Contains("constant or physical discard-receipt count", error.Message);
+            Runner("01004", "Action", Effect("""{"measure":{"of":"discarded","field":"printedResources"}}""")));
+        Assert.Contains("constant or a receipt's card count", error.Message);
     }
 
     [Rule("rr:target.2")]

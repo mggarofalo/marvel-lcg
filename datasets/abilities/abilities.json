@@ -4931,7 +4931,7 @@
                 "dealDamage": {
                   "cards": "chosen",
                   "amount": {
-                    "printedResourceIconsDiscarded": "game"
+                    "measure": { "of": "discarded", "field": "printedResources" }
                   }
                 }
               }
@@ -13674,8 +13674,8 @@
       "note": "Action: Exhaust any number of allies you control as the cost, then draw one card per physical ally in that committed exhaustion receipt.",
       "abilities": [{
         "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
-        "cost": { "exhaustChosen": { "from": { "query": "alliesYouControl" }, "anyNumber": "true" } },
-        "effect": { "forEach": { "count": { "cardsExhaustedForCost": "game" }, "effect": { "draw": { "player": "you", "count": 1 } } } }
+        "cost": { "exhaustChosen": { "from": { "query": "alliesYouControl" }, "count": { "min": 1 } } },
+        "effect": { "forEach": { "count": { "measure": { "of": "exhausted" } }, "effect": { "draw": { "player": "you", "count": 1 } } } }
       }]
     },
     {
@@ -13720,9 +13720,9 @@
       "abilities": [{
         "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
         "labels": ["attack"],
-        "cost": { "seq": [{ "discardAnyFromHand": "yourHand" }, { "returnTitledToHand": "Captain America's Shield" }] },
+        "cost": { "seq": [{ "discardFromHand": { "min": 1 } }, { "returnTitledToHand": "Captain America's Shield" }] },
         "effect": { "attack": {
-          "target": { "query": "attackableEnemies" }, "count": { "cardsDiscarded": "game" },
+          "target": { "query": "attackableEnemies" }, "count": { "measure": { "of": "discarded" } },
           "effect": { "dealAttackDamage": { "cards": { "query": "powerTargets" }, "amount": 4, "simultaneous": 1 } }
         } }
       }]

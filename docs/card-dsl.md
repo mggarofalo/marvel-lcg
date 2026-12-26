@@ -589,7 +589,7 @@ automaticTarget canAutomaticThwart canLegalPractice
 canMakeTheCall cancelOccurrence cancelWhenRevealed cardsIn changeForm characters countDiscardedInstead decreaseBoostCount
 charactersYouControl choose chooseCard chooseDiscardToShuffle chooseTopForHand
 countersOn damageOn damagedHero dealAttackDamage dealDamage dealEncounterCards
-deck defeatedByYou delayUntil discardAtRandom discardAnyFromHand discardClassFromHand discardEach discardFromHand
+deck defeatedByYou delayUntil discardAtRandom discardClassFromHand discardEach discardFromHand
 discardHandOfKind discardHandWithResource discardResourceFromHand discardTop discardUntil discardable discardedWithResource
 doubleResourceFor drawToPrintedHandSize dynamic
 eachPlayer else encounterDeck encounterDiscardPile enemies incomingDamage
@@ -598,7 +598,7 @@ finalStep generate generateTopDiscard giveAdditionalBoost
 chooseHealRecipients grantCharactersControlledBy grantEach grantUntil hasStatus hasTrait heroBasicDefended heroDefended
 heroes heroesAndAllies heroAndAllyTargets identities
 identitiesWithinPerPlayerLimit inForm increaseBoostCount indirectDamage initiated isEnemyAttacker isFirstPlayer isKind isTitle
-isYourIdentity keyword kind legalPractice mainScheme makeTheCall markThisRound markedThisRound maxBy minions
+isYourIdentity keyword kind legalPractice mainScheme makeTheCall markThisRound markedThisRound maxBy measure minions
 minionsEngagedWithYou minionsInThisGameArea modified moveAttackDamage mul namedInPlay obligationsInThisGameArea onto options overkill
 inspectEncounterTop paidWithResource payOrEffect payOrExhaust peekTop perPlayer placeAccelerationToken
 placeAtRandom placeCounters placeThreat playFromHand playIgnoringResourceCost power powerAmount powerTargets cardsDiscarded
@@ -1223,7 +1223,7 @@ the specific cost type without limiting it to card play; neither cited ruling
 is a Gauntlet-specific clarification. The restriction never supplies the
 card context of an enclosing action to an unrelated nested ability payment.
 
-Discard receipts expose `printedResourceIconsDiscarded` and `distinctPrintedResourceTypesDiscarded` numeric expressions (value `"game"`). They count printed resource icons, including wild as its own type, without payment multipliers. `boostIconsDiscarded` counts numeric boost icons and excludes boost stars. Empty receipts yield zero. `printedCostDiscarded` sums the printed resource costs of the physical cards discarded in this resolution, with undefined X equal to zero. `distinctCardTypesDiscarded` counts distinct printed card types in that same receipt. Both take `"game"`; random hand discards retain the same physical receipt as top-deck discards.
+Discard receipts expose `{"measure": {"of": "discarded", "field": "printedResources"}}` and `distinctPrintedResourceTypesDiscarded` (value `"game"`). They count printed resource icons, including wild as its own type, without payment multipliers. `boostIconsDiscarded` counts numeric boost icons and excludes boost stars. Empty receipts yield zero. `printedCostDiscarded` sums the printed resource costs of the physical cards discarded in this resolution, with undefined X equal to zero. `distinctCardTypesDiscarded` counts distinct printed card types in that same receipt. Both take `"game"`; random hand discards retain the same physical receipt as top-deck discards.
 Arrow costs support `spendAny: N` for a positive number of resources without a required type, and `returnToHand: "this"` for returning the source from play to its owner. Event payment combines generic arrow costs with its printed price without charging twice. Returning a source discards attachments and ends its continuous effects before the post-arrow effect.
 ### Environment trait copying
 
@@ -1389,15 +1389,38 @@ with no ready candidate it asks nothing. The spelling is an engine choice.
 `supportsYouControl` selects the resolving player's controlled supports in play.
 `forEach` takes a numeric `count` and an `effect` body, repeating that body for the resolved count. It supports printed counted instructions such as one additional boost card per side scheme.
 
-`cardsExhaustedForCost: "game"` counts the physical cards committed by the
-ability's `exhaustChosen` cost. It does not count resource generators, automatic
-source exhaustion, or allies that were already exhausted. The retained receipt
-survives later card movement and resolution continuations. Action admission
+### Measures over a receipt
+
+`{"measure": {"of": <receipt>, "field": <field>}}` is the number a card ability
+defines from the cards an earlier part of the same ability acted on "this way"
+(`rr:non-numerical-variable`). Without `field` it counts the receipt's cards;
+`"field": "printedResources"` sums every printed resource icon on them, wild
+included, without generator multipliers. The receipts are:
+
+- `"discarded"`: the physical cards this ability discarded, as costs or effects,
+  in resolution order. Event resource payments are not part of it.
+- `"exhausted"`: the physical cards committed by the ability's `exhaustChosen`
+  cost. It does not count resource generators, automatic source exhaustion, or
+  allies that were already exhausted. The retained receipt survives later card
+  movement and resolution continuations; its cards are read in object-id order.
+
+The receipt and field spellings are engine choices. Admission projects each
+legal exhaustion subset, so any field composes with that receipt. A multi-card
+hand discard is projected by count alone, so a field read over it raises
+`RulesNotImplementedException` at admission rather than guessing which cards
+would be discarded. A measure is described from its parts: "for each card
+exhausted this way", "the printed resources on the cards discarded this way".
+
+### Chosen-cost ranges
+
+A chosen cost names how many cards it selects in one form: a positive integer
+for exactly that many, `{"min": 1}` for any number, or `{"min": 1, "max": N}`
+for up to N. `exhaustChosen` takes it as `count`; `discardFromHand` takes it as
+its value, as in `{"discardFromHand": {"min": 1}}` (`rr:cost.9`: such a cost "requires a minimum of one such game
+element"). `exhaustChosen` without `count` selects exactly one. Action admission
 checks legal physical cost selections without exhausting cards; a provided
 selection is validated against the exact ready candidates and selection range.
-`exhaustChosen` accepts `anyNumber: "true"` for a variable positive number of
-ready cards from its declared relation. A zero-card payment that produces no
-effect cannot initiate Strength in Numbers.
+A zero-card payment that produces no effect cannot initiate Strength in Numbers.
 
 `eachPlayer` accepts `order: "playerOrder"` when printed text explicitly
 requires first-player-then-clockwise resolution (`rr:in-player-order`). Without
@@ -1414,13 +1437,13 @@ damage retains its default path. Multiple simultaneous damage nodes in one power
 are explicitly unsupported; this marker does not supply multi-target selection,
 Guard admission or discard-cost cardinality by itself.
 
-An `attack` may specify `count` (a constant or `cardsDiscarded`) alongside its
+An `attack` may specify `count` (a constant or a receipt's card count, `measure` without `field`) alongside its
 target selector. This bounded form requires one `dealAttackDamage` body with constant `amount`,
 `simultaneous: 1`, and `cards: { "query": "powerTargets" }`. It presents one
 engine-owned selection of distinct, jointly legal enemies. Under
 `rr:choose-game-element.3`, selection uses the lesser of the requested count and
-the number of available legal targets. `cardsDiscarded` can supply the count from
-the physical cost receipt; event resource payments do not contribute. The
+the number of available legal targets. `{"measure": {"of": "discarded"}}` can supply the count from
+the physical cost receipt, and `{"measure": {"of": "exhausted"}}` from an exhaustion cost. The
 ordinary attack form remains a single declared target.
 
 An `attack` may instead specify a positive constant `total` with no `count`. Its
@@ -1718,7 +1741,7 @@ resumes the ordinary ability continuation once. Its spelling and movement order
 committed by the latest `exhaust` effect in the current resolution. Each exhaust
 instruction replaces it, including with zero; later readying does not change it.
 The engine chooses this result name and replacement behavior. Exhaustion paid as
-a cost remains in the separate `cardsExhaustedForCost` receipt.
+a cost remains in the separate `exhausted` receipt that `measure` reads.
 
 Live resolution can consume this receipt after the exhaustion commits, including
 after nested choices. Area and labelled-power projections cannot produce it.

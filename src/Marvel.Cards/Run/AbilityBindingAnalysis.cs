@@ -49,7 +49,7 @@ internal static class AbilityBindingAnalysis
         AbilityNumber.Conditional conditional => BindingCanChange(conditional.Test)
             || BindingCanChange(conditional.Then) || BindingCanChange(conditional.Else),
         AbilityNumber.ResolutionValue value => value.Kind == AbilityResolutionNumber.PowerAmount,
-        AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result
+        AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result or AbilityNumber.Measure
             or AbilityNumber.PrintedResourcesDiscarded or AbilityNumber.DiscardedWithResource => false,
         _ => throw new InvalidOperationException("Unknown compiled number in binding analysis"),
     };
@@ -79,7 +79,7 @@ internal static class AbilityBindingAnalysis
     internal static bool AmountMayChange(AbilityNumber number) => number switch
     {
         // The accepted exhaustion receipt survives state changes and continuations.
-        AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.CardsExhaustedForCost } => false,
+        AbilityNumber.Measure { Of: AbilityReceipt.Exhausted, Field: AbilityReceiptField.Cards } => false,
         AbilityNumber.Constant or AbilityNumber.PerPlayer => false,
         AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.PowerAmount } => false,
         AbilityNumber.Sum sum => sum.Operands.Any(AmountMayChange),
@@ -89,7 +89,7 @@ internal static class AbilityBindingAnalysis
         AbilityNumber.Result or AbilityNumber.CardValue or AbilityNumber.Counters
             or AbilityNumber.Modified or AbilityNumber.Count or AbilityNumber.SumPrintedCost or AbilityNumber.Conditional
             or AbilityNumber.PrintedResourcesDiscarded or AbilityNumber.DiscardedWithResource
-            or AbilityNumber.ResolutionValue => true,
+            or AbilityNumber.Measure or AbilityNumber.ResolutionValue => true,
         _ => throw new InvalidOperationException("Unknown compiled number in mutation analysis"),
     };
 
@@ -105,7 +105,7 @@ internal static class AbilityBindingAnalysis
         AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result
             or AbilityNumber.CardValue or AbilityNumber.Counters or AbilityNumber.Modified
             or AbilityNumber.Count or AbilityNumber.SumPrintedCost or AbilityNumber.PrintedResourcesDiscarded
-            or AbilityNumber.DiscardedWithResource => false,
+            or AbilityNumber.DiscardedWithResource or AbilityNumber.Measure => false,
         _ => throw new InvalidOperationException("Unknown compiled number in power-binding analysis"),
     };
 

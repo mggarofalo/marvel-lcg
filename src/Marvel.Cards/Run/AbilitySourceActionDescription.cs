@@ -11,6 +11,8 @@ internal static class AbilitySourceActionDescription
     internal static string? Caption(AbilityEffect effect) => AbilityPrintedTextDescription.Caption(effect) ?? (effect switch
     {
         AbilityEffect.ChooseCard choice => Caption(choice.Effect),
+        AbilityEffect.Power { Effect: AbilityEffect.AttackDamage damage, TargetCount: AbilityNumber.Measure measure } =>
+            Attack(damage.Amount) is { } attack ? $"{attack}, one enemy for each {AbilityMeasureDescription.Each(measure)}" : null,
         AbilityEffect.Power { Effect: AbilityEffect.AttackDamage damage } => Attack(damage.Amount),
         AbilityEffect.GrantTrait { Cards: AbilityCardSelection.Bound
             { Binding: AbilityCardBinding.You }, Until: { } until } grant =>

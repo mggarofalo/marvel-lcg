@@ -14,9 +14,9 @@ public sealed class ExhaustionCostReceiptTests
         // Step 1 checks that "the effect of that ability can change the game state."
         // A synthetic damage effect makes zero-versus-positive receipt admission observable.
         var runner = Runner("01006", "Action", """
-            {"dealDamage":{"cards":{"query":"villain"},"amount":{"cardsExhaustedForCost":"game"}}}
+            {"dealDamage":{"cards":{"query":"villain"},"amount":{"measure":{"of":"exhausted"}}}}
             """, cost: """
-            {"exhaustChosen":{"from":{"query":"alliesYouControl"},"anyNumber":"true"}}
+            {"exhaustChosen":{"from":{"query":"alliesYouControl"},"count":{"min":1}}}
             """);
         Card? source = null;
         Card? ally = null;
@@ -44,10 +44,10 @@ public sealed class ExhaustionCostReceiptTests
         // change which physical cards paid the already committed exhaustion.
         var runner = Runner("01006", "Action", """
             {"seq":[{"discard":{"last":{"query":"alliesYouControl"}}},
-              {"forEach":{"count":{"cardsExhaustedForCost":"game"},
+              {"forEach":{"count":{"measure":{"of":"exhausted"}},
                 "effect":{"draw":{"player":"you","count":1}}}}]}
             """, cost: """
-            {"exhaustChosen":{"from":{"query":"alliesYouControl"},"anyNumber":"true"}}
+            {"exhaustChosen":{"from":{"query":"alliesYouControl"},"count":{"min":1}}}
             """);
         Card? source = null;
         Card? ally = null;
@@ -74,10 +74,10 @@ public sealed class ExhaustionCostReceiptTests
         // exhausted allies on the board. This synthetic support exercises the
         // Strength in Numbers cost/effect shape independently of pack admission.
         var runner = Runner("01006", "Action", """
-            {"forEach":{"count":{"cardsExhaustedForCost":"game"},
+            {"forEach":{"count":{"measure":{"of":"exhausted"}},
               "effect":{"draw":{"player":"you","count":1}}}}
             """, cost: """
-            {"exhaustChosen":{"from":{"query":"alliesYouControl"},"anyNumber":"true"}}
+            {"exhaustChosen":{"from":{"query":"alliesYouControl"},"count":{"min":1}}}
             """);
         Card? source = null;
         Card[] allies = [];

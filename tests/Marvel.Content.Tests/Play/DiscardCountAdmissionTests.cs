@@ -25,7 +25,7 @@ public sealed class DiscardCountAdmissionTests
         // Costs "must be paid simultaneously". The synthetic effect requires
         // two physical discards to deal positive damage, plus the event's resource.
         var runner = Runner("01004", "Action",
-            """{"dealDamage":{"cards":{"query":"villain"},"amount":{"add":[{"cardsDiscarded":"game"},OFFSET]}}}"""
+            """{"dealDamage":{"cards":{"query":"villain"},"amount":{"add":[{"measure":{"of":"discarded"}},OFFSET]}}}"""
                 .Replace("OFFSET", (1 - minimum).ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal),
             cost: Cost(range));
         Card? source = null;
@@ -48,7 +48,7 @@ public sealed class DiscardCountAdmissionTests
     public void SpecificReceiptRejectsZeroEffectBeforeCostsAndTwoCardReceiptResolves()
     {
         var runner = Runner("01004", "Action",
-            """{"dealDamage":{"cards":{"query":"villain"},"amount":{"add":[{"cardsDiscarded":"game"},-1]}}}""",
+            """{"dealDamage":{"cards":{"query":"villain"},"amount":{"add":[{"measure":{"of":"discarded"}},-1]}}}""",
             cost: Cost("any"));
         Card? source = null;
         Card[] held = [];
@@ -76,8 +76,8 @@ public sealed class DiscardCountAdmissionTests
 
     private static string Cost(string range) => range switch
     {
-        "any" => """{"discardAnyFromHand":"yourHand"}""",
-        "upTo" => """{"discardUpToFromHand":2}""",
+        "any" => """{"discardFromHand":{"min":1}}""",
+        "upTo" => """{"discardFromHand":{"min":1,"max":2}}""",
         "exact" => """{"discardFromHand":2}""",
         _ => throw new ArgumentException("Unknown fixture range", nameof(range)),
     };
@@ -86,7 +86,7 @@ public sealed class DiscardCountAdmissionTests
     public void VariablePhysicalReceiptQueriesRaiseWithoutMutatingInsteadOfApproximating()
     {
         var runner = Runner("04011", "Action",
-            """{"placeCounters":{"card":"you","counter":"seen","count":{"printedResourceIconsDiscarded":"game"}}}""",
+            """{"placeCounters":{"card":"you","counter":"seen","count":{"measure":{"of":"discarded","field":"printedResources"}}}}""",
             cost: Cost("any"));
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = InPlay(world, "04011");

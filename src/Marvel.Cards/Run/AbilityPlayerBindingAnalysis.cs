@@ -256,7 +256,7 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.ActivationAttacksAgainstYou } => true,
         AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result
             or AbilityNumber.PrintedResourcesDiscarded
-            or AbilityNumber.DiscardedWithResource or AbilityNumber.ResolutionValue => false,
+            or AbilityNumber.DiscardedWithResource or AbilityNumber.Measure or AbilityNumber.ResolutionValue => false,
         _ => throw new InvalidOperationException(
             "Unknown compiled number in player-binding analysis"),
     };

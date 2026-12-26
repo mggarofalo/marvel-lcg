@@ -44,13 +44,11 @@ internal static class AbilityCostLowering
             "spendEnergyX" => EnergyCost(argument, child),
             "spendX" => PrintedXCost(argument, child),
             "discardRandomFromHand" => new AbilityCost.RandomDiscardFromHand(PositiveCount(argument, child)),
-            "discardFromHand" => new AbilityCost.DiscardFromHand(new AbilityCostRange.Exact(PositiveCount(argument, child))),
+            "discardFromHand" => new AbilityCost.DiscardFromHand(CountRange(argument, child)),
             "discardResourceFromHand" => new AbilityCost.DiscardFromHand(new AbilityCostRange.Exact(1))
                 { Filter = new AbilityHandFilter.PrintedResource(Resource(argument, child)) },
             "discardClassFromHand" => new AbilityCost.DiscardFromHand(new AbilityCostRange.Exact(1))
                 { Filter = new AbilityHandFilter.PrintedClass(CardClassName(argument, child)) },
-            "discardUpToFromHand" => new AbilityCost.DiscardFromHand(new AbilityCostRange.UpTo(PositiveCount(argument, child))),
-            "discardAnyFromHand" => AnyDiscardCost(argument, child),
             "exhaustChosen" => ExhaustChosenCost(argument, child),
             "chooseFromDiscard" => new AbilityCost.ChooseFromDiscard(NamedCostTitle(argument, child)),
             "heal" => HealCost(argument, child),
@@ -182,37 +180,18 @@ internal static class AbilityCostLowering
         return new() { Resource = null };
     }
 
-    internal static AbilityCost.DiscardFromHand AnyDiscardCost(AbilityValue value, AbilityLocation location)
-    {
-        FixedWord(value, location, "yourHand");
-        return new(new AbilityCostRange.Any());
-    }
-
     internal static AbilityCost.ExhaustChosen ExhaustChosenCost(AbilityValue value, AbilityLocation location)
     {
-        var fields = Fields(value, location, "from", "count", "upTo", "anyNumber", "trait", "matchingBasicPower");
+        var fields = Fields(value, location, "from", "count", "trait", "matchingBasicPower");
         var from = SelectCards(Required(fields, "from", location), location.Child("from"));
         if (from is not AbilityCardSelection.Query
             { Kind: AbilityCardQuery.HeroesAndAllies or AbilityCardQuery.CharactersYouControl or AbilityCardQuery.AlliesYouControl or AbilityCardQuery.UpgradesOnYourHero } query)
         {
             throw location.Child("from").Error("expected a supported exhaust-cost relation");
         }
-        string[] ranges = ["count", "upTo", "anyNumber"];
-        if (ranges.Count(fields.ContainsKey) > 1)
-        {
-            throw location.Error("a cost cannot declare several selection ranges");
-        }
         AbilityCostRange range = fields.TryGetValue("count", out var count)
-            ? new AbilityCostRange.Exact(PositiveCount(count, location.Child("count")))
-            : fields.TryGetValue("upTo", out var upTo)
-                ? new AbilityCostRange.UpTo(PositiveCount(upTo, location.Child("upTo")))
-                : new AbilityCostRange.Exact(1);
-        if (fields.TryGetValue("anyNumber", out var any))
-        {
-            // This marker's spelling is the engine's choice, not a rulebook term.
-            FixedWord(any, location.Child("anyNumber"), "true");
-            range = new AbilityCostRange.Any();
-        }
+            ? CountRange(count, location.Child("count"))
+            : new AbilityCostRange.Exact(1);
         bool capture = fields.TryGetValue("matchingBasicPower", out var marker);
         if (capture)
         {
@@ -221,6 +200,23 @@ internal static class AbilityCostLowering
                 throw location.Error("matching basic power requires exactly one controlled ally");
         }
         return new(query.Kind, range) { Trait = OptionalText(fields, "trait", location), CaptureBasicUsePower = capture };
+    }
+
+    // A chosen cost names how many cards it selects: a positive integer
+    // exactly, {"min": 1} for any number, or {"min": 1, "max": N} for up to N.
+    // rr:cost.9: a cost requiring "any number" or "up to" some number of game
+    // elements "requires a minimum of one such game element", so min is 1.
+    // The spelling is the engine's choice.
+    internal static AbilityCostRange CountRange(AbilityValue value, AbilityLocation location)
+    {
+        if (value is AbilityValue.Number) return new AbilityCostRange.Exact(PositiveCount(value, location));
+        var fields = Fields(value, location, "min", "max");
+        var min = Required(fields, "min", location);
+        if (min is not AbilityValue.Number { Value: 1 })
+            throw location.Child("min").Error("a chosen cost selects at least one card");
+        return fields.TryGetValue("max", out var max)
+            ? new AbilityCostRange.UpTo(PositiveCount(max, location.Child("max")))
+            : new AbilityCostRange.Any();
     }
 
     internal static AbilityCost.Heal HealCost(AbilityValue value, AbilityLocation location)

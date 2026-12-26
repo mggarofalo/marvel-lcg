@@ -42,9 +42,8 @@ internal static class AbilityFutureDiscardAdmission
 
     private static bool UsesDiscardReceipt(AbilityNumber number) => number switch
     {
-        AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.CardsDiscarded
-            or AbilityResolutionNumber.BoostIconsDiscarded
-            or AbilityResolutionNumber.PrintedResourceIconsDiscarded
+        AbilityNumber.Measure { Of: AbilityReceipt.Discarded } => true,
+        AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.BoostIconsDiscarded
             or AbilityResolutionNumber.PrintedCostDiscarded
             or AbilityResolutionNumber.DistinctCardTypesDiscarded
             or AbilityResolutionNumber.DistinctPrintedResourceTypesDiscarded

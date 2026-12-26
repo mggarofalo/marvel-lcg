@@ -8,22 +8,22 @@ namespace Marvel.Content.Tests.Play;
 public sealed class DiscardedPrintedNumberTests
 {
     [Theory]
-    [InlineData("cardsDiscarded", "yourDeck", "01088,01088,01089", 3)]
-    [InlineData("cardsDiscarded", "yourDeck", "", 0)]
-    [InlineData("printedResourceIconsDiscarded", "yourDeck", "01088,01088,01089,01090,01055", 9)]
-    [InlineData("distinctPrintedResourceTypesDiscarded", "yourDeck", "01088,01088,01089,01090,01055", 4)]
-    [InlineData("distinctPrintedResourceTypesDiscarded", "yourDeck", "01088,01088", 1)]
-    [InlineData("boostIconsDiscarded", "encounterDeck", "01100,01101,01121", 3)]
-    [InlineData("printedResourceIconsDiscarded", "yourDeck", "", 0)]
-    [InlineData("distinctPrintedResourceTypesDiscarded", "yourDeck", "", 0)]
-    [InlineData("boostIconsDiscarded", "encounterDeck", "", 0)]
+    [InlineData("""{"measure":{"of":"discarded"}}""", "yourDeck", "01088,01088,01089", 3)]
+    [InlineData("""{"measure":{"of":"discarded"}}""", "yourDeck", "", 0)]
+    [InlineData("""{"measure":{"of":"discarded","field":"printedResources"}}""", "yourDeck", "01088,01088,01089,01090,01055", 9)]
+    [InlineData("""{"distinctPrintedResourceTypesDiscarded":"game"}""", "yourDeck", "01088,01088,01089,01090,01055", 4)]
+    [InlineData("""{"distinctPrintedResourceTypesDiscarded":"game"}""", "yourDeck", "01088,01088", 1)]
+    [InlineData("""{"boostIconsDiscarded":"game"}""", "encounterDeck", "01100,01101,01121", 3)]
+    [InlineData("""{"measure":{"of":"discarded","field":"printedResources"}}""", "yourDeck", "", 0)]
+    [InlineData("""{"distinctPrintedResourceTypesDiscarded":"game"}""", "yourDeck", "", 0)]
+    [InlineData("""{"boostIconsDiscarded":"game"}""", "encounterDeck", "", 0)]
     public void CountsPrintedIconsWithoutConditionalMultipliersOrBoostStars(string expression, string area, string faces, int expected)
     {
         string[] discarded = faces.Split(',', StringSplitOptions.RemoveEmptyEntries);
         var runner = Runner("01006", "Action", $$$$"""
             {"seq":[
               {"discardTop":{"from":"{{{{area}}}}","count":{{{{discarded.Length}}}}}},
-              {"placeCounters":{"card":"this","counter":"observed","count":{"add":[1,{"{{{{expression}}}}":"game"}]}}}
+              {"placeCounters":{"card":"this","counter":"observed","count":{"add":[1,{{{{expression}}}}]}}}
             ]}
             """, cost: """{"exhaust":"this"}""");
         var (_, world) = Playing(_ => { }, abilities: runner);

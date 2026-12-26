@@ -32,10 +32,7 @@ internal static class AbilityOperationNames
         {
             AbilityCostRange.Exact when discard.Filter is AbilityHandFilter.PrintedResource => "discardResourceFromHand",
             AbilityCostRange.Exact when discard.Filter is AbilityHandFilter.PrintedClass => "discardClassFromHand",
-            AbilityCostRange.Exact => "discardFromHand",
-            AbilityCostRange.UpTo => "discardUpToFromHand",
-            AbilityCostRange.Any => "discardAnyFromHand",
-            _ => throw new InvalidOperationException("Unknown discard cost range"),
+            _ => "discardFromHand",
         },
         AbilityCost.ChooseFromDiscard => "chooseFromDiscard",
         AbilityCost.ChooseScheme => "chooseScheme",
