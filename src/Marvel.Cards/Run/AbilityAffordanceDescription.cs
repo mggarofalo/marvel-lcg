@@ -113,7 +113,8 @@ internal static class AbilityAffordanceDescription
         ?? AbilityInvocationDescription.Summary(execution, world, ability.Player, found.Effect)
         ?? (contextual is not null
             ? contextual + ". Damage prevention and interrupts can change the result."
-            : AbilityEffectDescription.Summary(found.Effect, found.Trigger.Event) ?? AbilitySourceActionDescription.Caption(found.Effect));
+            : AbilityEffectDescription.Summary(found.Effect, found.Trigger.Event) ?? AbilitySourceActionDescription.Caption(found.Effect))
+        ?? AbilityEffectPhrase.Sentence(found.Effect);
 
     private static bool CanCommitRecipient(TargetRequest? recipients, CardKind kind, AbilityType timing) =>
         recipients is not null && (kind != CardKind.Event
