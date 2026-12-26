@@ -147,7 +147,7 @@ internal static class AbilityRepeatedDamageAnalysis
         AbilityEffect node, AbilityAdmissionScope cast) =>
         node.OperationName() switch
         {
-            _ when AbilityTakenCards.RevealsVillainDeck(node) => throw new RulesNotImplementedException(
+            _ when AbilityTakenCards.RevealsNamedDeck(node) => throw new RulesNotImplementedException(
                 "repeated selected-deck reveal requires unresolved encounter effects"),
             // A deck top or random cards are not traced through repetition.
             _ when AbilityTakenCards.Takes(node) => [],

@@ -37,38 +37,15 @@ internal static class AbilityMoveLowering
         if (position is AbilityDeckPosition.Top or AbilityDeckPosition.Bottom && to != AbilityMoveDestination.YourDeck)
             throw location.Child("position").Error("only your deck takes a 'top' or 'bottom' position; another deck is 'shuffled'");
         var cards = Moved(fields, each, location);
-        Refuse(cards, to, position, location.Child("to"));
+        AbilityTakenCardsLowering.RefuseMove(cards, to, position, location.Child("to"));
         return new(cards, to, position, each);
     }
 
     private static AbilityCardSelection Moved(
         IReadOnlyDictionary<string, AbilityValue> fields, bool each, AbilityLocation location) =>
         each
-            ? AbilityRandomCardsLowering.TryLower(Required(fields, "cards", location), location.Child("cards"))
-                ?? Selected(fields, "cards", location)
-            : AbilityDeckTopLowering.Moved(Required(fields, "card", location), location.Child("card"));
-
-    // A deck top and random hand cards are taken unseen, so where they come from is
-    // known when the book loads; a move that place forbids is refused here.
-    private static void Refuse(
-        AbilityCardSelection cards, AbilityMoveDestination to, AbilityDeckPosition? position, AbilityLocation location)
-    {
-        // rr:ownership-and-control: "The scenario is considered to be the owner of the encounter
-        // deck and each encounter card." rr:player-deck: a player's deck "contains the player cards
-        // ... owned by the player". A hand and a discard pile that belong to no owner are our choice.
-        if (cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Encounter }
-            && to is not (AbilityMoveDestination.RemovedFromGame or AbilityMoveDestination.EncounterDeck))
-            throw location.Error("an encounter card moves only out of the game or into the encounter deck");
-        // rr:move.1: "When an element moves, it cannot move to its same (current) placement."
-        if (cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Yours }
-            && to == AbilityMoveDestination.YourDeck && position == AbilityDeckPosition.Top)
-            throw location.Error("the top card of your deck cannot move to the top of your deck");
-        // A hand has no order, so rr:move.1 leaves a random card no other place in its own
-        // hand; moving one from another player's hand into yours is refused as our choice.
-        if (cards is AbilityCardSelection.AtRandom
-            && to is AbilityMoveDestination.YourHand or AbilityMoveDestination.OwnerHand)
-            throw location.Error("a random hand card does not move into a hand");
-    }
+            ? AbilityTakenCardsLowering.MovedCards(Required(fields, "cards", location), location.Child("cards"))
+            : AbilityTakenCardsLowering.MovedCard(Required(fields, "card", location), location.Child("card"));
 
     /// <summary>Lowers a <c>moveCard</c> cost, which may only return its source to its owner's hand.</summary>
     internal static AbilityCost.ReturnSourceToHand Cost(AbilityValue value, AbilityLocation location)

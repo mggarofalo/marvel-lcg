@@ -56,7 +56,7 @@ internal static class AbilityEffectLowering
             "discard" => DiscardEffect(argument, child),
             "moveCard" => AbilityMoveLowering.Lower(argument, child),
             "discardEach" => new AbilityEffect.CardAction(AbilityCardInstruction.DiscardEach, SelectCards(argument, child)),
-            "reveal" => new AbilityEffect.CardAction(AbilityCardInstruction.Reveal, AbilityDeckTopLowering.Revealed(argument, child)),
+            "reveal" => new AbilityEffect.CardAction(AbilityCardInstruction.Reveal, AbilityTakenCardsLowering.Revealed(argument, child)),
             "attachCards" => AbilityAttachmentLowering.Attach(argument, child),
             "attachTo" => CardInstruction(argument, child, AbilityCardInstruction.AttachTo),
             "preventThreatRemoval" => CardInstruction(argument, child, AbilityCardInstruction.PreventThreatRemoval),
@@ -191,8 +191,8 @@ internal static class AbilityEffectLowering
     }
 
     internal static AbilityEffect.CardAction DiscardEffect(AbilityValue value, AbilityLocation location) =>
-        AbilityRandomCardsLowering.TryLower(value, location) is { } random
-            ? new(AbilityCardInstruction.Discard, random)
+        AbilityTakenCardsLowering.Discarded(value, location) is { } taken
+            ? new(AbilityCardInstruction.Discard, taken)
         : value is AbilityValue.Map map && map.Entries.ContainsKey("card")
             ? FieldCardInstruction(value, location, "card", AbilityCardInstruction.Discard)
             : CardInstruction(value, location, AbilityCardInstruction.Discard);

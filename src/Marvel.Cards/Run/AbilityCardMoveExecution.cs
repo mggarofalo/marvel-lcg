@@ -16,8 +16,9 @@ internal static class AbilityCardMoveExecution
 {
     internal static AbilityDeckAndRevealResult Run(AbilityEffect.MoveCard move, AbilityDeckAndRevealContext context)
     {
-        bool applied = Move(move, AbilityTakenCardsExecution.Take(move, context), context);
-        if (applied) AbilityTakenCardsExecution.Settle(move.Cards, context);
+        bool applied = Move(move, AbilityTakenCardsExecution.Take(
+            move.Cards, move.Each, context.Expressions, context.Trigger, context.Events), context);
+        if (applied) AbilityTakenCardsExecution.Settle(move.Cards, context.Expressions, context.Events);
         return new(true, applied, null, ImmutableDictionary<string, long>.Empty);
     }
 

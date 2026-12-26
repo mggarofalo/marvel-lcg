@@ -171,7 +171,7 @@ internal sealed class AbilityAreaProjection
 
 
 
-        if (AbilityTakenCards.RevealsVillainDeck(effect))
+        if (AbilityTakenCards.RevealsNamedDeck(effect))
             throw new RulesNotImplementedException(
                 "projected selected-deck reveal requires unresolved encounter effects");
         return TraceNumeric(effect, states, repetitions, baseMultiplier)

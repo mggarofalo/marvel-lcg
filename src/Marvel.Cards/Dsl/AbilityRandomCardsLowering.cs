@@ -8,9 +8,8 @@ namespace Marvel.Cards.Dsl;
 /// No rule defines "at random"; the draw is ours. <c>docs/rng-contract.md</c>: it
 /// takes one card at a time from the one seeded stream, each from the hand that
 /// remains, player by player. Drawing when the ability is checked would consume
-/// the stream, so only the action that takes the cards reads the selector:
-/// <c>discard</c>, and <c>moveCard</c> out of the game. Any other place refuses it,
-/// which is our choice.
+/// the stream, so only the action that takes the cards reads the selector
+/// (<see cref="AbilityTakenCardsLowering"/>).
 /// </remarks>
 internal static class AbilityRandomCardsLowering
 {

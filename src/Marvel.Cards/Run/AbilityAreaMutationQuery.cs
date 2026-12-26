@@ -69,7 +69,7 @@ internal sealed class AbilityAreaMutationQuery(
 
     private bool? DeckOperationChange(AbilityEffect effect) => effect.OperationName() switch
     {
-        _ when AbilityTakenCards.Takes(effect) => TakenCardsChange(effect),
+        _ when AbilityTakenCards.Taken(effect) is { } taken => TakenCardsChange(effect, taken),
         // A bounded player discard can recover a card to hand or empty and reset
         // its deck, moving the discard pile and dealing an encounter card.
         "discardUntil" when effect is AbilityEffect.DiscardUntil { From: AbilitySearchArea.YourDeck } => Includes(
@@ -91,16 +91,16 @@ internal sealed class AbilityAreaMutationQuery(
         _ => null,
     };
 
-    // A reveal from the encounter deck can reset that deck; a reveal from a villain's
-    // deck may change any area. The other takes are not traced here, which is our choice.
-    private bool TakenCardsChange(AbilityEffect effect) => AbilityTakenCards.RevealedTop(effect) switch
-    {
-        AbilityDeck.Encounter => Includes(
+    // A discard changes the areas its take reads and the discard piles. A reveal from a
+    // deck a card names may change any area, and one from the encounter deck can reset
+    // that deck; a reveal from an auxiliary deck is not traced here, which is our choice.
+    private bool TakenCardsChange(AbilityEffect effect, AbilityCardSelection taken) =>
+        effect is AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Discard }
+            ? Includes([.. AbilityTakenCardsAdmission.Areas(taken), DeckType.DiscardPile, DeckType.EncounterDiscardPile])
+        : AbilityTakenCardsAdmission.NamesCard(taken) ? queried.Count > 0
+        : AbilityTakenCardsAdmission.Areas(taken).Contains(DeckType.EncounterDeck) && Includes(
             DeckType.EncounterDeck, DeckType.EncounterDiscardPile,
-            DeckType.RevealingArea, DeckType.DealtEncounterCardsDeck),
-        AbilityDeck.VillainDeckOf => queried.Count > 0,
-        _ => false,
-    };
+            DeckType.RevealingArea, DeckType.DealtEncounterCardsDeck);
 
     private bool CombatDirectChange(AbilityEffect effect) =>
         effect.OperationName() switch

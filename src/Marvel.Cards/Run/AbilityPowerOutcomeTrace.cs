@@ -35,7 +35,7 @@ internal static class AbilityPowerOutcomeTrace
                 ? AdmissionResolution.Full : AdmissionResolution.None],
             "draw" => DrawOutcomes(node, cast, reachability),
             "heal" => HealOutcomes(node, cast, reachability),
-            "discard" when AbilityTakenCards.DiscardedAtRandom(node) is null =>
+            "discard" when !AbilityTakenCards.Takes(node) =>
                 DiscardOutcomes(node, cast, bindingMayChange, reachability),
             "removeThreat" => ThreatOutcomes(node, cast, reachability),
             "exhaust" or "ready" => ReadinessOutcomes(
