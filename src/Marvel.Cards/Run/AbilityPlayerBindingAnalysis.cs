@@ -135,11 +135,9 @@ internal static class AbilityPlayerBindingAnalysis
     private static bool ContainsPlacement(AbilityEffect effect) => effect switch
     {
         AbilityEffect.DelayedDiscard delayed => Contains(delayed.Card),
-        AbilityEffect.PlaceAtRandom place =>
-            Contains(place.Players) || Contains(place.Count) || Contains(place.Host),
         AbilityEffect.DiscardTop discard => discard.From == AbilitySearchArea.YourDeck
             || discard.Players is { } players && Contains(players) || Contains(discard.Count),
-        AbilityEffect.MoveCard move => Contains(move.Cards)
+        AbilityEffect.MoveCard move => Contains(move.Cards) || move.Host is { } host && Contains(host)
             || move.To is AbilityMoveDestination.YourHand or AbilityMoveDestination.YourDeck,
         AbilityEffect.PutIntoPlay entering =>
             entering is { PrintedDestination: false, FirstPlayer: false } || Contains(entering.Card),
@@ -181,7 +179,6 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityEffect.ReleaseBeneath or AbilityPricingEffect.IncreaseNextEventCost => false,
         AbilityEnemyDamageEffect.HealOnEnemyDamage or AbilityEnemyDamageEffect.IncreaseExcessDamage => false,
         AbilityEffect.StoreBeneath store => Contains(store.Cards) || Contains(store.Host),
-        AbilityEffect.StoreDeckTopBeneath => true,
         AbilityEffect.InitializeAuxiliaryDeck initialize => Contains(initialize.Cards),
         AbilityEffect.Shuffle shuffle => shuffle.Area == AbilitySearchArea.YourDeck,
         AbilityEffect.Search search => search.Areas.Contains(AbilitySearchArea.YourDeck),

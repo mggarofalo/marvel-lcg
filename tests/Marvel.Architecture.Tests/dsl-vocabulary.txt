@@ -57,6 +57,7 @@ kernel ownerDiscardPile rr:ownership-and-control A card goes to its owner's disc
 kernel position rr:deck A card ability that changes a deck says where in it a card goes.
 kernel bottom rr:deck A card goes to the bottom of a deck.
 kernel shuffled rr:shuffle A card goes into a deck, which is then randomised.
+kernel beneath rr:in-play-and-out-of-play A card placed facedown beneath an in-play card is out of play.
 kernel reveal rr:reveal A card is revealed and its revelation abilities resolve.
 kernel topOf rr:deck The top card of a named deck, which only the action that takes it reads.
 kernel auxiliaryDeck rr:deck A scenario adds a deck of its own beside the four main decks.
@@ -449,7 +450,6 @@ legacy Obligation
 legacy obligations
 legacy obligationsInThisGameArea
 legacy of
-legacy on
 legacy onto
 legacy optional
 legacy options
@@ -468,7 +468,6 @@ legacy peekTop
 legacy perPlayer
 legacy piercing
 legacy placeAccelerationToken
-legacy placeAtRandom
 legacy placeThreatOnMainScheme
 legacy player
 legacy playerOrder
@@ -579,7 +578,6 @@ legacy statusCardsOn
 legacy statuses
 legacy StatusForcedInterrupt
 legacy storeBeneath
-legacy storeDeckTopBeneath
 legacy stunned
 legacy stunUndamagedDefendersAttacker
 legacy subject

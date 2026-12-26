@@ -29,15 +29,15 @@ public sealed class KangObligationLoweringTests
     }
 
     [Theory]
-    [InlineData("""{"count":0,"host":"this"}""", "positive integer")]
-    [InlineData("""{"count":8}""", "host")]
-    [InlineData("""{"count":8,"host":"this","faceUp":"true"}""", "faceUp")]
-    public void DeckTopStorageRefusesMalformedFields(string store, string says)
+    [InlineData("""{"card":{"topOf":"yourDeck"},"to":{"beneath":"this"},"position":"top"}""", "only a move into a deck takes a 'position'")]
+    [InlineData("""{"card":{"topOf":"yourDeck"},"to":{"under":"this"}}""", "'under' is not a supported move destination")]
+    [InlineData("""{"card":{"topOf":"yourDeck"},"to":{"beneath":"this","faceUp":"true"}}""", "expected exactly one named operation")]
+    public void AMoveOntoAHostRefusesMalformedFields(string move, string says)
     {
         var source = AbilityCatalog.Parse($$$"""
             {"cards":[{"card":"11019","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
-              "effect":{"storeDeckTopBeneath":{{{store}}}}}]}]}
+              "effect":{"moveCard":{{{move}}}}}]}]}
             """);
         var failure = Assert.Throws<AbilityException>(() => AbilityLowering.Book(source));
         Assert.Contains(says, failure.Message, StringComparison.Ordinal);
@@ -67,7 +67,7 @@ public sealed class KangObligationLoweringTests
             {"cards":[{"card":"01104","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
               "effect":{"choose":{"options":[
-                {"storeDeckTopBeneath":{"count":1,"host":"this"}},
+                {"moveCard":{"card":{"topOf":"yourDeck"},"to":{"beneath":"this"}}},
                 {"placeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}]}}}]}]}
             """));
         var (world, f) = Marvel.Content.Tests.Play.KangTemporalFixture.Board(players: 1, encounter: 0);

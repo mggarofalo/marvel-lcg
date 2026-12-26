@@ -24,7 +24,12 @@ internal static class AbilityCardMovementAdmission
     /// (<c>rr:move.2</c>) when it is taken.
     /// </remarks>
     private static bool MovesACard(AbilityEffect.MoveCard move, AbilityAdmissionScope cast) =>
-        AbilityTakenCardsAdmission.Hidden(move.Cards) ? AbilityTakenCardsAdmission.Available(move.Cards, cast) > 0 : Movable(move, cast).Any();
+        HasDestination(move, cast) && (AbilityTakenCardsAdmission.Hidden(move.Cards)
+            ? AbilityTakenCardsAdmission.Available(move.Cards, cast) > 0 : Movable(move, cast).Any());
+
+    // rr:move.2: a move onto another card needs that card in play, as its execution does.
+    private static bool HasDestination(AbilityEffect.MoveCard move, AbilityAdmissionScope cast) =>
+        move.Host is not { } host || Find(host, cast) is { } card && DeckTypes.IsInPlay(card.Area.Type);
 
     /// <summary>Whether the move changes the game: a shuffle does even when it moves no card.</summary>
     internal static bool HasEffect(AbilityEffect.MoveCard move, AbilityAdmissionScope cast) =>
@@ -53,13 +58,18 @@ internal static class AbilityCardMovementAdmission
         // rr:ownership-and-control.7.2: an eliminated owner's cards are removed from the game instead.
         AbilityMoveDestination.OwnerDeck => [DeckType.PlayerDeck, DeckType.RemovedArea],
         AbilityMoveDestination.EncounterDeck => [DeckType.EncounterDeck],
+        AbilityMoveDestination.Beneath => [DeckType.BeneathCardsPile],
+        AbilityMoveDestination.AttachedTo => [DeckType.UpgradesArea],
         _ => throw new InvalidOperationException("Unknown compiled move destination"),
     };
 
     // rr:move.2: "If there is no valid source or destination for a move, the move cannot be made."
-    // An owner's area needs an owning player; a side scheme that cannot leave play cannot move.
+    // An owner's area needs an owning player; a side scheme that cannot leave play cannot move;
+    // a card cannot go beneath or onto itself.
     private static bool CanMove(AbilityEffect.MoveCard move, Card card, AbilityAdmissionScope cast) => move.To switch
     {
+        AbilityMoveDestination.Beneath or AbilityMoveDestination.AttachedTo =>
+            Find(move.Host!, cast) != card && SideSchemeDeparture.Allowed(cast.World, card),
         AbilityMoveDestination.RemovedFromGame => CanRemoveByEffect(move.Cards, cast, card),
         AbilityMoveDestination.OwnerHand or AbilityMoveDestination.OwnerDiscardPile or AbilityMoveDestination.OwnerDeck =>
             card.Owner >= 0 && SideSchemeDeparture.Allowed(cast.World, card),

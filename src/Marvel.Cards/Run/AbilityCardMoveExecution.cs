@@ -16,6 +16,7 @@ internal static class AbilityCardMoveExecution
 {
     internal static AbilityDeckAndRevealResult Run(AbilityEffect.MoveCard move, AbilityDeckAndRevealContext context)
     {
+        if (move.Host is not null) return AbilityHostedMoveExecution.Run(move, context);
         bool applied = Move(move, AbilityTakenCardsExecution.Take(
             move.Cards, move.Each, context.Expressions, context.Trigger, context.Events), context);
         if (applied) AbilityTakenCardsExecution.Settle(move.Cards, context.Expressions, context.Events);
@@ -52,6 +53,8 @@ internal static class AbilityCardMoveExecution
         (AbilityMoveDestination.YourHand, _) => "Add_To_Hand",
         (AbilityMoveDestination.OwnerHand, _) => "Return",
         (AbilityMoveDestination.OwnerDiscardPile, _) => "Return_To_Discard",
+        (AbilityMoveDestination.Beneath, _) => "Store_Beneath",
+        (AbilityMoveDestination.AttachedTo, _) => "Place",
         (_, AbilityDeckPosition.Top) => "Place_On_Top",
         (_, AbilityDeckPosition.Bottom) => "Place_On_Bottom",
         _ => "Shuffle_Into",

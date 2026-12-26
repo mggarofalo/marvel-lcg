@@ -60,7 +60,7 @@ internal static class AbilityEffectBindingAnalysis
     private static readonly ImmutableArray<Type> PlacementTypes =
     [
         typeof(AbilityEffect.DelayedDiscard),
-        typeof(AbilityEffect.PlaceAtRandom), typeof(AbilityEffect.DiscardTop),
+        typeof(AbilityEffect.DiscardTop),
         typeof(AbilityEffect.MoveCard), typeof(AbilityEffect.PutIntoPlay),
         typeof(AbilityCounterEffect.PlaceCounters), typeof(AbilityCounterEffect.RemoveCounters),
         typeof(AbilityCounterEffect.MoveCounters),
@@ -176,10 +176,8 @@ internal static class AbilityEffectBindingAnalysis
     private static bool PlacementBindingCanChange(AbilityEffect effect) => effect switch
     {
         AbilityEffect.DelayedDiscard delayed => BindingCanChange(delayed.Card),
-        AbilityEffect.PlaceAtRandom place => BindingCanChange(place.Players)
-            || BindingCanChange(place.Count) || BindingCanChange(place.Host),
         AbilityEffect.DiscardTop discard => (discard.Players is { } players && BindingCanChange(players)) || BindingCanChange(discard.Count),
-        AbilityEffect.MoveCard move => BindingCanChange(move.Cards),
+        AbilityEffect.MoveCard move => BindingCanChange(move.Cards) || move.Host is { } host && BindingCanChange(host),
         AbilityEffect.Search => false,
         AbilityEffect.PutIntoPlay entering => BindingCanChange(entering.Card),
         AbilityCounterEffect.PlaceCounters counters => BindingCanChange(counters.Card) || BindingCanChange(counters.Count),
@@ -210,7 +208,6 @@ internal static class AbilityEffectBindingAnalysis
         AbilityEffect.AttackAnotherEnemy => false,
         AbilityEffect.ReleaseBeneath => false,
         AbilityEffect.StoreBeneath store => BindingCanChange(store.Cards) || BindingCanChange(store.Host),
-        AbilityEffect.StoreDeckTopBeneath store => BindingCanChange(store.Host),
         AbilityEffect.InitializeAuxiliaryDeck initialize => BindingCanChange(initialize.Cards),
         // This instruction always addresses its physical source, regardless of a prior choice.
         AbilityEffect.DiscardInvocation => false,

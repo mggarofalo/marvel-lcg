@@ -62,6 +62,7 @@ internal static class AbilitySelectionAreaDependencies
         if (selection is not null) CollectCardsInDependencies(selection, context, areas);
         if (selection is AbilityCardSelection.AtRandom random)
             CollectSingularAreaDependencies(random.Count, context, areas);
+        if (effect is AbilityEffect.MoveCard { Host: { } host }) CollectCardsInDependencies(host, context, areas);
     }
 
     // Every move reads the cards it selects; a card action reads them only when singular.

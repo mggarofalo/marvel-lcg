@@ -42,9 +42,14 @@ public sealed class MoveCardCompositionTests
         ("yourDeck", "shuffled", DeckType.PlayerDeck),
         ("ownerDeck", "shuffled", DeckType.PlayerDeck),
         ("encounterDeck", "shuffled", DeckType.EncounterDeck),
+        // A destination on another card names its host: here the mover's hero.
+        (Beneath, null, DeckType.BeneathCardsPile),
+        (AttachedTo, null, DeckType.UpgradesArea),
     ];
 
-    private const string EncounterOnly = "an encounter card moves only out of the game or into the encounter deck";
+    private const string Beneath = "{\"beneath\":\"you\"}", AttachedTo = "{\"attachedTo\":\"you\"}";
+
+    private const string EncounterOnly = "an encounter card does not move into a player's hand, deck or discard pile";
 
     // The moves refused when the book loads, each by a rule the lowering cites or a choice it states.
     private static readonly Dictionary<(int Source, string To, string? Position), string> RefusedMoves = new()
@@ -279,11 +284,44 @@ public sealed class MoveCardCompositionTests
         Assert.DoesNotContain(runner.Actions(world, 0), item => item.Card == mover.ObjectId);
     }
 
+    [Rule("rr:move.2")]
+    [Fact]
+    public void ACardIsNotOfferedAMoveBeneathOrOntoItself()
+    {
+        // rr:move.2: "If there is no valid source or destination for a move, the move cannot be made."
+        foreach (string to in new[] { "{\"beneath\":\"this\"}", "{\"attachedTo\":\"this\"}" })
+        {
+            var (world, mover, _) = Board(Runner("{\"moveCard\":{\"card\":\"this\",\"to\":" + to + "}}"), This);
+
+            var runner = (AbilityRunner)world.Abilities;
+            Assert.DoesNotContain(runner.Actions(world, 0), item => item.Card == mover.ObjectId);
+        }
+    }
+
+    [Rule("rr:in-play-and-out-of-play.10")]
+    [Fact]
+    public void AnAllyMovedOntoItsHeroLeavesPlayFacedown()
+    {
+        // rr:in-play-and-out-of-play.10: "Facedown cards attached to in-play cards are out of play."
+        foreach (string to in new[] { Beneath, AttachedTo })
+        {
+            var (world, mover, _) = Board(Runner(Move(This, to, null)), This);
+            var upgrade = world.CreateCard("01003", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), mover.ObjectId, 0));
+
+            Execute(world, mover);
+
+            Assert.False(mover.FaceUp);
+            Assert.Equal(world.Seats[0].IdentityCard!.ObjectId, mover.Area.Host);
+            Assert.Equal(DeckType.DiscardPile, upgrade.Area.Type);
+        }
+    }
+
     private static string Move(int source, string to, string? position)
     {
         string at = position is null ? "" : ",\"position\":\"" + position + "\"";
         var (field, selection) = Sources[source];
-        return "{\"moveCard\":{\"" + field + "\":" + selection + ",\"to\":\"" + to + "\"" + at + "}}";
+        string destination = to.StartsWith('{') ? to : "\"" + to + "\"";
+        return "{\"moveCard\":{\"" + field + "\":" + selection + ",\"to\":" + destination + at + "}}";
     }
 
     private static void AssertRefused(string effect, string reason)

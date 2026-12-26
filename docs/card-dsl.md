@@ -601,14 +601,14 @@ identitiesWithinPerPlayerLimit inForm increaseBoostCount indirectDamage initiate
 isYourIdentity keyword kind legalPractice mainScheme makeTheCall markThisRound markedThisRound maxBy measure minions
 minionsEngagedWithYou minionsInThisGameArea modified moveAttackDamage moveCard mul namedInPlay obligationsInThisGameArea onto options overkill
 inspectEncounterTop paidWithResource payOrEffect payOrExhaust peekTop perPlayer placeAccelerationToken
-placeAtRandom placeCounters placeThreat playFromHand playIgnoringResourceCost power powerAmount powerTargets cardsDiscarded
+placeCounters placeThreat playFromHand playIgnoringResourceCost power powerAmount powerTargets cardsDiscarded
 preventDamage preventDamageFrom preventDamageWhile preventDamageWithCounters preventPlayerAttackDamage preventThreat
 preventThreatRemoval putIntoPlay
 recoverDiscardedByResource reduceNextCardCost remainingHealth removeCounters stunUndamagedDefendersAttacker
 removeThreat removedFromGame replaceReady replaceStatus replaceThreatWithDamage requireAllyDefender revealed
 ownerDiscardPile ownerHand position resolveSpecials scheme schemes search
 seqEachTargeted shuffle shuffled sideSchemes soakDamage sourceKind sourceTrait spend star
-spendEnergyX spendX startingCounters startingHealth statusCards storeDeckTopBeneath takeDamage then threatCause thwartDifferentSchemes thwartSchemes
+spendEnergyX spendX startingCounters startingHealth statusCards takeDamage then threatCause thwartDifferentSchemes thwartSchemes
 thwartableSchemes titleInPlay titled tokensOn topOf
 uncountedDiscarded undefendedAttack until upgradesAndSupportsYouControl
 upgradesYouControl villainInThisGameArea wasDefeated withStatus withTrait within withoutAnotherCopyAttached
@@ -1223,13 +1223,12 @@ replacement using the seeded game stream. `beneathThis` selects those stored car
 separately from in-play attachments. Host departure discards stored cards to their
 owners' discard piles.
 
-`storeDeckTopBeneath: { count, host }` stores up to a positive `count` of cards
-from the top of the resolving player's deck facedown underneath an in-play
-`host`, one card at a time. A deck that empties part-way resets under
-`rr:player-deck.1`, dealing its encounter card, and placement continues from the
-new deck (ruling a31d988626f0879e on Stolen Memories). With an empty deck and
-discard pile placement stops (`rr:player-deck.4`). Its admission requires only
-the in-play host. Host departure discards the stored cards as for `storeBeneath`.
+The top 8 cards of your deck go facedown beneath a card as a repeated move:
+`{"forEach": {"count": 8, "effect": {"moveCard": {"card": {"topOf": "yourDeck"}, "to": {"beneath": "this"}}}}}`.
+Each move takes the deck's current top, so a deck that empties part-way resets
+under `rr:player-deck.1`, dealing its encounter card, and placement continues
+from the new deck (ruling a31d988626f0879e on Stolen Memories). With an empty
+deck and discard pile there is no card to take (`rr:player-deck.4`).
 
 `initializeAuxiliaryDeck` initializes a named `experimentalWeapons` or `sideSchemes`
 deck from its selected cards. `{"reveal": {"topOf": {"auxiliaryDeck": <deck>}}}`
@@ -1783,6 +1782,16 @@ are:
 | `ownerHand` | each moved card's owner's hand (`rr:ownership-and-control`) |
 | `ownerDiscardPile` | each moved card's owner's discard pile, without discarding it |
 | `yourDeck`, `ownerDeck`, `encounterDeck` | a deck, which needs a `position` |
+| `{"beneath": <selector>}` | facedown beneath the one host card selected, out of play (`rr:in-play-and-out-of-play.10`) |
+| `{"attachedTo": <selector>}` | facedown and attached to the one host card selected |
+
+A move onto another card needs its host in play, and never places a card on
+itself (`rr:move.2`); the host is found before any card is taken, so a hidden
+card stays where it is when there is nowhere to put it. A card from play
+leaves its in-play state as it goes. Both place facedown, because every printed
+placement onto a card says so; a faceup one is refused until a card prints it,
+which is our choice. Host departure discards the cards beneath it as for
+`storeBeneath`.
 
 A move into a deck names its `position`: `top`, `bottom` or `shuffled`
 (`rr:deck.1`); any other destination refuses one. `top` and `bottom` keep the
@@ -1832,8 +1841,8 @@ The book refuses, when it loads, a source an action's rules forbid:
 | | `moveCard` | `discard` | `reveal` |
 |---|---|---|---|
 | `yourDeck` | any destination but the top of your deck (`rr:move.1`) | yes | no: a reveal is of an encounter card (`rr:reveal.step.4`) |
-| `encounterDeck`, `auxiliaryDeck` | out of the game or into the encounter deck (`rr:ownership-and-control`, `rr:player-deck`) | no | yes |
-| `villainDeckOf` | out of the game only; the deck it would shuffle into is ours to refuse | no | yes |
+| `encounterDeck`, `auxiliaryDeck` | out of the game, into the encounter deck, or onto another card; never a player's hand, deck or discard pile (`rr:ownership-and-control`, `rr:player-deck`) | no | yes |
+| `villainDeckOf` | as an encounter deck's top, except into the encounter deck, which is ours to refuse | no | yes |
 | `atRandom` | any destination but a hand | yes | no, our reading: a hand holds no encounter card |
 
 A discard does not take an encounter or villain deck's top, because such a deck
@@ -1852,6 +1861,7 @@ hand into yours is refused as our choice.
 { "discard": { "topOf": "yourDeck" } }
 { "discard": { "atRandom": { "player": "you", "count": 1 } } }
 { "moveCard": { "cards": { "atRandom": { "player": "you", "count": 1 } }, "to": "removedFromGame" } }
+{ "moveCard": { "cards": { "atRandom": { "player": "each", "count": 1 } }, "to": { "attachedTo": "this" } } }
 ```
 
 A discard of taken cards records the discarded cards, `discarded` and `resourceTypes`

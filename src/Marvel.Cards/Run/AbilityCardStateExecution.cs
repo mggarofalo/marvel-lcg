@@ -136,7 +136,6 @@ internal static class AbilityCardStateExecution
     {
         switch (effect)
         {
-            case AbilityEffect.PlaceAtRandom placement: PlaceAtRandom(placement, context); return true;
             case AbilityEffect.DiscardTop discard: AbilityCardDiscardExecution.DiscardTop(discard, context); return true;
             case AbilityEffect.DiscardHandWithResource discard: AbilityCardDiscardExecution.DiscardHandWithResource(discard, context); return true;
             case AbilityEffect.DiscardHandOfKind discard: AbilityCardDiscardExecution.DiscardHandOfKind(discard, context); return true;
@@ -210,33 +209,6 @@ internal static class AbilityCardStateExecution
             Rules.Play.Discard.CardFromEffect(context.World, context.World.Facts, context.Source, target,
                 context.Trigger, context.Events);
     }
-
-    private static void PlaceAtRandom(AbilityEffect.PlaceAtRandom placement, AbilityCardStateContext context)
-    {
-        var host = Find(placement.Host, context) ?? throw new RulesNotImplementedException(
-            $"'{context.Source.FaceId}' places cards on a card that is not there");
-        var onto = context.World.AreaOf(DeckType.UpgradesArea, host.Area.PlayArea, host.ObjectId, host.Area.CardOwner);
-        long count = Amount(placement.Count, context);
-        foreach (int player in Players(placement.Players, context))
-        {
-            var hand = context.World.Seats[player].Hand;
-            for (long placed = 0; placed < count && hand.Cards.Count > 0; placed++)
-            {
-                var card = context.World.Random.Choice(hand.Cards); var from = card.Area;
-                World.MoveToTop(card, onto); card.TurnFaceDown();
-                context.Events.Add(new CardsMoved(Places.Reference(from), Places.Reference(onto),
-                    [new Landing(card.ObjectId, onto.Cards.Count - 1)])
-                { Trigger = context.Trigger, Verb = "Place" });
-                context.Events.Add(new CardAttached(card.ObjectId, host.ObjectId) { Trigger = context.Trigger, Verb = "Place" });
-            }
-        }
-    }
-
-
-
-
-
-
 
     internal static long Amount(AbilityNumber value, AbilityCardStateContext context)
     {

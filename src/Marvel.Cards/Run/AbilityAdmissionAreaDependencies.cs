@@ -38,10 +38,9 @@ internal static class AbilityAdmissionAreaDependencies
     private static readonly ImmutableArray<Type> CardMutationDependencyTypes =
     [
         typeof(AbilityEffect.DelayedDiscard), typeof(AbilityEffect.DealEncounterCard),
-        typeof(AbilityEffect.PlaceAtRandom), typeof(AbilityEffect.Search),
+        typeof(AbilityEffect.Search),
         typeof(AbilityEffect.PutIntoPlay), typeof(AbilityCounterEffect.PlaceCounters),
         typeof(AbilityCounterEffect.RemoveCounters), typeof(AbilityCounterEffect.MoveCounters), typeof(AbilityEffect.StoreBeneath), typeof(AbilityEffect.AttachCards),
-        typeof(AbilityEffect.StoreDeckTopBeneath),
     ];
 
     private static readonly ImmutableArray<Type> NumberDependencyTypes =
@@ -167,18 +166,14 @@ internal static class AbilityAdmissionAreaDependencies
                 CollectCardsInDependencies(attach.Host, context, areas);
                 CollectCardsInDependencies(attach.Cards, context, areas);
                 break;
-            case AbilityEffect.StoreBeneath or AbilityEffect.StoreDeckTopBeneath:
-                CollectCardsInDependencies(StorageHost(effect), context, areas);
+            case AbilityEffect.StoreBeneath store:
+                CollectCardsInDependencies(store.Host, context, areas);
                 break;
             case AbilityEffect.DelayedDiscard delayed:
                 CollectCardsInDependencies(delayed.Card, context, areas);
                 break;
             case AbilityEffect.DealEncounterCard deal:
                 CollectCardsInDependencies(deal.Card, context, areas);
-                break;
-            case AbilityEffect.PlaceAtRandom place:
-                CollectCardsInDependencies(place.Host, context, areas);
-                CollectSingularAreaDependencies(place.Count, context, areas);
                 break;
             case AbilityEffect.Search search:
                 areas.UnionWith(search.Areas.Select(AbilitySelectorEvaluation.AreaType));
@@ -212,13 +207,6 @@ internal static class AbilityAdmissionAreaDependencies
                 break;
         }
     }
-
-    private static AbilityCardSelection StorageHost(AbilityEffect effect) => effect switch
-    {
-        AbilityEffect.StoreBeneath store => store.Host,
-        AbilityEffect.StoreDeckTopBeneath store => store.Host,
-        _ => throw new InvalidOperationException("Unknown beneath-storage effect"),
-    };
 
     private static void CollectNumberDependencies(
         AbilityEffect effect, AbilityAdmissionContext context,

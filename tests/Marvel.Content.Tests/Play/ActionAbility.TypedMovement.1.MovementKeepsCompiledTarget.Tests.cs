@@ -59,12 +59,13 @@ public sealed class ActionAbilityTypedMovementMovementKeepsCompiledTargetTests
 
     [Theory]
     [InlineData("discard")]
-    [InlineData("placeAtRandom")]
+    [InlineData("moveCard")]
     public void RandomMovementKeepsCompiledCountAndPlayerOrder(string operation)
     {
         // docs/rng-contract.md: one draw per card from the hand that remains, player by player.
-        var(runner, fields) = operation == "placeAtRandom"
-            ? MutableEffectRunner(operation, """{"player":"each","count":2,"on":"this"}""", false)
+        // A move attaches each card facedown to the source; a discard takes the selection alone.
+        var(runner, fields) = operation == "moveCard"
+            ? MutableEffectRunner(operation, """{"cards":{"atRandom":{"player":"each","count":2}},"to":{"attachedTo":"this"}}""", false)
             : MutableEffectRunner(operation, """{"atRandom":{"player":"each","count":2}}""", false);
         Card? source = null;
         var(game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), heroes: ["spider_man", "captain_marvel"], abilities: runner);
@@ -79,11 +80,12 @@ public sealed class ActionAbilityTypedMovementMovementKeepsCompiledTargetTests
         var originals = world.Seats.SelectMany(seat => seat.Hand.Cards).ToList();
         long before = world.Random.Generator.WordsConsumed;
         var action = Assert.Single(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
-        if (operation == "placeAtRandom") fields["count"] = new AbilityValue.Number(1);
-        else fields["atRandom"] = new AbilityValue.Map(new Dictionary<string, AbilityValue>
+        var once = new AbilityValue.Map(new Dictionary<string, AbilityValue>
         {
             ["player"] = new AbilityValue.Word("each"), ["count"] = new AbilityValue.Number(1),
         });
+        if (operation == "moveCard") fields["cards"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["atRandom"] = once });
+        else fields["atRandom"] = once;
         var result = game.Resolve(Decision.Take(action.Id));
         // Two selections per player, from pools of two then one: each bound
         // consumes exactly one word, including the final one-card pool.
@@ -94,9 +96,9 @@ public sealed class ActionAbilityTypedMovementMovementKeepsCompiledTargetTests
         Assert.Equal(originals.OrderBy(card => card.ObjectId), moved.OrderBy(card => card.ObjectId));
         Assert.All(moved, card =>
         {
-            Assert.Equal(operation == "placeAtRandom" ? DeckType.UpgradesArea : DeckType.DiscardPile, card.Area.Type);
-            Assert.Equal(operation != "placeAtRandom", card.FaceUp);
-            if (operation == "placeAtRandom")
+            Assert.Equal(operation == "moveCard" ? DeckType.UpgradesArea : DeckType.DiscardPile, card.Area.Type);
+            Assert.Equal(operation != "moveCard", card.FaceUp);
+            if (operation == "moveCard")
                 Assert.Equal(source!.ObjectId, card.Area.Host);
         });
     }
