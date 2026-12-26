@@ -241,8 +241,7 @@ internal sealed class AbilityAreaProjection
         ?? this.TryTraceDiscard(effect, states, repetitions, baseMultiplier)
         ?? this.TryTraceAttach(effect, states, repetitions, baseMultiplier)
         ?? this.TryTraceMoveCard(effect, states, repetitions, baseMultiplier)
-        ?? this.TryTracePutIntoPlay(effect, states, repetitions, baseMultiplier)
-        ?? this.TryTraceOpaqueAreaMutation(effect, states, repetitions, baseMultiplier);
+        ?? this.TryTracePutIntoPlay(effect, states, repetitions, baseMultiplier);
 
     private List<AreaProjectionState> TraceFallback(
         AbilityEffect effect, List<AreaProjectionState> states,
@@ -256,8 +255,11 @@ internal sealed class AbilityAreaProjection
             }
             return states;
         }
-        return TraceSequence(
-            ResolutionChildren(effect), states, baseMultiplier);
+        var children = ResolutionChildren(effect).ToList();
+        // A record the projection does not follow card by card answers from its own row.
+        if (children.Count == 0)
+            couldDiscard |= MayChangeAnyArea(effect, queried, context, baseMultiplier);
+        return TraceSequence(children, states, baseMultiplier);
     }
 
 

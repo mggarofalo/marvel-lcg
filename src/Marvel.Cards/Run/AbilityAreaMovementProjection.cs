@@ -128,14 +128,31 @@ internal static class AbilityAreaMovementProjection
                              selection, state, projection.context))
                 {
                     projection.couldDiscard |= projection.queried.Contains(card.Area.Type)
+                        || state.Hosts.ContainsKey(card.ObjectId) && projection.queried.Contains(DeckType.UpgradesArea)
                         || destinations.Any(projection.queried.Contains)
                         || projection.HostedCardsChangeArea(state, card.ObjectId);
-                    projection.MarkDiscardedTree(state, card);
+                    if (!StaysInPlay(projection, effect, state, card)) projection.MarkDiscardedTree(state, card);
                 }
             }
             return states;
         }
         return null;
+    }
+
+    // rr:leaves-play: a card leaves play when it "transitions from an in-play area to an
+    // out-of-play area", and only then is it "considered to be a new copy of the card"
+    // (rr:leaves-play.1). A card attached to a card in play stays in play, so later steps
+    // still select it, now on its new host.
+    private static bool StaysInPlay(
+        AbilityAreaProjection projection, AbilityEffect effect, AreaProjectionState state, Card card)
+    {
+        if (effect is not AbilityEffect.MoveCard { To: AbilityMoveDestination.AttachedTo, Host: { } selector }
+            || !DeckTypes.IsInPlay(card.Area.Type)
+            || ProjectedFind(selector, state, projection.context) is not { } host
+            || host.ObjectId == card.ObjectId) return false;
+        state.Entered.Add(card.ObjectId);
+        state.Hosts[card.ObjectId] = host.ObjectId;
+        return true;
     }
 
     internal static List<AreaProjectionState>? TryTracePutIntoPlay(
@@ -180,25 +197,6 @@ internal static class AbilityAreaMovementProjection
                     }
                 }
             }
-            projection.couldDiscard |= MayChangeAnyArea(
-                effect, projection.queried, projection.context, baseMultiplier);
-            return states;
-        }
-        return null;
-    }
-
-    internal static List<AreaProjectionState>? TryTraceOpaqueAreaMutation(
-        this AbilityAreaProjection projection, AbilityEffect effect, List<AreaProjectionState> states,
-        long repetitions, long baseMultiplier)
-    {
-        if (effect.OperationName() is "draw" or "drawToHandSize" or "search"
-            or "moveCard" or "dealEncounterCard" or "dealEncounterCards" or "createGameArea"
-            or "discardTop" or "discardUntil"
-            or "engageTopAsMinion" or "indirectDamage" or "discardFromHand"
-            or "spend"
-            or "discardHandCards" or "discardResourceIcons"
-            or "spendPrinted" or "spendEnergyX")
-        {
             projection.couldDiscard |= MayChangeAnyArea(
                 effect, projection.queried, projection.context, baseMultiplier);
             return states;

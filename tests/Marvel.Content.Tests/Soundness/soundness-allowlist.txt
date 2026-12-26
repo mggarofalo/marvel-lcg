@@ -2,18 +2,6 @@
 # SoundnessPropertyTests holds the generated cells to this list exactly. A failure not
 # listed fails the build; so does a listed one that no longer happens, so a fix removes
 # its line, and SoundnessPropertyTests.Ceiling only falls. This list is the work queue.
-areas worn and(dealDamage(this);moveCounters(villain,this)) # changed AlliesArea, which the query does not declare
-areas worn and(moveCounters(this,villain);dealDamage(this)) # changed AlliesArea, which the query does not declare
-areas worn dealDamage(this) # changed AlliesArea, which the query does not declare
-areas spent draw(you) # changed DiscardPile,DealtEncounterCardsDeck,EncounterDeck,EncounterDiscardPile, which the query does not declare
-areas spent otherwise(draw(you);heal(mainScheme)) # changed DiscardPile,DealtEncounterCardsDeck,EncounterDeck,EncounterDiscardPile, which the query does not declare
-areas spent otherwise(draw(you);moveCard(encounterTop,attachedToYou)) # changed DiscardPile,DealtEncounterCardsDeck, which the query does not declare
-areas dealt reveal(encounterTop) # changed SideSchemesArea, which the query does not declare
-areas worn reveal(encounterTop) # changed SideSchemesArea, which the query does not declare
-areas spent reveal(encounterTop) # changed SideSchemesArea, which the query does not declare
-areas dealt seq(moveCard(this,attachedToYou);moveCard(this,removed)) # changed RemovedArea, which the query does not declare
-areas worn seq(moveCard(this,attachedToYou);moveCard(this,removed)) # changed RemovedArea, which the query does not declare
-areas spent seq(moveCard(this,attachedToYou);moveCard(this,removed)) # changed RemovedArea, which the query does not declare
 description dealt and(dealDamage(this);moveCounters(villain,this)) # '01002' has no description
 description worn and(dealDamage(this);moveCounters(villain,this)) # '01002' has no description
 description spent and(dealDamage(this);moveCounters(villain,this)) # '01002' has no description
@@ -297,9 +285,9 @@ description spent then(moveCard(this,encounterShuffled);placeCounters(this)) # '
 description dealt then(moveCard(this,yourHand);removeCounters(you)) # '01002' has no description
 description worn then(moveCard(this,yourHand);removeCounters(you)) # '01002' has no description
 description spent then(moveCard(this,yourHand);removeCounters(you)) # '01002' has no description
-# The selector family (MARVEL-979). Each fails as a cell of the moving and token families already
-# does: no description for these effect shapes, an ally defeat outside the declared areas, and
-# damage resolved against a main scheme it cannot affect. None is a selector failure.
+# The selector family. None is a selector failure: the description cells fail as the moving and
+# token cells do, and the main-scheme cells as dealDamage(villain) does. The areas cells fail because
+# chooseCard declares that it writes no area, though its body can defeat the chosen ally.
 admission dealt dealDamage([every]) # offered, then raised: a MainScheme was defeated, and rr:defeat does not say what happens to one
 admission spent dealDamage([every]) # offered, then raised: a MainScheme was defeated, and rr:defeat does not say what happens to one
 admission worn dealDamage([every]) # offered, then raised: a MainScheme was defeated, and rr:defeat does not say what happens to one
@@ -308,11 +296,6 @@ areas worn chooseCard([owned],dealDamage) # changed DiscardPile,AlliesArea, whic
 areas worn chooseCard([titled],dealDamage) # changed DiscardPile,AlliesArea, which the query does not declare
 areas worn chooseCard([traited],dealDamage) # changed DiscardPile,AlliesArea, which the query does not declare
 areas worn chooseCard([yourAlly],dealDamage) # changed DiscardPile,AlliesArea, which the query does not declare
-areas worn dealDamage([ally]) # changed AlliesArea, which the query does not declare
-areas worn dealDamage([owned]) # changed AlliesArea, which the query does not declare
-areas worn dealDamage([titled]) # changed AlliesArea, which the query does not declare
-areas worn dealDamage([traited]) # changed AlliesArea, which the query does not declare
-areas worn dealDamage([yourAlly]) # changed AlliesArea, which the query does not declare
 description dealt chooseCard([ally],chooseCard([another],exhaust)) # '01002' has no description
 description dealt chooseCard([every],chooseCard([another],exhaust)) # '01002' has no description
 description dealt chooseCard([identity],chooseCard([another],exhaust)) # '01002' has no description

@@ -1,0 +1,166 @@
+using Marvel.Cards.Dsl;
+using Marvel.Cards.Run;
+using Marvel.Content.Tests.Cards;
+using Marvel.Rules.Play;
+using Marvel.Rules.State;
+using Marvel.Tests;
+using Xunit;
+
+namespace Marvel.Content.Tests.Soundness;
+
+/// <summary>The areas an effect declares include those the rules move as its consequence.</summary>
+/// <remarks>
+/// Each program runs on a canonical soundness scene as Black Cat's Action. The harness's
+/// <c>areas</c> property checks the declaration against what the engine then changed; these
+/// tests pin the rule behind each consequence and the board on which it does not apply.
+/// </remarks>
+public sealed class AreaDeclarationTests
+{
+    [Fact]
+    [Rule("rr:hit-points.3")]
+    public void DamageThatDefeatsAnAllyDeclaresTheAreaItLeaves()
+    {
+        // "An ally or minion with zero or fewer remaining hit points is defeated and placed
+        // in the appropriate discard pile." Black Cat has 1 damage in worn and 2 hit points.
+        Assert.Contains(DeckType.AlliesArea, Declared("worn", "{\"dealDamage\":{\"cards\":\"this\",\"amount\":1}}"));
+        Assert.DoesNotContain(DeckType.AlliesArea, Declared("dealt", "{\"dealDamage\":{\"cards\":\"this\",\"amount\":1}}"));
+    }
+
+    [Fact]
+    [Rule("rr:player-deck.1")]
+    public void ADrawThatEmptiesTheDeckDeclaresItsReset()
+    {
+        // "If a player deck empties, the player shuffles their discard pile to make a new
+        // deck. That player immediately deals themself one facedown encounter card." spent
+        // leaves one card in the deck; dealt leaves the rest of the deck after the deal.
+        const string draw = "{\"draw\":{\"player\":\"you\",\"count\":1}}";
+        var spent = Declared("spent", draw);
+        Assert.Contains(DeckType.DiscardPile, spent);
+        Assert.Contains(DeckType.DealtEncounterCardsDeck, spent);
+        Assert.DoesNotContain(DeckType.DiscardPile, Declared("dealt", draw));
+    }
+
+    [Fact]
+    [Rule("rr:reveal")]
+    public void AnEncounterRevealDeclaresWhereTheRevealedCardEntersPlay()
+    {
+        // A revealed side scheme, minion, environment or obligation enters play by its
+        // type, and its When Revealed abilities resolve; the card stays hidden until taken.
+        var declared = Declared("dealt", "{\"reveal\":{\"topOf\":\"encounterDeck\"}}");
+        Assert.Contains(DeckType.SideSchemesArea, declared);
+        Assert.Contains(DeckType.EngagedEnemiesArea, declared);
+    }
+
+    [Fact]
+    [Rule("rr:leaves-play.1")]
+    public void ACardAttachedInPlayCanStillBeMovedOutOfPlay()
+    {
+        // Attaching keeps the card in play, so it is not "a new copy" and a later step
+        // still moves it.
+        var declared = Declared("dealt", "{\"seq\":[{\"moveCard\":{\"card\":\"this\",\"to\":{\"attachedTo\":\"you\"}}},"
+            + "{\"moveCard\":{\"card\":\"this\",\"to\":\"removedFromGame\"}}]}");
+        Assert.Contains(DeckType.RemovedArea, declared);
+    }
+
+    [Theory]
+    [InlineData("{\"discardHandOfKind\":\"event\"}", DeckType.HandsArea, DeckType.DiscardPile)]
+    [InlineData("{\"discardHandWithResource\":\"Y\"}", DeckType.HandsArea, DeckType.DiscardPile)]
+    [InlineData("{\"chooseDiscardToShuffle\":{\"max\":3}}", DeckType.DiscardPile, DeckType.PlayerDeck)]
+    [InlineData("{\"chooseTopForHand\":{\"count\":3}}", DeckType.PlayerDeck, DeckType.DiscardPile)]
+    [InlineData("{\"payOrEffect\":{\"resources\":\"R\",\"otherwise\":{\"moveCard\":{\"cards\":\"this\","
+        + "\"to\":\"encounterDeck\",\"position\":\"shuffled\"}}}}", DeckType.AlliesArea, DeckType.EncounterDeck)]
+    public void AnEffectThatMovesCardsDeclaresWhereFromAndWhereTo(string effect, DeckType from, DeckType to)
+    {
+        var declared = Declared("dealt", effect);
+        Assert.Contains(from, declared);
+        Assert.Contains(to, declared);
+    }
+
+    // Records whose moves depend on card text or an outcome known only once they resolve.
+    public static TheoryData<string> UnknowableWrites() =>
+    [
+        nameof(AbilityCardPlayEffect.PlayFromHand), nameof(AbilityEffect.ActivateEnemies),
+        nameof(AbilityEffect.AttackAnotherEnemy), nameof(AbilityEffect.GainSurge),
+        nameof(AbilityEffect.ReleaseBeneath), nameof(AbilityEffect.DiscardInvocation),
+        nameof(AbilityEffect.ReturnInvocation), nameof(AbilityEffect.InitializeAuxiliaryDeck),
+        .. new[]
+        {
+            AbilityFixedInstruction.CaptureKangStageTwoDefeat, AbilityFixedInstruction.CaptureKangLocalCompletion,
+            AbilityFixedInstruction.SplitKangStageTwo, AbilityFixedInstruction.RevealKangStageThree,
+            AbilityFixedInstruction.PutKangNemesesIntoPlay, AbilityFixedInstruction.AdvanceMainScheme,
+            AbilityFixedInstruction.MakeTheCall, AbilityFixedInstruction.PlaySharedHeroTraitCard,
+            AbilityFixedInstruction.PlayIgnoringResourceCost, AbilityFixedInstruction.AlsoAttackEachOtherHero,
+            AbilityFixedInstruction.ReflectAttackDamage, AbilityFixedInstruction.MakeAttackIndirect,
+            AbilityFixedInstruction.UseAttackForThwart, AbilityFixedInstruction.IncreaseBoostCount,
+            AbilityFixedInstruction.CountDiscardedInstead,
+        }.Select(instruction => instruction.ToString()),
+    ];
+
+    [Theory]
+    [MemberData(nameof(UnknowableWrites))]
+    public void AnEffectWhoseMovesAreNotKnownBeforeItResolvesMayChangeEveryArea(string record)
+    {
+        var declared = DeclaredFor(Record(record));
+        Assert.Equal(Enum.GetValues<DeckType>().Order(), declared.Order());
+    }
+
+    [Fact]
+    public void AnAttachmentLeavesItsAreaForTheUpgradesArea()
+    {
+        var declared = DeclaredFor(new AbilityEffect.CardAction(AbilityCardInstruction.AttachTo,
+            new AbilityCardSelection.Bound(AbilityCardBinding.You)));
+        Assert.Contains(DeckType.AlliesArea, declared);
+        Assert.Contains(DeckType.UpgradesArea, declared);
+    }
+
+    [Fact]
+    public void ReplacingAnEnvironmentDiscardsTheOthers()
+    {
+        var declared = DeclaredFor(new AbilityEffect.Fixed(AbilityFixedInstruction.DiscardOtherEnvironments));
+        Assert.Contains(DeckType.EnvironmentArea, declared);
+        Assert.Contains(DeckType.EncounterDiscardPile, declared);
+    }
+
+    [Fact]
+    public void AFixedInstructionThatMovesNoCardDeclaresNothing()
+    {
+        // Prevention only takes changes away, so it may answer no area.
+        Assert.Empty(DeclaredFor(new AbilityEffect.Fixed(AbilityFixedInstruction.PreventAttackDamage)));
+    }
+
+    private static AbilityEffect Record(string name) => name switch
+    {
+        nameof(AbilityCardPlayEffect.PlayFromHand) => new AbilityCardPlayEffect.PlayFromHand(0, Optional: false),
+        nameof(AbilityEffect.ActivateEnemies) => new AbilityEffect.ActivateEnemies(true,
+            new AbilityCardSelection.Query(AbilityCardQuery.Villain), null, false, false, false),
+        nameof(AbilityEffect.AttackAnotherEnemy) => new AbilityEffect.AttackAnotherEnemy(1),
+        nameof(AbilityEffect.GainSurge) => new AbilityEffect.GainSurge(1),
+        nameof(AbilityEffect.ReleaseBeneath) => new AbilityEffect.ReleaseBeneath(RemoveHost: false),
+        nameof(AbilityEffect.DiscardInvocation) => new AbilityEffect.DiscardInvocation(),
+        nameof(AbilityEffect.ReturnInvocation) => new AbilityEffect.ReturnInvocation(),
+        nameof(AbilityEffect.InitializeAuxiliaryDeck) => new AbilityEffect.InitializeAuxiliaryDeck(
+            AuxiliaryDeckKind.ExperimentalWeapons, new AbilityCardSelection.Bound(AbilityCardBinding.This)),
+        _ => new AbilityEffect.Fixed(Enum.Parse<AbilityFixedInstruction>(name)),
+    };
+
+    private static IReadOnlySet<DeckType> DeclaredFor(AbilityEffect effect)
+    {
+        var program = AuthoredCards.Program;
+        var runner = new AbilityRunner(program);
+        var failures = new List<SoundnessFailure>();
+        var declared = SoundnessAreaDeclaration.Declared(SoundnessScenes.Deal("dealt", runner), program, runner, effect, failures);
+        Assert.Empty(failures);
+        return Assert.IsAssignableFrom<IReadOnlySet<DeckType>>(declared);
+    }
+
+    private static IReadOnlySet<DeckType> Declared(string scene, string effect)
+    {
+        var program = SoundnessBook.Program(effect);
+        var runner = new AbilityRunner(program);
+        var failures = new List<SoundnessFailure>();
+        var declared = SoundnessAreaDeclaration.Declared(SoundnessScenes.Deal(scene, runner), program, runner,
+            program.On(SoundnessBook.Mover)[0].Effect, failures);
+        Assert.Empty(failures);
+        return Assert.IsAssignableFrom<IReadOnlySet<DeckType>>(declared);
+    }
+}
