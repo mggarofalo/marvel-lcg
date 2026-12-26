@@ -110,50 +110,6 @@ internal static class AbilityInitiationConstraints
         _ => false,
     };
 
-    internal static bool CanInitiateLeaf(AbilityEffect node, AbilityAdmissionScope cast) => node.OperationName() switch
-    {
-        _ when AbilityScopedPlay.IsScopedPlay(node) => AbilityScopedPlay.CanInitiate(cast.Context, node),
-        "resolveInvocation" => AbilityInvocationPayment.Top(cast.World, cast.Player) is not null,
-        "chooseCard" => CanInitiateChooseCard(node, cast),
-        "choose" => CanInitiateChoice(node, cast),
-        "draw" => CanInitiateDraw(node, cast),
-        "placeCounters" => CanInitiateCounters((AbilityCounterEffect.PlaceCounters)node, cast),
-        "distributeThreat" => AbilityThreatDistribution.HasTargets((AbilityEffect.ThwartGroup)node, cast),
-        "thwartDifferentSchemes" => AbilityThwartGroupAdmission.PerformerCanThwart(cast)
-            && Every(EffectOf<AbilityEffect.ThwartGroup>(node, cast).Schemes, cast).Count > 0,
-        "legalPractice" => AbilityThwartGroupAdmission.PerformerCanThwart(cast)
-            && cast.World.Seats[cast.Player].Hand.Cards.Any(card =>
-                card.ObjectId != cast.Source.ObjectId)
-            && Every(EffectOf<AbilityEffect.ThwartGroup>(node, cast).Schemes, cast).Count > 0,
-        "thwartSchemes" when SuspendsPowerEffect(
-            ((AbilityEffect.ThwartGroup)node).Thwart.Effect, cast) =>
-            throw new RulesNotImplementedException(
-                $"'{cast.Source.FaceId}' suspends inside a labelled power, "
-                + "which is not implemented"),
-        // Its thwart power is admitted as a "thwart" leaf, which checks the performer.
-        "thwartSchemes" => Every(EffectOf<AbilityEffect.ThwartGroup>(node, cast).Schemes, cast).Count > 0,
-        "attack" or "thwart" when SuspendsPowerEffect(
-            EffectBody(node), cast) =>
-            throw new RulesNotImplementedException(
-                $"'{cast.Source.FaceId}' suspends inside a labelled power, "
-                + "which is not implemented"),
-        "attack" => CanTargetAttack(node, cast),
-        "thwart" => CanTargetThwart(node, cast),
-        "enemyAttacks" or "enemySchemes" => true,
-        "defense" => Attack.CanUseDefenseAbility(cast.World, cast.Player,
-                LabeledAbilities.Performer(cast.World, cast.World.Facts, cast.Player, cast.Source))
-            && CanInitiate(EffectBody(node), cast),
-        // A missing dynamic target gets the resolver's specific exception
-        // (for example, no activating enemy). When the target exists, the
-        // lasting period itself is an initiation constraint.
-        "grantUntil" => Find(GrantSelectionOf(node, cast), cast) is not null
-            ? LastingPeriodIsOpen(node, cast)
-            : !IsPlayerCard(cast)
-                && !cast.Reachability.PaymentMayMutate
-                && !cast.Reachability.PriorStepMayMutate,
-        _ => true,
-    };
-
     internal static bool CanInitiateCounters(AbilityCounterEffect.PlaceCounters counters, AbilityAdmissionScope cast)
     {
         // Admit the reads before payment or preceding effects can change their

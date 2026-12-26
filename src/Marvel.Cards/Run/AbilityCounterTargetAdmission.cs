@@ -1,4 +1,5 @@
 using Marvel.Cards.Dsl;
+using Marvel.Rules.State;
 using static Marvel.Cards.Run.AbilityAdmission;
 using static Marvel.Cards.Run.AbilityInitiationPrimitives;
 using static Marvel.Cards.Run.AbilityTargetAdmission;
@@ -24,6 +25,22 @@ internal static class AbilityCounterTargetAdmission
         return Find(effect.Card, scope) is not null
             ? TargetLegality.Valid : TargetLegality.Invalid;
     }
+
+    /// <summary>A removal affects its card while the card holds at least one of the named counters.</summary>
+    /// <remarks>
+    /// rr:target.3: "A target is valid for an ability or game function if any part of that
+    /// ability can affect that target", so removing one of the counters is enough. As an
+    /// effect the removal then takes as many as the card holds (rr:otherwise.1.2 treats
+    /// "discard 2" with one card as resolving in part); a cost still needs the whole count
+    /// (rr:cost-arrow-icon) and is paid elsewhere.
+    /// </remarks>
+    internal static TargetLegality Of(AbilityCounterEffect.RemoveCounters effect, AbilityAdmissionScope scope) =>
+        Find(effect.Card, scope) is { } card && HoldsAny(card, effect.Counter)
+            ? TargetLegality.Valid : TargetLegality.Invalid;
+
+    /// <summary>Whether the card holds at least one counter of the named kind.</summary>
+    internal static bool HoldsAny(Card card, string counter) =>
+        AbilityCostSelection.CounterKeyForRemoval(card, counter, 1) is not null;
 
     internal static TargetLegality Of(AbilityCounterEffect.MoveCounters effect, AbilityAdmissionScope scope) =>
         // rr:target.3: moving a counter onto the card it would leave changes nothing.

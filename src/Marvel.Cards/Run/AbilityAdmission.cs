@@ -199,19 +199,7 @@ internal static class AbilityAdmission
                 $"'{cast.Source.FaceId}' suspends inside a labelled power, "
                 + "which is not implemented");
         }
-        return node.OperationName() switch
-        {
-            "seq" => CanInitiateSequence(node, cast),
-            "and" => CanInitiateAnd(node, cast),
-            "if" => CanInitiateIf(node, cast),
-            "forEach" => CanInitiateForEach(node, cast),
-            "eachTime" => CanInitiateEachTime(node, cast),
-            "then" => CanInitiateDependent(
-                node, cast, AdmissionResolution.Full, "then"),
-            "otherwise" => CanInitiateDependent(
-                node, cast, AdmissionResolution.None, "otherwise"),
-            _ => CanInitiateLeaf(node, cast),
-        };
+        return AbilityEffectAdmission.For(node).Initiation(node, cast);
     }
 
     internal static bool CanInitiateSequence(AbilityEffect node, AbilityAdmissionScope cast)

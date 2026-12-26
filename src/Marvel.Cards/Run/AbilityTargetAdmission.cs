@@ -38,39 +38,15 @@ internal static class AbilityTargetAdmission
     internal static TargetLegality TargetLegalityOf(
         AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange = false)
     {
+        var admission = AbilityEffectAdmission.For(node);
         if (cast.Chosen is null
             && cast.Reachability.PriorBindingCandidates.Count > 0
             && BindingCanChange(node)
-            && node.OperationName() is not ("seq" or "and" or "if" or "then" or "otherwise"
-                or "forEach" or "defense" or "choose" or "eachTime"
-                or "delayUntil" or "chooseCard"))
+            && !admission.OwnsCandidates)
         {
             return CandidateTargetLegality(node, cast);
         }
-
-        string operation = node.OperationName();
-        if (operation is "seq" or "and" or "if")
-            return CompositeTargetLegality(node, cast, bindingMayChange);
-        if (operation is "then" or "otherwise")
-            return DependentTargetLegality(node, cast, bindingMayChange);
-        if (operation is "forEach" or "attack" or "thwart" or "defense"
-            or "choose" or "eachTime" or "delayUntil" or "chooseCard")
-        {
-            return StructuralTargetLegality(node, cast, bindingMayChange);
-        }
-        if (operation is "moveCard" or "reveal"
-            or "exhaust" or "ready" or "moveActiveCounter" or "giveStatus" or "declareDefender"
-            or "attachTo" or "grantUntil" or "discard")
-        {
-            return AbilityCardActionTargetAdmission.Of(node, cast);
-        }
-        if (operation is "dealEncounterCard" or "createGameArea" or "heal" or "setHitPoints" or "dealDamage"
-            or "dealAttackDamage" or "indirectDamage" or "placeThreat"
-            or "removeThreat" or "moveThreat" or "moveDamage" or "moveAttackDamage")
-        {
-            return DamageAndThreatTargetLegality(node, cast);
-        }
-        return OtherTargetLegality(node, cast, bindingMayChange);
+        return admission.Target(node, cast, bindingMayChange);
     }
 
     internal static TargetLegality CandidateTargetLegality(

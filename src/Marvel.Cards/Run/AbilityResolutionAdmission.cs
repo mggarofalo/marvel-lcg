@@ -244,7 +244,7 @@ internal static class AbilityResolutionAdmission
             "setHitPoints" => AbilityHitPointAssignment.Outcome(node, cast),
             "removeThreat" => ResolutionOfThreat(node, cast),
             "moveThreat" => AbilityThreatMovementAdmission.Resolution((AbilityEffect.MoveThreat)node, cast),
-            "placeThreat" => Every(((AbilityEffect.PlaceThreat)node).Schemes, cast).Count > 0
+            "placeThreat" => ThreatHolders(node, cast).Count > 0
                 && Amount(((AbilityEffect.PlaceThreat)node).Amount, cast) > 0
                     ? AdmissionResolution.Full : AdmissionResolution.None,
             _ => throw new RulesNotImplementedException(

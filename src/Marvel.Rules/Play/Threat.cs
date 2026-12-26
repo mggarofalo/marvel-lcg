@@ -77,6 +77,15 @@ public static class Threat
             Index: (current?.Index ?? 0) + part,
             Subject: scheme.ObjectId, Seat: batch.Player);
 
+    /// <summary>Whether a card is a scheme in play, the only place threat is tracked.</summary>
+    /// <remarks><c>rr:threat</c>: "Threat tokens are used to track the amount of threat on scheme cards."</remarks>
+    /// <param name="card">The card that would receive threat.</param>
+    public static bool HoldsThreat(Card card)
+    {
+        ArgumentNullException.ThrowIfNull(card);
+        return card.Area.Type is DeckType.MainSchemesArea or DeckType.SideSchemesArea;
+    }
+
     /// <summary>Apply the threat assignment on an agenda occurrence.</summary>
     /// <returns>The amount actually placed.</returns>
     public static long Apply(
@@ -105,7 +114,7 @@ public static class Threat
         // rr:move.2: without a "valid source or destination ... the move cannot
         // be made". rr:leaves-play.1 calls a departed card "a new copy".
         // Interrupts can invalidate the assignment after its window opens.
-        if (scheme.Area.Type is not (DeckType.MainSchemesArea or DeckType.SideSchemesArea)
+        if (!HoldsThreat(scheme)
             || (placement.SchemeIncarnation >= 0
                 && scheme.Incarnation != placement.SchemeIncarnation)) return 0;
         long before = scheme.Tokens.GetValueOrDefault("k_threat");

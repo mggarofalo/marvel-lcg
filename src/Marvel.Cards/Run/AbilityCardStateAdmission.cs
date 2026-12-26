@@ -44,10 +44,10 @@ internal static class AbilityCardStateAdmission
             "moveCounters" => AbilityCounterTargetAdmission.CanMove(EffectOf<AbilityCounterEffect.MoveCounters>(node, cast), cast),
             // Equivalent mutant: see AbilityCounterTargetAdmission.CanPlace.
             "placeCounters" => AbilityCounterTargetAdmission.CanPlace(EffectOf<AbilityCounterEffect.PlaceCounters>(node, cast), cast),
+            // rr:otherwise.1.2: removing at least one of the counters resolves the effect in part.
             "removeCounters" => CounterRemovalOf(node, cast) is var removal
                 && Find(removal.Card, cast) is { } counterCard
-                && CounterKeyForRemoval(
-                    counterCard, removal.Counter, removal.Count) is not null,
+                && AbilityCounterTargetAdmission.HoldsAny(counterCard, removal.Counter),
             "advanceMainScheme" => CanAdvanceMainScheme(cast),
             "discardTop" => Amount(EffectOf<AbilityEffect.DiscardTop>(node, cast).Count, cast) > 0
                 && DiscardTopHasCards((AbilityEffect.DiscardTop)node, cast),
