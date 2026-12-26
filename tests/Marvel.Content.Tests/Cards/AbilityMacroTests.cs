@@ -108,6 +108,17 @@ public sealed class AbilityMacroTests
     }
 
     [Fact]
+    public void AProfileReferenceInAMacroBodyIsCheckedAtItsUseSite()
+    {
+        const string macro = """
+            "defeatedTypo": { "body": { "returnOwnedToDiscard": { "defeatedWithProfile": { "profile": "typo" } } } }
+            """;
+
+        Assert.Contains("at 'effect': in macro 'defeatedTypo' at 'returnOwnedToDiscard/defeatedWithProfile/profile': unknown profile 'typo'",
+            Failure(macro, """{"use":{"defeatedTypo":{}}}"""), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void UsesNestAtMostTheBoundedDepth()
     {
         var chain = Enumerable.Range(0, AbilityMacroExpansion.MaxDepth + 1)
