@@ -13,6 +13,8 @@ internal static class AbilityCardResolutionAdmission
     internal static AdmissionResolution? ResolutionOf(
         AbilityEffect node, AbilityAdmissionScope cast) => node.OperationName() switch
         {
+            // How completely a deck top or random cards are taken is not implemented; it raises below.
+            _ when AbilityTakenCards.Takes(node) => null,
             "moveActiveCounter" => AbilityActiveCounterExecution.CanMove(node, cast)
                 ? AdmissionResolution.Full : AdmissionResolution.None,
             "putIntoPlay" when node is AbilityEffect.PutIntoPlay { AllyUnderYourControl: true } entry =>

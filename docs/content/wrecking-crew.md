@@ -401,7 +401,7 @@ independent source review found no blocker.
 
 ### Random hand-discard arrow costs — MARVEL-667
 
-`discardRandomFromHand` separates affordability from commitment: offer queries
+A random hand-discard cost (`discard` of `atRandom` cards) separates affordability from commitment: offer queries
 consume no RNG; the validated payment samples physical hand cards once without
 replacement and retains them in the paid receipt. One random instruction can
 combine with fixed exhaustion. Unsupported event/resource/multiple-random payment

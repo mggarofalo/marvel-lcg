@@ -23,7 +23,7 @@ public sealed class AuxiliaryDeckAbilityTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$$$"""
             {"seq":[
                 {"initializeAuxiliaryDeck":{"deck":"{{{{{deck}}}}}","cards":{"cardsIn":{"area":"scenarioSetAside","title":"Bomb Scare"}}}},
-                {"revealAuxiliaryTop":"{{{{{deck}}}}}"}
+                {"reveal":{"topOf":{"auxiliaryDeck":"{{{{{deck}}}}}"}}}
             ]}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);
         var (game, world) = Playing(board =>

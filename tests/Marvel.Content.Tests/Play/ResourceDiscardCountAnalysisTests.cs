@@ -45,7 +45,7 @@ public sealed class ResourceDiscardCountAnalysisTests
     }
 
     [Theory]
-    [InlineData("{\"discardRandomFromHand\":2}", "random payment receipt")]
+    [InlineData("{\"discard\":{\"atRandom\":{\"player\":\"you\",\"count\":2}}}", "random payment receipt")]
     [InlineData("{\"discardFromHand\":2}", "physical receipt")]
     public void PrintedCountRejectsUnmodelledPhysicalCostReceiptsBeforeMutation(string cost, string reason)
     {

@@ -190,8 +190,8 @@ current active villain. Execution and projected boards follow their own active
 counter, including movement and stage promotion. Missing topology or a missing
 live pair raises; an ordinary scenario never substitutes its main scheme.
 
-`revealFromVillainDeck: <single-card selection>` reveals the top card of a
-living physical villain's paired encounter deck. It preserves the active counter
+`{"reveal": {"topOf": {"villainDeckOf": <single-card selection>}}}` reveals the
+top card of a living physical villain's paired encounter deck. It preserves the active counter
 and resolving player. An empty draw resets only that deck from its paired discard
 pile; taking its last card resets immediately, before the child reveal resolves.
 The parent continuation waits for the child reveal, including its responses.
@@ -584,12 +584,12 @@ language without documentation.
 ```text
 afterActivation allies alliesAndSupportsYouControl alliesYouControl
 alsoAttackEachOtherHero among
-atLeast attachedThis attachedToThis attackDamageDealt attackDamaged attackableEnemies attackableMinions
+atLeast atRandom attachedThis attachedToThis attackDamageDealt attackDamaged attackableEnemies attackableMinions
 automaticTarget canAutomaticThwart canLegalPractice
 canMakeTheCall cancelOccurrence cancelWhenRevealed cardsIn changeForm characters countDiscardedInstead decreaseBoostCount
 charactersYouControl choose chooseCard chooseDiscardToShuffle chooseTopForHand
 countersOn damageOn damagedHero dealAttackDamage dealDamage dealEncounterCards
-bottom deck defeatedByYou delayUntil discardAtRandom discardClassFromHand discardEach discardFromHand
+bottom deck defeatedByYou delayUntil discardClassFromHand discardEach discardFromHand
 discardHandOfKind discardHandWithResource discardResourceFromHand discardTop discardUntil discardable
 doubleResourceFor drawToPrintedHandSize dynamic
 eachPlayer else encounterDeck encounterDiscardPile enemies incomingDamage
@@ -606,10 +606,10 @@ preventDamage preventDamageFrom preventDamageWhile preventDamageWithCounters pre
 preventThreatRemoval putIntoPlay
 recoverDiscardedByResource reduceNextCardCost remainingHealth removeCounters stunUndamagedDefendersAttacker
 removeThreat removedFromGame replaceReady replaceStatus replaceThreatWithDamage requireAllyDefender revealed
-ownerDiscardPile ownerHand position resolveSpecials revealTop scheme schemes search
+ownerDiscardPile ownerHand position resolveSpecials scheme schemes search
 seqEachTargeted shuffle shuffled sideSchemes soakDamage sourceKind sourceTrait spend star
 spendEnergyX spendX startingCounters startingHealth statusCards storeDeckTopBeneath takeDamage then threatCause thwartDifferentSchemes thwartSchemes
-thwartableSchemes titleInPlay titled tokensOn
+thwartableSchemes titleInPlay titled tokensOn topOf
 uncountedDiscarded undefendedAttack until upgradesAndSupportsYouControl
 upgradesYouControl villainInThisGameArea wasDefeated withStatus withTrait within withoutAnotherCopyAttached
 yourAsideMinion yourAsidePile yourAsideSideScheme
@@ -648,7 +648,8 @@ added there is an engine change, reviewed as one.
 The legacy, instruction and `ours` counts have ceilings in the test, and the count of
 card-code literals in `src/Marvel.Rules` and `src/Marvel.Cards` has its own. A
 ceiling may only go down: when a count falls below it, the test asks for the
-ceiling to follow. A word the lowering no longer matches must be deleted from
+ceiling to follow. The `ours` ceiling alone may rise, by reviewed exception, when
+a general mechanic has no rule to cite, as a random draw (`atRandom`) has none. A word the lowering no longer matches must be deleted from
 the file. The first kernel/legacy split is ours: a word is kernel only where
 two independent classifications both named it a kernel mechanic under its
 current spelling.
@@ -1231,8 +1232,8 @@ discard pile placement stops (`rr:player-deck.4`). Its admission requires only
 the in-play host. Host departure discards the stored cards as for `storeBeneath`.
 
 `initializeAuxiliaryDeck` initializes a named `experimentalWeapons` or `sideSchemes`
-deck from its selected cards. `revealAuxiliaryTop` resolves its top card through the
-ordinary encounter reveal procedure. Deck exhaustion and recycling are owned by
+deck from its selected cards. `{"reveal": {"topOf": {"auxiliaryDeck": <deck>}}}`
+resolves its top card through the ordinary encounter reveal procedure. Deck exhaustion and recycling are owned by
 the engine's auxiliary-deck rules.
 
 `cardsIn` also accepts `yourPlayArea`, including the resolver's in-play areas
@@ -1557,7 +1558,7 @@ hero-specific class (rr:identity-specific-card). Offers, selection requests,
 validation and event availability all use the filtered hand. Its spelling is an
 engine choice.
 
-`discardAtRandom` has a valid target only while a selected player holds a card.
+A `discard` of `atRandom` cards has a valid target only while a selected player holds a card.
 An encounter option whose only effect is that discard is therefore not offered to
 a player with an empty hand: the player must choose an option they can fully
 resolve (ruling 304a4798e0b453b4, `rr:choose-option.1`).
@@ -1570,7 +1571,8 @@ the effect of an ability that also reveals a card, never in its `when` or cost.
 Initiation checks see an empty record; an evaluation that belongs to no ability
 resolution raises `RulesNotImplementedException`.
 
-`discardRandomFromHand: N` is a positive fixed-count arrow cost. Offer and
+`{"discard": {"atRandom": {"player": "you", "count": N}}}` is a positive fixed-count
+arrow cost. Offer and
 admission queries inspect only affordability; commitment samples physical cards
 from the seeded game RNG without replacement. The resulting discard receipt can
 supply a count to the effect, but admission that depends on the random cards'
@@ -1797,6 +1799,44 @@ from the game also resets its in-play state. A move's completion for `then`
 counts the cards it actually moved against the one card, or every card, it names. A hand conceals what enters it,
 except that a card returned from play to its owner's hand keeps its public face. The spellings of the destinations and positions are ours, and so are
 the event verbs of each destination.
+
+### Deck tops and random cards
+
+Two selectors name cards that nobody may see before an action takes them, so
+only that action reads them. Any other place refuses them when the book is
+lowered, and every check of an ability answers from public facts instead.
+
+`{"topOf": <deck>}` is the top card of one deck (`rr:deck`). The deck is
+`encounterDeck`, `yourDeck`, `{"auxiliaryDeck": "experimentalWeapons" | "sideSchemes"}`
+or `{"villainDeckOf": <single-card selection>}`, the encounter deck of one villain
+in a scenario that gives each villain its own (`pack:mc03:additional-setup`).
+Selecting it is not a search: it shows nobody the card. Taking it applies that
+deck's own empty-deck rule; an empty encounter deck is reset first
+(`rr:encounter-deck.1`). `reveal` takes the top of an encounter, villain or
+auxiliary deck:
+
+```json
+{ "reveal": { "topOf": "encounterDeck" } }
+{ "reveal": { "topOf": { "villainDeckOf": "chosen" } } }
+```
+
+`moveCard` takes the top of your deck, and only out of the game:
+`{"moveCard": {"card": {"topOf": "yourDeck"}, "to": "removedFromGame"}}`.
+
+`{"atRandom": {"player": <player or each>, "count": <number>}}` is that many
+cards drawn at random from each named player's hand, in player order. No rule
+defines a random draw, so its order is ours, and `docs/rng-contract.md` holds it:
+one draw from the seeded stream per card, each from the hand that remains, when
+the action resolves and never when an ability is checked. `discard` takes them,
+as does `moveCard` with `cards` out of the game:
+
+```json
+{ "discard": { "atRandom": { "player": "you", "count": 1 } } }
+{ "moveCard": { "cards": { "atRandom": { "player": "you", "count": 1 } }, "to": "removedFromGame" } }
+```
+
+A random discard records the discarded cards, `discarded` and `resourceTypes`
+for later sentences, as other discards do.
 
 ### Distinct resource arrow costs
 
@@ -2586,11 +2626,11 @@ scheme in the source's game area. It is placed without the interrupt window an
 effect's threat opens, since a cost cannot be prevented (ruling
 `00217fa2dcbc0f88`); a scheme it completes resolves as for any placement.
 
-`removeFromGameAtRandom` and `removeTopFromGame` take a `player` and a `count`.
-The first removes random cards from each named player's hand from the game; the
-second removes cards from the top of each named player's deck, bounded by the
-cards left in it, and a deck it empties resets at once (rr:player-deck.1).
-The removed cards may be looked at (ruling `57fc672ad0921420`).
+`moveCard` with `cards: {"atRandom": ...}` and `to: "removedFromGame"` removes
+random cards from each named player's hand from the game; with
+`card: {"topOf": "yourDeck"}` it removes the top card of your deck, and a deck it
+empties resets at once (rr:player-deck.1). The removed cards may be looked at
+(ruling `57fc672ad0921420`).
 
 `grant` with `keyword: "attacks_deal_indirect_damage"` on an enemy makes each of
 its attacks deal indirect damage from the moment the attack is prepared, as a
@@ -2658,8 +2698,8 @@ selection's order (`rr:discard.3`); `discard` names one card.
 the live board, as after any sentence that may change it, and resolve once the
 whole ordered Special sequence has finished.
 
-`removeTopFromGame` has a valid target only while a named player's deck holds a
-card, as `discardAtRandom` needs a card in hand: an encounter option that removes
+A removal of `{"topOf": "yourDeck"}` has a valid target only while your deck holds a
+card, as a random discard needs a card in hand: an encounter option that removes
 the top card is offered only while it can (ruling 304a4798e0b453b4,
 `rr:choose-option.1`). Listed in a `seqEachTargeted` option, it gates the
 sentences after it.

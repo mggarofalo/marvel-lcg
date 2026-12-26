@@ -237,7 +237,7 @@ public sealed class ResolutionStatusAResolvedEffectResolvesItsAbilityTests : Res
         // “An effect is resolved when it is applied to the game state.” The
         // reveal instruction remains pending until the card's reveal finishes;
         // moving it into the revealing area only prepares that operation.
-        var(world, card, occurrence, runner) = Revealing(AuthoredCards.UnderFire, """{ "revealTop": 1 }""", noRevealFace: "01101");
+        var(world, card, occurrence, runner) = Revealing(AuthoredCards.UnderFire, """{ "reveal": { "topOf": "encounterDeck" } }""", noRevealFace: "01101");
         var top = world.CreateCard("01101", world.AreaOf(DeckType.EncounterDeck));
         runner.ExecuteReveal(world, card, 0, occurrence);
         var ability = new PendingAbility(card.ObjectId, AbilityType.WhenRevealed, 0);

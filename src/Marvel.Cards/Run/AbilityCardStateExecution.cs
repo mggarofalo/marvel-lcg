@@ -87,6 +87,11 @@ internal static class AbilityCardStateExecution
     internal static bool TryRun(AbilityEffect effect, AbilityCardStateContext context)
     {
         if (TryRunStateEffect(effect, context)) return true;
+        if (AbilityTakenCards.DiscardedAtRandom(effect) is { } random)
+        {
+            AbilityCardDiscardExecution.DiscardAtRandom(random, context);
+            return true;
+        }
         if (effect is AbilityEffect.CardAction { Instruction: AbilityCardInstruction.DiscardEach } each)
             return AbilityDiscardEachExecution.Run(each.Selection, context);
         if (effect is AbilityEffect.CardAction action)
@@ -132,7 +137,6 @@ internal static class AbilityCardStateExecution
         switch (effect)
         {
             case AbilityEffect.PlaceAtRandom placement: PlaceAtRandom(placement, context); return true;
-            case AbilityEffect.DiscardAtRandom discard: AbilityCardDiscardExecution.DiscardAtRandom(discard, context); return true;
             case AbilityEffect.DiscardTop discard: AbilityCardDiscardExecution.DiscardTop(discard, context); return true;
             case AbilityEffect.DiscardHandWithResource discard: AbilityCardDiscardExecution.DiscardHandWithResource(discard, context); return true;
             case AbilityEffect.DiscardHandOfKind discard: AbilityCardDiscardExecution.DiscardHandOfKind(discard, context); return true;

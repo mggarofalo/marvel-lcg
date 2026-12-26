@@ -15,12 +15,8 @@ internal static class AbilityDeckAndRevealExecution
         return effect switch
         {
             AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Reveal } reveal =>
-                RevealCard(Find(reveal.Selection, context), context),
-            AbilityEffect.CardAction { Instruction: AbilityCardInstruction.RevealFromVillainDeck } reveal =>
-                RevealFromVillainDeck(reveal, context),
-            AbilityEffect.Fixed { Instruction: AbilityFixedInstruction.RevealTop } =>
-                RevealCard(EncounterDeck.TakeTop(
-                    context.World, context.Trigger, context.Events), context),
+                RevealCard(AbilityTakenCards.RevealedTop(reveal) is { } deck
+                    ? AbilityTakenCardsExecution.TakeTop(deck, context) : Find(reveal.Selection, context), context),
             AbilityEffect.DealEncounterCard deal => DealEncounterCard(deal, context),
             AbilityEffect.DealEncounterCards deal => DealEncounterCards(deal, context),
             AbilityEffect.EngageTopAsMinion drones => EngageTopAsMinion(drones, context),
@@ -31,8 +27,7 @@ internal static class AbilityDeckAndRevealExecution
             AbilityEffect.ReleaseBeneath release => AbilityBeneathReleaseExecution.Run(release, context),
             AbilityEffect.StoreBeneath store => AbilityBeneathExecution.Run(store, context),
             AbilityEffect.StoreDeckTopBeneath store => AbilityBeneathExecution.Run(store, context),
-            AbilityEffect.InitializeAuxiliaryDeck or AbilityEffect.RevealAuxiliaryTop =>
-                AbilityAuxiliaryDeckExecution.Run(effect, context),
+            AbilityEffect.InitializeAuxiliaryDeck initialize => AbilityAuxiliaryDeckExecution.Run(initialize, context),
             AbilityEffect.MoveCard move => AbilityCardMoveExecution.Run(move, context),
             AbilityEffect.Shuffle shuffle => Shuffle(shuffle, context),
             AbilityEffect.Search search => Search(search, context),
@@ -40,14 +35,6 @@ internal static class AbilityDeckAndRevealExecution
             AbilityEffect.PutIntoPlay placement => PutIntoPlay(placement, context),
             _ => AbilityDeckAndRevealResult.NotHandled,
         };
-    }
-
-    private static AbilityDeckAndRevealResult RevealFromVillainDeck(
-        AbilityEffect.CardAction effect, AbilityDeckAndRevealContext context)
-    {
-        var villain = Find(effect.Selection, context);
-        return RevealCard(villain is null ? null : EncounterDeck.TakeTopFromVillain(
-            context.World, villain, context.Trigger, context.Events), context);
     }
 
     internal static AbilityDeckAndRevealResult RevealCard(

@@ -49,8 +49,6 @@ public abstract record AbilityEffect
 
     /// <summary>Move and shuffle the printed setup selection into a scenario auxiliary deck.</summary>
     public sealed record InitializeAuxiliaryDeck(AuxiliaryDeckKind Deck, AbilityCardSelection Cards) : AbilityEffect;
-    /// <summary>Reveal the top card of the named scenario auxiliary deck.</summary>
-    public sealed record RevealAuxiliaryTop(AuxiliaryDeckKind Deck) : AbilityEffect;
 
     /// <summary>Resolve child effects in authored order; as one listed option, <paramref name="EverySentenceTargeted"/> requires each its own valid target.</summary>
     public sealed record Sequence(ImmutableArray<AbilityEffect> Effects, bool EverySentenceTargeted = false) : AbilityEffect;
@@ -206,14 +204,10 @@ public abstract record AbilityEffect
     public sealed record DefineProfile(EffectiveCardProfile Profile) : AbilityEffect;
     /// <summary>Deal one selected encounter card to a named player.</summary>
     public sealed record DealEncounterCard(AbilityCardSelection Card, AbilityPlayer Player) : AbilityEffect;
-    /// <summary>Discard random cards from the selected players' hands.</summary>
-    /// <remarks><paramref name="RemovesFromGame"/> removes the random cards from the game instead.</remarks>
-    public sealed record DiscardAtRandom(AbilityPlayerSelection Players, AbilityNumber Count, bool RemovesFromGame = false) : AbilityEffect;
     /// <summary>Place random cards from selected hands facedown on a host.</summary>
     public sealed record PlaceAtRandom(AbilityPlayerSelection Players, AbilityNumber Count, AbilityCardSelection Host) : AbilityEffect;
     /// <summary>Discard cards from a supported deck or the named players' decks.</summary>
-    /// <remarks><paramref name="RemovesFromGame"/> removes the players' top cards from the game instead.</remarks>
-    public sealed record DiscardTop(AbilitySearchArea From, AbilityPlayerSelection? Players, AbilityNumber Count, bool RemovesFromGame = false) : AbilityEffect;
+    public sealed record DiscardTop(AbilitySearchArea From, AbilityPlayerSelection? Players, AbilityNumber Count) : AbilityEffect;
     /// <summary>Discard from a bounded deck until a printed match is found.</summary>
     public sealed record DiscardUntil(CardKind? Kind, string? Trait, AbilityDiscardUntilResult Result) : AbilityEffect
     {

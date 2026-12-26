@@ -30,6 +30,7 @@ internal static class AbilityCardStateAdmission
     internal static bool? CardStatePartialResolution(
         AbilityEffect node, AbilityAdmissionScope cast) => node.OperationName() switch
         {
+            _ when AbilityTakenCards.Takes(node) => AbilityTakenCardsAdmission.HasCards(node, cast),
             "replaceStatus" => AbilityStatusReplacement.CanReplace((AbilityEffect.ReplaceStatus)node, cast),
             "removeStatuses" => AbilityStatusRemoval.Candidates((AbilityEffect.RemoveStatuses)node, cast).Count > 0,
             "moveActiveCounter" => AbilityActiveCounterExecution.CanMove(node, cast),
@@ -48,10 +49,7 @@ internal static class AbilityCardStateAdmission
                 && CounterKeyForRemoval(
                     counterCard, removal.Counter, removal.Count) is not null,
             "advanceMainScheme" => CanAdvanceMainScheme(cast),
-            "discardAtRandom" => Amount(EffectOf<AbilityEffect.DiscardAtRandom>(node, cast).Count, cast) > 0
-                && Seats(EffectOf<AbilityEffect.DiscardAtRandom>(node, cast).Players, cast)
-                    .Any(seat => cast.World.Seats[seat].Hand.Cards.Count > 0),
-            "discardTop" or "removeTopFromGame" => Amount(EffectOf<AbilityEffect.DiscardTop>(node, cast).Count, cast) > 0
+            "discardTop" => Amount(EffectOf<AbilityEffect.DiscardTop>(node, cast).Count, cast) > 0
                 && DiscardTopHasCards((AbilityEffect.DiscardTop)node, cast),
             "heal" => Find(EffectOf<AbilityEffect.Heal>(node, cast).Card, cast) is { Damage: > 0 }
                 && Amount(EffectOf<AbilityEffect.Heal>(node, cast).Amount, cast) > 0,

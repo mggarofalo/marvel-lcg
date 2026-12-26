@@ -58,14 +58,17 @@ public sealed class ActionAbilityTypedPlayerPreflightHandSizeOptionChecksItsName
     [InlineData("each")]
     public void RandomDiscardOptionUsesItsCompiledPlayerSelection(string players)
     {
-        var(runner, fields) = MutableNumericRunner("discardAtRandom", $$"""{"player":"{{players}}","count":1}""", choice: true);
+        var(runner, fields) = MutableNumericRunner("discard", $$$"""{"atRandom":{"player":"{{{players}}}","count":1}}""", choice: true);
         var(world, source) = FixedCountBoard(runner, players: 2);
         world.FirstPlayer = 1;
         var card = world.CreateCard("01002", world.Seats[1].Hand);
         var remaining = world.CreateCard("01003", world.Seats[1].Deck);
         // Neither the resolving player's empty hand nor a later map edit can
         // hide the option that will discard the named player's card.
-        fields["player"] = new AbilityValue.Word("you");
+        fields["atRandom"] = new AbilityValue.Map(new Dictionary<string, AbilityValue>
+        {
+            ["player"] = new AbilityValue.Word("you"), ["count"] = new AbilityValue.Number(1),
+        });
         runner.ExecuteAction(world, new PlayerAction(new PendingAbility(source.ObjectId, AbilityType.Action, 0), [], []));
         var choice = Assert.Single(world.Agenda.Outstanding);
         var prompt = runner.Choosing(world, choice)!;

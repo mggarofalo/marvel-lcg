@@ -58,12 +58,14 @@ public sealed class ActionAbilityTypedMovementMovementKeepsCompiledTargetTests
     }
 
     [Theory]
-    [InlineData("discardAtRandom")]
+    [InlineData("discard")]
     [InlineData("placeAtRandom")]
     public void RandomMovementKeepsCompiledCountAndPlayerOrder(string operation)
     {
-        string host = operation == "placeAtRandom" ? ",\"on\":\"this\"" : string.Empty;
-        var(runner, fields) = MutableEffectRunner(operation, $$"""{"player":"each","count":2{{host}}}""", false);
+        // docs/rng-contract.md: one draw per card from the hand that remains, player by player.
+        var(runner, fields) = operation == "placeAtRandom"
+            ? MutableEffectRunner(operation, """{"player":"each","count":2,"on":"this"}""", false)
+            : MutableEffectRunner(operation, """{"atRandom":{"player":"each","count":2}}""", false);
         Card? source = null;
         var(game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), heroes: ["spider_man", "captain_marvel"], abilities: runner);
         foreach (var seat in world.Seats)
@@ -77,7 +79,11 @@ public sealed class ActionAbilityTypedMovementMovementKeepsCompiledTargetTests
         var originals = world.Seats.SelectMany(seat => seat.Hand.Cards).ToList();
         long before = world.Random.Generator.WordsConsumed;
         var action = Assert.Single(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
-        fields["count"] = new AbilityValue.Number(1);
+        if (operation == "placeAtRandom") fields["count"] = new AbilityValue.Number(1);
+        else fields["atRandom"] = new AbilityValue.Map(new Dictionary<string, AbilityValue>
+        {
+            ["player"] = new AbilityValue.Word("each"), ["count"] = new AbilityValue.Number(1),
+        });
         var result = game.Resolve(Decision.Take(action.Id));
         // Two selections per player, from pools of two then one: each bound
         // consumes exactly one word, including the final one-card pool.

@@ -53,6 +53,12 @@ public abstract record AbilityCardSelection
     public sealed record Discardable(AbilityCardSelection Cards) : AbilityCardSelection;
     /// <summary>All selected cards tied at the requested rank extreme.</summary>
     public sealed record Ranked(AbilityCardSelection Cards, AbilityCardRank By, bool Maximum) : AbilityCardSelection;
+    /// <summary>The top card of one deck, which only the action that takes it reads.</summary>
+    /// <remarks>Selecting it publishes nothing: it is not a search, and the card stays hidden until the action moves it.</remarks>
+    public sealed record TopOf(AbilityDeck Deck) : AbilityCardSelection;
+    /// <summary>A number of cards drawn at random from each named player's hand, which only the action that takes them reads.</summary>
+    /// <remarks>The draw is made from the seeded game stream when the action resolves, never when an ability is checked.</remarks>
+    public sealed record AtRandom(AbilityPlayerSelection Players, AbilityNumber Count) : AbilityCardSelection;
     /// <summary>Cards matching printed criteria in an ordered collection of areas.</summary>
     public sealed record InAreas(ImmutableArray<AbilitySearchArea> Areas, CardKind? Kind,
         string? Trait, string? Title) : AbilityCardSelection

@@ -14,7 +14,7 @@ public sealed class RandomHandCostReceiptTests
     public void OnlyOutcomeIndependentReceiptCountsAreAdmitted(bool readsPrintedCost)
     {
         string number = readsPrintedCost ? """{"measure":{"of":"discarded","total":"cost"}}""" : """{"measure":{"of":"discarded"}}""";
-        var runner = Runner("""{"discardRandomFromHand":2}""", """
+        var runner = Runner("""{"discard":{"atRandom":{"player":"you","count":2}}}""", """
             {"placeCounters":{"card":"you","counter":"paid","count":NUMBER}}
             """.Replace("NUMBER", number, StringComparison.Ordinal));
         Card? source = null;
@@ -42,8 +42,8 @@ public sealed class RandomHandCostReceiptTests
     }
 
     [Theory]
-    [InlineData("{\"seq\":[{\"discardRandomFromHand\":1},{\"discardRandomFromHand\":1}]}")]
-    [InlineData("{\"seq\":[{\"spend\":\"B\"},{\"discardRandomFromHand\":1}]}")]
+    [InlineData("{\"seq\":[{\"discard\":{\"atRandom\":{\"player\":\"you\",\"count\":1}}},{\"discard\":{\"atRandom\":{\"player\":\"you\",\"count\":1}}}]}")]
+    [InlineData("{\"seq\":[{\"spend\":\"B\"},{\"discard\":{\"atRandom\":{\"player\":\"you\",\"count\":1}}}]}")]
     public void UnsupportedCombinedCommitmentsRefuseBeforeMutation(string cost)
     {
         var runner = Runner(cost, """{"discard":"this"}""");
@@ -60,7 +60,7 @@ public sealed class RandomHandCostReceiptTests
     [InlineData(0)]
     [InlineData(-1)]
     public void CountMustBePositive(int count) => Assert.Throws<AbilityException>(() =>
-        Runner($$"""{"discardRandomFromHand":{{count}}}""", """{"discard":"this"}"""));
+        Runner("""{"discard":{"atRandom":{"player":"you","count":""" + count + "}}}", """{"discard":"this"}"""));
 
     private static AbilityRunner Runner(string cost, string effect) => new(AbilityCatalog.Parse($$"""
         {"cards":[{"card":"01007","abilities":[{

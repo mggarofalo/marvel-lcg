@@ -11,8 +11,7 @@ internal static class AbilitySelectionAreaDependencies
     private static readonly ImmutableArray<AbilityCardInstruction> SingularCardInstructions =
     [
         AbilityCardInstruction.AttachTo, AbilityCardInstruction.Exhaust,
-        AbilityCardInstruction.Reveal,
-        AbilityCardInstruction.RevealFromVillainDeck, AbilityCardInstruction.Discard,
+        AbilityCardInstruction.Reveal, AbilityCardInstruction.Discard,
         AbilityCardInstruction.SoakDamage,
     ];
 
@@ -23,8 +22,7 @@ internal static class AbilitySelectionAreaDependencies
         switch (effect)
         {
             case AbilityEffect.CardAction or AbilityEffect.MoveCard:
-                if (SelectedCards(effect) is { } selection)
-                    CollectCardsInDependencies(selection, context, areas);
+                CollectSelected(effect, context, areas);
                 break;
             case AbilityEffect.Heal heal:
                 CollectCardsInDependencies(heal.Card, context, areas);
@@ -56,6 +54,14 @@ internal static class AbilitySelectionAreaDependencies
             default:
                 throw new InvalidOperationException("Unknown selection area dependency");
         }
+    }
+
+    private static void CollectSelected(AbilityEffect effect, AbilityAdmissionContext context, HashSet<DeckType> areas)
+    {
+        var selection = SelectedCards(effect);
+        if (selection is not null) CollectCardsInDependencies(selection, context, areas);
+        if (selection is AbilityCardSelection.AtRandom random)
+            CollectSingularAreaDependencies(random.Count, context, areas);
     }
 
     // Every move reads the cards it selects; a card action reads them only when singular.

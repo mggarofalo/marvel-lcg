@@ -92,7 +92,7 @@ internal static class AbilityPowerSuspension
             || IsChoice(node)
             || node.OperationName() is "eachPlayer" or "attack" or "thwart" or "thwartSchemes"
                 or "placeThreat" or "enemyAttacks" or "enemySchemes"
-                or "revealFromVillainDeck" or "reveal" or "revealTop" or "revealAuxiliaryTop"
+                or "reveal"
                 or "search" or "discardUntil";
 
     private static bool IsTerminalChild(AbilityEffect parent, AbilityEffect child, bool terminal) => terminal && parent switch

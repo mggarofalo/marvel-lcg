@@ -17,6 +17,7 @@ internal sealed class AbilitySelectorEvaluation(
 
     internal Card? Find(AbilityCardSelection selector)
     {
+        RefuseTaken(selector);
         if (selector is AbilityCardSelection.FirstAvailable fallback) return FindFirstAvailable(fallback);
         if (selector is AbilityCardSelection.Bound bound) return AbilityCardQueries.Named(bound.Binding, context);
         if (selector is AbilityCardSelection.Titled titled) return FindTitle(titled);
@@ -122,8 +123,16 @@ internal sealed class AbilitySelectorEvaluation(
         AbilityCardSelection.Discardable discardable => [.. Every(discardable.Cards).Where(card => Rules.Play.Discard.CanDiscardFromPlay(card, context.World.Facts) && CanRemove(discardable.Cards, card))],
         AbilityCardSelection.Ranked ranked => Ranked(ranked),
         AbilityCardSelection.InAreas areas => CardsIn(areas),
+        AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom => RefuseTaken(selector),
         _ => throw new InvalidOperationException("Unknown compiled card selection"),
     };
+
+    // A deck top is hidden and a random draw consumes the seeded stream, so only the
+    // action that takes these cards reads them (AbilityTakenCards).
+    private static IReadOnlyList<Card> RefuseTaken(AbilityCardSelection selector) =>
+        selector is AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom
+            ? throw new InvalidOperationException("A deck top or random cards are read only by the action that takes them")
+            : [];
 
     private IReadOnlyList<Card> StatusCardsOn(AbilityCardSelection.StatusCardsOn selection)
     {

@@ -35,7 +35,9 @@ internal static class AbilitySelectionAreaReads
                 or AbilityCardSelection.WithoutAnotherCopyAttached or AbilityCardSelection.Discardable
                 or AbilityCardSelection.Ranked:
             case AbilityCardSelection.StatusCardsOn or AbilityCardSelection.DefeatedWithProfile or AbilityCardSelection.Bound
-                or AbilityCardSelection.Titled or AbilityCardSelection.EnemiesWithTrait: break;
+                or AbilityCardSelection.Titled or AbilityCardSelection.EnemiesWithTrait
+                // A deck top and a random draw are read when their action takes them, never before.
+                or AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom: break;
             default: throw new InvalidOperationException("Unknown compiled selector in area-dependency analysis");
         }
     }
@@ -76,6 +78,7 @@ internal static class AbilitySelectionAreaReads
         AbilityCardSelection.WithoutAnotherCopyAttached filtered => filtered.Cards,
         AbilityCardSelection.Discardable filtered => filtered.Cards,
         AbilityCardSelection.Ranked ranked => ranked.Cards,
+        AbilityCardSelection.TopOf { Deck: AbilityDeck.VillainDeckOf villain } => villain.Villain,
         _ => null,
     };
 }

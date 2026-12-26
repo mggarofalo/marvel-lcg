@@ -107,8 +107,8 @@ cannot play is not offered. The replay identity is therefore
 - `scheme` is a ranked selector (`AbilityCardRank.Scheme`), read on the live board.
 - `attacks_deal_indirect_damage` is a modifiable field read when an enemy attack
   is prepared (`IndirectEnemyAttacks`).
-- `removeFromGameAtRandom` and `removeTopFromGame` remove player cards from the
-  game (`PlayerCardRemoval`).
+- `moveCard` of `atRandom` cards or of `{"topOf": "yourDeck"}` to `removedFromGame`
+  removes player cards from the game (`PlayerCardRemoval`).
 - `placeThreatOnMainScheme` is a cost (`AbilityThreatCost`).
 - A player's elimination whose departing upgrade defeats the last other identity
   ends the game once (rr:player-elimination.4), as when Endurance (05023) leaves

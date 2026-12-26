@@ -20,7 +20,7 @@ internal sealed class AbilityAreaMutationQuery(
 
     private static readonly ImmutableArray<string> EncounterDeckOperations =
     [
-        "dealEncounterCard", "dealEncounterCards", "revealTop", "discardTop",
+        "dealEncounterCard", "dealEncounterCards", "discardTop",
         "discardUntil",
     ];
 
@@ -69,13 +69,13 @@ internal sealed class AbilityAreaMutationQuery(
 
     private bool? DeckOperationChange(AbilityEffect effect) => effect.OperationName() switch
     {
+        _ when AbilityTakenCards.Takes(effect) => TakenCardsChange(effect),
         // A bounded player discard can recover a card to hand or empty and reset
         // its deck, moving the discard pile and dealing an encounter card.
         "discardUntil" when effect is AbilityEffect.DiscardUntil { From: AbilitySearchArea.YourDeck } => Includes(
             DeckType.PlayerDeck, DeckType.DiscardPile, DeckType.HandsArea,
             DeckType.EncounterDeck, DeckType.EncounterDiscardPile,
             DeckType.RevealingArea, DeckType.DealtEncounterCardsDeck),
-        "revealFromVillainDeck" => queried.Count > 0,
         "moveActiveCounter" => queried.Contains(DeckType.VillainArea),
         _ when DrawOperations.Contains(effect.OperationName()) =>
             Includes(DeckType.PlayerDeck, DeckType.HandsArea),
@@ -89,6 +89,17 @@ internal sealed class AbilityAreaMutationQuery(
             DeckType.EncounterDeck, DeckType.EncounterDiscardPile,
             DeckType.RevealingArea, DeckType.DealtEncounterCardsDeck),
         _ => null,
+    };
+
+    // A reveal from the encounter deck can reset that deck; a reveal from a villain's
+    // deck may change any area. The other takes are not traced here, which is our choice.
+    private bool TakenCardsChange(AbilityEffect effect) => AbilityTakenCards.RevealedTop(effect) switch
+    {
+        AbilityDeck.Encounter => Includes(
+            DeckType.EncounterDeck, DeckType.EncounterDiscardPile,
+            DeckType.RevealingArea, DeckType.DealtEncounterCardsDeck),
+        AbilityDeck.VillainDeckOf => queried.Count > 0,
+        _ => false,
     };
 
     private bool CombatDirectChange(AbilityEffect effect) =>

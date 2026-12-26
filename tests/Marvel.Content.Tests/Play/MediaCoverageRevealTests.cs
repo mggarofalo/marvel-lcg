@@ -69,7 +69,7 @@ public sealed class MediaCoverageRevealTests
     [Fact]
     public void NestedRevealsFinishTheirOwnCopiesBeforeTheParentRepeats()
     {
-        var f = Create(effect: "{\"revealTop\":1}");
+        var f = Create(effect: "{\"reveal\":{\"topOf\":\"encounterDeck\"}}");
         Attach(f, 0);
         var deck = f.World.AreaOf(DeckType.EncounterDeck);
         f.World.CreateCard("01121", deck);

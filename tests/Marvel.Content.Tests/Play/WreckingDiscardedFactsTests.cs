@@ -18,7 +18,7 @@ public sealed class WreckingDiscardedFactsTests
     public void RandomDiscardRetainsExactPrintedCostAndType(string face, int cost, int types)
     {
         // Undefined X is "equal to 0" outside the play declaration that chooses its value.
-        var runner = Runner("""{"discardAtRandom":{"player":"you","count":1}}""");
+        var runner = Runner("""{"discard":{"atRandom":{"player":"you","count":1}}}""");
         Card? source = null;
         var (_, world) = Playing(board => source = InPlay(board, "01007"), abilities: runner);
         foreach (var card in world.Seats[0].Hand.Cards.ToArray())
@@ -51,7 +51,7 @@ public sealed class WreckingDiscardedFactsTests
     [Fact]
     public void RandomReceiptUsesSelectedPhysicalCardAndCanAdmitFutureDamage()
     {
-        var runner = Runner("""{"discardAtRandom":{"player":"you","count":1}}""", damage: true);
+        var runner = Runner("""{"discard":{"atRandom":{"player":"you","count":1}}}""", damage: true);
         Card? source = null;
         var (_, world) = Playing(board => source = InPlay(board, "01007"), abilities: runner);
         foreach (var card in world.Seats[0].Hand.Cards.ToArray())

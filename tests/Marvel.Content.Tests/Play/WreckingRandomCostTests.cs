@@ -88,10 +88,10 @@ public sealed class WreckingRandomCostTests
     }
 
     private static AbilityRunner Runner(string face, string title) => face != "07049"
-        ? AuthoredCards.Runner() : new(AbilityCatalog.Parse($$"""
-        {"cards":[{"card":"{{face}}","attachTo":{"titled":"{{title}}"},"abilities":[{
+        ? AuthoredCards.Runner() : new(AbilityCatalog.Parse($$$$"""
+        {"cards":[{"card":"{{{{face}}}}","attachTo":{"titled":"{{{{title}}}}"},"abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
-          "cost":{"seq":[{"exhaust":"you"},{"discardRandomFromHand":1}]},
+          "cost":{"seq":[{"exhaust":"you"},{"discard":{"atRandom":{"player":"you","count":1}}}]},
           "effect":{"discard":"this"}
         }]}]}
         """));

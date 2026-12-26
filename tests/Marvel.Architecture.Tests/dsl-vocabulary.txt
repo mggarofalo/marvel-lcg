@@ -15,7 +15,9 @@
 #
 # A kernel word that no rule names cites 'ours' instead: the engine chose it, as
 # AGENTS.md non-negotiable 2 asks us to say. The macro words are of this kind,
-# and these words have a ceiling of their own in DslVocabularyGateTests.
+# and these words have a ceiling of their own in DslVocabularyGateTests. That
+# ceiling may rise only by reviewed exception, when a general mechanic, such as
+# a random draw, has no rule to cite; the legacy and instruction ceilings only fall.
 #
 # The first split is ours, drawn from two research classifications: a word is
 # kernel only where both named it as a kernel mechanic under this spelling.
@@ -56,6 +58,10 @@ kernel position rr:deck A card ability that changes a deck says where in it a ca
 kernel bottom rr:deck A card goes to the bottom of a deck.
 kernel shuffled rr:shuffle A card goes into a deck, which is then randomised.
 kernel reveal rr:reveal A card is revealed and its revelation abilities resolve.
+kernel topOf rr:deck The top card of a named deck, which only the action that takes it reads.
+kernel auxiliaryDeck rr:deck A scenario adds a deck of its own beside the four main decks.
+kernel villainDeckOf pack:mc03:additional-setup Each villain in a multi-villain scenario has its own encounter deck.
+kernel atRandom ours Cards drawn at random from players' hands; no rule defines a random draw, so its order is ours.
 kernel search rr:search A player looks through an area for a card that meets criteria.
 kernel shuffle rr:shuffle A deck is randomised.
 kernel draw rr:draw-drawing-cards A player draws cards from the top of their deck.
@@ -247,7 +253,6 @@ legacy destinationForcedResponseTriggered
 legacy differentTitleFromRevealed
 legacy differentTitles
 legacy discardable
-legacy discardAtRandom
 legacy discardClassFromHand
 legacy discardEach
 legacy discarded
@@ -258,7 +263,6 @@ legacy discardHandWithResource
 legacy discardInvocation
 legacy discardOtherEnvironments
 legacy discardPile
-legacy discardRandomFromHand
 legacy discardResourceFromHand
 legacy discardResourceIcons
 legacy discardTop
@@ -519,10 +523,8 @@ legacy reduction
 legacy reflectAttackDamage
 legacy releaseBeneath
 legacy remainingHealth
-legacy removeFromGameAtRandom
 legacy removeHost
 legacy removeStatuses
-legacy removeTopFromGame
 legacy replaceReady
 legacy replaceStatus
 legacy replaceThreatWithDamage
@@ -541,13 +543,10 @@ legacy rest
 legacy result
 legacy returnInvocation
 legacy returnTitledToHand
-legacy revealAuxiliaryTop
 legacy revealed
 legacy revealedFromEncounterDeck
-legacy revealFromVillainDeck
 legacy revealKangStageThree
 legacy revealStatus
-legacy revealTop
 legacy scenarioSetAside
 legacy SCH
 legacy scheme
@@ -703,7 +702,6 @@ instruction MakeAttackIndirect
 instruction PreventAttackDamage
 instruction ReflectAttackDamage
 instruction PreventPlayerAttackDamage
-instruction RevealTop
 instruction PlaceAccelerationToken
 instruction GenerateTopDiscard
 instruction MakeTheCall

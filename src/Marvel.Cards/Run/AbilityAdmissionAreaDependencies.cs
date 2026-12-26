@@ -50,7 +50,7 @@ internal static class AbilityAdmissionAreaDependencies
         typeof(AbilityEffect.IndirectDamage), typeof(AbilityEffect.PlaceThreat),
         typeof(AbilityEffect.ModifyPlayedEvent), typeof(AbilityEffect.PreventThreat), typeof(AbilityEffect.PreventDamage),
         typeof(AbilityEffect.GrantControlledCharacters),
-        typeof(AbilityEffect.DiscardAtRandom), typeof(AbilityEffect.DiscardTop),
+        typeof(AbilityEffect.DiscardTop),
         typeof(AbilityPricingEffect.ReduceNextCardCost), typeof(AbilityEffect.DiscardHandCards),
         typeof(AbilityEffect.DiscardResourceIcons), typeof(AbilityEffect.ChooseStatusRecipients),
     ];
@@ -235,7 +235,6 @@ internal static class AbilityAdmissionAreaDependencies
             AbilityEffect.GrantControlledCharacters grant => grant.Amount,
             AbilityEffect.DiscardHandCards discard => discard.Count,
             AbilityEffect.DiscardResourceIcons discard => discard.Count,
-            AbilityEffect.DiscardAtRandom discard => discard.Count,
             AbilityEffect.DiscardTop discard => discard.Count,
             AbilityPricingEffect.ReduceNextCardCost reduction => reduction.Amount,
             // The recipients are a plural selection made at their own prompt; only the
@@ -253,7 +252,7 @@ internal static class AbilityAdmissionAreaDependencies
             AbilityEffect.ReplaceStatus or AbilityEffect.AttackAnotherEnemy or AbilityEffect.GiveStatus or AbilityEffect.RemoveStatuses or AbilityEffect.ChangeForm or AbilityEffect.Draw
                 or AbilityEffect.DrawToHandSize or AbilityEffect.GainSurge or AbilityRoundEffect.MarkThisRound
                 or AbilityEffect.Fixed or AbilityEffect.Generate
-                or AbilityEffect.InitializeAuxiliaryDeck or AbilityEffect.RevealAuxiliaryTop
+                or AbilityEffect.InitializeAuxiliaryDeck
                 or AbilityEffect.ChooseCardsToHand or AbilityEffect.ReleaseBeneath or AbilityEffect.AllowPlayBeneath or AbilityEffect.AllowPlayFromDiscard or AbilityPricingEffect.ReduceSelfCostPerEngagedMinion or AbilityPricingEffect.ReduceSelfCostPerControlledTrait or AbilityPricingEffect.ReduceFirstAllyCost or AbilityEffect.DoubleResourceFor or AbilityEffect.Shuffle
                 or AbilityEffect.PreventDamageFrom or AbilityEffect.DelayedStun
                 or AbilityEffect.DealEncounterCards or AbilityEffect.EngageTopAsMinion
