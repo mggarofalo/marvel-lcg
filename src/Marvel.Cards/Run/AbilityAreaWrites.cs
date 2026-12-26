@@ -1,4 +1,5 @@
 using Marvel.Cards.Dsl;
+using Marvel.Rules.Play;
 using Marvel.Rules.State;
 using static Marvel.Cards.Run.AbilityEffectStructure;
 
@@ -38,9 +39,14 @@ internal static class AbilityAreaWrites
     /// <summary>The effect writes what its body writes for any player it names.</summary>
     internal static bool PerPlayer(AbilityEffect node, AbilityAreaMutationQuery query) => query.EachPlayerChange(node);
 
-    /// <summary>A draw takes from a player deck into a hand.</summary>
+    /// <summary>A draw takes from a player deck into a hand, and can empty and reset it.</summary>
     internal static bool Drawn(AbilityEffect node, AbilityAreaMutationQuery query) =>
-        query.Includes(DeckType.PlayerDeck, DeckType.HandsArea);
+        query.DrawChange(query.Repeated(((AbilityEffect.Draw)node).Count));
+
+    /// <summary>A draw up to hand size takes at most a hand size from a player deck.</summary>
+    internal static bool DrawnToHandSize(AbilityEffect node, AbilityAreaMutationQuery query) =>
+        query.DrawChange(query.Repeated(query.Context.World.Seats.Max(seat =>
+            PhaseEnd.HandSize(query.Context.World, seat, query.Context.World.Facts))));
 
     /// <summary>The effect takes from the encounter deck, which can reset and deal.</summary>
     internal static bool EncounterDeck(AbilityEffect node, AbilityAreaMutationQuery query) =>

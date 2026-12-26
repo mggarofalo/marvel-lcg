@@ -48,15 +48,27 @@ internal sealed class AbilityAreaMutationQuery(
         ReachableMutationBranches(effect, context).Any(MayChange);
 
     // A discard changes the areas its take reads and the discard piles. A reveal from a
-    // deck a card names may change any area, and one from the encounter deck can reset
-    // that deck; a reveal from an auxiliary deck is not traced here, which is our choice.
+    // deck a card names may change any area. So may one from the encounter deck: rr:reveal
+    // puts the revealed card into play by its type and resolves its When Revealed abilities,
+    // and which card that is stays hidden until it is taken. A reveal from an auxiliary deck
+    // is not traced here, which is our choice.
     internal bool TakenCardsChange(AbilityEffect effect, AbilityCardSelection taken) =>
         effect is AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Discard }
             ? Includes([.. AbilityTakenCardsAdmission.Areas(taken), DeckType.DiscardPile, DeckType.EncounterDiscardPile])
         : AbilityTakenCardsAdmission.NamesCard(taken) ? queried.Count > 0
-        : AbilityTakenCardsAdmission.Areas(taken).Contains(DeckType.EncounterDeck) && Includes(
-            DeckType.EncounterDeck, DeckType.EncounterDiscardPile,
+        : AbilityTakenCardsAdmission.Areas(taken).Contains(DeckType.EncounterDeck) && queried.Count > 0;
+
+    // rr:player-deck.1: "If a player deck empties, the player shuffles their discard pile to
+    // make a new deck. That player immediately deals themself one facedown encounter card."
+    // A draw that takes as many cards as a deck holds can empty it; which seat draws is not
+    // resolved here, so any seat's deck counts, which is our choice.
+    internal bool DrawChange(long taken) =>
+        Includes(DeckType.PlayerDeck, DeckType.HandsArea)
+        || context.World.Seats.Any(seat => seat.Deck.Cards.Count <= taken) && Includes(
+            DeckType.DiscardPile, DeckType.EncounterDeck, DeckType.EncounterDiscardPile,
             DeckType.RevealingArea, DeckType.DealtEncounterCardsDeck);
+
+    internal long Repeated(long count) => AbilityAmounts.SaturatingMultiply(count, multiplier);
 
     internal bool SearchChange(AbilityEffect effect) =>
         SearchAreaTypes(effect, context).Any(queried.Contains)
@@ -108,15 +120,7 @@ internal sealed class AbilityAreaMutationQuery(
         && Statuses.Count(context.World, card, Statuses.Tough) == 0
         && DamagePlacement.Health(context.World, context.World.Facts, card)
             - card.Damage <= amount
-        && DiscardAreaIsQueried(card);
-
-    private bool DiscardAreaIsQueried(Card card) =>
-        EffectiveCards.Kind(card, context.World.Facts) switch
-        {
-            CardKind.Minion => queried.Contains(DeckType.EncounterDiscardPile),
-            CardKind.Ally => queried.Contains(DeckType.DiscardPile),
-            _ => false,
-        };
+        && AbilityProjectedDefeat.DefeatTreeChangesArea(card, queried, context);
 
     internal bool ThreatRemovalCouldDiscard(AbilityEffect.RemoveThreat effect)
     {

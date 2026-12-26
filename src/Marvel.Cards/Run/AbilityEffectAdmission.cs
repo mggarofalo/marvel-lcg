@@ -114,7 +114,7 @@ internal sealed record AbilityEffectAdmission(
         AbilityEffect.RemoveStatuses => Leaf(StatusRemoval, Unconstrained, Writes.Nothing),
         AbilityEffect.GiveStatus => Leaf(CardAction, Unconstrained, Writes.Nothing),
         AbilityEffect.Draw => Leaf(Drawing, CanInitiateDraw, Writes.Drawn),
-        AbilityEffect.DrawToHandSize => Leaf(NoTarget, Unconstrained, Writes.Drawn),
+        AbilityEffect.DrawToHandSize => Leaf(NoTarget, Unconstrained, Writes.DrawnToHandSize),
         AbilityEffect.GainSurge => Leaf(NoTarget, Unconstrained, Writes.Nothing),
         AbilityCardPlayEffect.PlayFromHand => Leaf(NoTarget, ScopedPlay, Writes.Nothing),
         AbilityRoundEffect.MarkThisRound => Leaf(NoTarget, Unconstrained, Writes.Nothing),

@@ -2,18 +2,6 @@
 # SoundnessPropertyTests holds the generated cells to this list exactly. A failure not
 # listed fails the build; so does a listed one that no longer happens, so a fix removes
 # its line, and SoundnessPropertyTests.Ceiling only falls. This list is the work queue.
-areas worn and(dealDamage(this);moveCounters(villain,this)) # changed AlliesArea, which the query does not declare
-areas worn and(moveCounters(this,villain);dealDamage(this)) # changed AlliesArea, which the query does not declare
-areas worn dealDamage(this) # changed AlliesArea, which the query does not declare
-areas spent draw(you) # changed DiscardPile,DealtEncounterCardsDeck,EncounterDeck,EncounterDiscardPile, which the query does not declare
-areas spent otherwise(draw(you);heal(mainScheme)) # changed DiscardPile,DealtEncounterCardsDeck,EncounterDeck,EncounterDiscardPile, which the query does not declare
-areas spent otherwise(draw(you);moveCard(encounterTop,attachedToYou)) # changed DiscardPile,DealtEncounterCardsDeck, which the query does not declare
-areas dealt reveal(encounterTop) # changed SideSchemesArea, which the query does not declare
-areas worn reveal(encounterTop) # changed SideSchemesArea, which the query does not declare
-areas spent reveal(encounterTop) # changed SideSchemesArea, which the query does not declare
-areas dealt seq(moveCard(this,attachedToYou);moveCard(this,removed)) # changed RemovedArea, which the query does not declare
-areas worn seq(moveCard(this,attachedToYou);moveCard(this,removed)) # changed RemovedArea, which the query does not declare
-areas spent seq(moveCard(this,attachedToYou);moveCard(this,removed)) # changed RemovedArea, which the query does not declare
 description dealt and(dealDamage(this);moveCounters(villain,this)) # '01002' has no description
 description worn and(dealDamage(this);moveCounters(villain,this)) # '01002' has no description
 description spent and(dealDamage(this);moveCounters(villain,this)) # '01002' has no description
