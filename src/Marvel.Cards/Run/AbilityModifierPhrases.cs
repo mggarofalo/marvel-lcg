@@ -12,13 +12,22 @@ internal static class AbilityModifierPhrases
     internal static string BoostBasicUse(AbilityEffect.BoostBasicUse boost) => boost switch
     {
         { Overkill: true } => "give this basic attack overkill",
-        { MatchingAlly: true } => "add the exhausted ally's matching power to this basic use",
-        { Variable: { } variable } => $"add {Amount(variable)} to this basic use",
-        _ => $"add {boost.Amount} to this basic use",
+        { MatchingAlly: true } =>
+            "add the exhausted ally's matching modified power to this basic use only, with no ally consequential damage",
+        { Variable: { } variable } => $"add {Amount(variable)} to this basic use only",
+        _ => $"add {boost.Amount} to this basic use only",
     };
 
     internal static string ModifyPlayedEvent(AbilityEffect.ModifyPlayedEvent modify) =>
-        $"increase each {modify.Kind} instance of this event by {modify.Amount}";
+        $"increase each {EventQuantity(modify.Kind)} instance of this event by {modify.Amount} until this play finishes";
+
+    // The lowering names the two quantities an event modifier can change.
+    private static string EventQuantity(string kind) => kind switch
+    {
+        "eventDamage" => "damage",
+        "eventThreatRemoval" => "threat removal",
+        _ => throw new InvalidOperationException($"event quantity '{kind}' has no phrase"),
+    };
 
     internal static string ChangeForm(AbilityEffect.ChangeForm change) => $"{Player(change.Player)} {Verb(change.Player, "change")} to " + change.Destination switch
     {
@@ -36,7 +45,7 @@ internal static class AbilityModifierPhrases
     internal static string MarkThisRound(AbilityRoundEffect.MarkThisRound mark) => $"record {mark.Mark} until the end of the round";
 
     internal static string Generate(AbilityEffect.Generate generate) => "generate " + string.Join(" and ",
-        generate.Resources.Select(symbol => AbilityBasicUseDescription.Resource(symbol) + " resource"));
+        generate.Resources.Select(symbol => AbilityValuePhrase.Resource(symbol) + " resource"));
 
     internal static string DoubleResourceFor(AbilityEffect.DoubleResourceFor resources) =>
         $"resources this card generates count twice for {resources.Classification} cards";
@@ -54,10 +63,13 @@ internal static class AbilityModifierPhrases
         $"this card costs {reduce.Amount} less for each {Trait(reduce.Trait)} card you control";
 
     internal static string IncreaseNextEventCost(AbilityPricingEffect.IncreaseNextEventCost increase) =>
-        $"your next event costs {increase.Amount} more";
+        $"your next event costs {increase.Amount} more; discard this card after that event";
 
     internal static string ReduceNextCardCost(AbilityPricingEffect.ReduceNextCardCost reduce) =>
-        $"the next card {(reduce.AnyPlayer ? "any player" : Player(reduce.Player))} {(reduce.AnyPlayer || reduce.Player != AbilityPlayer.You ? "plays" : "play")} costs {Amount(reduce.Amount)} less, {Until(reduce.Until)}";
+        $"the next {Matching(reduce.Filter)} {(reduce.AnyPlayer ? "any player" : Player(reduce.Player))} {(reduce.AnyPlayer || reduce.Player != AbilityPlayer.You ? "plays" : "play")} costs {Amount(reduce.Amount)} less, {Until(reduce.Until)}";
+
+    private static string Matching(Marvel.Rules.Play.CardCostFilter? filter) =>
+        filter is null ? "card" : $"{(filter.Trait is { } trait ? Trait(trait) + " " : "")}{(filter.Kind is { } kind ? Kind(kind) : "card")}";
 
     internal static string AllowPlayBeneath(AbilityEffect.AllowPlayBeneath allow) =>
         $"you may play {Trait(allow.Trait)} {Kind(allow.Kind)} cards beneath this card as if they were in your hand";
@@ -68,8 +80,9 @@ internal static class AbilityModifierPhrases
     internal static string GrantTrait(AbilityEffect.GrantTrait grant) =>
         $"give {Of(grant.Cards)} the {Trait(grant.Trait)} trait{Lasting(grant.Until)}";
 
-    internal static string GrantField(AbilityEffect.GrantField grant) =>
-        $"give {Of(grant.Cards)} {Signed(grant.Amount)} {grant.Field}{Lasting(grant.Until)}";
+    internal static string GrantField(AbilityEffect.GrantField grant) => grant.Field == PrintedText.Blanked
+        ? $"blank the printed text box of {Of(grant.Cards)}{Lasting(grant.Until)}"
+        : $"give {Of(grant.Cards)} {Signed(grant.Amount)} {grant.Field}{Lasting(grant.Until)}";
 
     internal static string DefineBaseValue(AbilityEffect.DefineBaseValue define) =>
         $"this card's base {define.Field} is {Amount(define.Value)}";

@@ -11,6 +11,13 @@ namespace Marvel.Cards.Run;
 /// </remarks>
 internal static class AbilityValuePhrase
 {
+    /// <summary>The resource a symbol names: "physical", "mental", "energy" or "wild".</summary>
+    internal static string Resource(char resource) => resource switch
+    {
+        'R' => "physical", 'B' => "mental", 'Y' => "energy", 'G' => "wild",
+        _ => throw new InvalidOperationException("Unknown checked resource"),
+    };
+
     /// <summary>The amount: "2", "the threat on the main scheme".</summary>
     internal static string Amount(AbilityNumber amount) => amount switch
     {

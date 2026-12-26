@@ -20,14 +20,25 @@ internal static class AbilityFramePhrases
     internal static string Conditional(AbilityEffect.Conditional conditional)
     {
         string test = AbilityConditionPhrase.Of(conditional.Test);
+        if (conditional is { Then: { } chosen, Else: { } fallback } && Clause(fallback) is { Length: > 0 } always
+            && Clause(chosen).EndsWith("; " + always, StringComparison.Ordinal))
+            return $"{Guarded(conditional, test, Clause(chosen)[..^(always.Length + 2)])}; either way, {always}";
         return (conditional.Then, conditional.Else) switch
         {
             ({ } then, { } otherwise) => $"if {test}, {Clause(then)}; otherwise, {Clause(otherwise)}",
-            ({ } then, null) => $"if {test}, {Clause(then)}",
+            ({ } then, null) => Guarded(conditional, test, Clause(then)),
             (null, { } otherwise) => $"unless {test}, {Clause(otherwise)}",
             (null, null) => string.Empty,
         };
     }
+
+    // A test that a choice has a candidate reads as the choice's own proviso.
+    private static string Guarded(AbilityEffect.Conditional conditional, string test, string then) =>
+        conditional is { Test: AbilityCondition.Exists exists, Then: AbilityEffect.ChooseCard choice }
+            && AbilitySelectionPhrase.Candidate(exists.Cards) == AbilitySelectionPhrase.Candidate(choice.From)
+            && then.IndexOf(':', StringComparison.Ordinal) is var colon and > 0
+            ? $"{then[..colon]}, if there is one{then[colon..]}"
+            : $"if {test}, {then}";
 
     internal static string Dependent(AbilityEffect.Dependent dependent) => (Clause(dependent.Effect), Clause(dependent.Continuation)) switch
     {
@@ -40,8 +51,9 @@ internal static class AbilityFramePhrases
         ? $"the defeating player: {Clause(each.Effect)}"
         : $"each player{(each.InPlayerOrder ? ", in player order" : "")}: {Clause(each.Effect)}";
 
-    internal static string ForEach(AbilityEffect.ForEach repeated) =>
-        $"{Clause(repeated.Effect)}, repeated {AbilityValuePhrase.Amount(repeated.Count)} times";
+    internal static string ForEach(AbilityEffect.ForEach repeated) => AbilityAmountDescription.Each(repeated.Count) is { } unit
+        ? $"{Clause(repeated.Effect)} for each {unit}"
+        : $"{Clause(repeated.Effect)}, repeated {AbilityValuePhrase.Amount(repeated.Count)} times";
 
     internal static string EachTime(AbilityEffect.EachTime each) =>
         $"{Clause(each.Effect)}; for each result where {AbilityConditionPhrase.Of(each.When)}, {Clause(each.Then)}";
@@ -57,7 +69,16 @@ internal static class AbilityFramePhrases
     internal static string AfterActivation(AbilityEffect.AfterActivation after) =>
         $"after this activation, {Clause(after.Effect)}";
 
-    internal static string Power(AbilityEffect.Power power) => $"{Kind(power.Kind)}: {Clause(power.Effect)}";
+    internal static string Power(AbilityEffect.Power power) => $"{Kind(power.Kind)}{Targets(power)}: {Clause(power.Effect)}";
+
+    // A counted set of targets is named before what the power does to them;
+    // a divided total is worded by the damage it divides.
+    private static string Targets(AbilityEffect.Power power) => power switch
+    {
+        { TargetCount: null } or { Distributed: true } => "",
+        { TargetCount: { } count } when AbilityAmountDescription.Each(count) is { } unit => $" one enemy for each {unit}",
+        { TargetCount: { } count } => $" up to {AbilityValuePhrase.Amount(count)} enemies",
+    };
 
     internal static string ThwartGroup(AbilityEffect.ThwartGroup group) => group.Selection switch
     {
@@ -79,7 +100,7 @@ internal static class AbilityFramePhrases
 
     private static string Resources(AbilityEffect.PayOrEffect pay)
     {
-        var parts = pay.Resources.Select(symbol => AbilityBasicUseDescription.Resource(symbol) + " resource").ToList();
+        var parts = pay.Resources.Select(symbol => AbilityValuePhrase.Resource(symbol) + " resource").ToList();
         if (pay.Generic > 0) parts.Add(AbilityValuePhrase.Count(pay.Generic, "resource"));
         return parts.Count == 0 ? "nothing" : string.Join(" and ", parts);
     }

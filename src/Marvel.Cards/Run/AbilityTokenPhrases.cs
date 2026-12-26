@@ -13,7 +13,8 @@ namespace Marvel.Cards.Run;
 internal static class AbilityTokenPhrases
 {
     internal static string Damage(AbilityEffect.Damage damage) =>
-        (damage.Maximum is { } maximum ? $"choose up to {maximum} of {Of(damage.Cards)} and deal {Quantity(damage.Amount, "damage")} to each"
+        (damage.Maximum is { } maximum
+            ? $"choose up to {maximum} different recipients among {Of(damage.Cards)} and deal {Quantity(damage.Amount, "damage")} to each; choosing none deals no damage"
             : $"deal {Quantity(damage.Amount, "damage")} to {Of(damage.Cards)}")
         + (damage.IgnoresTough ? ", ignoring tough" : "");
 
