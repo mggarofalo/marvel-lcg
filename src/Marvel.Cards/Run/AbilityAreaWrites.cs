@@ -18,6 +18,10 @@ internal static class AbilityAreaWrites
     internal static bool Nothing(AbilityEffect node, AbilityAreaMutationQuery query) => false;
 
     /// <summary>The effect may change any area.</summary>
+    /// <remarks>
+    /// The sound answer when what moves depends on card text or an outcome that is only known
+    /// once the effect resolves: a played card, an attack, a surge, a released or set-up deck.
+    /// </remarks>
     internal static bool Anything(AbilityEffect node, AbilityAreaMutationQuery query) => query.Queried.Count > 0;
 
     /// <summary>A sequence or simultaneous group, traced step by step.</summary>
@@ -111,6 +115,14 @@ internal static class AbilityAreaWrites
     /// <summary>Paying discards resources from hand; not paying resolves the alternative.</summary>
     internal static bool PaidOrResolved(AbilityEffect node, AbilityAreaMutationQuery query) =>
         HandDiscard(node, query) || query.MayChange(((AbilityEffect.PayOrEffect)node).Otherwise);
+
+    /// <summary>The source leaves its area to attach to a host.</summary>
+    internal static bool AttachedSource(AbilityEffect node, AbilityAreaMutationQuery query) =>
+        query.Includes(query.Context.Source.Area.Type, DeckType.UpgradesArea);
+
+    /// <summary>Every other environment in play goes to the encounter discard pile.</summary>
+    internal static bool EnvironmentsDiscarded(AbilityEffect node, AbilityAreaMutationQuery query) =>
+        query.Includes(DeckType.EnvironmentArea, DeckType.EncounterDiscardPile);
 
     /// <summary>The searched areas and the revealing area.</summary>
     internal static bool Searched(AbilityEffect node, AbilityAreaMutationQuery query) => query.SearchChange(node);
