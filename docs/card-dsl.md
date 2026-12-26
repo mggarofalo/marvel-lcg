@@ -733,6 +733,29 @@ words, needing a legacy word, or needing a primitive no word provides. Rows are
 authored for the first sample and the loader is run on them. Nobody authors
 against the second sample. The class counts may only improve.
 
+### Every effect record describes itself
+
+An offer's description is asked of the shape-specific describers first: they
+word the shipped cards precisely, some from the board, and a macro's caption
+names what it wrote. Where none answers, `AbilityEffectPhrase` words the
+effect from its records, so a program built from kernel words in book data
+has a description without wording of its own and without a new build.
+
+`AbilityEffectPhrase.For` holds one arm per effect record, as
+`AbilityEffectAdmission.For` does, and raises for a record without one;
+`AbilityEffectPhraseTests` holds every record to an arm. It is its own switch,
+not a member of the admission row, because a phrase decides nothing about
+what the engine allows. A frame's phrase is its children's joined by how it
+resolves them: `seq` by a semicolon, `and` as "at the same time", a dependent
+`then` by the printed word "then" (`rr:then`), `otherwise` as "if that
+changes nothing". Selections, amounts, conditions and players each have a
+phrase of their own, one arm per record or value.
+
+A phrase reads the record alone, never the board. A card from a hidden area is
+named by where it comes from, "the top card of your deck", and an amount the
+board decides by what it measures, never its current value. All of the wording
+is ours.
+
 ### Macros
 
 A macro names a composition of DSL words in book data, so a composite needs no

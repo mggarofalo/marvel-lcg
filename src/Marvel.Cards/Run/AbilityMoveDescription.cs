@@ -49,7 +49,8 @@ internal static class AbilityMoveDescription
     {
         AbilityCardSelection.Bound { Binding: AbilityCardBinding.This } => "this card",
         AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen } => "the chosen card",
-        _ => "its host",
+        { } host => AbilitySelectionPhrase.Of(host),
+        null => "its host",
     };
 
     private static (string Verb, string Destination) Deck(AbilityEffect.MoveCard move, string deck) => move.Position switch
