@@ -121,7 +121,7 @@ public sealed class TargetReferenceANoOpFormChangeTests : TargetReferenceTestBas
         var runner = Runner("01006", """
             { "if": {
               "test": { "and": [
-                { "exists": { "query": "minions" } },
+                { "exists": { "select": {"kind": "minion"} } },
                 { "exists": { "cardsIn": { "area": "yourDeck", "kind": "Upgrade" } } }
               ] },
               "then": { "placeCounters": { "card": "this", "counter": "test", "count": 1 } },

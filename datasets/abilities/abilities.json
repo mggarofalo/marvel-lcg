@@ -3,6 +3,14 @@
   "authored_by": "the C# port, by hand, against the published Rules Reference",
   "notes": "Core Set card abilities as data -- docs/card-dsl.md. All 209 Core Set faces have been read; an empty abilities array means the face has no executable text. Rise of Red Skull rows are interpreted from their printed text; product admission additionally requires the complete expansion and scenario definitions. Printed text is quoted from datasets/cards/cards.json, which is extracted rather than authored. The latest Rules Reference decides every behaviour here; where a card's printed words do not settle a case, the note on that card says so and says what was chosen instead.",
   "macros": {
+    "allies": {"note": "Every ally in play, whoever controls it (rr:friendly, rr:upgrade.3.1).", "body": {"select": {"kind": "ally"}}},
+    "supports": {"note": "Every support in play, whoever controls it, in stable object order.", "body": {"inObjectIdOrder": {"select": {"kind": "support"}}}},
+    "supportsYouControl": {"note": "Every support the resolving player controls (rr:ownership-and-control.8).", "body": {"select": {"kind": "support", "controller": "you"}}},
+    "upgradesYouControl": {"note": "Every upgrade the resolving player controls (rr:ownership-and-control.8).", "body": {"select": {"kind": "upgrade", "controller": "you"}}},
+    "upgradesAndSupportsYouControl": {"note": "Every upgrade and support the resolving player controls (rr:ownership-and-control.8).", "body": {"select": {"kind": ["upgrade", "support"], "controller": "you"}}},
+    "alliesAndSupportsYouControl": {"note": "Every ally and support the resolving player controls (rr:ownership-and-control.8).", "body": {"select": {"kind": ["ally", "support"], "controller": "you"}}},
+    "cardsYouControl": {"note": "Every card in play the resolving player controls, in stable object order (rr:ownership-and-control.8).", "body": {"inObjectIdOrder": {"select": {"controller": "you"}}}},
+    "minions": {"note": "Every minion in play; rr:minion.3 engages each with a player.", "body": {"select": {"kind": "minion"}}},
     "spendAny": {
       "note": "Spend N resources of any type: the generic resource cost the kernel spells {\"spend\": {\"generic\": N}}.",
       "params": { "count": "amount" },
@@ -106,7 +114,7 @@
       "card": "01007",
       "name": "Spider-Tracer",
       "note": "Attach to a minion. Forced Interrupt: When attached minion is defeated, remove 3 threat from a scheme. The chosen scheme is resolved after the defeat interrupt and may be either the main scheme or a side scheme.",
-      "attachTo": { "query": "minions" },
+      "attachTo": {"select": {"kind": "minion"}},
       "abilities": [
         {
           "trigger": { "event": "WhenCardDefeated", "timing": "ForcedInterrupt", "subject": "attachedTo" },
@@ -574,8 +582,8 @@
         {
           "trigger": { "timing": "Constant", "subject": "this" },
           "effect": { "seq": [
-            { "grantEach": { "cards": {"inObjectIdOrder": {"faceDown": {"withTrait": {"cards": {"query": "minions"}, "trait": "DRONE"}}}}, "keyword": "attack", "amount": 1 } },
-            { "grantEach": { "cards": {"inObjectIdOrder": {"faceDown": {"withTrait": {"cards": {"query": "minions"}, "trait": "DRONE"}}}}, "keyword": "health", "amount": 1 } }
+            { "grantEach": { "cards": {"inObjectIdOrder": {"faceDown": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "DRONE"}}}}, "keyword": "attack", "amount": 1 } },
+            { "grantEach": { "cards": {"inObjectIdOrder": {"faceDown": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "DRONE"}}}}, "keyword": "health", "amount": 1 } }
           ] }
         },
         {
@@ -715,9 +723,7 @@
                   "amount": {
                     "count": {
                         "withTrait": {
-                          "cards": {
-                            "query": "minions"
-                          },
+                          "cards": {"use": {"minions": {}}},
                           "trait": "DRONE"
                         }
                       }
@@ -1130,10 +1136,10 @@
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": {
             "if": {
-              "test": { "exists": { "discardable": { "query": "upgradesAndSupportsYouControl" } } },
+              "test": { "exists": { "discardable": {"use": {"upgradesAndSupportsYouControl": {}}} } },
               "then": {
                 "chooseCard": {
-                  "from": { "discardable": { "query": "upgradesAndSupportsYouControl" } },
+                  "from": { "discardable": {"use": {"upgradesAndSupportsYouControl": {}}} },
                   "effect": { "discard": "chosen" }
                 }
               },
@@ -1552,7 +1558,7 @@
       "note": "Surge. Attach to the minion with the highest printed hit points and without another Biomechanical Upgrades attached. Forced Interrupt: When attached minion would be defeated, heal all damage from it instead, then discard this card. The surge is a printed keyword the reveal rule reads. The attachment selector uses printed HP rather than modified HP; the official ruling in datasets/marvelcdb-faq/faq.json says base stats on a facedown Ultron drone count as printed and '+ stats' do not. rr:first-player.1 gives a tied highest target to the first player, which the engine refuses until attachment selection can ask. rr:damage.step.6 places this interrupt after damage is placed and before defeat, so healing all damage invalidates the imminent defeat under rr:would.1. The final discard then removes this copy from play under rr:attach-to.1.",
       "attachTo": {
         "maxBy": {
-          "of": { "withoutAnotherCopyAttached": { "query": "minions" } },
+          "of": { "withoutAnotherCopyAttached": {"select": {"kind": "minion"}} },
           "by": "printedHealth"
         }
       },
@@ -1800,7 +1806,7 @@
       "card": "01074",
       "name": "Inspired",
       "note": "Attach to an ally. The attached ally gets +1 THW and +1 ATK while this upgrade remains attached.",
-      "attachTo": { "withoutAnotherCopyAttached": { "query": "allies" } },
+      "attachTo": { "withoutAnotherCopyAttached": {"select": {"kind": "ally"}} },
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -2057,11 +2063,11 @@
       "card": "01163",
       "name": "Genetically Enhanced",
       "note": "Attach to a minion with the highest printed hit points. If none is in play, gain surge. The attached minion gets +3 hit points while this attachment remains.",
-      "attachTo": { "maxBy": { "of": { "query": "minions" }, "by": "printedHealth" } },
+      "attachTo": { "maxBy": { "of": {"select": {"kind": "minion"}}, "by": "printedHealth" } },
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "if": { "test": { "not": { "exists": { "query": "minions" } } }, "then": { "gainSurge": 1 } } }
+          "effect": { "if": { "test": { "not": { "exists": {"use": {"minions": {}}} } }, "then": { "gainSurge": 1 } } }
         },
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -2168,7 +2174,7 @@
         {
           "trigger": { "timing": "Constant", "subject": "this" },
           "effect": { "seq": [
-            { "grant": { "card": "you", "keyword": "hand_size", "amount": { "count": { "withTrait": { "cards": { "query": "upgradesYouControl" }, "trait": "TECH" } } } } },
+            { "grant": { "card": "you", "keyword": "hand_size", "amount": { "count": { "withTrait": { "cards": {"use": {"upgradesYouControl": {}}}, "trait": "TECH" } } } } },
             { "grant": { "card": "you", "keyword": "hand_size_maximum", "amount": 7 } }
           ] }
         }
@@ -2238,7 +2244,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
-          "effect": { "chooseCard": { "from": { "query": "allies" }, "effect": { "ready": "chosen" } } }
+          "effect": { "chooseCard": { "from": {"use": {"allies": {}}}, "effect": { "ready": "chosen" } } }
         }
       ]
     },
@@ -2469,7 +2475,7 @@
             { "choose": { "options": [ { "changeForm": { "player": "you", "to": "alter-ego" } }, { "seq": [] } ] } },
             { "choose": { "options": [
               { "then": { "effect": { "exhaust": "yourAlterEgo" }, "then": { "moveCard": {"card": "this", "to": "removedFromGame"} } } },
-              { "chooseCard": { "from": { "withTrait": { "cards": { "query": "upgradesYouControl" }, "trait": "BLACK_PANTHER" } }, "effect": { "seq": [ { "discard": "chosen" }, { "discard": "this" } ] } } }
+              { "chooseCard": { "from": { "withTrait": { "cards": {"use": {"upgradesYouControl": {}}}, "trait": "BLACK_PANTHER" } }, "effect": { "seq": [ { "discard": "chosen" }, { "discard": "this" } ] } } }
             ] } }
           ] }
         }
@@ -2486,7 +2492,7 @@
             { "choose": { "options": [ { "changeForm": { "player": "you", "to": "alter-ego" } }, { "seq": [] } ] } },
             { "choose": { "options": [
               { "then": { "effect": { "exhaust": "yourAlterEgo" }, "then": { "moveCard": {"card": "this", "to": "removedFromGame"} } } },
-              { "seq": [ { "exhaust": { "query": "upgradesYouControl" } }, { "discard": "this" } ] }
+              { "seq": [ { "exhaust": {"use": {"upgradesYouControl": {}}} }, { "discard": "this" } ] }
             ] } }
           ] }
         }
@@ -2535,13 +2541,13 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "choose": { "options": [
-            { "dealDamage": { "cards": "yourHero", "amount": { "count": { "query": "upgradesYouControl" } } } },
-            { "chooseCard": { "from": { "query": "upgradesYouControl" }, "effect": { "discard": "chosen" } } }
+            { "dealDamage": { "cards": "yourHero", "amount": { "count": {"use": {"upgradesYouControl": {}}} } } },
+            { "chooseCard": { "from": {"use": {"upgradesYouControl": {}}}, "effect": { "discard": "chosen" } } }
           ] } }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
-          "effect": { "if": { "test": { "and": [ { "undefendedAttack": "you" }, { "exists": { "query": "upgradesYouControl" } } ] }, "then": { "chooseCard": { "from": { "query": "upgradesYouControl" }, "effect": { "discard": "chosen" } } } } }
+          "effect": { "if": { "test": { "and": [ { "undefendedAttack": "you" }, { "exists": {"use": {"upgradesYouControl": {}}} } ] }, "then": { "chooseCard": { "from": {"use": {"upgradesYouControl": {}}}, "effect": { "discard": "chosen" } } } } }
         }
       ]
     },
@@ -2611,9 +2617,9 @@
         {
           "trigger": { "timing": "Constant", "subject": "this" },
           "effect": { "seq": [
-            { "grantEach": { "cards": {"inObjectIdOrder": {"withTrait": {"cards": {"query": "minions"}, "trait": "DRONE"}}}, "keyword": "attack", "amount": 1 } },
-            { "grantEach": { "cards": {"inObjectIdOrder": {"withTrait": {"cards": {"query": "minions"}, "trait": "DRONE"}}}, "keyword": "health", "amount": 1 } },
-            { "preventDamageWhile": { "card": "this", "condition": { "exists": {"inObjectIdOrder": {"withTrait": {"cards": {"query": "minions"}, "trait": "DRONE"}}} } } }
+            { "grantEach": { "cards": {"inObjectIdOrder": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "DRONE"}}}, "keyword": "attack", "amount": 1 } },
+            { "grantEach": { "cards": {"inObjectIdOrder": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "DRONE"}}}, "keyword": "health", "amount": 1 } },
+            { "preventDamageWhile": { "card": "this", "condition": { "exists": {"inObjectIdOrder": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "DRONE"}}} } } }
           ] }
         },
         {
@@ -2827,7 +2833,7 @@
       "name": "Wakanda Forever!",
       "note": "Hero Action: choose one permutation of every BLACK PANTHER upgrade you control, then resolve their Special abilities in exactly that order. The queued final member is marked as the final step of the sequence.",
       "abilities": [
-        { "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" }, "effect": { "resolveSpecials": { "cards": {"withTrait": {"cards": {"query": "upgradesYouControl"}, "trait": "BLACK_PANTHER"}} } } }
+        { "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" }, "effect": { "resolveSpecials": { "cards": {"withTrait": {"cards": {"use": {"upgradesYouControl": {}}}, "trait": "BLACK_PANTHER"}} } } }
       ]
     },
     {
@@ -2835,7 +2841,7 @@
       "name": "Wakanda Forever!",
       "note": "Hero Action: choose one permutation of every BLACK PANTHER upgrade you control, then resolve their Special abilities in exactly that order. The queued final member is marked as the final step of the sequence.",
       "abilities": [
-        { "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" }, "effect": { "resolveSpecials": { "cards": {"withTrait": {"cards": {"query": "upgradesYouControl"}, "trait": "BLACK_PANTHER"}} } } }
+        { "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" }, "effect": { "resolveSpecials": { "cards": {"withTrait": {"cards": {"use": {"upgradesYouControl": {}}}, "trait": "BLACK_PANTHER"}} } } }
       ]
     },
     {
@@ -2843,7 +2849,7 @@
       "name": "Wakanda Forever!",
       "note": "Hero Action: choose one permutation of every BLACK PANTHER upgrade you control, then resolve their Special abilities in exactly that order. The queued final member is marked as the final step of the sequence.",
       "abilities": [
-        { "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" }, "effect": { "resolveSpecials": { "cards": {"withTrait": {"cards": {"query": "upgradesYouControl"}, "trait": "BLACK_PANTHER"}} } } }
+        { "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" }, "effect": { "resolveSpecials": { "cards": {"withTrait": {"cards": {"use": {"upgradesYouControl": {}}}, "trait": "BLACK_PANTHER"}} } } }
       ]
     },
     {
@@ -2851,7 +2857,7 @@
       "name": "Wakanda Forever!",
       "note": "Hero Action: choose one permutation of every BLACK PANTHER upgrade you control, then resolve their Special abilities in exactly that order. The queued final member is marked as the final step of the sequence.",
       "abilities": [
-        { "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" }, "effect": { "resolveSpecials": { "cards": {"withTrait": {"cards": {"query": "upgradesYouControl"}, "trait": "BLACK_PANTHER"}} } } }
+        { "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" }, "effect": { "resolveSpecials": { "cards": {"withTrait": {"cards": {"use": {"upgradesYouControl": {}}}, "trait": "BLACK_PANTHER"}} } } }
       ]
     },
     {
@@ -3001,7 +3007,7 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "seq": [
-            { "enemyAttacks": { "enemies": { "withTrait": { "cards": { "query": "minions" }, "trait": "MASTERS_OF_EVIL" } }, "against": "engagedHero" } },
+            { "enemyAttacks": { "enemies": { "withTrait": { "cards": {"use": {"minions": {}}}, "trait": "MASTERS_OF_EVIL" } }, "against": "engagedHero" } },
             { "if": { "test": { "not": { "atLeast": { "value": { "result": "activationMade" }, "count": 1 } } }, "then": {
               "if": {
                 "test": { "exists": { "cardsIn": { "areas": [ "encounterDeck", "encounterDiscardPile" ], "kind": "Minion", "trait": "MASTERS_OF_EVIL" } } },
@@ -4317,9 +4323,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "minions"
-              },
+              "from": {"use": {"minions": {}}},
               "effect": {
                 "seq": [
                   {
@@ -5032,9 +5036,7 @@
       "attachTo": {
         "withoutAnotherCopyAttached": {
           "withTrait": {
-            "cards": {
-              "query": "allies"
-            },
+            "cards": {"select": {"kind": "ally"}},
             "trait": "AVENGER"
           }
         }
@@ -6352,9 +6354,7 @@
       "attachTo": {
         "maxBy": {
           "of": {
-            "withoutAnotherCopyAttached": {
-              "query": "minions"
-            }
+            "withoutAnotherCopyAttached": {"select": {"kind": "minion"}}
           },
           "by": "remainingHealth"
         }
@@ -6412,9 +6412,7 @@
       "attachTo": {
         "maxBy": {
           "of": {
-            "withoutAnotherCopyAttached": {
-              "query": "minions"
-            }
+            "withoutAnotherCopyAttached": {"select": {"kind": "minion"}}
           },
           "by": "remainingHealth"
         }
@@ -6465,9 +6463,7 @@
       "attachTo": {
         "maxBy": {
           "of": {
-            "withoutAnotherCopyAttached": {
-              "query": "minions"
-            }
+            "withoutAnotherCopyAttached": {"select": {"kind": "minion"}}
           },
           "by": "remainingHealth"
         }
@@ -7757,9 +7753,7 @@
                   "then": {
                     "chooseCard": {
                       "from": {
-                        "discardable": {
-                          "query": "cardsYouControl"
-                        }
+                        "discardable": {"use": {"cardsYouControl": {}}}
                       },
                       "effect": {
                         "discard": "chosen"
@@ -9250,9 +9244,7 @@
                 "enemyAttacks": {
                   "enemies": {
                     "withTrait": {
-                      "cards": {
-                        "query": "minions"
-                      },
+                      "cards": {"use": {"minions": {}}},
                       "trait": "HYDRA"
                     }
                   },
@@ -9324,9 +9316,7 @@
                 "enemyAttacks": {
                   "enemies": {
                     "withTrait": {
-                      "cards": {
-                        "query": "minions"
-                      },
+                      "cards": {"use": {"minions": {}}},
                       "trait": "HYDRA"
                     }
                   },
@@ -9807,9 +9797,7 @@
               "then": {
                 "chooseCard": {
                   "from": {
-                    "discardable": {
-                      "query": "supportsYouControl"
-                    }
+                    "discardable": {"use": {"supportsYouControl": {}}}
                   },
                   "effect": {
                     "discard": "chosen"
@@ -9833,9 +9821,7 @@
               "then": {
                 "chooseCard": {
                   "from": {
-                    "discardable": {
-                      "query": "supportsYouControl"
-                    }
+                    "discardable": {"use": {"supportsYouControl": {}}}
                   },
                   "effect": {
                     "discard": "chosen"
@@ -10942,9 +10928,7 @@
                 "chooseCard": {
                   "from": {
                     "withoutTrait": {
-                      "cards": {
-                        "query": "minions"
-                      },
+                      "cards": {"use": {"minions": {}}},
                       "trait": "ELITE"
                     }
                   },
@@ -11717,9 +11701,7 @@
       "name": "Enraged",
       "note": "Attach to an ally. Max 1 per ally. Attached ally gets +2 ATK and takes +1 consequential damage after it attacks. The consequential modifier applies only to the attack field, not thwarting or nonbasic damage abilities.",
       "attachTo": {
-        "withoutAnotherCopyAttached": {
-          "query": "allies"
-        }
+        "withoutAnotherCopyAttached": {"select": {"kind": "ally"}}
       },
       "abilities": [
         {
@@ -11875,18 +11857,14 @@
               {
                 "if": {
                   "test": {
-                    "exists": {
-                      "query": "upgradesYouControl"
-                    }
+                    "exists": {"use": {"upgradesYouControl": {}}}
                   },
                   "then": {
                     "choose": {
                       "options": [
                         {
                           "chooseCard": {
-                            "from": {
-                              "query": "upgradesYouControl"
-                            },
+                            "from": {"use": {"upgradesYouControl": {}}},
                             "effect": {
                               "discard": "chosen"
                             }
@@ -11898,9 +11876,7 @@
                               "query": "activeVillainSideScheme"
                             },
                             "amount": {
-                              "count": {
-                                "query": "upgradesYouControl"
-                              }
+                              "count": {"use": {"upgradesYouControl": {}}}
                             }
                           }
                         }
@@ -11913,9 +11889,7 @@
                 "if": {
                   "test": {
                     "not": {
-                      "exists": {
-                        "query": "upgradesYouControl"
-                      }
+                      "exists": {"use": {"upgradesYouControl": {}}}
                     }
                   },
                   "then": {
@@ -11940,17 +11914,13 @@
                     "undefendedAttack": "you"
                   },
                   {
-                    "exists": {
-                      "query": "upgradesYouControl"
-                    }
+                    "exists": {"use": {"upgradesYouControl": {}}}
                   }
                 ]
               },
               "then": {
                 "chooseCard": {
-                  "from": {
-                    "query": "upgradesYouControl"
-                  },
+                  "from": {"use": {"upgradesYouControl": {}}},
                   "effect": {
                     "discard": "chosen"
                   }
@@ -11977,18 +11947,14 @@
               {
                 "if": {
                   "test": {
-                    "exists": {
-                      "query": "upgradesYouControl"
-                    }
+                    "exists": {"use": {"upgradesYouControl": {}}}
                   },
                   "then": {
                     "choose": {
                       "options": [
                         {
                           "chooseCard": {
-                            "from": {
-                              "query": "upgradesYouControl"
-                            },
+                            "from": {"use": {"upgradesYouControl": {}}},
                             "effect": {
                               "discard": "chosen"
                             }
@@ -12000,9 +11966,7 @@
                               "query": "activeVillainSideScheme"
                             },
                             "amount": {
-                              "count": {
-                                "query": "upgradesYouControl"
-                              }
+                              "count": {"use": {"upgradesYouControl": {}}}
                             }
                           }
                         }
@@ -12015,9 +11979,7 @@
                 "if": {
                   "test": {
                     "not": {
-                      "exists": {
-                        "query": "upgradesYouControl"
-                      }
+                      "exists": {"use": {"upgradesYouControl": {}}}
                     }
                   },
                   "then": {
@@ -12042,17 +12004,13 @@
                     "undefendedAttack": "you"
                   },
                   {
-                    "exists": {
-                      "query": "upgradesYouControl"
-                    }
+                    "exists": {"use": {"upgradesYouControl": {}}}
                   }
                 ]
               },
               "then": {
                 "chooseCard": {
-                  "from": {
-                    "query": "upgradesYouControl"
-                  },
+                  "from": {"use": {"upgradesYouControl": {}}},
                   "effect": {
                     "discard": "chosen"
                   }
@@ -12079,18 +12037,14 @@
               {
                 "if": {
                   "test": {
-                    "exists": {
-                      "query": "upgradesYouControl"
-                    }
+                    "exists": {"use": {"upgradesYouControl": {}}}
                   },
                   "then": {
                     "choose": {
                       "options": [
                         {
                           "chooseCard": {
-                            "from": {
-                              "query": "upgradesYouControl"
-                            },
+                            "from": {"use": {"upgradesYouControl": {}}},
                             "effect": {
                               "discard": "chosen"
                             }
@@ -12102,9 +12056,7 @@
                               "query": "activeVillainSideScheme"
                             },
                             "amount": {
-                              "count": {
-                                "query": "upgradesYouControl"
-                              }
+                              "count": {"use": {"upgradesYouControl": {}}}
                             }
                           }
                         }
@@ -12117,9 +12069,7 @@
                 "if": {
                   "test": {
                     "not": {
-                      "exists": {
-                        "query": "upgradesYouControl"
-                      }
+                      "exists": {"use": {"upgradesYouControl": {}}}
                     }
                   },
                   "then": {
@@ -12144,17 +12094,13 @@
                     "undefendedAttack": "you"
                   },
                   {
-                    "exists": {
-                      "query": "upgradesYouControl"
-                    }
+                    "exists": {"use": {"upgradesYouControl": {}}}
                   }
                 ]
               },
               "then": {
                 "chooseCard": {
-                  "from": {
-                    "query": "upgradesYouControl"
-                  },
+                  "from": {"use": {"upgradesYouControl": {}}},
                   "effect": {
                     "discard": "chosen"
                   }
@@ -12379,9 +12325,7 @@
             "if": {
               "test": {
                 "exists": {
-                  "discardable": {
-                    "query": "supportsYouControl"
-                  }
+                  "discardable": {"use": {"supportsYouControl": {}}}
                 }
               },
               "then": {
@@ -12390,9 +12334,7 @@
                   "from": {
                     "maxBy": {
                       "of": {
-                        "discardable": {
-                          "query": "supportsYouControl"
-                        }
+                        "discardable": {"use": {"supportsYouControl": {}}}
                       },
                       "by": "cost"
                     }
@@ -12422,9 +12364,7 @@
           "effect": {
             "chooseCard": {
               "from": {
-                "discardable": {
-                  "query": "supportsYouControl"
-                }
+                "discardable": {"use": {"supportsYouControl": {}}}
               },
               "effect": {
                 "discard": "chosen"
@@ -12731,9 +12671,7 @@
                       "from": {
                         "maxBy": {
                           "of": {
-                            "discardable": {
-                              "query": "upgradesAndSupportsYouControl"
-                            }
+                            "discardable": {"use": {"upgradesAndSupportsYouControl": {}}}
                           },
                           "by": "cost"
                         }
@@ -14090,9 +14028,7 @@
                 "enemyAttacks": {
                   "enemies": {
                     "withTrait": {
-                      "cards": {
-                        "query": "minions"
-                      },
+                      "cards": {"use": {"minions": {}}},
                       "trait": "HYDRA"
                     }
                   },
@@ -16020,9 +15956,7 @@
               "amount": {
                 "count": {
                   "withTrait": {
-                    "cards": {
-                      "query": "minions"
-                    },
+                    "cards": {"use": {"minions": {}}},
                     "trait": "GOBLIN"
                   }
                 }
@@ -17175,9 +17109,7 @@
                               "exists": {
                                 "discardable": {
                                   "withTrait": {
-                                    "cards": {
-                                      "query": "supportsYouControl"
-                                    },
+                                    "cards": {"use": {"supportsYouControl": {}}},
                                     "trait": "PERSONA"
                                   }
                                 }
@@ -17188,9 +17120,7 @@
                                 "from": {
                                   "discardable": {
                                     "withTrait": {
-                                      "cards": {
-                                        "query": "supportsYouControl"
-                                      },
+                                      "cards": {"use": {"supportsYouControl": {}}},
                                       "trait": "PERSONA"
                                     }
                                   }
@@ -17326,16 +17256,12 @@
               "count": {
                 "add": [
                   {
-                    "count": {
-                      "query": "allies"
-                    }
+                    "count": {"use": {"allies": {}}}
                   },
                   {
                     "count": {
                       "withTrait": {
-                        "cards": {
-                          "query": "supports"
-                        },
+                        "cards": {"use": {"supports": {}}},
                         "trait": "PERSONA"
                       }
                     }
@@ -17492,9 +17418,7 @@
               {
                 "exhaust": {
                   "withTrait": {
-                    "cards": {
-                      "query": "supports"
-                    },
+                    "cards": {"use": {"supports": {}}},
                     "trait": "PERSONA"
                   }
                 }
@@ -18278,9 +18202,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "minions"
-              },
+              "from": {"use": {"minions": {}}},
               "effect": {
                 "if": {
                   "test": {
@@ -19202,9 +19124,7 @@
                               "exists": {
                                 "discardable": {
                                   "withTrait": {
-                                    "cards": {
-                                      "query": "cardsYouControl"
-                                    },
+                                    "cards": {"use": {"cardsYouControl": {}}},
                                     "trait": "PREPARATION"
                                   }
                                 }
@@ -19218,9 +19138,7 @@
                                     "of": {
                                       "discardable": {
                                         "withTrait": {
-                                          "cards": {
-                                            "query": "cardsYouControl"
-                                          },
+                                          "cards": {"use": {"cardsYouControl": {}}},
                                           "trait": "PREPARATION"
                                         }
                                       }
@@ -19308,9 +19226,7 @@
                   },
                   "keyword": "scheme",
                   "amount": {
-                    "count": {
-                      "query": "upgradesYouControl"
-                    }
+                    "count": {"use": {"upgradesYouControl": {}}}
                   },
                   "until": "EndOfActivation"
                 }
@@ -19322,9 +19238,7 @@
                   },
                   "keyword": "attack",
                   "amount": {
-                    "count": {
-                      "query": "upgradesYouControl"
-                    }
+                    "count": {"use": {"upgradesYouControl": {}}}
                   },
                   "until": "EndOfActivation"
                 }
@@ -19351,9 +19265,7 @@
               {
                 "chooseCard": {
                   "from": {
-                    "discardable": {
-                      "query": "upgradesYouControl"
-                    }
+                    "discardable": {"use": {"upgradesYouControl": {}}}
                   },
                   "effect": {
                     "discard": "chosen"
@@ -19383,9 +19295,7 @@
               {
                 "chooseCard": {
                   "from": {
-                    "discardable": {
-                      "query": "upgradesYouControl"
-                    }
+                    "discardable": {"use": {"upgradesYouControl": {}}}
                   },
                   "effect": {
                     "discard": "chosen"
@@ -22178,9 +22088,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "allies"
-              },
+              "from": {"use": {"allies": {}}},
               "effect": {
                 "and": [
                   {
@@ -22505,9 +22413,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "minions"
-              },
+              "from": {"use": {"minions": {}}},
               "effect": {
                 "dealDamage": {
                   "cards": "chosen",
@@ -22924,7 +22830,7 @@
       "card": "12018",
       "name": "Reinforced Suit",
       "note": "Attach to an ally, maximum one per ally. The attached ally gets +2 hit points.",
-      "attachTo": { "withoutAnotherCopyAttached": { "query": "allies" } },
+      "attachTo": { "withoutAnotherCopyAttached": {"select": {"kind": "ally"}} },
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -22975,7 +22881,7 @@
       "card": "12017",
       "name": "Power Gloves",
       "note": "Attach to an Avenger ally, maximum one per ally. After that exact ally attacks or thwarts, its controller may deal 1 damage to an enemy. Trigger and selector spellings are engine choices.",
-      "attachTo": { "withoutAnotherCopyAttached": { "withTrait": { "cards": { "query": "allies" }, "trait": "AVENGER" } } },
+      "attachTo": { "withoutAnotherCopyAttached": { "withTrait": { "cards": {"select": {"kind": "ally"}}, "trait": "AVENGER" } } },
       "abilities": [
         {
           "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "attachedTo" },
@@ -23492,7 +23398,7 @@
         "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
         "when": { "hasTrait": { "card": "you", "trait": "GIANT" } },
         "effect": { "attack": { "effect": { "seq": [
-          { "dealAttackDamage": { "cards": { "query": "minions" }, "amount": 1, "simultaneous": 1 } },
+          { "dealAttackDamage": { "cards": {"use": {"minions": {}}}, "amount": 1, "simultaneous": 1 } },
           { "attackAnyEnemy": { "amount": 8 } }
         ] } } }
       }]
@@ -23961,7 +23867,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "chooseCard": { "from": { "query": "alliesAndSupportsYouControl" }, "effect": { "discard": "chosen" } } }
+          "effect": { "chooseCard": { "from": {"use": {"alliesAndSupportsYouControl": {}}}, "effect": { "discard": "chosen" } } }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
@@ -24251,9 +24157,9 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "if": {
-            "test": { "exists": { "discardable": { "query": "cardsYouControl" } } },
+            "test": { "exists": { "discardable": {"use": {"cardsYouControl": {}}} } },
             "then": { "chooseCard": {
-              "from": { "maxBy": { "of": { "discardable": { "query": "cardsYouControl" } }, "by": "cost" } },
+              "from": { "maxBy": { "of": { "discardable": {"use": {"cardsYouControl": {}}} }, "by": "cost" } },
               "effect": { "then": { "effect": { "discard": "chosen" }, "then": { "storeBeneath": { "cards": "chosen", "host": "this" } } } }
             } }
           } }
@@ -24381,8 +24287,8 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego" },
           "effect": { "if": {
-            "test": { "exists": { "discardable": { "query": "alliesAndSupportsYouControl" } } },
-            "then": { "chooseCard": { "from": { "discardable": { "query": "alliesAndSupportsYouControl" } }, "effect": { "discard": "chosen" } } },
+            "test": { "exists": { "discardable": {"use": {"alliesAndSupportsYouControl": {}}} } },
+            "then": { "chooseCard": { "from": { "discardable": {"use": {"alliesAndSupportsYouControl": {}}} }, "effect": { "discard": "chosen" } } },
             "else": { "gainSurge": 1 }
           } }
         },
@@ -25575,7 +25481,7 @@
       "name": "Rocket Raccoon",
       "note": "Tinkering -- Action: choose and discard a [tech] upgrade you control -> draw 2 cards, limit once per round. The choice and discard is the first instruction rather than a separate cost step; an engine choice that no admitted card can observe. The discard pays the cost even if the upgrade does not reach a discard pile (ruling 9abcb89111e37613), so the draw does not depend on where it lands. Without a TECH upgrade that can be discarded the action is not offered.",
       "abilities": [
-        {"name": "Tinkering", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "limitPerRound": 1, "effect": {"chooseCard": {"from": {"discardable": {"withTrait": {"cards": {"query": "upgradesYouControl"}, "trait": "TECH"}}}, "effect": {"seq": [{"discard": "chosen"}, {"draw": {"player": "you", "count": 2}}]}}}}
+        {"name": "Tinkering", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "limitPerRound": 1, "effect": {"chooseCard": {"from": {"discardable": {"withTrait": {"cards": {"use": {"upgradesYouControl": {}}}, "trait": "TECH"}}}, "effect": {"seq": [{"discard": "chosen"}, {"draw": {"player": "you", "count": 2}}]}}}}
       ]
     },
     {
@@ -25591,7 +25497,7 @@
       "name": "Reload",
       "note": "Hero Action: ready each [tech] upgrade you control.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"ready": {"withTrait": {"cards": {"query": "upgradesYouControl"}, "trait": "TECH"}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"ready": {"withTrait": {"cards": {"use": {"upgradesYouControl": {}}}, "trait": "TECH"}}}}
       ]
     },
     {
@@ -25616,7 +25522,7 @@
       "startingCounters": {"type": "charge", "count": 2, "uses": false},
       "note": "Enters play with 2 charge counters: not the Uses keyword, so an empty Battery Pack stays in play (ruling c0c1782ca297d006). Action: exhaust Battery Pack -> move a charge counter from this card to another [tech] upgrade you control. Battery Pack itself is not a valid destination because moving a counter to the card it left changes nothing (rr:target.3); with no charge counter here the action is not offered.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "cost": {"exhaust": "this"}, "effect": {"chooseCard": {"from": {"withTrait": {"cards": {"query": "upgradesYouControl"}, "trait": "TECH"}}, "effect": {"moveCounters": {"from": "this", "to": "chosen", "counter": "charge", "count": 1}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "cost": {"exhaust": "this"}, "effect": {"chooseCard": {"from": {"withTrait": {"cards": {"use": {"upgradesYouControl": {}}}, "trait": "TECH"}}, "effect": {"moveCounters": {"from": "this", "to": "chosen", "counter": "charge", "count": 1}}}}}
       ]
     },
     {
@@ -25767,7 +25673,7 @@
       "name": "Crisis on Halfworld",
       "note": "Obligation. You may flip to alter-ego form, then choose: exhaust your alter-ego -> remove Crisis on Halfworld from the game; or discard the highest cost upgrade you control, gaining surge if no upgrade was discarded this way, and discard this obligation. Only upgrades that can be discarded are ranked (rr:permanent.4.1) and the first player breaks a tie for highest cost (rr:first-player.1), as for Oversized Hands (07042). The structure follows Wilt (16025).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust your alter-ego and remove Crisis on Halfworld from the game", "Discard your highest cost upgrade (surge if none is discarded); discard Crisis on Halfworld"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"if": {"test": {"exists": {"discardable": {"query": "upgradesYouControl"}}}, "then": {"chooseCard": {"chooser": "firstPlayer", "from": {"maxBy": {"of": {"discardable": {"query": "upgradesYouControl"}}, "by": "cost"}}, "effect": {"discard": "chosen"}}}, "else": {"gainSurge": 1}}}, {"discard": "this"}]}]}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust your alter-ego and remove Crisis on Halfworld from the game", "Discard your highest cost upgrade (surge if none is discarded); discard Crisis on Halfworld"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"if": {"test": {"exists": {"discardable": {"use": {"upgradesYouControl": {}}}}}, "then": {"chooseCard": {"chooser": "firstPlayer", "from": {"maxBy": {"of": {"discardable": {"use": {"upgradesYouControl": {}}}}, "by": "cost"}}, "effect": {"discard": "chosen"}}}, "else": {"gainSurge": 1}}}, {"discard": "this"}]}]}}]}}
       ]
     },
     {
@@ -26104,7 +26010,7 @@
       "note": "Forced Response: after resolving step one of the villain phase, resolve the Badoon Ship's Charge Up ability. 'After resolving step one of the villain phase' is the completion of step one whether or not threat was placed (WhenVillainPhaseStepOneCompleted), as for Breakout (07001b). Charge Up is the Badoon Ship's Special ability, which resolves only when another ability instructs it (rr:special); resolveSpecials resolves it on the one Badoon Ship in play and does nothing when none is in play. First Player Action: exhaust the Milano -> choose to remove 3 threat from this scheme or deal 3 damage to a minion. Only the first player can trigger it (isFirstPlayer). An option needs a valid target (rr:choose-option.1), so the damage option needs a minion in play. The damage is the encounter card's, not an attack. Completing this final stage loses the game (rr:main-scheme-main-scheme-deck.2.1).",
       "abilities": [
         {"trigger": {"event": "WhenVillainPhaseStepOneCompleted", "timing": "ForcedResponse", "subject": "game"}, "effect": {"resolveSpecials": {"cards": {"titled": "Badoon Ship"}}}},
-        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaustTitled": "Milano"}, "effect": {"choose": {"descriptions": ["Remove 3 threat from Protect the Planet", "Deal 3 damage to a minion"], "options": [{"removeThreat": {"scheme": "this", "amount": 3}}, {"chooseCard": {"from": {"query": "minions"}, "effect": {"dealDamage": {"cards": "chosen", "amount": 3}}}}]}}}
+        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaustTitled": "Milano"}, "effect": {"choose": {"descriptions": ["Remove 3 threat from Protect the Planet", "Deal 3 damage to a minion"], "options": [{"removeThreat": {"scheme": "this", "amount": 3}}, {"chooseCard": {"from": {"use": {"minions": {}}}, "effect": {"dealDamage": {"cards": "chosen", "amount": 3}}}}]}}}
       ]
     },
     {

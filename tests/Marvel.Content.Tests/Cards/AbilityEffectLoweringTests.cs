@@ -73,7 +73,8 @@ public sealed class AbilityEffectLoweringTests
         Assert.NotEmpty(constants);
         foreach (var ability in constants)
         {
-            var effect = ability.Effect;
+            // A macro use is expanded first, as the book lowering expands it.
+            var effect = AbilityMacroExpansion.Expand(ability, 0, AuthoredCards.Book.Macros).Ability.Effect;
             Assert.IsAssignableFrom<AbilityEffect>(AbilityLowering.Effect(new AbilityValue.Map(
                 new Dictionary<string, AbilityValue>(StringComparer.Ordinal) { [effect.Kind] = effect.Argument }),
                 new AbilityLocation(ability.Card, 0, "effect")));

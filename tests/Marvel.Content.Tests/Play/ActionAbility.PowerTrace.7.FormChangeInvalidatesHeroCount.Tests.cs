@@ -123,8 +123,9 @@ public sealed class ActionAbilityPowerTraceFormChangeInvalidatesHeroCountTests
     public void EliminationReengagementMovesHostedUpgradeForCount(bool repeated)
     {
         // Re-engagement moves the minion's complete hosted tree. The hosted
-        // upgrade therefore enters player zero's play area and activates that
-        // player's upgrade-count villain grant before Klaw advances.
+        // upgrade (player zero's Webbed Up on player one's minion) therefore enters
+        // player zero's play area and activates that player's upgrade-count villain
+        // grant before Klaw advances.
         var runner = EliminationHostedUpgradeCountVillainGrantRunner(repeated);
         Card? source = null;
         Card? mercenary = null;
@@ -134,7 +135,7 @@ public sealed class ActionAbilityPowerTraceFormChangeInvalidatesHeroCountTests
         {
             source = InPlay(board, AuthoredCards.AuntMay);
             mercenary = board.CreateCard("01101", board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(1)));
-            implant = board.CreateCard("04119", board.AreaOf(DeckType.UpgradesArea, PlayArea.Of(1), mercenary.ObjectId));
+            implant = board.CreateCard("01009", board.AreaOf(DeckType.UpgradesArea, PlayArea.Of(1), mercenary.ObjectId, cardOwner: 0));
             board.CreateCard("01092", board.AreaOf(DeckType.SupportsArea, PlayArea.Of(0), cardOwner: 0));
             villain = board.TheCardIn(DeckType.VillainArea)!;
         }, hero: true, heroes: ["spider_man", "captain_marvel"], abilities: runner, scenario: "klaw"));

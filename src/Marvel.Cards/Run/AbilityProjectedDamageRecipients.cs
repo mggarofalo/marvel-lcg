@@ -10,7 +10,7 @@ internal static class AbilityProjectedDamageRecipients
 {
     internal static List<Card> Select(AreaProjectionState state, AbilityAdmissionContext context) =>
         [.. AbilityProjectedStateQueries.ProjectedEvery(new AbilityCardSelection.Query(AbilityCardQuery.Villain), state, context),
-            .. AbilityProjectedStateQueries.ProjectedEvery(new AbilityCardSelection.Query(AbilityCardQuery.Minions), state, context)
+            .. AbilityProjectedStateQueries.ProjectedEvery(AbilityCardFilters.Minions, state, context)
                 .Where(card => state.EngagedWith.GetValueOrDefault(card.ObjectId,
                     card.Area.Type == DeckType.EngagedEnemiesArea ? card.Area.PlayArea.Player : -1)
                     == Resolver(context))];

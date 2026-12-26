@@ -47,6 +47,15 @@ internal sealed class AbilityAreaMutationQuery(
     internal bool BranchChange(AbilityEffect effect) =>
         ReachableMutationBranches(effect, context).Any(MayChange);
 
+    // Which option the player takes is not known before the choice, so any of them may resolve.
+    internal bool OptionChange(AbilityEffect.Choose choice) => choice.Options.Any(MayChange);
+
+    // The body resolves with the answer bound as chosen; any candidate may be the answer.
+    internal bool ChosenBodyChange(AbilityEffect.ChooseCard choice) =>
+        Every(choice.From, context).Any(candidate =>
+            new AbilityAreaMutationQuery(queried, context.WithSelection(candidate), multiplier)
+                .MayChange(choice.Effect));
+
     // A discard changes the areas its take reads and the discard piles. A reveal from a
     // deck a card names may change any area. So may one from the encounter deck: rr:reveal
     // puts the revealed card into play by its type and resolves its When Revealed abilities,

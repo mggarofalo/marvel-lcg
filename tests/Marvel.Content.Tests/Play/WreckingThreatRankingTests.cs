@@ -82,7 +82,7 @@ public sealed class WreckingThreatRankingTests
         var eligible = world.CreateCard("01092", area);
         world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
             "permanent", Amount: 1, Affects: permanent.ObjectId));
-        var pool = new AbilityCardSelection.Query(AbilityCardQuery.SupportsYouControl);
+        var pool = new AbilityCardSelection.Filtered(new([CardKind.Support]) { ControlledByYou = true });
         var unrestricted = new AbilityCardSelection.Ranked(pool, AbilityCardRank.Cost, true);
         var removable = unrestricted with { Cards = new AbilityCardSelection.Discardable(pool) };
         Assert.Same(permanent, Assert.Single(AbilityRuntimeQueries.Every(unrestricted, scope.Context)));

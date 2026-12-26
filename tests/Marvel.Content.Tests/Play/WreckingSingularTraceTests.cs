@@ -40,7 +40,7 @@ public sealed class WreckingSingularTraceTests
             state.Traits, state.Modifiers, state.Engagement)
         { EncounterStages = state.EncounterStages, EncounterOrder = state.EncounterOrder };
         Assert.Throws<RulesNotImplementedException>(() =>
-            AbilitySingularTraceSelection.Find(new AbilityCardSelection.Query(AbilityCardQuery.Minions), trace));
+            AbilitySingularTraceSelection.Find(new AbilityCardSelection.Filtered(new([CardKind.Minion])), trace));
         Assert.Equal(before, (world.Digest().Canonical(), world.Random.Generator.WordsConsumed));
     }
 

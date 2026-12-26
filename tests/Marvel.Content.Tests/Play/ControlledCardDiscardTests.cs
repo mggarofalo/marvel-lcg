@@ -15,7 +15,7 @@ public sealed class ControlledCardDiscardTests
     {
         // "Identity cards cannot be discarded from play."
         var runner = Runner("01007", "Action", """
-            {"chooseCard":{"from":{"discardable":{"query":"cardsYouControl"}},"effect":{"discard":"chosen"}}}
+            {"chooseCard":{"from":{"discardable":{"inObjectIdOrder": {"select": {"controller": "you"}}}},"effect":{"discard":"chosen"}}}
             """);
         Card? source = null;
         var (game, world) = Playing(board => source = InPlay(board, "01007"),

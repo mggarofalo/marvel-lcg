@@ -30,7 +30,7 @@ public sealed class ActionAbilityPowerTraceEnteringVillainConstantRaisesTests
                   "cards": { "query": "villain" }, "amount": 100
                 } },
                 { "dealDamage": {
-                  "cards": {"faceDown": {"withTrait": {"cards": {"query": "minions"}, "trait": "DRONE"}}}, "amount": 1
+                  "cards": {"faceDown": {"withTrait": {"cards": {"select": {"kind": "minion"}}, "trait": "DRONE"}}}, "amount": 1
                 } },
                 { "dealDamage": {
                   "cards": { "query": "attackableEnemies" }, "amount": 1

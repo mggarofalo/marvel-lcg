@@ -24,7 +24,7 @@ public sealed class ActionAbilityRepeatedTraceZeroForEachTests
               { "forEach": { "count": 0, "effect": { "attack": {
                 "target": { "query": "villain" },
                 "effect": { "chooseCard": {
-                  "from": { "query": "minions" },
+                  "from": { "select": {"kind": "minion"} },
                   "effect": { "discard": "chosen" }
                 } }
               } } } },
@@ -114,7 +114,7 @@ public sealed class ActionAbilityRepeatedTraceZeroForEachTests
               "target": { "query": "villain" },
               "effect": { "seq": [
                 { "forEach": { "count": 0, "effect": { "chooseCard": {
-                  "from": { "query": "minions" },
+                  "from": { "select": {"kind": "minion"} },
                   "effect": { "discard": "chosen" }
                 } } } },
                 { "dealAttackDamage": {

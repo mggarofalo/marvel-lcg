@@ -74,7 +74,7 @@ public sealed class EliminatedPlayerActivationTests : CoreCardTestBase
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$"""
             {"seq":[
               {"dealDamage":{"cards":"you","amount":30}},
-              {"{{{activation}}}":{"enemies":{"query":"minions"}{{{target}}}}}
+              {"{{{activation}}}":{"enemies":{"select": {"kind": "minion"}}{{{target}}}}}
             ]}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);
         var world = Hero("01001a", players: 2);

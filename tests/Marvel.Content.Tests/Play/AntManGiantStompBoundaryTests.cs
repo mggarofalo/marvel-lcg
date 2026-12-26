@@ -21,8 +21,8 @@ public sealed class AntManGiantStompBoundaryTests
             {"card":"12003","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
               "when":{"hasTrait":{"card":"you","trait":"GIANT"}},
-              "effect":{"attack":{"target":{"query":"minions"},"effect":{"seq":[
-                {"dealAttackDamage":{"cards":{"query":"minions"},"amount":1}},
+              "effect":{"attack":{"target":{"select": {"kind": "minion"}},"effect":{"seq":[
+                {"dealAttackDamage":{"cards":{"select": {"kind": "minion"}},"amount":1}},
                 {"chooseCard":{"from":{"query":"attackableEnemies"},"effect":{
                   "dealAttackDamage":{"cards":"chosen","amount":8}}}}
               ]}}}

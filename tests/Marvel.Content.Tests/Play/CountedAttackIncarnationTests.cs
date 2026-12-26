@@ -35,7 +35,7 @@ public sealed class CountedAttackIncarnationTests
             {"cards":[
               {"card":"01003","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
-                "effect":{"attack":{"target":{"query":"POOL"},"count":2,"effect":{
+                "effect":{"attack":{"target":POOL,"count":2,"effect":{
                   "dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":1,"simultaneous":1}
                 }}}
               }]},
@@ -73,7 +73,7 @@ public sealed class CountedAttackIncarnationTests
               }]}
             ]}
             """.Replace("TRIGGER", trigger, StringComparison.Ordinal)
-                .Replace("POOL", onlyMinion ? "minions" : "attackableEnemies", StringComparison.Ordinal)));
+                .Replace("POOL", onlyMinion ? """{"select":{"kind":"minion"}}""" : """{"query":"attackableEnemies"}""", StringComparison.Ordinal)));
         Card? source = null;
         Card? minion = null;
         Card? moment = null;

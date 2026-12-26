@@ -700,7 +700,11 @@ The vocabulary gate counts words; `tests/Marvel.Content.Tests/Soundness` checks
 what they do. `SoundnessGrammar` builds well-sorted programs from the
 card-moving and token words: every operation with every value of each
 argument's sort, then 160 programs of depth 2 drawn from a seeded MT19937 stream,
-joined by `seq`, `and`, `then` or `otherwise`. Each runs as Black Cat's Action
+joined by `seq`, `and`, `then` or `otherwise`. A selector family then puts each of a
+fixed set of general selectors, every criterion of `select` alone and some
+together, in each card position: the candidates of `chooseCard`, whose answer
+`chosen` names, the cards of `exhaust` and `dealDamage`, and a second choice
+that leaves out the first's answer. Each runs as Black Cat's Action
 on three canonical Core scenes shared by every program, so no cell has a
 fixture of its own. A program the loader accepts is sound on a scene when:
 
@@ -780,6 +784,99 @@ or `when`. All of this spelling is ours; no rule names macros.
 
 A caption placeholder may name only an `amount`, `word` or `player`
 parameter, and the argument must then be a literal number or word.
+
+### The general selector
+
+`select` is the one general card selector. It names every card in play that
+meets a closed filter:
+
+```json
+{ "select": { "kind": ["upgrade", "support"], "controller": "you" } }
+{ "select": { "kind": "ally", "trait": "AVENGER", "except": "this" } }
+```
+
+Each field is optional and narrows the selection; an empty `select` names
+every card in play.
+
+| Field | Keeps a card when | Rule |
+|---|---|---|
+| `kind` | its current kind is the one named, or one of a list: `hero`, `alterEgo`, `ally`, `support`, `upgrade`, `minion`, `attachment`, `obligation`, `environment` | rr:in-play-and-out-of-play.1, .2 |
+| `controller` | `you`: the resolving player controls it | rr:ownership-and-control.8 |
+| `owner` | `you`: the resolving player owns it | rr:ownership-and-control |
+| `trait` | it has that trait now, granted traits included | rr:traits.1 |
+| `notTrait` | it lacks that trait now | rr:traits.1 |
+| `title` | its current title is exactly that | ours |
+| `except` | it is not the card a binding names (`this`, `chosen`, `trigger.target`, …): "another" | ours |
+
+The contract:
+
+- **What it reads.** Only cards in play (rr:in-play-and-out-of-play.4: "Card
+  abilities only interact with, and can only target, cards that are in play"),
+  and only their public characteristics: effective kind, current traits and
+  title, controller and owner. It never reads a deck, a hand, a discard pile or
+  a card stored facedown, so evaluating it reveals nothing and draws nothing
+  from the seeded stream. A selection of a hidden area stays with the take step
+  (`topOf`, `atRandom`) and `cardsIn`. Under `pack:mc11:game-areas` a card the
+  source cannot affect is never selected.
+- **Order.** The board's physical order: area by area as the world holds them,
+  each from its first card to its last. The order is ours and depends only on
+  the board. `inObjectIdOrder` re-sorts it where printed text needs the stable
+  object order.
+- **Closed.** No arithmetic, no joins and no predicates of its own. The only
+  relation it reads between two game elements is `except`.
+- **Refused at load.** An unknown field or kind, an empty kind list, a kind
+  named twice, and `except` naming anything but a card binding. A trait both
+  required and excluded loads, and selects nothing. `villain` and `mainScheme` are refused as kinds:
+  each is a stack whose top stage is in play, and the filter does not follow a
+  stage as it is replaced. The `villain`, `villains` and `mainScheme` relations
+  do, and stay.
+- **Projected boards.** Admission asks the same filter of a board projected
+  through earlier steps: a card that left play is gone, a card that entered is
+  kept when it meets the filter, and traits are the projected ones. A
+  projection records that a card entered play but not where, so a filter on
+  control that such a card would otherwise meet raises
+  `RulesNotImplementedException` rather than guess its controller.
+- **Traces.** A trace over repeated or ordered steps follows a filter on
+  control or traits, which can change while an ability resolves, and reads a
+  kind or title once.
+
+`AbilityCardFilters` is the one owner of these semantics; every analysis asks
+it. `AbilityCardFilterPhrases` words a description from the criteria: "an
+upgrade you control", "another ally", "all upgrades or supports you control".
+That wording is ours.
+
+### Choice bindings
+
+A choice binds its answer so that later steps of the same ability can name it.
+Two kernel words read those bindings; both cite `rr:choose-game-element`, whose
+first clause makes the resolving player the one who chooses.
+
+| Word | Names | Set by |
+|---|---|---|
+| `chosen` | a card | a `chooseCard` answer, a chosen cost card, a scheme choice, and, for the length of the power, the target a power was aimed at |
+| `chosenPlayer` | a player: the owner of the card the latest `chooseCard` answer named, or, before any answer, of the `chosen` card | a `chooseCard` answer; a power's target or a cost card does not replace an answer |
+
+- **Scope.** A binding belongs to one resolving copy of one ability. Another
+  ability, or another copy of the same one, has bindings of its own.
+- **Lifetime.** A binding holds from the answer until the next choice of the
+  same resolution replaces it, or the resolution ends. It outlives the body of
+  the `chooseCard` that made it, so a step after the choice still names it. A
+  power's target is `chosen` only while the power resolves; the outer binding
+  is back for the steps after it. The choice of a status card to remove gives
+  the outer binding back after its body too. A paused resolution keeps its
+  bindings: a continuation records them.
+- **Identity.** A binding names one card in one place, as an incarnation. When
+  that card leaves the area it was chosen in and comes back, it is a new
+  object, and `chosen` names nothing; only a villain's next stage, which
+  `rr:villain-defeat.3.1` calls the same character, is followed.
+- **Before any choice.** Reading `chosenPlayer` when no card has been chosen
+  raises; it never guesses a player.
+- **One binding per kind.** A second card choice replaces the first. A
+  resolution can name a chosen card and a chosen player apart, but not two
+  chosen cards: no word names a choice by a label, so `{"chooseCard": …}` cannot
+  say `as`, and nothing reads an earlier choice once a later one has answered.
+  The second choice can still leave the first out with `except: "chosen"`,
+  because the filter is read before the second answer binds.
 
 ### Boost-icon counts
 
@@ -927,7 +1024,7 @@ board when its numeric expression resolves, and projected admission reads
 projected status counts and Steady.
 
 `withTrait` filters by current engine traits. Black Panther's upgrades are data:
-`{"withTrait":{"cards":{"query":"upgradesYouControl"},"trait":"BLACK_PANTHER"}}`.
+`{"withTrait":{"cards":{"use":{"upgradesYouControl":{}}},"trait":"BLACK_PANTHER"}}`.
 `inObjectIdOrder` sorts a selection by ascending stable physical object id.
 Projected engagement retains membership, not movement chronology. An unordered
 `last` over engaged enemies after projected re-engagement raises
@@ -1379,10 +1476,10 @@ recipient differs from the resolving player. `attachCards: {cards, host}` attach
 selected encounter attachments to the specified host without revealing them or
 re-running their printed host selection.
 
-`{"query":"alliesAndSupportsYouControl"}` selects the allies and supports in the
-resolving player's play area (rr:you-your.10), excluding other players' cards,
-upgrades and identities. Its spelling is an engine choice, parallel to
-`upgradesAndSupportsYouControl`.
+The `alliesAndSupportsYouControl` macro selects the allies and supports the
+resolving player controls (rr:you-your.10), excluding other players' cards,
+upgrades and identities; `upgradesAndSupportsYouControl` is its parallel. Both
+are `select` filters, and their names are an engine choice.
 
 `floorDiv` takes a numeric `value` and a positive integer `divisor`, returning
 mathematical floor division. Stall Tactics uses complete pairs of delay counters.
@@ -1394,7 +1491,8 @@ to mental or physical; resource letters use the existing `B`, `Y`, `R`, `G`
 encoding. Omitted `resources` permits any type. This effect does not generate
 resources or permit resource abilities. Wild remains its own printed type
 (`rr:wild-resource.3`) and does not satisfy a mental or physical restriction.
-`cardsYouControl` selects in-play controlled player cards; `discardable` filters
+The `cardsYouControl` macro selects the in-play cards the resolving player controls,
+in object order; `discardable` filters
 identity/main-scheme and permanent restrictions. `otherEnvironments` selects live
 environments other than the triggering occurrence's subject.
 
@@ -1515,7 +1613,7 @@ choose any number, including none, of the selected ready in-play cards and
 exhausts them. It records `{ "result": "exhausted" }` as the number exhausted;
 with no ready candidate it asks nothing. The spelling is an engine choice.
 `attachmentsOnVillain` selects only printed encounter attachments hosted by the current villain, excluding hosted statuses and player upgrades.
-`supportsYouControl` selects the resolving player's controlled supports in play.
+The `supportsYouControl` macro selects the resolving player's controlled supports in play.
 `forEach` takes a numeric `count` and an `effect` body, repeating that body for the resolved count. It supports printed counted instructions such as one additional boost card per side scheme.
 
 ### Measures over a receipt

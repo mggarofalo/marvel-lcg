@@ -21,7 +21,7 @@ public sealed class ComposableCardSelectionTests
         var first = world.CreateCard("01047", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), cardOwner: 0));
         var other = world.CreateCard("01047", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(1), cardOwner: 1));
         var selector = new AbilityCardSelection.WithTrait(
-            new AbilityCardSelection.Query(AbilityCardQuery.UpgradesYouControl), "BLACK_PANTHER");
+            new AbilityCardSelection.Filtered(new([CardKind.Upgrade]) { ControlledByYou = true }), "BLACK_PANTHER");
         Assert.DoesNotContain("TECH", Cards.Traits(first.FaceId));
         Assert.Equal([first], Evaluate(world, source).Every(selector));
         World.MoveToTop(first, other.Area);
@@ -52,7 +52,7 @@ public sealed class ComposableCardSelectionTests
             PlayArea.Of(0), host: ally.ObjectId, cardOwner: 1));
         var selector = new AbilityCardSelection.InPlayerArea(DeckType.UpgradesArea, AbilityPlayer.You);
         Assert.Equal([upgrade], Evaluate(world, source).Every(selector));
-        Assert.Equal([upgrade], Evaluate(world, source).Every(new AbilityCardSelection.Query(AbilityCardQuery.UpgradesYouControl)));
+        Assert.Equal([upgrade], Evaluate(world, source).Every(new AbilityCardSelection.Filtered(new([CardKind.Upgrade]) { ControlledByYou = true })));
         Assert.Equal(1, upgrade.Owner);
         World.MoveToTop(upgrade, world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(1), cardOwner: 1));
         Assert.Empty(Evaluate(world, source).Every(selector));
@@ -100,7 +100,7 @@ public sealed class ComposableCardSelectionTests
         Engage(world);
         Engage(world);
         var selected = new AbilityCardSelection.InObjectIdOrder(new AbilityCardSelection.FaceDown(
-            new AbilityCardSelection.WithTrait(new AbilityCardSelection.Query(AbilityCardQuery.Minions), "DRONE")));
+            new AbilityCardSelection.WithTrait(new AbilityCardSelection.Filtered(new([CardKind.Minion])), "DRONE")));
         Assert.Equal([second, first], first.Area.Cards);
         Assert.Equal([first, second], Evaluate(world, source).Every(selected));
         Assert.Equal([first, second], Evaluate(world, source).Every(selected));

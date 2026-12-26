@@ -22,7 +22,7 @@ public sealed class AttackExcessIncarnationControlTests
             {"cards":[
               {"card":"01003","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
-                "effect":{"attack":{"target":{"query":"minions"},"count":1,"effect":{
+                "effect":{"attack":{"target":{"select": {"kind": "minion"}},"count":1,"effect":{
                   "dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":5,"simultaneous":1}
                 }}}
               }]},

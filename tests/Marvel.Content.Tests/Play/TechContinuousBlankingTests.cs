@@ -100,7 +100,7 @@ public sealed class TechContinuousBlankingTests : CoreCardTestBase
               {"card":"12026","abilities":[{"trigger":{"timing":"Constant","subject":"this"},
                 "effect":{"blankTechPlayerCards":"game"}}]},
               {"card":"01008","abilities":[{"trigger":{"timing":"Constant","subject":"this"},
-                "effect":{"grantEach":{"cards":{"query":"allies"},"keyword":"health","amount":2}}}]}
+                "effect":{"grantEach":{"cards":{"select": {"kind": "ally"}},"keyword":"health","amount":2}}}]}
             ]}
             """));
         var tech = world.CreateCard("01008", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), cardOwner: 0));
@@ -182,7 +182,7 @@ public sealed class TechContinuousBlankingTests : CoreCardTestBase
               {"card":"12026","abilities":[{"trigger":{"timing":"Constant","subject":"this"},
                 "effect":{"blankTechPlayerCards":"game"}}]},
               {"card":"01008","abilities":[{"trigger":{"timing":"Constant","subject":"this"},
-                "effect":{"grantEach":{"cards":{"query":"allies"},"keyword":"health","amount":-2}}}]}
+                "effect":{"grantEach":{"cards":{"select": {"kind": "ally"}},"keyword":"health","amount":-2}}}]}
             ]}
             """));
         var scheme = world.CreateCard("12026", world.AreaOf(DeckType.SideSchemesArea));

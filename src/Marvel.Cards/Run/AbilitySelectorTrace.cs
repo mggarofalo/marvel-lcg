@@ -33,6 +33,8 @@ internal static class AbilitySelectorTrace
             SeatMayChange(formsMayChange, Resolver(cast)),
         AbilityCardSelection.Query { Kind: AbilityCardQuery.Heroes } =>
             Enumerable.Range(0, cast.World.Seats.Count).Any(seat => SeatMayChange(formsMayChange, seat)),
+        AbilityCardSelection.Filtered select => AbilityCardFilters.ReadsForm(select.Filter)
+            && Enumerable.Range(0, cast.World.Seats.Count).Any(seat => SeatMayChange(formsMayChange, seat)),
         AbilityCardSelection.WithTrait filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),
         AbilityCardSelection.WithStatus filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Any(option => CountSelectorFormsMayChange(option, cast, formsMayChange)),
@@ -57,6 +59,7 @@ internal static class AbilitySelectorTrace
             [.. (cast.World.EncounterTopology?.Groups
                 ?? throw new Marvel.Rules.Play.RulesNotImplementedException("ranked encounter schemes require encounter topology"))
                 .SelectMany(group => group.Stages)],
+        AbilityCardSelection.Filtered => [.. AbilityCardFilters.TraceCandidates(cast)],
         AbilityCardSelection.Ranked ranked => TraceCandidateCards(ranked.Cards, cast),
         AbilityCardSelection.WithTrait filtered => TraceCandidateCards(filtered.Cards, cast),
         AbilityCardSelection.WithStatus filtered => TraceCandidateCards(filtered.Cards, cast),
@@ -81,18 +84,6 @@ internal static class AbilitySelectorTrace
                 or AbilityCardQuery.MinionsEngagedWithYou or AbilityCardQuery.EnemiesEngagedWithChosenPlayer
         } => [.. cast.World.Areas.SelectMany(area => area.Cards)
             .Where(card => CardKinds.IsEnemy(EffectiveCards.Kind(card, cast.World.Facts)))],
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.CardsYouControl } =>
-            [.. cast.World.Cards.Where(card => DeckTypes.IsInPlay(card.Area.Type)
-                && CardControl.IsPlayerCard(cast.World.Facts, card))],
-        AbilityCardSelection.Query
-        {
-            Kind: AbilityCardQuery.UpgradesYouControl or AbilityCardQuery.SupportsYouControl
-                or AbilityCardQuery.UpgradesAndSupportsYouControl
-        } => [.. cast.World.Areas.Where(area => area.Type is DeckType.UpgradesArea or DeckType.SupportsArea)
-            .SelectMany(area => area.Cards)],
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.AlliesAndSupportsYouControl } =>
-            [.. cast.World.Areas.Where(area => area.Type is DeckType.AlliesArea or DeckType.SupportsArea)
-                .SelectMany(area => area.Cards)],
         _ => [.. Every(selector, cast)],
     };
 
@@ -100,6 +91,7 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection selector, Card candidate, AbilitySelectorTraceContext trace) => selector switch
     {
         AbilityCardSelection.Query query => TraceQueryMatches(query.Kind, candidate, trace),
+        AbilityCardSelection.Filtered select => AbilityCardFilters.TraceMatches(select.Filter, candidate, trace),
         AbilityCardSelection.Titled titled => string.Equals(titled.Title,
             EffectiveCards.Title(candidate, trace.Cast.World.Facts), StringComparison.Ordinal),
         AbilityCardSelection.EnemiesWithTrait filtered => HasTrait(candidate, filtered.Trait, trace),

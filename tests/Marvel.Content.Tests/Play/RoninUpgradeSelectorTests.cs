@@ -81,7 +81,7 @@ public sealed class RoninUpgradeSelectorTests
                 {"grant":{"card":"this","keyword":"thwart","amount":1}},
                 {"grant":{"card":"this","keyword":"attack","amount":1}}
               ]}}}
-            }]},{"card":"01074","attachTo":{"withoutAnotherCopyAttached":{"query":"allies"}},"abilities":[{
+            }]},{"card":"01074","attachTo":{"withoutAnotherCopyAttached":{"select": {"kind": "ally"}}},"abilities":[{
               "trigger":{"timing":"Constant","subject":"this"},
               "effect":{"seq":[
                 {"grant":{"card":"attachedTo","keyword":"thwart","amount":1}},

@@ -53,7 +53,7 @@ public sealed class UpgradeHostCostReviewTests
         {
             EmptyHand(board);
             first = Ally(board, "01067", 0);
-            second = Ally(board, "01070", 1);
+            second = Ally(board, "01059", 1);
             upgrade = board.CreateCard("01074", board.Seats[0].Hand);
             resource = board.CreateCard("01089", board.Seats[0].Hand);
         }, heroes: ["captain_marvel", "spider_man"], abilities: Runner());
@@ -125,7 +125,7 @@ public sealed class UpgradeHostCostReviewTests
     private static AbilityRunner Runner() => new(AbilityCatalog.Parse("""
         {"cards":[{"card":"09039","abilities":[{
           "trigger":{"timing":"Constant","subject":"this"},"effect":{"reduceUpgradeCostOnThis":1}
-        }]},{"card":"01074","attachTo":{"query":"allies"},"abilities":[]},
-        {"card":"01067","abilities":[]},{"card":"01070","abilities":[]}]}
+        }]},{"card":"01074","attachTo":{"select": {"kind": "ally"}},"abilities":[]},
+        {"card":"01067","abilities":[]},{"card":"01059","abilities":[]}]}
         """));
 }

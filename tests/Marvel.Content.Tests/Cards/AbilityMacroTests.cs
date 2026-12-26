@@ -183,7 +183,10 @@ public sealed class AbilityMacroTests
         Assert.Equal(new AbilityExpansion("spendAny", "Spend 1 resource(s) of any type"),
             program.ExpansionAt("04001b", 0, "cost"));
         Assert.Equal(new AbilityExpansion("drawToPrintedHandSize", null), program.ExpansionAt("01025", 0, "effect/seq/1"));
-        Assert.Equal(8, program.Expansions.Count);
+        // A named pool that is a pure filter is a macro over select: Caught Off Guard reads it twice.
+        Assert.Equal(new AbilityExpansion("upgradesAndSupportsYouControl", null),
+            program.ExpansionAt("01188", 0, "effect/if/then/chooseCard/from/discardable"));
+        Assert.Equal(87, program.Expansions.Count);
         Assert.Equal(new AbilityEffect.DrawToHandSize(AbilityPlayer.You, Printed: true),
             Assert.IsType<AbilityEffect.Sequence>(program.On("01025")[0].Effect).Effects[1]);
     }

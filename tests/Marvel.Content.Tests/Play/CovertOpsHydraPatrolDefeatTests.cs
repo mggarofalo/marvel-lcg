@@ -53,7 +53,7 @@ public sealed class CovertOpsHydraPatrolDefeatTests : CoreCardTestBase
 
     [Rule("rr:in-play-and-out-of-play.4")]
     [Theory]
-    [InlineData("""{"query":"minions"}""")]
+    [InlineData("""{"select": {"kind": "minion"}}""")]
     [InlineData("""{"titled":"Taskmaster"}""")]
     public void AStatusWhoseRecipientsTheDefeatWindowCanChangeStillRaises(string recipients)
     {

@@ -176,8 +176,8 @@ public sealed class UpgradeHostCostTests
     private static AbilityRunner Synthetic() => new(AbilityCatalog.Parse("""
         {"cards":[{"card":"09039","abilities":[{
           "trigger":{"timing":"Constant","subject":"this"},"effect":{"reduceUpgradeCostOnThis":1}
-        }]},{"card":"01074","attachTo":{"query":"allies"},"abilities":[]},
-        {"card":"03031","attachTo":{"query":"allies"},"abilities":[]},
+        }]},{"card":"01074","attachTo":{"select": {"kind": "ally"}},"abilities":[]},
+        {"card":"03031","attachTo":{"select": {"kind": "ally"}},"abilities":[]},
         {"card":"01008","abilities":[]},{"card":"01067","abilities":[]}]}
         """));
 }

@@ -56,8 +56,6 @@ public enum AbilityCardQuery
     HeroAndAllyTargets,
     /// <summary>The authored sideSchemes relation.</summary>
     SideSchemes,
-    /// <summary>The authored minions relation.</summary>
-    Minions,
     /// <summary>The authored enemies relation.</summary>
     Enemies,
     /// <summary>The authored attackableEnemies relation.</summary>
@@ -72,30 +70,18 @@ public enum AbilityCardQuery
     PowerTargets,
     /// <summary>The authored yourAsidePile relation.</summary>
     YourAsidePile,
-    /// <summary>The authored upgradesAndSupportsYouControl relation.</summary>
-    UpgradesAndSupportsYouControl,
-    /// <summary>The authored alliesAndSupportsYouControl relation.</summary>
-    AlliesAndSupportsYouControl,
     /// <summary>The authored identitySpecificInYourHand relation.</summary>
     IdentitySpecificInYourHand,
-    /// <summary>The authored supportsYouControl relation.</summary>
-    SupportsYouControl,
-    /// <summary>Every support in play, independently of its controller.</summary>
-    Supports,
     /// <summary>The authored charactersYouControl relation.</summary>
     CharactersYouControl,
     /// <summary>Controlled characters other than those exhausted for this ability cost.</summary>
     CharactersYouControlExceptCost,
-    /// <summary>The authored upgradesYouControl relation.</summary>
-    UpgradesYouControl,
     /// <summary>The authored enemiesEngagedWithChosenPlayer relation.</summary>
     EnemiesEngagedWithChosenPlayer,
     /// <summary>The current villain and each effective minion engaged with the resolving player.</summary>
     VillainAndMinionsEngagedWithYou,
     /// <summary>The authored alliesYouControl relation.</summary>
     AlliesYouControl,
-    /// <summary>The authored allies relation.</summary>
-    Allies,
     /// <summary>The authored heroes relation.</summary>
     Heroes,
     /// <summary>The authored identities relation.</summary>
@@ -104,8 +90,6 @@ public enum AbilityCardQuery
     Characters,
     /// <summary>In-play environments other than the card entering in this occurrence.</summary>
     OtherEnvironments,
-    /// <summary>Every in-play card controlled by the resolving player.</summary>
-    CardsYouControl,
     /// <summary>All living villains, independently of the active counter.</summary>
     Villains,
     /// <summary>Live schemes paired with living villains other than this attachment's host.</summary>

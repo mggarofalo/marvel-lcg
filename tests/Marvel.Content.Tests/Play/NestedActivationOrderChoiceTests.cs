@@ -81,7 +81,7 @@ public sealed class NestedActivationOrderChoiceTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"07024","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
-              "effect":{"enemyAttacks":{"enemies":{"query":"minions"},"against":"you"}}
+              "effect":{"enemyAttacks":{"enemies":{"select": {"kind": "minion"}},"against":"you"}}
             }]}]}
             """));
         world.Abilities = runner;

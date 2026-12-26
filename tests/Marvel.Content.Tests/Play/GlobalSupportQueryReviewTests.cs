@@ -24,7 +24,7 @@ public sealed class GlobalSupportQueryReviewTests : CoreCardTestBase
         changedInto.AssignProfile(new("review-support", "Synthetic support", CardKind.Support, ["PERSONA"], ImmutableDictionary<string, long>.Empty));
         var ordinary = world.CreateCard("01091", world.AreaOf(DeckType.SupportsArea, PlayArea.Of(1)));
         var evaluation = new AbilitySelectorEvaluation(Query(world));
-        var supports = new AbilityCardSelection.Query(AbilityCardQuery.Supports);
+        var supports = new AbilityCardSelection.InObjectIdOrder(new AbilityCardSelection.Filtered(new([CardKind.Support])));
 
         Assert.Equal([changedInto, ordinary], evaluation.Every(supports));
         Assert.Equal([changedInto], evaluation.Every(new AbilityCardSelection.WithTrait(supports, "PERSONA")));
@@ -63,7 +63,7 @@ public sealed class GlobalSupportQueryReviewTests : CoreCardTestBase
             world.AreaOf(DeckType.RemovedArea), world.AreaOf(DeckType.AsideDeck) })
             world.CreateCard("05008", area);
         var evaluation = new AbilitySelectorEvaluation(Query(world));
-        var selected = new AbilityCardSelection.WithTrait(new AbilityCardSelection.Query(AbilityCardQuery.Supports), "PERSONA");
+        var selected = new AbilityCardSelection.WithTrait(new AbilityCardSelection.InObjectIdOrder(new AbilityCardSelection.Filtered(new([CardKind.Support]))), "PERSONA");
 
         Assert.Equal(faceUp, beneath.FaceUp);
         Assert.Equal([persona], evaluation.Every(selected));
@@ -84,7 +84,7 @@ public sealed class GlobalSupportQueryReviewTests : CoreCardTestBase
         var state = new AreaProjectionState(context);
         state.Departed.Add(leaving.ObjectId);
         state.Entered.Add(entering.ObjectId);
-        var selector = new AbilityCardSelection.Query(AbilityCardQuery.Supports);
+        var selector = new AbilityCardSelection.InObjectIdOrder(new AbilityCardSelection.Filtered(new([CardKind.Support])));
 
         Assert.Equal([leaving], context.Selectors().Every(selector));
         Assert.Equal([entering], AbilityProjectedStateQueries.ProjectedEvery(selector, state, context));

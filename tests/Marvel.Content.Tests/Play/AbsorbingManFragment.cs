@@ -18,6 +18,6 @@ internal static class AbsorbingManFragment
             if (string.CompareOrdinal(face, "04076") >= 0 && string.CompareOrdinal(face, "04092") <= 0)
                 cards.Add(row.DeepClone());
         }
-        return new JsonObject { ["cards"] = cards }.ToJsonString();
+        return new JsonObject { ["macros"] = book["macros"]!.DeepClone(), ["cards"] = cards }.ToJsonString();
     }
 }

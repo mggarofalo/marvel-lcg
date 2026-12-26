@@ -111,7 +111,7 @@ public sealed class OwnerDeckEliminationTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"09013","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "effect":{"moveCard":{"cards":{"query":"allies"},"to":"ownerDeck","position":"shuffled"}}}]}]}
+              "effect":{"moveCard":{"cards":{"select": {"kind": "ally"}},"to":"ownerDeck","position":"shuffled"}}}]}]}
             """));
         var world = ThorActualFixture.Board("06001a", players: 3);
         world.Abilities = runner;

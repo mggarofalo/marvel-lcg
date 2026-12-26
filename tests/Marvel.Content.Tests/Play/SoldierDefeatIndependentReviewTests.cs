@@ -86,7 +86,7 @@ public sealed class SoldierDefeatIndependentReviewTests : CoreCardTestBase
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"attack":{"target":{"query":"villain"},"effect":{"seq":[
               {"dealDamage":{"cards":{"titled":"Goblin Soldier"},"amount":100}},
-              {"if":{"test":{"exists":{"query":"minions"}},
+              {"if":{"test":{"exists":{"select": {"kind": "minion"}}},
                 "then":{"draw":{"player":"you","count":1}},
                 "else":{"draw":{"player":"you","count":2}}}}
             ]}}}

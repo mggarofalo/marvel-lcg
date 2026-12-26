@@ -26,7 +26,7 @@ public sealed class HeldOutCardTests
     // The class counts each sample was classified with: (class a, class d).
     private static readonly Dictionary<string, (int Authorable, int Missing)> Recorded = new(StringComparer.Ordinal)
     {
-        ["authored"] = (3, 38),
+        ["authored"] = (5, 38),
         ["untuned"] = (4, 25),
     };
 

@@ -140,8 +140,6 @@ internal static class AbilityRepeatedSelectorTrace
             AbilityCardQuery.Villains => villain,
             AbilityCardQuery.Enemies => villain
                 || kind == CardKind.Minion,
-            AbilityCardQuery.Minions => kind == CardKind.Minion,
-            AbilityCardQuery.Supports => kind == CardKind.Support,
             AbilityCardQuery.Characters => IsCharacter(villain, kind),
             AbilityCardQuery.AttackableEnemies => IsAttackableEnemy(
                 villain, kind, candidate, trace),
@@ -149,17 +147,6 @@ internal static class AbilityRepeatedSelectorTrace
                 kind, candidate, cast.Player, engagement),
             AbilityCardQuery.EnemiesEngagedWithChosenPlayer =>
                 IsEngagedWithChosenPlayer(kind, candidate, cast, engagement),
-            AbilityCardQuery.CardsYouControl => DeckTypes.IsInPlay(candidate.Area.Type)
-                && CardControl.IsPlayerCard(cast.World.Facts, candidate)
-                && TracePlayAreaPlayer(candidate, engagement) == cast.Player,
-            AbilityCardQuery.UpgradesYouControl => IsControlledInArea(
-                candidate, DeckType.UpgradesArea, cast.Player, engagement),
-            AbilityCardQuery.SupportsYouControl => IsControlledInArea(
-                candidate, DeckType.SupportsArea, cast.Player, engagement),
-            AbilityCardQuery.UpgradesAndSupportsYouControl => IsControlledSupportOrUpgrade(
-                candidate, cast.Player, engagement),
-            AbilityCardQuery.AlliesAndSupportsYouControl => IsControlledAllyOrSupport(
-                candidate, cast.Player, engagement),
             _ => QueryCards(query, cast).Any(card =>
                 card.ObjectId == candidate.ObjectId),
         };
@@ -198,20 +185,6 @@ internal static class AbilityRepeatedSelectorTrace
         kind == CardKind.Minion
         && cast.Chosen is { Owner: >= 0 } chosen
         && TraceEngagedWith(candidate, chosen.Owner, engagement);
-
-    private static bool IsControlledInArea(
-        Card candidate, DeckType area, int player, Dictionary<int, int> engagement) =>
-        candidate.Area.Type == area && TracePlayAreaPlayer(candidate, engagement) == player;
-
-    private static bool IsControlledSupportOrUpgrade(
-        Card candidate, int player, Dictionary<int, int> engagement) =>
-        candidate.Area.Type is DeckType.UpgradesArea or DeckType.SupportsArea
-        && TracePlayAreaPlayer(candidate, engagement) == player;
-
-    private static bool IsControlledAllyOrSupport(
-        Card candidate, int player, Dictionary<int, int> engagement) =>
-        candidate.Area.Type is DeckType.AlliesArea or DeckType.SupportsArea
-        && TracePlayAreaPlayer(candidate, engagement) == player;
 
     internal static bool TraceEngagedWith(
         Card card, int player, Dictionary<int, int> engagement) =>

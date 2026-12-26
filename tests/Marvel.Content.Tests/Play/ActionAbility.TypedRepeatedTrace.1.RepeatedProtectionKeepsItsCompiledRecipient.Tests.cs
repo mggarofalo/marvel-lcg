@@ -58,7 +58,7 @@ public sealed class ActionAbilityTypedRepeatedTraceRepeatedProtectionKeepsItsCom
     public void RepeatedDynamicSelectionUsesTheCompiledGrant(string grantKind)
     {
         string grant = grantKind == "trait" ? """{"card":{"titled":"Shocker"},"trait":"AERIAL","until":"EndOfRound"}""" : """{"card":{"titled":"Shocker"},"keyword":"attack","amount":3,"until":"EndOfRound"}""";
-        string selection = grantKind == "trait" ? """{"withTrait":{"cards":{"query":"minions"},"trait":"AERIAL"}}""" : """{"maxBy":{"of":{"query":"enemies"},"by":"attack"}}""";
+        string selection = grantKind == "trait" ? """{"withTrait":{"cards":{"select": {"kind": "minion"}},"trait":"AERIAL"}}""" : """{"maxBy":{"of":{"query":"enemies"},"by":"attack"}}""";
         var(runner, fields) = MutableRepeatedTraceRunner($$$"""
             [{"grantUntil":{{{grant}}}},
              {"dealDamage":{"cards":{{{selection}}},"amount":1}},

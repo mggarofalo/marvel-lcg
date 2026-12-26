@@ -29,7 +29,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
                 } },
                 { "dealDamage": {
                   "cards": { "withTrait": {
-                    "cards": { "query": "minions" }, "trait": "AERIAL"
+                    "cards": { "select": {"kind": "minion"} }, "trait": "AERIAL"
                   } },
                   "amount": 1
                 } },
