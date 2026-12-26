@@ -186,7 +186,10 @@ public sealed class ActionAbilityQueryIsolationRepetitionReadsPublishAtTheirLive
         // their future ids must be unchanged by repeatedly asking for actions.
         string selector = query switch
         {
-            "dronesEngagedWithYou" => """{"withTrait":{"cards":{"query":"minionsEngagedWithYou"},"trait":"DRONE"}}""",
+            "minionsEngagedWithYou" => """{"select":{"kind":"minion","engagedWith":"you"}}""",
+            "sideSchemes" => """{"select":{"kind":"sideScheme"}}""",
+            "schemes" => """{"select":{"kind":["mainScheme","sideScheme"]}}""",
+            "dronesEngagedWithYou" => """{"withTrait":{"cards":{"select": {"kind": "minion", "engagedWith": "you"}},"trait":"DRONE"}}""",
             "identitiesWithTechInDiscard" => """{"withMatchingPlayerArea":{"cards":{"query":"identities"},"area":"discardPile","kind":"upgrade","trait":"TECH"}}""",
             _ => $$$$$$"""{"query":"{{{{{{query}}}}}}"}""",
         };

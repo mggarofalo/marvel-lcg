@@ -131,9 +131,9 @@ public sealed class ActionAbilityContinuationsANoOpPlayerFramePreservesEarlierDa
     [Rule("rr:engage.1")]
     [Rule("rr:guard.1")]
     [Theory]
-    [InlineData("""{"query":"minionsEngagedWithYou"}""")]
+    [InlineData("""{"select": {"kind": "minion", "engagedWith": "you"}}""")]
     [InlineData("""{"inPlayerArea":{"area":"engagedEnemies","player":"you"}}""")]
-    [InlineData("""{"inObjectIdOrder":{"query":"minionsEngagedWithYou"}}""")]
+    [InlineData("""{"inObjectIdOrder":{"select": {"kind": "minion", "engagedWith": "you"}}}""")]
     [InlineData("""{"inObjectIdOrder":{"inPlayerArea":{"area":"engagedEnemies","player":"you"}}}""")]
     public void EngagementRelativeQueriesUseTheTraceLocalPlayer(string selector)
     {

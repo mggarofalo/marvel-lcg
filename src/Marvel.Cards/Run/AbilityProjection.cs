@@ -45,8 +45,7 @@ internal static class AbilityProjection
         AbilityCardSelection.WithTrait or AbilityCardSelection.WithStatus or AbilityCardSelection.EnemiesWithTrait
             or AbilityCardSelection.Ranked or AbilityCardSelection.WithoutAnotherCopyAttached => true,
         AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.AttackableEnemies
-            or AbilityCardQuery.VillainAndMinionsEngagedWithYou or AbilityCardQuery.MinionsEngagedWithYou
-            or AbilityCardQuery.EnemiesEngagedWithChosenPlayer
+            or AbilityCardQuery.VillainAndMinionsEngagedWithYou
             or AbilityCardQuery.OtherVillainSideSchemes or AbilityCardQuery.ActiveVillainSideScheme or AbilityCardQuery.VillainOfAttachedScheme
             || AbilityEncounterSchemeQueries.IsRanked(query.Kind),
         _ => false,
@@ -58,11 +57,12 @@ internal static class AbilityProjection
         return selector switch
         {
             AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.VillainAndMinionsEngagedWithYou or AbilityCardQuery.Villain
-                or AbilityCardQuery.Villains or AbilityCardQuery.Enemies or AbilityCardQuery.AttackableEnemies or AbilityCardQuery.Characters
+                or AbilityCardQuery.AttackableEnemies or AbilityCardQuery.Characters
                 || AbilityEncounterSchemeQueries.IsRanked(query.Kind),
             AbilityCardSelection.Titled titled => PotentialStages(cast.World)
                 .Any(stage => string.Equals(titled.Title, cast.World.Facts.Title(stage.FaceId), StringComparison.Ordinal)),
             AbilityCardSelection.EnemiesWithTrait => true,
+            AbilityCardSelection.Filtered select => AbilityCardFilters.MaySelectVillain(select.Filter),
             AbilityCardSelection.WithTrait filtered => PotentialVillainSelector(filtered.Cards, cast),
             AbilityCardSelection.WithStatus filtered => PotentialVillainSelector(filtered.Cards, cast),
 
@@ -252,9 +252,9 @@ internal static class AbilityProjection
         {
             AbilityCardSelection.Query
             {
-                Kind: AbilityCardQuery.Villain or AbilityCardQuery.Enemies
-                or AbilityCardQuery.Characters
+                Kind: AbilityCardQuery.Villain or AbilityCardQuery.Characters
             } => true,
+            AbilityCardSelection.Filtered select => AbilityCardFilters.KeepsNextVillain(select.Filter, next, cast.World),
             AbilityCardSelection.Titled titled => string.Equals(cast.World.Facts.Title(next.FaceId), titled.Title,
                     StringComparison.Ordinal)
                 || cast.World.Areas.Where(area => DeckTypes.IsInPlay(area.Type)).SelectMany(area => area.Cards)

@@ -56,7 +56,7 @@ public sealed class ReceiptMeasureCompositionTests
         // rr:cost.1: "pay cost resolve effect". The identity prints no resource
         // and Black Cat prints one, so the measure reads one, not two.
         var runner = Runner("01006", "Action", """
-            {"chooseCard":{"from":{"query":"enemies"},"effect":{"dealDamage":{"cards":"chosen",
+            {"chooseCard":{"from":{"select": {"kind": ["villain", "minion"]}},"effect":{"dealDamage":{"cards":"chosen",
               "amount":{"measure":{"of":"exhausted","total":"printedResources"}}}}}}
             """, cost: """{"exhaustChosen":{"from":{"query":"heroesAndAllies"},"count":{"min":1}}}""");
         Card? source = null;
@@ -80,11 +80,11 @@ public sealed class ReceiptMeasureCompositionTests
     }
 
     [Theory]
-    [InlineData("""{"chooseCard":{"from":{"query":"enemies"},"effect":{"dealDamage":{"cards":"chosen","amount":{"add":[1,{"measure":{"of":"discarded","count":"type"}}]}}}}}""",
+    [InlineData("""{"chooseCard":{"from":{"select": {"kind": ["villain", "minion"]}},"effect":{"dealDamage":{"cards":"chosen","amount":{"add":[1,{"measure":{"of":"discarded","count":"type"}}]}}}}}""",
         "Choose an enemy to deal damage to. Damage equals 1 plus the number of different card types among the cards discarded this way")]
-    [InlineData("""{"chooseCard":{"from":{"query":"enemies"},"effect":{"dealDamage":{"cards":"chosen","amount":{"measure":{"of":"discarded","total":"cost"}}}}}}""",
+    [InlineData("""{"chooseCard":{"from":{"select": {"kind": ["villain", "minion"]}},"effect":{"dealDamage":{"cards":"chosen","amount":{"measure":{"of":"discarded","total":"cost"}}}}}}""",
         "Choose an enemy to deal damage to. Damage equals the printed costs of the cards discarded this way")]
-    [InlineData("""{"chooseCard":{"from":{"query":"schemes"},"effect":{"removeThreat":{"scheme":"chosen","amount":{"measure":{"of":"discarded","total":"printedResources","resource":"Y"}}}}}}""",
+    [InlineData("""{"chooseCard":{"from":{"select": {"kind": ["mainScheme", "sideScheme"]}},"effect":{"removeThreat":{"scheme":"chosen","amount":{"measure":{"of":"discarded","total":"printedResources","resource":"Y"}}}}}}""",
         "Choose a scheme to remove threat from. Threat removal equals the printed energy resources on the cards discarded this way")]
     public void AnyAmountTakingInstructionPhrasesAMeasureFromItsParts(string effect, string description)
     {

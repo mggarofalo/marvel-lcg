@@ -16,7 +16,7 @@ public sealed class BoundedDamageReviewTests
         var runner = Runner("01006", "Action", """
             {"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[
               {"dealDamage":{"cards":{"query":"villain"},"amount":1}},
-              {"dealDamage":{"cards":{"query":"enemiesEngagedWithChosenPlayer"},"amount":3MAXIMUM}}
+              {"dealDamage":{"cards":{"select": {"kind": "minion", "engagedWith": "chosenPlayer"}},"amount":3MAXIMUM}}
             ]}}}
             """.Replace("MAXIMUM", bounded ? ",\"maximum\":1" : string.Empty, StringComparison.Ordinal));
         Card? source = null;
@@ -60,7 +60,7 @@ public sealed class BoundedDamageReviewTests
     public void DependentDrawRequiresASelectedDamageRecipient(bool select)
     {
         var runner = Runner("01006", "Action", """
-            {"then":{"effect":{"dealDamage":{"cards":{"query":"minionsEngagedWithYou"},"amount":3,"maximum":1}},
+            {"then":{"effect":{"dealDamage":{"cards":{"select": {"kind": "minion", "engagedWith": "you"}},"amount":3,"maximum":1}},
               "then":{"draw":{"player":"you","count":1}}}}
             """);
         Card? source = null;
@@ -88,7 +88,7 @@ public sealed class BoundedDamageReviewTests
         var runner = Runner("01006", "Action", """
             {"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[
               {"dealDamage":{"cards":{"query":"villain"},"amount":1}},
-              {"dealDamage":{"cards":{"query":"enemiesEngagedWithChosenPlayer"},"amount":3,"maximum":1}}
+              {"dealDamage":{"cards":{"select": {"kind": "minion", "engagedWith": "chosenPlayer"}},"amount":3,"maximum":1}}
             ]}}}
             """);
         Card? source = null;

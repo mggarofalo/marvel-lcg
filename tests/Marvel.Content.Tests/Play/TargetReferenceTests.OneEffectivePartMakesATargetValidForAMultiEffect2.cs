@@ -111,7 +111,7 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
             { "cards": [
               { "card": "01046", "abilities": [ {
                 "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
-                "effect": { "dealDamage": { "cards": { "query": "enemies" }, "amount": 1 } }
+                "effect": { "dealDamage": { "cards": {"select": {"kind": ["villain", "minion"]}}, "amount": 1 } }
               } ] },
               { "card": "01157", "abilities": [ {
                 "trigger": { "timing": "Constant", "subject": "this" },
@@ -150,7 +150,7 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
                   "cards": { "query": "villain" }, "amount": 1
                 } },
                 { "giveStatus": {
-                  "card": { "query": "minionsEngagedWithYou" },
+                  "card": {"select": {"kind": "minion", "engagedWith": "you"}},
                   "status": "stunned"
                 } }
               ] }

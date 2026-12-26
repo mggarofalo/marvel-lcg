@@ -64,14 +64,14 @@ public sealed class ActionAbilityPowerTraceDirectDiscardPreflightsPermanentHoste
                   "cards": { "titled": "Advanced Ultron Drone" }, "amount": 100
                 } },
                 { "grantUntil": {
-                  "card": {"withTrait": {"cards": {"query": "minionsEngagedWithYou"}, "trait": "DRONE"}},
+                  "card": {"withTrait": {"cards": {"select": {"kind": "minion", "engagedWith": "you"}}, "trait": "DRONE"}},
                   "keyword": "health", "amount": 1, "until": "EndOfRound"
                 } },
                 { "dealDamage": {
                   "cards": {"faceDown": {"withTrait": {"cards": {"select": {"kind": "minion"}}, "trait": "DRONE"}}}, "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": {"withTrait": {"cards": {"query": "minionsEngagedWithYou"}, "trait": "DRONE"}},
+                  "from": {"withTrait": {"cards": {"select": {"kind": "minion", "engagedWith": "you"}}, "trait": "DRONE"}},
                   "to": "you", "amount": 1
                 } },
                 { "if": {
@@ -169,7 +169,7 @@ public sealed class ActionAbilityPowerTraceDirectDiscardPreflightsPermanentHoste
               "target": { "titled": "Shocker" },
               "effect": { "seq": [
                 { "dealDamage": {
-                  "cards": { "query": "minionsEngagedWithYou" }, "amount": 100
+                  "cards": {"select": {"kind": "minion", "engagedWith": "you"}}, "amount": 100
                 } },
                 { "dealAttackDamage": {
                   "cards": { "query": "villain" }, "amount": 1
@@ -207,7 +207,7 @@ public sealed class ActionAbilityPowerTraceDirectDiscardPreflightsPermanentHoste
               "effect": { "seq": [
                 { "discard": { "titled": "Spider-Tracer" } },
                 { "dealDamage": {
-                  "cards": { "query": "minionsEngagedWithYou" }, "amount": 100
+                  "cards": {"select": {"kind": "minion", "engagedWith": "you"}}, "amount": 100
                 } },
                 { "dealAttackDamage": {
                   "cards": { "query": "villain" }, "amount": 1

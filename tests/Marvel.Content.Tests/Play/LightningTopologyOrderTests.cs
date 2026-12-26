@@ -48,7 +48,7 @@ public sealed class LightningTopologyOrderTests : CoreCardTestBase
             Assert.Same(older, AbilitySingularTraceSelection.Find(last, trace));
             Assert.Same(older, AbilityPowerSelectionTrace.PowerFind(last, scope, state));
         }
-        var enemies = new AbilityCardSelection.Query(AbilityCardQuery.Enemies);
+        var enemies = AbilityCardFilters.Enemies;
         Card[] chronology = [newer, older, .. state.EncounterOrder!.Select(id => world.Cards[id])];
         Assert.Equal(chronology, AbilitySelectorTrace.MatchingCandidates(enemies, trace));
         Assert.Equal(chronology, AbilityPowerSelectionTrace.PowerEvery(enemies, scope, state));

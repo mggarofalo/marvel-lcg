@@ -154,7 +154,7 @@ public sealed class CoreTargetEffectDescriptionTests
         // its choice is answered, or the explanation of that choice.
         var runner = Runner("01005", "Action", """
             { "seq": [{ "chooseCard": {
-                "from": { "query": "enemies" },
+                "from": {"select": {"kind": ["villain", "minion"]}},
                 "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } }
             } }] }
             """);

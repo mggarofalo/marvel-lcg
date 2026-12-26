@@ -14,7 +14,7 @@ namespace Marvel.Content.Tests.Play;
 // Synthetic compiled programs exercise the generic contract without admitting a pack.
 public sealed class BoundedDamageLegalityTests
 {
-    private const string Group = """{"dealDamage":{"cards":{"query":"minionsEngagedWithYou"},"amount":3,"maximum":3}}""";
+    private const string Group = """{"dealDamage":{"cards":{"select": {"kind": "minion", "engagedWith": "you"}},"amount":3,"maximum":3}}""";
 
     [Theory]
     [InlineData(-3)]

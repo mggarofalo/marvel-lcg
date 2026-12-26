@@ -48,7 +48,7 @@ internal static class AbilitySelectionAreaReads
     {
         AbilityCardQuery.VillainAndMinionsEngagedWithYou =>
             [DeckType.VillainArea, DeckType.EngagedEnemiesArea],
-        AbilityCardQuery.Villains or AbilityCardQuery.VillainInThisGameArea => [DeckType.VillainArea],
+        AbilityCardQuery.VillainInThisGameArea => [DeckType.VillainArea],
         AbilityCardQuery.ObligationsInThisGameArea => [DeckType.ObligationsArea],
         // The resolution's own discard receipt, not an area: a later step that
         // moves a discarded card does not change which cards were discarded this way.

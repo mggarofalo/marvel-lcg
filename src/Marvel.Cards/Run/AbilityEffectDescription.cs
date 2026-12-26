@@ -178,14 +178,10 @@ internal static class AbilityEffectDescription
         AbilityCardSelection.Query { Kind: AbilityCardQuery.CharactersYouControlExceptCost } =>
             "character you control other than the character exhausted for this cost",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.OtherEnvironments } => "other environment",
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.Enemies
-            or AbilityCardQuery.AttackableEnemies
+        AbilityCardSelection.Query { Kind: AbilityCardQuery.AttackableEnemies
             or AbilityCardQuery.AttackableMinions
-            or AbilityCardQuery.VillainAndMinionsEngagedWithYou or AbilityCardQuery.MinionsEngagedWithYou
-            or AbilityCardQuery.EnemiesEngagedWithChosenPlayer } => "enemy",
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.Schemes
-            or AbilityCardQuery.ThwartableSchemes
-            or AbilityCardQuery.SideSchemes } => "scheme",
+            or AbilityCardQuery.VillainAndMinionsEngagedWithYou } => "enemy",
+        AbilityCardSelection.Query { Kind: AbilityCardQuery.ThwartableSchemes } => "scheme",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.Characters
             or AbilityCardQuery.CharactersYouControl
             or AbilityCardQuery.HeroesAndAllies } => "character",

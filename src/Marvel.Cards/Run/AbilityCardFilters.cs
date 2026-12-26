@@ -10,8 +10,8 @@ namespace Marvel.Cards.Run;
 /// <para>
 /// This is the one owner of <see cref="AbilityCardFilter"/> semantics; every analysis asks it rather
 /// than reading the filter's fields. It reads only cards in play (rr:in-play-and-out-of-play.4) and
-/// only their public characteristics: effective kind, current traits, current title, controller and
-/// owner. It never reads a deck, a hand or a facedown card out of play, so it reveals nothing and
+/// only their public characteristics: effective kind, current traits, current title, controller,
+/// owner and the player a minion is engaged with. It never reads a deck, a hand or a facedown card out of play, so it reveals nothing and
 /// draws nothing.
 /// </para>
 /// <para>
@@ -22,7 +22,18 @@ namespace Marvel.Cards.Run;
 internal static class AbilityCardFilters
 {
     /// <summary>Every minion in play; rr:minion.3 engages each with a player.</summary>
-    internal static AbilityCardSelection Minions { get; } = new AbilityCardSelection.Filtered(new([CardKind.Minion]));
+    internal static AbilityCardSelection.Filtered Minions { get; } = new AbilityCardSelection.Filtered(new([CardKind.Minion]));
+
+    /// <summary>Every villain in play, leaders included (pack:mc56:leaders).</summary>
+    internal static AbilityCardSelection.Filtered Villains { get; } = new AbilityCardSelection.Filtered(new([CardKind.EncounterVillain]));
+
+    /// <summary>Every enemy in play: rr:enemy, "An enemy is a minion or villain."</summary>
+    internal static AbilityCardSelection.Filtered Enemies { get; } =
+        new AbilityCardSelection.Filtered(new([CardKind.EncounterVillain, CardKind.Minion]));
+
+    /// <summary>Every scheme in play: rr:scheme-card-type names main schemes, player side schemes and side schemes.</summary>
+    internal static AbilityCardSelection.Filtered Schemes { get; } =
+        new AbilityCardSelection.Filtered(new([CardKind.MainScheme, CardKind.EncounterSideScheme]));
 
     // pack:mc11:game-areas: a card the source cannot affect is never selected.
     internal static IReadOnlyList<Card> Live(AbilityCardFilter filter, AbilityQueryContext context) =>
@@ -33,6 +44,7 @@ internal static class AbilityCardFilters
     {
         // An encounter card's ability has no resolving player; only a filter on one asks for it.
         int you = filter.ReadsResolver ? AbilityCardQueries.Resolver(context) : -1;
+        int engaged = EngagedPlayer(filter, context);
         int except = Excluded(filter, context);
         return context.World.Areas.Where(area => DeckTypes.IsInPlay(area.Type))
             .SelectMany(area => area.Cards)
@@ -40,13 +52,15 @@ internal static class AbilityCardFilters
             .Where(card => card.ObjectId != except
                 && Printed(filter, card, context.World)
                 && (!filter.ControlledByYou || CardControl.ControllerOf(context.World, card) == you)
-                && (!filter.OwnedByYou || card.Owner == you));
+                && (!filter.OwnedByYou || card.Owner == you)
+                && (!filter.ReadsEngagement || EngagedWith(card) == engaged));
     }
 
     /// <summary>The cards a projected board selects: the live board less what left, with what entered.</summary>
     /// <remarks>
     /// A projection records that a card entered play but not where, so it cannot say who controls it.
-    /// A filter on control that an entering card would otherwise meet refuses rather than guess.
+    /// A filter on control that an entering card would otherwise meet refuses rather than guess. It
+    /// does record whom a minion engages, so engagement is read from it where it says.
     /// </remarks>
     internal static List<Card> Projected(
         AbilityCardFilter filter, AreaProjectionState state, AbilityAdmissionContext context)
@@ -60,46 +74,113 @@ internal static class AbilityCardFilters
         if (filter.ReadsControl && entered.Count > 0)
             throw new RulesNotImplementedException(
                 $"'{context.Source.FaceId}' selects by control a card a projected step puts into play");
-        return [.. Board(filter, context.Query).Where(card => !state.Departed.Contains(card.ObjectId))
+        var unengaged = filter with { EngagedWith = null };
+        int engaged = EngagedPlayer(filter, context.Query);
+        return [.. Board(unengaged, context.Query).Where(card => !state.Departed.Contains(card.ObjectId))
             .Concat(entered).DistinctBy(card => card.ObjectId)
+            .Where(card => !filter.ReadsEngagement
+                || state.EngagedWith.GetValueOrDefault(card.ObjectId, EngagedWith(card)) == engaged)
             .Where(card => ProjectedTraits(filter, card, state, context))];
     }
 
     /// <summary>Whether a traced candidate meets the filter on the traced board.</summary>
+    /// <remarks>
+    /// A villain is in play in the trace when it is the stage the trace has in play, which may be one a
+    /// projected defeat revealed from the villain deck. A minion the trace engages with a player is in
+    /// play (rr:engage.2), wherever the live board still holds it.
+    /// </remarks>
     internal static bool TraceMatches(AbilityCardFilter filter, Card candidate, AbilitySelectorTraceContext trace) =>
-        DeckTypes.IsInPlay(candidate.Area.Type)
+        TraceInPlay(candidate, trace)
         && candidate.ObjectId != Excluded(filter, trace.Cast.Context.Query)
         && Printed(filter, candidate, trace.Cast.World)
         && TracePlayers(filter, candidate, trace)
         && TraceTraits(filter, candidate, trace);
 
+    private static bool TraceInPlay(Card candidate, AbilitySelectorTraceContext trace) =>
+        CardKinds.IsVillain(EffectiveCards.Kind(candidate, trace.Cast.World.Facts))
+            ? trace.EncounterStages is { } stages
+                ? stages.Values.Contains(candidate.ObjectId)
+                : candidate.ObjectId == trace.CurrentVillain
+            : DeckTypes.IsInPlay(candidate.Area.Type) || trace.Engagement.ContainsKey(candidate.ObjectId);
+
     private static bool TracePlayers(AbilityCardFilter filter, Card candidate, AbilitySelectorTraceContext trace)
     {
-        if (!filter.ReadsResolver) return true;
+        if (filter.ReadsEngagement && !TraceEngaged(filter, candidate, trace)) return false;
+        if (!filter.ControlledByYou && !filter.OwnedByYou) return true;
         int you = AbilityInitiationPrimitives.Resolver(trace.Cast);
         return (!filter.ControlledByYou || TraceController(candidate, trace) == you)
             && (!filter.OwnedByYou || candidate.Owner == you);
     }
 
+    // The trace names the engaged player as the live board does: the resolver, or the chosen player.
+    private static bool TraceEngaged(AbilityCardFilter filter, Card candidate, AbilitySelectorTraceContext trace) =>
+        AbilityRepeatedSelectorTrace.TraceEngagedWith(candidate,
+            AbilityInitiationPrimitives.Seat(filter.EngagedWith!.Value, trace.Cast), trace.Engagement);
+
     private static bool TraceTraits(AbilityCardFilter filter, Card candidate, AbilitySelectorTraceContext trace) =>
         (filter.Trait is null || TraceHasTrait(candidate, filter.Trait, trace))
         && (filter.NotTrait is null || !TraceHasTrait(candidate, filter.NotTrait, trace));
 
-    /// <summary>Every card a trace could find meeting the filter: the whole board in play.</summary>
-    internal static IEnumerable<Card> TraceCandidates(AbilityAdmissionScope cast) =>
-        cast.World.Areas.Where(area => DeckTypes.IsInPlay(area.Type)).SelectMany(area => area.Cards);
+    /// <summary>Every card a trace could find meeting the filter's printed criteria.</summary>
+    /// <remarks>
+    /// The board in play, and a minion out of play, which a traced step can put into play engaged
+    /// with a player (rr:engage.2); <see cref="TraceMatches"/> keeps it only once the trace says so.
+    /// </remarks>
+    internal static IEnumerable<Card> TraceCandidates(AbilityCardFilter filter, AbilityAdmissionScope cast) =>
+        cast.World.Areas.SelectMany(area => area.Cards)
+            .Where(card => (DeckTypes.IsInPlay(card.Area.Type) || EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Minion)
+                && Printed(filter, card, cast.World));
 
     /// <summary>Whether membership can change while an ability resolves, so a trace must follow it.</summary>
-    /// <remarks>Control moves with a card's placement and traits can be gained; a kind or title does not change.</remarks>
-    internal static bool MembershipCanChange(AbilityCardFilter filter) => filter.ReadsControl || filter.ReadsTraits;
+    /// <remarks>
+    /// Control moves with a card's placement, a minion can engage another player, traits can be gained,
+    /// and a villain's stage can be replaced by the next; a kind or title does not otherwise change.
+    /// </remarks>
+    internal static bool MembershipCanChange(AbilityCardFilter filter) =>
+        filter.ReadsControl || filter.ReadsEngagement || filter.ReadsTraits || MaySelectVillain(filter);
+
+    /// <summary>Whether the filter can keep a villain, whose stages a projected defeat can replace.</summary>
+    internal static bool MaySelectVillain(AbilityCardFilter filter) =>
+        filter.Kinds.IsEmpty || filter.Kinds.Contains(CardKind.EncounterVillain);
+
+    /// <summary>Whether the filter keeps the current villain now, so a trace may follow it to its next stage.</summary>
+    internal static bool CanTrackVillain(AbilityCardFilter filter, Card current, AbilityAdmissionScope cast) =>
+        MaySelectVillain(filter) && Live(filter, cast.Context.Query).Contains(current);
+
+    /// <summary>True when the villain stage a projected defeat reveals meets the filter on its printed criteria alone.</summary>
+    /// <returns>Null otherwise, and the trace counts what it selects instead.</returns>
+    internal static bool? KeepsNextVillain(AbilityCardFilter filter, Card next, World world) =>
+        MaySelectVillain(filter) && !filter.ReadsResolver && !filter.ReadsChosenPlayer && !filter.ReadsTraits
+            && filter.Except is null && Printed(filter, next, world)
+            ? true : null;
 
     /// <summary>Whether a player's change of form can change membership (rr:form-change-form).</summary>
     internal static bool ReadsForm(AbilityCardFilter filter) =>
         filter.Kinds.Contains(CardKind.Hero) || filter.Kinds.Contains(CardKind.AlterEgo);
 
     private static bool Printed(AbilityCardFilter filter, Card card, World world) =>
-        (filter.Kinds.IsEmpty || filter.Kinds.Contains(EffectiveCards.Kind(card, world.Facts)))
+        (filter.Kinds.IsEmpty || filter.Kinds.Any(kind => Keeps(kind, EffectiveCards.Kind(card, world.Facts))))
         && (filter.Title is null || string.Equals(EffectiveCards.Title(card, world.Facts), filter.Title, StringComparison.Ordinal));
+
+    // pack:mc56:leaders: a leader functions as a villain. rr:player-side-scheme.5: "side schemes"
+    // include player side schemes.
+    private static bool Keeps(CardKind kept, CardKind kind) => kept switch
+    {
+        CardKind.EncounterVillain => CardKinds.IsVillain(kind),
+        CardKind.EncounterSideScheme => kind is CardKind.EncounterSideScheme or CardKind.PlayerSideScheme,
+        _ => kind == kept,
+    };
+
+    // rr:player-s-play-area.3: a minion engaged with a player is in that player's play area.
+    private static int EngagedWith(Card card) =>
+        card.Area.Type == DeckType.EngagedEnemiesArea && card.Area.PlayArea.IsPlayers ? card.Area.PlayArea.Player : -1;
+
+    private static int EngagedPlayer(AbilityCardFilter filter, AbilityQueryContext context) => filter.EngagedWith switch
+    {
+        null => -1,
+        AbilityPlayer.You => AbilityCardQueries.Resolver(context),
+        _ => AbilityCardQueries.ChosenPlayer(context).Owner,
+    };
 
     private static bool HasTraits(AbilityCardFilter filter, Card card, World world) =>
         (filter.Trait is null || Traits.Has(world, card, filter.Trait, world.Facts))

@@ -28,7 +28,7 @@ internal static class AbilityPersistentEffects
     {
         _ when AbilityPrintedTextDescription.IsPhaseBlanking(effect) =>
             new("BlankPrintedText", "Source", Until: Marvel.Rules.Timing.TimingPoints.EndOfPhase),
-        AbilityEffect.ChooseCard { From: AbilityCardSelection.Query { Kind: AbilityCardQuery.Schemes },
+        AbilityEffect.ChooseCard { From: AbilityCardSelection.Filtered,
             Effect: AbilityEffect.RemoveThreat { Schemes: AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen },
                 Amount: AbilityNumber.Constant amount, IgnoresCrisis: false, OverridesCannotFrom: null } }
             => new("RemoveThreat", "ChosenScheme", amount.Value),

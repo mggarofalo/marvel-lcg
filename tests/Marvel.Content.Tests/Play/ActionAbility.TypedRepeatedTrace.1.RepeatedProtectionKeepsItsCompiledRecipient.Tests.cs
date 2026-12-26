@@ -58,7 +58,7 @@ public sealed class ActionAbilityTypedRepeatedTraceRepeatedProtectionKeepsItsCom
     public void RepeatedDynamicSelectionUsesTheCompiledGrant(string grantKind)
     {
         string grant = grantKind == "trait" ? """{"card":{"titled":"Shocker"},"trait":"AERIAL","until":"EndOfRound"}""" : """{"card":{"titled":"Shocker"},"keyword":"attack","amount":3,"until":"EndOfRound"}""";
-        string selection = grantKind == "trait" ? """{"withTrait":{"cards":{"select": {"kind": "minion"}},"trait":"AERIAL"}}""" : """{"maxBy":{"of":{"query":"enemies"},"by":"attack"}}""";
+        string selection = grantKind == "trait" ? """{"withTrait":{"cards":{"select": {"kind": "minion"}},"trait":"AERIAL"}}""" : """{"maxBy":{"of":{"select": {"kind": ["villain", "minion"]}},"by":"attack"}}""";
         var(runner, fields) = MutableRepeatedTraceRunner($$$"""
             [{"grantUntil":{{{grant}}}},
              {"dealDamage":{"cards":{{{selection}}},"amount":1}},
@@ -95,7 +95,7 @@ public sealed class ActionAbilityTypedRepeatedTraceRepeatedProtectionKeepsItsCom
     [InlineData("minBy")]
     public void RepeatedSelectorsReevaluateTheCompiledRelationAfterAStageChange(string selectionKind)
     {
-        string selection = selectionKind == "titled" ? """{"titled":"Rhino"}""" : """{"minBy":{"of":{"query":"enemies"},"by":"attack"}}""";
+        string selection = selectionKind == "titled" ? """{"titled":"Rhino"}""" : """{"minBy":{"of":{"select": {"kind": ["villain", "minion"]}},"by":"attack"}}""";
         var(runner, fields) = MutableRepeatedTraceRunner($$$"""
             [{"dealDamage":{"cards":{"query":"villain"},"amount":100}},
              {"dealDamage":{"cards":{{{selection}}},"amount":1}},

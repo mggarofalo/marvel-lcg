@@ -35,10 +35,10 @@ internal sealed class StealthStrikeReplayReviewFactory : IDurableGameFactory
               {"card":"08013","abilities":[{
                 "trigger":{"event":"TurnAction","timing":"Action","subject":"you","form":"hero"},
                 "labels":["attack"],
-                "effect":{"chooseCard":{"from":{"query":"enemies"},"effect":{"seq":[
+                "effect":{"chooseCard":{"from":{"select": {"kind": ["villain", "minion"]}},"effect":{"seq":[
                   {"attack":{"target":"chosen","effect":{"dealAttackDamage":{"cards":"chosen","amount":4}}}},
                   {"if":{"test":{"wasDefeatedByDamage":"chosen"},"then":
-                    {"chooseCard":{"from":{"query":"schemes"},"effect":{"removeThreat":{"scheme":"chosen","amount":2}}}}}}
+                    {"chooseCard":{"from":{"select": {"kind": ["mainScheme", "sideScheme"]}},"effect":{"removeThreat":{"scheme":"chosen","amount":2}}}}}}
                 ]}}}
               }]},
               {"card":"08023","abilities":[{

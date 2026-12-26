@@ -182,7 +182,7 @@ public sealed class RankedEnemyActivationTests : ChoosingCardsTestBase
               "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
               "effect":{"otherwise":{"effect":{"chooseCard":{"chooser":"firstPlayer",
                 "from":{"maxBy":{"of":{"query":"heroesAndAllies"},"by":"attack"}},
-                "effect":{"enemyAttacks":{"enemies":{"maxBy":{"of":{"query":"enemies"},"by":"attack"}},
+                "effect":{"enemyAttacks":{"enemies":{"maxBy":{"of":{"select": {"kind": ["villain", "minion"]}},"by":"attack"}},
                   "against":"chosen","chooseEnemy":"firstPlayer"}}}},"otherwise":{"gainSurge":1}}}
             }]}]}
             """));

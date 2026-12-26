@@ -120,7 +120,7 @@ public sealed class DistinctArrowPaymentTests
                 "trigger":{"event":"WhenCardDefeated","timing":"Interrupt","subject":"this"},
                 "cost":{"spendDistinct":2},
                 "effect":{"seq":[
-                  {"dealDamage":{"cards":{"query":"enemies"},"amount":2}},
+                  {"dealDamage":{"cards":{"select": {"kind": ["villain", "minion"]}},"amount":2}},
                   {"moveCard":{"cards":"this","to":"ownerHand"}}
                 ]}
               }]},

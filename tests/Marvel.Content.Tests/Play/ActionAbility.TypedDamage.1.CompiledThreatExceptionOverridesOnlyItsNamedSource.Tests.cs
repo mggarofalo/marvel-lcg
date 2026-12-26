@@ -64,7 +64,7 @@ public sealed class ActionAbilityTypedDamageCompiledThreatExceptionOverridesOnly
         // points to the villain." The compiled flag decides whether this
         // synthetic attack has the keyword, not a later edit to its input.
         string marker = overkill ? ",\"overkill\":1" : string.Empty;
-        var(runner, fields) = MutableEffectRunner("dealAttackDamage", $$"""{"cards":{"query":"minionsEngagedWithYou"},"amount":5{{marker}}}""", false);
+        var(runner, fields) = MutableEffectRunner("dealAttackDamage", $$"""{"cards":{"select": {"kind": "minion", "engagedWith": "you" } },"amount":5{{marker}}}""", false);
         Card? source = null;
         Card? minion = null;
         var(game, world) = Playing(board =>

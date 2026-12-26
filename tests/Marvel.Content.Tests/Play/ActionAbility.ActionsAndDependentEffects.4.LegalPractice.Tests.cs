@@ -196,7 +196,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsLegalPracticeTests
                 } }
               } },
               { "dealDamage": {
-                "cards": { "query": "enemiesEngagedWithChosenPlayer" },
+                "cards": {"select": {"kind": "minion", "engagedWith": "chosenPlayer"}},
                 "amount": 1
               } }
             ] }

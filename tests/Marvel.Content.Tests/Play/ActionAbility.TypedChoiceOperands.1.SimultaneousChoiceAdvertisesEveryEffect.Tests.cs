@@ -176,7 +176,7 @@ public sealed class ActionAbilityTypedChoiceOperandsSimultaneousChoiceAdvertises
     public void ThwartChoicesOfferAndValidateTheCompiledSchemes(string operation)
     {
         var(runner, fields) = MutableEffectRunner(operation, """
-            {"schemes":{"query":"sideSchemes"},"power":{"thwart":{
+            {"schemes":{"select": {"kind": "sideScheme"}},"power":{"thwart":{
               "target":"chosen","effect":{"removeThreat":{"scheme":"chosen","amount":1}}}}}
             """, false);
         var(world, source) = FixedCountBoard(runner);

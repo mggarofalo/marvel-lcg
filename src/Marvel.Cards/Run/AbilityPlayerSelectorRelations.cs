@@ -7,8 +7,7 @@ internal static class AbilityPlayerSelectorRelations
     internal static bool RequiresChosenPlayer(AbilityCardSelection selection) => selection switch
     {
         AbilityCardSelection.InPlayerArea area => area.Player == AbilityPlayer.ChosenPlayer,
-        AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.EnemiesEngagedWithChosenPlayer
-           ,
+        AbilityCardSelection.Filtered select => select.Filter.ReadsChosenPlayer,
         AbilityCardSelection.WithTrait filtered => RequiresChosenPlayer(filtered.Cards),
         AbilityCardSelection.WithStatus filtered => RequiresChosenPlayer(filtered.Cards),
         AbilityCardSelection.FaceDown filtered => RequiresChosenPlayer(filtered.Cards),

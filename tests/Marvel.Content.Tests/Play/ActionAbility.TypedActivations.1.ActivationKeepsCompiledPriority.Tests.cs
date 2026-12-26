@@ -17,7 +17,7 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
     [InlineData(false)]
     public void ActivationKeepsCompiledPriority(bool first)
     {
-        var(runner, fields) = MutableEffectRunner("enemyAttacks", $$"""{"enemies":{"query":"minionsEngagedWithYou"},"first":"{{(first ? "true" : "false")}}"}""", false);
+        var(runner, fields) = MutableEffectRunner("enemyAttacks", $$"""{"enemies":{"select": {"kind": "minion", "engagedWith": "you" } },"first":"{{(first ? "true" : "false")}}"}""", false);
         Card? source = null;
         Card? minion = null;
         var(_, world) = Playing(board =>
@@ -77,7 +77,7 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
         // "against you ... in the order of your choice" follows the attacked
         // player's snapshot, not the player who initiated the ability.
         var (runner, _) = MutableEffectRunner("enemyAttacks",
-            """{"enemies":{"query":"minionsEngagedWithYou"},"against":"trigger.target"}""", false);
+            """{"enemies":{"select": {"kind": "minion", "engagedWith": "you"}},"against":"trigger.target"}""", false);
         Card? source = null;
         Card? first = null;
         Card? second = null;
@@ -172,7 +172,7 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
         // "followed by minion activations in the order of your choice."
         // Compilation is an engine-owned snapshot boundary: changing the
         // caller's selector cannot rewrite either that question or its answer.
-        var(runner, fields) = MutableEffectRunner(attack ? "enemyAttacks" : "enemySchemes", """{"enemies":{"query":"minionsEngagedWithYou"}}""", false);
+        var(runner, fields) = MutableEffectRunner(attack ? "enemyAttacks" : "enemySchemes", """{"enemies":{"select": {"kind": "minion", "engagedWith": "you"}}}""", false);
         Card? source = null;
         Card? first = null;
         Card? second = null;
@@ -230,7 +230,7 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
         // The DSL's dynamic flag chooses whether the instruction re-reads its
         // enemy collection after a completed batch. Its persisted results must
         // exclude enemies already processed and retain that compiled choice.
-        var(runner, fields) = MutableEffectRunner("enemyAttacks", $$"""{"enemies":{"query":"minionsEngagedWithYou"},"dynamic":"{{(dynamic ? "true" : "false")}}"}""", false);
+        var(runner, fields) = MutableEffectRunner("enemyAttacks", $$"""{"enemies":{"select": {"kind": "minion", "engagedWith": "you" } },"dynamic":"{{(dynamic ? "true" : "false")}}"}""", false);
         Card? source = null;
         Card? first = null;
         var(game, world) = Playing(board =>

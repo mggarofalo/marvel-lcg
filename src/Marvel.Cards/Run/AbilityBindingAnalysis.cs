@@ -59,10 +59,9 @@ internal static class AbilityBindingAnalysis
         AbilityCardSelection.InPlayerArea area => area.Player == AbilityPlayer.ChosenPlayer,
         AbilityCardSelection.Bound bound => bound.Binding is AbilityCardBinding.Chosen or AbilityCardBinding.That
             or AbilityCardBinding.Revealed or AbilityCardBinding.AttachedThis,
-        AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.PowerTargets
-            or AbilityCardQuery.EnemiesEngagedWithChosenPlayer,
-        AbilityCardSelection.Filtered select => select.Filter.Except is { } except
-            && BindingCanChange(new AbilityCardSelection.Bound(except)),
+        AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.PowerTargets,
+        AbilityCardSelection.Filtered select => select.Filter.ReadsChosenPlayer
+            || select.Filter.Except is { } except && BindingCanChange(new AbilityCardSelection.Bound(except)),
         AbilityCardSelection.WithTrait trait => BindingCanChange(trait.Cards),
         AbilityCardSelection.WithStatus status => BindingCanChange(status.Cards),
         AbilityCardSelection.FaceDown trait => BindingCanChange(trait.Cards),

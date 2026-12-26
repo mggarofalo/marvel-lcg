@@ -16,6 +16,6 @@ internal static class AntManF1Fixture
             if (faces.Contains(row!["card"]!.GetValue<string>(), StringComparer.Ordinal))
                 selected.Add(row.DeepClone());
         if (synthetic is not null) selected.Add(JsonNode.Parse(synthetic));
-        return new AbilityRunner(AbilityCatalog.Parse(new JsonObject { ["cards"] = selected }.ToJsonString()));
+        return new AbilityRunner(AbilityCatalog.Parse(new JsonObject { ["macros"] = JsonNode.Parse(AuthoredCards.Text)!["macros"]!.DeepClone(), ["cards"] = selected }.ToJsonString()));
     }
 }

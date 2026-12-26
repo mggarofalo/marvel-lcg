@@ -79,7 +79,7 @@ public sealed class ActionAbilityProjectedMovementNestedChoiceTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "eachPlayer": { "effect": {
-                "discard": { "query": "minionsEngagedWithYou" }
+                "discard": {"select": {"kind": "minion", "engagedWith": "you"}}
               } } },
               { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hydra Mercenary"

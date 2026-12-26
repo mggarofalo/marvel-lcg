@@ -155,7 +155,7 @@ public sealed class InvocationEmptyChoiceTests
         // "can only be initiated if it has at least one valid target."
         const string body = """
             {"seq":[{"giveStatus":{"card":{"query":"villain"},"status":"confused"}},
-              {"chooseCard":{"from":{"query":"schemes"},"effect":{"removeThreat":{"scheme":"chosen","amount":4}}}}]}
+              {"chooseCard":{"from":{"select": {"kind": ["mainScheme", "sideScheme"]}},"effect":{"removeThreat":{"scheme":"chosen","amount":4}}}}]}
             """;
         var runner = ActionAbilitySupportFixtures.Runner("01007", "Action", body, cost: """{"exhaust":"this"}""");
         Card? source = null;
@@ -182,7 +182,7 @@ public sealed class InvocationEmptyChoiceTests
         const string special = """
             {"then":{"effect":{"seq":[
               {"giveStatus":{"card":{"query":"villain"},"status":"confused"}},
-              {"chooseCard":{"from":{"query":"schemes"},"effect":{"removeThreat":{"scheme":"chosen","amount":4}}}}
+              {"chooseCard":{"from":{"select": {"kind": ["mainScheme", "sideScheme"]}},"effect":{"removeThreat":{"scheme":"chosen","amount":4}}}}
             ]},"then":{"draw":{"player":"you","count":1}}}}
             """;
         var (world, _, deck, runner) = BoardWithSpecial(special, false);

@@ -11,18 +11,16 @@ internal sealed class CardQueryEvaluator(
 {
     private static readonly ImmutableArray<AbilityCardQuery> ScenarioQueries =
     [
-        AbilityCardQuery.AttachmentsOnVillain, AbilityCardQuery.AttachedToThis, AbilityCardQuery.AttachmentsOnThis, AbilityCardQuery.UpgradesOnThis, AbilityCardQuery.BeneathThis, AbilityCardQuery.SideSchemes,
-        AbilityCardQuery.Schemes, AbilityCardQuery.PowerTargets,
+        AbilityCardQuery.AttachmentsOnVillain, AbilityCardQuery.AttachedToThis, AbilityCardQuery.AttachmentsOnThis, AbilityCardQuery.UpgradesOnThis, AbilityCardQuery.BeneathThis,
+        AbilityCardQuery.PowerTargets,
         AbilityCardQuery.YourAsidePile, AbilityCardQuery.OtherEnvironments,
         AbilityCardQuery.Villain, AbilityCardQuery.MainScheme,
         AbilityCardQuery.YourAsideMinion, AbilityCardQuery.YourAsideSideScheme,
     ];
     private static readonly ImmutableArray<AbilityCardQuery> EnemyQueries =
     [
-        AbilityCardQuery.MinionsEngagedWithYou,
-        AbilityCardQuery.Villains, AbilityCardQuery.Enemies, AbilityCardQuery.AttackableEnemies,
+        AbilityCardQuery.AttackableEnemies,
         AbilityCardQuery.AttackableMinions, AbilityCardQuery.ThwartableSchemes,
-        AbilityCardQuery.EnemiesEngagedWithChosenPlayer,
         AbilityCardQuery.VillainAndMinionsEngagedWithYou,
     ];
     private static readonly ImmutableArray<AbilityCardQuery> ControlledQueries =
@@ -110,10 +108,6 @@ internal sealed class CardQueryEvaluator(
         // A continuing ability cannot follow storage beneath its source's new incarnation.
         AbilityCardQuery.BeneathThis => cast.SourceReference is { } host
             ? BeneathCards.Of(cast.World, host) : [],
-        // rr:player-side-scheme.1 puts both kinds of side scheme together.
-        AbilityCardQuery.SideSchemes => EncounterCards(DeckType.SideSchemesArea),
-        AbilityCardQuery.Schemes =>
-            [.. EncounterCards(DeckType.MainSchemesArea), .. EncounterCards(DeckType.SideSchemesArea)],
         AbilityCardQuery.PowerTargets => cast.PowerTargets,
         AbilityCardQuery.YourAsidePile => [.. cast.World.Seats[cast.Player].Nemesis.Cards],
         // pack:mc03:new-rules.the-active-villain: a card reference to "the
@@ -124,15 +118,6 @@ internal sealed class CardQueryEvaluator(
         AbilityCardQuery.YourAsideSideScheme => AsideOfKind(CardKind.EncounterSideScheme),
         _ => throw new InvalidOperationException("Unknown scenario card query"),
     };
-
-    // rr:play-area.2: the villain's play area holds encounter cards in play that
-    // have not entered a player's. pack:mc11:game-areas puts each split game
-    // area's own Kang and schemes in front of its players, so while the table
-    // is separated every play area is searched; Evaluate keeps what the source
-    // can affect.
-    private Card[] EncounterCards(DeckType type) => Places.Separated(cast.World)
-        ? [.. cast.World.Areas.Where(area => area.Type == type).SelectMany(area => area.Cards)]
-        : [.. InArea(cast.World, type, PlayArea.Villains)];
 
     private Card[] VillainAttachments()
     {
@@ -148,25 +133,12 @@ internal sealed class CardQueryEvaluator(
         // Engine choice: villain first, followed by the engaged area's physical order.
         AbilityCardQuery.VillainAndMinionsEngagedWithYou =>
             [.. Evaluate(AbilityCardQuery.Villain),
-                .. Evaluate(AbilityCardQuery.MinionsEngagedWithYou)
+                .. InArea(cast.World, DeckType.EngagedEnemiesArea, PlayArea.Of(cast.Player))
                     .Where(card => EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Minion)],
-        // rr:engage.1: engagement is the player's engaged-enemy area.
-        AbilityCardQuery.MinionsEngagedWithYou =>
-            [.. InArea(cast.World, DeckType.EngagedEnemiesArea, PlayArea.Of(cast.Player))],
-        AbilityCardQuery.Villains => EncounterCards(DeckType.VillainArea),
-        AbilityCardQuery.Enemies =>
-            [.. cast.World.Areas.Where(area => area.Type is DeckType.VillainArea
-                    or DeckType.EngagedEnemiesArea)
-                .SelectMany(area => area.Cards)
-                .Where(card => CardKinds.IsEnemy(
-                    EffectiveCards.Kind(card, cast.World.Facts)))],
         AbilityCardQuery.AttackableEnemies => Attackable(minionsOnly: false),
         AbilityCardQuery.AttackableMinions => Attackable(minionsOnly: true),
         AbilityCardQuery.ThwartableSchemes =>
             BasicPowers.Thwartable(cast.World, cast.World.Facts, Resolver(cast)),
-        AbilityCardQuery.EnemiesEngagedWithChosenPlayer =>
-            [.. InArea(cast.World, DeckType.EngagedEnemiesArea,
-                PlayArea.Of(ChosenPlayer(cast).Owner))],
         _ => throw new InvalidOperationException("Unknown enemy card query"),
     };
 

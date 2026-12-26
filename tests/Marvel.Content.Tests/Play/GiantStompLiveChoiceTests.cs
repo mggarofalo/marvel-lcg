@@ -260,7 +260,7 @@ public sealed class GiantStompLiveChoiceTests
 
     [Theory]
     [InlineData("{\"dealAttackDamage\":{\"cards\":{\"select\": {\"kind\": \"minion\"}},\"amount\":1}}")]
-    [InlineData("{\"dealAttackDamage\":{\"cards\":{\"query\":\"enemies\"},\"amount\":1,\"simultaneous\":1}}")]
+    [InlineData("{\"dealAttackDamage\":{\"cards\":{\"select\":{\"kind\":[\"villain\",\"minion\"]}},\"amount\":1,\"simultaneous\":1}}")]
     public void TargetlessShapeRejectsUnsupportedFirstSentences(string first)
     {
         string text = $$$$"""

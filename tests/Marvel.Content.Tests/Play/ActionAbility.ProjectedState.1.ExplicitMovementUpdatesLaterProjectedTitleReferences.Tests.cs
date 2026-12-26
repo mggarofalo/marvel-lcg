@@ -85,7 +85,7 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
                 "where": "engagedWithYou"
               } },
               { "dealDamage": {
-                "cards": { "query": "minionsEngagedWithYou" }, "amount": 100
+                "cards": {"select": {"kind": "minion", "engagedWith": "you"}}, "amount": 100
               } },
               { "moveCard": {"card": { "cardsIn": {
                 "area": "encounterDiscardPile", "title": "Hired Gun"
@@ -157,7 +157,7 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
                 "where": "engagedWithYou"
               } },
               { "giveStatus": {
-                "card": { "query": "minionsEngagedWithYou" },
+                "card": {"select": {"kind": "minion", "engagedWith": "you"}},
                 "status": "tough"
               } },
               { "dealDamage": {

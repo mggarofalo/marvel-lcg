@@ -9,11 +9,19 @@ using Xunit;
 namespace Marvel.Content.Tests.Play;
 internal static class ActionAbilityTypedNumericPreflightFixtures
 {
-    // "minions" names the general selector's minion filter; any other word is a named query.
-    private static AbilityValue.Map From(string cards) => cards == "minions"
-        ? new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["select"] = new AbilityValue.Map(
-            new Dictionary<string, AbilityValue> { ["kind"] = new AbilityValue.Word("minion") }) })
-        : new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["query"] = new AbilityValue.Word(cards) });
+    // A book macro over the general selector names its filter; any other word is a named query.
+    private static AbilityValue.Map From(string cards) => cards switch
+    {
+        "minions" => Select(("kind", new AbilityValue.Word("minion"))),
+        "minionsEngagedWithYou" => Select(("kind", new AbilityValue.Word("minion")), ("engagedWith", new AbilityValue.Word("you"))),
+        "sideSchemes" => Select(("kind", new AbilityValue.Word("sideScheme"))),
+        "schemes" => Select(("kind", new AbilityValue.List([new AbilityValue.Word("mainScheme"), new AbilityValue.Word("sideScheme")]))),
+        _ => new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["query"] = new AbilityValue.Word(cards) }),
+    };
+
+    private static AbilityValue.Map Select(params (string Field, AbilityValue Value)[] criteria) =>
+        new(new Dictionary<string, AbilityValue> { ["select"] = new AbilityValue.Map(
+            criteria.ToDictionary(criterion => criterion.Field, criterion => criterion.Value, StringComparer.Ordinal)) });
 
     internal static (AbilityRunner Runner, Dictionary<string, AbilityValue> Fields) MutableNumericRunner(string operation, string arguments, bool choice, string? cards = null)
     {

@@ -75,7 +75,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
                 } },
                 { "dealDamage": {
                   "cards": { "maxBy": {
-                    "of": { "query": "enemies" }, "by": "attack"
+                    "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack"
                   } },
                   "amount": 1
                 } },
@@ -110,7 +110,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
         // Sandman begins as the maximum attack enemy, but Ultron's next stage
         // exceeds him. The live maximum drops Sandman, so no damage is present
         // on him for the following move and the ability remains legal.
-        var runner = RepeatedDynamicTargetRunner("""{ "query": "villain" }""", """{ "maxBy": { "of": { "query": "enemies" }, "by": "attack" } }""", """{ "titled": "Sandman" }""");
+        var runner = RepeatedDynamicTargetRunner("""{ "query": "villain" }""", """{ "maxBy": { "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack" } }""", """{ "titled": "Sandman" }""");
         Card? source = null;
         var(game, world) = Playing(board =>
         {
@@ -235,7 +235,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
                 } },
                 { "dealDamage": {
                   "cards": { "maxBy": {
-                    "of": { "query": "enemies" }, "by": "attack"
+                    "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack"
                   } },
                   "amount": 1
                 } },

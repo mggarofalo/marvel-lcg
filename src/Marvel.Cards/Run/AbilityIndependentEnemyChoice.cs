@@ -12,7 +12,7 @@ internal static class AbilityIndependentEnemyChoice
     internal static bool IsEmpty(AbilityEffect effect, AbilityAdmissionScope scope) =>
         effect is AbilityEffect.ChooseCard
         {
-            From: AbilityCardSelection.Query { Kind: AbilityCardQuery.Enemies },
+            From: AbilityCardSelection.Filtered,
             Effect: AbilityEffect.Sequence { Effects: [
                 AbilityEffect.GiveStatus
                 {

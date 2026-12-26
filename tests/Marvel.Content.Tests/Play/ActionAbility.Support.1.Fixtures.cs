@@ -95,7 +95,7 @@ internal static class ActionAbilitySupportFixtures
             } },
             { "dealDamage": {
               "cards": { "{{rank}}": {
-                "of": { "query": "enemies" }, "by": "attack"
+                "of": {"select": {"kind": ["villain", "minion"]} }, "by": "attack"
               } },
               "amount": 1
             } },

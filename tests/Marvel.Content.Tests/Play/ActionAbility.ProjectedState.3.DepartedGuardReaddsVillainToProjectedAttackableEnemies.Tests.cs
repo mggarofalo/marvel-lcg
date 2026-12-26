@@ -157,7 +157,7 @@ public sealed class ActionAbilityProjectedStateDepartedGuardReaddsVillainToProje
                     "cost": { "exhaust": "this" },
                     "effect": { "seq": [
                       { "giveStatus": {
-                        "card": {"withTrait": {"cards": {"query": "minionsEngagedWithYou"}, "trait": "DRONE"}},
+                        "card": {"withTrait": {"cards": {"select": {"kind": "minion", "engagedWith": "you"}}, "trait": "DRONE"}},
                         "status": "stunned"
                       } },
                       { "dealDamage": {

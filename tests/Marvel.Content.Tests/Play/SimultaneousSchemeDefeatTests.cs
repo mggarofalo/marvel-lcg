@@ -61,7 +61,7 @@ public sealed class SimultaneousSchemeDefeatTests : CoreCardTestBase
         // "The first player determines the order in which the effects resolve."
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"thwart":{"target":{"titled":"Hydra Patrol"},"effect":{"seq":[
-              {"removeThreat":{"scheme":{"query":"schemes"},"amount":2}},
+              {"removeThreat":{"scheme":{"select": {"kind": ["mainScheme", "sideScheme"]}},"amount":2}},
               {"if":{"test":{"atLeast":{"value":{"result":"schemesCleared"},"count":2}},
                 "then":{"draw":{"player":"you","count":1}}}}
             ]}}}

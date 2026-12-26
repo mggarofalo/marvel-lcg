@@ -52,7 +52,7 @@ public sealed class WreckingStatusRemovalTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01007","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "effect":{"removeStatuses":{"cards":{"query":"villains"},"statuses":["stunned","confused"]}}
+              "effect":{"removeStatuses":{"cards":{"select": {"kind": "villain"}},"statuses":["stunned","confused"]}}
             }]}]}
             """));
         Card? source = null;
@@ -104,7 +104,7 @@ public sealed class WreckingStatusRemovalTests
         string book = """
             {"cards":[{"card":"07045","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
-              "effect":{"removeStatuses":{"cards":{"query":"villains"},"statuses":STATUS}}
+              "effect":{"removeStatuses":{"cards":{"select": {"kind": "villain"}},"statuses":STATUS}}
             }]}]}
             """.Replace("STATUS", statuses, StringComparison.Ordinal);
         Assert.Throws<AbilityException>(() => new AbilityRunner(AbilityCatalog.Parse(book)));

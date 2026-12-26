@@ -33,9 +33,9 @@ public sealed class WreckingPowerProjectionTests : CoreCardTestBase
         Assert.Contains(groups[0].Villain.ObjectId, promoted.Discarded);
         Assert.DoesNotContain(groups[0].Scheme.ObjectId, promoted.Discarded);
         Assert.Equal(new[] { groups[1].Villain, groups[2].Villain, groups[3].Villain, groups[0].Stages[1] },
-            AbilityPowerSelectionTrace.PowerEvery(new AbilityCardSelection.Query(AbilityCardQuery.Enemies), scope, promoted));
+            AbilityPowerSelectionTrace.PowerEvery(AbilityCardFilters.Enemies, scope, promoted));
         Assert.Same(groups[0].Stages[1], AbilityPowerSelectionTrace.PowerFind(
-            new AbilityCardSelection.Last(new AbilityCardSelection.Query(AbilityCardQuery.Enemies)), scope, promoted));
+            new AbilityCardSelection.Last(AbilityCardFilters.Enemies), scope, promoted));
         Assert.Same(groups[1].Villain,
             AbilityPowerSelectionTrace.PowerFind(new AbilityCardSelection.Query(AbilityCardQuery.Villain), scope, promoted));
 
@@ -46,7 +46,7 @@ public sealed class WreckingPowerProjectionTests : CoreCardTestBase
         Assert.Contains(groups[0].Scheme.ObjectId, defeated.Discarded);
         Assert.Contains(hostage.ObjectId, defeated.Discarded);
         Assert.Equal(groups.Skip(1).Select(group => group.Villain),
-            AbilityPowerSelectionTrace.PowerEvery(new AbilityCardSelection.Query(AbilityCardQuery.Enemies), scope, defeated));
+            AbilityPowerSelectionTrace.PowerEvery(AbilityCardFilters.Enemies, scope, defeated));
         Assert.Equal(groups[0].Villain.ObjectId, initial.EncounterStages![groups[0].Villain.ObjectId]);
         Assert.Equal(digest, world.Digest().Canonical());
         Assert.Equal(rng, world.Random.Generator.WordsConsumed);
@@ -58,7 +58,7 @@ public sealed class WreckingPowerProjectionTests : CoreCardTestBase
         var (_, groups, scope) = WreckingProjectionFixture.Create();
         var state = Damage(AbilityPowerStateFactory.Initial(scope), groups[0].Villain, scope);
         state = Damage(state, groups[2].Villain, scope);
-        var enemies = new AbilityCardSelection.Query(AbilityCardQuery.Enemies);
+        var enemies = AbilityCardFilters.Enemies;
         Card[] expected = [groups[1].Villain, groups[3].Villain, groups[0].Stages[1], groups[2].Stages[1]];
         Assert.Equal(expected, AbilityPowerSelectionTrace.PowerEvery(enemies, scope, state));
         Assert.Same(expected[^1], AbilityPowerSelectionTrace.PowerFind(new AbilityCardSelection.Last(enemies), scope, state));
@@ -167,7 +167,7 @@ public sealed class WreckingPowerProjectionTests : CoreCardTestBase
         var (world, groups, scope) = WreckingProjectionFixture.Create();
         var target = groups[0].Villain;
         var initial = DamageTraceStateFactory.Initial(target, scope);
-        var enemies = new AbilityCardSelection.Query(AbilityCardQuery.Enemies);
+        var enemies = AbilityCardFilters.Enemies;
         string digest = world.Digest().Canonical();
         var promoted = new DamageTraceMutation(initial, target, scope).Apply(
             [new(-1, target.ObjectId, 100, ToVillain: enemies)]);
@@ -206,7 +206,7 @@ public sealed class WreckingPowerProjectionTests : CoreCardTestBase
         var (_, groups, original) = WreckingProjectionFixture.Create(firstSuccessor: "01113");
         var scope = new AbilityAdmission.AbilityAdmissionScope(original.Context.WithChosen(groups[0].Villain), []);
         var chosen = new AbilityCardSelection.Bound(AbilityCardBinding.Chosen);
-        var enemies = new AbilityCardSelection.Query(AbilityCardQuery.Enemies);
+        var enemies = AbilityCardFilters.Enemies;
         var power = Damage(AbilityPowerStateFactory.Initial(scope), groups[0].Villain, scope);
         Assert.Contains(groups[0].Stages[1], AbilityPowerSelectionTrace.PowerEvery(enemies, scope, power));
         Assert.Null(AbilityPowerSelectionTrace.PowerFind(chosen, scope, power));
@@ -229,7 +229,7 @@ public sealed class WreckingPowerProjectionTests : CoreCardTestBase
         World.MoveToTop(groups[2].Villain, area);
         var scope = new AbilityAdmission.AbilityAdmissionScope(original.Context.WithChosen(groups[2].Villain), []);
         var power = Damage(AbilityPowerStateFactory.Initial(scope), groups[2].Villain, scope);
-        var enemies = new AbilityCardSelection.Query(AbilityCardQuery.Enemies);
+        var enemies = AbilityCardFilters.Enemies;
         Assert.Equal(new[] { groups[0].Villain, groups[1].Villain, groups[3].Villain, groups[2].Stages[1] },
             AbilityPowerSelectionTrace.PowerEvery(enemies, scope, power));
         Assert.Equal(new[] { groups[2].Stages[1] }, AbilityPowerSelectionTrace.PowerEvery(

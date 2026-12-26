@@ -25,7 +25,7 @@ internal static class AntManNemesisCardFixture
         // This synthetic Rhino response tests nested activation ordering with actual nemesis rows.
         var authored = JsonNode.Parse(AuthoredCards.Text)!;
         var rhino = authored["cards"]!.AsArray().Single(row => (string?)row!["card"] == "01094")!;
-        string ability = """{"trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","actor":"this","player":"trigger.player"},"effect":{"enemyAttacks":{"enemies":{"query":"minionsEngagedWithYou"},"against":"you"}}}""";
+        string ability = """{"trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","actor":"this","player":"trigger.player"},"effect":{"enemyAttacks":{"enemies":{"select": {"kind": "minion", "engagedWith": "you"}},"against":"you"}}}""";
         if (nestedScheme) ability = ability.Replace("enemyAttacks", "enemySchemes", StringComparison.Ordinal);
         rhino["abilities"]!.AsArray().Add(JsonNode.Parse(ability));
         return new AbilityRunner(AbilityCatalog.Parse(authored.ToJsonString()));

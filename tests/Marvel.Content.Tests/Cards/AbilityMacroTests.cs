@@ -186,7 +186,9 @@ public sealed class AbilityMacroTests
         // A named pool that is a pure filter is a macro over select: Caught Off Guard reads it twice.
         Assert.Equal(new AbilityExpansion("upgradesAndSupportsYouControl", null),
             program.ExpansionAt("01188", 0, "effect/if/then/chooseCard/from/discardable"));
-        Assert.Equal(87, program.Expansions.Count);
+        // rr:enemy: "An enemy is a minion or villain." Enemies is a macro over select as well.
+        Assert.Equal(new AbilityExpansion("enemies", null), program.ExpansionAt("01056", 0, "effect/chooseCard/from"));
+        Assert.Equal(194, program.Expansions.Count);
         Assert.Equal(new AbilityEffect.DrawToHandSize(AbilityPlayer.You, Printed: true),
             Assert.IsType<AbilityEffect.Sequence>(program.On("01025")[0].Effect).Effects[1]);
     }

@@ -210,8 +210,8 @@ public sealed class KangSplitAreaIsolationTests
         // scheme is discarded." A side scheme in another game area is out of reach.
         var events = new List<GameEvent>();
         var world = Split(2, true, events);
-        var mine = world.CreateCard("01098", world.AreaOf(DeckType.SideSchemesArea, PlayArea.Of(1)));
-        var theirs = world.CreateCard("01098", world.AreaOf(DeckType.SideSchemesArea, PlayArea.Of(0)));
+        var mine = world.CreateCard("01108", world.AreaOf(DeckType.SideSchemesArea, PlayArea.Of(1)));
+        var theirs = world.CreateCard("01108", world.AreaOf(DeckType.SideSchemesArea, PlayArea.Of(0)));
         int deck = EncounterRouting.Deck(world).Cards.Count;
 
         Reveal(world, "01192", 1, events);

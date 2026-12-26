@@ -23,7 +23,7 @@ public sealed class NestedActivationOrderChoiceTests
             {"cards":[{"card":"07017","abilities":[{
               "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse",
                 "actor":"this","player":"trigger.player"},
-              "effect":{"enemyAttacks":{"enemies":{"query":"minionsEngagedWithYou"},
+              "effect":{"enemyAttacks":{"enemies":{"select": {"kind": "minion", "engagedWith": "you"}},
                 "against":"you"}}
             }]}]}
             """));
