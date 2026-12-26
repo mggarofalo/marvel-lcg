@@ -7,8 +7,10 @@ namespace Marvel.Cards.Run;
 /// <remarks>The wording is ours: each criterion adds the words printed text uses for it.</remarks>
 internal static class AbilityCardFilterPhrases
 {
-    /// <summary>One selected card, without an article: "non-ELITE minion you control".</summary>
-    internal static string Singular(AbilityCardFilter filter) => Phrase(filter, plural: false);
+    /// <summary>One selected card, without an article, as an effect names its recipient: "upgrade or support".</summary>
+    /// <remarks>A named kind carries the sentence alone; "you control" stays only on a bare "card".</remarks>
+    internal static string Singular(AbilityCardFilter filter) =>
+        Phrase(filter.Kinds.IsEmpty ? filter : filter with { ControlledByYou = false, OwnedByYou = false }, plural: false);
 
     /// <summary>One selected card with its article: "an upgrade you control", "another scheme".</summary>
     internal static string Indefinite(AbilityCardFilter filter)

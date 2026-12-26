@@ -120,7 +120,7 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
               } },
               { "dealDamage": {
                 "cards": { "minBy": {
-                  "of": { "query": "minions" }, "by": "printedHealth"
+                  "of": { "select": {"kind": "minion"} }, "by": "printedHealth"
                 } },
                 "amount": 100
               } },

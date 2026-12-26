@@ -23,7 +23,7 @@ public sealed class ActivationPlacementIndependentTests
             """, """
             ,{"card":"01154","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
-              "effect":{"seq":[{"enemyAttacks":{"enemies":{"query":"minions"}}},
+              "effect":{"seq":[{"enemyAttacks":{"enemies":{"select": {"kind": "minion"}}}},
                 {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":1}},
                   "then":{"draw":{"player":"you","count":1}}}},
                 {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":2}},

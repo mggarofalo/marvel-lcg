@@ -105,7 +105,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierDiscardTests
             { "eachPlayer": { "effect": { "if": {
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "seq": [
-                { "dealDamage": { "cards": {"faceDown": {"withTrait": {"cards": {"query": "minions"}, "trait": "DRONE"}}}, "amount": 100 } },
+                { "dealDamage": { "cards": {"faceDown": {"withTrait": {"cards": {"select": {"kind": "minion"}}, "trait": "DRONE"}}}, "amount": 100 } },
                 { "dealDamage": { "cards": { "titled": "Ultron" }, "amount": 1 } },
                 { "moveDamage": {
                   "from": { "titled": "Ultron" },

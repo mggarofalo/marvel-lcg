@@ -9,6 +9,12 @@ using Xunit;
 namespace Marvel.Content.Tests.Play;
 internal static class ActionAbilityTypedNumericPreflightFixtures
 {
+    // "minions" names the general selector's minion filter; any other word is a named query.
+    private static AbilityValue.Map From(string cards) => cards == "minions"
+        ? new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["select"] = new AbilityValue.Map(
+            new Dictionary<string, AbilityValue> { ["kind"] = new AbilityValue.Word("minion") }) })
+        : new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["query"] = new AbilityValue.Word(cards) });
+
     internal static (AbilityRunner Runner, Dictionary<string, AbilityValue> Fields) MutableNumericRunner(string operation, string arguments, bool choice, string? cards = null)
     {
         var parsed = AbilityCatalog.Parse($$"""
@@ -21,7 +27,7 @@ internal static class ActionAbilityTypedNumericPreflightFixtures
         var effect = new AbilityNode(operation, new AbilityValue.Map(fields));
         if (cards is not null)
         {
-            effect = new AbilityNode("chooseCard", new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["from"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["query"] = new AbilityValue.Word(cards), }), ["effect"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { [operation] = effect.Argument }), }));
+            effect = new AbilityNode("chooseCard", new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["from"] = From(cards), ["effect"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { [operation] = effect.Argument }), }));
         }
         else if (choice)
         {

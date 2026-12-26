@@ -87,7 +87,7 @@ public sealed class LiveLastingPersistenceReviewTests : EngineHostTestBase
                   "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
                   "effect":{"seq":[
                     {"grantUntil":{"card":{"query":"villain"},"keyword":"attack",
-                      "amount":{"count":{"query":"upgradesYouControl"}},"until":"EndOfPlayerPhase"}},
+                      "amount":{"count":{"select": {"kind": "upgrade", "controller": "you"}}},"until":"EndOfPlayerPhase"}},
                     {"choose":{"options":[{"discard":"this"},
                       {"dealDamage":{"cards":"you","amount":1}}]}}
                   ]}

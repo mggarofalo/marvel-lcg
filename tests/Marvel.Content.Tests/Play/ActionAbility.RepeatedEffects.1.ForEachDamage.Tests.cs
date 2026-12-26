@@ -97,7 +97,7 @@ public sealed class ActionAbilityRepeatedEffectsForEachDamageTests
         // its source and only then discover the problem.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "forEach": { "count": 2, "effect": {
-              "dealDamage": { "cards": { "query": "minions" }, "amount": 1 }
+              "dealDamage": { "cards": { "select": {"kind": "minion"} }, "amount": 1 }
             } } }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -146,7 +146,7 @@ public sealed class ActionAbilityRepeatedEffectsForEachDamageTests
                 "where": "engagedWithYou"
               } },
               { "forEach": { "count": 2, "effect": {
-                "dealDamage": { "cards": { "query": "minions" }, "amount": 1 }
+                "dealDamage": { "cards": { "select": {"kind": "minion"} }, "amount": 1 }
               } } }
             ] }
             """, cost: """{ "exhaust": "this" }""");

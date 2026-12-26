@@ -22,7 +22,7 @@ public sealed class SimultaneousCardAttackTests
               {"card":"01004","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
                 "effect":{"attack":{"target":{"titled":"Hydra Soldier"},"effect":{
-                  "dealAttackDamage":{"cards":{"query":"minions"},"amount":4,"simultaneous":1}
+                  "dealAttackDamage":{"cards":{"select": {"kind": "minion"}},"amount":4,"simultaneous":1}
                 }}}
               }]},
               {"card":"01182","abilities":[{

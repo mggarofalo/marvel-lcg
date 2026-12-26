@@ -87,6 +87,34 @@ public sealed class SearchAndDiscardCardsTests
     }
 
     [Fact]
+    [Rule("rr:ownership-and-control.2")]
+    [Rule("rr:ownership-and-control.8")]
+    public void CaughtOffGuardDoesNotOfferAnEncounterAttachmentOnAnEngagedMinion()
+    {
+        // rr:ownership-and-control.2: "Encounter cards are considered to be under
+        // the control of the scenario." .8: a card "you control" is one "in play
+        // currently under that player's control". The minion's attachment sits in
+        // the engaged player's play area, but it is not their upgrade to discard.
+        var world = Deal();
+        var upgrade = world.CreateCard(
+            WebShooter, world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0)));
+        var support = world.CreateCard(
+            AvengersMansion, world.AreaOf(DeckType.SupportsArea, PlayArea.Of(0), cardOwner: 0));
+        var minion = world.CreateCard("01101", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
+        world.CreateCard("01163", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), host: minion.ObjectId));
+        var runner = AuthoredCards.Runner();
+
+        var card = world.CreateCard(
+            AuthoredCards.CaughtOffGuard, world.AreaOf(DeckType.RevealingArea));
+        runner.ExecuteReveal(world, card, 0);
+
+        var asked = runner.Choosing(world, AbilityContinuationFixtures.Pending(world, card))!;
+        Assert.Equal(
+            [upgrade.ObjectId, support.ObjectId],
+            asked.Affordances.Select(option => option.Id));
+    }
+
+    [Fact]
     public void CaughtOffGuardSurgesWhenThereIsNothingToDiscard()
     {
         // "If no cards were discarded this way, this card gains surge." With

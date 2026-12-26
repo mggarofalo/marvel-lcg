@@ -23,7 +23,7 @@ public sealed class CampaignEncounterSelectorTests
         var first = world.CreateCard("04115", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
         var second = world.CreateCard("04114", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(1)));
         first.TakeDamage(3);
-        var selector = Selection("""{"maxBy":{"of":{"query":"minions"},"by":"remainingHealth"}}""");
+        var selector = Selection("""{"maxBy":{"of":{"select": {"kind": "minion"}},"by":"remainingHealth"}}""");
         var evaluation = new AbilitySelectorEvaluation(Context(world, source));
         Assert.Equal([second], evaluation.Every(selector));
 
@@ -46,7 +46,7 @@ public sealed class CampaignEncounterSelectorTests
             world.ResourceAbilities, expression, new(), null);
         var state = new AreaProjectionState(admission);
         state.Damage[first.ObjectId] = 3;
-        var selector = Selection("""{"maxBy":{"of":{"query":"minions"},"by":"remainingHealth"}}""");
+        var selector = Selection("""{"maxBy":{"of":{"select": {"kind": "minion"}},"by":"remainingHealth"}}""");
 
         Assert.Equal([second], AbilityProjectedStateQueries.ProjectedEvery(selector, state, admission));
         Assert.Equal(0, first.Damage);

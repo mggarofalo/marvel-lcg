@@ -72,7 +72,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationEnvelopeCannotHideAnUnd
     [InlineData(false)]
     public void AnIllegalForcedActionDoesNotPreventPhaseCompletion(bool targetless)
     {
-        string effect = targetless ? """{ "chooseCard": { "from": { "query": "minions" }, "effect": { "draw": { "player": "you", "count": 1 } } } }""" : """{ "draw": { "player": "you", "count": 1 } }""";
+        string effect = targetless ? """{ "chooseCard": { "from": { "select": {"kind": "minion"} }, "effect": { "draw": { "player": "you", "count": 1 } } } }""" : """{ "draw": { "player": "you", "count": 1 } }""";
         string? cost = targetless ? null : """{ "spend": "BBBBBBBBBBBB" }""";
         var runner = Runner(AuthoredCards.AuntMay, "ForcedAction", effect, cost: cost);
         Card? source = null;

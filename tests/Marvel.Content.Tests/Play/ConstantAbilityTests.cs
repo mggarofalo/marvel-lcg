@@ -24,7 +24,7 @@ public sealed class ConstantAbilityTests
                 "test":{"atLeast":{"value":{"damageOn":"this"},"count":1}},
                 "then":{"seq":[
                   {"grant":{"card":"this","keyword":"attack","amount":{"damageOn":"this"}}},
-                  {"grantEach":{"cards":{"query":"allies"},"trait":"AVENGER"}}
+                  {"grantEach":{"cards":{"select": {"kind": "ally"}},"trait":"AVENGER"}}
                 ]},
                 "else":{"grant":{"card":"this","keyword":"stalwart"}}
               }}

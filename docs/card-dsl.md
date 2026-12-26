@@ -991,7 +991,7 @@ board when its numeric expression resolves, and projected admission reads
 projected status counts and Steady.
 
 `withTrait` filters by current engine traits. Black Panther's upgrades are data:
-`{"withTrait":{"cards":{"query":"upgradesYouControl"},"trait":"BLACK_PANTHER"}}`.
+`{"withTrait":{"cards":{"use":{"upgradesYouControl":{}}},"trait":"BLACK_PANTHER"}}`.
 `inObjectIdOrder` sorts a selection by ascending stable physical object id.
 Projected engagement retains membership, not movement chronology. An unordered
 `last` over engaged enemies after projected re-engagement raises
@@ -1443,10 +1443,10 @@ recipient differs from the resolving player. `attachCards: {cards, host}` attach
 selected encounter attachments to the specified host without revealing them or
 re-running their printed host selection.
 
-`{"query":"alliesAndSupportsYouControl"}` selects the allies and supports in the
-resolving player's play area (rr:you-your.10), excluding other players' cards,
-upgrades and identities. Its spelling is an engine choice, parallel to
-`upgradesAndSupportsYouControl`.
+The `alliesAndSupportsYouControl` macro selects the allies and supports the
+resolving player controls (rr:you-your.10), excluding other players' cards,
+upgrades and identities; `upgradesAndSupportsYouControl` is its parallel. Both
+are `select` filters, and their names are an engine choice.
 
 `floorDiv` takes a numeric `value` and a positive integer `divisor`, returning
 mathematical floor division. Stall Tactics uses complete pairs of delay counters.
@@ -1458,7 +1458,8 @@ to mental or physical; resource letters use the existing `B`, `Y`, `R`, `G`
 encoding. Omitted `resources` permits any type. This effect does not generate
 resources or permit resource abilities. Wild remains its own printed type
 (`rr:wild-resource.3`) and does not satisfy a mental or physical restriction.
-`cardsYouControl` selects in-play controlled player cards; `discardable` filters
+The `cardsYouControl` macro selects the in-play cards the resolving player controls,
+in object order; `discardable` filters
 identity/main-scheme and permanent restrictions. `otherEnvironments` selects live
 environments other than the triggering occurrence's subject.
 
@@ -1579,7 +1580,7 @@ choose any number, including none, of the selected ready in-play cards and
 exhausts them. It records `{ "result": "exhausted" }` as the number exhausted;
 with no ready candidate it asks nothing. The spelling is an engine choice.
 `attachmentsOnVillain` selects only printed encounter attachments hosted by the current villain, excluding hosted statuses and player upgrades.
-`supportsYouControl` selects the resolving player's controlled supports in play.
+The `supportsYouControl` macro selects the resolving player's controlled supports in play.
 `forEach` takes a numeric `count` and an `effect` body, repeating that body for the resolved count. It supports printed counted instructions such as one additional boost card per side scheme.
 
 ### Measures over a receipt

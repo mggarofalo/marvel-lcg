@@ -15,9 +15,6 @@ internal static class AbilityLastingAmount
         {
             AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result
                 or AbilityNumber.ResolutionValue or AbilityNumber.Measure => null,
-            AbilityNumber.Count { Cards: AbilityCardSelection.Query
-                { Kind: AbilityCardQuery.UpgradesYouControl } } =>
-                new ContinuousAmount.ControlledUpgrades(AbilityCardQueries.Resolver(context.Query)),
             // The engine's live relation is this filter exactly: every upgrade the player controls.
             AbilityNumber.Count { Cards: AbilityCardSelection.Filtered { Filter: { Kinds: [CardKind.Upgrade],
                 ControlledByYou: true, OwnedByYou: false, Trait: null, NotTrait: null, Title: null, Except: null } } } =>

@@ -53,9 +53,9 @@ public sealed class DeferredDefeatProjectionReviewTests
         // An amount counted from the board raises. So does a receipt no attack damage
         // records, unless the retained recipient has left play.
         AbilityNumber[] unsupportedAmounts = chooseDeparted
-            ? [new AbilityNumber.Count(new AbilityCardSelection.Query(AbilityCardQuery.Minions))]
+            ? [new AbilityNumber.Count(new AbilityCardSelection.Filtered(new([CardKind.Minion])))]
             : [new AbilityNumber.Result("boostIconsLookedAt"),
-                new AbilityNumber.Count(new AbilityCardSelection.Query(AbilityCardQuery.Minions))];
+                new AbilityNumber.Count(new AbilityCardSelection.Filtered(new([CardKind.Minion])))];
         foreach (var amount in unsupportedAmounts)
         {
             var unsupported = new AbilityEffect.RemoveThreat(new AbilityCardSelection.Bound(AbilityCardBinding.Chosen),

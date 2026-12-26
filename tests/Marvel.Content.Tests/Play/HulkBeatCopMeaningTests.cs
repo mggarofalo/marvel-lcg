@@ -98,7 +98,7 @@ public sealed class HulkBeatCopMeaningTests
         var book = AbilityCatalog.Parse("""
             {"cards":[{"card":"10029","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "effect":{"chooseCard":{"from":{"query":"minions"},
+              "effect":{"chooseCard":{"from":{"select": {"kind": "minion"}},
                 "effect":{"dealDamage":{"cards":"chosen","amount":AMOUNT}}}}
             }]}]}
             """.Replace("AMOUNT", amount, StringComparison.Ordinal));

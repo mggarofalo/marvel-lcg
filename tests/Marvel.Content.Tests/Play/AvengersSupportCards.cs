@@ -17,6 +17,6 @@ internal static class AvengersSupportCards
         foreach (var row in book["cards"]!.AsArray())
             if (row!["card"]!.GetValue<string>() is "04021" or "04022" or "03024")
                 cards.Add(row.DeepClone());
-        return new JsonObject { ["cards"] = cards }.ToJsonString();
+        return new JsonObject { ["macros"] = book["macros"]!.DeepClone(), ["cards"] = cards }.ToJsonString();
     }
 }

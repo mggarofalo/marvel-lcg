@@ -2,6 +2,7 @@ using static Marvel.Cards.Dsl.AbilitySelectorLowering;
 using static Marvel.Cards.Dsl.AbilityCostLowering;
 using static Marvel.Cards.Dsl.AbilityBookLowering;
 using Marvel.Cards.Run;
+using Marvel.Rules.State;
 
 namespace Marvel.Cards.Dsl;
 
@@ -28,7 +29,8 @@ internal static class AbilityStagedAttackLowering
     {
         Effects: [AbilityEffect.AttackDamage
         {
-            Cards: AbilityCardSelection.Query { Kind: AbilityCardQuery.Minions },
+            Cards: AbilityCardSelection.Filtered { Filter: { Kinds: [CardKind.Minion], ReadsResolver: false,
+                ReadsTraits: false, Title: null, Except: null } },
             Amount: AbilityNumber.Constant { Value: > 0 }, SimultaneousPlacement: true, Overkill: false,
         }, AbilityEffect.AttackAnotherEnemy { AnyEnemy: true }],
     };

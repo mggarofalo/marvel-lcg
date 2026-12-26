@@ -19,7 +19,7 @@ internal sealed class CardQueryEvaluator(
     ];
     private static readonly ImmutableArray<AbilityCardQuery> EnemyQueries =
     [
-        AbilityCardQuery.MinionsEngagedWithYou, AbilityCardQuery.Minions,
+        AbilityCardQuery.MinionsEngagedWithYou,
         AbilityCardQuery.Villains, AbilityCardQuery.Enemies, AbilityCardQuery.AttackableEnemies,
         AbilityCardQuery.AttackableMinions, AbilityCardQuery.ThwartableSchemes,
         AbilityCardQuery.EnemiesEngagedWithChosenPlayer,
@@ -27,20 +27,17 @@ internal sealed class CardQueryEvaluator(
     ];
     private static readonly ImmutableArray<AbilityCardQuery> ControlledQueries =
     [
-        AbilityCardQuery.UpgradesOnYourHero, AbilityCardQuery.UpgradesAndSupportsYouControl, AbilityCardQuery.CardsYouControl,
-        AbilityCardQuery.AlliesAndSupportsYouControl,
+        AbilityCardQuery.UpgradesOnYourHero,
         AbilityCardQuery.IdentitySpecificInYourHand,
-        AbilityCardQuery.SupportsYouControl,
         AbilityCardQuery.CharactersYouControl, AbilityCardQuery.CharactersYouControlExceptCost,
-        AbilityCardQuery.UpgradesYouControl,
         AbilityCardQuery.AlliesYouControl,
     ];
     private static readonly ImmutableArray<AbilityCardQuery> BoardQueries =
     [
         AbilityCardQuery.IdentitiesWithinPerPlayerLimit,
-        AbilityCardQuery.HeroesAndAllies, AbilityCardQuery.HeroAndAllyTargets, AbilityCardQuery.Allies,
+        AbilityCardQuery.HeroesAndAllies, AbilityCardQuery.HeroAndAllyTargets,
         AbilityCardQuery.Heroes, AbilityCardQuery.Identities,
-        AbilityCardQuery.Characters, AbilityCardQuery.Supports,
+        AbilityCardQuery.Characters,
     ];
 
     // pack:mc11:game-areas: "Cards and components in one game area cannot affect
@@ -156,12 +153,6 @@ internal sealed class CardQueryEvaluator(
         // rr:engage.1: engagement is the player's engaged-enemy area.
         AbilityCardQuery.MinionsEngagedWithYou =>
             [.. InArea(cast.World, DeckType.EngagedEnemiesArea, PlayArea.Of(cast.Player))],
-        // rr:minion.3: every in-play minion is engaged with a player.
-        AbilityCardQuery.Minions =>
-            [.. cast.World.Areas.Where(area => area.Type == DeckType.EngagedEnemiesArea)
-                .SelectMany(area => area.Cards)
-                .Where(card => EffectiveCards.Kind(card, cast.World.Facts)
-                    == CardKind.Minion)],
         AbilityCardQuery.Villains => EncounterCards(DeckType.VillainArea),
         AbilityCardQuery.Enemies =>
             [.. cast.World.Areas.Where(area => area.Type is DeckType.VillainArea
@@ -200,24 +191,14 @@ internal sealed class CardQueryEvaluator(
     {
         // rr:play-area.1: cards in a player's play area are under their control.
         AbilityCardQuery.UpgradesOnYourHero => AbilityCostSelection.Choices(cast.World, cast.Player, query),
-        AbilityCardQuery.CardsYouControl => [.. cast.World.Cards.Where(card =>
-            DeckTypes.IsInPlay(card.Area.Type) && CardControl.ControllerOf(cast.World, card) == cast.Player)],
-        AbilityCardQuery.UpgradesAndSupportsYouControl =>
-            [.. ControlledAreas(DeckType.UpgradesArea, DeckType.SupportsArea)],
-        AbilityCardQuery.AlliesAndSupportsYouControl =>
-            [.. ControlledAreas(DeckType.AlliesArea, DeckType.SupportsArea)],
         // rr:identity-specific-card.3: the identity icon is extracted as Hero class.
         AbilityCardQuery.IdentitySpecificInYourHand =>
             [.. cast.World.Seats[cast.Player].Hand.Cards.Where(IsIdentitySpecific)],
-        AbilityCardQuery.SupportsYouControl =>
-            [.. InArea(cast.World, DeckType.SupportsArea, PlayArea.Of(cast.Player))],
         AbilityCardQuery.CharactersYouControlExceptCost => [.. EvaluateControlled(AbilityCardQuery.CharactersYouControl)
             .Where(card => !cast.ExhaustedForCost.Contains(card.ObjectId))],
         AbilityCardQuery.CharactersYouControl =>
             [cast.World.Seats[cast.Player].IdentityCard,
              .. InArea(cast.World, DeckType.AlliesArea, PlayArea.Of(cast.Player))],
-        AbilityCardQuery.UpgradesYouControl =>
-            [.. ControlledAreas(DeckType.UpgradesArea)],
         AbilityCardQuery.AlliesYouControl =>
             [.. InArea(cast.World, DeckType.AlliesArea, PlayArea.Of(cast.Player))],
         _ => throw new InvalidOperationException("Unknown controlled-card query"),
@@ -233,9 +214,6 @@ internal sealed class CardQueryEvaluator(
 
     private IReadOnlyList<Card> EvaluateBoard(AbilityCardQuery query) => query switch
     {
-        AbilityCardQuery.Supports =>
-            [.. cast.World.Cards.Where(card => DeckTypes.IsInPlay(card.Area.Type)
-                && EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Support)],
         AbilityCardQuery.IdentitiesWithinPerPlayerLimit => IdentitiesWithinLimit(),
         // rr:indirect-damage.2 and rr:you-your.3 include alter-egos with HP.
         AbilityCardQuery.HeroesAndAllies =>
@@ -243,12 +221,10 @@ internal sealed class CardQueryEvaluator(
              .. cast.World.Areas.Where(area => area.Type == DeckType.AlliesArea)
                 .SelectMany(area => area.Cards)],
         // rr:form-change-form.5 excludes alter-egos when printed text names heroes.
+        // rr:friendly and rr:upgrade.3.1 reach allies controlled by any player.
         AbilityCardQuery.HeroAndAllyTargets =>
             [.. EvaluateBoard(AbilityCardQuery.Heroes),
-             .. EvaluateBoard(AbilityCardQuery.Allies)],
-        // rr:friendly and rr:upgrade.3.1 reach allies controlled by any player.
-        AbilityCardQuery.Allies =>
-            [.. cast.World.Areas.Where(area => area.Type == DeckType.AlliesArea)
+             .. cast.World.Areas.Where(area => area.Type == DeckType.AlliesArea)
                 .SelectMany(area => area.Cards)],
         // rr:form-change-form.5: alter-ego identities are not heroes.
         AbilityCardQuery.Heroes =>

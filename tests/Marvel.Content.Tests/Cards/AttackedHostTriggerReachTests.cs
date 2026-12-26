@@ -20,7 +20,7 @@ namespace Marvel.Content.Tests.Cards;
 /// </remarks>
 public sealed class AttackedHostTriggerReachTests
 {
-    private static readonly string?[] SimultaneousSelectors = ["powerTargets", "minions"];
+    private static readonly string[] SimultaneousSelectors = ["""{"query":"powerTargets"}""", """{"use":{"minions":{}}}"""];
 
     [Fact]
     [Rule("rr:attack-player-ability-type.5")]
@@ -52,7 +52,7 @@ public sealed class AttackedHostTriggerReachTests
         var selectors = Rows().SelectMany(row => Nodes(row))
             .Where(node => node.ValueKind == JsonValueKind.Object && node.TryGetProperty("dealAttackDamage", out var damage)
                 && damage.TryGetProperty("simultaneous", out _))
-            .Select(node => node.GetProperty("dealAttackDamage").GetProperty("cards").GetProperty("query").GetString())
+            .Select(node => JsonSerializer.Serialize(node.GetProperty("dealAttackDamage").GetProperty("cards")))
             .Distinct().Order().ToArray();
 
         Assert.All(selectors, selector => Assert.Contains(selector, SimultaneousSelectors));

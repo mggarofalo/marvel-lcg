@@ -46,7 +46,7 @@ public sealed class SelectedCharacterActivationBoundaryTests : ChoosingCardsTest
     {
         // A reentered card is "a new copy of the card". The accepted choice
         // cannot follow that copy or authorize an attack against another identity.
-        var runner = SelectedAllyActivationTests.Runner("""{"query":"minions"}""");
+        var runner = SelectedAllyActivationTests.Runner("""{"select": {"kind": "minion"}}""");
         var world = Deal("spider_man", "captain_marvel");
         world.Agenda.Abandon();
         world.Abilities = runner;
@@ -98,7 +98,7 @@ public sealed class SelectedCharacterActivationBoundaryTests : ChoosingCardsTest
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"10028","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
-              "effect":{"enemyAttacks":{"enemies":{"query":"minions"}AGAINST}}
+              "effect":{"enemyAttacks":{"enemies":{"select": {"kind": "minion"}}AGAINST}}
             }]}]}
             """.Replace("AGAINST", against, StringComparison.Ordinal)));
         var world = Deal("spider_man", "captain_marvel");

@@ -14,8 +14,8 @@ public sealed class GlobalPersonaCountTests : CoreCardTestBase
 {
     private const string Effect = """
         {"discardTop":{"from":"yourDeck","player":"each","count":{"add":[
-          {"count":{"query":"allies"}},
-          {"count":{"withTrait":{"cards":{"query":"supports"},"trait":"PERSONA"}}}
+          {"count":{"select": {"kind": "ally"}}},
+          {"count":{"withTrait":{"cards":{"inObjectIdOrder": {"select": {"kind": "support"}}},"trait":"PERSONA"}}}
         ]}}}
         """;
 
@@ -97,8 +97,8 @@ public sealed class GlobalPersonaCountTests : CoreCardTestBase
         bool busy = world.Agenda.IsBusy;
         var expected = world.Cards.Where(card => DeckTypes.IsInPlay(card.Area.Type)
             && Cards.Kind(card.FaceId) == CardKind.Support).ToArray();
-        Assert.Equal(expected, evaluator.Evaluate(AbilityCardQuery.Supports));
-        Assert.Equal(expected, evaluator.Evaluate(AbilityCardQuery.Supports));
+        Assert.Equal(expected, new AbilitySelectorEvaluation(context).Every(new AbilityCardSelection.InObjectIdOrder(new AbilityCardSelection.Filtered(new([CardKind.Support])))));
+        Assert.Equal(expected, new AbilitySelectorEvaluation(context).Every(new AbilityCardSelection.InObjectIdOrder(new AbilityCardSelection.Filtered(new([CardKind.Support])))));
         Assert.Contains(foreign, expected);
         Assert.Equal(digest, world.Digest().Canonical());
         Assert.Equal(areas, world.Areas);

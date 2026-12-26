@@ -12,8 +12,8 @@ public sealed class WreckingDamageReceiptLifetimeTests
 {
     [Theory]
     [InlineData(null, 3)]
-    [InlineData("minions", 0)]
-    [InlineData("villain", 0)]
+    [InlineData("""{"select":{"kind":"minion"}}""", 0)]
+    [InlineData("""{"query":"villain"}""", 0)]
     [Rule("rr:defeat.1")]
     public void SubsequentDirectDamageReplacesTheReceiptEvenWithoutRecipients(string? subsequentQuery, int expectedThreat)
     {
@@ -24,7 +24,7 @@ public sealed class WreckingDamageReceiptLifetimeTests
         var ally = world.CreateCard("01083", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
         ally.TakeDamage(2);
         string nextDamage = subsequentQuery is null ? "" :
-            """,{"dealDamage":{"cards":{"query":"QUERY_JSON"},"amount":1}}"""
+            """,{"dealDamage":{"cards":QUERY_JSON,"amount":1}}"""
                 .Replace("QUERY_JSON", subsequentQuery, StringComparison.Ordinal);
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
         {"cards":[{"card":"07016","abilities":[{
@@ -45,7 +45,7 @@ public sealed class WreckingDamageReceiptLifetimeTests
         Assert.Equal(DeckType.DiscardPile, ally.Area.Type);
         Assert.Equal(expectedThreat, groups[0].Scheme.Tokens.GetValueOrDefault("k_threat"));
         Assert.All(groups.Skip(1), group => Assert.Equal(0, group.Scheme.Tokens.GetValueOrDefault("k_threat")));
-        Assert.All(groups, group => Assert.Equal(subsequentQuery == "villain" && group == groups[1] ? 1 : 0,
+        Assert.All(groups, group => Assert.Equal(subsequentQuery == """{"query":"villain"}""" && group == groups[1] ? 1 : 0,
             group.Villain.Damage));
     }
 

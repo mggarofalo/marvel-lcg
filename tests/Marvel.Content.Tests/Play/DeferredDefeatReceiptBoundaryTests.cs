@@ -13,7 +13,7 @@ public sealed class DeferredDefeatReceiptBoundaryTests
 {
     [Theory]
     [InlineData("{\"query\":\"mainScheme\"}", "{\"result\":\"boostIconsLookedAt\"}", false)]
-    [InlineData("\"chosen\"", "{\"count\":{\"query\":\"minions\"}}", false)]
+    [InlineData("\"chosen\"", "{\"count\":{\"select\": {\"kind\": \"minion\"}}}", false)]
     [InlineData("\"that\"", "{\"result\":\"boostIconsLookedAt\"}", false)]
     [InlineData("\"that\"", "2", false)]
     [InlineData("\"chosen\"", "{\"result\":\"boostIconsLookedAt\"}", true)]

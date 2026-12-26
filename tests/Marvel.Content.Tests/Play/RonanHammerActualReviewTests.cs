@@ -62,7 +62,7 @@ public sealed class RonanHammerActualReviewTests
         var f = new RonanRemainingFixture(WithSupport("01105", """
             {"card":"01105","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
-              "effect":{"enemyAttacks":{"enemies":{"query":"minions"},"against":"you"}}
+              "effect":{"enemyAttacks":{"enemies":{"select": {"kind": "minion"}},"against":"you"}}
             }]}
             """));
         var minion = f.World.CreateCard("01102", f.World.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(1)));

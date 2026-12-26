@@ -31,7 +31,7 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
               } },
               { "dealDamage": {
                 "cards": { "maxBy": {
-                  "of": { "query": "minions" }, "by": "attack"
+                  "of": { "select": {"kind": "minion"} }, "by": "attack"
                 } },
                 "amount": 100
               } },
@@ -88,7 +88,7 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
               } },
               { "dealDamage": {
                 "cards": { "maxBy": {
-                  "of": { "query": "minions" }, "by": "attack"
+                  "of": { "select": {"kind": "minion"} }, "by": "attack"
                 } },
                 "amount": 100
               } },

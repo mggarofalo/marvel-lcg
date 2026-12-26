@@ -42,7 +42,7 @@ public sealed class CoreCardDslTests : CoreCardTestBase
 
         Assert.Equal(1, Modified(world, jessica, "thwart"));
 
-        var scheme = world.CreateCard("01138", world.AreaOf(DeckType.SideSchemesArea));
+        var scheme = world.CreateCard("01108", world.AreaOf(DeckType.SideSchemesArea));
         Assert.Equal(2, Modified(world, jessica, "thwart"));
 
         World.MoveToTop(scheme, world.AreaOf(DeckType.EncounterDiscardPile));

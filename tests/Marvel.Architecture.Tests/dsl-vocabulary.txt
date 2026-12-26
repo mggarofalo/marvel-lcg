@@ -184,7 +184,6 @@ legacy against
 legacy Aggression
 legacy all
 legacy allies
-legacy alliesAndSupportsYouControl
 legacy alliesYouControl
 legacy allowPlayBeneath
 legacy allowPlayFromDiscard
@@ -254,7 +253,6 @@ legacy cardsDiscarded
 legacy cardSet
 legacy cardsIn
 legacy cardsInPlay
-legacy cardsYouControl
 legacy Challenge
 legacy characters
 legacy charactersYouControl
@@ -470,7 +468,6 @@ legacy maxPerRound
 legacy min
 legacy minBy
 legacy Minion
-legacy minions
 legacy minionsEngagedWithYou
 legacy minionsInThisGameArea
 legacy modified
@@ -614,7 +611,6 @@ legacy stunUndamagedDefendersAttacker
 legacy sumPrintedCost
 legacy Support
 legacy supports
-legacy supportsYouControl
 legacy takeDamage
 legacy taken
 legacy test
@@ -650,10 +646,8 @@ legacy Unknown
 legacy until
 legacy Upgrade
 legacy upgrades
-legacy upgradesAndSupportsYouControl
 legacy upgradesOnThis
 legacy upgradesOnYourHero
-legacy upgradesYouControl
 legacy useAttackForThwart
 legacy uses
 legacy villain

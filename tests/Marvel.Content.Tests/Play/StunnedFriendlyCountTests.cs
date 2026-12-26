@@ -141,7 +141,7 @@ public sealed class StunnedFriendlyCountTests
         var admission = Admission(world, scheme);
         var projected = new AreaProjectionState(admission);
         var friendly = new AbilityCardSelection.Query(AbilityCardQuery.HeroesAndAllies);
-        var allies = new AbilityCardSelection.Query(AbilityCardQuery.Allies);
+        var allies = new AbilityCardSelection.Filtered(new([CardKind.Ally]));
         var stunned = new AbilityCardSelection.WithStatus(friendly, Statuses.Stunned);
 
         Assert.DoesNotContain(ally, AbilityProjectedStateQueries.ProjectedEvery(friendly, projected, admission));

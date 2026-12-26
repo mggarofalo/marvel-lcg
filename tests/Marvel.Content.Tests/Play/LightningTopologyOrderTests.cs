@@ -35,7 +35,7 @@ public sealed class LightningTopologyOrderTests : CoreCardTestBase
         AbilityCardSelection query = new AbilityCardSelection.Query(AbilityCardQuery.VillainAndMinionsEngagedWithYou);
         AbilityCardSelection[] selectors = [query,
             new AbilityCardSelection.WithTrait(query, "absent") { Exclude = true },
-            new AbilityCardSelection.FirstAvailable([new AbilityCardSelection.Query(AbilityCardQuery.SupportsYouControl), query])];
+            new AbilityCardSelection.FirstAvailable([new AbilityCardSelection.Filtered(new([CardKind.Support]) { ControlledByYou = true }), query])];
         Card[] expected = [current, newer, older];
         foreach (var selector in selectors)
         {

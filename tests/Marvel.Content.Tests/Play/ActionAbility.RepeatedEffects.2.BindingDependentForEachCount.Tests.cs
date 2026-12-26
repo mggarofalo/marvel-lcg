@@ -23,7 +23,7 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
         // zero-count body during initiation.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "chooseCard": {
-              "from": { "query": "minions" },
+              "from": { "select": {"kind": "minion"} },
               "effect": { "forEach": {
                 "count": { "count": "chosen" },
                 "effect": { "seq": [
@@ -64,7 +64,7 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
               "effect": { "forEach": {
                 "count": { "damageOn": "you" },
                 "effect": { "chooseCard": {
-                  "from": { "query": "minions" },
+                  "from": { "select": {"kind": "minion"} },
                   "effect": { "discard": "chosen" }
                 } }
               } },

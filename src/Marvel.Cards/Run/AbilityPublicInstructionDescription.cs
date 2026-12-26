@@ -52,13 +52,8 @@ internal static class AbilityPublicInstructionDescription
     private static string? CandidateNoun(AbilityCardSelection selection) => selection switch
     {
         AbilityCardSelection.Filtered select => AbilityCardFilterPhrases.Candidate(select.Filter),
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.UpgradesYouControl } => "an upgrade you control",
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.SupportsYouControl } => "a support you control",
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.Supports } => "a support in play",
-        AbilityCardSelection.WithTrait
-        {
-            Cards: AbilityCardSelection.Query { Kind: AbilityCardQuery.UpgradesYouControl },
-        } trait => $"a {trait.Trait.Replace('_', ' ')} upgrade you control",
+        AbilityCardSelection.WithTrait { Exclude: false, Cards: AbilityCardSelection.Filtered { Filter.Trait: null } select } trait =>
+            AbilityCardFilterPhrases.Candidate(select.Filter with { Trait = trait.Trait }),
         _ => null,
     };
 
@@ -97,7 +92,6 @@ internal static class AbilityPublicInstructionDescription
             EffectiveCards.Title(context.Expressions.World.Seats[AbilityCardQueries.Resolver(
                 context.Expressions.Bindings)].IdentityCard, context.Expressions.World.Facts),
         AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen } => chosenTitle ?? "the chosen card",
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.UpgradesYouControl } => "all upgrades you control",
         AbilityCardSelection.Filtered select => AbilityCardFilterPhrases.Every(select.Filter),
         _ => null,
     };

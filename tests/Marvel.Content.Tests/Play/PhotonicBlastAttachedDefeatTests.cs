@@ -17,7 +17,7 @@ public sealed class PhotonicBlastAttachedDefeatTests : CoreCardTestBase
         // when the next damage recipient would read the projected board.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"attack":{"target":{"query":"villain"},"effect":{"seq":[
-              {"dealDamage":{"cards":{"query":"minions"},"amount":100}},
+              {"dealDamage":{"cards":{"select": {"kind": "minion"}},"amount":100}},
               {"draw":{"player":"you","count":1}}
             ]}}}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);

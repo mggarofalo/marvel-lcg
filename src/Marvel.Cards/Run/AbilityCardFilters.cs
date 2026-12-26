@@ -21,6 +21,9 @@ namespace Marvel.Cards.Run;
 /// </remarks>
 internal static class AbilityCardFilters
 {
+    /// <summary>Every minion in play; rr:minion.3 engages each with a player.</summary>
+    internal static AbilityCardSelection Minions { get; } = new AbilityCardSelection.Filtered(new([CardKind.Minion]));
+
     // pack:mc11:game-areas: a card the source cannot affect is never selected.
     internal static IReadOnlyList<Card> Live(AbilityCardFilter filter, AbilityQueryContext context) =>
         [.. Board(filter, context).Where(card => HasTraits(filter, card, context.World))];

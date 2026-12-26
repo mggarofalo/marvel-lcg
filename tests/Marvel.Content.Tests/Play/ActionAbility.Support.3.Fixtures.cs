@@ -46,7 +46,7 @@ internal static class ActionAbilitySupportFixtures3
         ] }
         """, """
         { "atLeast": {
-          "value": { "count": { "query": "upgradesYouControl" } },
+          "value": { "count": { "select": {"kind": "upgrade", "controller": "you"} } },
           "count": 1
         } }
         """);

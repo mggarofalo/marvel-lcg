@@ -20,7 +20,7 @@ public sealed class TargetReferenceAQualifierAppliesToEveryApplicableTermInAComb
         // the qualifier applies to each item in the list, if applicable.” The
         // SHIELD qualifier filters both “upgrade” and “support”; it is not
         // consumed by the first term.
-        var runner = Runner("01006", """{ "exhaust": { "withTrait": { "cards": { "query": "upgradesAndSupportsYouControl" }, "trait": "S.H.I.E.L.D" } } }""");
+        var runner = Runner("01006", """{ "exhaust": { "withTrait": { "cards": { "select": {"kind": ["upgrade", "support"], "controller": "you"} }, "trait": "S.H.I.E.L.D" } } }""");
         Card? source = null;
         Card? support = null;
         Card? upgrade = null;
@@ -175,7 +175,7 @@ public sealed class TargetReferenceAQualifierAppliesToEveryApplicableTermInAComb
         // “Choose a [game element]” means a target must be selected for the
         // ability to initiate. An empty minion query therefore removes the
         // action rather than presenting an unanswerable prompt.
-        var runner = Runner("01006", """{ "chooseCard": { "from": { "query": "minions" }, "effect": { "exhaust": "chosen" } } }""");
+        var runner = Runner("01006", """{ "chooseCard": { "from": { "select": {"kind": "minion"} }, "effect": { "exhaust": "chosen" } } }""");
         Card? source = null;
         var(game, _) = Playing(board => source = InPlay(board, "01006", DeckType.SupportsArea), runner);
         Assert.DoesNotContain(game.Pending!.Affordances, option => option.Verb == Game.ActionVerb && option.AnchorId == source!.ObjectId);
@@ -247,7 +247,7 @@ public sealed class TargetReferenceAQualifierAppliesToEveryApplicableTermInAComb
         // Damage that is dealt but prevented still affects its target. Tough
         // therefore does not remove the minion from eligibility; it prevents
         // the resolving damage and is discarded instead.
-        var runner = Runner("01006", """{ "dealDamage": { "cards": { "query": "minions" }, "amount": 1 } }""");
+        var runner = Runner("01006", """{ "dealDamage": { "cards": { "select": {"kind": "minion"} }, "amount": 1 } }""");
         Card? source = null;
         Card? minion = null;
         var(game, world) = Playing(board =>

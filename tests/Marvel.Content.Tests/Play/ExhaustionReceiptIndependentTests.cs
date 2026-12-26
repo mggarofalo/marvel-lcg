@@ -15,7 +15,7 @@ public sealed class ExhaustionReceiptIndependentTests : CoreCardTestBase
         // "An exhausted card cannot be exhausted again until it is ready."
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"seq":[
-              {"exhaust":{"withTrait":{"cards":{"query":"supports"},"trait":"PERSONA"}}},
+              {"exhaust":{"withTrait":{"cards":{"inObjectIdOrder": {"select": {"kind": "support"}}},"trait":"PERSONA"}}},
               {"heal":{"card":{"query":"villain"},"amount":{"result":"exhausted"}}},
               {"placeCounters":{"card":"you","counter":"invocations","count":1}}
             ]}

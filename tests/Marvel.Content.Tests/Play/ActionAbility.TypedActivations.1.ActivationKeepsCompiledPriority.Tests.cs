@@ -110,7 +110,7 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
     public void MultiSeatEngagedHeroBatchKeepsOneTableWideOrder()
     {
         var (runner, _) = MutableEffectRunner("enemyAttacks",
-            """{"enemies":{"query":"minions"},"against":"engagedHero"}""", false);
+            """{"enemies":{"select": {"kind": "minion"}},"against":"engagedHero"}""", false);
         Card? source = null;
         var (_, world) = Playing(board =>
         {
@@ -136,7 +136,7 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
     [InlineData(false)]
     public void ActivationKeepsCompiledEngagedHeroBinding(bool hero)
     {
-        var(runner, fields) = MutableEffectRunner("enemyAttacks", """{"enemies":{"query":"minions"},"against":"engagedHero"}""", false);
+        var(runner, fields) = MutableEffectRunner("enemyAttacks", """{"enemies":{"select": {"kind": "minion"}},"against":"engagedHero"}""", false);
         Card? source = null;
         Card? minion = null;
         var(_, world) = Playing(board =>

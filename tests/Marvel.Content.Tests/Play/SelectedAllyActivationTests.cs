@@ -87,7 +87,7 @@ public sealed class SelectedAllyActivationTests : ChoosingCardsTestBase
 
     private static (World, AbilityRunner, Card[], Card, Card) Fixture()
     {
-        var runner = Runner("""{"maxBy":{"of":{"query":"minions"},"by":"attack"}}""");
+        var runner = Runner("""{"maxBy":{"of":{"select": {"kind": "minion"}},"by":"attack"}}""");
         var world = Deal("spider_man", "captain_marvel");
         world.Agenda.Abandon();
         world.Abilities = runner;

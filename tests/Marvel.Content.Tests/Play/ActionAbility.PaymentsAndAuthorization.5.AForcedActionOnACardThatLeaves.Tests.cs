@@ -105,7 +105,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAForcedActionOnACardTha
         // targets for any part of the ability, the ability cannot be
         // initiated." The same check runs again at execution, before the event
         // leaves the hand or a payment source can be spent.
-        var runner = Runner(AuthoredCards.Backflip, "Action", """{ "chooseCard": { "from": { "query": "minions" }, "effect": { "discard": "chosen" } } }""");
+        var runner = Runner(AuthoredCards.Backflip, "Action", """{ "chooseCard": { "from": { "select": {"kind": "minion"} }, "effect": { "discard": "chosen" } } }""");
         Card? card = null;
         var(_, world) = Playing(board =>
         {

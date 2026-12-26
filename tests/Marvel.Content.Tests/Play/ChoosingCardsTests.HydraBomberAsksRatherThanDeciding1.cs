@@ -125,7 +125,7 @@ public sealed class ChoosingCardsHydraBomberAsksRatherThanDecidingTests : Choosi
               "effect": { "choose": { "options": [
                 { "dealDamage": { "cards": "yourHero", "amount": 1 } },
                 { "chooseCard": {
-                    "from": { "query": "upgradesYouControl" },
+                    "from": { "select": {"kind": "upgrade", "controller": "you"} },
                     "effect": { "discard": "chosen" } } }
               ] } }
             } ] } ] }

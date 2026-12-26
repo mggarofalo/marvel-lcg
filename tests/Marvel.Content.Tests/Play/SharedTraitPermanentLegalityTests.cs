@@ -73,7 +73,7 @@ public sealed class SharedTraitPermanentLegalityTests
             {"cards":[
               {"card":"01006","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},"cost":{"exhaust":"this"},"effect":{"playSharedHeroTraitCard":"game"}}]},
               {"card":"09039","abilities":[{"trigger":{"timing":"Constant","subject":"this"},"effect":{"reduceUpgradeCostOnThis":1}}]},
-              {"card":"01093","attachTo":{"query":"allies"},"abilities":[]},
+              {"card":"01093","attachTo":{"select": {"kind": "ally"}},"abilities":[]},
               {"card":"01067","abilities":[]}]}
             """));
         Card? source = null, iron = null, ordinary = null, upgrade = null, resource = null;

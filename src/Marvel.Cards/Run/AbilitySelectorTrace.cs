@@ -84,18 +84,6 @@ internal static class AbilitySelectorTrace
                 or AbilityCardQuery.MinionsEngagedWithYou or AbilityCardQuery.EnemiesEngagedWithChosenPlayer
         } => [.. cast.World.Areas.SelectMany(area => area.Cards)
             .Where(card => CardKinds.IsEnemy(EffectiveCards.Kind(card, cast.World.Facts)))],
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.CardsYouControl } =>
-            [.. cast.World.Cards.Where(card => DeckTypes.IsInPlay(card.Area.Type)
-                && CardControl.IsPlayerCard(cast.World.Facts, card))],
-        AbilityCardSelection.Query
-        {
-            Kind: AbilityCardQuery.UpgradesYouControl or AbilityCardQuery.SupportsYouControl
-                or AbilityCardQuery.UpgradesAndSupportsYouControl
-        } => [.. cast.World.Areas.Where(area => area.Type is DeckType.UpgradesArea or DeckType.SupportsArea)
-            .SelectMany(area => area.Cards)],
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.AlliesAndSupportsYouControl } =>
-            [.. cast.World.Areas.Where(area => area.Type is DeckType.AlliesArea or DeckType.SupportsArea)
-                .SelectMany(area => area.Cards)],
         _ => [.. Every(selector, cast)],
     };
 

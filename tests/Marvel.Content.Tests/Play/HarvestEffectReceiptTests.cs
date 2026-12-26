@@ -14,10 +14,10 @@ namespace Marvel.Content.Tests.Play;
 public sealed class HarvestEffectReceiptTests : CoreCardTestBase
 {
     private const string Persona = """
-        {"withTrait":{"cards":{"query":"supports"},"trait":"PERSONA"}}
+        {"withTrait":{"cards":{"inObjectIdOrder": {"select": {"kind": "support"}}},"trait":"PERSONA"}}
         """;
     private const string Body = """
-        {"seq":[{"exhaust":{"withTrait":{"cards":{"query":"supports"},"trait":"PERSONA"}}},
+        {"seq":[{"exhaust":{"withTrait":{"cards":{"inObjectIdOrder": {"select": {"kind": "support"}}},"trait":"PERSONA"}}},
           {"heal":{"card":{"query":"villain"},"amount":{"result":"exhausted"}}},
           {"if":{"test":{"not":{"atLeast":{"value":{"result":"exhausted"},"count":1}}},
             "then":{"gainSurge":1}}}]}

@@ -177,17 +177,9 @@ internal static class AbilityEffectDescription
         AbilityCardSelection.WithStatus status => $"{status.Status} {Noun(status.Cards)}",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.CharactersYouControlExceptCost } =>
             "character you control other than the character exhausted for this cost",
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.CardsYouControl } => "card you control",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.OtherEnvironments } => "other environment",
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.UpgradesAndSupportsYouControl } =>
-            "upgrade or support",
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.AlliesAndSupportsYouControl } =>
-            "ally or support",
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.UpgradesYouControl } => "upgrade",
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.SupportsYouControl or AbilityCardQuery.Supports } => "support",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.Enemies
             or AbilityCardQuery.AttackableEnemies
-            or AbilityCardQuery.Minions
             or AbilityCardQuery.AttackableMinions
             or AbilityCardQuery.VillainAndMinionsEngagedWithYou or AbilityCardQuery.MinionsEngagedWithYou
             or AbilityCardQuery.EnemiesEngagedWithChosenPlayer } => "enemy",

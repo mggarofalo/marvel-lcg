@@ -57,8 +57,8 @@ public sealed class OwnerDeckShuffleTests
     {
         // rr:shuffle: "Shuffling is the game function of randomizing the contents of a deck."
         // Engine choice: owner order is ascending; existing selector order remains within each owner's group.
-        var (world, runner, source) = Board("ownerDeck", owner: 1, selection: "{\"query\":\"allies\"}");
-        var (control, _, expected) = Board("ownerDeck", owner: 1, selection: "{\"query\":\"allies\"}");
+        var (world, runner, source) = Board("ownerDeck", owner: 1, selection: "{\"select\": {\"kind\": \"ally\"}}");
+        var (control, _, expected) = Board("ownerDeck", owner: 1, selection: "{\"select\": {\"kind\": \"ally\"}}");
         var own = Ally(world, "01002", 0);
         var foreign = Ally(world, "01011", 1);
         var expectedOwn = Ally(control, "01002", 0);
@@ -138,7 +138,7 @@ public sealed class OwnerDeckShuffleTests
     [InlineData(9, true)]
     public void NonPlayerOwnersRaiseBeforeAnySelectedCardMovesOrShuffles(int owner, bool invalidFirst)
     {
-        var (world, runner, source) = Board("ownerDeck", invalidFirst ? owner : 0, selection: "{\"query\":\"allies\"}");
+        var (world, runner, source) = Board("ownerDeck", invalidFirst ? owner : 0, selection: "{\"select\": {\"kind\": \"ally\"}}");
         Ally(world, "01002", invalidFirst ? 0 : owner);
         string digest = world.Digest().Canonical();
         long words = world.Random.Generator.WordsConsumed;
@@ -164,7 +164,7 @@ public sealed class OwnerDeckShuffleTests
     [Fact]
     public void EmptyOwnerSelectionDoesNotShuffleAnUnspecifiedPlayersDeck()
     {
-        var (world, runner, source) = Board("ownerDeck", 0, selection: "{\"query\":\"supports\"}");
+        var (world, runner, source) = Board("ownerDeck", 0, selection: "{\"inObjectIdOrder\": {\"select\": {\"kind\": \"support\"}}}");
         string digest = world.Digest().Canonical();
         long words = world.Random.Generator.WordsConsumed;
         Assert.Empty(Execute(world, runner, source));

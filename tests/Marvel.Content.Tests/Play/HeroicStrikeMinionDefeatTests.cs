@@ -16,7 +16,7 @@ public sealed class HeroicStrikeMinionDefeatTests : CoreCardTestBase
         // No speculative board result authorizes damage to that next character.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"attack":{"target":{"query":"villain"},"effect":{"seq":[
-              {"dealDamage":{"cards":{"query":"minions"},"amount":100}},
+              {"dealDamage":{"cards":{"select": {"kind": "minion"}},"amount":100}},
               {"draw":{"player":"you","count":1}}
             ]}}}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);

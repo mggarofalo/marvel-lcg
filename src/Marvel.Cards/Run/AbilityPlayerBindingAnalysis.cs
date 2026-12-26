@@ -212,12 +212,10 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityCardSelection.Query query => query.Kind is
             AbilityCardQuery.YourAsideMinion or AbilityCardQuery.YourAsideSideScheme
             or AbilityCardQuery.VillainAndMinionsEngagedWithYou or AbilityCardQuery.MinionsEngagedWithYou or AbilityCardQuery.YourAsidePile
-            or AbilityCardQuery.UpgradesAndSupportsYouControl or AbilityCardQuery.CardsYouControl
-            or AbilityCardQuery.AlliesAndSupportsYouControl
             or AbilityCardQuery.IdentitySpecificInYourHand
-            or AbilityCardQuery.SupportsYouControl or AbilityCardQuery.CharactersYouControl
+            or AbilityCardQuery.CharactersYouControl
             or AbilityCardQuery.CharactersYouControlExceptCost
-            or AbilityCardQuery.UpgradesYouControl or AbilityCardQuery.AlliesYouControl
+            or AbilityCardQuery.AlliesYouControl
            ,
         AbilityCardSelection.StatusCardsOn statuses => Contains(new AbilityCardSelection.Bound(statuses.Host)),
         AbilityCardSelection.Filtered select => select.Filter.ReadsResolver

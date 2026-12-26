@@ -150,7 +150,7 @@ public sealed class ActionAbilityTypedChoiceOperandsSimultaneousChoiceAdvertises
     [Fact]
     public void SpecialOrderingUsesTheCompiledUpgradeSelection()
     {
-        var(runner, fields) = MutableEffectRunner("resolveSpecials", """{"cards":{"query":"upgradesYouControl"}}""", false);
+        var(runner, fields) = MutableEffectRunner("resolveSpecials", """{"cards":{"select": {"kind": "upgrade", "controller": "you"}}}""", false);
         var(world, source) = FixedCountBoard(runner);
         var upgrades = world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), cardOwner: 0);
         var first = world.CreateCard("01046", upgrades);

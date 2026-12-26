@@ -8,19 +8,11 @@ using Xunit;
 
 namespace Marvel.Content.Tests.Play;
 
-/// <summary>Synthetic contracts for the alliesAndSupportsYouControl card query.</summary>
+/// <summary>Synthetic contracts for the general selector the alliesAndSupportsYouControl macro names.</summary>
 public sealed class AlliesAndSupportsQueryTests : CoreCardTestBase
 {
-    private static readonly AbilityCardSelection.Query AlliesAndSupports =
-        new(AbilityCardQuery.AlliesAndSupportsYouControl);
-
-    [Fact]
-    public void TheSpellingLowersToTheQuery()
-    {
-        // The engine chooses the spelling; it lowers to one card query.
-        Assert.Equal(AbilityCardQuery.AlliesAndSupportsYouControl,
-            AbilitySelectorLowering.Query("alliesAndSupportsYouControl", new AbilityLocation("test", 0, "query")));
-    }
+    private static readonly AbilityCardSelection.Filtered AlliesAndSupports =
+        new(new([CardKind.Ally, CardKind.Support]) { ControlledByYou = true });
 
     [Fact]
     [Rule("rr:you-your.10")]

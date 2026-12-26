@@ -16,7 +16,7 @@ namespace Marvel.Content.Tests.Play;
 public sealed class GiantStompCompositionTests
 {
     private const string Splash = """
-        {"dealAttackDamage":{"cards":{"query":"minions"},"amount":1,"simultaneous":1}}
+        {"dealAttackDamage":{"cards":{"select": {"kind": "minion"}},"amount":1,"simultaneous":1}}
         """;
     private const string LiveChoice = """
         {"chooseCard":{"from":{"query":"attackableEnemies"},"effect":{

@@ -130,10 +130,9 @@ internal static class AbilityProjectedStateQueries
         AbilityCardQuery query, AreaProjectionState state,
         AbilityAdmissionContext context)
     {
-        var candidates = query == AbilityCardQuery.AttackableEnemies
-            ? AbilityCardQuery.Enemies : AbilityCardQuery.Minions;
-        var found = ProjectedEvery(
-                new AbilityCardSelection.Query(candidates), state, context)
+        AbilityCardSelection candidates = query == AbilityCardQuery.AttackableEnemies
+            ? new AbilityCardSelection.Query(AbilityCardQuery.Enemies) : AbilityCardFilters.Minions;
+        var found = ProjectedEvery(candidates, state, context)
             .Where(card => AbilityProgramQueries.CanTakeDamage(
                 context.World, context.Program, card, context.Source))
             .Where(card => query != AbilityCardQuery.AttackableMinions
@@ -170,7 +169,6 @@ internal static class AbilityProjectedStateQueries
         var kind = EffectiveCards.Kind(card, context.World.Facts);
         return query switch
         {
-            AbilityCardQuery.Minions => kind == CardKind.Minion,
             AbilityCardQuery.MinionsEngagedWithYou => kind == CardKind.Minion
                 && state.EngagedWith.GetValueOrDefault(card.ObjectId, -1)
                     == Resolver(context),
@@ -181,8 +179,6 @@ internal static class AbilityProjectedStateQueries
             AbilityCardQuery.Villains => CardKinds.IsVillain(kind),
             AbilityCardQuery.Enemies => CardKinds.IsEnemy(kind),
             AbilityCardQuery.Characters => CardKinds.IsCharacter(kind),
-            AbilityCardQuery.Allies => kind == CardKind.Ally,
-            AbilityCardQuery.Supports => kind == CardKind.Support,
             AbilityCardQuery.HeroesAndAllies => kind is CardKind.Hero or CardKind.AlterEgo or CardKind.Ally,
             AbilityCardQuery.HeroAndAllyTargets => kind is CardKind.Hero or CardKind.Ally,
             _ => IsSchemeQuery(query) && kind == CardKind.EncounterSideScheme,

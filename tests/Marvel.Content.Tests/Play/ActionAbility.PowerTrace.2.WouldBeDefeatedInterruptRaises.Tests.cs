@@ -112,7 +112,7 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
     [InlineData(true, true)]
     public void CompiledHealthProjectionUsesItsSnapshotAndTheProjectedThreat(bool each, bool replacePredicate)
     {
-        string grant = each ? """{"grantEach":{"cards":{"query":"minions"},"keyword":"health","amount":3}}""" : """{"grant":{"card":"this","keyword":"health","amount":3}}""";
+        string grant = each ? """{"grantEach":{"cards":{"select": {"kind": "minion"}},"keyword":"health","amount":3}}""" : """{"grant":{"card":"this","keyword":"health","amount":3}}""";
         var parsed = AbilityCatalog.Parse($$$$$$"""
             {"cards":[
               {"card":"01006","abilities":[{
