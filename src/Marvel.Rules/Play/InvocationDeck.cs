@@ -17,7 +17,7 @@ public sealed class InvocationDeck
         this.world = world;
         this.cards = [.. cards];
         Player = player;
-        // Engine choice: reuse the existing v3 zone names, with player ownership.
+        // Engine choice: reuse the existing digest zone names, with player ownership.
         Deck = world.AreaOf(DeckType.AdditionalDeck, PlayArea.Of(player), cardOwner: player);
         Discard = world.AreaOf(DeckType.AdditionalDiscardPile, PlayArea.Of(player), cardOwner: player);
     }

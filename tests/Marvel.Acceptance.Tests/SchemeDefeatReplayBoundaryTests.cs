@@ -31,7 +31,7 @@ public sealed class SchemeDefeatReplayBoundaryTests : SimulationHarnessTestBase
             FrozenPromptCompatibility.Require(step.Prompt, game.Pending!, game.State, $"step {index}");
             var result = game.Resolve(DecisionFor(game, step).Resolve(game.Pending!));
             JournalReplay.RequireEvents(step.Events, result.Events, $"step {index}");
-            JournalReplay.RequireFingerprint(step.Digest, game.State.Digest().Fingerprint(), $"step {index}");
+            JournalReplay.RequireFingerprint(step.Digest, FrozenDigestCompatibility.Fingerprint(game.State), $"step {index}");
         }
 
         var boundary = ReadStep(lines, 30);
@@ -177,7 +177,7 @@ public sealed class SchemeDefeatReplayBoundaryTests : SimulationHarnessTestBase
             header.ModularSets, 1, [start.Seed], null, null, header.PolicySeed,
             header.DecisionLimit, null, RepositoryRoot());
         var opened = Marvel.Sim.OpenedGame.Open(SimulationData.Load(RepositoryRoot()), config, start.Seed);
-        Assert.Equal(start.InitialDigest, opened.Game.State.Digest().Canonical());
+        Assert.Equal(start.InitialDigest, FrozenDigestCompatibility.Canonical(opened.Game.State));
         JournalReplay.RequireEvents(start.SetupEvents, opened.SetupEvents, "setup");
         return (lines, opened.Game);
     }

@@ -10,7 +10,7 @@ namespace Marvel.Rules.State;
 /// <para>
 /// <b>The registered key set is part of the contract.</b> Zero-valued fields are
 /// emitted, so "a port that forgets to register <c>recover</c> fails on the key
-/// rather than passing by luck" (<c>docs/state-digest-v3.md</c>). An empty map
+/// rather than passing by luck" (<c>docs/state-digest-v4.md</c>). An empty map
 /// means the card registers nothing, never that the zone was skipped.
 /// </para>
 /// <para>
@@ -88,7 +88,8 @@ public static class StateFields
             Merge(fields, "t_" + trait, 1);
         }
 
-        foreach (string key in Keys(kind, hasHeldPools))
+        var keys = Keys(kind, hasHeldPools).ToList();
+        foreach (string key in keys)
         {
             // A registered key exists at zero until something is put on it, so
             // the card's own count is the value and the registration is what
@@ -136,7 +137,20 @@ public static class StateFields
 
         FillCampaign(fields, world, card);
         FillEncounterTopology(fields, world, card);
+        FillHeld(fields, card, keys.ToHashSet(StringComparer.Ordinal));
         return fields;
+    }
+
+    // Every token or counter the card holds is state, whether or not its kind
+    // registers the key: a counter no kind names is still on the card. These
+    // are added last and through the guard, so a held key that another source
+    // also claims is a fault rather than a silently dropped value.
+    private static void FillHeld(Dictionary<string, long> fields, Card card, HashSet<string> registered)
+    {
+        foreach (var (key, held) in card.Tokens.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+        {
+            if (!registered.Contains(key)) Merge(fields, key, held);
+        }
     }
 
     private static void FillEncounterTopology(Dictionary<string, long> fields, World? world, Card card)
@@ -266,6 +280,7 @@ public static class StateFields
 
                 break;
 
+            case CardKind.Ally:
             case CardKind.Minion:
                 fields["health"] = Remaining(card, facts, players);
                 break;

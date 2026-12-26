@@ -7,7 +7,7 @@ using System.Text.Json;
 namespace Marvel.Core.Digest;
 
 /// <summary>
-/// The canonical state digest, v3 — see <c>docs/state-digest-v3.md</c>.
+/// The canonical state digest, v4 — see <c>docs/state-digest-v4.md</c>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -29,7 +29,7 @@ namespace Marvel.Core.Digest;
 public sealed class StateDigest
 {
     /// <summary>The digest format version.</summary>
-    public const int Version = 3;
+    public const int Version = 4;
 
     /// <summary>The empty document — <b>not</b> the empty string.</summary>
     /// <remarks>
@@ -37,7 +37,7 @@ public sealed class StateDigest
     /// comparison: absent means "there is nothing to compare", while empty
     /// means "the world held no cards".
     /// </remarks>
-    public const string Empty = "{\"v\":3,\"cards\":[]}";
+    public const string Empty = "{\"v\":4,\"cards\":[]}";
 
     /// <summary>The cards, ascending by <see cref="CardRecord.Id"/>.</summary>
     public IReadOnlyList<CardRecord> Cards { get; }

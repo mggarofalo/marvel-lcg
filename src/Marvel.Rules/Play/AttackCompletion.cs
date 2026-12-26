@@ -113,7 +113,7 @@ internal static class AttackCompletion
         // rr:attack-enemy-activation.step.6: "The attack ends." Completion
         // and its defender are established facts, even when no field changed.
         // The emitted event shape and completion verb are engine choices
-        // outside digest v3; completion is separate from an attack effect.
+        // outside the state digest; completion is separate from an attack effect.
         events.Add(new AttackCompleted(attack.Enemy, attack.Target, attack.Defender)
         {
             DamageDealt = world.FinishedActivation?.DamageDealt,

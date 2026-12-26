@@ -171,9 +171,9 @@ public static class WorldProjection
         World world, Card card, CardKind kind)
     {
         bool inPlay = DeckTypes.IsInPlay(card.Area.Type);
-        IReadOnlyDictionary<string, long> fields = StateFields.For(
+        IReadOnlyDictionary<string, long> fields = RegisteredFields(card, kind, StateFields.For(
             card, world.Facts, world.Players, inPlay, card.HasRegisteredTokens,
-            card.Owner == world.FirstPlayer && card.Area.Type == DeckType.HeroArea, world);
+            card.Owner == world.FirstPlayer && card.Area.Type == DeckType.HeroArea, world));
         if (!inPlay || (kind is not (CardKind.Hero or CardKind.AlterEgo or CardKind.Ally or CardKind.Minion)
             && !CardKinds.IsVillain(kind)))
         {
@@ -183,6 +183,18 @@ public static class WorldProjection
         {
             ["health"] = CardValues.RemainingHealth(world, card, world.Facts),
         };
+    }
+
+    // The state digest also writes every token a card holds. A face carries the keys its
+    // kind registers; counters travel in `Counters` and threat in the card's state, so a
+    // held key the kind does not register is left out here (protocol choice).
+    private static Dictionary<string, long> RegisteredFields(
+        Card card, CardKind kind, IReadOnlyDictionary<string, long> fields)
+    {
+        var registered = StateFields.Keys(kind, card.HasRegisteredTokens).ToHashSet(StringComparer.Ordinal);
+        return fields
+            .Where(field => registered.Contains(field.Key) || !card.Tokens.ContainsKey(field.Key))
+            .ToDictionary(field => field.Key, field => field.Value, StringComparer.Ordinal);
     }
 
     private static IReadOnlyList<string> DisplayTraits(World world, Card card)

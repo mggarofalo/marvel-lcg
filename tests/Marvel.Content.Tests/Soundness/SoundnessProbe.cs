@@ -197,9 +197,9 @@ internal static class SoundnessProbe
         return changed;
     }
 
-    // The digest holds each card's registered fields only; an ally registers no health, and
-    // no card registers a generated counter. The damage and tokens on every card are
-    // compared beside it, and a change the digest alone misses is reported.
+    // The damage and tokens on every card, read from the card rather than the digest. They are
+    // compared beside the digest, so a change the digest misses is reported. The digest
+    // records damage as remaining health, which stops at zero (docs/state-digest-v4.md).
     private static string Unregistered(World world) => string.Concat(world.Cards.Select(card => card.ObjectId + ":" + Unregistered(card) + ";"));
 
     private static string Unregistered(Card card) => card.Damage + ":" + string.Join(",",

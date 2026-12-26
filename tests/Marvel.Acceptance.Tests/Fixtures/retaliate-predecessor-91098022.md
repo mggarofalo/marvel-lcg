@@ -29,6 +29,8 @@ and the digest changes. Old digest:
 Checkpoint-635 digest:
 `77c777ea8a31016391770494a06f430472b818d2cf831a7cbb5791bd030e5252`.
 
-This fixture is a frozen game journal kept as regression evidence: strict replay
-rejects the original trace at the changed retaliation outcome rather than
-rewriting it. It is not a save, and no save from that runtime is loadable.
+This fixture is a frozen game journal kept as regression evidence, recorded in
+state digest v3. Production replay rejects it at the initial digest. Read through
+`FrozenDigestCompatibility`, every recorded prompt, event and state agrees through
+step 8, and the trace is rejected at the changed retaliation outcome rather than
+rewritten. It is not a save, and no save from that runtime is loadable.
