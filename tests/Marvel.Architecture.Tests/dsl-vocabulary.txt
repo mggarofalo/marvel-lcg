@@ -2,98 +2,150 @@
 # matches, reviewed. DslVocabularyGateTests derives the words from the compiled
 # lowering source and fails when this file and the source disagree.
 #
-#   kernel <word> <rr:|pack: rule id|ours> <one-line mechanic justification>
+#   kernel <word> <sort> <rr:|pack: rule id|ours> <one-line mechanic justification>
+#   structure <word> <envelope or sort> <one-line justification>
 #   legacy <word>
 #   instruction <AbilityFixedInstruction member>
 #
-# A kernel word is a distinct mechanic that a rule names. A legacy word is
-# today's tail: argument fields, bindings, named queries, results and
-# single-card operations, kept until a generalisation retires them. The legacy
-# words and the fixed instructions may only shrink; their ceilings are in
-# DslVocabularyGateTests. A new word is kernel, with its rule, or it is not
-# added. See docs/card-dsl.md, "The vocabulary gate".
+# A kernel word is a distinct mechanic that a rule names, and says which sort
+# of term it is: effect, amount, condition, selector, binding, area, duration
+# or trigger. A structure word is not a mechanic: it is the shape of a row (an
+# envelope: row, ability, trigger or macro) or an argument slot of a sort, and
+# says which. A legacy word is today's tail: bindings, named queries, results,
+# conditions and single-card operations, kept until a generalisation retires
+# them. The legacy words and the fixed instructions may only shrink; their
+# ceilings are in DslVocabularyGateTests. A new word is kernel, with its rule,
+# or structure, with its home, or it is not added.
+# See docs/card-dsl.md, "The vocabulary gate".
 #
 # A kernel word that no rule names cites 'ours' instead: the engine chose it, as
-# AGENTS.md non-negotiable 2 asks us to say. The macro words are of this kind,
-# and these words have a ceiling of their own in DslVocabularyGateTests. That
-# ceiling may rise only by reviewed exception, when a general mechanic, such as
-# a random draw, has no rule to cite; the legacy and instruction ceilings only fall.
+# AGENTS.md non-negotiable 2 asks us to say. These words, and the structure
+# words, have ceilings of their own in DslVocabularyGateTests. Those two may
+# rise only by reviewed exception: 'ours' when a general mechanic, such as a
+# random draw, has no rule to cite, and structure when a kernel word needs a
+# new slot. The legacy and instruction ceilings only fall.
 #
-# The first split is ours, drawn from two research classifications: a word is
-# kernel only where both named it as a kernel mechanic under this spelling.
+# The first kernel/legacy split is ours, drawn from two research
+# classifications: a word is kernel only where both named it as a kernel
+# mechanic under this spelling. The structure class, the sort and home names
+# and their closed sets are ours too. A word is structure only where it is an
+# envelope field, a macro's shape, or a slot of a kernel word; a slot that only
+# a legacy word reads, or a field that names a mechanic, stays legacy.
 
 # Kernel
-kernel seq rr:then Sentences of one effect resolve in order, each fully before the next.
-kernel and rr:and Effects joined by "and" resolve simultaneously.
-kernel then rr:then The text after "then" resolves only once the text before it is fully resolved.
-kernel otherwise rr:otherwise An "otherwise" effect resolves only when the preceding effect did not.
-kernel choose rr:choose-option A player chooses one of several printed options.
-kernel chooseCard rr:choose-game-element A player chooses a game element that meets stated criteria.
-kernel forEach rr:for-each An effect repeats once per counted game element.
-kernel eachPlayer rr:each-player Each player resolves the effect in turn, one at a time.
-kernel eachTime rr:each-time An effect resolves again each time its condition is met.
-kernel delayUntil rr:delayed-effect An effect waits for a stated future timing point.
-kernel this rr:this A card's own reference to itself.
-kernel that rr:that A reference to the game element an earlier part of the ability named.
-kernel you rr:you-your The player resolving the ability.
-kernel dealDamage rr:damage Damage reduces a character's hit points.
-kernel indirectDamage rr:indirect-damage Indirect damage is assigned by the damaged player among characters they control.
-kernel heal rr:heal Healing removes damage a character has sustained.
-kernel setHitPoints rr:hit-points A character's remaining hit points are set to a stated value.
-kernel placeThreat rr:threat Threat tokens are placed on a scheme.
-kernel removeThreat rr:threat Threat tokens are removed from a scheme.
-kernel moveThreat rr:move Threat moves from one scheme to another.
-kernel placeCounters rr:all-purpose-counter Counters of a named type are placed on a card.
-kernel removeCounters rr:all-purpose-counter Counters of a named type are removed from a card.
-kernel moveCounters rr:move Counters move from one card to another.
-kernel giveStatus rr:status-cards A character is given a status card.
-kernel exhaust rr:exhausted A card is rotated to its exhausted state.
-kernel ready rr:ready A card is returned to its ready state.
-kernel putIntoPlay rr:play-put-into-play A card enters play without being played.
-kernel moveCard rr:move An ability moves cards from where they are to a named area.
-kernel removedFromGame rr:removed-from-the-game A removed card is set aside, out of play, for the rest of the game.
-kernel ownerHand rr:ownership-and-control A card returns to the hand of the player who owns it.
-kernel ownerDiscardPile rr:ownership-and-control A card goes to its owner's discard pile without being discarded.
-kernel position rr:deck A card ability that changes a deck says where in it a card goes.
-kernel bottom rr:deck A card goes to the bottom of a deck.
-kernel shuffled rr:shuffle A card goes into a deck, which is then randomised.
-kernel beneath rr:in-play-and-out-of-play A card placed facedown beneath an in-play card is out of play.
-kernel reveal rr:reveal A card is revealed and its revelation abilities resolve.
-kernel topOf rr:deck The top card of a named deck, which only the action that takes it reads.
-kernel auxiliaryDeck rr:deck A scenario adds a deck of its own beside the four main decks.
-kernel villainDeckOf pack:mc03:additional-setup Each villain in a multi-villain scenario has its own encounter deck.
-kernel atRandom ours Cards drawn at random from players' hands; no rule defines a random draw, so its order is ours.
-kernel search rr:search A player looks through an area for a card that meets criteria.
-kernel shuffle rr:shuffle A deck is randomised.
-kernel draw rr:draw-drawing-cards A player draws cards from the top of their deck.
-kernel drawToHandSize rr:hand-size A player draws up to their hand size.
-kernel discard rr:discard A card moves to its owner's discard pile.
-kernel generate rr:generate A card generates resources toward a cost.
-kernel changeForm rr:form-change-form A player's identity flips between hero and alter-ego form.
-kernel gainSurge rr:surge A card gains the surge keyword's effect.
-kernel giveAdditionalBoost rr:boost-boost-icon An enemy is dealt an additional boost card for its activation.
-kernel attack rr:attack-player-ability-type A character makes an attack.
-kernel thwart rr:thwart A character makes a thwart attempt.
-kernel defense rr:defend-defense A character defends against an enemy attack.
-kernel grant rr:gains A card gains a characteristic for a stated duration.
-kernel defineBaseValue rr:base-value A value is defined before modifiers apply.
-kernel playersWin rr:winning-the-game The players win the game.
-kernel withTrait rr:traits A selection is narrowed to cards with a trait.
-kernel measure rr:non-numerical-variable A card ability defines X from the cards an earlier part of it acted on this way.
-kernel star rr:star-icon A star icon in a card's boost field marks text to check; a measure can count the cards that print one.
+kernel seq effect rr:then Sentences of one effect resolve in order, each fully before the next.
+kernel and effect rr:and Effects joined by "and" resolve simultaneously.
+kernel then effect rr:then The text after "then" resolves only once the text before it is fully resolved.
+kernel otherwise effect rr:otherwise An "otherwise" effect resolves only when the preceding effect did not.
+kernel choose effect rr:choose-option A player chooses one of several printed options.
+kernel chooseCard effect rr:choose-game-element A player chooses a game element that meets stated criteria.
+kernel forEach effect rr:for-each An effect repeats once per counted game element.
+kernel eachPlayer effect rr:each-player Each player resolves the effect in turn, one at a time.
+kernel eachTime effect rr:each-time An effect resolves again each time its condition is met.
+kernel delayUntil effect rr:delayed-effect An effect waits for a stated future timing point.
+kernel this binding rr:this A card's own reference to itself.
+kernel that binding rr:that A reference to the game element an earlier part of the ability named.
+kernel you binding rr:you-your The player resolving the ability.
+kernel dealDamage effect rr:damage Damage reduces a character's hit points.
+kernel indirectDamage effect rr:indirect-damage Indirect damage is assigned by the damaged player among characters they control.
+kernel heal effect rr:heal Healing removes damage a character has sustained.
+kernel setHitPoints effect rr:hit-points A character's remaining hit points are set to a stated value.
+kernel placeThreat effect rr:threat Threat tokens are placed on a scheme.
+kernel removeThreat effect rr:threat Threat tokens are removed from a scheme.
+kernel moveThreat effect rr:move Threat moves from one scheme to another.
+kernel placeCounters effect rr:all-purpose-counter Counters of a named type are placed on a card.
+kernel removeCounters effect rr:all-purpose-counter Counters of a named type are removed from a card.
+kernel moveCounters effect rr:move Counters move from one card to another.
+kernel giveStatus effect rr:status-cards A character is given a status card.
+kernel exhaust effect rr:exhausted A card is rotated to its exhausted state.
+kernel ready effect rr:ready A card is returned to its ready state.
+kernel putIntoPlay effect rr:play-put-into-play A card enters play without being played.
+kernel moveCard effect rr:move An ability moves cards from where they are to a named area.
+kernel removedFromGame area rr:removed-from-the-game A removed card is set aside, out of play, for the rest of the game.
+kernel ownerHand area rr:ownership-and-control A card returns to the hand of the player who owns it.
+kernel ownerDiscardPile area rr:ownership-and-control A card goes to its owner's discard pile without being discarded.
+kernel bottom area rr:deck A card goes to the bottom of a deck.
+kernel shuffled area rr:shuffle A card goes into a deck, which is then randomised.
+kernel beneath area rr:in-play-and-out-of-play A card placed facedown beneath an in-play card is out of play.
+kernel reveal effect rr:reveal A card is revealed and its revelation abilities resolve.
+kernel topOf selector rr:deck The top card of a named deck, which only the action that takes it reads.
+kernel auxiliaryDeck area rr:deck A scenario adds a deck of its own beside the four main decks.
+kernel villainDeckOf area pack:mc03:additional-setup Each villain in a multi-villain scenario has its own encounter deck.
+kernel createGameArea effect pack:mc11:areas A player creates their own game area and places a scheme in it, in front of their play area.
+kernel yourGameArea area pack:mc11:areas A villain is added to the game area of the player resolving the ability.
+kernel atRandom selector ours Cards drawn at random from players' hands; no rule defines a random draw, so its order is ours.
+kernel search effect rr:search A player looks through an area for a card that meets criteria.
+kernel shuffle effect rr:shuffle A deck is randomised.
+kernel draw effect rr:draw-drawing-cards A player draws cards from the top of their deck.
+kernel drawToHandSize effect rr:hand-size A player draws up to their hand size.
+kernel discard effect rr:discard A card moves to its owner's discard pile.
+kernel generate effect rr:generate A card generates resources toward a cost.
+kernel changeForm effect rr:form-change-form A player's identity flips between hero and alter-ego form.
+kernel gainSurge effect rr:surge A card gains the surge keyword's effect.
+kernel giveAdditionalBoost effect rr:boost-boost-icon An enemy is dealt an additional boost card for its activation.
+kernel attack effect rr:attack-player-ability-type A character makes an attack.
+kernel thwart effect rr:thwart A character makes a thwart attempt.
+kernel defense effect rr:defend-defense A character defends against an enemy attack.
+kernel grant effect rr:gains A card gains a characteristic for a stated duration.
+kernel defineBaseValue effect rr:base-value A value is defined before modifiers apply.
+kernel playersWin effect rr:winning-the-game The players win the game.
+kernel withTrait selector rr:traits A selection is narrowed to cards with a trait.
+kernel measure amount rr:non-numerical-variable A card ability defines X from the cards an earlier part of it acted on this way.
+kernel star amount rr:star-icon A star icon in a card's boost field marks text to check; a measure can count the cards that print one.
 
-# Macros: data-defined compositions of kernel words. No rule names them.
-kernel macros ours A book section that defines named compositions of DSL words, so a composite needs no word of its own.
-kernel use ours A call site expands a named macro in place; the explicit word keeps macro names out of the kernel namespace.
-kernel params ours A macro declares each parameter and the DSL sort its argument must lower as.
-kernel body ours A macro's parsed tree, with parameter holes, that a use expands to before lowering.
-kernel caption ours A macro's label template, filled from its literal arguments, for descriptions only.
-kernel selector ours The macro parameter sort of a card selection.
-kernel duration ours The macro parameter sort of a timing point that ends a lasting effect.
-kernel word ours The macro parameter sort of a bare word.
+# Structure: the envelopes a row is built from, and the argument slots of sorts.
+structure abilities row A row's list of abilities.
+structure card row A row's card code, and the card slot of effects and conditions that act on one card.
+structure name row A row's printed title, and an ability's printed name.
+structure note row Free text on a row or macro for readers; nothing executes it.
+structure trigger ability An ability's trigger block.
+structure cost ability An ability's cost: the position before the arrow that effects stand in.
+structure effect ability An ability's effect, and the effect slot of chooseCard, attack, thwart, eachPlayer and delayUntil.
+structure when ability An ability's play or trigger condition.
+structure labels ability The labels an ability carries.
+structure event trigger The occurrence a trigger listens for.
+structure timing trigger The ability type of a trigger: Action, Response, Interrupt and the rest.
+structure subject trigger The game element a trigger's occurrence must be about.
+structure actor trigger The game element a trigger's occurrence must be performed by.
+structure target trigger The target a trigger's occurrence must have, and the target slot of attack and thwart.
+structure player trigger The player a trigger's occurrence concerns, and the player slot of draw, changeForm and the rest.
+structure amount effect The quantity slot of dealDamage, heal, placeThreat, removeThreat and grant.
+structure count effect The number slot of draw, placeCounters and removeCounters.
+structure cards effect The card-selection slot of dealDamage, moveCard and withTrait.
+structure from effect The source slot of chooseCard and the card-moving effects.
+structure to effect The destination slot of moveCard, moveThreat, moveCounters and changeForm.
+structure among effect The candidate slot of indirectDamage.
+structure chooser effect The slot of chooseCard naming who chooses.
+structure options effect The option list of choose.
+structure descriptions effect The caption of each option of choose.
+structure order effect The slot of eachPlayer naming the order players resolve in.
+structure scheme effect The scheme slot of placeThreat, removeThreat and createGameArea.
+structure counter effect The counter-type slot of placeCounters, removeCounters and moveCounters.
+structure status effect The status slot of giveStatus.
+structure keyword effect The keyword slot of grant.
+structure where effect The entry-place slot of putIntoPlay.
+structure face effect The face slot of changeForm's destination.
+structure value effect The value slot of defineBaseValue.
+structure field effect The printed-value slot of defineBaseValue.
+structure in effect The area slot of search.
+structure for effect The criteria slot of search.
+structure position effect The slot of moveCard saying where in a deck a card goes.
+structure condition duration The occurrence slot of delayUntil.
+structure within duration The slot of delayUntil bounding how long it waits.
+structure trait selector The trait slot of withTrait and grant.
+structure of amount The selection slot of measure.
+structure total amount The printed field measure totals.
+structure resource amount The resource-type slot of measure.
+structure macros macro A book's section of macro definitions.
+structure use macro A call site that expands a named macro in place.
+structure params macro A macro's declared parameters and their sorts.
+structure body macro A macro's parsed tree with parameter holes.
+structure caption macro A macro's label template, for descriptions only.
+structure selector macro The parameter sort name for a card selection.
+structure duration macro The parameter sort name for a timing point that ends a lasting effect.
+structure word macro The parameter sort name for a bare word.
 
 # Legacy
-legacy abilities
 legacy Action
 legacy activatedOrEngagedPlayer
 legacy activatingEnemy
@@ -107,7 +159,6 @@ legacy activationMade
 legacy activationThreat
 legacy activationUndefended
 legacy activeVillainSideScheme
-legacy actor
 legacy add
 legacy additional
 legacy additionalWhenRevealed
@@ -128,8 +179,6 @@ legacy alsoAttackEachOtherHero
 legacy alsoHappened
 legacy alter-ego
 legacy AlterEgo
-legacy among
-legacy amount
 legacy any
 legacy anyDeck
 legacy anyPlayer
@@ -185,10 +234,8 @@ legacy canMakeTheCall
 legacy captureKangLocalCompletion
 legacy captureKangStageOneDefeat
 legacy captureKangStageTwoDefeat
-legacy card
 legacy cardAbility
 legacy cardClass
-legacy cards
 legacy cardsDiscarded
 legacy cardSet
 legacy cardsIn
@@ -203,7 +250,6 @@ legacy chooseDiscardToShuffle
 legacy chooseEnemy
 legacy chooseFromDiscard
 legacy chooseHealRecipients
-legacy chooser
 legacy chooseScheme
 legacy chooseStatusRecipients
 legacy chooseTopForHand
@@ -211,7 +257,6 @@ legacy chosen
 legacy chosenPlayer
 legacy class
 legacy completedAttackDamageDealt
-legacy condition
 legacy confused
 legacy consequentialDamage
 legacy Constant
@@ -219,12 +264,8 @@ legacy consumeCampaignCard
 legacy controlledBy
 legacy controller
 legacy correspondingSideScheme
-legacy cost
-legacy count
 legacy countDiscardedInstead
-legacy counter
 legacy countersOn
-legacy createKangGameArea
 legacy damage
 legacy damaged
 legacy damagedHero
@@ -249,7 +290,6 @@ legacy defendingCharacter
 legacy Defense
 legacy defenseEvent
 legacy defineProfile
-legacy descriptions
 legacy destinationForcedResponseTriggered
 legacy differentTitleFromRevealed
 legacy differentTitles
@@ -274,7 +314,6 @@ legacy divisor
 legacy doubleResourceFor
 legacy dynamic
 legacy each
-legacy effect
 legacy else
 legacy encounterDeck
 legacy encounterDiscardPile
@@ -305,7 +344,6 @@ legacy engageTopAsMinion
 legacy entryResourceExcess
 legacy environment
 legacy Environment
-legacy event
 legacy Event
 legacy eventDamage
 legacy eventThreatRemoval
@@ -320,18 +358,15 @@ legacy exhaustTitled
 legacy exists
 legacy experimentalWeapons
 legacy expert
-legacy face
 legacy faceDown
 legacy faceUp
 legacy false
-legacy field
 legacy fields
 legacy finalStep
 legacy first
 legacy firstAvailable
 legacy firstPlayer
 legacy floorDiv
-legacy for
 legacy ForcedAction
 legacy ForcedInterrupt
 legacy ForcedResponse
@@ -340,7 +375,6 @@ legacy form
 legacy form_change_prohibited
 legacy found
 legacy friendly
-legacy from
 legacy gainEnvironmentTraits
 legacy game
 legacy generateTopDiscard
@@ -372,7 +406,6 @@ legacy identitySpecificInYourHand
 legacy if
 legacy ignoresCrisis
 legacy ignoresTough
-legacy in
 legacy inAttackChain
 legacy incite
 legacy incomingDamage
@@ -398,10 +431,8 @@ legacy isKind
 legacy isTitle
 legacy isYourIdentity
 legacy Justice
-legacy keyword
 legacy Keyword
 legacy kind
-legacy labels
 legacy last
 legacy Leader
 legacy Leadership
@@ -440,21 +471,16 @@ legacy moveActiveCounter
 legacy moveAttackDamage
 legacy moveDamage
 legacy mul
-legacy name
 legacy namedInPlay
 legacy next
 legacy not
-legacy note
 legacy nothing
 legacy Obligation
 legacy obligations
 legacy obligationsInThisGameArea
-legacy of
 legacy onto
 legacy optional
-legacy options
 legacy or
-legacy order
 legacy other-hero
 legacy otherEnvironments
 legacy otherVillainSideSchemes
@@ -469,7 +495,6 @@ legacy perPlayer
 legacy piercing
 legacy placeAccelerationToken
 legacy placeThreatOnMainScheme
-legacy player
 legacy playerOrder
 legacy playerPlayAreas
 legacy PlayerSideScheme
@@ -532,7 +557,6 @@ legacy requireAttackedPlayerAllyDefender
 legacy rescue
 legacy resolveInvocation
 legacy resolveSpecials
-legacy resource
 legacy Resource
 legacy resourceRestriction
 legacy resources
@@ -548,7 +572,6 @@ legacy revealKangStageThree
 legacy revealStatus
 legacy scenarioSetAside
 legacy SCH
-legacy scheme
 legacy schemeDestination
 legacy schemes
 legacy schemesCleared
@@ -571,7 +594,6 @@ legacy spendX
 legacy splitKangStageTwo
 legacy startingCounters
 legacy startingHealth
-legacy status
 legacy Status
 legacy statusCards
 legacy statusCardsOn
@@ -580,14 +602,12 @@ legacy StatusForcedInterrupt
 legacy storeBeneath
 legacy stunned
 legacy stunUndamagedDefendersAttacker
-legacy subject
 legacy sumPrintedCost
 legacy Support
 legacy supports
 legacy supportsYouControl
 legacy takeDamage
 legacy taken
-legacy target
 legacy test
 legacy threat
 legacy threatCause
@@ -599,21 +619,16 @@ legacy thwartableSchemes
 legacy thwartDifferentSchemes
 legacy thwartEvent
 legacy thwartSchemes
-legacy timing
 legacy title
 legacy titled
 legacy titleInPlay
-legacy to
 legacy tokensOn
 legacy top
-legacy total
 legacy tough
-legacy trait
 legacy traits
 legacy treacheriesLookedAt
 legacy treachery
 legacy Treachery
-legacy trigger
 legacy trigger.actor
 legacy trigger.discardedEvent
 legacy trigger.player
@@ -634,7 +649,6 @@ legacy upgradesOnYourHero
 legacy upgradesYouControl
 legacy useAttackForThwart
 legacy uses
-legacy value
 legacy villain
 legacy villainAndMinionsEngagedWithYou
 legacy villainInThisGameArea
@@ -646,7 +660,6 @@ legacy villainsWithLeastSchemeThreat
 legacy villainsWithMostSchemeThreat
 legacy wasDefeated
 legacy wasDefeatedByDamage
-legacy when
 legacy WhenAllyBasicAttackInitiated
 legacy WhenAttackExcessDamageWouldBeDealt
 legacy WhenCompleted
@@ -657,8 +670,6 @@ legacy WhenHeroBasicAttackInitiated
 legacy WhenHeroBasicUseInitiated
 legacy WhenPreparationAbilityResolved
 legacy WhenRevealed
-legacy where
-legacy within
 legacy withMatchingPlayerArea
 legacy withoutAnotherCopyAttached
 legacy withoutTrait
@@ -681,7 +692,6 @@ instruction CaptureKangStageOneDefeat
 instruction CaptureKangStageTwoDefeat
 instruction CaptureKangLocalCompletion
 instruction SplitKangStageTwo
-instruction CreateKangGameArea
 instruction RevealKangStageThree
 instruction PutKangNemesesIntoPlay
 instruction AdvanceMainScheme

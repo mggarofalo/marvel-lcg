@@ -33,6 +33,7 @@ internal static class AbilityLeafTargetAvailability
                 ReplaceableDefenseDefender(cast)),
         "grantUntil" => Find(GrantSelectionOf(node, cast), cast) is not null,
         "dealEncounterCard" => Find(EffectOf<AbilityEffect.DealEncounterCard>(node, cast).Card, cast) is not null,
+        "createGameArea" => Find(EffectOf<AbilityGameAreaEffect.CreateGameArea>(node, cast).Scheme, cast) is not null,
         "indirectDamage" => AbilityEventModifiers.DamageAmount(cast.World, cast.Source,
             Amount(EffectOf<AbilityEffect.IndirectDamage>(node, cast).Amount, cast)) <= 0
             || Assignable(DamageSelectionOf(node, cast), cast).Count > 0,
@@ -53,7 +54,6 @@ internal static class AbilityLeafTargetAvailability
         "captureKangStageTwoDefeat" => true,
         "captureKangLocalCompletion" => true,
         "splitKangStageTwo" => true,
-        "createKangGameArea" => true,
         "revealKangStageThree" or "putKangNemesesIntoPlay" => true,
         "delayUntil" => true,
         "generate" or "preventDamage" or "cancelWhenRevealed" or "cancelOccurrence" or "replaceReady"

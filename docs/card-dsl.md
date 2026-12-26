@@ -628,31 +628,71 @@ or prints by name. A word is such a constant that starts with a letter and has
 no white space or slash; prose and error-path labels are excluded. A second
 test refuses any string comparison in the lowering with no constant side,
 apart from four reviewed comparisons of one data value with another, so a word
-cannot be matched where the inventory does not look. Argument fields, bindings,
-named queries, results and areas are all words to the gate. The gate does not read
+cannot be matched where the inventory does not look. Envelope fields, argument
+slots, bindings, named queries, results and areas are all words to the gate.
+The gate does not read
 engine catalogs the lowering consults by membership, such as granted keywords,
 step conditions, state fields and resource types in `src/Marvel.Rules`: a name
 added there is an engine change, reviewed as one.
 
 `tests/Marvel.Architecture.Tests/dsl-vocabulary.txt` holds the reviewed split:
 
-- **kernel**: a distinct mechanic, with the `rr:` or `pack:` rule that makes
-  it one and a one-line justification. The rule id must resolve. A kernel
-  word that no rule names, such as the macro words below, cites `ours`
-  instead: the engine chose it. Those words have a ceiling of their own.
-- **legacy**: today's tail. It may only shrink. A new word is kernel or it is
-  not added.
+- **kernel**: a distinct mechanic, with its sort, the `rr:` or `pack:` rule
+  that makes it one, and a one-line justification. The rule id must resolve.
+  A kernel word that no rule names, such as a random draw (`atRandom`), cites
+  `ours` instead: the engine chose it. Those words have a ceiling of their own.
+- **structure**: not a mechanic but the shape a mechanic is written in. That is
+  either an envelope field (`abilities`, `trigger`, `timing`, `effect`) or an
+  argument slot of a sort (`amount`, `count`, `card`, `from`, `to`). Each one
+  names its home, which is the envelope or sort it belongs to, and gives a
+  one-line justification. Structure words have a ceiling of their own.
+- **legacy**: today's tail. It may only shrink. A new word is kernel or
+  structure, or it is not added.
 - **instruction**: the `AbilityFixedInstruction` members, which may only go
   away.
 
-The legacy, instruction and `ours` counts have ceilings in the test, and the count of
-card-code literals in `src/Marvel.Rules` and `src/Marvel.Cards` has its own. A
-ceiling may only go down: when a count falls below it, the test asks for the
-ceiling to follow. The `ours` ceiling alone may rise, by reviewed exception, when
-a general mechanic has no rule to cite, as a random draw (`atRandom`) has none. A word the lowering no longer matches must be deleted from
-the file. The first kernel/legacy split is ours: a word is kernel only where
-two independent classifications both named it a kernel mechanic under its
-current spelling.
+Every sort and home comes from a closed set:
+
+- **Sorts**: `effect`, `amount`, `condition`, `selector`, `binding`, `area`,
+  `duration` and `trigger`.
+- **Homes**: those sorts, plus the envelopes `row`, `ability`, `trigger` and
+  `macro`.
+
+A cost is a position that effects stand in, not a sort, so no kernel word has
+the sort cost. A line whose sort or home is outside these sets is malformed and
+fails the gate. So does a line with no justification, or a word listed in two
+classes.
+
+A word is structure only where it is one of these:
+
+- an envelope field;
+- part of a macro's shape (`macros`, `use`, `params`, `body`, `caption`, and the
+  parameter sort names);
+- a slot that a kernel word reads.
+
+A slot that only a legacy word reads, such as `by` for `maxBy` or `else` for
+`if`, stays legacy and goes when its word goes. So does a field whose name is a
+mechanic, such as `limitPerRound`, `startingCounters` or a timing value.
+
+The legacy, instruction, `ours` and structure counts have ceilings in the test,
+and the count of card-code literals in `src/Marvel.Rules` and `src/Marvel.Cards`
+has its own. A ceiling may only go down: when a count falls below it, the test
+asks for the ceiling to follow. Two ceilings may rise, by reviewed exception:
+
+- the `ours` ceiling, when a general mechanic has no rule to cite, as a random
+  draw (`atRandom`) has none;
+- the structure ceiling, when a kernel word needs a new slot.
+
+A word the lowering no longer matches must be deleted from the file.
+
+All of these choices are ours:
+
+- the first kernel/legacy split, in which a word is kernel only where two
+  independent classifications both named it a kernel mechanic under its
+  current spelling;
+- the structure class;
+- the names of the sorts and homes;
+- the ceilings.
 
 ### The soundness harness
 
@@ -711,7 +751,7 @@ or `when`. All of this spelling is ours; no rule names macros.
 
 - **`use` is explicit.** A macro name is never looked up as a word, so a macro
   cannot shadow a kernel word, and the vocabulary gate counts kernel words
-  only.
+  only. The macro words themselves are structure words, at home in `macro`.
 - **Parameters are typed by sort**: `amount`, `condition`, `selector`,
   `effect`, `duration`, `word` or `player`. Each argument is checked at the
   use site by the lowering for that position, so an argument the kernel
@@ -2436,14 +2476,24 @@ Actual authored Chase Them Down (`01052`) observes the lethal followup and remov
 two threat, while the enemy activation's ally defeat does not satisfy it.
 
 
-`captureKangStageOneDefeat: "this"`, `splitKangStageTwo: "this"` and
-`createKangGameArea: "this"` are engine-chosen scenario instructions for Kang's
-1–4-player split. Kang I (11001/11034) captures his own When Defeated event;
-stage 2A (11008a) resolves the central reveal; each stage 3A (11009a–11012a)
-creates its revealer's game area, scheme, Kang (II) and encounter deal through
-the retained phase-owned controller. Calling a reveal instruction without that
-controller raises. See `content/kang-first-split-evidence.md` for the seeded
-assignment policy.
+`captureKangStageOneDefeat: "this"` and `splitKangStageTwo: "this"` are
+engine-chosen scenario instructions for Kang's 1–4-player split. Kang I
+(11001/11034) captures his own When Defeated event, and stage 2A (11008a)
+resolves the central reveal through the retained phase-owned controller.
+Calling the reveal instruction without that controller raises. See
+`content/kang-first-split-evidence.md` for the seeded assignment policy.
+
+`createGameArea: {"player", "scheme"}` moves the player's play area into a new,
+empty game area and places the scheme, which must be an out-of-play main scheme,
+in front of it (`pack:mc11:areas`: "create your own game area and place this
+scheme in it. To do this, place your stage 3A on the table directly in front of
+your play area"). Game areas are flat. `putIntoPlay` with `where: "yourGameArea"`
+puts an out-of-play villain into the villain area of the resolving player's
+play area and applies its enters-play rules; any other kind raises. Each stage
+3A (11009a–11012a) is these two and `dealEncounterCards` to `you`. It names its
+Kang (II) by title from the set-aside area: setup sets aside only the copies of
+the chosen mode, so the title names one card. The field and destination
+spellings are ours.
 
 `captureKangStageTwoDefeat: "this"` connects each Kang (II)'s own When Defeated
 resolution to removal of its local 3B and a pending whole-group join at the next

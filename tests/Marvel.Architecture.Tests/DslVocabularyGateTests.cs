@@ -12,18 +12,23 @@ namespace Marvel.Architecture.Tests;
 /// <remarks>
 /// Cards stay data, so that adding one never needs a build; the cost is that
 /// a word added for one card regrows the tail. Every word the lowering
-/// matches is either kernel (a distinct mechanic, with the rule that makes it
-/// one) or legacy (today's tail, which may only shrink). See
+/// matches is kernel (a distinct mechanic, with its sort and the rule that
+/// makes it one), structure (the shape of a row or an argument slot of a
+/// sort, with the envelope or sort it belongs to) or legacy (today's tail,
+/// which may only shrink). See
 /// docs/card-dsl.md, "The vocabulary gate".
 /// </remarks>
 public sealed class DslVocabularyGateTests
 {
     /// <summary>Our choice: the ceilings are today's counts. Lower them as words are retired.</summary>
-    /// <remarks>The ours ceiling rises only by reviewed exception, for a general mechanic no rule names.</remarks>
-    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 581, Instructions: 37, Ours: 9);
+    /// <remarks>
+    /// The ours ceiling rises only by reviewed exception, for a general mechanic no rule names, and the
+    /// structure ceiling only when a kernel word needs a new argument slot.
+    /// </remarks>
+    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 539, Instructions: 36, Ours: 1, Structure: 50);
 
     private static readonly (string Project, int Ceiling)[] CardCodeCeilings =
-        [("Marvel.Rules", 129), ("Marvel.Cards", 0)];
+        [("Marvel.Rules", 125), ("Marvel.Cards", 0)];
 
     private static readonly Regex CardCode = new(@"^\d{5}[A-Za-z]?$", RegexOptions.CultureInvariant);
 
@@ -31,7 +36,7 @@ public sealed class DslVocabularyGateTests
         PresentationSourceCompilation.Compile(Path.Combine(RepositoryPaths.Root, "src", "Marvel.Cards")));
 
     [Fact]
-    public void EveryLoweringWordIsReviewedAsKernelOrLegacy()
+    public void EveryLoweringWordIsReviewedAsKernelStructureOrLegacy()
     {
         var ledger = DslVocabularyLedger.Parse(File.ReadAllLines(LedgerPath));
         SortedSet<string> words = DslVocabularyInventory.Words(Cards.Value, IsLowering);

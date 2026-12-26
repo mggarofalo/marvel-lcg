@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using Marvel.Rules.Events;
 using Marvel.Rules.State;
 using Marvel.Rules.Timing;
@@ -9,7 +8,6 @@ namespace Marvel.Rules.Play;
 /// <remarks>Nonpublic one-to-four-seat capability; product admission remains closed.</remarks>
 public sealed class KangFirstSplit
 {
-    private static readonly ImmutableArray<string> StageThree = ["11009a", "11010a", "11011a", "11012a"];
     private OccurrenceCard? defeated;
     private PhaseStep? owner;
     private Occurrence? origin;
@@ -113,22 +111,6 @@ public sealed class KangFirstSplit
         }
         Schedule(world, central, world.FirstPlayer, true, Array.AsReadOnly(choices.Select(card => card.ObjectId).ToArray()));
         world.Detach(PlayArea.Villains, "11008a", events);
-    }
-
-    /// <summary>Executes a selected 3A's topology, matching Kang entry and encounter deal.</summary>
-    public void CreateLocalArea(World world, Card scheme, int player, List<GameEvent> events)
-    {
-        RequireOwner(world);
-        int index = StageThree.IndexOf(scheme.FaceId);
-        if (index < 0) throw new RulesNotImplementedException("Kang local area requires an actual stage 3A");
-        // 11009a-11012a: "Create your own game area and place this scheme in it.
-        // Add Kang (...) to the game area and deal yourself an encounter card."
-        world.Join(PlayArea.Of(player), world.CreateGameArea(), scheme.FaceId, events);
-        Move(world, scheme, world.AreaOf(DeckType.MainSchemesArea, PlayArea.Of(player)), events);
-        var villain = Require(world, (expert ? 11035 + index : 11002 + index).ToString(System.Globalization.CultureInfo.InvariantCulture));
-        Move(world, villain, world.AreaOf(DeckType.VillainArea, PlayArea.Of(player)), events);
-        Reveal.EnterPlay(world, world.Facts, villain, events);
-        Deal.EncounterCard(world, player, scheme.FaceId, events);
     }
 
     private void Schedule(World world, Card card, int player, bool flip, IReadOnlyList<int>? unused = null)

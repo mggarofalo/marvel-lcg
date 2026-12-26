@@ -25,10 +25,6 @@ internal static class AbilityKangImmediateExecution
             case AbilityFixedInstruction.SplitKangStageTwo:
                 split.SelectStages(context.Admission.World, context.Admission.Source, context.Events);
                 return new(true, true);
-            case AbilityFixedInstruction.CreateKangGameArea:
-                split.CreateLocalArea(context.Admission.World, context.Admission.Source,
-                    context.Admission.Query.Player, context.Events);
-                return new(true, true);
             case AbilityFixedInstruction.RevealKangStageThree:
             case AbilityFixedInstruction.PutKangNemesesIntoPlay:
                 KangCentral.Schedule(context.Admission.World, context.Admission.Source,

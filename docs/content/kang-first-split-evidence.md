@@ -271,11 +271,13 @@ seats are accepted by this slice. Stage-II printed defeat, simultaneous joins,
 central reunion, main-scheme completion, complete admission and UI remain open.
 No digest, protocol or session-schema fields are added.
 
-The 2A overlay uses `splitKangStageTwo: "this"`; each actual 3A overlay uses
-`createKangGameArea: "this"`. These narrow scenario-owned instructions are
-necessary because generic advancement assumes a sequential main-scheme deck,
-while the existing DSL has neither game-area creation nor an ordered random
-permutation which individually reveals each selected physical scheme. Ordinary
+The 2A overlay uses `splitKangStageTwo: "this"`. Each actual 3A is ordinary data:
+`createGameArea` with the revealing player and this scheme, `putIntoPlay` of the
+set-aside Kang (II) by title with `where: "yourGameArea"`, and `dealEncounterCards`
+to that player (`pack:mc11:areas`). The 2A instruction stays scenario-owned
+because generic advancement assumes a sequential main-scheme deck, and the DSL
+has no ordered random permutation which individually reveals each selected
+physical scheme. Ordinary
 `MainScheme.Advance` also flips its new card synchronously, so it cannot own this
 multi-reveal continuation. The typed controller executes the actual 2A and each
 3A through the normal interpreter and waits behind their child execution before

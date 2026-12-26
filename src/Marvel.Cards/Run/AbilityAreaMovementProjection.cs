@@ -159,9 +159,9 @@ internal static class AbilityAreaMovementProjection
                 {
                     state.Departed.Remove(card.ObjectId);
                     state.Entered.Add(card.ObjectId);
-                    if (!instruction.PrintedDestination && !instruction.AllyUnderYourControl)
+                    if (instruction.Engages)
                     {
-                        state.EngagedWith[card.ObjectId] = instruction.FirstPlayer
+                        state.EngagedWith[card.ObjectId] = instruction.Where == AbilityPlayDestination.EngagedWithFirstPlayer
                             ? projection.context.World.FirstPlayer : Resolver(projection.context);
                     }
                     if (StateFields.Modified(
@@ -192,7 +192,7 @@ internal static class AbilityAreaMovementProjection
         long repetitions, long baseMultiplier)
     {
         if (effect.OperationName() is "draw" or "drawToHandSize" or "search"
-            or "moveCard" or "dealEncounterCard" or "dealEncounterCards"
+            or "moveCard" or "dealEncounterCard" or "dealEncounterCards" or "createGameArea"
             or "discardTop" or "discardUntil"
             or "engageTopAsMinion" or "indirectDamage" or "discardFromHand"
             or "spend"
