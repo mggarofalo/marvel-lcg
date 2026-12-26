@@ -825,8 +825,8 @@ The contract:
 - **Closed.** No arithmetic, no joins and no predicates of its own. The only
   relation it reads between two game elements is `except`.
 - **Refused at load.** An unknown field or kind, an empty kind list, a kind
-  named twice, a trait both required and excluded, and `except` naming
-  anything but a card binding. `villain` and `mainScheme` are refused as kinds:
+  named twice, and `except` naming anything but a card binding. A trait both
+  required and excluded loads, and selects nothing. `villain` and `mainScheme` are refused as kinds:
   each is a stack whose top stage is in play, and the filter does not follow a
   stage as it is replaced. The `villain`, `villains` and `mainScheme` relations
   do, and stay.
