@@ -152,7 +152,7 @@ public sealed class KangFirstSplitReviewTests : CoreCardTestBase
         rows.Add(new { card = "11008b", abilities = Array.Empty<object>() });
         for (int index = 0; index < 4; index++)
         {
-            rows.Add(Row($"{11009 + index}a", "WhenRevealed", "createKangGameArea"));
+            rows.Add(KangStageThreeRows.Row(index));
             rows.Add(new { card = $"{11009 + index}b", abilities = Array.Empty<object>() });
         }
         if (observer) rows.Add(new { card = "01099", abilities = new[] { new {

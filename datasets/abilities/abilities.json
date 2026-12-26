@@ -24935,11 +24935,17 @@
     {
       "card": "11009a",
       "name": "The Chronopolis",
-      "note": "When Revealed: Create your own game area and place this scheme in it. Add Kang (Immortus) to the game area and deal yourself an encounter card. createKangGameArea creates the revealing player's game area, places this scheme in front of their play area, puts the matching Kang (II) into it (the Expert copy in expert mode) and deals that player an encounter card (pack:mc11:areas).",
+      "note": "When Revealed: Create your own game area and place this scheme in it. Add Kang (Immortus) to the game area and deal yourself an encounter card. createGameArea moves the revealing player's play area into a new game area and places this scheme in front of it; putIntoPlay with yourGameArea puts the set-aside Kang (Immortus) into that game area's villain area, and only the copy for the chosen mode is set aside, so its title names it; then that player is dealt an encounter card (pack:mc11:areas).",
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "createKangGameArea": "this" }
+          "effect": {
+            "seq": [
+              { "createGameArea": { "player": "you", "scheme": "this" } },
+              { "putIntoPlay": { "card": { "cardsIn": { "area": "scenarioSetAside", "title": "Kang (Immortus)" } }, "where": "yourGameArea" } },
+              { "dealEncounterCards": { "player": "you", "count": 1 } }
+            ]
+          }
         }
       ]
     },
@@ -24957,11 +24963,17 @@
     {
       "card": "11010a",
       "name": "Inexorable Fate",
-      "note": "When Revealed: Create your own game area and place this scheme in it. Add Kang (Iron Lad) to the game area and deal yourself an encounter card. createKangGameArea creates the revealing player's game area, places this scheme in front of their play area, puts the matching Kang (II) into it (the Expert copy in expert mode) and deals that player an encounter card (pack:mc11:areas).",
+      "note": "When Revealed: Create your own game area and place this scheme in it. Add Kang (Iron Lad) to the game area and deal yourself an encounter card. createGameArea moves the revealing player's play area into a new game area and places this scheme in front of it; putIntoPlay with yourGameArea puts the set-aside Kang (Iron Lad) into that game area's villain area, and only the copy for the chosen mode is set aside, so its title names it; then that player is dealt an encounter card (pack:mc11:areas).",
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "createKangGameArea": "this" }
+          "effect": {
+            "seq": [
+              { "createGameArea": { "player": "you", "scheme": "this" } },
+              { "putIntoPlay": { "card": { "cardsIn": { "area": "scenarioSetAside", "title": "Kang (Iron Lad)" } }, "where": "yourGameArea" } },
+              { "dealEncounterCards": { "player": "you", "count": 1 } }
+            ]
+          }
         }
       ]
     },
@@ -24979,11 +24991,17 @@
     {
       "card": "11011a",
       "name": "The Realm of Rama-Tut",
-      "note": "When Revealed: Create your own game area and place this scheme in it. Add Kang (Rama-Tut) to the game area and deal yourself an encounter card. createKangGameArea creates the revealing player's game area, places this scheme in front of their play area, puts the matching Kang (II) into it (the Expert copy in expert mode) and deals that player an encounter card (pack:mc11:areas).",
+      "note": "When Revealed: Create your own game area and place this scheme in it. Add Kang (Rama-Tut) to the game area and deal yourself an encounter card. createGameArea moves the revealing player's play area into a new game area and places this scheme in front of it; putIntoPlay with yourGameArea puts the set-aside Kang (Rama-Tut) into that game area's villain area, and only the copy for the chosen mode is set aside, so its title names it; then that player is dealt an encounter card (pack:mc11:areas).",
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "createKangGameArea": "this" }
+          "effect": {
+            "seq": [
+              { "createGameArea": { "player": "you", "scheme": "this" } },
+              { "putIntoPlay": { "card": { "cardsIn": { "area": "scenarioSetAside", "title": "Kang (Rama-Tut)" } }, "where": "yourGameArea" } },
+              { "dealEncounterCards": { "player": "you", "count": 1 } }
+            ]
+          }
         }
       ]
     },
@@ -25001,11 +25019,17 @@
     {
       "card": "11012a",
       "name": "The Present Future War",
-      "note": "When Revealed: Create your own game area and place this scheme in it. Add Kang (Scarlet Centurion) to the game area and deal yourself an encounter card. createKangGameArea creates the revealing player's game area, places this scheme in front of their play area, puts the matching Kang (II) into it (the Expert copy in expert mode) and deals that player an encounter card (pack:mc11:areas).",
+      "note": "When Revealed: Create your own game area and place this scheme in it. Add Kang (Scarlet Centurion) to the game area and deal yourself an encounter card. createGameArea moves the revealing player's play area into a new game area and places this scheme in front of it; putIntoPlay with yourGameArea puts the set-aside Kang (Scarlet Centurion) into that game area's villain area, and only the copy for the chosen mode is set aside, so its title names it; then that player is dealt an encounter card (pack:mc11:areas).",
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "createKangGameArea": "this" }
+          "effect": {
+            "seq": [
+              { "createGameArea": { "player": "you", "scheme": "this" } },
+              { "putIntoPlay": { "card": { "cardsIn": { "area": "scenarioSetAside", "title": "Kang (Scarlet Centurion)" } }, "where": "yourGameArea" } },
+              { "dealEncounterCards": { "player": "you", "count": 1 } }
+            ]
+          }
         }
       ]
     },

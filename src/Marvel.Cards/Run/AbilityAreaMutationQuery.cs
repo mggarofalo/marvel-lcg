@@ -77,6 +77,9 @@ internal sealed class AbilityAreaMutationQuery(
             DeckType.EncounterDeck, DeckType.EncounterDiscardPile,
             DeckType.RevealingArea, DeckType.DealtEncounterCardsDeck),
         "moveActiveCounter" => queried.Contains(DeckType.VillainArea),
+        // pack:mc11:game-areas: a card cannot affect another game area, so moving a
+        // play area into a new one may change what any query reaches.
+        "createGameArea" => queried.Count > 0,
         _ when DrawOperations.Contains(effect.OperationName()) =>
             Includes(DeckType.PlayerDeck, DeckType.HandsArea),
         // Engaging a player card can empty its deck and reset its discard pile;

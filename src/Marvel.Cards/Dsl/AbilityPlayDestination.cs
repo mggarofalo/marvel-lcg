@@ -15,4 +15,6 @@ public enum AbilityPlayDestination
     EngagedWithFirstPlayer,
     /// <summary>An ally in the resolving player's play area, under their control.</summary>
     YourPlayArea,
+    /// <summary>A villain in the resolving player's own game area (<c>pack:mc11:areas</c>).</summary>
+    YourGameArea,
 }

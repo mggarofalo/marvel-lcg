@@ -192,7 +192,7 @@ internal static class AbilityAreaMovementProjection
         long repetitions, long baseMultiplier)
     {
         if (effect.OperationName() is "draw" or "drawToHandSize" or "search"
-            or "moveCard" or "dealEncounterCard" or "dealEncounterCards"
+            or "moveCard" or "dealEncounterCard" or "dealEncounterCards" or "createGameArea"
             or "discardTop" or "discardUntil"
             or "engageTopAsMinion" or "indirectDamage" or "discardFromHand"
             or "spend"

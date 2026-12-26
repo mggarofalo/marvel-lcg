@@ -17,6 +17,7 @@ internal static class AbilityDeckAndRevealExecution
             AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Reveal } reveal => Reveal(reveal, context),
             AbilityEffect.DealEncounterCard deal => DealEncounterCard(deal, context),
             AbilityEffect.DealEncounterCards deal => DealEncounterCards(deal, context),
+            AbilityGameAreaEffect.CreateGameArea create => CreateGameArea(create, context),
             AbilityEffect.EngageTopAsMinion drones => EngageTopAsMinion(drones, context),
             AbilityEffect.DiscardUntil discard => AbilityDiscardUntilExecution.Run(discard, context),
             AbilityEffect.RecoverDiscardedByResource recovery =>
@@ -59,6 +60,17 @@ internal static class AbilityDeckAndRevealExecution
             Player(deal.Player, context),
             context.Trigger,
             context.Events);
+        return AbilityDeckAndRevealResult.Handled;
+    }
+
+    /// <summary>Creates a player's own game area holding its scheme — <c>pack:mc11:areas</c>.</summary>
+    private static AbilityDeckAndRevealResult CreateGameArea(
+        AbilityGameAreaEffect.CreateGameArea create, AbilityDeckAndRevealContext context)
+    {
+        GameAreaSetup.Create(context.World, Player(create.Player, context),
+            Find(create.Scheme, context) ?? throw new RulesNotImplementedException(
+                $"'{context.Source.FaceId}' cannot find the scheme to place in its new game area"),
+            context.Trigger, context.Events);
         return AbilityDeckAndRevealResult.Handled;
     }
 
@@ -166,6 +178,11 @@ internal static class AbilityDeckAndRevealExecution
             $"'{context.Source.FaceId}' would put a card into play that is not there");
         int player = placement.Where == AbilityPlayDestination.EngagedWithFirstPlayer
             ? context.World.FirstPlayer : context.Player;
+        if (placement.Where == AbilityPlayDestination.YourGameArea)
+        {
+            GameAreaSetup.AddVillain(context.World, player, card, context.Trigger, context.Events);
+            return AbilityDeckAndRevealResult.Handled;
+        }
         if (placement.Where == AbilityPlayDestination.PrintedDestination)
         {
             return AbilityDeckAndRevealResult.Handled with

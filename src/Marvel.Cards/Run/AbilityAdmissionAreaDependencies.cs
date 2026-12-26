@@ -38,6 +38,7 @@ internal static class AbilityAdmissionAreaDependencies
     private static readonly ImmutableArray<Type> CardMutationDependencyTypes =
     [
         typeof(AbilityEffect.DelayedDiscard), typeof(AbilityEffect.DealEncounterCard),
+        typeof(AbilityGameAreaEffect.CreateGameArea),
         typeof(AbilityEffect.Search),
         typeof(AbilityEffect.PutIntoPlay), typeof(AbilityCounterEffect.PlaceCounters),
         typeof(AbilityCounterEffect.RemoveCounters), typeof(AbilityCounterEffect.MoveCounters), typeof(AbilityEffect.StoreBeneath), typeof(AbilityEffect.AttachCards),
@@ -174,6 +175,9 @@ internal static class AbilityAdmissionAreaDependencies
                 break;
             case AbilityEffect.DealEncounterCard deal:
                 CollectCardsInDependencies(deal.Card, context, areas);
+                break;
+            case AbilityGameAreaEffect.CreateGameArea create:
+                CollectCardsInDependencies(create.Scheme, context, areas);
                 break;
             case AbilityEffect.Search search:
                 areas.UnionWith(search.Areas.Select(AbilitySelectorEvaluation.AreaType));

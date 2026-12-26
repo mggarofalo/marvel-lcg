@@ -138,6 +138,7 @@ internal static class AbilityProcedureLowering
             "engagedWithYou" => AbilityPlayDestination.EngagedWithYou,
             "engagedWithFirstPlayer" => AbilityPlayDestination.EngagedWithFirstPlayer,
             "yourPlayArea" => AbilityPlayDestination.YourPlayArea,
+            "yourGameArea" => AbilityPlayDestination.YourGameArea,
             var name => throw location.Child("where").Error($"'{name}' is not a supported play destination"),
         };
         return new(Selected(fields, "card", location), where);

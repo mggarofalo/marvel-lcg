@@ -2401,14 +2401,24 @@ Actual authored Chase Them Down (`01052`) observes the lethal followup and remov
 two threat, while the enemy activation's ally defeat does not satisfy it.
 
 
-`captureKangStageOneDefeat: "this"`, `splitKangStageTwo: "this"` and
-`createKangGameArea: "this"` are engine-chosen scenario instructions for Kang's
-1–4-player split. Kang I (11001/11034) captures his own When Defeated event;
-stage 2A (11008a) resolves the central reveal; each stage 3A (11009a–11012a)
-creates its revealer's game area, scheme, Kang (II) and encounter deal through
-the retained phase-owned controller. Calling a reveal instruction without that
-controller raises. See `content/kang-first-split-evidence.md` for the seeded
-assignment policy.
+`captureKangStageOneDefeat: "this"` and `splitKangStageTwo: "this"` are
+engine-chosen scenario instructions for Kang's 1–4-player split. Kang I
+(11001/11034) captures his own When Defeated event, and stage 2A (11008a)
+resolves the central reveal through the retained phase-owned controller.
+Calling the reveal instruction without that controller raises. See
+`content/kang-first-split-evidence.md` for the seeded assignment policy.
+
+`createGameArea: {"player", "scheme"}` moves the player's play area into a new,
+empty game area and places the scheme, which must be an out-of-play main scheme,
+in front of it (`pack:mc11:areas`: "create your own game area and place this
+scheme in it. To do this, place your stage 3A on the table directly in front of
+your play area"). Game areas are flat. `putIntoPlay` with `where: "yourGameArea"`
+puts an out-of-play villain into the villain area of the resolving player's
+play area and applies its enters-play rules; any other kind raises. Each stage
+3A (11009a–11012a) is these two and `dealEncounterCards` to `you`. It names its
+Kang (II) by title from the set-aside area: setup sets aside only the copies of
+the chosen mode, so the title names one card. The field and destination
+spellings are ours.
 
 `captureKangStageTwoDefeat: "this"` connects each Kang (II)'s own When Defeated
 resolution to removal of its local 3B and a pending whole-group join at the next
