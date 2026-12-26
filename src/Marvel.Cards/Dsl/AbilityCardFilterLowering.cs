@@ -8,12 +8,31 @@ namespace Marvel.Cards.Dsl;
 /// <summary>Lowers <c>{"select": {…}}</c>, the general card selector, and refuses what it cannot evaluate.</summary>
 internal static class AbilityCardFilterLowering
 {
-    internal static AbilityCardFilter Lower(AbilityValue value, AbilityLocation location)
+    /// <summary>A selection outside play, if <paramref name="value"/> is a <c>select</c> with <c>in</c>, for an action that takes its cards.</summary>
+    internal static AbilityCardSelection.Filtered? TryLowerTaken(AbilityValue value, AbilityLocation location)
     {
-        var fields = Fields(value, location, "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "except");
-        var kinds = fields.TryGetValue("kind", out var kind) ? Kinds(kind, location.Child("kind")) : [];
+        if (value is not AbilityValue.Map { Entries.Count: 1 } map
+            || !map.Entries.TryGetValue("select", out var argument)
+            || argument is not AbilityValue.Map { } fields || !fields.Entries.ContainsKey("in")) return null;
+        return new(Lower(argument, location.Child("select"), taken: true));
+    }
+
+    /// <summary>The filter <paramref name="value"/> states.</summary>
+    /// <param name="value">The filter's fields.</param>
+    /// <param name="location">Where the filter is written.</param>
+    /// <param name="taken">
+    /// Whether an action takes the cards. Only one may read an area outside play; a selection there is
+    /// read once, by that action, so no check reads a hidden card before it (rr:search).
+    /// </param>
+    internal static AbilityCardFilter Lower(AbilityValue value, AbilityLocation location, bool taken = false)
+    {
+        var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "except");
+        var areas = fields.TryGetValue("in", out var place) ? Areas(place, location.Child("in")) : [];
+        if (!areas.IsEmpty) RefuseOutOfPlay(fields, taken, location);
+        var kinds = fields.TryGetValue("kind", out var kind) ? Kinds(kind, areas, location.Child("kind")) : [];
         return new AbilityCardFilter(kinds)
         {
+            Areas = areas,
             ControlledByYou = fields.TryGetValue("controller", out var controller) && You(controller, location.Child("controller")),
             OwnedByYou = fields.TryGetValue("owner", out var owner) && You(owner, location.Child("owner")),
             EngagedWith = fields.TryGetValue("engagedWith", out var engaged)
@@ -25,16 +44,49 @@ internal static class AbilityCardFilterLowering
         };
     }
 
-    private static ImmutableArray<CardKind> Kinds(AbilityValue value, AbilityLocation location)
+    // rr:ownership-and-control.8: "you control" refers "only to cards in play"; rr:engage: only a
+    // minion in play engages a player.
+    private static void RefuseOutOfPlay(IReadOnlyDictionary<string, AbilityValue> fields, bool taken, AbilityLocation location)
     {
-        var words = value is AbilityValue.List list
-            ? [.. list.Values.Select((item, index) => (Value: item, Location: location.Item(index)))]
-            : new[] { (Value: value, Location: location) };
+        if (!taken)
+            throw location.Child("in").Error("cards outside play are selected only by an action that takes them: moveCard or reveal");
+        if (fields.ContainsKey("controller"))
+            throw location.Child("controller").Error("only cards in play are controlled; a card outside play is selected by owner");
+        if (fields.ContainsKey("engagedWith"))
+            throw location.Child("engagedWith").Error("only a minion in play is engaged with a player");
+    }
+
+    private static ImmutableArray<CardKind> Kinds(AbilityValue value, ImmutableArray<AbilitySearchArea> areas, AbilityLocation location)
+    {
+        var words = Words(value, location);
         if (words.Length == 0) throw location.Error("expected at least one card kind");
         var kinds = words.Select(word => Kind(word.Value, word.Location)).ToImmutableArray();
         if (kinds.Distinct().Count() != kinds.Length) throw location.Error("a card kind is named twice");
+        // An identity, a villain and a main scheme are never in a hand, deck, discard pile or set
+        // aside as a scenario names them, so a selection there refuses them: our reading of
+        // rr:in-play-and-out-of-play.1 and .2, which keep them in play while the game lasts.
+        if (!areas.IsEmpty && kinds.Any(kept => kept is CardKind.Hero or CardKind.AlterEgo
+                or CardKind.EncounterVillain or CardKind.MainScheme))
+            throw location.Error("an identity, a villain and a main scheme are not selected outside play");
         return kinds;
     }
+
+    // rr:in-play-and-out-of-play.8 and .9: a player's hand, deck and discard pile, and the encounter
+    // deck and discard pile, are out of play; rr:set-aside-set-aside: so are set-aside cards. The resolving
+    // player's own are the only player areas named, which is ours: no printed card yet reads another's.
+    private static ImmutableArray<AbilitySearchArea> Areas(AbilityValue value, AbilityLocation location)
+    {
+        var words = Words(value, location);
+        if (words.Length == 0) throw location.Error("expected at least one area");
+        var areas = words.Select(word => AbilitySelectorLowering.SearchArea(word.Value, word.Location)).ToImmutableArray();
+        if (areas.Distinct().Count() != areas.Length) throw location.Error("an area is named twice");
+        return areas;
+    }
+
+    private static (AbilityValue Value, AbilityLocation Location)[] Words(AbilityValue value, AbilityLocation location) =>
+        value is AbilityValue.List list
+            ? [.. list.Values.Select((item, index) => (Value: item, Location: location.Item(index)))]
+            : [(Value: value, Location: location)];
 
     // rr:in-play-and-out-of-play.1 and .2 name the kinds that are ever in play. A villain or main
     // scheme is the top stage of its stack; the filter keeps whichever stage is in play when it reads.
