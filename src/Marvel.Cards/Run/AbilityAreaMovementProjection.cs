@@ -162,8 +162,7 @@ internal static class AbilityAreaMovementProjection
         this AbilityAreaProjection projection, AbilityEffect effect, List<AreaProjectionState> states,
         long repetitions, long baseMultiplier)
     {
-        if (effect.OperationName() is "draw" or "drawToHandSize"
-            or "drawToPrintedHandSize" or "search"
+        if (effect.OperationName() is "draw" or "drawToHandSize" or "search"
             or "placeOnBottomOfDeck" or "placeOnTopOfDeck" or "shuffleInto" or "dealEncounterCard" or "dealEncounterCards"
             or "revealTop" or "discardTop" or "discardUntil"
             or "engageTopAsMinion" or "indirectDamage" or "discardFromHand"

@@ -52,7 +52,7 @@ internal static class ActionAbilitySupportFixtures
             return new Marvel.Cards.Run.AbilityRunner(local);
         }
 
-        var book = new Marvel.Cards.Dsl.AbilityBook([..AuthoredCards.Book.Abilities, ..local.Abilities], AuthoredCards.Book.Authored.Concat(local.Authored).ToHashSet(StringComparer.Ordinal), AuthoredCards.Book.AttachTo);
+        var book = new Marvel.Cards.Dsl.AbilityBook([..AuthoredCards.Book.Abilities, ..local.Abilities], AuthoredCards.Book.Authored.Concat(local.Authored).ToHashSet(StringComparer.Ordinal), AuthoredCards.Book.AttachTo) { Macros = AuthoredCards.Book.Macros };
         return new Marvel.Cards.Run.AbilityRunner(book);
     }
 

@@ -19,7 +19,7 @@ namespace Marvel.Architecture.Tests;
 public sealed class DslVocabularyGateTests
 {
     /// <summary>Our choice: the ceilings are today's counts. Lower them as words are retired.</summary>
-    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 601, Instructions: 38);
+    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 599, Instructions: 38, Ours: 8);
 
     private static readonly (string Project, int Ceiling)[] CardCodeCeilings =
         [("Marvel.Rules", 129), ("Marvel.Cards", 0)];
@@ -48,6 +48,8 @@ public sealed class DslVocabularyGateTests
         "AbilityBook.cs: string.Equals(ability.Card, card, StringComparison.Ordinal)",
         // The printed resources in the generated card data, matched to the row's own declaration.
         "AbilityJsonReader.cs: string.Equals( generated.Value, printedResources, StringComparison.Ordinal)",
+        // Two locations in the expanded book: whether a failure lies inside a macro's use site.
+        "AbilityMacroExpansion.cs: path.StartsWith(site, StringComparison.Ordinal)",
         // Expect's callers pass the expected word as a constant, which the inventory reads at the call.
         "AbilityLowering.cs: string.Equals(Text(value, location), expected, StringComparison.Ordinal)",
     ];

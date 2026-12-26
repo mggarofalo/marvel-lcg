@@ -16,6 +16,5 @@ public sealed record AbilityLocation(string Card, int Ability, string Path)
     public AbilityLocation Item(int index) => Child(index.ToString(CultureInfo.InvariantCulture));
 
     /// <summary>An authored-data failure at this location.</summary>
-    public AbilityException Error(string message) => new(
-        $"'{Card}' ability {Ability.ToString(CultureInfo.InvariantCulture)} at '{Path}': {message}");
+    public AbilityException Error(string message) => new(this, message);
 }

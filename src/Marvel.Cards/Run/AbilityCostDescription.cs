@@ -8,13 +8,21 @@ namespace Marvel.Cards.Run;
 /// <summary>Describes checked arrow costs independently of their post-arrow effects.</summary>
 internal static class AbilityCostDescription
 {
-    internal static string? Summary(World world, Card source, int player, AbilityCost? cost)
+    /// <summary>Describes an ability's cost, using a macro's caption for any part a captioned macro wrote.</summary>
+    internal static string? Summary(World world, Card source, int player, CompiledCardAbility ability, AbilityProgram program) =>
+        Summary(world, source, player, ability.Cost,
+            path => program.ExpansionAt(ability.Address.Card, ability.Address.Ability, path)?.Caption, "cost");
+
+    private static string? Summary(
+        World world, Card source, int player, AbilityCost? cost, Func<string, string?> caption, string path)
     {
         if (cost is null) return null;
+        if (caption(path) is { } captioned) return captioned;
         if (cost is AbilityCost.InvocationTop) return AbilityInvocationDescription.Cost(world, player);
         if (cost is AbilityCost.Sequence sequence)
         {
-            string[] parts = [.. sequence.Costs.Select(step => Summary(world, source, player, step))
+            string[] parts = [.. sequence.Costs.Select((step, index) => Summary(world, source, player, step, caption,
+                    $"{path}/seq/{index.ToString(CultureInfo.InvariantCulture)}"))
                 .Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part!)];
             return parts.Length == 0 ? null : string.Join("; ", parts);
         }

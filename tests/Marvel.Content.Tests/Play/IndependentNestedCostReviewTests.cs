@@ -21,7 +21,7 @@ public sealed class IndependentNestedCostReviewTests : CoreCardTestBase
         // Costs "must be paid simultaneously"; inability to pay must "abort
         // this process without paying any costs". The full pool is available.
         var (world, runner, source) = Board(nested,
-            """{"spendAny":1}""", """{"spendAny":1}""");
+            """{"spend":{"generic":1}}""", """{"spend":{"generic":1}}""");
         var first = world.CreateCard("01091", world.Seats[0].Hand);
         var second = world.CreateCard("01091", world.Seats[0].Hand);
         var offer = Assert.Single(runner.Actions(world, 0), action => action.Card == source.ObjectId);

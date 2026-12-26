@@ -196,7 +196,7 @@ internal static class AbilityRepeatedEffectAnalysis
         AbilityEffect node, AbilityAdmissionScope cast, int priorFrames,
         AbilityEffect repeatedEffect, RepeatedChange assumed,
         bool binding) =>
-        node.OperationName() is "draw" or "drawToHandSize" or "drawToPrintedHandSize"
+        node.OperationName() is "draw" or "drawToHandSize"
             or "exhaust" or "ready" or "heal" or "generate" or "giveStatus"
             or "gainSurge" or "preventDamage" or "preventThreat"
             or "cancelWhenRevealed" or "cancelOccurrence" or "grantUntil"

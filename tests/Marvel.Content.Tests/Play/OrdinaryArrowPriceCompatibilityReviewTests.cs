@@ -10,7 +10,7 @@ public sealed class OrdinaryArrowPriceCompatibilityReviewTests
 {
     [Theory]
     [InlineData("{\"spend\":\"Y\"}")]
-    [InlineData("{\"spendAny\":2}")]
+    [InlineData("{\"spend\":{\"generic\":2}}")]
     public void OrdinarySingleArrowCostRetainsImplicitComponent(string cost)
     {
         var runner = Runner("01006", "Action", """{"draw":{"player":"you","count":1}}""", cost: cost);
@@ -22,14 +22,14 @@ public sealed class OrdinaryArrowPriceCompatibilityReviewTests
         // CostOptionRecord.From persists Components as null or an explicit list;
         // JournalReplay requires that exact value when matching saved prompts.
         Assert.Null(price.Components);
-        Assert.Equal(cost.Contains("spendAny", StringComparison.Ordinal) ? [""] : ["Y"], price.Rule);
+        Assert.Equal(cost.Contains("generic", StringComparison.Ordinal) ? [""] : ["Y"], price.Rule);
     }
 
     [Fact]
     public void CombinedEventGenericArrowRetainsItsEmptyStringRequirement()
     {
         var runner = Runner("01005", "Action", """{"draw":{"player":"you","count":1}}""",
-            cost: """{"spendAny":2}""");
+            cost: """{"spend":{"generic":2}}""");
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = world.CreateCard("01005", world.Seats[0].Hand);
         foreach (string face in new[] { "01088", "01089", "01090" })
@@ -44,9 +44,9 @@ public sealed class OrdinaryArrowPriceCompatibilityReviewTests
     }
 
     [Theory]
-    [InlineData("{\"seq\":[{\"spendAny\":1},{\"spend\":\"Y\"}]}", "", "Y")]
-    [InlineData("{\"seq\":[{\"spend\":\"Y\"},{\"spendAny\":1}]}", "Y", "")]
-    [InlineData("{\"seq\":[{\"spendAny\":1},{\"spendAny\":1}]}", "", "")]
+    [InlineData("{\"seq\":[{\"spend\":{\"generic\":1}},{\"spend\":\"Y\"}]}", "", "Y")]
+    [InlineData("{\"seq\":[{\"spend\":\"Y\"},{\"spend\":{\"generic\":1}}]}", "Y", "")]
+    [InlineData("{\"seq\":[{\"spend\":{\"generic\":1}},{\"spend\":{\"generic\":1}}]}", "", "")]
     [InlineData("{\"seq\":[{\"spend\":\"Y\"},{\"spend\":\"B\"}]}", "Y", "B")]
     public void SimultaneousOrdinaryArrowRetainsGenericComponentRequirement(string cost, string first, string second)
     {
@@ -64,11 +64,11 @@ public sealed class OrdinaryArrowPriceCompatibilityReviewTests
     }
 
     [Theory]
-    [InlineData("{\"spendAny\":2}", "")]
+    [InlineData("{\"spend\":{\"generic\":2}}", "")]
     [InlineData("{\"spend\":\"YB\"}", "YB")]
-    [InlineData("{\"seq\":[{\"spendAny\":1},{\"spend\":\"Y\"}]}", "Y")]
-    [InlineData("{\"seq\":[{\"spend\":\"Y\"},{\"spendAny\":1}]}", "Y")]
-    [InlineData("{\"seq\":[{\"spendAny\":1},{\"spendAny\":1}]}", "")]
+    [InlineData("{\"seq\":[{\"spend\":{\"generic\":1}},{\"spend\":\"Y\"}]}", "Y")]
+    [InlineData("{\"seq\":[{\"spend\":\"Y\"},{\"spend\":{\"generic\":1}}]}", "Y")]
+    [InlineData("{\"seq\":[{\"spend\":{\"generic\":1}},{\"spend\":{\"generic\":1}}]}", "")]
     [InlineData("{\"seq\":[{\"spend\":\"Y\"},{\"spend\":\"B\"}]}", "YB")]
     public void CombinedEventWithOrdinarySequenceRetainsOneAggregateArrowComponent(string cost, string requirement)
     {
@@ -90,11 +90,11 @@ public sealed class OrdinaryArrowPriceCompatibilityReviewTests
     }
 
     [Theory]
-    [InlineData("{\"spendAny\":2}")]
+    [InlineData("{\"spend\":{\"generic\":2}}")]
     [InlineData("{\"spend\":\"YB\"}")]
-    [InlineData("{\"seq\":[{\"spendAny\":1},{\"spend\":\"Y\"}]}")]
-    [InlineData("{\"seq\":[{\"spend\":\"Y\"},{\"spendAny\":1}]}")]
-    [InlineData("{\"seq\":[{\"spendAny\":1},{\"spendAny\":1}]}")]
+    [InlineData("{\"seq\":[{\"spend\":{\"generic\":1}},{\"spend\":\"Y\"}]}")]
+    [InlineData("{\"seq\":[{\"spend\":\"Y\"},{\"spend\":{\"generic\":1}}]}")]
+    [InlineData("{\"seq\":[{\"spend\":{\"generic\":1}},{\"spend\":{\"generic\":1}}]}")]
     [InlineData("{\"seq\":[{\"spend\":\"Y\"},{\"spend\":\"B\"}]}")]
     public void CombinedEventWithOrdinarySequenceAcceptsItsAdvertisedAllocation(string cost)
     {

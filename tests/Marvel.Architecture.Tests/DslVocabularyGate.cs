@@ -5,13 +5,19 @@ internal static class DslVocabularyGate
 {
     private const string Ledger = "tests/Marvel.Architecture.Tests/dsl-vocabulary.txt";
 
+    /// <summary>
+    /// The authority a kernel word cites when no rule names it and the engine chose it, as
+    /// AGENTS.md non-negotiable 2 requires saying. Such words have a ceiling of their own.
+    /// </summary>
+    internal const string Ours = "ours";
+
     internal static string[] Failures(
         DslVocabularyLedger ledger, IReadOnlySet<string> words, IReadOnlySet<string> instructions,
         IReadOnlySet<string> citable, DslVocabularyCeilings ceilings)
     {
         var failures = new List<string>();
         failures.AddRange(ledger.Malformed.Select(line =>
-            $"{Ledger}: '{line}' is not 'kernel <word> <rr:|pack: rule id> <justification>', "
+            $"{Ledger}: '{line}' is not 'kernel <word> <rr:|pack: rule id|ours> <justification>', "
             + "'legacy <word>' or 'instruction <member>', or it repeats a word."));
         failures.AddRange(words.Where(word => !ledger.Kernel.ContainsKey(word) && !ledger.Legacy.Contains(word))
             .Select(word => $"'{word}' is a new card DSL word. Write the card with kernel words. If it is "
@@ -21,9 +27,11 @@ internal static class DslVocabularyGate
             .Select(word => $"'{word}' is no longer a word the lowering matches. Delete its line from {Ledger}."));
         failures.AddRange(ledger.Kernel.Where(entry => !IsRule(entry.Value.Rule, citable))
             .Select(entry => $"kernel '{entry.Key}' cites '{entry.Value.Rule}', which is no rr: or pack: "
-                + "rule in datasets/rules-reference or datasets/rules-packs."));
+                + "rule in datasets/rules-reference or datasets/rules-packs, nor 'ours'."));
         failures.AddRange(Ratchet("legacy words", ledger.Legacy.Count, ceilings.Legacy));
         failures.AddRange(Ratchet("instruction members", ledger.Instructions.Count, ceilings.Instructions));
+        failures.AddRange(Ratchet($"kernel words citing '{Ours}'",
+            ledger.Kernel.Values.Count(word => word.Rule == Ours), ceilings.Ours));
         failures.AddRange(instructions.Except(ledger.Instructions, StringComparer.Ordinal)
             .Select(member => $"AbilityFixedInstruction.{member} is new. Fixed instructions may only "
                 + "go away: compose the effect from kernel words instead."));
@@ -44,7 +52,7 @@ internal static class DslVocabularyGate
                 + "in DslVocabularyGateTests, so it cannot grow back.";
     }
 
-    private static bool IsRule(string id, IReadOnlySet<string> citable) =>
+    private static bool IsRule(string id, IReadOnlySet<string> citable) => id == Ours ||
         (id.StartsWith("rr:", StringComparison.Ordinal) || id.StartsWith("pack:", StringComparison.Ordinal))
         && citable.Contains(id);
 }

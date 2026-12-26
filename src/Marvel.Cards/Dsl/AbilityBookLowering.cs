@@ -20,10 +20,23 @@ internal static class AbilityBookLowering
         ArgumentNullException.ThrowIfNull(book);
         var abilities = ImmutableArray.CreateBuilder<CompiledCardAbility>(book.Abilities.Count);
         var effects = ImmutableDictionary.CreateBuilder<AbilityEffectAddress, AbilityEffect>();
+        var expansions = ImmutableDictionary.CreateBuilder<AbilityLocation, AbilityExpansion>();
         var ordinals = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var ability in book.Abilities)
+        foreach (var authored in book.Abilities)
         {
-            abilities.Add(CompileAbility(ability, ordinals, effects));
+            int ordinal = ordinals.GetValueOrDefault(authored.Card);
+            ordinals[authored.Card] = ordinal + 1;
+            var (ability, expanded) = AbilityMacroExpansion.Expand(authored, ordinal, book.Macros);
+            try
+            {
+                abilities.Add(CompileAbility(ability, ordinal, effects));
+            }
+            catch (AbilityException failure)
+            {
+                throw AbilityMacroExpansion.Traced(failure, expanded);
+            }
+            expansions.AddRange(expanded.Select(pair => KeyValuePair.Create(
+                new AbilityLocation(ability.Card, ordinal, pair.Key), pair.Value)));
         }
 
         var attachments = LowerAttachments(book.AttachTo);
@@ -36,6 +49,7 @@ internal static class AbilityBookLowering
         {
             SchemeDestinations = LowerSchemeDestinations(book),
             HandResourceForms = AbilityHandResourceForms.Lower(book),
+            Expansions = expansions.ToImmutable(),
         };
         AbilityLimit.ValidateGroups(program.Abilities);
         AbilityProfileReferences.Validate(book, program.Profiles);
@@ -57,11 +71,9 @@ internal static class AbilityBookLowering
     }
 
     private static CompiledCardAbility CompileAbility(
-        CardAbility ability, Dictionary<string, int> ordinals,
+        CardAbility ability, int ordinal,
         ImmutableDictionary<AbilityEffectAddress, AbilityEffect>.Builder effects)
     {
-        int ordinal = ordinals.GetValueOrDefault(ability.Card);
-        ordinals[ability.Card] = ordinal + 1;
         var location = new AbilityLocation(ability.Card, ordinal, "effect");
         var effect = LowerEffect(Syntax(ability.Effect), location);
         AbilityStagedAttackLowering.ValidatePlacement(effect, location);

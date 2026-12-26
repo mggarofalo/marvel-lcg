@@ -254,7 +254,7 @@ public sealed class AllTiedUpProhibitionTests
         var runner = new AbilityRunner(new AbilityBook(
             [.. AuthoredCards.Book.On("02048"), .. probe.Abilities],
             new HashSet<string>(["02048", "01008"], StringComparer.Ordinal),
-            new Dictionary<string, AbilityValue> { ["02048"] = AuthoredCards.Book.Attaches("02048")! }));
+            new Dictionary<string, AbilityValue> { ["02048"] = AuthoredCards.Book.Attaches("02048")! }) { Macros = AuthoredCards.Book.Macros });
         Card? attachment = null;
         var (game, world) = ActionAbilitySupportFixtures6.Playing(board =>
         {

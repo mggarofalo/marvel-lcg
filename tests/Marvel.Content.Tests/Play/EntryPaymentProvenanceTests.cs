@@ -71,7 +71,7 @@ public sealed class EntryPaymentProvenanceTests
                 "effect":{"placeCounters":{"card":"this","counter":"test","count":1}}}]},
               {"card":"12006","abilities":[{
                 "trigger":{"event":"WhenResourceCardSpent","timing":"Response","subject":"this","player":"you"},
-                "cost":{"spendAny":1},"effect":{"placeCounters":{"card":"you","counter":"nested","count":1}}}]}
+                "cost":{"spend":{"generic":1}},"effect":{"placeCounters":{"card":"you","counter":"nested","count":1}}}]}
             ]}
             """));
         var world = ThorActualFixture.Board("06001a");

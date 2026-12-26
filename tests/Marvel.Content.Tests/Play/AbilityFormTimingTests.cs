@@ -65,7 +65,7 @@ public sealed class AbilityFormTimingTests
         var runner = new AbilityRunner(new AbilityBook(
             [..AuthoredCards.Book.Abilities, ..observer.Abilities],
             AuthoredCards.Book.Authored.Concat(observer.Authored).ToHashSet(StringComparer.Ordinal),
-            AuthoredCards.Book.AttachTo));
+            AuthoredCards.Book.AttachTo) { Macros = AuthoredCards.Book.Macros });
         var (world, split, payment, boost) = Board();
         world.CreateCard("01006", world.AreaOf(DeckType.SupportsArea, PlayArea.Of(0), cardOwner: 0));
         world.Abilities = runner;

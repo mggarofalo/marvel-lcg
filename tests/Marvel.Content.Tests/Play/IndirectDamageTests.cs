@@ -49,7 +49,7 @@ public abstract class IndirectDamageTestBase
         }]}]}
         """));
     protected static AbilityRunner BackflipRunner() => new(new AbilityBook(
-        [.. AuthoredCards.Book.On("01003")], new HashSet<string> { "01003" }));
+        [.. AuthoredCards.Book.On("01003")], new HashSet<string> { "01003" }) { Macros = AuthoredCards.Book.Macros });
 
     protected static AbilityRunner ForcedSoakAndBackflipRunner()
     {
@@ -62,7 +62,7 @@ public abstract class IndirectDamageTestBase
             }]}]}
             """);
         return new(new AbilityBook([.. AuthoredCards.Book.On("01003"), .. soak.Abilities],
-            new HashSet<string> { "01003", "01098" }));
+            new HashSet<string> { "01003", "01098" }) { Macros = AuthoredCards.Book.Macros });
     }
     protected static AbilityRunner DeclinedDefeatAndSideSchemeRunner() => new(AbilityCatalog.Parse("""
             {"cards":[

@@ -29,6 +29,6 @@ internal static class ActionAbilityTypedNumericPreflightFixtures
         }
 
         return (new AbilityRunner(new AbilityBook([parsed.Abilities[0] with { Effect = effect },
-            .. AuthoredCards.Book.Abilities.Where(ability => ability.Effect.Kind == "defineProfile")], parsed.Authored)), fields);
+            .. AuthoredCards.Book.Abilities.Where(ability => ability.Effect.Kind == "defineProfile")], parsed.Authored) { Macros = AuthoredCards.Book.Macros }), fields);
     }
 }

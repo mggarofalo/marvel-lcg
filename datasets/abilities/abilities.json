@@ -2,6 +2,19 @@
   "dataset_version": 1,
   "authored_by": "the C# port, by hand, against the published Rules Reference",
   "notes": "Core Set card abilities as data -- docs/card-dsl.md. All 209 Core Set faces have been read; an empty abilities array means the face has no executable text. Rise of Red Skull rows are interpreted from their printed text; product admission additionally requires the complete expansion and scenario definitions. Printed text is quoted from datasets/cards/cards.json, which is extracted rather than authored. The latest Rules Reference decides every behaviour here; where a card's printed words do not settle a case, the note on that card says so and says what was chosen instead.",
+  "macros": {
+    "spendAny": {
+      "note": "Spend N resources of any type: the generic resource cost the kernel spells {\"spend\": {\"generic\": N}}.",
+      "params": { "count": "amount" },
+      "caption": "Spend {count} resource(s) of any type",
+      "body": { "spend": { "generic": { "$": "count" } } }
+    },
+    "drawToPrintedHandSize": {
+      "note": "Draw up to the player's printed hand size, which rr:printed says excludes modifiers.",
+      "params": { "player": "player" },
+      "body": { "drawToHandSize": { "player": { "$": "player" }, "printed": "true" } }
+    }
+  },
   "cards": [
     {
       "card": "01001a",
@@ -204,7 +217,7 @@
                 "else": { "changeForm": { "player": "you", "to": "hero" } }
               }
             },
-            { "drawToPrintedHandSize": "you" }
+            { "use": { "drawToPrintedHandSize": { "player": "you" } } }
           ] }
         }
       ]
@@ -4885,7 +4898,7 @@
           },
           "limitPerPhase": 1,
           "cost": {
-            "spendAny": 1
+            "use": { "spendAny": { "count": 1 } }
           }
         }
       ]
@@ -6718,7 +6731,7 @@
           "cost": {
             "seq": [
               {
-                "spendAny": 1
+                "use": { "spendAny": { "count": 1 } }
               },
               {
                 "returnToHand": "this"
@@ -26199,8 +26212,8 @@
       "note": "Unique is a printed keyword. Forced Interrupt: when the villain phase begins, place 1 evasion counter here. Shoot the Thrusters! -- First Player Action: exhaust the Milano and spend up to 2 resources of any type -> remove 1 evasion counter from here for each resource spent this way. Only the first player can trigger it (isFirstPlayer), and the exhausted Milano cannot also generate a resource (rr:exhausted.1). Engine choice: the action is authored once for each number of resources, 1 and 2, as Kree Combat Armor (16131) is authored once per resource type; spending none would only exhaust the Milano. Each is offered only while there are as many evasion counters here as resources it spends: the effect then removes every counter it names, and spending 2 to remove 1 does no more than the 1-resource action does.",
       "abilities": [
         {"trigger": {"event": "WhenVillainPhaseBegins", "timing": "ForcedInterrupt", "subject": "game"}, "effect": {"placeCounters": {"card": "this", "counter": "evasion", "count": 1}}},
-        {"name": "Shoot the Thrusters!", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"and": [{"isFirstPlayer": "you"}, {"atLeast": {"value": {"countersOn": {"card": "this", "counter": "evasion"}}, "count": 1}}]}, "cost": {"seq": [{"exhaustTitled": "Milano"}, {"spendAny": 1}]}, "effect": {"removeCounters": {"card": "this", "counter": "evasion", "count": 1}}},
-        {"name": "Shoot the Thrusters!", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"and": [{"isFirstPlayer": "you"}, {"atLeast": {"value": {"countersOn": {"card": "this", "counter": "evasion"}}, "count": 2}}]}, "cost": {"seq": [{"exhaustTitled": "Milano"}, {"spendAny": 2}]}, "effect": {"removeCounters": {"card": "this", "counter": "evasion", "count": 2}}}
+        {"name": "Shoot the Thrusters!", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"and": [{"isFirstPlayer": "you"}, {"atLeast": {"value": {"countersOn": {"card": "this", "counter": "evasion"}}, "count": 1}}]}, "cost": {"seq": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 1 } }}]}, "effect": {"removeCounters": {"card": "this", "counter": "evasion", "count": 1}}},
+        {"name": "Shoot the Thrusters!", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"and": [{"isFirstPlayer": "you"}, {"atLeast": {"value": {"countersOn": {"card": "this", "counter": "evasion"}}, "count": 2}}]}, "cost": {"seq": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"removeCounters": {"card": "this", "counter": "evasion", "count": 2}}}
       ]
     },
     {
@@ -26358,7 +26371,7 @@
       "name": "Kree Command Ship",
       "note": "First Player Interrupt: when a treachery card is revealed from the encounter deck, exhaust the Milano and spend 1 resource of any type -> cancel that card's When Revealed effects. Any player may trigger an optional ability on an encounter card (rr:ability.8), so it is offered to each player (anyPlayer) and only the first player can trigger it (isFirstPlayer), for a treachery any player reveals; the cost exhausts the Milano, so the Milano cannot also generate the resource (rr:exhausted.1). Canceling the When Revealed effects leaves the treachery revealed and discarded (rr:cancel.4) and also cancels its surge, which is a When Revealed ability (ruling 4e44bf466c0d8971). While another player resolves a peril treachery, the first player cannot trigger it (rr:peril.1). The hazard icon is a printed value the engine reads.",
       "abilities": [
-        {"name": "First Player Interrupt", "trigger": {"event": "WhenCardRevealed", "timing": "Interrupt", "subject": "game"}, "anyPlayer": true, "when": {"and": [{"isFirstPlayer": "you"}, {"isKind": {"card": "trigger.subject", "kind": "treachery"}}, {"revealedFromEncounterDeck": "trigger"}]}, "cost": {"seq": [{"exhaustTitled": "Milano"}, {"spendAny": 1}]}, "effect": {"cancelWhenRevealed": "trigger.subject"}}
+        {"name": "First Player Interrupt", "trigger": {"event": "WhenCardRevealed", "timing": "Interrupt", "subject": "game"}, "anyPlayer": true, "when": {"and": [{"isFirstPlayer": "you"}, {"isKind": {"card": "trigger.subject", "kind": "treachery"}}, {"revealedFromEncounterDeck": "trigger"}]}, "cost": {"seq": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 1 } }}]}, "effect": {"cancelWhenRevealed": "trigger.subject"}}
       ]
     },
     {
@@ -26493,7 +26506,7 @@
       "note": "Environment. Surge is a printed keyword. Forced Interrupt: when the villain phase ends, deal 1 damage to each player, which is each player's identity. First Player Action: exhaust the Milano and spend 2 resources of any type -> discard this card. Only the first player can trigger it (isFirstPlayer), and the Milano is a cost they pay with a card they control (rr:cost.7). The exhausted Milano cannot also generate one of the two resources (rr:exhausted.1, rr:exhausted.2). An encounter card's ability is not performed by the identity (ruling 965ad06e4059d294).",
       "abilities": [
         {"trigger": {"event": "WhenVillainPhaseEnds", "timing": "ForcedInterrupt", "subject": "game"}, "effect": {"eachPlayer": {"effect": {"dealDamage": {"cards": "you", "amount": 1}}}}},
-        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"seq": [{"exhaustTitled": "Milano"}, {"spendAny": 2}]}, "effect": {"discard": "this"}}
+        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"seq": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"discard": "this"}}
       ]
     },
     {
@@ -26572,7 +26585,7 @@
       "attachTo": {"maxBy": {"of": {"query": "enemies"}, "by": "scheme"}},
       "note": "Attach to the enemy with the highest SCH, read when the blazer would attach (rr:attach-to.3); enemies tied for the highest SCH are the first player's choice (rr:first-player.1). Amplify is a printed icon the engine reads (rr:amplify-icon). Hero Action: place 2 threat on the main scheme and spend 2 resources of any type to discard this card. Placing the threat is part of the cost, paid before the effect (rr:cost); a cost is not prevented by an effect that prevents threat (ruling 00217fa2dcbc0f88 treats the analogous Hero Action damage as an unpreventable cost). Unique is a printed keyword the engine reads.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"seq": [{"placeThreatOnMainScheme": 2}, {"spendAny": 2}]}, "effect": {"discard": "this"}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"seq": [{"placeThreatOnMainScheme": 2}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"discard": "this"}}
       ]
     },
     {

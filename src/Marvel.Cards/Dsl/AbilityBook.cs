@@ -54,6 +54,9 @@ public sealed record AbilityBook(
     /// <summary>Printed form restrictions on discarding a hand card for resources.</summary>
     public IReadOnlyDictionary<string, string>? HandResourceForms { get; init; }
 
+    /// <summary>The macros the book's abilities may use.</summary>
+    public AbilityMacroLibrary Macros { get; init; } = AbilityMacroLibrary.Empty;
+
     /// <summary>An empty book. No card has been read.</summary>
     public static AbilityBook None =>
         new([], FrozenSet<string>.Empty);

@@ -86,7 +86,7 @@ public sealed class IndependentDistinctArrowReviewTests
     [InlineData(true)]
     public void EventDistinctArrowCombinationRaisesBeforeAnyPayment(bool sequence)
     {
-        string cost = sequence ? """{"seq":[{"spendAny":1},{"spendDistinct":2}]}""" : """{"spendDistinct":2}""";
+        string cost = sequence ? """{"seq":[{"spend":{"generic":1}},{"spendDistinct":2}]}""" : """{"spendDistinct":2}""";
         var runner = Runner("01005", "Action", """{"draw":{"player":"you","count":1}}""", cost: cost);
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = world.CreateCard("01005", world.Seats[0].Hand);
@@ -99,7 +99,7 @@ public sealed class IndependentDistinctArrowReviewTests
         Assert.Equal(before, world.Digest().Canonical());
         Assert.Equal(words, world.Random.Generator.WordsConsumed);
         Assert.Equal(DeckType.HandsArea, source.Area.Type);
-        var control = Runner("01005", "Action", """{"draw":{"player":"you","count":1}}""", cost: """{"spendAny":2}""");
+        var control = Runner("01005", "Action", """{"draw":{"player":"you","count":1}}""", cost: """{"spend":{"generic":2}}""");
         Assert.Contains(control.Actions(world, 0), offer => offer.Card == source.ObjectId);
     }
 }

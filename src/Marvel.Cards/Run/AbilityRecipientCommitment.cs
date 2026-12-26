@@ -84,7 +84,7 @@ internal static class AbilityRecipientCommitment
                 TriggeringThreat = triggeringAbility?.TriggeringThreat };
         var context = execution.StructuralContext(cast);
         var cards = AbilityAdmission.LegalCardChoices(choice, context.Admission());
-        string cost = AbilityCostDescription.Summary(world, source, player, ability.Cost) ?? "";
+        string cost = AbilityCostDescription.Summary(world, source, player, ability, execution.program) ?? "";
         // Empty selection retains the separate-choice engine route used by durable answers.
         // The explicit recipient route supplies exactly one current legal card.
         return new TargetRequest([.. cards.Select(card => card.ObjectId)], 0, 1)

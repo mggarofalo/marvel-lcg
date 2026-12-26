@@ -10,14 +10,14 @@ namespace Marvel.Content.Tests.Play;
 public sealed class ActionAbilityTypedPlayerPreflightHandSizeOptionChecksItsNamedPlayerRatherThanTheResolverTests
 {
     [Theory]
-    [InlineData("drawToHandSize", false)]
-    [InlineData("drawToHandSize", true)]
-    [InlineData("drawToPrintedHandSize", false)]
-    [InlineData("drawToPrintedHandSize", true)]
-    public void HandSizeOptionChecksItsNamedPlayerRatherThanTheResolver(string operation, bool full)
+    [InlineData("\"firstPlayer\"", false)]
+    [InlineData("\"firstPlayer\"", true)]
+    [InlineData("{\"player\":\"firstPlayer\",\"printed\":\"true\"}", false)]
+    [InlineData("{\"player\":\"firstPlayer\",\"printed\":\"true\"}", true)]
+    public void HandSizeOptionChecksItsNamedPlayerRatherThanTheResolver(string handSize, bool full)
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$"""
-            {"choose":{"options":[{"{{{operation}}}":"firstPlayer"},
+            {"choose":{"options":[{"drawToHandSize":{{{handSize}}}},
               {"heal":{"card":{"query":"villain"},"amount":1}}]}}
             """, cost: """{"exhaust":"this"}""");
         var(world, source) = FixedCountBoard(runner, players: 2);

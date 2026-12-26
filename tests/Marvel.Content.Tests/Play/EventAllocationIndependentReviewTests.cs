@@ -16,7 +16,7 @@ public sealed class EventAllocationIndependentReviewTests
     {
         // rr:cost.3.1: resources paid for an ability are "paid for that card".
         // rr:cost.5.1: the player "chooses how to divide" simultaneous costs.
-        var runner = Runner("01005", "Action", """{"if":{"test":{"paidWithResource":"B"},"then":{"placeCounters":{"card":"you","counter":"test","count":1}}}}""", cost: """{"spendAny":1}""");
+        var runner = Runner("01005", "Action", """{"if":{"test":{"paidWithResource":"B"},"then":{"placeCounters":{"card":"you","counter":"test","count":1}}}}""", cost: """{"spend":{"generic":1}}""");
         var (_, world) = Playing(_ => { }, abilities: runner);
         foreach (var held in world.Seats[0].Hand.Cards.ToArray()) Discard.Card(world, held, "test", []);
         var card = world.CreateCard("01005", world.Seats[0].Hand);

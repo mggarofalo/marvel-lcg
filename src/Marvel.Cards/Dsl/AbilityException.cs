@@ -24,6 +24,22 @@ public sealed class AbilityException : Exception
     {
     }
 
+    /// <summary>Says what is wrong at one authored location.</summary>
+    /// <param name="location">Where in the book it is wrong.</param>
+    /// <param name="detail">What is wrong, without the location.</param>
+    internal AbilityException(AbilityLocation location, string detail)
+        : base($"'{location.Card}' ability {location.Ability.ToString(System.Globalization.CultureInfo.InvariantCulture)} at '{location.Path}': {detail}")
+    {
+        Location = location;
+        Detail = detail;
+    }
+
+    /// <summary>Where in the book the failure is, when it names a location.</summary>
+    public AbilityLocation? Location { get; }
+
+    /// <summary>What is wrong, without the location, when it names one.</summary>
+    public string? Detail { get; }
+
     /// <summary>An ability failure with nothing to say. Required by the analyzer.</summary>
     public AbilityException()
     {

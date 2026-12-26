@@ -25,7 +25,7 @@ public sealed class NestedCostContextTests : CoreCardTestBase
         // this process without paying any costs". Grouping cannot multiply a pool.
         string component = counters
             ? """{"removeCounters":{"card":"this","counter":"test","count":1}}"""
-            : """{"spendAny":1}""";
+            : """{"spend":{"generic":1}}""";
         var runner = RunnerWithCost(Sequence(nested, component, component));
         var world = Hero("01001a");
         world.Abilities = runner;
