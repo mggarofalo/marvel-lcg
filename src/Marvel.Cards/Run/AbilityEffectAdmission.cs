@@ -68,9 +68,9 @@ internal sealed record AbilityEffectAdmission(
         // A future-target lasting effect has no target node in this tree.
         AbilityEffect.EachTime => Frame(NoTarget, CanInitiateEachTime, Writes.Children),
         // The choice itself is validated by CanInitiateChoice and OptionIsLegal.
-        AbilityEffect.Choose => Frame(NoTarget, CanInitiateChoice, Writes.Nothing),
-        AbilityEffect.ChooseCard => Frame(ChooseCardTargetLegality, CanInitiateChooseCard, Writes.Nothing),
-        AbilityEffect.AfterActivation => Leaf(BodyTargetLegality, Unconstrained, Writes.Nothing),
+        AbilityEffect.Choose => Frame(NoTarget, CanInitiateChoice, Writes.Options),
+        AbilityEffect.ChooseCard => Frame(ChooseCardTargetLegality, CanInitiateChooseCard, Writes.ChosenBody),
+        AbilityEffect.AfterActivation => Leaf(BodyTargetLegality, Unconstrained, Writes.Body),
         AbilityEffect.DelayedDiscard => Frame(NoTarget, Unconstrained, Writes.Body),
         AbilityEffect.DelayedStun => Frame(NoTarget, Unconstrained, Writes.Nothing),
         AbilityEffect.Power { Kind: AbilityPowerKind.Defense } => Frame(PowerTargetLegality, CanInitiatePower, Writes.Body),

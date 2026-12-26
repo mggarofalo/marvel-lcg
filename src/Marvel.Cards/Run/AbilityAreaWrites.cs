@@ -34,6 +34,14 @@ internal static class AbilityAreaWrites
     /// <summary>The effect writes what its body writes.</summary>
     internal static bool Body(AbilityEffect node, AbilityAreaMutationQuery query) => query.MayChange(EffectBody(node));
 
+    /// <summary>A choice of options writes what any option writes.</summary>
+    internal static bool Options(AbilityEffect node, AbilityAreaMutationQuery query) =>
+        query.OptionChange((AbilityEffect.Choose)node);
+
+    /// <summary>A card choice writes what its body writes, for each card it may choose.</summary>
+    internal static bool ChosenBody(AbilityEffect node, AbilityAreaMutationQuery query) =>
+        query.ChosenBodyChange((AbilityEffect.ChooseCard)node);
+
     /// <summary>The effect writes what a branch it can reach writes.</summary>
     internal static bool Branches(AbilityEffect node, AbilityAreaMutationQuery query) => query.BranchChange(node);
 

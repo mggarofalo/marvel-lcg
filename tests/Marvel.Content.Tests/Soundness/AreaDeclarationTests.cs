@@ -27,6 +27,30 @@ public sealed class AreaDeclarationTests
     }
 
     [Fact]
+    [Rule("rr:hit-points.3")]
+    [Rule("rr:choose-game-element.1")]
+    public void AChoiceDeclaresWhatItsBodyWritesForTheCardItMayChoose()
+    {
+        // The body resolves on the answer, so the choice declares what the body would write
+        // for any card it may choose: in worn, choosing Black Cat defeats her.
+        const string choice = "{\"chooseCard\":{\"from\":{\"select\":{\"kind\":\"ally\"}},"
+            + "\"effect\":{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":1}}}}";
+        Assert.Contains(DeckType.AlliesArea, Declared("worn", choice));
+        Assert.DoesNotContain(DeckType.AlliesArea, Declared("dealt", choice));
+    }
+
+    [Fact]
+    [Rule("rr:hit-points.3")]
+    public void AChoiceOfOptionsDeclaresWhatAnyOptionWrites()
+    {
+        // Which option the player takes is not known before the choice.
+        const string choice = "{\"choose\":{\"options\":[{\"exhaust\":\"this\"},"
+            + "{\"dealDamage\":{\"cards\":\"this\",\"amount\":1}}]}}";
+        Assert.Contains(DeckType.AlliesArea, Declared("worn", choice));
+        Assert.DoesNotContain(DeckType.AlliesArea, Declared("dealt", choice));
+    }
+
+    [Fact]
     [Rule("rr:player-deck.1")]
     public void ADrawThatEmptiesTheDeckDeclaresItsReset()
     {

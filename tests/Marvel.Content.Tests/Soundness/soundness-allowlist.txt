@@ -286,16 +286,10 @@ description dealt then(moveCard(this,yourHand);removeCounters(you)) # '01002' ha
 description worn then(moveCard(this,yourHand);removeCounters(you)) # '01002' has no description
 description spent then(moveCard(this,yourHand);removeCounters(you)) # '01002' has no description
 # The selector family. None is a selector failure: the description cells fail as the moving and
-# token cells do, and the main-scheme cells as dealDamage(villain) does. The areas cells fail because
-# chooseCard declares that it writes no area, though its body can defeat the chosen ally.
+# token cells do, and the main-scheme cells as dealDamage(villain) does.
 admission dealt dealDamage([every]) # offered, then raised: a MainScheme was defeated, and rr:defeat does not say what happens to one
 admission spent dealDamage([every]) # offered, then raised: a MainScheme was defeated, and rr:defeat does not say what happens to one
 admission worn dealDamage([every]) # offered, then raised: a MainScheme was defeated, and rr:defeat does not say what happens to one
-areas worn chooseCard([ally],dealDamage) # changed DiscardPile,AlliesArea, which the query does not declare
-areas worn chooseCard([owned],dealDamage) # changed DiscardPile,AlliesArea, which the query does not declare
-areas worn chooseCard([titled],dealDamage) # changed DiscardPile,AlliesArea, which the query does not declare
-areas worn chooseCard([traited],dealDamage) # changed DiscardPile,AlliesArea, which the query does not declare
-areas worn chooseCard([yourAlly],dealDamage) # changed DiscardPile,AlliesArea, which the query does not declare
 description dealt chooseCard([ally],chooseCard([another],exhaust)) # '01002' has no description
 description dealt chooseCard([every],chooseCard([another],exhaust)) # '01002' has no description
 description dealt chooseCard([identity],chooseCard([another],exhaust)) # '01002' has no description
