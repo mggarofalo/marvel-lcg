@@ -49,6 +49,8 @@ internal sealed class CounterattackReplayReviewFactory(bool promote) : IDurableG
             if (face is not ("01092" or "08009"))
                 book["cards"]!.AsArray().Add(row.DeepClone());
         }
+        // The copied rows use the shipped macros, so the fixture carries them too.
+        book["macros"] = authored["macros"]!.DeepClone();
         var runner = new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString()));
         var world = WorldSetup.DealWithoutCardAbilities(cards,
             Blueprints.From(Dealer.DealOrder(setup, "rhino", ["spider_man"]), cards),

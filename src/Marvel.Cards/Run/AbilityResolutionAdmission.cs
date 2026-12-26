@@ -108,10 +108,10 @@ internal static class AbilityResolutionAdmission
             "markThisRound" => true,
             "draw" => CanDraw(node, cast),
             "drawToHandSize" => EffectOf<AbilityEffect.DrawToHandSize>(node, cast) is var handSize
-                && cast.World.Seats[Seat(handSize.Player, cast)].Hand.Cards.Count
-                < PhaseEnd.HandSize(
-                    cast.World, cast.World.Seats[Seat(handSize.Player, cast)], cast.World.Facts),
-            "drawToPrintedHandSize" => CanDrawToPrintedHandSize(node, cast),
+                && (handSize.Printed ? CanDrawToPrintedHandSize(node, cast)
+                    : cast.World.Seats[Seat(handSize.Player, cast)].Hand.Cards.Count
+                    < PhaseEnd.HandSize(
+                        cast.World, cast.World.Seats[Seat(handSize.Player, cast)], cast.World.Facts)),
             "engageTopAsMinion" => CanEngageTopAsMinion(node, cast),
             "placeAccelerationToken" => HasPartialResolutionTargets(node, cast),
             _ => null,

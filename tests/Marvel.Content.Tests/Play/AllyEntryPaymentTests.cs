@@ -163,7 +163,7 @@ public sealed class AllyEntryPaymentTests
         string priceFace, string responseFace, int expected)
     {
         var rows = Rows.Replace(
-            "\"effect\":{\"if\"", "\"cost\":{\"spendAny\":1},\"effect\":{\"if\"");
+            "\"effect\":{\"if\"", "\"cost\":{\"spend\":{\"generic\":1}},\"effect\":{\"if\"");
         var runner = new AbilityRunner(AbilityCatalog.Parse(rows));
         var world = ThorActualFixture.Board("06001a");
         world.Abilities = runner;

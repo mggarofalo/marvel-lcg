@@ -13,7 +13,7 @@ public sealed class DiscardCostReceiptTests
     {
         var runner = Runner("04011", "Action",
             """{"placeCounters":{"card":"you","counter":"observed","count":{"measure":{"of":"discarded","total":"printedResources"}}}}""",
-            cost: """{"seq":[{"exhaust":"this"},{"spendAny":1},{"discardFromHand":1}]}""");
+            cost: """{"seq":[{"exhaust":"this"},{"spend":{"generic":1}},{"discardFromHand":1}]}""");
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = InPlay(world, "04011");
         var payment = world.CreateCard("01089", world.Seats[0].Hand);
@@ -35,7 +35,7 @@ public sealed class DiscardCostReceiptTests
         // one unit of X, regardless of its printed resource icons.
         var runner = Runner("04011", "Action",
             """{"placeCounters":{"card":"you","counter":"observed","count":{"measure":{"of":"discarded"}}}}""",
-            cost: $$"""{"seq":[{"exhaust":"this"},{"spendAny":1},{"discardFromHand":{{count}}}]}""");
+            cost: $$$"""{"seq":[{"exhaust":"this"},{"spend":{"generic":1}},{"discardFromHand":{{{count}}}}]}""");
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = InPlay(world, "04011");
         var payment = world.CreateCard("01089", world.Seats[0].Hand);

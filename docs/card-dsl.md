@@ -637,19 +637,73 @@ added there is an engine change, reviewed as one.
 `tests/Marvel.Architecture.Tests/dsl-vocabulary.txt` holds the reviewed split:
 
 - **kernel**: a distinct mechanic, with the `rr:` or `pack:` rule that makes
-  it one and a one-line justification. The rule id must resolve.
+  it one and a one-line justification. The rule id must resolve. A kernel
+  word that no rule names, such as the macro words below, cites `ours`
+  instead: the engine chose it. Those words have a ceiling of their own.
 - **legacy**: today's tail. It may only shrink. A new word is kernel or it is
   not added.
 - **instruction**: the `AbilityFixedInstruction` members, which may only go
   away.
 
-The legacy and instruction counts have ceilings in the test, and the count of
+The legacy, instruction and `ours` counts have ceilings in the test, and the count of
 card-code literals in `src/Marvel.Rules` and `src/Marvel.Cards` has its own. A
 ceiling may only go down: when a count falls below it, the test asks for the
 ceiling to follow. A word the lowering no longer matches must be deleted from
 the file. The first kernel/legacy split is ours: a word is kernel only where
 two independent classifications both named it a kernel mechanic under its
 current spelling.
+
+### Macros
+
+A macro names a composition of DSL words in book data, so a composite needs no
+word of its own and adding one needs no build. A book, or any fragment parsed
+beside it as a mod would be, has a `macros` section:
+
+```json
+"macros": {
+  "spendAny": {
+    "params": { "count": "amount" },
+    "caption": "Spend {count} resource(s) of any type",
+    "body": { "spend": { "generic": { "$": "count" } } }
+  }
+}
+```
+
+and a row uses one with `{"use": {"spendAny": {"count": 1}}}` wherever an
+effect, cost, condition, selector or amount may stand in its `effect`, `cost`
+or `when`. All of this spelling is ours; no rule names macros.
+
+- **`use` is explicit.** A macro name is never looked up as a word, so a macro
+  cannot shadow a kernel word, and the vocabulary gate counts kernel words
+  only.
+- **Parameters are typed by sort**: `amount`, `condition`, `selector`,
+  `effect`, `duration`, `word` or `player`. Each argument is checked at the
+  use site by the lowering for that position, so an argument the kernel
+  would refuse is reported where it was written.
+- **Substitution is on parsed trees.** `{"$": "count"}` in a body is a hole
+  for that argument, which is placed there as one subtree. A hole inside an
+  argument belongs to no macro and is refused: arguments are hygienic.
+- **No recursion.** A body may use other macros, but definitions form a
+  directed acyclic graph and a cycle is a load error. Uses nest at most 8
+  deep and one ability expands to at most 1024 values; both bounds are ours.
+  A name defined in two fragments is an error, never an override.
+- **Expansion runs first.** Each ability's `effect`, `cost` and `when` are
+  expanded before any of it is lowered, so every validator sees only kernel
+  words. A failure inside an expansion names the use site and the path inside
+  each macro, for example
+  `'01005' ability 0 at 'effect': in macro 'pair' at 'seq/0/draw/count': …`.
+- **Provenance is for captions and diagnostics only.**
+  `AbilityProgram.Expansions` records which macro wrote each expanded
+  position, with its caption filled from the use's literal arguments.
+  Execution and legality read only the kernel nodes. A captioned macro that
+  is an ability's whole effect labels its offer, and one that is its cost or
+  a step of it describes that part of the cost.
+- **The canonical lowered text leaves provenance out.** Moving a row to a
+  macro whose body is the words the row already wrote changes no face's
+  digest, which is the proof that the move changed nothing.
+
+A caption placeholder may name only an `amount`, `word` or `player`
+parameter, and the argument must then be a literal number or word.
 
 ### Boost-icon counts
 
@@ -1224,7 +1278,7 @@ is a Gauntlet-specific clarification. The restriction never supplies the
 card context of an enclosing action to an unrelated nested ability payment.
 
 Discard receipts are read with a measure (below): `"total": "printedResources"` and `"count": "printedResources"` read printed resource icons, including wild as its own type, without payment multipliers. `"total": "boostIcons"` counts numeric boost icons and excludes boost stars. Empty receipts yield zero. `"total": "cost"` sums the printed resource costs of the physical cards discarded in this resolution, with undefined X equal to zero. `"count": "type"` counts distinct printed card types in that same receipt. Random hand discards retain the same physical receipt as top-deck discards.
-Arrow costs support `spendAny: N` for a positive number of resources without a required type, and `returnToHand: "this"` for returning the source from play to its owner. Event payment combines generic arrow costs with its printed price without charging twice. Returning a source discards attachments and ends its continuous effects before the post-arrow effect.
+Arrow costs support `spend: {"generic": N}` for a positive number of resources without a required type (the book's `spendAny` macro writes it), and `returnToHand: "this"` for returning the source from play to its owner. Event payment combines generic arrow costs with its printed price without charging twice. Returning a source discards attachments and ends its continuous effects before the post-arrow effect.
 ### Environment trait copying
 
 `{"gainEnvironmentTraits":"this"}` is an unconditional, cost-free Constant

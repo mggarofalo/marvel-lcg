@@ -113,14 +113,14 @@ public sealed class ActionAbilityTypedExecutionCounterRemovalChoiceTests
 
     [Rule("rr:printed")]
     [Theory]
-    [InlineData("drawToHandSize", 9)]
-    [InlineData("drawToPrintedHandSize", 6)]
-    public void HandSizeDrawDistinguishesPrintedAndModifiedValues(string operation, int expected)
+    [InlineData("\"you\"", 9)]
+    [InlineData("{\"player\":\"you\",\"printed\":\"true\"}", 6)]
+    public void HandSizeDrawDistinguishesPrintedAndModifiedValues(string handSize, int expected)
     {
         // "Printed" is the value "physically printed on the card". This
         // synthetic ability has the same player binding in both cases; only
         // whether the registered +3 modifier applies differs.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", $$"""{"{{operation}}":"you"}""", cost: """{"exhaust":"this"}""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", $$"""{"drawToHandSize":{{handSize}}}""", cost: """{"exhaust":"this"}""");
         Card? source = null;
         var(game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner);
         Hand(world, Physicals, 1);

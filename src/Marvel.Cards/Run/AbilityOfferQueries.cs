@@ -100,7 +100,7 @@ internal sealed class AbilityOfferQueries
             {
                 AbilityName = ability.Name,
                 Restriction = ability.ResourceRestriction,
-                CostDescription = ResourceCostDescription(world, card, player, ability),
+                CostDescription = ResourceCostDescription(world, card, player, ability, program),
             });
         }
         return sources;
@@ -115,9 +115,10 @@ internal sealed class AbilityOfferQueries
         return ResourceAbility(world, player, source)?.Name ?? world.Facts.Title(source.FaceId);
     }
 
-    private static string? ResourceCostDescription(World world, Card card, int player, CompiledCardAbility ability)
+    private static string? ResourceCostDescription(
+        World world, Card card, int player, CompiledCardAbility ability, AbilityProgram program)
     {
-        string? cost = AbilityCostDescription.Summary(world, card, player, ability.Cost);
+        string? cost = AbilityCostDescription.Summary(world, card, player, ability, program);
         string? restriction = ability.ResourceRestriction switch
         {
             ResourceRestriction.AttackEvent => "For an Attack event",

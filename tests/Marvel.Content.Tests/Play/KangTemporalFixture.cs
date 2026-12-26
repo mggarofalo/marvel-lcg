@@ -85,6 +85,7 @@ internal static class KangTemporalFixture
         var rows = book.RootElement.GetProperty("cards").EnumerateArray()
             .Where(written => written.GetProperty("card").GetString() != card)
             .Select(written => written.GetRawText()).Append(row);
-        return new AbilityRunner(Marvel.Cards.Dsl.AbilityCatalog.Parse($$"""{"cards":[{{string.Join(",", rows)}}]}"""));
+        return new AbilityRunner(Marvel.Cards.Dsl.AbilityCatalog.Parse(
+            [$$"""{"cards":[{{string.Join(",", rows)}}]}""", AuthoredCards.Macros]));
     }
 }

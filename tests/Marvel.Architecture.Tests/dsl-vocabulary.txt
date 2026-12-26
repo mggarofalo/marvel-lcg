@@ -2,7 +2,7 @@
 # matches, reviewed. DslVocabularyGateTests derives the words from the compiled
 # lowering source and fails when this file and the source disagree.
 #
-#   kernel <word> <rr:|pack: rule id> <one-line mechanic justification>
+#   kernel <word> <rr:|pack: rule id|ours> <one-line mechanic justification>
 #   legacy <word>
 #   instruction <AbilityFixedInstruction member>
 #
@@ -12,6 +12,10 @@
 # words and the fixed instructions may only shrink; their ceilings are in
 # DslVocabularyGateTests. A new word is kernel, with its rule, or it is not
 # added. See docs/card-dsl.md, "The vocabulary gate".
+#
+# A kernel word that no rule names cites 'ours' instead: the engine chose it, as
+# AGENTS.md non-negotiable 2 asks us to say. The macro words are of this kind,
+# and these words have a ceiling of their own in DslVocabularyGateTests.
 #
 # The first split is ours, drawn from two research classifications: a word is
 # kernel only where both named it as a kernel mechanic under this spelling.
@@ -63,6 +67,16 @@ kernel playersWin rr:winning-the-game The players win the game.
 kernel withTrait rr:traits A selection is narrowed to cards with a trait.
 kernel measure rr:non-numerical-variable A card ability defines X from the cards an earlier part of it acted on this way.
 kernel star rr:star-icon A star icon in a card's boost field marks text to check; a measure can count the cards that print one.
+
+# Macros: data-defined compositions of kernel words. No rule names them.
+kernel macros ours A book section that defines named compositions of DSL words, so a composite needs no word of its own.
+kernel use ours A call site expands a named macro in place; the explicit word keeps macro names out of the kernel namespace.
+kernel params ours A macro declares each parameter and the DSL sort its argument must lower as.
+kernel body ours A macro's parsed tree, with parameter holes, that a use expands to before lowering.
+kernel caption ours A macro's label template, filled from its literal arguments, for descriptions only.
+kernel selector ours The macro parameter sort of a card selection.
+kernel duration ours The macro parameter sort of a timing point that ends a lasting effect.
+kernel word ours The macro parameter sort of a bare word.
 
 # Legacy
 legacy abilities
@@ -247,7 +261,6 @@ legacy discardUntilMinionEngaged
 legacy distributeThreat
 legacy divisor
 legacy doubleResourceFor
-legacy drawToPrintedHandSize
 legacy dynamic
 legacy each
 legacy effect
@@ -554,7 +567,6 @@ legacy sourceKind
 legacy sourceTrait
 legacy Special
 legacy spend
-legacy spendAny
 legacy spendDistinct
 legacy spendEnergyX
 legacy spendPrinted

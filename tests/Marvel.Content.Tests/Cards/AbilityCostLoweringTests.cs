@@ -26,8 +26,10 @@ public sealed class AbilityCostLoweringTests
     {
         var costs = AuthoredCards.Book.Abilities.Where(ability => ability.Cost is not null).ToList();
         Assert.NotEmpty(costs);
-        foreach (var ability in costs)
+        foreach (var authored in costs)
         {
+            // Macros expand before lowering, as the book lowering does.
+            var ability = AbilityMacroExpansion.Expand(authored, 0, AuthoredCards.Book.Macros).Ability;
             var cost = ability.Cost!;
             Assert.IsAssignableFrom<AbilityCost>(AbilityLowering.Cost(
                 Node(cost), new AbilityLocation(ability.Card, 0, "cost")));

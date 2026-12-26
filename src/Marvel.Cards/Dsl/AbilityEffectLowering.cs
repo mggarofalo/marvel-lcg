@@ -84,11 +84,10 @@ internal static class AbilityEffectLowering
             "giveStatus" => AbilityStatusLowering.Given(argument, child),
             "removeStatuses" => AbilityStatusRemovalLowering.Lower(argument, child),
             "changeForm" => AbilityFormChangeLowering.Lower(argument, child),
-            "draw" => DrawEffect(argument, child),
+            "draw" => AbilityDrawLowering.Draw(argument, child),
             "allowPlayBeneath" => AbilityStoragePermissionLowering.Lower(argument, child),
             "allowPlayFromDiscard" => AbilityStoragePermissionLowering.LowerDiscard(argument, child),
-            "drawToHandSize" or "drawToPrintedHandSize" => new AbilityEffect.DrawToHandSize(
-                LowerPlayer(argument, child), node.Kind == "drawToPrintedHandSize"),
+            "drawToHandSize" => AbilityDrawLowering.ToHandSize(argument, child),
             "moveThreat" => AbilityThreatMovementLowering.Lower(argument, child),
             "placeThreat" => PlaceThreatEffect(argument, child),
             "removeThreat" => RemoveThreatEffect(argument, child),
@@ -231,13 +230,6 @@ internal static class AbilityEffectLowering
 
     internal static AbilityEffect.IndirectDamage IndirectEffect(AbilityValue value, AbilityLocation location) =>
         AbilityDamageLowering.IndirectEffect(value, location);
-
-    internal static AbilityEffect.Draw DrawEffect(AbilityValue value, AbilityLocation location)
-    {
-        var fields = Fields(value, location, "player", "count");
-        return new(Players(Required(fields, "player", location), location.Child("player")),
-            NonnegativeCount(Required(fields, "count", location), location.Child("count")));
-    }
 
     internal static AbilityPlayerSelection Players(AbilityValue value, AbilityLocation location) =>
         value is AbilityValue.Word { Value: "each" } ? new AbilityPlayerSelection.AllPlayers()

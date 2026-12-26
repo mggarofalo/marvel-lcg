@@ -15,7 +15,7 @@ public sealed class ReturnToHandCostTests
     public void PaysResourceAndReturnsExactSourceWhileDiscardingItsAttachments(string resourceFace)
     {
         var runner = Runner("04004", "Action", """{"draw":{"player":"you","count":1}}""",
-            cost: """{"seq":[{"spendAny":1},{"returnToHand":"this"}]}""");
+            cost: """{"seq":[{"spend":{"generic":1}},{"returnToHand":"this"}]}""");
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = InPlay(world, "04004");
         var attached = world.CreateCard("01069", world.AreaOf(DeckType.UpgradesArea,

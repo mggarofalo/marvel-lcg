@@ -27,7 +27,7 @@ internal static class AbilityAffordanceDescription
         string? contextual = AbilityReplacementDescription.Caption(execution, world, card, found, ability.Player);
         string? entry = AbilityEntryCounterDescription.Summary(execution, world, card, found, ability.Player);
         string? caption = AbilityEntryCounterDescription.Caption(found.Effect, entry)
-            ?? Caption(world, found, ability, contextual);
+            ?? Caption(world, found, ability, contextual, execution.program);
         return new Affordance(
             Id: ability.OfferId ?? ability.Card,
             Verb: found.Name,
@@ -45,7 +45,7 @@ internal static class AbilityAffordanceDescription
             PlaysCard = EffectiveCards.Kind(card, world.Facts) == CardKind.Event,
             DeferredTargetSelection = recipients is null && StartsWithTargetSelection(found.Effect),
             DirectRecipientCommit = CanCommitRecipient(recipients, EffectiveCards.Kind(card, world.Facts), found.Trigger.Timing),
-            CostDescription = AbilityCostDescription.Summary(world, card, ability.Player, found.Cost),
+            CostDescription = AbilityCostDescription.Summary(world, card, ability.Player, found, execution.program),
         };
     }
 
@@ -80,10 +80,14 @@ internal static class AbilityAffordanceDescription
                 world.Windows.Current?.Occurrence, [id], reduction) is not null)] };
     }
 
+    // A captioned macro that wrote the ability's whole effect names what it does.
+    private static string? MacroCaption(AbilityProgram program, CompiledCardAbility found) =>
+        program.ExpansionAt(found.Address.Card, found.Address.Ability, found.Address.Path)?.Caption;
+
     private static string? Caption(World world, CompiledCardAbility found,
-        PendingAbility ability, string? contextual)
+        PendingAbility ability, string? contextual, AbilityProgram program)
     {
-        string? caption = contextual ?? AbilitySourceActionDescription.Caption(found.Effect)
+        string? caption = contextual ?? MacroCaption(program, found) ?? AbilitySourceActionDescription.Caption(found.Effect)
             ?? AbilitySearchDescription.Action(found.Effect);
         if (ability.TriggeringWouldDefeat is { } imminent)
             return $"{caption ?? found.Name} before {EffectiveCards.Title(world.Cards[imminent], world.Facts)} would be defeated";

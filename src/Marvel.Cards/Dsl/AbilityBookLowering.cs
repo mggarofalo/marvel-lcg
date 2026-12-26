@@ -20,10 +20,25 @@ internal static class AbilityBookLowering
         ArgumentNullException.ThrowIfNull(book);
         var abilities = ImmutableArray.CreateBuilder<CompiledCardAbility>(book.Abilities.Count);
         var effects = ImmutableDictionary.CreateBuilder<AbilityEffectAddress, AbilityEffect>();
+        var expansions = ImmutableDictionary.CreateBuilder<AbilityLocation, AbilityExpansion>();
         var ordinals = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var ability in book.Abilities)
+        var expandedAbilities = new List<CardAbility>(book.Abilities.Count);
+        foreach (var authored in book.Abilities)
         {
-            abilities.Add(CompileAbility(ability, ordinals, effects));
+            int ordinal = ordinals.GetValueOrDefault(authored.Card);
+            ordinals[authored.Card] = ordinal + 1;
+            var (ability, expanded) = AbilityMacroExpansion.Expand(authored, ordinal, book.Macros);
+            expandedAbilities.Add(ability);
+            try
+            {
+                abilities.Add(CompileAbility(ability, ordinal, effects));
+            }
+            catch (AbilityException failure)
+            {
+                throw AbilityMacroExpansion.Traced(failure, expanded);
+            }
+            expansions.AddRange(expanded.Select(pair => KeyValuePair.Create(
+                new AbilityLocation(ability.Card, ordinal, pair.Key), pair.Value)));
         }
 
         var attachments = LowerAttachments(book.AttachTo);
@@ -36,12 +51,29 @@ internal static class AbilityBookLowering
         {
             SchemeDestinations = LowerSchemeDestinations(book),
             HandResourceForms = AbilityHandResourceForms.Lower(book),
+            Expansions = expansions.ToImmutable(),
         };
         AbilityLimit.ValidateGroups(program.Abilities);
-        AbilityProfileReferences.Validate(book, program.Profiles);
+        ValidateProfileReferences(book with { Abilities = expandedAbilities }, program);
         AbilityPrintedTextLowering.Validate(program);
         AbilityAllyLimitExclusionLowering.Validate(program);
         return program;
+    }
+
+    // Profile references are read from the expanded rows, so a reference a macro
+    // body writes is checked like one a row writes, and named at its use site.
+    private static void ValidateProfileReferences(AbilityBook expanded, AbilityProgram program)
+    {
+        try
+        {
+            AbilityProfileReferences.Validate(expanded, program.Profiles);
+        }
+        catch (AbilityException failure) when (failure.Location is { } location)
+        {
+            throw AbilityMacroExpansion.Traced(failure, program.Expansions
+                .Where(pair => pair.Key == location with { Path = pair.Key.Path })
+                .ToDictionary(pair => pair.Key.Path, pair => pair.Value, StringComparer.Ordinal));
+        }
     }
 
     private static ImmutableDictionary<string, AbilitySchemeDestination> LowerSchemeDestinations(AbilityBook book)
@@ -57,11 +89,9 @@ internal static class AbilityBookLowering
     }
 
     private static CompiledCardAbility CompileAbility(
-        CardAbility ability, Dictionary<string, int> ordinals,
+        CardAbility ability, int ordinal,
         ImmutableDictionary<AbilityEffectAddress, AbilityEffect>.Builder effects)
     {
-        int ordinal = ordinals.GetValueOrDefault(ability.Card);
-        ordinals[ability.Card] = ordinal + 1;
         var location = new AbilityLocation(ability.Card, ordinal, "effect");
         var effect = LowerEffect(Syntax(ability.Effect), location);
         AbilityStagedAttackLowering.ValidatePlacement(effect, location);

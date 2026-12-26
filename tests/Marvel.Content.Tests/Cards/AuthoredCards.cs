@@ -182,6 +182,13 @@ internal static class AuthoredCards
     public static string Text { get; } =
         File.ReadAllText(RepositoryPaths.Dataset("abilities", "abilities.json"));
 
+    /// <summary>
+    /// The dataset's macros alone, as a fragment: a fixture that copies shipped
+    /// rows into a document of its own parses this beside it, as a mod would.
+    /// </summary>
+    public static string Macros { get; } = "{\"macros\":"
+        + System.Text.Json.JsonDocument.Parse(Text).RootElement.GetProperty("macros").GetRawText() + ",\"cards\":[]}";
+
     /// <summary>The dataset, parsed once.</summary>
     public static AbilityBook Book { get; } = AbilityCatalog.Parse(Text);
 

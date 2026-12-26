@@ -178,7 +178,7 @@ public sealed class SharedTraitEventReviewTests
             {"cards":[{"card":"01006","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
               "cost":{"exhaust":"this"},"effect":{"playSharedHeroTraitCard":"game"}}]},
               {"card":"01005","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
-              "cost":{"spendAny":1},"effect":{"draw":{"player":"you","count":1}}}]}]}
+              "cost":{"spend":{"generic":1}},"effect":{"draw":{"player":"you","count":1}}}]}]}
             """));
         Card? source = null;
         var (game, world) = Playing(board => {

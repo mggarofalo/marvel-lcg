@@ -36,10 +36,9 @@ internal static class AbilityCostLowering
             "dealEncounterCard" => EncounterCardCost(argument, child),
             "consumeCampaignCard" => new AbilityCost.ConsumeCampaignCard(CostCard(argument, child)),
             "removeCounters" => RemoveCounterCost(argument, child),
-            "spend" => new AbilityCost.Spend(ResourceString(argument, child), PrintedOnly: false),
+            "spend" => SpendCost(argument, child),
             "spendDistinct" => DistinctCost(argument, child),
             "placeThreatOnMainScheme" => new AbilityCost.PlaceMainSchemeThreat(PositiveCount(argument, child)),
-            "spendAny" => new AbilityCost.Spend("", PrintedOnly: false) { Generic = PositiveCount(argument, child) },
             "spendPrinted" => new AbilityCost.Spend(ResourceString(argument, child), PrintedOnly: true),
             "spendEnergyX" => EnergyCost(argument, child),
             "spendX" => PrintedXCost(argument, child),
@@ -68,6 +67,16 @@ internal static class AbilityCostLowering
     {
         FixedWord(value, location, "you");
         return new();
+    }
+
+    // A word names the resource symbols to spend; {"generic": N} spends N
+    // resources of any type. The object form is the engine's spelling.
+    private static AbilityCost.Spend SpendCost(AbilityValue value, AbilityLocation location)
+    {
+        if (value is AbilityValue.Word) return new(ResourceString(value, location), PrintedOnly: false);
+        var fields = Fields(value, location, "generic");
+        return new("", PrintedOnly: false)
+            { Generic = PositiveCount(Required(fields, "generic", location), location.Child("generic")) };
     }
 
     private static AbilityCost.Spend DistinctCost(AbilityValue value, AbilityLocation location)

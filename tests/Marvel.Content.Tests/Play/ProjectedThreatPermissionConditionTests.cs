@@ -91,7 +91,7 @@ public sealed class ProjectedThreatPermissionConditionTests : CoreCardTestBase
             .Replace("WHERE", entering == "Abomination" ? "engagedWithYou" : "printedDestination", StringComparison.Ordinal));
         var runner = new AbilityRunner(new AbilityBook(
             [.. AuthoredCards.Book.Abilities.Where(row => row.Card is not "10027" and not AuthoredCards.AuntMay), .. local.Abilities],
-            AuthoredCards.Book.Authored.Concat(local.Authored).ToHashSet(StringComparer.Ordinal), AuthoredCards.Book.AttachTo));
+            AuthoredCards.Book.Authored.Concat(local.Authored).ToHashSet(StringComparer.Ordinal), AuthoredCards.Book.AttachTo) { Macros = AuthoredCards.Book.Macros });
         var (world, scheme, _) = Board(inPlay: false);
         world.Abilities = runner;
         world.CreateCard("04154", world.AreaOf(DeckType.EncounterDiscardPile));

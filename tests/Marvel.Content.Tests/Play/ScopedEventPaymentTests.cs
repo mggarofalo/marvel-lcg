@@ -12,7 +12,7 @@ public sealed class ScopedEventPaymentTests
     [Fact]
     public void ReductionChangesOnlyPrintedComponentAndPaymentUsesRealResources()
     {
-        var (program, runner) = PaymentRunner("01005", """{"draw":{"player":"you","count":1}}""", """{"spendAny":1}""");
+        var (program, runner) = PaymentRunner("01005", """{"draw":{"player":"you","count":1}}""", """{"spend":{"generic":1}}""");
         var (world, _) = OrderedPaymentBoard(runner);
         var seat = world.Seats[0];
         var card = world.CreateCard("01005", seat.Hand);
@@ -37,7 +37,7 @@ public sealed class ScopedEventPaymentTests
     [Fact]
     public void ZeroPrintedCostStaysZeroAndArrowRemainsPayable()
     {
-        var (program, runner) = PaymentRunner("01005", """{"draw":{"player":"you","count":1}}""", """{"spendAny":1}""");
+        var (program, runner) = PaymentRunner("01005", """{"draw":{"player":"you","count":1}}""", """{"spend":{"generic":1}}""");
         var (world, _) = OrderedPaymentBoard(runner);
         var seat = world.Seats[0];
         var card = world.CreateCard("01005", seat.Hand);
@@ -51,7 +51,7 @@ public sealed class ScopedEventPaymentTests
     [Fact]
     public void ScopedQuoteRejectsAnotherPhysicalEvent()
     {
-        var (program, runner) = PaymentRunner("01005", """{"draw":{"player":"you","count":1}}""", """{"spendAny":1}""");
+        var (program, runner) = PaymentRunner("01005", """{"draw":{"player":"you","count":1}}""", """{"spend":{"generic":1}}""");
         var (world, _) = OrderedPaymentBoard(runner);
         var seat = world.Seats[0];
         var first = world.CreateCard("01005", seat.Hand);

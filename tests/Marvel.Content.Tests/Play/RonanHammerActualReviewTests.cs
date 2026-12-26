@@ -117,7 +117,7 @@ public sealed class RonanHammerActualReviewTests
         using var fixture = JsonDocument.Parse(text);
         Assert.Equal(rows.Single(row => row.GetProperty("card").GetString() == "90004").GetRawText(),
             fixture.RootElement.GetProperty("cards").EnumerateArray().Single(row => row.GetProperty("card").GetString() == "90004").GetRawText());
-        return new AbilityRunner(AbilityCatalog.Parse(text));
+        return new AbilityRunner(AbilityCatalog.Parse([text, AuthoredCards.Macros]));
     }
 
     private static Decision Defend(Prompt prompt, Card ally) => prompt.Asking == Question.Defender

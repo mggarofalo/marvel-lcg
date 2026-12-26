@@ -27,7 +27,7 @@ public sealed class DslVocabularyGateMechanismTests
         static class Names { internal const string Beta = "beta"; const string Unused = "delta"; }
         """;
 
-    private static readonly DslVocabularyCeilings Open = new(Legacy: 1, Instructions: 1);
+    private static readonly DslVocabularyCeilings Open = new(Legacy: 1, Instructions: 1, Ours: 0);
 
     [Fact]
     public void InventoryReadsConstantsFromAnywhereAndEnumsParsedOrPrintedByName()
@@ -74,6 +74,20 @@ public sealed class DslVocabularyGateMechanismTests
     {
         Assert.Empty(Failures(["kernel heal rr:heal Healing removes damage.", "legacy old", "instruction Fixed"],
             ["heal", "old"], ["Fixed"]));
+    }
+
+    [Fact]
+    public void AKernelWordTheEngineChoseCitesOursUnderItsOwnCeiling()
+    {
+        var one = new DslVocabularyCeilings(Legacy: 1, Instructions: 1, Ours: 1);
+        Assert.Empty(Failures(["kernel use ours A macro use.", "legacy old", "instruction Fixed"],
+            ["use", "old"], ["Fixed"], one));
+        Assert.Equal(["2 kernel words citing 'ours', and the ceiling is 1. It may only go down: express the "
+                + "behaviour with kernel words in card data instead."],
+            Failures(["kernel use ours A macro use.", "kernel body ours A macro body.", "legacy old", "instruction Fixed"],
+                ["use", "body", "old"], ["Fixed"], one));
+        Assert.Contains(Failures(["kernel use ours", "legacy old", "instruction Fixed"], ["use", "old"], ["Fixed"], one),
+            failure => failure.Contains("'kernel use ours' is not", StringComparison.Ordinal));
     }
 
     [Fact]

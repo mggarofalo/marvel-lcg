@@ -40,9 +40,11 @@ public sealed class AbilityEffectLoweringTests
         foreach (var card in AuthoredCards.Book.Abilities.GroupBy(ability => ability.Card, StringComparer.Ordinal))
         {
             int ordinal = 0;
-            foreach (var ability in card)
+            foreach (var authored in card)
             {
-                var effect = ability.Effect;
+                // Macros expand before lowering, as the book lowering does.
+                var effect = AbilityMacroExpansion.Expand(authored, ordinal, AuthoredCards.Book.Macros).Ability.Effect;
+                var ability = authored;
                 Assert.IsAssignableFrom<AbilityEffect>(AbilityLowering.Effect(new AbilityValue.Map(
                     new Dictionary<string, AbilityValue>(StringComparer.Ordinal) { [effect.Kind] = effect.Argument }),
                     new AbilityLocation(ability.Card, ordinal++, "effect")));

@@ -46,7 +46,7 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
         {
             Effect = new AbilityNode(titaniaAbility.Effect.Kind, new AbilityValue.Map(grant))
         };
-        var runner = new Marvel.Cards.Run.AbilityRunner(new AbilityBook([..AuthoredCards.Book.Abilities.Where(ability => ability.Card != "01162"), snapshotSource, ..local.Abilities], AuthoredCards.Book.Authored.Concat(local.Authored).ToHashSet(StringComparer.Ordinal), AuthoredCards.Book.AttachTo));
+        var runner = new Marvel.Cards.Run.AbilityRunner(new AbilityBook([..AuthoredCards.Book.Abilities.Where(ability => ability.Card != "01162"), snapshotSource, ..local.Abilities], AuthoredCards.Book.Authored.Concat(local.Authored).ToHashSet(StringComparer.Ordinal), AuthoredCards.Book.AttachTo) { Macros = AuthoredCards.Book.Macros });
         if (replaceAuthoredAmount)
         {
             // Engine choice: projection analyzes the compiled instruction,

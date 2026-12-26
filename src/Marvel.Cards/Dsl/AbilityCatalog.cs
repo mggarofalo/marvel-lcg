@@ -55,23 +55,43 @@ public static class AbilityCatalog
     /// <summary>Parses the canonical ability dataset.</summary>
     /// <param name="json">The dataset text.</param>
     /// <exception cref="AbilityException">The text is not an ability dataset.</exception>
-    public static AbilityBook Parse(string json)
+    public static AbilityBook Parse(string json) => Parse([json]);
+
+    /// <summary>Parses several ability fragments, such as a mod beside the shipped dataset, as one book.</summary>
+    /// <remarks>
+    /// Every fragment has a <c>cards</c> array and may have a <c>macros</c>
+    /// section. The fragments share one namespace of cards and one of macros, so
+    /// a card or macro defined twice is an error, never an override, and a card
+    /// may use a macro any fragment defines.
+    /// </remarks>
+    /// <param name="fragments">The fragments' text, in order.</param>
+    /// <exception cref="AbilityException">A fragment is not an ability dataset.</exception>
+    public static AbilityBook Parse(IReadOnlyList<string> fragments)
     {
-        ArgumentNullException.ThrowIfNull(json);
-
-        using var document = Read(json);
-        if (!document.RootElement.TryGetProperty("cards", out var cards)
-            || cards.ValueKind != JsonValueKind.Array)
+        ArgumentNullException.ThrowIfNull(fragments);
+        var documents = fragments.Select(Read).ToList();
+        try
         {
-            throw new AbilityException("the ability dataset has no 'cards' array");
+            var catalog = new AbilityCatalogAccumulator();
+            var macros = new List<JsonElement>();
+            foreach (var document in documents)
+            {
+                if (!document.RootElement.TryGetProperty("cards", out var cards)
+                    || cards.ValueKind != JsonValueKind.Array)
+                {
+                    throw new AbilityException("the ability dataset has no 'cards' array");
+                }
+                if (document.RootElement.TryGetProperty("macros", out var section)) macros.Add(section);
+                foreach (var element in cards.EnumerateArray())
+                {
+                    catalog.Add(element);
+                }
+            }
+            return catalog.Build() with { Macros = AbilityMacroLibrary.Read(macros) };
         }
-
-        var catalog = new AbilityCatalogAccumulator();
-        foreach (var element in cards.EnumerateArray())
+        finally
         {
-            catalog.Add(element);
+            documents.ForEach(document => document.Dispose());
         }
-        return catalog.Build();
     }
-
 }

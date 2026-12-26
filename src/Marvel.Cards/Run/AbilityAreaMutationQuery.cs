@@ -15,7 +15,7 @@ internal sealed class AbilityAreaMutationQuery(
 {
     private static readonly ImmutableArray<string> DrawOperations =
     [
-        "draw", "drawToHandSize", "drawToPrintedHandSize",
+        "draw", "drawToHandSize",
     ];
 
     private static readonly ImmutableArray<string> EncounterDeckOperations =
