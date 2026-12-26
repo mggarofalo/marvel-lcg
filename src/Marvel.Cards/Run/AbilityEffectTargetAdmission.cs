@@ -55,9 +55,11 @@ internal static class AbilityEffectTargetAdmission
                     Amount(EffectOf<AbilityEffect.IndirectDamage>(node, cast).Amount, cast)) > 0)
                     ? CardsLegality(Assignable(DamageSelectionOf(node, cast), cast))
                     : TargetLegality.Invalid,
+            // rr:threat: "Threat tokens are used to track the amount of threat on
+            // scheme cards." Placement puts threat only on a scheme in play.
             "placeThreat" => Amount(EffectOf<AbilityEffect.PlaceThreat>(node, cast).Amount, cast) <= 0
                 ? TargetLegality.Invalid
-                : CardsLegality(Every(ThreatSelectionOf(node, cast), cast)),
+                : CardsLegality(ThreatHolders(node, cast)),
             "removeThreat" => RemoveThreatTargetLegality(node, cast),
             _ => throw new InvalidOperationException("Unknown damage or threat target operation"),
         };

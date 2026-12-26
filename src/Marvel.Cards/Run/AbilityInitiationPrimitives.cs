@@ -85,6 +85,10 @@ internal static class AbilityInitiationPrimitives
             _ => throw new InvalidOperationException("Expected a compiled threat instruction"),
         };
 
+    /// <summary>The selected cards threat can be placed on: schemes in play (<c>rr:threat</c>).</summary>
+    internal static IReadOnlyList<Card> ThreatHolders(AbilityEffect effect, AbilityAdmissionScope scope) =>
+        [.. Every(ThreatSelectionOf(effect, scope), scope).Where(Threat.HoldsThreat)];
+
     internal static AbilityExpressionEvaluation Expressions(AbilityAdmissionScope scope) =>
         scope.Context.Evaluator(
             areas => AbilityRuntimeQueries.SingularAreaQueryIsStable(areas, scope.Context));
@@ -118,10 +122,20 @@ internal static class AbilityInitiationPrimitives
     internal static bool IsPlayerCard(AbilityAdmissionScope scope) =>
         AbilityCardQueries.IsPlayerCard(scope.World.Facts, scope.Source);
 
+    /// <summary>The selected cards damage can affect.</summary>
+    /// <remarks>
+    /// rr:damage: "Damage reduces a character's hit points", and rr:hit-points gives
+    /// hit points to each character; rr:target.3 then leaves an in-play card that is
+    /// no character, such as a scheme, no valid target for damage.
+    /// </remarks>
     internal static IReadOnlyList<Card> DamageTargets(
         AbilityCardSelection selection, AbilityAdmissionScope scope) =>
-        [.. Every(selection, scope).Where(card => AbilityProgramQueries.CanTakeDamage(
-            scope.World, scope.Context.Program, card, scope.Source))];
+        [.. Every(selection, scope).Where(card => HasHitPoints(card, scope)
+            && AbilityProgramQueries.CanTakeDamage(scope.World, scope.Context.Program, card, scope.Source))];
+
+    private static bool HasHitPoints(Card card, AbilityAdmissionScope scope) =>
+        !DeckTypes.IsInPlay(card.Area.Type) || EffectiveCards.HasProfile(card)
+        || CardKinds.IsCharacter(EffectiveCards.Kind(card, scope.World.Facts));
 
     internal static List<Card> Assignable(
         AbilityCardSelection selection, AbilityAdmissionScope scope) =>

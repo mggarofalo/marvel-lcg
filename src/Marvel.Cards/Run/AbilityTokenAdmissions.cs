@@ -36,6 +36,9 @@ internal static class AbilityTokenAdmissions
     internal static bool CanInitiateCounterPlacement(AbilityEffect node, AbilityAdmissionScope cast) =>
         CanInitiateCounters((AbilityCounterEffect.PlaceCounters)node, cast);
 
+    internal static TargetLegality CounterRemoval(AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange) =>
+        AbilityCounterTargetAdmission.Of((AbilityCounterEffect.RemoveCounters)node, cast);
+
     internal static TargetLegality CounterMovement(AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange) =>
         AbilityCounterTargetAdmission.Of((AbilityCounterEffect.MoveCounters)node, cast);
 

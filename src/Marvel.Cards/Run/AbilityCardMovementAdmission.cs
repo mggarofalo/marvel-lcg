@@ -24,8 +24,36 @@ internal static class AbilityCardMovementAdmission
     /// (<c>rr:move.2</c>) when it is taken.
     /// </remarks>
     private static bool MovesACard(AbilityEffect.MoveCard move, AbilityAdmissionScope cast) =>
-        HasDestination(move, cast) && (AbilityTakenCardsAdmission.Hidden(move.Cards)
+        HasDestination(move, cast) && !StaysInPlace(move, cast) && (AbilityTakenCardsAdmission.Hidden(move.Cards)
             ? AbilityTakenCardsAdmission.Available(move.Cards, cast) > 0 : Movable(move, cast).Any());
+
+    private static bool StaysInPlace(AbilityEffect.MoveCard move, AbilityAdmissionScope cast) =>
+        StaysInPlace(move, () => cast.World.Seats[Seat(AbilityPlayer.You, cast)].Deck.Cards.Count);
+
+    /// <summary>Whether the move would leave its card where it already is.</summary>
+    /// <remarks>
+    /// <c>rr:move.1</c>: "When an element moves, it cannot move to its same (current)
+    /// placement." The top card of a one-card deck is already its bottom, and alone in
+    /// it once shuffled. Admission and execution both ask this.
+    /// </remarks>
+    internal static bool StaysInPlace(AbilityEffect.MoveCard move, Func<int> yourDeckCount) =>
+        move.Cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Yours }
+        && move.To == AbilityMoveDestination.YourDeck
+        && yourDeckCount() <= 1;
+
+    /// <summary>Whether shuffling the destination can change it when no card joins it.</summary>
+    /// <remarks>
+    /// <c>rr:shuffle</c>: shuffling is "randomizing the contents of a deck", which a deck
+    /// of fewer than two cards does not have to randomise, so <c>rr:target.3</c> finds
+    /// nothing such a shuffle affects. An owner's deck is named only by the card that
+    /// moves, so a shuffle into one is judged by that card alone, which is our choice.
+    /// </remarks>
+    private static bool ShuffleCanChange(AbilityEffect.MoveCard move, AbilityAdmissionScope cast) => move.To switch
+    {
+        AbilityMoveDestination.YourDeck => cast.World.Seats[Seat(AbilityPlayer.You, cast)].Deck.Cards.Count > 1,
+        AbilityMoveDestination.EncounterDeck => EncounterRouting.Deck(cast.World).Cards.Count > 1,
+        _ => true,
+    };
 
     // rr:move.2: a move onto another card needs that card in play, as its execution does.
     private static bool HasDestination(AbilityEffect.MoveCard move, AbilityAdmissionScope cast) =>
@@ -33,15 +61,17 @@ internal static class AbilityCardMovementAdmission
 
     /// <summary>Whether the move changes the game: a shuffle does even when it moves no card.</summary>
     internal static bool HasEffect(AbilityEffect.MoveCard move, AbilityAdmissionScope cast) =>
-        move.Position == AbilityDeckPosition.Shuffled || MovesACard(move, cast);
+        MovesACard(move, cast) || move.Position == AbilityDeckPosition.Shuffled && ShuffleCanChange(move, cast);
 
     /// <summary>The move's targets: the cards it can move.</summary>
     /// <remarks>
     /// <c>rr:shuffle</c>: shuffling randomises the deck whether or not a card
-    /// joined it, so a shuffled move needs no target and lends none to a sibling.
+    /// joined it, so a shuffled move that can change its deck needs no target and
+    /// lends none to a sibling. One that can change nothing has no valid target.
     /// </remarks>
     internal static TargetLegality Target(AbilityEffect.MoveCard move, AbilityAdmissionScope cast) =>
-        move.Position == AbilityDeckPosition.Shuffled ? TargetLegality.None
+        move.Position == AbilityDeckPosition.Shuffled
+            ? HasEffect(move, cast) ? TargetLegality.None : TargetLegality.Invalid
             : MovesACard(move, cast) ? TargetLegality.Valid : TargetLegality.Invalid;
 
     /// <summary>Full when the move can move a selected card, otherwise none.</summary>

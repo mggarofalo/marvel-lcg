@@ -81,7 +81,7 @@ internal sealed record AbilityEffectAdmission(
         AbilityEffect.PreventDamageFrom => Leaf(NoTarget, Unconstrained),
         AbilityEffect.PreventDamageWhile => Leaf(NoTarget, Unconstrained),
         AbilityCounterEffect.PlaceCounters => Leaf(CounterPlacement, CanInitiateCounterPlacement),
-        AbilityCounterEffect.RemoveCounters => Leaf(NoTarget, Unconstrained),
+        AbilityCounterEffect.RemoveCounters => Leaf(CounterRemoval, Unconstrained),
         AbilityCounterEffect.MoveCounters => Leaf(CounterMovement, Unconstrained),
         AbilityEnemyDamageEffect.HealOnEnemyDamage => Leaf(NoTarget, Unconstrained),
         AbilityEnemyDamageEffect.IncreaseExcessDamage => Leaf(NoTarget, Unconstrained),

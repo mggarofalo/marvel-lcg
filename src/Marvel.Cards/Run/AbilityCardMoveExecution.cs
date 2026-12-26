@@ -17,6 +17,8 @@ internal static class AbilityCardMoveExecution
     internal static AbilityDeckAndRevealResult Run(AbilityEffect.MoveCard move, AbilityDeckAndRevealContext context)
     {
         if (move.Host is not null) return AbilityHostedMoveExecution.Run(move, context);
+        if (AbilityCardMovementAdmission.StaysInPlace(move, () => context.World.Seats[context.Player].Deck.Cards.Count))
+            return new(true, false, null, ImmutableDictionary<string, long>.Empty);
         bool applied = Move(move, AbilityTakenCardsExecution.Take(
             move.Cards, move.Each, context.Expressions, context.Trigger, context.Events), context);
         if (applied) AbilityTakenCardsExecution.Settle(move.Cards, context.Expressions, context.Events);

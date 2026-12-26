@@ -164,6 +164,10 @@ internal static class AbilityCardStateExecution
     {
         var card = Find(removal.Card, context) ?? throw new RulesNotImplementedException(
             $"'{context.Source.FaceId}' cannot find the card paying its counter cost");
+        // rr:target.4.1: an effect "does not resolve against" a card it cannot affect, and a
+        // card holding none of the named counters is not affected (rr:target.3), so the rest of
+        // the ability resolves without it. Removing part of the count still raises.
+        if (AbilityCostSelection.CounterKeyForRemoval(card, removal.Counter, 1) is null) return;
         AbilityCardOperations.RemoveCounters(context.World, context.CardPlayAbilities, card, removal.Counter,
             removal.Count, context.Trigger, context.Events);
     }
