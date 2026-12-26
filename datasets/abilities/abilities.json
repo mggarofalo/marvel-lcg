@@ -2443,7 +2443,7 @@
         {
           "trigger": { "timing": "Setup", "subject": "this" },
           "effect": { "seq": [
-            { "putIntoPlay": { "card": { "cardsIn": { "area": "scenarioSetAside", "title": "Ultron Drones" } }, "where": "printedDestination" } },
+            { "putIntoPlay": { "card": { "select": { "in": "scenarioSetAside", "title": "Ultron Drones" } }, "where": "printedDestination" } },
             { "shuffle": "encounterDeck" }
           ] }
         }
@@ -5244,9 +5244,9 @@
             "initializeAuxiliaryDeck": {
               "deck": "experimentalWeapons",
               "cards": {
-                "cardsIn": {
-                  "area": "scenarioSetAside",
-                  "kind": "Attachment"
+                "select": {
+                  "in": "scenarioSetAside",
+                  "kind": "attachment"
                 }
               }
             }
@@ -5734,8 +5734,8 @@
           "effect": {
             "chooseCard": {
               "from": {
-                "cardsIn": {
-                  "area": "yourHand"
+                "select": {
+                  "in": "yourHand"
                 }
               },
               "effect": {
@@ -6679,9 +6679,9 @@
             "attachCards": {
               "cards": {
                 "last": {
-                  "cardsIn": {
-                    "area": "encounterDiscardPile",
-                    "kind": "Attachment",
+                  "select": {
+                    "in": "encounterDiscardPile",
+                    "kind": "attachment",
                     "trait": "TECH"
                   }
                 }
@@ -8927,9 +8927,9 @@
           "effect": {
             "storeBeneath": {
               "cards": {
-                "cardsIn": {
-                  "area": "scenarioSetAside",
-                  "kind": "Ally",
+                "select": {
+                  "in": "scenarioSetAside",
+                  "kind": "ally",
                   "trait": "CAPTIVE"
                 }
               },
@@ -10820,8 +10820,8 @@
           "effect": {
             "putIntoPlay": {
               "card": {
-                "cardsIn": {
-                  "area": "scenarioSetAside",
+                "select": {
+                  "in": "scenarioSetAside",
                   "title": "The Sleeper"
                 }
               },
@@ -13507,9 +13507,9 @@
               "from": {
                 "withTrait": {
                   "cards": {
-                    "cardsIn": {
-                      "area": "yourHand",
-                      "kind": "Ally"
+                    "select": {
+                      "in": "yourHand",
+                      "kind": "ally"
                     }
                   },
                   "trait": "AVENGER"
@@ -13934,8 +13934,8 @@
                             "floorDiv": {
                               "value": {
                                 "count": {
-                                  "cardsIn": {
-                                    "area": "yourHand"
+                                  "select": {
+                                    "in": "yourHand"
                                   }
                                 }
                               },
@@ -14937,8 +14937,8 @@
               {
                 "putIntoPlay": {
                   "card": {
-                    "cardsIn": {
-                      "area": "scenarioSetAside",
+                    "select": {
+                      "in": "scenarioSetAside",
                       "title": "Criminal Enterprise"
                     }
                   },
@@ -16537,8 +16537,8 @@
           "effect": {
             "chooseCard": {
               "from": {
-                "cardsIn": {
-                  "area": "yourDiscardPile"
+                "select": {
+                  "in": "yourDiscardPile"
                 }
               },
               "effect": {
@@ -16810,8 +16810,8 @@
           "effect": {
             "chooseCard": {
               "from": {
-                "cardsIn": {
-                  "area": "yourHand"
+                "select": {
+                  "in": "yourHand"
                 }
               },
               "effect": {
@@ -20105,8 +20105,8 @@
                 "if": {
                   "test": {
                     "exists": {
-                      "cardsIn": {
-                        "area": "yourDiscardPile",
+                      "select": {
+                        "in": "yourDiscardPile",
                         "trait": "SPELL"
                       }
                     }
@@ -20114,8 +20114,8 @@
                   "then": {
                     "chooseCard": {
                       "from": {
-                        "cardsIn": {
-                          "area": "yourDiscardPile",
+                        "select": {
+                          "in": "yourDiscardPile",
                           "trait": "SPELL"
                         }
                       },
@@ -21171,8 +21171,8 @@
               "from": {
                 "maxBy": {
                   "of": {
-                    "cardsIn": {
-                      "area": "yourHand"
+                    "select": {
+                      "in": "yourHand"
                     }
                   },
                   "by": "cost"
@@ -21265,8 +21265,8 @@
           "effect": {
             "discardHandCards": {
               "count": {
-                "cardsIn": {
-                  "area": "yourHand"
+                "select": {
+                  "in": "yourHand"
                 }
               }
             }
@@ -24738,7 +24738,7 @@
           "effect": {
             "seq": [
               { "createGameArea": { "player": "you", "scheme": "this" } },
-              { "putIntoPlay": { "card": { "cardsIn": { "area": "scenarioSetAside", "title": "Kang (Immortus)" } }, "where": "yourGameArea" } },
+              { "putIntoPlay": { "card": { "select": { "in": "scenarioSetAside", "title": "Kang (Immortus)" } }, "where": "yourGameArea" } },
               { "dealEncounterCards": { "player": "you", "count": 1 } }
             ]
           }
@@ -24766,7 +24766,7 @@
           "effect": {
             "seq": [
               { "createGameArea": { "player": "you", "scheme": "this" } },
-              { "putIntoPlay": { "card": { "cardsIn": { "area": "scenarioSetAside", "title": "Kang (Iron Lad)" } }, "where": "yourGameArea" } },
+              { "putIntoPlay": { "card": { "select": { "in": "scenarioSetAside", "title": "Kang (Iron Lad)" } }, "where": "yourGameArea" } },
               { "dealEncounterCards": { "player": "you", "count": 1 } }
             ]
           }
@@ -24794,7 +24794,7 @@
           "effect": {
             "seq": [
               { "createGameArea": { "player": "you", "scheme": "this" } },
-              { "putIntoPlay": { "card": { "cardsIn": { "area": "scenarioSetAside", "title": "Kang (Rama-Tut)" } }, "where": "yourGameArea" } },
+              { "putIntoPlay": { "card": { "select": { "in": "scenarioSetAside", "title": "Kang (Rama-Tut)" } }, "where": "yourGameArea" } },
               { "dealEncounterCards": { "player": "you", "count": 1 } }
             ]
           }
@@ -24822,7 +24822,7 @@
           "effect": {
             "seq": [
               { "createGameArea": { "player": "you", "scheme": "this" } },
-              { "putIntoPlay": { "card": { "cardsIn": { "area": "scenarioSetAside", "title": "Kang (Scarlet Centurion)" } }, "where": "yourGameArea" } },
+              { "putIntoPlay": { "card": { "select": { "in": "scenarioSetAside", "title": "Kang (Scarlet Centurion)" } }, "where": "yourGameArea" } },
               { "dealEncounterCards": { "player": "you", "count": 1 } }
             ]
           }
@@ -25403,7 +25403,7 @@
       "name": "Salvage",
       "note": "Response: after you spend this card, put a [tech] upgrade from your discard pile on top of your deck. The spent card responds after the completed cost, as Pym Particles does. Not offered without a TECH upgrade in your discard pile.",
       "abilities": [
-        {"trigger": {"event": "WhenResourceCardSpent", "timing": "Response", "subject": "this", "player": "you"}, "effect": {"chooseCard": {"from": {"cardsIn": {"area": "yourDiscardPile", "kind": "Upgrade", "trait": "TECH"}}, "effect": {"moveCard": {"card": "chosen", "to": "yourDeck", "position": "top"}}}}}
+        {"trigger": {"event": "WhenResourceCardSpent", "timing": "Response", "subject": "this", "player": "you"}, "effect": {"chooseCard": {"from": {"select": {"in": "yourDiscardPile", "kind": "upgrade", "trait": "TECH"}}, "effect": {"moveCard": {"card": "chosen", "to": "yourDeck", "position": "top"}}}}}
       ]
     },
     {
@@ -25874,7 +25874,7 @@
       "name": "Terrestrial Invasion",
       "note": "Setup: put the Badoon Ship environment and the Milano support into play. The scenario recipe sets the Badoon Ship aside and this setup puts it into its printed destination. The Milano's own Setup keyword already puts it into play under the first player's control (rr:setup-keyword.1), so this ability does not move it a second time. The contents list is scenario setup data, and rr:appendix-ii-setup.step.12.b performs the printed advance to 1B.",
       "abilities": [
-        {"trigger": {"timing": "Setup", "subject": "this"}, "effect": {"putIntoPlay": {"card": {"cardsIn": {"area": "scenarioSetAside", "title": "Badoon Ship"}}, "where": "printedDestination"}}}
+        {"trigger": {"timing": "Setup", "subject": "this"}, "effect": {"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Badoon Ship"}}, "where": "printedDestination"}}}
       ]
     },
     {
@@ -25999,7 +25999,7 @@
       "name": "The Art of Evasion",
       "note": "Setup: put the Nebula's Ship environment and the Milano support into play, attach the Power Stone to Nebula, then discard the top 2 per hero cards of the encounter deck and attach each Technique attachment discarded this way to Nebula. The scenario recipe sets Nebula's Ship aside and this setup puts it into its printed destination. The Milano's own Setup keyword already puts it into play under the first player's control, and the Power Stone's own Setup keyword already attaches it to the villain in setup step 11 (rr:setup-keyword.1), so this ability, resolved in step 12a (rr:appendix-ii-setup.step.12.a), moves neither a second time. 'Per hero' is per player. The discarded attachments enter play attached to Nebula without being revealed (rr:attach-to.3.1). Every attachment the recipe's encounter deck holds is a Technique, so the Technique test excludes nothing today; it follows the printed text. The contents list is scenario setup data, and rr:appendix-ii-setup.step.12.b performs the printed advance to 1B.",
       "abilities": [
-        {"trigger": {"timing": "Setup", "subject": "this"}, "effect": {"seq": [{"putIntoPlay": {"card": {"cardsIn": {"area": "scenarioSetAside", "title": "Nebula's Ship"}}, "where": "printedDestination"}}, {"forEachDiscarded": {"effect": {"discardTop": {"from": "encounterDeck", "count": {"perPlayer": 2}}}, "when": {"and": [{"isKind": {"card": "that", "kind": "attachment"}}, {"hasTrait": {"card": "that", "trait": "TECHNIQUE"}}]}, "then": {"attachCards": {"cards": "that", "host": {"titled": "Nebula"}}}}}]}}
+        {"trigger": {"timing": "Setup", "subject": "this"}, "effect": {"seq": [{"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Nebula's Ship"}}, "where": "printedDestination"}}, {"forEachDiscarded": {"effect": {"discardTop": {"from": "encounterDeck", "count": {"perPlayer": 2}}}, "when": {"and": [{"isKind": {"card": "that", "kind": "attachment"}}, {"hasTrait": {"card": "that", "trait": "TECHNIQUE"}}]}, "then": {"attachCards": {"cards": "that", "host": {"titled": "Nebula"}}}}}]}}
       ]
     },
     {
@@ -26159,7 +26159,7 @@
       "name": "Interception Imminent",
       "note": "Setup: put the Kree Command Ship environment and the Milano support into play, attach the Universal Weapon to Ronan the Accuser and attach the Power Stone to the first player. The scenario recipe sets the Kree Command Ship and the Universal Weapon aside, and this setup puts each into its printed destination; the Universal Weapon's is Ronan. The Milano's own Setup keyword already puts it into play under the first player's control (rr:setup-keyword.1). The Power Stone's Setup keyword attaches it to the villain in setup step 11, and this ability, resolved in step 12a (rr:appendix-ii-setup.step.12.a), moves it onto the first player's identity without it leaving play (rr:attach-to.3.1). The contents list is scenario setup data, and rr:appendix-ii-setup.step.12.b performs the printed advance to 1B.",
       "abilities": [
-        {"trigger": {"timing": "Setup", "subject": "this"}, "effect": {"seq": [{"putIntoPlay": {"card": {"cardsIn": {"area": "scenarioSetAside", "title": "Kree Command Ship"}}, "where": "printedDestination"}}, {"putIntoPlay": {"card": {"cardsIn": {"area": "scenarioSetAside", "title": "Universal Weapon"}}, "where": "printedDestination"}}, {"attachCards": {"cards": {"titled": "Power Stone"}, "host": {"inPlayerArea": {"area": "identity", "player": "firstPlayer"}}}}]}}
+        {"trigger": {"timing": "Setup", "subject": "this"}, "effect": {"seq": [{"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Kree Command Ship"}}, "where": "printedDestination"}}, {"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Universal Weapon"}}, "where": "printedDestination"}}, {"attachCards": {"cards": {"titled": "Power Stone"}, "host": {"inPlayerArea": {"area": "identity", "player": "firstPlayer"}}}}]}}
       ]
     },
     {
