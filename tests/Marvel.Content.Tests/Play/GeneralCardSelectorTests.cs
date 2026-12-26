@@ -203,6 +203,31 @@ public sealed class GeneralCardSelectorTests
         Assert.Throws<RulesNotImplementedException>(() => Evaluate(world, source).Every(chosen));
     }
 
+    [Rule("rr:engage")]
+    [Fact]
+    public void ATraceNamesTheChosenPlayerAsTheLiveBoardDoes()
+    {
+        // A later card choice rebinds chosen but not the player choice; the engaged player stays the one chosen.
+        var (world, source) = Board();
+        var theirs = world.CreateCard("01101", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(1)));
+        var villain = world.CreateCard("01094", world.AreaOf(DeckType.VillainArea));
+        var identity = world.Seats[1].IdentityCard;
+        var query = Context(world, source) with
+        {
+            PlayerSelectionBinding = new AbilityCardReference(identity, identity.Area.Id, identity.Incarnation),
+            ChosenBinding = new AbilityCardReference(villain, villain.Area.Id, villain.Incarnation),
+        };
+        var expression = new AbilityExpressionContext(query,
+            System.Collections.Immutable.ImmutableDictionary<string, long>.Empty, [], "", 0, false, null);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(
+            new AbilityAdmissionContext(AuthoredCards.Program, world.ResourceAbilities, expression, new(), null), []);
+        var trace = new AbilitySelectorTraceContext(villain.ObjectId, scope, [], [], [], []);
+        var chosen = Select(new AbilityCardFilter([CardKind.Minion]) { EngagedWith = AbilityPlayer.ChosenPlayer });
+
+        Assert.Equal([theirs], new AbilitySelectorEvaluation(query).Every(chosen));
+        Assert.True(AbilitySelectorTrace.TraceSelectorMatches(chosen, theirs, trace));
+    }
+
     [Rule("rr:engage.2")]
     [Fact]
     public void AProjectedEngagementDecidesWhichMinionsAreEngaged()

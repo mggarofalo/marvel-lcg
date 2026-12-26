@@ -112,13 +112,10 @@ internal static class AbilityCardFilters
             && (!filter.OwnedByYou || candidate.Owner == you);
     }
 
-    // The trace's chosen player is the owner of its chosen card, as the named engaged relations read it.
-    private static bool TraceEngaged(AbilityCardFilter filter, Card candidate, AbilitySelectorTraceContext trace)
-    {
-        int player = filter.EngagedWith == AbilityPlayer.You ? AbilityInitiationPrimitives.Resolver(trace.Cast)
-            : trace.Cast.Chosen is { Owner: >= 0 } chosen ? chosen.Owner : -1;
-        return player >= 0 && AbilityRepeatedSelectorTrace.TraceEngagedWith(candidate, player, trace.Engagement);
-    }
+    // The trace names the engaged player as the live board does: the resolver, or the chosen player.
+    private static bool TraceEngaged(AbilityCardFilter filter, Card candidate, AbilitySelectorTraceContext trace) =>
+        AbilityRepeatedSelectorTrace.TraceEngagedWith(candidate,
+            AbilityInitiationPrimitives.Seat(filter.EngagedWith!.Value, trace.Cast), trace.Engagement);
 
     private static bool TraceTraits(AbilityCardFilter filter, Card candidate, AbilitySelectorTraceContext trace) =>
         (filter.Trait is null || TraceHasTrait(candidate, filter.Trait, trace))
