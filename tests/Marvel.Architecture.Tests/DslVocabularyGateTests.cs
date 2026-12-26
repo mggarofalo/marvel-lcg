@@ -1,0 +1,128 @@
+using System.Reflection;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Marvel.Tests;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Xunit;
+
+namespace Marvel.Architecture.Tests;
+
+/// <summary>Holds the card DSL to a reviewed vocabulary, so single-use words cannot be added.</summary>
+/// <remarks>
+/// Cards stay data, so that adding one never needs a build; the cost is that
+/// a word added for one card regrows the tail. Every word the lowering
+/// matches is either kernel (a distinct mechanic, with the rule that makes it
+/// one) or legacy (today's tail, which may only shrink). See
+/// docs/card-dsl.md, "The vocabulary gate".
+/// </remarks>
+public sealed class DslVocabularyGateTests
+{
+    /// <summary>Our choice: the ceilings are today's counts. Lower them as words are retired.</summary>
+    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 616, Instructions: 38);
+
+    private static readonly (string Project, int Ceiling)[] CardCodeCeilings =
+        [("Marvel.Rules", 129), ("Marvel.Cards", 0)];
+
+    private static readonly Regex CardCode = new(@"^\d{5}[A-Za-z]?$", RegexOptions.CultureInvariant);
+
+    private static readonly Lazy<CSharpCompilation> Cards = new(() =>
+        PresentationSourceCompilation.Compile(Path.Combine(RepositoryPaths.Root, "src", "Marvel.Cards")));
+
+    [Fact]
+    public void EveryLoweringWordIsReviewedAsKernelOrLegacy()
+    {
+        var ledger = DslVocabularyLedger.Parse(File.ReadAllLines(LedgerPath));
+        SortedSet<string> words = DslVocabularyInventory.Words(Cards.Value, IsLowering);
+        string[] failures = DslVocabularyGate.Failures(
+            ledger, words, FixedInstructions(), Citable(), Ceilings);
+
+        Assert.True(failures.Length == 0, string.Join(Environment.NewLine, failures));
+    }
+
+    /// <summary>Comparisons of two data values, reviewed: neither side is a book word the lowering names.</summary>
+    private static readonly string[] ReviewedComparisons =
+    [
+        // Two card codes from the book, matched to each other.
+        "AbilityAttackKeywordLowering.cs: entry.Key.Card == ability.Card",
+        "AbilityBook.cs: string.Equals(ability.Card, card, StringComparison.Ordinal)",
+        // The printed resources in the generated card data, matched to the row's own declaration.
+        "AbilityJsonReader.cs: string.Equals( generated.Value, printedResources, StringComparison.Ordinal)",
+        // Expect's callers pass the expected word as a constant, which the inventory reads at the call.
+        "AbilityLowering.cs: string.Equals(Text(value, location), expected, StringComparison.Ordinal)",
+    ];
+
+    [Fact]
+    public void TheLoweringMatchesNoWordTheInventoryCannotSee()
+    {
+        string[] escapes = DslVocabularyInventory.Escapes(Cards.Value, IsLowering);
+        string[] unseen = escapes.Except(ReviewedComparisons, StringComparer.Ordinal).ToArray();
+        string[] stale = ReviewedComparisons.Except(escapes, StringComparer.Ordinal).ToArray();
+
+        Assert.True(unseen.Length == 0 && stale.Length == 0,
+            "The vocabulary gate reads constants and enums parsed by name. Compare a book word with a "
+            + "constant, or parse it with Enum.TryParse<T>:" + Environment.NewLine
+            + string.Join(Environment.NewLine, unseen)
+            + Environment.NewLine + "Reviewed comparisons that no longer exist:" + Environment.NewLine
+            + string.Join(Environment.NewLine, stale));
+    }
+
+    [Theory]
+    [InlineData("Marvel.Rules")]
+    [InlineData("Marvel.Cards")]
+    public void CardCodeLiteralsOnlyGoDown(string project)
+    {
+        string[] sites = CardCodeSites(Path.Combine(RepositoryPaths.Root, "src", project)).ToArray();
+        int ceiling = CardCodeCeilings.Single(item => item.Project == project).Ceiling;
+        string[] failures = DslVocabularyGate.Ratchet($"card-code literals in src/{project}", sites.Length, ceiling)
+            .Select(failure => failure + " Card codes belong in datasets/, not engine source.")
+            .ToArray();
+
+        Assert.True(failures.Length == 0,
+            string.Join(Environment.NewLine, failures.Concat(sites)));
+    }
+
+    internal static IEnumerable<string> CardCodeSites(string directory) =>
+        Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories)
+            .Where(path => !Path.GetRelativePath(directory, path).Split(Path.DirectorySeparatorChar)
+                .Any(part => part is "bin" or "obj"))
+            .Order(StringComparer.Ordinal)
+            .SelectMany(path => CardCodeSites(path, File.ReadAllText(path)));
+
+    internal static IEnumerable<string> CardCodeSites(string path, string source) =>
+        CSharpSyntaxTree.ParseText(source).GetRoot().DescendantTokens()
+            .Where(token => token.IsKind(SyntaxKind.StringLiteralToken)
+                || token.IsKind(SyntaxKind.InterpolatedStringTextToken)
+                || token.IsKind(SyntaxKind.Utf8StringLiteralToken)
+                || token.IsKind(SyntaxKind.SingleLineRawStringLiteralToken)
+                || token.IsKind(SyntaxKind.MultiLineRawStringLiteralToken))
+            .Where(token => CardCode.IsMatch(token.ValueText))
+            .Select(token => $"{Path.GetFileName(path)}:"
+                + $"{token.GetLocation().GetLineSpan().StartLinePosition.Line + 1}: {token.ValueText}");
+
+    private static string LedgerPath =>
+        RepositoryPaths.Repository("tests", "Marvel.Architecture.Tests", "dsl-vocabulary.txt");
+
+    private static bool IsLowering(string path) =>
+        path.Replace('\\', '/').Contains("/src/Marvel.Cards/Dsl/", StringComparison.Ordinal);
+
+    private static HashSet<string> FixedInstructions() =>
+        typeof(Marvel.Cards.Dsl.AbilityCatalog).Assembly
+            .GetType("Marvel.Cards.Dsl.AbilityFixedInstruction", throwOnError: true)!
+            .GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Select(field => field.Name)
+            .ToHashSet(StringComparer.Ordinal);
+
+    private static HashSet<string> Citable()
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string index in new[]
+            { RepositoryPaths.Dataset("rules-reference", "index.json"), RepositoryPaths.Dataset("rules-packs", "index.json") })
+        {
+            using var document = JsonDocument.Parse(File.ReadAllBytes(index));
+            ids.UnionWith(document.RootElement.GetProperty("entries").EnumerateArray()
+                .Select(entry => entry.GetProperty("id").GetString()!));
+        }
+        return ids;
+    }
+}

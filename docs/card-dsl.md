@@ -615,6 +615,42 @@ upgradesYouControl villainInThisGameArea wasDefeated withStatus withTrait within
 yourAsideMinion yourAsidePile yourAsideSideScheme
 ```
 
+### The vocabulary gate
+
+Cards stay data, so that adding a card never needs a new build. The cost is
+that a word added for one card regrows the tail. `DslVocabularyGateTests`
+stops that from the source side, as the index above does from the book side.
+
+The test compiles `src/Marvel.Cards` and collects every word the lowering
+under `Dsl/` can match: each compile-time string constant there, wherever the
+constant is declared, and the member names of each enum the lowering parses
+or prints by name. A word is such a constant that starts with a letter and has
+no white space or slash; prose and error-path labels are excluded. A second
+test refuses any string comparison in the lowering with no constant side,
+apart from four reviewed comparisons of one data value with another, so a word
+cannot be matched where the inventory does not look. Argument fields, bindings,
+named queries, results and areas are all words to the gate. The gate does not read
+engine catalogs the lowering consults by membership, such as granted keywords,
+step conditions, state fields and resource types in `src/Marvel.Rules`: a name
+added there is an engine change, reviewed as one.
+
+`tests/Marvel.Architecture.Tests/dsl-vocabulary.txt` holds the reviewed split:
+
+- **kernel**: a distinct mechanic, with the `rr:` or `pack:` rule that makes
+  it one and a one-line justification. The rule id must resolve.
+- **legacy**: today's tail. It may only shrink. A new word is kernel or it is
+  not added.
+- **instruction**: the `AbilityFixedInstruction` members, which may only go
+  away.
+
+The legacy and instruction counts have ceilings in the test, and the count of
+card-code literals in `src/Marvel.Rules` and `src/Marvel.Cards` has its own. A
+ceiling may only go down: when a count falls below it, the test asks for the
+ceiling to follow. A word the lowering no longer matches must be deleted from
+the file. The first kernel/legacy split is ours: a word is kernel only where
+two independent classifications both named it a kernel mechanic under its
+current spelling.
+
 ### Boost-icon counts
 
 Ruling 6962a015e8597900: "Boost icons are counted whenever a game step or card
