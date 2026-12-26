@@ -11,11 +11,15 @@ namespace Marvel.Content.Tests.Soundness;
 /// </remarks>
 public sealed class SoundnessPropertyTests(ITestOutputHelper output)
 {
-    // The allowlist's length when it was written. A reviewed fix lowers it; nothing raises it.
-    private const int Ceiling = 3;
+    // The allowlist's length. A reviewed fix lowers it; only the first cells of a new property raise it.
+    private const int Ceiling = 21;
 
-    private static readonly Lazy<IReadOnlyList<SoundnessCell>> Cells = new(() =>
+    private static readonly Lazy<IReadOnlyList<SoundnessCell>> Generated = new(() =>
         [.. SoundnessGrammar.Programs().SelectMany(SoundnessProbe.Run)]);
+
+    // The generated cells, then every probed shipped row's.
+    private static readonly Lazy<IReadOnlyList<SoundnessCell>> Cells = new(() =>
+        [.. Generated.Value, .. SoundnessShippedRows.Cells]);
 
     private static string AllowlistPath => RepositoryPaths.Repository("tests", "Marvel.Content.Tests", "Soundness", "soundness-allowlist.txt");
 
@@ -49,12 +53,28 @@ public sealed class SoundnessPropertyTests(ITestOutputHelper output)
     {
         // A cell is reached when the engine decides it: refused at load, raised before offering,
         // not offered, or run. Every cell is dealt from one of the three shared scenes.
-        var cells = Cells.Value;
+        var cells = Generated.Value;
         var outcomes = cells.GroupBy(cell => cell.Outcome).ToDictionary(group => group.Key, group => group.Count());
         output.WriteLine($"{cells.Count} cells: " + string.Join(", ", outcomes.OrderBy(pair => pair.Key).Select(pair => $"{pair.Key} {pair.Value}")));
         output.WriteLine($"{cells.Count(cell => cell.Failures.Count > 0)} cells break at least one property");
 
         Assert.Equal(SoundnessGrammar.Programs().Count * SoundnessScenes.Names.Length, cells.Count);
         Assert.True(outcomes.GetValueOrDefault(SoundnessOutcome.Ran) > 0);
+    }
+
+    [Fact]
+    public void EveryShippedAbilityThatReadsAPoolOutsidePlayIsProbed()
+    {
+        // An ability is exercised when the mover is offered it on one of the scenes. 04157
+        // Emergency Teleporter's effect chooses an ally in your deck or discard pile.
+        var abilities = SoundnessShippedRows.Abilities();
+        var exercised = SoundnessShippedRows.Exercised;
+        var cells = SoundnessShippedRows.Cells;
+        output.WriteLine($"{abilities.Count} shipped abilities name a pool outside play; {exercised.Count} were offered");
+        foreach (var group in cells.GroupBy(cell => cell.Outcome).OrderBy(group => group.Key))
+            output.WriteLine($"{group.Key} {group.Count()}");
+
+        Assert.Equal(abilities.Count * SoundnessScenes.Names.Length, cells.Count);
+        Assert.Contains("row(04157/0)", exercised);
     }
 }

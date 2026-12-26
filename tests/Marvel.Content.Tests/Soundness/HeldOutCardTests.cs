@@ -1,6 +1,4 @@
 using System.Text.Json;
-using Marvel.Cards.Dsl;
-using Marvel.Cards.Run;
 using Marvel.Tests;
 using Xunit;
 
@@ -9,25 +7,23 @@ namespace Marvel.Content.Tests.Soundness;
 /// <summary>How many printed cards the engine has never seen could be written in the DSL today.</summary>
 /// <remarks>
 /// <c>held-out-cards.json</c> is test data, not a dataset: two samples of sixty unimplemented
-/// cards drawn by one fixed rule at two sets of offsets. Each card's class was authored by
-/// reading its printed text against the DSL vocabulary, not by running a game. Rows were
-/// written for the first sample only, and the loader is run on them here; nobody authors
-/// against the second, so it measures a kernel no one has tuned to it. A class may only
-/// improve: class a only grows and class d only shrinks.
+/// cards drawn by one fixed rule at two sets of offsets. Every card has a row, the most faithful
+/// one the DSL allows written from its printed text alone, and the primitives its text needs that
+/// no word provides. Its class is computed from that row (<see cref="HeldOutClass"/>), not set by
+/// hand. Rows for the first sample were authored against the DSL; nobody tunes the second toward
+/// passing, so it measures a kernel no one has tuned to it. A sample's counts may only improve:
+/// class a only grows and class d only shrinks.
 /// </remarks>
-public sealed class HeldOutCardTests
+public sealed class HeldOutCardTests(ITestOutputHelper output)
 {
     private static readonly string[] Types =
         ["Ally", "Event", "Upgrade", "Support", "Minion", "Treachery", "Attachment", "SideScheme", "Hero", "Villain"];
 
-    // Class b, kernel words the loader refuses, is decided only by running the loader.
-    private static readonly string[] Classes = ["a", "c", "d"];
-
-    // The class counts each sample was classified with: (class a, class d).
+    // The computed class counts of each sample when last reviewed: (class a, class d).
     private static readonly Dictionary<string, (int Authorable, int Missing)> Recorded = new(StringComparer.Ordinal)
     {
-        ["authored"] = (5, 38),
-        ["untuned"] = (7, 25),
+        ["authored"] = (1, 38),
+        ["untuned"] = (1, 32),
     };
 
     private static readonly Lazy<JsonDocument> Fixture = new(() => JsonDocument.Parse(File.ReadAllText(
@@ -52,55 +48,27 @@ public sealed class HeldOutCardTests
     }
 
     [Fact]
-    public void TheClassCountsOfEachSampleOnlyImprove()
+    public void TheClassCountsComputedFromEachSamplesRowsOnlyImprove()
     {
+        var failures = new List<string>();
         foreach (var sample in Samples)
         {
             string name = Text(sample, "name");
-            var cards = Cards(sample);
-            Assert.All(cards, card => Assert.Contains(Text(card, "class"), Classes));
-            // Class a needs nothing; class c needs only words that exist; class d lacks a primitive.
-            Assert.All(cards.Where(card => Text(card, "class") == "a"), card => Assert.Empty(Words(card, "legacy").Concat(Words(card, "missing"))));
-            Assert.All(cards.Where(card => Text(card, "class") == "c"), card => Assert.Empty(Words(card, "missing")));
-            Assert.All(cards.Where(card => Text(card, "class") == "d"), card => Assert.NotEmpty(Words(card, "missing")));
+            var classes = Cards(sample).Select(card => (Code: Text(card, "code"), Class: HeldOutClass.Of(card))).ToList();
+            foreach (var (code, grade) in classes)
+                output.WriteLine($"{name} {code} {grade.Class} legacy=[{string.Join(",", grade.Legacy)}]"
+                    + (grade.Refusal is null ? "" : " refused: " + grade.Refusal));
+            int authorable = classes.Count(card => card.Class.Class == "a"), missing = classes.Count(card => card.Class.Class == "d");
+            output.WriteLine($"{name}: a {authorable}, c {classes.Count - authorable - missing}, d {missing}");
 
-            var (authorable, missing) = Recorded[name];
-            Assert.True(cards.Count(card => Text(card, "class") == "a") >= authorable, $"{name}: fewer class a cards than {authorable}");
-            Assert.True(cards.Count(card => Text(card, "class") == "d") <= missing, $"{name}: more class d cards than {missing}");
+            var (floor, ceiling) = Recorded[name];
+            if (authorable < floor) failures.Add($"{name}: {authorable} class a cards, fewer than {floor}");
+            if (missing > ceiling) failures.Add($"{name}: {missing} class d cards, more than {ceiling}");
         }
-    }
-
-    [Fact]
-    public void EveryAuthoredRowLoadsOrIsRefusedAsRecorded()
-    {
-        // A row is the part of the card the DSL can express; a class a row is all of it, so it loads.
-        var authored = Samples.Single(sample => Text(sample, "name") == "authored");
-        foreach (var card in Cards(authored))
-        {
-            bool lowers = card.GetProperty("lowers").GetBoolean();
-            string? refusal = Refusal(card.GetProperty("row").GetRawText());
-            Assert.True(lowers == refusal is null, $"{Text(card, "code")}: recorded lowers={lowers}, loader said {refusal ?? "OK"}");
-            Assert.True(Text(card, "class") != "a" || lowers, $"{Text(card, "code")} is class a and does not load");
-        }
-    }
-
-    private static string? Refusal(string row)
-    {
-        try
-        {
-            _ = new AbilityRunner(AbilityLowering.Book(AbilityCatalog.Parse(row)));
-            return null;
-        }
-        catch (AbilityException error)
-        {
-            return error.Message;
-        }
+        Assert.Empty(failures);
     }
 
     private static List<JsonElement> Cards(JsonElement sample) => [.. sample.GetProperty("cards").EnumerateArray()];
 
     private static string Text(JsonElement element, string field) => element.GetProperty(field).GetString()!;
-
-    private static IEnumerable<string> Words(JsonElement card, string field) =>
-        card.GetProperty(field).EnumerateArray().Select(word => word.GetString()!);
 }

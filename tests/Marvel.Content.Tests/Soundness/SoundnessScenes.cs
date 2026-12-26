@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Marvel.Content.Behavior;
 using Marvel.Content.Setup;
 using Marvel.Rules.Play;
@@ -53,11 +54,91 @@ internal static class SoundnessScenes
     /// </remarks>
     internal static void ReverseHiddenOrder(World world)
     {
-        foreach (var deck in new[] { world.Seats[0].Deck, world.AreaOf(DeckType.EncounterDeck) })
+        foreach (var deck in HiddenDecks(world))
         {
             foreach (var card in Enumerable.Reverse(deck.Cards.ToList()))
             {
                 World.MoveToTop(card, deck);
+            }
+        }
+    }
+
+    /// <summary>The face every card of the player's deck is replaced with: another hero's resource, which no scene deals.</summary>
+    internal const string PlayerReplacement = "01044";
+
+    /// <summary>The face every card of the encounter deck is replaced with: another hero's obligation.</summary>
+    internal const string EncounterReplacement = "01155";
+
+    /// <summary>The decks no player may look through: the player's deck and the encounter deck.</summary>
+    internal static Area[] HiddenDecks(World world) => [world.Seats[0].Deck, world.AreaOf(DeckType.EncounterDeck)];
+
+    /// <summary>Replaces every card of every hidden deck with another card, keeping each deck's size.</summary>
+    /// <remarks>
+    /// rr:deck: a deck is facedown, so what it holds is hidden; only how many cards it holds
+    /// is public. Nothing decided before a card is taken may depend on which cards a deck
+    /// holds, so the offers and their descriptions must not change. Each deck is filled with
+    /// copies of one face its scene never deals, so a match the original deck held is gone:
+    /// an ally, an event, a trait or a title. The originals are put in the removed-from-game
+    /// area, which no card DSL area names, so they cannot be read where they went.
+    /// <para>
+    /// This makes cards after the deal, which a <see cref="CanonicalCoreScene"/> operation never
+    /// does. The twin is ours, a probe of what admission reads, not a legal game: a deck of
+    /// one repeated face is not a deck a player could build, and the property holds only
+    /// for what the replacement removes, not for a match it adds.
+    /// </para>
+    /// </remarks>
+    internal static void ReplaceHiddenMembership(World world)
+    {
+        var removed = world.AreaOf(DeckType.RemovedArea);
+        foreach (var (deck, face) in HiddenDecks(world).Zip([PlayerReplacement, EncounterReplacement]))
+        {
+            int size = deck.Cards.Count;
+            foreach (var card in deck.Cards.ToList())
+            {
+                World.MoveToTop(card, removed);
+            }
+            for (int made = 0; made < size; made++)
+            {
+                world.CreateCard(face, deck);
+            }
+        }
+    }
+
+    // Every printed face of the kinds each hidden deck is built from, in card id order.
+    private static readonly Lazy<string[][]> Printed = new(() =>
+    {
+        using var printed = JsonDocument.Parse(File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));
+        var cards = printed.RootElement.GetProperty("cards").EnumerateArray()
+            .Select(card => (Id: card.GetProperty("card_id").GetString()!, Type: card.GetProperty("type").GetString()!))
+            .OrderBy(card => card.Id, StringComparer.Ordinal).ToList();
+        string[] Of(params string[] types) => [.. cards.Where(card => types.Contains(card.Type)).Select(card => card.Id)];
+        return [Of("Ally", "Event", "Resource", "Support", "Upgrade", "PlayerSideScheme"),
+            Of("Minion", "Treachery", "Attachment", "SideScheme", "Environment", "Obligation")];
+    });
+
+    /// <summary>Fills each hidden deck with one card of every printed face of its kinds, or with as many copies of one face.</summary>
+    /// <remarks>
+    /// Two boards filled this way differ only in what their decks hold: each deck has the same
+    /// size on both, and every public fact is the dealt one. One deck matches every printed
+    /// filter a player or encounter card can meet, the other matches none, so an offer that
+    /// reads a deck's membership differs between them whichever way it reads it. The deck
+    /// sizes are not the dealt ones, which <see cref="ReplaceHiddenMembership"/> keeps.
+    /// The originals go to the removed-from-game area, as there.
+    /// </remarks>
+    internal static void FillHiddenDecks(World world, bool everyFace)
+    {
+        var removed = world.AreaOf(DeckType.RemovedArea);
+        var decks = HiddenDecks(world);
+        string[] single = [PlayerReplacement, EncounterReplacement];
+        for (int index = 0; index < decks.Length; index++)
+        {
+            foreach (var card in decks[index].Cards.ToList())
+            {
+                World.MoveToTop(card, removed);
+            }
+            foreach (string face in Printed.Value[index])
+            {
+                world.CreateCard(everyFace ? face : single[index], decks[index]);
             }
         }
     }

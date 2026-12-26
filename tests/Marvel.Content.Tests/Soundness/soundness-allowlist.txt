@@ -7,3 +7,27 @@
 admission dealt dealDamage([every]) # offered, then raised: a MainScheme was defeated, and rr:defeat does not say what happens to one
 admission worn dealDamage([every]) # offered, then raised: a MainScheme was defeated, and rr:defeat does not say what happens to one
 admission spent dealDamage([every]) # offered, then raised: a MainScheme was defeated, and rr:defeat does not say what happens to one
+
+# The membership family. Admission reads what a hidden deck holds (rr:deck), so an offer
+# changes when a deck holds other cards. A shipped ability is grafted onto the mover's Action
+# (SoundnessShippedRows), so a forced or setup ability is admitted here as no player would admit
+# it; the admission path it reaches is the one every Action shares. The read-side plan's
+# chooseCard over open areas, search and the retirement of cardsIn remove these lines.
+membership dealt row(04157/0) # chooseCard over cardsIn [yourDeck, yourDiscardPile]: CanInitiateChooseCard counts LegalCardChoices, which reads the deck's matching cards
+membership worn row(04157/0) # chooseCard over cardsIn [yourDeck, yourDiscardPile]: CanInitiateChooseCard counts LegalCardChoices, which reads the deck's matching cards
+membership dealt row(01133/0) # if exists cardsIn [encounterDeck, encounterDiscardPile], then chooseCard over it: ConditionalTargetLegality tests the condition, and CanInitiateChooseCard counts the deck's matching cards
+membership spent row(01133/0) # if exists cardsIn [encounterDeck, encounterDiscardPile], then chooseCard over it: ConditionalTargetLegality tests the condition, and CanInitiateChooseCard counts the deck's matching cards
+membership worn row(01133/0) # if exists cardsIn [encounterDeck, encounterDiscardPile], then chooseCard over it: ConditionalTargetLegality tests the condition, and CanInitiateChooseCard counts the deck's matching cards
+membership dealt row(01180/0) # if exists cardsIn [encounterDeck, encounterDiscardPile], then putIntoPlay of it: ConditionalTargetLegality tests the condition over the deck's matching cards
+membership spent row(01180/0) # if exists cardsIn [encounterDeck, encounterDiscardPile], then putIntoPlay of it: ConditionalTargetLegality tests the condition over the deck's matching cards
+membership worn row(01180/0) # if exists cardsIn [encounterDeck, encounterDiscardPile], then putIntoPlay of it: ConditionalTargetLegality tests the condition over the deck's matching cards
+membership dealt row(04059/1) # attachCards of cardsIn [encounterDeck, encounterDiscardPile]: AbilityAttachmentExecution.Target counts the deck's matching cards
+membership spent row(04059/1) # attachCards of cardsIn [encounterDeck, encounterDiscardPile]: AbilityAttachmentExecution.Target counts the deck's matching cards
+membership worn row(04059/1) # attachCards of cardsIn [encounterDeck, encounterDiscardPile]: AbilityAttachmentExecution.Target counts the deck's matching cards
+membership dealt row(04096a/0) # putIntoPlay of cardsIn encounterDeck: AbilityAllyEntry.HasTarget finds the deck's matching card
+membership spent row(04096a/0) # putIntoPlay of cardsIn encounterDeck: AbilityAllyEntry.HasTarget finds the deck's matching card
+membership worn row(04096a/0) # putIntoPlay of cardsIn encounterDeck: AbilityAllyEntry.HasTarget finds the deck's matching card
+membership dealt row(04128a/0) # putIntoPlay of cardsIn encounterDeck: AbilityAllyEntry.HasTarget finds the deck's matching card
+membership spent row(04128a/0) # putIntoPlay of cardsIn encounterDeck: AbilityAllyEntry.HasTarget finds the deck's matching card
+membership worn row(04128a/0) # putIntoPlay of cardsIn encounterDeck: AbilityAllyEntry.HasTarget finds the deck's matching card
+membership spent row(01095/0) # search [encounterDeck, encounterDiscardPile]: HasSearchableArea counts the matching copies and raises on two
