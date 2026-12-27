@@ -49,6 +49,31 @@ internal static class AbilityPowerTargetAdmission
             && AttackEffectHasValidTargets(node, cast, enemy);
     }
 
+    /// <summary>Whether a power names one card, on the board as it stands, that it may not target.</summary>
+    /// <remarks>
+    /// rr:attack-player-ability-type.4 and rr:guard.1 for an attack; rr:patrol.1, rr:crisis-icon.1
+    /// and rr:thwart.1.1 for a thwart. Only a target already named is judged: a counted or divided
+    /// power narrows a pool instead, and one whose target a later choice names is left to its own
+    /// admission. Asked before the power's body is traced, so an illegal target withholds the
+    /// ability where tracing its body would have raised.
+    /// </remarks>
+    internal static bool DeclaredTargetIsIllegal(AbilityEffect.Power power, AbilityAdmissionScope cast)
+    {
+        if (power.Target is not { } named || power.TargetCount is not null) return false;
+        if (cast.Chosen is null && BindingCanChange(named) || Find(named, cast) is not { } target) return false;
+        return power.Kind switch
+        {
+            AbilityPowerKind.Attack => !AbilityIndependentAttack.CanAffectBoost(power, cast.Context)
+                && !AbilityAttackTargets.IsLegal(cast.World, cast.Context.Program, Resolver(cast), cast.Source, target),
+            AbilityPowerKind.Thwart => !power.AutomaticTarget && !MayThwart(target, cast),
+            _ => false,
+        };
+    }
+
+    private static bool MayThwart(Card target, AbilityAdmissionScope cast) =>
+        BasicPowers.Thwartable(cast.World, cast.World.Facts, Resolver(cast)).Any(scheme => scheme.ObjectId == target.ObjectId)
+        || BasicThwartPowers.CanAutomaticallyThwart(cast.World, cast.World.Facts, Resolver(cast), target);
+
     private static bool CanInitiateSplash(AbilityEffect.Power power, AbilityAdmissionScope cast)
     {
         if (LabeledAbilities.WouldBeCancelled(cast.World, cast.World.Facts,

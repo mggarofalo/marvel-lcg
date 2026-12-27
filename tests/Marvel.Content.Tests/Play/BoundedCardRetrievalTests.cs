@@ -21,7 +21,7 @@ public sealed class BoundedCardRetrievalTests
         Card host = null!;
         Card[] stored = [];
         var runner = Runner("05007", "Action", """
-            {"seq":[{"chooseCardsToHand":{"from":{"query":"beneathThis"},"maximum":3}},
+            {"seq":[{"chooseCardsToHand":{"from":{"select":{"in":"beneath","attachedTo":"this"}},"maximum":3}},
                 {"draw":{"player":"you","count":1}}]}
             """, cost: """{"exhaust":"this"}""");
         var (game, world) = Playing(board =>
@@ -60,7 +60,7 @@ public sealed class BoundedCardRetrievalTests
         Card host = null!;
         Card other = null!;
         Card[] cards = [];
-        var runner = Runner("05007", "Action", """{"chooseCardsToHand":{"from":{"query":"beneathThis"},"maximum":3}}""", cost: """{"exhaust":"this"}""");
+        var runner = Runner("05007", "Action", """{"chooseCardsToHand":{"from":{"select":{"in":"beneath","attachedTo":"this"}},"maximum":3}}""", cost: """{"exhaust":"this"}""");
         var (game, world) = Playing(board =>
         {
             host = InPlay(board, "05007");
@@ -97,7 +97,7 @@ public sealed class BoundedCardRetrievalTests
     {
         Card host = null!;
         Card foreign = null!;
-        var runner = Runner("05007", "Action", """{"chooseCardsToHand":{"from":{"query":"beneathThis"},"maximum":3}}""");
+        var runner = Runner("05007", "Action", """{"chooseCardsToHand":{"from":{"select":{"in":"beneath","attachedTo":"this"}},"maximum":3}}""");
         var (game, world) = Playing(board =>
         {
             host = InPlay(board, "05007");
@@ -119,7 +119,7 @@ public sealed class BoundedCardRetrievalTests
     {
         Card host = null!;
         Card stored = null!;
-        var runner = Runner("05007", "Action", """{"chooseCardsToHand":{"from":{"query":"beneathThis"},"maximum":3}}""");
+        var runner = Runner("05007", "Action", """{"chooseCardsToHand":{"from":{"select":{"in":"beneath","attachedTo":"this"}},"maximum":3}}""");
         var (game, world) = Playing(board =>
         {
             host = InPlay(board, "05007");
@@ -143,7 +143,7 @@ public sealed class BoundedCardRetrievalTests
     public void InitiationRequiresAtLeastOneRetrievableCard(bool hasStoredCard)
     {
         Card host = null!;
-        var runner = Runner("05007", "Action", """{"chooseCardsToHand":{"from":{"query":"beneathThis"},"maximum":3}}""", cost: """{"exhaust":"this"}""");
+        var runner = Runner("05007", "Action", """{"chooseCardsToHand":{"from":{"select":{"in":"beneath","attachedTo":"this"}},"maximum":3}}""", cost: """{"exhaust":"this"}""");
         var (game, world) = Playing(board =>
         {
             host = InPlay(board, "05007");

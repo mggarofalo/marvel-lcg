@@ -19,8 +19,9 @@ public sealed class ActionAbilityContinuationsDiscardingTests
     {
         // A tough status card is placed on its character. Discarding Hydra
         // Mercenary discards that hosted status too, so re-entering without
-        // printed Toughness leaves it vulnerable: three damage defeats it,
-        // Guard leaves, and the later lethal move is reachable.
+        // printed Toughness leaves it vulnerable: three damage defeats it, so
+        // it is not there to take the villain's damage and the later lethal
+        // move is reachable.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "eachPlayer": { "effect": { "if": {
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
@@ -33,9 +34,8 @@ public sealed class ActionAbilityContinuationsDiscardingTests
                 { "dealDamage": {
                   "cards": { "enemiesWithTrait": "HYDRA" }, "amount": 3
                 } },
-                { "dealDamage": {
-                  "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 1
-                } },
+                { "dealDamage": { "cards": "theVillain", "amount": 1 } },
+                { "moveDamage": { "from": "theVillain", "to": { "titled": "Hydra Mercenary" }, "amount": 1 } },
                 { "moveDamage": {
                   "from": "theVillain",
                   "to": { "titled": "Spider-Man" }, "amount": 1

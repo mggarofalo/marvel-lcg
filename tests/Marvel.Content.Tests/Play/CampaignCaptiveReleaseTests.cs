@@ -44,7 +44,7 @@ public sealed class CampaignCaptiveReleaseTests
     public void PrisonAddsTheTotalPrintedCostInOneThreatPlacement()
     {
         var (world, scheme, _, _) = Board();
-        var runner = Runner("""{"placeThreat":{"scheme":"this","amount":{"sumPrintedCost":{"query":"beneathThis"}}}}""",
+        var runner = Runner("""{"placeThreat":{"scheme":"this","amount":{"sumPrintedCost":{"select":{"in":"beneath","attachedTo":"this"}}}}}""",
             "WhenRevealed", "WhenCardRevealed");
         world.Abilities = runner;
 

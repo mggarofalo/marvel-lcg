@@ -64,8 +64,29 @@ internal static class AbilityFramePhrases
             : choose.Options.Select(option => Clause(option) is { Length: > 0 } clause ? clause : "do nothing"));
 
     internal static string ChooseCard(AbilityEffect.ChooseCard choice) =>
-        $"{(choice.FirstPlayerChooses ? "the first player chooses" : "choose")} {AbilitySelectionPhrase.Candidate(choice.From)}: "
+        $"{(choice.FirstPlayerChooses ? "the first player chooses" : "choose")} {Candidate(choice)}: "
         + Named(Clause(choice.Effect), AbilitySelectionPhrase.Noun(choice.From));
+
+    // A choice whose effect attacks or thwarts the chosen card says so of its candidates: the
+    // power decides which of them it may target (rr:attack-player-ability-type.4, rr:thwart.1.1),
+    // and the choice keeps only those its effect can affect (rr:target.3). The wording is ours.
+    private static string Candidate(AbilityEffect.ChooseCard choice) => PowerOnChosen(choice.Effect) switch
+    {
+        AbilityPowerKind.Attack => AbilitySelectionPhrase.Candidate(choice.From, "that can be attacked"),
+        AbilityPowerKind.Thwart => AbilitySelectionPhrase.Candidate(choice.From, "that can be thwarted"),
+        _ => AbilitySelectionPhrase.Candidate(choice.From),
+    };
+
+    // The first attack or thwart of the chosen card among the steps the choice's effect resolves.
+    // A choice nested inside names its own card, so it is not read.
+    private static AbilityPowerKind? PowerOnChosen(AbilityEffect? effect) => effect switch
+    {
+        AbilityEffect.Power { Kind: AbilityPowerKind.Attack or AbilityPowerKind.Thwart, Target: AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen } } power => power.Kind,
+        AbilityEffect.Sequence sequence => sequence.Effects.Select(PowerOnChosen).FirstOrDefault(kind => kind is not null),
+        AbilityEffect.Dependent dependent => PowerOnChosen(dependent.Effect) ?? PowerOnChosen(dependent.Continuation),
+        AbilityEffect.Conditional conditional => PowerOnChosen(conditional.Then) ?? PowerOnChosen(conditional.Else),
+        _ => null,
+    };
 
     // rr:search: the card found is named "it", as printed text names it; the areas are joined as it joins them.
     // rr:search.3: a searched deck is shuffled when the ability completes, whatever was found.

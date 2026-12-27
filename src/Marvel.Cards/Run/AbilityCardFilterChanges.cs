@@ -14,15 +14,18 @@ internal static class AbilityCardFilterChanges
     /// <summary>Whether membership can change while an ability resolves, so a trace must follow it.</summary>
     /// <remarks>
     /// Control and play area move with a card's placement, a minion can engage another player, traits can be gained,
+    /// an attached card leaves play with what it is attached to (rr:attach-to.1),
     /// and a villain's stage can be replaced by the next; a kind or title does not otherwise change.
     /// A trace follows none of these outside play: it reads an open area as the board holds it.
     /// </remarks>
     internal static bool MembershipCanChange(AbilityCardFilter filter) =>
-        !filter.OutOfPlay && (filter.ReadsControl || filter.ReadsEngagement || filter.ReadsPlayArea || filter.ReadsTraits || MaySelectVillain(filter));
+        !filter.OutOfPlay && (filter.ReadsControl || filter.ReadsEngagement || filter.ReadsPlayArea || filter.ReadsTraits
+            || filter.ReadsAttachment || MaySelectVillain(filter));
 
     /// <summary>Whether only a card entering or leaving play can change membership: the filter reads a kind or a title and nothing else.</summary>
     internal static bool ChangesOnlyWithCardsInPlay(AbilityCardFilter filter) =>
-        !filter.OutOfPlay && !filter.ReadsControl && !filter.ReadsEngagement && !filter.ReadsPlayArea && !filter.ReadsTraits && !ReadsForm(filter);
+        !filter.OutOfPlay && !filter.ReadsControl && !filter.ReadsEngagement && !filter.ReadsPlayArea && !filter.ReadsTraits
+            && !filter.ReadsAttachment && !ReadsForm(filter);
 
     /// <summary>Whether the filter can keep a villain, whose stages a projected defeat can replace.</summary>
     internal static bool MaySelectVillain(AbilityCardFilter filter) =>
@@ -36,7 +39,7 @@ internal static class AbilityCardFilterChanges
     /// <returns>Null otherwise, and the trace counts what it selects instead.</returns>
     internal static bool? KeepsNextVillain(AbilityCardFilter filter, Card next, World world) =>
         MaySelectVillain(filter) && !filter.ReadsResolver && !filter.ReadsChosenPlayer && !filter.ReadsTraits
-            && filter.Except is null && !filter.ReadsPlayArea
+            && filter.Except is null && !filter.ReadsPlayArea && !filter.ReadsAttachment
             && AbilityCardFilters.Printed(filter, EffectiveCards.Kind(next, world.Facts), EffectiveCards.Title(next, world.Facts))
             && AbilityCardFilters.PrintedOn(filter, next.FaceId, world.Facts)
             ? true : null;

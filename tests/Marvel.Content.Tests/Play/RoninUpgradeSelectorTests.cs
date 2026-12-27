@@ -13,7 +13,8 @@ public sealed class RoninUpgradeSelectorTests
 {
     private static readonly CardCatalog Cards = CardCatalog.Parse(
         File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));
-    private static readonly AbilityCardSelection Selector = new AbilityCardSelection.Query(AbilityCardQuery.UpgradesOnThis);
+    private static readonly AbilityCardSelection Selector = new AbilityCardSelection.Filtered(
+        new([CardKind.Upgrade]) { AttachedTo = new AbilityCardSelection.Bound(AbilityCardBinding.This) });
 
     [Fact]
     [Rule("rr:upgrade.3")]
@@ -77,7 +78,7 @@ public sealed class RoninUpgradeSelectorTests
         world.Abilities = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"12013","abilities":[{
               "trigger":{"timing":"Constant","subject":"this"},
-              "effect":{"if":{"test":{"exists":{"query":"upgradesOnThis"}},"then":{"seq":[
+              "effect":{"if":{"test":{"exists":{"select":{"kind":"upgrade","attachedTo":"this"}}},"then":{"seq":[
                 {"grant":{"card":"this","keyword":"thwart","amount":1}},
                 {"grant":{"card":"this","keyword":"attack","amount":1}}
               ]}}}

@@ -215,6 +215,9 @@ internal sealed class AbilitySelectorEvaluation(
         AbilitySearchArea.YourDeck => DeckType.PlayerDeck,
         AbilitySearchArea.YourDiscardPile => DeckType.DiscardPile,
         AbilitySearchArea.YourHand => DeckType.HandsArea,
+        // Cards are stored beneath a card facedown or faceup (BeneathCards.IsStored); the analyses
+        // that ask which areas a step writes name the facedown pile for both.
+        AbilitySearchArea.Beneath => DeckType.BeneathCardsPile,
         _ => throw new InvalidOperationException("Unknown compiled search area"),
     };
 

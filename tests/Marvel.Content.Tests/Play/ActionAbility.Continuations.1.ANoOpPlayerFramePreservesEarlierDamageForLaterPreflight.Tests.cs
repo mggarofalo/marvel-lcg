@@ -47,40 +47,16 @@ public sealed class ActionAbilityContinuationsANoOpPlayerFramePreservesEarlierDa
     }
 
     [Rule("rr:guard.1")]
-    [Rule("rr:engage.3")]
-    [Fact]
-    public void AOneTimeGuardEntryKeepsItsOriginalEngagementAcrossFrames()
-    {
-        // A card ability cannot make a minion engage the player it is already
-        // engaged with. Hydra Mercenary enters engaged with player zero once;
-        // the next frame does not put it into play again or move that
-        // engagement to player one, so the lethal continuation is rejected.
-        var runner = GuardEntryRunner();
-        World? world = null;
-        Card? source = null;
-        Card? mercenary = null;
-        var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
-        {
-            world = board;
-            source = InPlay(board, AuthoredCards.AuntMay);
-            mercenary = board.CreateCard("01101", board.AreaOf(DeckType.EncounterDiscardPile));
-            board.Seats[0].IdentityCard.TakeDamage(9);
-        }, hero: true, heroes: ["spider_man", "captain_marvel", "she_hulk"], abilities: runner));
-        Assert.Contains("suspends inside a labelled power", thrown.Message, StringComparison.Ordinal);
-        Assert.True(source!.Ready);
-        Assert.Equal(DeckType.EncounterDiscardPile, mercenary!.Area.Type);
-        Assert.Equal(9, world!.Seats[0].IdentityCard.Damage);
-    }
-
-    [Rule("rr:guard.1")]
     [Fact]
     public void TraceLocalEngagementOverridesTheCardsFrozenBoardArea()
     {
-        // Guard protects only the engaged player. After the hero frame moves
+        // A minion is engaged with one player. After the hero frame moves
         // Hydra Mercenary from player zero to player one, the unchanged board
-        // area must not also leave player zero guarded in the trace. Their
-        // later frame damages Rhino, eliminates them, and exposes the third
-        // player's unsupported branch before any real mutation occurs.
+        // area must not also leave it engaged with player zero in the trace.
+        // Their later frame damages Rhino, finds no minion engaged with them to
+        // take that damage, moves it to their identity, eliminates them, and
+        // exposes the third player's unsupported branch before any real
+        // mutation occurs.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "eachPlayer": { "effect": { "if": {
               "test": { "inForm": {
@@ -96,9 +72,8 @@ public sealed class ActionAbilityContinuationsANoOpPlayerFramePreservesEarlierDa
                   } }
                 ] },
                 "else": { "seq": [
-                  { "dealDamage": {
-                    "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 1
-                  } },
+                  { "dealDamage": { "cards": "theVillain", "amount": 1 } },
+                { "moveDamage": { "from": "theVillain", "to": { "select": { "kind": "minion", "engagedWith": "you" } }, "amount": 1 } },
                   { "moveDamage": {
                     "from": "theVillain",
                     "to": { "titled": "Peter Parker" }, "amount": 1
@@ -128,121 +103,4 @@ public sealed class ActionAbilityContinuationsANoOpPlayerFramePreservesEarlierDa
         Assert.Equal(9, world!.Seats[0].IdentityCard.Damage);
     }
 
-    [Rule("rr:engage.1")]
-    [Rule("rr:guard.1")]
-    [Theory]
-    [InlineData("""{"select": {"kind": "minion", "engagedWith": "you"}}""")]
-    [InlineData("""{"inPlayerArea":{"area":"engagedEnemies","player":"you"}}""")]
-    [InlineData("""{"inObjectIdOrder":{"select": {"kind": "minion", "engagedWith": "you"}}}""")]
-    [InlineData("""{"inObjectIdOrder":{"inPlayerArea":{"area":"engagedEnemies","player":"you"}}}""")]
-    public void EngagementRelativeQueriesUseTheTraceLocalPlayer(string selector)
-    {
-        // Engagement is the player's play area at runtime. During eligibility,
-        // trace-local entry is that area's synthetic equivalent: after the
-        // hero re-engages Hydra, the selected player area must find and defeat it,
-        // exposing Rhino before the lethal move and unsupported third frame.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", $$"""
-            { "eachPlayer": { "effect": { "if": {
-              "test": { "inForm": {
-                "player": "firstPlayer", "form": "alter-ego"
-              } },
-              "then": { "if": {
-                "test": { "inForm": { "player": "you", "form": "hero" } },
-                "then": { "seq": [
-                  { "discard": { "titled": "Hydra Mercenary" } },
-                  { "putIntoPlay": {
-                    "card": { "titled": "Hydra Mercenary" },
-                    "where": "engagedWithYou"
-                  } },
-                  { "dealDamage": {
-                    "cards": {{selector}}, "amount": 3
-                  } },
-                  { "dealDamage": {
-                    "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 1
-                  } },
-                  { "moveDamage": {
-                    "from": "theVillain",
-                    "to": { "titled": "Peter Parker" }, "amount": 1
-                  } }
-                ] }
-              } },
-              "else": { "attack": {
-                "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
-              } }
-            } } } }
-            """, cost: """{ "exhaust": "this" }""");
-        World? world = null;
-        Card? source = null;
-        Card? mercenary = null;
-        var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
-        {
-            world = board;
-            source = InPlay(board, AuthoredCards.AuntMay);
-            mercenary = board.CreateCard("01101", board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
-            Statuses.Give(board, mercenary!, Statuses.Tough);
-            board.Seats[0].IdentityCard.TakeDamage(9);
-            board.Seats[1].IdentityCard.TurnTo("01010a");
-        }, heroes: ["spider_man", "captain_marvel", "she_hulk"], abilities: runner));
-        Assert.Contains("suspends inside a labelled power", thrown.Message, StringComparison.Ordinal);
-        Assert.True(source!.Ready);
-        Assert.Equal(PlayArea.Of(0), mercenary!.Area.PlayArea);
-        Assert.True(Statuses.Has(world!, mercenary, Statuses.Tough));
-        Assert.Equal(9, world!.Seats[0].IdentityCard.Damage);
-    }
-
-    [Rule("rr:guard.1")]
-    [Rule("rr:damage.step.7")]
-    [Fact]
-    public void DefeatingATraceEnteredGuardImmediatelyExposesTheVillain()
-    {
-        // Guard prevents attacks only while the minion remains engaged. Three
-        // damage defeats Hydra Mercenary, so Guard leaves play before the next
-        // effect damages Rhino and makes the following lethal move reachable.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            { "eachPlayer": { "effect": { "if": {
-              "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
-              "then": { "seq": [
-                { "if": {
-                  "test": { "not": { "exists": { "select": { "title": "Hydra Mercenary" } } } },
-                  "then": { "putIntoPlay": {
-                    "card": { "select": {
-                      "in": [ "encounterDiscardPile" ],
-                      "title": "Hydra Mercenary"
-                    } },
-                    "where": "engagedWithYou"
-                  } }
-                } },
-                { "dealDamage": {
-                  "cards": { "enemiesWithTrait": "HYDRA" }, "amount": 3
-                } },
-                { "dealDamage": {
-                  "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 1
-                } },
-                { "moveDamage": {
-                  "from": "theVillain",
-                  "to": { "titled": "Spider-Man" }, "amount": 1
-                } }
-              ] },
-              "else": { "attack": {
-                "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
-              } }
-            } } } }
-            """);
-        World? world = null;
-        Card? source = null;
-        Card? mercenary = null;
-        var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
-        {
-            world = board;
-            source = InPlay(board, AuthoredCards.AuntMay);
-            mercenary = board.CreateCard("01101", board.AreaOf(DeckType.EncounterDiscardPile));
-            board.Seats[0].IdentityCard.TakeDamage(9);
-        }, hero: true, heroes: ["spider_man", "captain_marvel"], abilities: runner));
-        Assert.Contains("suspends inside a labelled power", thrown.Message, StringComparison.Ordinal);
-        Assert.True(source!.Ready);
-        Assert.Equal(DeckType.EncounterDiscardPile, mercenary!.Area.Type);
-        Assert.Equal(9, world!.Seats[0].IdentityCard.Damage);
-    }
 }

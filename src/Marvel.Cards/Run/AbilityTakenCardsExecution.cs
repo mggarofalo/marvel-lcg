@@ -49,7 +49,7 @@ internal static class AbilityTakenCardsExecution
     internal static IReadOnlyList<Card> Search(AbilityEffect.Search search, AbilityExpressionContext context)
     {
         ShuffleOnCompletion(search.For, context);
-        return Publish(AbilityCardFilters.Searched(search.For, context.Bindings, search.Top), context.World);
+        return Publish(AbilityCardFilterAreas.Searched(search.For, context.Bindings, search.Top), context.World);
     }
 
     /// <summary>The cards a <c>search</c> finds, in the order its areas are named; the order is ours.</summary>
@@ -60,7 +60,7 @@ internal static class AbilityTakenCardsExecution
     /// rr:search.2: the cards searched do not leave their area.
     /// </remarks>
     internal static IReadOnlyList<Card> Found(AbilityEffect.Search search, AbilityExpressionContext context) =>
-        AbilityCardFilters.Searched(search.For, context.Bindings, search.Top).Value;
+        AbilityCardFilterAreas.Searched(search.For, context.Bindings, search.Top).Value;
 
     // rr:search.1: "If a player finds multiple cards that satisfy the criteria of a search, the player
     // chooses among those options." A take of one card that finds several raises rather than choose;
@@ -68,7 +68,7 @@ internal static class AbilityTakenCardsExecution
     private static IEnumerable<Card> Search(AbilityCardFilter filter, bool each, AbilityExpressionContext context)
     {
         ShuffleOnCompletion(filter, context);
-        var found = Publish(AbilityCardFilters.Searched(filter, context.Bindings), context.World);
+        var found = Publish(AbilityCardFilterAreas.Searched(filter, context.Bindings), context.World);
         if (each || found.Count <= 1) return found;
         throw new RulesNotImplementedException(
             $"'{context.Source.FaceId}' found {found.Count} matching cards; rr:search.1 gives the player that choice and only search asks");
@@ -76,7 +76,7 @@ internal static class AbilityTakenCardsExecution
 
     private static void ShuffleOnCompletion(AbilityCardFilter filter, AbilityExpressionContext context)
     {
-        foreach (var deck in AbilityCardFilters.SearchedDecks(filter, context.Bindings))
+        foreach (var deck in AbilityCardFilterAreas.SearchedDecks(filter, context.Bindings))
             context.World.Agenda.Executions.RecordSearch(context.World, deck);
     }
 

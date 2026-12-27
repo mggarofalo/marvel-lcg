@@ -10,42 +10,42 @@ using Marvel.Tests;
 using Xunit;
 
 namespace Marvel.Content.Tests.Play;
-public sealed class ActionAbilityProjectedStateDepartedGuardReaddsVillainToProjectedAttackableEnemiesTests
+public sealed class ActionAbilityProjectedStateGuardAtInitiationWithholdsALaterAttackTests
 {
     [Rule("rr:guard.1")]
-    [Rule("rr:villain-defeat.4.2")]
-    [Fact]
-    public void DepartedGuardReaddsVillainToProjectedAttackableEnemies()
+    [Rule("rr:target.2")]
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AnAttackOnAVillainGuardedAtInitiationIsWithheldThoughAnEarlierStepDefeatsTheGuard(bool guarded)
     {
+        // rr:guard.1: "The engaged player cannot attack any villain." rr:target.2: an ability "can
+        // only be initiated if it has at least one valid target". ruling:6fd4652a06512d03: "Guard
+        // prevents you from initiating attacks". The attack's target is judged when the ability is
+        // initiated, so a first step that would defeat the guard does not make the villain a
+        // target, and the ability is withheld. With a minion that has no guard it is offered.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "dealDamage": {
-                "cards": { "titled": "Hydra Mercenary" }, "amount": 3
+                "cards": { "select": { "kind": "minion" } }, "amount": 3
               } },
-              { "dealDamage": {
-                "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 100
-              } },
-              { "moveCard": {"card": { "select": {
-                "in": "encounterDiscardPile", "title": "Armored Rhino Suit"
-              } }, "to": "removedFromGame"} }
+              { "attack": {
+                "target": "theVillain",
+                "effect": { "dealAttackDamage": { "cards": "chosen", "amount": 1 } }
+              } }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
-        Card? guard = null;
-        Card? attachment = null;
-        Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
+        Card? minion = null;
+        var (game, _) = Playing(board =>
         {
             source = InPlay(board, AuthoredCards.AuntMay);
-            var villain = board.TheCardIn(DeckType.VillainArea)!;
-            villain.TakeDamage(Damage.Health(board, board.Facts, villain) - 1);
-            board.CreateCard("01136", board.AreaOf(DeckType.VillainDeck));
-            guard = board.CreateCard("08028", board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
-            attachment = board.CreateCard("01098", board.AreaOf(DeckType.UpgradesArea, villain.Area.PlayArea, villain.ObjectId));
-            board.CreateCard("01098", board.AreaOf(DeckType.EncounterDiscardPile));
-        }, hero: true, abilities: runner));
+            // 08028 Hydra Mercenary has guard; 01103 Shocker, with the same hit points, has not.
+            minion = board.CreateCard(guarded ? "08028" : "01103", board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
+        }, hero: true, abilities: runner);
+        Assert.Equal(!guarded, game.Pending!.Affordances.Any(option => option.AnchorId == source!.ObjectId));
         Assert.True(source!.Ready);
-        Assert.Equal(DeckType.EngagedEnemiesArea, guard!.Area.Type);
-        Assert.True(DeckTypes.IsInPlay(attachment!.Area.Type));
+        Assert.Equal(DeckType.EngagedEnemiesArea, minion!.Area.Type);
     }
 
     [Rule("rr:ability")]

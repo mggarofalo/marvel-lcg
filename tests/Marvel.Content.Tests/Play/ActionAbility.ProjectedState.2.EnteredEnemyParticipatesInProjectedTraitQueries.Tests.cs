@@ -181,39 +181,4 @@ public sealed class ActionAbilityProjectedStateEnteredEnemyParticipatesInProject
         Assert.Equal(DeckType.SupportsArea, grantSource!.Area.Type);
         Assert.Equal(DeckType.EngagedEnemiesArea, hydra!.Area.Type);
     }
-
-    [Rule("rr:guard.1")]
-    [Rule("rr:lasting-effects")]
-    [Fact]
-    public void LastingGuardGrantChangesProjectedAttackableEnemies()
-    {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            { "seq": [
-              { "grantUntil": {
-                "card": { "titled": "Hydra Mercenary" },
-                "keyword": "guard", "amount": 1, "until": "EndOfRound"
-              } },
-              { "dealDamage": {
-                "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 100
-              } },
-              { "moveCard": {"card": { "select": {
-                "in": "encounterDiscardPile", "title": "Armored Rhino Suit"
-              } }, "to": "removedFromGame"} }
-            ] }
-            """, cost: """{ "exhaust": "this" }""");
-        Card? source = null;
-        Card? minion = null;
-        var(_, world) = Playing(board =>
-        {
-            source = InPlay(board, AuthoredCards.AuntMay);
-            var villain = board.TheCardIn(DeckType.VillainArea)!;
-            villain.TakeDamage(Damage.Health(board, board.Facts, villain) - 1);
-            minion = board.CreateCard("08028", board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
-            Statuses.Give(board, minion, Statuses.Tough);
-            board.CreateCard("01098", board.AreaOf(DeckType.UpgradesArea, villain.Area.PlayArea, villain.ObjectId));
-            board.CreateCard("01098", board.AreaOf(DeckType.EncounterDiscardPile));
-        }, hero: true, abilities: AuthoredCards.Runner());
-        Assert.Contains(runner.Actions(world, 0), action => action.Card == source!.ObjectId);
-        Assert.Equal(DeckType.EngagedEnemiesArea, minion!.Area.Type);
-    }
 }

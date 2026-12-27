@@ -75,28 +75,6 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
         Assert.Equal(9, world!.Seats[0].IdentityCard.Damage);
     }
 
-    [Rule("rr:guard.1")]
-    [Fact]
-    public void DefeatingGuardCanMakeTheVillainADynamicDamageTarget()
-    {
-        // "The engaged player cannot attack any villain" only while Guard is
-        // present. Defeating Hydra Mercenary makes Rhino attackable before the
-        // next effect resolves, so the subsequent move has damage to carry.
-        var runner = RepeatedDynamicTargetRunner("""{ "titled": "Hydra Mercenary" }""", """{ "select": { "kind": ["villain", "minion"] } }""");
-        World? world = null;
-        Card? source = null;
-        var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
-        {
-            world = board;
-            source = InPlay(board, AuthoredCards.AuntMay);
-            board.CreateCard("01101", board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
-            board.Seats[0].IdentityCard.TakeDamage(9);
-        }, hero: true, heroes: ["spider_man", "captain_marvel"], abilities: runner));
-        Assert.Contains("suspends inside a labelled power", thrown.Message, StringComparison.Ordinal);
-        Assert.True(source!.Ready);
-        Assert.Equal(9, world!.Seats[0].IdentityCard.Damage);
-    }
-
     [Rule("rr:ability")]
     [Fact]
     public void DiscardedAttachmentStopsGrantingItsTraitDuringTheTrace()

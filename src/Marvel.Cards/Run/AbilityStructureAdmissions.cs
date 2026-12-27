@@ -136,8 +136,8 @@ internal static class AbilityStructureAdmissions
     internal static bool CanInitiatePower(AbilityEffect node, AbilityAdmissionScope cast) =>
         ((AbilityEffect.Power)node).Kind switch
         {
-            AbilityPowerKind.Attack => !SuspendsInsidePower(EffectBody(node), cast) && CanTargetAttack(node, cast),
-            AbilityPowerKind.Thwart => !SuspendsInsidePower(EffectBody(node), cast) && CanTargetThwart(node, cast),
+            AbilityPowerKind.Attack => CanTargetAttack(node, cast) && !SuspendsInsidePower(EffectBody(node), cast),
+            AbilityPowerKind.Thwart => CanTargetThwart(node, cast) && !SuspendsInsidePower(EffectBody(node), cast),
             AbilityPowerKind.Defense => Attack.CanUseDefenseAbility(cast.World, cast.Player,
                     LabeledAbilities.Performer(cast.World, cast.World.Facts, cast.Player, cast.Source))
                 && CanInitiate(EffectBody(node), cast),

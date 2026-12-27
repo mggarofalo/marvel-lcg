@@ -273,7 +273,7 @@ internal static class AbilityRepeatedStatusTrace
     /// </remarks>
     internal static bool HasSearchableArea(AbilityEffect node, AbilityAdmissionScope cast)
     {
-        if (AbilityCardFilters.HoldsACard(EffectOf<AbilityEffect.Search>(node, cast).For, cast.Context.Query)) return true;
+        if (AbilityCardFilterAreas.HoldsACard(EffectOf<AbilityEffect.Search>(node, cast).For, cast.Context.Query)) return true;
         var searched = SearchAreaTypes(node, cast);
         return cast.Reachability.CheckingInitiation
             && (cast.Reachability.PriorSteps.Any(step => MayChangeAnyArea(step, searched, cast))

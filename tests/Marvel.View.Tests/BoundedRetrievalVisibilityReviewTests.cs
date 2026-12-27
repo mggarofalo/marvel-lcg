@@ -33,7 +33,7 @@ public sealed class BoundedRetrievalVisibilityReviewTests
             {"cards":[{"card":"05007","abilities":[{
               "trigger":{"timing":"Action","event":"WhenActionTriggered","subject":"this"},
               "cost":{"exhaust":"this"},
-              "effect":{"chooseCardsToHand":{"from":{"query":"beneathThis"},"maximum":3}}
+              "effect":{"chooseCardsToHand":{"from":{"select":{"in":"beneath","attachedTo":"this"}},"maximum":3}}
             }]}]}
             """));
         world.Abilities = runner;

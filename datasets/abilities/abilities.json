@@ -1430,7 +1430,7 @@
         },
         {
           "trigger": { "event": "WhenCardDefeated", "timing": "WhenDefeated", "subject": "this" },
-          "effect": { "moveCard": {"cards": { "query": "attachedToThis" }, "to": "ownerHand"} }
+          "effect": { "moveCard": {"cards": { "select": { "attachedTo": "this" } }, "to": "ownerHand"} }
         }
       ]
     },
@@ -4779,9 +4779,7 @@
               "test": {
                 "exists": {
                   "withTrait": {
-                    "cards": {
-                      "query": "attachedToThis"
-                    },
+                    "cards": { "select": { "attachedTo": "this" } },
                     "trait": "WEAPON"
                   }
                 }
@@ -4813,9 +4811,7 @@
               "test": {
                 "exists": {
                   "withTrait": {
-                    "cards": {
-                      "query": "attachedToThis"
-                    },
+                    "cards": { "select": { "attachedTo": "this" } },
                     "trait": "WEAPON"
                   }
                 }
@@ -4855,9 +4851,7 @@
               "test": {
                 "exists": {
                   "withTrait": {
-                    "cards": {
-                      "query": "attachedToThis"
-                    },
+                    "cards": { "select": { "attachedTo": "this" } },
                     "trait": "WEAPON"
                   }
                 }
@@ -5610,9 +5604,7 @@
               "card": "this",
               "keyword": "attack",
               "amount": {
-                "count": {
-                  "query": "attachmentsOnThis"
-                }
+                "count": { "select": { "kind": "attachment", "attachedTo": "this" } }
               }
             }
           }
@@ -5986,7 +5978,7 @@
             "event": "WhenCardRevealed"
           },
           "effect": {
-            "seq": [{"eachPlayer": {"effect": {"search": {"in": ["yourDeck", "yourDiscardPile", "yourHand"], "for": {"kind": "ally", "class": "Hero"}, "then": {"storeBeneath": {"cards": "chosen", "host": "this", "faceUp": "false"}}}}}}, {"placeThreat": {"scheme": "this", "amount": {"sumPrintedCost": {"query": "beneathThis"}}}}]
+            "seq": [{"eachPlayer": {"effect": {"search": {"in": ["yourDeck", "yourDiscardPile", "yourHand"], "for": {"kind": "ally", "class": "Hero"}, "then": {"storeBeneath": {"cards": "chosen", "host": "this", "faceUp": "false"}}}}}}, {"placeThreat": {"scheme": "this", "amount": {"sumPrintedCost": {"select": {"in": "beneath", "attachedTo": "this"}}}}}]
           }
         },
         {
@@ -8958,9 +8950,7 @@
                   "test": {
                     "exists": {
                       "withTrait": {
-                        "cards": {
-                          "query": "attachmentsOnVillain"
-                        },
+                        "cards": { "select": { "kind": "attachment", "attachedTo": "theVillain" } },
                         "trait": "WEAPON"
                       }
                     }
@@ -8993,9 +8983,7 @@
                   "test": {
                     "exists": {
                       "withTrait": {
-                        "cards": {
-                          "query": "attachmentsOnVillain"
-                        },
+                        "cards": { "select": { "kind": "attachment", "attachedTo": "theVillain" } },
                         "trait": "WEAPON"
                       }
                     }
@@ -15322,9 +15310,7 @@
           },
           "effect": {
             "chooseCardsToHand": {
-              "from": {
-                "query": "beneathThis"
-              },
+              "from": {"select": {"in": "beneath", "attachedTo": "this"}},
               "maximum": 3
             }
           }
@@ -16391,9 +16377,7 @@
           },
           "cost": {
             "exhaustChosen": {
-              "from": {
-                "query": "upgradesOnYourHero"
-              },
+              "from": { "select": { "kind": "upgrade", "attachedTo": "yourHero", "controller": "you" } },
               "trait": "WEAPON",
               "count": 1
             }
@@ -20691,12 +20675,12 @@
     {
       "card": "12013",
       "name": "Ronin",
-      "note": "Ronin gets +1 THW and +1 ATK while at least one upgrade is attached to them. upgradesOnThis and conditional grants are engine spellings; multiple upgrades do not multiply this bonus.",
+      "note": "Ronin gets +1 THW and +1 ATK while at least one upgrade is attached to them. The attachedTo selection and conditional grants are engine spellings; multiple upgrades do not multiply this bonus.",
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
           "effect": { "if": {
-            "test": { "exists": { "query": "upgradesOnThis" } },
+            "test": { "exists": { "select": { "kind": "upgrade", "attachedTo": "this" } } },
             "then": { "seq": [
               { "grant": { "card": "this", "keyword": "thwart", "amount": 1 } },
               { "grant": { "card": "this", "keyword": "attack", "amount": 1 } }

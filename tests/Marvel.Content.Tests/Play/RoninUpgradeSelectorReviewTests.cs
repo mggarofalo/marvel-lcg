@@ -31,7 +31,7 @@ public sealed class RoninUpgradeSelectorReviewTests
         var admission = new AbilityAdmissionContext(AbilityLowering.Book(AbilityCatalog.Parse("""{"cards":[]}""")),
             world.ResourceAbilities, new AbilityExpressionContext(query, ImmutableDictionary<string, long>.Empty,
                 [], "", 0, false, null), new(), null);
-        var selection = new AbilityCardSelection.Query(AbilityCardQuery.UpgradesOnThis);
+        var selection = new AbilityCardSelection.Filtered(new([CardKind.Upgrade]) { AttachedTo = new AbilityCardSelection.Bound(AbilityCardBinding.This) });
         var projected = new AreaProjectionState(admission);
 
         Assert.Equal([first, second], new AbilitySelectorEvaluation(query).Every(selection));
@@ -40,24 +40,28 @@ public sealed class RoninUpgradeSelectorReviewTests
         Assert.Empty(AbilityProjectedStateQueries.ProjectedEvery(selection, projected, admission));
         Assert.Equal([first, second], new AbilitySelectorEvaluation(query).Every(selection));
         projected.Departed.Remove(source.ObjectId);
+        // The order is select's own, the board's (AbilityCardOrder), so a card that left and came
+        // back is read where the board now holds it, live and projected alike.
         World.MoveToTop(first, seat.Hand);
         World.MoveToTop(first, hosted);
         var last = new AbilityCardSelection.Last(selection);
-        Assert.Equal([second], new AbilitySelectorEvaluation(query).Every(last));
-        Assert.Equal([second], AbilityProjectedStateQueries.ProjectedEvery(last, projected, admission));
-        Assert.Equal([first, second], new AbilitySelectorEvaluation(query).Every(selection));
-        Assert.Equal([first, second], AbilityProjectedStateQueries.ProjectedEvery(selection, projected, admission));
+        var live = new AbilitySelectorEvaluation(query).Every(selection);
+        Assert.Equal([first, second], live.OrderBy(card => card.ObjectId));
+        Assert.Equal(live, AbilityProjectedStateQueries.ProjectedEvery(selection, projected, admission));
+        Assert.Equal([live[^1]], new AbilitySelectorEvaluation(query).Every(last));
+        Assert.Equal([live[^1]], AbilityProjectedStateQueries.ProjectedEvery(last, projected, admission));
 
-        // Projected host changes retain the same id order even when the lower id enters last.
+        // A projected host change takes the card from the selection, and back.
         var other = world.CreateCard("01067", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0)));
         projected.Hosts[first.ObjectId] = other.ObjectId;
         Assert.Equal([second], AbilityProjectedStateQueries.ProjectedEvery(selection, projected, admission));
+        Assert.Equal([second], AbilityProjectedStateQueries.ProjectedEvery(last, projected, admission));
         World.MoveToTop(first, world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), other.ObjectId));
         Assert.Equal(new AbilitySelectorEvaluation(query).Every(selection),
             AbilityProjectedStateQueries.ProjectedEvery(selection, projected, admission));
         projected.Hosts[first.ObjectId] = source.ObjectId;
-        Assert.Equal([first, second], AbilityProjectedStateQueries.ProjectedEvery(selection, projected.Clone(), admission));
-        Assert.Equal([second], AbilityProjectedStateQueries.ProjectedEvery(last, projected, admission));
+        Assert.Equal([first, second], AbilityProjectedStateQueries.ProjectedEvery(selection, projected.Clone(), admission)
+            .OrderBy(card => card.ObjectId));
         World.MoveToTop(first, hosted);
         Assert.Equal(new AbilitySelectorEvaluation(query).Every(selection),
             AbilityProjectedStateQueries.ProjectedEvery(selection, projected, admission));

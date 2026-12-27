@@ -15,8 +15,8 @@ namespace Marvel.Cards.Dsl;
 /// An empty criterion places no constraint. The filter has no arithmetic,
 /// no joins and no predicates of its own; the only relations it reads between two game elements are
 /// <see cref="Except"/>, which leaves one bound card out, <see cref="NotCopyOf"/>, which leaves out
-/// the copies of bound cards, and <see cref="EngagedWith"/>, which keeps minions engaged with one
-/// bound player.
+/// the copies of bound cards, <see cref="EngagedWith"/>, which keeps minions engaged with one
+/// bound player, and <see cref="AttachedTo"/>, which keeps the cards attached to one referenced card.
 /// </remarks>
 /// <param name="Kinds">
 /// The card kinds kept; empty keeps every kind. <see cref="CardKind.EncounterVillain"/> keeps every
@@ -67,6 +67,14 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// <summary>Keep only cards in this play area (rr:play-area.3).</summary>
     public AbilityCardPlayArea? PlayArea { get; init; }
 
+    /// <summary>Keep only cards attached to the one card this reference names; it keeps none when the reference names no card.</summary>
+    /// <remarks>
+    /// rr:attach-to: an attached card is "placed beneath and slightly overlapped by" the game
+    /// element it is attached to, and rr:attach-to.1 keeps it in play while that element stays.
+    /// The reference is singular: a card binding, or <c>theVillain</c> or <c>theMainScheme</c>.
+    /// </remarks>
+    public AbilityCardSelection? AttachedTo { get; init; }
+
     /// <summary>Leave out the card this binding names, when it names one (“another”).</summary>
     public AbilityCardBinding? Except { get; init; }
 
@@ -106,16 +114,24 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// <summary>Whether the filter keeps every identity in hero form and nothing else (rr:form-change-form.5).</summary>
     public bool SelectsHeroes => OnlyKinds && Kinds is [CardKind.Hero];
 
+    /// <summary>Whether the filter keeps every upgrade the resolving player controls that is attached to their hero, and nothing else.</summary>
+    public bool SelectsUpgradesOnYourHero => Kinds is [CardKind.Upgrade] && ControlledByYou
+        && AttachedTo is AbilityCardSelection.Bound { Binding: AbilityCardBinding.YourHero }
+        && (this with { ControlledByYou = false, AttachedTo = null }).OnlyKinds;
+
     private bool OnlyKindsYouControl => ControlledByYou && (this with { ControlledByYou = false }).OnlyKinds;
 
     // Whether the kinds are the filter's only criterion, over the cards in play.
     private bool OnlyKinds => !OutOfPlay && !ControlledByYou && !OwnedByYou && EngagedWith is null && !ReadsTraits && Title is null && Set is null
-        && Classes.IsEmpty && PlayArea is null && Except is null && NotCopyOf is null;
+        && Classes.IsEmpty && PlayArea is null && Except is null && NotCopyOf is null && AttachedTo is null;
 
     /// <summary>Whether every card in the areas read is kept: no criterion but <see cref="Areas"/> is set.</summary>
     public bool KeepsEveryCard => Kinds.IsDefaultOrEmpty && !ControlledByYou && !OwnedByYou && EngagedWith is null
         && Trait is null && NotTrait is null && Title is null && Set is null && Classes.IsDefaultOrEmpty
-        && PlayArea is null && Except is null && NotCopyOf is null;
+        && PlayArea is null && Except is null && NotCopyOf is null && AttachedTo is null;
+
+    /// <summary>Whether the card another card is attached to decides membership.</summary>
+    public bool ReadsAttachment => AttachedTo is not null;
 
     /// <summary>Whether a card's control decides membership.</summary>
     public bool ReadsControl => ControlledByYou;
@@ -132,6 +148,7 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// <summary>Whether membership depends on which player resolves the ability.</summary>
     public bool ReadsResolver => ControlledByYou || OwnedByYou || EngagedWith == AbilityPlayer.You
         || PlayArea == AbilityCardPlayArea.You
+        || AttachedTo is AbilityCardSelection.Bound { Binding: AbilityCardBinding.YourHero or AbilityCardBinding.YourAlterEgo or AbilityCardBinding.You }
         || Areas.Any(area => area is AbilitySearchArea.YourHand or AbilitySearchArea.YourDeck or AbilitySearchArea.YourDiscardPile);
 
     /// <summary>Whether membership depends on the player the latest choice named.</summary>

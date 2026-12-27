@@ -98,6 +98,7 @@ public sealed class ProjectedConditionTests
             areas with { Title = "Black Cat" }, areas with { Set = "rhino" }, areas with { Classes = ["Justice"] },
             areas with { PlayArea = default(AbilityCardPlayArea) }, areas with { Except = AbilityCardBinding.This },
             areas with { NotCopyOf = AbilityCardBinding.This },
+            areas with { AttachedTo = new AbilityCardSelection.Bound(AbilityCardBinding.This) },
         ];
 
         Assert.True(areas.KeepsEveryCard);

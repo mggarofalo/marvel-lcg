@@ -814,8 +814,11 @@ packet. Public wire support is protocol 38 and rejects protocol 37 peers.
 
 ### Replay identity
 
-The current replay identity is `engine-replay-v40`. Every earlier replay
-identity is refused. Under v39 a triggered ability that answers "the villain"
+The current replay identity is `engine-replay-v41`. Every earlier replay
+identity is refused. Under v41 Crossbones (04058, 04059, 04060) has a Weapon
+attachment only when a Weapon in play is attached to him (rr:attach-to.1), so a
+v40 trace in which a Weapon lay on him as a boost card records attacks with
+piercing that v41 does not give. Under v39 a triggered ability that answers "the villain"
 attacking, scheming or turning a boost card faceup (01001a, 01085, 04004,
 05014, 10016) answers only the active villain (`pack:mc03:new-rules`), so a
 v38 Wrecking Crew trace in which another villain acts records an opportunity

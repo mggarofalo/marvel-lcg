@@ -69,12 +69,14 @@ public sealed class PowerContinuationDependencyTests : CoreCardTestBase
             ? """{"exists":{"select":{"in":"encounterDiscardPile"}}}"""
             : """{"exists":"theVillain"}""";
         var runner = Runner("01006", "Action", """
-            {"attack":{"target":"theVillain","effect":{"seq":[
+            {"attack":{"target":TARGET,"effect":{"seq":[
               {"seq":[DAMAGE,{"draw":{"player":"you","count":1}}]},
               {"if":{"test":TEST,"then":{"dealDamage":{"cards":"theVillain","amount":1}}}}
             ]}}}
             """.Replace("DAMAGE", damage, StringComparison.Ordinal)
-                .Replace("TEST", test, StringComparison.Ordinal),
+                .Replace("TEST", test, StringComparison.Ordinal)
+                // Hydra Soldier has guard (rr:guard.1), so the attack that reaches it targets it.
+                .Replace("TARGET", encounter ? """{"titled":"Hydra Soldier"}""" : "\"theVillain\"", StringComparison.Ordinal),
             cost: """{"exhaust":"this"}""", includeAuthored: true);
         Card? source = null;
         Card? target = null;

@@ -24,7 +24,7 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
         // discards itself, invalidating the imminent defeat under rr:would.1.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": "theVillain",
+              "target": { "titled": "Hydra Mercenary" },
               "effect": { "seq": [
                 { "dealDamage": {
                   "cards": { "titled": "Hydra Mercenary" }, "amount": 3
@@ -118,10 +118,11 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
               {"card":"01006","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "cost":{"exhaust":"this"},
-                "effect":{"attack":{"target":"theVillain","effect":{"seq":[
+                "effect":{"attack":{"target": { "titled": "Hydra Mercenary" },"effect":{"seq":[
                   {"removeThreat":{"scheme":"theMainScheme","amount":1}},
                   {"dealDamage":{"cards":{"titled":"Hydra Mercenary"},"amount":3}},
-                  {"dealDamage":{"cards":{ "select": { "kind": ["villain", "minion"] } },"amount":1}},
+                  { "dealDamage": { "cards": "theVillain", "amount": 1 } },
+                { "moveDamage": { "from": "theVillain", "to": { "select": { "kind": "minion", "engagedWith": "you" } }, "amount": 1 } },
                   {"moveDamage":{"from":"theVillain","to":{"titled":"Spider-Man"},"amount":1}},
                   {"if":{"test":{"inForm":{"player":"firstPlayer","form":"hero"}},
                     "then":{"dealAttackDamage":{"cards":"theVillain","amount":1}},
@@ -184,7 +185,7 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
         // removing one threat makes the following 3 damage lethal.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": "theVillain",
+              "target": { "titled": "Infinite Soldier" },
               "effect": { "seq": [
                 { "removeThreat": {
                   "scheme": { "titled": "Gene Pool" }, "amount": 1
@@ -192,9 +193,8 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
                 { "dealDamage": {
                   "cards": { "titled": "Infinite Soldier" }, "amount": 3
                 } },
-                { "dealDamage": {
-                  "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 1
-                } },
+                { "dealDamage": { "cards": "theVillain", "amount": 1 } },
+                { "moveDamage": { "from": "theVillain", "to": { "select": { "kind": "minion", "engagedWith": "you" } }, "amount": 1 } },
                 { "moveDamage": {
                   "from": "theVillain",
                   "to": { "titled": "Spider-Man" }, "amount": 1

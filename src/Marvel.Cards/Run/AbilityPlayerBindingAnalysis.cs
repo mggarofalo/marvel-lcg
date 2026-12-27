@@ -218,7 +218,8 @@ internal static class AbilityPlayerBindingAnalysis
            ,
         AbilityCardSelection.StatusCardsOn statuses => Contains(new AbilityCardSelection.Bound(statuses.Host)),
         AbilityCardSelection.Filtered select => select.Filter.ReadsResolver
-            || select.Filter.Except is { } except && Contains(new AbilityCardSelection.Bound(except)),
+            || select.Filter.Except is { } except && Contains(new AbilityCardSelection.Bound(except))
+            || select.Filter.AttachedTo is { } host && Contains(host),
         AbilityCardSelection.WithTrait trait => Contains(trait.Cards),
         AbilityCardSelection.WithStatus status => Contains(status.Cards),
         AbilityCardSelection.FaceDown trait => Contains(trait.Cards),

@@ -43,37 +43,41 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
     }
 
     [Rule("rr:guard.1")]
-    [Rule("rr:victory-x")]
-    [Fact]
-    public void EnteredGuardRecomputesProjectedAttackableEnemies()
+    [Theory]
+    [InlineData("55056", "Absorbing Man", true)]
+    [InlineData("01103", "Shocker", false)]
+    public void AGuardEnteringPlayInAnEarlierStepKeepsALaterAttackFromDamagingTheVillain(string face, string title, bool guard)
     {
+        // rr:guard.1: "The engaged player cannot attack any villain." The ability resolved on the
+        // board. Shocker has no guard, so the attack that follows its entry deals the villain 1.
+        // Absorbing Man has guard: the attack may no longer target the villain, and the engine
+        // refuses to begin it rather than deal the damage or pass the step by. That it raises
+        // there, after the offer, is the engine's present limit and not a rule.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "putIntoPlay": {
-                "card": { "select": {
-                  "in": [ "scenarioSetAside" ], "title": "Absorbing Man"
-                } },
+                "card": { "select": { "in": [ "scenarioSetAside" ], "title": "TITLE" } },
                 "where": "engagedWithYou"
               } },
-              { "dealDamage": {
-                "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 100
-              } },
-              { "moveCard": {"card": { "select": {
-                "in": "encounterDiscardPile", "title": "Armored Rhino Suit"
-              } }, "to": "removedFromGame"} }
+              { "attack": {
+                "target": "theVillain",
+                "effect": { "dealAttackDamage": { "cards": "chosen", "amount": 1 } }
+              } }
             ] }
-            """, cost: """{ "exhaust": "this" }""");
+            """.Replace("TITLE", title, StringComparison.Ordinal));
         Card? source = null;
-        var(_, world) = Playing(board =>
+        Card? minion = null;
+        var(game, world) = Playing(board =>
         {
             source = InPlay(board, AuthoredCards.AuntMay);
-            var villain = board.TheCardIn(DeckType.VillainArea)!;
-            villain.TakeDamage(Damage.Health(board, board.Facts, villain) - 1);
-            board.CreateCard("55056", board.AreaOf(DeckType.AsideDeck));
-            board.CreateCard("01098", board.AreaOf(DeckType.UpgradesArea, villain.Area.PlayArea, villain.ObjectId));
-            board.CreateCard("01098", board.AreaOf(DeckType.EncounterDiscardPile));
-        }, hero: true, abilities: AuthoredCards.Runner());
-        Assert.Contains(runner.Actions(world, 0), action => action.Card == source!.ObjectId);
+            minion = board.CreateCard(face, board.AreaOf(DeckType.AsideDeck));
+        }, hero: true, abilities: runner);
+        var villain = world.TheCardIn(DeckType.VillainArea)!;
+        var action = Assert.Single(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
+        if (guard) Assert.Throws<RulesNotImplementedException>(() => game.Resolve(Decision.Take(action.Id)));
+        else game.Resolve(Decision.Take(action.Id));
+        Assert.Equal(DeckType.EngagedEnemiesArea, minion!.Area.Type);
+        Assert.Equal(guard ? 0 : 1, villain.Damage);
     }
 
     [Rule("rr:attachment.1")]

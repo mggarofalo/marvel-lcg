@@ -107,12 +107,7 @@ internal static class AbilitySelectorLowering
         "yourAsideMinion" => AbilityCardQuery.YourAsideMinion,
         "yourAsideSideScheme" => AbilityCardQuery.YourAsideSideScheme,
         "identitiesWithinPerPlayerLimit" => AbilityCardQuery.IdentitiesWithinPerPlayerLimit,
-        "attachedToThis" => AbilityCardQuery.AttachedToThis,
-        "attachmentsOnVillain" => AbilityCardQuery.AttachmentsOnVillain,
-        "attachmentsOnThis" => AbilityCardQuery.AttachmentsOnThis,
-        "upgradesOnThis" => AbilityCardQuery.UpgradesOnThis,
         "uncountedDiscarded" => AbilityCardQuery.UncountedDiscarded,
-        "beneathThis" => AbilityCardQuery.BeneathThis,
         "invocationTop" => AbilityCardQuery.InvocationTop,
         "statusCards" => AbilityCardQuery.StatusCards,
         "powerTargets" => AbilityCardQuery.PowerTargets,
@@ -120,7 +115,6 @@ internal static class AbilitySelectorLowering
         "cardsInPlay" => AbilityCardQuery.CardsInPlay,
         "charactersYouControlExceptCost" => AbilityCardQuery.CharactersYouControlExceptCost,
         "villainAndMinionsEngagedWithYou" => AbilityCardQuery.VillainAndMinionsEngagedWithYou,
-        "upgradesOnYourHero" => AbilityCardQuery.UpgradesOnYourHero,
         _ => AbilityGameAreaQueryNames.Lower(name) ?? throw location.Error($"'{name}' is not a card query"),
     };
 

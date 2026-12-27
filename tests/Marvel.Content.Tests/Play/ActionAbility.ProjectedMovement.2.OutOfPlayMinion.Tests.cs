@@ -99,54 +99,40 @@ public sealed class ActionAbilityProjectedMovementOutOfPlayMinionTests
         Assert.NotNull(world);
     }
 
-    [Rule("rr:defeat.1")]
     [Rule("rr:guard.1")]
+    [Rule("rr:target.2")]
     [Rule("rr:labeled-ability.4")]
     [Fact]
-    public void DefeatedGuardStopsProtectingTheVillainInALabelledPower()
+    public void AnAttackOnAGuardedVillainIsWithheldBeforeItsBodyIsTraced()
     {
+        // rr:guard.1: "The engaged player cannot attack any villain." rr:target.2: an ability "can
+        // only be initiated if it has at least one valid target". The body would suspend inside
+        // the power, which the engine refuses. With no guard that refusal is raised. With the
+        // villain guarded the attack is never initiated, so the ability is withheld and its body
+        // is not traced.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
               "target": "theVillain",
               "effect": { "seq": [
-                { "dealDamage": {
-                  "cards": { "titled": "Hydra Mercenary" }, "amount": 3
-                } },
-                { "dealDamage": {
-                  "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 1
-                } },
-                { "moveDamage": {
-                  "from": "theVillain", "to": "you", "amount": 1
-                } },
-                { "if": {
-                  "test": { "inForm": {
-                    "player": "firstPlayer", "form": "hero"
-                  } },
-                  "then": { "dealAttackDamage": {
-                    "cards": "theVillain", "amount": 1
-                  } },
-                  "else": { "enemyAttacks": {
-                    "enemies": "theVillain"
-                  } }
-                } }
+                { "dealAttackDamage": { "cards": "theVillain", "amount": 1 } },
+                { "enemyAttacks": { "enemies": "theVillain" } }
               ] }
             } }
             """);
-        World? world = null;
+        var refused = Assert.Throws<RulesNotImplementedException>(() => Playing(
+            board => InPlay(board, AuthoredCards.AuntMay), hero: true, abilities: runner));
+        Assert.Contains("suspends inside a labelled power", refused.Message);
+
         Card? source = null;
         Card? guard = null;
-        var refused = Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
+        var (game, world) = Playing(board =>
         {
-            world = board;
             source = InPlay(board, AuthoredCards.AuntMay);
             guard = board.CreateCard("01101", board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
-            board.Seats[0].IdentityCard.TakeDamage(9);
-        }, hero: true, heroes: ["spider_man", "captain_marvel"], abilities: runner));
-        Assert.Contains("suspends inside a labelled power", refused.Message);
-        Assert.Equal(9, world!.Seats[0].IdentityCard.Damage);
-        Assert.Equal(0, guard!.Damage);
-        Assert.Equal(DeckType.EngagedEnemiesArea, guard.Area.Type);
-        Assert.True(source!.Ready);
+        }, hero: true, abilities: runner);
+        Assert.DoesNotContain(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
+        Assert.Empty(runner.Actions(world, 0));
+        Assert.Equal(DeckType.EngagedEnemiesArea, guard!.Area.Type);
     }
 
     [Rule("rr:permanent.1")]

@@ -28,6 +28,24 @@ public sealed class CrossbonesAbilityTests
     }
 
     [Theory]
+    [InlineData("04058")]
+    [InlineData("04059")]
+    [InlineData("04060")]
+    [Rule("rr:boost-boost-icon")]
+    [Rule("rr:attach-to")]
+    public void AWeaponDealtAsABoostCardIsNotAWeaponAttachment(string face)
+    {
+        // rr:boost-boost-icon: "the villain is given one facedown card from the encounter deck, as
+        // a boost card". rr:attach-to: a card is attached to a game element "as it enters play".
+        // A boost card has not entered play, so the Machine Gun lying there is not an attachment
+        // Crossbones has.
+        var (world, villain) = Board(face);
+        var gun = world.CreateCard("04064", world.AreaOf(DeckType.BoostCardsDeck, PlayArea.Villains, villain.ObjectId));
+        Assert.Equal(villain.ObjectId, gun.Area.Host);
+        Assert.False(Keywords.Has(world, villain, "piercing", world.Facts));
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     [Rule("rr:attach-to.3.1")]

@@ -33,7 +33,7 @@ public sealed class WreckingCardQueryTests : CoreCardTestBase
             long words = world.Random.Generator.WordsConsumed;
             Assert.Same(groups[index].Villain, Assert.Single(evaluator.Evaluate(AbilityCardQuery.Villain)));
             Assert.Same(groups[index].Scheme, Assert.Single(evaluator.Evaluate(AbilityCardQuery.ActiveVillainSideScheme)));
-            Assert.Same(attachments[index], Assert.Single(evaluator.Evaluate(AbilityCardQuery.AttachmentsOnVillain)));
+            Assert.Same(attachments[index], Assert.Single(VillainAttachments(world, source)));
             Assert.Same(groups[index].Villain,
                 Assert.Single(Query(world, groups[(index + 1) % groups.Length].Villain).Evaluate(AbilityCardQuery.Villain)));
             Assert.Equal(before, world.Digest().Canonical());
@@ -79,10 +79,14 @@ public sealed class WreckingCardQueryTests : CoreCardTestBase
             world.AreaOf(DeckType.UpgradesArea, PlayArea.Villains, villain.ObjectId));
         var evaluator = Query(world, world.Seats[0].IdentityCard);
         Assert.Same(villain, Assert.Single(evaluator.Evaluate(AbilityCardQuery.Villain)));
-        Assert.Same(attachment, Assert.Single(evaluator.Evaluate(AbilityCardQuery.AttachmentsOnVillain)));
+        Assert.Same(attachment, Assert.Single(VillainAttachments(world, world.Seats[0].IdentityCard)));
     }
 
     private static CardQueryEvaluator Query(World world, Card source) => new(Context(world, source));
+
+    // {"select": {"kind": "attachment", "attachedTo": "theVillain"}}
+    private static IReadOnlyList<Card> VillainAttachments(World world, Card source) => AbilityCardFilters.Live(
+        new([CardKind.Attachment]) { AttachedTo = new AbilityCardSelection.Query(AbilityCardQuery.Villain) }, Context(world, source));
 
     private static AbilityQueryContext Context(World world, Card source) =>
         new(world, source, new Occurrence(0, []), 0, source.Incarnation, null, null, null, []);
