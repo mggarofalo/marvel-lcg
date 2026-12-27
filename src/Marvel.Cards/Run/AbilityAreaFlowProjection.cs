@@ -160,14 +160,15 @@ internal static class AbilityAreaFlowProjection
         return null;
     }
 
-    // The body writes what it writes for any card the choice can answer with. An open area is
-    // read as the earlier steps leave it; any other candidates are read from the board.
+    // The body writes what it writes for any card the choice can answer with. The general
+    // selector is read as the earlier steps leave the board, in play and in an open area alike;
+    // a named query is read from the board.
     private static bool ChosenBodyMayChange(
         AbilityAreaProjection projection, AbilityEffect.ChooseCard choice, List<AreaProjectionState> states)
     {
         var context = projection.context;
-        var candidates = choice.From is AbilityCardSelection.Filtered { Filter.OutOfPlay: true } open
-            ? states.SelectMany(state => AbilityOpenAreaProjection.Cards(open.Filter, state, context.Query))
+        var candidates = choice.From is AbilityCardSelection.Filtered select
+            ? states.SelectMany(state => AbilityCardFilters.Projected(select.Filter, state, context))
             : context.Selectors().Every(choice.From);
         return candidates.DistinctBy(card => card.ObjectId).Any(candidate => AbilityRuntimeQueries.MayChangeAnyArea(
             choice.Effect, projection.queried, context.WithSelection(candidate), projection.baseMultiplier));

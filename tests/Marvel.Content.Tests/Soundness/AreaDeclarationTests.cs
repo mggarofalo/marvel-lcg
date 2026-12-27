@@ -40,6 +40,19 @@ public sealed class AreaDeclarationTests
     }
 
     [Fact]
+    [Rule("rr:choose-game-element.1")]
+    public void AChoiceAfterAStepDeclaresWhatItsBodyWritesForTheCardsThatStepLeaves()
+    {
+        // "The player resolving the ability that uses the word "choose" is the player who makes
+        // the choice", among the cards in play when the choice resolves. Black Cat is the only
+        // ally in play; once she has gone to hand no ally is left to discard.
+        const string choice = "{\"chooseCard\":{\"from\":{\"select\":{\"kind\":\"ally\"}},\"effect\":{\"discard\":\"chosen\"}}}";
+        const string leave = "{\"moveCard\":{\"card\":\"this\",\"to\":\"ownerHand\"}}";
+        Assert.Contains(DeckType.DiscardPile, Declared("dealt", choice));
+        Assert.DoesNotContain(DeckType.DiscardPile, Declared("dealt", "{\"seq\":[" + leave + "," + choice + "]}"));
+    }
+
+    [Fact]
     [Rule("rr:hit-points.3")]
     public void AChoiceOfOptionsDeclaresWhatAnyOptionWrites()
     {
