@@ -263,8 +263,6 @@ legacy attachmentsOnVillain
 legacy attachTo
 legacy attachToThis
 legacy Attack
-legacy attackableEnemies
-legacy attackableMinions
 legacy attackAnotherEnemy
 legacy attackAnyEnemy
 legacy attackDamaged

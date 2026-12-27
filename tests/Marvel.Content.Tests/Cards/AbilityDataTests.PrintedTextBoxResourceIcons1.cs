@@ -241,7 +241,7 @@ public sealed class AbilityDataPrintedTextBoxResourceIconsTests : AbilityDataTes
         // name, would find nothing missing and pass — so the two things this
         // has to read are named.
         Assert.Contains("placeThreat", used);
-        Assert.Contains("attackableEnemies", used);
+        Assert.Contains("powerTargets", used);
         Assert.DoesNotContain("query", used);
         var missing = used.Where(word => !doc.Contains(word, StringComparison.Ordinal)).ToList();
         Assert.True(missing.Count == 0, $"{missing.Count} word(s) the dataset uses appear nowhere in docs/card-dsl.md: " + string.Join(", ", missing));

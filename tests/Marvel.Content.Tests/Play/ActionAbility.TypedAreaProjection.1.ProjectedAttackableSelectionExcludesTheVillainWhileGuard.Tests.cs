@@ -9,42 +9,6 @@ using Xunit;
 namespace Marvel.Content.Tests.Play;
 public sealed class ActionAbilityTypedAreaProjectionProjectedAttackableSelectionExcludesTheVillainWhileGuardTests
 {
-    [Rule("rr:guard.1")]
-    [Fact]
-    public void ProjectedAttackableSelectionExcludesTheVillainWhileGuardRemains()
-    {
-        // Guard says: “The engaged player cannot attack any villain.” The
-        // attackable selector therefore names only the engaged Mercenary. Its
-        // Tough prevents defeat; the villain and its attachment stay in play.
-        var(runner, _) = MutableAreaSequenceRunner("""
-            [{"giveStatus":{"card":{"titled":"Hydra Mercenary"},"status":"tough"} },
-             {"dealDamage":{"cards":{"query":"attackableEnemies"},"amount":100} },
-             {"moveCard":{"card":{"select":{"in":"encounterDiscardPile","title":"Armored Rhino Suit"}},"to":"removedFromGame"}}]
-            """, 0);
-        var(world, source, minion, _) = AreaProjectionBoard();
-        long damageBefore = minion.Damage;
-        var villain = world.TheCardIn(DeckType.VillainArea)!;
-        villain.TakeDamage(Damage.Health(world, world.Facts, villain) - 1);
-        long villainDamage = villain.Damage;
-        // A different-title next stage makes projected defeat discard the
-        // attachment, which would make the final singular selector ambiguous.
-        world.CreateCard("01136", world.AreaOf(DeckType.VillainDeck));
-        var attachment = world.CreateCard("01098", world.AreaOf(DeckType.UpgradesArea, villain.Area.PlayArea, villain.ObjectId));
-        var discarded = world.CreateCard("01098", world.AreaOf(DeckType.EncounterDiscardPile));
-        var action = Assert.Single(runner.Actions(world, 0), option => option.Card == source.ObjectId);
-        var resolution = runner.ExecuteAction(world, new PlayerAction(action, [], []));
-        Sequence.Finish(world, world.Facts, runner, []);
-        Assert.True(resolution.IsComplete);
-        Assert.Equal(damageBefore, minion.Damage);
-        Assert.False(Statuses.Has(world, minion, Statuses.Tough));
-        Assert.Equal(DeckType.EngagedEnemiesArea, minion.Area.Type);
-        Assert.Equal(villainDamage, villain.Damage);
-        Assert.Equal(villain.ObjectId, attachment.Area.Host);
-        Assert.Equal(DeckType.UpgradesArea, attachment.Area.Type);
-        Assert.Equal(DeckType.RemovedArea, discarded.Area.Type);
-        Assert.False(source.Ready);
-    }
-
     [Theory]
     [InlineData("and")]
     [InlineData("or")]

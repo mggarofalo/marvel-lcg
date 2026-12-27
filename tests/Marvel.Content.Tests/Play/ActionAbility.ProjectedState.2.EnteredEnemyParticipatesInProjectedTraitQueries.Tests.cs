@@ -194,7 +194,7 @@ public sealed class ActionAbilityProjectedStateEnteredEnemyParticipatesInProject
                 "keyword": "guard", "amount": 1, "until": "EndOfRound"
               } },
               { "dealDamage": {
-                "cards": { "query": "attackableEnemies" }, "amount": 100
+                "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 100
               } },
               { "moveCard": {"card": { "select": {
                 "in": "encounterDiscardPile", "title": "Armored Rhino Suit"

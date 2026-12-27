@@ -8,8 +8,7 @@ namespace Marvel.Cards.Run;
 // One evaluation owns its observations. Nested selections share this local
 // collector; separate evaluations cannot change each other's bindings or output.
 internal sealed class AbilitySelectorEvaluation(
-    AbilityQueryContext context, AbilitySingularAreaAdmission? admitSingularArea = null,
-    AbilityProgram? program = null)
+    AbilityQueryContext context, AbilitySingularAreaAdmission? admitSingularArea = null)
 {
     private readonly List<InformationKind> information = [];
 
@@ -107,7 +106,7 @@ internal sealed class AbilitySelectorEvaluation(
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Select(Every).FirstOrDefault(cards => cards.Count > 0) ?? [],
         AbilityCardSelection.Bound bound => AbilityCardQueries.Named(bound.Binding, context) is { } card ? [card] : [],
         AbilityCardSelection.StatusCardsOn statuses => StatusCardsOn(statuses),
-        AbilityCardSelection.Query query => AbilityCardQueries.Cards(query.Kind, context, program),
+        AbilityCardSelection.Query query => AbilityCardQueries.Cards(query.Kind, context),
         AbilityCardSelection.Filtered { Filter.ReadsHiddenArea: true } => RefuseTaken(selector),
         AbilityCardSelection.Filtered select => AbilityCardFilters.Live(select.Filter, context),
         AbilityCardSelection.DefeatedAllyInYourDiscardPile => AbilityDefeatedAllySelection.Every(context),

@@ -6,8 +6,7 @@ using static Marvel.Cards.Run.AbilityCardQueries;
 
 namespace Marvel.Cards.Run;
 
-internal sealed class CardQueryEvaluator(
-    AbilityQueryContext cast, AbilityProgram? program)
+internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
 {
     private static readonly ImmutableArray<AbilityCardQuery> ScenarioQueries =
     [
@@ -19,8 +18,7 @@ internal sealed class CardQueryEvaluator(
     ];
     private static readonly ImmutableArray<AbilityCardQuery> EnemyQueries =
     [
-        AbilityCardQuery.AttackableEnemies,
-        AbilityCardQuery.AttackableMinions, AbilityCardQuery.ThwartableSchemes,
+        AbilityCardQuery.ThwartableSchemes,
         AbilityCardQuery.VillainAndMinionsEngagedWithYou,
     ];
     private static readonly ImmutableArray<AbilityCardQuery> ControlledQueries =
@@ -126,29 +124,10 @@ internal sealed class CardQueryEvaluator(
             [.. Evaluate(AbilityCardQuery.Villain),
                 .. InArea(cast.World, DeckType.EngagedEnemiesArea, PlayArea.Of(cast.Player))
                     .Where(card => EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Minion)],
-        AbilityCardQuery.AttackableEnemies => Attackable(minionsOnly: false),
-        AbilityCardQuery.AttackableMinions => Attackable(minionsOnly: true),
         AbilityCardQuery.ThwartableSchemes =>
             BasicPowers.Thwartable(cast.World, cast.World.Facts, Resolver(cast)),
         _ => throw new InvalidOperationException("Unknown enemy card query"),
     };
-
-    private IReadOnlyList<Card> Attackable(bool minionsOnly)
-    {
-        IEnumerable<Card> candidates = AbilityAttackTargets.For(
-            cast.World, Resolver(cast), cast.Source);
-        if (minionsOnly)
-            candidates = candidates.Where(enemy =>
-                EffectiveCards.Kind(enemy, cast.World.Facts) == CardKind.Minion);
-        string missingProgram = minionsOnly
-            ? "Attackable-minion queries require the authored ability program"
-            : "Attackable-enemy queries require the authored ability program";
-        return [.. candidates.Where(enemy => AbilityProgramQueries.CanTakeDamage(
-            cast.World,
-            program ?? throw new InvalidOperationException(missingProgram),
-            enemy,
-            cast.Source))];
-    }
 
     private IReadOnlyList<Card> EvaluateControlled(AbilityCardQuery query) => query switch
     {

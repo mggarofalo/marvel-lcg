@@ -36,7 +36,7 @@ public sealed class CoreTargetEffectDescriptionTests
         Assert.False(offered.DeferredTargetSelection);
         Assert.False(offered.DirectRecipientCommit);
         Assert.Equal(world.TheCardIn(DeckType.VillainArea)!.ObjectId, Assert.Single(offered.Targets!.Legal));
-        Assert.Equal("Choose an enemy that can be attacked: attack the chosen enemy for 8 damage. "
+        Assert.Equal("Choose an enemy in play: attack the chosen enemy for 8 damage. "
             + "Modifiers, prevention and later effects can change the result.", offered.Description);
 
         var events = runner.ExecuteAction(world, new PlayerAction(action, [genius.ObjectId, energy.ObjectId], [])).Events.ToList();

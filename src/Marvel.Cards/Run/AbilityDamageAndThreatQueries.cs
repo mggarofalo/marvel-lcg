@@ -10,8 +10,7 @@ internal static class AbilityDamageAndThreatQueries
 {
     internal static long Amount(AbilityNumber number, AbilityDamageAndThreatContext context)
     {
-        var selectors = new AbilitySelectorEvaluation(
-            context.Expressions.Bindings, null, context.Program);
+        var selectors = new AbilitySelectorEvaluation(context.Expressions.Bindings);
         var evaluation = new AbilityExpressionEvaluation(context.Expressions, selectors);
         var result = evaluation.Result(evaluation.Amount(number));
         Publish(result, context.World);
@@ -20,8 +19,7 @@ internal static class AbilityDamageAndThreatQueries
 
     internal static Card? Find(AbilityCardSelection selection, AbilityDamageAndThreatContext context)
     {
-        var evaluation = new AbilitySelectorEvaluation(
-            context.Expressions.Bindings, null, context.Program);
+        var evaluation = new AbilitySelectorEvaluation(context.Expressions.Bindings);
         var result = evaluation.Result(evaluation.Find(selection));
         Publish(result, context.World);
         return result.Value;
@@ -29,8 +27,7 @@ internal static class AbilityDamageAndThreatQueries
 
     internal static IReadOnlyList<Card> Every(AbilityCardSelection selection, AbilityDamageAndThreatContext context)
     {
-        var evaluation = new AbilitySelectorEvaluation(
-            context.Expressions.Bindings, null, context.Program);
+        var evaluation = new AbilitySelectorEvaluation(context.Expressions.Bindings);
         var result = evaluation.Result(evaluation.Every(selection));
         Publish(result, context.World);
         return result.Value;

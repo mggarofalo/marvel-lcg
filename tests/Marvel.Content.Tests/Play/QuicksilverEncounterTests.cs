@@ -241,7 +241,7 @@ public sealed class QuicksilverEncounterTests : CoreCardTestBase
             {"cards":[{{{{{{{vibration}}}}}}},{"card":"01060","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
               "labels":["attack"],
-              "effect":{"chooseCard":{"from":{"query":"attackableEnemies"},"effect":{"attack":{"target":"chosen","effect":{"seq":[
+              "effect":{"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{"attack":{"target":"chosen","effect":{"seq":[
                 {"dealAttackDamage":{"cards":"chosen","amount":2}},
                 {"dealAttackDamage":{"cards":"chosen","amount":2}}]}}}}}}]}]}
             """);

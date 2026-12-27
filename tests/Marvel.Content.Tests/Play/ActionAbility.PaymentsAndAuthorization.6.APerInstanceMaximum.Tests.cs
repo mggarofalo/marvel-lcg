@@ -122,7 +122,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAPerInstanceMaximumTest
         // performer after the prompt, so its Piercing discards each Tough card.
         var runner = Runner("01017", "Action", """
             { "chooseCard": {
-              "from": { "query": "attackableEnemies" },
+              "from": { "select": { "kind": ["villain", "minion"] } },
               "effect": { "attack": {
                 "target": "chosen",
                 "effect": { "dealAttackDamage": {

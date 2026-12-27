@@ -19,7 +19,7 @@ public sealed class ActionAbilityReachabilityIsolationARejectedSiblingProbeTests
         // "there are no valid targets." The enemy option cannot supply the
         // player required by the suffix. Probing it must not replace the
         // outer identity retained by the explicit decline option.
-        const string enemy = """{"chooseCard":{"from":{"query":"attackableEnemies"},"effect":{"seq":[]}}}""";
+        const string enemy = """{"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{"seq":[]}}}""";
         const string retain = """{"seq":[]}""";
         string options = reverseOptions ? $"{retain},{enemy}" : $"{enemy},{retain}";
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$$$$"""

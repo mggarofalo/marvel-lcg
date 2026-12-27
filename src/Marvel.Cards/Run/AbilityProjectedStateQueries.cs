@@ -113,53 +113,12 @@ internal static class AbilityProjectedStateQueries
         AbilityCardSelection.Query query, List<Card> found,
         AreaProjectionState state, AbilityAdmissionContext context)
     {
-        if (query.Kind is AbilityCardQuery.AttackableEnemies
-            or AbilityCardQuery.AttackableMinions)
-        {
-            return ProjectedAttackable(query.Kind, state, context);
-        }
         found.AddRange(state.Entered
             .Select(id => context.World.Cards[id])
             .Where(card => !state.Departed.Contains(card.ObjectId))
             .Where(card => EnteredMatchesQuery(query.Kind, card, state, context)));
         return Distinct(found);
     }
-
-    private static List<Card> ProjectedAttackable(
-        AbilityCardQuery query, AreaProjectionState state,
-        AbilityAdmissionContext context)
-    {
-        AbilityCardSelection candidates = query == AbilityCardQuery.AttackableEnemies
-            ? AbilityCardFilters.Enemies : AbilityCardFilters.Minions;
-        var found = ProjectedEvery(candidates, state, context)
-            .Where(card => AbilityProgramQueries.CanTakeDamage(
-                context.World, context.Program, card, context.Source))
-            .Where(card => query != AbilityCardQuery.AttackableMinions
-                || EffectiveCards.Kind(card, context.World.Facts) == CardKind.Minion)
-            .ToList();
-        if (found.Any(card => IsGuard(card, state, context)))
-        {
-            found.RemoveAll(card =>
-                CardKinds.IsVillain(EffectiveCards.Kind(card, context.World.Facts)));
-        }
-        var restricting = ProjectedEvery(AbilityCardFilters.Villains, state, context)
-            .Where(card => state.ModifiedOf(context, card, VillainAttackRestrictions.OtherVillains) > 0)
-            .ToList();
-        found.RemoveAll(card => CardKinds.IsVillain(EffectiveCards.Kind(card, context.World.Facts))
-            && !VillainAttackRestrictions.Allows(card, restricting));
-        // The projection keeps the live attack-target filter; no admitted action
-        // is offered or withheld on this difference alone.
-        found.RemoveAll(card => !AbilityAttackTargets.Permits(context.World, Resolver(context), context.Source, card));
-        return found;
-    }
-
-    private static bool IsGuard(
-        Card card, AreaProjectionState state, AbilityAdmissionContext context) =>
-        EffectiveCards.Kind(card, context.World.Facts) == CardKind.Minion
-        && state.ModifiedOf(context, card, "guard") > 0
-        && (state.EngagedWith.GetValueOrDefault(card.ObjectId, -1) == Resolver(context)
-            || !state.EngagedWith.ContainsKey(card.ObjectId)
-                && card.Area.PlayArea == PlayArea.Of(Resolver(context)));
 
     private static bool EnteredMatchesQuery(
         AbilityCardQuery query, Card card, AreaProjectionState state,

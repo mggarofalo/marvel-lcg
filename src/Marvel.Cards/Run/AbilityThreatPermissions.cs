@@ -21,7 +21,7 @@ internal static class AbilityThreatPermissions
                     world, card, new Occurrence(0, []),
                     AbilityCardQueries.ControllerOf(world, card), card.Incarnation,
                     null, null, null, []);
-                var selectors = new AbilitySelectorEvaluation(bindings, null, program);
+                var selectors = new AbilitySelectorEvaluation(bindings);
                 var expressions = new AbilityExpressionEvaluation(
                     new AbilityExpressionContext(
                         bindings, ImmutableDictionary<string, long>.Empty, [],

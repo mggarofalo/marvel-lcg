@@ -209,7 +209,9 @@ internal static class AbilityAreaFlowProjection
             {
                 var target = ProjectedFind(
                     instruction.Target!, state, projection.context);
-                if (target is null)
+                // An attack that may not target its enemy on this board does not happen there.
+                if (target is null || instruction.Kind == AbilityPowerKind.Attack
+                    && !AbilityAttackTargets.Projected(target, state, projection.context))
                 {
                     projected.Add(state);
                     continue;

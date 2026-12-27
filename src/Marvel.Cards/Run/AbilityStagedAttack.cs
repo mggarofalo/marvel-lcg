@@ -23,12 +23,11 @@ internal static class AbilityStagedAttack
             "attackAnotherEnemy requires a retained attack");
         if (power.Kind != BasicPowers.AttackVerb)
             throw new RulesNotImplementedException("attackAnotherEnemy requires an attack");
-        return AbilityAttackTargets.For(cast.World, cast.AbilityPlayer, cast.Source)
-            .Where(card => (AbilityStagedAttackLowering.IsSplashBody(power.Decoded.Body)
+        return AbilityAttackTargets.Legal(cast.World, program, cast.AbilityPlayer, cast.Source)
+            .Where(card => AbilityStagedAttackLowering.IsSplashBody(power.Decoded.Body)
                     || !power.ExcludedEnemyStages.Contains(card.ObjectId)
                     || (!CardKinds.IsVillain(EffectiveCards.Kind(card, cast.World.Facts))
-                        && card.Incarnation != power.FirstEnemyIncarnation))
-                && AbilityProgramQueries.CanTakeDamage(cast.World, program, card, cast.Source)).ToArray();
+                        && card.Incarnation != power.FirstEnemyIncarnation)).ToArray();
     }
 
     internal static void Start(AbilityResolutionExecution execution, AbilityResolutionState cast,

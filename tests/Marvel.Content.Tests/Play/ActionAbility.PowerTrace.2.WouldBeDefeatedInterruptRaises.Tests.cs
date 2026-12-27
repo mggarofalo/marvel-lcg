@@ -30,7 +30,7 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
                   "cards": { "titled": "Hydra Mercenary" }, "amount": 3
                 } },
                 { "dealDamage": {
-                  "cards": { "query": "attackableEnemies" }, "amount": 1
+                  "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 1
                 } },
                 { "moveDamage": {
                   "from": "theVillain", "to": "you", "amount": 1
@@ -121,7 +121,7 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
                 "effect":{"attack":{"target":"theVillain","effect":{"seq":[
                   {"removeThreat":{"scheme":"theMainScheme","amount":1}},
                   {"dealDamage":{"cards":{"titled":"Hydra Mercenary"},"amount":3}},
-                  {"dealDamage":{"cards":{"query":"attackableEnemies"},"amount":1}},
+                  {"dealDamage":{"cards":{ "select": { "kind": ["villain", "minion"] } },"amount":1}},
                   {"moveDamage":{"from":"theVillain","to":{"titled":"Spider-Man"},"amount":1}},
                   {"if":{"test":{"inForm":{"player":"firstPlayer","form":"hero"}},
                     "then":{"dealAttackDamage":{"cards":"theVillain","amount":1}},
@@ -193,7 +193,7 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
                   "cards": { "titled": "Infinite Soldier" }, "amount": 3
                 } },
                 { "dealDamage": {
-                  "cards": { "query": "attackableEnemies" }, "amount": 1
+                  "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 1
                 } },
                 { "moveDamage": {
                   "from": "theVillain",

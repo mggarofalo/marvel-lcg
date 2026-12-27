@@ -667,7 +667,7 @@ language without documentation.
 ```text
 afterActivation allies alliesAndSupportsYouControl
 alsoAttackEachOtherHero among
-atLeast atRandom attachedThis attachedToThis attackDamageDealt attackDamaged attackableEnemies attackableMinions
+atLeast atRandom attachedThis attachedToThis attackDamageDealt attackDamaged
 automaticTarget canAutomaticThwart canLegalPractice
 canMakeTheCall cancelOccurrence cancelWhenRevealed changeForm countDiscardedInstead decreaseBoostCount
 choose chooseCard chooseDiscardToShuffle chooseTopForHand
@@ -1056,6 +1056,20 @@ The contract:
   candidates in this order and a recorded game holds it.
   `inObjectIdOrder` re-sorts it where printed text needs the stable object
   order.
+- **Whether a card may be attacked is the attack's to say.** The selector
+  names enemies by what they are. rr:attack-player-ability-type.4: "Hero and
+  ally attacks can target any enemy, unless a card ability (such as guard) is
+  preventing that enemy from being attacked", so that is a property of the
+  attack and not of the enemy. `attack` decides it for the enemy it would
+  target: guard (rr:guard.1), a scenario's restriction to one villain, a
+  prohibition on the attacking character, and an enemy that cannot take the
+  damage. `chooseCard` keeps only the candidates its body can affect, so
+  `{"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": …}}}`
+  offers exactly the enemies the attack may target, and a counted or divided
+  attack narrows its `target` pool the same way. On a board projected through
+  an ability's earlier steps the attack answers again, from the guard and
+  engagement that board holds, so a step that removes a guard or engages one
+  changes what a later attack does. `AbilityAttackTargets` is the one owner.
 - **Kinds that name a rule's group.** `villain` keeps leaders too
   (`pack:mc56:leaders`: a leader functions exactly like a villain), and
   `sideScheme` keeps player side schemes (rr:player-side-scheme.5: effects that
@@ -2577,8 +2591,7 @@ registered card-state or digest fields.
 `grantEach` may give an identity the derived `kang_attack_prohibited` modifier.
 A positive value prevents that character, and only that character, from
 attacking an enemy whose title is "Kang (...)" (Fear of Kang; rulings
-af0e9693cc645666 and 8da857fcc70a81a2). Basic attacks, card attacks and the
-attackable-enemy queries all read it for the performing character
+af0e9693cc645666 and 8da857fcc70a81a2). Basic attacks and card attacks both read it for the performing character
 (`rr:you-your.12`, `.15`), so an ally's attack is unaffected. The name is an
 engine choice, not a registered card-state or digest field.
 

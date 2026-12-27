@@ -162,7 +162,7 @@ public sealed class GetOverHereLivingTargetTests
           {"card":"06014","abilities":[{
             "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
             "labels":["attack"],
-            "effect":{"chooseCard":{"from":{"query":"attackableMinions"},"effect":{
+            "effect":{"chooseCard":{"from":{"select":{"kind":"minion"}},"effect":{
               "attack":{"target":"chosen","effect":{"seq":[
                 {"dealAttackDamage":{"cards":"chosen","amount":1}},
                 {"if":{"test":{"and":[{"hasTrait":{"card":"you","trait":"AERIAL"}},

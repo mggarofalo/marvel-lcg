@@ -213,7 +213,7 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "chooseCard": {
-              "from": { "query": "attackableEnemies" },
+              "from": { "select": { "kind": ["villain", "minion"] } },
               "effect": { "if": {
                 "test": { "exists": { "select": { "title": "Kang's Chosen" } } },
                 "then": { "attack": {

@@ -122,7 +122,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAForcedActionOnACardTha
     [Fact]
     public void ACancelledLimitedAttackStillUsesItsLimit()
     {
-        var runner = Runner("01017", "Action", """{ "chooseCard": { "from": { "query": "attackableEnemies" }, "effect": { "attack": { "target": "chosen", "effect": { "dealAttackDamage": { "cards": "chosen", "amount": 1 } } } } } }""", limit: 1);
+        var runner = Runner("01017", "Action", """{ "chooseCard": { "from": { "select": { "kind": ["villain", "minion"] } }, "effect": { "attack": { "target": "chosen", "effect": { "dealAttackDamage": { "cards": "chosen", "amount": 1 } } } } } }""", limit: 1);
         Card? source = null;
         var(game, world) = Playing(board =>
         {

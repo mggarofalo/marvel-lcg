@@ -24,10 +24,9 @@ internal static class AbilityCountedAttackSelection
     private static IReadOnlyList<Card> Candidates(AbilityEffect.Power power, AbilityAdmissionContext context)
     {
         var permitted = context.Selectors().Every(power.Target!).Select(card => card.ObjectId).ToHashSet();
-        return [.. AbilityAttackTargets.For(context.World,
+        return [.. AbilityAttackTargets.Legal(context.World, context.Program,
                 AbilityCardQueries.Resolver(context.Query), context.Source)
-            .Where(card => permitted.Contains(card.ObjectId)
-                && AbilityProgramQueries.CanTakeDamage(context.World, context.Program, card, context.Source))];
+            .Where(card => permitted.Contains(card.ObjectId))];
     }
 
     // A divided total is allocated in full whenever any enemy can receive it;

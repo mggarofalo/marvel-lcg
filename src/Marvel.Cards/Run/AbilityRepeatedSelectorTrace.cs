@@ -87,7 +87,6 @@ internal static class AbilityRepeatedSelectorTrace
         AbilityCardSelection selector, Card current, AbilityAdmissionScope cast) => selector switch
         {
             AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.VillainAndMinionsEngagedWithYou or AbilityCardQuery.Villain
-                or AbilityCardQuery.AttackableEnemies
                 || AbilityEncounterSchemeQueries.IsRanked(query.Kind),
             AbilityCardSelection.Filtered select => AbilityCardFilterChanges.CanTrackVillain(select.Filter, current, cast),
             AbilityCardSelection.Titled titled => string.Equals(
@@ -126,20 +125,12 @@ internal static class AbilityRepeatedSelectorTrace
         if (query == AbilityCardQuery.CardsInPlay)
             throw new RulesNotImplementedException("cardsInPlay in a repeated projection requires complete projected placement");
         var cast = trace.Cast;
-        var discarded = trace.Discarded;
-        var modifiers = trace.Modifiers;
-        var engagement = trace.Engagement;
-        bool villain = trace.EncounterStages is { } stages
-            ? stages.Values.Contains(candidate.ObjectId) : candidate.ObjectId == trace.CurrentVillain;
-        var kind = EffectiveCards.Kind(candidate, cast.World.Facts);
         return query switch
         {
             AbilityCardQuery.Villain => candidate.ObjectId == trace.CurrentVillain,
             AbilityCardQuery.VillainAndMinionsEngagedWithYou =>
                 candidate.ObjectId == trace.CurrentVillain
-                || IsEngagedMinion(kind, candidate, cast.Player, engagement),
-            AbilityCardQuery.AttackableEnemies => IsAttackableEnemy(
-                villain, kind, candidate, trace),
+                || IsEngagedMinion(EffectiveCards.Kind(candidate, cast.World.Facts), candidate, cast.Player, trace.Engagement),
             _ => QueryCards(query, cast).Any(card =>
                 card.ObjectId == candidate.ObjectId),
         };
@@ -158,16 +149,6 @@ internal static class AbilityRepeatedSelectorTrace
     private static bool IsCharacter(bool villain, CardKind kind) =>
         villain || kind is CardKind.Minion or CardKind.Hero or CardKind.AlterEgo or CardKind.Ally;
 
-    // The trace keeps the live attack-target filter; no admitted action is
-    // offered or withheld on that difference alone.
-    private static bool IsAttackableEnemy(
-        bool villain, CardKind kind, Card candidate, AbilitySelectorTraceContext trace) =>
-        (villain
-            ? VillainIsAttackableInTrace(trace, candidate)
-            : kind == CardKind.Minion && AbilityDamageProtectionTrace.CanTakeDamageInTrace(
-                trace.Cast, candidate, trace.Discarded))
-        && AbilityAttackTargets.Permits(trace.Cast.World, Resolver(trace.Cast), trace.Cast.Source, candidate);
-
     private static bool IsEngagedMinion(
         CardKind kind, Card candidate, int player, Dictionary<int, int> engagement) =>
         kind == CardKind.Minion && TraceEngagedWith(candidate, player, engagement);
@@ -184,43 +165,4 @@ internal static class AbilityRepeatedSelectorTrace
         placement.TryGetValue(card.ObjectId, out int traced)
             ? traced
             : card.Area.PlayArea.Player;
-
-    internal static bool VillainIsAttackableInTrace(
-        AbilitySelectorTraceContext trace, Card current)
-    {
-        var cast = trace.Cast;
-        var discarded = trace.Discarded;
-        var modifiers = trace.Modifiers;
-        var engagement = trace.Engagement;
-        int player = Resolver(cast);
-        bool guarded = cast.World
-            .AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(player))
-            .Cards.Any(enemy => !discarded.Contains(enemy.ObjectId)
-                && !engagement.ContainsKey(enemy.ObjectId)
-                && EffectiveCards.Kind(enemy, cast.World.Facts) == CardKind.Minion
-                && TraceModified(
-                    enemy, "guard", cast, discarded, modifiers) > 0)
-            || engagement.Any(pair => pair.Value == player
-                && !discarded.Contains(pair.Key)
-                && TraceModified(
-                    cast.World.Cards[pair.Key], "guard",
-                    cast, discarded, modifiers) > 0);
-        return !guarded && VillainAttackRestrictions.Allows(current, RestrictingVillains(trace))
-            && AbilityDamageProtectionTrace.CanTakeDamageInTrace(cast, current, discarded);
-    }
-
-    private static IEnumerable<Card> RestrictingVillains(AbilitySelectorTraceContext trace)
-    {
-        var cast = trace.Cast;
-        // Snapshot candidates before evaluating modifiers; projected successors
-        // remain in the live villain deck until the proposed effect executes.
-        var candidates = trace.EncounterStages is { } stages
-            ? stages.Values.Where(id => id >= 0).Order().Select(id => cast.World.Cards[id]).ToArray()
-            : cast.World.Cards.Where(card => DeckTypes.IsInPlay(card.Area.Type)
-                && CardKinds.IsVillain(EffectiveCards.Kind(card, cast.World.Facts))).ToArray();
-        return candidates.Where(card => !trace.Discarded.Contains(card.ObjectId)
-            && TraceModified(card, VillainAttackRestrictions.OtherVillains,
-                cast, trace.Discarded, trace.Modifiers) > 0);
-    }
-
 }

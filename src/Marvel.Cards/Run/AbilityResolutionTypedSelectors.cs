@@ -13,10 +13,10 @@ internal static class AbilityResolutionTypedSelectors
 
     internal static Card? Find(this AbilityResolutionExecution execution, AbilityCardSelection selector, AbilityResolutionState cast) =>
         new AbilitySelectorEvaluation(
-            cast.QueryContext(), execution.SingularAreaAdmission(cast), execution.program).Find(selector);
+            cast.QueryContext(), execution.SingularAreaAdmission(cast)).Find(selector);
 
     internal static IReadOnlyList<Card> Every(this AbilityResolutionExecution execution, AbilityCardSelection selector, AbilityResolutionState cast) =>
-        new AbilitySelectorEvaluation(cast.QueryContext(), null, execution.program).Every(selector);
+        new AbilitySelectorEvaluation(cast.QueryContext()).Every(selector);
 
     internal static bool CanRemoveByEffect(this AbilityResolutionExecution execution, AbilityCardSelection selector, AbilityResolutionState cast, Card target) =>
         new AbilitySelectorEvaluation(cast.QueryContext()).CanRemove(selector, target);

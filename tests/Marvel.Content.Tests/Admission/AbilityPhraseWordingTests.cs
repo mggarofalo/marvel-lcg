@@ -24,7 +24,7 @@ public sealed class AbilityPhraseWordingTests
     [InlineData("01103", 0, "Deal 1 damage to all heroes." + Note)]
     [InlineData("01188", 0, "If there is an upgrade or support you control that can be discarded, choose an upgrade or support you control that can be discarded: discard the chosen upgrade or support; otherwise, gain surge 1 time.")]
     // A power that deals or removes its own amount reads as the power done to its target for that amount.
-    [InlineData("01005", 0, "Choose an enemy that can be attacked: attack the chosen enemy for 8 damage." + Note)]
+    [InlineData("01005", 0, "Choose an enemy in play: attack the chosen enemy for 8 damage." + Note)]
     [InlineData("01060", 0, "Choose a scheme that can be thwarted: thwart the chosen scheme for 4 threat if a mental resource was spent, otherwise 3." + Note)]
     // A statistic is named as printed, with its own amount.
     [InlineData("01070", 0, "Choose a player: each character the chosen player controls gets +1 THW and +1 ATK until the end of the player phase.")]

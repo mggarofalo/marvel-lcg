@@ -73,7 +73,7 @@ public sealed class CountedAttackIncarnationTests
               }]}
             ]}
             """.Replace("TRIGGER", trigger, StringComparison.Ordinal)
-                .Replace("POOL", onlyMinion ? """{"select":{"kind":"minion"}}""" : """{"query":"attackableEnemies"}""", StringComparison.Ordinal)));
+                .Replace("POOL", onlyMinion ? """{"select":{"kind":"minion"}}""" : """{ "select": { "kind": ["villain", "minion"] } }""", StringComparison.Ordinal)));
         Card? source = null;
         Card? minion = null;
         Card? moment = null;

@@ -66,17 +66,17 @@ internal static class BlackWidowEventCompositionFixture
           { "card": "08004", "abilities": [{
             "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
             "effect": { "seq": [
-              { "chooseCard": { "from": { "query": "attackableEnemies" }, "effect": {
+              { "chooseCard": { "from": { "select": { "kind": ["villain", "minion"] } }, "effect": {
                 "attack": { "target": "chosen", "effect": {
                   "dealAttackDamage": { "cards": "chosen", "amount": 1 }
                 } }
               } } },
-              { "chooseCard": { "from": { "query": "attackableEnemies" }, "effect": {
+              { "chooseCard": { "from": { "select": { "kind": ["villain", "minion"] } }, "effect": {
                 "attack": { "target": "chosen", "effect": {
                   "dealAttackDamage": { "cards": "chosen", "amount": 2 }
                 } }
               } } },
-              { "chooseCard": { "from": { "query": "attackableEnemies" }, "effect": {
+              { "chooseCard": { "from": { "select": { "kind": ["villain", "minion"] } }, "effect": {
                 "attack": { "target": "chosen", "effect": {
                   "dealAttackDamage": { "cards": "chosen", "amount": 3 }
                 } }

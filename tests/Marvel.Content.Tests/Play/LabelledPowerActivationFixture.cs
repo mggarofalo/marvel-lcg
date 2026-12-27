@@ -14,7 +14,7 @@ namespace Marvel.Content.Tests.Play;
 internal sealed class LabelledPowerActivationFixture
 {
     internal const string Body = """
-        {"chooseCard":{"from":{"query":"attackableEnemies"},"effect":{
+        {"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{
           "attack":{"target":"chosen","effect":{"seq":[
             {"enemyAttacks":{"enemies":"chosen"}},
             {"dealAttackDamage":{"cards":"chosen","amount":5}}

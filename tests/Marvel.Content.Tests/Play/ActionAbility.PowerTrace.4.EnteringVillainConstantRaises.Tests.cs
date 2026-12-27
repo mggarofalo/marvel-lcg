@@ -33,7 +33,7 @@ public sealed class ActionAbilityPowerTraceEnteringVillainConstantRaisesTests
                   "cards": {"faceDown": {"withTrait": {"cards": {"select": {"kind": "minion"}}, "trait": "DRONE"}}}, "amount": 1
                 } },
                 { "dealDamage": {
-                  "cards": { "query": "attackableEnemies" }, "amount": 1
+                  "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 1
                 } },
                 { "moveDamage": {
                   "from": "theVillain", "to": "you", "amount": 1

@@ -90,9 +90,7 @@ internal static class AbilityEffectDescription
         AbilityCardSelection.Query { Kind: AbilityCardQuery.CharactersYouControlExceptCost } =>
             "character you control other than the character exhausted for this cost",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.OtherEnvironments } => "other environment",
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.AttackableEnemies
-            or AbilityCardQuery.AttackableMinions
-            or AbilityCardQuery.VillainAndMinionsEngagedWithYou } => "enemy",
+        AbilityCardSelection.Query { Kind: AbilityCardQuery.VillainAndMinionsEngagedWithYou } => "enemy",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.ThwartableSchemes } => "scheme",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.CharactersYouControl } => "character",
         _ => "card",

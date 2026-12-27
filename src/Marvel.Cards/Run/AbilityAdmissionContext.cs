@@ -61,7 +61,7 @@ internal sealed record AbilityAdmissionContext(
 
     internal AbilitySelectorEvaluation Selectors(
         AbilitySingularAreaAdmission? singularAreaAdmission = null) =>
-        new(Query, singularAreaAdmission, Program);
+        new(Query, singularAreaAdmission);
 
     internal AbilityExpressionEvaluation Evaluator(
         AbilitySingularAreaAdmission? singularAreaAdmission = null)

@@ -105,34 +105,17 @@ public sealed class ActionAbilityProjectedStateSkippedPermanentDiscardTests
     {
         // Guard says “The engaged player cannot attack any villain,” and a
         // target that cannot be attacked is not valid for an attack-labeled
-        // ability. Later effects cannot first remove that initiation limit.
+        // ability. Later effects cannot first remove that initiation limit:
+        // the body would defeat the Mercenary before any attack damage is dealt.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
               "target": "theVillain",
               "effect": { "seq": [
-                { "grantUntil": {
-                  "card": { "titled": "Hydra Mercenary" },
-                  "keyword": "health", "amount": 2, "until": "EndOfRound"
-                } },
                 { "dealDamage": {
                   "cards": { "titled": "Hydra Mercenary" }, "amount": 3
                 } },
-                { "dealDamage": {
-                  "cards": { "query": "attackableEnemies" }, "amount": 1
-                } },
-                { "moveDamage": {
-                  "from": "theVillain", "to": "you", "amount": 1
-                } },
-                { "if": {
-                  "test": { "inForm": {
-                    "player": "firstPlayer", "form": "hero"
-                  } },
-                  "then": { "dealAttackDamage": {
-                    "cards": "theVillain", "amount": 1
-                  } },
-                  "else": { "enemyAttacks": {
-                    "enemies": "theVillain"
-                  } }
+                { "dealAttackDamage": {
+                  "cards": "theVillain", "amount": 1
                 } }
               ] }
             } }
@@ -166,7 +149,7 @@ public sealed class ActionAbilityProjectedStateSkippedPermanentDiscardTests
                   "cards": { "titled": "Hydra Mercenary" }, "amount": 3
                 } },
                 { "dealDamage": {
-                  "cards": { "query": "attackableEnemies" }, "amount": 1
+                  "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 1
                 } },
                 { "moveDamage": {
                   "from": "theVillain", "to": "you", "amount": 1

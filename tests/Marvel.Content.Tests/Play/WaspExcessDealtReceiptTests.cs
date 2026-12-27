@@ -24,7 +24,7 @@ public sealed class WaspExcessDealtReceiptTests : CoreCardTestBase
         cards.Add(JsonNode.Parse("""
             {"card":"13006","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
               "labels":["attack"],"effect":{"seq":[
-                {"attack":{"target":{"query":"attackableEnemies"},"total":4,
+                {"attack":{"target":{ "select": { "kind": ["villain", "minion"] } },"total":4,
                   "effect":{"dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":1,"simultaneous":1}}}},
                 {"removeThreat":{"scheme":"theMainScheme","amount":{"result":"excessDamageDealt"}}}]}}]}
             """));

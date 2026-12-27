@@ -161,7 +161,7 @@ internal static class AbilityProgramQueries
         var context = new AbilityQueryContext(
             world, card, new Occurrence(0, []), player ?? card.Owner, card.Incarnation,
             null, null, null, []);
-        return new AbilitySelectorEvaluation(context, null, program).Every(selector);
+        return new AbilitySelectorEvaluation(context).Every(selector);
     }
 
     internal static bool CanReady(
@@ -182,7 +182,7 @@ internal static class AbilityProgramQueries
                     world, card, new Occurrence(0, []),
                     AbilityCardQueries.ControllerOf(world, card), card.Incarnation,
                     null, null, null, []);
-                var selectors = new AbilitySelectorEvaluation(bindings, null, program);
+                var selectors = new AbilitySelectorEvaluation(bindings);
                 var expressions = new AbilityExpressionEvaluation(
                     new AbilityExpressionContext(
                         bindings, ImmutableDictionary<string, long>.Empty, [], string.Empty,

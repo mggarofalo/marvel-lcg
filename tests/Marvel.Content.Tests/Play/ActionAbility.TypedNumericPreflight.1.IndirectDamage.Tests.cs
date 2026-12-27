@@ -78,7 +78,7 @@ public sealed class ActionAbilityTypedNumericPreflightIndirectDamageTests
         // player and expose a continuation this engine cannot suspend inside.
         const string effects = """
             {"grantUntil":{"card":{"titled":"Sandman"},"keyword":"guard","until":"EndOfRound"}},
-            {"dealDamage":{"cards":{"query":"attackableEnemies"},"amount":1}},
+            {"dealDamage":{"cards":{ "select": { "kind": ["villain", "minion"] } },"amount":1}},
             {"moveDamage":{"from":"theVillain","to":{"titled":"Spider-Man"},"amount":1}}
             """;
         string effect = power ? $$"""

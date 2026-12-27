@@ -38,7 +38,7 @@ internal static class AbilityResolutionExpressions
         var context = cast.ExpressionContext();
         return new AbilityExpressionEvaluation(
             context, new AbilitySelectorEvaluation(
-                context.Bindings, execution.SingularAreaAdmission(cast), execution.program),
+                context.Bindings, execution.SingularAreaAdmission(cast)),
             execution.resourceAbilities);
     }
 

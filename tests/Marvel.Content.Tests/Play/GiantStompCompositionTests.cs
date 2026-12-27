@@ -19,7 +19,7 @@ public sealed class GiantStompCompositionTests
         {"dealAttackDamage":{"cards":{"select": {"kind": "minion"}},"amount":1,"simultaneous":1}}
         """;
     private const string LiveChoice = """
-        {"chooseCard":{"from":{"query":"attackableEnemies"},"effect":{
+        {"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{
           "dealAttackDamage":{"cards":"chosen","amount":8}}}}
         """;
     private const string FixedDamage = """

@@ -56,7 +56,7 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
                 "where": "engagedWithYou"
               } },
               { "dealDamage": {
-                "cards": { "query": "attackableEnemies" }, "amount": 100
+                "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 100
               } },
               { "moveCard": {"card": { "select": {
                 "in": "encounterDiscardPile", "title": "Armored Rhino Suit"

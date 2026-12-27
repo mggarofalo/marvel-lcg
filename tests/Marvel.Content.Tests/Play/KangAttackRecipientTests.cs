@@ -157,7 +157,7 @@ public sealed class KangAttackRecipientTests : CoreCardTestBase
         string body = """
             { "seq": [
               { "dealDamage": { "cards": { "titled": "Hydra Mercenary" }, "amount": 5 } },
-              { "chooseCard": { "from": { "query": "attackableEnemies" }, "effect": { "attack": {
+              { "chooseCard": { "from": { "select": { "kind": ["villain", "minion"] } }, "effect": { "attack": {
                 "target": "chosen", "effect": { "dealAttackDamage": { "cards": "chosen", "amount": 1 } } } } } }
             ] }
             """;

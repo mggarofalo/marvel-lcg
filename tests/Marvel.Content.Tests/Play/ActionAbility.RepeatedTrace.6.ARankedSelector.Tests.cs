@@ -82,7 +82,7 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
         // "The engaged player cannot attack any villain" only while Guard is
         // present. Defeating Hydra Mercenary makes Rhino attackable before the
         // next effect resolves, so the subsequent move has damage to carry.
-        var runner = RepeatedDynamicTargetRunner("""{ "titled": "Hydra Mercenary" }""", """{ "query": "attackableEnemies" }""");
+        var runner = RepeatedDynamicTargetRunner("""{ "titled": "Hydra Mercenary" }""", """{ "select": { "kind": ["villain", "minion"] } }""");
         World? world = null;
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board =>

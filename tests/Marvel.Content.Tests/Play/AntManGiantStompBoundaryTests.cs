@@ -23,7 +23,7 @@ public sealed class AntManGiantStompBoundaryTests
               "when":{"hasTrait":{"card":"you","trait":"GIANT"}},
               "effect":{"attack":{"target":{"select": {"kind": "minion"}},"effect":{"seq":[
                 {"dealAttackDamage":{"cards":{"select": {"kind": "minion"}},"amount":1}},
-                {"chooseCard":{"from":{"query":"attackableEnemies"},"effect":{
+                {"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{
                   "dealAttackDamage":{"cards":"chosen","amount":8}}}}
               ]}}}
             }]}
