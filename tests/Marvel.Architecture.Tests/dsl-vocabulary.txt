@@ -310,7 +310,6 @@ legacy cardAbility
 legacy cardClass
 legacy cardsDiscarded
 legacy cardSet
-legacy charactersYouControlExceptCost
 legacy chooseCardsToHand
 legacy chooseDiscardToShuffle
 legacy chooseEnemy

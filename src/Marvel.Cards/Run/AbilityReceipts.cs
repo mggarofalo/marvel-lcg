@@ -59,9 +59,6 @@ internal sealed record AbilityReceipts(
         return [.. held.Select(reference => reference.Current(world, source, Word(receipt))).OfType<Card>().Distinct()];
     }
 
-    /// <summary>Whether the ability exhausted this card this way, whatever has become of it since.</summary>
-    internal bool ExhaustedCard(Card card) => Exhausted.Any(reference => ReferenceEquals(reference.Card, card));
-
     /// <summary>The word a row reads a receipt by.</summary>
     internal static string Word(AbilityReceipt receipt) => receipt switch
     {

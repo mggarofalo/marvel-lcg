@@ -58,6 +58,39 @@ public sealed class ReceiptCardNameTests
     }
 
     [Fact]
+    [Rule("rr:non-numerical-variable")]
+    public void ASelectionLeavesOutTheCardsExhaustedThisWay()
+    {
+        // "except": "exhausted" leaves out each card this ability exhausted, so the ally that
+        // was already exhausted, which the ability did not exhaust, is the only one selected.
+        var runner = Runner("01006", "Action", """
+            {"seq":[{"exhaust":{"select":{"kind":"ally","controller":"you"}}},
+              {"dealDamage":{"cards":{"select":{"kind":"ally","controller":"you","except":"exhausted"}},"amount":1}}]}
+            """);
+        var (game, _, source, allies) = Board(runner, 3);
+        allies[0].Exhaust();
+
+        game.Resolve(Decision.Take(Offer(game, source).Id));
+
+        Assert.Equal(new long[] { 1, 0, 0 }, allies.Select(ally => ally.Damage));
+    }
+
+    [Fact]
+    public void ExceptTakesNoSelectionOfItsOwn()
+    {
+        // The words except accepts are ours: a card binding, a bound name or a receipt.
+        var book = AbilityCatalog.Parse("""
+            {"cards":[{"card":"synthetic","abilities":[{
+              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
+              "effect":{"ready":{"select":{"kind":"ally","except":{"select":{"kind":"ally"}}}}}
+            }]}]}
+            """);
+
+        var refused = Assert.Throws<AbilityException>(() => AbilityLowering.Book(book));
+        Assert.Contains("expected a card binding, a bound name or a receipt", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     [Rule("rr:leaves-play.1")]
     public void AnExhaustedCardThatLeftPlayIsCountedAndNoLongerNamed()
     {

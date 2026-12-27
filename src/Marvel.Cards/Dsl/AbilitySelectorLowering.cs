@@ -142,7 +142,6 @@ internal static class AbilitySelectorLowering
         "uncountedDiscarded" => AbilityCardQuery.UncountedDiscarded,
         "invocationTop" => AbilityCardQuery.InvocationTop,
         "powerTargets" => AbilityCardQuery.PowerTargets,
-        "charactersYouControlExceptCost" => AbilityCardQuery.CharactersYouControlExceptCost,
         _ => AbilityGameAreaQueryNames.Lower(name) ?? throw location.Error($"'{name}' is not a card query"),
     };
 

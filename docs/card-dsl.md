@@ -1054,7 +1054,7 @@ every card in play.
 | `set` | it is printed in that card set, as the card dataset names the set (`doctor_strange`, `rocket`) | rr:encounter-set, rr:identity-specific-card.2 |
 | `class` | its printed classification is the one named, or one of a list (`Hero`, `Basic`, `Aggression`, …), as the card dataset prints it; "an aspect card" is the list of aspects | rr:classifications |
 | `playArea` | `you`, `aPlayer` or `villain`: it is in that play area; an attachment is in its host's and an engaged minion in its player's. In play only | rr:play-area.3, rr:villain-s-play-area.2, rr:player-s-play-area.3 |
-| `except` | it is not the card a binding names (`this`, `chosen`, `trigger.target`, …): "another" | ours |
+| `except` | it is not the card a binding names (`this`, `chosen`, `trigger.target`, …): "another"; or it is none of the cards a receipt (`discarded`, `exhausted`) still names | ours |
 | `attachedTo` | it is attached to the one card a binding names (`this`, `yourHero`, `theVillain`, …). In play, a card stored beneath another and a boost card are not attached; with `in: "beneath"` it names the card the stored cards are beneath | rr:attach-to.1, rr:in-play-and-out-of-play.10 |
 | `correspondingTo` | it is the card a scenario pairs with the one card a reference names: the side scheme of a villain, or the living villain of a side scheme. In play only, and only with `kind: "villain"` or `kind: "sideScheme"` alone | pack:mc03:additional-setup |
 
@@ -2342,10 +2342,10 @@ allies (`"kind": "ally"` with `"controller": "you"`), every hero and ally
 (`{"select":{"kind":["hero","ally"]} }`), or the upgrades they control on their hero
 (`{"select": {"kind": "upgrade", "attachedTo": "yourHero", "controller": "you"}}`).
 Any other selection is refused at load. That closed set is ours.
-`charactersYouControlExceptCost` selects controlled characters excluding the
-physical cards exhausted for this ability's chosen-card cost. This evidence is
-retained across later target choices and continuations, so an effect saying
-“another” cannot ready the character that paid it.
+A `select` with `"except": "exhausted"` leaves out the cards this ability
+exhausted, so an effect saying “another” cannot ready the character that paid
+its cost. The receipt is retained across later target choices and
+continuations.
 
 `reduceNextCardCost` retains its existing selected-player form. The form
 `{ "player": "any", "kind": "ally", "trait": "AVENGER", "amount": 1 }`

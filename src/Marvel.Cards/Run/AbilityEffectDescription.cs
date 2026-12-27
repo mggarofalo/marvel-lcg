@@ -82,8 +82,6 @@ internal static class AbilityEffectDescription
         AbilityCardSelection.Discardable discardable => Noun(discardable.Cards),
         AbilityCardSelection.WithTrait trait => $"{(trait.Exclude ? "non-" : "")}{trait.Trait} {Noun(trait.Cards)}",
         AbilityCardSelection.WithStatus status => $"{status.Status} {Noun(status.Cards)}",
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.CharactersYouControlExceptCost } =>
-            "character you control other than the character exhausted for this cost",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.OtherEnvironments } => "other environment",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.CharactersYouControl } => "character",
         _ => "card",

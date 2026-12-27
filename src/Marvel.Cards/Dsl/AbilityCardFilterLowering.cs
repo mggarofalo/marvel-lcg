@@ -277,9 +277,10 @@ internal static class AbilityCardFilterLowering
             : throw location.Error("expected a card binding, a bound name, 'theVillain' or 'theMainScheme'");
 
     private static AbilityCardSelection Excepted(AbilityValue value, AbilityLocation location) =>
-        SelectCards(value, location) is var reference and (AbilityCardSelection.Bound or AbilityCardSelection.Named)
+        SelectCards(value, location) is var reference
+            and (AbilityCardSelection.Bound or AbilityCardSelection.Named or AbilityCardSelection.Receipt)
             ? reference
-            : throw location.Error("expected a card binding or a bound name");
+            : throw location.Error("expected a card binding, a bound name or a receipt");
 
     private static AbilityCardBinding Binding(AbilityValue value, AbilityLocation location) =>
         value is AbilityValue.Word && SelectCards(value, location) is AbilityCardSelection.Bound bound

@@ -7405,7 +7405,7 @@
               "from": {
                 "withTrait": {
                   "cards": {
-                    "query": "charactersYouControlExceptCost"
+                    "select": { "kind": ["hero", "alterEgo", "ally"], "controller": "you", "except": "exhausted" }
                   },
                   "trait": "AVENGER"
                 }

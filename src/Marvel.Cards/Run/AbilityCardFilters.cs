@@ -59,11 +59,11 @@ internal static class AbilityCardFilters
         // An encounter card's ability has no resolving player; only a filter on one asks for it.
         int you = filter.ReadsResolver ? AbilityCardQueries.Resolver(context) : -1;
         int engaged = EngagedPlayer(filter, context);
-        int except = Excluded(filter, context);
+        var except = Excluded(filter, context);
         return AbilityCardOrder.InPlay(context.World, AreasInPlay(filter, context)
             .SelectMany(area => area.Cards)
             .Where(card => Places.CanAffect(context.World, context.Source, card))
-            .Where(card => card.ObjectId != except
+            .Where(card => !except.Contains(card.ObjectId)
                 && Printed(filter, card, context.World)
                 && (!filter.ControlledByYou || CardControl.ControllerOf(context.World, card) == you)
                 && (!filter.OwnedByYou || card.Owner == you)
@@ -94,9 +94,9 @@ internal static class AbilityCardFilters
         AbilityCardFilter filter, AreaProjectionState state, AbilityAdmissionContext context)
     {
         if (filter.OutOfPlay) return ProjectedOutsidePlay(filter, state, context);
-        int except = Excluded(filter, context.Query);
+        var except = Excluded(filter, context.Query);
         var entered = state.Entered.Select(id => context.World.Cards[id])
-            .Where(card => !state.Departed.Contains(card.ObjectId) && card.ObjectId != except
+            .Where(card => !state.Departed.Contains(card.ObjectId) && !except.Contains(card.ObjectId)
                 && Printed(filter, card, context.World)
                 && (!filter.OwnedByYou || card.Owner == AbilityCardQueries.Resolver(context.Query)))
             .ToList();
@@ -208,12 +208,13 @@ internal static class AbilityCardFilters
         (filter.Trait is null || state.HasTrait(context, card, filter.Trait))
         && (filter.NotTrait is null || !state.HasTrait(context, card, filter.NotTrait));
 
-    /// <summary>The object id of the card the filter leaves out, or -1.</summary>
-    internal static int Excluded(AbilityCardFilter filter, AbilityQueryContext context) =>
-        filter.Except switch
-        {
-            AbilityCardSelection.Bound bound => AbilityCardQueries.Named(bound.Binding, context),
-            AbilityCardSelection.Named named => context.Names.Named(named.Name, context.World, context.Source),
-            _ => null,
-        } is { } card ? card.ObjectId : -1;
+    /// <summary>The object ids of the cards the filter leaves out: the one card a binding or name names, or the cards a receipt still names.</summary>
+    internal static HashSet<int> Excluded(AbilityCardFilter filter, AbilityQueryContext context) => filter.Except switch
+    {
+        AbilityCardSelection.Bound bound => AbilityCardQueries.Named(bound.Binding, context) is { } card ? [card.ObjectId] : [],
+        AbilityCardSelection.Named named => context.Names.Named(named.Name, context.World, context.Source) is { } card ? [card.ObjectId] : [],
+        AbilityCardSelection.Receipt receipt =>
+            [.. context.Receipts.Current(receipt.Of, context.World, context.Source).Select(card => card.ObjectId)],
+        _ => [],
+    };
 }

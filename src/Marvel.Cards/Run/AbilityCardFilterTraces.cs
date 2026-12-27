@@ -20,7 +20,7 @@ internal static class AbilityCardFilterTraces
     /// </remarks>
     internal static bool TraceMatches(AbilityCardFilter filter, Card candidate, AbilitySelectorTraceContext trace) =>
         filter.OutOfPlay ? TraceOpen(filter, trace.Cast).Contains(candidate) : TraceInPlay(candidate, trace)
-        && candidate.ObjectId != AbilityCardFilters.Excluded(filter, trace.Cast.Context.Query)
+        && !AbilityCardFilters.Excluded(filter, trace.Cast.Context.Query).Contains(candidate.ObjectId)
         && AbilityCardFilters.Printed(filter, candidate, trace.Cast.World)
         && TracePlayers(filter, candidate, trace)
         && AbilityCardFilterPlayAreas.Keeps(filter, AbilityCardFilterPlayAreas.Traced(candidate, trace), trace.Cast.Context.Query)

@@ -211,7 +211,6 @@ internal static class AbilityPlayerBindingAnalysis
             or AbilityCardBinding.YourAlterEgo,
         AbilityCardSelection.Query query => query.Kind is
             AbilityCardQuery.CharactersYouControl
-            or AbilityCardQuery.CharactersYouControlExceptCost
             or AbilityCardQuery.AlliesYouControl
            ,
         AbilityCardSelection.StatusCardsOn statuses => Contains(new AbilityCardSelection.Bound(statuses.Host)),

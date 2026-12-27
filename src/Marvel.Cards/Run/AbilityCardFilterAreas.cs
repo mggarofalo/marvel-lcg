@@ -100,11 +100,11 @@ internal static class AbilityCardFilterAreas
     private static IEnumerable<Card> OutOfPlayCandidates(
         AbilityCardFilter filter, AbilityQueryContext context, IEnumerable<AbilitySearchArea> areas, int? top = null)
     {
-        int except = AbilityCardFilters.Excluded(filter, context);
+        var except = AbilityCardFilters.Excluded(filter, context);
         int you = filter.OwnedByYou ? AbilityCardQueries.Resolver(context) : -1;
         return areas.SelectMany(area => AreaCards(filter, area, context).TakeLast(top ?? int.MaxValue))
             .Where(card => Places.CanAffect(context.World, context.Source, card))
-            .Where(card => card.ObjectId != except && AbilityCardFilters.Printed(filter, card, context.World)
+            .Where(card => !except.Contains(card.ObjectId) && AbilityCardFilters.Printed(filter, card, context.World)
                 && (!filter.OwnedByYou || card.Owner == you))
             .Where(card => !AbilityCardCopies.IsCopyOfNamed(filter.NotCopyOf, card, context));
     }
@@ -136,7 +136,7 @@ internal static class AbilityCardFilterAreas
     /// <summary>Whether a card that a projected step puts into one of the filter's open areas meets the filter there.</summary>
     internal static bool KeepsOutsidePlay(AbilityCardFilter filter, Card card, AbilityQueryContext context) =>
         Places.CanAffect(context.World, context.Source, card)
-        && card.ObjectId != AbilityCardFilters.Excluded(filter, context) && AbilityCardFilters.Printed(filter, card, context.World)
+        && !AbilityCardFilters.Excluded(filter, context).Contains(card.ObjectId) && AbilityCardFilters.Printed(filter, card, context.World)
         && (!filter.OwnedByYou || card.Owner == AbilityCardQueries.Resolver(context))
         && AbilityCardFilters.HasTraits(filter, card, context.World);
 
