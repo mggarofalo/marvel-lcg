@@ -14,17 +14,8 @@ admission spent dealDamage([every]) # offered, then raised: a MainScheme was def
 # discard pile that cannot enter play.
 admission spent search(discardPile,putIntoPlay) # offered, and resolving it changed nothing
 
-# The window families. The target of the attack was defeated before the window opened, and
-# the effect acts on the copy in the discard pile.
-play dealt ForcedResponse@WhenAttackEnds/villainAttackDefended/identity:exhaust(trigger.target) # resolving it changed a card that stayed outside play
-play worn ForcedResponse@WhenAttackEnds/villainAttackDefended/identity:exhaust(trigger.target) # resolving it changed a card that stayed outside play
-play spent ForcedResponse@WhenAttackEnds/villainAttackDefended/identity:exhaust(trigger.target) # resolving it changed a card that stayed outside play
-play dealt ForcedResponse@WhenAttackEnds/villainAttackDefended/identity:placeCounters(trigger.target) # resolving it changed a card that stayed outside play
-play worn ForcedResponse@WhenAttackEnds/villainAttackDefended/identity:placeCounters(trigger.target) # resolving it changed a card that stayed outside play
-play spent ForcedResponse@WhenAttackEnds/villainAttackDefended/identity:placeCounters(trigger.target) # resolving it changed a card that stayed outside play
-
-# A response to an enemy's attack that reveals 01186 Advance, "the villain schemes".
-# AbilityExecutions.Resume throws instead of resolving it or raising
+# The window families. A response to an enemy's attack that reveals 01186 Advance, "the
+# villain schemes". AbilityExecutions.Resume throws instead of resolving it or raising
 # RulesNotImplementedException. That is the order of execution frames, which models/tla
 # holds, and not a row of the card DSL, so it is not fixed with the window families.
 execution dealt ForcedResponse@WhenAttackEnds/villainAttackDefended/identity:reveal(encounterTop) # InvalidOperationException: the continuation has unfinished child work:

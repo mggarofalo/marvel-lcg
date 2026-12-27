@@ -44,4 +44,24 @@ public sealed class SubjectAreaTests
     [InlineData("{\"search\":{\"in\":\"yourDeck\",\"for\":{\"kind\":\"ally\"},\"then\":{\"seq\":[{\"putIntoPlay\":{\"card\":\"chosen\",\"where\":\"yourPlayArea\"}},{\"exhaust\":\"chosen\"}]}}}")]
     public void AnEffectThatRefersToAnAreaOutsidePlayLoads(string effect) =>
         Assert.NotNull(SoundnessBook.Program(effect));
+
+    [Theory]
+    [Rule("rr:in-play-and-out-of-play.4")]
+    [InlineData("exhaust(trigger.target)")]
+    [InlineData("ready(trigger.target)")]
+    [InlineData("placeCounters(trigger.target)")]
+    [InlineData("giveStatus(trigger.target)")]
+    public void AnEffectThatActsOnlyInPlayPassesByATargetDefeatedBeforeItsWindowOpened(string effect)
+    {
+        // Black Cat defends the villain's attack and is defeated by it. A forced response to the
+        // attack's end still names her as its target, and she lies in the discard pile.
+        var program = SoundnessWindowGrammar.Effects().Single(written => written.Program.Name
+            == "ForcedResponse@WhenAttackEnds/villainAttackDefended/identity:" + effect);
+
+        Assert.All(SoundnessWindowProbe.Run(program), cell =>
+        {
+            Assert.Equal(SoundnessOutcome.Ran, cell.Outcome);
+            Assert.Empty(cell.Failures);
+        });
+    }
 }
