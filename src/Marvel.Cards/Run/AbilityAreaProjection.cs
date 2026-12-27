@@ -17,6 +17,8 @@ internal sealed class AbilityAreaProjection
     internal AbilityAdmissionContext context;
     internal readonly long baseMultiplier;
     internal bool couldDiscard;
+    // Whether the cost or an earlier step has been traced, so the live board is no longer the board a later step reads.
+    internal bool stepped;
     internal readonly Dictionary<int, long> removedCounters = [];
 
     internal AbilityAreaProjection(
@@ -174,11 +176,14 @@ internal sealed class AbilityAreaProjection
         if (AbilityTakenCards.RevealsNamedDeck(effect))
             throw new RulesNotImplementedException(
                 "projected selected-deck reveal requires unresolved encounter effects");
-        return TraceNumeric(effect, states, repetitions, baseMultiplier)
+        var traced = TraceNumeric(effect, states, repetitions, baseMultiplier)
             ?? TraceModifiers(effect, states, repetitions, baseMultiplier)
             ?? TraceFlow(effect, states, repetitions, baseMultiplier)
             ?? TraceMovement(effect, states, repetitions, baseMultiplier)
             ?? TraceFallback(effect, states, repetitions, baseMultiplier);
+        // Whatever traces next, in a sequence, after "then" or beside it in "and", follows this effect.
+        stepped = true;
+        return traced;
     }
 
 
@@ -267,7 +272,11 @@ internal sealed class AbilityAreaProjection
     {
         AbilityExhaustionResultProjection.Validate(effects, []);
         var initial = new AreaProjectionState(context);
-        if (cost is not null) this.TraceCost(cost, initial);
+        if (cost is not null)
+        {
+            this.TraceCost(cost, initial);
+            stepped = true;
+        }
         _ = TraceSequence(effects, [initial], baseMultiplier);
         return couldDiscard;
 

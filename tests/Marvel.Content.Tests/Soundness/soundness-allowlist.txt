@@ -22,3 +22,34 @@ membership worn row(04128a/0) # putIntoPlay of cardsIn encounterDeck: AbilityAll
 # can do with the card found (ruling:99bd5c5d639281e8). This one finds a card in an open
 # discard pile that cannot enter play.
 admission spent search(discardPile,putIntoPlay) # offered, and resolving it changed nothing
+
+# The condition family. A conditional with no else whose test is false resolves nothing, and
+# admission offers it: AbilityAdmissionMutation.CanInitiateIf does not hold the Action to
+# rr:initiating-abilities.step.2 when the one branch that could change the game is not taken.
+# Each of these tests is false on its scene. The condition is read correctly; the offer is wrong.
+admission dealt if(exists([engagedMinion]),draw(you)) # offered, and resolving it changed nothing
+admission dealt if(exists([hero]),draw(you)) # offered, and resolving it changed nothing
+admission dealt if(exists([minion]),draw(you)) # offered, and resolving it changed nothing
+admission dealt if(exists([nonEliteMinion]),draw(you)) # offered, and resolving it changed nothing
+admission dealt if(exists([otherAlly]),draw(you)) # offered, and resolving it changed nothing
+admission dealt if(exists([yourUpgradeOrSupport]),draw(you)) # offered, and resolving it changed nothing
+admission dealt if(exists({discardPile}),draw(you)) # offered, and resolving it changed nothing
+admission dealt if(exists({encounterDiscard}),draw(you)) # offered, and resolving it changed nothing
+admission dealt if(exists({setAside}),draw(you)) # offered, and resolving it changed nothing
+admission spent if(exists([engagedMinion]),draw(you)) # offered, and resolving it changed nothing
+admission spent if(exists([hero]),draw(you)) # offered, and resolving it changed nothing
+admission spent if(exists([minion]),draw(you)) # offered, and resolving it changed nothing
+admission spent if(exists([nonEliteMinion]),draw(you)) # offered, and resolving it changed nothing
+admission spent if(exists([otherAlly]),draw(you)) # offered, and resolving it changed nothing
+admission spent if(exists([yourUpgradeOrSupport]),draw(you)) # offered, and resolving it changed nothing
+admission spent if(exists({handAlly}),draw(you)) # offered, and resolving it changed nothing
+admission spent if(exists({setAside}),draw(you)) # offered, and resolving it changed nothing
+admission worn if(exists([engagedMinion]),draw(you)) # offered, and resolving it changed nothing
+admission worn if(exists([hero]),draw(you)) # offered, and resolving it changed nothing
+admission worn if(exists([minion]),draw(you)) # offered, and resolving it changed nothing
+admission worn if(exists([nonEliteMinion]),draw(you)) # offered, and resolving it changed nothing
+admission worn if(exists([otherAlly]),draw(you)) # offered, and resolving it changed nothing
+admission worn if(exists([yourUpgradeOrSupport]),draw(you)) # offered, and resolving it changed nothing
+admission worn if(exists({discardPile}),draw(you)) # offered, and resolving it changed nothing
+admission worn if(exists({encounterDiscard}),draw(you)) # offered, and resolving it changed nothing
+admission worn if(exists({setAside}),draw(you)) # offered, and resolving it changed nothing

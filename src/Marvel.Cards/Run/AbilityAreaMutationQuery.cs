@@ -27,8 +27,19 @@ internal sealed class AbilityAreaMutationQuery(
 
     internal bool Includes(params DeckType[] areas) => areas.Any(queried.Contains);
 
+    // rr:and: effects joined by "and" resolve simultaneously, so the group is traced as one,
+    // in every order, and not as the sequence it is written in.
     internal bool OrderedChange(AbilityEffect effect) =>
-        EffectsMayChangeAnyArea(OrderedEffects(effect).ToList(), queried, context, multiplier);
+        EffectsMayChangeAnyArea(effect is AbilityEffect.Simultaneous ? [effect] : OrderedEffects(effect).ToList(),
+            queried, context, multiplier);
+
+    // rr:then: the text after "then" resolves once the text before it has, so it reads the board
+    // that leaves, on which either branch of a conditional may resolve. An "otherwise" effect
+    // follows one that changed nothing, and reads the board as it is.
+    internal bool DependentChange(AbilityEffect.Dependent effect) =>
+        MayChange(effect.Effect) || new AbilityAreaMutationQuery(queried, effect.OnFull
+            ? context with { Reachability = context.Reachability with { PriorStepMayMutate = true } }
+            : context, multiplier).MayChange(effect.Continuation);
 
     internal bool RepeatedChange(AbilityEffect effect)
     {

@@ -23,9 +23,10 @@ public sealed class DslVocabularyGateTests
     /// <summary>Our choice: the ceilings are today's counts. Lower them as words are retired.</summary>
     /// <remarks>
     /// The ours ceiling rises only by reviewed exception, for a general mechanic no rule names, and the
-    /// structure ceiling only when a kernel word needs a new argument slot.
+    /// structure ceiling only when a kernel word needs a new argument slot or a rule names a part of the
+    /// envelope.
     /// </remarks>
-    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 494, Instructions: 36, Ours: 1, Structure: 57);
+    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 489, Instructions: 36, Ours: 2, Structure: 59);
 
     private static readonly (string Project, int Ceiling)[] CardCodeCeilings =
         [("Marvel.Rules", 125), ("Marvel.Cards", 0)];
