@@ -1040,7 +1040,7 @@ every card in play.
 | Field | Keeps a card when | Rule |
 |---|---|---|
 | `in` | it is in one of the named areas outside play rather than in play; only `moveCard` and `reveal` take such cards ("Cards outside play") | rr:in-play-and-out-of-play.4, .8, .9 |
-| `kind` | its current kind is the one named, or one of a list: `hero`, `alterEgo`, `ally`, `support`, `upgrade`, `minion`, `attachment`, `obligation`, `environment`, `villain`, `mainScheme`, `sideScheme`. `nemesisMinion` is the minion its nemesis set designates (rr:nemesis-encounter-set.3; .3.1 where the set holds several), so "your set-aside nemesis minion" is `{"in": "yourNemesisSetAside", "kind": "nemesisMinion"}` | rr:in-play-and-out-of-play.1, .2 |
+| `kind` | its current kind is the one named, or one of a list: `hero`, `alterEgo`, `ally`, `support`, `upgrade`, `minion`, `attachment`, `obligation`, `environment`, `villain`, `mainScheme`, `sideScheme`. `nemesisMinion` is the minion its nemesis set designates (rr:nemesis-encounter-set.3; .3.1 where the set holds several), so "your set-aside nemesis minion" is `{"in": "yourNemesisSetAside", "kind": "nemesisMinion"}`; it is named alone, and a trigger role does not take it (ours) | rr:in-play-and-out-of-play.1, .2 |
 | `controller` | `you`: the resolving player controls it | rr:ownership-and-control.8 |
 | `owner` | `you`: the resolving player owns it | rr:ownership-and-control |
 | `engagedWith` | `you` or `chosenPlayer`: it is a minion engaged with that player | rr:engage, rr:player-s-play-area.3 |

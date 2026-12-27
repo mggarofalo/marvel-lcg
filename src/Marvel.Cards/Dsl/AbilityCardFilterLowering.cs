@@ -62,7 +62,7 @@ internal static class AbilityCardFilterLowering
         return new AbilityCardFilter(kinds)
         {
             Areas = areas,
-            NemesisMinion = NamesNemesisMinion(fields, location),
+            NemesisMinion = NamesNemesisMinion(fields, role, location),
             ControlledByYou = fields.TryGetValue("controller", out var controller) && You(controller, location.Child("controller")),
             OwnedByYou = fields.TryGetValue("owner", out var owner) && You(owner, location.Child("owner")),
             EngagedWith = fields.TryGetValue("engagedWith", out var engaged)
@@ -92,10 +92,18 @@ internal static class AbilityCardFilterLowering
     }
 
     // rr:nemesis-encounter-set.3: the nemesis minion is the minion its set designates. The kind
-    // word lowers to a minion, and this says the filter keeps only the designated one.
-    private static bool NamesNemesisMinion(IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location) =>
-        fields.TryGetValue("kind", out var kind)
-        && Words(kind, location.Child("kind")).Any(word => word.Value is AbilityValue.Word { Value: "nemesisMinion" });
+    // word lowers to a minion, and this says the filter keeps only the designated one. The
+    // criterion covers the whole filter and only a selection reads it, so the word stands alone
+    // and a trigger role does not take it; both refusals are ours.
+    private static bool NamesNemesisMinion(IReadOnlyDictionary<string, AbilityValue> fields, bool role, AbilityLocation location)
+    {
+        if (!fields.TryGetValue("kind", out var kind)) return false;
+        var at = location.Child("kind");
+        var words = Words(kind, at);
+        if (!words.Any(word => word.Value is AbilityValue.Word { Value: "nemesisMinion" })) return false;
+        if (role) throw at.Error("'nemesisMinion' is a kind of a card selection, not of a trigger role");
+        return words.Length == 1 ? true : throw at.Error("'nemesisMinion' is not listed with another kind");
+    }
 
     // pack:mc03:additional-setup pairs each side scheme with "its corresponding villain", and nothing
     // else with anything, so the criterion keeps a villain or a side scheme and says which.

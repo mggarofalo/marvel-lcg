@@ -71,4 +71,20 @@ public sealed class NemesisSetAsideSelectionTests
 
         Assert.Contains(refusal, failure.Message, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("""{"event":"WhenActionTriggered","timing":"Action","subject":"this"}""",
+        """{"dealDamage":{"cards":{"select":{"kind":["nemesisMinion","sideScheme"]}},"amount":1}}""", "is not listed with another kind")]
+    [InlineData("""{"event":"WhenAttackEnds","timing":"Response","actor":{"kind":"nemesisMinion"},"target":{"controller":"you"}}""",
+        """{"dealDamage":{"cards":"this","amount":1}}""", "not of a trigger role")]
+    public void TheNemesisMinionKindStandsAloneAndOnlyInASelection(string trigger, string effect, string refusal)
+    {
+        // The criterion covers the whole filter and a trigger role never reads it, so a row that
+        // would have it mean something else is refused rather than read as every minion.
+        string json = $$"""{"cards":[{"card":"test","abilities":[{"trigger":{{trigger}},"effect":{{effect}}}]}]}""";
+
+        var failure = Assert.Throws<AbilityException>(() => AbilityLowering.Book(AbilityCatalog.Parse(json)));
+
+        Assert.Contains(refusal, failure.Message, StringComparison.Ordinal);
+    }
 }
