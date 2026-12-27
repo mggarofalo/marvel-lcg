@@ -71,6 +71,7 @@ public sealed class SoundnessHarnessTests
         Assert.Equal(first.Count, first.Select(program => program.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(SoundnessGrammar.Leaves().Count + SoundnessGrammar.Selectors().Count(program => program.Depth == 1)
             + SoundnessGrammar.OutOfPlay().Count + SoundnessGrammar.SearchPrograms().Count(program => program.Depth == 1)
+            + SoundnessConditionGrammar.Programs().Count(program => program.Depth == 1)
             + SoundnessConditions.Programs().Count(program => program.Depth == 1)
             + SoundnessSubjects.Programs().Count(program => program.Depth == 1),
             first.Count(program => program.Depth == 1));

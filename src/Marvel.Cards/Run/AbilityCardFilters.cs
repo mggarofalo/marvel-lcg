@@ -189,7 +189,8 @@ internal static class AbilityCardFilters
                 $"'{context.Source.FaceId}' selects by control a card a projected step puts into play");
         var unengaged = filter with { EngagedWith = null };
         int engaged = EngagedPlayer(filter, context.Query);
-        return [.. Board(unengaged, context.Query).Where(card => !state.Departed.Contains(card.ObjectId))
+        return [.. AbilityProjectedFaces.Turned(filter, state, context,
+                Board(unengaged, context.Query).Where(card => !state.Departed.Contains(card.ObjectId)))
             .Concat(entered).DistinctBy(card => card.ObjectId)
             .Where(card => !filter.ReadsEngagement
                 || state.EngagedWith.GetValueOrDefault(card.ObjectId, EngagedWith(card)) == engaged)
@@ -273,8 +274,12 @@ internal static class AbilityCardFilters
         filter.Kinds.Contains(CardKind.Hero) || filter.Kinds.Contains(CardKind.AlterEgo);
 
     private static bool Printed(AbilityCardFilter filter, Card card, World world) =>
-        (filter.Kinds.IsEmpty || filter.Kinds.Any(kind => Keeps(kind, EffectiveCards.Kind(card, world.Facts))))
-        && (filter.Title is null || string.Equals(EffectiveCards.Title(card, world.Facts), filter.Title, StringComparison.Ordinal));
+        Printed(filter, EffectiveCards.Kind(card, world.Facts), EffectiveCards.Title(card, world.Facts));
+
+    /// <summary>Whether a card of this kind and title meets the filter's kind and title criteria.</summary>
+    internal static bool Printed(AbilityCardFilter filter, CardKind kind, string title) =>
+        (filter.Kinds.IsEmpty || filter.Kinds.Any(kept => Keeps(kept, kind)))
+        && (filter.Title is null || string.Equals(title, filter.Title, StringComparison.Ordinal));
 
     // pack:mc56:leaders: a leader functions as a villain. rr:player-side-scheme.5: "side schemes"
     // include player side schemes.

@@ -84,7 +84,11 @@ internal static class AbilityAreaFlowProjection
                     ? ConditionalBranch(effect, result ? "then" : "else") is { } taken
                         ? [taken]
                         : []
-                    : ReachableMutationBranches(effect, projection.context).ToList();
+                    // A test the projection cannot decide is asked of the live board only while that
+                    // is still the board it reads; after the cost or an earlier step, either branch may resolve.
+                    : projection.stepped
+                        ? ConditionalBranches((AbilityEffect.Conditional)effect).Where(value => value is not null).ToList()
+                        : ReachableMutationBranches(effect, projection.context).ToList();
                 if (branches.Count == 0)
                 {
                     branched.Add(state);

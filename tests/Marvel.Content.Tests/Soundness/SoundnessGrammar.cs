@@ -60,7 +60,7 @@ internal static class SoundnessGrammar
     private static readonly string[] Combinators = ["seq", "and", "then", "otherwise"];
 
     // Each criterion of select alone, some together, and two the loader must refuse.
-    private static readonly (string Name, string Json)[] Filters =
+    internal static readonly (string Name, string Json)[] Filters =
     [
         ("every", "{}"),
         ("ally", "{\"kind\":\"ally\"}"),
@@ -82,7 +82,7 @@ internal static class SoundnessGrammar
     ];
 
     // Each area outside play, hidden and open, alone and together, and two the loader must refuse.
-    private static readonly (string Name, string Json)[] OutOfPlayFilters =
+    internal static readonly (string Name, string Json)[] OutOfPlayFilters =
     [
         ("deckAlly", "{\"in\":\"yourDeck\",\"kind\":\"ally\"}"),
         ("deckOrDiscardUpgrade", "{\"in\":[\"yourDeck\",\"yourDiscardPile\"],\"kind\":\"upgrade\"}"),
@@ -127,10 +127,10 @@ internal static class SoundnessGrammar
         ("chooseCard", "{\"chooseCard\":{\"from\":{\"select\":{}},\"effect\":{\"exhaust\":\"chosen\"}}}"),
     ];
 
-    /// <summary>Every leaf, then the drawn programs of depth 2, then the selector, out-of-play, search, conditional, subject and arrival families.</summary>
+    /// <summary>Every leaf, then the drawn programs of depth 2, then the selector, out-of-play, search, condition, conditional, subject and arrival families.</summary>
     internal static IReadOnlyList<SoundnessProgram> Programs() =>
-        [.. MovingAndTokenPrograms(), .. Selectors(), .. OutOfPlay(), .. SearchPrograms(), .. SoundnessConditions.Programs(),
-            .. SoundnessSubjects.Programs(), .. SoundnessArrivals.Programs()];
+        [.. MovingAndTokenPrograms(), .. Selectors(), .. OutOfPlay(), .. SearchPrograms(), .. SoundnessConditionGrammar.Programs(),
+            .. SoundnessConditions.Programs(), .. SoundnessSubjects.Programs(), .. SoundnessArrivals.Programs()];
 
     /// <summary>Every search with every result, then each followed by a draw and by a written shuffle of your deck.</summary>
     /// <remarks>
