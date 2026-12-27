@@ -29,7 +29,9 @@ public sealed class ThorWeaponFuryCardTests : CoreCardTestBase
         Assert.Equal(0, fury.Owner);
         var duplicate = world.CreateCard("06018", world.Seats[player].Hand);
         world.CreateCard("01003", world.Seats[player].Hand);
-        Assert.DoesNotContain(runner.AttachmentTargets(world, duplicate)!, id => id == hero.ObjectId);
+        // rr:max-maximum.3 is card play's: the row names every identity, and the legal hosts leave this one out.
+        Assert.DoesNotContain(
+            CardPlay.LegalAttachmentTargets(world, world.Facts, world.Seats[player], duplicate, runner)!, id => id == hero.ObjectId);
         var minion = world.CreateCard("01101", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(player)));
         minion.TakeDamage(2);
         if (tough) Statuses.Give(world, hero, Statuses.Tough);

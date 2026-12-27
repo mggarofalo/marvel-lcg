@@ -79,18 +79,22 @@ public sealed class InPlayCardCensusReviewTests : CoreCardTestBase
         var runner = Runner(AuthoredCards.AuntMay, "Action", effect, cost: """{"exhaust":"this"}""");
         var world = Hero("01001a");
         world.Abilities = runner;
+        // The source is the last card made, so it is the last card in play until it departs.
+        var other = world.CreateCard("06007", world.AreaOf(DeckType.SupportsArea, PlayArea.Of(0)));
         var source = InPlay(world, AuthoredCards.AuntMay);
-        var target = world.CreateCard("06007", world.AreaOf(DeckType.SupportsArea, PlayArea.Of(0)));
         world.CreateCard("01089", world.Seats[0].Deck);
+        Assert.True(other.ObjectId < source.ObjectId);
+        string before = world.Digest().Canonical();
         var action = Assert.Single(runner.Actions(world, 0), action => action.Card == source.ObjectId);
+        Assert.Equal(before, world.Digest().Canonical());
+        Assert.True(source.Ready);
+        Assert.Equal(DeckType.SupportsArea, source.Area.Type);
+
         runner.ExecuteAction(world, new PlayerAction(action, [], []));
-        Assert.Equal(DeckType.DiscardPile, target.Area.Type);
-        if (departure) Assert.Equal(DeckType.DiscardPile, source.Area.Type);
-        else
-        {
-            Assert.False(source.Ready);
-            Assert.Equal(DeckType.SupportsArea, source.Area.Type);
-        }
+
+        Assert.False(DeckTypes.IsInPlay(source.Area.Type));
+        // Once the source has departed, the last card in play is the other support.
+        Assert.Equal(!departure, DeckTypes.IsInPlay(other.Area.Type));
     }
 
     [Fact]

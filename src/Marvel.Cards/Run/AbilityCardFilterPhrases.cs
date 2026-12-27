@@ -41,7 +41,7 @@ internal static class AbilityCardFilterPhrases
         if (filter.Trait is { } trait) words.Add(trait.Replace('_', ' '));
         if (filter.NotTrait is { } notTrait) words.Add("non-" + notTrait.Replace('_', ' '));
         words.Add(filter.Kinds.IsEmpty
-            ? plural ? "cards" : "card"
+            ? (OnCharacters(filter) ? "status " : "") + (plural ? "cards" : "card")
             : string.Join(" or ", Nouns(filter).Select(noun => plural ? Plural(noun) : noun)));
         words.AddRange(Printed(filter));
         words.AddRange(Place(filter));
@@ -58,9 +58,13 @@ internal static class AbilityCardFilterPhrases
             yield return "beneath " + AbilitySelectionPhrase.Of(above);
             filter = filter with { AttachedTo = null };
         }
+        // rr:status-cards places a status card "on that character", so the cards there are named that way.
+        else if (OnCharacters(filter)) yield return "on a character";
         else if (filter.OutOfPlay) yield return "in " + string.Join(" or ", filter.Areas.Select(AbilitySelectionPhrase.Area));
         if (Qualifier(filter) is { } qualifier) yield return qualifier;
     }
+
+    private static bool OnCharacters(AbilityCardFilter filter) => filter.Areas is [AbilitySearchArea.StatusCards];
 
     // What the card prints or is a copy of, after its noun: "titled Mjolnir", "from the Rocket set".
     private static IEnumerable<string> Printed(AbilityCardFilter filter)
