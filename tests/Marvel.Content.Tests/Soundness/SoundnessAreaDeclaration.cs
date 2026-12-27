@@ -20,10 +20,17 @@ internal static class SoundnessAreaDeclaration
     internal static IReadOnlySet<DeckType>? Declared(CanonicalCoreScene scene, AbilityProgram program,
         AbilityRunner runner, AbilityEffect effect, List<SoundnessFailure> failures, AbilityCost? cost = null)
     {
-        var world = scene.World;
         var mover = scene.Find(new SceneCard(SoundnessBook.Mover));
         var occurrence = new Occurrence(0, [Steps.TurnAction], Subject: mover.ObjectId, Player: 0);
-        var query = new AbilityQueryContext(world, mover, occurrence, 0, mover.Incarnation, null, null, null, []);
+        return Declared(new AbilityQueryContext(scene.World, mover, occurrence, 0, mover.Incarnation, null, null, null, []),
+            program, runner, (effect, cost), failures);
+    }
+
+    /// <summary>The areas an ability may change as its source would resolve it for the occurrence the query names.</summary>
+    internal static IReadOnlySet<DeckType>? Declared(AbilityQueryContext query, AbilityProgram program,
+        AbilityRunner runner, (AbilityEffect Effect, AbilityCost? Cost) ability, List<SoundnessFailure> failures)
+    {
+        var (effect, cost) = ability;
         var expressions = new AbilityExpressionContext(query, ImmutableDictionary<string, long>.Empty, [], string.Empty,
             -1, false, null);
         var context = new AbilityAdmissionContext(program, runner, expressions, new AbilityReachabilityContext(), Power: null);
