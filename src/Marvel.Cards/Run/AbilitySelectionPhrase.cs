@@ -17,6 +17,7 @@ internal static class AbilitySelectionPhrase
     internal static string Of(AbilityCardSelection selection) => selection switch
     {
         AbilityCardSelection.Bound bound => Binding(bound.Binding),
+        AbilityCardSelection.Named named => Name(named.Name),
         AbilityCardSelection.Query query => AbilityQueryPhrase.Of(query.Kind),
         AbilityCardSelection.Filtered filtered => AbilityCardFilterPhrases.Every(filtered.Filter),
         AbilityCardSelection.StatusCardsOn statuses => $"the {Statuses(statuses)}status cards on {Binding(statuses.Host)}",
@@ -105,6 +106,10 @@ internal static class AbilitySelectionPhrase
     private static string One(string noun) =>
         noun.StartsWith("other ", StringComparison.Ordinal) ? "an" + noun : AbilityConditionPhrase.Article(noun);
 
+    /// <summary>A card a row's own name names, worded with the name as the row writes it.</summary>
+    /// <remarks>The choice that binds the name says it too, so the two read as one. The wording is ours.</remarks>
+    internal static string Name(string name) => $"the card chosen as “{name}”";
+
     /// <summary>A card a binding names: "this card", "your identity".</summary>
     internal static string Binding(AbilityCardBinding binding) => binding switch
     {
@@ -115,7 +120,7 @@ internal static class AbilitySelectionPhrase
         AbilityCardBinding.Chosen => "the chosen card",
         AbilityCardBinding.YourHero => "your hero",
         AbilityCardBinding.YourAlterEgo => "your alter-ego",
-        AbilityCardBinding.Defeater => "the card that defeated it",
+        AbilityCardBinding.Defeater => "the identity of the player who defeated it",
         AbilityCardBinding.ActivatingEnemy => "the activating enemy",
         AbilityCardBinding.Defeated => "the defeated card",
         AbilityCardBinding.You => "your identity",

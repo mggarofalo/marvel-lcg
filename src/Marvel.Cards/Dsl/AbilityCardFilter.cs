@@ -91,8 +91,8 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// </remarks>
     public AbilityCardSelection? CorrespondingTo { get; init; }
 
-    /// <summary>Leave out the card this binding names, when it names one (“another”).</summary>
-    public AbilityCardBinding? Except { get; init; }
+    /// <summary>Leave out the card this binding or name names, when it names one (“another”).</summary>
+    public AbilityCardSelection? Except { get; init; }
 
     /// <summary>Leave out every copy of a card this binding names (“a different”).</summary>
     /// <remarks>rr:copy: "A second copy of a card is any other card that shares the same title and subtitle (if any)".</remarks>

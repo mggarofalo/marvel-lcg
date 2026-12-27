@@ -137,7 +137,7 @@ internal static class SoundnessWindowGrammar
         })];
     }
 
-    /// <summary>Each leaf, and each in-play effect on the occurrence's actor and target, in each effect window.</summary>
+    /// <summary>Each leaf, each in-play effect on the occurrence's actor and target, and a draw by its player, in each effect window.</summary>
     internal static IReadOnlyList<SoundnessWindowProgram> Effects()
     {
         var effects = SoundnessGrammar.Leaves().ToList();
@@ -149,6 +149,8 @@ internal static class SoundnessWindowGrammar
                     string.Format(System.Globalization.CultureInfo.InvariantCulture, json, "\"" + card + "\""), Depth: 1));
             }
         }
+        // The occurrence's player, in the one position a player reference alone decides.
+        effects.Add(new("draw(trigger.player)", "{\"draw\":{\"player\":\"trigger.player\",\"count\":1}}", Depth: 1));
         var programs = new List<SoundnessWindowProgram>();
         foreach (var (producer, condition, timing, bearer) in EffectWindows)
         {

@@ -64,7 +64,8 @@ internal static class AbilityFramePhrases
             : choose.Options.Select(option => Clause(option) is { Length: > 0 } clause ? clause : "do nothing"));
 
     internal static string ChooseCard(AbilityEffect.ChooseCard choice) =>
-        $"{(choice.FirstPlayerChooses ? "the first player chooses" : "choose")} {Candidate(choice)}: "
+        $"{(choice.FirstPlayerChooses ? "the first player chooses" : "choose")} {Candidate(choice)}"
+        + $"{(choice.Name is { } name ? $" as “{name}”" : "")}: "
         + Named(Clause(choice.Effect), AbilitySelectionPhrase.Noun(choice.From));
 
     // A choice whose effect attacks or thwarts the chosen card says so of its candidates: the

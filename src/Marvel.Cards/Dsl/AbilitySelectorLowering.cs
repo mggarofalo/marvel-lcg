@@ -47,6 +47,7 @@ internal static class AbilitySelectorLowering
         var child = location.Child(node.Kind);
         return Unwrapped(node.Kind switch
         {
+            "bound" => new AbilityCardSelection.Named(AbilityNameScopes.Name(node.Argument, child)),
             "query" => new AbilityCardSelection.Query(Query(Text(node.Argument, child), child)),
             "select" => new AbilityCardSelection.Filtered(AbilityCardFilterLowering.Lower(node.Argument, child)),
             "statusCardsOn" => AbilityStatusSelectorLowering.StatusCardsOn(node.Argument, child),
@@ -112,7 +113,7 @@ internal static class AbilitySelectorLowering
         if (value is not AbilityValue.List { Values.Count: >= 2 and <= 8 } list)
             throw location.Error("expected two to eight card selections");
         var members = list.Values.Select((item, index) => SelectCards(item, location.Item(index))).ToImmutableArray();
-        if (members.Any(member => member is not AbilityCardSelection.Bound
+        if (members.Any(member => member is not AbilityCardSelection.Bound and not AbilityCardSelection.Named
             and not AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme }
             and not AbilityCardSelection.Filtered { Filter.OutOfPlay: false }))
             throw location.Error("a union joins card bindings, 'theVillain', 'theMainScheme' and selections of cards in play");

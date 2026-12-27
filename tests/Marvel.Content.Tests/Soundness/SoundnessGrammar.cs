@@ -132,7 +132,8 @@ internal static class SoundnessGrammar
     internal static IReadOnlyList<SoundnessProgram> Programs() =>
         [.. MovingAndTokenPrograms(), .. Selectors(), .. OutOfPlay(), .. SearchPrograms(), .. SoundnessConditionGrammar.Programs(),
             .. SoundnessConditions.Programs(), .. SoundnessSubjects.Programs(), .. SoundnessArrivals.Programs(),
-            .. SoundnessAmountGrammar.Programs(), .. SoundnessRepeats.Programs(), .. SoundnessCosts.Programs()];
+            .. SoundnessAmountGrammar.Programs(), .. SoundnessRepeats.Programs(), .. SoundnessCosts.Programs(),
+            .. SoundnessNames.Programs()];
 
     /// <summary>Every search with every result, then each followed by a draw and by a written shuffle of your deck.</summary>
     /// <remarks>

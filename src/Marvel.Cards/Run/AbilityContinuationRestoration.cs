@@ -22,6 +22,6 @@ internal static class AbilityContinuationRestoration
             state.Invocation.Source.Incarnation, chosen,
             state.Invocation.AbilityActor >= 0 ? At(state.Invocation.AbilityActor) : null,
             memory.CrisisIgnoringThwarts, memory.SourceState)
-        { ExhaustedForCost = memory.ExhaustedForCost, SourceWasPublicInPlay = memory.SourceWasPublicInPlay };
+        { ExhaustedForCost = memory.ExhaustedForCost, SourceWasPublicInPlay = memory.SourceWasPublicInPlay, Names = memory.Names };
     }
 }

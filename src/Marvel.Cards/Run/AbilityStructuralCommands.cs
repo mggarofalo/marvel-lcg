@@ -113,6 +113,7 @@ internal static class AbilityStructuralCommands
         var outer = cast.CaptureChosen();
         var outerSelection = cast.CapturePlayerSelection();
         if (choice.BindsPlayerSelection) cast.ChooseSelection(choice.Selection);
+        if (choice.Name is { } name) cast.Name(name, choice.Selection);
         execution.RunStructuralLeaf(new RunLeaf(
             choice.Effect, [.. cast.StructuralPath, choice.Frame],
             cast.Position, cast.HasContinuation), cast);

@@ -61,6 +61,10 @@ kernel not condition rr:otherwise.1.1 True when its condition is not true.
 kernel this binding rr:this A card's own reference to itself.
 kernel chosen binding rr:choose-game-element The card the latest choice of this resolution named.
 kernel chosenPlayer binding rr:choose-game-element The owner of the card the latest choice of this resolution named.
+kernel bound binding rr:choose-game-element The card the choice of this ability with that name named, read inside that choice's effect.
+kernel trigger.actor binding rr:triggering-condition The participant that acted in the occurrence the ability is timed to, while it is still that copy in play.
+kernel trigger.target binding rr:triggering-condition The participant the occurrence the ability is timed to was aimed at, while it is still that copy in play.
+kernel trigger.player binding rr:triggering-condition The player of the occurrence the ability is timed to.
 kernel that binding rr:that A reference to the game element an earlier part of the ability named.
 kernel you binding rr:you-your The player resolving the ability.
 kernel theVillain binding pack:mc03:new-rules The one villain a card's text means by "the villain": the active villain where a scenario marks one, else the villain the card can affect (pack:mc11:game-areas).
@@ -188,6 +192,7 @@ structure from effect The source slot of chooseCard and the card-moving effects.
 structure to effect The destination slot of moveCard, moveThreat, moveCounters and changeForm.
 structure among effect The candidate slot of indirectDamage.
 structure chooser effect The slot of chooseCard naming who chooses.
+structure as effect The slot of chooseCard giving its answer a name that bound reads.
 structure test effect The condition slot of if.
 structure else effect The slot of if that resolves when the test is false.
 structure options effect The option list of choose.
@@ -224,7 +229,7 @@ structure controller selector The slot of select keeping cards the resolving pla
 structure owner selector The slot of select keeping cards the resolving player owns.
 structure notTrait selector The slot of select keeping cards that lack a trait.
 structure title selector The title slot of select.
-structure except selector The slot of select leaving out one bound card.
+structure except selector The slot of select leaving out one bound or named card.
 structure engagedWith selector The slot of select keeping minions engaged with a bound player.
 structure set selector The slot of select and search keeping cards printed in one card set (rr:encounter-set, rr:identity-specific-card.2). The legacy cardSet reads the word too, and marks its rows.
 structure class selector The slot of select and search keeping cards of printed classifications (rr:classifications). The legacy cardClass and isNot read the word too, and mark their rows.
@@ -620,11 +625,8 @@ legacy titled
 legacy tokensOn
 legacy traits
 legacy treacheriesLookedAt
-legacy trigger.actor
 legacy trigger.discardedEvent
-legacy trigger.player
 legacy trigger.subject
-legacy trigger.target
 legacy true
 legacy type
 legacy uncountedDiscarded

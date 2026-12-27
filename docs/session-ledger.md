@@ -814,8 +814,10 @@ packet. Public wire support is protocol 38 and rejects protocol 37 peers.
 
 ### Replay identity
 
-The current replay identity is `engine-replay-v42`. Every earlier replay
-identity is refused. Under v42 Deft Focus (16024), which prints "Max 1 per
+The current replay identity is `engine-replay-v43`. Every earlier replay
+identity is refused. Under v43 a card reference to the player who defeated a
+card is described as "the identity of the player who defeated it", so a v42
+trace records a prompt with the earlier wording. Under v42 Deft Focus (16024), which prints "Max 1 per
 player." and no "Play under any player's control", is played under its
 player's own control and offers no host (rr:upgrade, rr:max-maximum.3), so a
 v41 trace that plays it onto another player's identity records a host v42 does

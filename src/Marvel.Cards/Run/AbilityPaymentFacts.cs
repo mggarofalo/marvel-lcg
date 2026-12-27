@@ -204,6 +204,8 @@ internal static class AbilityPaymentFacts
     internal static AbilityFacts Read(AbilityCardSelection cards) => cards switch
     {
         AbilityCardSelection.Bound bound => Read(bound.Binding),
+        // A name is a choice's answer, as `chosen` is.
+        AbilityCardSelection.Named => AbilityFacts.Binding,
         AbilityCardSelection.Filtered select => (select.Filter.OutOfPlay
                 ? select.Filter.Areas.Aggregate(AbilityFacts.None, (facts, area) => facts | Of(AbilitySelectorEvaluation.AreaType(area)))
                 : AbilityFacts.Play)

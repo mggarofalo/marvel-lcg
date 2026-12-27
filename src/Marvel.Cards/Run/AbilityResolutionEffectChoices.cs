@@ -299,7 +299,7 @@ internal static class AbilityResolutionEffectChoices
                 [.. cast.Discarded.Select(card => card.ObjectId)], binding, crisis,
                 cast.CaptureSourceState(), cast.GainedKeywords.Contains("surge"))
             { ExhaustedForCost = cast.ExhaustedForCost.ToImmutableHashSet(), DamageDefeats = cast.DamageDefeats,
-                SourceWasPublicInPlay = cast.SourceWasPublicInPlay })
+                SourceWasPublicInPlay = cast.SourceWasPublicInPlay, Names = cast.CaptureNames() })
         { Execution = cast.Execution, ThreatMovePairs = cast.ThreatMovePairs, ThreatMove = cast.PendingThreatMove, ThreatMoveRequested = cast.ThreatMoveRequested, Completion = cast.PendingCompletion, DamageCompletion = cast.PendingDamageCompletion,
             CompletedOutcome = cast.CompletedOutcome, Payment = cast.PendingPayment, AllyEntryBinding = cast.PendingAllyEntryBinding, DamageReplacement = cast.DamageReplacement,
             PowerExecution = cast.PowerExecution is { } power

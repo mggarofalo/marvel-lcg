@@ -98,6 +98,7 @@ internal static class AbilityResolutionRestoration
             cast.RestorePersistedSelection(
                 cast.World.Cards[chosen.ObjectId], chosen.AreaId, chosen.Incarnation,
                 overwriteChosen: false);
+        cast.RestoreNames(state.Names);
         cast.AbilityActor = state.Actor;
     }
 

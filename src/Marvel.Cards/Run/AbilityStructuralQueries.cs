@@ -55,7 +55,7 @@ internal static class AbilityStructuralQueries
         return new RunChoice(
             choice.Effect, new ChoiceFrame(null, selected.ObjectId), selected,
             BindsPlayerSelection: true, Admission(evidence))
-        { RestoreOuterBinding = AbilityIndependentStatusChoice.IsRemovalChoice(choice) };
+        { RestoreOuterBinding = AbilityIndependentStatusChoice.IsRemovalChoice(choice), Name = choice.Name };
     }
 
     /// <summary>Whether one listed option may be chosen and leaves its suffix resolvable.</summary>
@@ -117,7 +117,7 @@ internal static class AbilityStructuralQueries
 
         return legal.Where(candidate =>
         {
-            var selected = context.Admission().WithSelection(candidate);
+            var selected = context.Admission().WithAnswer(choice, candidate);
             AbilityAdmission.AdmissionResolution? pending = context.HasPendingDependency
                 && !AbilityChoiceAnalysis.ActiveChoices(choice.Effect, selected).Any()
                     ? AbilityResolutionAdmission.ResolutionOf(choice.Effect, selected)

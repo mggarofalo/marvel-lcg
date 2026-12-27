@@ -50,7 +50,10 @@ internal sealed record HeldOutClass(string Class, IReadOnlyList<string> Legacy, 
 
     private static IEnumerable<string> Words(JsonElement element) => element.ValueKind switch
     {
-        JsonValueKind.Object => element.EnumerateObject().SelectMany(field => Words(field.Value).Prepend(field.Name)),
+        // A name a row gives a choice is the row's own data, whatever word it happens to equal.
+        JsonValueKind.Object => element.EnumerateObject().SelectMany(field =>
+            field.Name is "as" or "bound" && field.Value.ValueKind == JsonValueKind.String
+                ? [field.Name] : Words(field.Value).Prepend(field.Name)),
         JsonValueKind.Array => element.EnumerateArray().SelectMany(Words),
         JsonValueKind.String => [element.GetString()!],
         _ => [],

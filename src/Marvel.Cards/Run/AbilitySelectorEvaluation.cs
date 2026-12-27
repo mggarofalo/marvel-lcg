@@ -19,6 +19,7 @@ internal sealed class AbilitySelectorEvaluation(
         RefuseTaken(selector);
         if (selector is AbilityCardSelection.FirstAvailable fallback) return FindFirstAvailable(fallback);
         if (selector is AbilityCardSelection.Bound bound) return AbilityCardQueries.Named(bound.Binding, context);
+        if (selector is AbilityCardSelection.Named named) return context.Names.Named(named.Name, context.World, context.Source);
         if (selector is AbilityCardSelection.Titled titled) return FindTitle(titled);
         if (selector is AbilityCardSelection.Query
             {
@@ -104,7 +105,8 @@ internal sealed class AbilitySelectorEvaluation(
     {
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Select(Every).FirstOrDefault(cards => cards.Count > 0) ?? [],
         AbilityCardSelection.Union union => AbilityCardUnions.Of(union, Every),
-        AbilityCardSelection.Bound bound => AbilityCardQueries.Named(bound.Binding, context) is { } card ? [card] : [],
+        // A binding or a name is one card or none.
+        AbilityCardSelection.Bound or AbilityCardSelection.Named => Find(selector) is { } card ? [card] : [],
         AbilityCardSelection.StatusCardsOn statuses => StatusCardsOn(statuses),
         AbilityCardSelection.Query query => AbilityCardQueries.Cards(query.Kind, context),
         AbilityCardSelection.Filtered { Filter.ReadsHiddenArea: true } => RefuseTaken(selector),

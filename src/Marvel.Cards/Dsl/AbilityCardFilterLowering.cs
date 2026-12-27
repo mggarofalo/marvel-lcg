@@ -73,7 +73,7 @@ internal static class AbilityCardFilterLowering
             Set = Named(fields, "set", location),
             Classes = fields.TryGetValue("class", out var classes) ? Classes(classes, location.Child("class")) : [],
             PlayArea = fields.TryGetValue("playArea", out var playArea) ? PlayArea(playArea, location.Child("playArea")) : null,
-            Except = Bound(fields, "except", location),
+            Except = fields.TryGetValue("except", out var except) ? Excepted(except, location.Child("except")) : null,
             AttachedTo = fields.TryGetValue("attachedTo", out var host) ? Reference(host, location.Child("attachedTo")) : null,
             CorrespondingTo = Corresponding(fields, kinds, location),
             NotCopyOf = Bound(fields, "notCopyOf", location),
@@ -269,10 +269,17 @@ internal static class AbilityCardFilterLowering
 
     // One card, never a set: a binding, or the villain or main scheme a card's text means.
     private static AbilityCardSelection Reference(AbilityValue value, AbilityLocation location) =>
-        value is AbilityValue.Word && SelectCards(value, location) is var reference
-            and (AbilityCardSelection.Bound or AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme })
+        (value is AbilityValue.Word || value is AbilityValue.Map map && map.Entry("bound") is not null)
+            && SelectCards(value, location) is var reference
+            and (AbilityCardSelection.Bound or AbilityCardSelection.Named
+                or AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme })
             ? reference
-            : throw location.Error("expected a card binding, 'theVillain' or 'theMainScheme'");
+            : throw location.Error("expected a card binding, a bound name, 'theVillain' or 'theMainScheme'");
+
+    private static AbilityCardSelection Excepted(AbilityValue value, AbilityLocation location) =>
+        SelectCards(value, location) is var reference and (AbilityCardSelection.Bound or AbilityCardSelection.Named)
+            ? reference
+            : throw location.Error("expected a card binding or a bound name");
 
     private static AbilityCardBinding Binding(AbilityValue value, AbilityLocation location) =>
         value is AbilityValue.Word && SelectCards(value, location) is AbilityCardSelection.Bound bound

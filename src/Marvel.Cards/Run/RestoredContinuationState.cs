@@ -14,4 +14,5 @@ internal sealed record RestoredContinuationState(
 {
     internal ImmutableHashSet<int> ExhaustedForCost { get; init; } = [];
     internal bool SourceWasPublicInPlay { get; init; }
+    internal AbilityNamedCards Names { get; init; } = AbilityNamedCards.None;
 }

@@ -70,7 +70,8 @@ internal static class AbilityAdmission
         AbilityEffect choice, AbilityAdmissionScope scope)
     {
         var legal = new List<Card>();
-        var from = EffectOf<AbilityEffect.ChooseCard>(choice, scope).From;
+        var chooseCard = EffectOf<AbilityEffect.ChooseCard>(choice, scope);
+        var from = chooseCard.From;
         // Engine choice: each card discarded this way is resolved in the order the
         // player chooses (ruling a5028ed150b39433), even when its own effect can
         // change nothing; that effect then resolves as much as it can.
@@ -82,7 +83,7 @@ internal static class AbilityAdmission
         foreach (var card in candidates)
         {
             var candidate = scope.ForReachability(scope.Reachability);
-            candidate.ChooseSelection(card);
+            candidate.Answer(chooseCard, card);
             if (AbilityConditionalCardChoice.HasEffect(EffectBody(choice), candidate)
                 && AbilityIndependentStatusChoice.HasLegalOption(EffectBody(choice), candidate)
                 && TargetLegalityOf(EffectBody(choice), candidate) != TargetLegality.Invalid)
@@ -164,6 +165,16 @@ internal static class AbilityAdmission
 
         internal void Choose(Card? card) => Context = Context.WithChosen(card);
         internal void ChooseSelection(Card? card) => Context = Context.WithSelection(card);
+
+        /// <summary>Binds a candidate answer of <paramref name="choice"/>, under its name too when it has one.</summary>
+        internal void Answer(AbilityEffect choice, Card? card)
+        {
+            Context = choice is AbilityEffect.ChooseCard named ? Context.WithAnswer(named, card) : Context.WithSelection(card);
+        }
+
+        internal AbilityNamedCards CaptureNames() => Context.Query.Names;
+        internal void RestoreNames(AbilityNamedCards names) =>
+            Context = Context.WithQuery(Context.Query with { Names = names });
         internal void RestorePlayer(int player) => Context = Context.WithPlayer(player);
         internal void ValidateCrisisIgnoringThwart(AbilityEffect node) => evidence.Add(node);
 

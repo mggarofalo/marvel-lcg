@@ -103,7 +103,7 @@ internal static class AbilitySelectorTrace
             or AbilityCardSelection.DefeatedAllyInYourDiscardPile
             or AbilityCardSelection.DefeatedWithProfile
             => Every(selector, trace.Cast).Contains(candidate),
-        AbilityCardSelection.Bound bound => BoundMatches(bound, candidate, trace),
+        AbilityCardSelection.Bound or AbilityCardSelection.Named => BoundMatches(selector, candidate, trace),
         _ => throw new InvalidOperationException("Unknown compiled selector in projected membership"),
     };
 
@@ -140,7 +140,7 @@ internal static class AbilitySelectorTrace
     }
 
     private static bool BoundMatches(
-        AbilityCardSelection.Bound bound, Card candidate, AbilitySelectorTraceContext trace)
+        AbilityCardSelection bound, Card candidate, AbilitySelectorTraceContext trace)
     {
         var found = Every(bound, trace.Cast);
         if (trace.EncounterStages is null) return found.Contains(candidate);

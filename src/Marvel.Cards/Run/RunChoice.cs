@@ -12,4 +12,7 @@ internal sealed record RunChoice(
     AbilityAdmissionResult Admission) : AbilityStructuralTransition
 {
     internal bool RestoreOuterBinding { get; init; }
+
+    /// <summary>The name the row gives the selected card inside <see cref="Effect"/>, if any.</summary>
+    internal string? Name { get; init; }
 }

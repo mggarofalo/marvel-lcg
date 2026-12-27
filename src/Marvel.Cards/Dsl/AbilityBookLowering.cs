@@ -60,13 +60,14 @@ internal static class AbilityBookLowering
         return program;
     }
 
-    // Profile references are read from the expanded rows, so a reference a macro
-    // body writes is checked like one a row writes, and named at its use site.
+    // Profile references and bound names are read from the expanded rows, so a reference a
+    // macro body writes is checked like one a row writes, and named at its use site.
     private static void ValidateProfileReferences(AbilityBook expanded, AbilityProgram program)
     {
         try
         {
             AbilityProfileReferences.Validate(expanded, program.Profiles);
+            AbilityNameScopes.Validate(expanded);
         }
         catch (AbilityException failure) when (failure.Location is { } location)
         {
