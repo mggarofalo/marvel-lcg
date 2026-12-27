@@ -43,7 +43,7 @@ public sealed class KangStageTwoTimingReviewTests : CoreCardTestBase
                 trigger = new { @event = "WhenCardDefeated", timing = "WhenDefeated", subject = "this" },
                 effect = new { captureKangStageTwoDefeat = "this" } } } },
             new { card = "01011", abilities = new[] { new {
-                trigger = new { @event = "WhenPlayerPhaseEnds", timing, subject = "game" },
+                trigger = new { @event = "WhenPlayerPhaseEnds", timing },
                 effect = new { dealDamage = new { cards = new { titled = "Kang (Rama-Tut)" }, amount = 100 } } } } }
         };
         world.Abilities = new AbilityRunner(AbilityCatalog.Parse(JsonSerializer.Serialize(new { cards = rows })));

@@ -23,9 +23,9 @@ public sealed class VoluntaryFormTimingTests
         // rr:interrupt.3 resolves an interrupt "before that triggering condition resolves".
         // rr:response resolves after the triggering condition occurs.
         var (world, game) = Board(id, from, threeFaces, """
-            {"trigger":{"event":"WhenFormChanged","timing":"Interrupt","subject":"game"},
+            {"trigger":{"event":"WhenFormChanged","timing":"Interrupt"},
              "effect":{"draw":{"player":"you","count":1}}},
-            {"trigger":{"event":"WhenFormChanged","timing":"Response","subject":"game"},
+            {"trigger":{"event":"WhenFormChanged","timing":"Response"},
              "effect":{"draw":{"player":"you","count":1}}}
             """);
         var seat = world.Seats[0];
@@ -56,9 +56,9 @@ public sealed class VoluntaryFormTimingTests
     {
         // Synthetic scheduler boundary: rr:form-change-form.1 permits one voluntary change per round.
         var (world, game) = Board("01019", "b", false, """
-            {"trigger":{"event":"WhenFormChanged","timing":"Interrupt","subject":"game"},
+            {"trigger":{"event":"WhenFormChanged","timing":"Interrupt"},
              "effect":{"draw":{"player":"you","count":1}}},
-            {"trigger":{"event":"WhenFormChanged","timing":"ForcedResponse","subject":"game"},
+            {"trigger":{"event":"WhenFormChanged","timing":"ForcedResponse"},
              "effect":{"draw":{"player":"you","count":1}}}
             """);
         var seat = world.Seats[0];
@@ -137,9 +137,9 @@ public sealed class VoluntaryFormTimingTests
         string effect = nested ? """{"changeForm":{"player":"you","to":"hero"}}"""
             : """{"cancelOccurrence":"trigger"}""";
         var (world, game) = Board("01019", "b", false, $$$$"""
-            {"trigger":{"event":"WhenFormChanged","timing":"ForcedInterrupt","subject":"game"},
+            {"trigger":{"event":"WhenFormChanged","timing":"ForcedInterrupt"},
              "cost":{"exhaust":"this"},"effect":{{{{effect}}}}},
-            {"trigger":{"event":"WhenFormChanged","timing":"ForcedResponse","subject":"game"},
+            {"trigger":{"event":"WhenFormChanged","timing":"ForcedResponse"},
              "effect":{"draw":{"player":"you","count":1}}}
             """);
         var offer = Assert.Single(game.Pending!.Affordances, a => a.Verb == Game.ChangeForm);

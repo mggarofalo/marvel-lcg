@@ -244,10 +244,10 @@ public sealed class WinterSoldierSelfPlayCostTests
         {"cards":[{"card":"08002","abilities":[{
           "trigger":{"timing":"Constant","subject":"this"},"effect":{"reduceSelfCostPerControlledTrait":{"trait":"PREPARATION","amount":1}}
         }]},{"card":"01030","abilities":[{
-          "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"},
+          "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
           "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"Y"}
         }]},{"card":"01092","abilities":[{
-          "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+          "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
           "effect":{"draw":{"player":"you","count":1}}
         }]}]}
         """));

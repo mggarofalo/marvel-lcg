@@ -150,7 +150,7 @@ public sealed class DesperateDefenseIndependentReviewTests
         cards.Remove(vest);
         cards.Add(JsonNode.Parse("""
             {"card":"01079","abilities":[{
-              "trigger":{"event":"WhenHeroDefends","timing":"Interrupt","subject":"you","form":"hero"},
+              "trigger":{"event":"WhenHeroDefends","timing":"Interrupt","player":"you","form":"hero"},
               "cost":{"exhaust":"this"},
               "effect":{"enemyAttacks":{"enemies":"theVillain"}}}]}
             """));

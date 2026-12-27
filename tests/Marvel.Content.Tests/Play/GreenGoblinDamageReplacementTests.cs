@@ -113,8 +113,7 @@ public sealed class GreenGoblinDamageReplacementTests
     {
         var book = AbilityCatalog.Parse("""
             {"cards":[{"card":"02001a","abilities":[{
-              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt",
-                "subject":"game"},
+              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt"},
               "effect":{"preventDamage":"trigger.target"}
             }]}]}
             """);

@@ -78,7 +78,7 @@ public sealed class AllyOwnEntryInterruptTests
     {
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"06012","abilities":[{
-              "trigger":{"event":"WhenCardEntersPlay","timing":"Interrupt","subject":"game"},
+              "trigger":{"event":"WhenCardEntersPlay","timing":"Interrupt"},
               "effect":{"placeCounters":{"card":"this","counter":"test","count":1}}
             }]}]}
             """));

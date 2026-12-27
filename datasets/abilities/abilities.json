@@ -38,12 +38,7 @@
       "abilities": [
         {
           "name": "Spider-Sense",
-          "trigger": {
-            "event": "WhenAttackInitiated",
-            "timing": "Interrupt",
-            "actor": "villain",
-            "player": "you"
-          },
+          "trigger": { "event": "WhenAttackInitiated", "timing": "Interrupt", "actor": "theVillain", "player": "you" },
           "effect": { "draw": { "player": "trigger.player", "count": 1 } }
         }
       ]
@@ -84,7 +79,7 @@
         {
           "trigger": { "event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "you" },
           "labels": [ "defense" ],
-          "when": { "and": [ { "isYourIdentity": "trigger.target" }, { "damageFromAttack": "trigger" } ] },
+          "when": { "damageFromAttack": "trigger" },
           "effect": { "preventDamage": "trigger.target" }
         }
       ]
@@ -95,8 +90,8 @@
       "note": "Hero Interrupt: When a treachery card is revealed from the encounter deck, cancel its When Revealed effects. rr:cancel.4 leaves the treachery revealed and discarded; only its When Revealed effects are skipped.",
       "abilities": [
         {
-          "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "subject": "game", "form": "hero", "player": "trigger.player" },
-          "when": {"and": [{ "isKind": { "card": "trigger.subject", "kind": "treachery" } }, {"revealedFromEncounterDeck": "trigger"}]},
+          "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "subject": { "kind": "treachery" }, "form": "hero", "player": "trigger.player" },
+          "when": { "revealedFromEncounterDeck": "trigger" },
           "effect": { "cancelWhenRevealed": "trigger.subject" }
         }
       ]
@@ -200,7 +195,6 @@
         },
         {
           "trigger": { "event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "you", "form": "hero" },
-          "when": { "isYourIdentity": "trigger.target" },
           "cost": { "discard": "this" },
           "effect": { "preventDamage": { "card": "trigger.target", "amount": 3 } }
         }
@@ -273,7 +267,7 @@
       "note": "Interrupt: when a card is revealed from the encounter deck, exhaust Black Widow and spend a mental resource to cancel that card's effects and discard it, then reveal the next card. The revealed card remains the occurrence subject throughout the interrupt.",
       "abilities": [
         {
-          "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "subject": "game", "player": "trigger.player" },
+          "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "player": "trigger.player" },
           "when": {"revealedFromEncounterDeck": "trigger"},
           "cost": { "seq": [
             { "exhaust": "this" },
@@ -570,7 +564,7 @@
         },
         {
           "name": "Ultron Drones",
-          "trigger": { "event": "WhenCardDefeated", "timing": "ForcedResponse", "subject": "game" },
+          "trigger": { "event": "WhenCardDefeated", "timing": "ForcedResponse" },
           "when": { "exists": { "defeatedWithProfile": { "profile": "effective-drone", "faceDown": "true" } } },
           "effect": { "moveCard": {"cards": { "defeatedWithProfile": { "profile": "effective-drone", "faceDown": "true" } }, "to": "ownerDiscardPile"} }
         }
@@ -775,7 +769,7 @@
       "abilities": [
         {
           "name": "I Object!",
-          "trigger": { "event": "WhenThreatWouldBePlaced", "timing": "Interrupt", "subject": "game" },
+          "trigger": { "event": "WhenThreatWouldBePlaced", "timing": "Interrupt" },
           "limitPerRound": 1,
           "effect": { "preventThreat": 1 }
         }
@@ -787,7 +781,7 @@
       "note": "Hero Interrupt: replace an imminent threat assignment with the resolving hero taking the remaining amount as damage. The replacement removes the placement and closes its later windows.",
       "abilities": [
         {
-          "trigger": { "event": "WhenThreatWouldBePlaced", "timing": "Interrupt", "subject": "game", "form": "hero" },
+          "trigger": { "event": "WhenThreatWouldBePlaced", "timing": "Interrupt", "form": "hero" },
           "effect": { "replaceThreatWithDamage": { "card": "you" } }
         }
       ]
@@ -798,7 +792,7 @@
       "note": "Interrupt (thwart): while the villain's scheme activation is assigning threat, prevent 1 of that assignment. The enemyScheme cause excludes villain-phase threat and the villain actor excludes minion schemes.",
       "abilities": [
         {
-          "trigger": { "event": "WhenThreatWouldBePlaced", "timing": "Interrupt", "actor": "villain" },
+          "trigger": { "event": "WhenThreatWouldBePlaced", "timing": "Interrupt", "actor": "theVillain" },
           "when": { "and": [ { "threatCause": "enemyScheme" }, { "canAutomaticThwart": "trigger.target" } ] },
           "effect": { "thwart": { "target": "trigger.target", "automaticTarget": 1, "effect": { "preventThreat": 1 } } }
         }
@@ -1781,8 +1775,7 @@
       "note": "Hero Interrupt: cancel a revealed treachery's When Revealed effects, then make the villain attack the resolving player instead. The revealed card itself remains revealed under rr:cancel.4.",
       "abilities": [
         {
-          "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "subject": "game", "form": "hero" },
-          "when": { "isKind": { "card": "trigger.subject", "kind": "treachery" } },
+          "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "subject": { "kind": "treachery" }, "form": "hero" },
           "effect": { "seq": [ { "cancelWhenRevealed": "trigger.subject" }, { "enemyAttacks": { "enemies": "theVillain" } } ] }
         }
       ]
@@ -2483,7 +2476,7 @@
       "attachTo": { "titled": "Klaw" },
       "abilities": [
         {
-          "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "attachedTo", "target": "friendly" },
+          "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "attachedTo", "target": { "kind": [ "hero", "alterEgo", "ally" ] } },
           "when": { "attackDamaged": "trigger.target" },
           "effect": { "giveStatus": { "card": "trigger.target", "status": "stunned" } }
         },
@@ -2696,8 +2689,7 @@
       "startingCounters": { "type": "arrow", "count": 4, "uses": false },
       "abilities": [
         {
-          "trigger": { "event": "WhenCardEntersPlay", "timing": "Response", "subject": "game" },
-          "when": { "isKind": { "card": "trigger.subject", "kind": "minion" } },
+          "trigger": { "event": "WhenCardEntersPlay", "timing": "Response", "subject": { "kind": "minion" } },
           "cost": { "removeCounters": { "card": "this", "counter": "arrow", "count": 1 } },
           "effect": { "dealDamage": { "cards": "trigger.subject", "amount": 2 } }
         }
@@ -2753,7 +2745,7 @@
           "effect": { "grant": { "card": "you", "keyword": "attack", "amount": 2 } }
         },
         {
-          "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "you", "target": "enemy" },
+          "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "you", "target": { "kind": [ "villain", "minion" ] } },
           "cost": { "discard": "this" },
           "effect": { "giveStatus": { "card": "trigger.target", "status": "stunned" } }
         }
@@ -2848,8 +2840,8 @@
       "note": "After Tigra attacks and that same attack defeats its minion target, the optional response heals 1 damage from her before consequential damage is applied.",
       "abilities": [
         {
-          "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "this", "target": "enemy" },
-          "when": { "and": [ { "isKind": { "card": "trigger.target", "kind": "minion" } }, { "wasDefeated": "trigger.target" } ] },
+          "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "this", "target": { "kind": "minion" } },
+          "when": { "wasDefeated": "trigger.target" },
           "effect": { "heal": { "card": "this", "amount": 1 } }
         }
       ]
@@ -2860,7 +2852,7 @@
       "note": "After the player's hero attacks and that attack defeats its enemy target, the response chooses a scheme and removes 2 threat.",
       "abilities": [
         {
-          "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": "enemy" },
+          "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": { "kind": [ "villain", "minion" ] } },
           "when": { "wasDefeated": "trigger.target" },
           "effect": { "chooseCard": { "from": { "query": "thwartableSchemes" }, "effect": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": "chosen", "amount": 2 } } } } } }
         }
@@ -2883,7 +2875,7 @@
       "note": "After a character controlled by this support's controller defeats a minion, its response exhausts the support and removes 1 threat from a chosen scheme.",
       "abilities": [
         {
-          "trigger": { "event": "WhenCardDefeated", "timing": "Response", "subject": "game" },
+          "trigger": { "event": "WhenCardDefeated", "timing": "Response" },
           "when": { "and": [ { "isKind": { "card": "defeated", "kind": "minion" } }, { "defeatedByYou": "you" } ] },
           "cost": { "exhaust": "this" },
           "effect": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } }
@@ -2896,7 +2888,7 @@
       "note": "After the player's hero uses its basic defense against an enemy attack, this attack response performs an attack using that hero's modified ATK. The printed attack label makes a stunned status cancel the entire ability after its cost is paid.",
       "abilities": [
         {
-          "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "enemy", "target": "you" },
+          "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" } },
           "when": { "heroDefended": "you" },
           "labels": [ "attack" ],
           "effect": { "attack": { "target": "trigger.actor", "effect": { "dealAttackDamage": { "cards": "trigger.actor", "amount": { "modified": { "card": "you", "field": "attack" } } } } } }
@@ -2909,7 +2901,7 @@
       "note": "After the player's hero uses its basic defense, the optional response discards this upgrade and readies that hero.",
       "abilities": [
         {
-          "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "enemy", "target": "you" },
+          "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" } },
           "when": { "heroDefended": "you" },
           "effect": { "seq": [ { "discard": "this" }, { "ready": "you" } ] }
         }
@@ -2974,11 +2966,7 @@
       "note": "After villain phase step one finishes placing threat, each player in player order independently chooses either two more threat here or one facedown Drone from the top of their own deck. Each player's choice resolves in a fresh frame so 'their deck' remains that player's deck through the question.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenVillainPhaseStepOneEnds",
-            "timing": "ForcedResponse",
-            "subject": "game"
-          },
+          "trigger": { "event": "WhenVillainPhaseStepOneEnds", "timing": "ForcedResponse" },
           "effect": {
             "eachPlayer": {
               "effect": {
@@ -3605,11 +3593,7 @@
       "note": "Max 1 per player.\nResponse: After you defeat a minion, exhaust Interrogation Room → remove 1 threat from a scheme. Same printed ability as 01063.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenCardDefeated",
-            "timing": "Response",
-            "subject": "game"
-          },
+          "trigger": { "event": "WhenCardDefeated", "timing": "Response" },
           "when": {
             "and": [
               {
@@ -3846,12 +3830,7 @@
       "note": "\"Superhuman Agility\" — Interrupt: When you play an aspect card, Spider-Woman gets +1 THW, +1 ATK, and +1 DEF until the end of the round. (limit once per round for each aspect.) Executable interpretation of canonical printed text; printed keywords are engine-owned.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenCardPlayed",
-            "timing": "Interrupt",
-            "subject": "game",
-            "player": "you"
-          },
+          "trigger": { "event": "WhenCardPlayed", "timing": "Interrupt", "subject": { "class": "Aggression" }, "player": "you" },
           "effect": {
             "seq": [
               {
@@ -3879,22 +3858,11 @@
                 }
               }
             ]
-          },
-          "when": {
-            "cardClass": {
-              "card": "trigger.subject",
-              "class": "Aggression"
-            }
           },
           "limitPerRound": 1
         },
         {
-          "trigger": {
-            "event": "WhenCardPlayed",
-            "timing": "Interrupt",
-            "subject": "game",
-            "player": "you"
-          },
+          "trigger": { "event": "WhenCardPlayed", "timing": "Interrupt", "subject": { "class": "Justice" }, "player": "you" },
           "effect": {
             "seq": [
               {
@@ -3922,22 +3890,11 @@
                 }
               }
             ]
-          },
-          "when": {
-            "cardClass": {
-              "card": "trigger.subject",
-              "class": "Justice"
-            }
           },
           "limitPerRound": 1
         },
         {
-          "trigger": {
-            "event": "WhenCardPlayed",
-            "timing": "Interrupt",
-            "subject": "game",
-            "player": "you"
-          },
+          "trigger": { "event": "WhenCardPlayed", "timing": "Interrupt", "subject": { "class": "Leadership" }, "player": "you" },
           "effect": {
             "seq": [
               {
@@ -3965,22 +3922,11 @@
                 }
               }
             ]
-          },
-          "when": {
-            "cardClass": {
-              "card": "trigger.subject",
-              "class": "Leadership"
-            }
           },
           "limitPerRound": 1
         },
         {
-          "trigger": {
-            "event": "WhenCardPlayed",
-            "timing": "Interrupt",
-            "subject": "game",
-            "player": "you"
-          },
+          "trigger": { "event": "WhenCardPlayed", "timing": "Interrupt", "subject": { "class": "Protection" }, "player": "you" },
           "effect": {
             "seq": [
               {
@@ -4008,22 +3954,11 @@
                 }
               }
             ]
-          },
-          "when": {
-            "cardClass": {
-              "card": "trigger.subject",
-              "class": "Protection"
-            }
           },
           "limitPerRound": 1
         },
         {
-          "trigger": {
-            "event": "WhenCardPlayed",
-            "timing": "Interrupt",
-            "subject": "game",
-            "player": "you"
-          },
+          "trigger": { "event": "WhenCardPlayed", "timing": "Interrupt", "subject": { "class": "'Pool" }, "player": "you" },
           "effect": {
             "seq": [
               {
@@ -4051,12 +3986,6 @@
                 }
               }
             ]
-          },
-          "when": {
-            "cardClass": {
-              "card": "trigger.subject",
-              "class": "'Pool"
-            }
           },
           "limitPerRound": 1
         }
@@ -4252,12 +4181,7 @@
       "note": "Play under any player's control. Max 1 per player.\nHero Response: After a side scheme is defeated, exhaust Skilled Investigator → draw 1 card. Executable interpretation of canonical printed text; printed keywords are engine-owned.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenCardDefeated",
-            "timing": "Response",
-            "subject": "game",
-            "form": "hero"
-          },
+          "trigger": { "event": "WhenCardDefeated", "timing": "Response", "form": "hero" },
           "effect": {
             "draw": {
               "player": "you",
@@ -4374,11 +4298,7 @@
           }
         },
         {
-          "trigger": {
-            "event": "WhenCardDefeated",
-            "timing": "Response",
-            "subject": "game"
-          },
+          "trigger": { "event": "WhenCardDefeated", "timing": "Response" },
           "effect": {
             "draw": {
               "player": "you",
@@ -4465,12 +4385,7 @@
           }
         },
         {
-          "trigger": {
-            "event": "WhenCardDefeated",
-            "timing": "Response",
-            "subject": "game",
-            "form": "hero"
-          },
+          "trigger": { "event": "WhenCardDefeated", "timing": "Response", "form": "hero" },
           "effect": {
             "draw": {
               "player": "you",
@@ -4557,12 +4472,7 @@
           }
         },
         {
-          "trigger": {
-            "event": "WhenAttackEnds",
-            "timing": "Response",
-            "subject": "game",
-            "form": "hero"
-          },
+          "trigger": { "event": "WhenAttackEnds", "timing": "Response", "form": "hero" },
           "effect": {
             "draw": {
               "player": "you",
@@ -4639,12 +4549,7 @@
           }
         },
         {
-          "trigger": {
-            "event": "WhenBasicRecoveryUsed",
-            "timing": "Response",
-            "subject": "game",
-            "player": "you"
-          },
+          "trigger": { "event": "WhenBasicRecoveryUsed", "timing": "Response", "player": "you" },
           "effect": {
             "draw": {
               "player": "you",
@@ -5581,11 +5486,7 @@
       "note": "Executable interpretation of datasets/cards/cards.json 04112b. Printed keywords and numeric attributes remain generic engine data.",
       "abilities": [
         {
-          "trigger": {
-            "timing": "ForcedResponse",
-            "subject": "game",
-            "event": "WhenVillainPhaseStepOneEnds"
-          },
+          "trigger": { "timing": "ForcedResponse", "event": "WhenVillainPhaseStepOneEnds" },
           "effect": {
             "seq": [
               {
@@ -5654,11 +5555,7 @@
       "note": "Executable interpretation of datasets/cards/cards.json 04113b. Printed keywords and numeric attributes remain generic engine data.",
       "abilities": [
         {
-          "trigger": {
-            "timing": "ForcedResponse",
-            "subject": "game",
-            "event": "WhenVillainPhaseStepOneEnds"
-          },
+          "trigger": { "timing": "ForcedResponse", "event": "WhenVillainPhaseStepOneEnds" },
           "effect": {
             "seq": [
               {
@@ -6142,11 +6039,7 @@
       "note": "Executable interpretation of datasets/cards/cards.json 04124. Printed keywords and numeric attributes remain generic engine data.",
       "abilities": [
         {
-          "trigger": {
-            "timing": "ForcedResponse",
-            "subject": "game",
-            "event": "WhenCardEntersPlay"
-          },
+          "trigger": { "timing": "ForcedResponse", "subject": { "kind": "minion" }, "event": "WhenCardEntersPlay" },
           "effect": {
             "attachCards": {
               "cards": {
@@ -6160,12 +6053,6 @@
               },
               "host": "trigger.subject"
             }
-          },
-          "when": {
-            "isKind": {
-              "card": "trigger.subject",
-              "kind": "minion"
-            }
           }
         }
       ]
@@ -6176,12 +6063,7 @@
       "note": "Interrupt: When the villain initiates an attack against you, spend 1 resource of any type and return Mockingbird to your hand → prevent all damage from this attack. Prevention changes damage taken at rr:damage.step.3, after Tough, and remains attached to this attack rather than the ally's in-play incarnation. The ally returns to its owner's hand under rr:ownership-and-control.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenAttackInitiated",
-            "timing": "Interrupt",
-            "actor": "villain",
-            "player": "you"
-          },
+          "trigger": { "event": "WhenAttackInitiated", "timing": "Interrupt", "actor": "theVillain", "player": "you" },
           "cost": {
             "seq": [
               {
@@ -6590,11 +6472,7 @@
       "note": "star Forced Response: After resolving step one of the villain phase, place 1 delay counter here.\nForced Interrupt: When an environment enters play, discard each other environment card in play.\nIf this stage is completed, the players lose the game.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenVillainPhaseStepOneEnds",
-            "timing": "ForcedResponse",
-            "subject": "game"
-          },
+          "trigger": { "event": "WhenVillainPhaseStepOneEnds", "timing": "ForcedResponse" },
           "effect": {
             "placeCounters": {
               "card": "this",
@@ -6604,17 +6482,7 @@
           }
         },
         {
-          "trigger": {
-            "event": "WhenCardEntersPlay",
-            "timing": "ForcedInterrupt",
-            "subject": "game"
-          },
-          "when": {
-            "isKind": {
-              "card": "trigger.subject",
-              "kind": "environment"
-            }
-          },
+          "trigger": { "event": "WhenCardEntersPlay", "timing": "ForcedInterrupt", "subject": { "kind": "environment" } },
           "effect": {
             "discardOtherEnvironments": "game"
           }
@@ -6627,25 +6495,8 @@
       "note": "Surge.\nForced Response: After Absorbing Man makes an undefended attack against you, take 1 indirect damage (2 indirect damage instead if there are 5 or more delay counters on the main scheme).\n\nstar Boost: Put this card into play.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenAttackEnds",
-            "timing": "ForcedResponse",
-            "actor": "villain",
-            "player": "trigger.player"
-          },
-          "when": {
-            "and": [
-              {
-                "isTitle": {
-                  "card": "trigger.actor",
-                  "title": "Absorbing Man"
-                }
-              },
-              {
-                "undefendedAttack": "you"
-              }
-            ]
-          },
+          "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": { "title": "Absorbing Man" }, "player": "trigger.player" },
+          "when": { "undefendedAttack": "you" },
           "effect": {
             "indirectDamage": {
               "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
@@ -6690,25 +6541,8 @@
       "note": "Surge.\nForced Response: After Absorbing Man makes an undefended attack against you, place 1 threat on the main scheme (2 threat instead if there are 5 or more delay counters on the main scheme).\n\nstar Boost: Put this card into play.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenAttackEnds",
-            "timing": "ForcedResponse",
-            "actor": "villain",
-            "player": "trigger.player"
-          },
-          "when": {
-            "and": [
-              {
-                "isTitle": {
-                  "card": "trigger.actor",
-                  "title": "Absorbing Man"
-                }
-              },
-              {
-                "undefendedAttack": "you"
-              }
-            ]
-          },
+          "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": { "title": "Absorbing Man" }, "player": "trigger.player" },
+          "when": { "undefendedAttack": "you" },
           "effect": {
             "placeThreat": {
               "scheme": "theMainScheme",
@@ -6753,25 +6587,8 @@
       "note": "Surge.\nForced Response: After Absorbing Man makes an undefended attack against you, heal 1 damage from him (2 damage instead if there are 5 or more delay counters on the main scheme).\n\nstar Boost: Put this card into play.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenAttackEnds",
-            "timing": "ForcedResponse",
-            "actor": "villain",
-            "player": "trigger.player"
-          },
-          "when": {
-            "and": [
-              {
-                "isTitle": {
-                  "card": "trigger.actor",
-                  "title": "Absorbing Man"
-                }
-              },
-              {
-                "undefendedAttack": "you"
-              }
-            ]
-          },
+          "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": { "title": "Absorbing Man" }, "player": "trigger.player" },
+          "when": { "undefendedAttack": "you" },
           "effect": {
             "heal": {
               "card": "theVillain",
@@ -6816,25 +6633,8 @@
       "note": "Surge.\nForced Response: After Absorbing Man makes an undefended attack against you, discard 1 resource icon from your hand (2 resources instead if there are 5 or more delay counters on the main scheme).\n\nstar Boost: Put this card into play.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenAttackEnds",
-            "timing": "ForcedResponse",
-            "actor": "villain",
-            "player": "trigger.player"
-          },
-          "when": {
-            "and": [
-              {
-                "isTitle": {
-                  "card": "trigger.actor",
-                  "title": "Absorbing Man"
-                }
-              },
-              {
-                "undefendedAttack": "you"
-              }
-            ]
-          },
+          "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": { "title": "Absorbing Man" }, "player": "trigger.player" },
+          "when": { "undefendedAttack": "you" },
           "effect": {
             "if": {
               "test": {
@@ -7650,12 +7450,7 @@
       "note": "Forced Response: After a player changes to hero form, they discard the top card of the encounter deck and take damage equal to the number of boost icons on that card.",
       "abilities": [
         {
-          "trigger": {
-            "timing": "ForcedResponse",
-            "event": "WhenFormChanged",
-            "subject": "game",
-            "player": "trigger.player"
-          },
+          "trigger": { "timing": "ForcedResponse", "event": "WhenFormChanged", "player": "trigger.player" },
           "effect": {
             "seq": [
               {
@@ -7701,12 +7496,7 @@
           }
         },
         {
-          "trigger": {
-            "timing": "ForcedResponse",
-            "event": "WhenFormChanged",
-            "subject": "game",
-            "player": "trigger.player"
-          },
+          "trigger": { "timing": "ForcedResponse", "event": "WhenFormChanged", "player": "trigger.player" },
           "effect": {
             "seq": [
               {
@@ -7752,12 +7542,7 @@
           }
         },
         {
-          "trigger": {
-            "timing": "ForcedResponse",
-            "event": "WhenFormChanged",
-            "subject": "game",
-            "player": "trigger.player"
-          },
+          "trigger": { "timing": "ForcedResponse", "event": "WhenFormChanged", "player": "trigger.player" },
           "effect": {
             "seq": [
               {
@@ -7805,11 +7590,7 @@
       "note": "star Forced Response: After resolving step one of the villain phase, each player in hero form must choose to either place 1 threat here or take 1 damage.\nIf this stage is completed, the players lose the game.",
       "abilities": [
         {
-          "trigger": {
-            "timing": "ForcedResponse",
-            "subject": "game",
-            "event": "WhenVillainPhaseStepOneEnds"
-          },
+          "trigger": { "timing": "ForcedResponse", "event": "WhenVillainPhaseStepOneEnds" },
           "effect": {
             "eachPlayer": {
               "effect": {
@@ -8262,21 +8043,11 @@
       "note": "Forced Response: After a minion enters play, give it a tough status card.",
       "abilities": [
         {
-          "trigger": {
-            "timing": "ForcedResponse",
-            "subject": "game",
-            "event": "WhenCardEntersPlay"
-          },
+          "trigger": { "timing": "ForcedResponse", "subject": { "kind": "minion" }, "event": "WhenCardEntersPlay" },
           "effect": {
             "giveStatus": {
               "card": "trigger.subject",
               "status": "tough"
-            }
-          },
-          "when": {
-            "isKind": {
-              "card": "trigger.subject",
-              "kind": "minion"
             }
           }
         }
@@ -8344,12 +8115,7 @@
       "note": "Forced Response: At the end of your turn, take 1 damage if you are in hero form.\nAlter-Ego Action: Discard the top 5 cards of your deck and spend a physical resource → discard this card.",
       "abilities": [
         {
-          "trigger": {
-            "timing": "ForcedResponse",
-            "event": "WhenPlayerTurnEnds",
-            "subject": "you",
-            "form": "hero"
-          },
+          "trigger": { "timing": "ForcedResponse", "event": "WhenPlayerTurnEnds", "player": "you", "form": "hero" },
           "effect": {
             "dealDamage": {
               "cards": "you",
@@ -8389,9 +8155,7 @@
       "note": "Your hand size is reduced by 1.\nAlter-Ego Action: Deal yourself an encounter card and spend a energy resource → discard this card.",
       "abilities": [
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "grantEach": {
               "cards": { "inPlayerArea": { "area": "identity", "player": "engagedPlayer" } },
@@ -8429,9 +8193,7 @@
       "note": "Your hero gets -1 THW, -1 ATK, and -1 DEF.\nAlter-Ego Action: Take 2 damage and spend a wild resource → discard this card.",
       "abilities": [
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "if": {
               "test": {
@@ -8575,9 +8337,7 @@
       "card": "04002",
       "abilities": [
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "grant": {
               "card": "yourHero",
@@ -8587,9 +8347,7 @@
           }
         },
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "grant": {
               "card": "you",
@@ -8608,9 +8366,7 @@
       "card": "04009",
       "abilities": [
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "grant": {
               "card": "this",
@@ -8659,9 +8415,7 @@
       "card": "04012",
       "abilities": [
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "grant": {
               "card": "this",
@@ -8678,9 +8432,7 @@
       "card": "04020",
       "abilities": [
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "grant": {
               "card": "this",
@@ -8697,9 +8449,7 @@
       "card": "04027",
       "abilities": [
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "grant": {
               "card": "this",
@@ -8790,9 +8540,7 @@
       "note": "Hero Action (attack): Deal 3 damage to an enemy. This attack gains piercing.",
       "abilities": [
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "grant": {
               "card": "this",
@@ -8885,9 +8633,7 @@
       "note": "While the Viper is engaged with you, your hand size is reduced by 1.\n(Spider-Woman's nemesis minion.)",
       "abilities": [
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "grantEach": {
               "cards": {
@@ -9000,9 +8746,7 @@
       "note": "Attach to the villain.\nstar Attached villain's attacks gain piercing.\nHero Action: Spend mentalphysical resources → discard this card.",
       "abilities": [
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "grant": {
               "card": "attachedTo",
@@ -9392,11 +9136,7 @@
       "note": "star Forced Response: After resolving step one of the villain phase, reveal the top of the side-scheme deck and put it into play.",
       "abilities": [
         {
-          "trigger": {
-            "timing": "ForcedResponse",
-            "subject": "game",
-            "event": "WhenVillainPhaseStepOneEnds"
-          },
+          "trigger": { "timing": "ForcedResponse", "event": "WhenVillainPhaseStepOneEnds" },
           "effect": {
             "reveal": { "topOf": { "auxiliaryDeck": "sideSchemes" } }
           }
@@ -9409,11 +9149,7 @@
       "note": "star Forced Response: After resolving step one of the villain phase, reveal the top card of the side-scheme deck and put it into play.\nIf this scheme is completed, the players lose the game.",
       "abilities": [
         {
-          "trigger": {
-            "timing": "ForcedResponse",
-            "subject": "game",
-            "event": "WhenVillainPhaseStepOneEnds"
-          },
+          "trigger": { "timing": "ForcedResponse", "event": "WhenVillainPhaseStepOneEnds" },
           "effect": {
             "reveal": { "topOf": { "auxiliaryDeck": "sideSchemes" } }
           }
@@ -9868,11 +9604,7 @@
           }
         },
         {
-          "trigger": {
-            "timing": "ForcedResponse",
-            "subject": "game",
-            "event": "WhenCardDefeated"
-          },
+          "trigger": { "timing": "ForcedResponse", "event": "WhenCardDefeated" },
           "effect": {
             "moveCard": {"card": "this", "to": "removedFromGame"}
           },
@@ -10764,11 +10496,11 @@
       "attachTo": { "titled": "Piledriver" },
       "abilities": [
         {
-          "trigger": { "timing": "Constant" },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": { "grant": { "card": "attachedTo", "keyword": "health", "amount": 3 } }
         },
         {
-          "trigger": { "timing": "Constant" },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": { "grant": { "card": "attachedTo", "keyword": "other_villains_cannot_be_attacked", "amount": 1 } }
         },
         {
@@ -11423,7 +11155,7 @@
       "note": "Excess damage dealt by Thunderball becomes threat on his physical corresponding side scheme. The printed +3 ATK is read from the attachment's attributes.",
       "abilities": [
         {
-          "trigger": { "timing": "Constant" },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": { "grant": { "card": "attachedTo", "keyword": "excessDamageAsThreat" } }
         },
         {
@@ -11765,11 +11497,7 @@
       "note": "After step one, place the complete threat batch before selecting the most-threat paired villain. MARVEL-669 remains an integration blocker for shared response ordering; this definition does not admit the scenario.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenVillainPhaseStepOneCompleted",
-            "timing": "ForcedResponse",
-            "subject": "game"
-          },
+          "trigger": { "event": "WhenVillainPhaseStepOneCompleted", "timing": "ForcedResponse" },
           "effect": {
             "seq": [
               {
@@ -12084,8 +11812,7 @@
       "note": "The optional would-be-defeated interrupt names Captain America, not Steve Rogers. Assign remaining hit points to one independently of excess damage, then discard the Helmet only after the assignment resolves in full.",
       "abilities": [
         {
-          "trigger": { "event": "WhenCardWouldBeDefeated", "timing": "Interrupt", "subject": "game" },
-          "when": { "isTitle": { "card": "trigger.subject", "title": "Captain America" } },
+          "trigger": { "event": "WhenCardWouldBeDefeated", "timing": "Interrupt", "subject": { "title": "Captain America" } },
           "effect": {
             "then": {
               "effect": { "setHitPoints": { "card": "trigger.subject", "amount": 1 } },
@@ -12171,17 +11898,7 @@
       },
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenCardEntersPlay",
-            "timing": "Response",
-            "subject": "game"
-          },
-          "when": {
-            "isKind": {
-              "card": "trigger.subject",
-              "kind": "minion"
-            }
-          },
+          "trigger": { "event": "WhenCardEntersPlay", "timing": "Response", "subject": { "kind": "minion" } },
           "cost": {
             "removeCounters": {
               "card": "this",
@@ -12455,9 +12172,6 @@
           "labels": [
             "defense"
           ],
-          "when": {
-            "isYourIdentity": "trigger.target"
-          },
           "cost": {
             "exhaustTitled": "Captain America's Shield"
           },
@@ -12473,11 +12187,7 @@
       "note": "Optional response after your turn begins adds one time counter. Action puts an Avenger ally with printed cost no greater than time counters from hand into play, then discards Quinjet.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenPlayerTurnBegins",
-            "timing": "Response",
-            "subject": "you"
-          },
+          "trigger": { "event": "WhenPlayerTurnBegins", "timing": "Response", "player": "you" },
           "effect": {
             "placeCounters": {
               "card": "this",
@@ -12965,7 +12675,7 @@
       "name": "Baron Zemo",
       "note": "Quickstrike is a printed keyword. The engaged player's current identity cannot perform basic or labeled thwarts; allies and nonthwart threat removal remain permitted (rr:you-your.12, .15). The prohibition is a live derived modifier and ends with engagement, blanking or departure.",
       "abilities": [{
-        "trigger": { "timing": "Constant" },
+        "trigger": { "timing": "Constant", "subject": "this" },
         "effect": { "grantEach": {
           "cards": { "inPlayerArea": { "area": "identity", "player": "engagedPlayer" } },
           "keyword": "thwart_prohibited", "amount": 1
@@ -13181,7 +12891,7 @@
       "name": "Scorpion",
       "note": "Quickstrike is printed and engine-owned. After Scorpion attacks and damages a character, stun that character. The completed attack's damaged target, not merely the originally attacked identity, receives the status (rr:attack-enemy-activation.step.6; rr:status-cards.1).",
       "abilities": [{
-        "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "this", "target": "friendly" },
+        "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "this", "target": { "kind": [ "hero", "alterEgo", "ally" ] } },
         "when": { "attackDamaged": "trigger.target" },
         "effect": { "giveStatus": { "card": "trigger.target", "status": "stunned" } }
       }]
@@ -13234,14 +12944,14 @@
       "attachTo": "you",
       "abilities": [
         {
-          "trigger": { "timing": "Constant" },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": { "seq": [
             { "grant": { "card": "attachedTo", "keyword": "ready_prohibited", "amount": 1 } },
             { "grant": { "card": "attachedTo", "keyword": "form_change_prohibited", "amount": 1 } }
           ] }
         },
         {
-          "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+          "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
           "cost": { "spend": "BR" },
           "effect": { "discard": "this" }
         }
@@ -13253,12 +12963,7 @@
       "note": "Hero Interrupt (defense): When your hero defends against an attack, it gets +3 DEF for that attack. Uses the committed hero-defense occurrence, including RR1.8 defense-labeled initiation.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenHeroDefends",
-            "timing": "Interrupt",
-            "subject": "you",
-            "form": "hero"
-          },
+          "trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" },
           "labels": [
             "defense"
           ],
@@ -14211,9 +13916,7 @@
       "attachTo": "you",
       "abilities": [
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "grant": {
               "card": "attachedTo",
@@ -14223,12 +13926,7 @@
           }
         },
         {
-          "trigger": {
-            "event": "WhenActionTriggered",
-            "timing": "Action",
-            "subject": "game",
-            "form": "alter-ego"
-          },
+          "trigger": { "event": "WhenActionTriggered", "timing": "Action", "form": "alter-ego" },
           "cost": {
             "spend": "B"
           },
@@ -14418,9 +14116,7 @@
       "note": "Printed X counts living Goblin enemies including Green Goblin once, without a per-player multiplier. Engine choice: additive escalation_threat on the generated zero placeholder represents X. Final completion loses through generic main-scheme completion.",
       "abilities": [
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "grant": {
               "card": "this",
@@ -14767,9 +14463,7 @@
       "note": "Printed authority: datasets/cards/cards.json 02027. Selector and receipt spellings are engine choices. Public Green Goblin admission remains closed.",
       "abilities": [
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "grantEach": {
               "cards": {
@@ -15050,12 +14744,7 @@
       "abilities": [
         {
           "name": "Morphogenetics",
-          "trigger": {
-            "event": "WhenCardPlayed",
-            "timing": "Response",
-            "subject": "you",
-            "form": "hero"
-          },
+          "trigger": { "event": "WhenCardPlayed", "timing": "Response", "player": "you", "form": "hero" },
           "when": {
             "and": [
               {
@@ -15197,9 +14886,6 @@
           "labels": [
             "defense"
           ],
-          "when": {
-            "isYourIdentity": "trigger.target"
-          },
           "effect": {
             "seq": [
               {
@@ -15247,18 +14933,7 @@
       "note": "Printed Hero Interrupt when you play the qualifying trait event: exhaust this upgrade to increase its damage by 2. WhenEventPlayInitiated is the engine timing choice after paid costs and before the event body (rr:initiating-abilities.step.6). Each instance is modified (rr:event.5; faq:05010); printed maxima still apply (ruling:88369b11361157e4).",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenEventPlayInitiated",
-            "timing": "Interrupt",
-            "subject": "you",
-            "form": "hero"
-          },
-          "when": {
-            "hasTrait": {
-              "card": "trigger.subject",
-              "trait": "ATTACK"
-            }
-          },
+          "trigger": { "event": "WhenEventPlayInitiated", "timing": "Interrupt", "subject": { "trait": "ATTACK" }, "player": "you", "form": "hero" },
           "cost": {
             "exhaust": "this"
           },
@@ -15277,18 +14952,7 @@
       "note": "Printed Hero Interrupt when you play the qualifying trait event: exhaust this upgrade to increase its threatRemoval by 2. WhenEventPlayInitiated is the engine timing choice after paid costs and before the event body (rr:initiating-abilities.step.6). Each instance is modified (rr:event.5; faq:05011); printed maxima still apply (ruling:88369b11361157e4).",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenEventPlayInitiated",
-            "timing": "Interrupt",
-            "subject": "you",
-            "form": "hero"
-          },
-          "when": {
-            "hasTrait": {
-              "card": "trigger.subject",
-              "trait": "THWART"
-            }
-          },
+          "trigger": { "event": "WhenEventPlayInitiated", "timing": "Interrupt", "subject": { "trait": "THWART" }, "player": "you", "form": "hero" },
           "cost": {
             "exhaust": "this"
           },
@@ -15972,12 +15636,7 @@
       "note": "Printed Interrupt: when an enemy initiates an attack against you, spend an energy resource to deal 2 damage to that enemy. You names the attacked player, including an attack subsequently defended by an ally. No exhaust or form restriction is printed.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenAttackInitiated",
-            "timing": "Interrupt",
-            "actor": "enemy",
-            "player": "you"
-          },
+          "trigger": { "event": "WhenAttackInitiated", "timing": "Interrupt", "actor": { "kind": [ "villain", "minion" ] }, "player": "you" },
           "cost": {
             "spend": "Y"
           },
@@ -15996,18 +15655,7 @@
       "note": "Printed Hero Interrupt cancels a revealed treachery's When Revealed effects and makes the villain attack the resolving player. No restriction to the revealing player is printed; a different hero may interrupt. rr:cancel.4 leaves the revealed card itself unchanged.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenCardRevealed",
-            "timing": "Interrupt",
-            "subject": "game",
-            "form": "hero"
-          },
-          "when": {
-            "isKind": {
-              "card": "trigger.subject",
-              "kind": "treachery"
-            }
-          },
+          "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "subject": { "kind": "treachery" }, "form": "hero" },
           "effect": {
             "seq": [
               {
@@ -16114,9 +15762,6 @@
             "damage": "taken",
             "timing": "Interrupt",
             "target": "you"
-          },
-          "when": {
-            "isYourIdentity": "trigger.target"
           },
           "cost": {
             "removeCounters": {
@@ -16261,12 +15906,7 @@
           "labels": [
             "Defense"
           ],
-          "trigger": {
-            "event": "WhenAttackBoostCardTurnedFaceup",
-            "timing": "Interrupt",
-            "actor": "villain",
-            "form": "hero"
-          },
+          "trigger": { "event": "WhenAttackBoostCardTurnedFaceup", "timing": "Interrupt", "actor": "theVillain", "form": "hero" },
           "effect": {
             "then": {
               "effect": {
@@ -16412,12 +16052,7 @@
       "note": "After the player's hero attacks and that attack defeats its enemy target, the response chooses a scheme and removes 2 threat.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenAttackEnds",
-            "timing": "Response",
-            "actor": "you",
-            "target": "enemy"
-          },
+          "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": { "kind": [ "villain", "minion" ] } },
           "when": {
             "wasDefeated": "trigger.target"
           },
@@ -16508,12 +16143,7 @@
       "note": "Executable interpretation of joined printed text in datasets/cards/cards.json; Thor research remains outside public admission.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenMinionEngaged",
-            "timing": "Response",
-            "subject": "you",
-            "form": "hero"
-          },
+          "trigger": { "event": "WhenMinionEngaged", "timing": "Response", "player": "you", "form": "hero" },
           "limitPerPhase": 1,
           "effect": {
             "draw": {
@@ -16836,12 +16466,12 @@
       "note": "Identity defeat credit includes events and upgrades, and excludes allies and supports (rr:you-your). Glory is an ordinary counter pool, without Uses departure.",
       "abilities": [
         {
-          "trigger": { "event": "WhenCardDefeated", "timing": "Response", "subject": "game" },
+          "trigger": { "event": "WhenCardDefeated", "timing": "Response" },
           "when": { "and": [ { "isKind": { "card": "defeated", "kind": "minion" } }, { "defeatedByYou": "you" } ] },
           "effect": { "placeCounters": { "card": "this", "counter": "glory", "count": 1 } }
         },
         {
-          "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game", "form": "alter-ego" },
+          "trigger": { "event": "WhenActionTriggered", "timing": "Action", "form": "alter-ego" },
           "cost": { "seq": [ { "exhaust": "this" }, { "removeCounters": { "card": "this", "counter": "glory", "count": 3 } } ] },
           "effect": { "draw": { "player": "you", "count": 3 } }
         }
@@ -16853,8 +16483,8 @@
       "attachTo": { "query": "identitiesWithinPerPlayerLimit" },
       "note": "The completed hero attack must defeat its minion target. The damage cost must be taken in full under the card's vendored ruling; discard and damage settle before readying.",
       "abilities": [ {
-        "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": "enemy", "form": "hero" },
-        "when": { "and": [ { "isKind": { "card": "trigger.target", "kind": "minion" } }, { "wasDefeated": "trigger.target" } ] },
+        "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": { "kind": "minion" }, "form": "hero" },
+        "when": { "wasDefeated": "trigger.target" },
         "cost": { "seq": [ { "takeDamage": { "cards": "you", "amount": 1 } }, { "discard": "this" } ] },
         "effect": { "ready": "you" }
       } ]
@@ -16864,7 +16494,7 @@
       "name": "Jarnbjorn",
       "note": "Basic and labelled hero attacks qualify. This response deals nonattack damage to any enemy, with physical or wild payment, and therefore does not trigger itself.",
       "abilities": [ {
-        "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": "enemy", "form": "hero" },
+        "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": { "kind": [ "villain", "minion" ] }, "form": "hero" },
         "cost": { "spend": "R" },
         "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } } } }
       } ]
@@ -17252,11 +16882,7 @@
       "note": "After this support's controller's identity defeats a minion, including through an event or identity-extension ability, its response exhausts the support and removes 1 threat from a chosen scheme. An ally's defeat does not qualify (rr:you-your.6, .12, .15).",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenCardDefeated",
-            "timing": "Response",
-            "subject": "game"
-          },
+          "trigger": { "event": "WhenCardDefeated", "timing": "Response" },
           "when": {
             "and": [
               {
@@ -17448,18 +17074,7 @@
       "note": "Mission Prep responds only to the controller playing a Preparation card and has one use per phase; changing form retains that use.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenCardPlayed",
-            "timing": "Response",
-            "subject": "game",
-            "player": "you"
-          },
-          "when": {
-            "hasTrait": {
-              "card": "trigger.subject",
-              "trait": "PREPARATION"
-            }
-          },
+          "trigger": { "event": "WhenCardPlayed", "timing": "Response", "subject": { "trait": "PREPARATION" }, "player": "you" },
           "limitPerPhase": 1,
           "effect": {
             "draw": {
@@ -17510,11 +17125,7 @@
       "note": "Widowmaker uses resolved Preparation abilities under RR 1.8 resolve.2 and current ruling:420bd5b1763b9506; fully canceled abilities do not resolve.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenPreparationAbilityResolved",
-            "timing": "Response",
-            "subject": "you"
-          },
+          "trigger": { "event": "WhenPreparationAbilityResolved", "timing": "Response", "player": "you" },
           "effect": {
             "chooseCard": {
               "from": {"use": {"enemies": {}}},
@@ -17563,11 +17174,7 @@
       "note": "The wild resource is restricted to a Preparation card or that card own ability cost; Resource has no form restriction.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenActionTriggered",
-            "timing": "Resource",
-            "subject": "game"
-          },
+          "trigger": { "event": "WhenActionTriggered", "timing": "Resource" },
           "resourceRestriction": "preparationCard",
           "printedResources": "G",
           "cost": {
@@ -17609,12 +17216,7 @@
           }
         },
         {
-          "trigger": {
-            "event": "WhenPreparationAbilityResolved",
-            "timing": "Response",
-            "subject": "you",
-            "form": "hero"
-          },
+          "trigger": { "event": "WhenPreparationAbilityResolved", "timing": "Response", "player": "you", "form": "hero" },
           "cost": {
             "exhaust": "this"
           },
@@ -17632,18 +17234,7 @@
       "note": "The entered minion can be engaged with any player. Discard is a cost; attack damage settles before stunning the retained in-play incarnation.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenCardEntersPlay",
-            "timing": "Response",
-            "subject": "game",
-            "form": "hero"
-          },
-          "when": {
-            "isKind": {
-              "card": "trigger.subject",
-              "kind": "minion"
-            }
-          },
+          "trigger": { "event": "WhenCardEntersPlay", "timing": "Response", "subject": { "kind": "minion" }, "form": "hero" },
           "cost": {
             "discard": "this"
           },
@@ -17810,9 +17401,7 @@
       "note": "Printed 08026. The constant reads the engaged player's live upgrades. Boost reads the activation's resolving player and grants both stats for that activation only; grant/query spellings are engine choices.",
       "abilities": [
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "seq": [
               {
@@ -18143,11 +17732,7 @@
       "card": "08012",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenSchemeEnds",
-            "timing": "Response",
-            "actor": "minion"
-          },
+          "trigger": { "event": "WhenSchemeEnds", "timing": "Response", "actor": { "kind": "minion" } },
           "cost": {
             "exhaust": "this"
           },
@@ -18166,12 +17751,7 @@
       "card": "08018",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenCardRevealed",
-            "timing": "Interrupt",
-            "subject": "game",
-            "player": "you"
-          },
+          "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "player": "you" },
           "cost": {
             "discard": "this"
           },
@@ -18197,12 +17777,7 @@
       "card": "08024",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenBoostCardTurnedFaceup",
-            "timing": "Response",
-            "subject": "game",
-            "form": "hero"
-          },
+          "trigger": { "event": "WhenBoostCardTurnedFaceup", "timing": "Response", "form": "hero" },
           "cost": {
             "discard": "this"
           },
@@ -18218,11 +17793,7 @@
       "card": "08033",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenSurgeWouldResolve",
-            "timing": "Interrupt",
-            "subject": "game"
-          },
+          "trigger": { "event": "WhenSurgeWouldResolve", "timing": "Interrupt" },
           "cost": {
             "discard": "this"
           },
@@ -18243,12 +17814,7 @@
       "note": "Cancel exact physical boost icons; deal that much damage to the villain in one attack. Ruling 0fc2a7cc9197e127 (RR 1.6) permits cancellation under Guard, superseding historical 6919a92cb0376eac on that case.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenBoostCardTurnedFaceup",
-            "timing": "Interrupt",
-            "subject": "game",
-            "form": "hero"
-          },
+          "trigger": { "event": "WhenBoostCardTurnedFaceup", "timing": "Interrupt", "form": "hero" },
           "cost": {
             "discard": "this"
           },
@@ -18284,13 +17850,7 @@
       "note": "Controller reveals treachery in hero form; cancel exact reveal and discard treachery. Includes keywords (rulings 49d5aba04226396f and 48dd96f060641cb8); discard this upgrade is a cost.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenCardRevealed",
-            "timing": "Interrupt",
-            "subject": "game",
-            "player": "you",
-            "form": "hero"
-          },
+          "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "subject": { "kind": "treachery" }, "player": "you", "form": "hero" },
           "cost": {
             "discard": "this"
           },
@@ -18303,12 +17863,6 @@
                 "discard": "trigger.subject"
               }
             ]
-          },
-          "when": {
-            "isKind": {
-              "card": "trigger.subject",
-              "kind": "treachery"
-            }
           }
         }
       ]
@@ -18319,11 +17873,7 @@
       "note": "Main-scheme prevention in either form, independent of source/player. Printed Max 1 per player is catalog-owned; discard is a cost.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenThreatWouldBePlaced",
-            "timing": "Interrupt",
-            "subject": "game"
-          },
+          "trigger": { "event": "WhenThreatWouldBePlaced", "timing": "Interrupt" },
           "cost": {
             "discard": "this"
           },
@@ -18362,9 +17912,6 @@
               "card": "trigger.target",
               "amount": 3
             }
-          },
-          "when": {
-            "isYourIdentity": "trigger.target"
           }
         }
       ]
@@ -18373,13 +17920,7 @@
       "card": "08030",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenDamageDealt",
-            "timing": "Response",
-            "actor": "enemy",
-            "target": "you",
-            "form": "hero"
-          },
+          "trigger": { "event": "WhenDamageDealt", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" }, "form": "hero" },
           "when": {
             "atLeast": {
               "value": {
@@ -18414,12 +17955,7 @@
       "card": "08031",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenCardDefeated",
-            "timing": "Response",
-            "subject": "game",
-            "form": "hero"
-          },
+          "trigger": { "event": "WhenCardDefeated", "timing": "Response", "form": "hero" },
           "when": {
             "exists": {
               "defeatedAllyInYourDiscardPile": "you"
@@ -18910,12 +18446,7 @@
       "note": "Printed Interrupt on any hero taking damage; no controller-form or attack restriction. Prevention affects only the pending damage instance.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenDamageWouldBeDealt",
-            "damage": "taken",
-            "timing": "Interrupt",
-            "target": "hero"
-          },
+          "trigger": { "event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": { "kind": "hero" } },
           "effect": {
             "preventDamage": {
               "card": "trigger.target",
@@ -18948,11 +18479,7 @@
       "note": "Printed Interrupt on one physical boost card turning faceup during a scheme activation. Cancel numeric icons only; the star ability remains. Trigger, condition and instruction spellings are engine choices.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenBoostCardTurnedFaceup",
-            "timing": "Interrupt",
-            "subject": "game"
-          },
+          "trigger": { "event": "WhenBoostCardTurnedFaceup", "timing": "Interrupt" },
           "when": {
             "activationIs": "scheme"
           },
@@ -19113,11 +18640,7 @@
           }
         },
         {
-          "trigger": {
-            "event": "WhenRoundEnds",
-            "timing": "ForcedInterrupt",
-            "subject": "game"
-          },
+          "trigger": { "event": "WhenRoundEnds", "timing": "ForcedInterrupt" },
           "effect": {
             "discard": "this"
           }
@@ -19205,12 +18728,7 @@
       },
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenAttackEnds",
-            "timing": "Response",
-            "actor": "enemy",
-            "target": "you"
-          },
+          "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" } },
           "when": {
             "and": [
               {
@@ -19498,25 +19016,8 @@
       "note": "Printed Hero Interrupt permits another player's treachery reveal and cancels all effects, including keywords, while revelation and discard remain (rr:cancel.4). The encounter-origin receipt includes first-dealt cards from any source, but excludes direct separate-zone reveals (ruling:7075a85e02f2203e).",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenCardRevealed",
-            "timing": "Interrupt",
-            "subject": "game",
-            "form": "hero"
-          },
-          "when": {
-            "and": [
-              {
-                "isKind": {
-                  "card": "trigger.subject",
-                  "kind": "treachery"
-                }
-              },
-              {
-                "revealedFromEncounterDeck": "trigger"
-              }
-            ]
-          },
+          "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "subject": { "kind": "treachery" }, "form": "hero" },
+          "when": { "revealedFromEncounterDeck": "trigger" },
           "effect": {
             "seq": [
               {
@@ -19541,12 +19042,7 @@
       },
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenAttackInitiated",
-            "timing": "Interrupt",
-            "actor": "this",
-            "target": "enemy"
-          },
+          "trigger": { "event": "WhenAttackInitiated", "timing": "Interrupt", "actor": "this", "target": { "kind": [ "villain", "minion" ] } },
           "cost": {
             "removeCounters": {
               "card": "this",
@@ -19577,12 +19073,7 @@
       "card": "09015",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenHeroDefends",
-            "timing": "Interrupt",
-            "subject": "you",
-            "form": "hero"
-          },
+          "trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" },
           "labels": [
             "defense"
           ],
@@ -19852,11 +19343,7 @@
       "attachTo": "yourHero",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenEventPlayInitiated",
-            "timing": "ForcedInterrupt",
-            "subject": "you"
-          },
+          "trigger": { "event": "WhenEventPlayInitiated", "timing": "ForcedInterrupt", "player": "you" },
           "effect": {
             "then": {
               "effect": {
@@ -19883,12 +19370,7 @@
       "note": "Printed 10001a Enraged. The entire current hand is selected for discard in the forced-interrupt tier of its controller’s turn end.",
       "abilities": [
         {
-          "trigger": {
-            "timing": "ForcedInterrupt",
-            "event": "WhenPlayerTurnEnds",
-            "subject": "you",
-            "form": "hero"
-          },
+          "trigger": { "timing": "ForcedInterrupt", "event": "WhenPlayerTurnEnds", "player": "you", "form": "hero" },
           "effect": {
             "discardHandCards": {
               "count": {
@@ -20266,12 +19748,7 @@
           }
         },
         {
-          "trigger": {
-            "timing": "ForcedResponse",
-            "event": "WhenFormChanged",
-            "subject": "you",
-            "player": "you"
-          },
+          "trigger": { "timing": "ForcedResponse", "event": "WhenFormChanged", "player": "you" },
           "effect": {
             "discard": "this"
           }
@@ -20473,13 +19950,7 @@
       "name": "\"You'll Pay for That!\"",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenAttackEnds",
-            "timing": "Response",
-            "actor": "villain",
-            "player": "you",
-            "form": "hero"
-          },
+          "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "theVillain", "player": "you", "form": "hero" },
           "when": {"atLeast": {"value": {"receivedAttackDamage": "game"}, "count": 1}},
           "effect": {
             "chooseCard": {
@@ -20649,12 +20120,7 @@
       },
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenAttackEnds",
-            "timing": "Response",
-            "actor": "enemy",
-            "target": "you"
-          },
+          "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" } },
           "when": {
             "heroDefended": "you"
           },
@@ -20975,11 +20441,7 @@
           }
         },
         {
-          "trigger": {
-            "event": "WhenVillainPhaseBegins",
-            "timing": "ForcedInterrupt",
-            "subject": "game"
-          },
+          "trigger": { "event": "WhenVillainPhaseBegins", "timing": "ForcedInterrupt" },
           "effect": {
             "chooseCard": {
               "chooser": "firstPlayer",
@@ -21047,13 +20509,7 @@
       "attachTo": "you",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenAttackInitiated",
-            "timing": "ForcedInterrupt",
-            "subject": "game",
-            "target": "attachedTo",
-            "actor": "enemy"
-          },
+          "trigger": { "event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "target": "attachedTo", "actor": { "kind": [ "villain", "minion" ] } },
           "effect": {
             "grantUntil": {
               "card": "trigger.actor",
@@ -21064,11 +20520,7 @@
           }
         },
         {
-          "trigger": {
-            "event": "WhenCardDefeated",
-            "timing": "ForcedResponse",
-            "subject": "game"
-          },
+          "trigger": { "event": "WhenCardDefeated", "timing": "ForcedResponse" },
           "effect": {
             "discard": "this"
           },
@@ -21158,15 +20610,7 @@
       "note": "Printed authority: joined cards.json 90002. Exact attack-damage recipients and defeat receipts retain friendly controller facts across departure and identity elimination. Boost uses ordinary side-scheme entry. DSL spellings are engine choices.",
       "abilities": [
         {
-          "trigger": {
-            "event": "WhenDamageDealt",
-            "timing": "ForcedResponse",
-            "subject": "game",
-            "actor": "enemy",
-            "alsoHappened": "WhenCardDefeated",
-            "player": "trigger.player",
-            "target": "friendly"
-          },
+          "trigger": { "event": "WhenDamageDealt", "timing": "ForcedResponse", "actor": { "kind": [ "villain", "minion" ] }, "alsoHappened": "WhenCardDefeated", "player": "trigger.player", "target": { "kind": [ "hero", "alterEgo", "ally" ] } },
           "effect": {
             "placeThreat": {
               "scheme": "theMainScheme",
@@ -21444,9 +20888,9 @@
       "name": "Ant-Man's Helmet",
       "note": "After changing to Giant, heal 2 damage; after changing to Tiny, draw 1 card. Both are optional Hero Responses; trigger and trait spellings are engine choices.",
       "abilities": [
-        { "trigger": { "event": "WhenFormChanged", "timing": "Response", "subject": "you", "form": "hero" },
+        { "trigger": { "event": "WhenFormChanged", "timing": "Response", "player": "you", "form": "hero" },
           "when": { "hasTrait": { "card": "you", "trait": "GIANT" } }, "effect": { "heal": { "card": "you", "amount": 2 } } },
-        { "trigger": { "event": "WhenFormChanged", "timing": "Response", "subject": "you", "form": "hero" },
+        { "trigger": { "event": "WhenFormChanged", "timing": "Response", "player": "you", "form": "hero" },
           "when": { "hasTrait": { "card": "you", "trait": "TINY" } }, "effect": { "draw": { "player": "you", "count": 1 } } }
       ]
     },
@@ -21671,12 +21115,7 @@
   "note": "Hero Response: after changing to Giant hero form, gain +1 ATK until this turn ends. Current RR 1.8 lasting-effects.6 restricts initiation to a player turn; no turn is taken during the villain phase.",
   "abilities": [
     {
-      "trigger": {
-        "event": "WhenFormChanged",
-        "timing": "Response",
-        "subject": "you",
-        "form": "hero"
-      },
+      "trigger": { "event": "WhenFormChanged", "timing": "Response", "player": "you", "form": "hero" },
       "when": {
         "hasTrait": {
           "card": "you",
@@ -21700,12 +21139,7 @@
   "note": "Hero Response after the controller changes form: the controller's hero gains +1 THW, ATK and DEF until round end. The lasting bonuses persist after the event is discarded; they do not create a recurring form-change trigger.",
   "abilities": [
     {
-      "trigger": {
-        "event": "WhenFormChanged",
-        "timing": "Response",
-        "subject": "you",
-        "form": "hero"
-      },
+      "trigger": { "event": "WhenFormChanged", "timing": "Response", "player": "you", "form": "hero" },
       "effect": {
         "seq": [
           {
@@ -21743,12 +21177,7 @@
   "note": "Hero Response (thwart) after the controller changes form: remove 3 threat from one chosen scheme, or 4 when the committed payment contains mental. Generated but unallocated excess does not qualify.",
   "abilities": [
     {
-      "trigger": {
-        "event": "WhenFormChanged",
-        "timing": "Response",
-        "subject": "you",
-        "form": "hero"
-      },
+      "trigger": { "event": "WhenFormChanged", "timing": "Response", "player": "you", "form": "hero" },
       "labels": [
         "thwart"
       ],
@@ -21905,7 +21334,7 @@
       "card": "12014",
       "note": "Stinger does not count against her controller's ally limit; the printed identity-trait restriction governs play.",
       "abilities": [{
-        "trigger": { "timing": "Constant" },
+        "trigger": { "timing": "Constant", "subject": "this" },
         "effect": { "grant": { "card": "this", "keyword": "ally_limit_excluded" } }
       }]
     },
@@ -21913,7 +21342,7 @@
       "card": "12030",
       "note": "Hero response: heal your hero by the attack's excess damage to the defeated enemy.",
       "abilities": [{
-        "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": "enemy", "form": "hero" },
+        "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": { "kind": [ "villain", "minion" ] }, "form": "hero" },
         "when": { "wasDefeated": "trigger.target" },
         "effect": { "heal": { "card": "you", "amount": { "attackExcessDamage": "trigger.target" } } }
       }]
@@ -21922,9 +21351,7 @@
       "card": "12027",
       "abilities": [
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "if": {
               "test": {
@@ -21960,9 +21387,7 @@
           }
         },
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "if": {
               "test": {
@@ -21999,9 +21424,7 @@
           }
         },
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "if": {
               "test": {
@@ -22037,9 +21460,7 @@
           }
         },
         {
-          "trigger": {
-            "timing": "Constant"
-          },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "if": {
               "test": {
@@ -22293,7 +21714,7 @@
       "card": "12024",
       "abilities": [
         {
-          "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game", "form": "hero" },
+          "trigger": { "event": "WhenActionTriggered", "timing": "Action", "form": "hero" },
           "cost": { "exhaust": "this" },
           "effect": { "playSharedHeroTraitCard": "game" }
         }
@@ -22509,7 +21930,7 @@
           "effect": { "dealDamage": { "cards": "you", "amount": 1 } }
         },
         {
-          "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "enemy", "target": "you" },
+          "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" } },
           "when": { "heroBasicDefended": "you" },
           "effect": { "dealDamage": { "cards": "you", "amount": 1 } }
         },
@@ -22606,7 +22027,7 @@
       "note": "You cannot play hero-specific cards. Alter-Ego Action: Discard a hero-specific card from your hand -> discard this obligation. rr:obligation.1 scopes \"you\" to the player whose play area holds it. Hero-specific is the printed Hero class (rr:identity-specific-card). Rulings 277ab401b1269ec7 and 2ace2379284bf746: resolving an Invocation is not playing it, so the prohibition leaves it alone.",
       "abilities": [
         {
-          "trigger": { "timing": "Constant" },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": { "grantEach": { "cards": { "inPlayerArea": { "area": "identity", "player": "engagedPlayer" } }, "keyword": "hero_specific_play_prohibited", "amount": 1 } }
         },
         {
@@ -22644,7 +22065,7 @@
       "note": "Starting threat is engine-owned. Players cannot trigger \"Alter-Ego Action\" abilities on obligations. When Revealed: Each player must either discard 1 random card from hand, or place 2 threat here. rr:each-player.1 lets the first player order the players. Ruling 304a4798e0b453b4: an encounter card's choice must be an option the player can fully resolve, so a player with no card in hand must place the threat (rr:choose-option.1; rulings b07fd059c9a3a50f and 373f4856a30aa44c).",
       "abilities": [
         {
-          "trigger": { "timing": "Constant" },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": { "grantEach": { "cards": { "query": "identities" }, "keyword": "obligation_alter_ego_action_prohibited", "amount": 1 } }
         },
         {
@@ -22765,7 +22186,7 @@
       "note": "You cannot attack Kang. Alter-Ego Action: Discard a random card from your hand -> discard this obligation. rr:obligation.1 scopes \"you\" to the player whose play area holds it. Ruling af0e9693cc645666 and ruling 13454feafb65378b: \"you\" is that player's identity, so their allies may attack Kang. MARVEL-894 (Q2) reads Kang as every enemy titled Kang, Kang (Master of Time) included (rulings 8da857fcc70a81a2 and 7b48d5829d4d0f62 make them distinct titles). The prohibition is the derived kang_attack_prohibited modifier on that identity. The random discard is the arrow cost and draws on the seeded stream.",
       "abilities": [
         {
-          "trigger": { "timing": "Constant" },
+          "trigger": { "timing": "Constant", "subject": "this" },
           "effect": { "grantEach": { "cards": { "inPlayerArea": { "area": "identity", "player": "engagedPlayer" } }, "keyword": "kang_attack_prohibited", "amount": 1 } }
         },
         {
@@ -22780,7 +22201,7 @@
       "name": "Wasp (Tiny)",
       "note": "Small but Mighty -- Response: After Wasp (or an event you play) defeats a minion or side scheme, deal 1 damage to the villain. rr:you-your.12-14 make events, resources and identity upgrades extensions of the identity, so the engine's identity defeat credit (defeatedByYou) is exactly the printed 'Wasp (or an event you play)'; allies and supports never qualify (rr:you-your.15, .18). Each defeated minion or side scheme is its own triggering condition. The damage is not an attack.",
       "abilities": [
-        {"name": "Small but Mighty", "trigger": {"event": "WhenCardDefeated", "timing": "Response", "subject": "game"}, "when": {"and": [{"or": [{"isKind": {"card": "defeated", "kind": "minion"}}, {"isKind": {"card": "defeated", "kind": "sideScheme"}}]}, {"defeatedByYou": "you"}]}, "effect": {"dealDamage": {"cards": "theVillain", "amount": 1}}}
+        {"name": "Small but Mighty", "trigger": { "event": "WhenCardDefeated", "timing": "Response" }, "when": {"and": [{"or": [{"isKind": {"card": "defeated", "kind": "minion"}}, {"isKind": {"card": "defeated", "kind": "sideScheme"}}]}, {"defeatedByYou": "you"}]}, "effect": {"dealDamage": {"cards": "theVillain", "amount": 1}}}
       ]
     },
     {
@@ -22814,8 +22235,8 @@
       "name": "Rapid Growth",
       "note": "Hero Interrupt when your hero uses a basic power: change to the Giant hero face and add 2 to that use. Ruling 6bff49b5ea66043b: using a basic power means exhausting to apply the stat to its action. Ruling 9cfb9119e5c7f0d7: the interrupt boosts the stat being used for that action. The change of form and the bonus are independent instructions; already being Giant leaves the bonus. A basic defense (DEF) uses the committed hero-defense interrupt and adds 2 DEF until that attack ends; a defense-labeled ability is not a basic power use.",
       "abilities": [
-        {"trigger": {"event": "WhenHeroBasicUseInitiated", "timing": "Interrupt", "subject": "you", "form": "hero"}, "effect": {"seq": [{"changeForm": {"player": "you", "to": {"face": "13001c"}}}, {"boostBasicUse": 2}]}},
-        {"trigger": {"event": "WhenHeroDefends", "timing": "Interrupt", "subject": "you", "form": "hero"}, "when": {"heroBasicDefended": "you"}, "effect": {"seq": [{"changeForm": {"player": "you", "to": {"face": "13001c"}}}, {"grantUntil": {"card": "you", "keyword": "defense", "amount": 2, "until": "EndOfAttack"}}]}}
+        {"trigger": { "event": "WhenHeroBasicUseInitiated", "timing": "Interrupt", "player": "you", "form": "hero" }, "effect": {"seq": [{"changeForm": {"player": "you", "to": {"face": "13001c"}}}, {"boostBasicUse": 2}]}},
+        {"trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" }, "when": {"heroBasicDefended": "you"}, "effect": {"seq": [{"changeForm": {"player": "you", "to": {"face": "13001c"}}}, {"grantUntil": {"card": "you", "keyword": "defense", "amount": 2, "until": "EndOfAttack"}}]}}
       ]
     },
     {
@@ -22841,7 +22262,7 @@
       "note": "Wasp gains Aerial (the identity named Wasp, not Nadia Van Dyne). Interrupt: when you would take damage, if in Tiny hero form, exhaust to prevent 1 of that damage. A 'taken' trigger requires damage remaining after pending prevention.",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"isTitle": {"card": "you", "title": "Wasp"}}, "then": {"grant": {"card": "you", "trait": "AERIAL"}}}}},
-        {"trigger": {"event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "you"}, "when": {"and": [{"isYourIdentity": "trigger.target"}, {"hasTrait": {"card": "you", "trait": "TINY"}}]}, "cost": {"exhaust": "this"}, "effect": {"preventDamage": {"card": "trigger.target", "amount": 1}}}
+        {"trigger": {"event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "you"}, "when": { "hasTrait": { "card": "you", "trait": "TINY" } }, "cost": {"exhaust": "this"}, "effect": {"preventDamage": {"card": "trigger.target", "amount": 1}}}
       ]
     },
     {
@@ -22866,7 +22287,7 @@
       "name": "Surprise Attack",
       "note": "Hero Response (attack) after you change form: deal 3 damage to an enemy, or 4 when the event's paid price included a physical resource. Ruling 0c42b72128ba00a5: the response window follows the form change itself.",
       "abilities": [
-        {"trigger": {"event": "WhenFormChanged", "timing": "Response", "subject": "you", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"query": "attackableEnemies"}, "effect": {"attack": {"target": "chosen", "effect": {"if": {"test": {"paidWithResource": "R"}, "then": {"dealAttackDamage": {"cards": "chosen", "amount": 4}}, "else": {"dealAttackDamage": {"cards": "chosen", "amount": 3}}}}}}}}}
+        {"trigger": { "event": "WhenFormChanged", "timing": "Response", "player": "you", "form": "hero" }, "labels": ["attack"], "effect": {"chooseCard": {"from": {"query": "attackableEnemies"}, "effect": {"attack": {"target": "chosen", "effect": {"if": {"test": {"paidWithResource": "R"}, "then": {"dealAttackDamage": {"cards": "chosen", "amount": 4}}, "else": {"dealAttackDamage": {"cards": "chosen", "amount": 3}}}}}}}}}
       ]
     },
     {
@@ -22891,7 +22312,7 @@
       "name": "Lie in Wait",
       "note": "Max 1 per player. Hero Response (attack): after a minion engages you, discard Lie in Wait to deal 3 attack damage to that minion. Ruling c19705d175b8f85e: its When Revealed and Incite resolve first.",
       "abilities": [
-        {"trigger": {"event": "WhenMinionEngaged", "timing": "Response", "subject": "you", "form": "hero"}, "labels": ["attack"], "cost": {"discard": "this"}, "effect": {"attack": {"target": "trigger.subject", "effect": {"dealAttackDamage": {"cards": "trigger.subject", "amount": 3}}}}}
+        {"trigger": { "event": "WhenMinionEngaged", "timing": "Response", "player": "you", "form": "hero" }, "labels": ["attack"], "cost": {"discard": "this"}, "effect": {"attack": {"target": "trigger.subject", "effect": {"dealAttackDamage": {"cards": "trigger.subject", "amount": 3}}}}}
       ]
     },
     {
@@ -22999,7 +22420,7 @@
       "name": "Perseverance",
       "note": "Hero Response after you change form: give your hero a tough status card.",
       "abilities": [
-        {"trigger": {"event": "WhenFormChanged", "timing": "Response", "subject": "you", "form": "hero"}, "effect": {"giveStatus": {"card": "yourHero", "status": "tough"}}}
+        {"trigger": { "event": "WhenFormChanged", "timing": "Response", "player": "you", "form": "hero" }, "effect": {"giveStatus": {"card": "yourHero", "status": "tough"}}}
       ]
     },
     {
@@ -23585,7 +23006,7 @@
       "name": "Order and Chaos",
       "note": "Team-Up (Quicksilver and Scarlet Witch) is checked by card play (rr:team-up); the Scarlet Witch ally 14002 satisfies it by title. Hero Interrupt: when a treachery is revealed from the encounter deck, cancel its When Revealed effects (rr:cancel), then deal 2 damage to the villain. The damage is not an attack.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Interrupt", "subject": "game", "form": "hero", "player": "trigger.player"}, "when": {"and": [{"isKind": {"card": "trigger.subject", "kind": "treachery"}}, {"revealedFromEncounterDeck": "trigger"}]}, "effect": {"seq": [{"cancelWhenRevealed": "trigger.subject"}, {"dealDamage": {"cards": "theVillain", "amount": 2}}]}}
+        {"trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "subject": { "kind": "treachery" }, "form": "hero", "player": "trigger.player" }, "when": { "revealedFromEncounterDeck": "trigger" }, "effect": {"seq": [{"cancelWhenRevealed": "trigger.subject"}, {"dealDamage": {"cards": "theVillain", "amount": 2}}]}}
       ]
     },
     {
@@ -23595,7 +23016,7 @@
       "abilities": [
         {"name": "Super Speed", "trigger": {"event": "WhenBasicThwartEnds", "timing": "Response", "actor": "this"}, "limitPerPhase": 1, "limitGroup": "Super Speed", "effect": {"ready": "this"}},
         {"name": "Super Speed", "trigger": {"event": "WhenBasicAttackEnds", "timing": "Response", "actor": "this"}, "limitPerPhase": 1, "limitGroup": "Super Speed", "effect": {"ready": "this"}},
-        {"name": "Super Speed", "trigger": {"event": "WhenAttackEnds", "timing": "Response", "actor": "enemy", "target": "you"}, "when": {"heroBasicDefended": "you"}, "limitPerPhase": 1, "limitGroup": "Super Speed", "effect": {"ready": "this"}}
+        {"name": "Super Speed", "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" } }, "when": {"heroBasicDefended": "you"}, "limitPerPhase": 1, "limitGroup": "Super Speed", "effect": {"ready": "this"}}
       ]
     },
     {
@@ -23619,7 +23040,7 @@
       "name": "Side Step",
       "note": "Hero Interrupt (defense): when you would take any amount of damage, prevent 3 of that damage. If you paid for this card using an energy resource, deal 1 damage to that enemy: the enemy dealing the damage, so the sentence has no target when the damage source is not a minion or villain. A defense-labelled ability need not come from an attack (rr:defend-defense.4.8).",
       "abilities": [
-        {"trigger": {"event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "you", "form": "hero"}, "labels": ["defense"], "when": {"isYourIdentity": "trigger.target"}, "effect": {"seq": [{"preventDamage": {"card": "trigger.target", "amount": 3}}, {"if": {"test": {"and": [{"paidWithResource": "Y"}, {"or": [{"isKind": {"card": "trigger.actor", "kind": "minion"}}, {"isKind": {"card": "trigger.actor", "kind": "villain"}}]}]}, "then": {"dealDamage": {"cards": "trigger.actor", "amount": 1}}}}]}}
+        {"trigger": {"event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "you", "form": "hero"}, "labels": ["defense"],  "effect": {"seq": [{"preventDamage": {"card": "trigger.target", "amount": 3}}, {"if": {"test": {"and": [{"paidWithResource": "Y"}, {"or": [{"isKind": {"card": "trigger.actor", "kind": "minion"}}, {"isKind": {"card": "trigger.actor", "kind": "villain"}}]}]}, "then": {"dealDamage": {"cards": "trigger.actor", "amount": 1}}}}]}}
       ]
     },
     {
@@ -23653,7 +23074,7 @@
       "name": "Never Back Down",
       "note": "Hero Interrupt (defense): when you defend against an attack, your hero gets +2 DEF for this attack. If you take no damage from this attack, stun the attacking enemy: a delayed instruction captures the defending hero and the attack, and at the attack's end stuns its attacker if that attack placed no damage on the hero (rr:delayed-effect.1, rr:stun-stunned). Ruling da8c5c381de666bb: it cannot be played before an ally becomes the defender.",
       "abilities": [
-        {"trigger": {"event": "WhenHeroDefends", "timing": "Interrupt", "subject": "you", "form": "hero"}, "labels": ["defense"], "effect": {"seq": [{"grantUntil": {"card": "you", "keyword": "defense", "amount": 2, "until": "EndOfAttack"}}, {"stunUndamagedDefendersAttacker": "you"}]}}
+        {"trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" }, "labels": ["defense"], "effect": {"seq": [{"grantUntil": {"card": "you", "keyword": "defense", "amount": 2, "until": "EndOfAttack"}}, {"stunUndamagedDefendersAttacker": "you"}]}}
       ]
     },
     {
@@ -23671,7 +23092,7 @@
       "name": "Friction Resistance",
       "note": "Hero Response: after you ready Quicksilver, ready this card. The readied condition belongs to the ready's own occurrence (rr:triggering-condition.2); the response answers your hero among the cards that instruction readied and needs this upgrade exhausted (rr:ready.1). Resource: exhaust this card to generate a physical resource; ruling 47cf0084407ee2a4 counts it as a printed physical resource.",
       "abilities": [
-        {"trigger": {"event": "WhenCardReadied", "timing": "Response", "form": "hero", "target": "hero", "player": "you"}, "effect": {"ready": "this"}},
+        {"trigger": { "event": "WhenCardReadied", "timing": "Response", "form": "hero", "target": { "kind": "hero" }, "player": "you" }, "effect": {"ready": "this"}},
         {"trigger": {"event": "WhenActionTriggered", "timing": "Resource", "subject": "this"}, "cost": {"exhaust": "this"}, "effect": {"generate": "R"}}
       ]
     },
@@ -23778,7 +23199,7 @@
       "abilities": [
         {"trigger": {"event": "WhenBasicThwartEnds", "timing": "Response", "actor": "you", "form": "hero"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 2}}, {"exhaust": "this"}]}, "effect": {"ready": "you"}},
         {"trigger": {"event": "WhenBasicAttackEnds", "timing": "Response", "actor": "you", "form": "hero"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 2}}, {"exhaust": "this"}]}, "effect": {"ready": "you"}},
-        {"trigger": {"event": "WhenAttackEnds", "timing": "Response", "actor": "enemy", "target": "you", "form": "hero"}, "when": {"heroBasicDefended": "you"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 2}}, {"exhaust": "this"}]}, "effect": {"ready": "you"}}
+        {"trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" }, "form": "hero" }, "when": {"heroBasicDefended": "you"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 2}}, {"exhaust": "this"}]}, "effect": {"ready": "you"}}
       ]
     },
     {
@@ -23786,7 +23207,7 @@
       "name": "Vine Shield",
       "note": "Hero Interrupt: when Groot defends against an attack, remove 1 growth counter from him and exhaust Vine Shield -> +3 DEF for that attack. Any defense counts, as for Desperate Defense; the bonus lasts until the attack ends.",
       "abilities": [
-        {"trigger": {"event": "WhenHeroDefends", "timing": "Interrupt", "subject": "you", "form": "hero"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"grantUntil": {"card": "you", "keyword": "defense", "amount": 3, "until": "EndOfAttack"}}}
+        {"trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" }, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"grantUntil": {"card": "you", "keyword": "defense", "amount": 3, "until": "EndOfAttack"}}}
       ]
     },
     {
@@ -23827,7 +23248,7 @@
       "name": "Hard to Ignore",
       "note": "Hero Response: after your hero defends against an attack and takes no damage, exhaust Hard to Ignore -> remove 1 threat from the main scheme. The same after-defense condition as Unflappable (09020); ruling f6b7f9804304980b: a defense event used outside an attack is not a defense against an attack.",
       "abilities": [
-        {"trigger": {"event": "WhenAttackEnds", "timing": "Response", "actor": "enemy", "target": "you", "form": "hero"}, "when": {"and": [{"heroDefended": "you"}, {"not": {"attackDamagedYou": "you"}}]}, "cost": {"exhaust": "this"}, "effect": {"removeThreat": {"scheme": "theMainScheme", "amount": 1}}}
+        {"trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" }, "form": "hero" }, "when": {"and": [{"heroDefended": "you"}, {"not": {"attackDamagedYou": "you"}}]}, "cost": {"exhaust": "this"}, "effect": {"removeThreat": {"scheme": "theMainScheme", "amount": 1}}}
       ]
     },
     {
@@ -23835,7 +23256,7 @@
       "name": "Rocket Raccoon",
       "note": "Play only if your identity has the [guardian] trait: a printed prerequisite read from card text. Interrupt: when Rocket Raccoon attacks a minion, +3 ATK for that attack and it gains overkill. The bonus and overkill belong to that basic attack (rr:basic-power.1); WhenAllyBasicAttackInitiated is the ally-attack-only view of the basic-use interrupt. Ruling 3cd8971cc0a58466: only one card titled Rocket Raccoon can be in play for the group.",
       "abilities": [
-        {"trigger": {"event": "WhenAllyBasicAttackInitiated", "timing": "Interrupt", "actor": "this"}, "when": {"isKind": {"card": "trigger.target", "kind": "minion"}}, "effect": {"seq": [{"boostBasicUse": 3}, {"boostBasicUse": "overkill"}]}}
+        {"trigger": { "event": "WhenAllyBasicAttackInitiated", "timing": "Interrupt", "actor": "this", "target": { "kind": "minion" } },  "effect": {"seq": [{"boostBasicUse": 3}, {"boostBasicUse": "overkill"}]}}
       ]
     },
     {
@@ -23868,7 +23289,7 @@
       "name": "Blazing Inferno",
       "note": "Groot's nemesis side scheme. Forced Response: after the villain phase begins, deal 2 indirect damage to each player; each player assigns it among the characters they control (rr:indirect-damage).",
       "abilities": [
-        {"trigger": {"event": "WhenVillainPhaseBegins", "timing": "ForcedResponse", "subject": "game"}, "effect": {"eachPlayer": {"effect": {"indirectDamage": {"among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "amount": 2}}}}}
+        {"trigger": { "event": "WhenVillainPhaseBegins", "timing": "ForcedResponse" }, "effect": {"eachPlayer": {"effect": {"indirectDamage": {"among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "amount": 2}}}}}
       ]
     },
     {
@@ -23892,7 +23313,7 @@
       "name": "Desperate Defense",
       "note": "Reprint of 09015.",
       "abilities": [
-        {"trigger": {"event": "WhenHeroDefends", "timing": "Interrupt", "subject": "you", "form": "hero"}, "labels": ["defense"], "effect": {"seq": [{"grantUntil": {"card": "you", "keyword": "defense", "amount": 2, "until": "EndOfAttack"}}, {"readyUndamagedDefender": "you"}]}}
+        {"trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" }, "labels": ["defense"], "effect": {"seq": [{"grantUntil": {"card": "you", "keyword": "defense", "amount": 2, "until": "EndOfAttack"}}, {"readyUndamagedDefender": "you"}]}}
       ]
     },
     {
@@ -23908,7 +23329,7 @@
       "name": "Indomitable",
       "note": "Reprint of 01082.",
       "abilities": [
-        {"trigger": {"event": "WhenAttackEnds", "timing": "Response", "actor": "enemy", "target": "you"}, "when": {"heroDefended": "you"}, "effect": {"seq": [{"discard": "this"}, {"ready": "you"}]}}
+        {"trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" } }, "when": {"heroDefended": "you"}, "effect": {"seq": [{"discard": "this"}, {"ready": "you"}]}}
       ]
     },
     {
@@ -23934,7 +23355,7 @@
       "name": "Rocket Raccoon",
       "note": "\"Murdered You!\" -- Response: after you deal excess damage to an enemy, draw 1 card. rr:excess-damage: excess damage is damage dealt beyond a character's remaining hit points; ruling dd353e3498f6b923 and ruling 70423690d446327f: it is dealt even when the enemy takes less (Tough, reduction), and ruling 05670207b5acc4d9 counts dealt rather than taken damage. 'You' is Rocket's identity together with his events, upgrades and resources (rr:you-your.6, .12-.14); damage from his allies is not his, and nor is damage 'the player' deals (ruling ef838ec89618ef77). Each enemy dealt excess damage is one instance: overkill damage to the villain counts as damage Rocket dealt (ruling 4648617b8449406e), so a minion and the villain both dealt excess draw 2 (ruling 3f57fe6e7dc99dd2). The response opens after the attack or ability that dealt the damage (ruling ed234608b14481f5). WhenExcessDamageDealt is the engine's name for that occurrence.",
       "abilities": [
-        {"name": "\"Murdered You!\"", "trigger": {"event": "WhenExcessDamageDealt", "timing": "Response", "actor": "you", "target": "enemy"}, "effect": {"draw": {"player": "you", "count": 1}}}
+        {"name": "\"Murdered You!\"", "trigger": { "event": "WhenExcessDamageDealt", "timing": "Response", "actor": "you", "target": { "kind": [ "villain", "minion" ] } }, "effect": {"draw": {"player": "you", "count": 1}}}
       ]
     },
     {
@@ -24000,7 +23421,7 @@
       "startingCounters": {"type": "charge", "count": 2, "uses": false},
       "note": "Restricted. Enters play with 2 charge counters (not Uses; ruling c0c1782ca297d006). Hero Action (attack): exhaust Particle Cannon and remove 1 charge counter from it -> deal 4 damage to an enemy; this attack gains overkill and ranged. Ranged is granted to this card's own attack (attackScope source).",
       "abilities": [
-        {"trigger": {"timing": "Constant"}, "effect": {"grant": {"card": "this", "keyword": "ranged", "attackScope": "source"}}},
+        {"trigger": { "timing": "Constant", "subject": "this" }, "effect": {"grant": {"card": "this", "keyword": "ranged", "attackScope": "source"}}},
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"query": "attackableEnemies"}, "effect": {"attack": {"target": "chosen", "effect": {"dealAttackDamage": {"cards": "chosen", "amount": 4, "overkill": 1}}}}}}}
       ]
     },
@@ -24043,7 +23464,7 @@
       "name": "Chase Them Down",
       "note": "Reprint of 01052.",
       "abilities": [
-        {"trigger": {"event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": "enemy"}, "when": {"wasDefeated": "trigger.target"}, "effect": {"chooseCard": {"from": {"query": "thwartableSchemes"}, "effect": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}}}}
+        {"trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": { "kind": [ "villain", "minion" ] } }, "when": {"wasDefeated": "trigger.target"}, "effect": {"chooseCard": {"from": {"query": "thwartableSchemes"}, "effect": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}}}}
       ]
     },
     {
@@ -24075,7 +23496,7 @@
       "name": "Follow Through",
       "note": "Hero Interrupt: when your hero's attack deals any amount of excess damage, increase that amount by 1. rr:excess-damage: excess is damage dealt beyond the character's remaining hit points, so it is known when the attack's damage is about to be dealt (rr:damage step 1) and increasing it deals 1 more damage beyond them. Overkill and every ability counting that excess see the larger amount (rr:overkill.3). 'Your hero' is your identity and its events and upgrades (rr:you-your.12, .14), never an ally. The upgrade has no cost or limit, so each attack's excess may be increased once. WhenAttackExcessDamageWouldBeDealt and increaseExcessDamage are the engine's spellings.",
       "abilities": [
-        {"trigger": {"event": "WhenAttackExcessDamageWouldBeDealt", "timing": "Interrupt", "actor": "you", "target": "enemy", "form": "hero"}, "effect": {"increaseExcessDamage": 1}}
+        {"trigger": { "event": "WhenAttackExcessDamageWouldBeDealt", "timing": "Interrupt", "actor": "you", "target": { "kind": [ "villain", "minion" ] }, "form": "hero" }, "effect": {"increaseExcessDamage": 1}}
       ]
     },
     {
@@ -24092,7 +23513,7 @@
       "name": "Groot",
       "note": "Play only if your identity has the [guardian] trait: a printed prerequisite read from card text. Response: after Groot defends against an attack, heal 2 damage from him. defendedBy reads the completed attack's defender; a defense event used outside an attack is not a defense against an attack (ruling f6b7f9804304980b). Only one card titled Groot can be in play for the group (ruling 3cd8971cc0a58466).",
       "abilities": [
-        {"trigger": {"event": "WhenAttackEnds", "timing": "Response", "actor": "enemy"}, "when": {"defendedBy": "this"}, "effect": {"heal": {"card": "this", "amount": 2}}}
+        {"trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] } }, "when": {"defendedBy": "this"}, "effect": {"heal": {"card": "this", "amount": 2}}}
       ]
     },
     {
@@ -24126,7 +23547,7 @@
       "name": "Booster Boots",
       "note": "Play only if your identity has the [guardian] trait; max 1 per player (catalog-owned). Hero Interrupt: when you would take any amount of damage from an attack, exhaust Booster Boots and discard the top card of your deck -> prevent 1 of that damage. The window is Backflip's (01003): your identity taking damage from an attack after pending prevention (rr:damage step 3). Prevention leaves the damage dealt unchanged (rr:prevent.1.1).",
       "abilities": [
-        {"trigger": {"event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "you", "form": "hero"}, "when": {"and": [{"isYourIdentity": "trigger.target"}, {"damageFromAttack": "trigger"}]}, "cost": {"seq": [{"exhaust": "this"}, {"discardTop": {"from": "yourDeck", "count": 1}}]}, "effect": {"preventDamage": {"card": "trigger.target", "amount": 1}}}
+        {"trigger": {"event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "you", "form": "hero"}, "when": { "damageFromAttack": "trigger" }, "cost": {"seq": [{"exhaust": "this"}, {"discardTop": {"from": "yourDeck", "count": 1}}]}, "effect": {"preventDamage": {"card": "trigger.target", "amount": 1}}}
       ]
     },
     {
@@ -24179,7 +23600,7 @@
       "name": "Magic Shield",
       "note": "Hero Interrupt: When a friendly character would take any amount of damage, discard Magic Shield to prevent 3 of that damage. The discard is the cost. A 'taken' trigger requires damage remaining after pending prevention (rr:prevent.1.1).",
       "abilities": [
-        {"trigger": {"event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "friendly", "form": "hero"}, "cost": {"discard": "this"}, "effect": {"preventDamage": {"card": "trigger.target", "amount": 3}}}
+        {"trigger": { "event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": { "kind": [ "hero", "alterEgo", "ally" ] }, "form": "hero" }, "cost": {"discard": "this"}, "effect": {"preventDamage": {"card": "trigger.target", "amount": 3}}}
       ]
     },
     {
@@ -24273,7 +23694,7 @@
       "name": "Scarlet Witch",
       "note": "Chaos Control -- Interrupt: When boost icons on an encounter card would be counted, discard the top card of the encounter deck and count the number of boost icons on that card instead. (Limit once per phase.) Ruling 6962a015e8597900: boost icons are counted whenever a game step or card ability determines the exact number on an encounter card, including a boost card turned faceup (ruling 937d6ff4f970a1da), another player's card (ruling 4e1ff06e6c235760) and a '2 or more' test (ruling 310c4caa404d0f5a). rr:would gives this interrupt priority over Scarlet Witch's Crest on the same count. The count is not restricted to Scarlet Witch's own cards, so it has no player restriction.",
       "abilities": [
-        {"name": "Chaos Control", "trigger": {"event": "WhenBoostIconsCounted", "timing": "Interrupt", "would": true, "subject": "game"}, "limitPerPhase": 1, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 1}}, {"countDiscardedInstead": "trigger"}]}}
+        {"name": "Chaos Control", "trigger": { "event": "WhenBoostIconsCounted", "timing": "Interrupt", "would": true }, "limitPerPhase": 1, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 1}}, {"countDiscardedInstead": "trigger"}]}}
       ]
     },
     {
@@ -24289,7 +23710,7 @@
       "name": "Scarlet Witch's Crest",
       "note": "Interrupt: When boost icons on an encounter card are counted, exhaust Scarlet Witch's Crest to increase or decrease the number of boost icons on that card by 1 for this count. Ruling 937d6ff4f970a1da: it changes a boost card turned faceup before Preemptive Strike cancels. Ruling 82458879502bce23: it changes one card's count at a time. A decrease needs a positive count, since an ability must change the game state.",
       "abilities": [
-        {"trigger": {"event": "WhenBoostIconsCounted", "timing": "Interrupt", "subject": "game"}, "cost": {"exhaust": "this"}, "effect": {"choose": {"descriptions": ["Increase the number of boost icons on that card by 1 for this count", "Decrease the number of boost icons on that card by 1 for this count"], "options": [{"increaseBoostCount": "trigger"}, {"decreaseBoostCount": "trigger"}]}}}
+        {"trigger": { "event": "WhenBoostIconsCounted", "timing": "Interrupt" }, "cost": {"exhaust": "this"}, "effect": {"choose": {"descriptions": ["Increase the number of boost icons on that card by 1 for this count", "Decrease the number of boost icons on that card by 1 for this count"], "options": [{"increaseBoostCount": "trigger"}, {"decreaseBoostCount": "trigger"}]}}}
       ]
     },
     {
@@ -24356,7 +23777,7 @@
       "name": "Warp Reality",
       "note": "Hero Interrupt: When an encounter card is revealed from the encounter deck, cancel all of its effects and discard it. Discard cards from the top of the encounter deck equal to the number of boost icons on that card. rr:cancel.4 and ruling 45f030cf3575fbe8: the card is still revealed. Ruling 0a495c671ed3b575 permits a revealed minion. The number of boost icons on that card is a count (ruling 6962a015e8597900).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Interrupt", "subject": "game", "form": "hero"}, "when": {"revealedFromEncounterDeck": "trigger"}, "effect": {"seq": [{"cancelOccurrence": "trigger"}, {"discard": "trigger.subject"}, {"discardTop": {"from": "encounterDeck", "count": {"boostIcons": "trigger.subject"}}}]}}
+        {"trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "form": "hero" }, "when": {"revealedFromEncounterDeck": "trigger"}, "effect": {"seq": [{"cancelOccurrence": "trigger"}, {"discard": "trigger.subject"}, {"discardTop": {"from": "encounterDeck", "count": {"boostIcons": "trigger.subject"}}}]}}
       ]
     },
     {
@@ -24388,7 +23809,7 @@
       "name": "Order and Chaos",
       "note": "Team-Up (Quicksilver and Scarlet Witch); card play checks it. Max 1 per deck. Hero Interrupt: When a treachery card is revealed from the encounter deck, cancel its When Revealed effects, then deal 2 damage to the villain. rr:then: the damage requires the cancellation; the cancellation always resolves against the treachery that triggered the interrupt, so the damage follows it in sequence, as in the reprint 14018. rr:cancel.4 leaves the treachery revealed and discarded. No player restriction is printed, so another player's reveal qualifies.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Interrupt", "subject": "game", "form": "hero"}, "when": {"and": [{"isKind": {"card": "trigger.subject", "kind": "treachery"}}, {"revealedFromEncounterDeck": "trigger"}]}, "effect": {"seq": [{"cancelWhenRevealed": "trigger.subject"}, {"dealDamage": {"cards": "theVillain", "amount": 2}}]}}
+        {"trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "subject": { "kind": "treachery" }, "form": "hero" }, "when": { "revealedFromEncounterDeck": "trigger" }, "effect": {"seq": [{"cancelWhenRevealed": "trigger.subject"}, {"dealDamage": {"cards": "theVillain", "amount": 2}}]}}
       ]
     },
     {
@@ -24420,7 +23841,7 @@
       "name": "Last Stand",
       "note": "Hero Interrupt: When an ally you control attacks, it gets +3 ATK for that attack. After that attack resolves, discard that ally. Ruling 01d17bfed5e5dad8 discards the ally before its consequential damage; rr:delayed-effect.1 resolves the discard before responses to the attack's end. The delay is registered first so an attack the engine cannot bound raises before any change.",
       "abilities": [
-        {"trigger": {"event": "WhenAttackInitiated", "timing": "Interrupt", "actor": "ally", "player": "you", "form": "hero"}, "effect": {"seq": [{"delayUntil": {"condition": "WhenAttackEnds", "effect": {"discard": "trigger.actor"}}}, {"grantUntil": {"card": "trigger.actor", "keyword": "attack", "amount": 3, "until": "EndOfAttack"}}]}}
+        {"trigger": { "event": "WhenAttackInitiated", "timing": "Interrupt", "actor": { "kind": "ally" }, "player": "you", "form": "hero" }, "effect": {"seq": [{"delayUntil": {"condition": "WhenAttackEnds", "effect": {"discard": "trigger.actor"}}}, {"grantUntil": {"card": "trigger.actor", "keyword": "attack", "amount": 3, "until": "EndOfAttack"}}]}}
       ]
     },
     {
@@ -24453,7 +23874,7 @@
       "name": "Terrestrial Invasion",
       "note": "Forced Response: after resolving step one of the villain phase, resolve the Badoon Ship's Charge Up ability. 'After resolving step one of the villain phase' is the completion of step one whether or not threat was placed (WhenVillainPhaseStepOneCompleted), as for Breakout (07001b). Charge Up is the Badoon Ship's Special ability, which resolves only when another ability instructs it (rr:special); resolveSpecials resolves it on the one Badoon Ship in play and does nothing when none is in play. First Player Action: exhaust the Milano -> remove 3 threat from this scheme. Only the first player can trigger it (isFirstPlayer), as for Cannonade (16144); removing the threat is the encounter card's ability, not the identity's (ruling 965ad06e4059d294, which names Spatial Positioning).",
       "abilities": [
-        {"trigger": {"event": "WhenVillainPhaseStepOneCompleted", "timing": "ForcedResponse", "subject": "game"}, "effect": {"resolveSpecials": {"cards": {"titled": "Badoon Ship"}}}},
+        {"trigger": { "event": "WhenVillainPhaseStepOneCompleted", "timing": "ForcedResponse" }, "effect": {"resolveSpecials": {"cards": {"titled": "Badoon Ship"}}}},
         {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaustTitled": "Milano"}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
       ]
     },
@@ -24470,7 +23891,7 @@
       "name": "Protect the Planet",
       "note": "Forced Response: after resolving step one of the villain phase, resolve the Badoon Ship's Charge Up ability. 'After resolving step one of the villain phase' is the completion of step one whether or not threat was placed (WhenVillainPhaseStepOneCompleted), as for Breakout (07001b). Charge Up is the Badoon Ship's Special ability, which resolves only when another ability instructs it (rr:special); resolveSpecials resolves it on the one Badoon Ship in play and does nothing when none is in play. First Player Action: exhaust the Milano -> choose to remove 3 threat from this scheme or deal 3 damage to a minion. Only the first player can trigger it (isFirstPlayer). An option needs a valid target (rr:choose-option.1), so the damage option needs a minion in play. The damage is the encounter card's, not an attack. Completing this final stage loses the game (rr:main-scheme-main-scheme-deck.2.1).",
       "abilities": [
-        {"trigger": {"event": "WhenVillainPhaseStepOneCompleted", "timing": "ForcedResponse", "subject": "game"}, "effect": {"resolveSpecials": {"cards": {"titled": "Badoon Ship"}}}},
+        {"trigger": { "event": "WhenVillainPhaseStepOneCompleted", "timing": "ForcedResponse" }, "effect": {"resolveSpecials": {"cards": {"titled": "Badoon Ship"}}}},
         {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaustTitled": "Milano"}, "effect": {"choose": {"descriptions": ["Remove 3 threat from Protect the Planet", "Deal 3 damage to a minion"], "options": [{"removeThreat": {"scheme": "this", "amount": 3}}, {"chooseCard": {"from": {"use": {"minions": {}}}, "effect": {"dealDamage": {"cards": "chosen", "amount": 3}}}}]}}}
       ]
     },
@@ -24515,7 +23936,7 @@
       "name": "Bombardment",
       "note": "Side scheme. Forced Response: after resolving step one of the villain phase, resolve the Badoon Ship's Charge Up ability. 'After resolving step one of the villain phase' is the completion of step one whether or not threat was placed (WhenVillainPhaseStepOneCompleted), as for Breakout (07001b). Charge Up is the Badoon Ship's Special ability, which resolves only when another ability instructs it (rr:special); resolveSpecials resolves it on the one Badoon Ship in play and does nothing when none is in play. First Player Action: exhaust the Milano -> remove 3 threat from this scheme. Only the first player can trigger it (isFirstPlayer), as for Cannonade (16144); removing the threat is the encounter card's ability, not the identity's (ruling 965ad06e4059d294, which names Spatial Positioning).",
       "abilities": [
-        {"trigger": {"event": "WhenVillainPhaseStepOneCompleted", "timing": "ForcedResponse", "subject": "game"}, "effect": {"resolveSpecials": {"cards": {"titled": "Badoon Ship"}}}},
+        {"trigger": { "event": "WhenVillainPhaseStepOneCompleted", "timing": "ForcedResponse" }, "effect": {"resolveSpecials": {"cards": {"titled": "Badoon Ship"}}}},
         {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaustTitled": "Milano"}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
       ]
     },
@@ -24540,7 +23961,7 @@
       "name": "Nebula",
       "note": "Nebula (I). The first Technique attachment revealed each round gains surge: a forced interrupt to each card revealed records that a Technique attachment has been revealed this round (markThisRound) and, for the first, gives that card surge until the end of the phase. Canceling the card's effects cancels the surge, a When Revealed ability (rr:surge.1; ruling 4e44bf466c0d8971), but the card was still revealed, so the round stays marked. Every attachment the recipe's encounter deck holds is a Technique, so the Technique test excludes nothing today; it follows the printed text. A boost card is turned faceup, not revealed (rr:boost-boost-icon), and an attachment put into play or attached by an ability is not revealed (rr:attach-to.3.1), so neither counts. Forced Interrupt: when Nebula initiates an activation against you, resolve the Special ability on each Technique attachment in play. An activation is an attack or a scheme (rr:activation), split by its kind as for Ronan the Accuser (16103); 'you' is the player it is against (rr:you-your.7), who resolves each Special (rr:special) and chooses their order. Every Technique attachment attaches to Nebula, so those in play are the ones in the villain's play area. With none in play the interrupt has nothing to resolve. A facedown boost card a Special gives Nebula joins this activation. Then discard each of those attachments, in any order (rr:discard.3).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "ForcedInterrupt", "subject": "game"}, "when": {"and": [{"isKind": {"card": "trigger.subject", "kind": "attachment"}}, {"hasTrait": {"card": "trigger.subject", "trait": "TECHNIQUE"}}, {"not": {"markedThisRound": "Technique"}}]}, "effect": {"seq": [{"markThisRound": "Technique"}, {"grantUntil": {"card": "trigger.subject", "keyword": "surge", "amount": 1, "until": "EndOfPhase"}}]}},
+        {"trigger": { "event": "WhenCardRevealed", "timing": "ForcedInterrupt", "subject": { "kind": "attachment", "trait": "TECHNIQUE" } }, "when": { "not": { "markedThisRound": "Technique" } }, "effect": {"seq": [{"markThisRound": "Technique"}, {"grantUntil": {"card": "trigger.subject", "keyword": "surge", "amount": 1, "until": "EndOfPhase"}}]}},
         {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this"}, "when": {"exists": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}}, {"discardEach": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}]}},
         {"trigger": {"event": "WhenEnemySchemes", "timing": "ForcedInterrupt", "subject": "this"}, "when": {"exists": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}}, {"discardEach": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}]}}
       ]
@@ -24550,7 +23971,7 @@
       "name": "Nebula",
       "note": "Nebula (II). The first Technique attachment revealed each round gains surge: a forced interrupt to each card revealed records that a Technique attachment has been revealed this round (markThisRound) and, for the first, gives that card surge until the end of the phase. Canceling the card's effects cancels the surge, a When Revealed ability (rr:surge.1; ruling 4e44bf466c0d8971), but the card was still revealed, so the round stays marked. Every attachment the recipe's encounter deck holds is a Technique, so the Technique test excludes nothing today; it follows the printed text. A boost card is turned faceup, not revealed (rr:boost-boost-icon), and an attachment put into play or attached by an ability is not revealed (rr:attach-to.3.1), so neither counts. Forced Interrupt: when Nebula initiates an activation against you, resolve the Special ability on each Technique attachment in play. An activation is an attack or a scheme (rr:activation), split by its kind as for Ronan the Accuser (16103); 'you' is the player it is against (rr:you-your.7), who resolves each Special (rr:special) and chooses their order. Every Technique attachment attaches to Nebula, so those in play are the ones in the villain's play area. With none in play the interrupt has nothing to resolve. A facedown boost card a Special gives Nebula joins this activation. Then the player it is against chooses and discards 1 of those attachments.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "ForcedInterrupt", "subject": "game"}, "when": {"and": [{"isKind": {"card": "trigger.subject", "kind": "attachment"}}, {"hasTrait": {"card": "trigger.subject", "trait": "TECHNIQUE"}}, {"not": {"markedThisRound": "Technique"}}]}, "effect": {"seq": [{"markThisRound": "Technique"}, {"grantUntil": {"card": "trigger.subject", "keyword": "surge", "amount": 1, "until": "EndOfPhase"}}]}},
+        {"trigger": { "event": "WhenCardRevealed", "timing": "ForcedInterrupt", "subject": { "kind": "attachment", "trait": "TECHNIQUE" } }, "when": { "not": { "markedThisRound": "Technique" } }, "effect": {"seq": [{"markThisRound": "Technique"}, {"grantUntil": {"card": "trigger.subject", "keyword": "surge", "amount": 1, "until": "EndOfPhase"}}]}},
         {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this"}, "when": {"exists": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}}, {"chooseCard": {"from": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}, "effect": {"discard": "chosen"}}}]}},
         {"trigger": {"event": "WhenEnemySchemes", "timing": "ForcedInterrupt", "subject": "this"}, "when": {"exists": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}}, {"chooseCard": {"from": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}, "effect": {"discard": "chosen"}}}]}}
       ]
@@ -24560,7 +23981,7 @@
       "name": "Nebula",
       "note": "Nebula (III). The first Technique attachment revealed each round gains surge: a forced interrupt to each card revealed records that a Technique attachment has been revealed this round (markThisRound) and, for the first, gives that card surge until the end of the phase. Canceling the card's effects cancels the surge, a When Revealed ability (rr:surge.1; ruling 4e44bf466c0d8971), but the card was still revealed, so the round stays marked. Every attachment the recipe's encounter deck holds is a Technique, so the Technique test excludes nothing today; it follows the printed text. A boost card is turned faceup, not revealed (rr:boost-boost-icon), and an attachment put into play or attached by an ability is not revealed (rr:attach-to.3.1), so neither counts. Forced Interrupt: when Nebula initiates an activation against you, resolve the Special ability on each Technique attachment in play. An activation is an attack or a scheme (rr:activation), split by its kind as for Ronan the Accuser (16103); 'you' is the player it is against (rr:you-your.7), who resolves each Special (rr:special) and chooses their order. Every Technique attachment attaches to Nebula, so those in play are the ones in the villain's play area. With none in play the interrupt has nothing to resolve. A facedown boost card a Special gives Nebula joins this activation. Then that player may remove the top card of their deck from the game to choose and discard 1 of those attachments. The removal pays for the discard, so the option is offered only while each of its sentences has a target: a card in that player's deck and a Technique still attached (seqEachTargeted). A deck the removal empties resets at once (rr:player-deck.1).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "ForcedInterrupt", "subject": "game"}, "when": {"and": [{"isKind": {"card": "trigger.subject", "kind": "attachment"}}, {"hasTrait": {"card": "trigger.subject", "trait": "TECHNIQUE"}}, {"not": {"markedThisRound": "Technique"}}]}, "effect": {"seq": [{"markThisRound": "Technique"}, {"grantUntil": {"card": "trigger.subject", "keyword": "surge", "amount": 1, "until": "EndOfPhase"}}]}},
+        {"trigger": { "event": "WhenCardRevealed", "timing": "ForcedInterrupt", "subject": { "kind": "attachment", "trait": "TECHNIQUE" } }, "when": { "not": { "markedThisRound": "Technique" } }, "effect": {"seq": [{"markThisRound": "Technique"}, {"grantUntil": {"card": "trigger.subject", "keyword": "surge", "amount": 1, "until": "EndOfPhase"}}]}},
         {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this"}, "when": {"exists": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}}, {"choose": {"descriptions": ["Remove the top card of your deck from the game to discard a Technique", "Do not remove a card"], "options": [{"seqEachTargeted": [{"moveCard": {"card": {"topOf": "yourDeck"}, "to": "removedFromGame"}}, {"chooseCard": {"from": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}, "effect": {"discard": "chosen"}}}]}, {"seq": []}]}}]}},
         {"trigger": {"event": "WhenEnemySchemes", "timing": "ForcedInterrupt", "subject": "this"}, "when": {"exists": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}}, {"choose": {"descriptions": ["Remove the top card of your deck from the game to discard a Technique", "Do not remove a card"], "options": [{"seqEachTargeted": [{"moveCard": {"card": {"topOf": "yourDeck"}, "to": "removedFromGame"}}, {"chooseCard": {"from": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}, "effect": {"discard": "chosen"}}}]}, {"seq": []}]}}]}}
       ]
@@ -24578,7 +23999,7 @@
       "name": "The Art of Evasion",
       "note": "X is equal to the number of evasion counters on Nebula's Ship. The card defines X, so it is not multiplied per player; engine choice: an additive escalation_threat on the generated zero placeholder represents X, as for Mutagen Cloud (02018b), and it is 0 while Nebula's Ship is not in play.",
       "abilities": [
-        {"trigger": {"timing": "Constant"}, "effect": {"grant": {"card": "this", "keyword": "escalation_threat", "amount": {"countersOn": {"card": {"titled": "Nebula's Ship"}, "counter": "evasion"}}}}}
+        {"trigger": { "timing": "Constant", "subject": "this" }, "effect": {"grant": {"card": "this", "keyword": "escalation_threat", "amount": {"countersOn": {"card": {"titled": "Nebula's Ship"}, "counter": "evasion"}}}}}
       ]
     },
     {
@@ -24594,7 +24015,7 @@
       "name": "Warp Drive Initiated",
       "note": "X is equal to the number of evasion counters on Nebula's Ship. The card defines X, so it is not multiplied per player; engine choice: an additive escalation_threat on the generated zero placeholder represents X, as for Mutagen Cloud (02018b), and it is 0 while Nebula's Ship is not in play. Completing this final stage loses the game (rr:main-scheme-main-scheme-deck.2.1).",
       "abilities": [
-        {"trigger": {"timing": "Constant"}, "effect": {"grant": {"card": "this", "keyword": "escalation_threat", "amount": {"countersOn": {"card": {"titled": "Nebula's Ship"}, "counter": "evasion"}}}}}
+        {"trigger": { "timing": "Constant", "subject": "this" }, "effect": {"grant": {"card": "this", "keyword": "escalation_threat", "amount": {"countersOn": {"card": {"titled": "Nebula's Ship"}, "counter": "evasion"}}}}}
       ]
     },
     {
@@ -24602,7 +24023,7 @@
       "name": "Nebula's Ship",
       "note": "Unique is a printed keyword. Forced Interrupt: when the villain phase begins, place 1 evasion counter here. Shoot the Thrusters! -- First Player Action: exhaust the Milano and spend up to 2 resources of any type -> remove 1 evasion counter from here for each resource spent this way. Only the first player can trigger it (isFirstPlayer), and the exhausted Milano cannot also generate a resource (rr:exhausted.1). Engine choice: the action is authored once for each number of resources, 1 and 2, as Kree Combat Armor (16131) is authored once per resource type; spending none would only exhaust the Milano. Each is offered only while there are as many evasion counters here as resources it spends: the effect then removes every counter it names, and spending 2 to remove 1 does no more than the 1-resource action does.",
       "abilities": [
-        {"trigger": {"event": "WhenVillainPhaseBegins", "timing": "ForcedInterrupt", "subject": "game"}, "effect": {"placeCounters": {"card": "this", "counter": "evasion", "count": 1}}},
+        {"trigger": { "event": "WhenVillainPhaseBegins", "timing": "ForcedInterrupt" }, "effect": {"placeCounters": {"card": "this", "counter": "evasion", "count": 1}}},
         {"name": "Shoot the Thrusters!", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"and": [{"isFirstPlayer": "you"}, {"atLeast": {"value": {"countersOn": {"card": "this", "counter": "evasion"}}, "count": 1}}]}, "cost": {"seq": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 1 } }}]}, "effect": {"removeCounters": {"card": "this", "counter": "evasion", "count": 1}}},
         {"name": "Shoot the Thrusters!", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"and": [{"isFirstPlayer": "you"}, {"atLeast": {"value": {"countersOn": {"card": "this", "counter": "evasion"}}, "count": 2}}]}, "cost": {"seq": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"removeCounters": {"card": "this", "counter": "evasion", "count": 2}}}
       ]
@@ -24762,7 +24183,7 @@
       "name": "Kree Command Ship",
       "note": "First Player Interrupt: when a treachery card is revealed from the encounter deck, exhaust the Milano and spend 1 resource of any type -> cancel that card's When Revealed effects. Any player may trigger an optional ability on an encounter card (rr:ability.8), so it is offered to each player (anyPlayer) and only the first player can trigger it (isFirstPlayer), for a treachery any player reveals; the cost exhausts the Milano, so the Milano cannot also generate the resource (rr:exhausted.1). Canceling the When Revealed effects leaves the treachery revealed and discarded (rr:cancel.4) and also cancels its surge, which is a When Revealed ability (ruling 4e44bf466c0d8971). While another player resolves a peril treachery, the first player cannot trigger it (rr:peril.1). The hazard icon is a printed value the engine reads.",
       "abilities": [
-        {"name": "First Player Interrupt", "trigger": {"event": "WhenCardRevealed", "timing": "Interrupt", "subject": "game"}, "anyPlayer": true, "when": {"and": [{"isFirstPlayer": "you"}, {"isKind": {"card": "trigger.subject", "kind": "treachery"}}, {"revealedFromEncounterDeck": "trigger"}]}, "cost": {"seq": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 1 } }}]}, "effect": {"cancelWhenRevealed": "trigger.subject"}}
+        {"name": "First Player Interrupt", "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "subject": { "kind": "treachery" } }, "anyPlayer": true, "when": { "and": [ { "isFirstPlayer": "you" }, { "revealedFromEncounterDeck": "trigger" } ] }, "cost": {"seq": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 1 } }}]}, "effect": {"cancelWhenRevealed": "trigger.subject"}}
       ]
     },
     {
@@ -24896,7 +24317,7 @@
       "name": "Rogue Vessel",
       "note": "Environment. Surge is a printed keyword. Forced Interrupt: when the villain phase ends, deal 1 damage to each player, which is each player's identity. First Player Action: exhaust the Milano and spend 2 resources of any type -> discard this card. Only the first player can trigger it (isFirstPlayer), and the Milano is a cost they pay with a card they control (rr:cost.7). The exhausted Milano cannot also generate one of the two resources (rr:exhausted.1, rr:exhausted.2). An encounter card's ability is not performed by the identity (ruling 965ad06e4059d294).",
       "abilities": [
-        {"trigger": {"event": "WhenVillainPhaseEnds", "timing": "ForcedInterrupt", "subject": "game"}, "effect": {"eachPlayer": {"effect": {"dealDamage": {"cards": "you", "amount": 1}}}}},
+        {"trigger": { "event": "WhenVillainPhaseEnds", "timing": "ForcedInterrupt" }, "effect": {"eachPlayer": {"effect": {"dealDamage": {"cards": "you", "amount": 1}}}}},
         {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"seq": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"discard": "this"}}
       ]
     },
@@ -24947,8 +24368,8 @@
       "attachTo": "theVillain",
       "note": "Setup. Attach to the villain. Permanent. The printed ATK, SCH and THW modifiers are read from the attachment (rr:attachment.1); a modifier the host lacks is ignored (rr:attachment.1.2). Forced Response: after a hero or villain deals 3 or more damage to the attached character with a single attack, attach Power Stone to the attacking hero or villain. The damage is dealt, not taken (ruling ea69fd70a070ee2c), includes overkill (ruling b6fbf7538dd6b8d2) and the attacks of a hero's events and upgrades (rr:you-your.12-.14), but not an ally's (rr:you-your.15). A villain whose final stage the attack defeats ends the game first (ruling fd5a4d77de2f47a6); a defeated earlier stage is succeeded by a new stage that is the same character and keeps the stone (rr:villain-defeat.3.1, .3.2), so the stone moves from it. When its host leaves play, rr:permanent.5 attaches it to the villain again (ruling 8944f7176577c908). The two abilities are the printed one split by the attacker's kind.",
       "abilities": [
-        {"trigger": {"event": "WhenAttackDealtDamage", "timing": "ForcedResponse", "target": "attachedTo", "actor": "hero"}, "when": {"atLeast": {"value": {"attackDamageDealt": "trigger.target"}, "count": 3}}, "effect": {"attachCards": {"cards": "this", "host": "trigger.actor"}}},
-        {"trigger": {"event": "WhenAttackDealtDamage", "timing": "ForcedResponse", "target": "attachedTo", "actor": "villain"}, "when": {"atLeast": {"value": {"attackDamageDealt": "trigger.target"}, "count": 3}}, "effect": {"attachCards": {"cards": "this", "host": "trigger.actor"}}}
+        {"trigger": { "event": "WhenAttackDealtDamage", "timing": "ForcedResponse", "target": "attachedTo", "actor": { "kind": "hero" } }, "when": {"atLeast": {"value": {"attackDamageDealt": "trigger.target"}, "count": 3}}, "effect": {"attachCards": {"cards": "this", "host": "trigger.actor"}}},
+        {"trigger": { "event": "WhenAttackDealtDamage", "timing": "ForcedResponse", "target": "attachedTo", "actor": { "kind": "villain" } }, "when": {"atLeast": {"value": {"attackDamageDealt": "trigger.target"}, "count": 3}}, "effect": {"attachCards": {"cards": "this", "host": "trigger.actor"}}}
       ]
     },
     {
@@ -24985,7 +24406,7 @@
       "attachTo": "you",
       "note": "Attach to the revealing player's identity. Forced Interrupt: when that player's turn begins, place 1 poison counter here, then that player takes 1 damage for each poison counter here. 'Your' is the attached identity's controller (rr:attachment.2). Hero Action: spend 3 resources of different types to discard this card. 'Any player can do this' is rules text and overrides rr:attachment.2.1 (ruling fc47a4c917f820fc). Unique is a printed keyword the engine reads.",
       "abilities": [
-        {"trigger": {"event": "WhenPlayerTurnBegins", "timing": "ForcedInterrupt", "subject": "you"}, "effect": {"seq": [{"placeCounters": {"card": "this", "counter": "poison", "count": 1}}, {"dealDamage": {"cards": "attachedTo", "amount": {"countersOn": {"card": "this", "counter": "poison"}}}}]}},
+        {"trigger": { "event": "WhenPlayerTurnBegins", "timing": "ForcedInterrupt", "player": "you" }, "effect": {"seq": [{"placeCounters": {"card": "this", "counter": "poison", "count": 1}}, {"dealDamage": {"cards": "attachedTo", "amount": {"countersOn": {"card": "this", "counter": "poison"}}}}]}},
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "anyPlayer": true, "cost": {"spendDistinct": 3}, "effect": {"discard": "this"}}
       ]
     },

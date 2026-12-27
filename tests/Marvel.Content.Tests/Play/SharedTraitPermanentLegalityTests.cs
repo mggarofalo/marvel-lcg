@@ -46,9 +46,9 @@ public sealed class SharedTraitPermanentLegalityTests
     {
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[
-              {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},"cost":{"exhaust":"this"},"effect":{"playSharedHeroTraitCard":"game"}},
-              {"trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"},"cost":{"exhaust":"this"},"effect":{"generate":"Y"}}]},
-              {"card":"01030","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"},"cost":{"exhaust":"this"},"effect":{"generate":"Y"}}]}]}
+              {"trigger":{"event":"WhenActionTriggered","timing":"Action"},"cost":{"exhaust":"this"},"effect":{"playSharedHeroTraitCard":"game"}},
+              {"trigger":{"event":"WhenActionTriggered","timing":"Resource"},"cost":{"exhaust":"this"},"effect":{"generate":"Y"}}]},
+              {"card":"01030","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Resource"},"cost":{"exhaust":"this"},"effect":{"generate":"Y"}}]}]}
             """));
         Card? source = null;
         var (game, world) = Playing(board => {
@@ -71,7 +71,7 @@ public sealed class SharedTraitPermanentLegalityTests
     {
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
-              {"card":"01006","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},"cost":{"exhaust":"this"},"effect":{"playSharedHeroTraitCard":"game"}}]},
+              {"card":"01006","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action"},"cost":{"exhaust":"this"},"effect":{"playSharedHeroTraitCard":"game"}}]},
               {"card":"09039","abilities":[{"trigger":{"timing":"Constant","subject":"this"},"effect":{"reduceUpgradeCostOnThis":1}}]},
               {"card":"01093","attachTo":{"select": {"kind": "ally"}},"abilities":[]},
               {"card":"01067","abilities":[]}]}
@@ -123,7 +123,7 @@ public sealed class SharedTraitPermanentLegalityTests
     public void UnsupportedSourceShapesFailLowering(string timing, string cost, string effect)
     {
         string json = "{\"cards\":[{\"card\":\"01006\",\"abilities\":[{\"trigger\":{\"timing\":\"" + timing
-            + "\",\"subject\":\"game\"},\"cost\":" + cost + ",\"effect\":" + effect + "}]}]}";
+            + "\"},\"cost\":" + cost + ",\"effect\":" + effect + "}]}]}";
         Assert.Throws<AbilityException>(() => new AbilityRunner(AbilityCatalog.Parse(json)));
     }
 }

@@ -89,7 +89,7 @@ public sealed class PlayerlessResolutionOwnerTests
         // rr:first-player.2 assigns only an encounter card's unspecified choice.
         // A player card resolving for no seat has no rule naming who answers.
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
-            {"cards":[{"card":"01006","abilities":[{"trigger":{"timing":"Setup"},
+            {"cards":[{"card":"01006","abilities":[{"trigger":{"timing":"Setup","subject":"this"},
               "effect":{"chooseCard":{"from":{"select":{"in":"encounterDiscardPile"}},"effect":{"reveal":"chosen"}}}}]}]}
             """));
         var world = new World(CardCatalogData, 1, 241);

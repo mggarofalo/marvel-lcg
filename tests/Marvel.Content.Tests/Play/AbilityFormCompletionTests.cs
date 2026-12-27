@@ -29,7 +29,7 @@ public sealed class AbilityFormCompletionTests
               "effect":{"then":{"effect":{"changeForm":{"player":"you","to":"alter-ego"}},
                 "then":{"draw":{"player":"you","count":1}}}}
             }]},{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenFormChanged","timing":"ForcedInterrupt","subject":"game"},
+              "trigger":{"event":"WhenFormChanged","timing":"ForcedInterrupt"},
               "effect":{{{{{interruption}}}}}
             }]}]}
             """);

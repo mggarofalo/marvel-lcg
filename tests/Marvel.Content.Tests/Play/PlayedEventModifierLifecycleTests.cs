@@ -15,17 +15,17 @@ public sealed class PlayedEventModifierLifecycleTests
     // only the recovery instruction follows the printed Morphogenetics text.
     private static AbilityRunner Runner() => new(AbilityCatalog.Parse("""
         {"cards":[{"card":"05010","abilities":[{
-          "trigger":{"event":"WhenEventPlayInitiated","timing":"Interrupt","subject":"you","form":"hero"},
+          "trigger":{"event":"WhenEventPlayInitiated","timing":"Interrupt","player":"you","form":"hero"},
           "cost":{"exhaust":"this"},"effect":{"seq":[{"modifyPlayedEvent":{"quantity":"damage","amount":2}},{"cancelOccurrence":"trigger"}]}
         }]},{"card":"05001a","abilities":[{
-          "trigger":{"event":"WhenCardPlayed","timing":"Response","subject":"you","form":"hero"},
+          "trigger":{"event":"WhenCardPlayed","timing":"Response","player":"you","form":"hero"},
           "when":{"exists":"trigger.discardedEvent"},
           "cost":{"exhaust":"this"},"effect":{"moveCard":{"cards":"trigger.discardedEvent","to":"ownerHand"}}
         }]},{"card":"05003","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
           "effect":{"draw":{"player":"you","count":1}}
         }]},{"card":"05005","abilities":[{
-          "trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","subject":"you","form":"hero"},
+          "trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","player":"you","form":"hero"},
           "effect":{"draw":{"player":"you","count":1}}
         }]}]}
         """));

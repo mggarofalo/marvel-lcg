@@ -16,7 +16,7 @@ internal static class ActionAbilityOrderedPaymentFixtures
     {
         var book = AbilityCatalog.Parse($$"""
             {"cards":[{"card":"{{card}}","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "cost":{{cost}},
               "effect":{{effect}}
             }]}]}

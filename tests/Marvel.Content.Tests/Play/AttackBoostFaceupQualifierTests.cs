@@ -164,11 +164,11 @@ public sealed class AttackBoostFaceupQualifierTests : CoreCardTestBase
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"05014","abilities":[{
               "labels":["Defense"],
-              "trigger":{"event":"WhenAttackBoostCardTurnedFaceup","timing":"Interrupt","actor":"villain","form":"hero"},
+              "trigger":{"event":"WhenAttackBoostCardTurnedFaceup","timing":"Interrupt","actor":{"kind":"villain"},"form":"hero"},
               "effect":{"then":{"effect":{"cancelBoostIcons":"trigger"},
                 "then":{"dealDamage":{"cards":"trigger.actor","amount":{"result":"cancelledBoostIcons"}}}}}
             }]},{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","actor":"enemy"},
+              "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","actor":{"kind":["villain","minion"]}},
               "cost":{"exhaust":"this"},"effect":{"draw":{"player":"you","count":1}}
             }]}]}
             """));

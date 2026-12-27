@@ -19,7 +19,7 @@ public sealed class CounterattackCurrentTimingTests
         // Synthetic marker response distinguishes damage timing without admitting another card.
         var f = new CounterattackReceiptFixture(additionalRow: """
             {"card":"09020","abilities":[{
-              "trigger":{"event":"WhenDamageDealt","timing":"ForcedResponse","target":"you"},
+              "trigger":{"event":"WhenDamageDealt","timing":"ForcedResponse","target":{"controller":"you"}},
               "effect":{"giveStatus":{"card":"you","status":"tough"}}
             }]}
             """);

@@ -13,10 +13,10 @@ public sealed class ScopedAttackKeywordTests
 {
     private const string Book = """
         {"cards":[
-          {"card":"04012","abilities":[{"trigger":{"timing":"Constant"},"effect":{"grant":{"card":"this","keyword":"piercing","attackScope":"basic"}}}]},
-          {"card":"04020","abilities":[{"trigger":{"timing":"Constant"},"effect":{"grant":{"card":"this","keyword":"ranged","attackScope":"basic"}}}]},
-          {"card":"04002","abilities":[{"trigger":{"timing":"Constant"},"effect":{"grant":{"card":"you","keyword":"ranged","attackScope":{"sourceTrait":"ARROW"}}}}]},
-          {"card":"04009","abilities":[{"trigger":{"timing":"Constant"},"effect":{"grant":{"card":"this","keyword":"piercing","attackScope":"source"}}}]}
+          {"card":"04012","abilities":[{"trigger":{"timing":"Constant","subject":"this"},"effect":{"grant":{"card":"this","keyword":"piercing","attackScope":"basic"}}}]},
+          {"card":"04020","abilities":[{"trigger":{"timing":"Constant","subject":"this"},"effect":{"grant":{"card":"this","keyword":"ranged","attackScope":"basic"}}}]},
+          {"card":"04002","abilities":[{"trigger":{"timing":"Constant","subject":"this"},"effect":{"grant":{"card":"you","keyword":"ranged","attackScope":{"sourceTrait":"ARROW"}}}}]},
+          {"card":"04009","abilities":[{"trigger":{"timing":"Constant","subject":"this"},"effect":{"grant":{"card":"this","keyword":"piercing","attackScope":"source"}}}]}
         ]}
         """;
 

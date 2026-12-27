@@ -25,14 +25,14 @@ public sealed class HandResourceFormCommitTests
             {"cards":[
               {"card":"10007","handResourceForm":"hero","abilities":[]},
               {"card":"01006","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "cost":{"spend":"Y"},
                 "effect":{"placeCounters":{"card":"this","counter":"test","count":1}}}]},
               {"card":"01030","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
                 "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"Y"}}]},
               {"card":"01092","abilities":[{
-                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
                 "effect":{"draw":{"player":"you","count":1}}}]}
             ]}
             """));

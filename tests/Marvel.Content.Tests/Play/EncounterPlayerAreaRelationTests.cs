@@ -20,7 +20,7 @@ public sealed class EncounterPlayerAreaRelationTests : CoreCardTestBase
     // activating against, or else of its engaged player, as ATK; and gains 1 SCH
     // while that player is in hero form.
     private const string CountingMinion = """
-        [{"trigger":{"timing":"Constant"},"effect":{"seq":[
+        [{"trigger":{"timing":"Constant","subject":"this"},"effect":{"seq":[
           {"grant":{"card":"this","keyword":"attack","amount":{"count":{"inPlayerArea":
             {"area":"obligations","player":"activatedOrEngagedPlayer"}}}}},
           {"if":{"test":{"inForm":{"player":"activatedOrEngagedPlayer","form":"hero"}},

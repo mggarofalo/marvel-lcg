@@ -169,7 +169,7 @@ public sealed class HeroDefenseTimingTests
         // Synthetic observers exercise engine timing without admitting pack content.
         string defense = labeled ? """
             ,{"card":"01081","abilities":[{
-              "trigger":{"event":"WhenAttackInitiated","timing":"Interrupt","subject":"game"},
+              "trigger":{"event":"WhenAttackInitiated","timing":"Interrupt"},
               "labels":["defense"],
               "effect":{"draw":{"player":"you","count":1}}}]}
             """ : "";
@@ -185,7 +185,7 @@ public sealed class HeroDefenseTimingTests
         }
         var book = JsonNode.Parse($$$$"""
             {"cards":[{"card":"01007","abilities":[{
-              "trigger":{"event":"{{{{eventName}}}}","timing":"Interrupt","subject":"you"},
+              "trigger":{"event":"{{{{eventName}}}}","timing":"Interrupt","player":"you"},
               "effect":{"draw":{"player":"you","count":1}}}]}{{{{defense}}}}]}
             """)!;
         if (expert)

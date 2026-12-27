@@ -112,9 +112,9 @@ public sealed class CoreSelectionResourceTests
     {
         var parsed = AbilityCatalog.Parse("""
             {"cards":[{"card":"01033","abilities":[
-              {"trigger":{"timing":"Action","event":"WhenActionTriggered","subject":"game"},
+              {"trigger":{"timing":"Action","event":"WhenActionTriggered"},
                "effect":{"draw":{"player":"you","count":1}}},
-              {"name":"Stored energy","trigger":{"timing":"Resource","event":"WhenActionTriggered","form":"alter-ego"},
+              {"name":"Stored energy","trigger":{"timing":"Resource","event":"WhenActionTriggered","form":"alter-ego","subject":"this"},
                "limitPerRound":1,"anyPlayer":true,"cost":{"exhaust":"this"},"printedResources":"GG",
                "effect":{"generate":"GG"}}
             ]}]}

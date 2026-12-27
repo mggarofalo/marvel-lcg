@@ -52,8 +52,7 @@ public sealed class ActionAbilityDynamicHealthATargetlessConfusedThwartTests
             { "cards": [
               { "card": "01006", "abilities": [{
                 "trigger": {
-                  "event": "WhenActionTriggered", "timing": "Action",
-                  "subject": "game"
+                  "event": "WhenActionTriggered", "timing": "Action"
                 },
                 "effect": { "seq": [
                   { "discard": { "titled": "Genetically Enhanced" } },

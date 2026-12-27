@@ -24,7 +24,7 @@ public sealed class ActionAbilityProjectedMovementCompiledCounterCostsProjectThe
             { "cards": [{ "card": "01080",
               "startingCounters": { "type": "medical", "count": 3, "uses": true },
               "abilities": [{
-                "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+                "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
                 "cost": { "seq": [
                   { "removeCounters": { "card": "this", "counter": "medical", "count": 1 } },
                   { "removeCounters": { "card": "this", "counter": "medical", "count": 1 } }

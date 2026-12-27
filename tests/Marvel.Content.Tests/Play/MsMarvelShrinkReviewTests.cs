@@ -41,7 +41,7 @@ public sealed class MsMarvelShrinkReviewTests
               "amount":{"completedAttackDamageDealt":"game"},"maximum":5}}
             """;
         if (conditional) effect = """{"if":{"test":{"inForm":{"player":"you","form":"hero"}},"then":BODY,"else":{"preventThreat":1}}}""".Replace("BODY", effect, StringComparison.Ordinal);
-        var runner = Runner("10016", effect, """{"event":"WhenAttackEnds","timing":"Response","subject":"game","form":"hero"}""");
+        var runner = Runner("10016", effect, """{"event":"WhenAttackEnds","timing":"Response","form":"hero"}""");
         var (_, world) = Playing(_ => { }, hero: true, abilities: runner);
         var upgrade = world.CreateCard("05011", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), cardOwner: 0));
         var card = world.CreateCard("10016", world.Seats[0].Hand);
@@ -99,12 +99,12 @@ public sealed class MsMarvelShrinkReviewTests
             ? """{"if":{"test":{"inForm":{"player":"you","form":"hero"}},"then":{"preventThreat":1},"else":{"removeThreat":{"scheme":"theMainScheme","amount":2}}}}"""
             : """{"preventThreat":1}""";
         var runner = Runner("01085", effect,
-            """{"event":"WhenThreatWouldBePlaced","timing":"Interrupt","subject":"game"}""");
+            """{"event":"WhenThreatWouldBePlaced","timing":"Interrupt"}""");
         if (otherAbility)
         {
             string body = "{\"cards\":[" + Shrink + """
                 ,{"card":"01085","abilities":[
-                  {"trigger":{"event":"WhenThreatWouldBePlaced","timing":"Interrupt","subject":"game"},"effect":{"preventThreat":1}},
+                  {"trigger":{"event":"WhenThreatWouldBePlaced","timing":"Interrupt"},"effect":{"preventThreat":1}},
                   {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
                    "effect":{"removeThreat":{"scheme":"theMainScheme","amount":2}}}]}]}
                 """;

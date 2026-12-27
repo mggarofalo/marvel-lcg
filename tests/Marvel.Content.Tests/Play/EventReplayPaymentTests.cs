@@ -20,16 +20,16 @@ public sealed class EventReplayPaymentTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"05003","abilities":[{
-                "trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","subject":"game"},
+                "trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt"},
                 "effect":{"draw":{"player":"you","count":1}}
               }]},
               {"card":"01030","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
                 "cost":{"dealDamage":{"cards":"this","amount":2}},
                 "effect":{"generate":"YY"}
               }]},
               {"card":"01092","abilities":[{
-                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
                 "effect":{"draw":{"player":"you","count":1}}
               }]}
             ]}

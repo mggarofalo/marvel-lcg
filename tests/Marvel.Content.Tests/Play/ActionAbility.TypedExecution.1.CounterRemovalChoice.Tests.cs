@@ -17,7 +17,7 @@ public sealed class ActionAbilityTypedExecutionCounterRemovalChoiceTests
     {
         var parsed = AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "cost":{"exhaust":"this"},"effect":{"choose":{"options":[
                 {"removeCounters":{"card":"this","counter":"marker","count":1}},
                 {"draw":{"player":"you","count":1}}
@@ -63,7 +63,7 @@ public sealed class ActionAbilityTypedExecutionCounterRemovalChoiceTests
     {
         var parsed = AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "cost":{"exhaust":"this"},"effect":{"seq":[
                 {"heal":{"card":"you","amount":2}},
                 {"giveStatus":{"card":"you","status":"tough"}},
@@ -139,7 +139,7 @@ public sealed class ActionAbilityTypedExecutionCounterRemovalChoiceTests
     {
         var parsed = AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "cost":{"exhaust":"this"},"effect":{"draw":{"player":"you","count":1}}
             }]}]}
             """);

@@ -8,9 +8,8 @@ internal static class AbilityPlayerBindingAnalysis
     internal static bool UsesYouOrYour(
         AbilityProgram program, CompiledCardAbility ability,
         Marvel.Rules.State.Card card) =>
-        ability.Trigger.Subject == AbilitySubjects.You
-        || ability.Trigger.Actor == AbilityRoles.You
-        || ability.Trigger.Target == AbilityRoles.You
+        ability.Trigger.Actor is { ReadsYou: true }
+        || ability.Trigger.Target is { ReadsYou: true }
         || ability.Trigger.Player == AbilityPlayers.You
         || Contains(ability.Effect)
         || Contains(ability.Cost)

@@ -41,7 +41,7 @@ internal static class AbilityEntryCounterDescription
 
     private static bool IsSimpleEntry(CompiledCardAbility ability)
     {
-        if (ability.Trigger is not { Event: Steps.CardEntersPlay, Timing: AbilityType.Interrupt, Subject: "this",
+        if (ability.Trigger is not { Event: Steps.CardEntersPlay, Timing: AbilityType.Interrupt, Subject: { IsThis: true },
             Actor: null, Target: null, Form: null, Also: null, Player: null, Would: false }) return false;
         if (ability.When is not null || ability.Cost is not null || ability.Limit is not null) return false;
         return ability.Maximum is null && ability.Labels.IsEmpty && Match(ability.Effect) is not null;

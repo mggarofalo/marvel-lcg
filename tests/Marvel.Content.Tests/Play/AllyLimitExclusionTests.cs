@@ -15,7 +15,7 @@ public sealed class AllyLimitExclusionTests
 {
     private static AbilityRunner Runner() => new(AbilityCatalog.Parse("""
         {"cards":[{"card":"12014","abilities":[{
-          "trigger":{"timing":"Constant"},
+          "trigger":{"timing":"Constant","subject":"this"},
           "effect":{"grant":{"card":"this","keyword":"ally_limit_excluded"}}
         }]}]}
         """));
@@ -42,7 +42,7 @@ public sealed class AllyLimitExclusionTests
         // check sees that it is not the ability's whole body.
         const string book = """
             {"cards":[{"card":"12014","abilities":[{
-              "trigger":{"timing":"Constant"},
+              "trigger":{"timing":"Constant","subject":"this"},
               "effect":{"seq":[{"grant":{"card":"this","keyword":"ally_limit_excluded"}}]}
             }]}]}
             """;

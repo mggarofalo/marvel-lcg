@@ -96,7 +96,7 @@ public sealed class ThreatMovementTests : CoreCardTestBase
     {
         var (world, runner, from, to) = Board("""
             {"card":"01107","abilities":[{
-              "trigger":{"event":"WhenThreatPlaced","timing":"ForcedResponse","subject":"game"},
+              "trigger":{"event":"WhenThreatPlaced","timing":"ForcedResponse"},
               "effect":{"exhaust":"this"}
             }]}
             """);

@@ -85,7 +85,7 @@ public sealed class ActionAbilityCompiledTreeAContinuationFrameMustIdentifyAChil
         // children and the ability index used after a player decision.
         var parsed = AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "cost":{"exhaust":"this"},"effect":{"seq":[
                 {"choose":{"options":[{"heal":{"card":"you","amount":1}},{"heal":{"card":"you","amount":2}}]}},
                 {"choose":{"options":[{"heal":{"card":"you","amount":3}},{"heal":{"card":"you","amount":4}}]}}

@@ -13,6 +13,6 @@ internal static class PreparationAbilityTriggerMatching
         if (trigger.Also is { } also && !occurrence.Is(also)) return false;
         if (condition != PreparationAbilityResolvedOperation.Condition) return true;
         if (occurrence.ActorFacts?.PreparationAbility is not { } receipt) return false;
-        return trigger.Subject != AbilitySubjects.You || receipt.Controller == occurrence.Player;
+        return trigger.Player != AbilityPlayers.You || receipt.Controller == occurrence.Player;
     }
 }

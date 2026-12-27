@@ -89,14 +89,14 @@ public sealed class AttackAftermathContinuationTests
         return new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01004","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"seq":[
                   {"attack":{"target":"theVillain","effect":BODY}},
                   {"placeCounters":{"card":"you","counter":"observed","count":1}}
                 ]}
               }]},
               {"card":"01092","abilities":[{
-                "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":"you"},
+                "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":{"controller":"you"}},
                 "effect":{"choose":{"options":[
                   {"preventDamage":"trigger.target"},
                   {"draw":{"player":"you","count":1}}

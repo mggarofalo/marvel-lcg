@@ -19,7 +19,7 @@ public sealed class ThreatResponseBindingTests : CoreCardTestBase
         // Synthetic contract: "once per occurrence" within "a single ... response window".
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01007","abilities":[{
-              "trigger":{"event":"WhenThreatPlaced","timing":"Response","subject":"game"},
+              "trigger":{"event":"WhenThreatPlaced","timing":"Response"},
               "effect":{"chooseCard":{"from":"trigger.target",
                 "effect":{"removeThreat":{"scheme":"chosen","amount":1}}}}
             }]}]}

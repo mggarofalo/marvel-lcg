@@ -75,7 +75,7 @@ public sealed class ProjectedThreatPermissionConditionTests : CoreCardTestBase
         var local = AbilityCatalog.Parse("""
             { "cards": [
               { "card": "AUNT", "abilities": [ {
-                "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+                "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
                 "cost": { "exhaust": "this" }, "labels": ["thwart"],
                 "effect": {"thwart":{"target":{"titled":"Total Destruction"},"effect":{"seq":[
                   {"putIntoPlay":{"card":{"select":{"in":["encounterDiscardPile"],"title":"ENTERING"}},"where":"WHERE"}},

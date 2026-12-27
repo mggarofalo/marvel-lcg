@@ -27,7 +27,7 @@ public sealed class AllyEntryHealthIndependentTests
               {"trigger":{"event":"WhenCardEntersPlay","timing":"Response","subject":"this"},
                "effect":{"placeCounters":{"card":"this","counter":"response","count":1}}}
             ]},{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
               "effect":{"placeCounters":{"card":{"titled":"Ant-Man"},"counter":"pym","count":1}}
             }]}]}
             """));
@@ -72,7 +72,7 @@ public sealed class AllyEntryHealthIndependentTests
               {"trigger":{"event":"WhenCardEntersPlay","timing":"Response","subject":"this"},
                "effect":{"placeCounters":{"card":"this","counter":"response","count":1}}}
             ]},{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
               "effect":{"placeCounters":{"card":{"titled":"Ant-Man"},"counter":"pym","count":1}}
             }]}]}
             """));

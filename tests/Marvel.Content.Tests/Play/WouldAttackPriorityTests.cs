@@ -71,7 +71,7 @@ public sealed class WouldAttackPriorityTests
         // some interrupt abilities." A response cannot carry it.
         const string json = """
             { "cards": [{ "card": "01001a", "name": "Synthetic", "abilities": [{
-              "trigger": { "event": "WhenAttackEnds", "timing": "Response", "would": true },
+              "trigger": { "event": "WhenAttackEnds", "timing": "Response", "would": true, "subject": "this" },
               "effect": { "draw": { "player": "you", "count": 1 } }
             }] }] }
             """;

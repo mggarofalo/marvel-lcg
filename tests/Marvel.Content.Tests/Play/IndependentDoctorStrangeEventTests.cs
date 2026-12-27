@@ -108,7 +108,7 @@ public sealed class IndependentDoctorStrangeEventTests
         foreach (string face in new[] { "01092", "01154" })
             rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == face));
         rows.Add(System.Text.Json.Nodes.JsonNode.Parse("""
-            {"card":"01092","abilities":[{"trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","subject":"game"},"effect":{"draw":{"player":"you","count":1}}}]}
+            {"card":"01092","abilities":[{"trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt"},"effect":{"draw":{"player":"you","count":1}}}]}
             """));
         rows.Add(System.Text.Json.Nodes.JsonNode.Parse("""
             {"card":"01154","abilities":[{"trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},"effect":{"enemySchemes":{"enemies":"theVillain","against":"you"}}}]}

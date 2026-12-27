@@ -20,7 +20,7 @@ public sealed class ShrinkPaymentPreflightTests
 
     private static AbilityRunner Runner(string effect) => new(AbilityCatalog.Parse("""
         {"cards":[{"card":"05011","abilities":[{
-          "trigger":{"event":"WhenEventPlayInitiated","timing":"Interrupt","subject":"you","form":"hero"},
+          "trigger":{"event":"WhenEventPlayInitiated","timing":"Interrupt","player":"you","form":"hero"},
           "when":{"hasTrait":{"card":"trigger.subject","trait":"THWART"}},
           "cost":{"exhaust":"this"},
           "effect":{"modifyPlayedEvent":{"quantity":"threatRemoval","amount":2}}

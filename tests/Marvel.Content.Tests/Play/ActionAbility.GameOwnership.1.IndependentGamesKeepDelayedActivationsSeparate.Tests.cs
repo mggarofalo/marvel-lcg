@@ -20,7 +20,7 @@ public sealed class ActionAbilityGameOwnershipIndependentGamesKeepDelayedActivat
         // board must neither run nor consume another board's delayed text.
         var program = AbilityLowering.Book(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","target":"you"},
+              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","target":{"controller":"you"}},
               "effect":{"afterActivation":{"effect":{
                 "placeCounters":{"card":"this","counter":"test","count":1}}}}
             }]}]}

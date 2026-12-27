@@ -113,7 +113,7 @@ attack or a scheme. That same occurrence also carries
 `WhenAttackBoostCardTurnedFaceup` only when its own `BoostFaceupOperation.Attacking`
 is true. This engine-chosen alias does not describe attack initiation and does not
 borrow an enclosing or suspended attack. An attack-only villain trigger combines
-the alias with `actor: "villain"`; a Defense label alone does not restrict timing.
+the alias with `actor: "theVillain"`; a Defense label alone does not restrict timing.
 Both descriptions share one interrupt/response window and cancellation receipt.
 
 `cancelBoostIcons: "trigger"` cancels the remaining numeric icons on the exact
@@ -303,7 +303,7 @@ from it:
       "trigger": {
         "event": "WhenAttackInitiated",
         "timing": "Interrupt",
-        "actor": "villain",
+        "actor": "theVillain",
         "player": "you"
       },
       "effect": {
@@ -396,9 +396,8 @@ event vocabulary that could drift from the rules engine.
 {
   "event": "WhenDamageDealt",
   "timing": "ForcedResponse",
-  "subject": "attachedTo",
-  "actor": "enemy",
-  "target": "you",
+  "actor": { "kind": ["villain", "minion"] },
+  "target": "attachedTo",
   "form": "hero",
   "alsoHappened": "WhenCardDefeated",
   "player": "trigger.player"
@@ -409,8 +408,95 @@ Every field is optional only where the printed ability does not make that
 distinction. Constant abilities have no event. Their effects are read while the
 card remains active rather than scheduled into a response window.
 
-Subjects and roles are closed vocabularies. A new printed relationship earns a
-named relation and tests. It does not earn an arbitrary predicate.
+#### Which occurrences a trigger answers
+
+rr:triggering-condition: "A triggering condition is a specific occurrence that
+takes place in the game." An occurrence has up to three card roles: the
+`subject` it is about, the `actor` performing it and the `target` acted on.
+Each role of a trigger is written one of three ways:
+
+| Written | Means | Example |
+|---|---|---|
+| absent | any card, or none | "after step one of the villain phase" |
+| a word | the role is that one card | `"actor": "this"`, `"actor": "theVillain"` |
+| a map | the role's card meets these criteria | `"subject": { "kind": "ally", "trait": "GUARDIAN" }` |
+
+```json
+{ "event": "WhenAttackInitiated", "timing": "Interrupt", "actor": "theVillain", "player": "you" }
+{ "event": "WhenSchemeEnds", "timing": "Response", "actor": { "kind": "minion" } }
+{ "event": "WhenCardEntersPlay", "timing": "Response", "subject": { "kind": "minion" } }
+{ "event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "you" }
+```
+
+**A word names one card.** Four bindings can be read before an ability
+resolves: `this` (rr:this), `attachedTo` (the card this one is attached to,
+rr:attach-to), `you` (the identity of the player the ability is offered to,
+rr:you-your) and `theVillain` (`pack:mc03:new-rules`: "Any card effect that
+refers to “the villain” only refers to the active villain"). The reference is
+resolved when the window asks, as the same binding is in an effect, with one
+exception for `theVillain`. The villain of an occurrence is the villain that
+was active when the occurrence began. So if a boost moves the active counter
+in the middle of an attack, "after the villain attacks you" still answers for
+the villain that attacked, and not for the villain now holding the counter.
+The pack says the counter "is placed and/or moved by card effects" and no
+rule dates the reference; rr:after makes a response answer "a game occurrence
+that just concluded", and the engine reads the villain of that occurrence.
+That reading is ours. A villain stage that left play during the occurrence is
+followed to the stage in play (rr:villain-defeat.3.1: it "is considered the
+same character"). Which words a role may name is ours too.
+
+**A map states the general selector's criteria** ("The general selector"),
+written bare: `kind` (one or a list), `controller: "you"`, `owner: "you"`,
+`trait`, `notTrait`, `title`, `set` and `class`. There is no `select` around
+them, because nothing is selected: the occurrence already names the card, and
+the criteria are tested against the facts the occurrence holds of it, never by
+searching the board. A defeated ally is not in play to be selected, and
+rr:leaves-play.1 makes the card in the discard pile "a new copy of the card".
+An enemy is `{"kind": ["villain", "minion"]}` (rr:enemy) and a character a
+player controls is `{"kind": ["hero", "alterEgo", "ally"]}` (rr:character);
+adding `"controller": "you"` makes it a character you control. A role also
+names the kinds `event` and `treachery`, which are never in play
+(rr:in-play-and-out-of-play.7) and can still be what was played or revealed.
+
+The contract:
+
+- **What a filter reads.** The participant's kind, owner and controller, and
+  its title, traits and printed set and classification, as the occurrence
+  captured them. Title, traits and face are captured as each window of the
+  occurrence opens, so a response reads the card as it stands after the
+  occurrence (rr:after: "a game occurrence that just concluded") and an
+  interrupt as it stands before it resolves (rr:interrupt.3). A card that left
+  play keeps its last capture. The kind, owner and controller of an attack's,
+  thwart's or threat placement's actor and target stay as they were when the
+  occurrence was made. The capture points are ours; see
+  [timing.md](timing.md).
+- **What an event carries is the engine's.** A role the occurrence does not
+  carry matches no word and no map, so a row that filters it is never
+  offered. An attack, a thwart, damage and threat carry an actor and a target;
+  a card being played, revealed, entering play or changing form is the
+  subject. Several conditions ride on the occurrence that caused them
+  (`WhenCardDefeated`, `WhenDamageDealt`), and carry its roles.
+- **`controller: "you"` on an encounter card** takes a card any player
+  controls and makes that player the resolver, as `you` does
+  (rr:you-your.7 names the attacked player). That is ours.
+- **Refused at load.** A word that is not one of the four bindings; `in`
+  (the card is given, not searched for); `engagedWith`, `playArea` and
+  `except`, for which the occurrence holds no fact.
+- **Raised, not guessed.** A filter on title, trait, set or class over a
+  participant that left play before any window captured it raises
+  `RulesNotImplementedException`. So does a subject filter on an occurrence
+  with several subjects (a ready instruction, or a defeat that is not the
+  occurrence's own subject).
+- **One owner.** `AbilityTriggerRoleMatching` resolves the words and
+  `AbilityTriggerRoleFilters` tests the criteria; `AbilityCardFilters` still
+  decides what a kind, set or classification keeps.
+
+`player` is not a card role. `"player": "you"` holds the occurrence's player
+to the player the ability is offered to ("after you change form", "when you
+play"), and `"player": "trigger.player"` offers an encounter card's ability to
+the player the occurrence happened to. `when` keeps the conditions that are
+not a filter on a role: whether the target was defeated, whether damage came
+from an attack, and the rest.
 
 ## Effect values and nodes
 
@@ -1307,9 +1393,10 @@ of several kernel words as well as the amount word.
 
 Not yet in this form: the other arithmetic words (`mul`, `min`, `floorDiv`),
 the threat, damage and statistics of a card (`tokensOn`, `damageOn`,
-`modified` and the rest), the conditions `and` and `or`, a filter on the
-trigger's subject, and the conditions that test one bound card (`hasTrait`,
-`isKind`). Each stays legacy until it reads the selector the same way.
+`modified` and the rest), the conditions `and` and `or`, and the conditions
+that test one bound card (`hasTrait`, `isKind`). Each stays legacy until it
+reads the selector the same way. A filter on a trigger's subject, actor or
+target is written on the trigger ("Which occurrences a trigger answers").
 
 ### Choice bindings
 
@@ -2405,7 +2492,7 @@ so unrelated combat bonuses cannot recursively consult their own trait filter.
 
 
 `WhenPlayerTurnBegins` is an observed occurrence before the active player's
-ordinary actions, including the first turn and later rounds. A `subject: "you"`
+ordinary actions, including the first turn and later rounds. A `player: "you"`
 response belongs to the controller whose turn begins. Observation checks live
 printed ability declarations; an unobserved empty occurrence is omitted.
 `putIntoPlay` with `where: "yourPlayArea"` retains successful physical ally-entry
@@ -3216,7 +3303,7 @@ resolves and requires a valid target for each. The spelling is an engine choice.
 has readied (`rr:triggering-condition.2`). A response to it reads the cards that
 instruction readied: `target` matches any of them, and `player: "you"` names the
 controller of that readied card. Friction Resistance (14009) answers
-`target: "hero"` with `player: "you"`: "after you ready Quicksilver". A ready is
+`target: {"kind": "hero"}` with `player: "you"`: "after you ready Quicksilver". A ready is
 scheduled as its own step only while such a response, or a would-ready
 interrupt, waits for it. The spelling is an engine choice.
 
@@ -3283,7 +3370,7 @@ not. Excess is measured on damage dealt, so an enemy that takes less (Tough, a
 reduction) is still dealt it (rulings `dd353e3498f6b923`, `70423690d446327f`).
 Each enemy dealt excess damage is one trigger instance whose actor is the
 dealing identity, so `"actor": "you"` matches the resolving player's identity
-and `"target": "enemy"` the enemy; overkill damage to the villain is a second
+and `"target": {"kind": ["villain", "minion"]}` the enemy; overkill damage to the villain is a second
 instance (ruling `3f57fe6e7dc99dd2`). The response window is the one after the
 attack or ability that dealt the damage, so a multi-sentence ability answers
 after its last sentence (ruling `80e8d8516006df27` answers after each). An

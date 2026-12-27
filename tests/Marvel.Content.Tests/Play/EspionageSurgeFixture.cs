@@ -62,7 +62,7 @@ internal sealed class EspionageSurgeFixture
             cards.Remove(cards.Single(row => (string?)row!["card"] == "08018"));
             root["cards"]!.AsArray().Add(System.Text.Json.Nodes.JsonNode.Parse("""
                 {"card":"08018","abilities":[{
-                  "trigger":{"event":"WhenCardRevealed","timing":"Interrupt","subject":"game"},
+                  "trigger":{"event":"WhenCardRevealed","timing":"Interrupt"},
                   "cost":{"discard":"this"},"effect":{"cancelWhenRevealed":"trigger.subject"}
                 }]}
                 """));

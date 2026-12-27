@@ -207,7 +207,7 @@ public sealed class StagedAttackEdgeTests
         {"cards":[{"card":"05030","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
           "effect":BODY}]},{"card":"01092","abilities":[{
-          "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","subject":"game"},
+          "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse"},
           "effect":{"placeCounters":{"card":"you","counter":"whole","count":1}}
         }]}]}
         """.Replace("BODY", StagedAttackSafetyTests.Body, StringComparison.Ordinal)));

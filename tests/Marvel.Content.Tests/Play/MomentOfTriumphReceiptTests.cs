@@ -42,7 +42,7 @@ public sealed class MomentOfTriumphReceiptTests
         var book = AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01092","abilities":[{
-                "trigger":{"event":"WhenAttackEnds","alsoHappened":"WhenCardDefeated","timing":"ForcedResponse","target":"enemy"},
+                "trigger":{"event":"WhenAttackEnds","alsoHappened":"WhenCardDefeated","timing":"ForcedResponse","target":{"kind":["villain","minion"]}},
                 "effect":{"putIntoPlay":{"card":{"select":{"in":["encounterDiscardPile"],"title":"Armored Guard"}},"where":"engagedWithYou"}}
               }]}
             ]}
@@ -90,7 +90,7 @@ public sealed class MomentOfTriumphReceiptTests
         // as overkill; rr:overkill.1 requires that the attack defeats the enemy.
         var book = AbilityCatalog.Parse("""
             {"cards":[{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","target":"enemy"},
+              "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","target":{"kind":["villain","minion"]}},
               "effect":{"placeCounters":{"card":"you","counter":"excess_seen","count":{"add":[1,{"attackExcessDamage":"trigger.target"}]}}}
             }]}]}
             """);
@@ -157,7 +157,7 @@ public sealed class MomentOfTriumphReceiptTests
         // Synthetic ordinary healing response: its printed amount is independent of excess.
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenAttackEnds","timing":"Response","actor":"you","target":"enemy"},
+              "trigger":{"event":"WhenAttackEnds","timing":"Response","actor":"you","target":{"kind":["villain","minion"]}},
               "effect":{"heal":{"card":"you","amount":1}}
             }]}]}
             """));

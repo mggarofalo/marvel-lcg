@@ -101,7 +101,7 @@ public sealed class EnemyAttackDefeatIndependentReviewTests
             """;
         return new(extraCards: $$$"""
         {"cards":[{"card":"01006","abilities":[{
-          "trigger":{"event":"WhenCardDefeated","timing":"Response","subject":"game"},
+          "trigger":{"event":"WhenCardDefeated","timing":"Response"},
           "effect":{"placeCounters":{"card":"this","counter":"plainDefeat","count":1}}
         }]}{{{(nested ? nestedCard : "")}}}]}
         """);

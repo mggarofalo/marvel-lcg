@@ -58,7 +58,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationOnlyTheHostControllerMa
         // ability, so another player cannot trigger that Action.
         var runner = new Marvel.Cards.Run.AbilityRunner(Marvel.Cards.Dsl.AbilityCatalog.Parse("""
                 { "cards": [ { "card": "02048", "attachTo": "you", "abilities": [ {
-                    "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+                    "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
                     "effect": { "discard": "this" }
                 } ] } ] }
                 """));
@@ -102,7 +102,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationOnlyTheHostControllerMa
     {
         var parsed = AbilityCatalog.Parse("""
             {"cards":[{"card":"01099","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "effect":{"discard":"this"}
             }]}]}
             """);
@@ -136,7 +136,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationOnlyTheHostControllerMa
         // other player initiate the ability and pay from their own hand.
         var runner = new Marvel.Cards.Run.AbilityRunner(Marvel.Cards.Dsl.AbilityCatalog.Parse("""
                 { "cards": [ { "card": "16123", "attachTo": "you", "abilities": [ {
-                    "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game", "form": "hero" },
+                    "trigger": { "event": "WhenActionTriggered", "timing": "Action",  "form": "hero" },
                     "anyPlayer": true,
                     "cost": { "spend": "BB" },
                     "effect": { "discard": "this" }
@@ -168,13 +168,13 @@ public sealed class ActionAbilityPaymentsAndAuthorizationOnlyTheHostControllerMa
         var runner = new Marvel.Cards.Run.AbilityRunner(Marvel.Cards.Dsl.AbilityCatalog.Parse("""
                 { "cards": [ { "card": "44050", "abilities": [
                   {
-                    "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+                    "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
                     "anyPlayer": true,
                     "cost": { "exhaust": "this" },
                     "effect": { "draw": { "player": "you", "count": 1 } }
                   },
                   {
-                    "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+                    "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
                     "effect": { "draw": { "player": "you", "count": 2 } }
                   }
                 ] } ] }

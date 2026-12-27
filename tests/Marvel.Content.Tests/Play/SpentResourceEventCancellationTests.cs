@@ -27,7 +27,7 @@ public sealed class SpentResourceEventCancellationTests
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
               "effect":{"placeCounters":{"card":"you","counter":"event_seen","count":1}}}]},
             {"card":"05010","abilities":[{
-              "trigger":{"event":"WhenEventPlayInitiated","timing":"Interrupt","subject":"you","form":"hero"},
+              "trigger":{"event":"WhenEventPlayInitiated","timing":"Interrupt","player":"you","form":"hero"},
               "cost":{"exhaust":"this"},"effect":{"cancelOccurrence":"trigger"}}]}]}
           """));
         Card? played = null;

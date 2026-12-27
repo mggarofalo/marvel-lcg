@@ -149,7 +149,7 @@ public sealed class HailHydraTests
     {
         var book = System.Text.Json.Nodes.JsonNode.Parse(HailHydraFragment.Json)!;
         book["cards"]!.AsArray().Add(System.Text.Json.Nodes.JsonNode.Parse("""
-            {"card":"01006","abilities":[{"trigger":{"timing":"ForcedInterrupt","event":"WhenCardEntersPlay","subject":"game"},
+            {"card":"01006","abilities":[{"trigger":{"timing":"ForcedInterrupt","event":"WhenCardEntersPlay"},
               "when":{"isKind":{"card":"trigger.subject","kind":"minion"}},"effect":{"cancelOccurrence":"trigger"}}]}
             """));
         var runner = new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString()));

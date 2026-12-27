@@ -92,7 +92,7 @@ public sealed class CovertOpsModifierReviewTests
         // Synthetic Shrink-shaped interrupt isolates the existing event modifier pipeline.
         rows["cards"]!.AsArray().Add(JsonNode.Parse("""
             {"card":"05011","abilities":[{
-              "trigger":{"event":"WhenEventPlayInitiated","timing":"Interrupt","subject":"you","form":"hero"},
+              "trigger":{"event":"WhenEventPlayInitiated","timing":"Interrupt","player":"you","form":"hero"},
               "when":{"hasTrait":{"card":"trigger.subject","trait":"THWART"}},
               "cost":{"exhaust":"this"},
               "effect":{"modifyPlayedEvent":{"quantity":"threatRemoval","amount":2}}}]}

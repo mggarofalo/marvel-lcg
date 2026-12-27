@@ -67,7 +67,7 @@ public sealed class FinalDamageTriggerReviewTests : CoreCardTestBase
         upgrade.PlaceTokens("c_reflection", 3);
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"05017","abilities":[{
-              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":"you"QUALIFIER},
+              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":{"controller":"you"}QUALIFIER},
               "cost":{"removeCounters":{"card":"this","counter":"reflection","count":1}},
               "effect":{"heal":{"card":"you","amount":1}}
             }]}]}

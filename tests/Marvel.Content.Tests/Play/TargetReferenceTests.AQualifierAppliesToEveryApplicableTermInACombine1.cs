@@ -225,7 +225,7 @@ public sealed class TargetReferenceAQualifierAppliesToEveryApplicableTermInAComb
         // cannot begin by manufacturing one during payment.
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             { "cards": [ { "card": "01092", "abilities": [ {
-              "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+              "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
               "cost": { "exhaust": "this" },
               "effect": { "ready": { "titled": "Helicarrier" } }
             } ] } ] }

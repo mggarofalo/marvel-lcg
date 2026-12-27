@@ -20,7 +20,7 @@ namespace Marvel.Server.Tests.Ledger;
 /// </remarks>
 internal sealed class LedgerScenarioFactory(IDurableGameFactory inner) : IDurableGameFactory
 {
-    private const string Trigger = """{"event":"WhenActionTriggered","timing":"Action","subject":"game"}""";
+    private const string Trigger = """{"event":"WhenActionTriggered","timing":"Action"}""";
     private const string Quiet = """{"dealDamage":{"cards":"you","amount":1}}""";
     private const string Draw = """{"draw":{"player":"you","count":1}}""";
     private const string Ask = $$$"""{"choose":{"options":[{{{Quiet}}},{{{Draw}}}]}}""";

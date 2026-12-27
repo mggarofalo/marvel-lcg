@@ -205,14 +205,14 @@ public sealed class TeamUpEventAdmissionTests
     private static AbilityRunner Runner(string timing, bool storage = false)
     {
         string trigger = timing == "Action" ? "WhenActionTriggered" : "WhenFormChanged";
-        string subject = timing == "Action" ? "this" : "game";
+        string subject = timing == "Action" ? ",\"subject\":\"this\"" : "";
         string effect = timing == "Action"
             ? """{"seq":[{"changeForm":{"player":"you","to":"other-hero"}},{"draw":{"player":"you","count":1}}]}"""
             : """{"draw":{"player":"you","count":1}}""";
         var root = JsonNode.Parse($$"""
             {"cards":[
-              {"card":"12020","abilities":[{"trigger":{"event":"{{trigger}}","timing":"{{timing}}","subject":"{{subject}}"},"effect":{{effect}}}]},
-              {"card":"01004","abilities":[{"trigger":{"event":"{{trigger}}","timing":"{{timing}}","subject":"{{subject}}"},"effect":{{effect}}}]}
+              {"card":"12020","abilities":[{"trigger":{"event":"{{trigger}}","timing":"{{timing}}"{{subject}}},"effect":{{effect}}}]},
+              {"card":"01004","abilities":[{"trigger":{"event":"{{trigger}}","timing":"{{timing}}"{{subject}}},"effect":{{effect}}}]}
               {{(storage ? ", {\"card\":\"01006\",\"abilities\":[{\"trigger\":{\"timing\":\"Constant\",\"subject\":\"this\"},\"effect\":{\"allowPlayBeneath\":{\"kind\":\"Event\",\"trait\":\"TACTIC\"}}}]}" : "")}}
             ]}
             """)!;

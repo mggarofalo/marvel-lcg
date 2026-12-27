@@ -113,7 +113,7 @@ public sealed class DoctorStrangeFoiledTests
         var rows = json["cards"]!.AsArray();
         rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == "01092"));
         rows.Add(System.Text.Json.Nodes.JsonNode.Parse("""
-            {"card":"01092","abilities":[{"trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","subject":"game"},"effect":{"draw":{"player":"you","count":1}}}]}
+            {"card":"01092","abilities":[{"trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt"},"effect":{"draw":{"player":"you","count":1}}}]}
             """));
         return new(AbilityCatalog.Parse(json.ToJsonString()));
     }

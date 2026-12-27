@@ -43,11 +43,22 @@ internal static class AbilityCardFilterLowering
         Build(Fields(criteria, location, "kind", "owner", "trait", "notTrait", "title", "set", "class", "except", "notCopyOf"),
             Areas(areas, areasLocation), taken: true, location);
 
+    /// <summary>The filter a trigger states for one role of its occurrence: the criteria alone, with no areas.</summary>
+    /// <remarks>
+    /// The role's card is given by the occurrence, not searched for, so <c>in</c> is refused; so are
+    /// the relations the occurrence holds no fact for (<c>engagedWith</c>, <c>playArea</c>,
+    /// <c>except</c>). An event or a treachery is never in play (rr:in-play-and-out-of-play.7) and
+    /// can still be what was played or revealed, so a role names both kinds.
+    /// </remarks>
+    internal static AbilityCardFilter Role(AbilityValue value, AbilityLocation location) =>
+        Build(Fields(value, location, "kind", "controller", "owner", "trait", "notTrait", "title", "set", "class"), [], taken: false, location, role: true);
+
     private static AbilityCardFilter Build(
-        IReadOnlyDictionary<string, AbilityValue> fields, ImmutableArray<AbilitySearchArea> areas, bool taken, AbilityLocation location)
+        IReadOnlyDictionary<string, AbilityValue> fields, ImmutableArray<AbilitySearchArea> areas, bool taken, AbilityLocation location,
+        bool role = false)
     {
         if (!areas.IsEmpty) RefuseOutOfPlay(fields, taken || !areas.Any(AbilityCardFilter.IsHidden), location);
-        var kinds = fields.TryGetValue("kind", out var kind) ? Kinds(kind, areas, location.Child("kind")) : [];
+        var kinds = fields.TryGetValue("kind", out var kind) ? Kinds(kind, areas, location.Child("kind"), role) : [];
         return new AbilityCardFilter(kinds)
         {
             Areas = areas,
@@ -93,11 +104,11 @@ internal static class AbilityCardFilterLowering
         _ => throw location.Error("expected 'you', 'aPlayer' or 'villain'"),
     };
 
-    private static ImmutableArray<CardKind> Kinds(AbilityValue value, ImmutableArray<AbilitySearchArea> areas, AbilityLocation location)
+    private static ImmutableArray<CardKind> Kinds(AbilityValue value, ImmutableArray<AbilitySearchArea> areas, AbilityLocation location, bool role)
     {
         var words = Words(value, location);
         if (words.Length == 0) throw location.Error("expected at least one card kind");
-        var kinds = words.Select(word => Kind(word.Value, word.Location)).ToImmutableArray();
+        var kinds = words.Select(word => Kind(word.Value, word.Location, role)).ToImmutableArray();
         if (kinds.Distinct().Count() != kinds.Length) throw location.Error("a card kind is named twice");
         // An identity, a villain and a main scheme are never in a hand, deck, discard pile or set
         // aside as a scenario names them, so a selection there refuses them: our reading of
@@ -107,7 +118,7 @@ internal static class AbilityCardFilterLowering
             throw location.Error("an identity, a villain and a main scheme are not selected outside play");
         // rr:in-play-and-out-of-play.7: "Event cards and treachery cards implicitly resolve from an
         // out-of-play area", so an event is found in a hand, deck or discard pile and never in play.
-        if (areas.IsEmpty && kinds.Contains(CardKind.Event))
+        if (areas.IsEmpty && !role && kinds.Contains(CardKind.Event))
             throw location.Error("an event is never in play; it is selected in an area outside play");
         return kinds;
     }
@@ -145,8 +156,11 @@ internal static class AbilityCardFilterLowering
     // scheme is the top stage of its stack; the filter keeps whichever stage is in play when it reads.
     // pack:mc56:leaders: a leader functions exactly like a villain, so "villain" keeps leaders too.
     // rr:player-side-scheme.5: effects that refer to "side schemes" also refer to player side schemes.
-    private static CardKind Kind(AbilityValue value, AbilityLocation location) => Text(value, location) switch
+    // rr:treachery: a treachery is revealed and resolved, never in play or in a player's areas, so
+    // only a trigger role, which is handed the revealed card, names the kind.
+    private static CardKind Kind(AbilityValue value, AbilityLocation location, bool role) => Text(value, location) switch
     {
+        "treachery" when role => CardKind.Treachery,
         "villain" => CardKind.EncounterVillain,
         "mainScheme" => CardKind.MainScheme,
         "sideScheme" => CardKind.EncounterSideScheme,

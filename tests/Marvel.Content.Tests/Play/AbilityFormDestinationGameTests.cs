@@ -142,7 +142,7 @@ public sealed class AbilityFormDestinationGameTests
 
     private static AbilityRunner ScenarioRunner(string effect) => new(AbilityCatalog.Parse($$"""
         {"cards":[{"card":"01114","abilities":[{
-          "trigger":{"event":"WhenFormChanged","timing":"ForcedResponse","subject":"game"},
+          "trigger":{"event":"WhenFormChanged","timing":"ForcedResponse"},
           "effect":{{effect}}
         }]}]}
         """));

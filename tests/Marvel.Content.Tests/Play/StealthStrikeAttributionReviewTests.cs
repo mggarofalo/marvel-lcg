@@ -46,7 +46,7 @@ public sealed class StealthStrikeAttributionReviewTests
         // The observer is synthetic; Stealth Strike remains the actual authored row.
         observerRow["abilities"] = System.Text.Json.Nodes.JsonNode.Parse("""
               [{
-                "trigger":{"event":"WhenDamageDealt","timing":"Response","subject":"game"},
+                "trigger":{"event":"WhenDamageDealt","timing":"Response"},
                 "effect":{"chooseCard":{"from":{"select": {"kind": ["villain", "minion"]}},"effect":{"dealDamage":{"cards":"chosen","amount":10}}}}
               }]
             """);

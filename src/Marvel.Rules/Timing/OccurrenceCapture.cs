@@ -23,7 +23,10 @@ public static class OccurrenceCapture
             Target: target,
             ActorFacts: OccurrenceCard.Capture(world.Cards[actor], facts),
             TargetFacts: target >= 0 ? OccurrenceCard.Capture(world.Cards[target], facts) : null)
-        { DamageFromAttack = conditions.Contains(Play.Steps.DamageWouldBeDealt, StringComparer.Ordinal) };
+        {
+            DamageFromAttack = conditions.Contains(Play.Steps.DamageWouldBeDealt, StringComparer.Ordinal),
+            VillainWhenBegun = OccurrenceRoleCapture.VillainOfAttack(world, actor),
+        };
     }
 
     /// <summary>Create a thwart occurrence with explicit actor and scheme roles.</summary>

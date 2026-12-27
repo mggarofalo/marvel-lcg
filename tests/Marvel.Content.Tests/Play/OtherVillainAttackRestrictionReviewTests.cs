@@ -26,7 +26,7 @@ public sealed class OtherVillainAttackRestrictionReviewTests
             host.Area.PlayArea, host.ObjectId));
         var program = AbilityLowering.Book(AbilityCatalog.Parse("""
             {"cards":[{"card":"07035","abilities":[{
-              "trigger":{"timing":"Constant"},
+              "trigger":{"timing":"Constant","subject":"this"},
               "effect":{"grant":{"card":"attachedTo",
                 "keyword":"other_villains_cannot_be_attacked","amount":1}}
             }]}]}

@@ -71,6 +71,10 @@ public sealed record EnemyAttack(
     /// <summary>Damage this attack dealt, per recipient, retained until its shared response window.</summary>
     public Timing.AttackDealtDamageReceipts DealtDamage { get; init; } = new();
 
+    /// <summary>The villain that held the active counter when this attack began, set only once the counter has moved since.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int? VillainWhenBegun { get; init; }
+
     /// <summary>Damage-owned defeat facts retained before departure can finish the attack.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     internal EnemyAttackDefeats Defeats { get; init; } = new();

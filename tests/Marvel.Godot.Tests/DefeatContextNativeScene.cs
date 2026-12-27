@@ -19,7 +19,7 @@ internal static class DefeatContextNativeScene
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
               "name":"Observe imminent defeat",
-              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
               "cost":{"spend":"Y"},"effect":{"placeAccelerationToken":1}}]}]}
             """));
         var scene = CanonicalCoreScene.Deal(new CoreSceneRequest(

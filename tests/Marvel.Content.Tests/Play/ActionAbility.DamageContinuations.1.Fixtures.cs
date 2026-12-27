@@ -13,7 +13,7 @@ internal static class ActionAbilityDamageContinuationsFixtures
             { "cards": [
               { "card": "01006", "abilities": [{
                 "trigger": {
-                  "event": "WhenActionTriggered", "timing": "Action", "subject": "game"
+                  "event": "WhenActionTriggered", "timing": "Action"
                 },
                 "effect": { "seq": [
                   {{damage}},
@@ -22,7 +22,7 @@ internal static class ActionAbilityDamageContinuationsFixtures
               }] },
               { "card": "01092", "abilities": [{
                 "trigger": {
-                  "event": "WhenCardWouldBeDefeated", "timing": "Interrupt", "subject": "game"
+                  "event": "WhenCardWouldBeDefeated", "timing": "Interrupt"
                 },
                 "effect": { "draw": { "player": "you", "count": 1 } }
               }] }

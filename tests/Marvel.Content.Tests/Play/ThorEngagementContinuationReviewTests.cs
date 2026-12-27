@@ -29,7 +29,7 @@ public sealed class ThorEngagementContinuationReviewTests : CoreCardTestBase
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"06001a","abilities":[{
-                "trigger":{"event":"WhenMinionEngaged","timing":"Response","subject":"you","form":"hero"},
+                "trigger":{"event":"WhenMinionEngaged","timing":"Response","player":"you","form":"hero"},
                 "effect":{"choose":{"descriptions":["Draw two cards","Draw one card"],"options":[
                   {"draw":{"player":"you","count":2}},
                   {"draw":{"player":"you","count":1}}

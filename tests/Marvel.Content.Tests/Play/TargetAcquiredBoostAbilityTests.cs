@@ -17,7 +17,7 @@ public sealed class TargetAcquiredBoostAbilityTests : CoreCardTestBase
     private static AbilityRunner Runner() => ActualPreparations("""
         {"cards":[
           {"card":"08024","abilities":[{
-            "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Response","subject":"game","form":"hero"},
+            "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Response","form":"hero"},
             "cost":{"discard":"this"},"effect":{"cancelBoostAbility":"trigger"}
           }]},
           {"card":"02030","abilities":[{
@@ -25,7 +25,7 @@ public sealed class TargetAcquiredBoostAbilityTests : CoreCardTestBase
             "effect":{"seq":[{"giveStatus":{"card":"you","status":"stunned"}},{"dealDamage":{"cards":"you","amount":1}}]}
           }]},
           {"card":"08009","abilities":[{
-            "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","subject":"you"},
+            "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","player":"you"},
             "cost":{"exhaust":"this"},"effect":{"ready":"you"}
           }]}
         ]}

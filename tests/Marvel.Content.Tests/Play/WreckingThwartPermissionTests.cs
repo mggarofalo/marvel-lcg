@@ -135,7 +135,7 @@ public sealed class WreckingThwartPermissionTests
     private static AbilityRunner RunnerFor(string effect) => new(AbilityCatalog.Parse("""
         {"cards":[{"card":"07005","abilities":[{
           "trigger":{"timing":"Constant","subject":"this"},"effect":{"preventThwarting":"attachedTo"}}]},
-          {"card":"01007","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+          {"card":"01007","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action"},
             "effect":EFFECT}]}]}
         """.Replace("EFFECT", effect, StringComparison.Ordinal)));
 }

@@ -22,8 +22,8 @@ internal static class AbilityPersistentQueries
                 continue;
             }
             AbilityTrigger trigger = ability.Trigger;
-            found.Add(new(new(trigger.Timing.ToString(), trigger.Event, trigger.Subject, trigger.Actor,
-                trigger.Target, trigger.Form, trigger.Player, ability.AnyPlayer), costs, effects));
+            found.Add(new(new(trigger.Timing.ToString(), trigger.Event, AbilityTriggerRolePhrases.Word(trigger.Subject),
+                AbilityTriggerRolePhrases.Word(trigger.Actor), AbilityTriggerRolePhrases.Word(trigger.Target), trigger.Form, trigger.Player, ability.AnyPlayer), costs, effects));
         }
         return new(found.ToArray(), unresolved, HasAttachmentInstruction(program, card));
     }

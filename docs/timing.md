@@ -375,10 +375,31 @@ that an attack happened but not who acted on whom.
 The occurrence is made **once, when its window begins**, and not on every read.
 Most steps can create it when scheduled; an attack step waits until it begins
 because declaring a defender may change its target first. The occurrence then
-snapshots both roles and their kind, owner, controller, and friendly/enemy
-classification. `rr:triggering-condition.1` lets each ability trigger once per
-occurrence, and the occurrence is what remembers which have — a fresh one per
-read would forget across the answer that suspended the step.
+snapshots the actor and target: their kind, owner and controller. Those three
+stay as first captured, so a change of control or form in the middle of an
+attack does not rewrite who attacked whom. `rr:triggering-condition.1` lets
+each ability trigger once per occurrence, and the occurrence is what remembers
+which have; a fresh one per read would forget across the answer that suspended
+the step.
+
+As each of its windows opens, the occurrence also captures what its subject,
+actor and target look like: face, title and traits
+(`OccurrenceRoleCapture`). A trigger that filters a participant reads these
+facts and never the board. `rr:interrupt.3` resolves an interrupt "before that
+triggering condition resolves" and `rr:after` makes a response answer "a game
+occurrence that just concluded", so an ally that enters play, and gains a
+trait a constant ability grants only in play, has that trait for the response
+window and not for the interrupt window. A participant that has left play
+keeps its last capture: `rr:leaves-play.1` makes the card in the discard pile
+"a new copy of the card", and the copy is not the participant. Facts do not
+change while a window is open. The capture points, and which facts stay as
+first captured, are engine choices. A trigger role that names one card
+(`this`, `attachedTo`, `you`, `theVillain`) is resolved when the window asks,
+as that binding is wherever else it is written. The exception is ours: when
+the active counter moves, every occurrence under way, and the enemy attack
+under way, records the villain that held it, and `theVillain` in a role means
+that villain for them (`OccurrenceRoleCapture.ActiveVillainMoves`). See
+[card-dsl.md](card-dsl.md#triggers).
 
 `Agenda.Then` puts a scheduled step after the current one's *response* window,
 not before it: a step that schedules another has not itself finished happening.

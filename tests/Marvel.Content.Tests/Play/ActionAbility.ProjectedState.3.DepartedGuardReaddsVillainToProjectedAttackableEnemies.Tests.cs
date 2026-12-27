@@ -86,8 +86,7 @@ public sealed class ActionAbilityProjectedStateDepartedGuardReaddsVillainToProje
                 { "cards": [
                   { "card": "01006", "abilities": [ {
                     "trigger": {
-                      "event": "WhenActionTriggered", "timing": "Action",
-                      "subject": "game"
+                      "event": "WhenActionTriggered", "timing": "Action"
                     },
                     "cost": { "exhaust": "this" },
                     "effect": { "seq": [
@@ -151,8 +150,7 @@ public sealed class ActionAbilityProjectedStateDepartedGuardReaddsVillainToProje
                 { "cards": [
                   { "card": "01006", "abilities": [ {
                     "trigger": {
-                      "event": "WhenActionTriggered", "timing": "Action",
-                      "subject": "game"
+                      "event": "WhenActionTriggered", "timing": "Action"
                     },
                     "cost": { "exhaust": "this" },
                     "effect": { "seq": [

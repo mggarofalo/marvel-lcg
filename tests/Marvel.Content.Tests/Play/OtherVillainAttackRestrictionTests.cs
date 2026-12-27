@@ -12,7 +12,7 @@ public sealed class OtherVillainAttackRestrictionTests
 
     private const string Book = """
         {"cards":[{"card":"07035","abilities":[{
-          "trigger":{"timing":"Constant"},
+          "trigger":{"timing":"Constant","subject":"this"},
           "effect":{"grant":{"card":"attachedTo",
             "keyword":"other_villains_cannot_be_attacked","amount":1}}
         }]}]}
@@ -109,7 +109,7 @@ public sealed class OtherVillainAttackRestrictionTests
         world.CreateCard("07035", world.AreaOf(DeckType.UpgradesArea, host.Area.PlayArea, host.ObjectId));
         string action = """
             ,{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "labels":["attack"],
               "cost":{"exhaust":"this"},
               "effect":{"attack":{"target":{"titled":"TITLE"},

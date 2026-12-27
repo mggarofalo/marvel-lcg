@@ -31,12 +31,12 @@ public sealed class AttackedHostTriggerReachTests
             && abilities.EnumerateArray().Any(AnswersHostAttack)).ToArray();
 
         // The Accused (90003) attaches to a hero and answers only an enemy's attack
-        // (`actor: "enemy"`); a player attack's recipients are enemies, so it never
+        // (an actor of kind villain or minion); a player attack's recipients are enemies, so it never
         // answers one. Every other such attachment attaches to a villain.
         Assert.Equal(["04104", "11014", "90003"], rows.Select(row => row.GetProperty("card").GetString()).Order());
         foreach (var row in rows.Where(row => !row.GetProperty("abilities").EnumerateArray()
             .Where(AnswersHostAttack).All(ability => ability.GetProperty("trigger").TryGetProperty("actor", out var actor)
-                && actor.GetString() == "enemy")))
+                && actor.GetRawText().Replace(" ", "") == """{"kind":["villain","minion"]}""")))
         {
             var attachTo = row.GetProperty("attachTo");
             bool villain = attachTo.ValueKind == JsonValueKind.String
@@ -63,7 +63,8 @@ public sealed class AttackedHostTriggerReachTests
         ability.GetProperty("trigger") is var trigger
         && (trigger.TryGetProperty("event", out var name) && name.GetString() == "WhenAttackInitiated"
             || trigger.TryGetProperty("also", out var also) && also.GetString() == "WhenAttackInitiated")
-        && trigger.TryGetProperty("target", out var target) && target.GetString() == "attachedTo";
+        && trigger.TryGetProperty("target", out var target)
+        && target.ValueKind == JsonValueKind.String && target.GetString() == "attachedTo";
 
     private static IEnumerable<JsonElement> Nodes(JsonElement element)
     {

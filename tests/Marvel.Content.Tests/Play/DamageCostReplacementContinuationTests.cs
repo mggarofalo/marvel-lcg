@@ -26,12 +26,12 @@ public sealed class DamageCostReplacementContinuationTests
         var runner = new AbilityRunner(AbilityCatalog.Parse($$$$"""
             {"cards":[
               {"card":"01006","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "cost":{"seq":[{"{{{{kind}}}}":{"cards":"you","amount":1}},{"exhaust":"this"}]},
                 "effect":{"placeCounters":{"card":"this","counter":"test","count":1}}
               }]},
               {"card":"01092","abilities":[{
-                "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":"you"},
+                "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":{"controller":"you"}},
                 "effect":{"choose":{"options":[
                   {"preventDamage":"trigger.target"},
                   {"draw":{"player":"you","count":1}}
@@ -92,17 +92,17 @@ public sealed class DamageCostReplacementContinuationTests
         var runner = new AbilityRunner(AbilityCatalog.Parse($$$$"""
             {"cards":[
               {"card":"01030","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "cost":{"seq":[{"exhaust":"this"},{"{{{{kind}}}}":{"cards":"this","amount":2}}]},
                 "effect":{"draw":{"player":"you","count":2}}
               }]},
               {"card":"01092","abilities":[
-                {"trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","subject":"game"},
+                {"trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt"},
                  "effect":{"choose":{"options":[
                    {"draw":{"player":"you","count":1}},
                    {"preventDamage":"trigger.target"}
                  ]}}},
-                {"trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+                {"trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
                  "effect":{"draw":{"player":"you","count":1}}}
               ]}
             ]}
@@ -147,7 +147,7 @@ public sealed class DamageCostReplacementContinuationTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01030","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "cost":{"seq":[
                   {"takeDamage":{"cards":"this","amount":1}},
                   {"takeDamage":{"cards":"this","amount":1}},
@@ -156,7 +156,7 @@ public sealed class DamageCostReplacementContinuationTests
                 "effect":{"draw":{"player":"you","count":2}}
               }]},
               {"card":"01092","abilities":[{
-                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
                 "effect":{"draw":{"player":"you","count":1}}
               }]}
             ]}

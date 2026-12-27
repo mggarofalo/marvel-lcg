@@ -37,7 +37,7 @@ internal sealed class CounterattackReplayReviewFactory(bool promote) : IDurableG
                 "effect":{"enemyAttacks":{"enemies":"theVillain","dealBoostCards":"false"}}
               }]},
               {"card":"08009","abilities":[{
-                "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","subject":"you"},
+                "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","player":"you"},
                 "cost":{"exhaust":"this"},"effect":{"ready":"you"}
               }]}
             ]}

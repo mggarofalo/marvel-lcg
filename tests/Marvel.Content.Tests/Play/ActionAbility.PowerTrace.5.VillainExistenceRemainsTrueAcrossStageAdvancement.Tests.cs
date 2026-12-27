@@ -26,8 +26,7 @@ public sealed class ActionAbilityPowerTraceVillainExistenceRemainsTrueAcrossStag
                 { "cards": [
                   { "card": "01006", "abilities": [ {
                     "trigger": {
-                      "event": "WhenActionTriggered", "timing": "Action",
-                      "subject": "game"
+                      "event": "WhenActionTriggered", "timing": "Action"
                     },
                     "cost": { "exhaust": "this" },
                     "effect": { "attack": {

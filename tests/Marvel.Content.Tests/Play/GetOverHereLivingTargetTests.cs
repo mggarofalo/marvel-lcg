@@ -157,7 +157,7 @@ public sealed class GetOverHereLivingTargetTests
         const string json = """
         {"cards":[
           {"card":"06001a","abilities":[{"limitPerPhase":1,
-            "trigger":{"event":"WhenMinionEngaged","timing":"Response","subject":"you","form":"hero"},
+            "trigger":{"event":"WhenMinionEngaged","timing":"Response","player":"you","form":"hero"},
             "effect":{"draw":{"player":"you","count":2}}}]},
           {"card":"06014","abilities":[{
             "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},

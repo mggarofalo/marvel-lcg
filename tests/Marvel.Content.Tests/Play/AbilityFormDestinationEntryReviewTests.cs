@@ -160,8 +160,8 @@ public sealed class AbilityFormDestinationEntryReviewTests
 
     private static AbilityRunner SetupPair(string second) => new(AbilityCatalog.Parse("""
         {"cards":[{"card":"01006","abilities":[
-          {"trigger":{"timing":"Setup"},"effect":{"draw":{"player":"you","count":1}}},
-          {"trigger":{"timing":"Setup"},"effect":SECOND}
+          {"trigger":{"timing":"Setup","subject":"this"},"effect":{"draw":{"player":"you","count":1}}},
+          {"trigger":{"timing":"Setup","subject":"this"},"effect":SECOND}
         ]}]}
         """.Replace("SECOND", second, StringComparison.Ordinal)));
 
@@ -177,7 +177,7 @@ public sealed class AbilityFormDestinationEntryReviewTests
         string trigger = path switch
         {
             "setup" => """{"timing":"Setup"}""",
-            "window" => """{"event":"WhenVillainPhaseBegins","timing":"ForcedResponse","subject":"game"}""",
+            "window" => """{"event":"WhenVillainPhaseBegins","timing":"ForcedResponse"}""",
             _ => $$$$"""{"event":"WhenCardRevealed","timing":"{{{{(path == "boost" ? "Boost" : "WhenRevealed")}}}}","subject":"this"}""",
         };
         string card = path == "window" ? "01114" : "01006";

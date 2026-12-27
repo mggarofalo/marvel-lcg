@@ -238,10 +238,10 @@ public sealed class EntryPaymentProvenanceTests
         foreach (var row in JsonNode.Parse($$$$$"""
           [{{{{{Observer}}}}},
            {"card":"01030","abilities":[{
-             "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"},
+             "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
              "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"YY"}}]},
            {"card":"01092","abilities":[{
-             "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+             "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
              "effect":{"draw":{"player":"you","count":1}}}]},
            {"card":"12006","abilities":[{
              "trigger":{"event":"WhenResourceCardSpent","timing":"Response","subject":"this","player":"you"},

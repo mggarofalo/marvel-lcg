@@ -28,7 +28,7 @@ internal sealed class PreparationPrintedFixture
         // Synthetic defeat interrupt isolates suspension; the printed chain uses actual rows.
         var observer = System.Text.Json.Nodes.JsonNode.Parse("""
             {"card":"08023","abilities":[{
-              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
               "effect":{"choose":{"options":[
                 {"giveStatus":{"card":"you","status":"confused"}},
                 {"giveStatus":{"card":"you","status":"stunned"}}

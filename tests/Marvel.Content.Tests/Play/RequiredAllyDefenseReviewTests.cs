@@ -92,7 +92,7 @@ public sealed class RequiredAllyDefenseReviewTests
         string effect = envelope ? body : "{\"defense\":{\"effect\":" + body + "}}";
         var runner = new AbilityRunner(AbilityCatalog.Parse($$"""
             {"cards":[{"card":"{{face}}","abilities":[{
-              "trigger":{"event":"WhenBoostCardGiven","timing":"Interrupt","subject":"game"},
+              "trigger":{"event":"WhenBoostCardGiven","timing":"Interrupt"},
               {{labels}} "cost":{"exhaust":"this"}, "effect":{{effect}}
             }]}]}
             """));

@@ -125,7 +125,7 @@ public sealed class VariableEventPaymentReviewTests
     private static AbilityRunner Synthetic(string timing, string trigger, string cost = "{\"spendEnergyX\":\"Y\"}") =>
         new(AbilityCatalog.Parse("""
             {"cards":[{"card":"06006","abilities":[{
-              "trigger":{"event":"TRIGGER","timing":"TIMING","subject":"game"},
+              "trigger":{"event":"TRIGGER","timing":"TIMING"},
               "cost":COST,
               "effect":{"placeCounters":{"card":"you","counter":"test","count":{"result":"energy"}}}
             }]}]}

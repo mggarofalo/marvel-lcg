@@ -88,8 +88,7 @@ public sealed class AbilityDataPrintedTextBoxResourceIconsTests : AbilityDataTes
     {
         var refused = Assert.Throws<AbilityException>(() => AbilityCatalog.Parse("""
             { "cards": [ { "card": "01003", "abilities": [ {
-              "trigger": { "event": "WhenActionTriggered", "timing": "Action",
-                           "subject": "game" },
+              "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
               "maxPerRound": 1,
               "maxPerGame": 1,
               "effect": { "draw": { "player": "you", "count": 1 } }

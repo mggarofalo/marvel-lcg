@@ -25,7 +25,7 @@ public sealed class ActivationBoostIndependentReviewTests
               "then":{"draw":{"player":"you","count":1}}}}
             """, Blast + """
             ,{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","actor":"villain","target":"you"},
+              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","actor":{"kind":"villain"},"target":{"controller":"you"}},
               "effect":{"preventDamage":"trigger.target"}
             }]}
             """);
@@ -50,7 +50,7 @@ public sealed class ActivationBoostIndependentReviewTests
               "then":{"draw":{"player":"you","count":3}}}}
             """, Blast + """
             ,{"card":"01077","abilities":[{
-              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","actor":"villain","target":"you"},
+              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","actor":{"kind":"villain"},"target":{"controller":"you"}},
               "effect":{"dealDamage":{"cards":"you","amount":1}}
             }]}
             """);

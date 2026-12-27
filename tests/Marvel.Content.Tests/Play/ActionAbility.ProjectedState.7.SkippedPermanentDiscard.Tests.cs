@@ -248,7 +248,7 @@ public sealed class ActionAbilityProjectedStateSkippedPermanentDiscardTests
             new System.Text.Json.Nodes.JsonArray();
         rows.Single(row => row!["card"]!.GetValue<string>() == AuthoredCards.AuntMay)!["abilities"]!.AsArray().Add(
             System.Text.Json.Nodes.JsonNode.Parse($$"""
-                {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                {"trigger":{"event":"WhenActionTriggered","timing":"Action"},
                  "cost":{"exhaust":"this"},"effect":{{effect}}}
                 """));
         var runner = new Marvel.Cards.Run.AbilityRunner(AbilityCatalog.Parse(book.ToJsonString()));

@@ -60,7 +60,7 @@ public sealed class DiscardPlayPaymentCommitReviewTests
               "trigger":{"timing":"Constant","subject":"this"},
               "effect":{"allowPlayFromDiscard":"this"}
             }]},{"card":"01030","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
               "cost":{"seq":[{"exhaust":"this"},{"dealDamage":{"cards":"this","amount":1}}]},
               "effect":{"generate":"G"}
             }]}]}

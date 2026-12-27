@@ -61,7 +61,7 @@ public sealed class DefeatTriggerBindingTests
         occurrence.Also(new Defeated(second.ObjectId, 1, "Attack") { Kind = CardKind.Minion });
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01007","abilities":[{
-              "trigger":{"event":"WhenCardDefeated","timing":"Response","subject":"game"},
+              "trigger":{"event":"WhenCardDefeated","timing":"Response"},
               "when":{"isKind":{"card":"defeated","kind":"minion"}},
               "effect":{"choose":{"options":[
                 {"heal":{"card":"defeater","amount":1}},

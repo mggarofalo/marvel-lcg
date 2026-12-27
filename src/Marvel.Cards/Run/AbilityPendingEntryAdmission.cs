@@ -14,5 +14,5 @@ internal static class AbilityPendingEntryAdmission
     internal static bool Allows(Card card, CompiledCardAbility ability, Occurrence occurrence) =>
         !OwnEntry(card, occurrence) || AbilityTypes.IsInterrupt(ability.Trigger.Timing)
             && ability.Trigger.Event == Steps.CardEntersPlay
-            && ability.Trigger.Subject == AbilitySubjects.This;
+            && ability.Trigger.Subject is { IsThis: true };
 }

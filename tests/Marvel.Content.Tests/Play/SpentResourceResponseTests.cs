@@ -223,14 +223,14 @@ public sealed class SpentResourceResponseTests
                 rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == id));
             foreach (var row in JsonNode.Parse("""
               [{"card":"01006","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "cost":{"seq":[{"spend":"YY"},{"exhaust":"this"}]},
                 "effect":{"placeCounters":{"card":"this","counter":"test","count":1}}}]},
                {"card":"01030","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
                 "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"Y"}}]},
                {"card":"01092","abilities":[{
-                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
                 "effect":{"draw":{"player":"you","count":1}}}]}]
               """)!.AsArray()) rows.Add(row!.DeepClone());
         }
@@ -240,7 +240,7 @@ public sealed class SpentResourceResponseTests
             rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == "01006"));
             rows.Add(JsonNode.Parse("""
               {"card":"01006","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"seq":[{"payOrExhaust":{"resources":"Y","otherwise":{"exhaust":"this"}}},
                   {"placeCounters":{"card":"this","counter":"test","count":1}}]}}]}
               """));

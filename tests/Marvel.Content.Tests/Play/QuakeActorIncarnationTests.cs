@@ -159,13 +159,13 @@ public sealed class QuakeActorIncarnationTests
     private static AbilityRunner Runner(bool interrupt = false)
     {
         string trigger = interrupt
-            ? "\"event\":\"WhenDamageWouldBeDealt\",\"timing\":\"ForcedInterrupt\",\"subject\":\"game\""
-            : "\"event\":\"WhenSchemeEnds\",\"timing\":\"Response\",\"actor\":\"minion\"";
+            ? "\"event\":\"WhenDamageWouldBeDealt\",\"timing\":\"ForcedInterrupt\""
+            : "\"event\":\"WhenSchemeEnds\",\"timing\":\"Response\",\"actor\":{\"kind\":\"minion\"}";
         string target = interrupt ? "trigger.target" : "trigger.actor";
         return ActualQuake($$$$"""
             {"cards":[
               {"card":"08012","abilities":[{
-                "trigger":{"event":"WhenSchemeEnds","timing":"Response","actor":"minion"},
+                "trigger":{"event":"WhenSchemeEnds","timing":"Response","actor":{"kind":"minion"}},
                 "cost":{"exhaust":"this"},
                 "effect":{"dealDamage":{"cards":"trigger.actor","amount":2}}
               }]},

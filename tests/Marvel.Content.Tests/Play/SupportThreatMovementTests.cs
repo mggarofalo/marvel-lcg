@@ -19,9 +19,9 @@ public sealed class SupportThreatMovementTests : CoreCardTestBase
         // "If threat is moved off a scheme" it is removed; only "to a scheme" is placement.
         var (world, runner, from, support) = Board("""
             {"card":"01091","abilities":[
-              {"trigger":{"event":"WhenThreatWouldBePlaced","timing":"ForcedInterrupt","subject":"game"},
+              {"trigger":{"event":"WhenThreatWouldBePlaced","timing":"ForcedInterrupt"},
                "effect":{"preventThreat":99}},
-              {"trigger":{"event":"WhenThreatPlaced","timing":"ForcedResponse","subject":"game"},
+              {"trigger":{"event":"WhenThreatPlaced","timing":"ForcedResponse"},
                "effect":{"exhaust":"this"}}]}
             """);
         support.PlaceTokens("k_threat", 4);

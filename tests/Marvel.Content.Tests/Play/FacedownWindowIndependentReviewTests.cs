@@ -50,7 +50,7 @@ public sealed class FacedownWindowIndependentReviewTests
                 "effect":{"allowPlayBeneath":{"kind":"Event","trait":"ARROW"}}
               }]},
               {"card":"04008","abilities":[{
-                "trigger":{"event":"WhenThreatWouldBePlaced","timing":"Interrupt","subject":"game"},
+                "trigger":{"event":"WhenThreatWouldBePlaced","timing":"Interrupt"},
                 "effect":{"draw":{"player":"you","count":1}}
               }]}
             ]}

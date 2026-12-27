@@ -22,17 +22,17 @@ public sealed class EventDiscardPaymentContinuationTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01060","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "cost":{"discardFromHand":1},
                 "effect":{"placeCounters":{"card":"you","counter":"test","count":1}}
               }]},
               {"card":"01030","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
                 "cost":{"dealDamage":{"cards":"this","amount":2}},
                 "effect":{"generate":"YY"}
               }]},
               {"card":"01092","abilities":[{
-                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
                 "effect":{"draw":{"player":"you","count":1}}
               }]}
             ]}

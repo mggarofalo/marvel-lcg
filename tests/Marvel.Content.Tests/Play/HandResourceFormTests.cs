@@ -114,11 +114,11 @@ public sealed class HandResourceFormTests
             {"cards":[
               {"card":"10007","handResourceForm":"hero","abilities":[]},
               {"card":"01006","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "cost":{"spend":"RRR"},
                 "effect":{"placeCounters":{"card":"this","counter":"test","count":1}}}]},
               {"card":"10014","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"placeCounters":{"card":"you","counter":"test","count":1}}}]}
             ]}
             """));

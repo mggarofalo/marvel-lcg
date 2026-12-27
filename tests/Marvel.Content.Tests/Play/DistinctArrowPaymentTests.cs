@@ -125,12 +125,12 @@ public sealed class DistinctArrowPaymentTests
                 ]}
               }]},
               {"card":"01030","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
                 {{{generatorCost}}}
                 "effect":{"generate":"{{{generated}}}"}
               }]},
               {"card":"01092","abilities":[{
-                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
                 "effect":{"draw":{"player":"you","count":1}}
               }]}
             ]}

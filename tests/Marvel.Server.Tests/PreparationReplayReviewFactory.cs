@@ -37,19 +37,19 @@ internal sealed class PreparationReplayReviewFactory : IDurableGameFactory
                 ]}}}
               }]},
               {"card":"08023","abilities":[{
-                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
                 "effect":{"choose":{"options":[
                   {"giveStatus":{"card":"you","status":"confused"}},
                   {"giveStatus":{"card":"you","status":"stunned"}}
                 ]}}
               }]},
               {"card":"01001a","abilities":[{
-                "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","subject":"you"},
+                "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","player":"you"},
                 "effect":{"chooseCard":{"from":"theVillain",
                   "effect":{"dealDamage":{"cards":"chosen","amount":1}}}}
               }]},
               {"card":"08009","abilities":[{
-                "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","subject":"you"},
+                "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","player":"you"},
                 "cost":{"exhaust":"this"},"effect":{"ready":"you"}
               }]},
               {"card":"01182","abilities":[{"trigger":{"event":"WhenCardDefeated","timing":"WhenDefeated","subject":"this"},

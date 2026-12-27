@@ -25,7 +25,7 @@ public sealed class MomentOfTriumphActorTests
         // An excess-counting ability uses the "same value of excess damage" as overkill.
         var controlBook = AbilityCatalog.Parse("""
             {"cards":[{"card":"01003","abilities":[{
-              "trigger":{"event":"WhenAttackEnds","timing":"Response","target":"enemy","form":"hero"},
+              "trigger":{"event":"WhenAttackEnds","timing":"Response","target":{"kind":["villain","minion"]},"form":"hero"},
               "effect":{"placeCounters":{"card":"you","counter":"control","count":1}}
             }]}]}
             """);

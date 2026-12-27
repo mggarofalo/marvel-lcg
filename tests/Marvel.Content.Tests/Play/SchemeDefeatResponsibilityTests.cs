@@ -109,7 +109,7 @@ public sealed class SchemeDefeatResponsibilityTests : CoreCardTestBase
         var (world, villain, scheme) = Board(1, hero: false);
         var observer = AbilityCatalog.Parse("""
             {"cards":[{"card":"01063","abilities":[{
-              "trigger":{"event":"WhenCardDefeated","timing":"ForcedResponse","subject":"game"},
+              "trigger":{"event":"WhenCardDefeated","timing":"ForcedResponse"},
               "when":{"defeatedByYou":"you"},
               "effect":{"heal":{"card":"you","amount":1}}
             }]}]}

@@ -203,7 +203,7 @@ public sealed class StealthStrikeContinuationTests
             rows.Remove(rows.Single(row => (string?)row!["card"] == "08023"));
             rows.Add(JsonNode.Parse("""
             {"card":"08023","abilities":[{
-              "trigger":{"event":"WhenCardDefeated","timing":"Response","subject":"game"},
+              "trigger":{"event":"WhenCardDefeated","timing":"Response"},
               "effect":{"choose":{"options":[
                 {"giveStatus":{"card":"you","status":"confused"}},
                 {"giveStatus":{"card":"you","status":"stunned"}}

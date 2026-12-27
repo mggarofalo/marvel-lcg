@@ -18,13 +18,13 @@ internal sealed record RestrictedResourceFixture(World World, AbilityRunner Runn
         var runner = new AbilityRunner(AbilityCatalog.Parse($$$$"""
             {"cards":[
               {"card":"{{{{face}}}}","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"{{{{form}}}}},
+                "trigger":{"event":"WhenActionTriggered","timing":"Resource"{{{{form}}}}},
                 "resourceRestriction":"{{{{restriction}}}}","printedResources":"G",
                 "cost":{"exhaust":"this"},"effect":{"generate":"G"}}]},
               {"card":"01055","abilities":[{"trigger":{"timing":"Constant","subject":"this"},
                 "effect":{"doubleResourceFor":"Aggression"}}]},
               {"card":"{{{{actionFace}}}}","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 {{{{actionCost}}}}"effect":{"draw":{"player":"you","count":1}}}]}
             ]}
             """));

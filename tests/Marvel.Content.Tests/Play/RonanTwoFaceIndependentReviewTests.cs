@@ -113,7 +113,7 @@ public sealed class RonanTwoFaceIndependentReviewTests
         rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == "01092"));
         rows.Add(JsonNode.Parse("""
             {"card":"01092","abilities":[{
-              "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","subject":"game"},
+              "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt"},
               "cost":{"exhaust":"this"},"effect":{"draw":{"player":"you","count":1}}
             }]}
             """));

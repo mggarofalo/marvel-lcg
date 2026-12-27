@@ -32,7 +32,7 @@ public sealed class CompoundDamageCostPreventionReviewTests
         var book = JsonNode.Parse(AuthoredCards.Text)!;
         var row = book["cards"]!.AsArray().Single(r => r!["card"]!.GetValue<string>() == "01027")!;
         row["abilities"] = JsonNode.Parse("""
-            [{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+            [{"trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "cost":{"seq":[{"exhaust":"this"},{"spend":"Y"},
                 {"takeDamage":{"cards":"you","amount":1}},
                 {"takeDamage":{"cards":"you","amount":1}}]},

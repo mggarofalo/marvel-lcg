@@ -92,7 +92,7 @@ public sealed class BasicAttackOverkillTests
     [InlineData("WhenHeroBasicThwartInitiated", "Interrupt")]
     public void KeywordOnlyInstructionRequiresExactBasicAttackInterrupt(string occurrence, string timing)
     {
-        var text = """{"cards":[{"card":"10003","abilities":[{"trigger":{"event":"EVENT","timing":"TIMING"},"effect":{"boostBasicUse":"overkill"}}]}]}"""
+        var text = """{"cards":[{"card":"10003","abilities":[{"trigger":{"event":"EVENT","timing":"TIMING","subject":"this"},"effect":{"boostBasicUse":"overkill"}}]}]}"""
             .Replace("EVENT", occurrence, StringComparison.Ordinal).Replace("TIMING", timing, StringComparison.Ordinal);
         var error = Assert.Throws<AbilityException>(() => new Marvel.Cards.Run.AbilityRunner(AbilityCatalog.Parse(text)));
         Assert.Contains("basic-attack interrupt", error.Message);
@@ -106,7 +106,7 @@ public sealed class BasicAttackOverkillTests
     [InlineData("true")]
     public void UnknownKeywordFormsAndNonpositiveAmountsAreRejected(string instruction)
     {
-        var text = """{"cards":[{"card":"10003","abilities":[{"trigger":{"event":"WhenHeroBasicAttackInitiated","timing":"Interrupt"},"effect":{"boostBasicUse":BODY}}]}]}"""
+        var text = """{"cards":[{"card":"10003","abilities":[{"trigger":{"event":"WhenHeroBasicAttackInitiated","timing":"Interrupt","subject":"this"},"effect":{"boostBasicUse":BODY}}]}]}"""
             .Replace("BODY", instruction, StringComparison.Ordinal);
         Assert.Throws<AbilityException>(() => new Marvel.Cards.Run.AbilityRunner(AbilityCatalog.Parse(text)));
     }

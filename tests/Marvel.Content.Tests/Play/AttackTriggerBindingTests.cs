@@ -46,7 +46,7 @@ public sealed class AttackTriggerBindingTests
         occurrence.Also(Attacked.Capture(second, Cards, 2));
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01007","abilities":[{
-              "trigger":{"event":"WhenAttackEnds","timing":"Response","target":"enemy"},
+              "trigger":{"event":"WhenAttackEnds","timing":"Response","target":{"kind":["villain","minion"]}},
               "effect":{"choose":{"options":[
                 {"heal":{"card":"trigger.target","amount":1}},
                 {"heal":{"card":"trigger.target","amount":2}}]}}}]}]}
@@ -149,7 +149,7 @@ public sealed class AttackTriggerBindingTests
         occurrence.Also(Attacked.Capture(first, Cards, 2));
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01007","abilities":[{
-              "trigger":{"event":"WhenAttackEnds","timing":"Response","target":"enemy"},
+              "trigger":{"event":"WhenAttackEnds","timing":"Response","target":{"kind":["villain","minion"]}},
               "effect":{"heal":{"card":"trigger.target","amount":1}}}]}]}
             """));
         Assert.Single(runner.Waiting(world, occurrence, WindowKind.Response));
@@ -183,11 +183,16 @@ public sealed class AttackTriggerBindingTests
 
     private static AbilityRunner Response(string? target, string? also = null)
     {
-        string role = target is null ? "" : $", \"target\":\"{target}\"";
+        string role = target switch
+        {
+            null => "",
+            "enemy" => ", \"target\":{\"kind\":[\"villain\",\"minion\"]}",
+            _ => ", \"target\":{\"kind\":\"" + target + "\"}",
+        };
         string extra = also is null ? "" : $", \"alsoHappened\":\"{also}\"";
         return new AbilityRunner(AbilityCatalog.Parse($$$$"""
             {"cards":[{"card":"01007","abilities":[{
-              "trigger":{"event":"WhenAttackEnds","timing":"Response","subject":"game"{{{{role}}}}{{{{extra}}}}},
+              "trigger":{"event":"WhenAttackEnds","timing":"Response"{{{{role}}}}{{{{extra}}}}},
               "effect":{"placeCounters":{"card":"this","counter":"observed","count":1}}}]}]}
             """));
     }

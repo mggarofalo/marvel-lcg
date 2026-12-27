@@ -383,7 +383,7 @@ public sealed class AllPurposeCounterTests
         new(AbilityCatalog.Parse(
             $$"""
             { "cards": [ { "card": "{{card}}", "abilities": [ {
-              "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+              "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
               {{(cost is null ? string.Empty : $"\"cost\": {cost},")}}
               "effect": {{effect}}
             } ] } ] }

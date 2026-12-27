@@ -223,7 +223,7 @@ internal static class AbilityWindowAdmission
             : AbilityOccurrenceControllers.Of(world, card, occurrence, ability.Trigger) is { } owner ? owner
             : ability.Trigger.Player is not null
                 ? occurrence.Player
-                : ability.Trigger.Actor == AbilityRoles.You
+                : ability.Trigger.Actor is { Reference: AbilityTriggerReference.You }
                     ? occurrence.ActorFacts?.Controller
                         ?? AbilityCardQueries.ControllerOf(world, card)
                     : AbilityCardQueries.ControllerOf(world, card);

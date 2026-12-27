@@ -58,7 +58,7 @@ public sealed class AbilityFormTimingTests
         // rr:interrupt.3: "before that triggering condition resolves".
         var observer = AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenFormChanged","timing":"Interrupt","subject":"game"},
+              "trigger":{"event":"WhenFormChanged","timing":"Interrupt"},
               "effect":{"draw":{"player":"you","count":1}}
             }]}]}
             """);

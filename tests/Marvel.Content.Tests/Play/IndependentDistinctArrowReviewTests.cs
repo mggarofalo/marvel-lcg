@@ -56,7 +56,7 @@ public sealed class IndependentDistinctArrowReviewTests
         // A wild may be used as "energy, mental, physical, or wild".
         var book = AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "cost":{"spendDistinct":4},"effect":{"draw":{"player":"you","count":1}}
             }]}]}
             """);

@@ -27,11 +27,11 @@ internal sealed class SurgeReplayReviewFactory(bool gained) : IDurableGameFactor
         var additions = System.Text.Json.Nodes.JsonNode.Parse("""
             {"cards":[
               {"card":"08033","abilities":[{
-                "trigger":{"event":"WhenSurgeWouldResolve","timing":"Interrupt","subject":"game"},
+                "trigger":{"event":"WhenSurgeWouldResolve","timing":"Interrupt"},
                 "cost":{"discard":"this"},"effect":{"draw":{"player":"you","count":2}}
               }]},
               {"card":"08009","abilities":[{
-                "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","subject":"you","form":"hero"},
+                "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","player":"you","form":"hero"},
                 "cost":{"exhaust":"this"},"effect":{"ready":"you"}
               }]},
               {"card":"01104","abilities":[{

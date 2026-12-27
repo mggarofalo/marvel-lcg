@@ -66,8 +66,7 @@ internal static class ActionAbilitySupportFixtures4
                 { "cards": [
                   { "card": "01006", "abilities": [ {
                     "trigger": {
-                      "event": "WhenActionTriggered", "timing": "Action",
-                      "subject": "game"
+                      "event": "WhenActionTriggered", "timing": "Action"
                     },
                     "cost": { "exhaust": "this" },
                     "effect": {{effect}}
@@ -153,8 +152,7 @@ internal static class ActionAbilitySupportFixtures4
                 { "cards": [
                   { "card": "01006", "abilities": [ {
                     "trigger": {
-                      "event": "WhenActionTriggered", "timing": "Action",
-                      "subject": "game"
+                      "event": "WhenActionTriggered", "timing": "Action"
                     },
                     "cost": { "exhaust": "this" },
                     "effect": {{effect}}
@@ -206,8 +204,7 @@ internal static class ActionAbilitySupportFixtures4
                 { "cards": [
                   { "card": "01006", "abilities": [ {
                     "trigger": {
-                      "event": "WhenActionTriggered", "timing": "Action",
-                      "subject": "game"
+                      "event": "WhenActionTriggered", "timing": "Action"
                     },
                     "cost": { "exhaust": "this" },
                     "effect": {{effect}}
@@ -254,8 +251,7 @@ internal static class ActionAbilitySupportFixtures4
                 { "cards": [
                   { "card": "01006", "abilities": [ {
                     "trigger": {
-                      "event": "WhenActionTriggered", "timing": "Action",
-                      "subject": "game"
+                      "event": "WhenActionTriggered", "timing": "Action"
                     },
                     "cost": { "exhaust": "this" },
                     "effect": {{effect}}
@@ -297,8 +293,7 @@ internal static class ActionAbilitySupportFixtures4
                 { "cards": [
                   { "card": "01006", "abilities": [ {
                     "trigger": {
-                      "event": "WhenActionTriggered", "timing": "Action",
-                      "subject": "game"
+                      "event": "WhenActionTriggered", "timing": "Action"
                     },
                     "cost": { "exhaust": "this" },
                     "effect": { "attack": {

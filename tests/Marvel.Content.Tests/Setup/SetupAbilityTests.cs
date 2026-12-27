@@ -147,7 +147,7 @@ public sealed class SetupAbilityTests
         var refused = Assert.Throws<AbilityException>(() => AbilityCatalog.Parse(
             """
             { "cards": [ { "card": "01097a", "abilities": [ {
-                "trigger": { "event": "WhenCardRevealed", "timing": "Setup" },
+                "trigger": { "event": "WhenCardRevealed", "timing": "Setup", "subject": "this" },
                 "effect": { "placeThreat": { "scheme": "this", "amount": 1 } }
             } ] } ] }
             """));

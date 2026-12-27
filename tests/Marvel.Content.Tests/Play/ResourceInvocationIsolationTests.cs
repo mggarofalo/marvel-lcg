@@ -16,7 +16,7 @@ public sealed class ResourceInvocationIsolationTests
         // Engineering contract: an entry handle is authority only in its active game.
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
               "cost":{"exhaust":"this"},"effect":{"generate":"Y"}
             }]}]}
             """));

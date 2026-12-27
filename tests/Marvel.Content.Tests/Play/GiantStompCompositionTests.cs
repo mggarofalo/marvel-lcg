@@ -181,13 +181,13 @@ public sealed class GiantStompCompositionTests
             """));
         root["cards"]!.AsArray().Add(JsonNode.Parse("""
             {"card":"01092","abilities":[{
-              "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","subject":"game"},
+              "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse"},
               "effect":{"placeCounters":{"card":"you","counter":"whole","count":1}}
             }]}
             """));
         root["cards"]!.AsArray().Add(JsonNode.Parse("""
             {"card":"01093","abilities":[{
-              "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","target":"enemy"},
+              "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","target":{"kind":["villain","minion"]}},
               "effect":{"placeCounters":{"card":"trigger.target","counter":"recipient","count":1}}
             }]}
             """));
@@ -195,7 +195,7 @@ public sealed class GiantStompCompositionTests
             rows.Single(row => row!["card"]!.GetValue<string>() == "01093")!["abilities"]![0]!["trigger"]!["timing"] = "Response";
         if (interrupt) root["cards"]!.AsArray().Add(JsonNode.Parse("""
             {"card":"01091","abilities":[{
-              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":"minion"},
+              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":{"kind":"minion"}},
               "effect":{"choose":{"options":[{"preventDamage":"trigger.target"},{"draw":{"player":"you","count":1}}]}}
             }]}
             """));

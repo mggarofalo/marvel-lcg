@@ -18,7 +18,7 @@ public sealed class SharedEngineDataTests
         Assert.Equal(new[] { BasicPowers.AttackVerb, Attack.DefenseVerb, BasicPowers.ThwartVerb }, LabeledAbilities.Known);
         Assert.Throws<NotSupportedException>(() => ((IList)Resources.Types)[0] = '?');
         foreach (IReadOnlySet<string> vocabulary in new[]
-            { Keywords.Granted, AbilityRoles.All, AbilitySubjects.All, StepConditions.EveryCondition })
+            { Keywords.Granted, StepConditions.EveryCondition })
         {
             Assert.DoesNotContain("Invented", vocabulary);
             if (vocabulary is ICollection<string> mutable)

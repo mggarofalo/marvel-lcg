@@ -188,8 +188,7 @@ public sealed class WouldBeDefeatedAChosenInterruptFinishesItsOwnChoiceTests : W
         // Two different imminent defeats are two conditions, even within one surrounding damage procedure.
         var world = Empty("""
             {"cards":[{"card":"01140","abilities":[{
-              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"ForcedInterrupt",
-                         "subject":"game"},
+              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"ForcedInterrupt"},
               "effect":{"placeAccelerationToken":1}
             }]}]}
             """);

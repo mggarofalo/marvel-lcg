@@ -15,7 +15,7 @@ public sealed class AllyLimitExclusionIndependentReviewTests
 {
     private static AbilityRunner Runner() => new(AbilityCatalog.Parse("""
         {"cards":[
-          {"card":"12014","abilities":[{"trigger":{"timing":"Constant"},
+          {"card":"12014","abilities":[{"trigger":{"timing":"Constant","subject":"this"},
             "effect":{"grant":{"card":"this","keyword":"ally_limit_excluded"}}}]},
           {"card":"06012","abilities":[{"trigger":{"event":"WhenCardEntersPlay","timing":"Response","subject":"this"},
             "effect":{"placeCounters":{"card":"this","counter":"test","count":1}}}]}

@@ -162,8 +162,7 @@ public sealed class ResolutionStatusAResolvedEffectResolvesItsAbilityTests : Res
         var occurrence = new Occurrence(3, [Steps.TurnAction], Subject: card.ObjectId, Player: 0);
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             { "cards": [ { "card": "01003", "abilities": [ {
-              "trigger": { "event": "WhenActionTriggered", "timing": "Action",
-                             "subject": "game" },
+              "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
               "effect": { "attack": {
                 "target": "theVillain",
                 "effect": { "dealAttackDamage": {

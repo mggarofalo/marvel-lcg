@@ -136,7 +136,7 @@ public sealed class SimultaneousDamageBarrierReviewTests
 
     private static string GlobalObserver(string condition, string timing) => """
         {"cards":[{"card":"01101","abilities":[{
-          "trigger":{"event":"@condition","timing":"@timing","subject":"game"},
+          "trigger":{"event":"@condition","timing":"@timing"},
           "effect":{"placeAccelerationToken":1}}]}]}
         """.Replace("@condition", condition, StringComparison.Ordinal)
             .Replace("@timing", timing, StringComparison.Ordinal);

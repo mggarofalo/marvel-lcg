@@ -72,10 +72,10 @@ public sealed class PreparationResourceIndependentTests
         var local = AbilityCatalog.Parse($$$$"""
             {"cards":[
               {"card":"08008","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "cost":{"{{{{cost}}}}":"G"},"effect":{"draw":{"player":"you","count":1}}}]},
               {"card":"01064","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "cost":{"{{{{cost}}}}":"G"},"effect":{"draw":{"player":"you","count":1}}}]}
             ]}
             """);

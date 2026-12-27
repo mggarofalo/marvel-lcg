@@ -24,13 +24,13 @@ public sealed class MomentOfTriumphSimultaneousReceiptTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01004","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"attack":{"target":"theVillain","effect":{
                   "dealAttackDamage":{"cards":{"select": {"kind": "minion"}},"amount":5,"simultaneous":1}
                 }}}
               }]},
               {"card":"12030","abilities":[{
-                "trigger":{"event":"WhenAttackEnds","alsoHappened":"WhenCardDefeated","timing":"Response","actor":"you","target":"enemy","form":"hero"},
+                "trigger":{"event":"WhenAttackEnds","alsoHappened":"WhenCardDefeated","timing":"Response","actor":"you","target":{"kind":["villain","minion"]},"form":"hero"},
                 "when":{"wasDefeated":"trigger.target"},
                 "effect":{"heal":{"card":"you","amount":{"attackExcessDamage":"trigger.target"}}}
               }]}

@@ -141,7 +141,7 @@ public sealed class CrossbonesMachineGunAttackTests : CoreCardTestBase
         if (reactToDamage)
             book["cards"]!.AsArray().Single(row => row!["card"]!.GetValue<string>() == "04058")!
                 ["abilities"]!.AsArray().Add(JsonNode.Parse("""
-                    { "trigger": { "event": "WhenDamageDealt", "timing": "ForcedResponse", "subject": "game" },
+                    { "trigger": { "event": "WhenDamageDealt", "timing": "ForcedResponse" },
                       "effect": { "placeThreat": { "scheme": "theMainScheme", "amount": 2 } } }
                     """));
         var ability = book["cards"]!.AsArray().Single(row => row!["card"]!.GetValue<string>() == "04064")!

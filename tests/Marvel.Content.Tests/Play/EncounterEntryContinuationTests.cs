@@ -33,7 +33,7 @@ public sealed class EncounterEntryContinuationTests
     {
         string instruction = effect == "discard" ? "{\"discard\":\"trigger.subject\"}" : "{\"cancelOccurrence\":\"trigger\"}";
         var f = AbsorbingManFixture.Create(extra: $$$$"""
-            {"card":"01006","abilities":[{"trigger":{"timing":"ForcedInterrupt","event":"WhenCardEntersPlay","subject":"game"},
+            {"card":"01006","abilities":[{"trigger":{"timing":"ForcedInterrupt","event":"WhenCardEntersPlay"},
               "when":{"isKind":{"card":"trigger.subject","kind":"environment"}},"effect":{{{{instruction}}}}}]}
             """);
         InPlay(f.World, "01006");

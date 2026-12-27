@@ -96,7 +96,7 @@ public sealed class PhysicalPrintedPriceTests
         string cost = arrow ? "\"cost\":{\"spend\":\"B\"}," : "";
         var runner = new AbilityRunner(AbilityCatalog.Parse($$$$"""
             {"cards":[{"card":"10014","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "printedCostResource":"R",{{{{cost}}}}
               "effect":{"placeCounters":{"card":"you","counter":"test","count":1}}}]}]}
             """));

@@ -29,7 +29,7 @@ public sealed class DefeatContextTransportTests : TransportTestBase
         seat.IdentityCard = world.CreateCard("01001a", seat.Hero);
         world.Abilities = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01101","abilities":[{
-              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
               "effect":{"placeAccelerationToken":1}}]}]}
             """));
         world.CreateCard("01097b", world.AreaOf(DeckType.MainSchemesArea));

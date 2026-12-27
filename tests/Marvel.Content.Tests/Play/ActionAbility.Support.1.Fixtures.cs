@@ -38,7 +38,7 @@ internal static class ActionAbilitySupportFixtures
     {
         var local = Marvel.Cards.Dsl.AbilityCatalog.Parse($$"""
             { "cards": [ { "card": "{{card}}", "abilities": [ {
-                "trigger": { "event": "{{eventName}}", "timing": "{{timing}}", "subject": "game"{{(player is null ? string.Empty : $", \"player\": \"{player}\"")}} },
+                "trigger": { "event": "{{eventName}}", "timing": "{{timing}}"{{(player is null ? string.Empty : $", \"player\": \"{player}\"")}} },
                 {{(cost is null ? string.Empty : $"\"cost\": {cost},")}}
                 {{(limit is null ? string.Empty : $"\"limitPerRound\": {limit.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)},")}}
                 {{(anyPlayer ? "\"anyPlayer\": true," : string.Empty)}}
@@ -151,8 +151,7 @@ internal static class ActionAbilitySupportFixtures
                 { "cards": [
                   { "card": "01006", "abilities": [ {
                     "trigger": {
-                      "event": "WhenActionTriggered", "timing": "Action",
-                      "subject": "game"
+                      "event": "WhenActionTriggered", "timing": "Action"
                     },
                     "cost": { "exhaust": "this" },
                     "effect": {{effect}}
@@ -208,8 +207,7 @@ internal static class ActionAbilitySupportFixtures
                 { "cards": [
                   { "card": "01006", "abilities": [ {
                     "trigger": {
-                      "event": "WhenActionTriggered", "timing": "Action",
-                      "subject": "game"
+                      "event": "WhenActionTriggered", "timing": "Action"
                     },
                     "cost": { "exhaust": "this" },
                     "effect": {{effect}}

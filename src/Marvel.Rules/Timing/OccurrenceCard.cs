@@ -23,6 +23,14 @@ public sealed record OccurrenceCard(int Card, CardKind Kind, int Owner, int Cont
     [System.Text.Json.Serialization.JsonIgnore]
     public Play.ResolvedPreparationAbility? PreparationAbility { get; init; }
 
+    /// <summary>Whether the participant was in play when these facts were captured.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool InPlay { get; init; }
+
+    /// <summary>The participant's title, traits and face as last captured, when a window has opened.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public OccurrenceCharacteristics? Characteristics { get; init; }
+
     /// <summary>The public temporary title captured before that identity ends.</summary>
     public string? EffectiveTitle { get; init; }
     /// <summary>Whether the participant was a villain.</summary>
@@ -61,6 +69,6 @@ public sealed record OccurrenceCard(int Card, CardKind Kind, int Owner, int Cont
             : World.Scenario;
 
         return new OccurrenceCard(card.ObjectId, kind, card.Owner, controller)
-        { EffectiveTitle = card.InstanceState.Profile?.Title, Incarnation = card.Incarnation };
+        { EffectiveTitle = card.InstanceState.Profile?.Title, Incarnation = card.Incarnation, InPlay = DeckTypes.IsInPlay(card.Area.Type) };
     }
 }

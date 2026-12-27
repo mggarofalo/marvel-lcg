@@ -59,56 +59,6 @@ internal static class AbilityResolutionInterpreter
     internal static bool ContainsYouOrYour(this AbilityResolutionExecution execution, AbilityCost? cost) =>
         AbilityPlayerBindingAnalysis.Contains(cost);
 
-    internal static bool Subject(this AbilityResolutionExecution execution,
-        World world, string? subject, Card card, Occurrence occurrence,
-        int? restricted = null) => subject switch
-        {
-            null => true,
-            AbilitySubjects.This => occurrence.Subject == card.ObjectId,
-            AbilitySubjects.AttachedTo => card.Area.Host >= 0 && occurrence.Subject == card.Area.Host,
-            AbilitySubjects.You => occurrence.Player >= 0
-                && occurrence.Player == (restricted ?? execution.ControllerOf(world, card)),
-
-            // Nothing to match: the condition alone decides. `Waiting` has already
-            // checked that the card is in play and that the occurrence carries the
-            // condition, which is the whole of what such a card asks for.
-            AbilitySubjects.Game => true,
-            _ => throw new AbilityException($"'{subject}' is not a subject anything matches"),
-        };
-
-    /// <summary>Whether a captured card fills one named occurrence role.</summary>
-    internal static bool Role(this AbilityResolutionExecution execution,
-        World world, string? match, Card card, OccurrenceCard? role,
-        int? restricted = null) => match switch
-        {
-            null => true,
-            _ when role is null => false,
-            AbilityRoles.This => role.Card == card.ObjectId,
-            AbilityRoles.AttachedTo => card.Area.Host >= 0 && role.Card == card.Area.Host,
-            AbilityRoles.You => role.Controller >= 0
-                && (restricted is { } player
-                    ? role.Controller == player
-                    : card.Owner == World.Scenario || role.Controller == execution.ControllerOf(world, card)),
-            AbilityRoles.Villain => role.IsVillain,
-            AbilityRoles.Minion => role.IsMinion,
-            AbilityRoles.Hero => role.IsHero,
-            AbilityRoles.Ally => role.IsAlly,
-            AbilityRoles.Friendly => role.IsFriendly,
-            AbilityRoles.Enemy => role.IsEnemy,
-            _ => throw new AbilityException($"'{match}' is not an occurrence role matcher"),
-        };
-
-    /// <summary>Whether the occurrence's player fills the trigger's player role.</summary>
-    internal static bool Player(this AbilityResolutionExecution execution,
-        World world, string? match, Card card, Occurrence occurrence,
-        int? restricted = null) => match switch
-        {
-            null or AbilityPlayers.TriggerPlayer => true,
-            AbilityPlayers.You => occurrence.Player >= 0
-                && occurrence.Player == (restricted ?? execution.ControllerOf(world, card)),
-            _ => throw new AbilityException($"'{match}' is not an occurrence player matcher"),
-        };
-
     // ---- the effect tree ---------------------------------------------------
 
     internal static void Run(this AbilityResolutionExecution execution, CompiledCardAbility ability, AbilityResolutionState cast)

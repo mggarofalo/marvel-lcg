@@ -48,8 +48,9 @@ public sealed class EncounterTopology
         if (ReferenceEquals(next, Active)) return;
         var prior = Active;
         Active = next;
-        if (prior.CurrentVillain is { } previous)
-            events.Add(new FieldSet(previous.ObjectId, "active_villain", 1, 0)
+        if (prior.CurrentVillain is { } previous) Timing.OccurrenceRoleCapture.ActiveVillainMoves(World, previous);
+        if (prior.CurrentVillain is { } holder)
+            events.Add(new FieldSet(holder.ObjectId, "active_villain", 1, 0)
                 { Trigger = trigger, Verb = "Remove" });
         events.Add(new FieldSet(villain.ObjectId, "active_villain", 0, 1)
             { Trigger = trigger, Verb = "Place" });

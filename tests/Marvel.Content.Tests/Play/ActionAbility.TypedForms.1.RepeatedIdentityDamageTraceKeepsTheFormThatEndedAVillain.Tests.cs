@@ -75,7 +75,7 @@ public sealed class ActionAbilityTypedFormsRepeatedIdentityDamageTraceKeepsTheFo
         // instruction flip an identity back out of its named destination.
         var parsed = AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "cost":{"exhaust":"this"},
               "effect":{"changeForm":{"player":"firstPlayer","to":"hero"}}
             }]}]}

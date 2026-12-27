@@ -30,16 +30,16 @@ internal sealed class EncounterRevealOriginReplayFactory : IDurableGameFactory
         var replacements = JsonNode.Parse("""
             [
              {"card":"09007","abilities":[{
-              "trigger":{"event":"WhenCardRevealed","timing":"Interrupt","subject":"game","form":"hero"},
+              "trigger":{"event":"WhenCardRevealed","timing":"Interrupt","form":"hero"},
               "when":{"and":[{"isKind":{"card":"trigger.subject","kind":"treachery"}},{"revealedFromEncounterDeck":"trigger"}]},
               "effect":{"seq":[{"cancelOccurrence":"trigger"},{"discard":"trigger.subject"}]}}]},
              {"card":"01075","abilities":[{
-              "trigger":{"event":"WhenCardRevealed","timing":"Interrupt","subject":"game"},
+              "trigger":{"event":"WhenCardRevealed","timing":"Interrupt"},
               "when":{"isTitle":{"card":"trigger.subject","title":"Shadow of the Past"}},
               "cost":{"exhaust":"this"},
               "effect":{"reveal":{"select":{"in":"encounterDiscardPile"}}}}]},
              {"card":"01092","abilities":[{
-              "trigger":{"event":"WhenCardRevealed","timing":"Interrupt","subject":"game"},
+              "trigger":{"event":"WhenCardRevealed","timing":"Interrupt"},
               "effect":{"dealDamage":{"cards":"you","amount":1}}}]}
             ]
             """)!.AsArray();

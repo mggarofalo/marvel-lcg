@@ -102,7 +102,7 @@ public sealed class ResizeIdentityResponseTests
     {
         var cards = CardCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));
         var runner = AntManF1Fixture.Runner(["12001a", "12001b", "12001c", "12005", "12008"],
-            """{"card":"01092","abilities":[{"trigger":{"event":"WhenFormChanged","timing":"ForcedInterrupt","subject":"game"},"cost":{"exhaust":"this"},"effect":{"changeForm":{"player":"you","to":{"face":"12001c"}}}}]}""");
+            """{"card":"01092","abilities":[{"trigger":{"event":"WhenFormChanged","timing":"ForcedInterrupt"},"cost":{"exhaust":"this"},"effect":{"changeForm":{"player":"you","to":{"face":"12001c"}}}}]}""");
         var world = new World(cards, 1, 241);
         var seat = world.CreateSeat("p0");
         seat.IdentityCard = world.CreateCard("12001a,12001b,12001c", seat.Hero);

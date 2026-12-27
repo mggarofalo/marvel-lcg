@@ -24,7 +24,7 @@ public sealed class EnemyAttackDefeatResponseOrderingTests
         // Enemy attack step 6.b puts non-forced responses after the forced tier.
         var f = new RonanJudgeProbeFixture(extraCards: """
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenCardDefeated","timing":"Response","subject":"game"},
+              "trigger":{"event":"WhenCardDefeated","timing":"Response"},
               "effect":{"placeCounters":{"card":"this","counter":"plainDefeat","count":1}}
             }]}]}
             """);

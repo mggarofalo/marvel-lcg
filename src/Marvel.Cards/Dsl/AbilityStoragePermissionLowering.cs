@@ -12,7 +12,7 @@ internal static class AbilityStoragePermissionLowering
     {
         if (!effects.Any(effect => effect is AbilityEffect.AllowPlayBeneath or AbilityEffect.AllowPlayFromDiscard)) return;
         bool direct = root is AbilityEffect.AllowPlayBeneath or AbilityEffect.AllowPlayFromDiscard;
-        bool unconditional = ability.Trigger == new AbilityTrigger(null, AbilityType.Constant, "this")
+        bool unconditional = ability.Trigger == new AbilityTrigger(null, AbilityType.Constant, AbilityTriggerRole.Of(AbilityTriggerReference.This))
             && ability is { When: null, Cost: null, Limit: null, Maximum: null, AnyPlayer: false };
         if (!direct || !unconditional)
             throw location.Error("play permission requires a direct unconditional Constant ability");

@@ -18,9 +18,9 @@ public sealed class SharedTraitEventPlayTests
     {
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
-              {"card":"01006","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              {"card":"01006","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "cost":{"exhaust":"this"},"effect":{"seq":[{"playSharedHeroTraitCard":"game"},{"draw":{"player":"you","count":1}}]}}]},
-              {"card":"01005","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              {"card":"01005","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"chooseCard":{"from":"theVillain","effect":{"draw":{"player":"you","count":1}}}}}]}]}
             """));
         Card? source = null, card = null, first = null, second = null;
@@ -61,9 +61,9 @@ public sealed class SharedTraitEventPlayTests
     {
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
-              {"card":"01006","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              {"card":"01006","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "cost":{"exhaust":"this"},"effect":{"playSharedHeroTraitCard":"game"}}]},
-              {"card":"01004","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              {"card":"01004","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"draw":{"player":"you","count":1}}}]}]}
             """));
         Card? source = null, card = null;
@@ -99,7 +99,7 @@ public sealed class SharedTraitEventPlayTests
         var rows = book["cards"]!.AsArray();
         rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == "01006"));
         rows.Add(JsonNode.Parse("""
-            {"card":"01006","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+            {"card":"01006","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "cost":{"exhaust":"this"},"effect":{"playSharedHeroTraitCard":"game"}}]}
             """));
         var runner = new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString()));
@@ -138,13 +138,13 @@ public sealed class SharedTraitEventPlayTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01006","abilities":[
-                {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                {"trigger":{"event":"WhenActionTriggered","timing":"Action"},
                  "cost":{"exhaust":"this"},"effect":{"playSharedHeroTraitCard":"game"}},
-                {"trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"},
+                {"trigger":{"event":"WhenActionTriggered","timing":"Resource"},
                  "cost":{"exhaust":"this"},"effect":{"generate":"YY"}}]},
-              {"card":"01030","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"},
+              {"card":"01030","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Resource"},
                 "cost":{"exhaust":"this"},"effect":{"generate":"YY"}}]},
-              {"card":"01005","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              {"card":"01005","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"draw":{"player":"you","count":1}}}]}]}
             """));
         Card? source = null;

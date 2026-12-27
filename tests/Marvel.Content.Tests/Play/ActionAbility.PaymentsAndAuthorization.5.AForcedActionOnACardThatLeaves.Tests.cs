@@ -44,12 +44,12 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAForcedActionOnACardTha
         var runner = new Marvel.Cards.Run.AbilityRunner(Marvel.Cards.Dsl.AbilityCatalog.Parse($$"""
                 { "cards": [ { "card": "{{AuthoredCards.AuntMay}}", "abilities": [
                   {
-                    "trigger": { "event": "WhenActionTriggered", "timing": "ForcedAction", "subject": "game" },
+                    "trigger": { "event": "WhenActionTriggered", "timing": "ForcedAction" },
                     "limitPerRound": 1,
                     "effect": { "draw": { "player": "you", "count": 1 } }
                   },
                   {
-                    "trigger": { "event": "WhenActionTriggered", "timing": "ForcedAction", "subject": "game" },
+                    "trigger": { "event": "WhenActionTriggered", "timing": "ForcedAction" },
                     "limitPerRound": 1,
                     "effect": { "draw": { "player": "you", "count": 1 } }
                   }
@@ -75,9 +75,9 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAForcedActionOnACardTha
         // draw and does not also resolve the first ability.
         var runner = new Marvel.Cards.Run.AbilityRunner(Marvel.Cards.Dsl.AbilityCatalog.Parse("""
                 { "cards": [ { "card": "01003", "abilities": [
-                  { "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+                  { "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
                     "effect": { "draw": { "player": "you", "count": 1 } } },
-                  { "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+                  { "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
                     "effect": { "draw": { "player": "you", "count": 2 } } }
                 ] } ] }
                 """));

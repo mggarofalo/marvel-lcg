@@ -21,7 +21,7 @@ public sealed class TypedHandDiscardAndBasicDefenseTests : CoreCardTestBase
     // Zola's Algorithm (04163): after an attack its holder's hero basic defended,
     // they take 1 damage; Action: discard a physical resource → discard this.
     private const string Synthetic = """
-        [{"trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","actor":"enemy","target":"you"},
+        [{"trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","actor":{"kind":["villain","minion"]},"target":{"controller":"you"}},
           "when":{"heroBasicDefended":"you"},
           "effect":{"dealDamage":{"cards":"you","amount":1}}},
          {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
@@ -36,7 +36,7 @@ public sealed class TypedHandDiscardAndBasicDefenseTests : CoreCardTestBase
     {
         var thrown = Assert.Throws<AbilityException>(() => AbilityLowering.Book(AbilityCatalog.Parse("""
             {"cards":[{"card":"04163","abilities":[{
-              "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","actor":"enemy","target":"you"},
+              "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","actor":{"kind":["villain","minion"]},"target":{"controller":"you"}},
               "when":WHEN,"effect":{"dealDamage":{"cards":"you","amount":1}}}]}]}
             """.Replace("WHEN", when, StringComparison.Ordinal))));
         Assert.Contains(says, thrown.Message, StringComparison.Ordinal);
