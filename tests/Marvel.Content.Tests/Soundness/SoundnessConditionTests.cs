@@ -48,10 +48,11 @@ public sealed class SoundnessConditionTests(ITestOutputHelper output)
         [
             "seq(changeForm(you,hero);if(exists([hero]),draw(you)))",
             "seq(moveCard(this,ownerHand);if(exists({handAlly}),draw(you)))",
+            "then(moveCard(this,ownerHand);if(exists({handAlly}),draw(you)))",
         ];
         var cells = Cells.Value.Where(cell => decided.Contains(cell.Program.Name) && cell.Scene == "spent").ToList();
 
-        Assert.Equal(2, cells.Count);
+        Assert.Equal(3, cells.Count);
         Assert.All(cells, cell => Assert.Equal(SoundnessOutcome.Ran, cell.Outcome));
         Assert.All(cells, cell => Assert.Empty(cell.Failures));
     }

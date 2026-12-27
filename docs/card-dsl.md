@@ -747,7 +747,8 @@ together, in each card position: the candidates of `chooseCard`, whose answer
 that leaves out the first's answer. A condition family puts each of those
 selectors, and each selection outside play, under `exists` as the test of `if`
 and under `count` as an amount, alone and after a step that takes the mover out
-of play or changes the player's form. Each runs as Black Cat's Action
+of play or changes the player's form, joined by `seq`, `then` or `and`. Each
+runs as Black Cat's Action
 on three canonical Core scenes shared by every program, so no cell has a
 fixture of its own. A program the loader accepts is sound on a scene when:
 
@@ -1146,6 +1147,11 @@ The contract:
   over a hand, a discard pile or the set-aside cards. Admission then holds
   that `then` or `else` may resolve, and never asks the live board about a
   board that step has changed. That is ours.
+- **How steps are joined decides the board.** After `seq` or `then` a test
+  reads the board the earlier step leaves (rr:then). Effects joined by `and`
+  resolve simultaneously (rr:and), so the group is traced in every order and a
+  test beside a step is not held to the board after it. An `otherwise` effect
+  follows one that changed nothing, and reads the board as it is.
 - **Stated, never evaluated, in a description.** "there is a DEFENDER minion
   in play", "the number of all DEFENDER minions": a phrase reads the record
   and not the board.

@@ -5,7 +5,7 @@ namespace Marvel.Content.Tests.Soundness;
 /// A condition stands as the test of <c>if</c>, with one branch and with two, and a count as
 /// the amount of an effect. Each is also read after a step that removes the mover from play,
 /// and after one that changes the player's form, so admission must answer it on the board that
-/// step leaves, not the board it was asked on.
+/// step leaves, not the board it was asked on, whether the two are joined by <c>seq</c>, <c>then</c> or <c>and</c>.
 /// A selection of a hidden area is in the family too: the loader must refuse it in a condition
 /// or an amount, which may not say what a deck holds (rr:search). Which positions and steps are
 /// here is our choice; the rules decide only what each program does.
@@ -35,6 +35,10 @@ internal static class SoundnessConditionGrammar
                 "{\"seq\":[" + Leave + "," + then + "]}", Depth: 2));
             programs.Add(new($"seq(moveCard(this,ownerHand);placeCounters(you,count({name})))",
                 "{\"seq\":[" + Leave + "," + counted + "]}", Depth: 2));
+            programs.Add(new($"then(moveCard(this,ownerHand);if(exists({name}),draw(you)))",
+                "{\"then\":{\"effect\":" + Leave + ",\"then\":" + then + "}}", Depth: 2));
+            programs.Add(new($"and(moveCard(this,ownerHand);if(exists({name}),draw(you)))",
+                "{\"and\":[" + Leave + "," + then + "]}", Depth: 2));
             programs.Add(new($"seq(changeForm(you,hero);if(exists({name}),draw(you)))",
                 "{\"seq\":[" + Flip + "," + then + "]}", Depth: 2));
         }

@@ -31,6 +31,10 @@ internal static class AbilityAreaWrites
     internal static bool Children(AbilityEffect node, AbilityAreaMutationQuery query) =>
         ResolutionChildren(node).Any(query.MayChange);
 
+    /// <summary>The effect writes what it writes first, or what follows it writes on the board that leaves.</summary>
+    internal static bool Dependent(AbilityEffect node, AbilityAreaMutationQuery query) =>
+        query.DependentChange((AbilityEffect.Dependent)node);
+
     /// <summary>The effect writes what its body writes.</summary>
     internal static bool Body(AbilityEffect node, AbilityAreaMutationQuery query) => query.MayChange(EffectBody(node));
 

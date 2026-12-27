@@ -116,7 +116,6 @@ internal sealed class AbilityAreaProjection
         foreach (var step in sequence)
         {
             states = Trace(step, states, baseMultiplier: multiplier);
-            stepped = true;
         }
         return states;
     }
@@ -177,11 +176,14 @@ internal sealed class AbilityAreaProjection
         if (AbilityTakenCards.RevealsNamedDeck(effect))
             throw new RulesNotImplementedException(
                 "projected selected-deck reveal requires unresolved encounter effects");
-        return TraceNumeric(effect, states, repetitions, baseMultiplier)
+        var traced = TraceNumeric(effect, states, repetitions, baseMultiplier)
             ?? TraceModifiers(effect, states, repetitions, baseMultiplier)
             ?? TraceFlow(effect, states, repetitions, baseMultiplier)
             ?? TraceMovement(effect, states, repetitions, baseMultiplier)
             ?? TraceFallback(effect, states, repetitions, baseMultiplier);
+        // Whatever traces next, in a sequence, after "then" or beside it in "and", follows this effect.
+        stepped = true;
+        return traced;
     }
 
 

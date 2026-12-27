@@ -62,7 +62,7 @@ internal sealed record AbilityEffectAdmission(
         AbilityEffect.Sequence => Frame(SequenceTargetLegality, CanInitiateSequence, Writes.Ordered),
         AbilityEffect.Simultaneous => Frame(SimultaneousTargetLegality, CanInitiateAnd, Writes.Ordered),
         AbilityEffect.Conditional => Frame(ConditionalTargetLegality, CanInitiateIf, Writes.Branches),
-        AbilityEffect.Dependent => Frame(DependentTargetLegality, CanInitiateThenOrOtherwise, Writes.Children),
+        AbilityEffect.Dependent => Frame(DependentTargetLegality, CanInitiateThenOrOtherwise, Writes.Dependent),
         AbilityEffect.EachPlayer => Leaf(NoTarget, Unconstrained, Writes.PerPlayer),
         AbilityEffect.ForEach => Frame(ForEachTargetLegality, CanInitiateForEach, Writes.Repeated),
         // A future-target lasting effect has no target node in this tree.
