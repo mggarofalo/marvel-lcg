@@ -145,8 +145,10 @@ internal static class AbilityCardStateExecution
 
     private static void PlaceCounters(AbilityCounterEffect.PlaceCounters counters, AbilityCardStateContext context)
     {
-        var card = Find(counters.Card, context) ?? throw new RulesNotImplementedException(
-            $"'{context.Source.FaceId}' cannot find the card receiving counters");
+        // rr:target.4.1: an effect "does not resolve against any of those game elements that is
+        // not a valid target", so with no card to hold the counters the rest of the ability
+        // resolves without them. Removal follows the same rule.
+        if (Find(counters.Card, context) is not { } card) return;
         long count = Amount(counters.Count, context);
         if (count < 0) throw new AbilityException("'placeCounters' needs a non-negative 'count'");
         if (count == 0) return;
@@ -162,13 +164,12 @@ internal static class AbilityCardStateExecution
 
     private static void RemoveCounters(AbilityCounterEffect.RemoveCounters removal, AbilityCardStateContext context)
     {
-        var card = Find(removal.Card, context) ?? throw new RulesNotImplementedException(
-            $"'{context.Source.FaceId}' cannot find the card paying its counter cost");
-        // rr:target.4.1: an effect "does not resolve against" a card it cannot affect, and a
-        // card holding none of the named counters is not affected (rr:target.3), so the rest of
-        // the ability resolves without it. rr:and.1: "Resolve as much of each effect as
+        // rr:target.4.1: an effect "does not resolve against" a card it cannot affect. A card
+        // that is no longer there, and a card holding none of the named counters, is not
+        // affected (rr:target.3), so the rest of the ability resolves without it. rr:and.1: "Resolve as much of each effect as
         // possible", so a card holding fewer than the count loses every one it holds.
-        if (AbilityCostSelection.CounterKeyForRemoval(card, removal.Counter, 1) is not { } key) return;
+        if (Find(removal.Card, context) is not { } card
+            || AbilityCostSelection.CounterKeyForRemoval(card, removal.Counter, 1) is not { } key) return;
         AbilityCardOperations.RemoveCounters(context.World, context.CardPlayAbilities, card, removal.Counter,
             Math.Min(removal.Count, card.Tokens.GetValueOrDefault(key)), context.Trigger, context.Events);
     }

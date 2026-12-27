@@ -2,10 +2,12 @@ namespace Marvel.Content.Tests.Soundness;
 
 /// <summary>The condition family: <c>exists</c> and <c>count</c> over every general selector, in each position that reads one.</summary>
 /// <remarks>
-/// A condition stands as the test of <c>if</c>, with one branch and with two, and a count as
-/// the amount of an effect. Each is also read after a step that removes the mover from play,
-/// and after one that changes the player's form, so admission must answer it on the board that
-/// step leaves, not the board it was asked on, whether the two are joined by <c>seq</c>, <c>then</c> or <c>and</c>.
+/// A count stands as the amount of an effect. <see cref="SoundnessConditions"/> puts
+/// <c>exists</c> over the same selections as the test of <c>if</c>, alone, so the two families
+/// share one list of selections and no program is written twice. Here each is read after a
+/// step that removes the mover from play, and after one that changes the player's form, so
+/// admission must answer it on the board that step leaves, not the board it was asked on,
+/// whether the two are joined by <c>seq</c>, <c>then</c> or <c>and</c>.
 /// A selection of a hidden area is in the family too: the loader must refuse it in a condition
 /// or an amount, which may not say what a deck holds (rr:search). Which positions and steps are
 /// here is our choice; the rules decide only what each program does.
@@ -13,7 +15,6 @@ namespace Marvel.Content.Tests.Soundness;
 internal static class SoundnessConditionGrammar
 {
     private const string Draw = "{\"draw\":{\"player\":\"you\",\"count\":1}}";
-    private const string Mark = "{\"placeCounters\":{\"card\":\"you\",\"counter\":\"soundness\",\"count\":1}}";
     private const string Leave = "{\"moveCard\":{\"card\":\"this\",\"to\":\"ownerHand\"}}";
     private const string Flip = "{\"changeForm\":{\"player\":\"you\",\"to\":\"hero\"}}";
 
@@ -27,9 +28,6 @@ internal static class SoundnessConditionGrammar
             string count = "{\"count\":" + cards + "}";
             string then = "{\"if\":{\"test\":" + exists + ",\"then\":" + Draw + "}}";
             string counted = "{\"placeCounters\":{\"card\":\"you\",\"counter\":\"soundness\",\"count\":" + count + "}}";
-            programs.Add(new($"if(exists({name}),draw(you))", then, Depth: 1));
-            programs.Add(new($"if(exists({name}),draw(you),placeCounters(you))",
-                "{\"if\":{\"test\":" + exists + ",\"then\":" + Draw + ",\"else\":" + Mark + "}}", Depth: 1));
             programs.Add(new($"placeCounters(you,count({name}))", counted, Depth: 1));
             programs.Add(new($"seq(moveCard(this,ownerHand);if(exists({name}),draw(you)))",
                 "{\"seq\":[" + Leave + "," + then + "]}", Depth: 2));
@@ -45,7 +43,8 @@ internal static class SoundnessConditionGrammar
         return programs;
     }
 
-    private static IEnumerable<(string Name, string Cards)> Selections() =>
+    /// <summary>Each general selector, as <c>[name]</c>, and each selection outside play, as <c>{name}</c>.</summary>
+    internal static IEnumerable<(string Name, string Cards)> Selections() =>
         SoundnessGrammar.Filters.Select(filter => (Name: "[" + filter.Name + "]", Cards: "{\"select\":" + filter.Json + "}"))
             .Concat(SoundnessGrammar.OutOfPlayFilters.Select(filter => (Name: "{" + filter.Name + "}", Cards: "{\"select\":" + filter.Json + "}")));
 }

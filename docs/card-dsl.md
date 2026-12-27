@@ -746,11 +746,12 @@ fixed set of general selectors, every criterion of `select` alone and some
 together, in each card position: the candidates of `chooseCard`, whose answer
 `chosen` names, the cards of `exhaust` and `dealDamage`, the one card of
 `placeCounters`, and a second choice that leaves out the first's answer. A condition family puts each of those
-selectors, and each selection outside play, under `exists` as the test of `if`
-and under `count` as an amount, alone and after a step that takes the mover out
-of play or changes the player's form, joined by `seq`, `then` or `and`. A
-conditional family puts each other condition an Action can test, alone, negated
-and with an `else`, around an effect that always applies. A subject family
+selectors, and each selection outside play, under `count` as an amount, alone,
+and under `exists` as the test of `if` and under `count` after a step that
+takes the mover out of play or changes the player's form, joined by `seq`,
+`then` or `and`. A conditional family puts `exists` over those same selections,
+and each other condition an Action can test, alone, negated and with an `else`,
+around an effect that always applies. The two share one list of selections. A subject family
 gives a card outside play to each effect that acts only in play: written,
 chosen, and moved out of play by an earlier step. An arrival family moves the
 mover into an open area that a later step reads. An amount family puts
@@ -1632,9 +1633,26 @@ and `discard this -> if this is not in play` is. Everything else is not known:
 the `if` is not inert, and the ability may be initiated, as the ruling allows
 for "costs on incomplete information". An ability that answers the payment
 itself is not anticipated. Which facts are told apart, and that last reading,
-are ours. A card a cost takes from the top of a deck is not one the projection
-names, so a test of a pile, or of a current trait, stays unknown after such a
-cost; the allowlist holds those cells.
+are ours.
+
+A card a cost takes from the top of your deck is not one the projection names
+(`rr:deck`), but how many cards each pile holds is public, and the trace follows
+that. A deck that keeps a card puts unnamed cards in its owner's discard pile:
+a selection with no criterion but its areas selects each of them, so the pile
+is known to hold a card, and one with a criterion may or may not, which stays
+unknown. A deck that empties is made anew from its discard pile, and its player
+is dealt an encounter card, which may empty the encounter deck in turn
+(`rr:player-deck.1`, `rr:encounter-deck.1`); a pile made into a deck is known
+to hold nothing. The dealt card is followed, unnamed, to its player's dealt
+encounter cards; the acceleration token is not followed. A
+test is answered on the traced board when it reads nothing the trace does not
+follow.
+
+A current trait is a printed one or one a continuous effect grants or removes,
+so it depends on a pile, a hand or a counter only where a constant ability of a
+card in play reads one: `AbilityConstantReads` collects what those abilities
+read, and a constant of a shape it does not know is not narrowed. A modified
+value is still taken to depend on every such fact. Both readings are ours.
 
 `cost: {"discardUntilMinionEngaged":"you"}` discards from the encounter deck
 until a minion is discarded, then puts that exact physical minion into play
@@ -1745,6 +1763,37 @@ was healed this way” depends on the result of the preceding effect.
 Structural nodes do not claim their children’s work. A scheduled attack,
 activation, reveal or choice finishes only after its continuation knows what
 happened. Cancellation remains distinct from successful resolution.
+
+Text after `then` resolves only when the text before it resolved in full, and
+text after `otherwise` only when it did not resolve at all (`rr:then`,
+`rr:otherwise.1.2`). Admission must know which before the ability is offered,
+so `AbilityEffectResolution.For` holds one arm per effect record that says how
+completely the effect resolves on the board: not at all, in part or in full.
+It is exhaustive in the way the admission row is, and
+`AbilityEffectResolutionTests` holds every record to an arm. The rules do not
+define "fully resolve" (ruling:d7c29493c75f9d8a), so an arm answers only where a
+rule or ruling decides and the resolution itself reports the same measure
+(`AbilityCompletionSupport`): an amount that can fall short is measured against
+what is there, an effect on several cards across the cards it can affect
+(`rr:target.4.1`), and damage counts as dealt whether or not it is then
+prevented (ruling:e4fb5b0b155bb23f). Every other arm raises
+`RulesNotImplementedException` by name before the offer: one for an effect
+whose outcome a player's later choice decides, one for an effect nothing
+measures. Which arms answer is ours.
+
+A dependent pair that an area projection passes through is judged on the
+projected board. Healing, threat removal, a form change and hit-point
+assignment read the projection. Any other effect answers as its record does on
+the live board, which is the projected board only while no projected step has
+changed it; after one has, it raises by name.
+
+`grant` and `grantEach` name no duration, so they are a constant ability's own
+effect and apply while its card is in play. A lasting effect has "a specified
+duration" (`rr:lasting-effects`); an ability that resolves writes `grantUntil`,
+and a book that puts a grant with no duration anywhere else is refused when it
+loads. `attachTo` attaches the source to another card in play: a host that is
+the source itself is not a valid target (`rr:attach-to`), so the ability is not
+offered for it.
 
 A source leaving play does not stop the ability it already initiated. The tree
 continues with its captured source and occurrence context unless a rule or node

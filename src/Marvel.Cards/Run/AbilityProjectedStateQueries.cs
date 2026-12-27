@@ -242,7 +242,17 @@ internal static class AbilityProjectedStateQueries
                     ResolutionOfAmount(
                         state.ThreatOf(scheme),
                         AbilityEventModifiers.ThreatRemovalAmount(EffectOf<AbilityEffect.RemoveThreat>(effect, context), context.World, context.Source, Amount(EffectOf<AbilityEffect.RemoveThreat>(effect, context).Amount, context))))),
-            _ => ResolutionOf(effect, context),
+            _ => OnTheBoard(effect, state, context),
         };
+
+    // Any other effect answers as its record does on the board (AbilityEffectResolution), which
+    // is the projected board only while no projected step has changed it.
+    private static AbilityProjectionResolution OnTheBoard(
+        AbilityEffect effect, AreaProjectionState state, AbilityAdmissionContext context) =>
+        state.Key() == new AreaProjectionState(context).Key()
+            ? (AbilityProjectionResolution)(int)AbilityResolutionAdmission.ResolutionOf(effect, context)
+            : throw new RulesNotImplementedException(
+                $"'{context.Source.FaceId}' uses '{effect.OperationName()}' before dependent text after an "
+                + "earlier step changed the board, where its none/partial/full resolution is not implemented");
 
 }

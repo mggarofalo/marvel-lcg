@@ -1,6 +1,7 @@
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Play;
 using Marvel.Rules.State;
+using Marvel.Rules.Timing;
 using static Marvel.Cards.Run.AbilityEffectStructure;
 using static Marvel.Cards.Run.AbilityInitiationPrimitives;
 using static Marvel.Cards.Run.AbilityProjection;
@@ -124,6 +125,20 @@ internal sealed class AbilityAreaMutationQuery(
         AbilityCardSelection selector, params DeckType[] destinations) =>
         Every(selector, context).Any(card => queried.Contains(card.Area.Type))
         || Includes(destinations);
+
+    /// <summary>Whether a card the selection puts into play may answer its own entry.</summary>
+    /// <remarks>
+    /// An interrupt or response of the entering card resolves before the ability that put it
+    /// into play resumes (docs/timing.md), so what it writes is written before the later steps
+    /// read the board. It is another ability, whose effect is not traced here: it may write any
+    /// area. A card taken from a hidden area is not read, so it may be such a card. Which
+    /// abilities count is ours: the entering card's own, the only ones its entry always reaches.
+    /// </remarks>
+    internal bool EntryMayBeAnswered(AbilityCardSelection selector) =>
+        queried.Count > 0 && (AbilityTakenCardsAdmission.Hidden(selector)
+            || Every(selector, context).Any(card => context.Program.On(card.FaceId).Any(ability =>
+                ability.Trigger.Timing is AbilityType.Interrupt or AbilityType.ForcedInterrupt
+                    or AbilityType.Response or AbilityType.ForcedResponse)));
 
     internal bool DamageCouldDiscard(AbilityEffect damage)
     {

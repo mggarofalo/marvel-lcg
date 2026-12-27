@@ -68,8 +68,12 @@ public sealed class StatusReplacementIndependentReviewTests
     }
 
     [Fact]
-    public void UnsupportedProjectionDoesNotFabricateReplacementAfterCommittedMasteryCost()
+    [Rule("rr:then.1")]
+    public void TextAfterThenResolvesOnceTheChosenStatusCardIsReplaced()
     {
+        // "If the pre-"then" text of an effect fully resolves, the post-"then" text of the effect
+        // must also attempt to resolve." No earlier step has changed the board the pair is
+        // projected on, so the replacement answers as it does on the board itself.
         const string special = """
             {"seq":[{"chooseCard":{"from":{"query":"statusCards"},"effect":{
               "then":{"effect":{"replaceStatus":{"card":"chosen","status":"tough"}},
@@ -77,19 +81,20 @@ public sealed class StatusReplacementIndependentReviewTests
               {"discardInvocation":"this"}]}
             """;
         var (world, game, deck, _) = BoardWithSpecial(special, false, "09036", 0);
-        var old = Statuses.Give(world, world.Seats[0].IdentityCard, Statuses.Stunned);
+        var host = world.Seats[0].IdentityCard;
+        var old = Statuses.Give(world, host, Statuses.Stunned);
         var hero = world.Seats[1].IdentityCard;
         var action = Mastery(game, hero);
         var original = deck.PublicTop!;
         int held = world.Seats[1].Hand.Cards.Count;
-        var error = Assert.Throws<RulesNotImplementedException>(() =>
-            game.Resolve(new Decision(action.Id, [original.ObjectId], [])));
-        Assert.Contains("projected resolution", error.Message, StringComparison.Ordinal);
+        game.Resolve(new Decision(action.Id, [original.ObjectId], []));
+        var choice = Assert.Single(game.Pending!.Affordances, offer => offer.AnchorId == old.ObjectId);
+        game.Resolve(Decision.Take(choice.Id));
         Assert.False(hero.Ready);
-        Assert.Same(original, deck.PublicTop);
-        Assert.Equal(DeckType.StatusArea, old.Area.Type);
-        Assert.Equal(0, Statuses.Count(world, world.Seats[0].IdentityCard, Statuses.Tough));
-        Assert.Equal(held, world.Seats[1].Hand.Cards.Count);
+        Assert.Equal(DeckType.RemovedArea, old.Area.Type);
+        Assert.Equal(1, Statuses.Count(world, host, Statuses.Tough));
+        Assert.Equal(held + 1, world.Seats[1].Hand.Cards.Count);
+        Assert.Equal(DeckType.AdditionalDiscardPile, original.Area.Type);
     }
 
     [Fact]

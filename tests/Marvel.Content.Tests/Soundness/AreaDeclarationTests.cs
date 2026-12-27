@@ -53,6 +53,22 @@ public sealed class AreaDeclarationTests
     }
 
     [Fact]
+    public void ACardPutIntoPlayDeclaresWhatItsOwnResponseMayWrite()
+    {
+        // An ally in hand on the dealt scene answers its own entry with a response, which
+        // resolves before the ability resumes (docs/timing.md) and gives a status card. That is
+        // another ability's effect, so the entry declares that it may write any area; which
+        // abilities count is ours.
+        const string entry = "{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourHand\",\"kind\":\"ally\"}},"
+            + "\"effect\":{\"putIntoPlay\":{\"card\":\"chosen\",\"where\":\"yourPlayArea\"}}}}";
+        var cells = SoundnessProbe.Run(new SoundnessProgram("chooseCard({handAlly},putIntoPlay)", entry, Depth: 2));
+
+        Assert.Contains(DeckType.StatusArea, Declared("dealt", entry));
+        Assert.Equal(SoundnessOutcome.Ran, cells.Single(cell => cell.Scene == "dealt").Outcome);
+        Assert.All(cells, cell => Assert.Empty(cell.Failures));
+    }
+
+    [Fact]
     [Rule("rr:hit-points.3")]
     public void AChoiceOfOptionsDeclaresWhatAnyOptionWrites()
     {

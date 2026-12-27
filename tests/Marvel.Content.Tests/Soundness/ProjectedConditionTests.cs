@@ -55,11 +55,104 @@ public sealed class ProjectedConditionTests
         var state = new AreaProjectionState(context);
 
         Assert.Null(AbilityProjectedConditions.Test(discarded, state, context));
-        Assert.False(AbilityProjectedConditions.Test(discarded, state, context, arrivalsFollowed: true));
+        Assert.False(AbilityProjectedConditions.Test(discarded, state, context, new AbilityUnnamedArrivals()));
         state.Departed.Add(mover.ObjectId);
         state.Arrived[mover.ObjectId] = (DeckType.DiscardPile, 0);
 
-        Assert.True(AbilityProjectedConditions.Test(discarded, state, context, arrivalsFollowed: true));
+        Assert.True(AbilityProjectedConditions.Test(discarded, state, context, new AbilityUnnamedArrivals()));
+    }
+
+    [Fact]
+    [Rule("rr:discard-pile.2")]
+    public void ACardNobodyCanNameIsSelectedOnlyByASelectionWithNoCriterion()
+    {
+        // "Each discard pile is open information": that a card arrived is public whatever the card
+        // is, and whether it is an ally is not known until it is turned up.
+        var (context, _, _) = Dealt();
+        var any = new AbilityCardFilter([]) { Areas = [AbilitySearchArea.YourDiscardPile] };
+        var ally = any with { Kinds = [CardKind.Ally] };
+        var state = new AreaProjectionState(context);
+        var unnamed = new AbilityUnnamedArrivals();
+        unnamed.Arrive((DeckType.DiscardPile, 0), 2);
+
+        Assert.True(AbilityProjectedConditions.Test(Exists(any), state, context, unnamed));
+        Assert.Null(AbilityProjectedConditions.Test(Exists(ally), state, context, unnamed));
+        Assert.True(AbilityProjectedConditions.Test(AtLeast(any, 2), state, context, unnamed));
+        Assert.False(AbilityProjectedConditions.Test(AtLeast(any, 3), state, context, unnamed));
+        Assert.Null(AbilityProjectedConditions.Test(AtLeast(ally, 1), state, context, unnamed));
+        // Another player's pile, and the encounter discard pile, received nothing.
+        Assert.False(AbilityProjectedConditions.Test(
+            Exists(new AbilityCardFilter([]) { Areas = [AbilitySearchArea.EncounterDiscardPile] }), state, context, unnamed));
+    }
+
+    [Fact]
+    public void ASelectionKeepsEveryCardOnlyWithNoCriterionButItsAreas()
+    {
+        // An unnamed card is known to be selected only when nothing is asked of it. Every
+        // criterion is listed here, so one added to the filter must be added to this list.
+        var areas = new AbilityCardFilter([]) { Areas = [AbilitySearchArea.YourDiscardPile] };
+        AbilityCardFilter[] narrowed =
+        [
+            areas with { Kinds = [CardKind.Ally] }, areas with { ControlledByYou = true }, areas with { OwnedByYou = true },
+            areas with { EngagedWith = AbilityPlayer.You }, areas with { Trait = "AERIAL" }, areas with { NotTrait = "AERIAL" },
+            areas with { Title = "Black Cat" }, areas with { Set = "rhino" }, areas with { Classes = ["Justice"] },
+            areas with { PlayArea = default(AbilityCardPlayArea) }, areas with { Except = AbilityCardBinding.This },
+            areas with { NotCopyOf = AbilityCardBinding.This },
+        ];
+
+        Assert.True(areas.KeepsEveryCard);
+        Assert.All(narrowed, filter => Assert.False(filter.KeepsEveryCard));
+        Assert.Equal(narrowed.Length + 1, typeof(AbilityCardFilter).GetProperties().Count(property => property.CanWrite));
+    }
+
+    [Fact]
+    [Rule("rr:player-deck.1")]
+    public void TheTopOfADeckThatKeepsACardArrivesUnnamedInItsOwnersDiscardPile()
+    {
+        var (context, _, _) = Dealt();
+        var state = new AreaProjectionState(context);
+        var unnamed = new AbilityUnnamedArrivals();
+
+        var untraced = AbilityDeckTopCostTrace.Trace(new AbilityCost.DiscardTop(AbilitySearchArea.YourDeck, 3), context, state, unnamed);
+
+        Assert.Equal(AbilityFacts.None, untraced);
+        Assert.Equal(3, unnamed.In((DeckType.DiscardPile, 0)));
+        Assert.Empty(state.Departed);
+    }
+
+    [Fact]
+    [Rule("rr:player-deck.1")]
+    [Rule("rr:encounter-deck.1")]
+    public void TheLastCardOfADeckLeavesItsDiscardPileEmptyAndDealsAnEncounterCard()
+    {
+        // "If a player deck empties, the player shuffles their discard pile to make a new deck.
+        // That player immediately deals themself one facedown encounter card". On the spent scene
+        // that card is the encounter deck's last: "the encounter discard pile is immediately
+        // shuffled to create a new encounter deck. When this occurs, place an acceleration token".
+        var (context, _, _) = Dealt("spent");
+        var state = new AreaProjectionState(context);
+        var unnamed = new AbilityUnnamedArrivals();
+        var yours = Exists(new AbilityCardFilter([]) { Areas = [AbilitySearchArea.YourDiscardPile] });
+        var encounter = Exists(new AbilityCardFilter([]) { Areas = [AbilitySearchArea.EncounterDiscardPile] });
+        Assert.True(AbilityProjectedConditions.Test(yours, state, context, unnamed));
+        Assert.True(AbilityProjectedConditions.Test(encounter, state, context, unnamed));
+
+        var untraced = AbilityDeckTopCostTrace.Trace(new AbilityCost.DiscardTop(AbilitySearchArea.YourDeck, 1), context, state, unnamed);
+
+        Assert.Equal(AbilityFacts.Tokens, untraced);
+        Assert.Equal(1, unnamed.In((DeckType.DealtEncounterCardsDeck, 0)));
+        Assert.False(AbilityProjectedConditions.Test(yours, state, context, unnamed));
+        Assert.False(AbilityProjectedConditions.Test(encounter, state, context, unnamed));
+    }
+
+    [Fact]
+    public void ACurrentTraitIsReadFromTheCardsInPlayAndWhatTheirConstantAbilitiesRead()
+    {
+        // No card in play on the dealt scene has a constant ability that reads a pile, a hand or
+        // a counter, so no trait there depends on one.
+        var (context, _, _) = Dealt();
+
+        Assert.Equal(AbilityFacts.Play, AbilityConstantReads.Of(context));
     }
 
     [Fact]
@@ -104,10 +197,13 @@ public sealed class ProjectedConditionTests
     private static AbilityCondition.Exists Exists(AbilityCardFilter filter) =>
         new(new AbilityCardSelection.Filtered(filter));
 
-    private static (AbilityAdmissionContext Context, Card Mover, Card Identity) Dealt()
+    private static AbilityCondition.AtLeast AtLeast(AbilityCardFilter filter, long count) =>
+        new(new AbilityNumber.Count(new AbilityCardSelection.Filtered(filter)), new AbilityNumber.Constant(count));
+
+    private static (AbilityAdmissionContext Context, Card Mover, Card Identity) Dealt(string name = "dealt")
     {
         var runner = AuthoredCards.Runner();
-        var scene = SoundnessScenes.Deal("dealt", runner);
+        var scene = SoundnessScenes.Deal(name, runner);
         var mover = scene.Find(new SceneCard(SoundnessBook.Mover));
         var occurrence = new Occurrence(0, [Steps.TurnAction], Subject: mover.ObjectId, Player: 0);
         var query = new AbilityQueryContext(scene.World, mover, occurrence, 0, mover.Incarnation, null, null, null, []);

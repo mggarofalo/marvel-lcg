@@ -88,7 +88,8 @@ public sealed class BoostAbilityTests
         // villain's activation," the star reminds the engine to check its text
         // box. An unauthored printed ability must therefore stop the activation
         // at the flip rather than silently behaving like ordinary boost icons.
-        const string unauthoredBoost = "02007";
+        const string unauthoredBoost = "16076";
+        Assert.DoesNotContain(unauthoredBoost, AuthoredCards.Book.Authored);
         var world = Deal();
         var card = world.CreateCard(
             unauthoredBoost, world.AreaOf(DeckType.EncounterDeck));

@@ -20,6 +20,7 @@ using static Marvel.Cards.Run.AbilityBindingReachability;
 using static Marvel.Cards.Run.AbilityInitiationConstraints;
 using static Marvel.Cards.Run.AbilityTargetAdmission;
 
+using static Marvel.Cards.Run.AbilitySequenceAdmission;
 namespace Marvel.Cards.Run;
 
 internal static class AbilityBindingReachability

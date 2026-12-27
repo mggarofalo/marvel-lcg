@@ -15,6 +15,7 @@ using Marvel.Rules.Play;
 using Marvel.Rules.State;
 
 using static Marvel.Cards.Run.AbilityAdmissionResolutionPreflight;
+using static Marvel.Cards.Run.AbilityPartialResolution;
 namespace Marvel.Cards.Run;
 
 internal static class AbilityAdmissionResolutionPreflight
