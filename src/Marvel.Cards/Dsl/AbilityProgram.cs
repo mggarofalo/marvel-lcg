@@ -26,6 +26,7 @@ public sealed class AbilityProgram
         Profiles = AbilityProfileDefinitions.Compile(abilities, effects);
         AbilityBaseDefinitions.Validate(abilities, effects);
         AbilityEnvironmentTraits.Validate(abilities, effects);
+        AbilityConstantGrants.Validate(abilities, effects);
         byCard = abilities.GroupBy(ability => ability.Card, StringComparer.Ordinal)
             .ToImmutableDictionary(group => group.Key, group => group.ToImmutableArray(), StringComparer.Ordinal);
     }
