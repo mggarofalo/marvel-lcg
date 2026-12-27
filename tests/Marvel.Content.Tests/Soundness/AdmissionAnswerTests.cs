@@ -76,6 +76,26 @@ public sealed class AdmissionAnswerTests
     public void ShufflingNothingIntoAOneCardDeckChangesNothing(string leaf) =>
         AssertOffered(leaf, SoundnessOutcome.Ran, SoundnessOutcome.NotOffered);
 
+    // ruling:342e7b62e13a6806: "you cannot trigger an ability that has no effect (assuming you know
+    // it will have no effect)"; ruling:e015aa6cd98e8ef2: such an ability "will have no effect, and
+    // therefore cannot be initiated". Neither is in the rules graph, so neither is a [Rule] here.
+    // No Vulture is in play on any scene, and nothing the Action does first could put one there.
+    [Theory]
+    [Rule("rr:target.3.4")]
+    [InlineData("if(titleInPlay(Vulture),dealDamage)", false)]
+    [InlineData("if(not(titleInPlay(Vulture)),dealDamage)", true)]
+    [InlineData("if(titleInPlay(Vulture),dealDamage,placeCounters)", true)]
+    // "the target is valid if at least one of those effects can affect the target": a step that
+    // applies whichever way the test falls is enough.
+    [InlineData("seq(if(titleInPlay(Vulture),dealDamage);placeCounters)", true)]
+    public void AnActionWhoseOnlyEffectIsAnUntakenConditionalIsNotOffered(string name, bool offered)
+    {
+        var cells = SoundnessProbe.Run(SoundnessConditions.Programs().Single(program => program.Name == name));
+
+        Assert.All(cells, cell => Assert.Equal(offered ? SoundnessOutcome.Ran : SoundnessOutcome.NotOffered, cell.Outcome));
+        Assert.DoesNotContain(cells.SelectMany(cell => cell.Failures), failure => failure.Property == "admission");
+    }
+
     // "That ability or game function does not resolve against any of those game elements that is not a
     // valid target." The villain holds no soundness counter, so the removal passes it by.
     [Fact]

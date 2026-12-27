@@ -191,7 +191,10 @@ public sealed class ActionAbilityCoreAWindowEventTests
         Card? card = null;
         Card? wild = null;
         Card? mental = null;
-        var runner = Runner(requiredEvent, "Action", """{ "if": { "test": { "paidWithResource": "Y" }, "then": { "draw": { "player": "you", "count": 1 } } } }""");
+        // The damage applies however the event is paid for. ruling:342e7b62e13a6806: "you cannot
+        // trigger an ability that has no effect", so the energy branch alone could not be paid
+        // for without energy.
+        var runner = Runner(requiredEvent, "Action", """{ "seq": [ { "dealDamage": { "cards": { "query": "villain" }, "amount": 1 } }, { "if": { "test": { "paidWithResource": "Y" }, "then": { "draw": { "player": "you", "count": 1 } } } } ] }""");
         var(_, world) = Playing(board =>
         {
             Hand(board, Physicals, 0);

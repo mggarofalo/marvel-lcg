@@ -70,6 +70,10 @@ internal static class AbilityTargetAdmission
             {
                 return TargetLegality.Invalid;
             }
+            if (outcomes.Count > 0 && outcomes.TrueForAll(outcome => outcome == TargetLegality.Inert))
+            {
+                return TargetLegality.Inert;
+            }
             return outcomes.Count > 0
                 ? TargetLegality.Valid
                 : TargetLegality.None;
@@ -137,8 +141,14 @@ internal static class AbilityTargetAdmission
         {
             return TargetLegality.Valid;
         }
-        return found.Contains(TargetLegality.Invalid)
-            ? TargetLegality.Invalid
+        if (found.Contains(TargetLegality.Invalid))
+        {
+            return TargetLegality.Invalid;
+        }
+        // An effect that applies without a target is enough to initiate beside inert ones;
+        // only effects that are all inert leave the whole inert.
+        return found.Count > 0 && found.TrueForAll(legality => legality == TargetLegality.Inert)
+            ? TargetLegality.Inert
             : TargetLegality.None;
     }
 
@@ -158,7 +168,23 @@ internal static class AbilityTargetAdmission
         None,
         Invalid,
         Valid,
+
+        /// <summary>The effect asks for no target and is known to change nothing.</summary>
+        Inert,
     }
+
+    /// <summary>Whether an ability whose effects answer this may be initiated.</summary>
+    /// <remarks>
+    /// <c>rr:target.2</c> refuses an ability that needs a target and has no valid one.
+    /// ruling:342e7b62e13a6806 refuses one known to do nothing: "you cannot trigger an
+    /// ability that has no effect (assuming you know it will have no effect)", and
+    /// ruling:e015aa6cd98e8ef2 says such an ability "will have no effect, and therefore
+    /// cannot be initiated". Both were asked of an ability whose cost could be paid, and
+    /// <c>rr:target.3.3</c> leaves the cost out: "The cost of an ability or game function
+    /// is not considered when determining if that ability or game function can affect a target."
+    /// </remarks>
+    internal static bool Initiates(TargetLegality legality) =>
+        legality is TargetLegality.Valid or TargetLegality.None;
 
     internal static bool CanInitiateChoice(AbilityEffect node, AbilityAdmissionScope cast)
     {
