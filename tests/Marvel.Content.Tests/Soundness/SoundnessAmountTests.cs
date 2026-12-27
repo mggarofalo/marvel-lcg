@@ -136,6 +136,30 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
         new([.. operands.Select(operand => (AbilityNumber)new AbilityNumber.Constant(operand))]);
 
     private static AbilityNumber.Counters Counters(AbilityCardSelection card) => new(card, "soundness");
+    [Fact]
+    [Rule("rr:non-numerical-variable")]
+    public void TheVillainTraceReadsTheCountersOnSeveralCardsWithoutAskingForOne()
+    {
+        // The trace of a villain's defeat answers an amount only where the defeat changes it, and
+        // otherwise leaves it to the board. The counters on a selection are a total over every
+        // card selected, so several cards are not a reason to raise; the counters on an identity
+        // the trace removed read zero ("treat that variable as being equal to 0").
+        var (context, _, identity) = Context();
+        var cast = new AbilityAdmission.AbilityAdmissionScope(context, []);
+        var villain = context.World.AreaOf(DeckType.VillainArea).Cards[0];
+        var identities = Counters(Select(new AbilityCardFilter([CardKind.Hero, CardKind.AlterEgo])));
+
+        Assert.False(AbilityProjection.TryTraceCountAmount(Counters(Select(new AbilityCardFilter([]))), villain, cast,
+            Changes([]), 0, out _));
+        Assert.False(AbilityProjection.TryTraceCountAmount(identities, villain, cast, Changes([]), 0, out _));
+        Assert.True(AbilityProjection.TryTraceCountAmount(identities, villain, cast, Changes([identity.ObjectId]), 0, out long removed));
+        Assert.Equal(0, removed);
+    }
+
+    private static VillainTraceChanges Changes(HashSet<int> discarded) => new(discarded,
+        new Dictionary<int, long>(), new Dictionary<int, long>(), new Dictionary<(int Card, string Field), long>(),
+        new Dictionary<int, HashSet<string>>(), new HashSet<(int Card, string Status)>(), new Dictionary<int, int>());
+
 
     private static AbilityCardSelection.Filtered Select(AbilityCardFilter filter) => new(filter);
 
@@ -144,10 +168,16 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
         var runner = AuthoredCards.Runner();
         var scene = SoundnessScenes.Deal("dealt", runner);
         var mover = scene.Find(new SceneCard(SoundnessBook.Mover));
+    {
+        var (context, mover, identity) = Context();
+        return (context.Evaluator(), mover, identity);
+    }
+
+    private static (AbilityAdmissionContext Context, Card Mover, Card Identity) Context()
         var occurrence = new Occurrence(0, [Steps.TurnAction], Subject: mover.ObjectId, Player: 0);
         var query = new AbilityQueryContext(scene.World, mover, occurrence, 0, mover.Incarnation, null, null, null, []);
         var expressions = new AbilityExpressionContext(query, ImmutableDictionary<string, long>.Empty, [], string.Empty, -1, false, null);
-        var context = new AbilityAdmissionContext(AuthoredCards.Program, runner, expressions, new AbilityReachabilityContext(), Power: null);
-        return (context.Evaluator(), mover, scene.World.Seats[0].IdentityCard);
+        return (new AbilityAdmissionContext(AuthoredCards.Program, runner, expressions, new AbilityReachabilityContext(), Power: null),
+            mover, scene.World.Seats[0].IdentityCard);
     }
 }
