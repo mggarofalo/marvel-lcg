@@ -12,7 +12,7 @@ namespace Marvel.Cards.Run;
 internal static class AbilityResolutionPreflight
 {
     internal static bool CanPartiallyResolve(this AbilityResolutionExecution execution, AbilityEffect node, AbilityResolutionState cast) =>
-        AbilityResolutionAdmission.CanPartiallyResolve(node, execution.AdmissionContext(cast));
+        AbilityPartialResolution.CanPartiallyResolve(node, execution.AdmissionContext(cast));
 
     internal static ResolutionOutcome ResolutionOf(this AbilityResolutionExecution execution, AbilityEffect node, AbilityResolutionState cast) =>
         (ResolutionOutcome)(int)AbilityResolutionAdmission.ResolutionOf(node, execution.AdmissionContext(cast));

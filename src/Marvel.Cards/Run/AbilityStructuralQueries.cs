@@ -98,7 +98,7 @@ internal static class AbilityStructuralQueries
         bool requireStateChange) =>
         AbilityAdmission.IsOptionLegal(option, admission)
         && (!requireStateChange || IsExplicitDecline(option)
-            || AbilityResolutionAdmission.CanPartiallyResolve(option, admission));
+            || AbilityPartialResolution.CanPartiallyResolve(option, admission));
 
     /// <summary>Targets meeting both the selector, nested effect, and remaining suffix.</summary>
     /// <remarks>

@@ -10,6 +10,7 @@ using static Marvel.Cards.Run.AbilityTokenAdmissions;
 using static Marvel.Cards.Run.AbilityTargetAdmission;
 using Writes = Marvel.Cards.Run.AbilityAreaWrites;
 
+using static Marvel.Cards.Run.AbilitySequenceAdmission;
 namespace Marvel.Cards.Run;
 
 /// <summary>How one compiled effect record answers admission and the areas it writes.</summary>
