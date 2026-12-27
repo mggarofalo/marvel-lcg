@@ -25,7 +25,7 @@ public sealed class MomentOfTriumphActualSimultaneousTests
         var book = AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01004","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"attack":{"target":"theVillain","effect":{
                   "dealAttackDamage":{"cards":{"select": {"kind": "minion"}},"amount":5,"simultaneous":1}
                 }}}

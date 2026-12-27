@@ -48,10 +48,10 @@ public sealed class ForcedActionLifecycleTests
         var runner = new AbilityRunner(AbilityCatalog.Parse($$"""
             { "cards": [
               { "card": "{{AuthoredCards.AuntMay}}", "abilities": [
-                { "trigger": { "event": "WhenActionTriggered", "timing": "ForcedAction", "subject": "game" },
+                { "trigger": { "event": "WhenActionTriggered", "timing": "ForcedAction" },
                   "effect": { "draw": { "player": "you", "count": 1 } } } ] },
               { "card": "{{Helicarrier}}", "abilities": [
-                { "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+                { "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
                   "effect": { "draw": { "player": "you", "count": 1 } } } ] }
             ] }
             """));

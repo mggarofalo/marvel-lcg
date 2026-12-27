@@ -71,7 +71,7 @@ public sealed class CompiledProgramInterleavingTests
         // A synthetic optional interrupt provides an observable pause after Sonic Boom registers its delayed effect.
         var interrupt = AbilityCatalog.Parse("""
             {"cards":[{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","target":"you"},
+              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","target":{"controller":"you"}},
               "effect":{"draw":{"player":"you","count":1}}
             }]}]}
             """);

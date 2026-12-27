@@ -76,7 +76,7 @@ public sealed class StoredEventPlayTests
         {"cards":[
           {"card":"01006","abilities":[{"trigger":{"timing":"Constant","subject":"this"},
             "effect":{"allowPlayBeneath":{"kind":"Event","trait":"ARROW"}}}]},
-          {"card":"04005","abilities":[{"trigger":{"timing":"{{{{timing}}}}","event":"WhenDamageWouldBeDealt","subject":"game"},
+          {"card":"04005","abilities":[{"trigger":{"timing":"{{{{timing}}}}","event":"WhenDamageWouldBeDealt"},
             "effect":{"draw":{"player":"you","count":1}}}]}
         ]}
         """));

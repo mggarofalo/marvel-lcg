@@ -21,13 +21,13 @@ public sealed class AttackBoostFaceupIndependentReviewTests : CoreCardTestBase
         // Multiple descriptions share "a single interrupt window and a single response window."
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenAttackInitiated","timing":"ForcedInterrupt","actor":"villain"},
+              "trigger":{"event":"WhenAttackInitiated","timing":"ForcedInterrupt","actor":{"kind":"villain"}},
               "effect":{"draw":{"player":"you","count":1}}
             },{
-              "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","actor":"villain"},
+              "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","actor":{"kind":"villain"}},
               "effect":{"draw":{"player":"you","count":1}}
             },{
-              "trigger":{"event":"WhenAttackBoostCardTurnedFaceup","timing":"Interrupt","actor":"villain"},
+              "trigger":{"event":"WhenAttackBoostCardTurnedFaceup","timing":"Interrupt","actor":{"kind":"villain"}},
               "effect":{"draw":{"player":"you","count":1}}
             }]}]}
             """));

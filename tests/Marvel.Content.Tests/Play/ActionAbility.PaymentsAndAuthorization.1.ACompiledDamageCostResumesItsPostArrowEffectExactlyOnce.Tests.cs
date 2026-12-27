@@ -25,12 +25,12 @@ public sealed class ActionAbilityPaymentsAndAuthorizationACompiledDamageCostResu
         var runner = new Marvel.Cards.Run.AbilityRunner(AbilityCatalog.Parse($$$"""
             {"cards":[
               {"card":"01030","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "cost":{"seq":[{"exhaust":"this"},{"{{{damageCost}}}":{"cards":"this","amount":2}}]},
                 "effect":{"draw":{"player":"you","count":1}}
               }]},
               {"card":"01092","abilities":[{
-                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
                 "effect":{"draw":{"player":"you","count":1}}
               }]}
             ]}
@@ -67,7 +67,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationACompiledDamageCostResu
         var runner = new Marvel.Cards.Run.AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01030","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "cost":{"seq":[{"exhaust":"this"},{"dealDamage":{"cards":"this","amount":2}}]},
                 "effect":{"seq":[
                   {"choose":{"options":[
@@ -78,7 +78,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationACompiledDamageCostResu
                 ]}
               }]},
               {"card":"01092","abilities":[{
-                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+                "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
                 "effect":{"draw":{"player":"you","count":1}}
               }]}
             ]}
@@ -115,7 +115,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationACompiledDamageCostResu
     {
         var parsed = AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "effect":{"draw":{"player":"you","count":1}}
             }]}]}
             """);
@@ -159,7 +159,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationACompiledDamageCostResu
     {
         var parsed = AbilityCatalog.Parse("""
             {"cards":[{"card":"01030","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "effect":{"draw":{"player":"you","count":1}}
             }]}]}
             """);
@@ -194,7 +194,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationACompiledDamageCostResu
     {
         var parsed = AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "cost":{"exhaust":"this"},
               "effect":{"draw":{"player":"you","count":1}}
             }]}]}
@@ -233,7 +233,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationACompiledDamageCostResu
     {
         var runner = new Marvel.Cards.Run.AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "when":{"atLeast":{"value":{"damageOn":{"select":{
                 "in":"encounterDiscardPile","title":"Hawkeye"
               }}},"count":0}},

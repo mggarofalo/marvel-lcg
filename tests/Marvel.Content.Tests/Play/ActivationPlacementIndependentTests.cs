@@ -56,7 +56,7 @@ public sealed class ActivationPlacementIndependentTests
               "then":{"draw":{"player":"you","count":3}}}}
             """, """
             ,{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":"you"},
+              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":{"controller":"you"}},
               "effect":{"choose":{"options":[{"preventDamage":"trigger.target"},
                 {"draw":{"player":"you","count":1}}]}}
             }]}
@@ -161,7 +161,7 @@ public sealed class ActivationPlacementIndependentTests
               "then":{"draw":{"player":"you","count":1}}}}
             """.Replace("THRESHOLD", threshold.ToString()), """
             ,{"card":"01008","abilities":[{
-              "trigger":{"event":"WhenThreatWouldBePlaced","timing":"ForcedInterrupt","subject":"game"},
+              "trigger":{"event":"WhenThreatWouldBePlaced","timing":"ForcedInterrupt"},
               "effect":{"preventThreat":1}
             }]}
             """);

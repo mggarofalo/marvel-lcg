@@ -41,7 +41,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAnAttachmentsYouTrigger
         // player-hosted attachment just as the bare word “you” does.
         var attachmentRunner = new Marvel.Cards.Run.AbilityRunner(Marvel.Cards.Dsl.AbilityCatalog.Parse($$"""
                 { "cards": [ { "card": "{{AuthoredCards.Charge}}", "abilities": [ {
-                    "trigger": { "event": "WhenActionTriggered", "timing": "Resource", "subject": "game" },
+                    "trigger": { "event": "WhenActionTriggered", "timing": "Resource" },
                     "when": { "exists": {"select":{"kind":"ally","controller":"you"} } },
                     "effect": { "generate": "B" }
                 } ] } ] }
@@ -60,7 +60,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAnAttachmentsYouTrigger
         // the other player.
         var kindRunner = new Marvel.Cards.Run.AbilityRunner(Marvel.Cards.Dsl.AbilityCatalog.Parse($$"""
                 { "cards": [ { "card": "{{AuthoredCards.Charge}}", "abilities": [ {
-                    "trigger": { "event": "WhenDamageWouldBeDealt", "timing": "Response", "subject": "game" },
+                    "trigger": { "event": "WhenDamageWouldBeDealt", "timing": "Response" },
                     "when": { "isYourIdentity": "trigger.target" },
                     "effect": { "draw": { "player": "you", "count": 1 } }
                 } ] } ] }
@@ -181,12 +181,12 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAnAttachmentsYouTrigger
         var runner = new Marvel.Cards.Run.AbilityRunner(Marvel.Cards.Dsl.AbilityCatalog.Parse($$"""
                 { "cards": [
                   { "card": "{{AuthoredCards.SpiderMan}}", "abilities": [ {
-                    "trigger": { "event": "WhenActionTriggered", "timing": "ForcedAction", "subject": "game" },
+                    "trigger": { "event": "WhenActionTriggered", "timing": "ForcedAction" },
                     "limitPerRound": 1,
                     "effect": { "changeForm": { "player": "you", "to": "alter-ego" } }
                   } ] },
                   { "card": "01001b", "abilities": [ {
-                    "trigger": { "event": "WhenActionTriggered", "timing": "ForcedAction", "subject": "game" },
+                    "trigger": { "event": "WhenActionTriggered", "timing": "ForcedAction" },
                     "limitPerRound": 1,
                     "effect": { "draw": { "player": "you", "count": 1 } }
                   } ] }

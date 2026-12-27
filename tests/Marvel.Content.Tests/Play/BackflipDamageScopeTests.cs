@@ -118,11 +118,11 @@ public sealed class BackflipDamageScopeTests
         var book = JsonNode.Parse(AuthoredCards.Text)!;
         var row = book["cards"]!.AsArray().Single(r => r!["card"]!.GetValue<string>() == "01008")!;
         row["abilities"] = JsonNode.Parse(cost ? """
-            [{"trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","target":"you"},
+            [{"trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","target":{"controller":"you"}},
               "cost":{"seq":[{"discard":"this"},{"takeDamage":{"cards":"you","amount":1}}]},
               "effect":{"draw":{"player":"you","count":1}}}]
             """ : """
-            [{"trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","target":"you"},
+            [{"trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","target":{"controller":"you"}},
               "cost":{"discard":"this"},"effect":{"dealDamage":{"cards":"you","amount":2}}}]
             """);
         var f = new BlackWidowPreventionFixture(runner: new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString())));

@@ -27,7 +27,7 @@ public sealed class DiscardPlayFinalReviewTests
               "trigger":{"timing":"Constant","subject":"this"},
               "effect":{"allowPlayFromDiscard":"this"}
             }]},{"card":"01063","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
               "cost":{"exhaust":"this"},"effect":{"generate":"G"}
             }]}]}
             """));

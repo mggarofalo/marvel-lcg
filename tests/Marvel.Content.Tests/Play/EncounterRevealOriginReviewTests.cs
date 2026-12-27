@@ -23,7 +23,7 @@ public sealed class EncounterRevealOriginReviewTests
         var world = ThorActualFixture.Board("06001a");
         var runner = DoctorStrangeAbilityFixture.WithReplacements(JsonNode.Parse("""
             [{"card":"01092","abilities":[{
-             "trigger":{"event":"EVENT","timing":"Interrupt","subject":"game"},
+             "trigger":{"event":"EVENT","timing":"Interrupt"},
              "when":{"revealedFromEncounterDeck":"trigger"},
              "effect":{"dealDamage":{"cards":"you","amount":1}}}]}]
             """.Replace("EVENT", reveal ? "WhenCardRevealed" : "WhenCardEntersPlay", StringComparison.Ordinal))!.AsArray());

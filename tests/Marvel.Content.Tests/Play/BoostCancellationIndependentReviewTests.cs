@@ -23,7 +23,7 @@ public sealed class BoostCancellationIndependentReviewTests : CoreCardTestBase
         // Synthetic modifier uses the faceup window to isolate this prerequisite.
         var runner = Runner("""
             ,{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","actor":"villain"},
+              "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","actor":{"kind":"villain"}},
               "cost":{"exhaust":"this"},
               "effect":{"grantUntil":{"card":"trigger.subject","keyword":"boost_const",
                 "amount":MODIFIER,"until":"EndOfActivation"}}
@@ -63,7 +63,7 @@ public sealed class BoostCancellationIndependentReviewTests : CoreCardTestBase
         // total leave nothing to cancel; synthetic faceup effects isolate admission.
         var runner = Runner("""
             ,{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","actor":"villain"},
+              "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","actor":{"kind":"villain"}},
               "cost":{"exhaust":"this"},
               "effect":{"grantUntil":{"card":"trigger.subject","keyword":"boost_const",
                 "amount":MODIFIER,"until":"EndOfActivation"}}
@@ -245,7 +245,7 @@ public sealed class BoostCancellationIndependentReviewTests : CoreCardTestBase
     private static AbilityRunner Runner(string extra = "") => new(AbilityCatalog.Parse("""
         {"cards":[{"card":"05014","abilities":[{
           "labels":["Defense"],
-          "trigger":{"event":"WhenAttackBoostCardTurnedFaceup","timing":"Interrupt","actor":"villain","form":"hero"},
+          "trigger":{"event":"WhenAttackBoostCardTurnedFaceup","timing":"Interrupt","actor":{"kind":"villain"},"form":"hero"},
           "effect":{"then":{"effect":{"cancelBoostIcons":"trigger"},
             "then":{"dealDamage":{"cards":"trigger.actor","amount":{"result":"cancelledBoostIcons"}}}}}
         }]}

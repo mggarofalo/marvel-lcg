@@ -104,7 +104,7 @@ public sealed class BlackWidowPreventionReviewTests
         var book = JsonNode.Parse(AuthoredCards.Text)!;
         var row = book["cards"]!.AsArray().Single(r => r!["card"]!.GetValue<string>() == "01008")!;
         row["abilities"] = JsonNode.Parse("""
-            [{"trigger":{"event":"WhenThreatWouldBePlaced","timing":"Interrupt","subject":"game"},
+            [{"trigger":{"event":"WhenThreatWouldBePlaced","timing":"Interrupt"},
               "cost":{"discard":"this"},"effect":{"and":[{"preventThreat":3},
               {"removeThreat":{"scheme":"trigger.target","amount":1}}]}}]
             """);

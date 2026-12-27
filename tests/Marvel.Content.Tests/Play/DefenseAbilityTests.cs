@@ -88,7 +88,7 @@ public sealed class DefenseAbilityTests
         var runner = new AbilityRunner(AbilityCatalog.Parse(
             """
             { "cards": [ { "card": "01081", "abilities": [ {
-              "trigger": { "event": "WhenBoostCardGiven", "timing": "Interrupt", "subject": "game" },
+              "trigger": { "event": "WhenBoostCardGiven", "timing": "Interrupt" },
               "labels": [ "defense" ],
               "cost": { "exhaust": "this" },
               "effect": { "draw": { "player": "you", "count": 1 } }
@@ -119,7 +119,7 @@ public sealed class DefenseAbilityTests
         var runner = new AbilityRunner(AbilityCatalog.Parse(
             """
             { "cards": [ { "card": "01081", "abilities": [ {
-              "trigger": { "event": "WhenBoostCardGiven", "timing": "Interrupt", "subject": "game" },
+              "trigger": { "event": "WhenBoostCardGiven", "timing": "Interrupt" },
               "effect": { "defense": { "effect": { "if": {
                 "test": { "undefendedAttack": "you" },
                 "then": { "draw": { "player": "you", "count": 1 } },
@@ -202,7 +202,7 @@ public sealed class DefenseAbilityTests
             """
             { "cards": [
               { "card": "01081", "name": "Test Defense", "abilities": [
-                { "trigger": { "event": "WhenBoostCardGiven", "timing": "Interrupt", "subject": "game" },
+                { "trigger": { "event": "WhenBoostCardGiven", "timing": "Interrupt" },
                   "effect": { "defense": { "effect": { "draw": { "player": "you", "count": 1 } } } } }
               ] }
             ] }

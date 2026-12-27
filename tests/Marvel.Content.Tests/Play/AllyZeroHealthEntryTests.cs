@@ -148,7 +148,7 @@ public sealed class AllyZeroHealthEntryTests
     {
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenCardDefeated","timing":"Response","subject":"game"},
+              "trigger":{"event":"WhenCardDefeated","timing":"Response"},
               "effect":{"draw":{"player":"you","count":1}}
             }]}]}
             """));
@@ -169,7 +169,7 @@ public sealed class AllyZeroHealthEntryTests
     {
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
               "effect":{"draw":{"player":"you","count":1}}
             }]},{"card":"12011","abilities":[{
               "trigger":{"event":"WhenCardEntersPlay","timing":"Response","subject":"this"},

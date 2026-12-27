@@ -127,7 +127,8 @@ kernel minion selector rr:minion Minions, as a card kind the general selector ke
 kernel attachment selector rr:attachment Encounter attachments, as a card kind the general selector keeps.
 kernel obligation selector rr:obligation Obligations, as a card kind the general selector keeps.
 kernel environment selector rr:environment Environments, as a card kind the general selector keeps.
-kernel villain selector rr:villain-villain-deck Villains, leaders included (pack:mc56:leaders), as a card kind the general selector keeps. isKind and trigger roles read the word too; isKind marks those rows.
+kernel villain selector rr:villain-villain-deck Villains, leaders included (pack:mc56:leaders), as a card kind the general selector keeps. A trigger role's criteria read the word too, as does the legacy isKind, which marks its rows.
+kernel treachery selector rr:treachery Treacheries, as a card kind a trigger role's criteria keep. A treachery is never in play (rr:in-play-and-out-of-play.7), so the general selector refuses the word; the legacy isKind reads it too, and marks its rows.
 kernel mainScheme selector rr:main-scheme-main-scheme-deck Main schemes, as a card kind the general selector keeps.
 kernel sideScheme selector rr:player-side-scheme.5 Side schemes, player side schemes included, as a card kind the general selector and the kind condition keep.
 
@@ -409,7 +410,6 @@ legacy floorDiv
 legacy forEachDiscarded
 legacy form_change_prohibited
 legacy found
-legacy friendly
 legacy gainEnvironmentTraits
 legacy game
 legacy generateTopDiscard
@@ -627,7 +627,6 @@ legacy titled
 legacy tokensOn
 legacy traits
 legacy treacheriesLookedAt
-legacy treachery
 legacy trigger.actor
 legacy trigger.discardedEvent
 legacy trigger.player

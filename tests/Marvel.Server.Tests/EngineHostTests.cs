@@ -148,7 +148,7 @@ public abstract class EngineHostTestBase
     {
         private readonly AbilityBook abilities = AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "effect":{"seq":[
                 {"dealDamage":{"cards":"you","amount":1}},
                 {"choose":{"options":[

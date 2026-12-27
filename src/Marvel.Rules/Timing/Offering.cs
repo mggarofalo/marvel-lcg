@@ -128,7 +128,10 @@ public static class Offering
     {
         if (world.Windows.Current is not { } open
             || !ReferenceEquals(open.Occurrence, occurrence) || open.Kind != kind)
+        {
+            OccurrenceRoleCapture.Refresh(world, occurrence);
             world.Windows.Open(occurrence, kind);
+        }
     }
 
     private static bool PriorityResolved(Func<bool>? resolve) => resolve is not null && resolve();

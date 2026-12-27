@@ -100,11 +100,11 @@ public sealed class ActualAbilityCompletionTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01006","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"BRANCH":{"effect":{"placeThreat":{"scheme":"theMainScheme","amount":2}},
                   "BRANCH":{"draw":{"player":"you","count":1}}}}}]},
               {"card":"01008","abilities":[{
-                "trigger":{"event":"WhenThreatWouldBePlaced","timing":"Interrupt","subject":"game"},
+                "trigger":{"event":"WhenThreatWouldBePlaced","timing":"Interrupt"},
                 "cost":{"exhaust":"this"},"effect":{"preventThreat":PREVENTED}}]}
             ]}
             """.Replace("BRANCH", branch, StringComparison.Ordinal)

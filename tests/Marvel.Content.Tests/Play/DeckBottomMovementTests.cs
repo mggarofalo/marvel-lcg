@@ -17,7 +17,7 @@ public sealed class DeckBottomMovementTests
 {
     private static AbilityRunner Aamir() => new(AbilityCatalog.Parse("""
         { "cards": [{ "card": "05006", "abilities": [{
-          "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+          "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
           "cost": { "exhaust": "this" },
           "effect": { "chooseCard": { "from": { "select": { "in": "yourDiscardPile" } }, "effect": {
             "then": { "effect": { "moveCard": {"card": "chosen", "to": "yourDeck", "position": "bottom"} },

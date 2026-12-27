@@ -106,7 +106,7 @@ public sealed class StagedAttackSafetyTests
         // Synthetic interrupt returns the first recipient before damage placement.
         var book = System.Text.Json.Nodes.JsonNode.Parse("""
             {"cards":[{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":"enemy"},
+              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":{"kind":["villain","minion"]}},
               "effect":{"seq":[
                 {"discard":{"titled":"Whirlwind"}},
                 {"putIntoPlay":{"card":{"select":{"in":["encounterDiscardPile"],"title":"Whirlwind"}},"where":"engagedWithYou"}}

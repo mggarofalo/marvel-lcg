@@ -518,7 +518,7 @@
           "trigger": {
            "event": "WhenFormChanged",
            "timing": "Response",
-           "subject": "you",
+           "player": "you",
            "form": "hero"
           },
           "effect": {
@@ -564,7 +564,6 @@
           "trigger": {
            "event": "WhenCardPlayed",
            "timing": "Response",
-           "subject": "game",
            "player": "you",
            "form": "hero"
           },
@@ -578,22 +577,6 @@
             "amount": 1,
             "until": "EndOfPhase"
            }
-          },
-          "when": {
-           "and": [
-            {
-             "isKind": {
-              "card": "trigger.subject",
-              "kind": "event"
-             }
-            },
-            {
-             "hasTrait": {
-              "card": "trigger.subject",
-              "trait": "ATTACK"
-             }
-            }
-           ]
           }
          }
         ]
@@ -620,8 +603,9 @@
           "trigger": {
            "event": "WhenCardWouldBeDefeated",
            "timing": "Interrupt",
-           "subject": "you",
-           "would": true
+           "player": "you",
+           "would": true,
+           "subject": {"kind":"event","trait":"ATTACK"}
           },
           "effect": {
            "seq": [
@@ -773,23 +757,7 @@
           "trigger": {
            "event": "WhenCardPlayed",
            "timing": "Response",
-           "subject": "game"
-          },
-          "when": {
-           "and": [
-            {
-             "isKind": {
-              "card": "trigger.subject",
-              "kind": "ally"
-             }
-            },
-            {
-             "hasTrait": {
-              "card": "trigger.subject",
-              "trait": "GUARDIAN"
-             }
-            }
-           ]
+           "subject": {"kind":"ally","trait":"GUARDIAN"}
           },
           "cost": {
            "exhaust": "this"
@@ -904,23 +872,7 @@
           "trigger": {
            "event": "WhenCardEntersPlay",
            "timing": "Response",
-           "subject": "game"
-          },
-          "when": {
-           "and": [
-            {
-             "isKind": {
-              "card": "trigger.subject",
-              "kind": "ally"
-             }
-            },
-            {
-             "hasTrait": {
-              "card": "trigger.subject",
-              "trait": "X-MEN"
-             }
-            }
-           ]
+           "subject": {"kind":"ally","trait":"X-MEN"}
           },
           "cost": {
            "exhaust": "this"
@@ -963,8 +915,7 @@
          {
           "trigger": {
            "event": "WhenCardRevealed",
-           "timing": "Interrupt",
-           "subject": "game"
+           "timing": "Interrupt"
           },
           "cost": {
            "seq": [
@@ -992,16 +943,6 @@
              "dealEncounterCards": {
               "player": "trigger.player",
               "count": 1
-             }
-            }
-           ]
-          },
-          "when": {
-           "and": [
-            {
-             "isKind": {
-              "card": "trigger.subject",
-              "kind": "treachery"
              }
             }
            ]
@@ -1035,7 +976,8 @@
           "trigger": {
            "event": "WhenActionTriggered",
            "timing": "Action",
-           "subject": "this"
+           "subject": "this",
+           "subject": {"kind":"treachery"}
           },
           "cost": {
            "exhaust": "this"
@@ -1198,7 +1140,7 @@
            "event": "WhenAttackDealtDamage",
            "timing": "ForcedResponse",
            "actor": "this",
-           "target": "friendly"
+           "target": {"kind":["hero","alterEgo","ally"]}
           },
           "effect": {
            "discard": {
@@ -1289,7 +1231,7 @@
            "event": "WhenAttackEnds",
            "timing": "ForcedResponse",
            "actor": "this",
-           "target": "you"
+           "target": {"controller":"you"}
           },
           "effect": {
            "if": {
@@ -2230,7 +2172,6 @@
           "trigger": {
            "event": "WhenPlayerPhaseBegins",
            "timing": "Response",
-           "subject": "game",
            "form": "hero"
           },
           "effect": {
@@ -2263,7 +2204,6 @@
           "trigger": {
            "event": "WhenCardPlayed",
            "timing": "Response",
-           "subject": "game",
            "player": "you",
            "form": "hero"
           },
@@ -2285,22 +2225,6 @@
              }
             }
            }
-          },
-          "when": {
-           "and": [
-            {
-             "isKind": {
-              "card": "trigger.subject",
-              "kind": "event"
-             }
-            },
-            {
-             "hasTrait": {
-              "card": "trigger.subject",
-              "trait": "AERIAL"
-             }
-            }
-           ]
           }
          }
         ]
@@ -2325,7 +2249,8 @@
          {
           "trigger": {
            "timing": "Constant",
-           "subject": "this"
+           "subject": "this",
+           "subject": {"kind":"event","trait":"AERIAL"}
           },
           "effect": {
            "grantEach": {
@@ -2435,7 +2360,7 @@
            "event": "WhenAttackDealtDamage",
            "timing": "ForcedResponse",
            "actor": "this",
-           "target": "you"
+           "target": {"controller":"you"}
           },
           "effect": {
            "chooseCard": {
@@ -3599,13 +3524,7 @@
           "trigger": {
            "event": "WhenEventPlayInitiated",
            "timing": "ForcedInterrupt",
-           "subject": "game"
-          },
-          "when": {
-           "hasTrait": {
-            "card": "trigger.subject",
-            "trait": "PSIONIC"
-           }
+           "subject": {"trait":"PSIONIC"}
           },
           "effect": {
            "seq": [
@@ -4448,7 +4367,7 @@
           "trigger": {
            "event": "WhenAttackEnds",
            "timing": "Response",
-           "actor": "villain",
+           "actor": {"kind":"villain"},
            "target": "this"
           },
           "effect": {
@@ -4756,7 +4675,7 @@
            "event": "WhenAttackDealtDamage",
            "timing": "ForcedResponse",
            "actor": "this",
-           "target": "friendly"
+           "target": {"kind":["hero","alterEgo","ally"]}
           },
           "effect": {
            "discard": {

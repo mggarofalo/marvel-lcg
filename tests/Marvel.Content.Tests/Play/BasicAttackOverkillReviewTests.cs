@@ -24,7 +24,7 @@ public sealed class BasicAttackOverkillReviewTests
               "effect":{"seq":[{"reflectAttackDamage":"attack"},{"discard":"this"}]}
             }]},
             {"card":"01092","abilities":[{
-              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":"you"},
+              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":{"controller":"you"}},
               "effect":{"choose":{"options":[{"preventDamage":"trigger.target"},{"draw":{"player":"you","count":1}}]}}
             }]}
             """);
@@ -65,7 +65,7 @@ public sealed class BasicAttackOverkillReviewTests
         // Synthetic forced choice separates lethal damage from actual defeat.
         var runner = Runner(extra: """
             ,{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"ForcedInterrupt","subject":"game"},
+              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"ForcedInterrupt"},
               "effect":{"choose":{"options":[{"heal":{"card":"trigger.subject","amount":20}},{"draw":{"player":"you","count":1}}]}}
             }]}
             """);

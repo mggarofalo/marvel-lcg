@@ -86,5 +86,5 @@ internal static class AbilityAttackRecipients
     // villain or an identity, so the event clause changes no current outcome.
     internal static bool AnswersHostAttack(AbilityTrigger trigger) =>
         (trigger.Event == Steps.AttackInitiated || trigger.Also == Steps.AttackInitiated)
-        && trigger.Target == AbilityRoles.AttachedTo;
+        && trigger.Target is { IsAttachedTo: true };
 }

@@ -138,9 +138,9 @@ public sealed class VillainPhaseBeginningTests : CoreCardTestBase
         var source = world.CreateCard("90001", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(1)));
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"90001","abilities":[
-              {"trigger":{"event":"WhenVillainPhaseBegins","timing":"ForcedInterrupt","subject":"game"},
+              {"trigger":{"event":"WhenVillainPhaseBegins","timing":"ForcedInterrupt"},
                "effect":{"dealDamage":{"cards":"this","amount":1}}},
-              {"trigger":{"event":"WhenVillainPhaseBegins","timing":"Interrupt","subject":"game"},
+              {"trigger":{"event":"WhenVillainPhaseBegins","timing":"Interrupt"},
                "effect":{"dealDamage":{"cards":"this","amount":1}}}
             ]}]}
             """));
@@ -171,12 +171,12 @@ public sealed class VillainPhaseBeginningTests : CoreCardTestBase
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"90001","abilities":[{
-                "trigger":{"event":"WhenVillainPhaseBegins","timing":"__TIMING__","subject":"game"},
+                "trigger":{"event":"WhenVillainPhaseBegins","timing":"__TIMING__"},
                 "effect":{"eachPlayer":{"order":"playerOrder","effect":{
                   "putIntoPlay":{"card":{"select":{"in":"encounterDiscardPile","kind":"minion"}},
                     "where":"engagedWithYou"}}}}}]},
               {"card":"01103","abilities":[{
-                "trigger":{"event":"WhenVillainPhaseStepOneCompleted","timing":"ForcedResponse","subject":"game"},
+                "trigger":{"event":"WhenVillainPhaseStepOneCompleted","timing":"ForcedResponse"},
                 "effect":{"dealDamage":{"cards":"this","amount":1}}}]}
             ]}
             """.Replace("__TIMING__", timing, StringComparison.Ordinal)));
@@ -192,7 +192,7 @@ public sealed class VillainPhaseBeginningTests : CoreCardTestBase
 
     private static AbilityRunner Runner(string timing) => new(AbilityCatalog.Parse("""
         {"cards":[{"card":"90001","abilities":[{
-          "trigger":{"event":"WhenVillainPhaseBegins","timing":"__TIMING__","subject":"game"},
+          "trigger":{"event":"WhenVillainPhaseBegins","timing":"__TIMING__"},
           "effect":{"chooseCard":{"chooser":"firstPlayer","from":{"query":"heroes"},
             "effect":{"dealDamage":{"cards":"chosen","amount":1}}}}
         }]}]}

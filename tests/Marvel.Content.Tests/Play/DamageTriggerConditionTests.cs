@@ -37,7 +37,7 @@ public sealed class DamageTriggerConditionTests
 
     private static string Json(string condition, string timing, string qualifier) => """
         {"cards":[{"card":"05017","abilities":[{
-          "trigger":{"event":"CONDITION","timing":"TIMING","target":"you"QUALIFIER},
+          "trigger":{"event":"CONDITION","timing":"TIMING","target":{"controller":"you"}QUALIFIER},
           "effect":{"heal":{"card":"you","amount":1}}
         }]}]}
         """.Replace("CONDITION", condition, StringComparison.Ordinal)

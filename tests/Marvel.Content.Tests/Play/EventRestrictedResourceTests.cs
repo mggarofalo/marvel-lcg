@@ -141,11 +141,11 @@ public sealed class EventRestrictedResourceTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"05009","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game","form":"hero"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Resource","form":"hero"},
                 "resourceRestriction":"event","printedResources":"G",
                 "cost":{"exhaust":"this"},"effect":{"generate":"G"}}]},
               {"card":"05003","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game","form":"hero"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action","form":"hero"},
                 "effect":{"chooseCard":{"from":{"query":"attackableEnemies"},"effect":{"attack":{"target":"chosen","effect":{"dealAttackDamage":{"cards":"chosen","amount":4}}}}}}}]}
             ]}
             """));

@@ -16,8 +16,7 @@ internal static class ActionAbilitySupportFixtures5
             { "cards": [
               { "card": "01006", "abilities": [ {
                 "trigger": {
-                  "event": "WhenActionTriggered", "timing": "Action",
-                  "subject": "game"
+                  "event": "WhenActionTriggered", "timing": "Action"
                 },
                 "cost": { "exhaust": "this" },
                 "effect": { "eachPlayer": { "effect": { "attack": {
@@ -79,8 +78,7 @@ internal static class ActionAbilitySupportFixtures5
                 { "cards": [
                   { "card": "01006", "abilities": [ {
                     "trigger": {
-                      "event": "WhenActionTriggered", "timing": "Action",
-                      "subject": "game"
+                      "event": "WhenActionTriggered", "timing": "Action"
                     },
                     "cost": { "exhaust": "this" },
                     "effect": { "attack": {
@@ -110,8 +108,7 @@ internal static class ActionAbilitySupportFixtures5
             { "cards": [
               { "card": "01006", "abilities": [ {
                 "trigger": {
-                  "event": "WhenActionTriggered", "timing": "Action",
-                  "subject": "game"
+                  "event": "WhenActionTriggered", "timing": "Action"
                 },
                 "cost": { "exhaust": "this" },
                 "effect": { "eachPlayer": { "effect": { "seq": [
@@ -150,8 +147,7 @@ internal static class ActionAbilitySupportFixtures5
                 { "cards": [
                   { "card": "01006", "abilities": [ {
                     "trigger": {
-                      "event": "WhenActionTriggered", "timing": "Action",
-                      "subject": "game"
+                      "event": "WhenActionTriggered", "timing": "Action"
                     },
                     "cost": { "exhaust": "this" },
                     "effect": { "attack": {
@@ -205,8 +201,7 @@ internal static class ActionAbilitySupportFixtures5
                 { "cards": [
                   { "card": "01006", "abilities": [ {
                     "trigger": {
-                      "event": "WhenActionTriggered", "timing": "Action",
-                      "subject": "game"
+                      "event": "WhenActionTriggered", "timing": "Action"
                     },
                     "cost": { "exhaust": "this" },
                     "effect": {{effect}}
@@ -244,8 +239,7 @@ internal static class ActionAbilitySupportFixtures5
                 { "cards": [
                   { "card": "01006", "abilities": [ {
                     "trigger": {
-                      "event": "WhenActionTriggered", "timing": "Action",
-                      "subject": "game"
+                      "event": "WhenActionTriggered", "timing": "Action"
                     },
                     "cost": { "exhaust": "this" },
                     "effect": { "attack": {

@@ -84,7 +84,7 @@ public sealed class LiveLastingPersistenceReviewTests : EngineHostTestBase
                 PlayArea.Of(0), cardOwner: 0));
             var book = AbilityCatalog.Parse("""
                 {"cards":[{"card":"01057","abilities":[{
-                  "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                  "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                   "effect":{"seq":[
                     {"grantUntil":{"card":"theVillain","keyword":"attack",
                       "amount":{"count":{"select": {"kind": "upgrade", "controller": "you"}}},"until":"EndOfPlayerPhase"}},

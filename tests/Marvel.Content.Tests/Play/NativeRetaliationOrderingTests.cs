@@ -28,7 +28,7 @@ public sealed class NativeRetaliationOrderingTests
               "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","target":"this"},
               "effect":{"dealDamage":{"cards":"you","amount":1}}}]},
               {"card":"01007","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"seq":[
                   {"attack":{"target":"theVillain","effect":{"dealAttackDamage":{"cards":"theVillain","amount":2}}}},
                   {"placeCounters":{"card":"this","counter":"observed","count":1}}]}}]}]}

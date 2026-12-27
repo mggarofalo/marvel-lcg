@@ -248,7 +248,7 @@ public sealed class AllTiedUpProhibitionTests
         // permissions can be challenged by card effects and projections.
         var probe = AbilityCatalog.Parse($$$$$"""
             {"cards":[{"card":"01008","abilities":[
-              {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              {"trigger":{"event":"WhenActionTriggered","timing":"Action"},
                "effect":{{{{{probeEffect}}}}}}]}]}
             """);
         var runner = new AbilityRunner(new AbilityBook(

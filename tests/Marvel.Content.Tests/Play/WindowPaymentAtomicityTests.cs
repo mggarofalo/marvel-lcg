@@ -22,7 +22,7 @@ public sealed class WindowPaymentAtomicityTests
         // A rejected answer has not initiated payment or triggered the ability.
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01007","abilities":[{
-              "trigger":{"event":"WhenCardDefeated","timing":"Response","subject":"game"},
+              "trigger":{"event":"WhenCardDefeated","timing":"Response"},
               "cost":{"seq":[{"exhaust":"this"},{"spendDistinct":2}]},
               "effect":{"placeCounters":{"card":"you","counter":"test","count":1}}
             }]}]}

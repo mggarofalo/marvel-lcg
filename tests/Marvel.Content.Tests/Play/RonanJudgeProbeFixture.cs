@@ -30,7 +30,7 @@ internal sealed class RonanJudgeProbeFixture : CoreCardTestBase
             {"cards":[
               {"card":"90002","abilities":[{
                 "trigger":{"event":"{{{{triggerEvent ?? "WhenDamageDealt"}}}}","alsoHappened":"WhenCardDefeated",
-                  "timing":"ForcedResponse","subject":"game","actor":"enemy","player":"trigger.player"},
+                  "timing":"ForcedResponse","actor":{"kind":["villain","minion"]},"player":"trigger.player"},
                 "when":{"and":[{"damageFromAttack":"trigger"},{"or":[{"isKind":{"card":"defeated","kind":"ally"}},
                   {"isYourIdentity":"defeated"}]}]},
                 "effect":{"placeThreat":{"scheme":"theMainScheme","amount":2}}
@@ -39,14 +39,14 @@ internal sealed class RonanJudgeProbeFixture : CoreCardTestBase
                 "effect":{"putIntoPlay":{"card":"this","where":"printedDestination"}}
               }]},
               {"card":"01008","abilities":[{
-                "trigger":{"event":"WhenDamageDealt","timing":"ForcedResponse","actor":"enemy","target":"ally"},
+                "trigger":{"event":"WhenDamageDealt","timing":"ForcedResponse","actor":{"kind":["villain","minion"]},"target":{"kind":"ally"}},
                 "effect":{"placeCounters":{"card":"this","counter":"received","count":1}}
               },{
-                "trigger":{"event":"WhenCardDefeated","timing":"ForcedInterrupt","subject":"game"},
+                "trigger":{"event":"WhenCardDefeated","timing":"ForcedInterrupt"},
                 "when":{"isKind":{"card":"defeated","kind":"ally"}},
                 "effect":{"placeCounters":{"card":"this","counter":"defeatInterrupt","count":1}}
               },{
-                "trigger":{"event":"WhenAttackEnds","timing":"Response","subject":"game"},
+                "trigger":{"event":"WhenAttackEnds","timing":"Response"},
                 "effect":{"placeCounters":{"card":"this","counter":"end","count":1}}
               }]}
             ]}

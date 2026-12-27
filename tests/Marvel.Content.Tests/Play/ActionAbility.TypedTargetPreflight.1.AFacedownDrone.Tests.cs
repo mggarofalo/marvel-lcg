@@ -20,7 +20,7 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
         // to offer the threat-removal action.
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[
-              {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              {"trigger":{"event":"WhenActionTriggered","timing":"Action"},
                "cost":{"exhaust":"this"},
                "effect":{"removeThreat":{"scheme":"theMainScheme","amount":1}}}
             ]},{"card":"01091","abilities":[
@@ -155,7 +155,7 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
             {"cards":[{"card":"01006","abilities":[
               {"trigger":{"timing":"Constant","subject":"this"},
                "effect":{"preventThreatRemoval":"theMainScheme"}},
-              {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              {"trigger":{"event":"WhenActionTriggered","timing":"Action"},
                "cost":{"exhaust":"this"},
                "effect":{"removeThreat":{"scheme":"theMainScheme","amount":1,"overridesCannotFrom":"this"}}}
             ]},{"card":"01091","abilities":[
@@ -170,7 +170,7 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
         {
             var fallback = AbilityCatalog.Parse("""
                 {"cards":[{"card":"01006","abilities":[{
-                  "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                  "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                   "effect":{"draw":{"player":"you","count":1}}
                 }]}]}
                 """).Abilities[0].Effect;
@@ -233,7 +233,7 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
         };
         var parsed = AbilityCatalog.Parse($$$$$$"""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "cost":{"exhaust":"this"},
               "effect":{"attack":{"target":"theVillain","effect":{"seq":[
                 {"{{{{{{operation}}}}}}":{{{{{{arguments}}}}}}},

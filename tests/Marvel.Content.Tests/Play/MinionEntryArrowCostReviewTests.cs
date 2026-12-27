@@ -169,13 +169,13 @@ public sealed class MinionEntryArrowCostReviewTests : CoreCardTestBase
     private static AbilityRunner Runner(string cost, string response) => new(AbilityCatalog.Parse("""
         {"cards":[
           {"card":"06003","abilities":[{
-            "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+            "trigger":{"event":"WhenActionTriggered","timing":"Action"},
             "cost":COST,
             "labels":["thwart"],
             "effect":{"thwart":{"target":"theMainScheme","effect":{"removeThreat":{"scheme":"theMainScheme","amount":3}}}}
           }]},
           {"card":"06001a","abilities":[{
-            "trigger":{"event":"WhenMinionEngaged","timing":"Response","subject":"you","form":"hero"},
+            "trigger":{"event":"WhenMinionEngaged","timing":"Response","player":"you","form":"hero"},
             "effect":RESPONSE
           }]}
         ]}

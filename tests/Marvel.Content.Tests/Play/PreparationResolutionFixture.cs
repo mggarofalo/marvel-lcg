@@ -26,7 +26,7 @@ internal sealed class PreparationResolutionFixture
         Runner = new AbilityRunner(AbilityCatalog.Parse("""
         {"cards":[
           {"card":"08010","abilities":[{
-            "trigger":{"event":"WhenCardEntersPlay","timing":"Response","subject":"game"},
+            "trigger":{"event":"WhenCardEntersPlay","timing":"Response"},
             "cost":{"discard":"this"},
             "effect":{"choose":{"options":[
               {"giveStatus":{"card":"theVillain","status":"stunned"}},
@@ -34,11 +34,11 @@ internal sealed class PreparationResolutionFixture
             ]}}
           }]},
           {"card":"08001a","abilities":[{
-            "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","subject":"you"},
+            "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","player":"you"},
             "effect":{"dealDamage":{"cards":"theVillain","amount":1}}
           }]},
           {"card":"08009","abilities":[{
-            "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","subject":"you","form":"hero"},
+            "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","player":"you","form":"hero"},
             "cost":{"exhaust":"this"},"effect":{"ready":"you"}
           }]}
         ]}

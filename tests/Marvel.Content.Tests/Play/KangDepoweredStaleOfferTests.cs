@@ -53,7 +53,7 @@ public sealed class KangDepoweredStaleOfferTests
         var root = JsonNode.Parse(AuthoredCards.Text)!;
         var row = root["cards"]!.AsArray().Single(card => (string?)card!["card"] == "01004")!;
         row["abilities"] = JsonNode.Parse("""
-            [{"trigger":{"event":"WhenFormChanged","timing":"Response","subject":"game"},
+            [{"trigger":{"event":"WhenFormChanged","timing":"Response"},
               "effect":{"draw":{"player":"you","count":1}}}]
             """);
         return new AbilityRunner(AbilityCatalog.Parse(root.ToJsonString()));

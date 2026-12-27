@@ -11,7 +11,7 @@ internal static class ActionAbilityGameOwnershipFixtures
 {
     internal static AbilityProgram GameOwnershipProgram(string effect) => AbilityLowering.Book(AbilityCatalog.Parse($$$$$$"""
             {"cards":[{"card":"{{{{{{AuthoredCards.AuntMay}}}}}}","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "effect":{{{{{{effect}}}}}}
             }]}]}
             """));

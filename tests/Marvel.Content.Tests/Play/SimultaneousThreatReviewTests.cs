@@ -23,7 +23,7 @@ public sealed class SimultaneousThreatReviewTests : CoreCardTestBase
         // must "resolve as completely as possible before the next" initiates.
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01007","abilities":[{
-              "trigger":{"event":"WhenThreatPlaced","timing":"ForcedResponse","subject":"game"},
+              "trigger":{"event":"WhenThreatPlaced","timing":"ForcedResponse"},
               "effect":{"choose":{"options":[
                 {"removeThreat":{"scheme":"BINDING","amount":1}},
                 {"removeThreat":{"scheme":"BINDING","amount":2}}
@@ -69,10 +69,10 @@ public sealed class SimultaneousThreatReviewTests : CoreCardTestBase
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01007","abilities":[{
-                "trigger":{"event":"WhenThreatPlaced","timing":"ForcedResponse","subject":"game"},
+                "trigger":{"event":"WhenThreatPlaced","timing":"ForcedResponse"},
                 "effect":{"placeCounters":{"card":"trigger.target","counter":"seen","count":1}}}]},
               {"card":"01008","abilities":[{
-                "trigger":{"event":"WhenThreatWouldBePlaced","timing":"ForcedInterrupt","subject":"game"},
+                "trigger":{"event":"WhenThreatWouldBePlaced","timing":"ForcedInterrupt"},
                 "cost":{"exhaust":"this"},"effect":EFFECT}]}
             ]}
             """.Replace("EFFECT", effect, StringComparison.Ordinal)));

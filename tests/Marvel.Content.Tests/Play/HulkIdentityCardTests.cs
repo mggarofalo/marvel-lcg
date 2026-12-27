@@ -52,7 +52,7 @@ public sealed class HulkIdentityCardTests
         // interrupts resolve before their condition, responses after it.
         var runner = DoctorStrangeAbilityFixture.WithReplacements(JsonNode.Parse("""
             [{"card":"01007","abilities":[{
-              "trigger":{"timing":"TIMING","event":"WhenPlayerTurnEnds","subject":"you"},
+              "trigger":{"timing":"TIMING","event":"WhenPlayerTurnEnds","player":"you"},
               "effect":{"draw":{"player":"you","count":1}}}]}]
             """.Replace("TIMING", timing, StringComparison.Ordinal))!.AsArray());
         var (game, world) = HulkFirstSliceFixture.PlayingHulk(board =>
@@ -78,7 +78,7 @@ public sealed class HulkIdentityCardTests
         // "The first player determines the order" and each "must resolve as completely as possible".
         var runner = DoctorStrangeAbilityFixture.WithReplacements(JsonNode.Parse("""
             [{"card":"01007","abilities":[{
-              "trigger":{"timing":"ForcedInterrupt","event":"WhenPlayerTurnEnds","subject":"you"},
+              "trigger":{"timing":"ForcedInterrupt","event":"WhenPlayerTurnEnds","player":"you"},
               "effect":{"draw":{"player":"you","count":1}}}]}]
             """)!.AsArray());
         var (game, world) = HulkFirstSliceFixture.PlayingHulk(board =>

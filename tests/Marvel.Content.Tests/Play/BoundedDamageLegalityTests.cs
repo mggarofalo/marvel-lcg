@@ -67,7 +67,7 @@ public sealed class BoundedDamageLegalityTests
     {
         // A target that "cannot take damage" is not valid for damage alone.
         var runner = Program("""
-            ,{"card":"01184","abilities":[{"trigger":{"timing":"Constant"},
+            ,{"card":"01184","abilities":[{"trigger":{"timing":"Constant","subject":"this"},
               "effect":{"preventDamageWhile":{"card":"this","condition":{
                 "atLeast":{"value":{"damageOn":"this"},"count":1}}}}}]}
             """);
@@ -138,7 +138,7 @@ public sealed class BoundedDamageLegalityTests
 
     private static AbilityRunner Program(string extra, bool draw = false) => new(AbilityCatalog.Parse($$"""
         {"cards":[{"card":"01006","abilities":[{
-          "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+          "trigger":{"event":"WhenActionTriggered","timing":"Action"},
           "effect":{{(draw ? "{\"seq\":[" + Group + ",{\"draw\":{\"player\":\"you\",\"count\":1}}]}" : Group)}}
         }]}{{extra}}]}
         """));

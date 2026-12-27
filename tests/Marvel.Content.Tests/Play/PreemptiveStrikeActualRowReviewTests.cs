@@ -133,7 +133,7 @@ public sealed class PreemptiveStrikeActualRowReviewTests : CoreCardTestBase
             .Single(row => row.GetProperty("card").GetString() == "05014").GetRawText();
         var runner = new AbilityRunner(AbilityCatalog.Parse("{\"cards\":[" + actual + """
             ,{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","actor":"enemy"},
+              "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","actor":{"kind":["villain","minion"]}},
               "cost":{"exhaust":"this"},"effect":{"draw":{"player":"you","count":1}}
             }]}]}
             """));

@@ -27,7 +27,7 @@ internal static class AbilityStoragePermission
         // Printed 05018: "from your discard pile during your turn (paying his resource cost)".
         // Turn timing is owned by the ordinary Play offer, not an Action ability.
         return AbilityProgramQueries.On(program, card).Any(ability =>
-            ability.Trigger == new AbilityTrigger(null, AbilityType.Constant, "this")
+            ability.Trigger == new AbilityTrigger(null, AbilityType.Constant, AbilityTriggerRole.Of(AbilityTriggerReference.This))
             && ability is { When: null, Cost: null, Limit: null, Maximum: null, AnyPlayer: false }
             && ability.Effect is AbilityEffect.AllowPlayFromDiscard);
     }

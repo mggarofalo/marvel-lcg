@@ -44,9 +44,9 @@ namespace Marvel.Cards.Dsl;
 /// by <see cref="AbilityTypes.PriorityOf"/>, which is the direction the rules
 /// read: <c>rr:ability</c> lists types and gives them an order.
 /// </param>
-/// <param name="Subject">One of <see cref="AbilitySubjects"/>, or null.</param>
-/// <param name="Actor">Which attacking card may fill the actor role, or null.</param>
-/// <param name="Target">Which attacked card may fill the target role, or null.</param>
+/// <param name="Subject">Which card the occurrence may be about, or null for any or none.</param>
+/// <param name="Actor">Which card may perform the occurrence, or null.</param>
+/// <param name="Target">Which card the occurrence may act on, or null.</param>
 /// <param name="Form">
 /// The form the player must be in, or null. <c>rr:player-turn.5.1</c>: "if the
 /// action ability is preceded by <b>Hero</b> or <b>Alter-Ego</b>, the player
@@ -84,9 +84,9 @@ namespace Marvel.Cards.Dsl;
 public sealed record AbilityTrigger(
     string? Event,
     AbilityType Timing,
-    string? Subject,
-    string? Actor = null,
-    string? Target = null,
+    AbilityTriggerRole? Subject,
+    AbilityTriggerRole? Actor = null,
+    AbilityTriggerRole? Target = null,
     string? Form = null,
     string? Also = null,
     string? Player = null)

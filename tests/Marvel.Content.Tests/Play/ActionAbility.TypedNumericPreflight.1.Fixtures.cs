@@ -30,7 +30,7 @@ internal static class ActionAbilityTypedNumericPreflightFixtures
     {
         var parsed = AbilityCatalog.Parse($$"""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "cost":{"exhaust":"this"},"effect":{"{{operation}}":{{arguments}}}
             }]}]}
             """);

@@ -28,7 +28,7 @@ public sealed class ExcessDamageAdmissionTests
     {
         var exception = Assert.Throws<AbilityException>(() => AbilityLowering.Book(AbilityCatalog.Parse("""
             {"cards":[{"card":"07022","abilities":[{
-              "trigger":{"timing":"Constant"},
+              "trigger":{"timing":"Constant","subject":"this"},
               "effect":{"if":{"test":{"inForm":{"player":"you","form":"hero"}},
                 "then":{"grant":{"card":"attachedTo","keyword":"excessDamageAsThreat"}}}}
             }]}]}

@@ -23,7 +23,7 @@ public sealed class RadioactiveBuildupTests
         var book = JsonNode.Parse(File.ReadAllText(RepositoryPaths.Dataset("abilities", "abilities.json")))!;
         var row = book["cards"]!.AsArray().Single(item => item!["card"]!.GetValue<string>() == "01001a")!;
         row["abilities"]!.AsArray().Add(JsonNode.Parse("""
-            {"trigger":{"event":"WhenThreatPlaced","timing":"Response","subject":"game"},
+            {"trigger":{"event":"WhenThreatPlaced","timing":"Response"},
              "effect":{"draw":{"player":"you","count":1}}}
             """));
         var runner = new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString()));

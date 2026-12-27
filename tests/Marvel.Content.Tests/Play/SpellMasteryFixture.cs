@@ -20,12 +20,12 @@ internal static class SpellMasteryFixture
         // These resource-window controls deliberately replace their production programs.
         replacements.Add(System.Text.Json.Nodes.JsonNode.Parse("""
             {"card":"01030","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
               "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"YY"}}]}
             """));
         replacements.Add(System.Text.Json.Nodes.JsonNode.Parse("""
             {"card":"01092","abilities":[{
-              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
               "effect":{"draw":{"player":"you","count":1}}}]}
             """));
         if (special is not null || choice || paid && !unsupported)

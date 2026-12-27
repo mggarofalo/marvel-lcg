@@ -20,7 +20,7 @@ public sealed class SimultaneousCardAttackTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01004","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"attack":{"target":{"titled":"Hydra Soldier"},"effect":{
                   "dealAttackDamage":{"cards":{"select": {"kind": "minion"}},"amount":4,"simultaneous":1}
                 }}}
@@ -75,21 +75,21 @@ public sealed class SimultaneousCardAttackTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01004","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"attack":{"target":"theVillain","effect":{
                   "dealAttackDamage":{"cards":{"select": {"kind": ["villain", "minion"]}},"amount":1,"simultaneous":1}
                 }}}
               }]},
               {"card":"01007","abilities":[{
-                "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","target":"enemy"},
+                "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","target":{"kind":["villain","minion"]}},
                 "effect":{"placeCounters":{"card":"trigger.target","counter":"recipient","count":1}}
               }]},
               {"card":"01093","abilities":[{
-                "trigger":{"event":"WhenAttackEnds","alsoHappened":"WhenDamageDealt","timing":"ForcedResponse","target":"enemy"},
+                "trigger":{"event":"WhenAttackEnds","alsoHappened":"WhenDamageDealt","timing":"ForcedResponse","target":{"kind":["villain","minion"]}},
                 "effect":{"placeCounters":{"card":"trigger.target","counter":"damaged","count":1}}
               }]},
               {"card":"01092","abilities":[{
-                "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","subject":"game"},
+                "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse"},
                 "effect":{"placeCounters":{"card":"you","counter":"whole","count":1}}
               }]}
             ]}
@@ -141,17 +141,17 @@ public sealed class SimultaneousCardAttackTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01004","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"attack":{"target":"theVillain","effect":{
                   "dealAttackDamage":{"cards":{"select": {"kind": ["villain", "minion"]}},"amount":1,"simultaneous":1}
                 }}}
               }]},
               {"card":"01007","abilities":[{
-                "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","target":"enemy"},
+                "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","target":{"kind":["villain","minion"]}},
                 "effect":{"placeCounters":{"card":"trigger.target","counter":"recipient","count":1}}
               }]},
               {"card":"01092","abilities":[{
-                "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","subject":"game"},
+                "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse"},
                 "effect":{"placeCounters":{"card":"you","counter":"whole","count":1}}
               }]}
             ]}

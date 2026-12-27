@@ -82,10 +82,14 @@ public sealed record Occurrence
     public int Target { get; }
 
     /// <summary>Stable facts about <see cref="Actor"/>.</summary>
-    public OccurrenceCard? ActorFacts { get; }
+    public OccurrenceCard? ActorFacts { get; internal set; }
 
     /// <summary>Stable facts about <see cref="Target"/>.</summary>
-    public OccurrenceCard? TargetFacts { get; }
+    public OccurrenceCard? TargetFacts { get; internal set; }
+
+    /// <summary>Facts about <see cref="Subject"/>, captured as each window opens and reconstructed by replay.</summary>
+    [JsonIgnore]
+    public OccurrenceCard? SubjectFacts { get; internal set; }
 
     /// <summary>The exact reveal source, reconstructed from its scheduled operation.</summary>
     [JsonIgnore]

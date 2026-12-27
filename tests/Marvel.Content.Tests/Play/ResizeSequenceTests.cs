@@ -107,7 +107,7 @@ public sealed class ResizeSequenceTests
     {
         var cards = CardCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));
         var runner = AntManF1Fixture.Runner(["12005"],
-            """{"card":"01006","abilities":[{"trigger":{"event":"WhenFormChanged","timing":"Response","subject":"game"},"effect":{"draw":{"player":"you","count":1}}}]}""");
+            """{"card":"01006","abilities":[{"trigger":{"event":"WhenFormChanged","timing":"Response"},"effect":{"draw":{"player":"you","count":1}}}]}""");
         var world = new World(cards, 1, 241);
         var seat = world.CreateSeat("p0");
         seat.IdentityCard = world.CreateCard("12001a,12001b,12001c", seat.Hero);

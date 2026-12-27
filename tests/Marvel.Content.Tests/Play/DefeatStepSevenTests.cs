@@ -131,8 +131,7 @@ public sealed class DefeatStepSevenTests
         var world = Board(
             """
             {"cards":[{"card":"@card","abilities":[{
-              "trigger":{"event":"WhenCardDefeated","timing":"ForcedInterrupt",
-                         "subject":"game"},
+              "trigger":{"event":"WhenCardDefeated","timing":"ForcedInterrupt"},
               "effect":{"placeAccelerationToken":1}}]}]}
             """.Replace("@card", Attachment, StringComparison.Ordinal),
             out var minion,

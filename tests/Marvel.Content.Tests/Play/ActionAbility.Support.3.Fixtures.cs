@@ -82,8 +82,7 @@ internal static class ActionAbilitySupportFixtures3
             { "cards": [
               { "card": "01006", "abilities": [ {
                 "trigger": {
-                  "event": "WhenActionTriggered", "timing": "Action",
-                  "subject": "game"
+                  "event": "WhenActionTriggered", "timing": "Action"
                 },
                 "cost": { "exhaust": "this" },
                 "effect": { "attack": {
@@ -135,8 +134,7 @@ internal static class ActionAbilitySupportFixtures3
             { "cards": [
               { "card": "01006", "abilities": [ {
                 "trigger": {
-                  "event": "WhenActionTriggered", "timing": "Action",
-                  "subject": "game"
+                  "event": "WhenActionTriggered", "timing": "Action"
                 },
                 "cost": { "exhaust": "this" },
                 "effect": { "attack": {

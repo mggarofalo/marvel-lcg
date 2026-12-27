@@ -116,11 +116,11 @@ public sealed class AttackReplacementContinuationTests
 
     private static AbilityRunner ReplacementRunner(bool anyTarget = false) => new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":"you"},
+              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":{"controller":"you"}},
               "effect":{"choose":{"options":[
                 {"preventDamage":"trigger.target"},
                 {"draw":{"player":"you","count":1}}
               ]}}
             }]}]}
-            """.Replace("\"target\":\"you\"", anyTarget ? "\"subject\":\"game\"" : "\"target\":\"you\"", StringComparison.Ordinal)));
+            """.Replace(",\"target\":{\"controller\":\"you\"}", anyTarget ? "" : ",\"target\":{\"controller\":\"you\"}", StringComparison.Ordinal)));
 }

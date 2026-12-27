@@ -126,7 +126,7 @@ public sealed class HankPymActualTests : CoreCardTestBase
         // Interrupt may initiate before its condition; the excess ally is discarded before entry responses.
         var root = JsonNode.Parse(AuthoredCards.Text)!;
         root["cards"]!.AsArray().Add(JsonNode.Parse("""
-            {"card":"01092","abilities":[{"trigger":{"event":"WhenCardEntersPlay","timing":"Response","subject":"game"},
+            {"card":"01092","abilities":[{"trigger":{"event":"WhenCardEntersPlay","timing":"Response"},
               "effect":{"placeCounters":{"card":"you","counter":"response","count":1}}}]}
             """));
         // Replace the observer's existing row so the fixture keeps duplicate rejection intact.

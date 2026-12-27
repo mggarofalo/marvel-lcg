@@ -145,12 +145,12 @@ public sealed class AbilityDataAnUnauthoredCardSaysSoRatherThanDoingNothingTests
             { "cards": [
               { "card": "01001a", "abilities": [ {
                 "trigger": { "event": "WhenAttackInitiated", "timing": "Interrupt",
-                             "actor": "friendly", "target": "friendly" },
+                             "actor": {"kind":["hero","alterEgo","ally"]}, "target": {"kind":["hero","alterEgo","ally"]} },
                 "effect": { "seq": [] }
               } ] },
               { "card": "01094", "abilities": [ {
                 "trigger": { "event": "WhenAttackInitiated", "timing": "Interrupt",
-                             "actor": "enemy", "target": "enemy" },
+                             "actor": {"kind":["villain","minion"]}, "target": {"kind":["villain","minion"]} },
                 "effect": { "seq": [] }
               } ] }
             ] }

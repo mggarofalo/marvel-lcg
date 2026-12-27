@@ -59,11 +59,11 @@ public sealed class NextPlayerTurnProhibitionTests
         // rr:lasting-effects.5: the effect expires at the timing point, before responses.
         const string rows = """
             [{"card":"01006","abilities":[
-              {"trigger":{"event":"WhenPlayerTurnEnds","timing":"Interrupt","subject":"you"},
+              {"trigger":{"event":"WhenPlayerTurnEnds","timing":"Interrupt","player":"you"},
                "effect":{"placeCounters":{"card":"this","counter":"probe","count":1}}},
-              {"trigger":{"event":"WhenPlayerTurnEnds","timing":"Interrupt","subject":"you"},
+              {"trigger":{"event":"WhenPlayerTurnEnds","timing":"Interrupt","player":"you"},
                "effect":{"changeForm":{"player":"you","to":{"face":"12001c"}}}},
-              {"trigger":{"event":"WhenPlayerTurnEnds","timing":"Response","subject":"you"},
+              {"trigger":{"event":"WhenPlayerTurnEnds","timing":"Response","player":"you"},
                "effect":{"changeForm":{"player":"you","to":{"face":"12001c"}}}}
             ]}]
             """;
@@ -212,7 +212,7 @@ public sealed class NextPlayerTurnProhibitionTests
     {
         string row = timing is null ? "[]" : $$$$"""
             [{"card":"01006","abilities":[{"trigger":{"event":"WhenPlayerTurnBegins",
-              "timing":"{{{{timing}}}}","subject":"you"},"effect":{"grantUntil":{
+              "timing":"{{{{timing}}}}","player":"you"},"effect":{"grantUntil":{
               "card":"you","keyword":"form_change_prohibited","amount":1,"until":"EndOfNextPlayerTurn"}}}]}]
             """;
         return BoardForRows(row);

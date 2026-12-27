@@ -112,7 +112,7 @@ public sealed class InPlayCardCensusReviewTests : CoreCardTestBase
                 "effect":{"placeThreat":{"scheme":{"select": {"kind": "sideScheme"}},"amount":{"count":{
                   "withTrait":{"cards":{"query":"cardsInPlay"},"trait":"ASGARD"}}}}}}]},
               {"card":"06007","abilities":[{
-                "trigger":{"event":"WhenThreatWouldBePlaced","timing":"ForcedInterrupt","subject":"game"},
+                "trigger":{"event":"WhenThreatWouldBePlaced","timing":"ForcedInterrupt"},
                 "effect":{"discard":"this"}}]}]}
             """));
         var world = Hero("01001a");

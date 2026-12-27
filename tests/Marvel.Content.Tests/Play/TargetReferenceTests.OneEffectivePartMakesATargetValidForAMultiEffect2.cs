@@ -23,7 +23,7 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             { "cards": [
               { "card": "01046", "abilities": [ {
-                "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+                "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
                 "effect": { "seq": [
                   { "dealDamage": { "cards": { "titled": "Killmonger" }, "amount": 1 } },
                   { "exhaust": { "titled": "Killmonger" } }
@@ -77,7 +77,7 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             { "cards": [
               { "card": "01006", "abilities": [ {
-                "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+                "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
                 "effect": { "ready": { "titled": "Helicarrier" } }
               } ] },
               { "card": "01092", "abilities": [ {
@@ -110,7 +110,7 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             { "cards": [
               { "card": "01046", "abilities": [ {
-                "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+                "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
                 "effect": { "dealDamage": { "cards": {"select": {"kind": ["villain", "minion"]}}, "amount": 1 } }
               } ] },
               { "card": "01157", "abilities": [ {
@@ -274,8 +274,7 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             { "cards": [ { "card": "01092", "abilities": [ {
               "trigger": {
-                "event": "WhenActionTriggered", "timing": "Action",
-                "subject": "game"
+                "event": "WhenActionTriggered", "timing": "Action"
               },
               "cost": { "discard": "this" },
               "effect": { "thwart": {

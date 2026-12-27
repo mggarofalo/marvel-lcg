@@ -72,8 +72,7 @@ public abstract class IndirectDamageTestBase
                 "effect":{"heal":{"card":"this","amount":{"damageOn":"this"}}}
               }]},
               {"card":"01109","abilities":[{
-                "trigger":{"event":"WhenCardDefeated","timing":"ForcedResponse",
-                           "subject":"game"},
+                "trigger":{"event":"WhenCardDefeated","timing":"ForcedResponse"},
                 "effect":{"placeThreat":{"scheme":"this","amount":3}}
               }]}
             ]}

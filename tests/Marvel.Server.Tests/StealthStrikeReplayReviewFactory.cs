@@ -33,7 +33,7 @@ internal sealed class StealthStrikeReplayReviewFactory : IDurableGameFactory
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"08013","abilities":[{
-                "trigger":{"event":"TurnAction","timing":"Action","subject":"you","form":"hero"},
+                "trigger":{"event":"TurnAction","timing":"Action","player":"you","form":"hero"},
                 "labels":["attack"],
                 "effect":{"chooseCard":{"from":{"select": {"kind": ["villain", "minion"]}},"effect":{"seq":[
                   {"attack":{"target":"chosen","effect":{"dealAttackDamage":{"cards":"chosen","amount":4}}}},
@@ -42,7 +42,7 @@ internal sealed class StealthStrikeReplayReviewFactory : IDurableGameFactory
                 ]}}}
               }]},
               {"card":"08023","abilities":[{
-                "trigger":{"event":"WhenCardDefeated","timing":"Response","subject":"game"},
+                "trigger":{"event":"WhenCardDefeated","timing":"Response"},
                 "effect":{"choose":{"options":[
                   {"giveStatus":{"card":"you","status":"confused"}},
                   {"giveStatus":{"card":"you","status":"stunned"}}

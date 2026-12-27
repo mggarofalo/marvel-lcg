@@ -83,7 +83,7 @@ public sealed class ProjectedIdentityFaceTests : CoreCardTestBase
     {
         const string book = """
             {"cards":[{"card":"12001c","abilities":[{
-              "trigger":{"timing":"Constant"},
+              "trigger":{"timing":"Constant","subject":"this"},
               "effect":{"grant":{"card":"this","keyword":"attack","amount":1}}
             }]}]}
             """;

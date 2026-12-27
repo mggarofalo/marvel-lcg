@@ -25,7 +25,7 @@ public sealed class AttackExcessIndependentReviewTests
         // the same excess as overkill, which requires defeat under rr:overkill.1.
         var book = AbilityCatalog.Parse("""
             {"cards":[{"card":"01003","abilities":[{
-              "trigger":{"event":"WhenAttackEnds","timing":"Response","actor":"you","target":"enemy","form":"hero"},
+              "trigger":{"event":"WhenAttackEnds","timing":"Response","actor":"you","target":{"kind":["villain","minion"]},"form":"hero"},
               "effect":{"placeCounters":{"card":"you","counter":"control","count":1}}
             }]}]}
             """);
@@ -97,10 +97,10 @@ public sealed class AttackExcessIndependentReviewTests
         // rr:overkill.1 requires that the enemy actually be defeated.
         var book = AbilityCatalog.Parse("""
             {"cards":[{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"ForcedInterrupt","subject":"game"},
+              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"ForcedInterrupt"},
               "effect":{"choose":{"options":[{"heal":{"card":"trigger.subject","amount":20}},{"draw":{"player":"you","count":1}}]}}
             }]},{"card":"01003","abilities":[{
-              "trigger":{"event":"WhenAttackEnds","timing":"Response","actor":"you","target":"enemy","form":"hero"},
+              "trigger":{"event":"WhenAttackEnds","timing":"Response","actor":"you","target":{"kind":["villain","minion"]},"form":"hero"},
               "effect":{"placeCounters":{"card":"you","counter":"control","count":1}}
             }]}]}
             """);

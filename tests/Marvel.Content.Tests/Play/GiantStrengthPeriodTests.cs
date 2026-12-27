@@ -15,7 +15,7 @@ public sealed class GiantStrengthPeriodTests
           {"card":"01007","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},"effect":{"dealDamage":{"cards":"you","amount":99}}}]},
           {"card":"01006","abilities":[
             {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},"effect":{"changeForm":{"player":"you","to":{"face":"12001c"}}}},
-            {"trigger":{"event":"WhenVillainPhaseBegins","timing":"ForcedResponse","subject":"game"},"effect":{"changeForm":{"player":"you","to":{"face":"12001c"}}}}
+            {"trigger":{"event":"WhenVillainPhaseBegins","timing":"ForcedResponse"},"effect":{"changeForm":{"player":"you","to":{"face":"12001c"}}}}
           ]}
         ]}
         """.Replace("WhenVillainPhaseBegins", boundary, StringComparison.Ordinal)

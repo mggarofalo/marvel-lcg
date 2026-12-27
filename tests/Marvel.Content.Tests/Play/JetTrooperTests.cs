@@ -18,7 +18,7 @@ public sealed class JetTrooperTests
         var book = JsonNode.Parse(File.ReadAllText(RepositoryPaths.Dataset("abilities", "abilities.json")))!;
         var jet = book["cards"]!.AsArray().Single(row => row!["card"]!.GetValue<string>() == "04146")!.DeepClone();
         var extra = JsonNode.Parse("""
-            {"card":"01006","abilities":[{"trigger":{"timing":"ForcedInterrupt","event":"WhenAttackInitiated","actor":"villain"},"effect":{"giveAdditionalBoost":{"enemy":"trigger.actor"}}}]}
+            {"card":"01006","abilities":[{"trigger":{"timing":"ForcedInterrupt","event":"WhenAttackInitiated","actor":{"kind":"villain"}},"effect":{"giveAdditionalBoost":{"enemy":"trigger.actor"}}}]}
             """)!;
         return new JsonObject { ["cards"] = new JsonArray(jet, extra) }.ToJsonString();
     }

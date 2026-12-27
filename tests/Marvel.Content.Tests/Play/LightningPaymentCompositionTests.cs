@@ -21,7 +21,7 @@ public sealed class LightningPaymentCompositionTests : CoreCardTestBase
         // engaged with you". Vendored erratum: Lightning Strike "is not an Attack event".
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"06006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "when":{"inForm":{"player":"you","form":"hero"}},
               "cost":{"spendEnergyX":"Y"},
               "effect":{"if":{"test":{"hasTrait":{"card":"you","trait":"AERIAL"}},

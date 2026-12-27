@@ -96,7 +96,7 @@ public sealed class KangRoutingIndependentReviewTests : CoreCardTestBase
         // Test-local copy of Quake's authored response; no product admission.
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"08012","abilities":[{
-              "trigger":{"event":"WhenSchemeEnds","timing":"Response","actor":"minion"},
+              "trigger":{"event":"WhenSchemeEnds","timing":"Response","actor":{"kind":"minion"}},
               "cost":{"exhaust":"this"},
               "effect":{"dealDamage":{"cards":"trigger.actor","amount":2}}
             }]}]}
@@ -143,7 +143,7 @@ public sealed class KangRoutingIndependentReviewTests : CoreCardTestBase
         world.CreateCard("08012", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(1), cardOwner: 1));
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"08012","abilities":[{
-              "trigger":{"event":"WhenSchemeEnds","timing":"Response","actor":"minion"},
+              "trigger":{"event":"WhenSchemeEnds","timing":"Response","actor":{"kind":"minion"}},
               "cost":{"exhaust":"this"},
               "effect":{"dealDamage":{"cards":"trigger.actor","amount":2}}
             }]}]}

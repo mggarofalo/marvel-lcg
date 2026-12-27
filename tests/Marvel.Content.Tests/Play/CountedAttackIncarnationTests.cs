@@ -29,12 +29,12 @@ public sealed class CountedAttackIncarnationTests
         // only an attacked enemy "still in play" can retaliate. This synthetic
         // interrupt uses engine decisions to discard and reenter that recipient.
         string trigger = duringDamage
-            ? "{\"event\":\"WhenDamageWouldBeDealt\",\"timing\":\"ForcedInterrupt\",\"target\":\"minion\"}"
-            : "{\"event\":\"WhenAttackInitiated\",\"timing\":\"ForcedInterrupt\",\"actor\":\"hero\"}";
+            ? "{\"event\":\"WhenDamageWouldBeDealt\",\"timing\":\"ForcedInterrupt\",\"target\":{\"kind\":\"minion\"}}"
+            : "{\"event\":\"WhenAttackInitiated\",\"timing\":\"ForcedInterrupt\",\"actor\":{\"kind\":\"hero\"}}";
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01003","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"attack":{"target":POOL,"count":2,"effect":{
                   "dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":1,"simultaneous":1}
                 }}}
@@ -51,23 +51,23 @@ public sealed class CountedAttackIncarnationTests
                 ]}}
               }]},
               {"card":"01007","abilities":[{
-                "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","target":"enemy"},
+                "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","target":{"kind":["villain","minion"]}},
                 "effect":{"placeCounters":{"card":"you","counter":"attacked","count":1}}
               }]},
               {"card":"01093","abilities":[{
-                "trigger":{"event":"WhenAttackEnds","alsoHappened":"WhenDamageDealt","timing":"ForcedResponse","target":"enemy"},
+                "trigger":{"event":"WhenAttackEnds","alsoHappened":"WhenDamageDealt","timing":"ForcedResponse","target":{"kind":["villain","minion"]}},
                 "effect":{"placeCounters":{"card":"you","counter":"damaged","count":1}}
               }]},
               {"card":"01091","abilities":[{
-                "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","subject":"game"},
+                "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse"},
                 "effect":{"placeCounters":{"card":"you","counter":"whole","count":1}}
               }]},
               {"card":"01006","abilities":[{
-                "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","target":"enemy"},
+                "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","target":{"kind":["villain","minion"]}},
                 "effect":{"giveStatus":{"card":"trigger.target","status":"stunned"}}
               }]},
               {"card":"12030","abilities":[{
-                "trigger":{"event":"WhenAttackEnds","timing":"Response","actor":"you","target":"enemy","form":"hero"},
+                "trigger":{"event":"WhenAttackEnds","timing":"Response","actor":"you","target":{"kind":["villain","minion"]},"form":"hero"},
                 "when":{"wasDefeated":"trigger.target"},
                 "effect":{"heal":{"card":"you","amount":{"attackExcessDamage":"trigger.target"}}}
               }]}

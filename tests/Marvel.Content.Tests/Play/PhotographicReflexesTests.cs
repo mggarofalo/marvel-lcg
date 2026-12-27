@@ -91,7 +91,7 @@ public sealed class PhotographicReflexesTests
         foreach (var row in rows.Where(row => row!["card"]!.GetValue<string>() == "01092").ToArray()) rows.Remove(row);
         rows.Add(JsonNode.Parse("""
             {"card":"01092","abilities":[{
-              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":"you"},
+              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":{"controller":"you"}},
               "effect":{"choose":{"options":[{"preventDamage":"trigger.target"},{"draw":{"player":"you","count":1}}]}}
             }]}
             """));

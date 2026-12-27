@@ -153,16 +153,16 @@ public sealed class VariableEventPaymentTests
     private static AbilityRunner SyntheticRunner() => new(AbilityCatalog.Parse("""
         {"cards":[
           {"card":"06006","abilities":[{
-            "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+            "trigger":{"event":"WhenActionTriggered","timing":"Action"},
             "cost":{"spendEnergyX":"Y"},
             "effect":{"placeCounters":{"card":"you","counter":"test","count":{"result":"energy"}}}
           }]},
           {"card":"01030","abilities":[{
-            "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"},
+            "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
             "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"YY"}
           }]},
           {"card":"01092","abilities":[{
-            "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+            "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
             "effect":{"draw":{"player":"you","count":1}}
           }]}
         ]}

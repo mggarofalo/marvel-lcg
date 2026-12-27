@@ -19,7 +19,7 @@ public sealed class ConstantAbilityTests
     {
         var parsed = AbilityCatalog.Parse("""
             {"cards":[{"card":"01094","abilities":[{
-              "trigger":{"timing":"Constant"},
+              "trigger":{"timing":"Constant","subject":"this"},
               "effect":{"if":{
                 "test":{"atLeast":{"value":{"damageOn":"this"},"count":1}},
                 "then":{"seq":[
@@ -72,7 +72,7 @@ public sealed class ConstantAbilityTests
             : $$$$"""{"if":{"test":{"atLeast":{"value":{"damageOn":"this"},"count":1}},"then":{"{{{{instruction}}}}":{{{{target}}}}}}} """;
         var parsed = AbilityCatalog.Parse($$"""
             {"cards":[{"card":"01094","abilities":[{
-              "trigger":{"timing":"Constant"},"effect":{{body}}
+              "trigger":{"timing":"Constant","subject":"this"},"effect":{{body}}
             }]}]}
             """);
         var fields = ((AbilityValue.Map)parsed.Abilities[0].Effect.Argument).Entries
@@ -169,7 +169,7 @@ public sealed class ConstantAbilityTests
         var refused = Assert.Throws<AbilityException>(() => AbilityCatalog.Parse(
             """
             { "cards": [ { "card": "01094", "abilities": [ {
-                "trigger": { "event": "WhenCardRevealed", "timing": "Constant" },
+                "trigger": { "event": "WhenCardRevealed", "timing": "Constant", "subject": "this" },
                 "effect": { "grant": { "card": "this", "keyword": "stalwart" } }
             } ] } ] }
             """));
@@ -183,7 +183,7 @@ public sealed class ConstantAbilityTests
         var refused = Assert.Throws<AbilityException>(() => AbilityCatalog.Parse(
             """
             { "cards": [ { "card": "01094", "abilities": [ {
-                "trigger": { "timing": "WhenRevealed" },
+                "trigger": { "timing": "WhenRevealed", "subject": "this" },
                 "effect": { "grant": { "card": "this", "keyword": "stalwart" } }
             } ] } ] }
             """));
@@ -228,11 +228,11 @@ public sealed class ConstantAbilityTests
             """
             { "cards": [ { "card": "01094", "abilities": [
                 {
-                  "trigger": { "timing": "Constant" },
+                  "trigger": { "timing": "Constant", "subject": "this" },
                   "effect": { "grant": { "card": "this", "keyword": "stalwart" } }
                 },
                 {
-                  "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed" },
+                  "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
                   "effect": { "dealDamage": { "cards": "this", "amount": 1 } }
                 }
             ] } ] }
@@ -259,7 +259,7 @@ public sealed class ConstantAbilityTests
         world.Abilities = new AbilityRunner(AbilityCatalog.Parse(
             """
             { "cards": [ { "card": "01057", "abilities": [ {
-                "trigger": { "timing": "Constant" },
+                "trigger": { "timing": "Constant", "subject": "this" },
                 "effect": { "grant": { "card": "yourHero", "keyword": "attack",
                                          "amount": 1 } }
             } ] } ] }
@@ -326,7 +326,7 @@ public sealed class ConstantAbilityTests
         new(AbilityCatalog.Parse(
             $$"""
             { "cards": [ { "card": "01094", "abilities": [ {
-                "trigger": { "timing": "Constant" }, "effect": {{effect}}
+                "trigger": { "timing": "Constant", "subject": "this" }, "effect": {{effect}}
             } ] } ] }
             """));
 

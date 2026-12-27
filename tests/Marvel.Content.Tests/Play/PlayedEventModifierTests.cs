@@ -13,7 +13,7 @@ public sealed class PlayedEventModifierTests
     // lifetime behavior without admitting an incomplete pack into public play.
     private static AbilityRunner Runner(bool thwart = false, string? trait = null) => new(AbilityCatalog.Parse("""
         {"cards":[{"card":"UPGRADE","abilities":[{
-          "trigger":{"event":"WhenEventPlayInitiated","timing":"Interrupt","subject":"you","form":"hero"},
+          "trigger":{"event":"WhenEventPlayInitiated","timing":"Interrupt","player":"you","form":"hero"},
           "when":{"hasTrait":{"card":"trigger.subject","trait":"TRAIT"}},
           "cost":{"exhaust":"this"},
           "effect":{"modifyPlayedEvent":{"quantity":"QUANTITY","amount":2}}
@@ -135,7 +135,7 @@ public sealed class PlayedEventModifierTests
         // admission, target exclusion and attack grouping remain separate work.
         var authored = """
         {"cards":[{"card":"05010","abilities":[{
-          "trigger":{"event":"WhenEventPlayInitiated","timing":"Interrupt","subject":"you","form":"hero"},
+          "trigger":{"event":"WhenEventPlayInitiated","timing":"Interrupt","player":"you","form":"hero"},
           "when":{"hasTrait":{"card":"trigger.subject","trait":"ATTACK"}},
           "cost":{"exhaust":"this"},"effect":{"modifyPlayedEvent":{"quantity":"damage","amount":2}}
         }]},{"card":"05003","abilities":[{

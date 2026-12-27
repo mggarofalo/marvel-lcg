@@ -83,10 +83,10 @@ public sealed class MainSchemeCompletionOrderingTests : CoreCardTestBase
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"02004b","abilities":[{
-                "trigger":{"event":"WhenMainSchemeCompleted","timing":"WhenCompleted"},
+                "trigger":{"event":"WhenMainSchemeCompleted","timing":"WhenCompleted","subject":"this"},
                 "effect":{"placeCounters":{"card":{"titled":"Criminal Enterprise"},"counter":"infamy","count":1}}}]},
               {"card":"02006a","abilities":[{
-                "trigger":{"event":"WhenMainSchemeCompleted","timing":"WhenCompleted"},
+                "trigger":{"event":"WhenMainSchemeCompleted","timing":"WhenCompleted","subject":"this"},
                 "effect":{"placeCounters":{"card":"this","counter":"infamy","count":100}}}]}
             ]}
             """));

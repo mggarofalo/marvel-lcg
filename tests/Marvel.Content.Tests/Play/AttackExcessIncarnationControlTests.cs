@@ -21,19 +21,19 @@ public sealed class AttackExcessIncarnationControlTests
         var book = AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01003","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"attack":{"target":{"select": {"kind": "minion"}},"count":1,"effect":{
                   "dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":5,"simultaneous":1}
                 }}}
               }]},
               {"card":"01092","abilities":[{
-                "trigger":{"event":"WhenAttackInitiated","timing":"ForcedInterrupt","actor":"hero"},
+                "trigger":{"event":"WhenAttackInitiated","timing":"ForcedInterrupt","actor":{"kind":"hero"}},
                 "effect":{"seq":[{"discard":{"titled":"Whiplash"}},
                   {"putIntoPlay":{"card":{"select":{"in":["encounterDiscardPile"],"title":"Whiplash"}},"where":"engagedWithYou"}},
                   {"dealDamage":{"cards":{"titled":"Whiplash"},"amount":20}}]}
               }]},
               {"card":"01007","abilities":[{
-                "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","target":"enemy"},
+                "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","target":{"kind":["villain","minion"]}},
                 "effect":{"placeCounters":{"card":"you","counter":"attack_completed","count":1}}
               }]}
             ]}

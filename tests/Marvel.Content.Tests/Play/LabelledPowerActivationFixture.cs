@@ -40,10 +40,10 @@ internal sealed class LabelledPowerActivationFixture
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
               "effect":BODY
             }]},{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","actor":"villain"},
+              "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","actor":{"kind":"villain"}},
               "effect":{"placeCounters":{"card":"you","counter":"boost_seen","count":1}}
             },{
-              "trigger":{"event":"WhenAttackEnds","timing":"Response","actor":"hero"},
+              "trigger":{"event":"WhenAttackEnds","timing":"Response","actor":{"kind":"hero"}},
               "effect":{"placeCounters":{"card":"you","counter":"attack_seen","count":1}}
             }]}]}
             """.Replace("BODY", body ?? Body, StringComparison.Ordinal));

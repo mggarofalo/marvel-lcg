@@ -107,7 +107,7 @@ public sealed class MainSchemeAdvancementAbilityTests
         $$"""
         { "cards": [
           { "card": "{{AuthoredCards.AuntMay}}", "abilities": [ {
-            "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+            "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
             "effect": { "advanceMainScheme": "next" }
           } ] },
           { "card": "01116a", "abilities": [] },
@@ -119,11 +119,11 @@ public sealed class MainSchemeAdvancementAbilityTests
         $$"""
         { "cards": [
           { "card": "{{AuthoredCards.AuntMay}}", "abilities": [ {
-            "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+            "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
             "effect": { "advanceMainScheme": "next" }
           } ] },
           { "card": "01116a", "abilities": [ {
-            "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed" },
+            "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
             "effect": { "draw": { "player": "you", "count": 1 } }
           } ] },
           { "card": "01116b", "abilities": [] }

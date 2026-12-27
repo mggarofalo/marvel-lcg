@@ -142,8 +142,7 @@ public sealed class ActionAbilityPowerTraceEnteringVillainConstantRaisesTests
                 { "cards": [
                   { "card": "01006", "abilities": [ {
                     "trigger": {
-                      "event": "WhenActionTriggered", "timing": "Action",
-                      "subject": "game"
+                      "event": "WhenActionTriggered", "timing": "Action"
                     },
                     "cost": { "exhaust": "this" },
                     "effect": { "attack": {
@@ -223,8 +222,7 @@ public sealed class ActionAbilityPowerTraceEnteringVillainConstantRaisesTests
                 { "cards": [
                   { "card": "01006", "abilities": [ {
                     "trigger": {
-                      "event": "WhenActionTriggered", "timing": "Action",
-                      "subject": "game"
+                      "event": "WhenActionTriggered", "timing": "Action"
                     },
                     "cost": { "exhaust": "this" },
                     "effect": { "attack": {

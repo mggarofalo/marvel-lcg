@@ -17,7 +17,7 @@ internal static class AbilityExcessDamageLowering
             Amount: AbilityNumber.Constant { Value: 1 }, AttackRestriction: null,
             Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.AttachedTo },
         };
-        bool unconditional = ability.Trigger == new AbilityTrigger(null, AbilityType.Constant, "this")
+        bool unconditional = ability.Trigger == new AbilityTrigger(null, AbilityType.Constant, AbilityTriggerRole.Of(AbilityTriggerReference.This))
             && ability is { When: null, Cost: null, Limit: null, Maximum: null, AnyPlayer: false };
         if (!direct || !unconditional)
             throw location.Error("excessDamageAsThreat requires a direct unconditional Constant unit grant to attachedTo");

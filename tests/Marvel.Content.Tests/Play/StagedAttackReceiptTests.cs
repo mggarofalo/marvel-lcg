@@ -36,15 +36,15 @@ public sealed class StagedAttackReceiptTests
         // f32c53356db718a6 delays attack responses until all of Melee resolves.
         var runner = new AbilityRunner(AbilityCatalog.Parse("{\"cards\":[" + Melee + "," + """
             {"card":"01007","abilities":[{
-              "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","target":"enemy"},
+              "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","target":{"kind":["villain","minion"]}},
               "effect":{"placeCounters":{"card":"you","counter":"recipient","count":1}}
             }]},
             {"card":"01092","abilities":[{
-              "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse","subject":"game"},
+              "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse"},
               "effect":{"placeCounters":{"card":"you","counter":"whole","count":1}}
             }]},
             {"card":"01093","abilities":[{
-              "trigger":{"event":"WhenAttackEnds","alsoHappened":"WhenCardDefeated","timing":"ForcedResponse","target":"enemy"},
+              "trigger":{"event":"WhenAttackEnds","alsoHappened":"WhenCardDefeated","timing":"ForcedResponse","target":{"kind":["villain","minion"]}},
               "effect":{"placeCounters":{"card":"you","counter":"defeated","count":1}}
             }]}
             """ + "]}"));

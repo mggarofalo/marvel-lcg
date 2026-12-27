@@ -1,47 +1,66 @@
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Play;
 using Marvel.Rules.State;
+using Marvel.Rules.Timing;
 
 namespace Marvel.Cards.Run;
 
+/// <summary>Whether an occurrence's participants are the ones a trigger answers.</summary>
+/// <remarks>
+/// The one owner of <see cref="AbilityTriggerRole"/> semantics. A reference is resolved when the
+/// window asks. A filter is tested against the facts the occurrence holds of the participant
+/// (<see cref="AbilityTriggerRoleFilters"/>), and never selects from the board.
+/// </remarks>
 internal static class AbilityTriggerRoleMatching
 {
+    /// <summary>Whether a candidate's trigger answers the instance of the occurrence it was found for.</summary>
     internal static bool Matches(
-        World world, AbilityWindowAdmission.Candidate candidate, Occurrence occurrence, int? restricted)
-    {
-        var (card, ability, _, _) = candidate;
-        var actor = ActorOf(candidate, occurrence);
-        return Subject(world, ability.Trigger.Subject, card, occurrence, restricted, candidate.TriggeringDefeat)
-            && (ability.Trigger.Actor != AbilityRoles.You || actor?.Kind is CardKind.Hero or CardKind.AlterEgo)
-            && Role(world, ability.Trigger.Actor, card, actor, restricted)
-            && (ReadiedTriggerMatching.Applies(occurrence)
-                ? ReadiedTriggerMatching.Target(world, ability.Trigger, card, occurrence, restricted)
-                : Role(world, ability.Trigger.Target, card, candidate.TriggeringAttack?.Facts ?? occurrence.TargetFacts, restricted))
-            && Player(world, ability.Trigger.Player, card, occurrence, restricted);
-    }
+        World world, AbilityWindowAdmission.Candidate candidate, Occurrence occurrence, int? restricted) =>
+        Matches(world, candidate.Ability.Trigger, candidate.Card, occurrence, restricted, candidate);
 
-    // An instance that names its own actor (an identity credited with excess damage) uses it.
-    private static OccurrenceCard? ActorOf(AbilityWindowAdmission.Candidate candidate, Occurrence occurrence) =>
-        candidate.TriggeringActor ?? occurrence.ActorFacts;
+    /// <summary>Whether one ability's trigger answers one occurrence.</summary>
+    internal static bool Matches(
+        World world, CompiledCardAbility ability, Card card, Occurrence occurrence, int? restricted) =>
+        Matches(world, ability.Trigger, card, occurrence, restricted, null);
 
-    private static bool Subject(
-        World world, string? subject, Card card, Occurrence occurrence,
+    // An instance that names its own defeat, actor (an identity credited with excess damage) or
+    // attacked card uses it in place of the occurrence's.
+    private static bool Matches(World world, AbilityTrigger trigger, Card card, Occurrence occurrence,
+        int? restricted, AbilityWindowAdmission.Candidate? instance) =>
+        Subject(world, trigger.Subject, card, occurrence, restricted, instance?.TriggeringDefeat)
+        && Role(world, trigger.Actor, card, instance?.TriggeringActor ?? occurrence.ActorFacts, restricted, occurrence)
+        && Target(world, trigger, card, occurrence, restricted, instance?.TriggeringAttack)
+        && Player(world, trigger.Player, card, occurrence, restricted);
+
+    private static bool Target(World world, AbilityTrigger trigger, Card card, Occurrence occurrence,
+        int? restricted, Attacked? attack) =>
+        ReadiedTriggerMatching.Applies(occurrence)
+            ? ReadiedTriggerMatching.Target(world, trigger, card, occurrence, restricted)
+            : Role(world, trigger.Target, card, attack?.Facts ?? occurrence.TargetFacts, restricted, occurrence);
+
+    private static bool Subject(World world, AbilityTriggerRole? subject, Card card, Occurrence occurrence,
         int? restricted, Defeated? defeat) => subject switch
         {
             null => true,
-            AbilitySubjects.This => occurrence.Is(ResourceSpentWindow.Condition)
+            { IsThis: true } => occurrence.Is(ResourceSpentWindow.Condition)
                 ? occurrence.SpentResourceCards.Any(spent => spent.Card == card.ObjectId
                     && spent.Incarnation == card.Incarnation)
                 : IsSubject(world, card, occurrence, defeat),
-            AbilitySubjects.AttachedTo =>
+            { IsAttachedTo: true } =>
                 card.Area.Host >= 0 && IsSubject(world, world.Cards[card.Area.Host], occurrence, defeat),
-            AbilitySubjects.You => occurrence.Player >= 0
-                && occurrence.Player
-                    == (restricted ?? AbilityCardQueries.ControllerOf(world, card)),
-            AbilitySubjects.Game => true,
-            _ => throw new AbilityException(
-                $"'{subject}' is not a subject anything matches"),
+            _ => Role(world, subject, card, SubjectFacts(world, card, occurrence, defeat), restricted, occurrence),
         };
+
+    // The subject as its window captured it. An occurrence asked about before any window of its
+    // own has opened is read as the board has it now, which is when its first capture would be.
+    private static OccurrenceCard? SubjectFacts(World world, Card card, Occurrence occurrence, Defeated? defeat)
+    {
+        if (occurrence.Readying is not null || defeat is not null && defeat.Card != occurrence.Subject)
+            throw new RulesNotImplementedException(
+                $"'{card.FaceId}' filters the subject of an occurrence that has several, and which one it means is not implemented");
+        return occurrence.SubjectFacts
+            ?? (occurrence.Subject >= 0 ? OccurrenceRoleCapture.Capture(world, world.Cards[occurrence.Subject]) : null);
+    }
 
     // One ready instruction can ready several cards at once; each card is a
     // subject of its would-ready occurrence until it readies or is replaced.
@@ -50,29 +69,34 @@ internal static class AbilityTriggerRoleMatching
             ? occurrence.Is(CardReadying.Readied) ? readying.Readies(world, card) : readying.WouldReady(world, card)
             : (defeat?.Card ?? occurrence.Subject) == card.ObjectId;
 
-    internal static bool Role(
-        World world, string? match, Card card, OccurrenceCard? role,
-        int? restricted) => match switch
+    /// <summary>Whether a captured participant fills one role.</summary>
+    internal static bool Role(World world, AbilityTriggerRole? match, Card card, OccurrenceCard? role,
+        int? restricted, Occurrence occurrence) => match switch
         {
             null => true,
             _ when role is null => false,
-            AbilityRoles.This => role.Card == card.ObjectId,
-            AbilityRoles.AttachedTo =>
-                card.Area.Host >= 0 && role.Card == card.Area.Host,
-            AbilityRoles.You => role.Controller >= 0
-                && (restricted is { } player
-                    ? role.Controller == player
-                    : card.Owner == World.Scenario
-                        || role.Controller == AbilityCardQueries.ControllerOf(world, card)),
-            AbilityRoles.Villain => role.IsVillain,
-            AbilityRoles.Minion => role.IsMinion,
-            AbilityRoles.Hero => role.IsHero,
-            AbilityRoles.Ally => role.IsAlly,
-            AbilityRoles.Friendly => role.IsFriendly,
-            AbilityRoles.Enemy => role.IsEnemy,
-            _ => throw new AbilityException(
-                $"'{match}' is not an occurrence role matcher"),
+            { Filter: { } filter } => AbilityTriggerRoleFilters.Meets(world, filter, card, role, restricted),
+            { Reference: AbilityTriggerReference.This } => role.Card == card.ObjectId,
+            { Reference: AbilityTriggerReference.AttachedTo } => card.Area.Host >= 0 && role.Card == card.Area.Host,
+            // rr:you-your: "you" resolved as a card is the player's identity.
+            { Reference: AbilityTriggerReference.You } => role.Kind is CardKind.Hero or CardKind.AlterEgo
+                && AbilityTriggerRoleFilters.ControlledByYou(world, card, role, restricted),
+            { Reference: AbilityTriggerReference.TheVillain } => IsTheVillain(world, card, role, occurrence),
+            _ => throw new InvalidOperationException("Unknown compiled trigger role"),
         };
+
+    // pack:mc03:new-rules: "Any card effect that refers to “the villain” only refers to the active
+    // villain." Read when the window asks, as the binding is wherever else it is written; that is
+    // ours. rr:villain-defeat.3.1: the next stage of a villain "is considered the same character",
+    // so a stage that left play during the occurrence is followed to the stage in play.
+    private static bool IsTheVillain(World world, Card card, OccurrenceCard role, Occurrence occurrence)
+    {
+        if (EncounterRouting.ReferencedVillain(world, card) is not { } villain) return false;
+        if (villain.ObjectId == role.Card) return true;
+        var participant = world.Cards[role.Card];
+        return role.IsVillain && !DeckTypes.IsInPlay(participant.Area.Type)
+            && AbilityCardQueries.VillainSuccessor(world, occurrence, participant, role)?.ObjectId == villain.ObjectId;
+    }
 
     private static bool Player(
         World world, string? match, Card card, Occurrence occurrence,

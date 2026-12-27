@@ -18,9 +18,9 @@ internal static class AbilityTriggerReader
 
         Refuse(trigger, AbilityCatalog.TriggerKeys, $"a trigger on '{card}'");
 
-        string? actor = Role(trigger, "actor", card);
-        string? target = Role(trigger, "target", card);
-        string? subject = TriggerSubject(trigger, actor, target, card);
+        var actor = Role(trigger, "actor", card);
+        var target = Role(trigger, "target", card);
+        var subject = Role(trigger, "subject", card);
         AbilityType type = TriggerType(trigger, card);
 
         bool would = Flag(trigger, "would", card);
@@ -56,20 +56,6 @@ internal static class AbilityTriggerReader
         } : throw new AbilityException($"'{card}' damage qualifier must be a string");
     }
 
-    private static string? TriggerSubject(
-        JsonElement trigger, string? actor, string? target, string card)
-    {
-        string? subject = Text(trigger, "subject")
-            ?? (actor is null && target is null ? AbilitySubjects.This : null);
-        if (subject is not null && !AbilitySubjects.All.Contains(subject))
-        {
-            throw new AbilityException(
-                $"'{card}' triggers on subject '{subject}', which is not one of "
-                + string.Join(", ", AbilitySubjects.All.Order(StringComparer.Ordinal)));
-        }
-        return subject;
-    }
-
     private static AbilityType TriggerType(JsonElement trigger, string card)
     {
         string timing = Text(trigger, "timing")
@@ -82,18 +68,28 @@ internal static class AbilityTriggerReader
         return type;
     }
 
-    /// <summary>One explicit occurrence role matcher, or null.</summary>
-    internal static string? Role(JsonElement trigger, string name, string card)
+    /// <summary>The card one role of the occurrence must be or the criteria it must meet, or null for no constraint.</summary>
+    /// <remarks>
+    /// A word names one card and a map states the general card selector's criteria. Which
+    /// words name a card before an ability resolves is ours: the card itself (rr:this), the
+    /// card it is attached to (rr:attach-to), the offered player's identity (rr:you-your) and
+    /// the villain (pack:mc03:new-rules).
+    /// </remarks>
+    internal static AbilityTriggerRole? Role(JsonElement trigger, string name, string card)
     {
-        string? role = Text(trigger, name);
-        if (role is null || AbilityRoles.All.Contains(role))
+        if (!trigger.TryGetProperty(name, out var value)) return null;
+        var location = new AbilityLocation(card, 0, "trigger").Child(name);
+        if (value.ValueKind == JsonValueKind.Object)
+            return AbilityTriggerRole.Meeting(AbilityCardFilterLowering.Role(Value(value, card), location));
+        return Text(trigger, name) switch
         {
-            return role;
-        }
-
-        throw new AbilityException(
-            $"'{card}' matches {name} '{role}', which is not one of "
-            + string.Join(", ", AbilityRoles.All.Order(StringComparer.Ordinal)));
+            "this" => AbilityTriggerRole.Of(AbilityTriggerReference.This),
+            "attachedTo" => AbilityTriggerRole.Of(AbilityTriggerReference.AttachedTo),
+            "you" => AbilityTriggerRole.Of(AbilityTriggerReference.You),
+            "theVillain" => AbilityTriggerRole.Of(AbilityTriggerReference.TheVillain),
+            var word => throw location.Error(
+                $"'{word}' does not name a card; expected 'this', 'attachedTo', 'you', 'theVillain' or the criteria the card must meet"),
+        };
     }
 
     /// <summary>
@@ -188,11 +184,10 @@ internal static class AbilityTriggerReader
     /// Whose opportunity a triggered ability is, or null for its controller's.
     /// </summary>
     /// <remarks>
-    /// A closed set of one, and closed for the reason
-    /// <see cref="AbilitySubjects"/> is: "the seat this happened to" is a
-    /// relation between a card and an occurrence, and naming the relations is
-    /// what stops the field becoming a general predicate. The word is the one
-    /// the effect tree already binds a player with, so a card reads the same
+    /// A closed set: "the seat this happened to" and "you" are relations between
+    /// a card and an occurrence's player, and naming them is what stops the
+    /// field becoming a general predicate. The words are the ones the effect
+    /// tree already binds a player with, so a card reads the same
     /// phrase the same way in both halves.
     /// </remarks>
     internal static string? Whose(JsonElement trigger, string card)

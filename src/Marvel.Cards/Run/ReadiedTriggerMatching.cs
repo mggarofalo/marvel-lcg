@@ -21,7 +21,7 @@ internal static class ReadiedTriggerMatching
     {
         int controller = restricted ?? AbilityCardQueries.ControllerOf(world, card);
         return occurrence.Readying!.ReadiedFacts(world).Any(readied =>
-            AbilityTriggerRoleMatching.Role(world, trigger.Target, card, readied, restricted)
+            AbilityTriggerRoleMatching.Role(world, trigger.Target, card, readied, restricted, occurrence)
             && (trigger.Player != AbilityPlayers.You || readied.Controller == controller));
     }
 }

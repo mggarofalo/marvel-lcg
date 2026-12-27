@@ -20,7 +20,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
         // whether this card removes threat.
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "effect":{"removeThreat":{"scheme":"theMainScheme","amount":1}}
             }]}]}
             """));
@@ -41,7 +41,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01006","abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "cost":{"spend":"Y"},
                 "effect":{"placeCounters":{"card":"you","counter":"test","count":1}}
               }]},
@@ -65,7 +65,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
     {
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[
-              {"trigger":{"event":"Probe","timing":"Response","subject":"game"},
+              {"trigger":{"event":"Probe","timing":"Response"},
                "cost":{"takeDamage":{"cards":"this","amount":1}},
                "effect":{"placeCounters":{"card":"you","counter":"test","count":1}}},
               {"trigger":{"timing":"Constant","subject":"this"},
@@ -157,7 +157,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
             {"cards":[{"card":"01006",
               "startingCounters":{"type":"test","count":1,"uses":{{{(uses ? "true" : "false")}}}},
               "abilities":[{
-                "trigger":{"event":"WhenActionTriggered","timing":"{{{timing}}}","subject":"game"},
+                "trigger":{"event":"WhenActionTriggered","timing":"{{{timing}}}"},
                 "cost":{"removeCounters":{"card":"this","counter":"test","count":1}},
                 "effect":{{{effect}}}
               }]}]}

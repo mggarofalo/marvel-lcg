@@ -17,7 +17,7 @@ public sealed class RestrictedResourceAdmissionTests
     {
         Assert.Throws<AbilityException>(() => AbilityLowering.Book(AbilityCatalog.Parse($$$$"""
             {"cards":[{"card":"04033","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"{{{{timing}}}}","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"{{{{timing}}}}"},
               "resourceRestriction":{{{{restriction}}}},"effect":{"generate":"G"}}]}]}
             """)));
     }
@@ -26,7 +26,7 @@ public sealed class RestrictedResourceAdmissionTests
     {
         var book = AbilityCatalog.Parse("""
             {"cards":[{"card":"04033","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
               "effect":{"generate":"G"}}]}]}
             """);
         var invalid = book.Abilities[0] with { ResourceRestriction = (Marvel.Rules.Prompts.ResourceRestriction)99 };

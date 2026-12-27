@@ -18,7 +18,7 @@ public sealed class SimultaneousDefeatFinalReviewTests
         File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));
     private const string ObserverBook = """
         {"cards":[{"card":"01101","abilities":[{
-          "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt","subject":"game"},
+          "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
           "effect":{"placeAccelerationToken":1}}]}]}
         """;
 

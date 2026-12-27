@@ -106,7 +106,7 @@ public sealed class PhaseAbilityLimitTests
 
     private static string Json(string fields) => $$$$"""
         {"cards":[{"card":"01007","abilities":[{
-          "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+          "trigger":{"event":"WhenActionTriggered","timing":"Action"},
           {{{{fields}}}},"effect":{"draw":{"player":"you","count":1}}}]}]}
         """;
 }

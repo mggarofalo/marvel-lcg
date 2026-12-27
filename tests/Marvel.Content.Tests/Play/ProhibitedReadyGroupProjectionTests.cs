@@ -23,10 +23,10 @@ public sealed class ProhibitedReadyGroupProjectionTests
         // no permitted identities leave it unresolved.
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"02048","abilities":[
-              {"trigger":{"timing":"Constant"},"effect":
+              {"trigger":{"timing":"Constant","subject":"this"},"effect":
                 {"grant":{"card":"attachedTo","keyword":"ready_prohibited","amount":1}}}]},
               {"card":"01008","abilities":[
-                {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+                {"trigger":{"event":"WhenActionTriggered","timing":"Action"},
                  "cost":{"spend":"R"},"effect":{"attack":{"target":"theVillain",
                    "effect":{"then":{"effect":{"ready":{"query":"identities"}},
                      "then":{"choose":{"options":[{"draw":{"player":"you","count":1}},

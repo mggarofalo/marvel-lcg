@@ -58,7 +58,7 @@ public sealed class KangGameAreaDefenseTests : CoreCardTestBase
         // draw 1 card."
         var (world, kang, _, _) = KangStageTwoVillainTests.Board("11003", "11010b", otherVillain: !joined);
         world.Abilities = KangTemporalFixture.Replacing("01045", """
-            {"card":"01045","abilities":[{"labels":["Defense"],"trigger":{"event":"WhenAttackInitiated","timing":"Interrupt","actor":"enemy"},
+            {"card":"01045","abilities":[{"labels":["Defense"],"trigger":{"event":"WhenAttackInitiated","timing":"Interrupt","actor":{"kind":["villain","minion"]}},
               "effect":{"draw":{"player":"you","count":1}}}]}
             """);
         if (joined) world.Join(PlayArea.Of(1), world.GameAreaOf(PlayArea.Of(0))!, "prepared join", []);
@@ -95,7 +95,7 @@ public sealed class KangGameAreaDefenseTests : CoreCardTestBase
         // Once player 1 shares the area it is offered.
         var (world, kang, _, _) = KangStageTwoVillainTests.Board("11003", "11010b", otherVillain: !joined);
         world.Abilities = KangTemporalFixture.Replacing("01045", """
-            {"card":"01045","abilities":[{"trigger":{"event":"TRIGGER","timing":"TIMING","actor":"enemy"},
+            {"card":"01045","abilities":[{"trigger":{"event":"TRIGGER","timing":"TIMING","actor":{"kind":["villain","minion"]}},
               "effect":{"draw":{"player":"you","count":1}}}]}
             """.Replace("TRIGGER", trigger, StringComparison.Ordinal).Replace("TIMING", timing, StringComparison.Ordinal));
         if (joined) world.Join(PlayArea.Of(1), world.GameAreaOf(PlayArea.Of(0))!, "prepared join", []);

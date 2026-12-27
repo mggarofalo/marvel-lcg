@@ -29,7 +29,7 @@ public sealed class ActivationBoostPlacementTests
               "effect":{"dealDamage":{"cards":"you","amount":1}}
             }]},
             {"card":"01092","abilities":[{
-              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":"you"},
+              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":{"controller":"you"}},
               "effect":{"choose":{"options":[{"preventDamage":"trigger.target"},
                 {"draw":{"player":"you","count":1}}]}}
             }]}
@@ -60,7 +60,7 @@ public sealed class ActivationBoostPlacementTests
     {
         var runner = Runner(Thresholds, """
             ,{"card":"01001a","abilities":[{
-              "trigger":{"event":"WhenAttackInitiated","timing":"ForcedInterrupt","actor":"villain","player":"you"},
+              "trigger":{"event":"WhenAttackInitiated","timing":"ForcedInterrupt","actor":{"kind":"villain"},"player":"you"},
               "effect":{"dealDamage":{"cards":"you","amount":1}}
             }]}
             """);

@@ -21,7 +21,7 @@ public sealed class NonattackPreventionIsolationReviewTests
         var book = JsonNode.Parse(AuthoredCards.Text)!;
         var row = book["cards"]!.AsArray().Single(r => r!["card"]!.GetValue<string>() == "01008")!;
         row["abilities"] = JsonNode.Parse("""
-            [{"trigger":{"event":"WhenDamageWouldBeDealt","damage":"taken","timing":"Interrupt","target":"you"},
+            [{"trigger":{"event":"WhenDamageWouldBeDealt","damage":"taken","timing":"Interrupt","target":{"controller":"you"}},
               "cost":{"discard":"this"},"effect":{"seq":[
                 {"preventDamage":{"card":"trigger.target","amount":3}},
                 {"dealDamage":{"cards":"trigger.target","amount":2}}

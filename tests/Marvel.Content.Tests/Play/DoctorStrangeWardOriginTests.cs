@@ -35,7 +35,7 @@ public sealed class DoctorStrangeWardOriginTests
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
               "effect":{"search":{"in":"ORIGIN","for":{"title":"TARGET"},"then":{"reveal":"chosen"}}}}]},
              {"card":"01030","abilities":[{
-              "trigger":{"event":"WhenCardRevealed","timing":"Interrupt","subject":"game"},
+              "trigger":{"event":"WhenCardRevealed","timing":"Interrupt"},
               "effect":{"dealDamage":{"cards":"you","amount":1}}}]}
             ]
             """.Replace("ORIGIN", origin == "playerDeck" ? "encounterDeck" : origin, StringComparison.Ordinal)
@@ -113,7 +113,7 @@ public sealed class DoctorStrangeWardOriginTests
     {
         var json = """
             {"cards":[{"card":"test","abilities":[{
-            "trigger":{"event":"WhenCardRevealed","timing":"Interrupt","subject":"game"},
+            "trigger":{"event":"WhenCardRevealed","timing":"Interrupt"},
             "when":{"revealedFromEncounterDeck":"ARGUMENT"},
             "effect":{"cancelOccurrence":"trigger"}}]}]}
             """.Replace("ARGUMENT", argument, StringComparison.Ordinal);

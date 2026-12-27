@@ -17,7 +17,7 @@ internal static class AbilitySelfPlayCostLowering
     {
         if (!effects.Any(IsSelfCost)) return;
         bool direct = IsSelfCost(root);
-        bool unconditional = ability.Trigger == new AbilityTrigger(null, AbilityType.Constant, "this")
+        bool unconditional = ability.Trigger == new AbilityTrigger(null, AbilityType.Constant, AbilityTriggerRole.Of(AbilityTriggerReference.This))
             && ability is { When: null, Cost: null, Limit: null, Maximum: null, AnyPlayer: false };
         if (!direct || !unconditional)
             throw location.Error("self-cost reduction requires a direct unconditional Constant ability");

@@ -142,7 +142,7 @@ public sealed class ThreatMovementDslTests : CoreCardTestBase
         // "If there is no valid source or destination ... the move cannot be made."
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "effect":{"moveThreat":{"from":{"titled":"Breakin' & Takin'"},
                 "to":{"titled":"DESTINATION"},"amount":AMOUNT}}
             }]}]}

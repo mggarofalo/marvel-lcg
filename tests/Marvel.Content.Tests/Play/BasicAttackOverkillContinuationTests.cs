@@ -20,7 +20,7 @@ public sealed class BasicAttackOverkillContinuationTests
         // "If this attack defeats a minion" requires actual defeat after prevention.
         var runner = Runner(extra: """
             ,{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":"minion"},
+              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":{"kind":"minion"}},
               "effect":{"choose":{"options":[{"preventDamage":"trigger.target"},{"draw":{"player":"you","count":1}}]}}
             }]}
             """);

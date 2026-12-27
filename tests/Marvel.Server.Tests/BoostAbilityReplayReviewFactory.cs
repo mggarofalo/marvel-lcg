@@ -31,15 +31,15 @@ internal sealed class BoostAbilityReplayReviewFactory : IDurableGameFactory
                 "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
                 "cost":{"exhaust":"this"},"effect":{"enemyAttacks":{"enemies":"theVillain"}}
               },{
-                "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","subject":"game"},
+                "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt"},
                 "effect":{"cancelBoostIcons":"trigger"}
               }]},
               {"card":"08024","abilities":[{
-                "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Response","subject":"game","form":"hero"},
+                "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Response","form":"hero"},
                 "cost":{"discard":"this"},"effect":{"cancelBoostAbility":"trigger"}
               }]},
               {"card":"08009","abilities":[{
-                "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","subject":"you"},
+                "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","player":"you"},
                 "cost":{"exhaust":"this"},"effect":{"ready":"you"}
               }]},
               {"card":"02030","abilities":[{

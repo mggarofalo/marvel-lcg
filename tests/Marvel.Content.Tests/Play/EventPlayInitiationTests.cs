@@ -15,14 +15,14 @@ public sealed class EventPlayInitiationTests
     // Embiggen!, Big Hands or Wiggle Room as executable pack content.
     private static AbilityRunner Runner(string trait = "ATTACK") => new(AbilityCatalog.Parse("""
         {"cards":[{"card":"05010","abilities":[{
-          "trigger":{"event":"WhenEventPlayInitiated","timing":"Interrupt","subject":"you","form":"hero"},
+          "trigger":{"event":"WhenEventPlayInitiated","timing":"Interrupt","player":"you","form":"hero"},
           "when":{"hasTrait":{"card":"trigger.subject","trait":"TRAIT"}},
           "cost":{"exhaust":"this"},"effect":{"draw":{"player":"you","count":1}}
         }]},{"card":"05003","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
           "effect":{"draw":{"player":"you","count":1}}
         }]},{"card":"05005","abilities":[{
-          "trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","subject":"you","form":"hero"},
+          "trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","player":"you","form":"hero"},
           "effect":{"draw":{"player":"you","count":1}}
         }]}]}
         """.Replace("TRAIT", trait, StringComparison.Ordinal)));

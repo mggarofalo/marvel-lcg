@@ -21,7 +21,7 @@ public sealed class MorphogeneticsTests
     // isolate event-completion plumbing; they do not admit Ms. Marvel content.
     private static AbilityRunner Runner(string binding = "trigger.discardedEvent") => new(AbilityCatalog.Parse("""
         {"cards":[{"card":"05001a","abilities":[{
-          "trigger":{"event":"WhenCardPlayed","timing":"Response","subject":"you","form":"hero"},
+          "trigger":{"event":"WhenCardPlayed","timing":"Response","player":"you","form":"hero"},
           "when":{"and":[{"exists":"BINDING"},{"or":[
             {"hasTrait":{"card":"trigger.subject","trait":"ATTACK"}},
             {"hasTrait":{"card":"trigger.subject","trait":"THWART"}},
@@ -32,7 +32,7 @@ public sealed class MorphogeneticsTests
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
           "effect":{"draw":{"player":"you","count":1}}
         }]},{"card":"05005","abilities":[{
-          "trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","subject":"you","form":"hero"},
+          "trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","player":"you","form":"hero"},
           "effect":{"seq":[{"preventDamage":{"card":"trigger.target","amount":3}},{"draw":{"player":"you","count":1}}]}
         }]}]}
         """.Replace("BINDING", binding, StringComparison.Ordinal)));

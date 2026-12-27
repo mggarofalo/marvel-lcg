@@ -94,11 +94,7 @@ internal static class AbilityResolutionPreventionAndDefeat
         int? restricted = execution.RestrictedPlayer(world, ability, card);
         return ability.Trigger.Event is { } condition
             && what.Conditions.Contains(condition, StringComparer.Ordinal)
-            && execution.Subject(world, ability.Trigger.Subject, card, what, restricted)
-            && (ability.Trigger.Actor != AbilityRoles.You || what.ActorFacts?.Kind is CardKind.Hero or CardKind.AlterEgo)
-            && execution.Role(world, ability.Trigger.Actor, card, what.ActorFacts, restricted)
-            && execution.Role(world, ability.Trigger.Target, card, what.TargetFacts, restricted)
-            && execution.Player(world, ability.Trigger.Player, card, what, restricted);
+            && AbilityTriggerRoleMatching.Matches(world, ability, card, what, restricted);
     }
 
 }

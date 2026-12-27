@@ -116,7 +116,7 @@ public sealed class CounterintelligenceAdmissionTests
             : prevention;
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01008","abilities":[{
-              "trigger":{"event":"WhenThreatWouldBePlaced","timing":"Interrupt","subject":"game"},
+              "trigger":{"event":"WhenThreatWouldBePlaced","timing":"Interrupt"},
               "cost":{"discard":"this"},"effect":EFFECT}]}]}
             """.Replace("EFFECT", effect, StringComparison.Ordinal)));
         var world = ThorActualFixture.Board("06001a");

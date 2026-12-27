@@ -98,7 +98,7 @@ public sealed class BlackWidowPreventionCompositionTests
         observer["abilities"] = JsonNode.Parse("""
             [{"trigger":{"event":"WhenAttackEnds","timing":"Response","actor":"you"},
               "effect":{"draw":{"player":"you","count":1}}},
-             {"trigger":{"event":"WhenAttackEnds","timing":"Response","actor":"you","target":"villain"},
+             {"trigger":{"event":"WhenAttackEnds","timing":"Response","actor":"you","target":{"kind":"villain"}},
               "effect":{"draw":{"player":"you","count":2}}}]
             """);
         var f = new BlackWidowPreventionFixture(runner: new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString())));

@@ -36,7 +36,7 @@ internal static class ActionAbilityTypedAreaDependenciesFixtures
         string alternative = allUnsafe ? """{"discard":{"titled":"Hydra Mercenary"}}""" : """{"draw":{"player":"you","count":1}}""";
         var parsed = AbilityCatalog.Parse($$$$$$"""
             {"cards":[{"card":"01006","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "cost":{"exhaust":"this"},"effect":{"seq":[
                 {"choose":{"options":[{"discard":{"titled":"Hydra Mercenary"}},{{{{{{alternative}}}}}}]}},
                 {{{{{{suffix}}}}}}

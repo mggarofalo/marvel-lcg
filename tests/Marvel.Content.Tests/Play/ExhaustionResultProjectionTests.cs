@@ -91,7 +91,7 @@ public sealed class ExhaustionResultProjectionTests
 
     private static AbilityRunner Runner(bool receipt) => new(AbilityCatalog.Parse($$$$$$"""
         {"cards":[{"card":"01008","abilities":[{
-          "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+          "trigger":{"event":"WhenActionTriggered","timing":"Action"},
           "cost":{"spend":"R"},"effect":{"attack":{"target":"theVillain",
             "effect":{"seq":[{"exhaust":{"inObjectIdOrder": {"select": {"kind": "support"}}}},
               {"dealDamage":{"cards":"chosen","amount":{{{{{{(receipt ? "{\"result\":\"exhausted\"}" : "1")}}}}}}}}]}}}

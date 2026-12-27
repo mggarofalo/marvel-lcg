@@ -88,7 +88,7 @@ public sealed class AbsorbingManEncounterTests
     public void MalformedEncounterInstructionsAreRejected(string effect)
     {
         Assert.Throws<AbilityException>(() => new AbilityRunner(AbilityCatalog.Parse(
-            "{\"cards\":[{\"card\":\"04086\",\"abilities\":[{\"trigger\":{\"timing\":\"WhenRevealed\",\"event\":\"WhenCardRevealed\"},\"effect\":"
+            "{\"cards\":[{\"card\":\"04086\",\"abilities\":[{\"trigger\":{\"timing\":\"WhenRevealed\",\"event\":\"WhenCardRevealed\",\"subject\":\"this\"},\"effect\":"
             + effect + "}]}]}")));
     }
 }

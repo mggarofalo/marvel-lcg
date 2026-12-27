@@ -17,7 +17,7 @@ public abstract class TargetReferenceTestBase
     protected static readonly CardCatalog Cards = CardCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));
     protected static AbilityRunner Runner(string card, string effect) => new(AbilityCatalog.Parse($$"""
             { "cards": [ { "card": "{{card}}", "abilities": [ {
-              "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
+              "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
               "effect": {{effect}}
             } ] } ] }
             """));

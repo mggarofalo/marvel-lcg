@@ -63,7 +63,7 @@ public sealed class BoostDamageRequestAdmissionTests
     {
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01092","abilities":[{
-              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":"you"},
+              "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":{"controller":"you"}},
               "effect":{"choose":{"options":[{"preventDamage":"trigger.target"},
                 {"draw":{"player":"you","count":1}}]}}
             }]}]}

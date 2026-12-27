@@ -194,8 +194,7 @@ public sealed class CardDeclaredDefenderTests
             { "cards": [ { "card": "{{card}}", "abilities": [ {
               "trigger": {
                 "event": "{{eventName}}",
-                "timing": "Interrupt",
-                "subject": "game"
+                "timing": "Interrupt"
               },
               "effect": {{effect}}
             } ] } ] }

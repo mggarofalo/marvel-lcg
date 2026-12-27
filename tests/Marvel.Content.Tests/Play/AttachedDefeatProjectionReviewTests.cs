@@ -31,7 +31,7 @@ public sealed class AttachedDefeatProjectionReviewTests : CoreCardTestBase
                 ]}}}
               }]},
               {"card":"01007","abilities":[{
-                "trigger":{"event":"WhenCardDefeated","timing":"{{{{timing}}}}","subject":"game"},
+                "trigger":{"event":"WhenCardDefeated","timing":"{{{{timing}}}}"},
                 {{{{extra}}}}
                 "effect":{"removeThreat":{"scheme":"theMainScheme","amount":1}}
               }]}

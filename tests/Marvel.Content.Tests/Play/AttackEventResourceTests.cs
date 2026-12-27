@@ -48,7 +48,7 @@ public sealed class AttackEventResourceTests
     {
         var book = AbilityCatalog.Parse("""
             {"cards":[{"card":"10002","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "effect":{"draw":{"player":"you","count":1}}}]}]}
             """);
         var invalid = book.Abilities[0] with { PrintedCostResource = 'G' };
@@ -71,7 +71,7 @@ public sealed class AttackEventResourceTests
     {
         string json = $$$$"""
             {"cards":[{"card":"10002","abilities":[{
-              "trigger":{"event":"WhenActionTriggered","timing":"{{{{timing}}}}","subject":"game"},
+              "trigger":{"event":"WhenActionTriggered","timing":"{{{{timing}}}}"},
               "printedCostResource":{{{{resource}}}},"effect":{"generate":"R"}}]}]}
             """;
         if (timing == "Action" && resource == "\"R\"")

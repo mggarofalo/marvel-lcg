@@ -38,7 +38,7 @@ public sealed class CampaignObligationTests
     {
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"04164","abilities":[{
-              "trigger":{"timing":"ForcedResponse","event":"WhenPlayerTurnEnds","subject":"you"},
+              "trigger":{"timing":"ForcedResponse","event":"WhenPlayerTurnEnds","player":"you"},
               "effect":{"choose":{"options":[{"draw":{"player":"you","count":1}},{"seq":[]}]}}
             }]}]}
             """));
