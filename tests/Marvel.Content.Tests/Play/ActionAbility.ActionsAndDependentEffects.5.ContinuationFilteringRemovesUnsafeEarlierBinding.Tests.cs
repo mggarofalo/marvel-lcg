@@ -30,7 +30,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsContinuationFiltering
               } },
               { "choose": { "options": [
                 { "chooseCard": {
-                  "from": { "query": "attackableMinions" },
+                  "from": {"select":{"kind":"minion"}},
                   "effect": { "seq": [] }
                 } },
                 { "seq": [] }
@@ -69,7 +69,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsContinuationFiltering
             { "seq": [
               { "choose": { "options": [
                 { "chooseCard": {
-                  "from": { "query": "attackableMinions" },
+                  "from": {"select":{"kind":"minion"}},
                   "effect": { "seq": [] }
                 } },
                 { "seq": [] }
@@ -104,7 +104,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsContinuationFiltering
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "chooseCard": {
-                "from": { "query": "attackableEnemies" },
+                "from": { "select": { "kind": ["villain", "minion"] } },
                 "effect": { "seq": [] }
               } },
               { "eachPlayer": { "effect": { "chooseCard": {
@@ -123,7 +123,8 @@ public sealed class ActionAbilityActionsAndDependentEffectsContinuationFiltering
         var(game, _) = Playing(board =>
         {
             source = InPlay(board, AuthoredCards.AuntMay);
-            board.CreateCard("01101", board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
+            // Sandman has no guard, so the later attack may target whichever enemy the first choice names.
+            board.CreateCard("01102", board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
         }, hero: true, heroes: ["spider_man", "captain_marvel"], abilities: runner);
         Assert.Contains(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
     }
@@ -202,11 +203,11 @@ public sealed class ActionAbilityActionsAndDependentEffectsContinuationFiltering
             { "seq": [
               { "choose": { "options": [
                 { "chooseCard": {
-                  "from": { "query": "attackableMinions" },
+                  "from": {"select":{"kind":"minion"}},
                   "effect": { "seq": [] }
                 } },
                 { "chooseCard": {
-                  "from": { "query": "attackableEnemies" },
+                  "from": { "select": { "kind": ["villain", "minion"] } },
                   "effect": { "seq": [] }
                 } }
               ] } },
@@ -239,7 +240,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsContinuationFiltering
                   "effect": { "seq": [] }
                 } },
                 { "chooseCard": {
-                  "from": { "query": "attackableEnemies" },
+                  "from": { "select": { "kind": ["villain", "minion"] } },
                   "effect": { "seq": [] }
                 } }
               ] } },

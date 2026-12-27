@@ -19,6 +19,7 @@ internal static class AbilityConditionPhrase
         AbilityCondition.PaidWithResource paid => $"{Article(AbilityValuePhrase.Resource(paid.Resource))} resource was spent",
         AbilityCondition.CausedThreat caused => $"the threat was placed by {Cause(caused.Cause)}",
         AbilityCondition.Exists exists => $"there is {AbilitySelectionPhrase.Candidate(exists.Cards)}",
+        AbilityCondition.CanThwart thwart => $"you can thwart {AbilitySelectionPhrase.Candidate(thwart.Schemes)}",
         AbilityCondition.LegalPractice practice => $"{AbilitySelectionPhrase.Of(practice.Schemes)} can be thwarted",
         AbilityCondition.AutomaticThwart thwart => $"{AbilitySelectionPhrase.Of(thwart.Scheme)} is thwarted automatically",
         AbilityCondition.MarkedThisRound mark => $"{mark.Mark} has happened this round",

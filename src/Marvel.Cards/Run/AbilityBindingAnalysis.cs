@@ -16,6 +16,7 @@ internal static class AbilityBindingAnalysis
         AbilityCondition.Any any => any.Operands.Any(BindingCanChange),
         AbilityCondition.Negated negated => BindingCanChange(negated.Operand),
         AbilityCondition.Exists exists => BindingCanChange(exists.Cards),
+        AbilityCondition.CanThwart thwart => BindingCanChange(thwart.Schemes),
         AbilityCondition.LegalPractice practice => BindingCanChange(practice.Schemes),
         AbilityCondition.AutomaticThwart thwart => BindingCanChange(thwart.Scheme),
         AbilityCondition.AtLeast comparison => BindingCanChange(comparison.Value)
@@ -118,7 +119,7 @@ internal static class AbilityBindingAnalysis
         AbilityCondition.AtLeast comparison => ContainsPowerAmount(comparison.Value)
             || ContainsPowerAmount(comparison.Count),
         AbilityCondition.Flag or AbilityCondition.PaidWithResource
-            or AbilityCondition.CausedThreat or AbilityCondition.Exists or AbilityCondition.LegalPractice
+            or AbilityCondition.CausedThreat or AbilityCondition.Exists or AbilityCondition.CanThwart or AbilityCondition.LegalPractice
             or AbilityCondition.AutomaticThwart or AbilityCondition.NamedInPlay or AbilityCondition.InForm
             or AbilityCondition.ActivationIs or AbilityCondition.CardText or AbilityCondition.IsKind
             or AbilityCondition.WasDefeatedByDamage or AbilityCondition.WasDefeated or AbilityCondition.DefendedBy or AbilityCondition.IsYourIdentity

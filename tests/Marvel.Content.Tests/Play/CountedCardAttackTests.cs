@@ -103,7 +103,7 @@ public sealed class CountedCardAttackTests
 
     [Theory]
     [InlineData(",\"simultaneous\":1", "")]
-    [InlineData("\"powerTargets\"", "\"attackableEnemies\"")]
+    [InlineData("\"powerTargets\"", "\"cardsInPlay\"")]
     [InlineData("\"amount\":1", "\"amount\":{\"measure\":{\"of\":\"discarded\"}}")]
     public void CountedAttackRejectsUnsupportedBodyShapes(string original, string replacement)
     {
@@ -143,7 +143,7 @@ public sealed class CountedCardAttackTests
     }
 
     private static string Effect(string count) => """
-        {"attack":{"target":{"query":"attackableEnemies"},"count":COUNT,"effect":{
+        {"attack":{"target":{ "select": { "kind": ["villain", "minion"] } },"count":COUNT,"effect":{
           "dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":1,"simultaneous":1}
         }}}
         """.Replace("COUNT", count, StringComparison.Ordinal);

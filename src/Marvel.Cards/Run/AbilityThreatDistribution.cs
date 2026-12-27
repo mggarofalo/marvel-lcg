@@ -13,13 +13,8 @@ internal static class AbilityThreatDistribution
         AbilityThwartGroupAdmission.PerformerCanThwart(cast)
         && Eligible(group, cast.Context.Query).Count > 0 && Total(group, cast.World, cast.Source) > 0;
 
-    private static IReadOnlyList<Card> Eligible(AbilityEffect.ThwartGroup group, AbilityQueryContext query)
-    {
-        var selected = new AbilitySelectorEvaluation(query).Every(group.Schemes)
-            .Select(card => card.ObjectId).ToHashSet();
-        return [.. BasicPowers.Thwartable(query.World, query.World.Facts, query.Player)
-            .Where(card => selected.Contains(card.ObjectId))];
-    }
+    private static IReadOnlyList<Card> Eligible(AbilityEffect.ThwartGroup group, AbilityQueryContext query) =>
+        AbilityThwartTargets.Among(new AbilitySelectorEvaluation(query).Every(group.Schemes), query.World, query.Player);
 
     private static long Total(AbilityEffect.ThwartGroup group, World world, Card source) =>
         Math.Max(0, AbilityAmounts.SaturatingSum(group.DistributionTotal,

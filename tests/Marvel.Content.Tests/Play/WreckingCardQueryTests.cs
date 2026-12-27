@@ -82,7 +82,7 @@ public sealed class WreckingCardQueryTests : CoreCardTestBase
         Assert.Same(attachment, Assert.Single(evaluator.Evaluate(AbilityCardQuery.AttachmentsOnVillain)));
     }
 
-    private static CardQueryEvaluator Query(World world, Card source) => new(Context(world, source), null);
+    private static CardQueryEvaluator Query(World world, Card source) => new(Context(world, source));
 
     private static AbilityQueryContext Context(World world, Card source) =>
         new(world, source, new Occurrence(0, []), 0, source.Incarnation, null, null, null, []);

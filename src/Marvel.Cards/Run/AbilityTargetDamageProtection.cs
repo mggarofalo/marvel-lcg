@@ -20,7 +20,7 @@ internal static class AbilityTargetDamageProtection
             if (constants.Length == 0) continue;
             var bindings = new AbilityQueryContext(world, owner, new Occurrence(0, []),
                 AbilityCardQueries.ControllerOf(world, owner), owner.Incarnation, null, null, null, []) { Projection = projection };
-            var selectors = new AbilitySelectorEvaluation(bindings, null, program);
+            var selectors = new AbilitySelectorEvaluation(bindings);
             var expressions = new AbilityExpressionEvaluation(new AbilityExpressionContext(bindings,
                 ImmutableDictionary<string, long>.Empty, [], string.Empty, -1, false, null), selectors);
             bool Test(AbilityCondition condition) => trace?.Invoke(owner, condition) ?? expressions.Test(condition);

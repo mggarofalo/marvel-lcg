@@ -667,8 +667,8 @@ language without documentation.
 ```text
 afterActivation allies alliesAndSupportsYouControl
 alsoAttackEachOtherHero among
-atLeast atRandom attachedThis attachedToThis attackDamageDealt attackDamaged attackableEnemies attackableMinions
-automaticTarget canAutomaticThwart canLegalPractice
+atLeast atRandom attachedThis attachedToThis attackDamageDealt attackDamaged
+automaticTarget canAutomaticThwart canLegalPractice canThwart
 canMakeTheCall cancelOccurrence cancelWhenRevealed changeForm countDiscardedInstead decreaseBoostCount
 choose chooseCard chooseDiscardToShuffle chooseTopForHand
 countersOn damageOn damagedHero dealAttackDamage dealDamage dealEncounterCards
@@ -691,7 +691,7 @@ removeThreat removedFromGame replaceReady replaceStatus replaceThreatWithDamage 
 ownerDiscardPile ownerHand position resolveSpecials scheme schemes search
 seqEachTargeted shuffle shuffled sideSchemes soakDamage sourceKind sourceTrait spend star
 spendEnergyX spendX startingCounters startingHealth statusCards takeDamage then threatCause thwartDifferentSchemes thwartSchemes
-theMainScheme theVillain thwartableSchemes titleInPlay titled tokensOn topOf
+theMainScheme theVillain titleInPlay titled tokensOn topOf
 uncountedDiscarded undefendedAttack until upgradesAndSupportsYouControl
 upgradesYouControl wasDefeated withStatus withTrait within withoutAnotherCopyAttached
 yourAsideMinion yourAsidePile yourAsideSideScheme
@@ -1056,6 +1056,33 @@ The contract:
   candidates in this order and a recorded game holds it.
   `inObjectIdOrder` re-sorts it where printed text needs the stable object
   order.
+- **Whether a card may be attacked is the attack's to say.** The selector
+  names enemies by what they are. rr:attack-player-ability-type.4: "Hero and
+  ally attacks can target any enemy, unless a card ability (such as guard) is
+  preventing that enemy from being attacked", so that is a property of the
+  attack and not of the enemy. `attack` decides it for the enemy it would
+  target: guard (rr:guard.1), a scenario's restriction to one villain, a
+  prohibition on the attacking character, and an enemy that cannot take the
+  damage. `chooseCard` keeps only the candidates its body can affect, so
+  `{"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": …}}}`
+  offers exactly the enemies the attack may target, and a counted or divided
+  attack narrows its `target` pool the same way. On a board projected through
+  an ability's earlier steps the attack answers again, from the guard and
+  engagement that board holds, so a step that removes a guard or engages one
+  changes what a later attack does. `AbilityAttackTargets` is the one owner.
+- **Whether a scheme may be thwarted is the thwart's to say.** The selector
+  names schemes by what they are. rr:patrol.1: "The engaged player cannot
+  thwart the main scheme"; rr:crisis-icon.1: "Player cards cannot remove
+  threat from the main scheme"; and a thwart removes threat from "a scheme
+  with at least one threat" (rr:thwart.1.1). `thwart` decides those for the
+  scheme it would target, so a choice whose body thwarts offers only the
+  schemes that thwart may target, and `thwartSchemes`,
+  `thwartDifferentSchemes`, `legalPractice` and a divided thwart narrow
+  their `schemes` pool the same way. `canThwart` asks whether any scheme of
+  a selector passes. Threat removed without a thwart is not bound by patrol:
+  `removeThreat` applies the crisis icon and the scheme's threat itself, as
+  ruling `ca713a04a3ff5491` separates initiating a thwart from removing
+  threat. `AbilityThwartTargets` is the one owner.
 - **Kinds that name a rule's group.** `villain` keeps leaders too
   (`pack:mc56:leaders`: a leader functions exactly like a villain), and
   `sideScheme` keeps player side schemes (rr:player-side-scheme.5: effects that
@@ -2577,8 +2604,7 @@ registered card-state or digest fields.
 `grantEach` may give an identity the derived `kang_attack_prohibited` modifier.
 A positive value prevents that character, and only that character, from
 attacking an enemy whose title is "Kang (...)" (Fear of Kang; rulings
-af0e9693cc645666 and 8da857fcc70a81a2). Basic attacks, card attacks and the
-attackable-enemy queries all read it for the performing character
+af0e9693cc645666 and 8da857fcc70a81a2). Basic attacks and card attacks both read it for the performing character
 (`rr:you-your.12`, `.15`), so an ally's attack is unaffected. The name is an
 engine choice, not a registered card-state or digest field.
 
@@ -2954,8 +2980,8 @@ bodies are rejected. This engine spelling preserves one saved thwart occurrence,
 its performer, and no thwarted-scheme facts. RR 1.8 `target.3`,
 `labeled-ability.4`, and ruling `0fc2a7cc9197e127` permit Covert Ops to resolve
 confusion alone, including when Patrol prevents thwarting the main scheme.
-A conditional guarded by `exists(thwartableSchemes)` may choose from that same
-query for removal plus status, or use an identical independent status sentence.
+A conditional guarded by `canThwart` over a selector may choose from that same
+selector for removal plus status, or use an identical independent status sentence.
 Both branches retain the same outer thwart label and its whole-ability cancellation.
 Other power suspension and conditional admission shapes retain their existing gates.
 

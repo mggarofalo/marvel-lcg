@@ -90,9 +90,11 @@ internal sealed class AbilityExpressionEvaluation(
         AbilityCondition.PaidWithResource resource => AbilityPaidResourceQuery.Includes(context, resource.Resource),
         AbilityCondition.CausedThreat threat => context.Occurrence.Threat?.Cause == threat.Cause,
         AbilityCondition.Exists exists => selectors.Every(exists.Cards).Count > 0,
+        AbilityCondition.CanThwart thwart =>
+            AbilityThwartTargets.Among(selectors.Every(thwart.Schemes), context.World, context.Player).Count > 0,
         AbilityCondition.LegalPractice practice => context.World.Seats[context.Player].Hand.Cards
             .Any(card => card.ObjectId != context.Source.ObjectId)
-            && selectors.Every(practice.Schemes).Any(card => card.Tokens.GetValueOrDefault("k_threat") > 0),
+            && AbilityThwartTargets.Among(selectors.Every(practice.Schemes), context.World, context.Player).Count > 0,
         AbilityCondition.AutomaticThwart thwart => selectors.Find(thwart.Scheme) is { } scheme
             && BasicThwartPowers.CanAutomaticallyThwart(context.World, context.World.Facts, context.Player, scheme),
         AbilityCondition.MarkedThisRound mark => RoundMarks.Has(context.World, mark.Mark),

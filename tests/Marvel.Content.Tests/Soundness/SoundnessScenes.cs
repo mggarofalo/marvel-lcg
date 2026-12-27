@@ -42,6 +42,9 @@ internal static class SoundnessScenes
                 scene.Apply(new StackEncounterDeck([Reference(scene, scene.World.AreaOf(DeckType.EncounterDeck).Cards[^1])],
                     EncounterDeckRemainder.Discard));
                 break;
+            case "guarded" or "crisis":
+                SoundnessLegality.Arrange(name, scene);
+                break;
         }
         return scene;
     }

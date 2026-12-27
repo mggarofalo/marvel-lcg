@@ -17,7 +17,7 @@ public sealed class FullHealingCostTests
         {"cards":[{"card":"09016","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
           "cost":{"heal":{"card":"you","amount":2}},
-          "effect":{"chooseCard":{"from":{"query":"attackableEnemies"},"effect":{
+          "effect":{"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{
             "attack":{"target":"chosen","effect":{"dealAttackDamage":{"cards":"chosen","amount":2}}}}}}
         }]},{"card":"01091","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"this"},

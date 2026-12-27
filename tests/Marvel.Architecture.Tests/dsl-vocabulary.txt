@@ -50,6 +50,7 @@ kernel eachPlayer effect rr:each-player Each player resolves the effect in turn,
 kernel eachTime effect rr:each-time An effect resolves again each time its condition is met.
 kernel delayUntil effect rr:delayed-effect An effect waits for a stated future timing point.
 kernel if effect rr:otherwise.1.1 An effect with a condition resolves only when its condition is true; as an amount it takes one of two values.
+kernel canThwart condition rr:target A thwart has at least one scheme it may target, which rr:target.2 asks before it is initiated.
 kernel exists condition ours True when a selector selects at least one card; no rule names a test for existence.
 kernel count amount rr:for-each An amount that is the number of cards a selector selects; also the number slot of forEach, draw, placeCounters, removeCounters, measure and atLeast.
 kernel countersOn amount rr:all-purpose-counter An amount that is the number of counters of one type on a card, or on every card a selector selects.
@@ -263,8 +264,6 @@ legacy attachmentsOnVillain
 legacy attachTo
 legacy attachToThis
 legacy Attack
-legacy attackableEnemies
-legacy attackableMinions
 legacy attackAnotherEnemy
 legacy attackAnyEnemy
 legacy attackDamaged
@@ -614,7 +613,6 @@ legacy threatMoved
 legacy threatRemoval
 legacy threatRemovedByMove
 legacy Thwart
-legacy thwartableSchemes
 legacy thwartDifferentSchemes
 legacy thwartEvent
 legacy thwartSchemes

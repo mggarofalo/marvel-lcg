@@ -18,7 +18,7 @@ public sealed class CountedAttackVillainStageTests
         // returning minion copy. The attack body is synthetic; Zola's stage
         // transition and Test Subjects reveal use the authored scenario rules.
         var runner = Runner("01003", "Action", """
-            {"attack":{"target":{"query":"attackableEnemies"},"count":2,"effect":{
+            {"attack":{"target":{ "select": { "kind": ["villain", "minion"] } },"count":2,"effect":{
               "dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":1,"simultaneous":1}
             }}}
             """, includeAuthored: true);

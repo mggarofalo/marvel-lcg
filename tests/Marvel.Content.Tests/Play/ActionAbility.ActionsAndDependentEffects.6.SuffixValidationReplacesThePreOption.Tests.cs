@@ -29,7 +29,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsSuffixValidationRepla
               } },
               { "choose": { "options": [
                 { "chooseCard": {
-                  "from": { "query": "attackableEnemies" },
+                  "from": { "select": { "kind": ["villain", "minion"] } },
                   "effect": { "seq": [] }
                 } },
                 { "seq": [] }
@@ -113,7 +113,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsSuffixValidationRepla
               { "chooseCard": {
                 "from": {"select":{"kind":["hero","alterEgo"]} },
                 "effect": { "chooseCard": {
-                  "from": { "query": "attackableEnemies" },
+                  "from": { "select": { "kind": ["villain", "minion"] } },
                   "effect": { "seq": [] }
                 } }
               } },

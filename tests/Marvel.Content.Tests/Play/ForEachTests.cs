@@ -94,7 +94,7 @@ public sealed class ForEachTests
             """
             { "forEach": { "count": 2, "effect": { "seq": [
               { "dealDamage": {
-                "cards": { "query": "attackableEnemies" }, "amount": 3
+                "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 3
               } }
             ] } } }
             """);
@@ -146,8 +146,10 @@ public sealed class ForEachTests
             """
             { "forEach": { "count": 2, "effect": {
               "chooseCard": {
-                "from": { "query": "attackableEnemies" },
-                "effect": { "dealDamage": { "cards": "chosen", "amount": 3 } }
+                "from": { "select": { "kind": ["villain", "minion"] } },
+                "effect": { "attack": { "target": "chosen", "effect": {
+                  "dealAttackDamage": { "cards": "chosen", "amount": 3 }
+                } } }
               }
             } } }
             """);
@@ -189,7 +191,7 @@ public sealed class ForEachTests
             """
             { "forEach": { "count": 2, "effect": {
               "chooseCard": {
-                "from": { "query": "attackableEnemies" },
+                "from": { "select": { "kind": ["villain", "minion"] } },
                 "effect": { "dealDamage": {
                   "cards": "chosen",
                   "amount": { "modified": { "card": "theVillain", "field": "attack" } }

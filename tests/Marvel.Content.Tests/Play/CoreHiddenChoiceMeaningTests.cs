@@ -69,7 +69,7 @@ public sealed class CoreHiddenChoiceMeaningTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             { "cards": [{ "card": "01049", "abilities": [{
               "trigger": { "event": "ResolveSpecial", "timing": "Special", "subject": "this" },
-              "effect": { "chooseCard": { "from": { "query": "attackableEnemies" },
+              "effect": { "chooseCard": { "from": { "select": { "kind": ["villain", "minion"] } },
                 "effect": { "moveAttackDamage": { "from": "you", "to": "chosen", "amount":
                   { "count": { "select": { "in": "yourHand", "kind": "upgrade" } } } } }
               } }

@@ -224,7 +224,7 @@ internal static class AbilityInitiationPrimitives
 
     internal static IReadOnlyList<Card> QueryCards(
         AbilityCardQuery query, AbilityAdmissionScope scope) =>
-        AbilityCardQueries.Cards(query, scope.Context.Query, scope.Context.Program);
+        AbilityCardQueries.Cards(query, scope.Context.Query);
 
     internal static HashSet<DeckType> SearchAreaTypes(
         AbilityEffect effect, AbilityAdmissionScope _) =>

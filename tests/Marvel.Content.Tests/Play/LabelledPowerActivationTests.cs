@@ -23,7 +23,7 @@ public sealed class LabelledPowerActivationTests : CoreCardTestBase
         // rr:labeled-ability.6: "the entire ability (except for its costs) is canceled."
         // Synthetic authored event carrying the printed Toe to Toe composition (10015).
         var runner = Runner("04043", "Action", """
-            {"chooseCard":{"from":{"query":"attackableEnemies"},"effect":{
+            {"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{
               "attack":{"target":"chosen","effect":{"seq":[
                 {"enemyAttacks":{"enemies":"chosen"}},
                 {"dealAttackDamage":{"cards":"chosen","amount":5}}

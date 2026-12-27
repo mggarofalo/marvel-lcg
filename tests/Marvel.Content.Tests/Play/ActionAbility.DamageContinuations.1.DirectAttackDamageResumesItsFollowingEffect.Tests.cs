@@ -18,7 +18,7 @@ public sealed class ActionAbilityDamageContinuationsDirectAttackDamageResumesIts
         // window, then runs once when the action resumes.
         var runner = DamageContinuationRunner("""
             { "chooseCard": {
-              "from": { "query": "attackableMinions" },
+              "from": {"select":{"kind":"minion"}},
               "effect": { "attack": {
                 "target": "chosen",
                 "effect": { "dealAttackDamage": {

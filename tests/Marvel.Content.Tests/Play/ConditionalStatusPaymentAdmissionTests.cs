@@ -114,7 +114,7 @@ public sealed class ConditionalStatusPaymentAdmissionTests
             rows.Remove(row);
         string give = $$$$$$"""{"giveStatus":{"card":"chosen","status":"{{{{{{status}}}}}}"}}""";
         const string damage = """{"dealAttackDamage":{"cards":"chosen","amount":3}}""";
-        string Attack(string body) => $$$$$$"""{"chooseCard":{"from":{"query":"attackableEnemies"},"effect":{"attack":{"target":"chosen","effect":{{{{{{body}}}}}}}}}}""";
+        string Attack(string body) => $$$$$$"""{"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{"attack":{"target":"chosen","effect":{{{{{{body}}}}}}}}}}""";
         string Conditional(string yes, string? no = null) =>
             $$$$$$"""{"if":{"test":{"paidWithResource":"R"},"then":{{{{{{yes}}}}}},"else":{{{{{{no ?? "{}"}}}}}}}}""";
         string effect = root ? Conditional(Attack($$$$$$"""{"seq":[{{{{{{give}}}}}},{{{{{{damage}}}}}}]}"""), Attack(give))

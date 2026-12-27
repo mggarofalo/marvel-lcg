@@ -170,7 +170,7 @@ internal static class AbilityPaymentFacts
             Read(text.Card),
         AbilityCondition.CardText { Property: AbilityCardTextProperty.Status } text => AbilityFacts.Statuses | Read(text.Card),
         // Each fact of the triggering occurrence or the attack under way.
-        AbilityCondition.Flag or AbilityCondition.CausedThreat or AbilityCondition.LegalPractice
+        AbilityCondition.Flag or AbilityCondition.CausedThreat or AbilityCondition.CanThwart or AbilityCondition.LegalPractice
             or AbilityCondition.AutomaticThwart or AbilityCondition.ActivationIs or AbilityCondition.WasDefeatedByDamage
             or AbilityCondition.WasDefeated or AbilityCondition.DefendedBy or AbilityCondition.IsEnemyAttacker => AbilityFacts.Everything,
         _ => throw new InvalidOperationException("Unknown compiled condition in payment facts"),

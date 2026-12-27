@@ -9,15 +9,15 @@ namespace Marvel.Content.Tests.Play;
 
 public sealed class OtherVillainAttackRestrictionReviewTests
 {
-    [Theory]
-    [InlineData("area")]
-    [InlineData("power")]
-    [InlineData("repeated")]
+    [Fact]
     [Rule("rr:villain-defeat.3.2")]
-    public void CarriedTauntsKeepOnlyThePromotedHostAttackable(string projection)
+    [Rule("rr:attack-player-ability-type.4")]
+    public void CarriedTauntsKeepOnlyThePromotedHostAttackable()
     {
         // "Attachments, upgrades, status cards, counters, and non-damage tokens
         // on a villain carry over to the new stage."
+        // "Hero and ally attacks can target any enemy, unless a card ability ... is
+        // preventing that enemy from being attacked."
         // Synthetic constant-only 07035 contract: "Players cannot attack other villains."
         var (world, groups, initial) = WreckingProjectionFixture.Create();
         var host = groups[2].Villain;
@@ -33,33 +33,22 @@ public sealed class OtherVillainAttackRestrictionReviewTests
             """));
         world.Abilities = new AbilityRunner(program);
         var context = initial.Context with { Program = program };
-        var scope = new AbilityAdmission.AbilityAdmissionScope(context, []);
-        var query = new AbilityCardSelection.Query(AbilityCardQuery.AttackableEnemies);
         Assert.Equal(host, Assert.Single(BasicPowers.Attackable(world, world.Facts, 0)));
+        Assert.Equal(host, Assert.Single(AbilityAttackTargets.Legal(world, program, 0, context.Source)));
         string before = world.Digest().Canonical();
         long words = world.Random.Generator.WordsConsumed;
-        List<Card> selected;
-        if (projection == "area")
-        {
-            var state = new AreaProjectionState(context);
-            state.Departed.Add(host.ObjectId);
-            state.Entered.Add(next.ObjectId);
-            state.Hosts[attachment.ObjectId] = next.ObjectId;
-            selected = AbilityProjectedStateQueries.ProjectedEvery(query, state, context);
-        }
-        else
-        {
-            var state = AbilityPowerStateFactory.Initial(scope);
-            state.Discarded.Add(host.ObjectId);
-            state.EncounterStages![host.ObjectId] = next.ObjectId;
-            var trace = new AbilitySelectorTraceContext(state.CurrentVillain, scope,
-                state.Discarded, state.Traits, state.Modifiers, state.Engagement)
-                { EncounterStages = state.EncounterStages, EncounterOrder = state.EncounterOrder };
-            selected = projection == "power"
-                ? AbilityPowerSelectionTrace.PowerEvery(query, scope, state)
-                : AbilitySelectorTrace.MatchingCandidates(query, trace).ToList();
-        }
-        Assert.Equal(new[] { next.ObjectId }, selected.Select(card => card.ObjectId));
+        var state = new AreaProjectionState(context);
+        state.Departed.Add(host.ObjectId);
+        state.Entered.Add(next.ObjectId);
+        state.Hosts[attachment.ObjectId] = next.ObjectId;
+
+        // The attack effect answers for each enemy the projected board holds.
+        var enemies = AbilityCardFilters.Projected(AbilityCardFilters.Enemies.Filter, state, context);
+        var attackable = enemies.Where(enemy => AbilityAttackTargets.Projected(enemy, state, context)).ToList();
+
+        Assert.Equal(4, enemies.Count);
+        Assert.Equal(new[] { next.ObjectId }, attackable.Select(card => card.ObjectId));
+        Assert.False(AbilityAttackTargets.Projected(host, state, context));
         Assert.Equal(before, world.Digest().Canonical());
         Assert.Equal(words, world.Random.Generator.WordsConsumed);
     }

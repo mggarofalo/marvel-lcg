@@ -46,7 +46,7 @@ public sealed class ActionAbilityTypedRepetitionMutableCountUnderArithmeticTests
         // The engine's unbound sentinel is not an authored negative count.
         // Two selected cards supply the power amount before the count runs.
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$"""
-            {"legalPractice":{"schemes":{"query":"thwartableSchemes"},
+            {"legalPractice":{"schemes":{ "select": { "kind": ["mainScheme", "sideScheme"] } },
               "power":{"thwart":{"target":"chosen","effect":{"forEach":{
                 "count":{{count}},"effect":{"removeThreat":{"scheme":"chosen","amount":1} }
               } } } } } }

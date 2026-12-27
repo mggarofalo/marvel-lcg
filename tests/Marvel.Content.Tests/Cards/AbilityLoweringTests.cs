@@ -133,7 +133,7 @@ public sealed class AbilityLoweringTests
     }
 
     [Theory]
-    [InlineData("{\"query\":\"attackableEnemies\"}", AbilityCardQuery.AttackableEnemies)]
+    [InlineData("{\"query\":\"powerTargets\"}", AbilityCardQuery.PowerTargets)]
     public void QueriesAreLoweredToNamedEngineOperations(string json, AbilityCardQuery expected)
     {
         Assert.Equal(new AbilityCardSelection.Query(expected), AbilityLowering.Cards(Selector(json), Location));

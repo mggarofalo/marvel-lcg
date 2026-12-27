@@ -10,8 +10,8 @@ namespace Marvel.Cards.Run;
 internal static class AbilityCardQueries
 {
     internal static IReadOnlyList<Card> Cards(
-        AbilityCardQuery query, AbilityQueryContext cast, AbilityProgram? program = null) =>
-        new CardQueryEvaluator(cast, program).Evaluate(query);
+        AbilityCardQuery query, AbilityQueryContext cast) =>
+        new CardQueryEvaluator(cast).Evaluate(query);
     internal static Card? Named(AbilityCardBinding name, AbilityQueryContext cast) => name switch
     {
         AbilityCardBinding.This => cast.SourceReference,

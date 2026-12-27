@@ -89,7 +89,7 @@ public sealed class GlobalPersonaCountTests : CoreCardTestBase
         world.CreateCard("01067", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0)));
         var context = new AbilityQueryContext(world, source, new Occurrence(0, []), 1,
             source.Incarnation, null, null, null, []);
-        var evaluator = new CardQueryEvaluator(context, null);
+        var evaluator = new CardQueryEvaluator(context);
         string digest = world.Digest().Canonical();
         var areas = world.Areas.ToArray();
         var random = world.Random.Generator.GetState();

@@ -23,16 +23,14 @@ internal static class AbilityStructuralEvaluation
 
     internal static IReadOnlyList<Card> Every(AbilityCardSelection selection, AbilityStructuralContext context)
     {
-        var evaluation = new AbilitySelectorEvaluation(
-            context.Expressions.Bindings, program: context.Program);
+        var evaluation = new AbilitySelectorEvaluation(context.Expressions.Bindings);
         return Publish(evaluation.Result(evaluation.Every(selection)), context.Expressions.World);
     }
 
     internal static Card? Find(
         AbilityCardSelection selection, AbilityStructuralContext context)
     {
-        var evaluation = new AbilitySelectorEvaluation(
-            context.Expressions.Bindings, program: context.Program);
+        var evaluation = new AbilitySelectorEvaluation(context.Expressions.Bindings);
         return Publish(evaluation.Result(evaluation.Find(selection)), context.Expressions.World);
     }
 

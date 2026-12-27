@@ -14,7 +14,7 @@ namespace Marvel.Content.Tests.Play;
 internal sealed class LabelledPowerActivationFixture
 {
     internal const string Body = """
-        {"chooseCard":{"from":{"query":"attackableEnemies"},"effect":{
+        {"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{
           "attack":{"target":"chosen","effect":{"seq":[
             {"enemyAttacks":{"enemies":"chosen"}},
             {"dealAttackDamage":{"cards":"chosen","amount":5}}
@@ -51,6 +51,7 @@ internal sealed class LabelledPowerActivationFixture
         {
             Abilities = [.. book.Abilities, .. AuthoredCards.Book.On("01052")],
             Authored = book.Authored.Append("01052").ToHashSet(StringComparer.Ordinal),
+            Macros = AuthoredCards.Book.Macros,
         };
         if (includeMoment)
         {

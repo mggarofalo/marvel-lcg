@@ -16,7 +16,7 @@ public sealed class StagedAttackReceiptTests
     private const string Melee = """
         {"card":"05030","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
-          "effect":{"chooseCard":{"from":{"query":"attackableEnemies"},"effect":{
+          "effect":{"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{
             "attack":{"target":"chosen","effect":{"seq":[
               {"dealAttackDamage":{"cards":"chosen","amount":3}},
               {"attackAnotherEnemy":{"amount":3}}

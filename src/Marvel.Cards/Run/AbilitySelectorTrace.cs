@@ -76,7 +76,7 @@ internal static class AbilitySelectorTrace
                 .Where(card => CardKinds.IsEnemy(EffectiveCards.Kind(card, cast.World.Facts)))
                 // Engine choice: this simultaneous cohort names the villain before its minions.
                 .OrderByDescending(card => CardKinds.IsVillain(EffectiveCards.Kind(card, cast.World.Facts)))],
-        AbilityCardSelection.EnemiesWithTrait or AbilityCardSelection.Query { Kind: AbilityCardQuery.AttackableEnemies } => [.. cast.World.Areas.SelectMany(area => area.Cards)
+        AbilityCardSelection.EnemiesWithTrait => [.. cast.World.Areas.SelectMany(area => area.Cards)
             .Where(card => CardKinds.IsEnemy(EffectiveCards.Kind(card, cast.World.Facts)))],
         _ => [.. Every(selector, cast)],
     };

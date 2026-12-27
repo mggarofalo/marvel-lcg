@@ -44,7 +44,10 @@ internal static class SoundnessProbe
 {
     private const int MaximumAnswers = 32;
 
-    internal static IReadOnlyList<SoundnessCell> Run(SoundnessProgram program)
+    internal static IReadOnlyList<SoundnessCell> Run(SoundnessProgram program) => Run(program, SoundnessScenes.Names);
+
+    /// <summary>Runs the program on the scenes named, which a family with scenes of its own gives.</summary>
+    internal static IReadOnlyList<SoundnessCell> Run(SoundnessProgram program, IReadOnlyList<string> scenes)
     {
         AbilityProgram compiled;
         try
@@ -53,15 +56,15 @@ internal static class SoundnessProbe
         }
         catch (AbilityException)
         {
-            return [.. SoundnessScenes.Names.Select(scene => new SoundnessCell(scene, program, SoundnessOutcome.RefusedAtLoad, []))];
+            return [.. scenes.Select(scene => new SoundnessCell(scene, program, SoundnessOutcome.RefusedAtLoad, []))];
         }
         catch (Exception error)
         {
-            return [.. SoundnessScenes.Names.Select(scene => new SoundnessCell(scene, program, SoundnessOutcome.RefusedAtLoad,
+            return [.. scenes.Select(scene => new SoundnessCell(scene, program, SoundnessOutcome.RefusedAtLoad,
                 [new SoundnessFailure("load", Describe(error))]))];
         }
         var runner = new AbilityRunner(compiled);
-        return [.. SoundnessScenes.Names.Select(scene => Probe(scene, program, compiled, runner))];
+        return [.. scenes.Select(scene => Probe(scene, program, compiled, runner))];
     }
 
     private static SoundnessCell Probe(string scene, SoundnessProgram program, AbilityProgram compiled, AbilityRunner runner)

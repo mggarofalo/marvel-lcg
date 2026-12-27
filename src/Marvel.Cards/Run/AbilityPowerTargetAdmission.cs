@@ -45,10 +45,7 @@ internal static class AbilityPowerTargetAdmission
             && cast.Reachability.PriorBindingCandidates.Count > 0)
             return EveryCandidateCan(cast, () => CanTargetAttack(node, cast));
         return Find(target, cast) is { } enemy
-            && AbilityAttackTargets.For(cast.World, Resolver(cast), cast.Source)
-                .Any(candidate => candidate.ObjectId == enemy.ObjectId)
-            && AbilityProgramQueries.CanTakeDamage(
-                cast.World, cast.Context.Program, enemy, cast.Source)
+            && AbilityAttackTargets.IsLegal(cast.World, cast.Context.Program, Resolver(cast), cast.Source, enemy)
             && AttackEffectHasValidTargets(node, cast, enemy);
     }
 
@@ -58,9 +55,7 @@ internal static class AbilityPowerTargetAdmission
             Resolver(cast), cast.Source, [BasicPowers.AttackVerb])) return true;
         var splash = ((AbilityEffect.Sequence)power.Effect).Effects[0];
         return TargetLegalityOf(splash, cast) == TargetLegality.Valid
-            || AbilityAttackTargets.For(cast.World, Resolver(cast), cast.Source)
-                .Any(enemy => AbilityProgramQueries.CanTakeDamage(
-                    cast.World, cast.Context.Program, enemy, cast.Source));
+            || AbilityAttackTargets.Legal(cast.World, cast.Context.Program, Resolver(cast), cast.Source).Count > 0;
     }
 
     private static bool AttackEffectHasValidTargets(

@@ -79,7 +79,7 @@ public sealed class ActionAbilityQueryIsolationEvaluationRetainsTheSourceIncarna
     [InlineData("minionsEngagedWithYou")]
     [InlineData("sideSchemes")]
     [InlineData("schemes")]
-    [InlineData("thwartableSchemes")]
+    [InlineData("canThwart")]
     [InlineData("charactersYouControl")]
     [InlineData("alliesYouControl")]
     [InlineData("identitiesWithTechInDiscard")]
@@ -100,7 +100,8 @@ public sealed class ActionAbilityQueryIsolationEvaluationRetainsTheSourceIncarna
             "identitiesWithTechInDiscard" => """{"withMatchingPlayerArea":{"cards":{"select":{"kind":["hero","alterEgo"]} },"area":"discardPile","kind":"upgrade","trait":"TECH"}}""",
             _ => $$$$$$"""{"query":"{{{{{{query}}}}}}"}""",
         };
-        string condition = query == "canMakeTheCall" ? """{"canMakeTheCall":"game"}""" : $$$$$$"""{"exists":{{{{{{selector}}}}}}}""";
+        string condition = query == "canMakeTheCall" ? """{"canMakeTheCall":"game"}"""
+            : query == "canThwart" ? """{"canThwart":{"select":{"kind":["mainScheme","sideScheme"]} } }""" : $$$$$$"""{"exists":{{{{{{selector}}}}}}}""";
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$$$$"""
             {"if":{"test":{{{{{{condition}}}}}},
               "then":{"placeCounters":{"card":"this","counter":"test","count":1}},

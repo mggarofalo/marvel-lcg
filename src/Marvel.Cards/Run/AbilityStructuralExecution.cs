@@ -204,7 +204,7 @@ internal static class AbilityStructuralExecution
     internal static Prompt DescribeThwartChoice(AbilityStructuralContext context, AbilityEffect.ThwartGroup group)
     {
         if (group.Selection == AbilityThwartSelection.Distributed) return AbilityThreatDistribution.Describe(context, group);
-        var schemes = Every(group.Schemes, context);
+        var schemes = AbilityThwartTargets.Among(Every(group.Schemes, context), context.Expressions.World, context.Player);
         bool aerial = Traits.Has(context.Expressions.World, context.Expressions.World.Seats[context.Player].IdentityCard,
             "AERIAL", context.Expressions.World.Facts);
         int count = group.Selection == AbilityThwartSelection.Different && aerial && schemes.Count > 1 ? 2 : 1;
@@ -214,7 +214,7 @@ internal static class AbilityStructuralExecution
                 .Where(card => card.ObjectId != context.Expressions.Source.ObjectId).ToList();
             return new Prompt(context.PromptOwner, Question.Element, TimingPriority.Untimed, Steps.TurnAction,
                 $"{context.SourceFace}: choose cards and a scheme", false,
-                schemes.Where(card => card.Tokens.GetValueOrDefault("k_threat") > 0).Select(scheme =>
+                schemes.Select(scheme =>
                     new Affordance(scheme.ObjectId, ChooseVerb, scheme.ObjectId, World.Scenario,
                         scheme.FaceId, new TargetRequest([.. hand.Select(card => card.ObjectId)], 1, Math.Min(5, hand.Count)))).ToList());
         }
@@ -229,7 +229,7 @@ internal static class AbilityStructuralExecution
         AbilityStructuralContext context, AbilityEffect.ThwartGroup group, Decision answer)
     {
         if (group.Selection == AbilityThwartSelection.Distributed) return AbilityThreatDistribution.Answer(context, group, answer);
-        var schemes = Every(group.Schemes, context);
+        var schemes = AbilityThwartTargets.Among(Every(group.Schemes, context), context.Expressions.World, context.Player);
         if (group.Selection == AbilityThwartSelection.LegalPractice)
             return AnswerLegalPractice(context, schemes, answer);
         bool aerial = Traits.Has(context.Expressions.World, context.Expressions.World.Seats[context.Player].IdentityCard,

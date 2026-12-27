@@ -35,7 +35,7 @@ public sealed class ActionAbilityPowerTraceRepeatedTraceTests
                   "cards": { "titled": "Infinite Soldier" }, "amount": 3
                 } },
                 { "dealDamage": {
-                  "cards": { "query": "attackableEnemies" }, "amount": 1
+                  "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 1
                 } },
                 { "moveDamage": {
                   "from": "theVillain",

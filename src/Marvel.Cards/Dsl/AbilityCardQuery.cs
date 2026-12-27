@@ -48,12 +48,6 @@ public enum AbilityCardQuery
     BeneathThis,
     /// <summary>Every hero and every ally in play, as a chosen exhaust cost reads them.</summary>
     HeroesAndAllies,
-    /// <summary>The authored attackableEnemies relation.</summary>
-    AttackableEnemies,
-    /// <summary>The authored attackableMinions relation.</summary>
-    AttackableMinions,
-    /// <summary>The authored thwartableSchemes relation.</summary>
-    ThwartableSchemes,
     /// <summary>The authored powerTargets relation.</summary>
     PowerTargets,
     /// <summary>The authored yourAsidePile relation.</summary>

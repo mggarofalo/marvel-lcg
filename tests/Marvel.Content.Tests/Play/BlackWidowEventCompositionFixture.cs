@@ -53,7 +53,7 @@ internal static class BlackWidowEventCompositionFixture
             "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
             "labels": ["thwart"],
             "effect": { "seq": [
-              { "if": { "test": { "exists": { "query": "thwartableSchemes" } }, "then": { "chooseCard": { "from": { "query": "thwartableSchemes" }, "effect": {
+              { "if": { "test": { "canThwart": { "select": { "kind": ["mainScheme", "sideScheme"] } } }, "then": { "chooseCard": { "from": { "select": { "kind": ["mainScheme", "sideScheme"] } }, "effect": {
                 "thwart": { "target": "chosen", "effect": { "seq": [
                   { "removeThreat": { "scheme": "chosen", "amount": 4 } },
                   { "giveStatus": { "card": "theVillain", "status": "confused" } }
@@ -66,17 +66,17 @@ internal static class BlackWidowEventCompositionFixture
           { "card": "08004", "abilities": [{
             "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
             "effect": { "seq": [
-              { "chooseCard": { "from": { "query": "attackableEnemies" }, "effect": {
+              { "chooseCard": { "from": { "select": { "kind": ["villain", "minion"] } }, "effect": {
                 "attack": { "target": "chosen", "effect": {
                   "dealAttackDamage": { "cards": "chosen", "amount": 1 }
                 } }
               } } },
-              { "chooseCard": { "from": { "query": "attackableEnemies" }, "effect": {
+              { "chooseCard": { "from": { "select": { "kind": ["villain", "minion"] } }, "effect": {
                 "attack": { "target": "chosen", "effect": {
                   "dealAttackDamage": { "cards": "chosen", "amount": 2 }
                 } }
               } } },
-              { "chooseCard": { "from": { "query": "attackableEnemies" }, "effect": {
+              { "chooseCard": { "from": { "select": { "kind": ["villain", "minion"] } }, "effect": {
                 "attack": { "target": "chosen", "effect": {
                   "dealAttackDamage": { "cards": "chosen", "amount": 3 }
                 } }

@@ -186,7 +186,7 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
         // can open must be checked before Legal Practice discards a hand card.
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$"""
             { "legalPractice": {
-              "schemes": { "query": "thwartableSchemes" },
+              "schemes": { "select": { "kind": ["mainScheme", "sideScheme"] } },
               "power": { "thwart": {
                 "target": "chosen",
                 "effect": { "if": {
