@@ -18,7 +18,7 @@ internal static class ActionAbilityTypedAreaDependenciesFixtures
     internal static void MutateDependency(string operand, Dictionary<string, AbilityValue> fields)
     {
         if (operand == "selector")
-            fields["cardsIn"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["area"] = new AbilityValue.Word("encounterDeck"), ["title"] = new AbilityValue.Word("Hydra Mercenary"), });
+            fields["select"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["in"] = new AbilityValue.Word("yourDiscardPile"), ["title"] = new AbilityValue.Word("Hydra Mercenary"), });
         else if (operand == "condition")
             fields["test"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["inForm"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["player"] = new AbilityValue.Word("you"), ["form"] = new AbilityValue.Word("hero"), }), });
         else

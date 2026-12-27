@@ -173,8 +173,8 @@ internal static class ActionAbilitySupportFixtures3
     internal static Marvel.Cards.Run.AbilityRunner EnteredNoToughVillainGrantRunner(bool repeated) => ConditionalVillainGrantRunner(repeated, """
         { "seq": [
           { "putIntoPlay": {
-            "card": { "cardsIn": {
-              "areas": [ "encounterDiscardPile" ],
+            "card": { "select": {
+              "in": [ "encounterDiscardPile" ],
               "title": "Hydra Mercenary"
             } },
             "where": "engagedWithYou"

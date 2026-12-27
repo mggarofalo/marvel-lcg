@@ -1,12 +1,10 @@
 namespace Marvel.Cards.Dsl;
 
-// differentTitleFromRevealed and the revealed binding read the cards their own ability
-// invocation revealed, and the attachedThis binding reads this card once the ability has
+// The revealed binding reads the cards its own ability invocation revealed, and the attachedThis binding reads this card once the ability has
 // attached it. The engine chooses to admit each only in an effect that does that work,
 // and never in a cost or play condition, which are read before it.
 internal static class AbilityRevealMemoryLowering
 {
-    private const string Field = "differentTitleFromRevealed";
     private const string Binding = "revealed";
     private const string Attached = "attachedThis";
 
@@ -43,11 +41,6 @@ internal static class AbilityRevealMemoryLowering
             case AbilityValue.Map map:
                 foreach (var entry in map.Entries)
                 {
-                    if (string.Equals(entry.Key, Field, StringComparison.Ordinal))
-                    {
-                        name = Field;
-                        return true;
-                    }
                     if (!(IsNameField(entry.Key) && entry.Value is AbilityValue.Word)
                         && Mentions(entry.Value, out name)) return true;
                 }

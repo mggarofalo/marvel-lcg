@@ -88,7 +88,6 @@ public sealed class DeckBottomMovementReviewTests
     }
 
     [Theory]
-    [InlineData("yourDeck")]
     [InlineData("yourDiscardPile")]
     public void MovementBeforeSingularAreaReadIsRefusedBeforeCost(string area)
     {
@@ -98,11 +97,11 @@ public sealed class DeckBottomMovementReviewTests
             board.CreateCard("01091", board.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
             board.CreateCard("01091", board.Seats[0].Deck);
         }, abilities: AuthoredCards.Runner());
-        string read = $$"""{ "moveCard": {"card": { "cardsIn": { "area": "{{area}}", "title": "Avengers Mansion" } }, "to": "removedFromGame"} }""";
+        string read = $$"""{ "moveCard": {"card": { "select": { "in": "{{area}}", "title": "Avengers Mansion" } }, "to": "removedFromGame"} }""";
         var control = Runner(AuthoredCards.AuntMay, "Action", read, cost: """{ "exhaust": "this" }""");
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$"""
             { "seq": [
-              { "moveCard": {"card": { "cardsIn": { "area": "yourDiscardPile", "title": "Avengers Mansion" } }, "to": "yourDeck", "position": "bottom"} },
+              { "moveCard": {"card": { "select": { "in": "yourDiscardPile", "title": "Avengers Mansion" } }, "to": "yourDeck", "position": "bottom"} },
               {{read}}
             ] }
             """, cost: """{ "exhaust": "this" }""");

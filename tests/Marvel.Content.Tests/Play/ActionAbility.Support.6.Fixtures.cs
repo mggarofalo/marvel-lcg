@@ -135,8 +135,8 @@ internal static class ActionAbilitySupportFixtures6
         const string sequence = """
             { "seq": [
               { "putIntoPlay": {
-                "card": { "cardsIn": {
-                  "areas": [ "encounterDiscardPile" ],
+                "card": { "select": {
+                  "in": [ "encounterDiscardPile" ],
                   "title": "Hydra Mercenary"
                 } },
                 "where": "engagedWithYou"

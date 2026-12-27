@@ -61,19 +61,4 @@ public abstract record AbilityCardSelection
     /// <summary>A number of cards drawn at random from each named player's hand, which only the action that takes them reads.</summary>
     /// <remarks>The draw is made from the seeded game stream when the action resolves, never when an ability is checked.</remarks>
     public sealed record AtRandom(AbilityPlayerSelection Players, AbilityNumber Count) : AbilityCardSelection;
-    /// <summary>Cards matching printed criteria in an ordered collection of areas.</summary>
-    public sealed record InAreas(ImmutableArray<AbilitySearchArea> Areas, CardKind? Kind,
-        string? Trait, string? Title) : AbilityCardSelection
-    {
-        /// <summary>Inspect this many top cards before applying printed filters.</summary>
-        public int? Top { get; init; }
-        /// <summary>Match cards from any of the four aspects.</summary>
-        public bool AspectOnly { get; init; }
-        /// <summary>Match one printed card classification.</summary>
-        public string? CardClass { get; init; }
-        /// <summary>Match one exact printed catalog set.</summary>
-        public string? Set { get; init; }
-        /// <summary>Leave out cards titled as a card this resolution already revealed.</summary>
-        public bool DifferentTitleFromRevealed { get; init; }
-    }
 }

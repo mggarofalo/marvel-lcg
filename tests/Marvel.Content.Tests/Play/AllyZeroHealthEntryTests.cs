@@ -200,7 +200,7 @@ public sealed class AllyZeroHealthEntryTests
             {"cards":[{"card":"01006","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
               "effect":{"seq":[
-                {"putIntoPlay":{"card":{"cardsIn":{"area":"yourHand","title":"Ant-Man"}},"where":"yourPlayArea"}},
+                {"putIntoPlay":{"card":{"select":{"in":"yourHand","title":"Ant-Man"}},"where":"yourPlayArea"}},
                 {"placeCounters":{"card":"you","counter":"suffix","count":1}}
               ]}
             }]}]}

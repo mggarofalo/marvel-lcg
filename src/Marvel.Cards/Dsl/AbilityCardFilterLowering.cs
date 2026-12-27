@@ -27,7 +27,7 @@ internal static class AbilityCardFilterLowering
     /// </param>
     internal static AbilityCardFilter Lower(AbilityValue value, AbilityLocation location, bool taken = false)
     {
-        var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "except");
+        var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "set", "class", "playArea", "except");
         var areas = fields.TryGetValue("in", out var place) ? Areas(place, location.Child("in")) : [];
         return Build(fields, areas, taken, location);
     }
@@ -40,7 +40,7 @@ internal static class AbilityCardFilterLowering
     /// </remarks>
     internal static AbilityCardFilter Searched(
         AbilityValue areas, AbilityLocation areasLocation, AbilityValue criteria, AbilityLocation location) =>
-        Build(Fields(criteria, location, "kind", "owner", "trait", "notTrait", "title", "except"),
+        Build(Fields(criteria, location, "kind", "owner", "trait", "notTrait", "title", "set", "class", "except", "notCopyOf"),
             Areas(areas, areasLocation), taken: true, location);
 
     private static AbilityCardFilter Build(
@@ -58,9 +58,16 @@ internal static class AbilityCardFilterLowering
             Trait = Named(fields, "trait", location),
             NotTrait = Named(fields, "notTrait", location),
             Title = Named(fields, "title", location),
-            Except = fields.TryGetValue("except", out var except) ? Binding(except, location.Child("except")) : null,
+            Set = Named(fields, "set", location),
+            Classes = fields.TryGetValue("class", out var classes) ? Classes(classes, location.Child("class")) : [],
+            PlayArea = fields.TryGetValue("playArea", out var playArea) ? PlayArea(playArea, location.Child("playArea")) : null,
+            Except = Bound(fields, "except", location),
+            NotCopyOf = Bound(fields, "notCopyOf", location),
         };
     }
+
+    private static AbilityCardBinding? Bound(IReadOnlyDictionary<string, AbilityValue> fields, string key, AbilityLocation location) =>
+        fields.TryGetValue(key, out var value) ? Binding(value, location.Child(key)) : null;
 
     // rr:ownership-and-control.8: "you control" refers "only to cards in play"; rr:engage: only a
     // minion in play engages a player.
@@ -72,7 +79,19 @@ internal static class AbilityCardFilterLowering
             throw location.Child("controller").Error("only cards in play are controlled; a card outside play is selected by owner");
         if (fields.ContainsKey("engagedWith"))
             throw location.Child("engagedWith").Error("only a minion in play is engaged with a player");
+        // rr:play-area.1 puts a player's hand, deck and discard pile in that player's play area,
+        // so the criterion would say nothing of a card there; it keeps cards in play.
+        if (fields.ContainsKey("playArea"))
+            throw location.Child("playArea").Error("playArea keeps cards in play; a card outside play is selected by its area");
     }
+
+    private static AbilityCardPlayArea PlayArea(AbilityValue value, AbilityLocation location) => Text(value, location) switch
+    {
+        "you" => AbilityCardPlayArea.You,
+        "aPlayer" => AbilityCardPlayArea.APlayer,
+        "villain" => AbilityCardPlayArea.Villain,
+        _ => throw location.Error("expected 'you', 'aPlayer' or 'villain'"),
+    };
 
     private static ImmutableArray<CardKind> Kinds(AbilityValue value, ImmutableArray<AbilitySearchArea> areas, AbilityLocation location)
     {
@@ -91,6 +110,18 @@ internal static class AbilityCardFilterLowering
         if (areas.IsEmpty && kinds.Contains(CardKind.Event))
             throw location.Error("an event is never in play; it is selected in an area outside play");
         return kinds;
+    }
+
+    // rr:classifications names the groups; the names are the card dataset's printed ones, matched as
+    // text like a trait or a title, so a class a new card prints needs no new word. That is ours.
+    private static ImmutableArray<string> Classes(AbilityValue value, AbilityLocation location)
+    {
+        var words = Words(value, location);
+        if (words.Length == 0) throw location.Error("expected at least one classification");
+        var classes = words.Select(word => Text(word.Value, word.Location)).ToImmutableArray();
+        if (classes.Any(string.IsNullOrWhiteSpace)) throw location.Error("expected a classification name");
+        if (classes.Distinct(StringComparer.Ordinal).Count() != classes.Length) throw location.Error("a classification is named twice");
+        return classes;
     }
 
     // rr:in-play-and-out-of-play.8 and .9: a player's hand, deck and discard pile, and the encounter
@@ -150,7 +181,7 @@ internal static class AbilityCardFilterLowering
     private static string? Named(IReadOnlyDictionary<string, AbilityValue> fields, string name, AbilityLocation location)
     {
         if (OptionalText(fields, name, location) is not { } text) return null;
-        return text.Length > 0 ? text : throw location.Child(name).Error("expected a name");
+        return !string.IsNullOrWhiteSpace(text) ? text : throw location.Child(name).Error("expected a name");
     }
 
     private static AbilityCardBinding Binding(AbilityValue value, AbilityLocation location) =>

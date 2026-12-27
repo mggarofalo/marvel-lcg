@@ -91,7 +91,7 @@ No admitted card changes behaviour, so the replay identity stays
 `engine-replay-v36` ([session-ledger.md](../session-ledger.md)). The words are
 documented in [card-dsl.md](../card-dsl.md).
 
-- `cardsIn` accepts `area: "villainPlayArea"` (`AbilityPlayAreaCards`).
+- `select` accepts `playArea: "villain"` (`AbilityCardFilterPlayAreas`).
 - `startingCounters` accepts `additional`, never multiplied (`CardCounterPool.StartingFor`).
 - `cannot_be_unattached` is a modifiable field; `attachCards` does not move an
   attachment that has it (`AttachmentTransfer.CanUnattach`).

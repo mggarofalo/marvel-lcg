@@ -68,7 +68,7 @@ public sealed class PrintedSetSearchTests
     public void NoExactMatchStillPaysPrintedCostAndShuffles(string set)
     {
         // "If any portion of a deck is searched ... shuffle that entire deck."
-        var world = Board(set == "doctor_strange" ? null : Runner(Areas + ",\"set\":\"" + set + "\""));
+        var world = Board(set == "doctor_strange" ? null : Runner("\"set\":\"" + set + "\""));
         if (set != "doctor_strange") world.CreateCard("09007", world.Seats[1].Deck);
         long words = world.Random.Generator.WordsConsumed;
         PlayStudies(world);
@@ -80,17 +80,16 @@ public sealed class PrintedSetSearchTests
     }
 
     [Fact]
+    [Rule("rr:search")]
     public void TopBoundPrecedesExactSetAndOtherCriteria()
     {
-        var world = Board(Runner("\"area\":\"yourDeck\",\"top\":2,\"set\":\"doctor_strange\",\"kind\":\"Event\",\"cardClass\":\"Hero\""));
+        // rr:search: a player who finds one card "adds that card", so the lone match is taken without a choice.
+        var world = Board(Runner("\"set\":\"doctor_strange\",\"kind\":\"event\",\"class\":\"Hero\"", "\"in\":\"yourDeck\",\"top\":2"));
         var deck = world.Seats[1].Deck;
         var below = world.CreateCard("09007", deck);
         var middle = world.CreateCard("01005", deck);
         var top = world.CreateCard("09006", deck);
         PlayStudies(world);
-        var prompt = Prompt(world);
-        Assert.Equal(top.ObjectId, Assert.Single(prompt.Affordances).AnchorId);
-        Answer(world, prompt, Assert.Single(prompt.Affordances).Id);
         Finish(world);
         Assert.Same(world.Seats[1].Hand, top.Area);
         Assert.Same(deck, below.Area);
@@ -106,14 +105,14 @@ public sealed class PrintedSetSearchTests
     [InlineData("{}")]
     public void MalformedSetFailsAtLoweringWithExactPath(string value)
     {
-        var failure = Assert.Throws<AbilityException>(() => Runner(Areas + ",\"set\":" + value));
-        Assert.Contains("cardsIn/set", failure.Message);
+        var failure = Assert.Throws<AbilityException>(() => Runner("\"set\":" + value));
+        Assert.Contains("search/for/set", failure.Message);
     }
 
     [Fact]
-    public void OmittedSetRetainsLegacyBroadSearch()
+    public void OmittedSetSearchesEveryPrintedSet()
     {
-        var world = Board(Runner(Areas + ",\"cardClass\":\"Hero\""));
+        var world = Board(Runner("\"class\":\"Hero\""));
         var otherHero = world.CreateCard("01005", world.Seats[1].Deck);
         var strange = world.CreateCard("09007", Discard(world));
         PlayStudies(world);
@@ -123,21 +122,6 @@ public sealed class PrintedSetSearchTests
         Answer(world, prompt, Assert.Single(prompt.Affordances, a => a.AnchorId == otherHero.ObjectId).Id);
         Finish(world);
         Assert.Same(world.Seats[1].Hand, otherHero.Area);
-    }
-
-    [Theory]
-    [InlineData("doctor_strange", true)]
-    [InlineData("spider_man", false)]
-    public void SearchDescriptionRequiresIdenticalPrintedSetGuard(string guard, bool described)
-    {
-        var world = Board(Runner(Areas + ",\"set\":\"doctor_strange\"", Areas + ",\"set\":\"" + guard + "\""));
-        var source = world.CreateCard("09006", world.Seats[1].Hand);
-        world.CreateCard("01093", world.Seats[1].Hand);
-        var runner = world.Abilities!;
-        var action = Assert.Single(runner.Actions(world, 1), a => a.Card == source.ObjectId);
-        string? label = runner.Describe(world, action).DisplayLabel;
-        if (described) Assert.Equal("Search your deck and discard pile for a card from the Doctor Strange set and add it to your hand", label);
-        else Assert.Null(label);
     }
 
     private static string Snapshot(World world) => JsonSerializer.Serialize(new

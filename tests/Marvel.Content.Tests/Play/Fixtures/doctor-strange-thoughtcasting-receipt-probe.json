@@ -16,8 +16,8 @@
               "from": {
                 "maxBy": {
                   "of": {
-                    "cardsIn": {
-                      "area": "yourHand"
+                    "select": {
+                      "in": "yourHand"
                     }
                   },
                   "by": "cost"

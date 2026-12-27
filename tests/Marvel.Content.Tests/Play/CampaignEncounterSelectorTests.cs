@@ -64,11 +64,22 @@ public sealed class CampaignEncounterSelectorTests
         var discarded = world.CreateCard("04032", world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         world.CreateCard("01084", world.Seats[0].Hand);
         world.CreateCard("01002", world.Seats[1].Hand);
-        var selector = Selection("""{"cardsIn":{"areas":["yourDeck","yourDiscardPile","yourHand"],"kind":"Ally","cardClass":"Hero"}}""");
+        var book = AbilityCatalog.Parse("""
+            {"cards":[{"card":"04122","abilities":[{
+              "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
+              "effect":{"search":{"in":["yourDeck","yourDiscardPile","yourHand"],"for":{"kind":"ally","class":"Hero"},
+                "then":{"storeBeneath":{"cards":"chosen","host":"this","faceUp":"false"}}}}
+            }]}]}
+            """).Abilities[0].Effect;
+        var search = Assert.IsType<AbilityEffect.Search>(AbilityLowering.Effect(
+            new AbilityValue.Map(new Dictionary<string, AbilityValue>(StringComparer.Ordinal)
+            { [book.Kind] = book.Argument }), new AbilityLocation("04122", 0, "effect")));
+        var expression = new AbilityExpressionContext(Context(world, source), ImmutableDictionary<string, long>.Empty,
+            [], "", 0, false, null);
         string before = world.Digest().Canonical();
         long random = world.Random.Generator.WordsConsumed;
 
-        Assert.Equal([buried, discarded, held], new AbilitySelectorEvaluation(Context(world, source)).Every(selector));
+        Assert.Equal([buried, discarded, held], AbilityTakenCardsExecution.Found(search, expression));
         Assert.Equal(before, world.Digest().Canonical());
         Assert.Equal(random, world.Random.Generator.WordsConsumed);
     }

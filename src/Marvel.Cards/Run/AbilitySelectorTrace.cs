@@ -112,7 +112,7 @@ internal static class AbilitySelectorTrace
             "physical status-host selection in projected membership is not implemented"),
         AbilityCardSelection.InPlayerArea or AbilityCardSelection.WithMatchingPlayerArea
             or AbilityCardSelection.DefeatedAllyInYourDiscardPile
-            or AbilityCardSelection.DefeatedWithProfile or AbilityCardSelection.InAreas
+            or AbilityCardSelection.DefeatedWithProfile
             => Every(selector, trace.Cast).Contains(candidate),
         AbilityCardSelection.Bound bound => BoundMatches(bound, candidate, trace),
         _ => throw new InvalidOperationException("Unknown compiled selector in projected membership"),

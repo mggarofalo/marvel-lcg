@@ -228,8 +228,8 @@ public sealed class ActionAbilityPaymentsAndAuthorizationACompiledDamageCostResu
         var runner = new Marvel.Cards.Run.AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
-              "when":{"atLeast":{"value":{"damageOn":{"cardsIn":{
-                "area":"encounterDiscardPile","title":"Hawkeye"
+              "when":{"atLeast":{"value":{"damageOn":{"select":{
+                "in":"encounterDiscardPile","title":"Hawkeye"
               }}},"count":0}},
               "cost":{"exhaust":"this"},
               "effect":{"draw":{"player":"you","count":1}}
@@ -250,7 +250,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationACompiledDamageCostResu
         else
         {
             var refused = Assert.Throws<RulesNotImplementedException>(() => Start());
-            Assert.Contains("2 matching cards", refused.Message, StringComparison.Ordinal);
+            Assert.Contains("names one card and 2 cards match", refused.Message, StringComparison.Ordinal);
         }
 
         Assert.True(source!.Ready);

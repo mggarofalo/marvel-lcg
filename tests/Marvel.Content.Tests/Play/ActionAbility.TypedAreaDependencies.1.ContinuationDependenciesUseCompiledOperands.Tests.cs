@@ -20,7 +20,7 @@ public sealed class ActionAbilityTypedAreaDependenciesContinuationDependenciesUs
         // Snapshotting authored operands is an engine contract. A later
         // singular lookup must still exclude the discard option after the
         // caller changes the syntax that supplied its dependency.
-        const string selection = """{"cardsIn":{"area":"encounterDiscardPile","title":"Hydra Mercenary"}}""";
+        const string selection = """{"select":{"in":"encounterDiscardPile","title":"Hydra Mercenary"}}""";
         string condition = $$$$$$"""{"isKind":{"card":{{{{{{selection}}}}}},"kind":"minion"}}""";
         string number = $$$$$$"""{"add":[{"mul":[{"min":[{"if":{"test":{"not":{"or":[{"and":[{{{{{{condition}}}}}}]}]}},"then":1,"else":1}}]}]}]}""";
         string suffix = DependencySuffix(operand, selection, condition, number);

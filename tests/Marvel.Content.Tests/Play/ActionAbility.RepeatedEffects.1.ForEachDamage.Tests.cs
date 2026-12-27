@@ -140,8 +140,8 @@ public sealed class ActionAbilityRepeatedEffectsForEachDamageTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "putIntoPlay": {
-                "card": { "cardsIn": {
-                  "areas": [ "encounterDiscardPile" ], "title": "Sandman"
+                "card": { "select": {
+                  "in": [ "encounterDiscardPile" ], "title": "Sandman"
                 } },
                 "where": "engagedWithYou"
               } },

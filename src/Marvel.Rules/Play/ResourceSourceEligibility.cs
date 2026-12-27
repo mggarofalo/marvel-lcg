@@ -28,8 +28,7 @@ public static class ResourceSourceEligibility
                 && Traits.Of(world, target, facts).Contains("ARROW", StringComparer.Ordinal),
             // ruling:6800619dc41a043c includes a cost within an aspect card's ability.
             ResourceRestriction.AspectCard => target is not null
-                && facts.Attributes(target.FaceId).GetValueOrDefault("Class") is
-                    "Aggression" or "Justice" or "Leadership" or "Protection" or "'Pool",
+                && CardClassification.IsAspect(facts.Attributes(target.FaceId).GetValueOrDefault("Class")),
             _ => throw new RulesNotImplementedException("unknown resource spending restriction"),
         };
 

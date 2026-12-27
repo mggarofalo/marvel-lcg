@@ -33,7 +33,7 @@ public sealed class DoctorStrangeWardOriginTests
             [
              {"card":"01092","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "effect":{"reveal":{"cardsIn":{"area":"ORIGIN","title":"TARGET"}}}}]},
+              "effect":{"search":{"in":"ORIGIN","for":{"title":"TARGET"},"then":{"reveal":"chosen"}}}}]},
              {"card":"01030","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"Interrupt","subject":"game"},
               "effect":{"dealDamage":{"cards":"you","amount":1}}}]}

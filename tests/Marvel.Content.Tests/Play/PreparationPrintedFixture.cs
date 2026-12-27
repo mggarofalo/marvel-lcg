@@ -42,7 +42,7 @@ internal sealed class PreparationPrintedFixture
                 System.Text.Json.Nodes.JsonNode.Parse(tail);
         if (boardRead)
             bite["abilities"]![0]!["effect"]!["attack"]!["effect"]!["seq"]!.AsArray()
-                .Add(System.Text.Json.Nodes.JsonNode.Parse("""{"dealDamage":{"cards":"you","amount":{"count":{"cardsIn":{"area":"encounterDeck"}}}}}"""));
+                .Add(System.Text.Json.Nodes.JsonNode.Parse("""{"dealDamage":{"cards":"you","amount":{"count":{"select":{"in":"encounterDiscardPile"}}}}}"""));
         if (interruptEffect is not null)
             observer["abilities"]![0]!["effect"] = System.Text.Json.Nodes.JsonNode.Parse(interruptEffect);
         return new AbilityRunner(AbilityCatalog.Parse(root.ToJsonString()));

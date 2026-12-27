@@ -67,8 +67,8 @@ public sealed class ActionAbilityProjectedMovementOutOfPlayMinionTests
               "target": { "query": "villain" },
               "effect": { "seq": [
                 { "putIntoPlay": {
-                  "card": { "cardsIn": {
-                    "areas": [ "encounterDiscardPile" ], "title": "Titania"
+                  "card": { "select": {
+                    "in": [ "encounterDiscardPile" ], "title": "Titania"
                   } },
                   "where": "engagedWithYou"
                 } },

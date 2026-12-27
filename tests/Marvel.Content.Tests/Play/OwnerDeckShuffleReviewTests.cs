@@ -57,37 +57,12 @@ public sealed class OwnerDeckShuffleReviewTests
         Assert.Equal(eliminated ? 0 : 13, world.Seats[1].Deck.Cards.Count);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void AnAmbiguousDeckReadAfterOwnerShuffleRaisesBeforeExhaustingTheSource(bool nested)
-    {
-        const string shuffle = """{"moveCard":{"cards":"this","to":"ownerDeck","position":"shuffled"}}""";
-        string first = nested ? $$"""{"seq":[{{shuffle}}]}""" : shuffle;
-        string effect = $$$"""
-            {"seq":[{{{first}}},
-              {"heal":{"card":{"cardsIn":{"area":"yourDeck","title":"Clea"}},"amount":1}}]}
-            """;
-        var (world, runner, source) = Board(effect, exhaust: true, owner: 0);
-        var other = world.CreateCard("09013", world.Seats[0].Deck);
-        other.TakeDamage(1);
-        string digest = world.Digest().Canonical();
-        var random = world.Random.Generator.GetState();
-        var outstanding = world.Agenda.Outstanding.ToArray();
-        Assert.Throws<RulesNotImplementedException>(() => runner.Actions(world, 0));
-        Assert.Equal(digest, world.Digest().Canonical());
-        Assert.Equal(random.Words, world.Random.Generator.GetState().Words);
-        Assert.Equal(random.Index, world.Random.Generator.GetState().Index);
-        Assert.Equal(outstanding, world.Agenda.Outstanding);
-        Assert.True(source.Ready);
-    }
-
     [Fact]
-    public void AnIndependentDeckReadAfterNestedOwnerShuffleRemainsExecutable()
+    public void AnIndependentDeckSearchAfterNestedOwnerShuffleRemainsExecutable()
     {
         const string effect = """
             {"seq":[{"seq":[{"moveCard":{"cards":"this","to":"ownerDeck","position":"shuffled"}}]},
-              {"moveCard":{"card":{"cardsIn":{"area":"encounterDeck","title":"Clea"}},"to":"removedFromGame"}}]}
+              {"search":{"in":"encounterDeck","for":{"title":"Clea"},"then":{"moveCard":{"card":"chosen","to":"removedFromGame"}}}}]}
             """;
         var (world, runner, source) = Board(effect, exhaust: true);
         var independent = world.CreateCard("09013", world.AreaOf(DeckType.EncounterDeck));

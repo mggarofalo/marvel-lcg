@@ -133,7 +133,7 @@ public sealed class NebulaLoweringTests : CoreCardTestBase
         // villain's play area and drawing a card.
         var world = NebulaBoards.Board();
         world.Abilities = new AbilityRunner(AbilityCatalog.Parse(
-            """{"cards":[{"card":"16142","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},"effect":{"choose":{"descriptions":["Discard each attachment","Draw a card"],"options":[{"discardEach":{"cardsIn":{"area":"villainPlayArea","kind":"Attachment"}}},{"draw":{"player":"you","count":1}}]}}}]}]}"""));
+            """{"cards":[{"card":"16142","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},"effect":{"choose":{"descriptions":["Discard each attachment","Draw a card"],"options":[{"discardEach":{"select":{"playArea":"villain","kind":"attachment"}}},{"draw":{"player":"you","count":1}}]}}}]}]}"""));
         var milano = ShipCommandBoards.PutMilano(world);
         if (attached) NebulaBoards.Technique(world, NebulaBoards.WideStance);
         var action = Assert.Single(ShipCommandBoards.ActionsOn(world, milano, 0));

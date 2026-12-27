@@ -87,7 +87,7 @@ public sealed class HulkBeatCopMeaningTests
     [Theory]
     [InlineData("{ \"tokensOn\": \"this\" }", true)]
     [InlineData("{ \"tokensOn\": \"chosen\" }", false)]
-    [InlineData("{ \"count\": { \"cardsIn\": { \"area\": \"yourDeck\", \"kind\": \"Upgrade\" } } }", false)]
+    [InlineData("{ \"count\": { \"select\": { \"in\": \"yourHand\", \"kind\": \"upgrade\" } } }", false)]
     public void ConcealedOrUnsupportedAmountsDoNotGainAKnownAmount(string amount, bool conceal)
     {
         // Synthetic direct choice isolates expression disclosure, not pack coverage.

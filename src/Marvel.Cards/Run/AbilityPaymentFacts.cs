@@ -203,7 +203,9 @@ internal static class AbilityPaymentFacts
                 ? select.Filter.Areas.Aggregate(AbilityFacts.None, (facts, area) => facts | Of(AbilitySelectorEvaluation.AreaType(area)))
                 : AbilityFacts.Play)
             | (select.Filter.Trait is null && select.Filter.NotTrait is null ? AbilityFacts.None : Derived)
-            | (select.Filter.Except is { } except ? Read(except) : AbilityFacts.None),
+            | (select.Filter.Except is { } except ? Read(except) : AbilityFacts.None)
+            // A printed set or classification is no fact of the board; a play area is where a card in play lies.
+            | (select.Filter.NotCopyOf is { } copied ? Read(copied) : AbilityFacts.None),
         AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme } => AbilityFacts.Play,
         // The named queries and the older selection words read what each was written to read.
         AbilityCardSelection.Query or AbilityCardSelection.StatusCardsOn or AbilityCardSelection.Titled
@@ -213,7 +215,7 @@ internal static class AbilityPaymentFacts
             or AbilityCardSelection.DefeatedWithProfile or AbilityCardSelection.DefeatedAllyInYourDiscardPile
             or AbilityCardSelection.InObjectIdOrder or AbilityCardSelection.WithoutAnotherCopyAttached
             or AbilityCardSelection.Discardable or AbilityCardSelection.Ranked or AbilityCardSelection.TopOf
-            or AbilityCardSelection.AtRandom or AbilityCardSelection.InAreas => AbilityFacts.Everything,
+            or AbilityCardSelection.AtRandom => AbilityFacts.Everything,
         _ => throw new InvalidOperationException("Unknown compiled selector in payment facts"),
     };
 

@@ -174,8 +174,8 @@ public sealed class ActionAbilityContinuationsDiscardingTests
                 { "if": {
                   "test": { "not": { "exists": { "select": { "title": "Titania" } } } },
                   "then": { "putIntoPlay": {
-                    "card": { "cardsIn": {
-                      "areas": [ "encounterDiscardPile" ], "title": "Titania"
+                    "card": { "select": {
+                      "in": [ "encounterDiscardPile" ], "title": "Titania"
                     } },
                     "where": "engagedWithYou"
                   } }

@@ -25,8 +25,8 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
               { "dealDamage": {
                 "cards": { "query": "villain" }, "amount": 100
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Armored Rhino Suit"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -50,16 +50,16 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "putIntoPlay": {
-                "card": { "cardsIn": {
-                  "areas": [ "encounterDeck" ], "title": "Absorbing Man"
+                "card": { "select": {
+                  "in": [ "scenarioSetAside" ], "title": "Absorbing Man"
                 } },
                 "where": "engagedWithYou"
               } },
               { "dealDamage": {
                 "cards": { "query": "attackableEnemies" }, "amount": 100
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Armored Rhino Suit"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -69,7 +69,7 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
             source = InPlay(board, AuthoredCards.AuntMay);
             var villain = board.TheCardIn(DeckType.VillainArea)!;
             villain.TakeDamage(Damage.Health(board, board.Facts, villain) - 1);
-            board.CreateCard("55056", board.AreaOf(DeckType.EncounterDeck));
+            board.CreateCard("55056", board.AreaOf(DeckType.AsideDeck));
             board.CreateCard("01098", board.AreaOf(DeckType.UpgradesArea, villain.Area.PlayArea, villain.ObjectId));
             board.CreateCard("01098", board.AreaOf(DeckType.EncounterDiscardPile));
         }, hero: true, abilities: AuthoredCards.Runner());
@@ -87,8 +87,8 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
               { "dealDamage": {
                 "cards": { "titled": "Badoon Headhunter" }, "amount": 1
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Armored Rhino Suit"
               } }, "to": "removedFromGame"} }
             ] }
             """);
@@ -125,8 +125,8 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
                   } }
                 } }
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """);
@@ -154,8 +154,8 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
                   "cards": "chosen", "amount": 1
                 } }
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""", labels: "[ \"attack\" ]");
@@ -192,8 +192,8 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
                   } }
                 } }
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Breakin' & Takin'"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Breakin' & Takin'"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""", labels: "[ \"thwart\" ]");
@@ -220,8 +220,8 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
                 "test": { "inForm": { "player": "you", "form": "alter-ego" } },
                 "then": { "discard": { "titled": "Hydra Mercenary" } }
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");

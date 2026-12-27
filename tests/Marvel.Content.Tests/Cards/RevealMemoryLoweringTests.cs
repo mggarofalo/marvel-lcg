@@ -3,12 +3,10 @@ using Xunit;
 
 namespace Marvel.Content.Tests.Cards;
 
-// differentTitleFromRevealed reads what its own ability revealed, so the engine
+// notCopyOf "revealed" reads what its own ability revealed, so the engine
 // admits it only in an effect that reveals a card.
 public sealed class RevealMemoryLoweringTests
 {
-    private const string Search =
-        """{"cardsIn":{"area":"encounterDeck","kind":"Obligation","differentTitleFromRevealed":"true"}}""";
 
     [Fact]
     public void AnEffectThatRevealsMayReadItsReveals()
@@ -23,7 +21,7 @@ public sealed class RevealMemoryLoweringTests
     {
         var error = Assert.Throws<AbilityException>(() => AbilityLowering.Book(AbilityCatalog.Parse(Card(
             Choose("discard")))));
-        Assert.Contains("differentTitleFromRevealed requires an effect that reveals a card", error.Message);
+        Assert.Contains("revealed requires an effect that reveals a card", error.Message);
     }
 
     [Fact]
@@ -31,12 +29,13 @@ public sealed class RevealMemoryLoweringTests
     {
         var error = Assert.Throws<AbilityException>(() => AbilityLowering.Book(AbilityCatalog.Parse(Card(
             Choose("reveal"),
-            ",\"when\":{\"exists\":" + Search + "}"))));
-        Assert.Contains("at 'when': differentTitleFromRevealed is read only by an effect", error.Message);
+            ",\"when\":{\"exists\":\"revealed\"}"))));
+        Assert.Contains("at 'when': revealed is read only by an effect", error.Message);
     }
 
     private static string Choose(string instruction) =>
-        "{\"chooseCard\":{\"from\":" + Search + ",\"effect\":{\"" + instruction + "\":\"chosen\"}}}";
+        """{"search":{"in":"encounterDeck","for":{"kind":"obligation","notCopyOf":"revealed"},"then":{"INSTRUCTION":"chosen"}}}"""
+            .Replace("INSTRUCTION", instruction, StringComparison.Ordinal);
 
     private static string Card(string effect, string extra = "") =>
         "{\"cards\":[{\"card\":\"test\",\"abilities\":[{"

@@ -85,14 +85,14 @@ public sealed class CorePlayerConsequenceMeaningTests
     public void PlayerDamageCopyDoesNotEvaluateConcealedMatchingCardCounts(int upgrades)
     {
         var world = Board();
-        for (int index = 0; index < upgrades; index++) world.CreateCard("01047", world.Seats[0].Deck);
+        for (int index = 0; index < upgrades; index++) world.CreateCard("01047", world.Seats[0].Hand);
         Card source = world.CreateCard("01046", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), cardOwner: 0));
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             { "cards": [{ "card": "01046", "abilities": [{
               "trigger": { "event": "ResolveSpecial", "timing": "Special", "subject": "this" },
               "effect": { "chooseCard": { "from": { "query": "identities" }, "effect": { "seq": [
                 { "dealDamage": { "cards": { "query": "villain" }, "amount":
-                  { "count": { "cardsIn": { "area": "yourDeck", "kind": "Upgrade" } } } } },
+                  { "count": { "select": { "in": "yourHand", "kind": "upgrade" } } } } },
                 { "dealDamage": { "cards": {"select": {"kind": "minion", "engagedWith": "chosenPlayer"}}, "amount": 1 } }
               ] } } }
             }]}]}

@@ -15,18 +15,14 @@ public sealed class SelectedHandDiscardAreaReviewTests
         // Repository choice: unprojected changes to a singularly queried area refuse before commitment.
         var runner = Runner("01007", "Action", $$$$"""
             {"seq":[{"{{{{operation}}}}":1},
-              {"placeCounters":{"card":{"cardsIn":{"area":"yourDiscardPile","title":"Energy"}},
-                "counter":"review","count":1}}]}
+              {"moveCard":{"card":{"select":{"in":"yourDiscardPile","title":"Energy"}},
+                "to":"removedFromGame"}}]}
             """);
         var (game, world) = Playing(_ => { }, abilities: runner);
         var source = InPlay(world, "01007");
         Hand(world, "01088", 1);
         var hand = Assert.Single(world.Seats[0].Hand.Cards);
         world.CreateCard("01088", world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
-        var action = Assert.Single(runner.Actions(world, 0), item => item.Card == source.ObjectId);
-        runner.ExecuteAction(world, new PlayerAction(action, [], []));
-        var step = AbilityContinuationFixtures.Pending(world, source);
-        var option = Assert.Single(runner.Choosing(world, step)!.Affordances);
         string digest = world.Digest().Canonical();
         var random = world.Random.Generator.GetState();
         long words = world.Random.Generator.WordsConsumed;
@@ -36,8 +32,8 @@ public sealed class SelectedHandDiscardAreaReviewTests
 
         for (int attempt = 0; attempt < 2; attempt++)
         {
-            var error = Assert.Throws<RulesNotImplementedException>(() =>
-                runner.Chose(world, step, new Decision(option.Id, [hand.ObjectId], [])));
+            // The offer itself is refused, so no hand card is ever asked for.
+            var error = Assert.Throws<RulesNotImplementedException>(() => runner.Actions(world, 0));
             Assert.Contains("singular area query", error.Message);
             Assert.Equal(digest, world.Digest().Canonical());
             Assert.Equal(random.Words, world.Random.Generator.GetState().Words);

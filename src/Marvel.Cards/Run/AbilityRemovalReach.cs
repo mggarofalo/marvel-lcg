@@ -33,7 +33,6 @@ internal sealed class AbilityRemovalReach(AbilityQueryContext context, AbilitySe
     private bool ExplicitlySelectsOutOfPlayCard(AbilityCardSelection selector, Card target) => selector switch
     {
         AbilityCardSelection.Query { Kind: AbilityCardQuery.InvocationTop } => selectors.Every(selector).Contains(target),
-        AbilityCardSelection.InAreas areas => selectors.Every(areas).Any(card => card.ObjectId == target.ObjectId),
         AbilityCardSelection.WithTrait trait => ExplicitlySelectsOutOfPlayCard(trait.Cards, target),
         AbilityCardSelection.WithStatus => false,
         AbilityCardSelection.InObjectIdOrder ordered => ExplicitlySelectsOutOfPlayCard(ordered.Cards, target),

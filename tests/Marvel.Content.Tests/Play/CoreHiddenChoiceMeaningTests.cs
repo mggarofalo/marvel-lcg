@@ -62,7 +62,7 @@ public sealed class CoreHiddenChoiceMeaningTests
         {
             board.Seats[0].IdentityCard.TakeDamage(4);
             for (int index = 0; index < upgrades; index++)
-                board.CreateCard("01047", board.Seats[0].Deck);
+                board.CreateCard("01047", board.Seats[0].Hand);
         }, hero: true);
         Card source = world.CreateCard("01049",
             world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), cardOwner: 0));
@@ -71,7 +71,7 @@ public sealed class CoreHiddenChoiceMeaningTests
               "trigger": { "event": "ResolveSpecial", "timing": "Special", "subject": "this" },
               "effect": { "chooseCard": { "from": { "query": "attackableEnemies" },
                 "effect": { "moveAttackDamage": { "from": "you", "to": "chosen", "amount":
-                  { "count": { "cardsIn": { "area": "yourDeck", "kind": "Upgrade" } } } } }
+                  { "count": { "select": { "in": "yourHand", "kind": "upgrade" } } } } }
               } }
             }]}]}
             """));

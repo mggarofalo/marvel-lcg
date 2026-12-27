@@ -255,8 +255,8 @@ public sealed class ActionAbilityProjectedMovementDependentHealTests
               "target": { "query": "villain" },
               "effect": { "seq": [
                 { "putIntoPlay": {
-                  "card": { "cardsIn": {
-                    "areas": [ "encounterDiscardPile" ],
+                  "card": { "select": {
+                    "in": [ "encounterDiscardPile" ],
                     "title": "Hydra Mercenary"
                   } },
                   "where": "engagedWithYou"

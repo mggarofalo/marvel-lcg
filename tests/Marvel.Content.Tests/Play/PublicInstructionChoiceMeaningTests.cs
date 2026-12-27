@@ -35,14 +35,14 @@ public sealed class PublicInstructionChoiceMeaningTests : ChoosingCardsTestBase
         // completeness. The helper must not describe just the exhaust prefix.
         World world = Deal();
         for (int index = 0; index < concealed; index++)
-            world.CreateCard("01046", world.Seats[0].Deck);
+            world.CreateCard("01046", world.Seats[0].Hand);
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             { "cards": [{ "card": "01110", "abilities": [{
               "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
               "effect": { "choose": { "options": [
                 { "seq": [ { "exhaust": "you" },
                   { "dealDamage": { "cards": "you", "amount":
-                    { "count": { "cardsIn": { "area": "yourDeck", "kind": "Upgrade" } } } } }
+                    { "count": { "select": { "in": "yourHand", "kind": "upgrade" } } } } }
                 ] }, { "seq": [] }
               ] } }
             }]}]}

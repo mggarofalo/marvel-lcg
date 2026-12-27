@@ -18,8 +18,8 @@ public sealed class BoundedSearchTests
         // rr:search.2: cards being searched are not considered to leave the searched area.
         Card? source = null;
         var runner = Runner(AuthoredCards.AuntMay, "Action",
-            """{"seq":[{"moveCard":{"cards": {"cardsIn":{"area":"yourDeck","top":2,"kind":"Event","aspectOnly":"ASPECT"}}, "to": "ownerHand"}},{"heal":{"card":"you","amount":1}}]}"""
-                .Replace("ASPECT", aspectOnly ? "true" : "false", StringComparison.Ordinal), cost: """{"exhaust":"this"}""");
+            """{"seq":[{"search":{"in":"yourDeck","top":2,"for":{"kind":"event"ASPECT},"then":{"moveCard":{"card":"chosen","to":"yourHand"}}}},{"heal":{"card":"you","amount":1}}]}"""
+                .Replace("ASPECT", aspectOnly ? ""","class":["Aggression","Justice","Leadership","Protection","'Pool"]""" : "", StringComparison.Ordinal), cost: """{"exhaust":"this"}""");
         var (game, world) = Playing(board =>
         {
             source = InPlay(board, AuthoredCards.AuntMay);
@@ -49,7 +49,7 @@ public sealed class BoundedSearchTests
     {
         Card? source = null;
         var runner = Runner(AuthoredCards.AuntMay, "Action",
-            """{"moveCard":{"cards":{"cardsIn":{"area":"yourDiscardPile","title":"Swinging Web Kick"}},"to":"ownerHand"}}""", cost: """{"exhaust":"this"}""");
+            """{"moveCard":{"cards":{"select":{"in":"yourDiscardPile","title":"Swinging Web Kick"}},"to":"ownerHand"}}""", cost: """{"exhaust":"this"}""");
         var (game, world) = Playing(board =>
         {
             source = InPlay(board, AuthoredCards.AuntMay);

@@ -67,9 +67,17 @@ internal static class AbilityTakenCardsAdmission
                 cast.World.Areas.Where(area => area.Type == type).Sum(area => area.Cards.Count))),
         AbilityCardSelection.AtRandom random => Amount(random.Count, cast) is var count and > 0
             ? Seats(random.Players, cast).Sum(seat => Math.Min(count, cast.World.Seats[seat].Hand.Cards.Count)) : 0,
-        AbilityCardSelection.Filtered selected => AbilityCardFilters.MayTake(selected.Filter, cast.Context.Query, each),
+        AbilityCardSelection.Filtered selected => OneStays(selected.Filter, cast, each)
+            ? AbilityCardFilters.MayTake(selected.Filter, cast.Context.Query, each) : 0,
         _ => throw new InvalidOperationException("Not a deck top or random cards"),
     };
+
+    // A take of one card names the only match in its open areas. When an earlier step or the
+    // payment may change what those areas hold, the board cannot say which card that will be,
+    // and the check raises rather than guess; a take of each card takes whatever is there.
+    private static bool OneStays(AbilityCardFilter filter, AbilityAdmissionScope cast, bool each) =>
+        each || AbilityCardFilters.OpenAreasRead(filter).ToHashSet() is not { Count: > 0 } areas
+        || AbilityRuntimeQueries.SingularAreaQueryIsStable(areas, cast.Context);
 
     /// <summary>The areas a hidden take reads, or its deck's empty-deck rule changes.</summary>
     /// <remarks>

@@ -81,9 +81,16 @@ public sealed class PublicGreenGoblinSetupTests
 
     private static void CompleteSetup(Game game)
     {
-        for (int index = 0; game.Phase == GamePhase.ScenarioSetup && index < 8; index++)
+        for (int index = 0; game.Phase == GamePhase.ScenarioSetup && index < 16; index++)
         {
             var prompt = game.Pending!;
+            // rr:search.1: a player who finds several Goblin Thralls chooses among them.
+            if (prompt.Asking == Question.Element)
+            {
+                Assert.All(prompt.Affordances, option => Assert.Equal("02024", game.State.Cards[option.AnchorId].FaceId));
+                game.Resolve(Decision.Take(prompt.Affordances[0].Id));
+                continue;
+            }
             Assert.Equal(Question.Order, prompt.Asking);
             var order = Assert.Single(prompt.Affordances);
             game.Resolve(Decision.Take(order.Id, order.Targets!.Legal, []));

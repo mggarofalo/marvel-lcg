@@ -45,9 +45,14 @@ internal static class AbilityTakenCardsLowering
         // has entered play; where one discarded from its own deck goes is not stated, so this is our refusal.
         if (cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Auxiliary })
             throw location.Child("topOf").Error("a discard does not take an auxiliary deck's top");
-        // A discard of cards that are already out of play by criteria is not implemented, which is our refusal.
+        // rr:discard.3 speaks of cards "discarded from a player's hand or from play", so a discard
+        // names cards in the resolving player's hand as it names cards in play, and takes nothing.
+        if (cards is AbilityCardSelection.Filtered { Filter.Areas: [AbilitySearchArea.YourHand] }) return null;
+        // rr:discard: discarding moves a card "from a non-discard-pile play area to a discard pile",
+        // so none is discarded from a discard pile. A discard from a deck by criteria is not
+        // implemented, which is our refusal.
         if (cards is AbilityCardSelection.Filtered)
-            throw location.Child("select").Error("a discard does not take cards outside play");
+            throw location.Child("select").Error("a discard names cards in play or in your hand");
         return cards;
     }
 

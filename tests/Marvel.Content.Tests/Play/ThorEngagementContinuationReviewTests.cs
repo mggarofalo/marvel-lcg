@@ -42,7 +42,7 @@ public sealed class ThorEngagementContinuationReviewTests : CoreCardTestBase
                 ]}}]}
             ]}
             """.Replace("PLACEMENT_TARGET", transfer ? "{\"titled\":\"Vulture\"}"
-                : "{\"cardsIn\":{\"area\":\"encounterDiscardPile\",\"title\":\"Vulture\"}}", StringComparison.Ordinal)));
+                : "{\"select\":{\"in\":\"encounterDiscardPile\",\"title\":\"Vulture\"}}", StringComparison.Ordinal)));
         for (int index = 0; index < 4; index++) world.CreateCard("01088", world.Seats[0].Deck);
         var minion = world.CreateCard("01167", transfer
             ? world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(1))

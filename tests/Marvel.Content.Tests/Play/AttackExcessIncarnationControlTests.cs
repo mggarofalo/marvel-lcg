@@ -29,7 +29,7 @@ public sealed class AttackExcessIncarnationControlTests
               {"card":"01092","abilities":[{
                 "trigger":{"event":"WhenAttackInitiated","timing":"ForcedInterrupt","actor":"hero"},
                 "effect":{"seq":[{"discard":{"titled":"Whiplash"}},
-                  {"putIntoPlay":{"card":{"cardsIn":{"areas":["encounterDiscardPile"],"title":"Whiplash"}},"where":"engagedWithYou"}},
+                  {"putIntoPlay":{"card":{"select":{"in":["encounterDiscardPile"],"title":"Whiplash"}},"where":"engagedWithYou"}},
                   {"dealDamage":{"cards":{"titled":"Whiplash"},"amount":20}}]}
               }]},
               {"card":"01007","abilities":[{
