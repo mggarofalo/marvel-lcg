@@ -56,47 +56,14 @@ internal static class AbilityResolutionAdmission
     /// <see cref="AdmissionResolution.None"/>. A partial effect takes neither.
     /// </para>
     /// <para>
-    /// It is deliberately a closed vocabulary. A node whose outcome has not
-    /// been made explicit raises before the preceding effect mutates the board;
-    /// guessing “full” would silently resolve dependent text that should not
-    /// happen.
+    /// It is deliberately a closed vocabulary: <see cref="AbilityEffectResolution"/>
+    /// holds one arm per effect record. A record whose outcome no rule decides
+    /// raises before the preceding effect mutates the board; guessing “full”
+    /// would silently resolve dependent text that should not happen.
     /// </para>
     /// </remarks>
-    internal static AdmissionResolution ResolutionOf(AbilityEffect node, AbilityAdmissionScope cast)
-    {
-        if (node.OperationName() is "choose" or "chooseCard" or "indirectDamage"
-            or "resolveSpecials" or "payOrExhaust" or "chooseTopForHand" or "peekTop" or "inspectEncounterTop" or "inspectDiscardOrderEncounterTop"
-            or "discardHandCards" or "discardResourceIcons" or "chooseStatusRecipients" or "chooseHealRecipients" or "chooseCardsToHand" or "chooseDiscardToShuffle" or "exhaustAnyNumber" or "distributeThreat" or "thwartDifferentSchemes" or "makeTheCall"
-            or "legalPractice" or "payOrEffect" || AbilityScopedPlay.IsScopedPlay(node))
-        {
-            throw new RulesNotImplementedException(
-                $"'{cast.Source.FaceId}' uses '{node.OperationName()}' before dependent text and it "
-                + "suspends for a player choice");
-        }
-
-        return StructuralResolutionOf(node, cast)
-            ?? StatusResolutionOf(node, cast)
-            ?? AbilityCardResolutionAdmission.ResolutionOf(node, cast)
-            ?? AbilityInvocationPayment.ResolutionOf(node, cast)
-            ?? AbilityCounterTargetAdmission.ResolutionOf(node, cast)
-            ?? LeafResolutionOf(node, cast);
-    }
-
-    private static AdmissionResolution? StructuralResolutionOf(
-        AbilityEffect node, AbilityAdmissionScope cast) => node.OperationName() switch
-        {
-            "seq" or "and" => CombinedOutcomes(
-                OrderedEffects(node).Select(effect => ResolutionOf(effect, cast))),
-            "if" => ConditionalBranch(node, Test(ConditionalOf(node, cast).Test, cast) ? "then" : "else")
-                is { } branch
-                    ? ResolutionOf(branch, cast)
-                    : AdmissionResolution.None,
-            "forEach" when ForEachCount(node, cast) == 0 => AdmissionResolution.None,
-            "changeForm" => CanChangeForm(FormChangeOf(node, cast), cast)
-                ? AdmissionResolution.Full
-                : AdmissionResolution.None,
-            _ => null,
-        };
+    internal static AdmissionResolution ResolutionOf(AbilityEffect node, AbilityAdmissionScope cast) =>
+        AbilityEffectResolution.For(node)(node, cast);
 
     // Both instructions change the triggering occurrence: one cancels it, the
     // other replaces one card's imminent ready in it.
@@ -104,37 +71,6 @@ internal static class AbilityResolutionAdmission
         node.OperationName() == "replaceReady"
             ? AbilityReadyReplacement.CanReplace(cast.World, cast.Occurrence, cast.Source)
             : AbilityOccurrenceCancellation.CanResolve(cast.World, cast.Occurrence);
-
-    private static AdmissionResolution Whole(bool resolves) =>
-        resolves ? AdmissionResolution.Full : AdmissionResolution.None;
-
-    private static AdmissionResolution LeafResolutionOf(
-        AbilityEffect node, AbilityAdmissionScope cast) => node.OperationName() switch
-        {
-            "cancelOccurrence" or "replaceReady" => Whole(TriggerChangeResolves(node, cast)),
-            "cancelBoostAbility" => Whole(cast.Occurrence.BoostAbility is { } boost && boost.CanCancel(cast.World)),
-            "cancelBoostIcons" => Whole(cast.Occurrence.BoostIcons is { Remaining: > 0 } icons && icons.IsCurrent(cast.World)),
-            "increaseBoostCount" or "decreaseBoostCount" or "countDiscardedInstead" =>
-                Whole(AbilityBoostCountEffects.CanApply(node, cast.Occurrence, cast.World)),
-            "draw" => CombinedOutcomes(Seats(EffectOf<AbilityEffect.Draw>(node, cast).Players, cast).Select(player =>
-                ResolutionOfAmount(
-                    cast.World.Seats[player].Deck.Cards.Count
-                    + cast.World.AreaOf(
-                        DeckType.DiscardPile, PlayArea.Of(player)).Cards.Count,
-                    EffectOf<AbilityEffect.Draw>(node, cast).Count))),
-            "heal" => ResolutionOfAmount(
-                Find(EffectOf<AbilityEffect.Heal>(node, cast).Card, cast)?.Damage ?? 0,
-                Amount(EffectOf<AbilityEffect.Heal>(node, cast).Amount, cast)),
-            "setHitPoints" => AbilityHitPointAssignment.Outcome(node, cast),
-            "removeThreat" => ResolutionOfThreat(node, cast),
-            "moveThreat" => AbilityThreatMovementAdmission.Resolution((AbilityEffect.MoveThreat)node, cast),
-            "placeThreat" => ThreatHolders(node, cast).Count > 0
-                && Amount(((AbilityEffect.PlaceThreat)node).Amount, cast) > 0
-                    ? AdmissionResolution.Full : AdmissionResolution.None,
-            _ => throw new RulesNotImplementedException(
-                $"'{cast.Source.FaceId}' uses '{node.OperationName()}' before dependent text, whose "
-                + "none/partial/full resolution is not implemented"),
-        };
 
     internal static AdmissionResolution CombinedOutcomes(
         IEnumerable<AdmissionResolution> values)

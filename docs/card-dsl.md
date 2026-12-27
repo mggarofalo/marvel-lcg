@@ -1758,6 +1758,29 @@ Structural nodes do not claim their children’s work. A scheduled attack,
 activation, reveal or choice finishes only after its continuation knows what
 happened. Cancellation remains distinct from successful resolution.
 
+Text after `then` resolves only when the text before it resolved in full, and
+text after `otherwise` only when it did not resolve at all (`rr:then`,
+`rr:otherwise.1.2`). Admission must know which before the ability is offered,
+so `AbilityEffectResolution.For` holds one arm per effect record that says how
+completely the effect resolves on the board: not at all, in part or in full.
+It is exhaustive in the way the admission row is, and
+`AbilityEffectResolutionTests` holds every record to an arm. The rules do not
+define "fully resolve" (ruling:d7c29493c75f9d8a), so an arm answers only where a
+rule or ruling decides and the resolution itself reports the same measure
+(`AbilityCompletionSupport`): an amount that can fall short is measured against
+what is there, an effect on several cards across the cards it can affect
+(`rr:target.4.1`), and damage counts as dealt whether or not it is then
+prevented (ruling:e4fb5b0b155bb23f). Every other arm raises
+`RulesNotImplementedException` by name before the offer: one for an effect
+whose outcome a player's later choice decides, one for an effect nothing
+measures. Which arms answer is ours.
+
+A dependent pair that an area projection passes through is judged on the
+projected board. Healing, threat removal, a form change and hit-point
+assignment read the projection. Any other effect answers as its record does on
+the live board, which is the projected board only while no projected step has
+changed it; after one has, it raises by name.
+
 A source leaving play does not stop the ability it already initiated. The tree
 continues with its captured source and occurrence context unless a rule or node
 explicitly stops it.
