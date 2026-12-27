@@ -172,7 +172,7 @@ public sealed class ActionAbilityContinuationsDiscardingTests
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "seq": [
                 { "if": {
-                  "test": { "not": { "titleInPlay": "Titania" } },
+                  "test": { "not": { "exists": { "select": { "title": "Titania" } } } },
                   "then": { "putIntoPlay": {
                     "card": { "cardsIn": {
                       "areas": [ "encounterDiscardPile" ], "title": "Titania"

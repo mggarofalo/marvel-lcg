@@ -22,8 +22,8 @@ public sealed class HeldOutCardTests(ITestOutputHelper output)
     // The computed class counts of each sample when last reviewed: (class a, class d).
     private static readonly Dictionary<string, (int Authorable, int Missing)> Recorded = new(StringComparer.Ordinal)
     {
-        ["authored"] = (4, 38),
-        ["untuned"] = (7, 32),
+        ["authored"] = (6, 38),
+        ["untuned"] = (11, 32),
     };
 
     private static readonly Lazy<JsonDocument> Fixture = new(() => JsonDocument.Parse(File.ReadAllText(

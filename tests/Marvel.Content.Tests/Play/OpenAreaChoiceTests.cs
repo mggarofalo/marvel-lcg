@@ -137,10 +137,10 @@ public sealed class OpenAreaChoiceTests
         Assert.Empty(AbilitySelectionAreaReads.For(new AbilityCardSelection.Filtered(hidden)));
         Assert.Empty(AbilitySelectionAreaReads.For(new AbilityCardSelection.Filtered(new AbilityCardFilter([]) { Trait = "TECH" })));
         // A card outside play is no villain stage, and gains no trait or controller while an ability resolves.
-        Assert.False(AbilityCardFilters.MembershipCanChange(open));
-        Assert.False(AbilityCardFilters.MaySelectVillain(open));
-        Assert.True(AbilityCardFilters.MembershipCanChange(new AbilityCardFilter([]) { Trait = "TECH" }));
-        Assert.True(AbilityCardFilters.MaySelectVillain(new AbilityCardFilter([])));
+        Assert.False(AbilityCardFilterChanges.MembershipCanChange(open));
+        Assert.False(AbilityCardFilterChanges.MaySelectVillain(open));
+        Assert.True(AbilityCardFilterChanges.MembershipCanChange(new AbilityCardFilter([]) { Trait = "TECH" }));
+        Assert.True(AbilityCardFilterChanges.MaySelectVillain(new AbilityCardFilter([])));
     }
 
     [Fact]

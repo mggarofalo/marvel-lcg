@@ -20,7 +20,7 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
         // whether a later player's title-dependent branch can become active.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "eachPlayer": { "effect": { "if": {
-              "test": { "titleInPlay": "Bomb Scare" },
+              "test": { "exists": { "select": { "title": "Bomb Scare" } } },
               "then": { "seq": [
                 { "removeThreat": { "scheme": { "titled": "Bomb Scare" }, "amount": 1 } },
                 { "removeThreat": { "scheme": { "titled": "Bomb Scare" }, "amount": 1 } }
@@ -90,7 +90,7 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
               "then": { "seq": [
                 { "discard": "this" },
                 { "if": {
-                  "test": { "not": { "titleInPlay": "Aunt May" } },
+                  "test": { "not": { "exists": { "select": { "title": "Aunt May" } } } },
                   "then": { "dealDamage": { "cards": "you", "amount": 2 } },
                   "else": { "draw": { "player": "you", "count": 1 } }
                 } }
@@ -216,7 +216,7 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
                 { "dealDamage": { "cards": { "titled": "Hydra Mercenary" }, "amount": 2 } },
                 { "discard": "this" },
                 { "if": {
-                  "test": { "not": { "titleInPlay": "Aunt May" } },
+                  "test": { "not": { "exists": { "select": { "title": "Aunt May" } } } },
                   "then": { "moveDamage": {
                     "from": { "titled": "Hydra Mercenary" },
                     "to": { "titled": "Spider-Man" },

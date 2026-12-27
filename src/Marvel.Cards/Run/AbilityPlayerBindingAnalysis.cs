@@ -288,7 +288,7 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityCondition.DefendedBy defender => Contains(defender.Card),
         AbilityCondition.IsYourIdentity => true,
         AbilityCondition.PaidWithResource
-            or AbilityCondition.CausedThreat or AbilityCondition.TitleInPlay or AbilityCondition.NamedInPlay
+            or AbilityCondition.CausedThreat or AbilityCondition.NamedInPlay
             or AbilityCondition.ActivationIs or AbilityCondition.MarkedThisRound => false,
         _ => throw new InvalidOperationException(
             "Unknown compiled condition in player-binding analysis"),

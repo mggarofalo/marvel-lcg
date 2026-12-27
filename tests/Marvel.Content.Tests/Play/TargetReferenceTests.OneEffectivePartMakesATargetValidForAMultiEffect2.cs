@@ -281,7 +281,7 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
               "effect": { "thwart": {
                 "target": { "query": "mainScheme" },
                 "effect": { "if": {
-                  "test": { "titleInPlay": "Helicarrier" },
+                  "test": { "exists": { "select": { "title": "Helicarrier" } } },
                   "then": { "removeThreat": {
                     "scheme": { "query": "mainScheme" },
                     "amount": 1,

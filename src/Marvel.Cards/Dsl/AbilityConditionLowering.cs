@@ -53,7 +53,6 @@ internal static class AbilityConditionLowering
             "exists" => new AbilityCondition.Exists(SelectCards(argument, child)),
             "canLegalPractice" => new AbilityCondition.LegalPractice(SelectCards(argument, child)),
             "canAutomaticThwart" => new AbilityCondition.AutomaticThwart(SelectCards(argument, child)),
-            "titleInPlay" => new AbilityCondition.TitleInPlay(Text(argument, child)),
             "markedThisRound" => new AbilityCondition.MarkedThisRound(Text(argument, child)),
             "namedInPlay" => new AbilityCondition.NamedInPlay(Text(argument, child)),
             "atLeast" => AtLeast(argument, child),

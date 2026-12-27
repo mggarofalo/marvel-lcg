@@ -77,11 +77,6 @@ internal sealed class VillainConditionTrace(
             result = TracedForm(form);
             return true;
         }
-        if (test is AbilityCondition.TitleInPlay title)
-        {
-            result = TracedTitleInPlay(title.Title);
-            return true;
-        }
         if (test is AbilityCondition.Exists exists
             && TryTraceExists(exists.Cards, out result)) return true;
         if (test is AbilityCondition.AtLeast comparison
@@ -99,19 +94,6 @@ internal sealed class VillainConditionTrace(
             cast.World, cast.World.Seats[seat], cast.World.Facts, form.Form);
         return SeatMayChange(formsMayChange, seat) ? !live : live;
     }
-
-    private bool TracedTitleInPlay(string title) =>
-        string.Equals(cast.World.Facts.Title(next.FaceId), title,
-            StringComparison.Ordinal)
-        || cast.World.Cards.Any(card => CardHasLiveTitle(card, title));
-
-    private bool CardHasLiveTitle(Card card, string title) =>
-        string.Equals(cast.World.Facts.Title(card.FaceId), title,
-            StringComparison.Ordinal)
-        && (DeckTypes.IsInPlay(card.Area.Type)
-            ? !changes.Discarded.Contains(card.ObjectId)
-            : EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Minion
-                && !changes.Discarded.Contains(card.ObjectId));
 
     private bool TryTraceExists(AbilityCardSelection cards, out bool result)
     {
@@ -247,7 +229,6 @@ internal sealed class VillainConditionTrace(
             AbilityCondition.Negated negated => TestCanChange(negated.Operand, depth),
             AbilityCondition.InForm form => FormCanChange(form),
             AbilityCondition.IsEnemyAttacker => true,
-            AbilityCondition.TitleInPlay title => TitleCanChange(title.Title),
             AbilityCondition.Exists exists => TraceCardsInPlayMayDiffer(changes.Discarded, cast)
                 || PotentialVillainSelector(exists.Cards, cast)
                 || AbilitySelectorTrace.SelectorReadsStatus(exists.Cards),
@@ -270,16 +251,6 @@ internal sealed class VillainConditionTrace(
             || traceFirstPlayer != cast.World.FirstPlayer
             || SeatMayChange(formsMayChange, traceFirstPlayer);
     }
-
-    private bool TitleCanChange(string title) =>
-        !string.Equals(
-            cast.World.Facts.Title(current.FaceId), cast.World.Facts.Title(next.FaceId),
-            StringComparison.Ordinal)
-        && (string.Equals(title, cast.World.Facts.Title(current.FaceId),
-                StringComparison.Ordinal)
-            || string.Equals(title, cast.World.Facts.Title(next.FaceId),
-                StringComparison.Ordinal))
-        || TraceTitlePresenceMayDiffer(title, changes.Discarded, cast);
 
     private bool CardTextCanChange(AbilityCondition.CardText text) =>
         text.Property switch

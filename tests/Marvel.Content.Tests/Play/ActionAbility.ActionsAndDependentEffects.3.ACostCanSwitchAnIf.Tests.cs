@@ -16,7 +16,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsACostCanSwitchAnIfTes
     [Fact]
     public void ACostCanSwitchAnIfIntoAResumableBranch()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "titleInPlay": "Aunt May" }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "and": [ { "eachPlayer": { "effect": { "draw": { "player": "you", "count": 1 } } } }, { "draw": { "player": "you", "count": 1 } } ] } } }""", cost: """{ "discard": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "exists": { "select": { "title": "Aunt May" } } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "and": [ { "eachPlayer": { "effect": { "draw": { "player": "you", "count": 1 } } } }, { "draw": { "player": "you", "count": 1 } } ] } } }""", cost: """{ "discard": "this" }""");
         Card? source = null;
         var(game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner);
         int held = world.Seats[0].Hand.Cards.Count;
@@ -31,7 +31,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsACostCanSwitchAnIfTes
     [Fact]
     public void ACostCannotSwitchAnIfIntoAnUnknownDependentOutcome()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "titleInPlay": "Aunt May" }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "then": { "effect": { "gainSurge": 1 }, "then": { "draw": { "player": "you", "count": 1 } } } } } }""", cost: """{ "discard": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "exists": { "select": { "title": "Aunt May" } } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "then": { "effect": { "gainSurge": 1 }, "then": { "draw": { "player": "you", "count": 1 } } } } } }""", cost: """{ "discard": "this" }""");
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner));
         Assert.Contains("gainSurge", thrown.Message, StringComparison.Ordinal);
@@ -41,7 +41,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsACostCanSwitchAnIfTes
     [Fact]
     public void ACostCannotSwitchADependentPredecessorToAnUnknownOutcome()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "then": { "effect": { "if": { "test": { "titleInPlay": "Aunt May" }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "gainSurge": 1 } } }, "then": { "draw": { "player": "you", "count": 1 } } } }""", cost: """{ "discard": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "then": { "effect": { "if": { "test": { "exists": { "select": { "title": "Aunt May" } } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "gainSurge": 1 } } }, "then": { "draw": { "player": "you", "count": 1 } } } }""", cost: """{ "discard": "this" }""");
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner));
         Assert.Contains("gainSurge", thrown.Message, StringComparison.Ordinal);

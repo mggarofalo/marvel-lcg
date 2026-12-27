@@ -24,7 +24,7 @@ public sealed class ActionAbilityRepeatedEffectsAlternativeDamageProtectionPaths
               "effect": { "seq": [
                 { "draw": { "player": "you", "count": 1 } },
                 { "if": {
-                  "test": { "titleInPlay": "Nonexistent" },
+                  "test": { "exists": { "select": { "title": "Nonexistent" } } },
                   "then": { "seq": [
                     { "dealDamage": {
                       "cards": { "query": "villain" }, "amount": 5
@@ -125,7 +125,7 @@ public sealed class ActionAbilityRepeatedEffectsAlternativeDamageProtectionPaths
                 { "draw": { "player": "you", "count": 1 } },
                 { "then": {
                   "effect": { "if": {
-                    "test": { "titleInPlay": "Nonexistent" },
+                    "test": { "exists": { "select": { "title": "Nonexistent" } } },
                     "then": { "giveStatus": {
                       "card": { "query": "villain" }, "status": "tough"
                     } },

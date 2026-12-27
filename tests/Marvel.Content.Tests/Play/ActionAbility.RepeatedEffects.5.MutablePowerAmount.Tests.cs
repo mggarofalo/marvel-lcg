@@ -169,7 +169,7 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
               "effect": { "seq": [
                 { "draw": { "player": "you", "count": 1 } },
                 { "if": {
-                  "test": { "titleInPlay": "Nonexistent" },
+                  "test": { "exists": { "select": { "title": "Nonexistent" } } },
                   "then": { "heal": {
                     "card": { "query": "villain" }, "amount": 1
                   } }
@@ -217,7 +217,7 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
               "effect": { "seq": [
                 { "discard": "this" },
                 { "if": {
-                  "test": { "titleInPlay": "Aunt May" },
+                  "test": { "exists": { "select": { "title": "Aunt May" } } },
                   "then": { "giveStatus": {
                     "card": "you", "status": "tough"
                   } },

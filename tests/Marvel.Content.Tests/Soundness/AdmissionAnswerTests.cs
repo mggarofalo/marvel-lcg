@@ -82,12 +82,12 @@ public sealed class AdmissionAnswerTests
     // No Vulture is in play on any scene, and nothing the Action does first could put one there.
     [Theory]
     [Rule("rr:target.3.4")]
-    [InlineData("if(titleInPlay(Vulture),dealDamage)", false)]
-    [InlineData("if(not(titleInPlay(Vulture)),dealDamage)", true)]
-    [InlineData("if(titleInPlay(Vulture),dealDamage,placeCounters)", true)]
+    [InlineData("if(existsTitled(Vulture),dealDamage)", false)]
+    [InlineData("if(not(existsTitled(Vulture)),dealDamage)", true)]
+    [InlineData("if(existsTitled(Vulture),dealDamage,placeCounters)", true)]
     // "the target is valid if at least one of those effects can affect the target": a step that
     // applies whichever way the test falls is enough.
-    [InlineData("seq(if(titleInPlay(Vulture),dealDamage);placeCounters)", true)]
+    [InlineData("seq(if(existsTitled(Vulture),dealDamage);placeCounters)", true)]
     public void AnActionWhoseOnlyEffectIsAnUntakenConditionalIsNotOffered(string name, bool offered)
     {
         var cells = SoundnessProbe.Run(SoundnessConditions.Programs().Single(program => program.Name == name));

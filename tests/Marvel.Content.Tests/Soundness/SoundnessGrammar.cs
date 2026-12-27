@@ -14,7 +14,8 @@ namespace Marvel.Content.Tests.Soundness;
 /// <para>
 /// The selector family puts each general selector of <see cref="Filters"/> in every card
 /// position the selector words read: the candidates of <c>chooseCard</c>, whose answer
-/// <c>chosen</c> then names, and the cards of <c>exhaust</c> and <c>dealDamage</c>. Two
+/// <c>chosen</c> then names, the cards of <c>exhaust</c> and <c>dealDamage</c>, and the one
+/// card of <c>placeCounters</c>, which is the selection's only card or is not decided. Two
 /// nested choices, the second leaving out the first's answer, name two distinct cards.
 /// </para>
 /// </remarks>
@@ -127,10 +128,11 @@ internal static class SoundnessGrammar
         ("chooseCard", "{\"chooseCard\":{\"from\":{\"select\":{}},\"effect\":{\"exhaust\":\"chosen\"}}}"),
     ];
 
-    /// <summary>Every leaf, then the drawn programs of depth 2, then the selector, out-of-play, search, condition, conditional, subject and arrival families.</summary>
+    /// <summary>Every leaf, then the drawn programs of depth 2, then the selector, out-of-play, search, condition, conditional, subject, arrival and amount families.</summary>
     internal static IReadOnlyList<SoundnessProgram> Programs() =>
         [.. MovingAndTokenPrograms(), .. Selectors(), .. OutOfPlay(), .. SearchPrograms(), .. SoundnessConditionGrammar.Programs(),
-            .. SoundnessConditions.Programs(), .. SoundnessSubjects.Programs(), .. SoundnessArrivals.Programs()];
+            .. SoundnessConditions.Programs(), .. SoundnessSubjects.Programs(), .. SoundnessArrivals.Programs(),
+            .. SoundnessAmountGrammar.Programs()];
 
     /// <summary>Every search with every result, then each followed by a draw and by a written shuffle of your deck.</summary>
     /// <remarks>
@@ -197,6 +199,8 @@ internal static class SoundnessGrammar
                 "{\"chooseCard\":{\"from\":" + cards + ",\"effect\":{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":1}}}}"));
             programs.Add(Leaf($"exhaust({name})", "{\"exhaust\":" + cards + "}"));
             programs.Add(Leaf($"dealDamage({name})", "{\"dealDamage\":{\"cards\":" + cards + ",\"amount\":1}}"));
+            programs.Add(Leaf($"placeCounters({name})",
+                "{\"placeCounters\":{\"card\":" + cards + ",\"counter\":\"soundness\",\"count\":1}}"));
             string another = "{\"select\":" + filter.Insert(filter.Length - 1, filter == "{}" ? "\"except\":\"chosen\"" : ",\"except\":\"chosen\"") + "}";
             if (!filter.Contains("except", StringComparison.Ordinal))
                 programs.Add(new($"chooseCard({name},chooseCard([another],exhaust))",

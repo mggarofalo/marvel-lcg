@@ -1,0 +1,137 @@
+using System.Collections.Immutable;
+using Marvel.Cards.Dsl;
+using Marvel.Cards.Run;
+using Marvel.Content.Behavior;
+using Marvel.Content.Tests.Cards;
+using Marvel.Rules.Play;
+using Marvel.Rules.State;
+using Marvel.Rules.Timing;
+using Marvel.Tests;
+using Xunit;
+
+namespace Marvel.Content.Tests.Soundness;
+
+/// <summary>What the engine decides of the counters on a card, a sum, a per-player value and a comparison.</summary>
+public sealed class SoundnessAmountTests(ITestOutputHelper output)
+{
+    private static readonly Lazy<IReadOnlyList<SoundnessCell>> Cells = new(() =>
+        [.. SoundnessAmountGrammar.Programs().SelectMany(SoundnessProbe.Run)]);
+
+    [Fact]
+    [Rule("rr:search")]
+    public void AnAmountOverAHiddenAreaOrANegativePerPlayerValueIsRefusedAtLoadAndEveryOtherIsDecided()
+    {
+        // rr:search: "the player is permitted to look at each of the cards in the searched area",
+        // so only a search looks through a deck, and an amount may not say what one holds.
+        // Every other amount is read from public cards, so the engine answers and never raises.
+        foreach (var cell in Cells.Value.Where(cell => cell.Outcome == SoundnessOutcome.RaisedBeforeOffer))
+            output.WriteLine($"{cell.Scene} {cell.Program.Name}");
+        string[] refused = ["{deckAlly}", "{encounterMinion}", "perPlayer(-1)"];
+
+        Assert.All(Cells.Value, cell => Assert.Equal(
+            refused.Any(name => cell.Program.Name.Contains(name, StringComparison.Ordinal)),
+            cell.Outcome == SoundnessOutcome.RefusedAtLoad));
+        Assert.DoesNotContain(Cells.Value, cell => cell.Outcome == SoundnessOutcome.RaisedBeforeOffer);
+    }
+
+    [Fact]
+    public void AnAmountAndAComparisonAreStatedFromTheirRecordsAlone()
+    {
+        // A phrase says what is measured and what must hold, never the board's answer.
+        var mover = new AbilityNumber.Counters(new AbilityCardSelection.Bound(AbilityCardBinding.This), "momentum");
+        var sum = new AbilityNumber.Sum([mover, new AbilityNumber.PerPlayer(2)]);
+        var least = new AbilityCondition.AtLeast(sum, new AbilityNumber.Constant(3));
+
+        Assert.Equal("the number of momentum counters on this card plus 2 per player", AbilityValuePhrase.Amount(sum));
+        Assert.Equal("the number of momentum counters on this card plus 2 per player is at least 3", AbilityConditionPhrase.Of(least));
+        Assert.Equal("it is not the case that the number of momentum counters on this card plus 2 per player is at least 3",
+            AbilityConditionPhrase.Of(new AbilityCondition.Negated(least)));
+    }
+
+    [Fact]
+    public void AComparisonAnEarlierStepDecidesIsJudgedOnTheBoardThatStepLeaves()
+    {
+        // The mover holds no counter when the Action is offered and one once the first step has
+        // resolved, so each test changes its answer between the offer and its own resolution.
+        string[] decided =
+        [
+            "seq(placeCounters(this);if(atLeast(countersOn(this),1),draw(you)))",
+            "and(placeCounters(this);placeCounters(you,countersOn(this)))",
+            "seq(placeCounters(this);placeCounters(you,countersOn(this)))",
+            "seq(moveCard(this,ownerHand);if(not(exists([titled])),draw(you)))",
+        ];
+        var cells = Cells.Value.Where(cell => decided.Contains(cell.Program.Name)).ToList();
+
+        Assert.Equal(decided.Length * SoundnessScenes.Names.Length, cells.Count);
+        Assert.All(cells, cell => Assert.Equal(SoundnessOutcome.Ran, cell.Outcome));
+        Assert.All(cells, cell => Assert.Empty(cell.Failures));
+    }
+
+    [Fact]
+    [Rule("rr:non-numerical-variable")]
+    public void TheCountersOnSeveralSelectedCardsAreTheirTotalAndOnNoCardZero()
+    {
+        // rr:non-numerical-variable: "If the variable is not defined ... treat that variable as
+        // being equal to 0". The total over several cards is our choice, as count is their number.
+        var (evaluator, mover, identity) = Dealt();
+        mover.PlaceTokens("c_soundness", 2);
+        identity.PlaceTokens("c_soundness", 3);
+
+        Assert.Equal(2, evaluator.Amount(Counters(new AbilityCardSelection.Bound(AbilityCardBinding.This))));
+        Assert.Equal(2, evaluator.Amount(Counters(Select(new AbilityCardFilter([]) { Title = "Black Cat" }))));
+        Assert.Equal(5, evaluator.Amount(Counters(Select(new AbilityCardFilter([])))));
+        Assert.Equal(0, evaluator.Amount(Counters(Select(new AbilityCardFilter([]) { Title = "Nobody" }))));
+    }
+
+    [Fact]
+    [Rule("rr:per-player-icon")]
+    public void APerPlayerValueIsMultipliedByThePlayersWhoStartedAndASumNeverWraps()
+    {
+        // rr:per-player-icon: "multiplies that value by the number of players who started the scenario".
+        var (evaluator, _, _) = Dealt();
+        long players = SoundnessScenes.Deal("dealt", AuthoredCards.Runner()).World.Players;
+
+        Assert.Equal(3 * players, evaluator.Amount(new AbilityNumber.PerPlayer(3)));
+        Assert.Equal(long.MaxValue, evaluator.Amount(new AbilityNumber.PerPlayer(long.MaxValue)));
+        Assert.Equal(long.MaxValue, evaluator.Amount(Sum(long.MaxValue, 1)));
+        Assert.Equal(long.MinValue, evaluator.Amount(Sum(long.MinValue, -1)));
+        Assert.Equal(-2, evaluator.Amount(Sum(1, -3)));
+        Assert.Equal(0, evaluator.Amount(new AbilityNumber.Sum([])));
+    }
+
+    [Fact]
+    [Rule("rr:choose-game-element.1")]
+    public void ASelectorInAOneCardSlotIsItsOnlyCardAndIsNotDecidedWhenSeveralMatch()
+    {
+        // rr:choose-game-element.1: "The player resolving the ability that uses the word "choose" is
+        // the player who makes the choice", which only chooseCard asks, so several matches raise
+        // before the Action is offered. One is acted on.
+        var cells = SoundnessGrammar.Selectors()
+            .Where(program => program.Name is "placeCounters([titled])" or "placeCounters([every])")
+            .SelectMany(SoundnessProbe.Run).ToList();
+
+        Assert.Equal(2 * SoundnessScenes.Names.Length, cells.Count);
+        Assert.All(cells, cell => Assert.Equal(
+            cell.Program.Name == "placeCounters([titled])" ? SoundnessOutcome.Ran : SoundnessOutcome.RaisedBeforeOffer, cell.Outcome));
+        Assert.All(cells, cell => Assert.Empty(cell.Failures));
+    }
+
+    private static AbilityNumber.Sum Sum(params long[] operands) =>
+        new([.. operands.Select(operand => (AbilityNumber)new AbilityNumber.Constant(operand))]);
+
+    private static AbilityNumber.Counters Counters(AbilityCardSelection card) => new(card, "soundness");
+
+    private static AbilityCardSelection.Filtered Select(AbilityCardFilter filter) => new(filter);
+
+    private static (AbilityExpressionEvaluation Evaluator, Card Mover, Card Identity) Dealt()
+    {
+        var runner = AuthoredCards.Runner();
+        var scene = SoundnessScenes.Deal("dealt", runner);
+        var mover = scene.Find(new SceneCard(SoundnessBook.Mover));
+        var occurrence = new Occurrence(0, [Steps.TurnAction], Subject: mover.ObjectId, Player: 0);
+        var query = new AbilityQueryContext(scene.World, mover, occurrence, 0, mover.Incarnation, null, null, null, []);
+        var expressions = new AbilityExpressionContext(query, ImmutableDictionary<string, long>.Empty, [], string.Empty, -1, false, null);
+        var context = new AbilityAdmissionContext(AuthoredCards.Program, runner, expressions, new AbilityReachabilityContext(), Power: null);
+        return (context.Evaluator(), mover, scene.World.Seats[0].IdentityCard);
+    }
+}

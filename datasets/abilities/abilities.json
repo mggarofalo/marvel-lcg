@@ -13,6 +13,7 @@
     "minions": {"note": "Every minion in play; rr:minion.3 engages each with a player.", "body": {"select": {"kind": "minion"}}},
     "villains": {"note": "Every villain in play, leaders included (pack:mc56:leaders), whichever is active.", "body": {"select": {"kind": "villain"}}},
     "enemies": {"note": "Every enemy in play: each villain and minion (rr:enemy).", "body": {"select": {"kind": ["villain", "minion"]}}},
+    "titleInPlay": {"note": "A card with this title is in play: the title criterion of the general selector under exists.", "params": {"title": "word"}, "body": {"exists": {"select": {"title": {"$": "title"}}}}},
     "schemes": {"note": "Every scheme in play: the main scheme and each side scheme (rr:scheme-card-type).", "body": {"select": {"kind": ["mainScheme", "sideScheme"]}}},
     "sideSchemes": {"note": "Every side scheme in play, player side schemes included (rr:player-side-scheme.5).", "body": {"select": {"kind": "sideScheme"}}},
     "minionsEngagedWithYou": {"note": "Every minion engaged with the resolving player (rr:engage).", "body": {"select": {"kind": "minion", "engagedWith": "you"}}},
@@ -1283,7 +1284,7 @@
               },
               {
                 "if": {
-                  "test": { "titleInPlay": "Vulture" },
+                  "test": {"use": {"titleInPlay": {"title": "Vulture"}}},
                   "then": { "gainSurge": 1 }
                 }
               }
@@ -1411,7 +1412,7 @@
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": {
             "if": {
-              "test": { "titleInPlay": "Bomb Scare" },
+              "test": {"use": {"titleInPlay": {"title": "Bomb Scare"}}},
               "then": {
                 "indirectDamage": {
                   "among": { "query": "heroAndAllyTargets" },
@@ -1504,7 +1505,7 @@
             "timing": "WhenRevealed",
             "subject": "this"
           },
-          "effect": {"if": {"test": {"not": {"titleInPlay": "M.O.D.O.K."}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "M.O.D.O.K."}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}
+          "effect": {"if": {"test": {"not": {"use": {"titleInPlay": {"title": "M.O.D.O.K."}}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "M.O.D.O.K."}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}
         }
       ]
     },
@@ -2066,7 +2067,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "this" },
-          "effect": { "if": { "test": { "titleInPlay": "The Psyche-Magnitron" }, "then": { "placeThreat": { "scheme": { "titled": "The Psyche-Magnitron" }, "amount": 1 } } } }
+          "effect": { "if": { "test": {"use": {"titleInPlay": {"title": "The Psyche-Magnitron"}}}, "then": { "placeThreat": { "scheme": { "titled": "The Psyche-Magnitron" }, "amount": 1 } } } }
         }
       ]
     },
@@ -2520,7 +2521,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": {"seq": [{"if": {"test": {"not": {"titleInPlay": "Madame Hydra"}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Madame Hydra"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}, {"placeThreat": {"scheme": "this", "amount": {"mul": [2, {"count": {"enemiesWithTrait": "HYDRA"}}]}}}]}
+          "effect": {"seq": [{"if": {"test": {"not": {"use": {"titleInPlay": {"title": "Madame Hydra"}}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Madame Hydra"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}, {"placeThreat": {"scheme": "this", "amount": {"mul": [2, {"count": {"enemiesWithTrait": "HYDRA"}}]}}}]}
         }
       ]
     },
@@ -2602,7 +2603,7 @@
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
-          "effect": { "preventDamageWhile": { "card": "this", "condition": { "titleInPlay": "Legions of Hydra" } } }
+          "effect": { "preventDamageWhile": { "card": "this", "condition": {"use": {"titleInPlay": {"title": "Legions of Hydra"}}} } }
         },
         {
           "trigger": { "event": "WhenActivationCompleted", "timing": "ForcedResponse", "actor": "this" },
@@ -6559,7 +6560,7 @@
             "subject": "this",
             "event": "WhenCardRevealed"
           },
-          "effect": {"if": {"test": {"titleInPlay": "Super Absorbing Power"}, "then": {"dealEncounterCards": {"count": 1}}, "else": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Super Absorbing Power"}, "then": {"reveal": "chosen"}}}}}
+          "effect": {"if": {"test": {"use": {"titleInPlay": {"title": "Super Absorbing Power"}}}, "then": {"dealEncounterCards": {"count": 1}}, "else": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Super Absorbing Power"}, "then": {"reveal": "chosen"}}}}}
         }
       ]
     },
@@ -13943,9 +13944,7 @@
           },
           "effect": {
             "if": {
-              "test": {
-                "titleInPlay": "Norman Osborn"
-              },
+              "test": {"use": {"titleInPlay": {"title": "Norman Osborn"}}},
               "then": {
                 "placeThreat": {
                   "scheme": "this",
@@ -14114,9 +14113,7 @@
           },
           "effect": {
             "if": {
-              "test": {
-                "titleInPlay": "Green Goblin"
-              },
+              "test": {"use": {"titleInPlay": {"title": "Green Goblin"}}},
               "then": {
                 "if": {
                   "test": {
@@ -14173,9 +14170,7 @@
               },
               "else": {
                 "if": {
-                  "test": {
-                    "titleInPlay": "Norman Osborn"
-                  },
+                  "test": {"use": {"titleInPlay": {"title": "Norman Osborn"}}},
                   "then": {
                     "discardTop": {
                       "from": "yourDeck",
@@ -21696,9 +21691,7 @@
           },
           "effect": {
             "if": {
-              "test": {
-                "titleInPlay": "Ronan the Accuser"
-              },
+              "test": {"use": {"titleInPlay": {"title": "Ronan the Accuser"}}},
               "then": {
                 "eachPlayer": {
                   "order": "playerOrder",
@@ -23013,7 +23006,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": {"seq": [{"if": {"test": {"titleInPlay": "Kang (Master of Time)"}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"enemyAttacks": {"enemies": {"titled": "Kang (Master of Time)"}, "against": "you"}}, "else": {"enemySchemes": {"enemies": {"titled": "Kang (Master of Time)"}, "against": "you"}}}}}}, {"if": {"test": {"not": {"titleInPlay": "Kang (Master of Time)"}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Kang (Master of Time)"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}, "else": {"shuffle": "encounterDeck"}}}]}
+          "effect": {"seq": [{"if": {"test": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"enemyAttacks": {"enemies": {"titled": "Kang (Master of Time)"}, "against": "you"}}, "else": {"enemySchemes": {"enemies": {"titled": "Kang (Master of Time)"}, "against": "you"}}}}}}, {"if": {"test": {"not": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Kang (Master of Time)"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}, "else": {"shuffle": "encounterDeck"}}}]}
         }
       ]
     },
@@ -24412,7 +24405,7 @@
       "name": "Fan the Flames",
       "note": "When Revealed: take 2 indirect damage, plus 1 if Blazing Inferno is in play and 1 if Furnax is in play, read when the damage is assigned. The revealing player assigns it among the characters they control (rr:indirect-damage).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"indirectDamage": {"among": {"query": "charactersYouControl"}, "amount": {"add": [2, {"if": {"test": {"titleInPlay": "Blazing Inferno"}, "then": 1}}, {"if": {"test": {"titleInPlay": "Furnax"}, "then": 1}}]}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"indirectDamage": {"among": {"query": "charactersYouControl"}, "amount": {"add": [2, {"if": {"test": {"use": {"titleInPlay": {"title": "Blazing Inferno"}}}, "then": 1}}, {"if": {"test": {"use": {"titleInPlay": {"title": "Furnax"}}}, "then": 1}}]}}}}
       ]
     },
     {
@@ -24868,7 +24861,7 @@
       "name": "Chaos Manipulation",
       "note": "When Revealed: Search the encounter deck and discard pile for Luminous and put her into play engaged with you. Discard the top card of the encounter deck. If 2 or more boost icons were discarded this way, Luminous activates against you. rr:activation.1 and .2: an attack against a hero, a scheme against an alter-ego. rr:search.3 shuffles the searched deck upon completion of the ability, so the discard reads the unshuffled deck. Luminous already in play still activates.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Luminous"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}, {"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"and": [{"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 2}}, {"titleInPlay": "Luminous"}]}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"enemyAttacks": {"enemies": {"titled": "Luminous"}, "against": "you"}}, "else": {"enemySchemes": {"enemies": {"titled": "Luminous"}, "against": "you"}}}}}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Luminous"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}, {"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"and": [{"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 2}}, {"use": {"titleInPlay": {"title": "Luminous"}}}]}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"enemyAttacks": {"enemies": {"titled": "Luminous"}, "against": "you"}}, "else": {"enemySchemes": {"enemies": {"titled": "Luminous"}, "against": "you"}}}}}}]}}
       ]
     },
     {
@@ -24964,7 +24957,7 @@
       "name": "Drang",
       "note": "Drang (II). When Revealed: if Drang's Spear is in play, give Drang 1 facedown boost card; otherwise search the encounter deck and discard pile for Drang's Spear, reveal it and shuffle the encounter deck, as for Absorbing Man (04077). A facedown boost card dealt outside an activation waits for Drang's next activation (rr:boost-boost-icon.6). The revealed Spear attaches to Drang by its own text. Forced Response: after Drang schemes, resolve the Badoon Ship's Charge Up ability. Charge Up is the Badoon Ship's Special ability, which resolves only when another ability instructs it (rr:special); resolveSpecials resolves it on the one Badoon Ship in play and does nothing when none is in play.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"titleInPlay": "Drang's Spear"}, "then": {"giveAdditionalBoost": {"enemy": "this"}}, "else": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Drang's Spear"}, "then": {"reveal": "chosen"}}}}}},
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"use": {"titleInPlay": {"title": "Drang's Spear"}}}, "then": {"giveAdditionalBoost": {"enemy": "this"}}, "else": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Drang's Spear"}, "then": {"reveal": "chosen"}}}}}},
         {"trigger": {"event": "WhenSchemeEnds", "timing": "ForcedResponse", "actor": "this"}, "effect": {"resolveSpecials": {"cards": {"titled": "Badoon Ship"}}}}
       ]
     },

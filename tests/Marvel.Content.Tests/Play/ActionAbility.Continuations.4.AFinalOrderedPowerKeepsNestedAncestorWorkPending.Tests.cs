@@ -85,7 +85,7 @@ public sealed class ActionAbilityContinuationsAFinalOrderedPowerKeepsNestedAnces
     [Fact]
     public void PaymentCannotSwitchIntoALastingEffectOutsideItsPeriod()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "titleInPlay": "Aunt May" }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "grantUntil": { "card": "you", "trait": "AERIAL", "until": "EndOfAttack" } } } }""", cost: """{ "discard": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "exists": { "select": { "title": "Aunt May" } } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "grantUntil": { "card": "you", "trait": "AERIAL", "until": "EndOfAttack" } } } }""", cost: """{ "discard": "this" }""");
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner));
         Assert.Contains("outside its named period", thrown.Message, StringComparison.Ordinal);
@@ -104,7 +104,7 @@ public sealed class ActionAbilityContinuationsAFinalOrderedPowerKeepsNestedAnces
     [Fact]
     public void PaymentCannotSwitchIntoALastingEffectWithNoTarget()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "titleInPlay": "Aunt May" }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "grantUntil": { "card": "attachedTo", "trait": "AERIAL", "until": "EndOfRound" } } } }""", cost: """{ "discard": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "exists": { "select": { "title": "Aunt May" } } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "grantUntil": { "card": "attachedTo", "trait": "AERIAL", "until": "EndOfRound" } } } }""", cost: """{ "discard": "this" }""");
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner));
         Assert.Contains("no target after payment", thrown.Message, StringComparison.Ordinal);

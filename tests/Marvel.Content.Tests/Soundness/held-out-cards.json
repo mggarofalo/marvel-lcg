@@ -2569,7 +2569,9 @@
           "effect": {
            "placeCounters": {
             "card": {
-             "titled": "Electric Charge"
+             "select": {
+              "title": "Electric Charge"
+             }
             },
             "counter": "charge",
             "count": {
@@ -2587,7 +2589,9 @@
           "effect": {
            "placeCounters": {
             "card": {
-             "titled": "Electric Charge"
+             "select": {
+              "title": "Electric Charge"
+             }
             },
             "counter": "charge",
             "count": 2
@@ -2774,7 +2778,7 @@
      "name": "Yellow Jacket",
      "type": "Ally",
      "missing": [],
-     "note": "Play-only-if is a card fact; Jessica Drew's Apartment pattern: if exists cardsIn yourDeck top 5 kind upgrade, chooseCard, moveCard to yourHand.",
+     "note": "Play-only-if is a card fact. Printed: search the top 5 cards of your deck for an upgrade and add it to your hand, which is search with top; rr:search.3 shuffles the deck.",
      "row": {
       "cards": [
        {
@@ -2788,42 +2792,17 @@
            "subject": "this"
           },
           "effect": {
-           "if": {
-            "test": {
-             "exists": {
-              "cardsIn": {
-               "area": "yourDeck",
-               "top": 5,
-               "kind": "Upgrade"
-              }
-             }
+           "search": {
+            "in": "yourDeck",
+            "top": 5,
+            "for": {
+             "kind": "upgrade"
             },
             "then": {
-             "chooseCard": {
-              "from": {
-               "cardsIn": {
-                "area": "yourDeck",
-                "top": 5,
-                "kind": "Upgrade"
-               }
-              },
-              "effect": {
-               "seq": [
-                {
-                 "moveCard": {
-                  "card": "chosen",
-                  "to": "yourHand"
-                 }
-                },
-                {
-                 "shuffle": "yourDeck"
-                }
-               ]
-              }
+             "moveCard": {
+              "card": "chosen",
+              "to": "yourHand"
              }
-            },
-            "else": {
-             "shuffle": "yourDeck"
             }
            }
           }

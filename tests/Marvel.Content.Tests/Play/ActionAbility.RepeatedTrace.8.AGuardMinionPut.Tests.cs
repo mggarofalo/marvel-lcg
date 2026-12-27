@@ -26,7 +26,7 @@ public sealed class ActionAbilityRepeatedTraceAGuardMinionPutTests
                 "test": { "inForm": { "player": "you", "form": "hero" } },
                 "then": { "seq": [
                   { "if": {
-                    "test": { "not": { "titleInPlay": "Hydra Mercenary" } },
+                    "test": { "not": { "exists": { "select": { "title": "Hydra Mercenary" } } } },
                     "then": { "putIntoPlay": {
                       "card": { "cardsIn": {
                         "areas": [ "encounterDiscardPile" ],

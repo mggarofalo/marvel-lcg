@@ -196,7 +196,7 @@ internal static class ActionAbilitySupportFixtures6
                   { "card": "01092", "abilities": [ {
                     "trigger": { "timing": "Constant", "subject": "this" },
                     "effect": { "if": {
-                      "test": { "titleInPlay": "Hydra Mercenary" },
+                      "test": { "exists": { "select": { "title": "Hydra Mercenary" } } },
                       "then": { "grant": {
                         "card": { "query": "villain" },
                         "keyword": "health", "amount": 10

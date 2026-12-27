@@ -29,7 +29,7 @@ internal static class AbilityEncounterDealProjection
         AbilityCondition.Exists exists => Stable(exists.Cards),
         AbilityCondition.AtLeast number => Stable(number.Value) && Stable(number.Count),
         AbilityCondition.IsKind kind => Stable(kind.Card),
-        AbilityCondition.InForm or AbilityCondition.TitleInPlay => true,
+        AbilityCondition.InForm => true,
         _ => false,
     };
 

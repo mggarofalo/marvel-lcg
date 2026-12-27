@@ -66,8 +66,8 @@ public sealed class WinterSoldierSelfPlayCostReviewTests
 
     [Theory]
     [InlineData("{\"and\":[DISCOUNT,{\"ready\":\"this\"}]}")]
-    [InlineData("{\"if\":{\"test\":{\"titleInPlay\":\"Aunt May\"},\"then\":DISCOUNT}}")]
-    [InlineData("{\"if\":{\"test\":{\"titleInPlay\":\"Aunt May\"},\"then\":{\"ready\":\"this\"},\"else\":DISCOUNT}}")]
+    [InlineData("{\"if\":{\"test\":{\"exists\":{\"select\":{\"title\":\"Aunt May\"}}},\"then\":DISCOUNT}}")]
+    [InlineData("{\"if\":{\"test\":{\"exists\":{\"select\":{\"title\":\"Aunt May\"}}},\"then\":{\"ready\":\"this\"},\"else\":DISCOUNT}}")]
     public void NestedPricingInEitherBranchFailsClosedBeforeGameplay(string wrapper)
     {
         // The engine chooses to admit only direct unconditional candidate pricing.

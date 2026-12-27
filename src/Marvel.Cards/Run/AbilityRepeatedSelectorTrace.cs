@@ -89,7 +89,7 @@ internal static class AbilityRepeatedSelectorTrace
             AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.VillainAndMinionsEngagedWithYou or AbilityCardQuery.Villain
                 or AbilityCardQuery.AttackableEnemies or AbilityCardQuery.Characters
                 || AbilityEncounterSchemeQueries.IsRanked(query.Kind),
-            AbilityCardSelection.Filtered select => AbilityCardFilters.CanTrackVillain(select.Filter, current, cast),
+            AbilityCardSelection.Filtered select => AbilityCardFilterChanges.CanTrackVillain(select.Filter, current, cast),
             AbilityCardSelection.Titled titled => string.Equals(
                 titled.Title, cast.World.Facts.Title(current.FaceId), StringComparison.Ordinal),
             AbilityCardSelection.EnemiesWithTrait trait => TraceHasTrait(current, trait.Trait, cast, []),

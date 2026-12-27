@@ -24,7 +24,7 @@
 # AGENTS.md non-negotiable 2 asks us to say. These words, and the structure
 # words, have ceilings of their own in DslVocabularyGateTests. Those two may
 # rise only by reviewed exception: 'ours' when a general mechanic, such as a
-# random draw or a test that a card exists, has no rule to cite, and structure
+# random draw, a test that a card exists, a sum or a comparison, has no rule to cite, and structure
 # when a kernel word needs a new slot or a rule names a part of the envelope,
 # as rr:ability.13 names the form in a bold timing trigger. The legacy and
 # instruction ceilings only fall.
@@ -51,7 +51,12 @@ kernel eachTime effect rr:each-time An effect resolves again each time its condi
 kernel delayUntil effect rr:delayed-effect An effect waits for a stated future timing point.
 kernel if effect rr:otherwise.1.1 An effect with a condition resolves only when its condition is true; as an amount it takes one of two values.
 kernel exists condition ours True when a selector selects at least one card; no rule names a test for existence.
-kernel count amount rr:for-each An amount that is the number of cards a selector selects; also the number slot of forEach, draw, placeCounters, removeCounters and measure.
+kernel count amount rr:for-each An amount that is the number of cards a selector selects; also the number slot of forEach, draw, placeCounters, removeCounters, measure and atLeast.
+kernel countersOn amount rr:all-purpose-counter An amount that is the number of counters of one type on a card, or on every card a selector selects.
+kernel perPlayer amount rr:per-player-icon A printed value multiplied by the number of players who started the scenario.
+kernel add amount ours The sum of amounts; no rule names arithmetic on two values.
+kernel atLeast condition ours True when one amount is another or more; no rule names a comparison.
+kernel not condition rr:otherwise.1.1 True when its condition is not true.
 kernel this binding rr:this A card's own reference to itself.
 kernel chosen binding rr:choose-game-element The card the latest choice of this resolution named.
 kernel chosenPlayer binding rr:choose-game-element The owner of the card the latest choice of this resolution named.
@@ -119,6 +124,8 @@ kernel minion selector rr:minion Minions, as a card kind the general selector ke
 kernel attachment selector rr:attachment Encounter attachments, as a card kind the general selector keeps.
 kernel obligation selector rr:obligation Obligations, as a card kind the general selector keeps.
 kernel environment selector rr:environment Environments, as a card kind the general selector keeps.
+kernel villain selector rr:villain-villain-deck Villains, leaders included (pack:mc56:leaders), as a card kind the general selector keeps. The legacy query, isKind and trigger roles read the word too; query and isKind mark those rows.
+kernel mainScheme selector rr:main-scheme-main-scheme-deck Main schemes, as a card kind the general selector keeps. The legacy query reads the word too, and marks its rows.
 kernel sideScheme selector rr:player-side-scheme.5 Side schemes, player side schemes included, as a card kind the general selector and the kind condition keep.
 
 # Values of closed sets the rulebook defines. The ability types are sort trigger: each is the
@@ -178,9 +185,10 @@ structure status effect The status slot of giveStatus.
 structure keyword effect The keyword slot of grant.
 structure where effect The entry-place slot of putIntoPlay.
 structure face effect The face slot of changeForm's destination.
-structure value effect The value slot of defineBaseValue.
+structure value effect The value slot of defineBaseValue, and the measured slot of atLeast.
 structure field effect The printed-value slot of defineBaseValue.
 structure in effect The area slot of search, and of select when it reads areas outside play.
+structure top effect The slot of search that reads only a deck's top cards. The legacy cardsIn reads the word too, and marks its rows.
 structure for effect The criteria slot of search.
 structure position effect The slot of moveCard saying where in a deck a card goes.
 structure condition duration The occurrence slot of delayUntil.
@@ -218,7 +226,6 @@ legacy activationMade
 legacy activationThreat
 legacy activationUndefended
 legacy activeVillainSideScheme
-legacy add
 legacy additional
 legacy additionalWhenRevealed
 legacy advanceMainScheme
@@ -244,7 +251,6 @@ legacy arrowEvent
 legacy aspectCard
 legacy aspectOnly
 legacy ATK
-legacy atLeast
 legacy attachCards
 legacy attachedThis
 legacy attachedTo
@@ -313,7 +319,6 @@ legacy consumeCampaignCard
 legacy controlledBy
 legacy correspondingSideScheme
 legacy countDiscardedInstead
-legacy countersOn
 legacy damage
 legacy damaged
 legacy damagedHero
@@ -474,8 +479,6 @@ legacy legalPractice
 legacy limitGroup
 legacy limitPerPhase
 legacy limitPerRound
-# mainScheme is also a card kind of select; it stays legacy while it names the one main scheme as a query.
-legacy mainScheme
 legacy MainScheme
 legacy makeAttackIndirect
 legacy makeTheCall
@@ -505,7 +508,6 @@ legacy moveDamage
 legacy mul
 legacy namedInPlay
 legacy next
-legacy not
 legacy nothing
 legacy Obligation
 legacy obligations
@@ -523,7 +525,6 @@ legacy paidWithResource
 legacy payOrEffect
 legacy payOrExhaust
 legacy peekTop
-legacy perPlayer
 legacy piercing
 legacy placeAccelerationToken
 legacy placeThreatOnMainScheme
@@ -643,9 +644,7 @@ legacy thwartDifferentSchemes
 legacy thwartEvent
 legacy thwartSchemes
 legacy titled
-legacy titleInPlay
 legacy tokensOn
-legacy top
 legacy traits
 legacy treacheriesLookedAt
 legacy treachery
@@ -667,8 +666,6 @@ legacy upgradesOnThis
 legacy upgradesOnYourHero
 legacy useAttackForThwart
 legacy uses
-# villain is also a card kind of select; it stays legacy while it names the active villain as a query.
-legacy villain
 legacy villainAndMinionsEngagedWithYou
 legacy villainInThisGameArea
 legacy villainOfAttachedScheme

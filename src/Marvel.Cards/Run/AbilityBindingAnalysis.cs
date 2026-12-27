@@ -30,7 +30,7 @@ internal static class AbilityBindingAnalysis
         AbilityCondition.DefendedBy defender => BindingCanChange(defender.Card),
         AbilityCondition.IsYourIdentity identity => BindingCanChange(identity.Card),
         AbilityCondition.Flag or AbilityCondition.PaidWithResource
-            or AbilityCondition.CausedThreat or AbilityCondition.TitleInPlay or AbilityCondition.NamedInPlay or AbilityCondition.ActivationIs
+            or AbilityCondition.CausedThreat or AbilityCondition.NamedInPlay or AbilityCondition.ActivationIs
             or AbilityCondition.MarkedThisRound => false,
         _ => throw new InvalidOperationException("Unknown compiled condition in binding analysis"),
     };
@@ -119,7 +119,7 @@ internal static class AbilityBindingAnalysis
             || ContainsPowerAmount(comparison.Count),
         AbilityCondition.Flag or AbilityCondition.PaidWithResource
             or AbilityCondition.CausedThreat or AbilityCondition.Exists or AbilityCondition.LegalPractice
-            or AbilityCondition.AutomaticThwart or AbilityCondition.TitleInPlay or AbilityCondition.NamedInPlay or AbilityCondition.InForm
+            or AbilityCondition.AutomaticThwart or AbilityCondition.NamedInPlay or AbilityCondition.InForm
             or AbilityCondition.ActivationIs or AbilityCondition.CardText or AbilityCondition.IsKind
             or AbilityCondition.WasDefeatedByDamage or AbilityCondition.WasDefeated or AbilityCondition.DefendedBy or AbilityCondition.IsYourIdentity
             or AbilityCondition.IsEnemyAttacker or AbilityCondition.IsInPlay or AbilityCondition.MarkedThisRound => false,

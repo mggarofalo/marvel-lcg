@@ -58,7 +58,7 @@ public static class AbilityLowering
         var child = location.Child(kind);
         return kind switch
         {
-            "perPlayer" => new AbilityNumber.PerPlayer(Integer(argument, child)),
+            "perPlayer" => PerPlayer(argument, child),
             "result" => new AbilityNumber.Result(ResultName(argument, child)),
             "add" => new AbilityNumber.Sum(Operands(argument, child, nonempty: false)),
             "mul" => new AbilityNumber.Product(Operands(argument, child, nonempty: false)),
@@ -89,6 +89,14 @@ public static class AbilityLowering
             "powerAmount" => FixedNumber(argument, child, "cardsDiscarded", AbilityResolutionNumber.PowerAmount),
             _ => throw child.Error($"'{kind}' is not a numeric operation"),
         };
+    }
+
+    // rr:per-player-icon: the icon "next to a value multiplies that value by the number of players
+    // who started the scenario". No printed value is below zero, so a negative one is refused.
+    private static AbilityNumber.PerPlayer PerPlayer(AbilityValue value, AbilityLocation location)
+    {
+        long printed = Integer(value, location);
+        return printed >= 0 ? new(printed) : throw location.Error("a per-player value is not negative");
     }
 
     // Engine choice: the object form names a typed overpayment; only energy is admitted.

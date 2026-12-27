@@ -161,7 +161,7 @@ public sealed class ActionAbilityPowerTraceEnteringVillainConstantRaisesTests
                   { "card": "01092", "abilities": [ {
                     "trigger": { "timing": "Constant", "subject": "this" },
                     "effect": { "if": {
-                      "test": { "titleInPlay": "Bomb Scare" },
+                      "test": { "exists": { "select": { "title": "Bomb Scare" } } },
                       "then": { "grant": {
                         "card": { "query": "villain" },
                         "keyword": "health", "amount": 10
