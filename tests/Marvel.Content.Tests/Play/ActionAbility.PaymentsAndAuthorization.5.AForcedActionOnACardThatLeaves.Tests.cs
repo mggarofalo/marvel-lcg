@@ -200,7 +200,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAForcedActionOnACardTha
     [Fact]
     public void ACanceledUseStillCountsTowardACardMaximum()
     {
-        var runner = Runner("01017", "Action", """{ "attack": { "target": { "query": "villain" }, "effect": { "dealAttackDamage": { "cards": { "query": "villain" }, "amount": 1 } } } }""", maximum: "Round");
+        var runner = Runner("01017", "Action", """{ "attack": { "target": "theVillain", "effect": { "dealAttackDamage": { "cards": "theVillain", "amount": 1 } } } }""", maximum: "Round");
         Card? first = null;
         Card? second = null;
         var(_, world) = Playing(board =>

@@ -46,9 +46,7 @@
               },
               "else": {
                 "placeThreat": {
-                  "scheme": {
-                    "query": "mainScheme"
-                  },
+                  "scheme": "theMainScheme",
                   "amount": {
                     "measure": { "of": "discarded", "total": "cost" }
                   }

@@ -144,8 +144,8 @@ internal static class AbilityModifierLowering
         var fields = Fields(value, location, "card", "condition");
         var target = Selected(fields, "card", location);
         if (target is not AbilityCardSelection.Titled and not AbilityCardSelection.Bound { Binding: AbilityCardBinding.This }
-            and not AbilityCardSelection.Query { Kind: AbilityCardQuery.VillainInThisGameArea })
-            throw location.Child("card").Error("expected 'this', a printed-title target or the villain in this game area");
+            and not AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain })
+            throw location.Child("card").Error("expected 'this', a printed-title target or the villain");
         return new(LowerCondition(Required(fields, "condition", location), location.Child("condition")))
         { Target = target is AbilityCardSelection.Bound ? null : target };
     }

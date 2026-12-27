@@ -156,14 +156,14 @@ public sealed class AbilityFormTimingReviewTests
               "effect":{"seq":[
                 {"then":{"effect":{"changeForm":{"player":"you","to":"hero"}},
                   "then":{"draw":{"player":"you","count":1}}}},
-                {"dealDamage":{"cards":{"query":"villain"},"amount":1}}]}
+                {"dealDamage":{"cards":"theVillain","amount":1}}]}
             }]},{"card":"01092","abilities":[{
               "trigger":{"event":"WhenFormChanged","timing":"ForcedInterrupt","subject":"game"},
               {{{{{(nestedCost ? "\"cost\":{\"exhaust\":\"this\"}," : "")}}}}}
               "effect":{{{{{interruption}}}}}
             }{{{{{(responseObserver ? """
             ,{"trigger":{"event":"WhenFormChanged","timing":"ForcedResponse","subject":"game"},
-              "effect":{"dealDamage":{"cards":{"query":"villain"},"amount":10}}}
+              "effect":{"dealDamage":{"cards":"theVillain","amount":10}}}
             """ : "")}}}}}
             ]}]}
             """);

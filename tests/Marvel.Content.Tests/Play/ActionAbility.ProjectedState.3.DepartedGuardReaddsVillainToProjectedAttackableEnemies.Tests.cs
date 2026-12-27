@@ -56,10 +56,10 @@ public sealed class ActionAbilityProjectedStateDepartedGuardReaddsVillainToProje
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "removeThreat": {
-                "scheme": { "query": "mainScheme" }, "amount": 1
+                "scheme": "theMainScheme", "amount": 1
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 1
+                "cards": "theVillain", "amount": 1
               } },
               { "moveCard": {"card": { "select": {
                 "in": "encounterDiscardPile", "title": "Armored Rhino Suit"
@@ -207,7 +207,7 @@ public sealed class ActionAbilityProjectedStateDepartedGuardReaddsVillainToProje
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 1
+                "cards": "theVillain", "amount": 1
               } },
               { "moveCard": {"card": { "select": {
                 "in": "encounterDiscardPile", "title": "Armored Rhino Suit"

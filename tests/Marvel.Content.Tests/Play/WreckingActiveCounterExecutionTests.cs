@@ -29,7 +29,7 @@ public sealed class WreckingActiveCounterExecutionTests
           "effect":{"then":{"effect":{"moveActiveCounter":TARGET},
             "then":{"giveStatus":{"card":"you","status":"tough"}}}}
         }]}]}
-        """.Replace("TARGET", move ? """{"titled":"Bulldozer"}""" : """{"query":"villain"}""",
+        """.Replace("TARGET", move ? """{"titled":"Bulldozer"}""" : "\"theVillain\"",
             StringComparison.Ordinal)));
 
         runner.ExecuteReveal(world, source, 0);
@@ -63,7 +63,7 @@ public sealed class WreckingActiveCounterExecutionTests
           "effect":{"seq":[
             {"chooseCard":{"chooser":"firstPlayer","from":{"query":"villainsWithLeastSchemeThreat"},
               "effect":{"moveActiveCounter":"chosen"}}},
-            {"giveStatus":{"card":{"query":"villain"},"status":"tough"}}
+            {"giveStatus":{"card":"theVillain","status":"tough"}}
           ]}
         }]}]}
         """));

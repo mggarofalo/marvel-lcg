@@ -19,7 +19,7 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealDamage": { "cards": "you", "amount": 1 } },
                 { "dealDamage": {
@@ -30,10 +30,10 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -59,7 +59,7 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "and": [
                   { "dealDamage": { "cards": "you", "amount": 1 } },
@@ -81,7 +81,7 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "and": [
                 { "dealDamage": { "cards": "you", "amount": 1 } }
               ] }
@@ -99,23 +99,23 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" }, "to": "you", "amount": 1
+                  "from": "theVillain", "to": "you", "amount": 1
                 } },
                 { "if": {
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -137,13 +137,13 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "moveDamage": {
-                  "from": { "query": "villain" }, "to": "you", "amount": 1
+                  "from": "theVillain", "to": "you", "amount": 1
                 } },
                 { "dealAttackDamage": {
-                  "cards": { "query": "villain" },
+                  "cards": "theVillain",
                   "amount": { "damageOn": "you" }
                 } }
               ] }
@@ -165,27 +165,27 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "draw": { "player": "you", "count": 1 } },
                 { "if": {
                   "test": { "exists": { "select": { "title": "Nonexistent" } } },
                   "then": { "heal": {
-                    "card": { "query": "villain" }, "amount": 1
+                    "card": "theVillain", "amount": 1
                   } }
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" }, "to": "you", "amount": 1
+                  "from": "theVillain", "to": "you", "amount": 1
                 } },
                 { "if": {
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -213,7 +213,7 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "discard": "this" },
                 { "if": {
@@ -229,10 +229,10 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }

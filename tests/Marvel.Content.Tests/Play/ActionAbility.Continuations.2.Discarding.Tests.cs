@@ -37,13 +37,13 @@ public sealed class ActionAbilityContinuationsDiscardingTests
                   "cards": { "query": "attackableEnemies" }, "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Spider-Man" }, "amount": 1
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -128,16 +128,16 @@ public sealed class ActionAbilityContinuationsDiscardingTests
               "then": { "seq": [
                 { "discard": { "titled": "Hydra Mercenary" } },
                 { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Spider-Man" }, "amount": 1
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """, cost: """{ "exhaust": "this" }""");
@@ -192,8 +192,8 @@ public sealed class ActionAbilityContinuationsDiscardingTests
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """, includeAuthored: true);
@@ -230,20 +230,20 @@ public sealed class ActionAbilityContinuationsDiscardingTests
               } },
               "then": { "seq": [
                 { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 100
+                  "cards": "theVillain", "amount": 100
                 } },
                 { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 36
+                  "cards": "theVillain", "amount": 36
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Spider-Man" }, "amount": 1
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": { "enemyAttacks": {
-                  "enemies": { "query": "villain" }
+                  "enemies": "theVillain"
                 } }
               } }
             } } } }

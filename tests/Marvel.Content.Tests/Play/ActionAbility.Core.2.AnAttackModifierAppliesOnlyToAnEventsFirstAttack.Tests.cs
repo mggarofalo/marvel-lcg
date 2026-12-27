@@ -23,8 +23,8 @@ public sealed class ActionAbilityCoreAnAttackModifierAppliesOnlyToAnEventsFirstA
         // second deals one.
         var runner = Runner("01005", "Action", """
             { "seq": [
-              { "dealAttackDamage": { "cards": { "query": "villain" }, "amount": 1 } },
-              { "dealAttackDamage": { "cards": { "query": "villain" }, "amount": 1 } }
+              { "dealAttackDamage": { "cards": "theVillain", "amount": 1 } },
+              { "dealAttackDamage": { "cards": "theVillain", "amount": 1 } }
             ] }
             """);
         Card? played = null;
@@ -57,15 +57,15 @@ public sealed class ActionAbilityCoreAnAttackModifierAppliesOnlyToAnEventsFirstA
         var runner = Runner("01005", "Action", """
             { "seq": [
               { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } }
               } },
               { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } }
               } }
             ] }
@@ -97,13 +97,13 @@ public sealed class ActionAbilityCoreAnAttackModifierAppliesOnlyToAnEventsFirstA
         // say "additional". Both one-damage nodes therefore become three.
         var runner = Runner("01005", "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealAttackDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } },
                 { "dealAttackDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } }
               ] }
             } }

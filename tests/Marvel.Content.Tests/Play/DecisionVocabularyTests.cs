@@ -90,7 +90,7 @@ public sealed class DecisionVocabularyTests
         Card? card = null;
         var runner = Runner(forJustice, "Action", """
             { "removeThreat": {
-                "scheme": { "query": "mainScheme" },
+                "scheme": "theMainScheme",
                 "amount": { "if": {
                     "test": { "paidWithResource": "B" },
                     "then": 3,

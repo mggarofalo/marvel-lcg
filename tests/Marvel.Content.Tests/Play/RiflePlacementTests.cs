@@ -37,7 +37,7 @@ public sealed class RiflePlacementTests : CoreCardTestBase
 
     [Theory]
     [InlineData("[]")]
-    [InlineData("[{\"query\":\"villain\"}]")]
+    [InlineData("[\"theVillain\"]")]
     public void FallbackRequiresAnOrderedBoundedChoice(string options)
     {
         Assert.Throws<AbilityException>(() => new AbilityRunner(AbilityCatalog.Parse(

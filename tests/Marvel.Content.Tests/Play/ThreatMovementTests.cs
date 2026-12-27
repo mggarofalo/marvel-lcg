@@ -58,7 +58,7 @@ public sealed class ThreatMovementTests : CoreCardTestBase
               "trigger":{"event":"WhenThreatPlaced","timing":"ForcedResponse","subject":"this"},
               "effect":{"choose":{"options":[
                 {"removeThreat":{"scheme":"this","amount":99}},
-                {"placeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}]}}
+                {"placeThreat":{"scheme":"theMainScheme","amount":1}}]}}
             }]}
             """);
         var receipt = ThreatMovement.Schedule(world, new(from, to, 1, null, "synthetic", 0));
@@ -76,7 +76,7 @@ public sealed class ThreatMovementTests : CoreCardTestBase
         var (world, runner, from, to) = Board("""
             {"card":"01108","abilities":[{
               "trigger":{"event":"WhenThreatPlaced","timing":"ForcedResponse","subject":"this"},
-              "effect":{"placeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}
+              "effect":{"placeThreat":{"scheme":"theMainScheme","amount":1}}
             }]},
             {"card":"01097b","abilities":[{
               "trigger":{"event":"WhenThreatWouldBePlaced","timing":"ForcedInterrupt","subject":"this"},

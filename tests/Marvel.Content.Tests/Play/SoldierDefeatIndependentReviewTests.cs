@@ -84,7 +84,7 @@ public sealed class SoldierDefeatIndependentReviewTests : CoreCardTestBase
     {
         // Synthetic power: live board membership cannot be inferred through an opaque defeat.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            {"attack":{"target":{"query":"villain"},"effect":{"seq":[
+            {"attack":{"target":"theVillain","effect":{"seq":[
               {"dealDamage":{"cards":{"titled":"Goblin Soldier"},"amount":100}},
               {"if":{"test":{"exists":{"select": {"kind": "minion"}}},
                 "then":{"draw":{"player":"you","count":1}},

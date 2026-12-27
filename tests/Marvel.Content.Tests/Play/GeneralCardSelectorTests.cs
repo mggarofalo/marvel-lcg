@@ -28,7 +28,7 @@ public sealed class GeneralCardSelectorTests
     [InlineData("{\"select\":{\"controller\":\"trigger.player\"}}", "select/controller")]
     [InlineData("{\"select\":{\"owner\":\"anyone\"}}", "select/owner")]
     [InlineData("{\"select\":{\"trait\":\"\"}}", "select/trait")]
-    [InlineData("{\"select\":{\"except\":{\"query\":\"villain\"}}}", "select/except")]
+    [InlineData("{\"select\":{\"except\":\"theVillain\"}}", "select/except")]
     [InlineData("{\"select\":{\"except\":\"nobody\"}}", "select/except")]
     [InlineData("{\"select\":{\"area\":\"allies\"}}", "select/area")]
     public void ACombinationTheSelectorCannotEvaluateIsRefusedAtLoad(string json, string path)

@@ -24,7 +24,7 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
         // discards itself, invalidating the imminent defeat under rr:would.1.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealDamage": {
                   "cards": { "titled": "Hydra Mercenary" }, "amount": 3
@@ -33,17 +33,17 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
                   "cards": { "query": "attackableEnemies" }, "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" }, "to": "you", "amount": 1
+                  "from": "theVillain", "to": "you", "amount": 1
                 } },
                 { "if": {
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -81,13 +81,13 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
         // rather than projecting that interrupt's unknown outcome.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealDamage": {
                   "cards": { "titled": "Goblin Soldier" }, "amount": 100
                 } },
                 { "dealAttackDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } }
               ] }
             } }
@@ -118,20 +118,20 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
               {"card":"01006","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
                 "cost":{"exhaust":"this"},
-                "effect":{"attack":{"target":{"query":"villain"},"effect":{"seq":[
-                  {"removeThreat":{"scheme":{"query":"mainScheme"},"amount":1}},
+                "effect":{"attack":{"target":"theVillain","effect":{"seq":[
+                  {"removeThreat":{"scheme":"theMainScheme","amount":1}},
                   {"dealDamage":{"cards":{"titled":"Hydra Mercenary"},"amount":3}},
                   {"dealDamage":{"cards":{"query":"attackableEnemies"},"amount":1}},
-                  {"moveDamage":{"from":{"query":"villain"},"to":{"titled":"Spider-Man"},"amount":1}},
+                  {"moveDamage":{"from":"theVillain","to":{"titled":"Spider-Man"},"amount":1}},
                   {"if":{"test":{"inForm":{"player":"firstPlayer","form":"hero"}},
-                    "then":{"dealAttackDamage":{"cards":{"query":"villain"},"amount":1}},
-                    "else":{"enemyAttacks":{"enemies":{"query":"villain"}}}}}
+                    "then":{"dealAttackDamage":{"cards":"theVillain","amount":1}},
+                    "else":{"enemyAttacks":{"enemies":"theVillain"}}}}
                 ]}}}
               }]},
               {"card":"01101","abilities":[{
                 "trigger":{"timing":"Constant","subject":"this"},
                 "effect":{"if":{
-                  "test":{"atLeast":{"value":{"tokensOn":{"query":"mainScheme"}},"count":2}},
+                  "test":{"atLeast":{"value":{"tokensOn":"theMainScheme"},"count":2}},
                   "then":{{{{{{grant}}}}}}
                 }}
               }]}
@@ -184,7 +184,7 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
         // removing one threat makes the following 3 damage lethal.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "removeThreat": {
                   "scheme": { "titled": "Gene Pool" }, "amount": 1
@@ -196,7 +196,7 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
                   "cards": { "query": "attackableEnemies" }, "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Spider-Man" }, "amount": 1
                 } },
                 { "if": {
@@ -204,10 +204,10 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }

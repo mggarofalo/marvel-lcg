@@ -13,10 +13,10 @@ public sealed class HitPointAssignmentAdmissionTests
     {
         // Synthetic labelled attack: assigning the villain's dial can make the next hit promote a stage.
         var runner = ActionAbilitySupportFixtures.Runner(AuthoredCards.AuntMay, "Action", """
-            {"attack":{"target":{"query":"villain"},"effect":{"seq":[
-              {"setHitPoints":{"card":{"query":"villain"},"amount":1}},
-              {"dealAttackDamage":{"cards":{"query":"villain"},"amount":1}},
-              {"dealAttackDamage":{"cards":{"query":"villain"},"amount":{"remainingHealth":{"query":"villain"}}}}
+            {"attack":{"target":"theVillain","effect":{"seq":[
+              {"setHitPoints":{"card":"theVillain","amount":1}},
+              {"dealAttackDamage":{"cards":"theVillain","amount":1}},
+              {"dealAttackDamage":{"cards":"theVillain","amount":{"remainingHealth":"theVillain"}}}
             ]}}}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);
         Card? source = null;

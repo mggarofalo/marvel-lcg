@@ -16,7 +16,7 @@ public sealed class ExhaustionReceiptMembershipReviewTests
         var runner = Runner("01006", "Action", """
             {"heal":{"card":{"last":{"query":"charactersYouControlExceptCost"}},"amount":1}}
             """, cost: """
-            {"exhaustChosen":{"from":{"query":"alliesYouControl"},"count":1}}
+            {"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1}}
             """);
         Card? source = null;
         Card? hurt = null;

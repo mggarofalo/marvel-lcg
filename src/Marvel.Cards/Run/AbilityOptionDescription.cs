@@ -30,7 +30,7 @@ internal static class AbilityOptionDescription
         return option switch
         {
             AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Exhaust,
-                Selection: AbilityCardSelection.Query { Kind: AbilityCardQuery.CharactersYouControl } } =>
+                Selection: AbilityCardSelection.Filtered { Filter.SelectsCharactersYouControl: true } } =>
                 ("Exhaust all your characters", null),
             AbilityEffect.EngageTopAsMinion
                 { Players: AbilityPlayerSelection.OnePlayer { Player: AbilityPlayer.You } } minions =>

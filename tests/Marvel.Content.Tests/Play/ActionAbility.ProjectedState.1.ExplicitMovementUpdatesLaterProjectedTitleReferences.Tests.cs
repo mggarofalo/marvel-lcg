@@ -45,10 +45,10 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "moveCard": {"card": { "select": {
                 "in": "encounterDiscardPile", "title": "Armored Rhino Suit"
@@ -212,11 +212,11 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "if": {
                 "test": { "hasStatus": {
-                  "card": { "query": "villain" }, "status": "stunned"
+                  "card": "theVillain", "status": "stunned"
                 } },
                 "then": { "discard": { "titled": "Hired Gun" } }
               } },

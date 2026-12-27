@@ -19,7 +19,7 @@ public sealed class HandKindDiscardTests : CoreCardTestBase
     private const string DiscardingTreachery = """
         [{"trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
           "effect":{"seq":[{"discardHandOfKind":"event"},
-            {"placeThreat":{"scheme":{"query":"mainScheme"},"amount":{"result":"discarded"}}}]}}]
+            {"placeThreat":{"scheme":"theMainScheme","amount":{"result":"discarded"}}}]}}]
         """;
 
     // Maria Hill, an ally, and Energy, a resource.

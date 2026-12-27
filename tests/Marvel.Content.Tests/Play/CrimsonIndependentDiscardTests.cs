@@ -99,7 +99,7 @@ public sealed class CrimsonIndependentDiscardTests
         // "at least one valid target" is still required by the complete ability.
         // This synthetic variant has neither self-discard nor another effective sentence.
         string special = """{"seq":[""" + EnemySentence
-            + """,{"giveStatus":{"card":{"query":"villain"},"status":"stunned"}}]}""";
+            + """,{"giveStatus":{"card":"theVillain","status":"stunned"}}]}""";
         var (world, game, deck, _) = BoardActualWithRunner(Runner(true, special), "09032", master);
         Statuses.Give(world, world.TheCardIn(DeckType.VillainArea)!, Statuses.Stunned);
         var original = deck.PublicTop!;

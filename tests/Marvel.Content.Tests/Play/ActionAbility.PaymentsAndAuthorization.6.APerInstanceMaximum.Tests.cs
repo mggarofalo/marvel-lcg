@@ -39,7 +39,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAPerInstanceMaximumTest
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "dealDamage": {
-              "cards": { "query": "villain" },
+              "cards": "theVillain",
               "amount": { "min": [ 20, 10 ] }
             } }
             """);
@@ -87,11 +87,11 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAPerInstanceMaximumTest
         // retroactively cancel the attack child of the already-running ability.
         var runner = Runner("01017", "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "giveStatus": { "card": "you", "status": "stunned" } },
                 { "dealAttackDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } }
               ] }
             } }
@@ -156,7 +156,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAPerInstanceMaximumTest
         // damage effect has no saveable attack occurrence for interrupts,
         // responses, or Retaliate, so this unsupported shape is refused before
         // its exhaust cost instead of resolving as plausible non-attack damage.
-        var runner = Runner("01017", "Action", """{ "dealAttackDamage": { "cards": { "query": "villain" }, "amount": 1 } }""", cost: """{ "exhaust": "this" }""", labels: "[ \"attack\" ]");
+        var runner = Runner("01017", "Action", """{ "dealAttackDamage": { "cards": "theVillain", "amount": 1 } }""", cost: """{ "exhaust": "this" }""", labels: "[ \"attack\" ]");
         Card? source = null;
         var(_, world) = Playing(board => source = board.CreateCard("01017", board.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), board.Seats[0].IdentityCard.ObjectId, cardOwner: 0)), hero: true);
         var forged = new PendingAbility(source!.ObjectId, AbilityType.Action, 0);
@@ -173,7 +173,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAPerInstanceMaximumTest
         // Automatic entry points use the same envelope gate as Actions. A When
         // Revealed ability with raw attack damage therefore raises before the
         // damage instead of bypassing the attack occurrence and Retaliate.
-        var runner = Runner("01017", "WhenRevealed", """{ "dealAttackDamage": { "cards": { "query": "villain" }, "amount": 1 } }""", eventName: Steps.CardRevealed, labels: "[ \"attack\" ]");
+        var runner = Runner("01017", "WhenRevealed", """{ "dealAttackDamage": { "cards": "theVillain", "amount": 1 } }""", eventName: Steps.CardRevealed, labels: "[ \"attack\" ]");
         Card? source = null;
         var(_, world) = Playing(board => source = board.CreateCard("01017", board.AreaOf(DeckType.RevealingArea)), hero: true);
         var thrown = Assert.Throws<RulesNotImplementedException>(() => runner.ExecuteReveal(world, source!, 0));
@@ -193,9 +193,9 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAPerInstanceMaximumTest
               "test": { "inForm": { "player": "you", "form": "hero" } },
               "then": { "draw": { "player": "you", "count": 1 } },
               "else": { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": { "dealAttackDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } }
               } }
             } }

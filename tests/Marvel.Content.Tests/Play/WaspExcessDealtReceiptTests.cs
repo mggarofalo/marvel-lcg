@@ -26,7 +26,7 @@ public sealed class WaspExcessDealtReceiptTests : CoreCardTestBase
               "labels":["attack"],"effect":{"seq":[
                 {"attack":{"target":{"query":"attackableEnemies"},"total":4,
                   "effect":{"dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":1,"simultaneous":1}}}},
-                {"removeThreat":{"scheme":{"query":"mainScheme"},"amount":{"result":"excessDamageDealt"}}}]}}]}
+                {"removeThreat":{"scheme":"theMainScheme","amount":{"result":"excessDamageDealt"}}}]}}]}
             """));
         var runner = new AbilityRunner(AbilityCatalog.Parse(root.ToJsonString()));
         var world = WaspBoards.Board("13001c");

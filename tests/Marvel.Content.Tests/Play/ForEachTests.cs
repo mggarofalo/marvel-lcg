@@ -40,7 +40,7 @@ public sealed class ForEachTests
         var runner = Runner(
             """
             { "forEach": { "count": 3, "effect": {
-              "dealDamage": { "cards": { "query": "villain" }, "amount": 1 }
+              "dealDamage": { "cards": "theVillain", "amount": 1 }
             } } }
             """);
 
@@ -65,7 +65,7 @@ public sealed class ForEachTests
             """
             { "forEach": { "count": 3, "effect": {
               "removeThreat": {
-                "scheme": { "query": "mainScheme" }, "amount": 1 }
+                "scheme": "theMainScheme", "amount": 1 }
             } } }
             """);
 
@@ -192,7 +192,7 @@ public sealed class ForEachTests
                 "from": { "query": "attackableEnemies" },
                 "effect": { "dealDamage": {
                   "cards": "chosen",
-                  "amount": { "modified": { "card": { "query": "villain" }, "field": "attack" } }
+                  "amount": { "modified": { "card": "theVillain", "field": "attack" } }
                 } }
               }
             } } }

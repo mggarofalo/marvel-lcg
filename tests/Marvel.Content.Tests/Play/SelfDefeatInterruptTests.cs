@@ -92,7 +92,7 @@ public sealed class SelfDefeatInterruptTests
 
     private static string Ability(string timing, int amount) => """
         {"trigger":{"event":"WhenCardDefeated","timing":"TIMING","subject":"this"},
-         "effect":{"placeThreat":{"scheme":{"query":"mainScheme"},"amount":AMOUNT}}}
+         "effect":{"placeThreat":{"scheme":"theMainScheme","amount":AMOUNT}}}
         """.Replace("TIMING", timing, StringComparison.Ordinal)
             .Replace("AMOUNT", amount.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
 

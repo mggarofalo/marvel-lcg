@@ -22,7 +22,7 @@ public sealed class ActionAbilityRepeatedTraceZeroForEachTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "forEach": { "count": 0, "effect": { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": { "chooseCard": {
                   "from": { "select": {"kind": "minion"} },
                   "effect": { "discard": "chosen" }
@@ -49,7 +49,7 @@ public sealed class ActionAbilityRepeatedTraceZeroForEachTests
                 "test": { "exists": { "select": { "title": "Aunt May" } } },
                 "then": { "forEach": { "count": 0, "effect": { "and": [
                   { "placeThreat": {
-                    "scheme": { "query": "mainScheme" }, "amount": 1
+                    "scheme": "theMainScheme", "amount": 1
                   } },
                   { "draw": { "player": "you", "count": 1 } }
                 ] } } }
@@ -70,7 +70,7 @@ public sealed class ActionAbilityRepeatedTraceZeroForEachTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "and": [
               { "forEach": { "count": 0, "effect": { "placeThreat": {
-                "scheme": { "query": "mainScheme" }, "amount": 1
+                "scheme": "theMainScheme", "amount": 1
               } } } },
               { "draw": { "player": "you", "count": 1 } }
             ] }
@@ -93,7 +93,7 @@ public sealed class ActionAbilityRepeatedTraceZeroForEachTests
                 } } },
                 "otherwise": { "forEach": { "count": 0, "effect": {
                   "placeThreat": {
-                    "scheme": { "query": "mainScheme" }, "amount": 1
+                    "scheme": "theMainScheme", "amount": 1
                   }
                 } } }
               } },
@@ -111,14 +111,14 @@ public sealed class ActionAbilityRepeatedTraceZeroForEachTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "forEach": { "count": 0, "effect": { "chooseCard": {
                   "from": { "select": {"kind": "minion"} },
                   "effect": { "discard": "chosen" }
                 } } } },
                 { "dealAttackDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } }
               ] }
             } }
@@ -145,8 +145,8 @@ public sealed class ActionAbilityRepeatedTraceZeroForEachTests
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -176,8 +176,8 @@ public sealed class ActionAbilityRepeatedTraceZeroForEachTests
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -199,19 +199,19 @@ public sealed class ActionAbilityRepeatedTraceZeroForEachTests
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "seq": [
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Madame Hydra" },
                   "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Spider-Man" },
                   "amount": 1
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """, includeAuthored: true);
@@ -251,8 +251,8 @@ public sealed class ActionAbilityRepeatedTraceZeroForEachTests
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """, includeAuthored: true);

@@ -63,7 +63,7 @@ public sealed class EncounterInspectionTests
               "trigger":{"timing":"Action","event":"WhenActionTriggered","subject":"this"},
               "effect":{"seq":[
                 {"inspectEncounterTop":{"count":3,"result":"treacheriesLookedAt"}},
-                {"removeThreat":{"scheme":{"query":"mainScheme"},"amount":{"result":"treacheriesLookedAt"}}}
+                {"removeThreat":{"scheme":"theMainScheme","amount":{"result":"treacheriesLookedAt"}}}
               ]}
             }]}]}
             """));

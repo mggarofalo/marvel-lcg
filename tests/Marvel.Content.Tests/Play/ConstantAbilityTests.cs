@@ -66,7 +66,7 @@ public sealed class ConstantAbilityTests
     [InlineData("preventDamageWhile")]
     public void CompiledProhibitionsKeepTheirConditionSnapshotButFollowLiveDamage(string instruction)
     {
-        string target = instruction == "preventThreatRemoval" ? """{"query":"mainScheme"}""" : "\"this\"";
+        string target = instruction == "preventThreatRemoval" ? "\"theMainScheme\"" : "\"this\"";
         string body = instruction == "preventDamageWhile"
             ? """{"preventDamageWhile":{"card":"this","condition":{"atLeast":{"value":{"damageOn":"this"},"count":1}}}}"""
             : $$$$"""{"if":{"test":{"atLeast":{"value":{"damageOn":"this"},"count":1}},"then":{"{{{{instruction}}}}":{{{{target}}}}}}} """;

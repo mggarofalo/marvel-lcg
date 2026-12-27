@@ -31,7 +31,7 @@ public sealed class ScenarioSetupDecisionTests
               "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
               "effect":{"choose":{"options":[
                 {"dealDamage":{"cards":"you","amount":2}},
-                {"placeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}
+                {"placeThreat":{"scheme":"theMainScheme","amount":1}}
               ]}}
             }]}]}
             """));

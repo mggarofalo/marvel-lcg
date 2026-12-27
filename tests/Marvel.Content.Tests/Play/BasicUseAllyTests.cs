@@ -15,7 +15,7 @@ public sealed class BasicUseAllyTests
         new(AbilityCatalog.Parse($$$"""
         {"cards":[{"card":"{{{face}}}","abilities":[{
           "trigger":{"event":"WhenHeroBasicUseInitiated","timing":"Interrupt","actor":"you","form":"hero","player":"you"},
-          "cost":{"exhaustChosen":{"from":{"query":"alliesYouControl"},"count":1,"matchingBasicPower":"true"}},
+          "cost":{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1,"matchingBasicPower":"true"}},
           "effect":{{{effect}}}
         }]}]}
         """));

@@ -38,7 +38,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsThenIgnoresSchemesTha
     [Fact]
     public void AThreatPlacementCompletesBeforeItsDependentDraw()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "then": { "effect": { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } }, "then": { "draw": { "player": "you", "count": 1 } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "then": { "effect": { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } }, "then": { "draw": { "player": "you", "count": 1 } } } }""");
         Card? source = null;
         var (game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay),
             hero: true, abilities: runner);
@@ -64,7 +64,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsThenIgnoresSchemesTha
         var runner = Runner(AuthoredCards.AuntMay, "Action", // `effect` explicitly delimits the preceding effect. That preserves
  // rr:otherwise.2's semicolon/sentence boundary without recovering
         // punctuation after printed text has become an ability tree.
-        """{ "otherwise": { "effect": { "removeThreat": { "scheme": { "query": "mainScheme" }, "amount": 2 } }, "otherwise": { "draw": { "player": "you", "count": 1 } } } }""");
+        """{ "otherwise": { "effect": { "removeThreat": { "scheme": "theMainScheme", "amount": 2 } }, "otherwise": { "draw": { "player": "you", "count": 1 } } } }""");
         Card? source = null;
         var(game, world) = Playing(board =>
         {
@@ -129,7 +129,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsThenIgnoresSchemesTha
     [Fact]
     public void AnUnusedOtherwiseBranchDoesNotAskForItsChoice()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "otherwise": { "effect": { "removeThreat": { "scheme": { "query": "mainScheme" }, "amount": 2 } }, "otherwise": { "choose": { "options": [ { "exhaust": "this" }, { "draw": { "player": "you", "count": 1 } } ] } } } }""", limit: 1);
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "otherwise": { "effect": { "removeThreat": { "scheme": "theMainScheme", "amount": 2 } }, "otherwise": { "choose": { "options": [ { "exhaust": "this" }, { "draw": { "player": "you", "count": 1 } } ] } } } }""", limit: 1);
         Card? source = null;
         var(game, world) = Playing(board =>
         {
@@ -185,7 +185,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsThenIgnoresSchemesTha
     [Fact]
     public void ADependentFirstActivationPersistsItsOuterContinuation()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "WhenRevealed", """{ "seq": [ { "then": { "effect": { "draw": { "player": "you", "count": 1 } }, "then": { "enemyAttacks": { "enemies": { "query": "villain" }, "first": "true" } } } }, { "draw": { "player": "you", "count": 1 } } ] }""", eventName: Steps.CardRevealed);
+        var runner = Runner(AuthoredCards.AuntMay, "WhenRevealed", """{ "seq": [ { "then": { "effect": { "draw": { "player": "you", "count": 1 } }, "then": { "enemyAttacks": { "enemies": "theVillain", "first": "true" } } } }, { "draw": { "player": "you", "count": 1 } } ] }""", eventName: Steps.CardRevealed);
         Card? source = null;
         var(_, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner);
         int held = world.Seats[0].Hand.Cards.Count;

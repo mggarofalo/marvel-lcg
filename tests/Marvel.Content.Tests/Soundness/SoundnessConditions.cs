@@ -10,7 +10,7 @@ namespace Marvel.Content.Tests.Soundness;
 /// </remarks>
 internal static class SoundnessConditions
 {
-    private const string Body = "{\"dealDamage\":{\"cards\":{\"query\":\"villain\"},\"amount\":1}}";
+    private const string Body = "{\"dealDamage\":{\"cards\":\"theVillain\",\"amount\":1}}";
 
     private const string Other = "{\"placeCounters\":{\"card\":\"this\",\"counter\":\"soundness\",\"count\":1}}";
 

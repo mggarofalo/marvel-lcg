@@ -21,7 +21,7 @@ public sealed class SharedTraitEventPlayTests
               {"card":"01006","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
                 "cost":{"exhaust":"this"},"effect":{"seq":[{"playSharedHeroTraitCard":"game"},{"draw":{"player":"you","count":1}}]}}]},
               {"card":"01005","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
-                "effect":{"chooseCard":{"from":{"query":"villain"},"effect":{"draw":{"player":"you","count":1}}}}}]}]}
+                "effect":{"chooseCard":{"from":"theVillain","effect":{"draw":{"player":"you","count":1}}}}}]}]}
             """));
         Card? source = null, card = null, first = null, second = null;
         var (game, world) = Playing(board => {

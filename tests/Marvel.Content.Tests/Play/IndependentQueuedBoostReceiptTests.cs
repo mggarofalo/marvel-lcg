@@ -63,10 +63,10 @@ public sealed class IndependentQueuedBoostReceiptTests
     [Fact]
     public void ConcussiveBlastEliminationDoesNotRejectDepartedLaterRecipient()
     {
-        var runner = Runner("{\"enemyAttacks\":{\"enemies\":{\"query\":\"villain\"}}}", """
+        var runner = Runner("{\"enemyAttacks\":{\"enemies\":\"theVillain\"}}", """
             ,{"card":"01154","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
-              "effect":{"dealDamage":{"cards":{"query":"charactersYouControl"},"amount":1}}
+              "effect":{"dealDamage":{"cards":{"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },"amount":1}}
             }]}
             """);
         var (_, world) = Playing(_ => { }, hero: true,
@@ -88,7 +88,7 @@ public sealed class IndependentQueuedBoostReceiptTests
     }
 
     private const string Thresholds = """
-        {"enemyAttacks":{"enemies":{"query":"villain"}}},
+        {"enemyAttacks":{"enemies":"theVillain"}},
         {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":2}},
           "then":{"draw":{"player":"you","count":1}}}},
         {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":3}},

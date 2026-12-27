@@ -23,7 +23,7 @@ public sealed class GiantStompCompositionTests
           "dealAttackDamage":{"cards":"chosen","amount":8}}}}
         """;
     private const string FixedDamage = """
-        {"dealAttackDamage":{"cards":{"query":"villain"},"amount":8}}
+        {"dealAttackDamage":{"cards":"theVillain","amount":8}}
         """;
 
     [Theory]
@@ -169,7 +169,7 @@ public sealed class GiantStompCompositionTests
         rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == "01092"));
         rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == "01093"));
         if (interrupt) rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == "01091"));
-        string target = targetless ? "" : "\"target\":{\"query\":\"villain\"},";
+        string target = targetless ? "" : "\"target\":\"theVillain\",";
         bool actual = targetless && tail == """{"attackAnyEnemy":{"amount":8}}""";
         if (!actual) rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == "12003"));
         if (!actual) root["cards"]!.AsArray().Add(JsonNode.Parse($$$$"""

@@ -24,16 +24,6 @@ namespace Marvel.Cards.Run;
 /// </remarks>
 internal static class AbilityGameAreaQuery
 {
-    /// <summary>The villain in the source's game area, or none.</summary>
-    internal static IReadOnlyList<Card> Villain(AbilityQueryContext cast)
-    {
-        var anchor = Anchor(cast);
-        var found = cast.World.Cards.Where(card => card.Area.Type == DeckType.VillainArea
-            && Places.CanAffect(cast.World, anchor, card)).ToArray();
-        return found.Length <= 1 ? found : throw new RulesNotImplementedException(
-            $"'{cast.Source.FaceId}' names the villain in its game area, and {found.Length} villains are there");
-    }
-
     /// <summary>Every obligation in play in the source's game area, in object-id order.</summary>
     /// <remarks>
     /// rr:obligation.5 puts a revealed obligation in its player's play area, so an
@@ -63,12 +53,6 @@ internal static class AbilityGameAreaQuery
             && Places.CanAffect(cast.World, anchor, card)).OrderBy(card => card.ObjectId)];
     }
 
-    // A faceup boost card sits in the villain's play area, which a split table
-    // leaves in no game area. rr:boost-boost-icon: "each boost card on the enemy
-    // is turned face up", so the activating enemy's place stands for it. That
-    // anchoring is our reading; ruling 5ecfc71ddff64d39 treats a boost as
-    // belonging to the activation's game area.
-    private static Card Anchor(AbilityQueryContext cast) =>
-        cast.Source.Area.Type == DeckType.BoostingArea && cast.World.Activation is { } activation
-            ? cast.World.Cards[activation.Enemy] : cast.Source;
+    // The activating enemy's place stands for a faceup boost card's (CardReferences.Referrer).
+    private static Card Anchor(AbilityQueryContext cast) => CardReferences.Referrer(cast.World, cast.Source);
 }

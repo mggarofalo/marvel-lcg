@@ -19,7 +19,7 @@ public sealed class ActionAbilityTypedConditionsAFormChangeExposesThePlayerBindi
               {"changeForm":{"player":"you","to":"hero"}},
               {"if":{"test":{"inForm":{"player":"you","form":"hero"}},
                 "then":{"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[]}}},
-                "else":{"chooseCard":{"from":{"query":"villain"},"effect":{"seq":[]}}}
+                "else":{"chooseCard":{"from":"theVillain","effect":{"seq":[]}}}
               }},
               {"draw":{"player":"chosenPlayer","count":1}}
             ]}

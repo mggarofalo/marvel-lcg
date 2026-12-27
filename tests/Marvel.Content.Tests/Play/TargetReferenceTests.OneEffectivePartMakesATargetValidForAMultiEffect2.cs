@@ -55,7 +55,7 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
         // A target is valid only if some part of the ability can affect it,
         // and a character cannot hold a second Tough card. The already-tough
         // villain therefore cannot make this status-only action initiable.
-        var runner = Runner("01006", """{ "giveStatus": { "card": { "query": "villain" }, "status": "tough" } }""");
+        var runner = Runner("01006", """{ "giveStatus": { "card": "theVillain", "status": "tough" } }""");
         Card? source = null;
         var(game, world) = Playing(board =>
         {
@@ -144,10 +144,10 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
         // group contributes no status target and no simulator-only failure.
         var runner = Runner("01006", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealAttackDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } },
                 { "giveStatus": {
                   "card": {"select": {"kind": "minion", "engagedWith": "you"}},
@@ -175,9 +175,9 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
         // exception wins and makes the declared thwart target valid.
         var runner = Runner("01006", """
             { "thwart": {
-              "target": { "query": "mainScheme" },
+              "target": "theMainScheme",
               "effect": { "removeThreat": {
-                "scheme": { "query": "mainScheme" },
+                "scheme": "theMainScheme",
                 "amount": 1,
                 "ignoresCrisis": "true"
               } }
@@ -206,7 +206,7 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
         // exception is visible on both sides of the decision.
         var runner = Runner("01006", """
             { "thwart": {
-              "target": { "query": "mainScheme" },
+              "target": "theMainScheme",
               "effect": { "removeThreat": {
                 "scheme": "chosen", "amount": 1,
                 "ignoresCrisis": "true"
@@ -237,10 +237,10 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
         // dependent draw is considered.
         var runner = Runner("01006", """
             { "thwart": {
-              "target": { "query": "mainScheme" },
+              "target": "theMainScheme",
               "effect": { "then": {
                 "effect": { "removeThreat": {
-                  "scheme": { "query": "mainScheme" },
+                  "scheme": "theMainScheme",
                   "amount": 1,
                   "ignoresCrisis": "true"
                 } },
@@ -279,11 +279,11 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
               },
               "cost": { "discard": "this" },
               "effect": { "thwart": {
-                "target": { "query": "mainScheme" },
+                "target": "theMainScheme",
                 "effect": { "if": {
                   "test": { "exists": { "select": { "title": "Helicarrier" } } },
                   "then": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" },
+                    "scheme": "theMainScheme",
                     "amount": 1,
                     "ignoresCrisis": "true"
                   } },

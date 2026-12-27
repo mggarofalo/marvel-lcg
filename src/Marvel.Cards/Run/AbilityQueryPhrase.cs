@@ -11,7 +11,6 @@ internal static class AbilityQueryPhrase
         AbilityCardQuery.InvocationTop => "the public top of your Invocation deck",
         AbilityCardQuery.StatusCards => "all status cards on characters",
         AbilityCardQuery.Villain => "the villain",
-        AbilityCardQuery.VillainInThisGameArea => "the villain in this game area",
         AbilityCardQuery.ObligationsInThisGameArea => "all obligations in this game area",
         AbilityCardQuery.MinionsInThisGameArea => "all minions in this game area",
         AbilityCardQuery.UpgradesOnYourHero => "all upgrades you control attached to your hero",
@@ -36,7 +35,6 @@ internal static class AbilityQueryPhrase
         AbilityCardQuery.ThwartableSchemes => "all schemes that can be thwarted",
         AbilityCardQuery.PowerTargets => "all targets of this power",
         AbilityCardQuery.YourAsidePile => "all cards set aside for you",
-        AbilityCardQuery.IdentitySpecificInYourHand => "all identity-specific cards in your hand",
         AbilityCardQuery.CharactersYouControl => "all characters you control",
         AbilityCardQuery.CharactersYouControlExceptCost =>
             "all characters you control other than the character exhausted for this cost",

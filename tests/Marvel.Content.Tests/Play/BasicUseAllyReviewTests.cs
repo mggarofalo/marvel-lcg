@@ -11,11 +11,11 @@ namespace Marvel.Content.Tests.Play;
 
 public sealed class BasicUseAllyReviewTests
 {
-    private const string Cost = """{"exhaustChosen":{"from":{"query":"alliesYouControl"},"count":1,"matchingBasicPower":"true"}}""";
+    private const string Cost = """{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1,"matchingBasicPower":"true"}}""";
     private const string Boost = """{"boostBasicUse":"exhaustedAllyPower"}""";
     private const string Draw = """{"draw":{"player":"you","count":1}}""";
     private const string Choice = """{"choose":{"options":[{"draw":{"player":"you","count":1}},{"draw":{"player":"you","count":2}}]}}""";
-    private const string Attack = """{"attack":{"target":{"query":"villain"},"effect":{"dealAttackDamage":{"cards":{"query":"villain"},"amount":1}}}}""";
+    private const string Attack = """{"attack":{"target":"theVillain","effect":{"dealAttackDamage":{"cards":"theVillain","amount":1}}}}""";
 
     // Synthetic receipt programs exercise engine contracts without product admission.
     private static AbilityRunner Runner(string effect = Boost, string cost = Cost, string face = "06032", string extra = "") =>

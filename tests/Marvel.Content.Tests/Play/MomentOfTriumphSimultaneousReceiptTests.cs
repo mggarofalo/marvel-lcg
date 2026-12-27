@@ -25,7 +25,7 @@ public sealed class MomentOfTriumphSimultaneousReceiptTests
             {"cards":[
               {"card":"01004","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
-                "effect":{"attack":{"target":{"query":"villain"},"effect":{
+                "effect":{"attack":{"target":"theVillain","effect":{
                   "dealAttackDamage":{"cards":{"select": {"kind": "minion"}},"amount":5,"simultaneous":1}
                 }}}
               }]},

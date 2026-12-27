@@ -21,7 +21,7 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
         // later hero-only condition appear switchable.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "if": {
                   "test": { "inForm": {
@@ -37,10 +37,10 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                     "player": "you", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -60,7 +60,7 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
         // form condition switch or expose its suspending alter-ego branch.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "forEach": {
                   "count": 0,
@@ -73,10 +73,10 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                     "player": "you", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -96,7 +96,7 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
         // condition therefore cannot switch to its suspending alter-ego branch.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "changeForm": { "player": "you", "to": "hero" } },
                 { "if": {
@@ -104,10 +104,10 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                     "player": "you", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -125,7 +125,7 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "changeForm": {
                   "player": "firstPlayer", "to": "alter-ego"
@@ -135,10 +135,10 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                     "player": "you", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -161,7 +161,7 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "draw": { "player": "you", "count": 1 } },
                 { "changeForm": {
@@ -172,10 +172,10 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -201,7 +201,7 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
         // refused before the lethal damage mutates the board.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealDamage": { "cards": "you", "amount": 99 } },
                 { "if": {
@@ -209,10 +209,10 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -238,7 +238,7 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "changeForm": { "player": "you", "to": "alter-ego" } },
                 { "changeForm": { "player": "you", "to": "hero" } },
@@ -247,10 +247,10 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                     "player": "you", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }

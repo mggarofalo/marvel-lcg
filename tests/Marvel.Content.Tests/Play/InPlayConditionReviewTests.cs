@@ -12,7 +12,7 @@ public sealed class InPlayConditionReviewTests
     [Theory]
     [InlineData("42")]
     [InlineData("\"not-a-selector\"")]
-    [InlineData("{\"query\":\"villain\",\"extra\":1}")]
+    [InlineData("{\"query\":\"thwartableSchemes\",\"extra\":1}")]
     [InlineData("{\"card\":\"chosen\"}")]
     public void MalformedSelectorsFailBeforeGameplay(string selector)
     {

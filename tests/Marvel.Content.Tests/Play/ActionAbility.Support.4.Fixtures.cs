@@ -22,10 +22,10 @@ internal static class ActionAbilitySupportFixtures4
             "where": "engagedWithYou"
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 100
+            "cards": "theVillain", "amount": 100
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 1
+            "cards": "theVillain", "amount": 1
           } }
         ] }
         """, """
@@ -44,21 +44,21 @@ internal static class ActionAbilitySupportFixtures4
                 "cards": { "titled": "Vulture" }, "amount": 1
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 1
+                "cards": "theVillain", "amount": 1
               } }
             ] }
             """;
         string effect = repeated ? $$"""
               { "eachPlayer": { "effect": { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } } } }
               """ : $$"""
               { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } }
               """;
@@ -96,7 +96,7 @@ internal static class ActionAbilitySupportFixtures4
                         "count": 3
                       } },
                       "then": { "grant": {
-                        "card": { "query": "villain" },
+                        "card": "theVillain",
                         "keyword": "health", "amount": 10
                       } }
                     } }
@@ -117,27 +117,27 @@ internal static class ActionAbilitySupportFixtures4
                 "where": "engagedWithYou"
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 1
+                "cards": "theVillain", "amount": 1
               } }
             ] }
             """;
         string effect = repeated ? $$"""
               { "eachPlayer": { "effect": { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } } } }
               """ : $$"""
               { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } }
               """;
         string modifierTest = decisiveFalse ? """
               { "and": [
-                { "not": { "exists": { "query": "villain" } } },
+                { "not": { "exists": "theVillain" } },
                 { "hasTrait": {
                   "card": { "titled": "Hydra Mercenary" },
                   "trait": "HYDRA"
@@ -180,7 +180,7 @@ internal static class ActionAbilitySupportFixtures4
                         "count": 3
                       } },
                       "then": { "grant": {
-                        "card": { "query": "villain" },
+                        "card": "theVillain",
                         "keyword": "health", "amount": 10
                       } }
                     } }
@@ -193,12 +193,12 @@ internal static class ActionAbilitySupportFixtures4
     {
         string effect = repeated ? $$"""
               { "eachPlayer": { "effect": { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } } } }
               """ : $$"""
               { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } }
               """;
@@ -217,7 +217,7 @@ internal static class ActionAbilitySupportFixtures4
                     "effect": { "if": {
                       "test": {{test}},
                       "then": { "grant": {
-                        "card": { "query": "villain" },
+                        "card": "theVillain",
                         "keyword": "health", "amount": 10
                       } }
                     } }
@@ -232,21 +232,21 @@ internal static class ActionAbilitySupportFixtures4
             { "seq": [
               { "discard": { "titled": "A.I.M. Scientist" } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 1
+                "cards": "theVillain", "amount": 1
               } }
             ] }
             """;
         string effect = repeated ? $$"""
               { "eachPlayer": { "effect": { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } } } }
               """ : $$"""
               { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } }
               """;
@@ -268,7 +268,7 @@ internal static class ActionAbilitySupportFixtures4
                         "status": "stunned"
                       } } },
                       "then": { "grant": {
-                        "card": { "query": "villain" },
+                        "card": "theVillain",
                         "keyword": "health", "amount": 10
                       } }
                     } }
@@ -281,7 +281,7 @@ internal static class ActionAbilitySupportFixtures4
     {
         string branches = grantWhenPresent ? """
               "then": { "grant": {
-                "card": { "query": "villain" },
+                "card": "theVillain",
                 "keyword": "health", "amount": 10
               } }
               """ : """
@@ -289,7 +289,7 @@ internal static class ActionAbilitySupportFixtures4
                 "card": "this", "keyword": "attack", "amount": 1
               } },
               "else": { "grant": {
-                "card": { "query": "villain" },
+                "card": "theVillain",
                 "keyword": "health", "amount": 10
               } }
               """;
@@ -302,13 +302,13 @@ internal static class ActionAbilitySupportFixtures4
                     },
                     "cost": { "exhaust": "this" },
                     "effect": { "attack": {
-                      "target": { "query": "villain" },
+                      "target": "theVillain",
                       "effect": { "seq": [
                         { "dealDamage": {
-                          "cards": { "query": "villain" }, "amount": 100
+                          "cards": "theVillain", "amount": 100
                         } },
                         { "dealDamage": {
-                          "cards": { "query": "villain" }, "amount": 1
+                          "cards": "theVillain", "amount": 1
                         } }
                       ] }
                     } }

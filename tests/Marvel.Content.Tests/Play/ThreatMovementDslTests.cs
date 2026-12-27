@@ -20,7 +20,7 @@ public sealed class ThreatMovementDslTests : CoreCardTestBase
               {"card":"01168","abilities":[{"trigger":{"event":"WhenCardRevealed","subject":"this","timing":"WhenRevealed"},
                 "effect":{"seq":[
                   {"moveThreat":{"from":{"titled":"Breakin' & Takin'"},"to":{"titled":"Crowd Control"},"amount":1}},
-                  {"placeThreat":{"scheme":{"query":"mainScheme"},"amount":{"add":[1,
+                  {"placeThreat":{"scheme":"theMainScheme","amount":{"add":[1,
                     {"result":"threatMoved"},{"result":"threatRemovedByMove"},
                     {"result":"destinationForcedResponseTriggered"}]}}}
                 ]}}]},
@@ -68,7 +68,7 @@ public sealed class ThreatMovementDslTests : CoreCardTestBase
               {"card":"01168","abilities":[{"trigger":{"event":"WhenCardRevealed","subject":"this","timing":"WhenRevealed"},
                 "effect":{"BRANCH":{"effect":
                   {"moveThreat":{"from":{"titled":"Breakin' & Takin'"},"to":{"titled":"Crowd Control"},"amount":2}},
-                  "BRANCH":{"placeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}}}}]},
+                  "BRANCH":{"placeThreat":{"scheme":"theMainScheme","amount":1}}}}}]},
               {"card":"01108","abilities":[{"trigger":{"event":"WhenThreatWouldBePlaced","timing":"ForcedInterrupt","subject":"this"},
                 "effect":{"preventThreat":PREVENT}}]}
             ]}
@@ -103,7 +103,7 @@ public sealed class ThreatMovementDslTests : CoreCardTestBase
             {"cards":[
               {"card":"01168","abilities":[{"trigger":{"event":"WhenCardRevealed","subject":"this","timing":"WhenRevealed"},
                 "effect":{"seq":[MOVE,REPEAT
-                  {"placeThreat":{"scheme":{"query":"mainScheme"},"amount":{"add":[
+                  {"placeThreat":{"scheme":"theMainScheme","amount":{"add":[
                     {"result":"threatMoved"},{"result":"threatRemovedByMove"},{"result":"destinationForcedResponseTriggered"}]}}}
                 ]}}]},
               {"card":"01108","abilities":[{"trigger":{"event":"WhenThreatPlaced","timing":"ForcedResponse","subject":"this"},

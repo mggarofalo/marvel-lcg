@@ -19,9 +19,9 @@ public sealed class StageEntryContinuationTests : CoreCardTestBase
         // On revealing a new villain stage, "all “When Revealed” abilities on
         // the card resolve." Klaw II finds The Immortal Klaw (+10 hit points).
         var runner = Runner("01006", "Action", """
-            {"attack":{"target":{"query":"villain"},"effect":{"seq":[
-              {"dealAttackDamage":{"cards":{"query":"villain"},"amount":100}},
-              {"dealAttackDamage":{"cards":{"query":"villain"},"amount":18}},
+            {"attack":{"target":"theVillain","effect":{"seq":[
+              {"dealAttackDamage":{"cards":"theVillain","amount":100}},
+              {"dealAttackDamage":{"cards":"theVillain","amount":18}},
               {"draw":{"player":"you","count":1}}
             ]}}}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);

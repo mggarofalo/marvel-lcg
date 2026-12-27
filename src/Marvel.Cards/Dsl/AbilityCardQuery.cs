@@ -10,10 +10,8 @@ public enum AbilityCardQuery
     InvocationTop,
     /// <summary>Physical status cards on live characters.</summary>
     StatusCards,
-    /// <summary>The authored villain relation.</summary>
+    /// <summary>The one villain a card's text means by "the villain".</summary>
     Villain,
-    /// <summary>The villain in the source's game area.</summary>
-    VillainInThisGameArea,
     /// <summary>Every obligation in play in the source's game area.</summary>
     ObligationsInThisGameArea,
     /// <summary>Every minion in play in the source's game area.</summary>
@@ -28,7 +26,7 @@ public enum AbilityCardQuery
     VillainsWithLeastSchemeThreat,
     /// <summary>Living villains tied for the most threat on their corresponding schemes.</summary>
     VillainsWithMostSchemeThreat,
-    /// <summary>The authored mainScheme relation.</summary>
+    /// <summary>The one main scheme a card's text means by "the main scheme".</summary>
     MainScheme,
     /// <summary>The authored yourAsideMinion relation.</summary>
     YourAsideMinion,
@@ -62,15 +60,13 @@ public enum AbilityCardQuery
     PowerTargets,
     /// <summary>The authored yourAsidePile relation.</summary>
     YourAsidePile,
-    /// <summary>The authored identitySpecificInYourHand relation.</summary>
-    IdentitySpecificInYourHand,
-    /// <summary>The authored charactersYouControl relation.</summary>
+    /// <summary>The resolving player's identity and allies, as a chosen exhaust cost reads them.</summary>
     CharactersYouControl,
     /// <summary>Controlled characters other than those exhausted for this ability cost.</summary>
     CharactersYouControlExceptCost,
     /// <summary>The current villain and each effective minion engaged with the resolving player.</summary>
     VillainAndMinionsEngagedWithYou,
-    /// <summary>The authored alliesYouControl relation.</summary>
+    /// <summary>The resolving player's allies, as a chosen exhaust cost reads them.</summary>
     AlliesYouControl,
     /// <summary>The authored heroes relation.</summary>
     Heroes,

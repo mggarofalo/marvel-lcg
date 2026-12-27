@@ -10,11 +10,11 @@ namespace Marvel.Content.Tests.Play;
 public sealed class ShrinkPaymentPreflightTests
 {
     private const string Draw = """{"draw":{"player":"you","count":1}}""";
-    private const string Removal = """{"removeThreat":{"scheme":{"query":"mainScheme"},"amount":2}}""";
+    private const string Removal = """{"removeThreat":{"scheme":"theMainScheme","amount":2}}""";
     private const string Uncertain = """
         {"seq":[{"draw":{"player":"you","count":1}},
           {"if":{"test":{"inForm":{"player":"you","form":"hero"}},
-            "then":{"removeThreat":{"scheme":{"query":"mainScheme"},"amount":2}},
+            "then":{"removeThreat":{"scheme":"theMainScheme","amount":2}},
             "else":{"draw":{"player":"you","count":1}}}}]}
         """;
 

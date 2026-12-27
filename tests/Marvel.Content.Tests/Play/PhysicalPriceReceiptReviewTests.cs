@@ -26,7 +26,7 @@ public sealed class PhysicalPriceReceiptReviewTests
               "printedCostResource":"R",
               "effect":{"if":{"test":{"paidWithResource":"TYPE"},
                 "then":{"placeCounters":{"card":"you","counter":"test","count":1}},
-                "else":{"removeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}}}}]}]}
+                "else":{"removeThreat":{"scheme":"theMainScheme","amount":1}}}}}]}]}
             """.Replace("TYPE", type, StringComparison.Ordinal)));
         Assert.Null(world.TheCardIn(DeckType.MainSchemesArea));
         foreach (var held in world.Seats[0].Hand.Cards.Where(held => held != card).ToArray())

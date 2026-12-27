@@ -23,7 +23,7 @@ public sealed class ActionAbilityProjectedStateDefeatedSideSchemeStopsItsProhibi
         // kept Madame Hydra from taking the following damage.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "removeThreat": {
                   "scheme": { "titled": "Legions of Hydra" }, "amount": 1
@@ -40,10 +40,10 @@ public sealed class ActionAbilityProjectedStateDefeatedSideSchemeStopsItsProhibi
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -81,31 +81,31 @@ public sealed class ActionAbilityProjectedStateDefeatedSideSchemeStopsItsProhibi
         // threat is removed, so the following main-scheme removal resolves.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "removeThreat": {
                   "scheme": { "titled": "Crowd Control" }, "amount": 1
                 } },
                 { "then": {
                   "effect": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" }, "amount": 1
+                    "scheme": "theMainScheme", "amount": 1
                   } },
                   "then": { "dealDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } }
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" }, "to": "you", "amount": 1
+                  "from": "theVillain", "to": "you", "amount": 1
                 } },
                 { "if": {
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -147,7 +147,7 @@ public sealed class ActionAbilityProjectedStateDefeatedSideSchemeStopsItsProhibi
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "then": {
               "effect": { "removeThreat": {
-                "scheme": { "query": "mainScheme" },
+                "scheme": "theMainScheme",
                 "amount": 1,
                 "ignoresCrisis": "true"
               } },

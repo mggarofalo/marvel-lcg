@@ -9,7 +9,6 @@ internal static class AbilityGameAreaQueryNames
 {
     internal static AbilityCardQuery? Lower(string name) => name switch
     {
-        "villainInThisGameArea" => AbilityCardQuery.VillainInThisGameArea,
         "obligationsInThisGameArea" => AbilityCardQuery.ObligationsInThisGameArea,
         "minionsInThisGameArea" => AbilityCardQuery.MinionsInThisGameArea,
         _ => null,

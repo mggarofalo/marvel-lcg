@@ -26,10 +26,10 @@ public sealed class EncounterInspectionBoostReviewTests
         // A star "is not itself considered a boost icon". Looked-at cards return "in the same order".
         var (world, runner) = Board(faces, """
             {"seq":[
-              {"removeThreat":{"scheme":{"query":"mainScheme"},"amount":1}},
+              {"removeThreat":{"scheme":"theMainScheme","amount":1}},
               {"inspectEncounterTop":{"count":3,"result":"boostIconsLookedAt"}},
               {"inspectEncounterTop":{"count":1,"result":"treacheriesLookedAt"}},
-              {"removeThreat":{"scheme":{"query":"mainScheme"},"amount":{"result":"boostIconsLookedAt"}}}
+              {"removeThreat":{"scheme":"theMainScheme","amount":{"result":"boostIconsLookedAt"}}}
             ]}
             """);
         var deck = world.AreaOf(DeckType.EncounterDeck);
@@ -57,7 +57,7 @@ public sealed class EncounterInspectionBoostReviewTests
             {"seq":[
               {"inspectEncounterTop":{"count":3,"result":"boostIconsLookedAt"}},
               {"inspectEncounterTop":{"count":1,"result":"boostIconsLookedAt"}},
-              {"removeThreat":{"scheme":{"query":"mainScheme"},"amount":{"result":"boostIconsLookedAt"}}}
+              {"removeThreat":{"scheme":"theMainScheme","amount":{"result":"boostIconsLookedAt"}}}
             ]}
             """);
         var (events, first) = Start(world, runner);
@@ -108,7 +108,7 @@ public sealed class EncounterInspectionBoostReviewTests
         const string effect = """
             {"seq":[
               {"inspectEncounterTop":{"count":1,"result":"boostIconsLookedAt"}},
-              {"removeThreat":{"scheme":{"query":"mainScheme"},"amount":{"result":"boostIconsLookedAt"}}}
+              {"removeThreat":{"scheme":"theMainScheme","amount":{"result":"boostIconsLookedAt"}}}
             ]}
             """;
         var (zero, zeroRunner) = Board("01104", effect);

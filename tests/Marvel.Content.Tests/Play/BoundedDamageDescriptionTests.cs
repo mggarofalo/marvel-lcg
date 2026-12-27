@@ -21,7 +21,7 @@ public sealed class BoundedDamageDescriptionTests
     [InlineData("conditional")]
     public void SummariesIdentifyTheLaterSelectionWithoutPromisingCandidateDamage(string shape)
     {
-        string choosing = "{\"chooseCard\":{\"from\":{\"query\":\"villain\"},\"effect\":" + Group + "}}";
+        string choosing = "{\"chooseCard\":{\"from\":\"theVillain\",\"effect\":" + Group + "}}";
         string effect = shape switch
         {
             "direct-option" => "{\"choose\":{\"options\":[" + Group.Replace("\"chosen\"", "\"you\"", StringComparison.Ordinal)
@@ -62,7 +62,7 @@ public sealed class BoundedDamageDescriptionTests
         string maximum = bounded ? ",\"maximum\":1" : string.Empty;
         var runner = Runner("01006", "Action", """
             {"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[
-              {"dealDamage":{"cards":{"query":"villain"},"amount":1VILLAIN_MAXIMUM}},
+              {"dealDamage":{"cards":"theVillain","amount":1VILLAIN_MAXIMUM}},
               {"dealDamage":{"cards":{"select": {"kind": "minion", "engagedWith": "chosenPlayer"}},"amount":3MAXIMUM}}
             ]}}}
             """.Replace("VILLAIN_MAXIMUM", villainBounded ? ",\"maximum\":1" : string.Empty, StringComparison.Ordinal)

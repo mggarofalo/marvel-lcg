@@ -29,7 +29,7 @@ public sealed class VillainPhaseBeginningLifetimeTests : CoreCardTestBase
                      "effect":{"dealDamage":{"cards":"chosen","amount":1}}}},
                    {"discard":"this"}]}},
                 {"trigger":{"event":"WhenVillainPhaseStepOneCompleted","timing":"ForcedResponse","subject":"game"},
-                 "effect":{"dealDamage":{"cards":{"query":"villain"},"amount":1}}}]},
+                 "effect":{"dealDamage":{"cards":"theVillain","amount":1}}}]},
               {"card":"90001","abilities":[
                 {"trigger":{"event":"WhenThreatWouldBePlaced","timing":"Interrupt","subject":"game"},
                  "effect":{"preventThreat":1}}]}

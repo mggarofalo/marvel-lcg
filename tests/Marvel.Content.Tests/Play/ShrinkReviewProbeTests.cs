@@ -38,7 +38,7 @@ public sealed class ShrinkReviewProbeTests
         // The test completes a villain attack and binds the sole scheme;
         // this does not admit Hulk or Ms. Marvel to the production catalog.
         string effect = """
-            {"removeThreat":{"scheme":{"query":"mainScheme"},
+            {"removeThreat":{"scheme":"theMainScheme",
               "amount":{"completedAttackDamageDealt":"game"},"maximum":5}}
             """;
         if (conditional) effect = """{"if":{"test":{"inForm":{"player":"you","form":"hero"}},"then":BODY,"else":{"preventThreat":1}}}""".Replace("BODY", effect, StringComparison.Ordinal);
@@ -81,7 +81,7 @@ public sealed class ShrinkReviewProbeTests
     public void NegativeMaximumIsRejectedBeforeExecution()
     {
         var error = Assert.Throws<AbilityException>(() => Runner("10016",
-            """{"removeThreat":{"scheme":{"query":"mainScheme"},"amount":2,"maximum":-1}}""",
+            """{"removeThreat":{"scheme":"theMainScheme","amount":2,"maximum":-1}}""",
             """{"event":"WhenActionTriggered","timing":"Action","subject":"this"}"""));
         Assert.Contains("maximum", error.Message);
     }
@@ -97,7 +97,7 @@ public sealed class ShrinkReviewProbeTests
         // rr:prevent.2 reduces an effect's amount "before it is applied".
         // The synthetic placement isolates prevention from the villain activation.
         string effect = conditional
-            ? """{"if":{"test":{"inForm":{"player":"you","form":"hero"}},"then":{"preventThreat":1},"else":{"removeThreat":{"scheme":{"query":"mainScheme"},"amount":2}}}}"""
+            ? """{"if":{"test":{"inForm":{"player":"you","form":"hero"}},"then":{"preventThreat":1},"else":{"removeThreat":{"scheme":"theMainScheme","amount":2}}}}"""
             : """{"preventThreat":1}""";
         var runner = Runner("01085", effect,
             """{"event":"WhenThreatWouldBePlaced","timing":"Interrupt","subject":"game"}""");
@@ -107,7 +107,7 @@ public sealed class ShrinkReviewProbeTests
                 ,{"card":"01085","abilities":[
                   {"trigger":{"event":"WhenThreatWouldBePlaced","timing":"Interrupt","subject":"game"},"effect":{"preventThreat":1}},
                   {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
-                   "effect":{"removeThreat":{"scheme":{"query":"mainScheme"},"amount":2}}}]}]}
+                   "effect":{"removeThreat":{"scheme":"theMainScheme","amount":2}}}]}]}
                 """;
             runner = new AbilityRunner(AbilityCatalog.Parse(body));
         }
@@ -131,7 +131,7 @@ public sealed class ShrinkReviewProbeTests
     public void UncertainLaterConditionalIsRejectedBeforeEventCosts()
     {
         var runner = Runner("05004", """
-            {"if":{"test":{"paidWithResource":"Y"},"then":{"seq":[{"draw":{"player":"you","count":1}},{"if":{"test":{"inForm":{"player":"you","form":"hero"}},"then":{"removeThreat":{"scheme":{"query":"mainScheme"},"amount":2}},"else":{"draw":{"player":"you","count":1}}}}]},"else":{"draw":{"player":"you","count":1}}}}
+            {"if":{"test":{"paidWithResource":"Y"},"then":{"seq":[{"draw":{"player":"you","count":1}},{"if":{"test":{"inForm":{"player":"you","form":"hero"}},"then":{"removeThreat":{"scheme":"theMainScheme","amount":2}},"else":{"draw":{"player":"you","count":1}}}}]},"else":{"draw":{"player":"you","count":1}}}}
             """, """{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"}""");
         var (_, world) = Playing(_ => { }, hero: true, abilities: runner);
         var upgrade = world.CreateCard("05011", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), cardOwner: 0));
@@ -152,7 +152,7 @@ public sealed class ShrinkReviewProbeTests
         var runner = Runner("05004", """
             {"seq":[{"draw":{"player":"you","count":1}},
               {"if":{"test":{"inForm":{"player":"you","form":"hero"}},
-                "then":{"removeThreat":{"scheme":{"query":"mainScheme"},"amount":2}},"else":{"preventThreat":1}}}]}
+                "then":{"removeThreat":{"scheme":"theMainScheme","amount":2}},"else":{"preventThreat":1}}}]}
             """, """{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"}""");
         var (_, world) = Playing(_ => { }, hero: true, abilities: runner);
         var upgrade = world.CreateCard("05011", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), cardOwner: 0));
@@ -173,7 +173,7 @@ public sealed class ShrinkReviewProbeTests
     [Fact]
     public void ZeroMaximumCannotOfferAnUnaffectedDirectRemoval()
     {
-        var runner = Runner("05004", """{"removeThreat":{"scheme":{"query":"mainScheme"},"amount":7,"maximum":0}}""",
+        var runner = Runner("05004", """{"removeThreat":{"scheme":"theMainScheme","amount":7,"maximum":0}}""",
             """{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"}""");
         var (_, world) = Playing(_ => { }, hero: true, abilities: runner);
         var card = world.CreateCard("05004", world.Seats[0].Hand);
@@ -185,7 +185,7 @@ public sealed class ShrinkReviewProbeTests
     [Fact]
     public void CappedPreviewAndExecutionAgreeAfterShrink()
     {
-        var runner = Runner("05004", """{"chooseCard":{"from":{"query":"mainScheme"},"effect":{"removeThreat":{"scheme":"chosen","amount":4,"maximum":5}}}}""",
+        var runner = Runner("05004", """{"chooseCard":{"from":"theMainScheme","effect":{"removeThreat":{"scheme":"chosen","amount":4,"maximum":5}}}}""",
             """{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"}""");
         var (_, world) = Playing(_ => { }, hero: true, abilities: runner);
         var upgrade = world.CreateCard("05011", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), cardOwner: 0));

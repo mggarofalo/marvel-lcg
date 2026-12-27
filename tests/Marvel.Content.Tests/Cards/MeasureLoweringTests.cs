@@ -47,7 +47,7 @@ public sealed class MeasureLoweringTests
 
     private static AbilityNumber Lower(string measure)
     {
-        string effect = """{"dealDamage":{"cards":{"query":"villain"},"amount":{"measure":""" + measure + "}}}";
+        string effect = """{"dealDamage":{"cards":"theVillain","amount":{"measure":""" + measure + "}}}";
         var book = AbilityCatalog.Parse(
             """{"cards":[{"card":"14006","abilities":[{"trigger":""" + Trigger + ""","effect":""" + effect + "}]}]}");
         return Assert.IsType<AbilityEffect.Damage>(Assert.Single(AbilityLowering.Book(book).On("14006")).Effect).Amount;

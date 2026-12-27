@@ -142,7 +142,7 @@ public sealed class CrossbonesMachineGunAttackTests : CoreCardTestBase
             book["cards"]!.AsArray().Single(row => row!["card"]!.GetValue<string>() == "04058")!
                 ["abilities"]!.AsArray().Add(JsonNode.Parse("""
                     { "trigger": { "event": "WhenDamageDealt", "timing": "ForcedResponse", "subject": "game" },
-                      "effect": { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": 2 } } }
+                      "effect": { "placeThreat": { "scheme": "theMainScheme", "amount": 2 } } }
                     """));
         var ability = book["cards"]!.AsArray().Single(row => row!["card"]!.GetValue<string>() == "04064")!
             ["abilities"]![0]!;
@@ -150,7 +150,7 @@ public sealed class CrossbonesMachineGunAttackTests : CoreCardTestBase
         ability["effect"] = new JsonObject
         {
             ["seq"] = new JsonArray(damage, JsonNode.Parse(
-                """{ "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } }""")),
+                """{ "placeThreat": { "scheme": "theMainScheme", "amount": 1 } }""")),
         };
         return new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString()));
     }

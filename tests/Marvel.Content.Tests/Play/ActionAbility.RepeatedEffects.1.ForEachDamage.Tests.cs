@@ -29,8 +29,8 @@ public sealed class ActionAbilityRepeatedEffectsForEachDamageTests
                 "dealDamage": { "cards": { "titled": "Spider-Man" }, "amount": 1 }
               } } },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """, cost: """{ "exhaust": "this" }""");
@@ -61,15 +61,15 @@ public sealed class ActionAbilityRepeatedEffectsForEachDamageTests
             { "eachPlayer": { "effect": { "if": {
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "forEach": { "count": 2, "effect": { "chooseCard": {
-                "from": { "query": "villain" },
+                "from": "theVillain",
                 "effect": { "dealDamage": {
                   "cards": { "titled": "Spider-Man" },
                   "amount": { "damageOn": { "titled": "Spider-Man" } }
                 } }
               } } } },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -120,7 +120,7 @@ public sealed class ActionAbilityRepeatedEffectsForEachDamageTests
         // this supported target shape available.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "forEach": { "count": 2, "effect": {
-              "dealDamage": { "cards": { "query": "villain" }, "amount": 1 }
+              "dealDamage": { "cards": "theVillain", "amount": 1 }
             } } }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -238,11 +238,11 @@ public sealed class ActionAbilityRepeatedEffectsForEachDamageTests
         // body.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "forEach": {
                 "count": { "add": [ -1, { "damageOn": "you" } ] },
                 "effect": { "dealAttackDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } }
               } }
             } }

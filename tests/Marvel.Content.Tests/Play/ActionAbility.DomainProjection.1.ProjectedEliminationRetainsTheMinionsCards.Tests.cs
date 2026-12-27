@@ -21,9 +21,9 @@ public sealed class ActionAbilityDomainProjectionProjectedEliminationRetainsTheM
         // card, including the transferred Spider-Tracer. If it happens within an ability, "resolve
         // the entire ability", including the threat removal after the defeat.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            {"thwart":{"target":{"query":"mainScheme"},"effect":{"seq":[
+            {"thwart":{"target":"theMainScheme","effect":{"seq":[
               {"dealDamage":{"cards":"you","amount":10}},
-              {"removeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}
+              {"removeThreat":{"scheme":"theMainScheme","amount":1}}
             ]}}}
             """, cost: """{"discard":"this"}""");
         Card? source = null;
@@ -81,8 +81,8 @@ public sealed class ActionAbilityDomainProjectionProjectedEliminationRetainsTheM
                 {"heal":{"card":"you","amount":1}}
               ]}},
               {"dealDamage":{"cards":"you","amount":2}},
-              {"attack":{"target":{"query":"villain"},
-                "effect":{"dealAttackDamage":{"cards":{"query":"villain"},"amount":1}}}}
+              {"attack":{"target":"theVillain",
+                "effect":{"dealAttackDamage":{"cards":"theVillain","amount":1}}}}
             ]}
             """, cost: """{"discard":"this"}""");
         Card? source = null;

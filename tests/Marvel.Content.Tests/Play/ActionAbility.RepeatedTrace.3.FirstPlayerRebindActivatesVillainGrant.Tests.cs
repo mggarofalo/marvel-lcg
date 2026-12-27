@@ -198,10 +198,10 @@ public sealed class ActionAbilityRepeatedTraceFirstPlayerRebindActivatesVillainG
         // the action is legal and can be advertised without projecting them.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 100
+                  "cards": "theVillain", "amount": 100
                 } }
               ] }
             } }
@@ -225,11 +225,11 @@ public sealed class ActionAbilityRepeatedTraceFirstPlayerRebindActivatesVillainG
         // effects: only a later sibling would observe the entering constant.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "heal": { "card": "you", "amount": 1 } },
                 { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 100
+                  "cards": "theVillain", "amount": 100
                 } }
               ] }
             } }

@@ -28,7 +28,7 @@ public sealed class ReceiptMeasureCompositionTests
         var runner = Runner("01006", "Action", """
             {"attack":{"target":{"query":"attackableEnemies"},"count":{"measure":{"of":"exhausted"}},"effect":{
               "dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":1,"simultaneous":1}}}}
-            """, cost: """{"exhaustChosen":{"from":{"query":"alliesYouControl"},"count":{"min":1}}}""",
+            """, cost: """{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":{"min":1}}}""",
             labels: """["attack"]""");
         Card? source = null;
         Card[] allies = [];
@@ -112,7 +112,7 @@ public sealed class ReceiptMeasureCompositionTests
         var runner = Runner("01006", "Action", """
             {"forEach":{"count":{"measure":{"of":"exhausted","total":"printedResources"}},
               "effect":{"draw":{"player":"you","count":1}}}}
-            """, cost: """{"exhaustChosen":{"from":{"query":"alliesYouControl"},"count":{"min":1}}}""");
+            """, cost: """{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":{"min":1}}}""");
         var (_, world) = Playing(board => InPlay(board, "01006"), abilities: new NoCardAbilities());
         world.Abilities = runner;
         world.CreateCard("01002", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
@@ -126,7 +126,7 @@ public sealed class ReceiptMeasureCompositionTests
         // Admission projects a multi-card hand discard by count alone, so a
         // reader of the discarded cards' printed icons cannot be admitted yet.
         var runner = Runner("01006", "Action", """
-            {"dealDamage":{"cards":{"query":"villain"},"amount":{"measure":{"of":"discarded","total":"printedResources"}}}}
+            {"dealDamage":{"cards":"theVillain","amount":{"measure":{"of":"discarded","total":"printedResources"}}}}
             """, cost: """{"discardFromHand":{"min":1}}""");
         var (_, world) = Playing(board => InPlay(board, "01006"), abilities: new NoCardAbilities());
         world.Abilities = runner;

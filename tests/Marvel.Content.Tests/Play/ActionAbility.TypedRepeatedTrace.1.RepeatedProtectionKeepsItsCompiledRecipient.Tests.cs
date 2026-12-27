@@ -97,9 +97,9 @@ public sealed class ActionAbilityTypedRepeatedTraceRepeatedProtectionKeepsItsCom
     {
         string selection = selectionKind == "titled" ? """{"titled":"Rhino"}""" : """{"minBy":{"of":{"select": {"kind": ["villain", "minion"]}},"by":"attack"}}""";
         var(runner, fields) = MutableRepeatedTraceRunner($$$"""
-            [{"dealDamage":{"cards":{"query":"villain"},"amount":100}},
+            [{"dealDamage":{"cards":"theVillain","amount":100}},
              {"dealDamage":{"cards":{{{selection}}},"amount":1}},
-             {"moveDamage":{"from":{"query":"villain"},"to":{"titled":"Spider-Man"},"amount":1}}]
+             {"moveDamage":{"from":"theVillain","to":{"titled":"Spider-Man"},"amount":1}}]
             """, 1);
         fields["cards"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["query"] = new AbilityValue.Word("villain"), });
         Card? source = null;

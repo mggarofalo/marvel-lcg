@@ -195,7 +195,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsOffTurnActionsTests
     [InlineData(1, false)]
     public void ThenRequiresThePrecedingEffectToResolveInFull(int threat, bool draws)
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "then": { "effect": { "removeThreat": { "scheme": { "query": "mainScheme" }, "amount": 2 } }, "then": { "draw": { "player": "you", "count": 1 } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "then": { "effect": { "removeThreat": { "scheme": "theMainScheme", "amount": 2 } }, "then": { "draw": { "player": "you", "count": 1 } } } }""");
         Card? source = null;
         var(game, world) = Playing(board =>
         {
@@ -213,7 +213,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsOffTurnActionsTests
     [Fact]
     public void ThenIgnoresCharactersThatAreNotValidExhaustTargets()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "then": { "effect": { "exhaust": { "query": "charactersYouControl" } }, "then": { "draw": { "player": "you", "count": 1 } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "then": { "effect": { "exhaust": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} } }, "then": { "draw": { "player": "you", "count": 1 } } } }""");
         Card? source = null;
         Card? ally = null;
         var(game, world) = Playing(board =>

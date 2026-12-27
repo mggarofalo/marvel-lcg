@@ -11,7 +11,7 @@ public sealed class WreckerAttackConditionTests
     [InlineData("null")]
     [InlineData("42")]
     [InlineData("\"not-a-selector\"")]
-    [InlineData("{\"query\":\"villain\",\"extra\":true}")]
+    [InlineData("{\"query\":\"thwartableSchemes\",\"extra\":true}")]
     public void InvalidAttackerSelectorsFailAtLowering(string selector)
     {
         var json = """

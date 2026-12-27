@@ -27,7 +27,7 @@ public sealed class ProhibitedReadyGroupProjectionTests
                 {"grant":{"card":"attachedTo","keyword":"ready_prohibited","amount":1}}}]},
               {"card":"01008","abilities":[
                 {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
-                 "cost":{"spend":"R"},"effect":{"attack":{"target":{"query":"villain"},
+                 "cost":{"spend":"R"},"effect":{"attack":{"target":"theVillain",
                    "effect":{"then":{"effect":{"ready":{"query":"identities"}},
                      "then":{"choose":{"options":[{"draw":{"player":"you","count":1}},
                        {"heal":{"card":"you","amount":1}}]}}}}}}}]}]}

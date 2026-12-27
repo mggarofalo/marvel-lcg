@@ -12,7 +12,7 @@ namespace Marvel.Content.Tests.Play;
 public sealed class DeferredDefeatReceiptBoundaryTests
 {
     [Theory]
-    [InlineData("{\"query\":\"mainScheme\"}", "{\"result\":\"boostIconsLookedAt\"}", false)]
+    [InlineData("\"theMainScheme\"", "{\"result\":\"boostIconsLookedAt\"}", false)]
     [InlineData("\"chosen\"", "{\"count\":{\"select\": {\"kind\": \"minion\"}}}", false)]
     [InlineData("\"that\"", "{\"result\":\"boostIconsLookedAt\"}", false)]
     [InlineData("\"that\"", "2", false)]
@@ -29,7 +29,7 @@ public sealed class DeferredDefeatReceiptBoundaryTests
                 {"removeThreat":{"scheme":TARGET,"amount":AMOUNT}}
               ]}}}}}
             """.Replace("TARGET", target, StringComparison.Ordinal).Replace("AMOUNT", amount, StringComparison.Ordinal)
-                .Replace("CHOICE", live ? """{"query":"mainScheme"}""" : """{"titled":"Hydra Patrol"}""", StringComparison.Ordinal)
+                .Replace("CHOICE", live ? "\"theMainScheme\"" : """{"titled":"Hydra Patrol"}""", StringComparison.Ordinal)
                 .Replace("INITIAL", live ? """{"titled":"Hydra Patrol"}""" : "\"chosen\"", StringComparison.Ordinal));
         var world = Board(runner);
         string before = Observe(world);
@@ -59,7 +59,7 @@ public sealed class DeferredDefeatReceiptBoundaryTests
             {"chooseCard":{"from":{"titled":"Hydra Patrol"},"effect":{
               "thwart":{"target":"chosen","effect":{"seq":[
                 {"removeThreat":{"scheme":"chosen","amount":3}},
-                {"removeThreat":{"scheme":{"query":"mainScheme"},"amount":2}}
+                {"removeThreat":{"scheme":"theMainScheme","amount":2}}
               ]}}}}}
             """);
         var world = Board(runner);
@@ -84,8 +84,8 @@ public sealed class DeferredDefeatReceiptBoundaryTests
             {"chooseCard":{"from":{"titled":"Hydra Patrol"},"effect":{
               "thwart":{"target":"chosen","effect":{"seq":[
                 {"removeThreat":{"scheme":"chosen","amount":3}},
-                {"removeThreat":{"scheme":{"query":"mainScheme"},"amount":2}},
-                {"removeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}
+                {"removeThreat":{"scheme":"theMainScheme","amount":2}},
+                {"removeThreat":{"scheme":"theMainScheme","amount":1}}
               ]}}}}}
             """);
         var world = Board(runner);
@@ -116,7 +116,7 @@ public sealed class DeferredDefeatReceiptBoundaryTests
         // same thwart would later defeat Hydra Patrol. The action is not legal, so it is
         // not offered, and nothing on the board changes.
         var runner = Runner("""
-            {"chooseCard":{"from":{"query":"mainScheme"},"effect":{
+            {"chooseCard":{"from":"theMainScheme","effect":{
               "thwart":{"target":"chosen","effect":{"seq":[
                 {"removeThreat":{"scheme":{"titled":"Hydra Patrol"},"amount":3}},
                 {"removeThreat":{"scheme":"chosen","amount":2}}

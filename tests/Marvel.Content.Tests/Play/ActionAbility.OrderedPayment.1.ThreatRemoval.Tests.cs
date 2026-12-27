@@ -21,7 +21,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
-              "effect":{"removeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}
+              "effect":{"removeThreat":{"scheme":"theMainScheme","amount":1}}
             }]}]}
             """));
         var(world, source) = OrderedPaymentBoard(runner);
@@ -92,7 +92,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
         // the captured selection is exhausted.
         var(program, runner) = PaymentRunner(AuthoredCards.AuntMay, """{"placeCounters":{"card":"you","counter":"test","count":1}}""", cost: """
                 {"seq":[{"spend":"Y"},{"exhaustChosen":{
-                  "from":{"query":"alliesYouControl"},"count":1}}]}
+                  "from":{"select":{"kind":"ally","controller":"you"} },"count":1}}]}
                 """);
         var(world, source) = OrderedPaymentBoard(runner);
         var allies = world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0);

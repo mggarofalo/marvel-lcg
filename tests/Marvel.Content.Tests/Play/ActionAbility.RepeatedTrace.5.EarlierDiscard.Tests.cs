@@ -24,19 +24,19 @@ public sealed class ActionAbilityRepeatedTraceEarlierDiscardTests
                   "then": { "discard": { "titled": "Legions of Hydra" } }
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Madame Hydra" },
                   "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Spider-Man" },
                   "amount": 1
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """, includeAuthored: true);
@@ -73,8 +73,8 @@ public sealed class ActionAbilityRepeatedTraceEarlierDiscardTests
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """, includeAuthored: true);
@@ -114,8 +114,8 @@ public sealed class ActionAbilityRepeatedTraceEarlierDiscardTests
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": { "titled": "Ultron" },
+                "effect": { "enemyAttacks": { "enemies": { "titled": "Ultron" } } }
               } }
             } } } }
             """, includeAuthored: true);
@@ -150,7 +150,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierDiscardTests
             { "eachPlayer": { "effect": { "if": {
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "seq": [
-                { "dealDamage": { "cards": { "query": "villain" }, "amount": 100 } },
+                { "dealDamage": { "cards": "theVillain", "amount": 100 } },
                 { "moveDamage": {
                   "from": { "titled": "Rhino" },
                   "to": { "titled": "Spider-Man" },
@@ -158,8 +158,8 @@ public sealed class ActionAbilityRepeatedTraceEarlierDiscardTests
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -175,9 +175,9 @@ public sealed class ActionAbilityRepeatedTraceEarlierDiscardTests
 
     [Rule("rr:villain-defeat.2")]
     [Theory]
-    [InlineData("""{"withTrait":{"cards":{"query":"villain"},"trait":"BRUTE"}}""")]
-    [InlineData("""{"last":{"query":"villain"}}""")]
-    [InlineData("""{"last":{"inObjectIdOrder":{"query":"villain"}}}""")]
+    [InlineData("""{"withTrait":{"cards":"theVillain","trait":"BRUTE"}}""")]
+    [InlineData("""{"last":"theVillain"}""")]
+    [InlineData("""{"last":{"inObjectIdOrder":"theVillain"}}""")]
     public void AFilteredVillainSelectorMutatesTheNewStageBeforeTheNextFrame(string selector)
     {
         // The new stage is the current in-play card titled Rhino. It begins
@@ -188,20 +188,20 @@ public sealed class ActionAbilityRepeatedTraceEarlierDiscardTests
             { "eachPlayer": { "effect": { "if": {
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "seq": [
-                { "dealDamage": { "cards": { "query": "villain" }, "amount": 100 } },
+                { "dealDamage": { "cards": "theVillain", "amount": 100 } },
                 { "dealDamage": {
                   "cards": {{selector}},
                   "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Spider-Man" },
                   "amount": 1
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -229,17 +229,17 @@ public sealed class ActionAbilityRepeatedTraceEarlierDiscardTests
             { "eachPlayer": { "effect": { "if": {
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "seq": [
-                { "dealDamage": { "cards": { "query": "villain" }, "amount": 100 } },
+                { "dealDamage": { "cards": "theVillain", "amount": 100 } },
                 { "dealDamage": { "cards": { "titled": "Rhino" }, "amount": 1 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Spider-Man" },
                   "amount": 1
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);

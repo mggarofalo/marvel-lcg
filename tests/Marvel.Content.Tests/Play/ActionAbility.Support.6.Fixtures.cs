@@ -21,10 +21,10 @@ internal static class ActionAbilitySupportFixtures6
             { "seq": [
               { "changeForm": { "player": "{{changingPlayer}}", "to": "alter-ego" } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 1
+                "cards": "theVillain", "amount": 1
               } }{{identityDamage}}
             ] }
             """;
@@ -38,7 +38,7 @@ internal static class ActionAbilitySupportFixtures6
 
         string effect = repeated ? $$"""{ "eachPlayer": { "effect": {{sequence}} } }""" : $$"""
               { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } }
               """;
@@ -59,7 +59,7 @@ internal static class ActionAbilitySupportFixtures6
                         "player": "you", "form": "hero"
                       } },
                       "then": { "grant": {
-                        "card": { "query": "villain" },
+                        "card": "theVillain",
                         "keyword": "health", "amount": 10
                       } }
                     } }
@@ -74,16 +74,16 @@ internal static class ActionAbilitySupportFixtures6
             { "seq": [
               { "changeForm": { "player": "you", "to": "alter-ego" } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 1
+                "cards": "theVillain", "amount": 1
               } }
             ] }
             """;
         string effect = $$"""
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": {{sequence}}
             } }
             """;
@@ -120,7 +120,7 @@ internal static class ActionAbilitySupportFixtures6
                           "count": 11
                         } } },
                         "then": { "grant": {
-                          "card": { "query": "villain" },
+                          "card": "theVillain",
                           "keyword": "health", "amount": 10
                         } }
                       } }
@@ -142,13 +142,13 @@ internal static class ActionAbilitySupportFixtures6
                 "where": "engagedWithYou"
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 36
+                "cards": "theVillain", "amount": 36
               } },
               { "moveDamage": {
-                "from": { "query": "villain" },
+                "from": "theVillain",
                 "to": { "titled": "Spider-Man" }, "amount": 1
               } },
               { "if": {
@@ -156,10 +156,10 @@ internal static class ActionAbilitySupportFixtures6
                   "player": "firstPlayer", "form": "hero"
                 } },
                 "then": { "dealAttackDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } },
                 "else": { "enemyAttacks": {
-                  "enemies": { "query": "villain" }
+                  "enemies": "theVillain"
                 } }
               } }
             ] }
@@ -171,15 +171,15 @@ internal static class ActionAbilitySupportFixtures6
                 } },
                 "then": {{sequence}},
                 "else": { "attack": {
-                  "target": { "query": "villain" },
+                  "target": "theVillain",
                   "effect": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               } } } }
               """ : $$"""
               { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } }
               """;
@@ -198,7 +198,7 @@ internal static class ActionAbilitySupportFixtures6
                     "effect": { "if": {
                       "test": { "exists": { "select": { "title": "Hydra Mercenary" } } },
                       "then": { "grant": {
-                        "card": { "query": "villain" },
+                        "card": "theVillain",
                         "keyword": "health", "amount": 10
                       } }
                     } }
@@ -207,7 +207,7 @@ internal static class ActionAbilitySupportFixtures6
                 """));
     }
 
-    internal static Marvel.Cards.Run.AbilityRunner RepeatedDynamicTargetRunner(string firstTarget, string secondTarget, string moveSource = """{ "query": "villain" }""", bool includeAuthored = false) => Runner(AuthoredCards.AuntMay, "Action", $$"""
+    internal static Marvel.Cards.Run.AbilityRunner RepeatedDynamicTargetRunner(string firstTarget, string secondTarget, string moveSource = "\"theVillain\"", bool includeAuthored = false) => Runner(AuthoredCards.AuntMay, "Action", $$"""
         { "eachPlayer": { "effect": { "if": {
           "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
           "then": { "seq": [
@@ -220,8 +220,8 @@ internal static class ActionAbilitySupportFixtures6
             } }
           ] },
           "else": { "attack": {
-            "target": { "query": "villain" },
-            "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+            "target": "theVillain",
+            "effect": { "enemyAttacks": { "enemies": "theVillain" } }
           } }
         } } } }
         """, includeAuthored: includeAuthored);

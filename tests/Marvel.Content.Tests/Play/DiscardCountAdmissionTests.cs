@@ -25,7 +25,7 @@ public sealed class DiscardCountAdmissionTests
         // Costs "must be paid simultaneously". The synthetic effect requires
         // two physical discards to deal positive damage, plus the event's resource.
         var runner = Runner("01004", "Action",
-            """{"dealDamage":{"cards":{"query":"villain"},"amount":{"add":[{"measure":{"of":"discarded"}},OFFSET]}}}"""
+            """{"dealDamage":{"cards":"theVillain","amount":{"add":[{"measure":{"of":"discarded"}},OFFSET]}}}"""
                 .Replace("OFFSET", (1 - minimum).ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal),
             cost: Cost(range));
         Card? source = null;
@@ -48,7 +48,7 @@ public sealed class DiscardCountAdmissionTests
     public void SpecificReceiptRejectsZeroEffectBeforeCostsAndTwoCardReceiptResolves()
     {
         var runner = Runner("01004", "Action",
-            """{"dealDamage":{"cards":{"query":"villain"},"amount":{"add":[{"measure":{"of":"discarded"}},-1]}}}""",
+            """{"dealDamage":{"cards":"theVillain","amount":{"add":[{"measure":{"of":"discarded"}},-1]}}}""",
             cost: Cost("any"));
         Card? source = null;
         Card[] held = [];

@@ -140,7 +140,7 @@ public sealed class PrintedTextBlankingReviewTests : CoreCardTestBase
         // a blanked When Defeated ability supplies no defeat-window work.
         // The synthetic support action tests the shared projection path.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            {"attack":{"target":{"query":"villain"},"effect":{"seq":[
+            {"attack":{"target":"theVillain","effect":{"seq":[
               {"dealAttackDamage":{"cards":{"titled":"Hydra Soldier"},"amount":4}},
               {"heal":{"card":"you","amount":1}}
             ]}}}

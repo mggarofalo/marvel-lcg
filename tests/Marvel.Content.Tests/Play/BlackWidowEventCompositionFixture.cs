@@ -56,10 +56,10 @@ internal static class BlackWidowEventCompositionFixture
               { "if": { "test": { "exists": { "query": "thwartableSchemes" } }, "then": { "chooseCard": { "from": { "query": "thwartableSchemes" }, "effect": {
                 "thwart": { "target": "chosen", "effect": { "seq": [
                   { "removeThreat": { "scheme": "chosen", "amount": 4 } },
-                  { "giveStatus": { "card": { "query": "villain" }, "status": "confused" } }
+                  { "giveStatus": { "card": "theVillain", "status": "confused" } }
                 ] } }
               } } }, "else": { "thwart": { "effect": {
-                "giveStatus": { "card": { "query": "villain" }, "status": "confused" }
+                "giveStatus": { "card": "theVillain", "status": "confused" }
               } } } } }
             ] }
           }] },

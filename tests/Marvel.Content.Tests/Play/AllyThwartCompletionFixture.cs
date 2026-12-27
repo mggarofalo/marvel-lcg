@@ -41,14 +41,14 @@ internal sealed class AllyThwartCompletionFixture
         }
         rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == "01068"));
         const string thwart = """
-            {"thwart":{"target":{"query":"mainScheme"},"effect":{
+            {"thwart":{"target":"theMainScheme","effect":{
               "removeThreat":{"scheme":"chosen","amount":1}
             }}}
             """;
         var effect = followingEffect
             ? """{"seq":[""" + thwart + """,{"draw":{"player":"you","count":1}}]}"""
             : thwart;
-        if (unlabeled) effect = """{"removeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}""";
+        if (unlabeled) effect = """{"removeThreat":{"scheme":"theMainScheme","amount":1}}""";
         var labels = unlabeled ? "" : "\"labels\":[\"thwart\"],";
         rows.Add(JsonNode.Parse($$$$"""
             {"card":"01068","abilities":[{

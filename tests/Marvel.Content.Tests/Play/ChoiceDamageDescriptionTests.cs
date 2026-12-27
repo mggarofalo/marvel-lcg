@@ -14,7 +14,7 @@ public sealed class ChoiceDamageDescriptionTests
     {
         // Synthetic checked event isolates quantity description from a card's cost.
         var runner = Runner("01005", "Action", """
-            {"chooseCard":{"from":{"query":"villain"},"effect":
+            {"chooseCard":{"from":"theVillain","effect":
                 {"attack":{"target":"chosen","effect":
                     {"dealAttackDamage":{"cards":"chosen","amount":2}}}}}}
             """);
@@ -46,7 +46,7 @@ public sealed class ChoiceDamageDescriptionTests
         // Synthetic checked instruction tests an unsupported numeric disclosure.
         // These hidden copies are not a playable deck or a Core card ability.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            {"chooseCard":{"from":{"query":"villain"},"effect":
+            {"chooseCard":{"from":"theVillain","effect":
                 {"dealDamage":{"cards":"chosen","amount":
                     {"count":{"select":{"in":"yourHand","kind":"upgrade"}}}}}}}
             """);
@@ -85,7 +85,7 @@ public sealed class ChoiceDamageDescriptionTests
         foreach (string hiddenFace in new[] { "01047", "01088" })
         {
             var runner = Runner(AuthoredCards.AuntMay, "Action",
-                $$$$$$"""{"chooseCard":{"from":{"query":"villain"},"effect":{{{{{{effect}}}}}}}}""");
+                $$$$$$"""{"chooseCard":{"from":"theVillain","effect":{{{{{{effect}}}}}}}}""");
             Card? source = null;
             var (_, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, abilities: runner);
             world.CreateCard(hiddenFace, world.Seats[0].Hand);
@@ -108,7 +108,7 @@ public sealed class ChoiceDamageDescriptionTests
     {
         // Synthetic effect-level branch exercises the same public flag as numeric branches.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            {"chooseCard":{"from":{"query":"villain"},"effect":
+            {"chooseCard":{"from":"theVillain","effect":
                 {"if":{"test":{"finalStep":"true"},
                     "then":{"dealDamage":{"cards":"chosen","amount":4}},
                     "else":{"dealDamage":{"cards":"chosen","amount":2}}}}}}

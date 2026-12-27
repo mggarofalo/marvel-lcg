@@ -26,8 +26,8 @@ public sealed class ActionAbilityContinuationBindingsEachPlayerPreflightUnionsEv
                 "test": { "exists": { "select": { "title": "Aunt May" } } },
                 "then": { "draw": { "player": "you", "count": 1 } },
                 "else": { "attack": {
-                  "target": { "query": "villain" },
-                  "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                  "target": "theVillain",
+                  "effect": { "enemyAttacks": { "enemies": "theVillain" } }
                 } }
               } }
             } } } }
@@ -71,12 +71,12 @@ public sealed class ActionAbilityContinuationBindingsEachPlayerPreflightUnionsEv
             { "eachPlayer": { "effect": { "if": {
               "test": { "inForm": { "player": "you", "form": "hero" } },
               "then": { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": { "changeForm": { "player": "firstPlayer", "to": "alter-ego" } }
               } },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """, cost: """{ "exhaust": "this" }""");
@@ -104,8 +104,8 @@ public sealed class ActionAbilityContinuationBindingsEachPlayerPreflightUnionsEv
                 "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
                 "then": { "changeForm": { "player": "firstPlayer", "to": "alter-ego" } },
                 "else": { "attack": {
-                  "target": { "query": "villain" },
-                  "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                  "target": "theVillain",
+                  "effect": { "enemyAttacks": { "enemies": "theVillain" } }
                 } }
               } }
             } } } }
@@ -127,8 +127,8 @@ public sealed class ActionAbilityContinuationBindingsEachPlayerPreflightUnionsEv
                 "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
                 "then": { "changeForm": { "player": "firstPlayer", "to": "alter-ego" } },
                 "else": { "attack": {
-                  "target": { "query": "villain" },
-                  "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                  "target": "theVillain",
+                  "effect": { "enemyAttacks": { "enemies": "theVillain" } }
                 } }
               } }
             } } } }
@@ -141,7 +141,7 @@ public sealed class ActionAbilityContinuationBindingsEachPlayerPreflightUnionsEv
     [Fact]
     public void RemovingThreatDoesNotChangeWhichTitlesAreInPlay()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "exists": { "select": { "title": "Aunt May" } } }, "then": { "removeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "exists": { "select": { "title": "Aunt May" } } }, "then": { "removeThreat": { "scheme": "theMainScheme", "amount": 1 } }, "else": { "attack": { "target": "theVillain", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } } } }""");
         Card? source = null;
         var(game, _) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), heroes: ["spider_man", "captain_marvel"], abilities: runner);
         Assert.Contains(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
@@ -151,7 +151,7 @@ public sealed class ActionAbilityContinuationBindingsEachPlayerPreflightUnionsEv
     [Fact]
     public void LethalDamageCanMoveTheFirstPlayerBindingBetweenFrames()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "inForm": { "player": "firstPlayer", "form": "hero" } }, "then": { "dealDamage": { "cards": "you", "amount": 99 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "inForm": { "player": "firstPlayer", "form": "hero" } }, "then": { "dealDamage": { "cards": "you", "amount": 99 } }, "else": { "attack": { "target": "theVillain", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } } } }""");
         World? world = null;
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
@@ -168,7 +168,7 @@ public sealed class ActionAbilityContinuationBindingsEachPlayerPreflightUnionsEv
     [Fact]
     public void VillainDamageCannotMoveTheFirstPlayerBinding()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "inForm": { "player": "firstPlayer", "form": "hero" } }, "then": { "dealDamage": { "cards": { "query": "villain" }, "amount": 1 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "inForm": { "player": "firstPlayer", "form": "hero" } }, "then": { "dealDamage": { "cards": "theVillain", "amount": 1 } }, "else": { "attack": { "target": "theVillain", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } } } }""");
         Card? source = null;
         var(game, _) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, heroes: ["spider_man", "captain_marvel"], abilities: runner);
         Assert.Contains(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
@@ -177,7 +177,7 @@ public sealed class ActionAbilityContinuationBindingsEachPlayerPreflightUnionsEv
     [Fact]
     public void NonlethalIdentityDamageCannotMoveTheFirstPlayerBinding()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "inForm": { "player": "firstPlayer", "form": "hero" } }, "then": { "dealDamage": { "cards": "you", "amount": 1 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "inForm": { "player": "firstPlayer", "form": "hero" } }, "then": { "dealDamage": { "cards": "you", "amount": 1 } }, "else": { "attack": { "target": "theVillain", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } } } }""");
         Card? source = null;
         var(game, _) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, heroes: ["spider_man", "captain_marvel"], abilities: runner);
         Assert.Contains(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
@@ -187,7 +187,7 @@ public sealed class ActionAbilityContinuationBindingsEachPlayerPreflightUnionsEv
     [Fact]
     public void MovingLethalDamageCanMoveTheFirstPlayerBinding()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "inForm": { "player": "firstPlayer", "form": "hero" } }, "then": { "moveDamage": { "from": { "query": "villain" }, "to": "you", "amount": 1 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "inForm": { "player": "firstPlayer", "form": "hero" } }, "then": { "moveDamage": { "from": "theVillain", "to": "you", "amount": 1 } }, "else": { "attack": { "target": "theVillain", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } } } }""");
         World? world = null;
         Card? source = null;
         Card? villain = null;
@@ -210,7 +210,7 @@ public sealed class ActionAbilityContinuationBindingsEachPlayerPreflightUnionsEv
     [Fact]
     public void RemovingLastThreatCanDefeatATitleBetweenFrames()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "exists": { "select": { "title": "Bomb Scare" } } }, "then": { "removeThreat": { "scheme": { "titled": "Bomb Scare" }, "amount": 1 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "exists": { "select": { "title": "Bomb Scare" } } }, "then": { "removeThreat": { "scheme": { "titled": "Bomb Scare" }, "amount": 1 } }, "else": { "attack": { "target": "theVillain", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } } } }""");
         Card? scheme = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
         {

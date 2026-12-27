@@ -152,7 +152,7 @@ public sealed class DesperateDefenseIndependentReviewTests
             {"card":"01079","abilities":[{
               "trigger":{"event":"WhenHeroDefends","timing":"Interrupt","subject":"you","form":"hero"},
               "cost":{"exhaust":"this"},
-              "effect":{"enemyAttacks":{"enemies":{"query":"villain"}}}}]}
+              "effect":{"enemyAttacks":{"enemies":"theVillain"}}}]}
             """));
         return new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString()));
     }

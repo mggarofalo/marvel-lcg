@@ -107,7 +107,7 @@ public sealed class WindowIntentTests : ChoosingCardsTestBase
         var (world, _, source, occurrence, _) = Bird(false);
         Card remaining = world.CreateCard("01002", source.Area);
         var runner = Synthetic("Response", "\"cost\":{\"discard\":\"this\"},", """
-            {"chooseCard":{"from":{"query":"alliesYouControl"},"effect":{"giveStatus":{"card":"chosen","status":"tough"}}}}
+            {"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"} },"effect":{"giveStatus":{"card":"chosen","status":"tough"}}}}
             """);
         world.Abilities = runner;
         Assert.Empty(runner.Describe(world, new PendingAbility(source.ObjectId, AbilityType.Response, 0)).WindowChoices);

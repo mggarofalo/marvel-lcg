@@ -74,13 +74,13 @@ internal static class ActionAbilitySupportFixtures
               "cards": { "query": "attackableEnemies" }, "amount": 1
             } },
             { "moveDamage": {
-              "from": { "query": "villain" },
+              "from": "theVillain",
               "to": { "titled": "Spider-Man" }, "amount": 1
             } }
           ] },
           "else": { "attack": {
-            "target": { "query": "villain" },
-            "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+            "target": "theVillain",
+            "effect": { "enemyAttacks": { "enemies": "theVillain" } }
           } }
         } } } }
         """);
@@ -100,13 +100,13 @@ internal static class ActionAbilitySupportFixtures
               "amount": 1
             } },
             { "moveDamage": {
-              "from": { "query": "villain" },
+              "from": "theVillain",
               "to": { "titled": "Spider-Man" }, "amount": 1
             } }
           ] },
           "else": { "attack": {
-            "target": { "query": "villain" },
-            "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+            "target": "theVillain",
+            "effect": { "enemyAttacks": { "enemies": "theVillain" } }
           } }
         } } } }
         """);
@@ -117,10 +117,10 @@ internal static class ActionAbilitySupportFixtures
             { "seq": [
               { "giveStatus": { "card": "you", "status": "{{givenStatus}}" } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 1
+                "cards": "theVillain", "amount": 1
               } }
             ] }
             """;
@@ -138,12 +138,12 @@ internal static class ActionAbilitySupportFixtures
 
         string effect = repeated ? $$"""
               { "eachPlayer": { "effect": { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } } } }
               """ : $$"""
               { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } }
               """;
@@ -162,7 +162,7 @@ internal static class ActionAbilitySupportFixtures
                     "effect": { "if": {
                       "test": {{statusTest}},
                       "then": { "grant": {
-                        "card": { "query": "villain" },
+                        "card": "theVillain",
                         "keyword": "health", "amount": 10
                       } }
                     } }
@@ -179,10 +179,10 @@ internal static class ActionAbilitySupportFixtures
                 "card": "you", "trait": "AERIAL", "until": "EndOfAttack"
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 1
+                "cards": "theVillain", "amount": 1
               } }
             ] }
             """;
@@ -195,12 +195,12 @@ internal static class ActionAbilitySupportFixtures
               """;
         string effect = repeated ? $$"""
               { "eachPlayer": { "effect": { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } } } }
               """ : $$"""
               { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } }
               """;
@@ -219,7 +219,7 @@ internal static class ActionAbilitySupportFixtures
                     "effect": { "if": {
                       "test": {{traitTest}},
                       "then": { "grant": {
-                        "card": { "query": "villain" },
+                        "card": "theVillain",
                         "keyword": "health", "amount": 10
                       } }
                     } }
@@ -237,18 +237,18 @@ internal static class ActionAbilitySupportFixtures
                 "status": "stunned"
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 1
+                "cards": "theVillain", "amount": 1
               } }
             ] }
             """;
         string effect = repeated ? $$"""
               { "eachPlayer": { "effect": { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } } } }
               """ : $$"""
               { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } }
               """;

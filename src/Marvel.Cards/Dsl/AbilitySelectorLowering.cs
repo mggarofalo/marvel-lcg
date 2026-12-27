@@ -20,6 +20,7 @@ internal static class AbilitySelectorLowering
         ArgumentNullException.ThrowIfNull(location);
         if (value is AbilityValue.Word word)
         {
+            if (Reference(word.Value) is { } reference) return new AbilityCardSelection.Query(reference);
             return new AbilityCardSelection.Bound(word.Value switch
             {
                 "this" => AbilityCardBinding.This,
@@ -82,15 +83,27 @@ internal static class AbilitySelectorLowering
         return new(options);
     }
 
+    /// <summary>The one card a printed singular reference names, if <paramref name="word"/> is one.</summary>
+    /// <remarks>
+    /// pack:mc03:new-rules: "Any card effect that refers to “the villain” only refers to the active
+    /// villain." rr:main-scheme-main-scheme-deck: "The main scheme represents the villain’s primary
+    /// objective." Each is a reference to one card, not a set, so it is written as a bare word, as
+    /// <c>this</c> is; <c>select</c> with the kind names every such card. The spellings are ours.
+    /// </remarks>
+    private static AbilityCardQuery? Reference(string word) => word switch
+    {
+        "theVillain" => AbilityCardQuery.Villain,
+        "theMainScheme" => AbilityCardQuery.MainScheme,
+        _ => null,
+    };
+
     internal static AbilityCardQuery Query(string name, AbilityLocation location) => name switch
     {
-        "villain" => AbilityCardQuery.Villain,
         "otherVillainSideSchemes" => AbilityCardQuery.OtherVillainSideSchemes,
         "activeVillainSideScheme" => AbilityCardQuery.ActiveVillainSideScheme,
         "villainOfAttachedScheme" => AbilityCardQuery.VillainOfAttachedScheme,
         "villainsWithLeastSchemeThreat" => AbilityCardQuery.VillainsWithLeastSchemeThreat,
         "villainsWithMostSchemeThreat" => AbilityCardQuery.VillainsWithMostSchemeThreat,
-        "mainScheme" => AbilityCardQuery.MainScheme,
         "yourAsideMinion" => AbilityCardQuery.YourAsideMinion,
         "yourAsideSideScheme" => AbilityCardQuery.YourAsideSideScheme,
         "identitiesWithinPerPlayerLimit" => AbilityCardQuery.IdentitiesWithinPerPlayerLimit,
@@ -109,17 +122,13 @@ internal static class AbilitySelectorLowering
         "thwartableSchemes" => AbilityCardQuery.ThwartableSchemes,
         "powerTargets" => AbilityCardQuery.PowerTargets,
         "yourAsidePile" => AbilityCardQuery.YourAsidePile,
-        "identitySpecificInYourHand" => AbilityCardQuery.IdentitySpecificInYourHand,
         "cardsInPlay" => AbilityCardQuery.CardsInPlay,
-        "charactersYouControl" => AbilityCardQuery.CharactersYouControl,
         "charactersYouControlExceptCost" => AbilityCardQuery.CharactersYouControlExceptCost,
         "villainAndMinionsEngagedWithYou" => AbilityCardQuery.VillainAndMinionsEngagedWithYou,
         "upgradesOnYourHero" => AbilityCardQuery.UpgradesOnYourHero,
-        "alliesYouControl" => AbilityCardQuery.AlliesYouControl,
         "heroes" => AbilityCardQuery.Heroes,
         "identities" => AbilityCardQuery.Identities,
         "characters" => AbilityCardQuery.Characters,
-        "otherEnvironments" => AbilityCardQuery.OtherEnvironments,
         _ => AbilityGameAreaQueryNames.Lower(name) ?? throw location.Error($"'{name}' is not a card query"),
     };
 

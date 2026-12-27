@@ -315,7 +315,7 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "seq": [
-            { "heal": { "card": { "query": "villain" }, "amount": { "mul": [ 2, { "count": {"withTrait":{"cards":{"use": {"minionsEngagedWithYou": {}}},"trait":"DRONE"}} } ] } } },
+            { "heal": { "card": "theVillain", "amount": { "mul": [ 2, { "count": {"withTrait":{"cards":{"use": {"minionsEngagedWithYou": {}}},"trait":"DRONE"}} } ] } } },
             {
               "if": {
                 "test": { "not": { "atLeast": { "value": { "result": "healed" }, "count": 1 } } },
@@ -326,7 +326,7 @@
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
-          "effect": { "heal": { "card": { "query": "villain" }, "amount": { "count": {"withTrait":{"cards":{"use": {"minionsEngagedWithYou": {}}},"trait":"DRONE"}} } } }
+          "effect": { "heal": { "card": "theVillain", "amount": { "count": {"withTrait":{"cards":{"use": {"minionsEngagedWithYou": {}}},"trait":"DRONE"}} } } }
         }
       ]
     },
@@ -357,7 +357,7 @@
       "card": "01152",
       "name": "Vibranium Armor",
       "note": "Attach to the villain. After the attached villain takes damage, its Forced Response gives it tough. The Hero Action exhausts the resolving player's hero and spends two physical resources to discard this attachment.",
-      "attachTo": { "query": "villain" },
+      "attachTo": "theVillain",
       "abilities": [
         {
           "trigger": { "event": "WhenDamageDealt", "timing": "ForcedResponse", "target": "attachedTo" },
@@ -377,7 +377,7 @@
       "card": "01153",
       "name": "Concussion Blasters",
       "note": "Attach to the villain. The attached villain continuously gains retaliate 1. The Hero Action exhausts the resolving player's hero and spends two energy resources to discard this attachment.",
-      "attachTo": { "query": "villain" },
+      "attachTo": "theVillain",
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -421,9 +421,7 @@
               "options": [
                 {
                   "placeThreat": {
-                    "scheme": {
-                      "query": "mainScheme"
-                    },
+                    "scheme": "theMainScheme",
                     "amount": 1
                   }
                 },
@@ -881,7 +879,7 @@
       "card": "01099",
       "name": "Charge",
       "note": "Attach to Rhino. [star] Forced Interrupt: When Rhino attacks, the attack gains overkill. At the end of this attack, discard Charge. The star sits in this card's ATK field, which rr:star-icon.2 makes a reminder to check the text box whenever the attached enemy uses that value to attack -- so this is an attachment ability while in play, not a 'Boost' ability. The printed ATK+ 3 is not here: rr:attachment.1 makes a printed modifier declarative, and StateFields reads it off the attachment without an ability. 'Rhino' is written as the villain in play because the card belongs to Rhino's encounter set and no other villain can share a table with it; a name query would need a lookup the printed data spells differently.",
-      "attachTo": { "query": "villain" },
+      "attachTo": "theVillain",
       "abilities": [
         {
           "name": "Charge",
@@ -910,11 +908,11 @@
             "if": {
               "test": {
                 "and": [
-                  { "exists": { "query": "villain" } },
-                  { "not": { "hasStatus": { "card": { "query": "villain" }, "status": "tough" } } }
+                  { "exists": "theVillain" },
+                  { "not": { "hasStatus": { "card": "theVillain", "status": "tough" } } }
                 ]
               },
-              "then": { "giveStatus": { "card": { "query": "villain" }, "status": "tough" } },
+              "then": { "giveStatus": { "card": "theVillain", "status": "tough" } },
               "else": { "gainSurge": 1 }
             }
           }
@@ -928,7 +926,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "enemySchemes": { "enemies": { "query": "villain" } } }
+          "effect": { "enemySchemes": { "enemies": "theVillain" } }
         }
       ]
     },
@@ -942,7 +940,7 @@
           "effect": {
             "if": {
               "test": { "inForm": { "player": "you", "form": "hero" } },
-              "then": { "enemyAttacks": { "enemies": { "query": "villain" } } },
+              "then": { "enemyAttacks": { "enemies": "theVillain" } },
               "else": { "gainSurge": 1 }
             }
           }
@@ -961,7 +959,7 @@
               "test": { "inForm": { "player": "you", "form": "hero" } },
               "then": {
                 "seq": [
-                  { "enemyAttacks": { "enemies": { "query": "villain" } } },
+                  { "enemyAttacks": { "enemies": "theVillain" } },
                   { "enemyAttacks": { "enemies": {"use": {"minionsEngagedWithYou": {}}} } }
                 ]
               },
@@ -1013,7 +1011,7 @@
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": {
             "seq": [
-              { "heal": { "card": { "query": "villain" }, "amount": 4 } },
+              { "heal": { "card": "theVillain", "amount": 4 } },
               {
                 "if": {
                   "test": { "atLeast": { "value": { "result": "healed" }, "count": 1 } },
@@ -1090,7 +1088,7 @@
             "choose": {
               "options": [
                 { "dealDamage": { "cards": "you", "amount": 2 } },
-                { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } }
+                { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } }
               ]
             }
           }
@@ -1258,7 +1256,7 @@
                       "effect": { "giveStatus": { "card": "damaged", "status": "stunned" } }
                     }
                   },
-                  { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                  { "enemyAttacks": { "enemies": "theVillain" } }
                 ]
               },
               "else": { "gainSurge": 1 }
@@ -1324,7 +1322,7 @@
       "card": "01100",
       "name": "Enhanced Ivory Horn",
       "note": "Attach to Rhino. Hero Action: Spend [physical] [physical] [physical] resources -> discard this card. An encounter card in play, so rr:player-turn.5.b is what lets a player trigger it -- it is nobody's card and everybody's action. The printed ATK+ 1 is not here: rr:attachment.1 makes a printed modifier declarative and StateFields reads it off the attachment without an ability. The spend is the ability's cost rather than the first thing its effect does, which is why rr:initiating-abilities.step.3 can refuse to offer it to a hand that cannot pay.",
-      "attachTo": { "query": "villain" },
+      "attachTo": "theVillain",
       "abilities": [
         {
           "trigger": {
@@ -1350,7 +1348,7 @@
               { "discard": { "atRandom": { "player": "each", "count": 1 } } },
               {
                 "placeThreat": {
-                  "scheme": { "query": "mainScheme" },
+                  "scheme": "theMainScheme",
                   "amount": { "result": "resourceTypes" }
                 }
               }
@@ -1449,7 +1447,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "attachTo": { "query": "villain" } }
+          "effect": { "attachTo": "theVillain" }
         },
         {
           "trigger": {
@@ -1614,7 +1612,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardEntersPlay", "timing": "Response", "subject": "this" },
-          "effect": { "giveStatus": { "card": { "query": "villain" }, "status": "confused" } }
+          "effect": { "giveStatus": { "card": "theVillain", "status": "confused" } }
         }
       ]
     },
@@ -1785,7 +1783,7 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "subject": "game", "form": "hero" },
           "when": { "isKind": { "card": "trigger.subject", "kind": "treachery" } },
-          "effect": { "seq": [ { "cancelWhenRevealed": "trigger.subject" }, { "enemyAttacks": { "enemies": { "query": "villain" } } } ] }
+          "effect": { "seq": [ { "cancelWhenRevealed": "trigger.subject" }, { "enemyAttacks": { "enemies": "theVillain" } } ] }
         }
       ]
     },
@@ -1840,7 +1838,7 @@
       "card": "01119",
       "name": "Solid-Sound Body",
       "note": "Attach to Klaw. Klaw gains retaliate 1 while attached. A Hero Action spends one resource of each type to discard the attachment.",
-      "attachTo": { "query": "villain" },
+      "attachTo": "theVillain",
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -1871,7 +1869,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "if": { "test": { "inForm": { "player": "you", "form": "alter-ego" } }, "then": { "seq": [ { "heal": { "card": { "query": "villain" }, "amount": 4 } }, { "if": { "test": { "not": { "atLeast": { "value": { "result": "healed" }, "count": 1 } } }, "then": { "gainSurge": 1 } } } ] }, "else": { "seq": [ { "dealDamage": { "cards": "you", "amount": 2 } }, { "heal": { "card": { "query": "villain" }, "amount": 2 } } ] } } }
+          "effect": { "if": { "test": { "inForm": { "player": "you", "form": "alter-ego" } }, "then": { "seq": [ { "heal": { "card": "theVillain", "amount": 4 } }, { "if": { "test": { "not": { "atLeast": { "value": { "result": "healed" }, "count": 1 } } }, "then": { "gainSurge": 1 } } } ] }, "else": { "seq": [ { "dealDamage": { "cards": "you", "amount": 2 } }, { "heal": { "card": "theVillain", "amount": 2 } } ] } } }
         }
       ]
     },
@@ -1887,7 +1885,7 @@
               "test": { "inForm": { "player": "you", "form": "hero" } },
               "then": { "seq": [
                 { "enemyAttacks": { "enemies": { "titled": "Klaw" } } },
-                { "if": { "test": { "atLeast": { "value": { "result": "activationDamage" }, "count": 1 } }, "then": { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } } } }
+                { "if": { "test": { "atLeast": { "value": { "result": "activationDamage" }, "count": 1 } }, "then": { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } } } }
               ] },
               "else": { "discard": { "atRandom": { "player": "you", "count": 1 } } }
             }
@@ -1904,7 +1902,7 @@
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "payOrExhaust": {
             "resources": "YBR",
-            "otherwise": { "exhaust": { "query": "charactersYouControl" } }
+            "otherwise": { "exhaust": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} } }
           } }
         },
         {
@@ -1947,7 +1945,7 @@
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
-          "effect": { "grant": { "card": { "query": "villain" }, "keyword": "health", "amount": 10 } }
+          "effect": { "grant": { "card": "theVillain", "keyword": "health", "amount": 10 } }
         }
       ]
     },
@@ -1977,7 +1975,7 @@
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
-          "effect": { "giveStatus": { "card": { "query": "villain" }, "status": "tough" } }
+          "effect": { "giveStatus": { "card": "theVillain", "status": "tough" } }
         }
       ]
     },
@@ -1992,7 +1990,7 @@
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
-          "effect": { "dealDamage": { "cards": { "query": "charactersYouControl" }, "amount": 1 } }
+          "effect": { "dealDamage": { "cards": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "amount": 1 } }
         }
       ]
     },
@@ -2003,11 +2001,11 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "seq": [ { "giveStatus": { "card": { "query": "villain" }, "status": "tough" } }, { "giveStatus": { "card": {"use": {"minionsEngagedWithYou": {}}}, "status": "tough" } } ] }
+          "effect": { "seq": [ { "giveStatus": { "card": "theVillain", "status": "tough" } }, { "giveStatus": { "card": {"use": {"minionsEngagedWithYou": {}}}, "status": "tough" } } ] }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
-          "effect": { "giveStatus": { "card": { "query": "villain" }, "status": "tough" } }
+          "effect": { "giveStatus": { "card": "theVillain", "status": "tough" } }
         }
       ]
     },
@@ -2419,11 +2417,11 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } }
+          "effect": { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
-          "effect": { "if": { "test": { "undefendedAttack": "you" }, "then": { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } } } }
+          "effect": { "if": { "test": { "undefendedAttack": "you" }, "then": { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } } } }
         }
       ]
     },
@@ -2799,7 +2797,7 @@
       "note": "Special: choose a player, then deal the same amount to the villain before each enemy engaged with that player. That order preserves the simultaneous-damage ruling for Ultron III: his Drone prohibition is checked while the Drone is still in play. The amount is two only for the final step.",
       "abilities": [
         { "trigger": { "event": "ResolveSpecial", "timing": "Special", "subject": "this" }, "effect": { "chooseCard": { "from": { "query": "identities" }, "effect": { "seq": [
-          { "dealDamage": { "cards": { "query": "villain" }, "amount": { "if": { "test": { "finalStep": "true" }, "then": 2, "else": 1 } } } },
+          { "dealDamage": { "cards": "theVillain", "amount": { "if": { "test": { "finalStep": "true" }, "then": 2, "else": 1 } } } },
           { "dealDamage": { "cards": {"use": {"enemiesEngagedWithChosenPlayer": {}}}, "amount": { "if": { "test": { "finalStep": "true" }, "then": 2, "else": 1 } } } }
         ] } } } }
       ]
@@ -2954,7 +2952,7 @@
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
-          "effect": { "exhaust": { "query": "alliesYouControl" } }
+          "effect": { "exhaust": {"select":{"kind":"ally","controller":"you"} } }
         }
       ]
     },
@@ -3164,7 +3162,7 @@
             { "discardTop": { "from": "encounterDeck", "count": 1 } },
             { "choose": { "options": [
               { "dealDamage": { "cards": "yourHero", "amount": { "add": [ 1, { "measure": { "of": "discarded", "total": "boostIcons" } } ] } } },
-              { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": { "add": [ 1, { "measure": { "of": "discarded", "total": "boostIcons" } } ] } } }
+              { "placeThreat": { "scheme": "theMainScheme", "amount": { "add": [ 1, { "measure": { "of": "discarded", "total": "boostIcons" } } ] } } }
             ] } }
           ] }
         }
@@ -3263,9 +3261,7 @@
                 "seq": [
                   {
                     "dealDamage": {
-                      "cards": {
-                        "query": "villain"
-                      },
+                      "cards": "theVillain",
                       "amount": 3
                     }
                   },
@@ -3305,9 +3301,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "alliesYouControl"
-              },
+              "from": {"select":{"kind":"ally","controller":"you"} },
               "effect": {
                 "giveStatus": {
                   "card": "chosen",
@@ -3828,9 +3822,7 @@
             "seq": [
               {
                 "dealDamage": {
-                  "cards": {
-                    "query": "villain"
-                  },
+                  "cards": "theVillain",
                   "amount": 5
                 }
               },
@@ -4829,9 +4821,7 @@
           },
           "effect": {
             "grantEach": {
-              "cards": {
-                "query": "alliesYouControl"
-              },
+              "cards": {"select":{"kind":"ally","controller":"you"} },
               "keyword": "health",
               "amount": 1
             }
@@ -4856,9 +4846,7 @@
           },
           "effect": {
             "placeThreat": {
-              "scheme": {
-                "query": "mainScheme"
-              },
+              "scheme": "theMainScheme",
               "amount": 3
             }
           }
@@ -5089,9 +5077,7 @@
           },
           "effect": {
             "indirectDamage": {
-              "among": {
-                "query": "charactersYouControl"
-              },
+              "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
               "amount": {
                 "measure": { "of": "discarded", "total": "boostIcons" }
               }
@@ -5190,9 +5176,7 @@
                 },
                 {
                   "placeThreat": {
-                    "scheme": {
-                      "query": "mainScheme"
-                    },
+                    "scheme": "theMainScheme",
                     "amount": 1
                   }
                 }
@@ -5242,9 +5226,7 @@
               },
               {
                 "indirectDamage": {
-                  "among": {
-                    "query": "charactersYouControl"
-                  },
+                  "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
                   "amount": {
                     "measure": { "of": "discarded", "total": "boostIcons" }
                   }
@@ -5270,17 +5252,13 @@
             "otherwise": {
               "effect": {
                 "giveStatus": {
-                  "card": {
-                    "query": "villain"
-                  },
+                  "card": "theVillain",
                   "status": "tough"
                 }
               },
               "otherwise": {
                 "heal": {
-                  "card": {
-                    "query": "villain"
-                  },
+                  "card": "theVillain",
                   "amount": 3
                 }
               }
@@ -5297,17 +5275,13 @@
             "otherwise": {
               "effect": {
                 "giveStatus": {
-                  "card": {
-                    "query": "villain"
-                  },
+                  "card": "theVillain",
                   "status": "tough"
                 }
               },
               "otherwise": {
                 "heal": {
-                  "card": {
-                    "query": "villain"
-                  },
+                  "card": "theVillain",
                   "amount": 3
                 }
               }
@@ -5447,9 +5421,7 @@
           }
         }
       ],
-      "attachTo": {
-        "query": "villain"
-      }
+      "attachTo": "theVillain"
     },
     {
       "card": "04073",
@@ -5484,9 +5456,7 @@
           }
         }
       ],
-      "attachTo": {
-        "query": "villain"
-      }
+      "attachTo": "theVillain"
     },
     {
       "card": "04074",
@@ -5531,9 +5501,7 @@
           }
         }
       ],
-      "attachTo": {
-        "query": "villain"
-      }
+      "attachTo": "theVillain"
     },
     {
       "card": "04075",
@@ -5555,9 +5523,7 @@
           }
         }
       ],
-      "attachTo": {
-        "query": "villain"
-      }
+      "attachTo": "theVillain"
     },
     {
       "card": "04109",
@@ -5770,9 +5736,7 @@
           },
           "effect": {
             "giveStatus": {
-              "card": {
-                "query": "villain"
-              },
+              "card": "theVillain",
               "status": "tough"
             }
           }
@@ -5829,24 +5793,18 @@
             "seq": [
               {
                 "placeCounters": {
-                  "card": {
-                    "query": "mainScheme"
-                  },
+                  "card": "theMainScheme",
                   "counter": "test",
                   "count": 1
                 }
               },
               {
                 "grantUntil": {
-                  "card": {
-                    "query": "villain"
-                  },
+                  "card": "theVillain",
                   "keyword": "scheme",
                   "amount": {
                     "countersOn": {
-                      "card": {
-                        "query": "mainScheme"
-                      },
+                      "card": "theMainScheme",
                       "counter": "test"
                     }
                   },
@@ -5855,15 +5813,11 @@
               },
               {
                 "grantUntil": {
-                  "card": {
-                    "query": "villain"
-                  },
+                  "card": "theVillain",
                   "keyword": "attack",
                   "amount": {
                     "countersOn": {
-                      "card": {
-                        "query": "mainScheme"
-                      },
+                      "card": "theMainScheme",
                       "counter": "test"
                     }
                   },
@@ -6065,9 +6019,7 @@
                 "seq": [
                   {
                     "enemySchemes": {
-                      "enemies": {
-                        "query": "villain"
-                      }
+                      "enemies": "theVillain"
                     }
                   },
                   {
@@ -6082,9 +6034,7 @@
                 "seq": [
                   {
                     "enemyAttacks": {
-                      "enemies": {
-                        "query": "villain"
-                      }
+                      "enemies": "theVillain"
                     }
                   },
                   {
@@ -6113,9 +6063,7 @@
           },
           "effect": {
             "placeCounters": {
-              "card": {
-                "query": "mainScheme"
-              },
+              "card": "theMainScheme",
               "counter": "test",
               "count": 1
             }
@@ -6129,9 +6077,7 @@
           },
           "effect": {
             "placeCounters": {
-              "card": {
-                "query": "mainScheme"
-              },
+              "card": "theMainScheme",
               "counter": "test",
               "count": 1
             }
@@ -6489,17 +6435,13 @@
                     "or": [
                       {
                         "hasTrait": {
-                          "card": {
-                            "query": "villain"
-                          },
+                          "card": "theVillain",
                           "trait": "ICE"
                         }
                       },
                       {
                         "hasTrait": {
-                          "card": {
-                            "query": "villain"
-                          },
+                          "card": "theVillain",
                           "trait": "STONE"
                         }
                       }
@@ -6507,9 +6449,7 @@
                   },
                   "then": {
                     "placeThreat": {
-                      "scheme": {
-                        "query": "mainScheme"
-                      },
+                      "scheme": "theMainScheme",
                       "amount": 1
                     }
                   }
@@ -6521,17 +6461,13 @@
                     "or": [
                       {
                         "hasTrait": {
-                          "card": {
-                            "query": "villain"
-                          },
+                          "card": "theVillain",
                           "trait": "METAL"
                         }
                       },
                       {
                         "hasTrait": {
-                          "card": {
-                            "query": "villain"
-                          },
+                          "card": "theVillain",
                           "trait": "WOOD"
                         }
                       }
@@ -6539,9 +6475,7 @@
                   },
                   "then": {
                     "indirectDamage": {
-                      "among": {
-                        "query": "charactersYouControl"
-                      },
+                      "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
                       "amount": 1
                     }
                   }
@@ -6565,17 +6499,13 @@
                     "or": [
                       {
                         "hasTrait": {
-                          "card": {
-                            "query": "villain"
-                          },
+                          "card": "theVillain",
                           "trait": "ICE"
                         }
                       },
                       {
                         "hasTrait": {
-                          "card": {
-                            "query": "villain"
-                          },
+                          "card": "theVillain",
                           "trait": "STONE"
                         }
                       }
@@ -6583,9 +6513,7 @@
                   },
                   "then": {
                     "placeThreat": {
-                      "scheme": {
-                        "query": "mainScheme"
-                      },
+                      "scheme": "theMainScheme",
                       "amount": 1
                     }
                   }
@@ -6597,17 +6525,13 @@
                     "or": [
                       {
                         "hasTrait": {
-                          "card": {
-                            "query": "villain"
-                          },
+                          "card": "theVillain",
                           "trait": "METAL"
                         }
                       },
                       {
                         "hasTrait": {
-                          "card": {
-                            "query": "villain"
-                          },
+                          "card": "theVillain",
                           "trait": "WOOD"
                         }
                       }
@@ -6615,9 +6539,7 @@
                   },
                   "then": {
                     "indirectDamage": {
-                      "among": {
-                        "query": "charactersYouControl"
-                      },
+                      "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
                       "amount": 1
                     }
                   }
@@ -6726,18 +6648,14 @@
           },
           "effect": {
             "indirectDamage": {
-              "among": {
-                "query": "charactersYouControl"
-              },
+              "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
               "amount": {
                 "if": {
                   "test": {
                     "atLeast": {
                       "value": {
                         "countersOn": {
-                          "card": {
-                            "query": "mainScheme"
-                          },
+                          "card": "theMainScheme",
                           "counter": "delay"
                         }
                       },
@@ -6793,18 +6711,14 @@
           },
           "effect": {
             "placeThreat": {
-              "scheme": {
-                "query": "mainScheme"
-              },
+              "scheme": "theMainScheme",
               "amount": {
                 "if": {
                   "test": {
                     "atLeast": {
                       "value": {
                         "countersOn": {
-                          "card": {
-                            "query": "mainScheme"
-                          },
+                          "card": "theMainScheme",
                           "counter": "delay"
                         }
                       },
@@ -6860,18 +6774,14 @@
           },
           "effect": {
             "heal": {
-              "card": {
-                "query": "villain"
-              },
+              "card": "theVillain",
               "amount": {
                 "if": {
                   "test": {
                     "atLeast": {
                       "value": {
                         "countersOn": {
-                          "card": {
-                            "query": "mainScheme"
-                          },
+                          "card": "theMainScheme",
                           "counter": "delay"
                         }
                       },
@@ -6931,9 +6841,7 @@
                 "atLeast": {
                   "value": {
                     "countersOn": {
-                      "card": {
-                        "query": "mainScheme"
-                      },
+                      "card": "theMainScheme",
                       "counter": "delay"
                     }
                   },
@@ -7016,16 +6924,12 @@
             "otherwise": {
               "effect": {
                 "placeThreat": {
-                  "scheme": {
-                    "query": "mainScheme"
-                  },
+                  "scheme": "theMainScheme",
                   "amount": {
                     "floorDiv": {
                       "value": {
                         "countersOn": {
-                          "card": {
-                            "query": "mainScheme"
-                          },
+                          "card": "theMainScheme",
                           "counter": "delay"
                         }
                       },
@@ -7052,9 +6956,7 @@
                 "atLeast": {
                   "value": {
                     "countersOn": {
-                      "card": {
-                        "query": "mainScheme"
-                      },
+                      "card": "theMainScheme",
                       "counter": "delay"
                     }
                   },
@@ -7063,9 +6965,7 @@
               },
               "then": {
                 "indirectDamage": {
-                  "among": {
-                    "query": "charactersYouControl"
-                  },
+                  "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
                   "amount": 1
                 }
               }
@@ -7088,17 +6988,13 @@
           },
           "effect": {
             "enemyAttacks": {
-              "enemies": {
-                "query": "villain"
-              },
+              "enemies": "theVillain",
               "against": "you",
               "modifier": {
                 "if": {
                   "test": {
                     "hasTrait": {
-                      "card": {
-                        "query": "villain"
-                      },
+                      "card": "theVillain",
                       "trait": "STONE"
                     }
                   },
@@ -7118,17 +7014,13 @@
           },
           "effect": {
             "enemySchemes": {
-              "enemies": {
-                "query": "villain"
-              },
+              "enemies": "theVillain",
               "against": "you",
               "modifier": {
                 "if": {
                   "test": {
                     "hasTrait": {
-                      "card": {
-                        "query": "villain"
-                      },
+                      "card": "theVillain",
                       "trait": "STONE"
                     }
                   },
@@ -7162,16 +7054,12 @@
               },
               "then": {
                 "indirectDamage": {
-                  "among": {
-                    "query": "charactersYouControl"
-                  },
+                  "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
                   "amount": {
                     "if": {
                       "test": {
                         "hasTrait": {
-                          "card": {
-                            "query": "villain"
-                          },
+                          "card": "theVillain",
                           "trait": "METAL"
                         }
                       },
@@ -7183,16 +7071,12 @@
               },
               "else": {
                 "placeThreat": {
-                  "scheme": {
-                    "query": "mainScheme"
-                  },
+                  "scheme": "theMainScheme",
                   "amount": {
                     "if": {
                       "test": {
                         "hasTrait": {
-                          "card": {
-                            "query": "villain"
-                          },
+                          "card": "theVillain",
                           "trait": "METAL"
                         }
                       },
@@ -7230,9 +7114,7 @@
                 "if": {
                   "test": {
                     "hasTrait": {
-                      "card": {
-                        "query": "villain"
-                      },
+                      "card": "theVillain",
                       "trait": "WOOD"
                     }
                   },
@@ -7263,17 +7145,13 @@
                 "or": [
                   {
                     "hasTrait": {
-                      "card": {
-                        "query": "villain"
-                      },
+                      "card": "theVillain",
                       "trait": "STONE"
                     }
                   },
                   {
                     "hasTrait": {
-                      "card": {
-                        "query": "villain"
-                      },
+                      "card": "theVillain",
                       "trait": "WOOD"
                     }
                   }
@@ -7307,9 +7185,7 @@
                 "if": {
                   "test": {
                     "hasTrait": {
-                      "card": {
-                        "query": "villain"
-                      },
+                      "card": "theVillain",
                       "trait": "ICE"
                     }
                   },
@@ -7322,9 +7198,7 @@
                 "if": {
                   "test": {
                     "hasTrait": {
-                      "card": {
-                        "query": "villain"
-                      },
+                      "card": "theVillain",
                       "trait": "METAL"
                     }
                   },
@@ -7332,17 +7206,13 @@
                     "seq": [
                       {
                         "giveStatus": {
-                          "card": {
-                            "query": "villain"
-                          },
+                          "card": "theVillain",
                           "status": "tough"
                         }
                       },
                       {
                         "heal": {
-                          "card": {
-                            "query": "villain"
-                          },
+                          "card": "theVillain",
                           "amount": 1
                         }
                       }
@@ -7354,17 +7224,13 @@
                 "if": {
                   "test": {
                     "hasTrait": {
-                      "card": {
-                        "query": "villain"
-                      },
+                      "card": "theVillain",
                       "trait": "STONE"
                     }
                   },
                   "then": {
                     "giveAdditionalBoost": {
-                      "enemy": {
-                        "query": "villain"
-                      }
+                      "enemy": "theVillain"
                     }
                   }
                 }
@@ -7373,9 +7239,7 @@
                 "if": {
                   "test": {
                     "hasTrait": {
-                      "card": {
-                        "query": "villain"
-                      },
+                      "card": "theVillain",
                       "trait": "WOOD"
                     }
                   },
@@ -7415,17 +7279,13 @@
                 "if": {
                   "test": {
                     "hasTrait": {
-                      "card": {
-                        "query": "villain"
-                      },
+                      "card": "theVillain",
                       "trait": "ICE"
                     }
                   },
                   "then": {
                     "indirectDamage": {
-                      "among": {
-                        "query": "charactersYouControl"
-                      },
+                      "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
                       "amount": 2
                     }
                   }
@@ -7446,17 +7306,13 @@
                 "or": [
                   {
                     "hasTrait": {
-                      "card": {
-                        "query": "villain"
-                      },
+                      "card": "theVillain",
                       "trait": "ICE"
                     }
                   },
                   {
                     "hasTrait": {
-                      "card": {
-                        "query": "villain"
-                      },
+                      "card": "theVillain",
                       "trait": "METAL"
                     }
                   }
@@ -7464,9 +7320,7 @@
               },
               "then": {
                 "giveStatus": {
-                  "card": {
-                    "query": "villain"
-                  },
+                  "card": "theVillain",
                   "status": "tough"
                 }
               }
@@ -7493,18 +7347,14 @@
                   "resources": "Y",
                   "otherwise": {
                     "indirectDamage": {
-                      "among": {
-                        "query": "charactersYouControl"
-                      },
+                      "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
                       "amount": {
                         "if": {
                           "test": {
                             "atLeast": {
                               "value": {
                                 "countersOn": {
-                                  "card": {
-                                    "query": "mainScheme"
-                                  },
+                                  "card": "theMainScheme",
                                   "counter": "delay"
                                 }
                               },
@@ -7718,17 +7568,13 @@
                   "value": {
                     "count": {
                       "withTrait": {
-                        "cards": {
-                          "query": "alliesYouControl"
-                        },
+                        "cards": {"select":{"kind":"ally","controller":"you"} },
                         "trait": "AVENGER"
                       }
                     }
                   },
                   "count": {
-                    "count": {
-                      "query": "alliesYouControl"
-                    }
+                    "count": {"select":{"kind":"ally","controller":"you"} }
                   }
                 }
               },
@@ -7775,9 +7621,7 @@
           },
           "cost": {
             "exhaustChosen": {
-              "from": {
-                "query": "charactersYouControl"
-              },
+              "from": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
               "trait": "AVENGER",
               "count": 1
             }
@@ -8159,9 +8003,7 @@
               },
               "else": {
                 "placeThreat": {
-                  "scheme": {
-                    "query": "mainScheme"
-                  },
+                  "scheme": "theMainScheme",
                   "amount": 1
                 }
               }
@@ -8938,9 +8780,7 @@
           {
             "titled": "Crossfire"
           },
-          {
-            "query": "villain"
-          }
+          "theVillain"
         ]
       }
     },
@@ -9024,9 +8864,7 @@
                   "seq": [
                     {
                       "placeThreat": {
-                        "scheme": {
-                          "query": "mainScheme"
-                        },
+                        "scheme": "theMainScheme",
                         "amount": 3
                       }
                     },
@@ -9144,9 +8982,7 @@
                 "afterActivation": {
                   "effect": {
                     "enemyAttacks": {
-                      "enemies": {
-                        "query": "villain"
-                      },
+                      "enemies": "theVillain",
                       "against": "you",
                       "dealBoostCards": "false"
                     }
@@ -9189,9 +9025,7 @@
           }
         }
       ],
-      "attachTo": {
-        "query": "villain"
-      }
+      "attachTo": "theVillain"
     },
     {
       "card": "04149",
@@ -9228,9 +9062,7 @@
           }
         }
       ],
-      "attachTo": {
-        "query": "villain"
-      }
+      "attachTo": "theVillain"
     },
     {
       "card": "04151",
@@ -9262,9 +9094,7 @@
                   },
                   {
                     "placeThreat": {
-                      "scheme": {
-                        "query": "mainScheme"
-                      },
+                      "scheme": "theMainScheme",
                       "amount": 2
                     }
                   }
@@ -9280,9 +9110,7 @@
                   },
                   {
                     "placeThreat": {
-                      "scheme": {
-                        "query": "mainScheme"
-                      },
+                      "scheme": "theMainScheme",
                       "amount": 1
                     }
                   }
@@ -9393,9 +9221,7 @@
             "seq": [
               {
                 "enemyAttacks": {
-                  "enemies": {
-                    "query": "villain"
-                  },
+                  "enemies": "theVillain",
                   "against": "you"
                 }
               },
@@ -9430,9 +9256,7 @@
             "seq": [
               {
                 "enemySchemes": {
-                  "enemies": {
-                    "query": "villain"
-                  },
+                  "enemies": "theVillain",
                   "against": "you"
                 }
               },
@@ -9658,17 +9482,13 @@
             "seq": [
               {
                 "giveStatus": {
-                  "card": {
-                    "query": "villain"
-                  },
+                  "card": "theVillain",
                   "status": "tough"
                 }
               },
               {
                 "giveAdditionalBoost": {
-                  "enemy": {
-                    "query": "villain"
-                  }
+                  "enemy": "theVillain"
                 }
               }
             ]
@@ -9849,9 +9669,7 @@
               },
               "effect": {
                 "chooseCard": {
-                  "from": {
-                    "query": "charactersYouControl"
-                  },
+                  "from": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
                   "effect": {
                     "exhaust": "chosen"
                   }
@@ -9868,9 +9686,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "charactersYouControl"
-              },
+              "from": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
               "effect": {
                 "exhaust": "chosen"
               }
@@ -10318,7 +10134,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "this", "player": "trigger.player" },
-          "effect": { "dealDamage": { "cards": { "query": "charactersYouControl" }, "amount": 1 } }
+          "effect": { "dealDamage": { "cards": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "amount": 1 } }
         }
       ]
     },
@@ -10330,7 +10146,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "this", "player": "trigger.player" },
-          "effect": { "dealDamage": { "cards": { "query": "charactersYouControl" }, "amount": 1 } }
+          "effect": { "dealDamage": { "cards": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "amount": 1 } }
         }
       ]
     },
@@ -10464,7 +10280,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "dealDamage": { "cards": { "query": "charactersYouControl" }, "amount": 1 } }
+          "effect": { "dealDamage": { "cards": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "amount": 1 } }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
@@ -10479,8 +10295,8 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "seq": [
-            { "heal": { "card": { "query": "villain" }, "amount": 3 } },
-            { "giveStatus": { "card": { "query": "villain" }, "status": "tough" } }
+            { "heal": { "card": "theVillain", "amount": 3 } },
+            { "giveStatus": { "card": "theVillain", "status": "tough" } }
           ] }
         },
         {
@@ -10488,7 +10304,7 @@
           "effect": { "seq": [
             { "chooseCard": { "chooser": "firstPlayer", "from": { "query": "villainsWithLeastSchemeThreat" },
               "effect": { "moveActiveCounter": "chosen" } } },
-            { "enemySchemes": { "enemies": { "query": "villain" }, "against": "you" } }
+            { "enemySchemes": { "enemies": "theVillain", "against": "you" } }
           ] }
         }
       ]
@@ -10500,8 +10316,8 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "seq": [
-            { "heal": { "card": { "query": "villain" }, "amount": 3 } },
-            { "giveStatus": { "card": { "query": "villain" }, "status": "tough" } }
+            { "heal": { "card": "theVillain", "amount": 3 } },
+            { "giveStatus": { "card": "theVillain", "status": "tough" } }
           ] }
         },
         {
@@ -10509,7 +10325,7 @@
           "effect": { "seq": [
             { "chooseCard": { "chooser": "firstPlayer", "from": { "query": "villainsWithLeastSchemeThreat" },
               "effect": { "moveActiveCounter": "chosen" } } },
-            { "enemySchemes": { "enemies": { "query": "villain" }, "against": "you" } }
+            { "enemySchemes": { "enemies": "theVillain", "against": "you" } }
           ] }
         }
       ]
@@ -10796,8 +10612,8 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "seq": [
-            { "heal": { "card": { "query": "villain" }, "amount": 3 } },
-            { "giveStatus": { "card": { "query": "villain" }, "status": "tough" } }
+            { "heal": { "card": "theVillain", "amount": 3 } },
+            { "giveStatus": { "card": "theVillain", "status": "tough" } }
           ] }
         },
         {
@@ -10805,7 +10621,7 @@
           "effect": { "seq": [
             { "chooseCard": { "chooser": "firstPlayer", "from": { "query": "villainsWithLeastSchemeThreat" },
               "effect": { "moveActiveCounter": "chosen" } } },
-            { "enemySchemes": { "enemies": { "query": "villain" }, "against": "you" } }
+            { "enemySchemes": { "enemies": "theVillain", "against": "you" } }
           ] }
         }
       ]
@@ -10843,9 +10659,9 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
           "effect": { "if": {
-            "test": { "hasStatus": { "card": { "query": "villain" }, "status": "tough" } },
+            "test": { "hasStatus": { "card": "theVillain", "status": "tough" } },
             "then": { "placeThreat": { "scheme": { "query": "activeVillainSideScheme" }, "amount": 2 } },
-            "else": { "giveStatus": { "card": { "query": "villain" }, "status": "tough" } }
+            "else": { "giveStatus": { "card": "theVillain", "status": "tough" } }
           } }
         }
       ]
@@ -11631,9 +11447,7 @@
           },
           "effect": {
             "placeThreat": {
-              "scheme": {
-                "query": "mainScheme"
-              },
+              "scheme": "theMainScheme",
               "amount": 1
             }
           }
@@ -12479,17 +12293,13 @@
                   "value": {
                     "count": {
                       "withTrait": {
-                        "cards": {
-                          "query": "alliesYouControl"
-                        },
+                        "cards": {"select":{"kind":"ally","controller":"you"} },
                         "trait": "AVENGER"
                       }
                     }
                   },
                   "count": {
-                    "count": {
-                      "query": "alliesYouControl"
-                    }
+                    "count": {"select":{"kind":"ally","controller":"you"} }
                   }
                 }
               },
@@ -12738,7 +12548,7 @@
         "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
         "maxPerRound": 1,
         "effect": { "seq": [
-          { "ready": { "withTrait": { "cards": { "query": "charactersYouControl" }, "trait": "AVENGER" } } },
+          { "ready": { "withTrait": { "cards": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "trait": "AVENGER" } } },
           { "grantCharactersWithTrait": { "trait": "AVENGER", "fields": ["attack", "thwart"], "amount": 1, "until": "EndOfPhase" } }
         ] }
       }]
@@ -12749,7 +12559,7 @@
       "note": "Action: Exhaust any number of allies you control as the cost, then draw one card per physical ally in that committed exhaustion receipt.",
       "abilities": [{
         "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
-        "cost": { "exhaustChosen": { "from": { "query": "alliesYouControl" }, "count": { "min": 1 } } },
+        "cost": { "exhaustChosen": { "from": {"select":{"kind":"ally","controller":"you"} }, "count": { "min": 1 } } },
         "effect": { "forEach": { "count": { "measure": { "of": "exhausted" } }, "effect": { "draw": { "player": "you", "count": 1 } } } }
       }]
     },
@@ -13229,9 +13039,7 @@
               },
               {
                 "indirectDamage": {
-                  "among": {
-                    "query": "charactersYouControl"
-                  },
+                  "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
                   "amount": 2
                 }
               }
@@ -13255,9 +13063,7 @@
       ],
       "name": "Pumpkin Bombs",
       "note": "Printed 02034: attach to the villain. After the villain attacks you, discard this attachment and take 2 indirect damage. rr:you-your.7 binds the completed attack player, including ally defense; rr:defend-defense.5.1 transfers that player when another player defends. The completed attack retains this binding across the source discard. rr:stun-stunned.7 excludes canceled attacks. Hero Action spends two physical resources to discard this card. The queried MarvelCDB FAQ has no entry; vendored ruling:e6531edb529e342d agrees on ally defense.",
-      "attachTo": {
-        "query": "villain"
-      }
+      "attachTo": "theVillain"
     },
     {
       "card": "02035",
@@ -13273,9 +13079,7 @@
               "generic": 2,
               "otherwise": {
                 "giveAdditionalBoost": {
-                  "enemy": {
-                    "query": "villain"
-                  }
+                  "enemy": "theVillain"
                 }
               }
             }
@@ -13289,9 +13093,7 @@
           },
           "effect": {
             "giveAdditionalBoost": {
-              "enemy": {
-                "query": "villain"
-              }
+              "enemy": "theVillain"
             }
           }
         }
@@ -13312,17 +13114,13 @@
             "seq": [
               {
                 "heal": {
-                  "card": {
-                    "query": "villain"
-                  },
+                  "card": "theVillain",
                   "amount": {
                     "mul": [
                       2,
                       {
                         "modified": {
-                          "card": {
-                            "query": "villain"
-                          },
+                          "card": "theVillain",
                           "field": "printed_stage"
                         }
                       }
@@ -13358,9 +13156,7 @@
           },
           "effect": {
             "heal": {
-              "card": {
-                "query": "villain"
-              },
+              "card": "theVillain",
               "amount": 2
             }
           }
@@ -13399,7 +13195,7 @@
         "effect": { "if": {
           "test": { "inForm": { "player": "you", "form": "hero" } },
           "then": { "seq": [
-            { "enemyAttacks": { "enemies": { "query": "villain" } } },
+            { "enemyAttacks": { "enemies": "theVillain" } },
             { "enemyAttacks": { "enemies": {"use": {"minionsEngagedWithYou": {}}} } }
           ] },
           "else": { "gainSurge": 1 }
@@ -13506,9 +13302,7 @@
                   },
                   "then": {
                     "indirectDamage": {
-                      "among": {
-                        "query": "charactersYouControl"
-                      },
+                      "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
                       "amount": 3
                     }
                   }
@@ -13540,9 +13334,7 @@
             "eachPlayer": {
               "effect": {
                 "indirectDamage": {
-                  "among": {
-                    "query": "charactersYouControl"
-                  },
+                  "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
                   "amount": 3
                 }
               }
@@ -13632,9 +13424,7 @@
                   "options": [
                     {
                       "giveAdditionalBoost": {
-                        "enemy": {
-                          "query": "villain"
-                        }
+                        "enemy": "theVillain"
                       }
                     },
                     {
@@ -13651,9 +13441,7 @@
               },
               "else": {
                 "giveAdditionalBoost": {
-                  "enemy": {
-                    "query": "villain"
-                  }
+                  "enemy": "theVillain"
                 }
               }
             }
@@ -14191,9 +13979,7 @@
               },
               {
                 "indirectDamage": {
-                  "among": {
-                    "query": "charactersYouControl"
-                  },
+                  "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
                   "amount": {
                     "measure": { "of": "discarded", "total": "boostIcons" }
                   }
@@ -14293,9 +14079,7 @@
               },
               {
                 "indirectDamage": {
-                  "among": {
-                    "query": "charactersYouControl"
-                  },
+                  "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
                   "amount": {
                     "measure": { "of": "discarded", "total": "boostIcons" }
                   }
@@ -14342,9 +14126,7 @@
               },
               {
                 "heal": {
-                  "card": {
-                    "query": "villain"
-                  },
+                  "card": "theVillain",
                   "amount": {
                     "measure": { "of": "discarded", "total": "boostIcons" }
                   }
@@ -14473,9 +14255,7 @@
           },
           "effect": {
             "placeThreat": {
-              "scheme": {
-                "query": "mainScheme"
-              },
+              "scheme": "theMainScheme",
               "amount": 1
             }
           }
@@ -14516,9 +14296,7 @@
           },
           "effect": {
             "placeThreat": {
-              "scheme": {
-                "query": "mainScheme"
-              },
+              "scheme": "theMainScheme",
               "amount": 1
             }
           }
@@ -14559,9 +14337,7 @@
           },
           "effect": {
             "placeThreat": {
-              "scheme": {
-                "query": "mainScheme"
-              },
+              "scheme": "theMainScheme",
               "amount": 2
             }
           }
@@ -14774,9 +14550,7 @@
               },
               {
                 "indirectDamage": {
-                  "among": {
-                    "query": "charactersYouControl"
-                  },
+                  "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
                   "amount": 2
                 }
               }
@@ -14800,9 +14574,7 @@
       ],
       "name": "Pumpkin Bombs",
       "note": "Printed 02021: attach to the villain. After the villain attacks you, discard this attachment and take 2 indirect damage. rr:you-your.7 binds the completed attack player, including ally defense; rr:defend-defense.5.1 transfers that player when another player defends. The completed attack retains this binding across the source discard. rr:stun-stunned.7 excludes canceled attacks. Hero Action spends two physical resources to discard this card. The queried MarvelCDB FAQ has no entry; vendored ruling:e6531edb529e342d agrees on ally defense. Printed text and numeric attributes match reprint 02034.",
-      "attachTo": {
-        "query": "villain"
-      }
+      "attachTo": "theVillain"
     },
     {
       "card": "02022",
@@ -15152,9 +14924,7 @@
                       2,
                       {
                         "modified": {
-                          "card": {
-                            "query": "villain"
-                          },
+                          "card": "theVillain",
                           "field": "printed_stage"
                         }
                       }
@@ -16245,9 +16015,7 @@
               },
               {
                 "enemyAttacks": {
-                  "enemies": {
-                    "query": "villain"
-                  }
+                  "enemies": "theVillain"
                 }
               }
             ]
@@ -16440,9 +16208,7 @@
               },
               {
                 "heal": {
-                  "card": {
-                    "query": "villain"
-                  },
+                  "card": "theVillain",
                   "amount": {
                     "result": "exhausted"
                   }
@@ -17109,13 +16875,13 @@
       "note": "Only the physical receipt of this three-card discard contributes distinct printed card types, including cards shuffled by a deck reset.",
       "abilities": [ {
         "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-        "effect": { "seq": [ { "discardTop": { "from": "yourDeck", "count": 3 } }, { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": { "measure": { "of": "discarded", "count": "type" } } } } ] }
+        "effect": { "seq": [ { "discardTop": { "from": "yourDeck", "count": 3 } }, { "placeThreat": { "scheme": "theMainScheme", "amount": { "measure": { "of": "discarded", "count": "type" } } } } ] }
       } ]
     },
     {
       "card": "06031",
       "name": "Under Surveillance",
-      "attachTo": { "query": "mainScheme" },
+      "attachTo": "theMainScheme",
       "note": "The attached main scheme gains four total target threat, independent of player count. Printed max one per scheme is enforced by ordinary placement.",
       "abilities": [ {
         "trigger": { "timing": "Constant", "subject": "this" },
@@ -17267,9 +17033,7 @@
                     "activationIs": "attack"
                   },
                   {
-                    "isEnemyAttacker": {
-                      "query": "villain"
-                    }
+                    "isEnemyAttacker": "theVillain"
                   }
                 ]
               },
@@ -17305,9 +17069,7 @@
           },
           "cost": {
             "exhaustChosen": {
-              "from": {
-                "query": "alliesYouControl"
-              },
+              "from": {"select":{"kind":"ally","controller":"you"} },
               "count": 1,
               "matchingBasicPower": "true"
             }
@@ -18094,9 +17856,7 @@
             "seq": [
               {
                 "grantUntil": {
-                  "card": {
-                    "query": "villain"
-                  },
+                  "card": "theVillain",
                   "keyword": "scheme",
                   "amount": {
                     "count": {"use": {"upgradesYouControl": {}}}
@@ -18106,9 +17866,7 @@
               },
               {
                 "grantUntil": {
-                  "card": {
-                    "query": "villain"
-                  },
+                  "card": "theVillain",
                   "keyword": "attack",
                   "amount": {
                     "count": {"use": {"upgradesYouControl": {}}}
@@ -18147,9 +17905,7 @@
               },
               {
                 "placeThreat": {
-                  "scheme": {
-                    "query": "mainScheme"
-                  },
+                  "scheme": "theMainScheme",
                   "amount": 1
                 }
               }
@@ -18225,9 +17981,7 @@
                               },
                               {
                                 "giveStatus": {
-                                  "card": {
-                                    "query": "villain"
-                                  },
+                                  "card": "theVillain",
                                   "status": "confused"
                                 }
                               }
@@ -18241,9 +17995,7 @@
                     "thwart": {
                       "effect": {
                         "giveStatus": {
-                          "card": {
-                            "query": "villain"
-                          },
+                          "card": "theVillain",
                           "status": "confused"
                         }
                       }
@@ -18502,9 +18254,7 @@
           },
           "effect": {
             "attack": {
-              "target": {
-                "query": "villain"
-              },
+              "target": "theVillain",
               "effect": {
                 "then": {
                   "effect": {
@@ -19227,9 +18977,7 @@
             "seq": [
               {
                 "giveStatus": {
-                  "card": {
-                    "query": "villain"
-                  },
+                  "card": "theVillain",
                   "status": "confused"
                 }
               },
@@ -20082,9 +19830,7 @@
                       },
                       "else": {
                         "placeThreat": {
-                          "scheme": {
-                            "query": "mainScheme"
-                          },
+                          "scheme": "theMainScheme",
                           "amount": {
                             "sumPrintedCost": "chosen"
                           }
@@ -21423,9 +21169,7 @@
           },
           "effect": {
             "placeThreat": {
-              "scheme": {
-                "query": "mainScheme"
-              },
+              "scheme": "theMainScheme",
               "amount": 2
             }
           },
@@ -22064,9 +21808,7 @@
             "atLeast": {
               "value": {
                 "modified": {
-                  "card": {
-                    "query": "villain"
-                  },
+                  "card": "theVillain",
                   "field": "printed_stage"
                 }
               },
@@ -22081,9 +21823,7 @@
             "atLeast": {
               "value": {
                 "modified": {
-                  "card": {
-                    "query": "villain"
-                  },
+                  "card": "theVillain",
                   "field": "printed_stage"
                 }
               },
@@ -22105,9 +21845,7 @@
                 "atLeast": {
                   "value": {
                     "modified": {
-                      "card": {
-                        "query": "villain"
-                      },
+                      "card": "theVillain",
                       "field": "printed_stage"
                     }
                   },
@@ -22347,9 +22085,7 @@
           {
             "titled": "Yellowjacket"
           },
-          {
-            "query": "villain"
-          }
+          "theVillain"
         ]
       },
       "startingCounters": {
@@ -22581,7 +22317,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this", "player": "trigger.player" },
-          "effect": { "indirectDamage": { "among": { "query": "charactersYouControl" }, "amount": { "measure": { "of": "discarded", "total": "boostIcons" } } } },
+          "effect": { "indirectDamage": { "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "amount": { "measure": { "of": "discarded", "total": "boostIcons" } } } },
           "cost": { "discardTop": { "from": "encounterDeck", "count": 1 } }
         }
       ]
@@ -22620,7 +22356,7 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
           "effect": { "seq": [
-            { "chooseCard": { "from": { "query": "charactersYouControl" }, "effect": { "exhaust": "chosen" } } },
+            { "chooseCard": { "from": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "effect": { "exhaust": "chosen" } } },
             { "giveAdditionalBoost": { "enemy": "activatingEnemy" } }
           ] }
         }
@@ -22817,7 +22553,7 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "eachPlayer": { "effect": { "indirectDamage": {
-            "among": { "query": "charactersYouControl" },
+            "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
             "amount": { "count": { "inPlayerArea": { "area": "obligations", "player": "you" } } }
           } } } }
         },
@@ -22937,8 +22673,8 @@
     {
       "card": "11014",
       "name": "Temporal Shield",
-      "note": "Attach to Kang. Forced Interrupt: When Kang is attacked, discard Temporal Shield -> prevent all damage from this attack and deal 1 damage to the attacker. (Max 1 per attack.) MARVEL-894 (Q2) reads Kang as the villain in this card's game area (villainInThisGameArea). The discard is the arrow cost. Ruling 310af249be272877: it \"only prevents the damage that would be dealt to Kang during an attack\". Ruling a806907d1743e0d1: it \"resolves entirely before the tough status card, meaning the tough status card will have no damage to prevent and will not be discarded\", so the prevention takes away the damage Kang would take at rr:damage.step.1. Ruling bafde43c1a76c982 (RR 1.7-1.8): \"Effects that 'prevent damage' prevent damage taken, not dealt\", so a piercing attack still deals its damage and discards Tough before the prevention applies (rr:piercing.1, MARVEL-900). The attacker is the attacking character, an ally included.",
-      "attachTo": { "query": "villainInThisGameArea" },
+      "note": "Attach to Kang. Forced Interrupt: When Kang is attacked, discard Temporal Shield -> prevent all damage from this attack and deal 1 damage to the attacker. (Max 1 per attack.) MARVEL-894 (Q2) reads Kang as the villain in this card's game area (theVillain). The discard is the arrow cost. Ruling 310af249be272877: it \"only prevents the damage that would be dealt to Kang during an attack\". Ruling a806907d1743e0d1: it \"resolves entirely before the tough status card, meaning the tough status card will have no damage to prevent and will not be discarded\", so the prevention takes away the damage Kang would take at rr:damage.step.1. Ruling bafde43c1a76c982 (RR 1.7-1.8): \"Effects that 'prevent damage' prevent damage taken, not dealt\", so a piercing attack still deals its damage and discards Tough before the prevention applies (rr:piercing.1, MARVEL-900). The attacker is the attacking character, an ally included.",
+      "attachTo": "theVillain",
       "abilities": [
         {
           "trigger": { "event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "target": "attachedTo", "player": "trigger.player" },
@@ -22954,8 +22690,8 @@
     {
       "card": "11015",
       "name": "Future Weapon",
-      "note": "Attach to Kang. star Forced Interrupt: When Kang attacks, the attack gains overkill. If this attack damages a hero, that hero is stunned. After this attack, discard Future Weapon. MARVEL-894 (Q2) reads Kang as the villain in this card's game area (villainInThisGameArea). The printed ATK+ 2 is declarative (rr:attachment.1) and read from the printed facts. The star in that field is the reminder to check this text whenever Kang attacks (rr:star-icon.2). The stun is a delayed effect within this attack (rr:delayed-effect.1); a Tough status that takes the damage means the hero was not damaged (rr:tough.3), and a damaged ally is not a hero.",
-      "attachTo": { "query": "villainInThisGameArea" },
+      "note": "Attach to Kang. star Forced Interrupt: When Kang attacks, the attack gains overkill. If this attack damages a hero, that hero is stunned. After this attack, discard Future Weapon. MARVEL-894 (Q2) reads Kang as the villain in this card's game area (theVillain). The printed ATK+ 2 is declarative (rr:attachment.1) and read from the printed facts. The star in that field is the reminder to check this text whenever Kang attacks (rr:star-icon.2). The stun is a delayed effect within this attack (rr:delayed-effect.1); a Tough status that takes the damage means the hero was not damaged (rr:tough.3), and a damaged ally is not a hero.",
+      "attachTo": "theVillain",
       "abilities": [
         {
           "trigger": { "event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "attachedTo" },
@@ -22970,22 +22706,22 @@
     {
       "card": "11017",
       "name": "Macrobots",
-      "note": "Guard and Retaliate are engine-owned. star Boost: Give Kang a tough status card. MARVEL-894 (Q2) and ruling 5ecfc71ddff64d39 keep a Kang boost local, so Kang is the villain in the activation's game area (villainInThisGameArea), not necessarily the activating enemy.",
+      "note": "Guard and Retaliate are engine-owned. star Boost: Give Kang a tough status card. MARVEL-894 (Q2) and ruling 5ecfc71ddff64d39 keep a Kang boost local, so Kang is the villain in the activation's game area (theVillain), not necessarily the activating enemy.",
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
-          "effect": { "giveStatus": { "card": { "query": "villainInThisGameArea" }, "status": "tough" } }
+          "effect": { "giveStatus": { "card": "theVillain", "status": "tough" } }
         }
       ]
     },
     {
       "card": "11023",
       "name": "Kang's Dominion",
-      "note": "Per-player starting threat is engine-owned. Kang cannot take damage. When Defeated: Deal the player who defeated this scheme an encounter card. MARVEL-894 (Q2) reads Kang as the villain in this card's game area (villainInThisGameArea). Ruling 76a9465df95e739c: \"if 'Kang's Dominion' is in play, and Kang has Tough, he will keep Tough even if card effects would otherwise try to deal damage to him\"; damage he cannot take is replaced by none at rr:damage.step.1. rr:when-defeated-abilities.2.1 resolves the deal before the scheme leaves play; defeater is the credited player.",
+      "note": "Per-player starting threat is engine-owned. Kang cannot take damage. When Defeated: Deal the player who defeated this scheme an encounter card. MARVEL-894 (Q2) reads Kang as the villain in this card's game area (theVillain). Ruling 76a9465df95e739c: \"if 'Kang's Dominion' is in play, and Kang has Tough, he will keep Tough even if card effects would otherwise try to deal damage to him\"; damage he cannot take is replaced by none at rr:damage.step.1. rr:when-defeated-abilities.2.1 resolves the deal before the scheme leaves play; defeater is the credited player.",
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
-          "effect": { "preventDamageWhile": { "card": { "query": "villainInThisGameArea" }, "condition": { "exists": "this" } } }
+          "effect": { "preventDamageWhile": { "card": "theVillain", "condition": { "exists": "this" } } }
         },
         {
           "trigger": { "event": "WhenCardDefeated", "timing": "WhenDefeated", "subject": "this" },
@@ -23007,7 +22743,7 @@
     {
       "card": "11026",
       "name": "Energy Blast",
-      "note": "When Revealed (Alter-Ego): Discard an ally or support you control. If you cannot, this card gains surge. When Revealed (Hero): Kang attacks you. rr:you-your.10 discards from the revealing player's play area. rr:permanent.4 leaves out a permanent card, so a player whose only cards are permanent cannot discard and the card gains surge. MARVEL-894 (Q2) reads Kang as the villain in this card's game area (villainInThisGameArea).",
+      "note": "When Revealed (Alter-Ego): Discard an ally or support you control. If you cannot, this card gains surge. When Revealed (Hero): Kang attacks you. rr:you-your.10 discards from the revealing player's play area. rr:permanent.4 leaves out a permanent card, so a player whose only cards are permanent cannot discard and the card gains surge. MARVEL-894 (Q2) reads Kang as the villain in this card's game area (theVillain).",
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego" },
@@ -23019,7 +22755,7 @@
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero" },
-          "effect": { "enemyAttacks": { "enemies": { "query": "villainInThisGameArea" }, "against": "you" } }
+          "effect": { "enemyAttacks": { "enemies": "theVillain", "against": "you" } }
         }
       ]
     },
@@ -23044,7 +22780,7 @@
       "name": "Wasp (Tiny)",
       "note": "Small but Mighty -- Response: After Wasp (or an event you play) defeats a minion or side scheme, deal 1 damage to the villain. rr:you-your.12-14 make events, resources and identity upgrades extensions of the identity, so the engine's identity defeat credit (defeatedByYou) is exactly the printed 'Wasp (or an event you play)'; allies and supports never qualify (rr:you-your.15, .18). Each defeated minion or side scheme is its own triggering condition. The damage is not an attack.",
       "abilities": [
-        {"name": "Small but Mighty", "trigger": {"event": "WhenCardDefeated", "timing": "Response", "subject": "game"}, "when": {"and": [{"or": [{"isKind": {"card": "defeated", "kind": "minion"}}, {"isKind": {"card": "defeated", "kind": "sideScheme"}}]}, {"defeatedByYou": "you"}]}, "effect": {"dealDamage": {"cards": {"query": "villain"}, "amount": 1}}}
+        {"name": "Small but Mighty", "trigger": {"event": "WhenCardDefeated", "timing": "Response", "subject": "game"}, "when": {"and": [{"or": [{"isKind": {"card": "defeated", "kind": "minion"}}, {"isKind": {"card": "defeated", "kind": "sideScheme"}}]}, {"defeatedByYou": "you"}]}, "effect": {"dealDamage": {"cards": "theVillain", "amount": 1}}}
       ]
     },
     {
@@ -23122,7 +22858,7 @@
       "name": "Thor",
       "note": "Response after you play Thor (Jane Foster) from hand: deal 2 damage to the villain, or 3 when the card's paid price included a physical resource. Ruling 448f32c9a40357d3: putting her into play is not playing her from hand. The damage is not an attack.",
       "abilities": [
-        {"trigger": {"event": "WhenCardPlayed", "timing": "Response", "subject": "this"}, "effect": {"if": {"test": {"paidWithResource": "R"}, "then": {"dealDamage": {"cards": {"query": "villain"}, "amount": 3}}, "else": {"dealDamage": {"cards": {"query": "villain"}, "amount": 2}}}}}
+        {"trigger": {"event": "WhenCardPlayed", "timing": "Response", "subject": "this"}, "effect": {"if": {"test": {"paidWithResource": "R"}, "then": {"dealDamage": {"cards": "theVillain", "amount": 3}}, "else": {"dealDamage": {"cards": "theVillain", "amount": 2}}}}}
       ]
     },
     {
@@ -23147,7 +22883,7 @@
       "note": "Play under any player's control, max 1 per player; each ally its controller controls gets +1 ATK. Ruling bd57adbe1f58a44a confirms another player's control.",
       "attachTo": {"query": "identitiesWithinPerPlayerLimit"},
       "abilities": [
-        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grantEach": {"cards": {"query": "alliesYouControl"}, "keyword": "attack", "amount": 1}}}
+        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grantEach": {"cards": {"select":{"kind":"ally","controller":"you"} }, "keyword": "attack", "amount": 1}}}
       ]
     },
     {
@@ -23236,7 +22972,7 @@
       "card": "13029",
       "name": "Beetle Armor MK IV",
       "note": "Attach to Beetle if able, otherwise to the villain. The attached character gets +4 hit points.",
-      "attachTo": {"firstAvailable": [{"titled": "Beetle"}, {"query": "villain"}]},
+      "attachTo": {"firstAvailable": [{"titled": "Beetle"}, "theVillain"]},
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "health", "amount": 4}}}
       ]
@@ -23255,7 +22991,7 @@
       "name": "Running Interference",
       "note": "Play only if your identity has the Avenger trait. Hero Action (thwart): remove 2 threat from the main scheme plus X more, where X is the villain's stage number to a maximum of 3, in one thwart.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "when": {"hasTrait": {"card": "you", "trait": "AVENGER"}}, "effect": {"thwart": {"target": {"query": "mainScheme"}, "effect": {"removeThreat": {"scheme": {"query": "mainScheme"}, "amount": {"add": [2, {"min": [3, {"modified": {"card": {"query": "villain"}, "field": "printed_stage"}}]}]}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "when": {"hasTrait": {"card": "you", "trait": "AVENGER"}}, "effect": {"thwart": {"target": "theMainScheme", "effect": {"removeThreat": {"scheme": "theMainScheme", "amount": {"add": [2, {"min": [3, {"modified": {"card": "theVillain", "field": "printed_stage"}}]}]}}}}}}
       ]
     },
     {
@@ -23314,7 +23050,7 @@
       "name": "Into the Fray",
       "note": "Hero Action (attack): deal 6 damage to a minion, then remove 1 threat from the main scheme per point of excess damage dealt by this attack. Ruling dd353e3498f6b923: excess damage is damage dealt beyond remaining hit points, independent of damage taken or defeat.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"query": "attackableMinions"}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"dealAttackDamage": {"cards": "chosen", "amount": 6}}, {"removeThreat": {"scheme": {"query": "mainScheme"}, "amount": {"result": "excessDamageDealt"}}}]}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"query": "attackableMinions"}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"dealAttackDamage": {"cards": "chosen", "amount": 6}}, {"removeThreat": {"scheme": "theMainScheme", "amount": {"result": "excessDamageDealt"}}}]}}}}}}
       ]
     },
     {
@@ -23330,7 +23066,7 @@
       "name": "All for One",
       "note": "Hero Action (attack): choose the enemy, exhaust any number of ready Avenger characters you control, then attack for 3 damage plus 1 per character exhausted as one damage instance. Engine choice: the exhaustion resolves before the attack begins because its additional damage counts it, and the engine does not suspend for a choice inside a labelled attack.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"query": "attackableEnemies"}, "effect": {"seq": [{"exhaustAnyNumber": {"from": {"withTrait": {"cards": {"query": "charactersYouControl"}, "trait": "AVENGER"}}}}, {"attack": {"target": "chosen", "effect": {"dealAttackDamage": {"cards": "chosen", "amount": {"add": [3, {"result": "exhausted"}]}}}}}]}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"query": "attackableEnemies"}, "effect": {"seq": [{"exhaustAnyNumber": {"from": {"withTrait": {"cards": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "trait": "AVENGER"}}}}, {"attack": {"target": "chosen", "effect": {"dealAttackDamage": {"cards": "chosen", "amount": {"add": [3, {"result": "exhausted"}]}}}}}]}}}}
       ]
     },
     {
@@ -23343,7 +23079,7 @@
           "effect": { "choose": {
             "descriptions": ["Place 1 threat on the main scheme", "Kang gets +2 ATK for this attack"],
             "options": [
-              { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } },
+              { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } },
               { "grantUntil": { "card": "this", "keyword": "attack", "amount": 2, "until": "EndOfAttack" } }
             ]
           } }
@@ -23390,7 +23126,7 @@
           "effect": { "choose": {
             "descriptions": ["Place 1 threat on the main scheme", "Kang gets +2 ATK for this attack"],
             "options": [
-              { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } },
+              { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } },
               { "grantUntil": { "card": "this", "keyword": "attack", "amount": 2, "until": "EndOfAttack" } }
             ]
           } }
@@ -23411,7 +23147,7 @@
           "effect": { "choose": {
             "descriptions": ["Place 1 threat on the main scheme", "Kang gets +2 ATK for this attack"],
             "options": [
-              { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } },
+              { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } },
               { "grantUntil": { "card": "this", "keyword": "attack", "amount": 2, "until": "EndOfAttack" } }
             ]
           } }
@@ -23458,7 +23194,7 @@
           "effect": { "choose": {
             "descriptions": ["Place 1 threat on the main scheme", "Kang gets +2 ATK for this attack"],
             "options": [
-              { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } },
+              { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } },
               { "grantUntil": { "card": "this", "keyword": "attack", "amount": 2, "until": "EndOfAttack" } }
             ]
           } }
@@ -23799,7 +23535,7 @@
       "name": "Avalanche",
       "note": "Incite 2 is engine-owned. When Revealed: each player chooses to take 2 indirect damage among the characters they control (rr:indirect-damage) or exhaust their identity. rr:choose-option.1: an encounter option needs a valid target, so an already exhausted identity cannot be chosen to exhaust (rr:exhausted.1). The first player orders the players (rr:each-player.1).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"eachPlayer": {"effect": {"choose": {"descriptions": ["Take 2 indirect damage", "Exhaust your identity"], "options": [{"indirectDamage": {"among": {"query": "charactersYouControl"}, "amount": 2}}, {"exhaust": "you"}]}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"eachPlayer": {"effect": {"choose": {"descriptions": ["Take 2 indirect damage", "Exhaust your identity"], "options": [{"indirectDamage": {"among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "amount": 2}}, {"exhaust": "you"}]}}}}}
       ]
     },
     {
@@ -23849,7 +23585,7 @@
       "name": "Order and Chaos",
       "note": "Team-Up (Quicksilver and Scarlet Witch) is checked by card play (rr:team-up); the Scarlet Witch ally 14002 satisfies it by title. Hero Interrupt: when a treachery is revealed from the encounter deck, cancel its When Revealed effects (rr:cancel), then deal 2 damage to the villain. The damage is not an attack.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Interrupt", "subject": "game", "form": "hero", "player": "trigger.player"}, "when": {"and": [{"isKind": {"card": "trigger.subject", "kind": "treachery"}}, {"revealedFromEncounterDeck": "trigger"}]}, "effect": {"seq": [{"cancelWhenRevealed": "trigger.subject"}, {"dealDamage": {"cards": {"query": "villain"}, "amount": 2}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Interrupt", "subject": "game", "form": "hero", "player": "trigger.player"}, "when": {"and": [{"isKind": {"card": "trigger.subject", "kind": "treachery"}}, {"revealedFromEncounterDeck": "trigger"}]}, "effect": {"seq": [{"cancelWhenRevealed": "trigger.subject"}, {"dealDamage": {"cards": "theVillain", "amount": 2}}]}}
       ]
     },
     {
@@ -23924,7 +23660,7 @@
       "card": "14027",
       "name": "Vibration Resistance",
       "note": "Attach to Avalanche if able, otherwise to the villain (rr:attach-to). The attached enemy takes 1 less damage from each attack: a constant reduction applied once per attack after Tough and before interrupt prevention (rulings 3dfec18909dc931e and c8268c2138f6c809); the damage dealt is unchanged (rr:damage.3.2). Hero Action: exhaust your hero to discard this card.",
-      "attachTo": {"firstAvailable": [{"titled": "Avalanche"}, {"query": "villain"}]},
+      "attachTo": {"firstAvailable": [{"titled": "Avalanche"}, "theVillain"]},
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "attack_damage_reduction", "amount": 1}}},
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"exhaust": "you"}, "effect": {"discard": "this"}}
@@ -23952,7 +23688,7 @@
       "name": "United We Stand",
       "note": "Play only if your identity has the Avenger trait. Hero Action: heal 1 damage from each of up to X different friendly characters, X the villain's stage number, to a maximum of 3 (rr:choose-game-element.3.1). Ruling 31d886a41646771b: a letter with no defined value is 0, so a villain with no stage number gives X = 0 and the event cannot be played. Fixed recipient bounds selected by stage conditions are engine-chosen composition, as for Muster Courage.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "when": {"and": [{"hasTrait": {"card": "you", "trait": "AVENGER"}}, {"atLeast": {"value": {"modified": {"card": {"query": "villain"}, "field": "printed_stage"}}, "count": 1}}]}, "effect": {"if": {"test": {"atLeast": {"value": {"modified": {"card": {"query": "villain"}, "field": "printed_stage"}}, "count": 3}}, "then": {"chooseHealRecipients": {"from": {"query": "heroesAndAllies"}, "amount": 1, "maximum": 3}}, "else": {"if": {"test": {"atLeast": {"value": {"modified": {"card": {"query": "villain"}, "field": "printed_stage"}}, "count": 2}}, "then": {"chooseHealRecipients": {"from": {"query": "heroesAndAllies"}, "amount": 1, "maximum": 2}}, "else": {"chooseHealRecipients": {"from": {"query": "heroesAndAllies"}, "amount": 1, "maximum": 1}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "when": {"and": [{"hasTrait": {"card": "you", "trait": "AVENGER"}}, {"atLeast": {"value": {"modified": {"card": "theVillain", "field": "printed_stage"}}, "count": 1}}]}, "effect": {"if": {"test": {"atLeast": {"value": {"modified": {"card": "theVillain", "field": "printed_stage"}}, "count": 3}}, "then": {"chooseHealRecipients": {"from": {"query": "heroesAndAllies"}, "amount": 1, "maximum": 3}}, "else": {"if": {"test": {"atLeast": {"value": {"modified": {"card": "theVillain", "field": "printed_stage"}}, "count": 2}}, "then": {"chooseHealRecipients": {"from": {"query": "heroesAndAllies"}, "amount": 1, "maximum": 2}}, "else": {"chooseHealRecipients": {"from": {"query": "heroesAndAllies"}, "amount": 1, "maximum": 1}}}}}}}
       ]
     },
     {
@@ -24074,7 +23810,7 @@
       "name": "Fighting Fit",
       "note": "Hero Action (attack): deal 2 damage to the villain, 5 instead while your hero's remaining hit points are at least its starting hit points. rr:hit-points.1: 'The phrase \"starting hit points\" refers to an identity's printed hit point value.' Ruling 7cb6a0fe6e2d6039 (pre-1.5) reads it as the value after setup; Rules Reference 1.8 governs, so startingHealth is the printed value. The amount is read when the damage is dealt.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"attack": {"target": {"query": "villain"}, "effect": {"dealAttackDamage": {"cards": {"query": "villain"}, "amount": {"if": {"test": {"atLeast": {"value": {"remainingHealth": "yourHero"}, "count": {"startingHealth": "yourHero"}}}, "then": 5, "else": 2}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"attack": {"target": "theVillain", "effect": {"dealAttackDamage": {"cards": "theVillain", "amount": {"if": {"test": {"atLeast": {"value": {"remainingHealth": "yourHero"}, "count": {"startingHealth": "yourHero"}}}, "then": 5, "else": 2}}}}}}}
       ]
     },
     {
@@ -24091,7 +23827,7 @@
       "name": "Hard to Ignore",
       "note": "Hero Response: after your hero defends against an attack and takes no damage, exhaust Hard to Ignore -> remove 1 threat from the main scheme. The same after-defense condition as Unflappable (09020); ruling f6b7f9804304980b: a defense event used outside an attack is not a defense against an attack.",
       "abilities": [
-        {"trigger": {"event": "WhenAttackEnds", "timing": "Response", "actor": "enemy", "target": "you", "form": "hero"}, "when": {"and": [{"heroDefended": "you"}, {"not": {"attackDamagedYou": "you"}}]}, "cost": {"exhaust": "this"}, "effect": {"removeThreat": {"scheme": {"query": "mainScheme"}, "amount": 1}}}
+        {"trigger": {"event": "WhenAttackEnds", "timing": "Response", "actor": "enemy", "target": "you", "form": "hero"}, "when": {"and": [{"heroDefended": "you"}, {"not": {"attackDamagedYou": "you"}}]}, "cost": {"exhaust": "this"}, "effect": {"removeThreat": {"scheme": "theMainScheme", "amount": 1}}}
       ]
     },
     {
@@ -24132,7 +23868,7 @@
       "name": "Blazing Inferno",
       "note": "Groot's nemesis side scheme. Forced Response: after the villain phase begins, deal 2 indirect damage to each player; each player assigns it among the characters they control (rr:indirect-damage).",
       "abilities": [
-        {"trigger": {"event": "WhenVillainPhaseBegins", "timing": "ForcedResponse", "subject": "game"}, "effect": {"eachPlayer": {"effect": {"indirectDamage": {"among": {"query": "charactersYouControl"}, "amount": 2}}}}}
+        {"trigger": {"event": "WhenVillainPhaseBegins", "timing": "ForcedResponse", "subject": "game"}, "effect": {"eachPlayer": {"effect": {"indirectDamage": {"among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "amount": 2}}}}}
       ]
     },
     {
@@ -24140,7 +23876,7 @@
       "name": "Furnax",
       "note": "Groot's nemesis minion. Forced Response: after Furnax activates, deal 2 indirect damage to each player. An activation is an attack or a scheme (rr:activation); the completed-activation occurrence covers both, as for Madame Hydra (01181).",
       "abilities": [
-        {"trigger": {"event": "WhenActivationCompleted", "timing": "ForcedResponse", "actor": "this"}, "effect": {"eachPlayer": {"effect": {"indirectDamage": {"among": {"query": "charactersYouControl"}, "amount": 2}}}}}
+        {"trigger": {"event": "WhenActivationCompleted", "timing": "ForcedResponse", "actor": "this"}, "effect": {"eachPlayer": {"effect": {"indirectDamage": {"among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "amount": 2}}}}}
       ]
     },
     {
@@ -24148,7 +23884,7 @@
       "name": "Fan the Flames",
       "note": "When Revealed: take 2 indirect damage, plus 1 if Blazing Inferno is in play and 1 if Furnax is in play, read when the damage is assigned. The revealing player assigns it among the characters they control (rr:indirect-damage).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"indirectDamage": {"among": {"query": "charactersYouControl"}, "amount": {"add": [2, {"if": {"test": {"use": {"titleInPlay": {"title": "Blazing Inferno"}}}, "then": 1}}, {"if": {"test": {"use": {"titleInPlay": {"title": "Furnax"}}}, "then": 1}}]}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"indirectDamage": {"among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "amount": {"add": [2, {"if": {"test": {"use": {"titleInPlay": {"title": "Blazing Inferno"}}}, "then": 1}}, {"if": {"test": {"use": {"titleInPlay": {"title": "Furnax"}}}, "then": 1}}]}}}}
       ]
     },
     {
@@ -24274,7 +24010,7 @@
       "startingCounters": {"type": "charge", "count": 2, "uses": false},
       "note": "Restricted. Enters play with 2 charge counters (not Uses; ruling c0c1782ca297d006). Hero Action: exhaust Rocket Launcher and remove 1 charge counter from it -> choose a player; deal 2 damage to the villain and each minion engaged with that player. Not an attack. The player is chosen through their identity and the villain is dealt damage first, as for Explosive Arrow (04006).",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"query": "identities"}, "effect": {"seq": [{"dealDamage": {"cards": {"query": "villain"}, "amount": 2}}, {"dealDamage": {"cards": {"use": {"enemiesEngagedWithChosenPlayer": {}}}, "amount": 2}}]}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"query": "identities"}, "effect": {"seq": [{"dealDamage": {"cards": "theVillain", "amount": 2}}, {"dealDamage": {"cards": {"use": {"enemiesEngagedWithChosenPlayer": {}}}, "amount": 2}}]}}}}
       ]
     },
     {
@@ -24315,7 +24051,7 @@
       "name": "Into the Fray",
       "note": "Reprint of 13013.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"query": "attackableMinions"}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"dealAttackDamage": {"cards": "chosen", "amount": 6}}, {"removeThreat": {"scheme": {"query": "mainScheme"}, "amount": {"result": "excessDamageDealt"}}}]}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"query": "attackableMinions"}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"dealAttackDamage": {"cards": "chosen", "amount": 6}}, {"removeThreat": {"scheme": "theMainScheme", "amount": {"result": "excessDamageDealt"}}}]}}}}}}
       ]
     },
     {
@@ -24323,7 +24059,7 @@
       "name": "Looking for Trouble",
       "note": "Hero Action (thwart): discard cards from the top of the encounter deck until you discard a minion; put that minion into play engaged with you -> remove 3 threat from the main scheme. The pre-arrow discard and engagement is the cost, as for Defender of the Nine Realms (06003); rulings 1fc1a3ff38a01231 and a1f4982cfebcd768 govern an emptied encounter deck and legality after payment.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "cost": {"discardUntilMinionEngaged": "you"}, "effect": {"thwart": {"target": {"query": "mainScheme"}, "effect": {"removeThreat": {"scheme": {"query": "mainScheme"}, "amount": 3}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "cost": {"discardUntilMinionEngaged": "you"}, "effect": {"thwart": {"target": "theMainScheme", "effect": {"removeThreat": {"scheme": "theMainScheme", "amount": 3}}}}}
       ]
     },
     {
@@ -24416,7 +24152,7 @@
     {
       "card": "16056",
       "name": "Blackjack's Bazooka",
-      "attachTo": {"firstAvailable": [{"titled": "Blackjack O'Hare"}, {"query": "villain"}]},
+      "attachTo": {"firstAvailable": [{"titled": "Blackjack O'Hare"}, "theVillain"]},
       "note": "Attach to Blackjack O'Hare if able, otherwise to the villain (rr:attach-to). The printed ATK +2 is read from the attachment's attributes. Hero Action: spend [mental][mental][mental] resources -> discard this card, as for Laser Rifle (04072).",
       "abilities": [
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": "BBB"}, "effect": {"discard": "this"}}
@@ -24459,7 +24195,7 @@
       "name": "Swift Retribution",
       "note": "Hero Action (attack): The villain schemes. Deal 4 damage to the villain. The villain is the declared target of the attack, initiated with the card (rr:initiating-abilities step 6). Rulings 6fd4652a06512d03 and 9817ecd3f1ac49d0: Guard or stun gained during the villain's scheme does not prevent the damage, so the attack is marked initiated. Engine choice, as for All for One (13032): the villain schemes immediately before the attack begins, because the engine does not suspend for an activation inside a labelled attack. rr:stun-stunned replaces the whole attack, so a hero stunned at initiation takes the else branch: the villain does not scheme and the attack removes the stun.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"if": {"test": {"not": {"hasStatus": {"card": "you", "status": "stunned"}}}, "then": {"seq": [{"enemySchemes": {"enemies": {"query": "villain"}}}, {"attack": {"target": {"query": "villain"}, "effect": {"dealAttackDamage": {"cards": {"query": "villain"}, "amount": 4}}, "initiated": 1}}]}, "else": {"attack": {"target": {"query": "villain"}, "effect": {"dealAttackDamage": {"cards": {"query": "villain"}, "amount": 4}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"if": {"test": {"not": {"hasStatus": {"card": "you", "status": "stunned"}}}, "then": {"seq": [{"enemySchemes": {"enemies": "theVillain"}}, {"attack": {"target": "theVillain", "effect": {"dealAttackDamage": {"cards": "theVillain", "amount": 4}}, "initiated": 1}}]}, "else": {"attack": {"target": "theVillain", "effect": {"dealAttackDamage": {"cards": "theVillain", "amount": 4}}}}}}}
       ]
     },
     {
@@ -24513,7 +24249,7 @@
       "name": "Browbeat",
       "note": "Play only if your identity has the Avenger trait. Hero Action (attack): deal 2 damage to the villain plus X, where X is the villain's stage number to a maximum of 3, as one damage instance.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "when": {"hasTrait": {"card": "you", "trait": "AVENGER"}}, "effect": {"attack": {"target": {"query": "villain"}, "effect": {"dealAttackDamage": {"cards": {"query": "villain"}, "amount": {"add": [2, {"min": [3, {"modified": {"card": {"query": "villain"}, "field": "printed_stage"}}]}]}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "when": {"hasTrait": {"card": "you", "trait": "AVENGER"}}, "effect": {"attack": {"target": "theVillain", "effect": {"dealAttackDamage": {"cards": "theVillain", "amount": {"add": [2, {"min": [3, {"modified": {"card": "theVillain", "field": "printed_stage"}}]}]}}}}}}
       ]
     },
     {
@@ -24521,7 +24257,7 @@
       "name": "Bait and Switch",
       "note": "Hero Action (thwart): The villain attacks you. Remove 4 threat from the main scheme. The main scheme is the declared thwart target, initiated with the card (rr:initiating-abilities step 6); the removal does not depend on the attack. Ruling ca713a04a3ff5491: confusion or a patrol minion gained during the attack does not stop the thwart, so the thwart is marked initiated. Engine choice, as for All for One (13032): the villain attacks immediately before the thwart begins, because the engine does not suspend for an activation inside a labelled thwart. rr:confuse-confused replaces the whole thwart, so a hero confused at initiation takes the else branch: the villain does not attack and the thwart removes the confusion.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"if": {"test": {"not": {"hasStatus": {"card": "you", "status": "confused"}}}, "then": {"seq": [{"enemyAttacks": {"enemies": {"query": "villain"}, "against": "you"}}, {"thwart": {"target": {"query": "mainScheme"}, "effect": {"removeThreat": {"scheme": {"query": "mainScheme"}, "amount": 4}}, "initiated": 1}}]}, "else": {"thwart": {"target": {"query": "mainScheme"}, "effect": {"removeThreat": {"scheme": {"query": "mainScheme"}, "amount": 4}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"if": {"test": {"not": {"hasStatus": {"card": "you", "status": "confused"}}}, "then": {"seq": [{"enemyAttacks": {"enemies": "theVillain", "against": "you"}}, {"thwart": {"target": "theMainScheme", "effect": {"removeThreat": {"scheme": "theMainScheme", "amount": 4}}, "initiated": 1}}]}, "else": {"thwart": {"target": "theMainScheme", "effect": {"removeThreat": {"scheme": "theMainScheme", "amount": 4}}}}}}}
       ]
     },
     {
@@ -24612,7 +24348,7 @@
       "name": "Slipping Sanity",
       "note": "Obligation: you may flip to alter-ego form, then choose: exhaust Wanda Maximoff to remove Slipping Sanity from the game, or discard the top 5 cards of the encounter deck, place 1 threat on the main scheme for each star icon in the boost area of a card discarded this way, and discard this obligation. rr:then: removal requires the exhaustion. rr:boost-boost-icon.1: a star icon is not a boost icon, so this is not a boost-icon count. Ruling b29d66914e946389: the pack has two copies.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Wanda Maximoff and remove Slipping Sanity from the game", "Discard the top 5 cards of the encounter deck, place 1 threat on the main scheme for each star icon discarded, and discard Slipping Sanity"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"discardTop": {"from": "encounterDeck", "count": 5}}, {"placeThreat": {"scheme": {"query": "mainScheme"}, "amount": {"measure": {"of": "discarded", "total": "star"}}}}, {"discard": "this"}]}]}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Wanda Maximoff and remove Slipping Sanity from the game", "Discard the top 5 cards of the encounter deck, place 1 threat on the main scheme for each star icon discarded, and discard Slipping Sanity"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"discardTop": {"from": "encounterDeck", "count": 5}}, {"placeThreat": {"scheme": "theMainScheme", "amount": {"measure": {"of": "discarded", "total": "star"}}}}, {"discard": "this"}]}]}}]}}
       ]
     },
     {
@@ -24636,7 +24372,7 @@
       "name": "Crisis Averted",
       "note": "Hero Action (thwart): Remove 6 threat from the main scheme. If you paid for this card using a mental resource, this thwart ignores the crisis icon. The committed payment decides; generated but unallocated excess does not qualify.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"thwart": {"target": {"query": "mainScheme"}, "effect": {"if": {"test": {"paidWithResource": "B"}, "then": {"removeThreat": {"scheme": {"query": "mainScheme"}, "amount": 6, "ignoresCrisis": "true"}}, "else": {"removeThreat": {"scheme": {"query": "mainScheme"}, "amount": 6}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"thwart": {"target": "theMainScheme", "effect": {"if": {"test": {"paidWithResource": "B"}, "then": {"removeThreat": {"scheme": "theMainScheme", "amount": 6, "ignoresCrisis": "true"}}, "else": {"removeThreat": {"scheme": "theMainScheme", "amount": 6}}}}}}}
       ]
     },
     {
@@ -24652,7 +24388,7 @@
       "name": "Order and Chaos",
       "note": "Team-Up (Quicksilver and Scarlet Witch); card play checks it. Max 1 per deck. Hero Interrupt: When a treachery card is revealed from the encounter deck, cancel its When Revealed effects, then deal 2 damage to the villain. rr:then: the damage requires the cancellation; the cancellation always resolves against the treachery that triggered the interrupt, so the damage follows it in sequence, as in the reprint 14018. rr:cancel.4 leaves the treachery revealed and discarded. No player restriction is printed, so another player's reveal qualifies.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Interrupt", "subject": "game", "form": "hero"}, "when": {"and": [{"isKind": {"card": "trigger.subject", "kind": "treachery"}}, {"revealedFromEncounterDeck": "trigger"}]}, "effect": {"seq": [{"cancelWhenRevealed": "trigger.subject"}, {"dealDamage": {"cards": {"query": "villain"}, "amount": 2}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Interrupt", "subject": "game", "form": "hero"}, "when": {"and": [{"isKind": {"card": "trigger.subject", "kind": "treachery"}}, {"revealedFromEncounterDeck": "trigger"}]}, "effect": {"seq": [{"cancelWhenRevealed": "trigger.subject"}, {"dealDamage": {"cards": "theVillain", "amount": 2}}]}}
       ]
     },
     {
@@ -24743,7 +24479,7 @@
       "name": "Badoon Ship",
       "note": "Charge Up -- Special: place 1 barrage counter here. Then, if there are 4 or more barrage counters here, deal 2 indirect damage to each player and remove all barrage counters from here. Only another ability's instruction resolves it (rr:special). Indirect damage is assigned by each player among the characters they control (rr:indirect-damage). Engine choice: one counter is placed per Charge Up and the test follows each placement, so the count reaching the test is exactly 4 and removing 4 removes all of them.",
       "abilities": [
-        {"name": "Charge Up", "trigger": {"event": "ResolveSpecial", "timing": "Special", "subject": "this"}, "effect": {"seq": [{"placeCounters": {"card": "this", "counter": "barrage", "count": 1}}, {"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "this", "counter": "barrage"}}, "count": 4}}, "then": {"seq": [{"eachPlayer": {"effect": {"indirectDamage": {"among": {"query": "charactersYouControl"}, "amount": 2}}}}, {"removeCounters": {"card": "this", "counter": "barrage", "count": 4}}]}}}]}}
+        {"name": "Charge Up", "trigger": {"event": "ResolveSpecial", "timing": "Special", "subject": "this"}, "effect": {"seq": [{"placeCounters": {"card": "this", "counter": "barrage", "count": 1}}, {"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "this", "counter": "barrage"}}, "count": 4}}, "then": {"seq": [{"eachPlayer": {"effect": {"indirectDamage": {"among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "amount": 2}}}}, {"removeCounters": {"card": "this", "counter": "barrage", "count": 4}}]}}}]}}
       ]
     },
     {
@@ -24878,7 +24614,7 @@
       "note": "Attach to Nebula. Surge from Nebula: the first Technique attachment revealed each round gains surge (see Nebula, 16088). Special: resolved only when another ability instructs it (rr:special), by the player resolving that ability. Boost: after this activation ends, attach this card to Nebula and resolve its Special ability, as Monster (02025) acts after its activation; the boost card is in the encounter discard pile by then (rr:boost-boost-icon.5), and attaching it is not a reveal (rr:attach-to.3.1). The player the activation was against resolves the Special. Attaching makes the card a new object, so its Special is named as the same physical card now attached (attachedThis). Nebula cannot take more than 5 damage from a single attack: the damage she takes from one attack, after every reduction and prevention, totals at most 5 (rr:cannot); two copies set the same maximum, so the smallest maximum applies. Special: place 1 threat on the main scheme.",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "attack_damage_maximum", "amount": 5}}},
-        {"trigger": {"event": "ResolveSpecial", "timing": "Special", "subject": "this"}, "effect": {"placeThreat": {"scheme": {"query": "mainScheme"}, "amount": 1}}},
+        {"trigger": {"event": "ResolveSpecial", "timing": "Special", "subject": "this"}, "effect": {"placeThreat": {"scheme": "theMainScheme", "amount": 1}}},
         {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"afterActivation": {"effect": {"seq": [{"attachCards": {"cards": "this", "host": {"titled": "Nebula"}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
       ]
     },
@@ -25056,7 +24792,7 @@
       "name": "Cut the Power",
       "note": "Side scheme. Its starting threat per hero and crisis icon are printed values the engine reads. Boost: choose to either exhaust the Milano or place 2 threat on the main scheme. The player the activation is against chooses, as for Android Efficiency (01144a). An option needs a valid target (rr:choose-option.1), so an exhausted Milano leaves only the threat; any player may exhaust the Milano for an encounter card's option (ruling 65d0813b02e75e59).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"choose": {"descriptions": ["Exhaust the Milano", "Place 2 threat on the main scheme"], "options": [{"exhaust": {"titled": "Milano"}}, {"placeThreat": {"scheme": {"query": "mainScheme"}, "amount": 2}}]}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"choose": {"descriptions": ["Exhaust the Milano", "Place 2 threat on the main scheme"], "options": [{"exhaust": {"titled": "Milano"}}, {"placeThreat": {"scheme": "theMainScheme", "amount": 2}}]}}}
       ]
     },
     {
@@ -25134,7 +24870,7 @@
       "name": "Badoon Sentry",
       "note": "Retaliate 1 and its boost icon are printed values the engine reads (rr:retaliate-x). Boost: give the villain a tough status card. If the villain already has a tough status card, this card gets +2 boost icons for this activation. A character cannot have two tough status cards (rr:status-cards.1), so the condition is read before the status is given. The added icons are counted after the Boost ability (rr:attack-enemy-activation.step.3.b, step.3.c).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"hasStatus": {"card": {"query": "villain"}, "status": "tough"}}, "then": {"grantUntil": {"card": "this", "keyword": "boost_const", "amount": 2, "until": "EndOfActivation"}}, "else": {"giveStatus": {"card": {"query": "villain"}, "status": "tough"}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"hasStatus": {"card": "theVillain", "status": "tough"}}, "then": {"grantUntil": {"card": "this", "keyword": "boost_const", "amount": 2, "until": "EndOfActivation"}}, "else": {"giveStatus": {"card": "theVillain", "status": "tough"}}}}}
       ]
     },
     {
@@ -25201,14 +24937,14 @@
       "name": "Special Delivery",
       "note": "When Revealed (Alter-Ego): you may exhaust the Milano; if you do not, the villain schemes with +1 SCH. When Revealed (Hero): you may exhaust the Milano; if you do not, the villain attacks you with +1 ATK. Only the revealing player's current form resolves. The choice is the revealing player's, who may exhaust the Milano without controlling it (ruling 65d0813b02e75e59); an exhausted Milano cannot be exhausted (rr:exhausted.1), so the activation follows.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero"}, "effect": {"choose": {"descriptions": ["Exhaust the Milano", "The villain attacks you with +1 ATK"], "options": [{"exhaust": {"titled": "Milano"}}, {"enemyAttacks": {"enemies": {"query": "villain"}, "against": "you", "modifier": 1}}]}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego"}, "effect": {"choose": {"descriptions": ["Exhaust the Milano", "The villain schemes with +1 SCH"], "options": [{"exhaust": {"titled": "Milano"}}, {"enemySchemes": {"enemies": {"query": "villain"}, "against": "you", "modifier": 1}}]}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero"}, "effect": {"choose": {"descriptions": ["Exhaust the Milano", "The villain attacks you with +1 ATK"], "options": [{"exhaust": {"titled": "Milano"}}, {"enemyAttacks": {"enemies": "theVillain", "against": "you", "modifier": 1}}]}}},
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego"}, "effect": {"choose": {"descriptions": ["Exhaust the Milano", "The villain schemes with +1 SCH"], "options": [{"exhaust": {"titled": "Milano"}}, {"enemySchemes": {"enemies": "theVillain", "against": "you", "modifier": 1}}]}}}
       ]
     },
     {
       "card": "16149",
       "name": "Power Stone",
-      "attachTo": {"query": "villain"},
+      "attachTo": "theVillain",
       "note": "Setup. Attach to the villain. Permanent. The printed ATK, SCH and THW modifiers are read from the attachment (rr:attachment.1); a modifier the host lacks is ignored (rr:attachment.1.2). Forced Response: after a hero or villain deals 3 or more damage to the attached character with a single attack, attach Power Stone to the attacking hero or villain. The damage is dealt, not taken (ruling ea69fd70a070ee2c), includes overkill (ruling b6fbf7538dd6b8d2) and the attacks of a hero's events and upgrades (rr:you-your.12-.14), but not an ally's (rr:you-your.15). A villain whose final stage the attack defeats ends the game first (ruling fd5a4d77de2f47a6); a defeated earlier stage is succeeded by a new stage that is the same character and keeps the stone (rr:villain-defeat.3.1, .3.2), so the stone moves from it. When its host leaves play, rr:permanent.5 attaches it to the villain again (ruling 8944f7176577c908). The two abilities are the printed one split by the attacker's kind.",
       "abilities": [
         {"trigger": {"event": "WhenAttackDealtDamage", "timing": "ForcedResponse", "target": "attachedTo", "actor": "hero"}, "when": {"atLeast": {"value": {"attackDamageDealt": "trigger.target"}, "count": 3}}, "effect": {"attachCards": {"cards": "this", "host": "trigger.actor"}}},
@@ -25351,7 +25087,7 @@
       "note": "Quickstrike is a printed keyword the engine reads (rr:quickstrike). Starshark's attacks deal indirect damage, dealt in step 4 after the defense (rr:indirect-damage.5). Only the defender, or the identity of an undefended attack, is attacked (rr:indirect-damage.5.1; ruling 2206f35b71f2b1f6). Boost: deal 1 damage to each character the player the activation is against controls, as for Concussive Blast (01154).",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "this", "keyword": "attacks_deal_indirect_damage", "amount": 1}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"dealDamage": {"cards": {"query": "charactersYouControl"}, "amount": 1}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"dealDamage": {"cards": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "amount": 1}}}
       ]
     },
     {
@@ -25386,7 +25122,7 @@
       "name": "Honor Among Thieves",
       "note": "When Revealed: discard cards from the top of the encounter deck until a Criminal minion is discarded; reveal that minion, then give it a tough status card and give the villain 1 facedown boost card. The minion is revealed first, including its quickstrike, then it is given the tough status card (ruling 37020901515c3f59); a sentence resolves fully before the quickstrike attack's steps, so the tough card is in place for that attack (ruling ef63f3668700ef73), as for Planetary Invasion (16057). Outside the villain's activation the facedown boost card stays with the villain until it next activates (rr:boost-boost-icon.6). rr:encounter-deck.2 ends the discard, fulfilled, when the encounter deck empties first; the villain is still given the boost card.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"discardUntil": {"from": "encounterDeck", "kind": "minion", "trait": "CRIMINAL", "then": "reveal", "revealStatus": "tough"}}, {"giveAdditionalBoost": {"enemy": {"query": "villain"}}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"discardUntil": {"from": "encounterDeck", "kind": "minion", "trait": "CRIMINAL", "then": "reveal", "revealStatus": "tough"}}, {"giveAdditionalBoost": {"enemy": "theVillain"}}]}}
       ]
     }
   ]

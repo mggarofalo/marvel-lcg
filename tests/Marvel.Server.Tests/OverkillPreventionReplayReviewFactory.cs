@@ -33,7 +33,7 @@ internal sealed class OverkillPreventionReplayReviewFactory(bool barrier) : IDur
             {"cards":[{"card":"01092","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
               "cost":{"exhaust":"this"},
-              "effect":{"enemyAttacks":{"enemies":{"query":"villain"},"dealBoostCards":"false"}}
+              "effect":{"enemyAttacks":{"enemies":"theVillain","dealBoostCards":"false"}}
             }]}]}
             """)!;
         foreach (string face in new[] { "01003", "05017" })

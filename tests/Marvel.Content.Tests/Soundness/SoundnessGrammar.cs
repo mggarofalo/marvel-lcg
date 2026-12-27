@@ -54,8 +54,8 @@ internal static class SoundnessGrammar
     [
         ("this", "\"this\""),
         ("you", "\"you\""),
-        ("villain", "{\"query\":\"villain\"}"),
-        ("mainScheme", "{\"query\":\"mainScheme\"}"),
+        ("villain", "\"theVillain\""),
+        ("mainScheme", "\"theMainScheme\""),
     ];
 
     private static readonly string[] Combinators = ["seq", "and", "then", "otherwise"];

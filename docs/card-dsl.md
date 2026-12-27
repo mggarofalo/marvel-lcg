@@ -170,16 +170,12 @@ complete an activation; an attack whose damage is prevented still does. The
 receipt survives suspension and waits for the activation and its responses.
 Dynamic activation collections remain unsupported as dependent predecessors.
 
-`villainInThisGameArea` selects the villain whose game area the source can
-affect (`pack:mc11:game-areas`, through `Places.CanAffect`); a faceup boost card
-uses its activating enemy's place. In an ordinary game it is the villain in
-play. More than one candidate raises rather than choosing.
 `obligationsInThisGameArea` selects every obligation in play that the source can
 affect, in object-id order. `minionsInThisGameArea` selects every minion in
 play that the source can affect, in object-id order. These are engine spellings
-for the Kang scenario's "Kang", "each obligation in play" (MARVEL-894 Q2 and Q4)
-and Immortus's "a minion is in play" (Q17); they
-are the one place a game-area split changes those cards.
+for the Kang scenario's "each obligation in play" (MARVEL-894 Q4)
+and Immortus's "a minion is in play" (Q17). The scenario's "Kang" (Q2) is
+`theVillain`: the villain in the referring card's game area.
 
 `delayUntil` with `giveStatus: {"card": "damagedHero", "status": "stunned"}`
 stuns only a damaged identity in hero form; `damaged` stuns any damaged
@@ -583,12 +579,12 @@ query, selector, and value names. This compact index is intentionally exhaustive
 language without documentation.
 
 ```text
-afterActivation allies alliesAndSupportsYouControl alliesYouControl
+afterActivation allies alliesAndSupportsYouControl
 alsoAttackEachOtherHero among
 atLeast atRandom attachedThis attachedToThis attackDamageDealt attackDamaged attackableEnemies attackableMinions
 automaticTarget canAutomaticThwart canLegalPractice
 canMakeTheCall cancelOccurrence cancelWhenRevealed changeForm characters countDiscardedInstead decreaseBoostCount
-charactersYouControl choose chooseCard chooseDiscardToShuffle chooseTopForHand
+choose chooseCard chooseDiscardToShuffle chooseTopForHand
 countersOn damageOn damagedHero dealAttackDamage dealDamage dealEncounterCards
 bottom deck defeatedByYou delayUntil discardClassFromHand discardEach discardFromHand
 discardHandOfKind discardHandWithResource discardResourceFromHand discardTop discardUntil discardable
@@ -610,9 +606,9 @@ removeThreat removedFromGame replaceReady replaceStatus replaceThreatWithDamage 
 ownerDiscardPile ownerHand position resolveSpecials scheme schemes search
 seqEachTargeted shuffle shuffled sideSchemes soakDamage sourceKind sourceTrait spend star
 spendEnergyX spendX startingCounters startingHealth statusCards takeDamage then threatCause thwartDifferentSchemes thwartSchemes
-thwartableSchemes titleInPlay titled tokensOn topOf
+theMainScheme theVillain thwartableSchemes titleInPlay titled tokensOn topOf
 uncountedDiscarded undefendedAttack until upgradesAndSupportsYouControl
-upgradesYouControl villainInThisGameArea wasDefeated withStatus withTrait within withoutAnotherCopyAttached
+upgradesYouControl wasDefeated withStatus withTrait within withoutAnotherCopyAttached
 yourAsideMinion yourAsidePile yourAsideSideScheme
 ```
 
@@ -938,8 +934,16 @@ The contract:
   `sideScheme` keeps player side schemes (rr:player-side-scheme.5: effects that
   refer to "side schemes" also refer to them). A villain or main scheme is the
   top stage of its stack, and the filter keeps whichever stage is in play when
-  it reads. A description names `["villain", "minion"]` "enemy" (rr:enemy) and
-  `["mainScheme", "sideScheme"]` "scheme" (rr:scheme-card-type).
+  it reads. A description names `["villain", "minion"]` "enemy" (rr:enemy),
+  `["mainScheme", "sideScheme"]` "scheme" (rr:scheme-card-type), and an
+  identity beside allies that the resolving player controls "character"
+  (rr:character).
+- **Five sets keep their names for their order.** `heroes`, `identities`,
+  `heroesAndAllies`, `heroAndAllyTargets` and `characters` list identities in
+  player order before any other card, where `select` lists cards as the board
+  holds them. A choice offers its candidates in that order and recorded games
+  hold it, so these stay queries until `select` can say an order. That order is
+  ours.
 - **Where an effect acts on one card.** A slot that takes one card, such as
   the `card` of `placeCounters`, reads the selection's only card, and no card
   when it selects none. When it selects several, the player would choose
@@ -966,16 +970,27 @@ The contract:
   and one that can keep a villain, whose stage a traced defeat can replace by
   the next: the trace's villain is the stage it has in play. It reads a kind or
   title once.
-- **The singular relations stay.** `{"query": "villain"}` and
-  `{"query": "mainScheme"}` name the one active villain and the one main
-  scheme of the source's game area, not a set; they are references, not
-  filters, and stay until bindings cover them. The two words are kernel: each
-  names a card type (rr:villain-villain-deck: "Villain is an encounter card
-  type"; rr:main-scheme-main-scheme-deck: "Main scheme is an encounter card
-  type"), as `minion` and `sideScheme` do. A ledger word has one class, given
-  by what it names; the position it stands in says how it is read. The
-  reference is the legacy position, so `query` marks every row that uses it,
-  as `isKind` marks the kind test. That rule is ours.
+- **The singular references are bindings.** `"theVillain"` and
+  `"theMainScheme"` are bare words, written wherever a card is named, as `this`
+  is. Each names one card or none, never a set, so it stands in a one-card slot
+  without asking and without the only-match rule; `select` with the kind names
+  every villain or main scheme in play. `theVillain` is the villain a card's
+  text means by "the villain": the active villain where a scenario marks one
+  (`pack:mc03:new-rules`: "Any card effect that refers to “the villain” only
+  refers to the active villain"); where the table is split into game areas, the
+  one villain the referring card can affect (`pack:mc11:game-areas`), raising
+  when a card in no game area reaches several; otherwise the villain in play. A
+  faceup boost card refers from its activating enemy's place, which is our
+  reading (ruling 5ecfc71ddff64d39). `theMainScheme` is the main scheme in the
+  referring card's game area, else the central one (`pack:mc11:areas`); that
+  preference is ours. The reference is read each time an instruction needs it,
+  so a step that moves the active counter changes what a later step names. A
+  projected defeat that reveals the villain's next stage, and a trace over
+  repeated steps, follow the reference to the stage in play. Other packs let a
+  player choose which villain a triggered player ability means
+  (`pack:mc21:the-active-villain`, `pack:mc45:active-villain`); no shipped
+  scenario plays under them, and a binding does not ask. The spellings are
+  ours.
 
 `AbilityCardFilters` is the one owner of these semantics; every analysis asks
 it. `AbilityCardFilterPhrases` words a description from the criteria: "an
@@ -1461,7 +1476,7 @@ The discard follows ordinary encounter-deck reset rules.
 `heroAndAllyTargets` selects hero-form identities and allies. The existing
 `heroesAndAllies` selector includes identities in either form for effects that
 name friendly characters; it is not appropriate when printed text names heroes.
-`allies` includes other players' allies, while `alliesYouControl` restricts
+`allies` includes other players' allies, while `"controller": "you"` restricts
 selection to the resolving player's control.
 
 `withStatus` filters a selection to in-play characters currently afflicted by
@@ -1995,7 +2010,12 @@ area" this way. Its spelling is an engine choice.
 
 `exhaustChosen` accepts an optional `trait`, matched against the selected ready
 character's current traits as well as its declared control relation. Both the
-offer and payment validation use the same restriction.
+offer and payment validation use the same restriction. Its `from` names one of
+four groups and the cost keeps which: the resolving player's characters
+(`select` of `hero`, `alterEgo` and `ally` with `"controller": "you"`), their
+allies (`"kind": "ally"` with `"controller": "you"`), every identity and ally
+(`{"query": "heroesAndAllies"}`), or `{"query": "upgradesOnYourHero"}`.
+Any other selection is refused at load. That closed set is ours.
 `charactersYouControlExceptCost` selects controlled characters excluding the
 physical cards exhausted for this ability's chosen-card cost. This evidence is
 retained across later target choices and continuations, so an effect saying
@@ -2652,7 +2672,7 @@ neither authors 06015 nor admits Thor or Teamwork.
 
 `WhenHeroBasicUseInitiated` additionally names a hero's basic attack or thwart.
 The isolated `boostBasicUse: "exhaustedAllyPower"` effect requires a standalone
-`exhaustChosen` cost with `from: {query: "alliesYouControl"}`, `count: 1`, and
+`exhaustChosen` cost with `from: {"select": {"kind": "ally", "controller": "you"}}`, `count: 1`, and
 `matchingBasicPower: "true"`. It snapshots the selected physical ally's current
 modified matching ATK or THW after exhaustion, with no consequential damage.
 The receipt retains incarnation and controller across suspension; a departed,

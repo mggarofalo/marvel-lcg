@@ -16,7 +16,7 @@ public sealed class ActionAbilityTypedChoicePreviewsChoicePreviewDistinguishesAt
         const string damage = """{"dealDamage":{"cards":"chosen","amount":2}}""";
         string effect = attack ? $$$$$$"""{"attack":{"target":"chosen","effect":{{{{{{damage}}}}}}}}""" : damage;
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$$$$"""
-            {"chooseCard":{"from":{"query":"villain"},"effect":{{{{{{effect}}}}}}}}
+            {"chooseCard":{"from":"theVillain","effect":{{{{{{effect}}}}}}}}
             """);
         Card? source = null;
         var(_, world) = Playing(board =>
@@ -89,7 +89,7 @@ public sealed class ActionAbilityTypedChoicePreviewsChoicePreviewDistinguishesAt
             _ => $$$$$$"""{"if":{"test":{"not":{{{{{{test}}}}}}},"then":{{{{{{damage}}}}}}}}""",
         };
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$$$$"""
-            {"chooseCard":{"from":{"query":"villain"},"effect":{{{{{{effect}}}}}}}}
+            {"chooseCard":{"from":"theVillain","effect":{{{{{{effect}}}}}}}}
             """);
         Card? source = null;
         var(_, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, abilities: runner);
@@ -115,7 +115,7 @@ public sealed class ActionAbilityTypedChoicePreviewsChoicePreviewDistinguishesAt
         string effect = """{"if":{"test":{"inForm":{"player":"you","form":"alter-ego"}},"then":{"dealDamage":{"cards":"chosen","amount":2}}}}""";
         if (nested) effect = """{"if":{"test":{"inForm":{"player":"you","form":"hero"}},"then":EFFECT}}""".Replace("EFFECT", effect, StringComparison.Ordinal);
         var runner = Runner(AuthoredCards.AuntMay, "Action",
-            """{"chooseCard":{"from":{"query":"villain"},"effect":EFFECT}}""".Replace("EFFECT", effect, StringComparison.Ordinal));
+            """{"chooseCard":{"from":"theVillain","effect":EFFECT}}""".Replace("EFFECT", effect, StringComparison.Ordinal));
         Card? source = null;
         var (_, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay),
             hero: true, abilities: runner);

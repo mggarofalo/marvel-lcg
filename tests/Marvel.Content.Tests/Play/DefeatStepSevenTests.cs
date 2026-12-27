@@ -355,7 +355,7 @@ public sealed class DefeatStepSevenTests
             """
             {"card":"@card","abilities":[{
               "trigger":{"event":"WhenCardDefeated","timing":"@timing","subject":"@subject"},
-              "effect":{"placeThreat":{"scheme":{"query":"mainScheme"},"amount":@amount}}}]}
+              "effect":{"placeThreat":{"scheme":"theMainScheme","amount":@amount}}}]}
             """;
 
         var written = cards.Select(card => One

@@ -181,11 +181,11 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
         var runner = Runner("01098", "Action", """
             { "seq": [
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
-              { "attachTo": { "query": "villain" } },
+              { "attachTo": "theVillain" },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "moveCard": {"card": { "select": {
                 "in": "encounterDiscardPile", "title": "Armored Rhino Suit"

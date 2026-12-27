@@ -25,7 +25,7 @@ public sealed class ActionAbilityPaymentPlansAChosenCostRevalidatesItsExactCardT
         // An exhausted card "cannot exhaust again until it is readied".
         var runner = Runner(AuthoredCards.AuntMay, "Action", """{"draw":{"player":"you","count":1}}""", cost: """
                 {"seq":[{"exhaust":"this"},{"exhaustChosen":{
-                  "from":{"query":"alliesYouControl"},"count":1}}]}
+                  "from":{"select":{"kind":"ally","controller":"you"} },"count":1}}]}
                 """);
         Card? source = null;
         Card? legal = null;

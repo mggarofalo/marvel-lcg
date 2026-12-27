@@ -90,6 +90,19 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// </remarks>
     public static bool IsHidden(AbilitySearchArea area) => area is AbilitySearchArea.YourDeck or AbilitySearchArea.EncounterDeck;
 
+    /// <summary>Whether the filter keeps every character the resolving player controls and nothing else: their identity in either form and their allies.</summary>
+    public bool SelectsCharactersYouControl => OnlyKindsYouControl
+        && Kinds.Length == 3 && Kinds.Contains(CardKind.Hero) && Kinds.Contains(CardKind.AlterEgo) && Kinds.Contains(CardKind.Ally);
+
+    /// <summary>Whether the filter keeps every ally the resolving player controls and nothing else.</summary>
+    public bool SelectsAlliesYouControl => OnlyKindsYouControl && Kinds is [CardKind.Ally];
+
+    private bool OnlyKindsYouControl => ControlledByYou && (this with { ControlledByYou = false }).OnlyKinds;
+
+    // Whether the kinds are the filter's only criterion, over the cards in play.
+    private bool OnlyKinds => !OutOfPlay && !ControlledByYou && !OwnedByYou && EngagedWith is null && !ReadsTraits && Title is null && Set is null
+        && Classes.IsEmpty && PlayArea is null && Except is null && NotCopyOf is null;
+
     /// <summary>Whether a card's control decides membership.</summary>
     public bool ReadsControl => ControlledByYou;
 

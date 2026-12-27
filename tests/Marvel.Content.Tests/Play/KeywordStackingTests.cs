@@ -109,7 +109,7 @@ public sealed class KeywordStackingTests
         // non-numeric keyword instance effective again.
         var runner = Runner(
             "01110",
-            """{ "seq": [ { "gainSurge": 1 }, { "enemyAttacks": { "enemies": { "query": "villain" } } }, { "gainSurge": 1 } ] }""");
+            """{ "seq": [ { "gainSurge": 1 }, { "enemyAttacks": { "enemies": "theVillain" } }, { "gainSurge": 1 } ] }""");
         var (world, card) = Board("01110", runner);
         var seat = world.Seats[0];
         seat.IdentityCard = world.CreateCard("01001a", seat.Hero);
@@ -174,7 +174,7 @@ public sealed class KeywordStackingTests
               { "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed",
                              "subject": "this" },
                 "effect": { "seq": [
-                  { "enemyAttacks": { "enemies": { "query": "villain" } } },
+                  { "enemyAttacks": { "enemies": "theVillain" } },
                   { "gainSurge": 1 } ] } },
               { "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed",
                              "subject": "this" },
@@ -260,7 +260,7 @@ public sealed class KeywordStackingTests
         // the same already-effective non-numeric keyword instance.
         var runner = Runner(
             "01110",
-            """{ "seq": [ { "gainSurge": 1 }, { "attack": { "target": { "query": "villain" }, "effect": { "seq": [] } } }, { "gainSurge": 1 } ] }""");
+            """{ "seq": [ { "gainSurge": 1 }, { "attack": { "target": "theVillain", "effect": { "seq": [] } } }, { "gainSurge": 1 } ] }""");
         var (world, card) = Board("01110", runner);
         var seat = world.Seats[0];
         seat.IdentityCard = world.CreateCard("01001a", seat.Hero);
@@ -285,7 +285,7 @@ public sealed class KeywordStackingTests
         string suffix = gainAgain ? """{ "gainSurge": 1 },""" : "";
         var runner = Runner(
             "01110",
-            $$"""{ "seq": [ { "gainSurge": 1 }, { "thwart": { "target": { "query": "mainScheme" }, "effect": { "seq": [] } } }, {{suffix}} { "placeCounters": { "card": "this", "counter": "icons", "count": 1 } } ] }""");
+            $$"""{ "seq": [ { "gainSurge": 1 }, { "thwart": { "target": "theMainScheme", "effect": { "seq": [] } } }, {{suffix}} { "placeCounters": { "card": "this", "counter": "icons", "count": 1 } } ] }""");
         var (world, card) = Board("01110", runner);
         var seat = world.Seats[0];
         seat.IdentityCard = world.CreateCard("01001a", seat.Hero);
@@ -312,7 +312,7 @@ public sealed class KeywordStackingTests
               { "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed",
                              "subject": "this" },
                 "effect": { "seq": [
-                  { "attack": { "target": { "query": "villain" },
+                  { "attack": { "target": "theVillain",
                                 "effect": { "seq": [] } } },
                   { "gainSurge": 1 } ] } },
               { "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed",

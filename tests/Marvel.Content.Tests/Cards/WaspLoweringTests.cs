@@ -70,7 +70,7 @@ public sealed class WaspLoweringTests
 
     [Theory]
     [InlineData("""{"exhaustAnyNumber":{}}""", "from")]
-    [InlineData("""{"exhaustAnyNumber":{"from":{"query":"charactersYouControl"},"max":2}}""", "max")]
+    [InlineData("""{"exhaustAnyNumber":{"from":{"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },"max":2}}""", "max")]
     public void AnAnyNumberExhaustionRefusesAnyOtherShape(string effect, string says)
     {
         var failure = Assert.Throws<AbilityException>(() => AbilityLowering.Book(Action(effect)));

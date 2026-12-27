@@ -47,7 +47,7 @@ public sealed class ActionAbilityProjectedStateZeroIterationTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 1
+                "cards": "theVillain", "amount": 1
               } },
               { "moveCard": {"card": { "select": {
                 "in": "encounterDiscardPile", "title": "Hydra Mercenary"

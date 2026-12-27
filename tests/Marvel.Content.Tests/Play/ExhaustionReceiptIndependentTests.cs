@@ -16,7 +16,7 @@ public sealed class ExhaustionReceiptIndependentTests : CoreCardTestBase
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"seq":[
               {"exhaust":{"withTrait":{"cards":{"inObjectIdOrder": {"select": {"kind": "support"}}},"trait":"PERSONA"}}},
-              {"heal":{"card":{"query":"villain"},"amount":{"result":"exhausted"}}},
+              {"heal":{"card":"theVillain","amount":{"result":"exhausted"}}},
               {"placeCounters":{"card":"you","counter":"invocations","count":1}}
             ]}
             """, cost: """{"exhaust":"this"}""");

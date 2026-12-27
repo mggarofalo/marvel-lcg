@@ -39,14 +39,14 @@ public sealed class ActionAbilityRepeatedTraceAGuardMinionPutTests
                     "cards": { "query": "attackableEnemies" }, "amount": 1
                   } },
                   { "moveDamage": {
-                    "from": { "query": "villain" },
+                    "from": "theVillain",
                     "to": { "titled": "Spider-Man" }, "amount": 1
                   } }
                 ] }
               } },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);

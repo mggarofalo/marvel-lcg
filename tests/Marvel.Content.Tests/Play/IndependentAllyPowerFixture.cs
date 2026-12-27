@@ -25,8 +25,8 @@ internal sealed class IndependentAllyPowerFixture
         var rows = book["cards"]!.AsArray();
         rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == "01068"));
         string power = attack
-            ? """{"attack":{"target":{"query":"villain"},"effect":{"dealAttackDamage":{"cards":"chosen","amount":1}}}}"""
-            : """{"thwart":{"target":{"query":"mainScheme"},"effect":{"removeThreat":{"scheme":"chosen","amount":1}}}}""";
+            ? """{"attack":{"target":"theVillain","effect":{"dealAttackDamage":{"cards":"chosen","amount":1}}}}"""
+            : """{"thwart":{"target":"theMainScheme","effect":{"removeThreat":{"scheme":"chosen","amount":1}}}}""";
         // The follow-up choice makes the consequential/outer-continuation boundary observable.
         rows.Add(JsonNode.Parse($$$"""
             {"card":"01068","abilities":[{
@@ -41,7 +41,7 @@ internal sealed class IndependentAllyPowerFixture
         // This attachment is synthetic: its host performs the nested thwart.
         rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == "12017"));
         string response = nestedThwart
-            ? """{"thwart":{"target":{"query":"mainScheme"},"effect":{"removeThreat":{"scheme":"chosen","amount":1}}}}"""
+            ? """{"thwart":{"target":"theMainScheme","effect":{"removeThreat":{"scheme":"chosen","amount":1}}}}"""
             : """{"draw":{"player":"you","count":1}}""";
         rows.Add(JsonNode.Parse($$$"""
             {"card":"12017","abilities":[{

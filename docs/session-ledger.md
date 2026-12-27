@@ -814,8 +814,19 @@ packet. Public wire support is protocol 38 and rejects protocol 37 peers.
 
 ### Replay identity
 
-The current replay identity is `engine-replay-v37`. Every earlier replay
-identity is refused. Under v37 an event played by a scoped play, such as Chaos
+The current replay identity is `engine-replay-v38`. Every earlier replay
+identity is refused. Under v38 a printed search is one take that asks among
+several matches, takes a single match unasked, and shuffles each deck it
+searched once its ability completes (rr:search.1, rr:search.3), so a v37 trace
+in which Goblin Thrall (02017a) setup, The Red House (04128a) setup, or a
+search by 04028, 04034, 04122, 09006 or 11029 resolves records prompts and
+random draws v38 no longer produces. An ability known to do nothing is not
+offered (ruling 342e7b62e13a6806): a repeat known to repeat nothing, an effect
+known to do nothing once its cost is paid, and text after "then" judged on the
+board the text before it leaves, so a v37 trace that offers one records a
+prompt v38 no longer produces. A reference to the villain made while several
+villains are in play with none active raises instead of naming the first. Under
+v37 an event played by a scoped play, such as Chaos
 Magic (15003) playing a card ignoring its resource cost, plays through its
 ordinary Action: the offer carries the Action's price and arrow-cost targets,
 the arrow cost is paid, and an event whose Action cannot be initiated or paid

@@ -272,14 +272,10 @@
            "seq": [
             {
              "thwart": {
-              "target": {
-               "query": "mainScheme"
-              },
+              "target": "theMainScheme",
               "effect": {
                "removeThreat": {
-                "scheme": {
-                 "query": "mainScheme"
-                },
+                "scheme": "theMainScheme",
                 "amount": 3
                }
               }
@@ -1456,9 +1452,7 @@
           },
           "effect": {
            "indirectDamage": {
-            "among": {
-             "query": "charactersYouControl"
-            },
+            "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
             "amount": 1
            }
           }
@@ -1873,9 +1867,7 @@
              {
               "titled": "The Hood"
              },
-             {
-              "query": "villain"
-             }
+             "theVillain"
             ]
            }
           }
@@ -1886,9 +1878,7 @@
           {
            "titled": "The Hood"
           },
-          {
-           "query": "villain"
-          }
+          "theVillain"
          ]
         }
        }
@@ -2543,9 +2533,7 @@
           },
           "effect": {
            "placeThreat": {
-            "scheme": {
-             "query": "mainScheme"
-            },
+            "scheme": "theMainScheme",
             "amount": {
              "perPlayer": 2
             }
@@ -3768,9 +3756,7 @@
            "seq": [
             {
              "placeThreat": {
-              "scheme": {
-               "query": "mainScheme"
-              },
+              "scheme": "theMainScheme",
               "amount": {
                "count": {
                 "select": {
@@ -3906,9 +3892,7 @@
             },
             {
              "placeThreat": {
-              "scheme": {
-               "query": "mainScheme"
-              },
+              "scheme": "theMainScheme",
               "amount": {
                "if": {
                 "test": {
@@ -4148,9 +4132,7 @@
           },
           "effect": {
            "enemyAttacks": {
-            "enemies": {
-             "query": "villain"
-            },
+            "enemies": "theVillain",
             "against": "you"
            }
           }
