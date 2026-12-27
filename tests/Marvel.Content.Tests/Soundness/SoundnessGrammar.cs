@@ -127,9 +127,10 @@ internal static class SoundnessGrammar
         ("chooseCard", "{\"chooseCard\":{\"from\":{\"select\":{}},\"effect\":{\"exhaust\":\"chosen\"}}}"),
     ];
 
-    /// <summary>Every leaf, then the drawn programs of depth 2, then the selector, out-of-play, search and conditional families.</summary>
+    /// <summary>Every leaf, then the drawn programs of depth 2, then the selector, out-of-play, search, conditional and subject families.</summary>
     internal static IReadOnlyList<SoundnessProgram> Programs() =>
-        [.. MovingAndTokenPrograms(), .. Selectors(), .. OutOfPlay(), .. SearchPrograms(), .. SoundnessConditions.Programs()];
+        [.. MovingAndTokenPrograms(), .. Selectors(), .. OutOfPlay(), .. SearchPrograms(), .. SoundnessConditions.Programs(),
+            .. SoundnessSubjects.Programs()];
 
     /// <summary>Every search with every result, then each followed by a draw and by a written shuffle of your deck.</summary>
     /// <remarks>
@@ -156,10 +157,11 @@ internal static class SoundnessGrammar
     /// <summary>Every selection outside play in every position that takes cards, and in those that read an open area.</summary>
     /// <remarks>
     /// <c>moveCard</c> of each card selected goes to every destination, and <c>moveCard</c> of one card
-    /// and <c>reveal</c> take one. Only such a take reads a hidden area, so <c>exhaust</c> and
-    /// <c>chooseCard</c> over a deck are refused when the book loads. Over open areas they load:
-    /// <c>chooseCard</c> asks among the cards of a discard pile, the set-aside area or your hand,
-    /// and moves its answer. <c>discard</c> takes no card outside play.
+    /// and <c>reveal</c> take one. Only such a take reads a hidden area, so <c>chooseCard</c>
+    /// over a deck is refused when the book loads. Over open areas it loads: <c>chooseCard</c>
+    /// asks among the cards of a discard pile, the set-aside area or your hand, and moves its
+    /// answer. <c>discard</c> takes no card outside play. <see cref="SoundnessSubjects"/> gives
+    /// these cards to the effects that act only in play.
     /// </remarks>
     internal static IReadOnlyList<SoundnessProgram> OutOfPlay()
     {
@@ -173,9 +175,6 @@ internal static class SoundnessGrammar
             programs.Add(Leaf($"moveCardOne({name},removed)", "{\"moveCard\":{\"card\":" + cards + ",\"to\":\"removedFromGame\"}}"));
             programs.Add(Leaf($"reveal({name})", "{\"reveal\":" + cards + "}"));
             programs.Add(Leaf($"discard({name})", "{\"discard\":" + cards + "}"));
-            programs.Add(Leaf($"exhaust({name})", "{\"exhaust\":" + cards + "}"));
-            programs.Add(Leaf($"chooseCard({name},exhaust)",
-                "{\"chooseCard\":{\"from\":" + cards + ",\"effect\":{\"exhaust\":\"chosen\"}}}"));
             programs.Add(Leaf($"chooseCard({name},moveCard(yourHand))",
                 "{\"chooseCard\":{\"from\":" + cards + ",\"effect\":{\"moveCard\":{\"card\":\"chosen\",\"to\":\"yourHand\"}}}}"));
             programs.Add(Leaf($"chooseCard({name},moveCard(removed))",

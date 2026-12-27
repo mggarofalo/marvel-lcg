@@ -116,6 +116,7 @@ internal static class AbilityBookLowering
         AbilityScopedPlayLowering.Validate(ability, compiledCost, effect, location, nodes);
         AbilityRevealMemoryLowering.Validate(ability, location, nodes);
         AbilitySearchLowering.Validate(effect, location);
+        AbilitySubjectAreaLowering.Validate(effect, location);
         // rr:when-revealed-abilities: "When a player reveals a card ... all 'When Revealed'
         // abilities on the card resolve." Nothing gates their resolution, so a condition on
         // one is an if inside its effect.
