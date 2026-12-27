@@ -111,9 +111,9 @@ internal sealed record AbilityEffectAdmission(
         // rr:target.1 includes "you"; rr:target.3.5 excludes a target
         // that "cannot perform" the requested game function.
         AbilityEffect.ChangeForm => Leaf(FormChange, Unconstrained, Writes.Nothing),
-        AbilityEffect.ReplaceStatus => Leaf(StatusReplacement, Unconstrained, Writes.Nothing),
-        AbilityEffect.RemoveStatuses => Leaf(StatusRemoval, Unconstrained, Writes.Nothing),
-        AbilityEffect.GiveStatus => Leaf(CardAction, Unconstrained, Writes.Nothing),
+        AbilityEffect.ReplaceStatus => Leaf(StatusReplacement, Unconstrained, Writes.StatusCards),
+        AbilityEffect.RemoveStatuses => Leaf(StatusRemoval, Unconstrained, Writes.StatusCards),
+        AbilityEffect.GiveStatus => Leaf(CardAction, Unconstrained, Writes.StatusCards),
         AbilityEffect.Draw => Leaf(Drawing, CanInitiateDraw, Writes.Drawn),
         AbilityEffect.DrawToHandSize => Leaf(NoTarget, Unconstrained, Writes.DrawnToHandSize),
         AbilityEffect.GainSurge => Leaf(NoTarget, Unconstrained, Writes.Anything),
@@ -132,7 +132,7 @@ internal sealed record AbilityEffectAdmission(
         AbilityEffect.AttachCards => Leaf(Attachment, Unconstrained, Writes.Attached),
         AbilityEffect.ReleaseBeneath => Leaf(BeneathRelease, Unconstrained, Writes.Anything),
         AbilityEffect.StoreBeneath => Leaf(BeneathStorage, Unconstrained, Writes.StoredBeneath),
-        AbilityEffect.ChooseStatusRecipients => Leaf(StatusRecipients, Unconstrained, Writes.Nothing),
+        AbilityEffect.ChooseStatusRecipients => Leaf(StatusRecipients, Unconstrained, Writes.StatusCards),
         AbilityRecipientEffect.ChooseHealRecipients => Leaf(HealRecipients, Unconstrained, Writes.Nothing),
         AbilityEffect.ChooseCardsToHand => Leaf(GroupRetrieval, Unconstrained, Writes.Anything),
         AbilityEffect.ExhaustAnyNumber => Leaf(NoTarget, Unconstrained, Writes.Nothing),

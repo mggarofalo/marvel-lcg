@@ -91,6 +91,15 @@ internal static class AbilityAreaWrites
             DeckType.EncounterDeck, DeckType.EncounterDiscardPile,
             DeckType.RevealingArea, DeckType.DealtEncounterCardsDeck);
 
+    /// <summary>A status card is made in the status area or leaves it.</summary>
+    /// <remarks>
+    /// rr:status-cards: "When a character is given a status card, take a status card of the
+    /// specified type from the pool and place it on that character." The engine makes that card
+    /// in the status area and puts a discarded one in the removed-from-game area; both are ours.
+    /// </remarks>
+    internal static bool StatusCards(AbilityEffect node, AbilityAreaMutationQuery query) =>
+        query.Includes(DeckType.StatusArea, DeckType.RemovedArea);
+
     /// <summary>A card leaves a hand for a discard pile.</summary>
     internal static bool HandDiscard(AbilityEffect node, AbilityAreaMutationQuery query) =>
         query.Includes(DeckType.HandsArea, DeckType.DiscardPile);

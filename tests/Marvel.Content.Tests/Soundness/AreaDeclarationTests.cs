@@ -52,6 +52,23 @@ public sealed class AreaDeclarationTests
         Assert.DoesNotContain(DeckType.DiscardPile, Declared("dealt", "{\"seq\":[" + leave + "," + choice + "]}"));
     }
 
+    [Theory]
+    [Rule("rr:status-cards")]
+    [InlineData("{\"giveStatus\":{\"card\":\"this\",\"status\":\"stunned\"}}")]
+    [InlineData("{\"replaceStatus\":{\"card\":\"this\",\"status\":\"tough\"}}")]
+    [InlineData("{\"removeStatuses\":{\"cards\":\"this\",\"statuses\":[\"stunned\"]}}")]
+    public void AnEffectThatGivesOrTakesAStatusDeclaresWhereStatusCardsAre(string effect)
+    {
+        // "When a character is given a status card, take a status card of the specified type
+        // from the pool and place it on that character." The engine makes it in the status area
+        // and puts a discarded one in the removed-from-game area; where it keeps them is ours.
+        var declared = Declared("dealt", effect);
+
+        Assert.Contains(DeckType.StatusArea, declared);
+        Assert.Contains(DeckType.RemovedArea, declared);
+        Assert.DoesNotContain(DeckType.AlliesArea, declared);
+    }
+
     [Fact]
     public void ACardPutIntoPlayDeclaresWhatItsOwnResponseMayWrite()
     {
