@@ -101,7 +101,10 @@ public sealed class NamedChoiceTests(ITestOutputHelper output)
     [InlineData("{\"chooseCard\":{\"from\":{\"select\":{}},\"as\":\"First\",\"effect\":{\"exhaust\":\"chosen\"}}}", "expected a name")]
     [InlineData("{\"chooseCard\":{\"from\":{\"select\":{}},\"as\":\"trigger.actor\",\"effect\":{\"exhaust\":\"chosen\"}}}", "expected a name")]
     [InlineData("{\"chooseCard\":{\"from\":{\"select\":{}},\"as\":\"first\",\"effect\":{\"delayUntil\":{\"condition\":\"WhenAttackEnds\",\"effect\":{\"discard\":{\"bound\":\"first\"}}}}}}", "names no choice")]
-    public void TheLoaderRefusesANameReadOutsideItsChoicesEffect(string effect, string reason)
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourDiscardPile\"}},\"as\":\"first\",\"effect\":{\"moveCard\":{\"card\":\"chosen\",\"to\":\"yourHand\"}}}}", "only a choice from a select of cards in play")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"query\":\"uncountedDiscarded\"},\"as\":\"first\",\"effect\":{\"discard\":\"chosen\"}}}", "only a choice from a select of cards in play")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"union\":[\"this\",\"you\"]},\"as\":\"first\",\"effect\":{\"exhaust\":\"chosen\"}}}", "only a choice from a select of cards in play")]
+    public void TheLoaderRefusesANameOutsideItsScopeOrOverCardsNotKnownToBeInPlay(string effect, string reason)
     {
         var refusal = Assert.Throws<AbilityException>(() => SoundnessBook.Program(effect));
 

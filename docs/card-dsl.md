@@ -1592,8 +1592,10 @@ the player choose it), so every part of this is ours:
   `bound` keeps a row's name apart from every DSL word, now and later.
 - **Macros.** Names are checked on the expanded row, so a name a macro body
   writes follows the same rule at its use site.
-- **In play only.** A named choice is made among cards in play; `as` on a choice
-  over an area outside play is refused when the book loads.
+- **In play only.** A named choice is made among cards in play: `as` is taken
+  only by a choice whose `from` is a `select` without `in`, the one selection
+  that says of every card it keeps that it is in play. Any other is refused
+  when the book loads.
 - **Identity.** A name names nothing once its card has left play or is a later
   copy (`rr:leaves-play.1`: "a new copy of the card"); a villain's next stage is
   followed (`rr:villain-defeat.3.1`). This is the rule `trigger.actor` and

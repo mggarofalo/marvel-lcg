@@ -142,7 +142,7 @@ internal static class AbilitySubjectAreas
         AbilityCardSelection.WithoutAnotherCopyAttached filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay),
         AbilityCardSelection.Discardable filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay),
         AbilityCardSelection.Ranked ranked => OutsidePlay(ranked.Cards, chosenOutsidePlay),
-        // A name is bound among cards in play (AbilityStructuralLowering).
+        // A name is bound by a choice from a select of cards in play (AbilityStructuralLowering).
         AbilityCardSelection.Query or AbilityCardSelection.StatusCardsOn or AbilityCardSelection.Titled
             or AbilityCardSelection.EnemiesWithTrait or AbilityCardSelection.WithMatchingPlayerArea
             or AbilityCardSelection.DefeatedWithProfile or AbilityCardSelection.Named => false,

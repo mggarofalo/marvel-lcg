@@ -94,9 +94,10 @@ internal static class AbilityStructuralLowering
         if (firstPlayer) FixedWord(chooser!, location.Child("chooser"), "firstPlayer");
         var from = Selected(fields, "from", location);
         string? named = fields.TryGetValue("as", out var name) ? AbilityNameScopes.Name(name, location.Child("as")) : null;
-        // rr:leaves-play.1 is what a name is held to, so a named choice is made among cards in play.
-        if (named is not null && AbilitySubjectAreas.OutsidePlay(from, chosenOutsidePlay: true))
-            throw location.Child("as").Error("a choice among cards outside play takes no name");
+        // rr:leaves-play.1 is what a name is held to, so a named choice is made among cards in play:
+        // only `select` without `in` says of every card it keeps that it is in play.
+        if (named is not null && from is not AbilityCardSelection.Filtered { Filter.OutOfPlay: false })
+            throw location.Child("as").Error("only a choice from a select of cards in play takes a name");
         return new(from, LowerEffect(Required(fields, "effect", location), location.Child("effect")))
         {
             FirstPlayerChooses = firstPlayer,
