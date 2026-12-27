@@ -10,19 +10,7 @@ internal static class AbilityAreaCostProjection
 {
     internal static void TraceCost(this AbilityAreaProjection projection, AbilityCost payment, AreaProjectionState state)
     {
-        if (payment is AbilityCost.DiscardUntilMinionEngaged or AbilityCost.DiscardTop or AbilityCost.DealEncounterToYou)
-        {
-            projection.couldDiscard = true;
-            return;
-        }
-        if (IsHandCost(payment))
-        {
-            projection.couldDiscard |= projection.queried.Contains(DeckType.HandsArea)
-                || projection.queried.Contains(DeckType.DiscardPile);
-            return;
-        }
-
-        if (IsAreaPreservingCost(payment)) return;
+        if (projection.TraceUnfollowedCost(payment)) return;
         switch (payment)
         {
             case AbilityCost.Sequence sequence:
@@ -41,10 +29,33 @@ internal static class AbilityAreaCostProjection
             case AbilityCost.RemoveCounters counters:
                 projection.TraceCounterCost(counters, state);
                 return;
+            case AbilityCost.PlaceMainSchemeThreat threat:
+                // A scheme that completes is replaced by its next stage, whose arrival is not followed.
+                projection.couldDiscard |= !projection.TraceThreatCost(threat, state);
+                return;
             default:
                 throw new InvalidOperationException(
                     "Unknown compiled cost in area projection");
         }
+    }
+
+    // A cost whose cards the projection does not follow: one that takes cards from a deck or a
+    // hand, and one that moves no card.
+    private static bool TraceUnfollowedCost(this AbilityAreaProjection projection, AbilityCost payment)
+    {
+        if (payment is AbilityCost.DiscardUntilMinionEngaged or AbilityCost.DiscardTop or AbilityCost.DealEncounterToYou
+            or AbilityCost.InvocationTop)
+        {
+            projection.couldDiscard = true;
+            return true;
+        }
+        if (IsHandCost(payment))
+        {
+            projection.couldDiscard |= projection.queried.Contains(DeckType.HandsArea)
+                || projection.queried.Contains(DeckType.DiscardPile);
+            return true;
+        }
+        return IsAreaPreservingCost(payment);
     }
 
     private static bool IsAreaPreservingCost(AbilityCost payment) =>
@@ -64,6 +75,19 @@ internal static class AbilityAreaCostProjection
             AbilityCost.ConsumeCampaignCard consume => new AbilityCost.Discard(consume.Card),
             _ => throw new InvalidOperationException("Unknown departure cost"),
         }, state);
+    }
+
+    /// <summary>Places the threat on the projected main scheme, and says whether the scheme stays short of its target.</summary>
+    /// <remarks>rr:main-scheme-main-scheme-deck.2: "If the amount of threat on a main scheme is equal to or greater than its target threat value, that main scheme is completed and the main scheme deck advances."</remarks>
+    internal static bool TraceThreatCost(
+        this AbilityAreaProjection projection, AbilityCost.PlaceMainSchemeThreat threat, AreaProjectionState state)
+    {
+        var world = projection.context.World;
+        if (AbilityThreatCost.Scheme(world, projection.context.Source) is not { } scheme) return false;
+        long held = AbilityAmounts.SaturatingSum(state.ThreatOf(scheme), [threat.Amount]);
+        state.Threat[scheme.ObjectId] = held;
+        long target = StateFields.Modified(world, scheme, "target_threat", world.Facts, world.Players);
+        return target <= 0 || held < target;
     }
 
     private static bool IsHandCost(AbilityCost payment) =>
@@ -136,6 +160,7 @@ internal static class AbilityAreaCostProjection
             || projection.queried.Contains(DeckType.HandsArea)
             || projection.HostedCardsChangeArea(state, target.ObjectId);
         projection.MarkDiscardedTree(state, target);
+        state.Arrived[target.ObjectId] = (DeckType.HandsArea, target.Owner);
     }
 
     private static void TraceCounterCost(
@@ -157,15 +182,14 @@ internal static class AbilityAreaCostProjection
                 ? projection.HostedCardsChangeArea(state, holder.ObjectId)
                 : projection.DiscardTreeChangesArea(holder));
         projection.MarkDiscardedTree(state, holder);
+        // rr:victory-x: a card with uses and victory is added "to the victory display instead of discarding it".
+        if (Keywords.Has(projection.context.World, holder, "victory", projection.context.World.Facts))
+            state.Arrived[holder.ObjectId] = (DeckType.VictoryDisplay, -1);
     }
 
     private static bool UsesExhausted(this AbilityAreaProjection projection, Card holder, long removed) =>
-        state.Arrived[target.ObjectId] = (DeckType.HandsArea, target.Owner);
         CounterCount(holder, "allPurpose") == removed
         && !Characteristics.IsLost(projection.context.World, holder, "uses")
         && AbilityProgramQueries.CounterPool(
             projection.context.World, projection.context.Program, holder)?.Uses == true;
 }
-        // rr:victory-x: a card with uses and victory is added "to the victory display instead of discarding it".
-        if (Keywords.Has(projection.context.World, holder, "victory", projection.context.World.Facts))
-            state.Arrived[holder.ObjectId] = (DeckType.VictoryDisplay, -1);

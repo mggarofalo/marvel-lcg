@@ -8,7 +8,7 @@ using Marvel.Rules.Timing;
 
 namespace Marvel.Content.Tests.Soundness;
 
-/// <summary>The areas the engine says an effect may change, asked before it resolves.</summary>
+/// <summary>The areas the engine says an ability's cost and effect may change, asked before either is paid or resolves.</summary>
 /// <remarks>
 /// This is the engine's own area-mutation query, the one admission uses to decide whether
 /// an earlier step can change what a later one reads. The harness asks it about each area
@@ -18,7 +18,7 @@ namespace Marvel.Content.Tests.Soundness;
 internal static class SoundnessAreaDeclaration
 {
     internal static IReadOnlySet<DeckType>? Declared(CanonicalCoreScene scene, AbilityProgram program,
-        AbilityRunner runner, AbilityEffect effect, List<SoundnessFailure> failures)
+        AbilityRunner runner, AbilityEffect effect, List<SoundnessFailure> failures, AbilityCost? cost = null)
     {
         var world = scene.World;
         var mover = scene.Find(new SceneCard(SoundnessBook.Mover));
@@ -32,7 +32,9 @@ internal static class SoundnessAreaDeclaration
         {
             foreach (var type in Enum.GetValues<DeckType>())
             {
-                if (AbilityRuntimeQueries.MayChangeAnyArea(effect, new HashSet<DeckType> { type }, context))
+                var asked = new HashSet<DeckType> { type };
+                if (AbilityRuntimeQueries.MayChangeAnyArea(effect, asked, context)
+                    || cost is not null && AbilityRuntimeQueries.CostMayChangeAnyArea(cost, asked, context))
                     declared.Add(type);
             }
             return declared;

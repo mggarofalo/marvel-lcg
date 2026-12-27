@@ -81,15 +81,16 @@ internal static class AbilityStructureAdmissions
                 .Select(value => TargetLegalityOf(value, cast, bindingMayChange)));
         }
         var test = ConditionalOf(node, cast).Test;
-        if (ConditionalBranch(node, Test(test, cast) ? "then" : "else") is { } branch)
+        bool unbound = bindingMayChange && BindingCanChange(test);
+        // The answer the test gives once the cost is paid, where that is known before payment.
+        bool? reached = unbound ? null : AbilityConditionalStability.AnswerWhenReached(test, cast);
+        if (ConditionalBranch(node, (reached ?? Test(test, cast)) ? "then" : "else") is { } branch)
         {
             return TargetLegalityOf(branch, cast, bindingMayChange);
         }
-        // No branch is taken as the board stands. That is known to stay so only when no
-        // payment, earlier step or later binding can change what the test reads.
-        return AbilityConditionalStability.CanSwitch(test, cast) || bindingMayChange && BindingCanChange(test)
-            ? TargetLegality.None
-            : TargetLegality.Inert;
+        // No branch is taken. That is known to stay so only when no payment, earlier step or
+        // later binding can change what the test reads.
+        return reached is null ? TargetLegality.None : TargetLegality.Inert;
     }
 
     private static TargetLegality ThenTargetLegality(
@@ -156,8 +157,8 @@ internal static class AbilityStructureAdmissions
             AbilityThwartSelection.LegalPractice => AbilityThwartGroupAdmission.PerformerCanThwart(cast)
                 && cast.World.Seats[cast.Player].Hand.Cards.Any(card => card.ObjectId != cast.Source.ObjectId)
                 && Every(EffectOf<AbilityEffect.ThwartGroup>(node, cast).Schemes, cast).Count > 0,
-            // Its thwart power is admitted as a thwart power, which checks the performer.
-            AbilityThwartSelection.All => !SuspendsInsidePower(group.Thwart.Effect, cast)
+            AbilityThwartSelection.All => AbilityThwartGroupAdmission.PerformerCanThwart(cast)
+                && !SuspendsInsidePower(group.Thwart.Effect, cast)
                 && Every(EffectOf<AbilityEffect.ThwartGroup>(node, cast).Schemes, cast).Count > 0,
         };
     }

@@ -790,8 +790,12 @@ condition names a pool outside play. Its effect and condition become the
 mover's Action, without its trigger, cost or form, so a Core scene can offer it;
 each failure in the allowlist names the admission path that reads the deck.
 
-The grammar has no cost position yet, so "decided before cost" is untested, and
-the harness does not observe interrupt and response windows.
+A cost family puts each cost that asks its player nothing before the arrow of
+each conditional and of a repeat of none. Paying a cost always changes the
+state, so such a program is held to more: the same cost is paid on a second
+deal for an effect that only places one counter, and the program is unsound if
+it leaves the same board, since its effect then changed nothing. The harness
+does not observe interrupt and response windows.
 `soundness-allowlist.txt` holds the failures known today. The test holds the
 cells to it exactly, so a fix removes its line and the ceiling falls; the list
 is the work queue.
@@ -1608,10 +1612,25 @@ payment, earlier step or later binding can change what its test reads. A
 `forEach` whose count is zero repeats nothing and answers inert on the same
 terms; that is the ruling's own case, an ability that counts icons of which
 there are none.
-Admission treats a payment as able to change every test but `inForm`, and
-`paidWithResource` once the resources paid are known, so an ability with a cost
-whose effect is such an `if` on any other test is still offered; telling which
-costs can change which tests is not implemented.
+Admission is asked before the cost is paid (`rr:initiating-abilities.step.2`
+precedes step 5), so it answers each test as the payment leaves it, where that
+is known. `AbilityPaymentFacts` states, for every cost record, which kinds of
+fact paying it changes, and for every condition, amount and selection record
+which it reads: readiness, damage, status cards, tokens, the cost's own choice,
+the resources paid, the cards in play, and the cards in each kind of area
+outside play. A payment that writes nothing the test reads leaves the test as
+the board reads it. A cost the area projection follows card by card (healing,
+damage and the defeat it causes, a card discarded or returned to hand with what
+is attached to it, counters removed, threat that leaves the main scheme short
+of its target) is traced, and a test the projection decides is answered on the
+board the trace leaves; so `discard this -> if this is in play` is not offered
+and `discard this -> if this is not in play` is. Everything else is not known:
+the `if` is not inert, and the ability may be initiated, as the ruling allows
+for "costs on incomplete information". An ability that answers the payment
+itself is not anticipated. Which facts are told apart, and that last reading,
+are ours. A card a cost takes from the top of a deck is not one the projection
+names, so a test of a pile, or of a current trait, stays unknown after such a
+cost; the allowlist holds those cells.
 
 `cost: {"discardUntilMinionEngaged":"you"}` discards from the encounter deck
 until a minion is discarded, then puts that exact physical minion into play

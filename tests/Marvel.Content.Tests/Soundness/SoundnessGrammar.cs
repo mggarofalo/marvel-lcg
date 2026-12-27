@@ -128,11 +128,11 @@ internal static class SoundnessGrammar
         ("chooseCard", "{\"chooseCard\":{\"from\":{\"select\":{}},\"effect\":{\"exhaust\":\"chosen\"}}}"),
     ];
 
-    /// <summary>Every leaf, then the drawn programs of depth 2, then the selector, out-of-play, search, condition, conditional, subject, arrival, amount and repeat families.</summary>
+    /// <summary>Every leaf, then the drawn programs of depth 2, then the selector, out-of-play, search, condition, conditional, subject, arrival, amount, repeat and cost families.</summary>
     internal static IReadOnlyList<SoundnessProgram> Programs() =>
         [.. MovingAndTokenPrograms(), .. Selectors(), .. OutOfPlay(), .. SearchPrograms(), .. SoundnessConditionGrammar.Programs(),
             .. SoundnessConditions.Programs(), .. SoundnessSubjects.Programs(), .. SoundnessArrivals.Programs(),
-            .. SoundnessAmountGrammar.Programs(), .. SoundnessRepeats.Programs()];
+            .. SoundnessAmountGrammar.Programs(), .. SoundnessRepeats.Programs(), .. SoundnessCosts.Programs()];
 
     /// <summary>Every search with every result, then each followed by a draw and by a written shuffle of your deck.</summary>
     /// <remarks>

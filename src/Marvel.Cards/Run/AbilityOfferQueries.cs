@@ -201,6 +201,7 @@ internal sealed class AbilityOfferQueries
             new AbilityReachabilityContext
             {
                 PaymentMayMutate = cost is not null || EffectiveCards.Kind(card, world.Facts) == CardKind.Event,
+                PaymentPending = cost is not null,
                 PaymentCost = cost,
             },
             Power: null);
