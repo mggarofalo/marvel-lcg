@@ -8,8 +8,6 @@ public enum AbilityCardQuery
 {
     /// <summary>The public physical top of the unique typed Invocation deck.</summary>
     InvocationTop,
-    /// <summary>Physical status cards on live characters.</summary>
-    StatusCards,
     /// <summary>The one villain a card's text means by "the villain".</summary>
     Villain,
     /// <summary>Every obligation in play in the source's game area.</summary>
@@ -20,10 +18,6 @@ public enum AbilityCardQuery
     UpgradesOnYourHero,
     /// <summary>The one main scheme a card's text means by "the main scheme".</summary>
     MainScheme,
-    /// <summary>The authored yourAsideMinion relation.</summary>
-    YourAsideMinion,
-    /// <summary>The authored yourAsideSideScheme relation.</summary>
-    YourAsideSideScheme,
     /// <summary>The authored identitiesWithinPerPlayerLimit relation.</summary>
     IdentitiesWithinPerPlayerLimit,
     /// <summary>Encounter cards this resolution discarded and has not yet counted.</summary>
@@ -33,20 +27,14 @@ public enum AbilityCardQuery
     HeroesAndAllies,
     /// <summary>The authored powerTargets relation.</summary>
     PowerTargets,
-    /// <summary>The authored yourAsidePile relation.</summary>
-    YourAsidePile,
     /// <summary>The resolving player's identity and allies, as a chosen exhaust cost reads them.</summary>
     CharactersYouControl,
     /// <summary>Controlled characters other than those exhausted for this ability cost.</summary>
     CharactersYouControlExceptCost,
-    /// <summary>The current villain and each effective minion engaged with the resolving player.</summary>
-    VillainAndMinionsEngagedWithYou,
     /// <summary>The resolving player's allies, as a chosen exhaust cost reads them.</summary>
     AlliesYouControl,
     /// <summary>In-play environments other than the card entering in this occurrence.</summary>
     OtherEnvironments,
     /// <summary>Live schemes paired with living villains other than this attachment's host.</summary>
     OtherVillainSideSchemes,
-    /// <summary>Every physical in-play card reachable from the source.</summary>
-    CardsInPlay,
 }

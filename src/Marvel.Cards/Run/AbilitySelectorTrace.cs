@@ -19,6 +19,7 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection.FaceDown filtered => SelectorReadsStatus(filtered.Cards),
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Any(option =>
             SelectorReadsStatus(option)),
+        AbilityCardSelection.Union union => union.Members.Any(SelectorReadsStatus),
         AbilityCardSelection.Ranked ranked => SelectorReadsStatus(ranked.Cards),
         AbilityCardSelection.WithMatchingPlayerArea filtered => SelectorReadsStatus(filtered.Cards),
         AbilityCardSelection.WithoutAnotherCopyAttached filtered => SelectorReadsStatus(filtered.Cards),
@@ -36,6 +37,7 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection.WithTrait filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),
         AbilityCardSelection.WithStatus filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Any(option => CountSelectorFormsMayChange(option, cast, formsMayChange)),
+        AbilityCardSelection.Union union => union.Members.Any(member => CountSelectorFormsMayChange(member, cast, formsMayChange)),
         AbilityCardSelection.Last filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),
         AbilityCardSelection.FaceDown filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),
         AbilityCardSelection.InObjectIdOrder filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),
@@ -54,6 +56,7 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection.WithTrait filtered => TraceCandidateCards(filtered.Cards, cast),
         AbilityCardSelection.WithStatus filtered => TraceCandidateCards(filtered.Cards, cast),
         AbilityCardSelection.FirstAvailable fallback => [.. fallback.Options.SelectMany(option => TraceCandidateCards(option, cast)).Distinct()],
+        AbilityCardSelection.Union union => AbilityCardUnions.Of(union, member => TraceCandidateCards(member, cast)),
         AbilityCardSelection.Last filtered => TraceCandidateCards(filtered.Cards, cast),
         AbilityCardSelection.FaceDown filtered => TraceCandidateCards(filtered.Cards, cast),
         AbilityCardSelection.InObjectIdOrder ordered => [.. TraceCandidateCards(ordered.Cards, cast).OrderBy(card => card.ObjectId)],
@@ -63,11 +66,6 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection.InPlayerArea { Area: DeckType.EngagedEnemiesArea } =>
             [.. cast.World.Areas.SelectMany(area => area.Cards)
                 .Where(card => EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Minion)],
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.VillainAndMinionsEngagedWithYou } =>
-            [.. cast.World.Areas.SelectMany(area => area.Cards)
-                .Where(card => CardKinds.IsEnemy(EffectiveCards.Kind(card, cast.World.Facts)))
-                // Engine choice: this simultaneous cohort names the villain before its minions.
-                .OrderByDescending(card => CardKinds.IsVillain(EffectiveCards.Kind(card, cast.World.Facts)))],
         AbilityCardSelection.EnemiesWithTrait => [.. cast.World.Areas.SelectMany(area => area.Cards)
             .Where(card => CardKinds.IsEnemy(EffectiveCards.Kind(card, cast.World.Facts)))],
         _ => [.. Every(selector, cast)],
@@ -87,6 +85,7 @@ internal static class AbilitySelectorTrace
             && TraceSelectorMatches(filtered.Cards, candidate, trace),
         AbilityCardSelection.InObjectIdOrder ordered => TraceSelectorMatches(ordered.Cards, candidate, trace),
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Select(option => MatchingCandidates(option, trace).ToList()).FirstOrDefault(cards => cards.Count > 0)?.Contains(candidate) == true,
+        AbilityCardSelection.Union union => union.Members.Any(member => TraceSelectorMatches(member, candidate, trace)),
         AbilityCardSelection.Last last => MatchingCandidates(last.Cards, trace).LastOrDefault() == candidate,
         AbilityCardSelection.WithoutAnotherCopyAttached filtered => TraceSelectorMatches(filtered.Cards, candidate, trace)
             && !AnotherCopyAttachedInTrace(candidate, trace.Cast, trace.Discarded),
@@ -199,8 +198,8 @@ internal static class AbilitySelectorTrace
     private static bool UsesEngagedAreaOrder(AbilityCardSelection selector) => selector switch
     {
         AbilityCardSelection.InPlayerArea { Area: DeckType.EngagedEnemiesArea } => true,
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.VillainAndMinionsEngagedWithYou } => true,
         AbilityCardSelection.Filtered select => select.Filter.ReadsEngagement,
+        AbilityCardSelection.Union union => union.Members.Any(UsesEngagedAreaOrder),
         AbilityCardSelection.WithTrait filtered => UsesEngagedAreaOrder(filtered.Cards),
         AbilityCardSelection.WithStatus filtered => UsesEngagedAreaOrder(filtered.Cards),
         AbilityCardSelection.FaceDown filtered => UsesEngagedAreaOrder(filtered.Cards),

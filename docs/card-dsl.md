@@ -72,7 +72,7 @@ Special procedure completes, including its intermediate discard/reveal/reset.
 These spellings are engine choices. Production Doctor Strange rows use them on
 nonpublic research boards; complete pack admission remains separate.
 
-`statusCards` selects physical statuses on live characters. `replaceStatus` takes
+`{"select": {"in": "statusCards"}}` selects the physical status cards on the characters in play (rr:status-cards: a status card is placed "on that character"); the engine holds them outside the areas in play, so `select` names them as an area, in the order they were made. No `search` looks through it and no action takes its cards. `replaceStatus` takes
 `card: "chosen"` and a fixed `status` of `tough`, `stunned`, or `confused`.
 The destination must differ from the selected kind and obey the host's status
 limits and restrictions. A nested three-option `choose` filters illegal kinds;
@@ -91,11 +91,24 @@ This selector spelling is an engine choice. Putting this selection into
 returned incarnation for subsequent instructions, including after entry windows.
 These primitives do not admit Rapid Response or the Black Widow product.
 
-`villainAndMinionsEngagedWithYou` selects the current villain and every effective
-minion engaged with the resolving player. It follows the active villain and
-projected stage/engagement changes, excludes other players' minions, and can feed
-one simultaneous `dealDamage`. The query spelling and villain-first ordering are
-engine choices. This primitive does not itself admit Lightning Strike.
+`union` joins two to eight card selections into one, as printed text joins game
+elements with "and":
+
+```json
+{ "union": ["theVillain", { "select": { "kind": "minion", "engagedWith": "you" } }] }
+```
+
+is "the villain and each minion engaged with you". It selects every card that
+one of its members selects. The members are read in the order written, each in
+its own order, and a card that several members select keeps its first place.
+No rule names the form or orders the cards one effect affects, so the word and
+its order are ours. Each reading (the live board, a projected board, a trace)
+reads every member with that member's own reader, so the union follows the
+active villain, a projected stage and a projected engagement as its members do,
+and it can feed one simultaneous `dealDamage`. A member is a card binding,
+`theVillain`, `theMainScheme` or a `select` of cards in play. A member outside
+play, a taken selection, a wrapped member, a union within a union and a wrapper
+around a union are refused at load until a printed card needs one.
 
 `blankPrintedTextUntilEndOfPhase: "this"` is an engine spelling for a standalone
 self-blank Action on a live nonpermanent minion. It suppresses the whole printed
@@ -685,7 +698,7 @@ finalStep generate generateTopDiscard giveAdditionalBoost
 chooseHealRecipients grantCharactersControlledBy grantEach grantUntil hasStatus hasTrait heroBasicDefended heroDefended
 identitiesWithinPerPlayerLimit inForm increaseBoostCount indirectDamage initiated isEnemyAttacker isFirstPlayer isKind isTitle
 isYourIdentity keyword kind legalPractice mainScheme makeTheCall markThisRound markedThisRound maxBy measure minions
-minionsEngagedWithYou minionsInThisGameArea modified moveAttackDamage moveCard mul namedInPlay obligationsInThisGameArea onto options overkill
+minionsEngagedWithYou minionsInThisGameArea modified moveAttackDamage moveCard mul namedInPlay nemesisMinion obligationsInThisGameArea onto options overkill
 inspectEncounterTop paidWithResource payOrEffect payOrExhaust peekTop perPlayer placeAccelerationToken
 placeCounters placeThreat playFromHand playIgnoringResourceCost power powerAmount powerTargets cardsDiscarded
 preventDamage preventDamageFrom preventDamageWhile preventDamageWithCounters preventPlayerAttackDamage preventThreat
@@ -696,9 +709,9 @@ ownerDiscardPile ownerHand position resolveSpecials scheme schemes search
 seqEachTargeted shuffle shuffled sideSchemes soakDamage sourceKind sourceTrait spend star
 spendEnergyX spendX startingCounters startingHealth statusCards takeDamage then threatCause thwartDifferentSchemes thwartSchemes
 theMainScheme theVillain titleInPlay titled tokensOn topOf
-uncountedDiscarded undefendedAttack until upgradesAndSupportsYouControl
+uncountedDiscarded undefendedAttack union until upgradesAndSupportsYouControl
 upgradesYouControl wasDefeated withStatus withTrait within withoutAnotherCopyAttached
-yourAsideMinion yourAsidePile yourAsideSideScheme
+yourNemesisSetAside
 ```
 
 ### The vocabulary gate
@@ -802,8 +815,8 @@ has its own. A ceiling may only go down: when a count falls below it, the test
 asks for the ceiling to follow. Two ceilings may rise, by reviewed exception:
 
 - the `ours` ceiling, when a general mechanic has no rule to cite, as a random
-  draw (`atRandom`), a test that a card exists (`exists`), a sum (`add`) and a
-  comparison (`atLeast`) have none;
+  draw (`atRandom`), a test that a card exists (`exists`), a sum (`add`), a
+  comparison (`atLeast`) and a union of selections (`union`) have none;
 - the structure ceiling, when a kernel word needs a new slot, as `if` needs
   `test` and `else`, or when a rule names a part of the envelope, as
   rr:ability.13 names the form in a bold timing trigger (`form`).
@@ -1027,7 +1040,7 @@ every card in play.
 | Field | Keeps a card when | Rule |
 |---|---|---|
 | `in` | it is in one of the named areas outside play rather than in play; only `moveCard` and `reveal` take such cards ("Cards outside play") | rr:in-play-and-out-of-play.4, .8, .9 |
-| `kind` | its current kind is the one named, or one of a list: `hero`, `alterEgo`, `ally`, `support`, `upgrade`, `minion`, `attachment`, `obligation`, `environment`, `villain`, `mainScheme`, `sideScheme` | rr:in-play-and-out-of-play.1, .2 |
+| `kind` | its current kind is the one named, or one of a list: `hero`, `alterEgo`, `ally`, `support`, `upgrade`, `minion`, `attachment`, `obligation`, `environment`, `villain`, `mainScheme`, `sideScheme`. `nemesisMinion` is the minion its nemesis set designates (rr:nemesis-encounter-set.3; .3.1 where the set holds several), so "your set-aside nemesis minion" is `{"in": "yourNemesisSetAside", "kind": "nemesisMinion"}`; it is named alone, and a trigger role does not take it (ours) | rr:in-play-and-out-of-play.1, .2 |
 | `controller` | `you`: the resolving player controls it | rr:ownership-and-control.8 |
 | `owner` | `you`: the resolving player owns it | rr:ownership-and-control |
 | `engagedWith` | `you` or `chosenPlayer`: it is a minion engaged with that player | rr:engage, rr:player-s-play-area.3 |
@@ -1185,10 +1198,14 @@ That wording is ours.
 
 `in` names the areas outside play the filter reads instead of play, in the
 order it reads them: one area or a list of `yourHand`, `yourDeck`,
-`yourDiscardPile`, `encounterDeck`, `encounterDiscardPile` and
-`scenarioSetAside`. rr:in-play-and-out-of-play.4 lets an ability reach a card
-out of play when its text "specifically refers to an out-of-play area", and
-.8, .9 and rr:set-aside-set-aside name these. `beneath` is one more, named
+`yourDiscardPile`, `encounterDeck`, `encounterDiscardPile`,
+`scenarioSetAside`, `yourNemesisSetAside` and `statusCards`. rr:in-play-and-out-of-play.4
+lets an ability reach a card out of play when its text "specifically refers to
+an out-of-play area", and .8, .9 and rr:set-aside-set-aside name these.
+`yourNemesisSetAside` is the resolving player's nemesis set while it is set
+aside (rr:nemesis-encounter-set: "each player sets aside the cards from their
+associated nemesis set, out of play"); a selection and a `search` name it, and
+no deck effect such as `shuffle` does. `beneath` is one more, named
 alone and with `attachedTo`: the cards stored beneath the card that binding
 names (rr:in-play-and-out-of-play.10: "Facedown cards attached to in-play
 cards are out of play"; that a card stored faceup there is out of play too is
@@ -1208,6 +1225,8 @@ Which areas are open and which hidden:
 | `yourDiscardPile`, `encounterDiscardPile` | yes | rr:discard-pile.2: "Each discard pile is open information" |
 | `yourHand` | yes, for the resolving player | ours: no rule says a player sees their own hand |
 | `scenarioSetAside` | yes | ours: the set-aside cards are the ones a scenario names |
+| `statusCards` | yes | ours: a status card lies faceup on its character |
+| `yourNemesisSetAside` | yes | ours: no rule says who may look at a set-aside nemesis set |
 | `beneath` | yes, while no earlier step of the ability can have stored or released a card there; after one the engine raises `RulesNotImplementedException` | ours: the engine reads what a card holds beneath it, as it counts and returns those cards |
 | `yourDeck`, `encounterDeck` | only how many cards it holds | rr:search: a player looks through a deck only when searching it; rr:look-looked-at |
 
@@ -2840,16 +2859,15 @@ limit or maximum and does not generalize to other card kinds or another owner.
 
 ### Complete in-play census
 
-`{"query":"cardsInPlay"}` selects physical cards in in-play engine areas, in
-object-id order, independently of controller, card kind or attachment host.
-It uses `Places.CanAffect` for game-area reach, including central shared cards.
-Use the existing `withTrait` selector and one `count` numeric expression to
-snapshot the additional threat quantity of Family Feud (06027). Its printed
-starting threat remains the ordinary reveal pipeline's responsibility.
-Out-of-play areas, including beneath-card storage in either orientation, do not
-contribute or produce search information. This engine selector does not admit
-Thor or author its actual ability row. Area-changing and repeated projections
-requiring complete projected placement explicitly refuse this selector.
+An empty `select` names every card in play, whoever controls it, whatever its
+kind and whatever it is attached to, and `Places.CanAffect` decides game-area
+reach, central shared cards included. Family Feud (06027) counts
+`{"select": {"trait": "ASGARD"}}` in one `count`, which snapshots the
+additional threat; its printed starting threat remains the ordinary reveal
+pipeline's responsibility. Areas outside play, the cards beneath a card in
+either orientation included, contribute nothing and produce no search
+information. A projection and a trace follow the selection as they follow any
+`select`.
 
 ### Variable energy arrow cost with a printed event price
 

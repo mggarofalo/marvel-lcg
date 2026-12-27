@@ -1186,20 +1186,20 @@
             "seq": [
               {
                 "if": {
-                  "test": { "exists": { "query": "yourAsideMinion" } },
-                  "then": { "reveal": { "query": "yourAsideMinion" } },
+                  "test": { "exists": { "select": { "in": "yourNemesisSetAside", "kind": "nemesisMinion" } } },
+                  "then": { "reveal": { "select": { "in": "yourNemesisSetAside", "kind": "nemesisMinion" } } },
                   "else": { "gainSurge": 1 }
                 }
               },
               {
                 "if": {
-                  "test": { "exists": { "query": "yourAsideSideScheme" } },
-                  "then": { "reveal": { "query": "yourAsideSideScheme" } }
+                  "test": { "exists": { "select": { "in": "yourNemesisSetAside", "kind": "sideScheme" } } },
+                  "then": { "reveal": { "select": { "in": "yourNemesisSetAside", "kind": "sideScheme" } } }
                 }
               },
               {
                 "moveCard": {
-                  "cards": { "query": "yourAsidePile" },
+                  "cards": { "select": { "in": "yourNemesisSetAside" } },
                   "to": "encounterDeck", "position": "shuffled"
                 }
               }
@@ -1711,7 +1711,7 @@
       "card": "01057",
       "name": "Combat Training",
       "note": "The controlling player's hero gets +1 ATK. The play-under-control instruction is handled by card play; this constant reads the current controller's hero.",
-      "attachTo": { "query": "identitiesWithinPerPlayerLimit" },
+      "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -1736,7 +1736,7 @@
       "card": "01065",
       "name": "Heroic Intuition",
       "note": "The controlling player's hero gets +1 THW. The play-under-control instruction is handled by card play.",
-      "attachTo": { "query": "identitiesWithinPerPlayerLimit" },
+      "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -1797,7 +1797,7 @@
       "card": "01081",
       "name": "Armored Vest",
       "note": "The controlling player's hero gets +1 DEF. The play-under-control instruction is handled by card play.",
-      "attachTo": { "query": "identitiesWithinPerPlayerLimit" },
+      "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -3495,9 +3495,7 @@
       "card": "04041",
       "name": "Combat Training",
       "note": "Play under any player's control. Max 1 per player.\nYour hero gets +1 ATK. Same printed ability as 01057.",
-      "attachTo": {
-        "query": "identitiesWithinPerPlayerLimit"
-      },
+      "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "abilities": [
         {
           "trigger": {
@@ -3562,9 +3560,7 @@
       "card": "04046",
       "name": "Heroic Intuition",
       "note": "Play under any player's control. Max 1 per player.\nYour hero gets +1 THW. Same printed ability as 01065.",
-      "attachTo": {
-        "query": "identitiesWithinPerPlayerLimit"
-      },
+      "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "abilities": [
         {
           "trigger": {
@@ -4191,9 +4187,7 @@
           }
         }
       ],
-      "attachTo": {
-        "query": "identitiesWithinPerPlayerLimit"
-      }
+      "attachTo": {"select": {"kind": ["hero", "alterEgo"]}}
     },
     {
       "card": "04055",
@@ -15192,9 +15186,7 @@
           }
         }
       ],
-      "attachTo": {
-        "query": "identitiesWithinPerPlayerLimit"
-      }
+      "attachTo": {"select": {"kind": ["hero", "alterEgo"]}}
     },
     {
       "card": "05033",
@@ -15215,9 +15207,7 @@
           }
         }
       ],
-      "attachTo": {
-        "query": "identitiesWithinPerPlayerLimit"
-      }
+      "attachTo": {"select": {"kind": ["hero", "alterEgo"]}}
     },
     {
       "card": "05032",
@@ -16160,14 +16150,7 @@
             "placeThreat": {
               "scheme": "this",
               "amount": {
-                "count": {
-                  "withTrait": {
-                    "cards": {
-                      "query": "cardsInPlay"
-                    },
-                    "trait": "ASGARD"
-                  }
-                }
+                "count": { "select": { "trait": "ASGARD" } }
               }
             }
           }
@@ -16408,7 +16391,7 @@
     {
       "card": "06018",
       "name": "Battle Fury",
-      "attachTo": { "query": "identitiesWithinPerPlayerLimit" },
+      "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "note": "The completed hero attack must defeat its minion target. The damage cost must be taken in full under the card's vendored ruling; discard and damage settle before readying.",
       "abilities": [ {
         "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": { "kind": "minion" }, "form": "hero" },
@@ -16661,9 +16644,7 @@
               },
               "then": {
                 "dealDamage": {
-                  "cards": {
-                    "query": "villainAndMinionsEngagedWithYou"
-                  },
+                  "cards": {"union": ["theVillain", {"select": {"kind": "minion", "engagedWith": "you"}}]},
                   "amount": {
                     "result": "energy"
                   },
@@ -16672,9 +16653,7 @@
               },
               "else": {
                 "dealDamage": {
-                  "cards": {
-                    "query": "villainAndMinionsEngagedWithYou"
-                  },
+                  "cards": {"union": ["theVillain", {"select": {"kind": "minion", "engagedWith": "you"}}]},
                   "amount": {
                     "result": "energy"
                   }
@@ -18450,9 +18429,7 @@
             "seq": [
               {
                 "chooseCard": {
-                  "from": {
-                    "query": "statusCards"
-                  },
+                  "from": {"select": {"in": "statusCards"}},
                   "effect": {
                     "choose": {
                       "descriptions": [
@@ -18627,9 +18604,7 @@
       "card": "09020",
       "name": "Unflappable",
       "note": "Printed 09020 permits any player control, max one per player. After the controller defends and takes no attack damage, optionally exhaust to draw one. Boost ability damage does not count (faq:09020); current RR 1.8 includes defense-labeled events. Research content; no public admission.",
-      "attachTo": {
-        "query": "identitiesWithinPerPlayerLimit"
-      },
+      "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "abilities": [
         {
           "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" } },
@@ -19886,9 +19861,7 @@
     {
       "card": "10018",
       "name": "Martial Prowess",
-      "attachTo": {
-        "query": "identitiesWithinPerPlayerLimit"
-      },
+      "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "abilities": [
         {
           "trigger": {
@@ -20003,9 +19976,7 @@
       "card": "10031",
       "name": "Electrostatic Armor",
       "note": "Printed 10031. Any-player placement, maximum one per player. Completed hero defense responds against that occurrence’s actual attacker, independently of damage taken.",
-      "attachTo": {
-        "query": "identitiesWithinPerPlayerLimit"
-      },
+      "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "abilities": [
         {
           "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" } },
@@ -22778,7 +22749,7 @@
       "card": "14016",
       "name": "Armored Vest",
       "note": "Reprint of 01081. The controlling player's hero gets +1 DEF. The play-under-control instruction is handled by card play.",
-      "attachTo": {"query": "identitiesWithinPerPlayerLimit"},
+      "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "yourHero", "keyword": "defense", "amount": 1}}}
       ]
@@ -22854,7 +22825,7 @@
       "name": "Beat 'Em Up",
       "note": "Hero Action: deal 1 damage to the villain and to each minion engaged with you as one simultaneous instruction. This is not an attack: the event has no attack label.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"dealDamage": {"cards": {"query": "villainAndMinionsEngagedWithYou"}, "amount": 1}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"dealDamage": {"cards": {"union": ["theVillain", {"select": {"kind": "minion", "engagedWith": "you"}}]}, "amount": 1}}}
       ]
     },
     {
@@ -22919,7 +22890,7 @@
       "card": "14017",
       "name": "Nerves of Steel",
       "note": "Play under any player's control; max 1 per player (card play). Resource: exhaust Nerves of Steel to generate an energy resource for a Defense event, the event's Defense trait as Martial Prowess reads Attack (rr:resource-ability.1.1).",
-      "attachTo": {"query": "identitiesWithinPerPlayerLimit"},
+      "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "abilities": [
         {"trigger": {"event": "WhenActionTriggered", "timing": "Resource", "subject": "this"}, "cost": {"exhaust": "this"}, "resourceRestriction": "defenseEvent", "effect": {"generate": "Y"}}
       ]
@@ -22928,7 +22899,7 @@
       "card": "14030",
       "name": "Sense of Justice",
       "note": "Play under any player's control; max 1 per player (card play). Resource: exhaust Sense of Justice to generate a mental resource for a Thwart event, the event's Thwart trait (rr:resource-ability.1.1).",
-      "attachTo": {"query": "identitiesWithinPerPlayerLimit"},
+      "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "abilities": [
         {"trigger": {"event": "WhenActionTriggered", "timing": "Resource", "subject": "this"}, "cost": {"exhaust": "this"}, "resourceRestriction": "thwartEvent", "effect": {"generate": "B"}}
       ]
@@ -23109,7 +23080,7 @@
     {
       "card": "16016",
       "name": "Dauntless",
-      "attachTo": {"query": "identitiesWithinPerPlayerLimit"},
+      "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "note": "Play under any player's control; max 1 per player. While your hero's remaining hit points are at least its starting hit points, your hero gains retaliate 1. rr:hit-points.1 makes starting hit points the printed value (see Fighting Fit for ruling 7cb6a0fe6e2d6039). 'Your hero' is the controller's hero; in alter-ego form there is none, so nothing is granted.",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"atLeast": {"value": {"remainingHealth": "yourHero"}, "count": {"startingHealth": "yourHero"}}}, "then": {"grant": {"card": "yourHero", "keyword": "retaliate", "amount": 1}}}}}
@@ -23142,7 +23113,6 @@
     {
       "card": "16024",
       "name": "Deft Focus",
-      "attachTo": {"query": "identitiesWithinPerPlayerLimit"},
       "note": "Max 1 per player. Hero Action: exhaust Deft Focus -> reduce the resource cost of the next [superpower] card you play this turn by 1. Ruling 01084513ea5772f5: 'this turn' is the player turn in which it was exhausted, which may be another player's turn. The reduction is one use for its controller's next SUPERPOWER card and expires at the end of that turn (until EndOfTurn).",
       "abilities": [
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"exhaust": "this"}, "effect": {"reduceNextCardCost": {"player": "you", "trait": "SUPERPOWER", "amount": 1, "until": "EndOfTurn"}}}
@@ -23503,7 +23473,7 @@
       "card": "15017",
       "name": "Heroic Intuition",
       "note": "Reprint of 01065: the controlling player's hero gets +1 THW. The play-under-control instruction is handled by card play.",
-      "attachTo": {"query": "identitiesWithinPerPlayerLimit"},
+      "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "yourHero", "keyword": "thwart", "amount": 1}}}
       ]

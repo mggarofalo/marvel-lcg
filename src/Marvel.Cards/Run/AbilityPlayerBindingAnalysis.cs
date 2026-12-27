@@ -210,9 +210,7 @@ internal static class AbilityPlayerBindingAnalysis
             AbilityCardBinding.You or AbilityCardBinding.YourHero
             or AbilityCardBinding.YourAlterEgo,
         AbilityCardSelection.Query query => query.Kind is
-            AbilityCardQuery.YourAsideMinion or AbilityCardQuery.YourAsideSideScheme
-            or AbilityCardQuery.VillainAndMinionsEngagedWithYou or AbilityCardQuery.YourAsidePile
-            or AbilityCardQuery.CharactersYouControl
+            AbilityCardQuery.CharactersYouControl
             or AbilityCardQuery.CharactersYouControlExceptCost
             or AbilityCardQuery.AlliesYouControl
            ,
@@ -225,6 +223,7 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityCardSelection.WithStatus status => Contains(status.Cards),
         AbilityCardSelection.FaceDown trait => Contains(trait.Cards),
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Any(Contains),
+        AbilityCardSelection.Union union => union.Members.Any(Contains),
         AbilityCardSelection.Last trait => Contains(trait.Cards),
         AbilityCardSelection.InObjectIdOrder trait => Contains(trait.Cards),
         AbilityCardSelection.WithMatchingPlayerArea trait => Contains(trait.Cards),

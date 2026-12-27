@@ -104,8 +104,10 @@ public sealed class HulkCustomizationCardTests
         Assert.Equal(0, source.Owner);
         Assert.Equal(1, source.Area.PlayArea.Player);
         var second = world.CreateCard("10031", world.Seats[0].Hand);
-        Assert.DoesNotContain(recipient.ObjectId, runner.AttachmentTargets(world, second)!);
-        Assert.Contains(world.Seats[0].IdentityCard.ObjectId, runner.AttachmentTargets(world, second)!);
+        // rr:max-maximum.3 is card play's: the row names every identity, and the legal hosts leave out the recipient.
+        var legal = CardPlay.LegalAttachmentTargets(world, world.Facts, world.Seats[0], second, runner)!;
+        Assert.DoesNotContain(recipient.ObjectId, legal);
+        Assert.Contains(world.Seats[0].IdentityCard.ObjectId, legal);
     }
 
     private static void Answer(World world, Marvel.Cards.Run.AbilityRunner runner,

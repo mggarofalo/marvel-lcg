@@ -12,8 +12,8 @@ namespace Marvel.Content.Tests.Play;
 // Synthetic selector and local-book proofs; Thor remains publicly unsupported.
 public sealed class InPlayCardCensusTests : CoreCardTestBase
 {
-    private static readonly AbilityCardSelection Selection = new AbilityCardSelection.WithTrait(
-        new AbilityCardSelection.Query(AbilityCardQuery.CardsInPlay), "ASGARD");
+    private static readonly AbilityCardSelection Selection =
+        new AbilityCardSelection.Filtered(new([]) { Trait = "ASGARD" });
 
     [Theory]
     [InlineData("06001a")]
@@ -36,10 +36,10 @@ public sealed class InPlayCardCensusTests : CoreCardTestBase
         var support = Add(world, "06007", DeckType.SupportsArea, 1);
         var loki = Add(world, "06028", DeckType.EngagedEnemiesArea, 1);
         var expected = new[] { world.Seats[0].IdentityCard, ally, hammer, unhosted, support, loki };
-        Assert.Equal(expected.OrderBy(card => card.ObjectId), Evaluate(world, source).Every(Selection));
+        Assert.Equal(expected.OrderBy(card => card.ObjectId), Evaluate(world, source).Every(new AbilityCardSelection.InObjectIdOrder(Selection)));
         Assert.Equal(6, Evaluate(world, source).Every(Selection).Distinct().Count());
         // The relation is generic, including encounter objects and every shared in-play area.
-        var all = new AbilityCardSelection.Query(AbilityCardQuery.CardsInPlay);
+        var all = new AbilityCardSelection.Filtered(new([]));
         foreach (var area in new[] { DeckType.VillainArea, DeckType.MainSchemesArea,
             DeckType.EnvironmentArea, DeckType.ObligationsArea })
         {
@@ -106,7 +106,7 @@ public sealed class InPlayCardCensusTests : CoreCardTestBase
         // cannot change the committed quantity. This is not an authored card row.
         var runner = Runner("06027", "WhenRevealed", """
             {"placeThreat":{"scheme":"this","amount":{"count":{
-              "withTrait":{"cards":{"query":"cardsInPlay"},"trait":"ASGARD"}}}}}
+              "select":{"trait":"ASGARD"}}}}}
             """, eventName: Steps.CardRevealed);
         var world = Hero("01001a", 2);
         world.Abilities = runner;
@@ -160,7 +160,7 @@ public sealed class InPlayCardCensusTests : CoreCardTestBase
     }
 
     [Fact]
-    public void IncompleteProjectedPlacementRaisesInsteadOfUsingTheLiveCensus()
+    public void AProjectedDepartureLeavesTheCensusInsteadOfUsingTheLiveOne()
     {
         var world = Hero("06001a", 2);
         var source = Add(world, "06007", DeckType.SupportsArea, 1);
@@ -172,12 +172,12 @@ public sealed class InPlayCardCensusTests : CoreCardTestBase
             world.ResourceAbilities, expressions, new(), null);
         var state = new AreaProjectionState(context);
         state.Departed.Add(source.ObjectId);
-        Assert.Contains("complete projected placement", Assert.Throws<RulesNotImplementedException>(() =>
-            AbilityProjectedStateQueries.ProjectedEvery(Selection, state, context)).Message);
+        var live = Evaluate(world, source).Every(Selection);
+        Assert.Contains(source, live);
+        Assert.Equal(live.Where(card => card != source), AbilityProjectedStateQueries.ProjectedEvery(Selection, state, context));
         var scope = new AbilityAdmission.AbilityAdmissionScope(context, []);
-        var trace = new AbilitySelectorTraceContext(-1, scope, [], [], [], []);
-        Assert.Contains("complete projected placement", Assert.Throws<RulesNotImplementedException>(() =>
-            AbilityRepeatedSelectorTrace.TraceQueryMatches(AbilityCardQuery.CardsInPlay, source, trace)).Message);
+        var trace = new AbilitySelectorTraceContext(-1, scope, [source.ObjectId], [], [], []);
+        Assert.Equal(live.Where(card => card != source), AbilitySelectorTrace.MatchingCandidates(Selection, trace));
     }
 
     private static Card Add(World world, string face, DeckType type, int player) =>

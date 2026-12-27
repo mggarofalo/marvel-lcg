@@ -13,12 +13,13 @@ internal static class AbilityProjectedStateQueries
         AbilityCardSelection selector, AreaProjectionState state,
         AbilityAdmissionContext context)
     {
-        AbilityInPlayCardQuery.ValidateProjection(selector, state);
         if (selector is AbilityCardSelection.Filtered select)
             return AbilityCardFilters.Projected(select.Filter, state, context);
         if (selector is AbilityCardSelection.Query relation
             && AbilityProjectedRelationQueries.Select(relation.Kind, state, context) is { } related)
             return related;
+        if (selector is AbilityCardSelection.Union union)
+            return AbilityCardUnions.Of(union, member => ProjectedEvery(member, state, context));
         var found = ProjectedCandidates(selector, state, context)
             .Where(card => !state.Departed.Contains(card.ObjectId))
             .ToList();

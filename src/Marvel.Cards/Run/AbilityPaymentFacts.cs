@@ -216,6 +216,8 @@ internal static class AbilityPaymentFacts
             // A printed set or classification is no fact of the board; a play area is where a card in play lies.
             | (select.Filter.NotCopyOf is { } copied ? Read(copied) : AbilityFacts.None),
         AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme } => AbilityFacts.Play,
+        // A union reads what its members read.
+        AbilityCardSelection.Union union => union.Members.Aggregate(AbilityFacts.None, (facts, member) => facts | Read(member)),
         // The named queries and the older selection words read what each was written to read.
         AbilityCardSelection.Query or AbilityCardSelection.StatusCardsOn or AbilityCardSelection.Titled
             or AbilityCardSelection.EnemiesWithTrait or AbilityCardSelection.WithTrait or AbilityCardSelection.WithStatus

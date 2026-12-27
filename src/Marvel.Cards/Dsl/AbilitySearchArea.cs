@@ -18,6 +18,19 @@ public enum AbilitySearchArea
     YourDiscardPile,
     /// <summary>The resolving player's hand.</summary>
     YourHand,
+    /// <summary>The resolving player's nemesis set, set aside out of play.</summary>
+    /// <remarks>
+    /// rr:nemesis-encounter-set: "each player sets aside the cards from their associated nemesis
+    /// set, out of play." Only a selection or a search names it; no deck effect does.
+    /// </remarks>
+    YourNemesisSetAside,
+    /// <summary>The status cards on the characters in play.</summary>
+    /// <remarks>
+    /// rr:status-cards: a status card is placed on the character that receives it. The engine holds
+    /// each on its character, outside the areas in play, so a selection names them as an area; that
+    /// spelling is ours. Only the general selector names it, and no action takes its cards.
+    /// </remarks>
+    StatusCards,
     /// <summary>The cards stored beneath the card a filter's <see cref="AbilityCardFilter.AttachedTo"/> names.</summary>
     /// <remarks>
     /// rr:in-play-and-out-of-play.10: "Facedown cards attached to in-play cards are out of play."

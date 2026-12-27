@@ -68,6 +68,7 @@ kernel theMainScheme binding rr:main-scheme-main-scheme-deck The one main scheme
 kernel attachedTo binding rr:attach-to The game element a card is attached to: the card its host is, the criterion of select keeping the cards attached to a bound card, and the destination of moveCard that attaches a card to one.
 kernel correspondingTo selector pack:mc03:additional-setup Each side scheme is placed above its corresponding villain; the criterion of select keeping the villain or side scheme that corresponds to one referenced card.
 kernel corresponding value pack:mc03:additional-setup The card a scenario pairs with another, as the value of on: the villain's side scheme, or the side scheme's villain.
+kernel union selector ours Every card that one of several selections selects, members in written order ("the villain and each minion engaged with you"); no rule names joining game elements.
 kernel minBy selector rr:dash-value A selection's cards with the lowest value of a stated measure, every tie kept ("the ally with the lowest SCH").
 kernel maxBy selector pack:mc03:new-rules A selection's cards with the highest value of a stated measure, every tie kept ("the villain whose side scheme has the most threat").
 kernel dealDamage effect rr:damage Damage reduces a character's hit points.
@@ -98,6 +99,8 @@ kernel yourDiscardPile area rr:discard-pile.2 The resolving player's discard pil
 kernel encounterDeck area rr:in-play-and-out-of-play.9 The encounter deck, an area out of play whose cards are hidden until searched.
 kernel encounterDiscardPile area rr:discard-pile.2 The encounter discard pile, an area out of play that is open information.
 kernel scenarioSetAside area rr:set-aside-set-aside The cards a scenario sets aside, out of play until an instruction names them.
+kernel yourNemesisSetAside area rr:nemesis-encounter-set The resolving player's nemesis set, which each player sets aside out of play; open information, which is ours.
+kernel statusCards area rr:status-cards The status cards placed on the characters in play, as an area the general selector reads; the engine holds them outside the areas in play.
 kernel reveal effect rr:reveal A card is revealed and its revelation abilities resolve.
 kernel topOf selector rr:deck The top card of a named deck, which only the action that takes it reads.
 kernel auxiliaryDeck area rr:deck A scenario adds a deck of its own beside the four main decks.
@@ -130,6 +133,7 @@ kernel ally selector rr:ally Allies, as a card kind the general selector keeps.
 kernel support selector rr:support Supports, as a card kind the general selector keeps.
 kernel upgrade selector rr:upgrade Upgrades, as a card kind the general selector keeps.
 kernel minion selector rr:minion Minions, as a card kind the general selector keeps.
+kernel nemesisMinion selector rr:nemesis-encounter-set.3 The minion a nemesis set designates as its nemesis minion, as a card kind the general selector keeps.
 kernel attachment selector rr:attachment Encounter attachments, as a card kind the general selector keeps.
 kernel obligation selector rr:obligation Obligations, as a card kind the general selector keeps.
 kernel environment selector rr:environment Environments, as a card kind the general selector keeps.
@@ -299,7 +303,6 @@ legacy cardAbility
 legacy cardClass
 legacy cardsDiscarded
 legacy cardSet
-legacy cardsInPlay
 legacy charactersYouControlExceptCost
 legacy chooseCardsToHand
 legacy chooseDiscardToShuffle
@@ -595,7 +598,6 @@ legacy spendX
 legacy splitKangStageTwo
 legacy startingCounters
 legacy startingHealth
-legacy statusCards
 legacy statusCardsOn
 legacy statuses
 legacy StatusForcedInterrupt
@@ -631,7 +633,6 @@ legacy until
 legacy upgrades
 legacy useAttackForThwart
 legacy uses
-legacy villainAndMinionsEngagedWithYou
 legacy villainPhase
 legacy wasDefeated
 legacy wasDefeatedByDamage
@@ -649,9 +650,6 @@ legacy withStatus
 legacy would
 legacy Y
 legacy yourAlterEgo
-legacy yourAsideMinion
-legacy yourAsidePile
-legacy yourAsideSideScheme
 legacy yourHero
 legacy yourPlayArea
 

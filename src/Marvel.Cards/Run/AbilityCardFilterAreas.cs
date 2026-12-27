@@ -143,5 +143,6 @@ internal static class AbilityCardFilterAreas
     // A player's own area is the resolving player's; an encounter area names no player.
     internal static int Player(AbilityCardFilter filter, AbilitySearchArea area, AbilityQueryContext context) =>
         area is AbilitySearchArea.YourHand or AbilitySearchArea.YourDeck or AbilitySearchArea.YourDiscardPile
+            or AbilitySearchArea.YourNemesisSetAside
             ? AbilityCardQueries.Resolver(context) : context.Player;
 }

@@ -45,7 +45,7 @@ internal static class AbilitySelectorLowering
         }
         var node = Operation(value, location);
         var child = location.Child(node.Kind);
-        return node.Kind switch
+        return Unwrapped(node.Kind switch
         {
             "query" => new AbilityCardSelection.Query(Query(Text(node.Argument, child), child)),
             "select" => new AbilityCardSelection.Filtered(AbilityCardFilterLowering.Lower(node.Argument, child)),
@@ -62,6 +62,7 @@ internal static class AbilitySelectorLowering
                 : throw child.Error("expected 'you'"),
             "faceDown" => new AbilityCardSelection.FaceDown(SelectCards(node.Argument, child)),
             "firstAvailable" => FirstAvailable(node.Argument, child),
+            "union" => Union(node.Argument, child),
             "last" => new AbilityCardSelection.Last(SelectCards(node.Argument, child)),
             "inPlayerArea" => PlayerArea(node.Argument, child),
             "withMatchingPlayerArea" => MatchingPlayerArea(node.Argument, child),
@@ -69,8 +70,28 @@ internal static class AbilitySelectorLowering
             "discardable" => new AbilityCardSelection.Discardable(SelectCards(node.Argument, child)),
             "minBy" or "maxBy" => Ranked(node.Argument, child, node.Kind == "maxBy"),
             _ => throw child.Error($"'{node.Kind}' is not a card selector"),
-        };
+        }, child);
     }
+
+    // A union is read as written; no printed card narrows, orders or ranks one.
+    private static AbilityCardSelection Unwrapped(AbilityCardSelection selection, AbilityLocation location) =>
+        Operands(selection).Any(operand => operand is AbilityCardSelection.Union)
+            ? throw location.Error("a union is not wrapped by another selector")
+            : selection;
+
+    private static ImmutableArray<AbilityCardSelection> Operands(AbilityCardSelection selection) => selection switch
+    {
+        AbilityCardSelection.WithTrait wrapper => [wrapper.Cards],
+        AbilityCardSelection.WithStatus wrapper => [wrapper.Cards],
+        AbilityCardSelection.InObjectIdOrder wrapper => [wrapper.Cards],
+        AbilityCardSelection.FaceDown wrapper => [wrapper.Cards],
+        AbilityCardSelection.Last wrapper => [wrapper.Cards],
+        AbilityCardSelection.WithMatchingPlayerArea wrapper => [wrapper.Cards],
+        AbilityCardSelection.WithoutAnotherCopyAttached wrapper => [wrapper.Cards],
+        AbilityCardSelection.Discardable wrapper => [wrapper.Cards],
+        AbilityCardSelection.Ranked wrapper => [wrapper.Cards],
+        _ => [],
+    };
 
     private static AbilityCardSelection.FirstAvailable FirstAvailable(AbilityValue value, AbilityLocation location)
     {
@@ -81,6 +102,21 @@ internal static class AbilitySelectorLowering
             and not AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme }))
             throw location.Error("fallback options must name a public title, villain, or main scheme");
         return new(options);
+    }
+
+    // A member is one card a reference names, or the cards in play a select keeps: each is read
+    // whole, in its own order, on the live board, a projection and a trace. A wrapped, taken or
+    // out-of-play member, and a union within a union, are refused until a printed card needs one.
+    private static AbilityCardSelection.Union Union(AbilityValue value, AbilityLocation location)
+    {
+        if (value is not AbilityValue.List { Values.Count: >= 2 and <= 8 } list)
+            throw location.Error("expected two to eight card selections");
+        var members = list.Values.Select((item, index) => SelectCards(item, location.Item(index))).ToImmutableArray();
+        if (members.Any(member => member is not AbilityCardSelection.Bound
+            and not AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme }
+            and not AbilityCardSelection.Filtered { Filter.OutOfPlay: false }))
+            throw location.Error("a union joins card bindings, 'theVillain', 'theMainScheme' and selections of cards in play");
+        return new(members);
     }
 
     /// <summary>The one card a printed singular reference names, if <paramref name="word"/> is one.</summary>
@@ -100,17 +136,11 @@ internal static class AbilitySelectorLowering
     internal static AbilityCardQuery Query(string name, AbilityLocation location) => name switch
     {
         "otherVillainSideSchemes" => AbilityCardQuery.OtherVillainSideSchemes,
-        "yourAsideMinion" => AbilityCardQuery.YourAsideMinion,
-        "yourAsideSideScheme" => AbilityCardQuery.YourAsideSideScheme,
         "identitiesWithinPerPlayerLimit" => AbilityCardQuery.IdentitiesWithinPerPlayerLimit,
         "uncountedDiscarded" => AbilityCardQuery.UncountedDiscarded,
         "invocationTop" => AbilityCardQuery.InvocationTop,
-        "statusCards" => AbilityCardQuery.StatusCards,
         "powerTargets" => AbilityCardQuery.PowerTargets,
-        "yourAsidePile" => AbilityCardQuery.YourAsidePile,
-        "cardsInPlay" => AbilityCardQuery.CardsInPlay,
         "charactersYouControlExceptCost" => AbilityCardQuery.CharactersYouControlExceptCost,
-        "villainAndMinionsEngagedWithYou" => AbilityCardQuery.VillainAndMinionsEngagedWithYou,
         _ => AbilityGameAreaQueryNames.Lower(name) ?? throw location.Error($"'{name}' is not a card query"),
     };
 

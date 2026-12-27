@@ -23,8 +23,7 @@ internal sealed class AbilitySelectorEvaluation(
         if (selector is AbilityCardSelection.Query
             {
                 Kind:
-            AbilityCardQuery.Villain or AbilityCardQuery.MainScheme or AbilityCardQuery.YourAsideMinion
-            or AbilityCardQuery.InvocationTop or AbilityCardQuery.YourAsideSideScheme
+            AbilityCardQuery.Villain or AbilityCardQuery.MainScheme or AbilityCardQuery.InvocationTop
             } query)
             return FindQuery(query);
         if (selector is AbilityCardSelection.Last last)
@@ -104,6 +103,7 @@ internal sealed class AbilitySelectorEvaluation(
     internal IReadOnlyList<Card> Every(AbilityCardSelection selector) => selector switch
     {
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Select(Every).FirstOrDefault(cards => cards.Count > 0) ?? [],
+        AbilityCardSelection.Union union => AbilityCardUnions.Of(union, Every),
         AbilityCardSelection.Bound bound => AbilityCardQueries.Named(bound.Binding, context) is { } card ? [card] : [],
         AbilityCardSelection.StatusCardsOn statuses => StatusCardsOn(statuses),
         AbilityCardSelection.Query query => AbilityCardQueries.Cards(query.Kind, context),
@@ -202,6 +202,9 @@ internal sealed class AbilitySelectorEvaluation(
     {
         if (area == AbilitySearchArea.YourDeck) return world.Seats[player].Deck.Cards;
         if (area == AbilitySearchArea.YourHand) return world.Seats[player].Hand.Cards;
+        if (area == AbilitySearchArea.YourNemesisSetAside) return world.Seats[player].Nemesis.Cards;
+        // Object-id order: the order of the status cards is ours.
+        if (area == AbilitySearchArea.StatusCards) return StatusReplacement.Candidates(world);
         var playArea = area == AbilitySearchArea.YourDiscardPile ? PlayArea.Of(player) : PlayArea.Villains;
         return world.Areas.FirstOrDefault(candidate => candidate.Type == AreaType(area)
             && candidate.PlayArea == playArea && candidate.Host == -1)?.Cards ?? [];
@@ -211,10 +214,12 @@ internal sealed class AbilitySelectorEvaluation(
     {
         AbilitySearchArea.EncounterDeck => DeckType.EncounterDeck,
         AbilitySearchArea.EncounterDiscardPile => DeckType.EncounterDiscardPile,
-        AbilitySearchArea.ScenarioSetAside => DeckType.AsideDeck,
+        // A scenario's set-aside cards and a player's set-aside nemesis set are both aside piles.
+        AbilitySearchArea.ScenarioSetAside or AbilitySearchArea.YourNemesisSetAside => DeckType.AsideDeck,
         AbilitySearchArea.YourDeck => DeckType.PlayerDeck,
         AbilitySearchArea.YourDiscardPile => DeckType.DiscardPile,
         AbilitySearchArea.YourHand => DeckType.HandsArea,
+        AbilitySearchArea.StatusCards => DeckType.StatusArea,
         // Cards are stored beneath a card facedown or faceup (BeneathCards.IsStored); the analyses
         // that ask which areas a step writes name the facedown pile for both.
         AbilitySearchArea.Beneath => DeckType.BeneathCardsPile,

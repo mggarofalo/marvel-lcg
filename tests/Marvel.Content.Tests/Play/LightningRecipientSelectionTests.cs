@@ -14,7 +14,7 @@ namespace Marvel.Content.Tests.Play;
 public sealed class LightningRecipientSelectionTests : CoreCardTestBase
 {
     private static readonly AbilityCardSelection Selection =
-        new AbilityCardSelection.Query(AbilityCardQuery.VillainAndMinionsEngagedWithYou);
+        new AbilityCardSelection.Union([new AbilityCardSelection.Query(AbilityCardQuery.Villain), new AbilityCardSelection.Filtered(new([CardKind.Minion]) { EngagedWith = AbilityPlayer.You })]);
 
     [Theory]
     [InlineData(1, 0)]
@@ -120,7 +120,7 @@ public sealed class LightningRecipientSelectionTests : CoreCardTestBase
         InPlay(board, "01006");
         board.CreateCard("01101", board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
     }, hero: true, abilities: DamageContinuationRunner("""
-        {"dealDamage":{"cards":{"query":"villainAndMinionsEngagedWithYou"},"amount":1}}
+        {"dealDamage":{"cards":{"union":["theVillain",{"select":{"kind":"minion","engagedWith":"you"}}]},"amount":1}}
         """));
 
     [Fact]
@@ -169,7 +169,7 @@ public sealed class LightningRecipientSelectionTests : CoreCardTestBase
         // Step 5: "Placing of damage on the character." Step 6: "Abilities that trigger
         // “when [character] would be defeated...”". A simultaneous effect places all recipients before defeat.
         var runner = DamageContinuationRunner("""
-            {"dealDamage":{"cards":{"query":"villainAndMinionsEngagedWithYou"},"amount":1}}
+            {"dealDamage":{"cards":{"union":["theVillain",{"select":{"kind":"minion","engagedWith":"you"}}]},"amount":1}}
             """);
         Card? source = null;
         Card? first = null;

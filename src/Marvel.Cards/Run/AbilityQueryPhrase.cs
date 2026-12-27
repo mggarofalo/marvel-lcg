@@ -9,27 +9,21 @@ internal static class AbilityQueryPhrase
     internal static string Of(AbilityCardQuery query) => query switch
     {
         AbilityCardQuery.InvocationTop => "the public top of your Invocation deck",
-        AbilityCardQuery.StatusCards => "all status cards on characters",
         AbilityCardQuery.Villain => "the villain",
         AbilityCardQuery.ObligationsInThisGameArea => "all obligations in this game area",
         AbilityCardQuery.MinionsInThisGameArea => "all minions in this game area",
         AbilityCardQuery.UpgradesOnYourHero => "all upgrades you control attached to your hero",
         AbilityCardQuery.MainScheme => "the main scheme",
-        AbilityCardQuery.YourAsideMinion => "your set-aside minion",
-        AbilityCardQuery.YourAsideSideScheme => "your set-aside side scheme",
         AbilityCardQuery.IdentitiesWithinPerPlayerLimit => "each identity within its per-player limit",
         AbilityCardQuery.UncountedDiscarded => "all cards discarded this way, not yet resolved",
         AbilityCardQuery.HeroesAndAllies => "all heroes and allies",
         AbilityCardQuery.PowerTargets => "all targets of this power",
-        AbilityCardQuery.YourAsidePile => "all cards set aside for you",
         AbilityCardQuery.CharactersYouControl => "all characters you control",
         AbilityCardQuery.CharactersYouControlExceptCost =>
             "all characters you control other than the character exhausted for this cost",
-        AbilityCardQuery.VillainAndMinionsEngagedWithYou => "the villain and each minion engaged with you",
         AbilityCardQuery.AlliesYouControl => "all allies you control",
         AbilityCardQuery.OtherEnvironments => "all other environments",
         AbilityCardQuery.OtherVillainSideSchemes => "each other villain's side scheme",
-        AbilityCardQuery.CardsInPlay => "all cards in play",
         _ => throw new InvalidOperationException($"query '{query}' has no phrase"),
     };
 }

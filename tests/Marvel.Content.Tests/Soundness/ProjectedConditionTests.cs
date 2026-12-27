@@ -93,7 +93,7 @@ public sealed class ProjectedConditionTests
         var areas = new AbilityCardFilter([]) { Areas = [AbilitySearchArea.YourDiscardPile] };
         AbilityCardFilter[] narrowed =
         [
-            areas with { Kinds = [CardKind.Ally] }, areas with { ControlledByYou = true }, areas with { OwnedByYou = true },
+            areas with { Kinds = [CardKind.Ally] }, areas with { NemesisMinion = true }, areas with { ControlledByYou = true }, areas with { OwnedByYou = true },
             areas with { EngagedWith = AbilityPlayer.You }, areas with { Trait = "AERIAL" }, areas with { NotTrait = "AERIAL" },
             areas with { Title = "Black Cat" }, areas with { Set = "rhino" }, areas with { Classes = ["Justice"] },
             areas with { PlayArea = default(AbilityCardPlayArea) }, areas with { Except = AbilityCardBinding.This },

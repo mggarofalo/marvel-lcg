@@ -20,7 +20,7 @@ internal static class AbilityIndependentStatusChoice
     internal static bool IsEmpty(AbilityEffect effect, AbilityAdmissionScope scope) =>
         (IsRemovalChoice(effect) || effect is AbilityEffect.ChooseCard
         {
-            From: AbilityCardSelection.Query { Kind: AbilityCardQuery.StatusCards },
+            From: AbilityCardSelection.Filtered { Filter.Areas: [AbilitySearchArea.StatusCards] },
             Effect: AbilityEffect.Choose options,
         }
         && IsReplacementChoice(options))

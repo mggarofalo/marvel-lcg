@@ -13,8 +13,8 @@ namespace Marvel.Content.Tests.Play;
 // Independent synthetic prerequisite checks; no production Thor ability is admitted.
 public sealed class InPlayCardCensusReviewTests : CoreCardTestBase
 {
-    private static readonly AbilityCardSelection Asgard = new AbilityCardSelection.WithTrait(
-        new AbilityCardSelection.Query(AbilityCardQuery.CardsInPlay), "ASGARD");
+    private static readonly AbilityCardSelection Asgard =
+        new AbilityCardSelection.Filtered(new([]) { Trait = "ASGARD" });
 
     [Fact]
     [Rule("rr:traits.2")]
@@ -56,7 +56,7 @@ public sealed class InPlayCardCensusReviewTests : CoreCardTestBase
             var card = world.CreateCard("06007", world.AreaOf(type));
             if (liveAreas.Contains(type)) expected.Add(card);
         }
-        var all = new AbilityCardSelection.Query(AbilityCardQuery.CardsInPlay);
+        var all = new AbilityCardSelection.InObjectIdOrder(new AbilityCardSelection.Filtered(new([])));
         var query = Evaluate(world, source);
         Assert.Equal(expected.OrderBy(card => card.ObjectId), query.Every(all));
         Assert.Equal(expected.Count, query.Every(all).Select(card => card.ObjectId).Distinct().Count());
@@ -67,37 +67,34 @@ public sealed class InPlayCardCensusReviewTests : CoreCardTestBase
     [InlineData(false)]
     [InlineData(true)]
     [Rule("rr:initiating-abilities.step.1")]
-    public void ProjectedCensusAfterDepartureRefusesBeforeCostWhileUnchangedPlacementCanPay(bool departure)
+    public void ACensusAfterTheSourceDepartsFollowsTheProjectionAndBothPlacementsCanPay(bool departure)
     {
-        // "Check play restrictions" precedes payment. A discarded source changes
-        // placement; the control uses the same singular census and exhaustion cost.
+        // "Check play restrictions" precedes payment. Admission reads the census on the board the
+        // earlier discard leaves, so the source that has departed is not the last card in play.
         string effect = departure ? """
-            {"seq":[{"discard":"this"},{"discard":{"last":{"query":"cardsInPlay"}}}]}
+            {"seq":[{"discard":"this"},{"discard":{"last":{"inObjectIdOrder":{"select":{}}}}}]}
             """ : """
-            {"discard":{"last":{"query":"cardsInPlay"}}}
+            {"discard":{"last":{"inObjectIdOrder":{"select":{}}}}}
             """;
         var runner = Runner(AuthoredCards.AuntMay, "Action", effect, cost: """{"exhaust":"this"}""");
         var world = Hero("01001a");
         world.Abilities = runner;
+        // The source is the last card made, so it is the last card in play until it departs.
+        var other = world.CreateCard("06007", world.AreaOf(DeckType.SupportsArea, PlayArea.Of(0)));
         var source = InPlay(world, AuthoredCards.AuntMay);
-        var target = world.CreateCard("06007", world.AreaOf(DeckType.SupportsArea, PlayArea.Of(0)));
         world.CreateCard("01089", world.Seats[0].Deck);
+        Assert.True(other.ObjectId < source.ObjectId);
         string before = world.Digest().Canonical();
-        if (departure)
-        {
-            var error = Assert.Throws<RulesNotImplementedException>(() => runner.Actions(world, 0));
-            Assert.Contains("singular area query", error.Message);
-            Assert.Equal(before, world.Digest().Canonical());
-            Assert.True(source.Ready);
-            Assert.Equal(DeckType.SupportsArea, source.Area.Type);
-        }
-        else
-        {
-            var action = Assert.Single(runner.Actions(world, 0), action => action.Card == source.ObjectId);
-            runner.ExecuteAction(world, new PlayerAction(action, [], []));
-            Assert.False(source.Ready);
-            Assert.Equal(DeckType.DiscardPile, target.Area.Type);
-        }
+        var action = Assert.Single(runner.Actions(world, 0), action => action.Card == source.ObjectId);
+        Assert.Equal(before, world.Digest().Canonical());
+        Assert.True(source.Ready);
+        Assert.Equal(DeckType.SupportsArea, source.Area.Type);
+
+        runner.ExecuteAction(world, new PlayerAction(action, [], []));
+
+        Assert.False(DeckTypes.IsInPlay(source.Area.Type));
+        // Once the source has departed, the last card in play is the other support.
+        Assert.Equal(!departure, DeckTypes.IsInPlay(other.Area.Type));
     }
 
     [Fact]
@@ -110,7 +107,7 @@ public sealed class InPlayCardCensusReviewTests : CoreCardTestBase
               {"card":"02031","abilities":[{
                 "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
                 "effect":{"placeThreat":{"scheme":{"select": {"kind": "sideScheme"}},"amount":{"count":{
-                  "withTrait":{"cards":{"query":"cardsInPlay"},"trait":"ASGARD"}}}}}}]},
+                  "select":{"trait":"ASGARD"}}}}}}]},
               {"card":"06007","abilities":[{
                 "trigger":{"event":"WhenThreatWouldBePlaced","timing":"ForcedInterrupt"},
                 "effect":{"discard":"this"}}]}]}

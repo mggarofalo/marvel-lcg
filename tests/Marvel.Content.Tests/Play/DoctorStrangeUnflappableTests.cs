@@ -126,7 +126,8 @@ public sealed class DoctorStrangeUnflappableTests
         Assert.Equal(0, source.Owner);
         Assert.Equal(1, source.Area.PlayArea.Player);
         var second = world.CreateCard("09020", owner.Hand);
-        Assert.DoesNotContain(recipient.ObjectId, runner.AttachmentTargets(world, second)!);
-        Assert.Contains(owner.IdentityCard.ObjectId, runner.AttachmentTargets(world, second)!);
+        // rr:max-maximum.3 is card play's: the row names every identity, and the legal hosts leave out the recipient.
+        Assert.DoesNotContain(recipient.ObjectId, CardPlay.LegalAttachmentTargets(world, world.Facts, owner, second, runner)!);
+        Assert.Contains(owner.IdentityCard.ObjectId, CardPlay.LegalAttachmentTargets(world, world.Facts, owner, second, runner)!);
     }
 }

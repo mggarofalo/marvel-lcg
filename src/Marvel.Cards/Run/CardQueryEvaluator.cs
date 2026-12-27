@@ -10,14 +10,8 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
 {
     private static readonly ImmutableArray<AbilityCardQuery> ScenarioQueries =
     [
-        AbilityCardQuery.PowerTargets,
-        AbilityCardQuery.YourAsidePile, AbilityCardQuery.OtherEnvironments,
+        AbilityCardQuery.PowerTargets, AbilityCardQuery.OtherEnvironments,
         AbilityCardQuery.Villain, AbilityCardQuery.MainScheme,
-        AbilityCardQuery.YourAsideMinion, AbilityCardQuery.YourAsideSideScheme,
-    ];
-    private static readonly ImmutableArray<AbilityCardQuery> EnemyQueries =
-    [
-        AbilityCardQuery.VillainAndMinionsEngagedWithYou,
     ];
     private static readonly ImmutableArray<AbilityCardQuery> ControlledQueries =
     [
@@ -40,14 +34,10 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
 
     private IReadOnlyList<Card> EvaluateAnywhere(AbilityCardQuery query)
     {
-        if (query == AbilityCardQuery.StatusCards)
-            return StatusReplacement.Candidates(cast.World);
-        if (query is AbilityCardQuery.InvocationTop or AbilityCardQuery.CardsInPlay)
-            return EvaluatePublicCards(query);
+        if (query == AbilityCardQuery.InvocationTop) return AbilityInvocationTopQuery.Live(cast.World);
         if (EvaluateEncounterRelations(query) is { } related)
             return related;
         if (ScenarioQueries.Contains(query)) return EvaluateScenario(query);
-        if (EnemyQueries.Contains(query)) return EvaluateEnemies(query);
         if (ControlledQueries.Contains(query)) return EvaluateControlled(query);
         if (query == AbilityCardQuery.IdentitiesWithinPerPlayerLimit) return IdentitiesWithinLimit();
         throw new InvalidOperationException("Unknown compiled card query");
@@ -63,34 +53,17 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
         _ => null,
     };
 
-    private IReadOnlyList<Card> EvaluatePublicCards(AbilityCardQuery query) =>
-        query == AbilityCardQuery.InvocationTop
-            ? AbilityInvocationTopQuery.Live(cast.World) : AbilityInPlayCardQuery.Live(cast);
-
-    private IReadOnlyList<Card> EvaluateScenario(AbilityCardQuery query) => query switch
+    private ImmutableArray<Card> EvaluateScenario(AbilityCardQuery query) => query switch
     {
         AbilityCardQuery.OtherEnvironments => [.. cast.World.Cards.Where(card =>
             DeckTypes.IsInPlay(card.Area.Type) && card.ObjectId != cast.Occurrence.Subject
             && EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Environment)],
         AbilityCardQuery.PowerTargets => cast.PowerTargets,
-        AbilityCardQuery.YourAsidePile => [.. cast.World.Seats[cast.Player].Nemesis.Cards],
         // pack:mc03:new-rules.the-active-villain: a card reference to "the
         // villain" names the active villain; selecting an enemy remains plural.
         AbilityCardQuery.Villain => EncounterRouting.ReferencedVillain(cast.World, cast.Source) is { } villain ? [villain] : [],
         AbilityCardQuery.MainScheme => CardReferences.TheCardIn(cast.World, DeckType.MainSchemesArea, cast.Source) is { } scheme ? [scheme] : [],
-        AbilityCardQuery.YourAsideMinion => AsideOfKind(CardKind.Minion),
-        AbilityCardQuery.YourAsideSideScheme => AsideOfKind(CardKind.EncounterSideScheme),
         _ => throw new InvalidOperationException("Unknown scenario card query"),
-    };
-
-    private IReadOnlyList<Card> EvaluateEnemies(AbilityCardQuery query) => query switch
-    {
-        // Engine choice: villain first, followed by the engaged area's physical order.
-        AbilityCardQuery.VillainAndMinionsEngagedWithYou =>
-            [.. Evaluate(AbilityCardQuery.Villain),
-                .. InArea(cast.World, DeckType.EngagedEnemiesArea, PlayArea.Of(cast.Player))
-                    .Where(card => EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Minion)],
-        _ => throw new InvalidOperationException("Unknown enemy card query"),
     };
 
     private IReadOnlyList<Card> EvaluateControlled(AbilityCardQuery query) => query switch
@@ -128,7 +101,4 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
         .Count(card => DeckTypes.IsInPlay(card.Area.Type)
             && string.Equals(
                 EffectiveCards.Title(card, cast.World.Facts), title, StringComparison.Ordinal));
-
-    private IReadOnlyList<Card> AsideOfKind(CardKind kind) =>
-        Aside(cast, kind) is { } card ? [card] : [];
 }
