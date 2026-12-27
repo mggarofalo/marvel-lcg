@@ -12,7 +12,7 @@ namespace Marvel.Content.Tests.Soundness;
 internal static class SoundnessSubjects
 {
     // {0} is the card the effect acts on.
-    private static readonly (string Name, string Json)[] Effects =
+    internal static readonly (string Name, string Json)[] Effects =
     [
         ("exhaust", "{{\"exhaust\":{0}}}"),
         ("ready", "{{\"ready\":{0}}}"),

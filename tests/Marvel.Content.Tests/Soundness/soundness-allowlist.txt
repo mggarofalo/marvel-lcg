@@ -13,3 +13,10 @@ admission spent dealDamage([every]) # offered, then raised: a MainScheme was def
 # can do with the card found (ruling:99bd5c5d639281e8). This one finds a card in an open
 # discard pile that cannot enter play.
 admission spent search(discardPile,putIntoPlay) # offered, and resolving it changed nothing
+
+# The window families. A response to an enemy's attack that reveals 01186 Advance, "the
+# villain schemes". AbilityExecutions.Resume throws instead of resolving it or raising
+# RulesNotImplementedException. That is the order of execution frames, which models/tla
+# holds, and not a row of the card DSL, so it is not fixed with the window families.
+execution dealt ForcedResponse@WhenAttackEnds/villainAttackDefended/identity:reveal(encounterTop) # InvalidOperationException: the continuation has unfinished child work:
+execution worn ForcedResponse@WhenAttackEnds/villainAttackDefended/identity:reveal(encounterTop) # InvalidOperationException: the continuation has unfinished child work:

@@ -4,7 +4,7 @@ using Marvel.Content.Tests.Cards;
 
 namespace Marvel.Content.Tests.Soundness;
 
-/// <summary>The shipped program with the mover's abilities replaced by one generated Action.</summary>
+/// <summary>The shipped program with some cards' abilities replaced by generated ones.</summary>
 /// <remarks>
 /// The generated row is parsed and lowered on its own, exactly as the shipped book's rows
 /// are; only the joining is done here, so the shipped book is lowered once rather than once
@@ -22,26 +22,33 @@ internal static class SoundnessBook
     /// <param name="macros">A macros section the effect may use, or null.</param>
     /// <param name="cost">The cost before the ability's arrow, or null.</param>
     /// <exception cref="AbilityException">The loader refuses the program.</exception>
-    internal static AbilityProgram Program(string effect, string? when = null, string? macros = null, string? cost = null)
-    {
-        var local = AbilityLowering.Book(AbilityCatalog.Parse("{" + (macros is null ? "" : "\"macros\":" + macros + ",")
+    internal static AbilityProgram Program(string effect, string? when = null, string? macros = null, string? cost = null) =>
+        Join("{" + (macros is null ? "" : "\"macros\":" + macros + ",")
             + "\"cards\":[{\"card\":\"" + Mover + "\",\"abilities\":[{"
             + "\"trigger\":{\"event\":\"WhenActionTriggered\",\"timing\":\"Action\",\"subject\":\"this\"},"
             + (cost is null ? "" : "\"cost\":" + cost + ",")
-            + "\"effect\":" + effect + (when is null ? "" : ",\"when\":" + when) + "}]}]}"));
+            + "\"effect\":" + effect + (when is null ? "" : ",\"when\":" + when) + "}]}]}", [Mover]);
+
+    /// <summary>Lowers a book of generated rows and joins it to the shipped program, whose rows for the replaced cards are dropped.</summary>
+    /// <param name="catalog">The generated book's DSL text.</param>
+    /// <param name="replaced">The cards whose shipped abilities the generated ones replace.</param>
+    /// <exception cref="AbilityException">The loader refuses the book.</exception>
+    internal static AbilityProgram Join(string catalog, IReadOnlyCollection<string> replaced)
+    {
+        var local = AbilityLowering.Book(AbilityCatalog.Parse(catalog));
         var shipped = AuthoredCards.Program;
         return new AbilityProgram(
-            [.. shipped.Abilities.Where(ability => ability.Card != Mover), .. local.Abilities],
+            [.. shipped.Abilities.Where(ability => !replaced.Contains(ability.Card)), .. local.Abilities],
             shipped.Authored.Union(local.Authored),
             shipped.AttachTo,
             shipped.ControlledByFirstPlayer,
             shipped.PlacementOnly,
             shipped.CounterPools,
-            shipped.Effects.Where(pair => pair.Key.Card != Mover).Concat(local.Effects).ToImmutableDictionary())
+            shipped.Effects.Where(pair => !replaced.Contains(pair.Key.Card)).Concat(local.Effects).ToImmutableDictionary())
         {
             SchemeDestinations = shipped.SchemeDestinations,
             HandResourceForms = shipped.HandResourceForms,
-            Expansions = shipped.Expansions.Where(pair => pair.Key.Card != Mover).Concat(local.Expansions).ToImmutableDictionary(),
+            Expansions = shipped.Expansions.Where(pair => !replaced.Contains(pair.Key.Card)).Concat(local.Expansions).ToImmutableDictionary(),
         };
     }
 }

@@ -111,8 +111,14 @@ internal static class AbilityCardQueries
         // rr:leaves-play.1: a departed card is "a new copy of the card".
         // Retained facts still identify what happened; effects cannot follow a new copy.
         return cast.Occurrence.ActorFacts?.Incarnation is { } incarnation
-            && actor.Incarnation != incarnation ? null : actor;
+            && actor.Incarnation != incarnation || LeftPlay(cast.Occurrence.ActorFacts, actor) ? null : actor;
     }
+
+    // A participant captured in play, or found gone when its attack's occurrence was made, that
+    // now lies outside play. A card's incarnation rises only when it enters play, so the copy a
+    // defeat leaves in a discard pile still carries the participant's.
+    private static bool LeftPlay(OccurrenceCard? participant, Card card) =>
+        participant is { InPlay: true } or { Departed: true } && !DeckTypes.IsInPlay(card.Area.Type);
 
     /// <summary>The in-play stage that succeeded a departed attacking villain, if any.</summary>
     internal static Card? VillainSuccessor(World world, Occurrence occurrence, Card actor, OccurrenceCard villain) =>
@@ -149,7 +155,9 @@ internal static class AbilityCardQueries
         int id = cast.TriggeringAttack?.Card ?? cast.Occurrence.Target;
         if (id < 0) return null;
         var target = cast.World.Cards[id];
+        // rr:leaves-play.1: the card a defeated target left in a discard pile is "a new copy".
         return cast.TriggeringAttack is { } attack && attack.Incarnation != target.Incarnation
+            || LeftPlay(cast.TriggeringAttack is null ? cast.Occurrence.TargetFacts : null, target)
             ? null : target;
     }
 

@@ -27,6 +27,14 @@ public sealed record OccurrenceCard(int Card, CardKind Kind, int Owner, int Cont
     [System.Text.Json.Serialization.JsonIgnore]
     public bool InPlay { get; init; }
 
+    /// <summary>Whether the participant of an attack had already left play when these facts were captured.</summary>
+    /// <remarks>
+    /// An attack's later occurrences are made as it goes on, and a character it defeated has left
+    /// play by then. rr:leaves-play.1: the card where it now lies is "a new copy of the card".
+    /// </remarks>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Departed { get; init; }
+
     /// <summary>The participant's title, traits and face as last captured, when a window has opened.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public OccurrenceCharacteristics? Characteristics { get; init; }

@@ -21,13 +21,18 @@ public static class OccurrenceCapture
             Player: player,
             Actor: actor,
             Target: target,
-            ActorFacts: OccurrenceCard.Capture(world.Cards[actor], facts),
-            TargetFacts: target >= 0 ? OccurrenceCard.Capture(world.Cards[target], facts) : null)
+            ActorFacts: Attacking(world.Cards[actor], facts),
+            TargetFacts: target >= 0 ? Attacking(world.Cards[target], facts) : null)
         {
             DamageFromAttack = conditions.Contains(Play.Steps.DamageWouldBeDealt, StringComparer.Ordinal),
             VillainWhenBegun = OccurrenceRoleCapture.VillainOfAttack(world, actor),
         };
     }
+
+    // rr:attack-enemy-activation and rr:attack-player-ability-type: the attacker and the attacked
+    // character are in play when an attack begins, so one found outside play has left it since.
+    private static OccurrenceCard Attacking(State.Card card, State.ICardFacts facts) =>
+        OccurrenceCard.Capture(card, facts) with { Departed = !State.DeckTypes.IsInPlay(card.Area.Type) };
 
     /// <summary>Create a thwart occurrence with explicit actor and scheme roles.</summary>
     /// <remarks>
