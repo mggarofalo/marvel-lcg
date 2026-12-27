@@ -66,6 +66,10 @@ kernel you binding rr:you-your The player resolving the ability.
 kernel theVillain binding pack:mc03:new-rules The one villain a card's text means by "the villain": the active villain where a scenario marks one, else the villain the card can affect (pack:mc11:game-areas).
 kernel theMainScheme binding rr:main-scheme-main-scheme-deck The one main scheme a card's text means by "the main scheme": the one in the card's game area, else the central one (pack:mc11:areas); that preference is ours.
 kernel attachedTo binding rr:attach-to The game element a card is attached to: the card its host is, the criterion of select keeping the cards attached to a bound card, and the destination of moveCard that attaches a card to one.
+kernel correspondingTo selector pack:mc03:additional-setup Each side scheme is placed above its corresponding villain; the criterion of select keeping the villain or side scheme that corresponds to one referenced card.
+kernel corresponding value pack:mc03:additional-setup The card a scenario pairs with another, as the value of on: the villain's side scheme, or the side scheme's villain.
+kernel minBy selector rr:dash-value A selection's cards with the lowest value of a stated measure, every tie kept ("the ally with the lowest SCH").
+kernel maxBy selector pack:mc03:new-rules A selection's cards with the highest value of a stated measure, every tie kept ("the villain whose side scheme has the most threat").
 kernel dealDamage effect rr:damage Damage reduces a character's hit points.
 kernel indirectDamage effect rr:indirect-damage Indirect damage is assigned by the damaged player among characters they control.
 kernel heal effect rr:heal Healing removes damage a character has sustained.
@@ -221,6 +225,8 @@ structure engagedWith selector The slot of select keeping minions engaged with a
 structure set selector The slot of select and search keeping cards printed in one card set (rr:encounter-set, rr:identity-specific-card.2). The legacy cardSet reads the word too, and marks its rows.
 structure class selector The slot of select and search keeping cards of printed classifications (rr:classifications). The legacy cardClass and isNot read the word too, and mark their rows.
 structure playArea selector The slot of select keeping cards in one play area (rr:play-area.3).
+structure by selector The measure slot of minBy and maxBy.
+structure on selector The slot of minBy and maxBy naming the card the measure is read on: the card itself, or its corresponding card.
 structure notCopyOf selector The slot of search leaving out the copies of bound cards (rr:copy).
 
 # Legacy
@@ -235,7 +241,6 @@ legacy activationIs
 legacy activationMade
 legacy activationThreat
 legacy activationUndefended
-legacy activeVillainSideScheme
 legacy additional
 legacy additionalWhenRevealed
 legacy advanceMainScheme
@@ -279,7 +284,6 @@ legacy boostBasicUse
 legacy boostIcons
 legacy boostIconsLookedAt
 legacy bottomOfDeck
-legacy by
 legacy canAutomaticThwart
 legacy cancelBoostAbility
 legacy cancelBoostIcons
@@ -465,7 +469,6 @@ legacy markedThisRound
 legacy markThisRound
 legacy matchingBasicPower
 legacy max
-legacy maxBy
 legacy maximum
 legacy maxPerActivation
 legacy maxPerAttack
@@ -474,7 +477,6 @@ legacy maxPerInstance
 legacy maxPerPhase
 legacy maxPerRound
 legacy min
-legacy minBy
 legacy minionsInThisGameArea
 legacy modified
 legacy modifier
@@ -630,10 +632,7 @@ legacy upgrades
 legacy useAttackForThwart
 legacy uses
 legacy villainAndMinionsEngagedWithYou
-legacy villainOfAttachedScheme
 legacy villainPhase
-legacy villainsWithLeastSchemeThreat
-legacy villainsWithMostSchemeThreat
 legacy wasDefeated
 legacy wasDefeatedByDamage
 legacy WhenAllyBasicAttackInitiated

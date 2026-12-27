@@ -45,8 +45,7 @@ internal static class AbilityProjection
         AbilityCardSelection.WithTrait or AbilityCardSelection.WithStatus or AbilityCardSelection.EnemiesWithTrait
             or AbilityCardSelection.Ranked or AbilityCardSelection.WithoutAnotherCopyAttached => true,
         AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.VillainAndMinionsEngagedWithYou
-            or AbilityCardQuery.OtherVillainSideSchemes or AbilityCardQuery.ActiveVillainSideScheme or AbilityCardQuery.VillainOfAttachedScheme
-            || AbilityEncounterSchemeQueries.IsRanked(query.Kind),
+            or AbilityCardQuery.OtherVillainSideSchemes,
         _ => false,
     };
 
@@ -55,8 +54,7 @@ internal static class AbilityProjection
         if (!HasLivingVillain(cast.World)) return false;
         return selector switch
         {
-            AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.VillainAndMinionsEngagedWithYou or AbilityCardQuery.Villain
-                || AbilityEncounterSchemeQueries.IsRanked(query.Kind),
+            AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.VillainAndMinionsEngagedWithYou or AbilityCardQuery.Villain,
             AbilityCardSelection.Titled titled => PotentialStages(cast.World)
                 .Any(stage => string.Equals(titled.Title, cast.World.Facts.Title(stage.FaceId), StringComparison.Ordinal)),
             AbilityCardSelection.EnemiesWithTrait => true,

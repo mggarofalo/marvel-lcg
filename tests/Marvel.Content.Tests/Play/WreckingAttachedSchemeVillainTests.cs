@@ -21,10 +21,10 @@ public sealed class WreckingAttachedSchemeVillainTests
         var context = initial.Context.WithQuery(initial.Context.Query with
             { Source = source, SourceIncarnation = source.Incarnation });
         var scope = new AbilityAdmission.AbilityAdmissionScope(context, []);
-        var query = new AbilityCardSelection.Query(AbilityCardQuery.VillainOfAttachedScheme);
+        var query = CorrespondingSelections.VillainOfAttachedScheme;
         var area = new AreaProjectionState(context);
         var power = AbilityPowerStateFactory.Initial(scope);
-        Assert.Same(groups[groupIndex].Villain, Assert.Single(AbilityAttachedSchemeVillainQuery.Live(context.Query)));
+        Assert.Same(groups[groupIndex].Villain, Assert.Single(AbilityCardFilters.Live(query.Filter, context.Query)));
         Assert.Same(groups[groupIndex].Villain, Assert.Single(AbilityProjectedStateQueries.ProjectedEvery(query, area, context)));
         Assert.Same(groups[groupIndex].Villain, AbilityPowerSelectionTrace.PowerFind(query, scope, power));
 
@@ -47,9 +47,10 @@ public sealed class WreckingAttachedSchemeVillainTests
             { Source = source, SourceIncarnation = source.Incarnation });
         var area = new AreaProjectionState(context);
         area.Hosts[source.ObjectId] = groups[3].Scheme.ObjectId;
-        Assert.Same(groups[3].Villain, Assert.Single(AbilityAttachedSchemeVillainQuery.InAreas(context, area)));
+        var query = CorrespondingSelections.VillainOfAttachedScheme;
+        Assert.Same(groups[3].Villain, Assert.Single(AbilityProjectedStateQueries.ProjectedEvery(query, area, context)));
         area.Departed.Add(source.ObjectId);
-        Assert.Empty(AbilityAttachedSchemeVillainQuery.InAreas(context, area));
-        Assert.Same(groups[0].Villain, Assert.Single(AbilityAttachedSchemeVillainQuery.Live(context.Query)));
+        Assert.Empty(AbilityProjectedStateQueries.ProjectedEvery(query, area, context));
+        Assert.Same(groups[0].Villain, Assert.Single(AbilityCardFilters.Live(query.Filter, context.Query)));
     }
 }

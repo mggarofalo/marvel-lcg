@@ -54,7 +54,15 @@ public abstract record AbilityCardSelection
     /// <summary>Selected cards removable by the effect.</summary>
     public sealed record Discardable(AbilityCardSelection Cards) : AbilityCardSelection;
     /// <summary>All selected cards tied at the requested rank extreme.</summary>
-    public sealed record Ranked(AbilityCardSelection Cards, AbilityCardRank By, bool Maximum) : AbilityCardSelection;
+    public sealed record Ranked(AbilityCardSelection Cards, AbilityCardRank By, bool Maximum) : AbilityCardSelection
+    {
+        /// <summary>Rank each card by the value on the card that corresponds to it, not on the card itself.</summary>
+        /// <remarks>
+        /// pack:mc03:new-rules reads threat this way: "the villain whose side scheme has the most
+        /// threat". The pairs are those <see cref="AbilityCardFilter.CorrespondingTo"/> reads.
+        /// </remarks>
+        public bool OnCorresponding { get; init; }
+    }
     /// <summary>The top card of one deck, which only the action that takes it reads.</summary>
     /// <remarks>Selecting it publishes nothing: it is not a search, and the card stays hidden until the action moves it.</remarks>
     public sealed record TopOf(AbilityDeck Deck) : AbilityCardSelection;

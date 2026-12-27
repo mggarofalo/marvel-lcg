@@ -24,7 +24,7 @@ internal static class AbilityCardFilterTraces
         && AbilityCardFilters.Printed(filter, candidate, trace.Cast.World)
         && TracePlayers(filter, candidate, trace)
         && AbilityCardFilterPlayAreas.Keeps(filter, AbilityCardFilterPlayAreas.Traced(candidate, trace), trace.Cast.Context.Query)
-        && TraceAttached(filter, candidate, trace)
+        && TraceAttached(filter, candidate, trace) && TraceCorresponds(filter, candidate, trace)
         && TraceTraits(filter, candidate, trace);
 
     // A trace reads an open area outside play as the board holds it; what is beneath a card it
@@ -36,7 +36,7 @@ internal static class AbilityCardFilterTraces
     }
 
     // The trace carries no hosts, so it reads the board's. A host the trace has discarded takes
-    // what is attached to it out of play (rr:attach-to.1); once an earlier step may have attached
+    // what is attached to it out of play (rr:attach-to.1), unless it is a villain stage the next replaced; once an earlier step may have attached
     // a card, the board no longer says what is attached, and the trace refuses rather than guess.
     private static bool TraceAttached(AbilityCardFilter filter, Card candidate, AbilitySelectorTraceContext trace)
     {
@@ -44,13 +44,29 @@ internal static class AbilityCardFilterTraces
         if (trace.Cast.Reachability.PriorSteps.Any(MayAttach))
             throw new RulesNotImplementedException(
                 $"'{trace.Cast.Source.FaceId}' selects attached cards in a trace after a step that may attach one");
-        return AbilityCardFilters.HostOf(filter, trace.Cast.Context.Query) is { } host
-            && candidate.Area.Host == host && !trace.Discarded.Contains(host);
+        return AbilityCardFilterReferences.Traced(filter.AttachedTo!, trace) is { } host && TraceInPlay(host, trace)
+            && (candidate.Area.Host == host.ObjectId || candidate.Area.Host == CarriedFrom(host, trace.Cast));
     }
 
+    // rr:villain-defeat.3.2: attachments "carry over to the new stage", which rr:villain-defeat.3.1
+    // holds to be "the same character". The board still holds them on the stage the trace defeated.
+    private static int CarriedFrom(Card host, AbilityAdmissionScope cast)
+    {
+        if (!CardKinds.IsVillain(EffectiveCards.Kind(host, cast.World.Facts))) return -1;
+        int board = AbilityProjectedAttachmentHosts.BoardVillain(host, cast);
+        return board >= 0 && string.Equals(cast.World.Facts.Title(cast.World.Cards[board].FaceId),
+            cast.World.Facts.Title(host.FaceId), StringComparison.Ordinal) ? board : -1;
+    }
+
+
+    private static bool TraceCorresponds(AbilityCardFilter filter, Card candidate, AbilitySelectorTraceContext trace) =>
+        !filter.ReadsCorrespondence || AbilityCardFilterCorrespondence.Traced(filter, trace)?.ObjectId == candidate.ObjectId;
+
+    // A card put into play or revealed attaches where its own row says (attachTo), so either may attach one.
     private static bool MayAttach(AbilityEffect effect) =>
         effect is AbilityEffect.AttachCards or AbilityEffect.MoveCard { To: AbilityMoveDestination.AttachedTo }
-            or AbilityEffect.CardAction { Instruction: AbilityCardInstruction.AttachTo }
+            or AbilityEffect.PutIntoPlay
+            or AbilityEffect.CardAction { Instruction: AbilityCardInstruction.AttachTo or AbilityCardInstruction.Reveal }
         || AbilityEffectStructure.AllEffectChildren(effect).Any(MayAttach);
 
     private static bool TraceInPlay(Card candidate, AbilitySelectorTraceContext trace) =>

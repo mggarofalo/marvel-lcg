@@ -63,7 +63,8 @@ internal static class AbilityBindingAnalysis
         AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.PowerTargets,
         AbilityCardSelection.Filtered select => select.Filter.ReadsChosenPlayer
             || select.Filter.Except is { } except && BindingCanChange(new AbilityCardSelection.Bound(except))
-            || select.Filter.AttachedTo is { } host && BindingCanChange(host),
+            || select.Filter.AttachedTo is { } host && BindingCanChange(host)
+            || select.Filter.CorrespondingTo is { } paired && BindingCanChange(paired),
         AbilityCardSelection.WithTrait trait => BindingCanChange(trait.Cards),
         AbilityCardSelection.WithStatus status => BindingCanChange(status.Cards),
         AbilityCardSelection.FaceDown trait => BindingCanChange(trait.Cards),

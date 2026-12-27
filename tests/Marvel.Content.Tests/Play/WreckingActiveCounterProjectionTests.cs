@@ -49,8 +49,7 @@ public sealed class WreckingActiveCounterProjectionTests
             area.Departed.Add(groups[0].Villain.ObjectId);
             area.Entered.Add(target.ObjectId);
         }
-        var select = new AbilityCardSelection.Last(
-            new AbilityCardSelection.Query(AbilityCardQuery.VillainsWithMostSchemeThreat));
+        var select = new AbilityCardSelection.Last(CorrespondingSelections.VillainsBySchemeThreat(most: true));
         groups[0].Scheme.PlaceTokens("k_threat", 9);
         var effect = new AbilityEffect.CardAction(AbilityCardInstruction.MoveActiveCounter, select);
         var before = (world.Digest().Canonical(), world.Random.Generator.WordsConsumed,
@@ -70,7 +69,7 @@ public sealed class WreckingActiveCounterProjectionTests
         var active = new AbilityCardSelection.Query(AbilityCardQuery.Villain);
         Assert.Same(target, AbilityPowerSelectionTrace.PowerFind(active, scope, changed));
         Assert.Same(target, AbilityProjectedStateQueries.ProjectedFind(active, changedArea, scope.Context));
-        var scheme = new AbilityCardSelection.Query(AbilityCardQuery.ActiveVillainSideScheme);
+        var scheme = CorrespondingSelections.SchemeOfTheVillain;
         Assert.Same(groups[0].Scheme, AbilityPowerSelectionTrace.PowerFind(scheme, scope, changed));
         Assert.Same(groups[0].Scheme, AbilityProjectedStateQueries.ProjectedFind(scheme, changedArea, scope.Context));
         var trace = new AbilitySelectorTraceContext(changedRepeated.CurrentVillain, scope,

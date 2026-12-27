@@ -9917,12 +9917,12 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero" },
-          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "query": "villainsWithLeastSchemeThreat" },
+          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
             "effect": { "enemyAttacks": { "enemies": "chosen", "against": "you" } } } }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego" },
-          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "query": "villainsWithMostSchemeThreat" },
+          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "maxBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
             "effect": { "enemySchemes": { "enemies": "chosen", "against": "you" } } } }
         }
       ]
@@ -9933,12 +9933,12 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero" },
-          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "query": "villainsWithLeastSchemeThreat" },
+          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
             "effect": { "enemyAttacks": { "enemies": "chosen", "against": "you" } } } }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego" },
-          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "query": "villainsWithMostSchemeThreat" },
+          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "maxBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
             "effect": { "enemySchemes": { "enemies": "chosen", "against": "you" } } } }
         }
       ]
@@ -9949,12 +9949,12 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero" },
-          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "query": "villainsWithLeastSchemeThreat" },
+          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
             "effect": { "enemyAttacks": { "enemies": "chosen", "against": "you" } } } }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego" },
-          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "query": "villainsWithMostSchemeThreat" },
+          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "maxBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
             "effect": { "enemySchemes": { "enemies": "chosen", "against": "you" } } } }
         }
       ]
@@ -9965,12 +9965,12 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero" },
-          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "query": "villainsWithLeastSchemeThreat" },
+          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
             "effect": { "enemyAttacks": { "enemies": "chosen", "against": "you" } } } }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego" },
-          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "query": "villainsWithMostSchemeThreat" },
+          "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "maxBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
             "effect": { "enemySchemes": { "enemies": "chosen", "against": "you" } } } }
         }
       ]
@@ -10004,7 +10004,7 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
           "effect": { "seq": [
-            { "chooseCard": { "chooser": "firstPlayer", "from": { "query": "villainsWithLeastSchemeThreat" },
+            { "chooseCard": { "chooser": "firstPlayer", "from": { "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
               "effect": { "moveActiveCounter": "chosen" } } },
             { "enemySchemes": { "enemies": "theVillain", "against": "you" } }
           ] }
@@ -10025,7 +10025,7 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
           "effect": { "seq": [
-            { "chooseCard": { "chooser": "firstPlayer", "from": { "query": "villainsWithLeastSchemeThreat" },
+            { "chooseCard": { "chooser": "firstPlayer", "from": { "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
               "effect": { "moveActiveCounter": "chosen" } } },
             { "enemySchemes": { "enemies": "theVillain", "against": "you" } }
           ] }
@@ -10065,7 +10065,7 @@
             "chooseCard": {
               "chooser": "firstPlayer",
               "from": {
-                "query": "villainsWithLeastSchemeThreat"
+                "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" }
               },
               "effect": {
                 "if": {
@@ -10105,7 +10105,7 @@
             "chooseCard": {
               "chooser": "firstPlayer",
               "from": {
-                "query": "villainsWithLeastSchemeThreat"
+                "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" }
               },
               "effect": {
                 "moveActiveCounter": "chosen"
@@ -10129,7 +10129,7 @@
             "chooseCard": {
               "chooser": "firstPlayer",
               "from": {
-                "query": "villainsWithLeastSchemeThreat"
+                "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" }
               },
               "effect": {
                 "if": {
@@ -10169,7 +10169,7 @@
             "chooseCard": {
               "chooser": "firstPlayer",
               "from": {
-                "query": "villainsWithLeastSchemeThreat"
+                "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" }
               },
               "effect": {
                 "moveActiveCounter": "chosen"
@@ -10193,7 +10193,7 @@
             "chooseCard": {
               "chooser": "firstPlayer",
               "from": {
-                "query": "villainsWithLeastSchemeThreat"
+                "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" }
               },
               "effect": {
                 "if": {
@@ -10233,7 +10233,7 @@
             "chooseCard": {
               "chooser": "firstPlayer",
               "from": {
-                "query": "villainsWithLeastSchemeThreat"
+                "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" }
               },
               "effect": {
                 "moveActiveCounter": "chosen"
@@ -10257,7 +10257,7 @@
             "chooseCard": {
               "chooser": "firstPlayer",
               "from": {
-                "query": "villainsWithLeastSchemeThreat"
+                "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" }
               },
               "effect": {
                 "if": {
@@ -10297,7 +10297,7 @@
             "chooseCard": {
               "chooser": "firstPlayer",
               "from": {
-                "query": "villainsWithLeastSchemeThreat"
+                "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" }
               },
               "effect": {
                 "moveActiveCounter": "chosen"
@@ -10321,7 +10321,7 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
           "effect": { "seq": [
-            { "chooseCard": { "chooser": "firstPlayer", "from": { "query": "villainsWithLeastSchemeThreat" },
+            { "chooseCard": { "chooser": "firstPlayer", "from": { "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
               "effect": { "moveActiveCounter": "chosen" } } },
             { "enemySchemes": { "enemies": "theVillain", "against": "you" } }
           ] }
@@ -10340,7 +10340,7 @@
               "then": { "enemyAttacks": { "enemies": { "titled": "Wrecker" }, "against": "you" } },
               "else": { "enemySchemes": { "enemies": { "titled": "Wrecker" }, "against": "you" } }
             } },
-            "then": { "chooseCard": { "chooser": "firstPlayer", "from": { "query": "villainsWithLeastSchemeThreat" },
+            "then": { "chooseCard": { "chooser": "firstPlayer", "from": { "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
               "effect": { "moveActiveCounter": "chosen" } } }
           } }
         }
@@ -10362,7 +10362,7 @@
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
           "effect": { "if": {
             "test": { "hasStatus": { "card": "theVillain", "status": "tough" } },
-            "then": { "placeThreat": { "scheme": { "query": "activeVillainSideScheme" }, "amount": 2 } },
+            "then": { "placeThreat": { "scheme": { "select": { "kind": "sideScheme", "correspondingTo": "theVillain" } }, "amount": 2 } },
             "else": { "giveStatus": { "card": "theVillain", "status": "tough" } }
           } }
         }
@@ -10426,7 +10426,7 @@
       "card": "07005",
       "name": "Held Hostage",
       "note": "The attached physical scheme determines the corresponding villain, independent of source deck and active counter. The thwart-only prohibition allows other threat removal; discard follows a completed attack, including zero damage, but not a canceled attack.",
-      "attachTo": { "query": "activeVillainSideScheme" },
+      "attachTo": { "select": { "kind": "sideScheme", "correspondingTo": "theVillain" } },
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -10435,7 +10435,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "effect": { "then": {
-            "effect": { "enemyAttacks": { "enemies": { "query": "villainOfAttachedScheme" }, "against": "you" } },
+            "effect": { "enemyAttacks": { "enemies": { "select": { "kind": "villain", "correspondingTo": "attachedTo" } }, "against": "you" } },
             "then": { "discard": "this" }
           } }
         }
@@ -10445,7 +10445,7 @@
       "card": "07021",
       "name": "Held Hostage",
       "note": "The attached physical scheme determines the corresponding villain, independent of source deck and active counter. The thwart-only prohibition allows other threat removal; discard follows a completed attack, including zero damage, but not a canceled attack.",
-      "attachTo": { "query": "activeVillainSideScheme" },
+      "attachTo": { "select": { "kind": "sideScheme", "correspondingTo": "theVillain" } },
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -10454,7 +10454,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "effect": { "then": {
-            "effect": { "enemyAttacks": { "enemies": { "query": "villainOfAttachedScheme" }, "against": "you" } },
+            "effect": { "enemyAttacks": { "enemies": { "select": { "kind": "villain", "correspondingTo": "attachedTo" } }, "against": "you" } },
             "then": { "discard": "this" }
           } }
         }
@@ -10484,7 +10484,7 @@
       "card": "07036",
       "name": "Held Hostage",
       "note": "The attached physical scheme determines the corresponding villain, independent of source deck and active counter. The thwart-only prohibition allows other threat removal; discard follows a completed attack, including zero damage, but not a canceled attack.",
-      "attachTo": { "query": "activeVillainSideScheme" },
+      "attachTo": { "select": { "kind": "sideScheme", "correspondingTo": "theVillain" } },
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -10493,7 +10493,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "effect": { "then": {
-            "effect": { "enemyAttacks": { "enemies": { "query": "villainOfAttachedScheme" }, "against": "you" } },
+            "effect": { "enemyAttacks": { "enemies": { "select": { "kind": "villain", "correspondingTo": "attachedTo" } }, "against": "you" } },
             "then": { "discard": "this" }
           } }
         }
@@ -10519,7 +10519,7 @@
       "card": "07050",
       "name": "Held Hostage",
       "note": "The attached physical scheme determines the corresponding villain, independent of source deck and active counter. The thwart-only prohibition allows other threat removal; discard follows a completed attack, including zero damage, but not a canceled attack.",
-      "attachTo": { "query": "activeVillainSideScheme" },
+      "attachTo": { "select": { "kind": "sideScheme", "correspondingTo": "theVillain" } },
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -10528,7 +10528,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "effect": { "then": {
-            "effect": { "enemyAttacks": { "enemies": { "query": "villainOfAttachedScheme" }, "against": "you" } },
+            "effect": { "enemyAttacks": { "enemies": { "select": { "kind": "villain", "correspondingTo": "attachedTo" } }, "against": "you" } },
             "then": { "discard": "this" }
           } }
         }
@@ -10565,7 +10565,7 @@
                         {
                           "placeThreat": {
                             "scheme": {
-                              "query": "activeVillainSideScheme"
+                              "select": { "kind": "sideScheme", "correspondingTo": "theVillain" }
                             },
                             "amount": {
                               "count": {"use": {"upgradesYouControl": {}}}
@@ -10655,7 +10655,7 @@
                         {
                           "placeThreat": {
                             "scheme": {
-                              "query": "activeVillainSideScheme"
+                              "select": { "kind": "sideScheme", "correspondingTo": "theVillain" }
                             },
                             "amount": {
                               "count": {"use": {"upgradesYouControl": {}}}
@@ -10745,7 +10745,7 @@
                         {
                           "placeThreat": {
                             "scheme": {
-                              "query": "activeVillainSideScheme"
+                              "select": { "kind": "sideScheme", "correspondingTo": "theVillain" }
                             },
                             "amount": {
                               "count": {"use": {"upgradesYouControl": {}}}
@@ -11037,7 +11037,7 @@
               "else": {
                 "placeThreat": {
                   "scheme": {
-                    "query": "activeVillainSideScheme"
+                    "select": { "kind": "sideScheme", "correspondingTo": "theVillain" }
                   },
                   "amount": 2
                 }
@@ -11476,7 +11476,7 @@
                 "chooseCard": {
                   "chooser": "firstPlayer",
                   "from": {
-                    "query": "villainsWithMostSchemeThreat"
+                    "maxBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" }
                   },
                   "effect": {
                     "moveActiveCounter": "chosen"
@@ -12328,7 +12328,7 @@
             "chooseCard": {
               "chooser": "firstPlayer",
               "from": {
-                "query": "villainsWithLeastSchemeThreat"
+                "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" }
               },
               "effect": {
                 "seq": [
@@ -12385,7 +12385,7 @@
             "chooseCard": {
               "chooser": "firstPlayer",
               "from": {
-                "query": "villainsWithLeastSchemeThreat"
+                "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" }
               },
               "effect": {
                 "seq": [
@@ -12442,7 +12442,7 @@
             "chooseCard": {
               "chooser": "firstPlayer",
               "from": {
-                "query": "villainsWithLeastSchemeThreat"
+                "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" }
               },
               "effect": {
                 "seq": [
@@ -12499,7 +12499,7 @@
             "chooseCard": {
               "chooser": "firstPlayer",
               "from": {
-                "query": "villainsWithLeastSchemeThreat"
+                "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" }
               },
               "effect": {
                 "seq": [

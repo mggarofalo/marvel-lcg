@@ -31,9 +31,11 @@ internal static class AbilitySingularTraceSelection
 
     private static bool Supports(AbilityCardSelection selector) => selector is
         AbilityCardSelection.Bound or AbilityCardSelection.Titled or AbilityCardSelection.Last
-        or AbilityCardSelection.Filtered { Filter.OutOfPlay: true } or AbilityCardSelection.Query
+        or AbilityCardSelection.Filtered { Filter.OutOfPlay: true }
+        // One card corresponds to another, so the selection names one card or none.
+        or AbilityCardSelection.Filtered { Filter.ReadsCorrespondence: true } or AbilityCardSelection.Query
         {
-            Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme or AbilityCardQuery.ActiveVillainSideScheme or AbilityCardQuery.VillainOfAttachedScheme
+            Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme
                 or AbilityCardQuery.YourAsideMinion or AbilityCardQuery.YourAsideSideScheme,
         };
 }

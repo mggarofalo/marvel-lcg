@@ -17,6 +17,7 @@ internal static class AbilitySelectionAreaReads
     {
         AbilityInPlayCardQuery.CollectAreas(selection, areas);
         areas.UnionWith(OpenAreas(selection));
+        if (selection is AbilityCardSelection.Ranked { OnCorresponding: true }) areas.UnionWith(AbilityCardFilterCorrespondence.PairAreas);
         if (Operand(selection) is { } child) Collect(child, areas);
         switch (selection)
         {
@@ -46,7 +47,8 @@ internal static class AbilitySelectionAreaReads
     }
 
     private static IEnumerable<DeckType> OpenAreas(AbilityCardSelection selection) =>
-        selection is AbilityCardSelection.Filtered select ? AbilityCardFilterAreas.OpenAreasRead(select.Filter) : [];
+        selection is AbilityCardSelection.Filtered select
+            ? AbilityCardFilterAreas.OpenAreasRead(select.Filter).Concat(AbilityCardFilterCorrespondence.AreasRead(select.Filter)) : [];
 
     private static IEnumerable<DeckType> QueryAreas(AbilityCardQuery query) => query switch
     {
@@ -61,12 +63,9 @@ internal static class AbilitySelectionAreaReads
         AbilityCardQuery.MinionsInThisGameArea => [DeckType.EngagedEnemiesArea],
         AbilityCardQuery.InvocationTop => [DeckType.AdditionalDeck],
         AbilityCardQuery.StatusCards => [DeckType.StatusArea],
-        _ when ReadsPairedScheme(query) => [DeckType.VillainArea, DeckType.SideSchemesArea],
+        AbilityCardQuery.OtherVillainSideSchemes => [DeckType.VillainArea, DeckType.SideSchemesArea],
         _ => [],
     };
-
-    private static bool ReadsPairedScheme(AbilityCardQuery query) =>
-        query is AbilityCardQuery.OtherVillainSideSchemes or AbilityCardQuery.ActiveVillainSideScheme or AbilityCardQuery.VillainOfAttachedScheme || AbilityEncounterSchemeQueries.IsRanked(query);
 
     private static AbilityCardSelection? Operand(AbilityCardSelection selection) => selection switch
     {

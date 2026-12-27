@@ -81,7 +81,16 @@ internal static class AbilityCardFilterPhrases
         { PlayArea: AbilityCardPlayArea.APlayer } => "in a player's play area",
         { PlayArea: AbilityCardPlayArea.Villain } => "in the villain's play area",
         { AttachedTo: { } host } => $"attached to {AbilitySelectionPhrase.Of(host)}",
+        { CorrespondingTo: { } paired } => $"corresponding to {AbilitySelectionPhrase.Of(paired)}",
         _ => null,
+    };
+
+    /// <summary>What corresponds to a card of the selection: a villain's side scheme, a side scheme's villain.</summary>
+    internal static string Correspondent(AbilityCardSelection cards) => cards switch
+    {
+        AbilityCardSelection.Filtered { Filter.Kinds: [CardKind.EncounterVillain] } => "side scheme",
+        AbilityCardSelection.Filtered { Filter.Kinds: [CardKind.EncounterSideScheme] } => "villain",
+        _ => "corresponding card",
     };
 
     // rr:character: a player's identity and allies are the characters that player controls.

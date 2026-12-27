@@ -68,7 +68,7 @@ public sealed class WreckingThreatRankingTests
         Assert.Throws<RulesNotImplementedException>(() =>
             AbilityRepeatedStatusTrace.TraceRankedCandidatesInclude(
                 groups.Select(group => group.Scheme).ToList(), groups[0].Scheme,
-                AbilityCardRank.Threat, true, trace));
+                new AbilityCardSelection.Ranked(AbilityCardFilters.Schemes, AbilityCardRank.Threat, true), trace));
     }
 
     [Fact]

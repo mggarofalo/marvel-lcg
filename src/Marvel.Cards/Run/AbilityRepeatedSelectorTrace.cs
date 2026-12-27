@@ -86,8 +86,7 @@ internal static class AbilityRepeatedSelectorTrace
     internal static bool SelectorCanTrackVillain(
         AbilityCardSelection selector, Card current, AbilityAdmissionScope cast) => selector switch
         {
-            AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.VillainAndMinionsEngagedWithYou or AbilityCardQuery.Villain
-                || AbilityEncounterSchemeQueries.IsRanked(query.Kind),
+            AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.VillainAndMinionsEngagedWithYou or AbilityCardQuery.Villain,
             AbilityCardSelection.Filtered select => AbilityCardFilterChanges.CanTrackVillain(select.Filter, current, cast),
             AbilityCardSelection.Titled titled => string.Equals(
                 titled.Title, cast.World.Facts.Title(current.FaceId), StringComparison.Ordinal),
@@ -140,9 +139,6 @@ internal static class AbilityRepeatedSelectorTrace
         AbilityCardQuery query, AbilitySelectorTraceContext trace) => query switch
     {
         AbilityCardQuery.OtherVillainSideSchemes => AbilityOtherVillainSchemeQuery.InTrace(trace),
-        AbilityCardQuery.VillainOfAttachedScheme => AbilityAttachedSchemeVillainQuery.InTrace(trace),
-        AbilityCardQuery.ActiveVillainSideScheme => AbilityActiveSchemeQuery.InTrace(trace),
-        _ when AbilityEncounterSchemeQueries.IsRanked(query) => AbilityEncounterSchemeQueries.InTrace(query, trace),
         _ => null,
     };
 

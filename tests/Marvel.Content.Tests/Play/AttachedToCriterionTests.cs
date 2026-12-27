@@ -85,6 +85,33 @@ public sealed class AttachedToCriterionTests
     }
 
     [Fact]
+    [Rule("rr:villain-defeat.3.2")]
+    public void TheVillainsAttachmentsCarryToTheStageAProjectedOrTracedDefeatReveals()
+    {
+        // rr:villain-defeat.3.2: "Attachments, upgrades, status cards, counters, and non-damage tokens
+        // on a villain carry over to the new stage." After a projected or traced defeat "the villain" is the next
+        // stage, and the cards attached to it are those the board still holds on the stage defeated.
+        var (world, context, _) = Board();
+        var villain = world.TheCardIn(DeckType.VillainArea)!;
+        var next = world.CreateCard("01095", world.AreaOf(DeckType.VillainDeck));
+        var attachment = world.CreateCard("01098", world.AreaOf(DeckType.UpgradesArea, PlayArea.Villains, villain.ObjectId));
+        var selection = new AbilityCardSelection.Filtered(
+            new AbilityCardFilter([]) { AttachedTo = new AbilityCardSelection.Query(AbilityCardQuery.Villain) });
+
+        var state = new AreaProjectionState(context) { ActiveVillain = next.ObjectId };
+        state.Departed.Add(villain.ObjectId);
+        state.Entered.Add(next.ObjectId);
+        state.Hosts[attachment.ObjectId] = next.ObjectId;
+        Assert.Equal([attachment], AbilityProjectedStateQueries.ProjectedEvery(selection, state, context));
+
+        var trace = new AbilitySelectorTraceContext(next.ObjectId, new AbilityAdmission.AbilityAdmissionScope(context, []), [villain.ObjectId], [], [], []);
+        Assert.Equal(attachment.ObjectId, AbilityRepeatedSelectorTrace.TraceSelectorIncludesCard(selection, attachment.ObjectId, trace));
+        // With no next stage the villain is gone, and nothing is attached to it.
+        var defeated = new AbilitySelectorTraceContext(-1, new AbilityAdmission.AbilityAdmissionScope(context, []), [villain.ObjectId], [], [], []);
+        Assert.Null(AbilityRepeatedSelectorTrace.TraceSelectorIncludesCard(selection, attachment.ObjectId, defeated));
+    }
+
+    [Fact]
     [Rule("rr:attach-to.1")]
     public void ATraceReadsTheBoardsHostsLessAHostItDiscarded()
     {
@@ -103,6 +130,8 @@ public sealed class AttachedToCriterionTests
     [Theory]
     [InlineData("""{"attachCards":{"cards":{"select":{"in":"yourHand"}},"host":"this"}}""", true)]
     [InlineData("""{"moveCard":{"cards":{"select":{"in":"yourHand"}},"to":{"attachedTo":"this"}}}""", true)]
+    [InlineData("""{"putIntoPlay":{"card":{"select":{"in":"yourHand"}},"where":"yourPlayArea"}}""", true)]
+    [InlineData("""{"reveal":{"select":{"in":"encounterDiscardPile"}}}""", true)]
     [InlineData("""{"exhaust":"this"}""", false)]
     public void ATraceRefusesToSayWhatIsAttachedAfterAStepThatMayAttachACard(string prior, bool attaches)
     {

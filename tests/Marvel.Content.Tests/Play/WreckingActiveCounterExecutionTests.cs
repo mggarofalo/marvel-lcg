@@ -61,7 +61,7 @@ public sealed class WreckingActiveCounterExecutionTests
         {"cards":[{"card":"07014","abilities":[{
           "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
           "effect":{"seq":[
-            {"chooseCard":{"chooser":"firstPlayer","from":{"query":"villainsWithLeastSchemeThreat"},
+            {"chooseCard":{"chooser":"firstPlayer","from":{"minBy":{"of":{"select":{"kind":"villain"}},"by":"threat","on":"corresponding"}},
               "effect":{"moveActiveCounter":"chosen"}}},
             {"giveStatus":{"card":"theVillain","status":"tough"}}
           ]}

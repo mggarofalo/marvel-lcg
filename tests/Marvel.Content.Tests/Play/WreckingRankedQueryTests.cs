@@ -20,8 +20,7 @@ public sealed class WreckingRankedQueryTests
         int[] projected = maximum ? [8, 1, 8, 2] : [2, 9, 2, 8];
         for (int index = 0; index < groups.Length; index++)
             groups[index].Scheme.PlaceTokens("k_threat", live[index]);
-        var selector = new AbilityCardSelection.Query(maximum
-            ? AbilityCardQuery.VillainsWithMostSchemeThreat : AbilityCardQuery.VillainsWithLeastSchemeThreat);
+        var selector = CorrespondingSelections.VillainsBySchemeThreat(maximum);
         var power = AbilityPowerStateFactory.Initial(scope);
         var area = new AreaProjectionState(scope.Context);
         for (int index = 0; index < groups.Length; index++)
@@ -63,7 +62,7 @@ public sealed class WreckingRankedQueryTests
     public void DefeatedGroupCannotWinRankAndAnUnpairedLivingGroupRaises()
     {
         var (_, groups, scope) = WreckingProjectionFixture.Create();
-        var selector = new AbilityCardSelection.Query(AbilityCardQuery.VillainsWithMostSchemeThreat);
+        var selector = CorrespondingSelections.VillainsBySchemeThreat(most: true);
         var power = AbilityPowerStateFactory.Initial(scope);
         var area = new AreaProjectionState(scope.Context);
         power.SchemeThreat[groups[0].Scheme.ObjectId] = 100;
@@ -90,7 +89,7 @@ public sealed class WreckingRankedQueryTests
         var state = AbilityPowerStateFactory.Initial(scope);
         var trace = new AbilitySelectorTraceContext(state.CurrentVillain, scope, [], [], [], [])
         { EncounterStages = state.EncounterStages };
-        Assert.Throws<RulesNotImplementedException>(() => AbilityRepeatedSelectorTrace.TraceQueryMatches(
-            AbilityCardQuery.VillainsWithLeastSchemeThreat, groups[0].Villain, trace));
+        Assert.Throws<RulesNotImplementedException>(() => AbilitySelectorTrace.TraceSelectorMatches(
+            CorrespondingSelections.VillainsBySchemeThreat(most: false), groups[0].Villain, trace));
     }
 }

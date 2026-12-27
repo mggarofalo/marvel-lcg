@@ -24,7 +24,7 @@ internal sealed class AbilitySelectorEvaluation(
             {
                 Kind:
             AbilityCardQuery.Villain or AbilityCardQuery.MainScheme or AbilityCardQuery.YourAsideMinion
-            or AbilityCardQuery.InvocationTop or AbilityCardQuery.YourAsideSideScheme or AbilityCardQuery.ActiveVillainSideScheme or AbilityCardQuery.VillainOfAttachedScheme
+            or AbilityCardQuery.InvocationTop or AbilityCardQuery.YourAsideSideScheme
             } query)
             return FindQuery(query);
         if (selector is AbilityCardSelection.Last last)
@@ -223,9 +223,13 @@ internal sealed class AbilitySelectorEvaluation(
 
     private IReadOnlyList<Card> Ranked(AbilityCardSelection.Ranked selection)
     {
-        var among = Every(selection.Cards).ToList();
+        var among = selection.OnCorresponding
+            ? AbilityCardFilterCorrespondence.InPairOrder(context.World, Every(selection.Cards)).ToList()
+            : Every(selection.Cards).ToList();
         if (among.Count == 0) return [];
-        long Rank(Card card) => selection.By switch
+        Card Read(Card ranked) => selection.OnCorresponding
+            ? AbilityCardFilterCorrespondence.Required(ranked, AbilityCardFilterCorrespondence.Live(context.World, ranked)) : ranked;
+        long Rank(Card ranked) => Read(ranked) is var card ? selection.By switch
         {
             AbilityCardRank.Threat => card.Tokens.GetValueOrDefault("k_threat"),
             AbilityCardRank.Cost => context.World.Facts.PrintedValue(card.FaceId, "Cost", context.World.Players),
@@ -234,7 +238,7 @@ internal sealed class AbilitySelectorEvaluation(
             AbilityCardRank.PrintedHealth => EffectiveCards.BaseValue(card, context.World.Facts, "HP", context.World.Players),
             AbilityCardRank.RemainingHealth => Math.Max(0, DamagePlacement.Health(context.World, context.World.Facts, card) - context.Quantities(card).Damage),
             _ => throw new InvalidOperationException("Unknown compiled card rank"),
-        };
+        } : 0;
         long extreme = selection.Maximum ? among.Max(Rank) : among.Min(Rank);
         return [.. among.Where(card => Rank(card) == extreme)];
     }

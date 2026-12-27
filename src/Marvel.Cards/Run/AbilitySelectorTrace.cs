@@ -49,14 +49,6 @@ internal static class AbilitySelectorTrace
     {
         AbilityCardSelection.Query { Kind: AbilityCardQuery.OtherVillainSideSchemes } =>
             [.. AbilityOtherVillainSchemeQuery.Candidates(cast.World)],
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.VillainOfAttachedScheme } =>
-            [.. AbilityAttachedSchemeVillainQuery.Candidates(cast.World)],
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.ActiveVillainSideScheme } =>
-            [.. AbilityActiveSchemeQuery.Candidates(cast.World)],
-        AbilityCardSelection.Query query when AbilityEncounterSchemeQueries.IsRanked(query.Kind) =>
-            [.. (cast.World.EncounterTopology?.Groups
-                ?? throw new Marvel.Rules.Play.RulesNotImplementedException("ranked encounter schemes require encounter topology"))
-                .SelectMany(group => group.Stages)],
         AbilityCardSelection.Filtered select => [.. AbilityCardFilterTraces.TraceCandidates(select.Filter, cast)],
         AbilityCardSelection.Ranked ranked => TraceCandidateCards(ranked.Cards, cast),
         AbilityCardSelection.WithTrait filtered => TraceCandidateCards(filtered.Cards, cast),
@@ -171,8 +163,7 @@ internal static class AbilitySelectorTrace
     {
         if (!TraceSelectorMatches(ranked.Cards, candidate, trace)) return false;
         var candidates = MatchingCandidates(ranked.Cards, trace).ToList();
-        return TraceRankedCandidatesInclude(candidates, candidate, ranked.By, ranked.Maximum,
-            trace);
+        return TraceRankedCandidatesInclude(candidates, candidate, ranked, trace);
     }
 
     internal static IEnumerable<Card> MatchingCandidates(AbilityCardSelection selector, AbilitySelectorTraceContext trace)
@@ -194,8 +185,7 @@ internal static class AbilitySelectorTrace
                 && TraceSelectorMatches(selector, card, trace));
         return AbilityEncounterCandidateOrder.ApplySelectorOrder(UsesObjectIdOrder(selector)
             ? candidates.OrderBy(card => card.ObjectId)
-            : AbilityEncounterCandidateOrder.Apply(candidates, trace.Cast.World,
-                AbilityEncounterSchemeQueries.UsesGroupOrder(selector) ? null : trace.EncounterOrder), selector, trace);
+            : AbilityEncounterCandidateOrder.Apply(candidates, selector, trace.Cast.World, trace.EncounterOrder), selector, trace);
     }
 
     private static Card? ProjectedCard(Card card, int boardVillain, AbilitySelectorTraceContext trace)

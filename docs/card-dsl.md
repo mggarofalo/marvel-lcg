@@ -181,10 +181,11 @@ and Immortus's "a minion is in play" (Q17). The scenario's "Kang" (Q2) is
 stuns only a damaged identity in hero form; `damaged` stuns any damaged
 character. Both require `WhenDamageDealt`.
 
-`activeVillainSideScheme` selects the side scheme physically paired with the
-current active villain. Execution and projected boards follow their own active
-counter, including movement and stage promotion. Missing topology or a missing
-live pair raises; an ordinary scenario never substitutes its main scheme.
+`{"select": {"kind": "sideScheme", "correspondingTo": "theVillain"}}` selects the
+side scheme that corresponds to the active villain. Execution and projected
+boards follow their own active counter, including movement and stage promotion.
+A scenario that pairs no cards, or a living villain whose side scheme is not in
+play, raises; an ordinary scenario never substitutes its main scheme.
 
 `{"reveal": {"topOf": {"villainDeckOf": <single-card selection>}}}` reveals the
 top card of a living physical villain's paired encounter deck. It preserves the active counter
@@ -600,12 +601,15 @@ player in the most recent scheduled activation collection. Canceled attacks do
 not count; a different defending player receives the attack receipt. Each-player
 continuations retain these receipts, and an empty new collection resets them.
 `undefendedAttack` reads the matching completed attack in an attack-end window.
-`villainsWithLeastSchemeThreat` and `villainsWithMostSchemeThreat` select every
-living villain tied at the corresponding scheme-threat extreme, including the
-active villain. Engine choice: their order follows immutable setup groups,
-including after stage promotion. Projected evaluation uses projected threat and
-physical stage membership; a trace without those facts raises. These queries
-select activation targets; they do not move the active counter.
+`{"minBy": {"of": {"select": {"kind": "villain"}}, "by": "threat", "on": "corresponding"}}`
+and its `maxBy` select every living villain tied at the least or most threat on
+its corresponding side scheme, including the active villain
+(pack:mc03:new-rules: "the villain whose side scheme has the most threat").
+Engine choice: their order follows the pairs as set up, including after stage
+promotion. Projected evaluation uses projected threat and physical stage
+membership; a trace without those facts raises. These selections name
+activation targets; they do not move the active counter. Every tie is kept, and
+the rows give the choice to the first player (rr:first-player.1).
 
 `chooseCard` accepts `chooser: "firstPlayer"` when the first player must select
 the target. A mandatory encounter instruction with this declaration resolves its
@@ -789,7 +793,7 @@ A word is structure only where it is one of these:
   parameter sort names);
 - a slot that a kernel word reads.
 
-A slot that only a legacy word reads, such as `by` for `maxBy`, stays legacy
+A slot that only a legacy word reads, such as `profile` for `defeatedWithProfile`, stays legacy
 and goes when its word goes. So does a field whose name is a mechanic, such as `limitPerRound` or `startingCounters`.
 
 The legacy, instruction, `ours` and structure counts have ceilings in the test,
@@ -1035,6 +1039,7 @@ every card in play.
 | `playArea` | `you`, `aPlayer` or `villain`: it is in that play area; an attachment is in its host's and an engaged minion in its player's. In play only | rr:play-area.3, rr:villain-s-play-area.2, rr:player-s-play-area.3 |
 | `except` | it is not the card a binding names (`this`, `chosen`, `trigger.target`, …): "another" | ours |
 | `attachedTo` | it is attached to the one card a binding names (`this`, `yourHero`, `theVillain`, …). In play, a card stored beneath another and a boost card are not attached; with `in: "beneath"` it names the card the stored cards are beneath | rr:attach-to.1, rr:in-play-and-out-of-play.10 |
+| `correspondingTo` | it is the card a scenario pairs with the one card a reference names: the side scheme of a villain, or the living villain of a side scheme. In play only, and only with `kind: "villain"` or `kind: "sideScheme"` alone | pack:mc03:additional-setup |
 
 The contract:
 
@@ -1105,11 +1110,13 @@ The contract:
   raises `RulesNotImplementedException`. An amount is different: it totals
   what it measures over every card selected ("Amounts and comparison").
 - **Closed.** No arithmetic, no joins and no predicates of its own. The only
-  relations it reads between two game elements are `except`, `engagedWith` and
-  `attachedTo`.
+  relations it reads between two game elements are `except`, `engagedWith`,
+  `attachedTo` and `correspondingTo`.
 - **Refused at load.** An unknown field or kind, an empty kind list, a kind
-  named twice, and `except` or `attachedTo` naming anything but a card binding
-  (`attachedTo` also takes `theVillain` and `theMainScheme`). A trait both
+  named twice, and `except`, `attachedTo` or `correspondingTo` naming anything
+  but a card binding (`attachedTo` and `correspondingTo` also take `theVillain`
+  and `theMainScheme`). `correspondingTo` loads only with `kind: "villain"` or
+  `kind: "sideScheme"` alone, the two kinds a scenario pairs. A trait both
   required and excluded loads, and selects nothing. `engagedWith` loads only
   with `kind: "minion"` alone: only a minion engages a player (rr:engage), and
   `engagedWith` names no other player. `chosenPlayer` raises
@@ -1122,14 +1129,29 @@ The contract:
   `RulesNotImplementedException` rather than guess its controller. A projection
   does record whom a minion engages, and `engagedWith` reads that. It records
   the host a projected step gives a card, and `attachedTo` reads that; a host
-  that left play has nothing attached (rr:attach-to.1).
+  that left play has nothing attached (rr:attach-to.1). `correspondingTo` reads
+  the projection's active villain, stages and hosts.
 - **Traces.** A trace over repeated or ordered steps follows a filter on
   control, engagement or traits, which can change while an ability resolves,
   and one that can keep a villain, whose stage a traced defeat can replace by
   the next: the trace's villain is the stage it has in play. It reads a kind or
   title once. A trace carries no hosts: `attachedTo` reads the board's, less
   those of a host the trace discarded, and raises
-  `RulesNotImplementedException` once an earlier step may have attached a card.
+  `RulesNotImplementedException` once an earlier step may have attached a card:
+  an `attachCards`, a `moveCard` to `attachedTo`, an `attachTo`, or a
+  `putIntoPlay` or `reveal`, whose card attaches where its own row says. The
+  villain is the exception to a discarded host: its attachments carry to the
+  stage a projected or traced defeat reveals (rr:villain-defeat.3.2), so
+  `attachedTo: "theVillain"` reads them there.
+  `correspondingTo` reads the trace's villain and stages, and raises without
+  traced stages rather than read the board's.
+- **Corresponding cards.** pack:mc03:additional-setup places "each side scheme
+  directly above its corresponding villain". The pairs are fixed at setup, and a
+  villain's later stage keeps its side scheme (rr:villain-defeat.3.1). A
+  reference that names no card, or a side scheme that left play, selects
+  nothing. A scenario that pairs no cards, a card in no pair, and a living
+  villain whose side scheme is not in play each raise
+  `RulesNotImplementedException`: no rule says what corresponds then.
 - **The singular references are bindings.** `"theVillain"` and
   `"theMainScheme"` are bare words, written wherever a card is named, as `this`
   is. Each names one card or none, never a set, so it stands in a one-card slot
@@ -2424,9 +2446,10 @@ bodies.
 by basic or labeled thwarting. Non-thwart threat removal remains legal. Projection
 supports unconditional `this`/`attachedTo` prohibitions, departed sources, and area
 projection attachment-host changes; unsupported projected predicates refuse.
-`villainOfAttachedScheme` selects the current physical villain paired with the
-source attachment's scheme, independently of the active counter. It requires an
-explicit encounter topology and never falls back to the active villain.
+`{"select": {"kind": "villain", "correspondingTo": "attachedTo"}}` selects the
+living villain that corresponds to the side scheme the source is attached to,
+independently of the active counter. It requires a scenario that pairs villains
+with side schemes and never falls back to the active villain.
 
 
 `removeStatuses: { cards, statuses }` removes every physical status card of the
@@ -2473,7 +2496,10 @@ prompt is offered for this cost.
 `minBy` and `maxBy` rank every card in their explicit `of` selector and retain
 all ties. Supported `by` values include `cost`, `attack`, `printedHealth`,
 `remainingHealth`, and `threat`. Threat reads the projected scheme state during
-admission. Ranking alone does not imply removal; a removal effect ranks an
+admission. `on: "corresponding"` reads the value on the card a scenario pairs
+with each ranked card (see `correspondingTo`) instead of on the card itself; a
+ranked card with no corresponding card in play raises, and the cards are
+yielded in the order the pairs were set up, which is ours. Ranking alone does not imply removal; a removal effect ranks an
 explicit `discardable` pool when permanent cards must be excluded before the
 comparison (rr:permanent.4.1).
 

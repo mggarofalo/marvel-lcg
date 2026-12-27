@@ -12,12 +12,16 @@ internal static class AbilityAreaRankedSelection
         AbilityCardSelection.Ranked ranked, AreaProjectionState state,
         AbilityAdmissionContext context)
     {
-        var among = ProjectedEvery(ranked.Cards, state, context).ToList();
+        var among = ranked.OnCorresponding
+            ? AbilityCardFilterCorrespondence.InPairOrder(context.World, ProjectedEvery(ranked.Cards, state, context)).ToList()
+            : ProjectedEvery(ranked.Cards, state, context).ToList();
         if (among.Count == 0)
         {
             return [];
         }
-        long Rank(Card card) => ProjectedRank(ranked.By, card, state, context);
+        Card Read(Card card) => ranked.OnCorresponding
+            ? AbilityCardFilterCorrespondence.Required(card, AbilityCardFilterCorrespondence.Projected(card, state, context)) : card;
+        long Rank(Card card) => ProjectedRank(ranked.By, Read(card), state, context);
         long extreme = ranked.Maximum ? among.Max(Rank) : among.Min(Rank);
         return [.. among.Where(card => Rank(card) == extreme)];
     }
