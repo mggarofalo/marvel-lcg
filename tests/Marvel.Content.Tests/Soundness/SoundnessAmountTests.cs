@@ -103,6 +103,22 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
     [Rule("rr:choose-game-element.1")]
     public void ASelectorInAOneCardSlotIsItsOnlyCardAndIsNotDecidedWhenSeveralMatch()
     {
+    [Theory]
+    [InlineData(1L, new[] { long.MaxValue, 1L, long.MinValue + 1 })]
+    [InlineData(long.MaxValue - 1, new[] { long.MaxValue, 1L, -2L })]
+    [InlineData(long.MinValue + 1, new[] { long.MinValue, -1L, 2L })]
+    [InlineData(long.MaxValue, new[] { long.MaxValue, long.MaxValue, -1L })]
+    [InlineData(-2L, new[] { long.MinValue, long.MinValue, long.MaxValue, long.MaxValue })]
+    public void ASumIsItsExactTotalAndOnlyThatTotalIsHeldAtABound(long total, long[] operands)
+    {
+        // Our choice: no rule says what a value beyond the engine's range is, so a total stays at
+        // the bound. A partial sum is not a value any rule reads, so one beyond the range is not held.
+        var (evaluator, _, _) = Dealt();
+
+        Assert.Equal(total, evaluator.Amount(Sum(operands)));
+        Assert.Equal(total, evaluator.Amount(Sum([.. operands.AsEnumerable().Reverse()])));
+    }
+
         // rr:choose-game-element.1: "The player resolving the ability that uses the word "choose" is
         // the player who makes the choice", which only chooseCard asks, so several matches raise
         // before the Action is offered. One is acted on.
