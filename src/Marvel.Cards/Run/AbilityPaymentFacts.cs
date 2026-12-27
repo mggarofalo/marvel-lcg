@@ -1,0 +1,238 @@
+using Marvel.Cards.Dsl;
+using Marvel.Rules.State;
+using static Marvel.Cards.Run.AbilityAdmission;
+
+namespace Marvel.Cards.Run;
+
+/// <summary>Which facts paying a cost may change, which facts a test reads, and so what a test answers once the cost is paid.</summary>
+/// <remarks>
+/// ruling:342e7b62e13a6806: "you cannot trigger an ability that has no effect (assuming you know
+/// it will have no effect)", asked of an ability whose cost discards the card its effect counts;
+/// where that card is not visible the ability "can be triggered similarly to other cards that pay
+/// costs on incomplete information". So a test read before payment is known to stay as it reads
+/// only when the payment cannot change a fact the test reads. Every cost record and every
+/// condition, amount and selection record has an arm of its own here. A cost's arm states what
+/// paying it changes by the rules: the card exhausted, the damage healed, the card that leaves
+/// play. A cost the area projection follows card by card is traced, and what the trace changed
+/// is what the payment writes. An ability that answers the payment is not anticipated; that
+/// reading, and how finely each arm answers, are ours.
+/// </remarks>
+internal static class AbilityPaymentFacts
+{
+    // What a continuous effect can make a current trait or a modified value depend on: its
+    // condition is a test of this same vocabulary, and none reads readiness, a cost's choice
+    // or the resources paid.
+    private const AbilityFacts Derived = AbilityFacts.Damage | AbilityFacts.Tokens | AbilityFacts.Statuses
+        | AbilityFacts.Play | AbilityFacts.Hands | AbilityFacts.PlayerPiles | AbilityFacts.EncounterPiles | AbilityFacts.Elsewhere;
+
+    /// <summary>Whether paying for the ability may change the test's answer in a way not known before payment.</summary>
+    internal static bool PaymentMayChange(AbilityCondition test, AbilityAdmissionScope cast)
+    {
+        var read = Read(test);
+        if (read == AbilityFacts.None) return false;
+        if (Paid(cast) is not { } paid) return true;
+        return (paid.Written & read) != AbilityFacts.None && Projected(test, paid, cast) is null;
+    }
+
+    /// <summary>The test's answer once the ability's cost is paid, or null when it is not known before payment.</summary>
+    /// <remarks>
+    /// Where the payment writes nothing the test reads, the board answers. Otherwise the test is
+    /// asked of the board the traced payment leaves, which answers only when every part of the
+    /// cost is traced and the projection decides the test. Once the cost is paid the board is
+    /// that board, and nothing is traced.
+    /// </remarks>
+    internal static bool? AfterPayment(AbilityCondition test, AbilityAdmissionScope cast)
+    {
+        var read = Read(test);
+        if (read == AbilityFacts.None) return AbilityInitiationPrimitives.Test(test, cast);
+        if (Paid(cast) is not { } paid) return null;
+        return (paid.Written & read) == AbilityFacts.None
+            ? AbilityInitiationPrimitives.Test(test, cast) : Projected(test, paid, cast);
+    }
+
+    private static bool? Projected(
+        AbilityCondition test, (AbilityFacts Untraced, AbilityFacts Written, AreaProjectionState State) paid,
+        AbilityAdmissionScope cast) =>
+        (paid.Untraced & ~AbilityFacts.Readiness) == AbilityFacts.None
+            ? AbilityProjectedConditions.Test(test, paid.State, cast.Context, arrivalsFollowed: true)
+            : null;
+
+    // The payment still to be made, traced: what it writes that the projection does not follow,
+    // everything it writes, and the board the trace leaves. Null when no cost is pending, and for
+    // an event, whose resource cost is paid with cards from hand and resource abilities
+    // whatever its arrow cost is (rr:cost.3).
+    private static (AbilityFacts Untraced, AbilityFacts Written, AreaProjectionState State)? Paid(AbilityAdmissionScope cast)
+    {
+        if (!cast.Reachability.PaymentPending || cast.Reachability.PaymentCost is not { } cost
+            || EffectiveCards.Kind(cast.Source, cast.World.Facts) == CardKind.Event) return null;
+        var projection = new AbilityAreaProjection([], cost, new HashSet<DeckType>(), cast.Context, 1);
+        var state = new AreaProjectionState(cast.Context);
+        var untraced = Written(cost, projection, state);
+        return (untraced, untraced | Changed(projection, state, cast.World), state);
+    }
+
+    /// <summary>The facts paying this cost may change that the projection does not trace; a traced cost changes the state given.</summary>
+    private static AbilityFacts Written(AbilityCost cost, AbilityAreaProjection projection, AreaProjectionState state) => cost switch
+    {
+        AbilityCost.Sequence sequence =>
+            sequence.Costs.Aggregate(AbilityFacts.None, (facts, step) => facts | Written(step, projection, state)),
+        // Exhausting a card opens no window and changes nothing else.
+        AbilityCost.Exhaust or AbilityCost.ExhaustTitled => AbilityFacts.Readiness,
+        AbilityCost.ExhaustChosen => AbilityFacts.Readiness | AbilityFacts.Binding,
+        AbilityCost.ChooseScheme or AbilityCost.ChooseFromDiscard => AbilityFacts.Binding,
+        // The projection follows each of these: the damage healed or dealt and the defeat it
+        // causes, the card that leaves play with what is attached to it, the last use removed.
+        AbilityCost.Heal or AbilityCost.Damage or AbilityCost.Discard or AbilityCost.ReturnSourceToHand
+            or AbilityCost.ReturnTitledToHand or AbilityCost.ConsumeCampaignCard or AbilityCost.RemoveCounters =>
+            Traced(cost, projection, state),
+        // Threat that leaves the scheme short of its target changes only the threat on it.
+        AbilityCost.PlaceMainSchemeThreat threat => Unless(projection.TraceThreatCost(threat, state), AbilityFacts.Everything),
+        // A card taken from a deck or a hand is not one the projection names.
+        AbilityCost.DiscardTop { From: AbilitySearchArea.YourDeck } top => AbilityFacts.PlayerPiles
+            | Unless(Deck(top.From, projection.context).Cards.Count > top.Count, PlayerDeckReset | EncounterTaken(1, projection.context)),
+        AbilityCost.DiscardTop top => EncounterTaken(top.Count, projection.context),
+        AbilityCost.DealEncounterToYou => AbilityFacts.Elsewhere | EncounterTaken(1, projection.context),
+        AbilityCost.DiscardFromHand or AbilityCost.RandomDiscardFromHand => AbilityFacts.Hands | AbilityFacts.PlayerPiles,
+        // A minion that enters play is revealed, and a resource is generated by cards whose
+        // own costs are paid in turn.
+        AbilityCost.DiscardUntilMinionEngaged or AbilityCost.InvocationTop or AbilityCost.Spend or AbilityCost.SpendX =>
+            AbilityFacts.Everything,
+        _ => throw new InvalidOperationException("Unknown compiled cost in payment facts"),
+    };
+
+    private static AbilityFacts Traced(AbilityCost cost, AbilityAreaProjection projection, AreaProjectionState state)
+    {
+        projection.TraceCost(cost, state);
+        return AbilityFacts.None;
+    }
+
+    private static AbilityFacts Unless(bool holds, AbilityFacts otherwise) => holds ? AbilityFacts.None : otherwise;
+
+    // What a traced payment changed, by the kind of fact.
+    private static AbilityFacts Changed(AbilityAreaProjection projection, AreaProjectionState state, World world)
+    {
+        var facts = Unless(state.Damage.All(pair => pair.Value == world.Cards[pair.Key].Damage), AbilityFacts.Damage)
+            | Unless(state.Tough.Count + state.Status.Count == 0, AbilityFacts.Statuses)
+            | Unless(state.Threat.Count + projection.removedCounters.Count == 0, AbilityFacts.Tokens)
+            | Unless(state.Entered.Count + state.Hosts.Count + state.EngagedWith.Count + state.Faces.Count
+                + state.Traits.Count + state.Modifiers.Count == 0, AbilityFacts.Play);
+        facts = state.Arrived.Values.Aggregate(facts, (found, area) => found | Of(area.Type));
+        return state.Departed.Aggregate(facts, (found, card) => found | Of(world.Cards[card].Area.Type));
+    }
+
+    // rr:player-deck.1: "If a player deck empties, the player shuffles their discard pile to make a
+    // new deck. That player immediately deals themself one facedown encounter card".
+    private const AbilityFacts PlayerDeckReset = AbilityFacts.PlayerPiles | AbilityFacts.Elsewhere;
+
+    // rr:encounter-deck.1: "If the encounter deck is empty, the encounter discard pile is immediately
+    // shuffled to create a new encounter deck. When this occurs, place an acceleration token".
+    private static AbilityFacts EncounterTaken(int count, AbilityAdmissionContext context) =>
+        AbilityFacts.EncounterPiles | Unless(Deck(AbilitySearchArea.EncounterDeck, context).Cards.Count > count, AbilityFacts.Tokens);
+
+    private static Area Deck(AbilitySearchArea deck, AbilityAdmissionContext context) =>
+        deck == AbilitySearchArea.YourDeck
+            ? context.World.Seats[AbilityCardQueries.Resolver(context.Query)].Deck
+            : context.World.AreaOf(DeckType.EncounterDeck);
+
+    // The fact that says which cards an area of this type holds.
+    private static AbilityFacts Of(DeckType area) => area switch
+    {
+        DeckType.HandsArea => AbilityFacts.Hands,
+        DeckType.PlayerDeck or DeckType.DiscardPile => AbilityFacts.PlayerPiles,
+        DeckType.EncounterDeck or DeckType.EncounterDiscardPile => AbilityFacts.EncounterPiles,
+        _ => DeckTypes.IsInPlay(area) ? AbilityFacts.Play : AbilityFacts.Elsewhere,
+    };
+
+    /// <summary>The facts this test's answer is read from.</summary>
+    internal static AbilityFacts Read(AbilityCondition test) => test switch
+    {
+        AbilityCondition.All all => all.Operands.Aggregate(AbilityFacts.None, (facts, operand) => facts | Read(operand)),
+        AbilityCondition.Any any => any.Operands.Aggregate(AbilityFacts.None, (facts, operand) => facts | Read(operand)),
+        AbilityCondition.Negated negated => Read(negated.Operand),
+        // No cost changes a form, a round's marks, the difficulty or who is first player.
+        AbilityCondition.InForm or AbilityCondition.MarkedThisRound => AbilityFacts.None,
+        AbilityCondition.Flag { Kind: AbilityConditionFact.InExpertMode or AbilityConditionFact.IsFirstPlayer } => AbilityFacts.None,
+        AbilityCondition.PaidWithResource => AbilityFacts.Payment,
+        AbilityCondition.Exists exists => Read(exists.Cards),
+        AbilityCondition.AtLeast comparison => Read(comparison.Value) | Read(comparison.Count),
+        AbilityCondition.NamedInPlay => AbilityFacts.Play,
+        AbilityCondition.IsInPlay inPlay => AbilityFacts.Play | Read(inPlay.Card),
+        // rr:leaves-play.1 makes a card that leaves play a new copy of the same card: its kind is its face's.
+        AbilityCondition.IsKind kind => Read(kind.Card),
+        AbilityCondition.IsYourIdentity identity => Read(identity.Card),
+        AbilityCondition.CardText { Property: AbilityCardTextProperty.Trait } text => Derived | Read(text.Card),
+        AbilityCondition.CardText { Property: AbilityCardTextProperty.Set or AbilityCardTextProperty.Title or AbilityCardTextProperty.Class } text =>
+            Read(text.Card),
+        AbilityCondition.CardText { Property: AbilityCardTextProperty.Status } text => AbilityFacts.Statuses | Read(text.Card),
+        // Each fact of the triggering occurrence or the attack under way.
+        AbilityCondition.Flag or AbilityCondition.CausedThreat or AbilityCondition.LegalPractice
+            or AbilityCondition.AutomaticThwart or AbilityCondition.ActivationIs or AbilityCondition.WasDefeatedByDamage
+            or AbilityCondition.WasDefeated or AbilityCondition.DefendedBy or AbilityCondition.IsEnemyAttacker => AbilityFacts.Everything,
+        _ => throw new InvalidOperationException("Unknown compiled condition in payment facts"),
+    };
+
+    private static AbilityFacts Read(AbilityNumber number) => number switch
+    {
+        AbilityNumber.Constant or AbilityNumber.PerPlayer => AbilityFacts.None,
+        AbilityNumber.Sum sum => ReadAll(sum.Operands),
+        AbilityNumber.Product product => ReadAll(product.Operands),
+        AbilityNumber.Minimum minimum => ReadAll(minimum.Operands),
+        AbilityNumber.FloorDivide division => ReadAll(division.Operands),
+        AbilityNumber.Conditional conditional => Read(conditional.Test) | Read(conditional.Then) | Read(conditional.Else),
+        AbilityNumber.Counters counters => AbilityFacts.Tokens | Read(counters.Card),
+        AbilityNumber.Count count => Read(count.Cards),
+        AbilityNumber.SumPrintedCost sum => Read(sum.Cards),
+        AbilityNumber.Modified modified => Derived | Read(modified.Card),
+        AbilityNumber.CardValue { Property: AbilityCardNumberProperty.Threat } value => AbilityFacts.Tokens | Read(value.Card),
+        AbilityNumber.CardValue { Property: AbilityCardNumberProperty.Damage } value => AbilityFacts.Damage | Read(value.Card),
+        AbilityNumber.CardValue { Property: AbilityCardNumberProperty.RemainingHealth } value => Derived | Read(value.Card),
+        AbilityNumber.CardValue { Property: AbilityCardNumberProperty.StartingHealth } value => Read(value.Card),
+        // What this resolution counted, measured or was given.
+        AbilityNumber.CardValue or AbilityNumber.Result or AbilityNumber.Measure or AbilityNumber.ResolutionValue => AbilityFacts.Everything,
+        _ => throw new InvalidOperationException("Unknown compiled number in payment facts"),
+    };
+
+    private static AbilityFacts ReadAll(IEnumerable<AbilityNumber> numbers) =>
+        numbers.Aggregate(AbilityFacts.None, (facts, number) => facts | Read(number));
+
+    // Which cards a selection selects; what is then read of them is the reader's to add.
+    private static AbilityFacts Read(AbilityCardSelection cards) => cards switch
+    {
+        AbilityCardSelection.Bound bound => Read(bound.Binding),
+        AbilityCardSelection.Filtered select => (select.Filter.OutOfPlay
+                ? select.Filter.Areas.Aggregate(AbilityFacts.None, (facts, area) => facts | Of(AbilitySelectorEvaluation.AreaType(area)))
+                : AbilityFacts.Play)
+            | (select.Filter.Trait is null && select.Filter.NotTrait is null ? AbilityFacts.None : Derived)
+            | (select.Filter.Except is { } except ? Read(except) : AbilityFacts.None)
+            // A printed set or classification is no fact of the board; a play area is where a card in play lies.
+            | (select.Filter.NotCopyOf is { } copied ? Read(copied) : AbilityFacts.None),
+        AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme } => AbilityFacts.Play,
+        // The named queries and the older selection words read what each was written to read.
+        AbilityCardSelection.Query or AbilityCardSelection.StatusCardsOn or AbilityCardSelection.Titled
+            or AbilityCardSelection.EnemiesWithTrait or AbilityCardSelection.WithTrait or AbilityCardSelection.WithStatus
+            or AbilityCardSelection.FaceDown or AbilityCardSelection.FirstAvailable or AbilityCardSelection.Last
+            or AbilityCardSelection.InPlayerArea or AbilityCardSelection.WithMatchingPlayerArea
+            or AbilityCardSelection.DefeatedWithProfile or AbilityCardSelection.DefeatedAllyInYourDiscardPile
+            or AbilityCardSelection.InObjectIdOrder or AbilityCardSelection.WithoutAnotherCopyAttached
+            or AbilityCardSelection.Discardable or AbilityCardSelection.Ranked or AbilityCardSelection.TopOf
+            or AbilityCardSelection.AtRandom => AbilityFacts.Everything,
+        _ => throw new InvalidOperationException("Unknown compiled selector in payment facts"),
+    };
+
+    // Each switch over a closed enum has no discard, so a new member is a CS8509
+    // build error. CS8524 (an unnamed numeric value) is waived: no lowering makes one.
+#pragma warning disable CS8524
+    private static AbilityFacts Read(AbilityCardBinding binding) => binding switch
+    {
+        // The source and the resolving identity are the same cards whatever is paid.
+        AbilityCardBinding.This or AbilityCardBinding.You or AbilityCardBinding.YourHero
+            or AbilityCardBinding.YourAlterEgo => AbilityFacts.None,
+        AbilityCardBinding.Chosen or AbilityCardBinding.That => AbilityFacts.Binding,
+        AbilityCardBinding.AttachedTo or AbilityCardBinding.AttachedThis => AbilityFacts.Play,
+        AbilityCardBinding.TriggerActor or AbilityCardBinding.TriggerTarget or AbilityCardBinding.TriggerSubject
+            or AbilityCardBinding.Defeater or AbilityCardBinding.ActivatingEnemy or AbilityCardBinding.Defeated
+            or AbilityCardBinding.DefendingCharacter or AbilityCardBinding.DiscardedEvent
+            or AbilityCardBinding.Revealed => AbilityFacts.Everything,
+    };
+#pragma warning restore CS8524
+}

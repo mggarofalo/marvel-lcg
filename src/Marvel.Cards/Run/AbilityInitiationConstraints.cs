@@ -98,9 +98,13 @@ internal static class AbilityInitiationConstraints
         if (effect is AbilityEffect.ActivateEnemies { Dynamic: false }
             || ActiveChoices(effect, cast).Any()) return CanInitiate(effect, cast);
         var outcome = ResolutionOf(effect, cast);
-        return outcome == required
-            ? CanInitiate(ContinuationChild(node, branch), cast.AfterBoostCancellation(effect))
-            : CanInitiate(effect, cast);
+        if (outcome != required) return CanInitiate(effect, cast);
+        var continuation = ContinuationChild(node, branch);
+        // The text after "then" resolves on what the text before it leaves; the text after
+        // "otherwise" resolves because the text before it did nothing.
+        return CanInitiate(continuation, required == AdmissionResolution.Full
+            ? ScopeAfter(effect, continuation, cast.AfterBoostCancellation(effect))
+            : cast.AfterBoostCancellation(effect));
     }
 
     internal static bool ChoiceHasNestedChoice(AbilityEffect choice) => choice.OperationName() switch

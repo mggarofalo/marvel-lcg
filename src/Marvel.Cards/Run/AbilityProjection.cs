@@ -184,8 +184,9 @@ internal static class AbilityProjection
             _ => null,
         };
         if (target is not null && !PotentialVillainSelector(target, cast)
-            && Find(target, cast) is { } removed && changes.Discarded.Contains(removed.ObjectId)
-            && cast.World.Seats.Any(seat => seat.IdentityCard.ObjectId == removed.ObjectId))
+            && Holders(number, target, cast) is { Count: > 0 } holders
+            && holders.All(removed => changes.Discarded.Contains(removed.ObjectId)
+                && cast.World.Seats.Any(seat => seat.IdentityCard.ObjectId == removed.ObjectId)))
         {
             // Amount reads zero after the identity's selector stops finding it.
             // The projected removal has not changed the physical World.
@@ -199,6 +200,12 @@ internal static class AbilityProjection
         amount = 0;
         return false;
     }
+
+    // The cards an amount is read from: the counters on a selection are their total over every
+    // card selected, and every other amount reads the selection's one card.
+    private static IReadOnlyList<Card> Holders(AbilityNumber number, AbilityCardSelection target, AbilityAdmissionScope cast) =>
+        number is AbilityNumber.Counters ? Every(target, cast)
+        : Find(target, cast) is { } one ? [one] : [];
 
     private static System.Collections.Immutable.ImmutableArray<AbilityNumber> CompositeOperands(
         AbilityNumber number) => number switch

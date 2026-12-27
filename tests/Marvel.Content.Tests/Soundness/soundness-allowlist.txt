@@ -13,3 +13,16 @@ admission spent dealDamage([every]) # offered, then raised: a MainScheme was def
 # can do with the card found (ruling:99bd5c5d639281e8). This one finds a card in an open
 # discard pile that cannot enter play.
 admission spent search(discardPile,putIntoPlay) # offered, and resolving it changed nothing
+
+# The cost family. A card a cost takes from the top of a deck is one the projection does not
+# name (rr:deck), so admission cannot say what the piles hold once it is discarded, nor that a
+# current trait, which a continuous effect may make depend on a pile, stays as it reads. Each
+# of these is offered while its test, read before payment, lets it resolve, and paying leaves
+# the test false.
+admission dealt discardTop(yourDeck)->if(not(exists{discardPile}),dealDamage) # offered, and resolving it changed nothing but what its payment did
+admission worn discardTop(yourDeck)->if(not(exists{discardPile}),dealDamage) # offered, and resolving it changed nothing but what its payment did
+admission spent discardTop(yourDeck)->if(exists{discardPile},dealDamage) # offered, and resolving it changed nothing but what its payment did: the deck empties and is made anew from the pile
+admission spent discardTop(yourDeck)->if(exists{encounterDiscard},dealDamage) # offered, and resolving it changed nothing but what its payment did: the encounter deck empties and is made anew from its pile
+admission dealt discardTop(yourDeck)->if(hasTrait(you,AERIAL),dealDamage) # offered, and resolving it changed nothing but what its payment did
+admission worn discardTop(yourDeck)->if(hasTrait(you,AERIAL),dealDamage) # offered, and resolving it changed nothing but what its payment did
+admission spent discardTop(yourDeck)->if(hasTrait(you,AERIAL),dealDamage) # offered, and resolving it changed nothing but what its payment did

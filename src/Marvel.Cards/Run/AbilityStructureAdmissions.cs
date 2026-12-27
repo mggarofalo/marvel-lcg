@@ -44,9 +44,20 @@ internal static class AbilityStructureAdmissions
 
     internal static TargetLegality ForEachTargetLegality(
         AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange) =>
-        ForEachCount(node, cast) <= 0
-            ? TargetLegality.None
-            : TargetLegalityOf(EffectBody(node), cast, bindingMayChange);
+        ForEachCount(node, cast) > 0
+            ? TargetLegalityOf(EffectBody(node), cast, bindingMayChange)
+            : ZeroCountIsKnown(node, cast, bindingMayChange) ? TargetLegality.Inert : TargetLegality.None;
+
+    // A count of zero repeats nothing. That is known to stay so only when the count is bound
+    // and no payment, earlier step or later binding can change what it reads.
+    private static bool ZeroCountIsKnown(AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange)
+    {
+        var count = ForEachOf(node, cast).Count;
+        var reach = cast.Reachability;
+        return !AbilityEffectAdmissionConstraints.HasUnboundPowerAmount(node, cast)
+            && !((bindingMayChange || reach.PriorBindingMayChange) && BindingCanChange(count))
+            && !((reach.PaymentMayMutate || reach.PriorStepMayMutate) && AmountMayChange(count));
+    }
 
     internal static TargetLegality ChooseCardTargetLegality(
         AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange) =>
@@ -70,15 +81,16 @@ internal static class AbilityStructureAdmissions
                 .Select(value => TargetLegalityOf(value, cast, bindingMayChange)));
         }
         var test = ConditionalOf(node, cast).Test;
-        if (ConditionalBranch(node, Test(test, cast) ? "then" : "else") is { } branch)
+        bool unbound = bindingMayChange && BindingCanChange(test);
+        // The answer the test gives once the cost is paid, where that is known before payment.
+        bool? reached = unbound ? null : AbilityConditionalStability.AnswerWhenReached(test, cast);
+        if (ConditionalBranch(node, (reached ?? Test(test, cast)) ? "then" : "else") is { } branch)
         {
             return TargetLegalityOf(branch, cast, bindingMayChange);
         }
-        // No branch is taken as the board stands. That is known to stay so only when no
-        // payment, earlier step or later binding can change what the test reads.
-        return AbilityConditionalStability.CanSwitch(test, cast) || bindingMayChange && BindingCanChange(test)
-            ? TargetLegality.None
-            : TargetLegality.Inert;
+        // No branch is taken. That is known to stay so only when no payment, earlier step or
+        // later binding can change what the test reads.
+        return reached is null ? TargetLegality.None : TargetLegality.Inert;
     }
 
     private static TargetLegality ThenTargetLegality(
@@ -87,12 +99,9 @@ internal static class AbilityStructureAdmissions
         var body = EffectBody(node);
         if (body is AbilityEffect.ActivateEnemies { Dynamic: false } || ActiveChoices(body, cast).Any())
             return TargetLegalityOf(body, cast, bindingMayChange);
+        // rr:then.1: the text after "then" resolves on the board the text before it leaves.
         return ResolutionOf(body, cast) == AdmissionResolution.Full
-            ? CombineTargetLegality(
-            [
-                TargetLegalityOf(body, cast, bindingMayChange),
-                TargetLegalityOf(EffectFollowing(node), cast.AfterBoostCancellation(body), bindingMayChange),
-            ])
+            ? OrderedTargetLegality([body, EffectFollowing(node)], cast.AfterBoostCancellation(body), bindingMayChange)
             : TargetLegalityOf(body, cast, bindingMayChange);
     }
 
@@ -145,8 +154,8 @@ internal static class AbilityStructureAdmissions
             AbilityThwartSelection.LegalPractice => AbilityThwartGroupAdmission.PerformerCanThwart(cast)
                 && cast.World.Seats[cast.Player].Hand.Cards.Any(card => card.ObjectId != cast.Source.ObjectId)
                 && Every(EffectOf<AbilityEffect.ThwartGroup>(node, cast).Schemes, cast).Count > 0,
-            // Its thwart power is admitted as a thwart power, which checks the performer.
-            AbilityThwartSelection.All => !SuspendsInsidePower(group.Thwart.Effect, cast)
+            AbilityThwartSelection.All => AbilityThwartGroupAdmission.PerformerCanThwart(cast)
+                && !SuspendsInsidePower(group.Thwart.Effect, cast)
                 && Every(EffectOf<AbilityEffect.ThwartGroup>(node, cast).Schemes, cast).Count > 0,
         };
     }

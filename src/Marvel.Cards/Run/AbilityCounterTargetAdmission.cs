@@ -52,6 +52,28 @@ internal static class AbilityCounterTargetAdmission
     internal static bool CanPlace(AbilityCounterEffect.PlaceCounters effect, AbilityAdmissionScope scope) =>
         Find(effect.Card, scope) is not null && Amount(effect.Count, scope) > 0;
 
+    /// <summary>How completely a counter instruction resolves, or null for any other instruction.</summary>
+    /// <remarks>
+    /// rr:then: "the text preceding the word "then" must be fully true or resolved before the
+    /// remainder of the effect described after the word "then" can be resolved." A placement
+    /// puts every counter it names on a card that is there. A removal or a move takes what the
+    /// card holds (rr:and.1: "Resolve as much of each effect as possible"), so it resolves in
+    /// full only from a card holding the whole count.
+    /// </remarks>
+    internal static AdmissionResolution? ResolutionOf(AbilityEffect node, AbilityAdmissionScope scope) => node switch
+    {
+        AbilityCounterEffect.PlaceCounters place => CanPlace(place, scope) ? AdmissionResolution.Full : AdmissionResolution.None,
+        AbilityCounterEffect.RemoveCounters removal => Find(removal.Card, scope) is { } card
+            && AbilityCostSelection.CounterKeyForRemoval(card, removal.Counter, 1) is { } key
+                ? AbilityResolutionAdmission.ResolutionOfAmount(card.Tokens.GetValueOrDefault(key), removal.Count)
+                : AdmissionResolution.None,
+        AbilityCounterEffect.MoveCounters move => CanMove(move, scope)
+            ? AbilityResolutionAdmission.ResolutionOfAmount(
+                Find(move.From, scope)!.Tokens.GetValueOrDefault("c_" + move.Counter), move.Count)
+            : AdmissionResolution.None,
+        _ => null,
+    };
+
     internal static bool CanMove(AbilityCounterEffect.MoveCounters effect, AbilityAdmissionScope scope) =>
         Find(effect.From, scope) is { } from && Find(effect.To, scope) is { } to
         && from.ObjectId != to.ObjectId && from.Tokens.GetValueOrDefault("c_" + effect.Counter) > 0;

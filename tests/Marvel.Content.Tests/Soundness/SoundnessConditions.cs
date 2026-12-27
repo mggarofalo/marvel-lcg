@@ -14,7 +14,7 @@ internal static class SoundnessConditions
 
     private const string Other = "{\"placeCounters\":{\"card\":\"this\",\"counter\":\"soundness\",\"count\":1}}";
 
-    private static readonly (string Name, string Json)[] Tests =
+    internal static readonly (string Name, string Json)[] Tests =
     [
         ("exists[minion]", "{\"exists\":{\"select\":{\"kind\":\"minion\"}}}"),
         ("exists[ally]", "{\"exists\":{\"select\":{\"kind\":\"ally\"}}}"),

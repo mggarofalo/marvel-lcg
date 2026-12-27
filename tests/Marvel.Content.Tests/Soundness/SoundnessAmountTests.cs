@@ -59,6 +59,10 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
             "and(placeCounters(this);placeCounters(you,countersOn(this)))",
             "seq(placeCounters(this);placeCounters(you,countersOn(this)))",
             "seq(moveCard(this,ownerHand);if(not(exists([titled])),draw(you)))",
+            // rr:then: a placement puts every counter it names, so it is "fully ... resolved"
+            // and the text after "then" reads the counter it placed.
+            "then(placeCounters(this);if(atLeast(countersOn(this),1),draw(you)))",
+            "then(placeCounters(this);placeCounters(you,countersOn(this)))",
         ];
         var cells = Cells.Value.Where(cell => decided.Contains(cell.Program.Name)).ToList();
 
@@ -99,6 +103,22 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
         Assert.Equal(0, evaluator.Amount(new AbilityNumber.Sum([])));
     }
 
+    [Theory]
+    [InlineData(1L, new[] { long.MaxValue, 1L, long.MinValue + 1 })]
+    [InlineData(long.MaxValue - 1, new[] { long.MaxValue, 1L, -2L })]
+    [InlineData(long.MinValue + 1, new[] { long.MinValue, -1L, 2L })]
+    [InlineData(long.MaxValue, new[] { long.MaxValue, long.MaxValue, -1L })]
+    [InlineData(-2L, new[] { long.MinValue, long.MinValue, long.MaxValue, long.MaxValue })]
+    public void ASumIsItsExactTotalAndOnlyThatTotalIsHeldAtABound(long total, long[] operands)
+    {
+        // Our choice: no rule says what a value beyond the engine's range is, so a total stays at
+        // the bound. A partial sum is not a value any rule reads, so one beyond the range is not held.
+        var (evaluator, _, _) = Dealt();
+
+        Assert.Equal(total, evaluator.Amount(Sum(operands)));
+        Assert.Equal(total, evaluator.Amount(Sum([.. operands.AsEnumerable().Reverse()])));
+    }
+
     [Fact]
     [Rule("rr:choose-game-element.1")]
     public void ASelectorInAOneCardSlotIsItsOnlyCardAndIsNotDecidedWhenSeveralMatch()
@@ -116,6 +136,34 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
         Assert.All(cells, cell => Assert.Empty(cell.Failures));
     }
 
+    [Fact]
+    [Rule("rr:non-numerical-variable")]
+    public void TheVillainTraceReadsTheCountersOnSeveralCardsWithoutAskingForOne()
+    {
+        // The trace of a villain's defeat answers an amount only where the defeat changes it, and
+        // otherwise leaves it to the board. The counters on a selection are a total over every
+        // card selected, so several cards are not a reason to raise; the counters on an identity
+        // the trace removed read zero ("treat that variable as being equal to 0").
+        var (context, _, identity) = Context();
+        var cast = new AbilityAdmission.AbilityAdmissionScope(context, []);
+        var villain = context.World.AreaOf(DeckType.VillainArea).Cards[0];
+        var identities = Counters(Select(new AbilityCardFilter([CardKind.Hero, CardKind.AlterEgo])));
+
+        // The identity and Black Cat: two cards, neither of which a villain's defeat removes.
+        var characters = Counters(Select(new AbilityCardFilter([CardKind.Hero, CardKind.AlterEgo, CardKind.Ally])));
+
+        Assert.Equal(2, context.Selectors().Every(characters.Card).Count);
+        Assert.False(AbilityProjection.TryTraceCountAmount(characters, villain, cast, Changes([]), 0, out _));
+        Assert.False(AbilityProjection.TryTraceCountAmount(characters, villain, cast, Changes([identity.ObjectId]), 0, out _));
+        Assert.False(AbilityProjection.TryTraceCountAmount(identities, villain, cast, Changes([]), 0, out _));
+        Assert.True(AbilityProjection.TryTraceCountAmount(identities, villain, cast, Changes([identity.ObjectId]), 0, out long removed));
+        Assert.Equal(0, removed);
+    }
+
+    private static VillainTraceChanges Changes(HashSet<int> discarded) => new(discarded,
+        new Dictionary<int, long>(), new Dictionary<int, long>(), new Dictionary<(int Card, string Field), long>(),
+        new Dictionary<int, HashSet<string>>(), new HashSet<(int Card, string Status)>(), new Dictionary<int, int>());
+
     private static AbilityNumber.Sum Sum(params long[] operands) =>
         new([.. operands.Select(operand => (AbilityNumber)new AbilityNumber.Constant(operand))]);
 
@@ -125,13 +173,19 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
 
     private static (AbilityExpressionEvaluation Evaluator, Card Mover, Card Identity) Dealt()
     {
+        var (context, mover, identity) = Context();
+        return (context.Evaluator(), mover, identity);
+    }
+
+    private static (AbilityAdmissionContext Context, Card Mover, Card Identity) Context()
+    {
         var runner = AuthoredCards.Runner();
         var scene = SoundnessScenes.Deal("dealt", runner);
         var mover = scene.Find(new SceneCard(SoundnessBook.Mover));
         var occurrence = new Occurrence(0, [Steps.TurnAction], Subject: mover.ObjectId, Player: 0);
         var query = new AbilityQueryContext(scene.World, mover, occurrence, 0, mover.Incarnation, null, null, null, []);
         var expressions = new AbilityExpressionContext(query, ImmutableDictionary<string, long>.Empty, [], string.Empty, -1, false, null);
-        var context = new AbilityAdmissionContext(AuthoredCards.Program, runner, expressions, new AbilityReachabilityContext(), Power: null);
-        return (context.Evaluator(), mover, scene.World.Seats[0].IdentityCard);
+        return (new AbilityAdmissionContext(AuthoredCards.Program, runner, expressions, new AbilityReachabilityContext(), Power: null),
+            mover, scene.World.Seats[0].IdentityCard);
     }
 }

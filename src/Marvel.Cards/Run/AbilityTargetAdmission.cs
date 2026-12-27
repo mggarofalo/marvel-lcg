@@ -99,7 +99,12 @@ internal static class AbilityTargetAdmission
     }
 
     internal static TargetLegality SequenceTargetLegality(
-        AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange)
+        AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange) =>
+        OrderedTargetLegality([.. OrderedEffects(node)], cast, bindingMayChange);
+
+    /// <summary>The legality of steps that resolve in order, each admitted after those before it.</summary>
+    internal static TargetLegality OrderedTargetLegality(
+        List<AbilityEffect> children, AbilityAdmissionScope cast, bool bindingMayChange)
     {
         var found = new List<TargetLegality>();
         bool binding = bindingMayChange;
@@ -109,7 +114,6 @@ internal static class AbilityTargetAdmission
             before.PriorBindingCandidates,
             before.PriorBindingMayBeEmpty
                 || before.PriorBindingCandidates.Count == 0 && cast.Chosen is null);
-        var children = OrderedEffects(node).ToList();
         for (int index = 0; index < children.Count; index++)
         {
             var child = children[index];

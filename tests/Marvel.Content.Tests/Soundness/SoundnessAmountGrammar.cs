@@ -66,7 +66,7 @@ internal static class SoundnessAmountGrammar
         string onThis = Counters("\"this\"");
         string charged = If(AtLeast(onThis, "1"), Draw);
         string uncharged = If(Not(AtLeast(onThis, "1")), Draw);
-        foreach (string join in new[] { "seq", "and" })
+        foreach (string join in new[] { "seq", "and", "then" })
         {
             programs.Add(new($"{join}(placeCounters(this);if(atLeast(countersOn(this),1),draw(you)))", Join(join, Charge, charged), Depth: 2));
             programs.Add(new($"{join}(placeCounters(this);if(not(atLeast(countersOn(this),1)),draw(you)))", Join(join, Charge, uncharged), Depth: 2));
