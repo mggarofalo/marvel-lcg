@@ -24,6 +24,10 @@ internal static class AbilityProjectedConditions
         {
             return ProjectedStatusTest(status, state, context);
         }
+        // The general selector answers for a projected board itself; outside play a projection
+        // records what left an area and not what arrived, so it cannot say what an area holds.
+        if (test is AbilityCondition.Exists { Cards: AbilityCardSelection.Filtered { Filter: { OutOfPlay: false } filter } })
+            return AbilityCardFilters.Projected(filter, state, context).Count > 0;
         if (test is AbilityCondition.Negated negated)
         {
             return Test(negated.Operand, state, context) is { } inner

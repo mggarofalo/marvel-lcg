@@ -17,6 +17,8 @@ internal sealed class AbilityAreaProjection
     internal AbilityAdmissionContext context;
     internal readonly long baseMultiplier;
     internal bool couldDiscard;
+    // Whether the cost or an earlier step has been traced, so the live board is no longer the board a later step reads.
+    internal bool stepped;
     internal readonly Dictionary<int, long> removedCounters = [];
 
     internal AbilityAreaProjection(
@@ -114,6 +116,7 @@ internal sealed class AbilityAreaProjection
         foreach (var step in sequence)
         {
             states = Trace(step, states, baseMultiplier: multiplier);
+            stepped = true;
         }
         return states;
     }
@@ -267,7 +270,11 @@ internal sealed class AbilityAreaProjection
     {
         AbilityExhaustionResultProjection.Validate(effects, []);
         var initial = new AreaProjectionState(context);
-        if (cost is not null) this.TraceCost(cost, initial);
+        if (cost is not null)
+        {
+            this.TraceCost(cost, initial);
+            stepped = true;
+        }
         _ = TraceSequence(effects, [initial], baseMultiplier);
         return couldDiscard;
 
