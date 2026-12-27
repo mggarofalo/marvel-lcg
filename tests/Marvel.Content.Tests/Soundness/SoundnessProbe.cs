@@ -249,7 +249,7 @@ internal static class SoundnessProbe
     // The damage and tokens on every card, read from the card rather than the digest. They are
     // compared beside the digest, so a change the digest misses is reported. The digest
     // records damage as remaining health, which stops at zero (docs/state-digest-v4.md).
-    private static string Unregistered(World world) => string.Concat(world.Cards.Select(card => card.ObjectId + ":" + Unregistered(card) + ";"));
+    internal static string Unregistered(World world) => string.Concat(world.Cards.Select(card => card.ObjectId + ":" + Unregistered(card) + ";"));
 
     private static string Unregistered(Card card) => card.Damage + ":" + string.Join(",",
         card.Tokens.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => pair.Key + "=" + pair.Value));
@@ -257,7 +257,7 @@ internal static class SoundnessProbe
     // Each card's damage and tokens beside what the digest records of it: where it is, which
     // way up, and its registered fields. A card whose damage or tokens change while its
     // record stays the same is a change the digest misses, whatever else changed.
-    private static Dictionary<int, (string Unregistered, string Recorded)> PerCard(World world)
+    internal static Dictionary<int, (string Unregistered, string Recorded)> PerCard(World world)
     {
         var records = world.Digest().Cards.ToDictionary(record => record.Id);
         return world.Cards.ToDictionary(card => card.ObjectId, card => (Unregistered(card),
@@ -268,8 +268,8 @@ internal static class SoundnessProbe
     }
 
     // Whether a search has been recorded since this was last asked: a resolve takes the signals the world holds.
-    private static bool Searched(World world) =>
+    internal static bool Searched(World world) =>
         new Resolution(world, null, []).Information.Any(signal => signal.Kind == InformationKind.Search);
 
-    private static string Describe(Exception error) => error.GetType().Name + ": " + error.Message;
+    internal static string Describe(Exception error) => error.GetType().Name + ": " + error.Message;
 }

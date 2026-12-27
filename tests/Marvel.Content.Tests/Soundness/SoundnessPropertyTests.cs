@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Marvel.Content.Tests.Soundness;
 
-/// <summary>Every generated program, on every canonical scene, is sound or its failure is allowlisted.</summary>
+/// <summary>Every generated program, as an Action and in a window, on every canonical scene, is sound or its failure is allowlisted.</summary>
 /// <remarks>
 /// <c>soundness-allowlist.txt</c> holds the failures known today, one per line. It may only
 /// shrink: a failure that is not listed fails this test, and so does a listed failure that
@@ -12,14 +12,17 @@ namespace Marvel.Content.Tests.Soundness;
 public sealed class SoundnessPropertyTests(ITestOutputHelper output)
 {
     // The allowlist's length. A reviewed fix lowers it; only the first cells of a new property raise it.
-    private const int Ceiling = 4;
+    private const int Ceiling = 21;
 
     private static readonly Lazy<IReadOnlyList<SoundnessCell>> Generated = new(() =>
         [.. SoundnessGrammar.Programs().SelectMany(SoundnessProbe.Run)]);
 
-    // The generated cells, then every probed shipped row's.
+    private static readonly Lazy<IReadOnlyList<SoundnessCell>> Windows = new(() =>
+        [.. SoundnessWindowGrammar.Programs().SelectMany(SoundnessWindowProbe.Run)]);
+
+    // The generated cells, then every probed shipped row's, then the window cells.
     private static readonly Lazy<IReadOnlyList<SoundnessCell>> Cells = new(() =>
-        [.. Generated.Value, .. SoundnessShippedRows.Cells]);
+        [.. Generated.Value, .. SoundnessShippedRows.Cells, .. Windows.Value]);
 
     private static string AllowlistPath => RepositoryPaths.Repository("tests", "Marvel.Content.Tests", "Soundness", "soundness-allowlist.txt");
 
@@ -61,6 +64,38 @@ public sealed class SoundnessPropertyTests(ITestOutputHelper output)
         Assert.Equal(SoundnessGrammar.Programs().Count * SoundnessScenes.Names.Length, cells.Count);
         Assert.True(outcomes.GetValueOrDefault(SoundnessOutcome.Ran) > 0);
     }
+
+    [Fact]
+    public void EveryWindowIsReachedFromTheSharedScenes()
+    {
+        // A window is reached when the game stops in it at the witness's offer. The role
+        // family changes nothing before its window, so each of its cells reaches it on every
+        // scene. An effect cell does not when its forced effect ends the game or takes the
+        // witness's card out of play first.
+        var cells = Windows.Value;
+        var roles = SoundnessWindowGrammar.RolePrograms().Select(program => program.Program.Name).ToHashSet(StringComparer.Ordinal);
+        foreach (var group in cells.GroupBy(cell => cell.Outcome).OrderBy(group => group.Key))
+            output.WriteLine($"{group.Key} {group.Count()}");
+        output.WriteLine($"{cells.Count} window cells; {cells.Count(cell => cell.Failures.Count > 0)} break at least one property");
+
+        Assert.Equal(SoundnessWindowGrammar.Programs().Count * SoundnessScenes.Names.Length, cells.Count);
+        Assert.All(cells.Where(cell => roles.Contains(cell.Program.Name)), cell =>
+            Assert.True(cell.Outcome is SoundnessOutcome.Ran or SoundnessOutcome.NotOffered, $"{cell.Scene} {cell.Program.Name}: {cell.Outcome}"));
+        // The scenes decide these forms both ways, so neither answer is the only one the harness sees.
+        var resolved = cells.Where(cell => roles.Contains(cell.Program.Name) && cell.Program.Name.Contains('=', StringComparison.Ordinal))
+            .GroupBy(cell => cell.Program.Name[(cell.Program.Name.LastIndexOf(':') + 1)..])
+            .ToDictionary(form => form.Key, form => (Ran: form.Count(cell => cell.Outcome == SoundnessOutcome.Ran), Of: form.Count()));
+        foreach (var form in resolved.OrderBy(form => form.Key, StringComparer.Ordinal))
+            output.WriteLine($"{form.Key}: resolved in {form.Value.Ran} of {form.Value.Of} cells");
+        Assert.All(DecidedBothWays, form => Assert.InRange(resolved[form].Ran, 1, resolved[form].Of - 1));
+    }
+
+    private static readonly string[] DecidedBothWays =
+    [
+        "subject=[sideScheme]", "subject=[untraited]",
+        "actor=this", "actor=theVillain", "actor=[ally]", "actor=[enemy]", "actor=[titled]", "actor=[traited]", "actor=[yours]",
+        "target=this", "target=you", "target=theVillain", "target=[ally]", "target=[identity]", "target=[titled]", "target=[owned]",
+    ];
 
     [Fact]
     public void EveryShippedAbilityThatReadsAPoolOutsidePlayIsProbed()

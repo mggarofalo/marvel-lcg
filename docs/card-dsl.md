@@ -877,8 +877,42 @@ A cost family puts each cost that asks its player nothing before the arrow of
 each conditional and of a repeat of none. Paying a cost always changes the
 state, so such a program is held to more: the same cost is paid on a second
 deal for an effect that only places one counter, and the program is unsound if
-it leaves the same board, since its effect then changed nothing. The harness
-does not observe interrupt and response windows.
+it leaves the same board, since its effect then changed nothing.
+
+Window families run an ability as an Interrupt, a Response, a Forced Interrupt
+and a Forced Response. Three recipes make an occurrence on every scene: Black
+Cat's basic attack on the villain, the villain's attack on the player, and that
+attack defended by Black Cat. No scene has the identity in hero form or threat
+to remove, so no recipe makes a thwart, a hero's basic power or a played card;
+the only subject an occurrence carries is the attack's boost card. A window
+nobody has an ability in closes without a prompt, so the book also gives the
+identity a witness: an optional ability with the same triggering condition and
+no role, never taken. The game stops at the witness's offer, and the harness
+reads there whether the generated ability is offered beside it. The properties
+above are then read in the window:
+
+- `roles`: the ability is offered, or if forced resolves, only when each role
+  its trigger writes holds of the occurrence's participant, and whenever they
+  all hold if its effect can always resolve. A forced ability is never offered
+  as a choice (rr:forced.1). The harness reads each participant from the board
+  itself, at the deal and at every stop, and follows the contract
+  `OccurrenceRoleCapture` states: an actor's or target's kind, owner and
+  controller as its occurrence was first seen, title and traits as the window
+  opens, and what was last read in play of a card that has left it;
+- hidden order and membership hold while no card of a hidden deck has been
+  turned faceup;
+- the game that resolved the ability is compared with the game that declined
+  it or, for a forced ability, the game whose book lacks it. Areas and cards
+  outside play are compared only when that other game changes nothing after the
+  window, so every difference is the ability's own.
+
+The role family writes each role absent, as each of the four words and as
+criteria, on the mover and on the identity, in windows that include ones
+opened after the target was defeated. A changed-facts family has the bearer
+change the identity's form in the interrupt window of the villain's attack and
+asks about the response window of the same occurrence. An effect family runs
+the card-moving and token leaves, and each in-play effect on `trigger.actor`
+and `trigger.target`, in four windows.
 `soundness-allowlist.txt` holds the failures known today. The test holds the
 cells to it exactly, so a fix removes its line and the ceiling falls; the list
 is the work queue.

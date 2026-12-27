@@ -17,4 +17,7 @@ internal enum SoundnessOutcome
 
     /// <summary>A shipped row's card was offered an Action, which is compared and not executed.</summary>
     Offered,
+
+    /// <summary>The producer's game ended without opening the window the program waits in.</summary>
+    WindowNotReached,
 }
