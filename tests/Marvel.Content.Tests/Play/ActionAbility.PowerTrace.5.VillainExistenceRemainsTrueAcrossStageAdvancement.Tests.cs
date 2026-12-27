@@ -31,13 +31,13 @@ public sealed class ActionAbilityPowerTraceVillainExistenceRemainsTrueAcrossStag
                     },
                     "cost": { "exhaust": "this" },
                     "effect": { "attack": {
-                      "target": { "query": "villain" },
+                      "target": "theVillain",
                       "effect": { "seq": [
                         { "dealDamage": {
-                          "cards": { "query": "villain" }, "amount": 100
+                          "cards": "theVillain", "amount": 100
                         } },
                         { "dealDamage": {
-                          "cards": { "query": "villain" }, "amount": 1
+                          "cards": "theVillain", "amount": 1
                         } }
                       ] }
                     } }
@@ -45,12 +45,12 @@ public sealed class ActionAbilityPowerTraceVillainExistenceRemainsTrueAcrossStag
                   { "card": "01092", "abilities": [ {
                     "trigger": { "timing": "Constant", "subject": "this" },
                     "effect": { "if": {
-                      "test": { "exists": { "query": "villain" } },
+                      "test": { "exists": "theVillain" },
                       "then": { "grant": {
                         "card": "this", "keyword": "attack", "amount": 1
                       } },
                       "else": { "grant": {
-                        "card": { "query": "villain" },
+                        "card": "theVillain",
                         "keyword": "health", "amount": 10
                       } }
                     } }

@@ -54,7 +54,7 @@ public sealed class ChoosingCardsHydraBomberAsksRatherThanDecidingTests : Choosi
               { "trigger": { "event": "WhenCardRevealed", "timing": "Boost",
                              "subject": "this" },
                 "effect": { "choose": { "options": [
-                    { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } },
+                    { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } },
                     { "dealDamage": { "cards": "you", "amount": 1 } } ] } } }
             ] } ] }
             """));
@@ -216,7 +216,7 @@ public sealed class ChoosingCardsHydraBomberAsksRatherThanDecidingTests : Choosi
               "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed",
                            "subject": "this" },
               "effect": { "removeThreat": {
-                "scheme": { "query": "mainScheme" }, "amount": 2 } }
+                "scheme": "theMainScheme", "amount": 2 } }
             } ] } ] }
             """));
         var world = Deal();
@@ -240,7 +240,7 @@ public sealed class ChoosingCardsHydraBomberAsksRatherThanDecidingTests : Choosi
               "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed",
                            "subject": "this" },
               "effect": { "removeThreat": {
-                "scheme": { "query": "mainScheme" }, "amount": 2 } }
+                "scheme": "theMainScheme", "amount": 2 } }
             } ] } ] }
             """));
         var world = Deal();
@@ -265,7 +265,7 @@ public sealed class ChoosingCardsHydraBomberAsksRatherThanDecidingTests : Choosi
                            "subject": "this" },
               "effect": { "choose": { "options": [
                 { "draw": { "player": "you", "count": 3 } },
-                { "dealDamage": { "cards": { "query": "villain" }, "amount": 4 } }
+                { "dealDamage": { "cards": "theVillain", "amount": 4 } }
               ] } }
             } ] } ] }
             """));
@@ -302,10 +302,10 @@ public sealed class ChoosingCardsHydraBomberAsksRatherThanDecidingTests : Choosi
               "effect": { "choose": { "options": [
                 { "seq": [
                     { "removeThreat": {
-                        "scheme": { "query": "mainScheme" }, "amount": 2 } },
+                        "scheme": "theMainScheme", "amount": 2 } },
                     { "draw": { "player": "you", "count": 1 } }
                 ] },
-                { "dealDamage": { "cards": { "query": "villain" }, "amount": 1 } }
+                { "dealDamage": { "cards": "theVillain", "amount": 1 } }
               ] } }
             } ] } ] }
             """));

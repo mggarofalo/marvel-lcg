@@ -127,7 +127,7 @@ public sealed class ActionAbilityTypedRepetitionMutableCountUnderArithmeticTests
     [InlineData("removeThreat")]
     public void CombinedRepetitionUsesItsCompiledMultiplier(string operation)
     {
-        string arguments = operation == "dealDamage" ? """{"cards":{"query":"villain"},"amount":1}""" : """{"scheme":{"query":"mainScheme"},"amount":1}""";
+        string arguments = operation == "dealDamage" ? """{"cards":"theVillain","amount":1}""" : """{"scheme":"theMainScheme","amount":1}""";
         var(runner, fields) = MutableEffectRunner("forEach", $$"""{"count":3,"effect":{"{{operation}}": {{arguments}} } }""", false);
         Card? source = null;
         var(game, world) = Playing(board =>

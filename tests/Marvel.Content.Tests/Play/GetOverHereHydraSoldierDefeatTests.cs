@@ -74,7 +74,7 @@ public sealed class GetOverHereHydraSoldierDefeatTests
     [InlineData("""{"if":{"test":{"hasTrait":{"card":"you","trait":"AERIAL"}},"then":{"putIntoPlay":{"card":"chosen","where":"engagedWithYou"}}}}""")]
     [InlineData("""{"if":{"test":{"and":[{"hasTrait":{"card":"you","trait":"AERIAL"}},{"isInPlay":"yourHero"}]},"then":{"putIntoPlay":{"card":"chosen","where":"engagedWithYou"}}}}""")]
     [InlineData("""{"if":{"test":{"isInPlay":"chosen"},"then":{"putIntoPlay":{"card":"chosen","where":"engagedWithYou"}},"else":{"draw":{"player":"you","count":1}}}}""")]
-    [InlineData("""{"if":{"test":{"isInPlay":{"query":"villain"}},"then":{"putIntoPlay":{"card":{"query":"villain"},"where":"engagedWithYou"}}}}""")]
+    [InlineData("""{"if":{"test":{"isInPlay":"theVillain"},"then":{"putIntoPlay":{"card":"theVillain","where":"engagedWithYou"}}}}""")]
     [Rule("rr:deal-deal-an-encounter-card")]
     public void AnUnguardedPutIntoPlayAfterTheDealStillRaisesBeforeTheSoldierIsDamaged(string continuation)
     {

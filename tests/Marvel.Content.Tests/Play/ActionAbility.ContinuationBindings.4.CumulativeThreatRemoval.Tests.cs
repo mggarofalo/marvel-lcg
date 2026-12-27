@@ -26,8 +26,8 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
                 { "removeThreat": { "scheme": { "titled": "Bomb Scare" }, "amount": 1 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """, cost: """{ "exhaust": "this" }""");
@@ -60,8 +60,8 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
                 { "dealDamage": { "cards": "you", "amount": 1 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """, cost: """{ "exhaust": "this" }""");
@@ -96,8 +96,8 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -127,8 +127,8 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
                 "cards": { "query": "identities" }, "amount": 1
               } },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -150,10 +150,10 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
     [Rule("rr:each-player.1")]
     [Theory]
     [InlineData("\"yourHero\"")]
-    [InlineData("{ \"query\": \"charactersYouControl\" }")]
+    [InlineData("{\"select\":{\"kind\":[\"hero\",\"alterEgo\",\"ally\"],\"controller\":\"you\"} }")]
     [InlineData("{ \"withTrait\": { \"cards\": \"yourHero\", \"trait\": \"AVENGER\" } }")]
-    [InlineData("{ \"withTrait\": { \"cards\": { \"query\": \"charactersYouControl\" }, \"trait\": \"AVENGER\" } }")]
-    [InlineData("{ \"maxBy\": { \"of\": { \"query\": \"charactersYouControl\" }, \"by\": \"attack\" } }")]
+    [InlineData("{ \"withTrait\": { \"cards\": {\"select\":{\"kind\":[\"hero\",\"alterEgo\",\"ally\"],\"controller\":\"you\"} }, \"trait\": \"AVENGER\" } }")]
+    [InlineData("{ \"maxBy\": { \"of\": {\"select\":{\"kind\":[\"hero\",\"alterEgo\",\"ally\"],\"controller\":\"you\"} }, \"by\": \"attack\" } }")]
     public void PlayerRelativeDamageTargetsApplyOnlyInTheirPlayersFrame(string targets)
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$"""
@@ -161,8 +161,8 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "dealDamage": { "cards": {{targets}}, "amount": 1 } },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -184,13 +184,13 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
             { "eachPlayer": { "effect": { "if": {
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "moveDamage": {
-                "from": { "query": "villain" },
+                "from": "theVillain",
                 "to": { "titled": "Spider-Man" },
                 "amount": 1
               } },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -223,15 +223,15 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
                     "amount": 2
                   } },
                   "else": { "moveDamage": {
-                    "from": { "query": "villain" },
+                    "from": "theVillain",
                     "to": { "titled": "Spider-Man" },
                     "amount": 1
                   } }
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);

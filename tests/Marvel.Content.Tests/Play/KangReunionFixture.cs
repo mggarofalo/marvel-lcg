@@ -49,7 +49,7 @@ public sealed class KangReunionFixture : CoreCardTestBase
         }
         if (observer) rows.Add(new { card = "01099", abilities = new[] { new {
             trigger = new { @event = "WhenCardDefeated", timing = "ForcedInterrupt", subject = "attachedTo" },
-            effect = new { placeThreat = new { scheme = new { query = "mainScheme" }, amount = 1 } } } } });
+            effect = new { placeThreat = new { scheme = "theMainScheme", amount = 1 } } } } });
         return new AbilityRunner(AbilityCatalog.Parse(JsonSerializer.Serialize(new { cards = rows })));
     }
 

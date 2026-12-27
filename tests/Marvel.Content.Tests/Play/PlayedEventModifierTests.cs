@@ -26,8 +26,8 @@ public sealed class PlayedEventModifierTests
         .Replace("TRAIT", trait ?? (thwart ? "THWART" : "ATTACK"), StringComparison.Ordinal)
         .Replace("QUANTITY", thwart ? "threatRemoval" : "damage", StringComparison.Ordinal)
         .Replace("BODY", thwart
-            ? """{"removeThreat":{"scheme":{"query":"mainScheme"},"amount":3}}"""
-            : """{"dealDamage":{"cards":{"query":"villain"},"amount":3}}""", StringComparison.Ordinal)));
+            ? """{"removeThreat":{"scheme":"theMainScheme","amount":3}}"""
+            : """{"dealDamage":{"cards":"theVillain","amount":3}}""", StringComparison.Ordinal)));
 
     [Theory]
     [InlineData(false, true)]
@@ -140,7 +140,7 @@ public sealed class PlayedEventModifierTests
           "cost":{"exhaust":"this"},"effect":{"modifyPlayedEvent":{"quantity":"damage","amount":2}}
         }]},{"card":"05003","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
-          "effect":{"seq":[{"dealDamage":{"cards":{"query":"villain"},"amount":3}},
+          "effect":{"seq":[{"dealDamage":{"cards":"theVillain","amount":3}},
             {"dealDamage":{"cards":{"titled":"Whirlwind"},"amount":3}}]}
         }]}]}
         """;

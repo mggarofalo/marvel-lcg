@@ -38,14 +38,14 @@ public sealed class ActionAbilityPowerTraceRepeatedTraceTests
                   "cards": { "query": "attackableEnemies" }, "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Spider-Man" }, "amount": 1
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": { "enemyAttacks": {
-                  "enemies": { "query": "villain" }
+                  "enemies": "theVillain"
                 } }
               } }
             } } } }
@@ -83,7 +83,7 @@ public sealed class ActionAbilityPowerTraceRepeatedTraceTests
         // ability. Trace safety cannot make the current target legal.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "removeThreat": {
                   "scheme": { "titled": "Gene Pool" }, "amount": 1
@@ -92,7 +92,7 @@ public sealed class ActionAbilityPowerTraceRepeatedTraceTests
                   "cards": { "titled": "Infinite Soldier" }, "amount": 1
                 } },
                 { "dealAttackDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } }
               ] }
             } }
@@ -130,7 +130,7 @@ public sealed class ActionAbilityPowerTraceRepeatedTraceTests
                     },
                     "cost": { "exhaust": "this" },
                     "effect": { "attack": {
-                      "target": { "query": "villain" },
+                      "target": "theVillain",
                       "effect": { "seq": [
                         { "removeThreat": {
                           "scheme": { "titled": "Gene Pool" }, "amount": 1
@@ -143,10 +143,10 @@ public sealed class ActionAbilityPowerTraceRepeatedTraceTests
                             "player": "firstPlayer", "form": "hero"
                           } },
                           "then": { "dealAttackDamage": {
-                            "cards": { "query": "villain" }, "amount": 1
+                            "cards": "theVillain", "amount": 1
                           } },
                           "else": { "enemyAttacks": {
-                            "enemies": { "query": "villain" }
+                            "enemies": "theVillain"
                           } }
                         } }
                       ] }
@@ -208,7 +208,7 @@ public sealed class ActionAbilityPowerTraceRepeatedTraceTests
         // player token moves before the following form-dependent branch.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "discard": { "titled": "Mark V Armor" } },
                 { "dealDamage": {
@@ -219,10 +219,10 @@ public sealed class ActionAbilityPowerTraceRepeatedTraceTests
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -253,12 +253,12 @@ public sealed class ActionAbilityPowerTraceRepeatedTraceTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 100
+                  "cards": "theVillain", "amount": 100
                 } },
-                { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                { "enemyAttacks": { "enemies": "theVillain" } }
               ] }
             } }
             """, cost: """{ "exhaust": "this" }""");

@@ -25,7 +25,7 @@ public sealed class ActualAbilityCompletionTests
         // resolved." A multi-target effect does not resolve against invalid
         // elements, so already exhausted/ready characters do not prevent "then".
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            {"then":{"effect":{"OPERATION":{"query":"charactersYouControl"}},
+            {"then":{"effect":{"OPERATION":{"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }},
               "then":{"draw":{"player":"you","count":1}}}}
             """.Replace("OPERATION", operation, StringComparison.Ordinal));
         Card? source = null;
@@ -101,7 +101,7 @@ public sealed class ActualAbilityCompletionTests
             {"cards":[
               {"card":"01006","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
-                "effect":{"BRANCH":{"effect":{"placeThreat":{"scheme":{"query":"mainScheme"},"amount":2}},
+                "effect":{"BRANCH":{"effect":{"placeThreat":{"scheme":"theMainScheme","amount":2}},
                   "BRANCH":{"draw":{"player":"you","count":1}}}}}]},
               {"card":"01008","abilities":[{
                 "trigger":{"event":"WhenThreatWouldBePlaced","timing":"Interrupt","subject":"game"},

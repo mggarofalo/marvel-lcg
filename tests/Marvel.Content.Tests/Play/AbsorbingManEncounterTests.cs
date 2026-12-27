@@ -83,7 +83,7 @@ public sealed class AbsorbingManEncounterTests
         Assert.Contains(f.World.Cards, card => card.Area.Type == DeckType.BoostCardsDeck);
     }
     [Theory]
-    [InlineData("{\"enemyAttacks\":{\"enemies\":{\"query\":\"villain\"},\"modifier\":\"many\"}}")]
+    [InlineData("{\"enemyAttacks\":{\"enemies\":\"theVillain\",\"modifier\":\"many\"}}")]
     [InlineData("{\"discardOtherEnvironments\":\"you\"}")]
     public void MalformedEncounterInstructionsAreRejected(string effect)
     {

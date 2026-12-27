@@ -18,7 +18,7 @@ public sealed class ActionAbilityTypedPlayerPreflightHandSizeOptionChecksItsName
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$"""
             {"choose":{"options":[{"drawToHandSize":{{{handSize}}}},
-              {"heal":{"card":{"query":"villain"},"amount":1}}]}}
+              {"heal":{"card":"theVillain","amount":1}}]}}
             """, cost: """{"exhaust":"this"}""");
         var(world, source) = FixedCountBoard(runner, players: 2);
         world.FirstPlayer = 1;
@@ -88,8 +88,8 @@ public sealed class ActionAbilityTypedPlayerPreflightHandSizeOptionChecksItsName
     public void APostCompilationFieldCannotRedirectAChoiceToAnotherPlayer(bool cards)
     {
         string operation = cards ? "chooseCard" : "choose";
-        string arguments = cards ? """{"from":{"query":"villain"},"effect":{"heal":{"card":"chosen","amount":1}}}""" : """
-                {"options":[{"heal":{"card":{"query":"villain"},"amount":1}},
+        string arguments = cards ? """{"from":"theVillain","effect":{"heal":{"card":"chosen","amount":1}}}""" : """
+                {"options":[{"heal":{"card":"theVillain","amount":1}},
                  {"draw":{"player":"you","count":1}}]}
                 """;
         var(runner, fields) = MutableEffectRunner(operation, arguments, false);

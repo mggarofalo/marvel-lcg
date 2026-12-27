@@ -31,8 +31,8 @@ public sealed class KangDominionStorageTests : CoreCardTestBase
         rows.Add(multiple ? new { card = "11023", abilities = new[] { new {
             trigger = new { @event = "WhenCardRevealed", timing = "WhenRevealed", subject = "this" },
             effect = new { choose = new { options = new object[] {
-                new { placeThreat = new { scheme = new { query = "mainScheme" }, amount = 1 } },
-                new { placeThreat = new { scheme = new { query = "mainScheme" }, amount = 2 } } } } } } } }
+                new { placeThreat = new { scheme = "theMainScheme", amount = 1 } },
+                new { placeThreat = new { scheme = "theMainScheme", amount = 2 } } } } } } } }
             : (object)new { card = "11023", abilities = Array.Empty<object>() });
         world.Abilities = new AbilityRunner(AbilityCatalog.Parse(JsonSerializer.Serialize(new { cards = rows })));
         var dominions = Enumerable.Range(0, 4).Select(_ => world.CreateCard("11023", world.AreaOf(DeckType.AsideDeck))).ToArray();

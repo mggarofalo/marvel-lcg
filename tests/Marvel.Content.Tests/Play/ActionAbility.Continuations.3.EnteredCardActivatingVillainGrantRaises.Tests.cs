@@ -57,16 +57,16 @@ public sealed class ActionAbilityContinuationsEnteredCardActivatingVillainGrantR
             { "eachPlayer": { "effect": { "if": {
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "seq": [
-                { "dealDamage": { "cards": { "query": "villain" }, "amount": 1 } },
+                { "dealDamage": { "cards": "theVillain", "amount": 1 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Spider-Man" },
                   "amount": 1
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """, includeAuthored: true);
@@ -85,7 +85,7 @@ public sealed class ActionAbilityContinuationsEnteredCardActivatingVillainGrantR
     [Fact]
     public void BoundedThreatRemovalCannotDefeatADistantSideScheme()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "exists": { "select": { "title": "Bomb Scare" } } }, "then": { "removeThreat": { "scheme": { "titled": "Bomb Scare" }, "amount": 1 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "exists": { "select": { "title": "Bomb Scare" } } }, "then": { "removeThreat": { "scheme": { "titled": "Bomb Scare" }, "amount": 1 } }, "else": { "attack": { "target": "theVillain", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } } } }""");
         Card? source = null;
         var(game, _) = Playing(board =>
         {
@@ -110,8 +110,8 @@ public sealed class ActionAbilityContinuationsEnteredCardActivatingVillainGrantR
                   "scheme": { "titled": "Bomb Scare" }, "amount": 100
                 } },
                 { "attack": {
-                  "target": { "query": "villain" },
-                  "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                  "target": "theVillain",
+                  "effect": { "enemyAttacks": { "enemies": "theVillain" } }
                 } }
               ] }
             } } } }
@@ -136,8 +136,8 @@ public sealed class ActionAbilityContinuationsEnteredCardActivatingVillainGrantR
                 "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
                 "then": { "draw": { "player": "you", "count": 1 } },
                 "else": { "attack": {
-                  "target": { "query": "villain" },
-                  "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                  "target": "theVillain",
+                  "effect": { "enemyAttacks": { "enemies": "theVillain" } }
                 } }
               } },
               { "discard": "this" },
@@ -197,7 +197,7 @@ public sealed class ActionAbilityContinuationsEnteredCardActivatingVillainGrantR
         // The first attack changes neither the identity's current face nor the
         // authored face that owns this ability. Its damage result must not leak
         // into the second wait's later condition.
-        var runner = Runner(AuthoredCards.SpiderMan, "WhenRevealed", """{ "seq": [ { "changeForm": { "player": "you", "to": "alter-ego" } }, { "seq": [ { "enemyAttacks": { "enemies": { "query": "villain" } } }, { "enemyAttacks": { "enemies": { "query": "villain" } } } ] }, { "if": { "test": { "atLeast": { "value": { "result": "activationDamage" }, "count": 1 } }, "then": { "draw": { "player": "you", "count": 1 } } } } ] }""", eventName: Steps.CardRevealed);
+        var runner = Runner(AuthoredCards.SpiderMan, "WhenRevealed", """{ "seq": [ { "changeForm": { "player": "you", "to": "alter-ego" } }, { "seq": [ { "enemyAttacks": { "enemies": "theVillain" } }, { "enemyAttacks": { "enemies": "theVillain" } } ] }, { "if": { "test": { "atLeast": { "value": { "result": "activationDamage" }, "count": 1 } }, "then": { "draw": { "player": "you", "count": 1 } } } } ] }""", eventName: Steps.CardRevealed);
         var(_, world) = Playing(_ =>
         {
         }, hero: true, abilities: runner);

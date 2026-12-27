@@ -62,7 +62,7 @@ public sealed class CovertOpsPartialEffectTests
     public void UnsupportedSchemeLessPowerShapesStillRaiseAtLowering(string shape)
     {
         string body = shape == "draw" ? "{\"draw\":{\"player\":\"you\",\"count\":1}}"
-            : "{\"giveStatus\":{\"card\":{\"query\":\"villain\"},\"status\":\"confused\"}}";
+            : "{\"giveStatus\":{\"card\":\"theVillain\",\"status\":\"confused\"}}";
         string verb = shape == "attack" ? "attack" : "thwart";
         string automatic = shape == "automatic" ? ",\"automaticTarget\":true" : "";
         string rows = "{\"cards\":[{\"card\":\"08003\",\"abilities\":[{"

@@ -177,7 +177,7 @@ public sealed class IgnoreToughDamageTests
             {"eachPlayer":{"effect":{"if":{
               "test":{"inForm":{"player":"firstPlayer","form":"hero"}},
               "then":{"dealDamage":{"cards":{"titled":"Spider-Man"},"amount":1{{{{{{marker}}}}}}}},
-              "else":{"attack":{"target":{"query":"villain"},"effect":{"enemyAttacks":{"enemies":{"query":"villain"}}}}}
+              "else":{"attack":{"target":"theVillain","effect":{"enemyAttacks":{"enemies":"theVillain"}}}}
             }}}}
             """, cost: """{"exhaust":"this"}""");
         Card? source = null;
@@ -207,7 +207,7 @@ public sealed class IgnoreToughDamageTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$$$$"""
             {"attack":{"target":{"titled":"Shocker"},"effect":{"seq":[
               {"dealDamage":{"cards":{"titled":"Shocker"},"amount":100{{{{{{marker}}}}}}}},
-              {"dealAttackDamage":{"cards":{"query":"villain"},"amount":1}}
+              {"dealAttackDamage":{"cards":"theVillain","amount":1}}
             ]}}}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);
         Card? source = null;

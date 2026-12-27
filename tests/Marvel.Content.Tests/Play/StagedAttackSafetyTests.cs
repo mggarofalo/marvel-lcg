@@ -223,7 +223,7 @@ public sealed class StagedAttackSafetyTests
     [Fact]
     public void StagedAttackRequiresTheChosenFirstEnemyAsItsPowerTarget()
     {
-        string body = Body.Replace("\"target\":\"chosen\"", "\"target\":{\"query\":\"villain\"}", StringComparison.Ordinal);
+        string body = Body.Replace("\"target\":\"chosen\"", "\"target\":\"theVillain\"", StringComparison.Ordinal);
         Assert.Contains("attackAnotherEnemy", Assert.Throws<AbilityException>(() => Runner(body)).Message,
             StringComparison.Ordinal);
     }

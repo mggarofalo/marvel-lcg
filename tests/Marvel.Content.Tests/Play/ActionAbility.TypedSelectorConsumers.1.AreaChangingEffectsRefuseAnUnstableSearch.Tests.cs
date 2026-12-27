@@ -76,7 +76,7 @@ public sealed class ActionAbilityTypedSelectorConsumersAreaChangingEffectsRefuse
     {
         string marker = automatic ? ",\"automaticTarget\":1" : string.Empty;
         var(runner, fields) = MutableEffectRunner("thwart", $$$$$$"""
-            {"target":{"query":"mainScheme"}{{{{{{marker}}}}}},
+            {"target":"theMainScheme"{{{{{{marker}}}}}},
              "effect":{"heal":{"card":"you","amount":1}}}
             """, false);
         if (automatic)

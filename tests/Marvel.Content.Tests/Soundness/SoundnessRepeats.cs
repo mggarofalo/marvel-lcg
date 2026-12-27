@@ -27,7 +27,7 @@ internal static class SoundnessRepeats
     private static readonly (string Name, string Json)[] Bodies =
     [
         ("draw(you)", "{\"draw\":{\"player\":\"you\",\"count\":1}}"),
-        ("dealDamage(villain)", "{\"dealDamage\":{\"cards\":{\"query\":\"villain\"},\"amount\":1}}"),
+        ("dealDamage(villain)", "{\"dealDamage\":{\"cards\":\"theVillain\",\"amount\":1}}"),
     ];
 
     /// <summary>Each count over each body, alone, then after and before a step that always applies.</summary>

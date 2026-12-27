@@ -16,7 +16,7 @@ public sealed class InvocationEliminationTests
     private const string Special = """
         {"seq":[
           {"dealDamage":{"cards":"you","amount":20}},
-          {"removeThreat":{"scheme":{"query":"mainScheme"},"amount":1}},
+          {"removeThreat":{"scheme":"theMainScheme","amount":1}},
           {"discardInvocation":"this"}
         ]}
         """;

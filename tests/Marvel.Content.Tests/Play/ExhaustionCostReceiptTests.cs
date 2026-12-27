@@ -14,9 +14,9 @@ public sealed class ExhaustionCostReceiptTests
         // Step 1 checks that "the effect of that ability can change the game state."
         // A synthetic damage effect makes zero-versus-positive receipt admission observable.
         var runner = Runner("01006", "Action", """
-            {"dealDamage":{"cards":{"query":"villain"},"amount":{"measure":{"of":"exhausted"}}}}
+            {"dealDamage":{"cards":"theVillain","amount":{"measure":{"of":"exhausted"}}}}
             """, cost: """
-            {"exhaustChosen":{"from":{"query":"alliesYouControl"},"count":{"min":1}}}
+            {"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":{"min":1}}}
             """);
         Card? source = null;
         Card? ally = null;
@@ -43,11 +43,11 @@ public sealed class ExhaustionCostReceiptTests
         // rr:cost.1: "pay cost resolve effect". A later departure does not
         // change which physical cards paid the already committed exhaustion.
         var runner = Runner("01006", "Action", """
-            {"seq":[{"discard":{"last":{"query":"alliesYouControl"}}},
+            {"seq":[{"discard":{"last":{"select":{"kind":"ally","controller":"you"} }}},
               {"forEach":{"count":{"measure":{"of":"exhausted"}},
                 "effect":{"draw":{"player":"you","count":1}}}}]}
             """, cost: """
-            {"exhaustChosen":{"from":{"query":"alliesYouControl"},"count":{"min":1}}}
+            {"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":{"min":1}}}
             """);
         Card? source = null;
         Card? ally = null;
@@ -77,7 +77,7 @@ public sealed class ExhaustionCostReceiptTests
             {"forEach":{"count":{"measure":{"of":"exhausted"}},
               "effect":{"draw":{"player":"you","count":1}}}}
             """, cost: """
-            {"exhaustChosen":{"from":{"query":"alliesYouControl"},"count":{"min":1}}}
+            {"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":{"min":1}}}
             """);
         Card? source = null;
         Card[] allies = [];

@@ -87,7 +87,7 @@ public sealed class ChoiceAmountAncestryTests
             }}}}
             """
         : $$$$$$"""
-            {"chooseCard": {"from":{"query":"villain"},"effect":{"seq":[
+            {"chooseCard": {"from":"theVillain","effect":{"seq":[
                 {"dealDamage":{"cards":"chosen","amount":{{{{{{amount}}}}}}}},
                 {"draw":{"player":"you","count":1}}
             ]}}}

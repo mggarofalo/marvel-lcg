@@ -18,10 +18,10 @@ internal static class ActionAbilitySupportFixtures3
             "cards": { "titled": "Carol Danvers" }, "amount": 99
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 100
+            "cards": "theVillain", "amount": 100
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 1
+            "cards": "theVillain", "amount": 1
           } }
         ] }
         """, """
@@ -36,10 +36,10 @@ internal static class ActionAbilitySupportFixtures3
             "cards": { "titled": "Carol Danvers" }, "amount": 99
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 100
+            "cards": "theVillain", "amount": 100
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 1
+            "cards": "theVillain", "amount": 1
           } }
         ] }
         """, """
@@ -51,10 +51,10 @@ internal static class ActionAbilitySupportFixtures3
     internal static Marvel.Cards.Run.AbilityRunner ControllerFormVillainGrantRunner() => ConditionalVillainGrantRunner(false, """
             { "seq": [
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 1
+                "cards": "theVillain", "amount": 1
               } }
             ] }
             """, """
@@ -66,10 +66,10 @@ internal static class ActionAbilitySupportFixtures3
                 "cards": { "titled": "Spider-Man" }, "amount": 1
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 1
+                "cards": "theVillain", "amount": 1
               } }
             ] }
             """, """
@@ -87,16 +87,16 @@ internal static class ActionAbilitySupportFixtures3
                 },
                 "cost": { "exhaust": "this" },
                 "effect": { "attack": {
-                  "target": { "query": "villain" },
+                  "target": "theVillain",
                   "effect": { "seq": [
                     { "dealDamage": {
                       "cards": { "titled": "Carol Danvers" }, "amount": 99
                     } },
                     { "dealDamage": {
-                      "cards": { "query": "villain" }, "amount": 100
+                      "cards": "theVillain", "amount": 100
                     } },
                     { "dealDamage": {
-                      "cards": { "query": "villain" }, "amount": 1
+                      "cards": "theVillain", "amount": 1
                     } }
                   ] }
                 } }
@@ -108,7 +108,7 @@ internal static class ActionAbilitySupportFixtures3
                     "player": "controller", "form": "hero"
                   } },
                   "then": { "grant": {
-                    "card": { "query": "villain" },
+                    "card": "theVillain",
                     "keyword": "health", "amount": 10
                   } }
                 } }
@@ -119,10 +119,10 @@ internal static class ActionAbilitySupportFixtures3
             { "seq": [
               { "discard": { "titled": "Shocker" } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 1
+                "cards": "theVillain", "amount": 1
               } }
             ] }
             """, """
@@ -140,7 +140,7 @@ internal static class ActionAbilitySupportFixtures3
                 },
                 "cost": { "exhaust": "this" },
                 "effect": { "attack": {
-                  "target": { "query": "villain" },
+                  "target": "theVillain",
                   "effect": { "seq": [
                     { "dealDamage": {
                       "cards": { "titled": "Spider-Man" }, "amount": 99
@@ -159,10 +159,10 @@ internal static class ActionAbilitySupportFixtures3
             "where": "engagedWithYou"
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 100
+            "cards": "theVillain", "amount": 100
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 1
+            "cards": "theVillain", "amount": 1
           } }
         ] }
         """, """
@@ -180,10 +180,10 @@ internal static class ActionAbilitySupportFixtures3
             "where": "engagedWithYou"
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 100
+            "cards": "theVillain", "amount": 100
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 1
+            "cards": "theVillain", "amount": 1
           } }
         ] }
         """, """
@@ -199,10 +199,10 @@ internal static class ActionAbilitySupportFixtures3
             "until": "EndOfRound"
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 100
+            "cards": "theVillain", "amount": 100
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 1
+            "cards": "theVillain", "amount": 1
           } }
         ] }
         """, """
@@ -215,10 +215,10 @@ internal static class ActionAbilitySupportFixtures3
         { "seq": [
           { "discard": { "titled": "Vulture" } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 100
+            "cards": "theVillain", "amount": 100
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 1
+            "cards": "theVillain", "amount": 1
           } }
         ] }
         """, """
@@ -235,10 +235,10 @@ internal static class ActionAbilitySupportFixtures3
             "until": "EndOfRound"
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 100
+            "cards": "theVillain", "amount": 100
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 1
+            "cards": "theVillain", "amount": 1
           } }
         ] }
         """, """
@@ -250,10 +250,10 @@ internal static class ActionAbilitySupportFixtures3
     internal static Marvel.Cards.Run.AbilityRunner UnrelatedModifiedVillainGrantRunner(bool repeated) => ConditionalVillainGrantRunner(repeated, """
         { "seq": [
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 100
+            "cards": "theVillain", "amount": 100
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 1
+            "cards": "theVillain", "amount": 1
           } }
         ] }
         """, """

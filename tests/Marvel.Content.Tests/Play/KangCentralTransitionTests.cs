@@ -290,15 +290,15 @@ public sealed class KangCentralTransitionTests : CoreCardTestBase
         if (revealChoice) rows.Add(new { card = "11006", abilities = new[] { new {
             trigger = new { @event = "WhenCardRevealed", timing = "WhenRevealed", subject = "this" },
             effect = new { choose = new { options = new object[] {
-                new { placeThreat = new { scheme = new { query = "mainScheme" }, amount = 1 } },
-                new { placeThreat = new { scheme = new { query = "mainScheme" }, amount = 2 } } } } } } } });
+                new { placeThreat = new { scheme = "theMainScheme", amount = 1 } },
+                new { placeThreat = new { scheme = "theMainScheme", amount = 2 } } } } } } } });
         return rows;
     }
 
     // Synthetic reveal observers distinguish put-into-play from a false reveal.
     private static object RevealObserver(string card) => new { card, abilities = new[] { new {
         trigger = new { @event = "WhenCardRevealed", timing = "WhenRevealed", subject = "this" },
-        effect = new { placeThreat = new { scheme = new { query = "mainScheme" }, amount = 1 } } } } };
+        effect = new { placeThreat = new { scheme = "theMainScheme", amount = 1 } } } } };
 
     private static object Row(string card, string timing, string effect) => new { card, abilities = new[] { new {
         trigger = new { @event = timing == "WhenDefeated" ? "WhenCardDefeated" : "WhenCardRevealed", timing, subject = "this" },

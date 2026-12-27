@@ -26,17 +26,17 @@ public sealed class TargetReferenceANoOpFormChangeTests : TargetReferenceTestBas
               { "if": {
                 "test": { "inForm": { "player": "you", "form": "hero" } },
                 "then": { "thwart": {
-                  "target": { "query": "mainScheme" },
+                  "target": "theMainScheme",
                   "effect": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" },
+                    "scheme": "theMainScheme",
                     "amount": 1,
                     "ignoresCrisis": "true"
                   } }
                 } },
                 "else": { "thwart": {
-                  "target": { "query": "mainScheme" },
+                  "target": "theMainScheme",
                   "effect": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" }, "amount": 1
+                    "scheme": "theMainScheme", "amount": 1
                   } }
                 } }
               } }
@@ -72,17 +72,17 @@ public sealed class TargetReferenceANoOpFormChangeTests : TargetReferenceTestBas
               { "if": {
                 "test": { "inForm": { "player": "you", "form": "hero" } },
                 "then": { "thwart": {
-                  "target": { "query": "mainScheme" },
+                  "target": "theMainScheme",
                   "effect": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" },
+                    "scheme": "theMainScheme",
                     "amount": 1,
                     "ignoresCrisis": "true"
                   } }
                 } },
                 "else": { "thwart": {
-                  "target": { "query": "mainScheme" },
+                  "target": "theMainScheme",
                   "effect": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" }, "amount": 1
+                    "scheme": "theMainScheme", "amount": 1
                   } }
                 } }
               } }

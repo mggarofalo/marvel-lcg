@@ -22,10 +22,10 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
             {"cards":[{"card":"01006","abilities":[
               {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
                "cost":{"exhaust":"this"},
-               "effect":{"removeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}}
+               "effect":{"removeThreat":{"scheme":"theMainScheme","amount":1}}}
             ]},{"card":"01091","abilities":[
               {"trigger":{"timing":"Constant","subject":"this"},
-               "effect":{"preventThreatRemoval":{"query":"mainScheme"}}}
+               "effect":{"preventThreatRemoval":"theMainScheme"}}
             ]}]}
             """));
         Card? source = null;
@@ -64,8 +64,8 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
         string arguments = operation switch
         {
             "heal" => """{"card":"you","amount":1}""",
-            "dealDamage" or "dealAttackDamage" => """{"cards":{"query":"villain"},"amount":1}""",
-            "placeThreat" or "removeThreat" => """{"scheme":{"query":"mainScheme"},"amount":1}""",
+            "dealDamage" or "dealAttackDamage" => """{"cards":"theVillain","amount":1}""",
+            "placeThreat" or "removeThreat" => """{"scheme":"theMainScheme","amount":1}""",
             "giveStatus" => """{"card":"you","status":"stunned"}""",
             "grantUntil" => """{"card":"you","keyword":"health","amount":1,"until":"EndOfRound"}""",
             _ => """{"card":"this"}""",
@@ -118,7 +118,7 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
     [InlineData(true)]
     public void ThreatRemovalEligibilityKeepsItsCompiledCrisisException(bool choice)
     {
-        var(runner, fields) = MutableNumericRunner("removeThreat", """{"scheme":{"query":"mainScheme"},"amount":1,"ignoresCrisis":"true"}""", choice);
+        var(runner, fields) = MutableNumericRunner("removeThreat", """{"scheme":"theMainScheme","amount":1,"ignoresCrisis":"true"}""", choice);
         fields["ignoresCrisis"] = new AbilityValue.Word("false");
         Card? source = null;
         var(game, world) = Playing(board =>
@@ -154,13 +154,13 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
         var parsed = AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[
               {"trigger":{"timing":"Constant","subject":"this"},
-               "effect":{"preventThreatRemoval":{"query":"mainScheme"}}},
+               "effect":{"preventThreatRemoval":"theMainScheme"}},
               {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
                "cost":{"exhaust":"this"},
-               "effect":{"removeThreat":{"scheme":{"query":"mainScheme"},"amount":1,"overridesCannotFrom":"this"}}}
+               "effect":{"removeThreat":{"scheme":"theMainScheme","amount":1,"overridesCannotFrom":"this"}}}
             ]},{"card":"01091","abilities":[
               {"trigger":{"timing":"Constant","subject":"this"},
-               "effect":{"preventThreatRemoval":{"query":"mainScheme"}}}
+               "effect":{"preventThreatRemoval":"theMainScheme"}}
             ]}]}
             """);
         var action = parsed.Abilities[1];
@@ -227,7 +227,7 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
     {
         string arguments = operation switch
         {
-            "heal" => """{"card":{"query":"villain"},"amount":1}""",
+            "heal" => """{"card":"theVillain","amount":1}""",
             "giveStatus" => """{"card":"you","status":"tough"}""",
             _ => """{"card":"you","keyword":"health","amount":1,"until":"EndOfRound"}""",
         };
@@ -235,12 +235,12 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
             {"cards":[{"card":"01006","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
               "cost":{"exhaust":"this"},
-              "effect":{"attack":{"target":{"query":"villain"},"effect":{"seq":[
+              "effect":{"attack":{"target":"theVillain","effect":{"seq":[
                 {"{{{{{{operation}}}}}}":{{{{{{arguments}}}}}}},
-                {"moveDamage":{"from":{"query":"villain"},"to":"you","amount":1}},
+                {"moveDamage":{"from":"theVillain","to":"you","amount":1}},
                 {"if":{"test":{"inForm":{"player":"firstPlayer","form":"hero"}},
-                  "then":{"dealAttackDamage":{"cards":{"query":"villain"},"amount":1}},
-                  "else":{"enemyAttacks":{"enemies":{"query":"villain"}}}}}
+                  "then":{"dealAttackDamage":{"cards":"theVillain","amount":1}},
+                  "else":{"enemyAttacks":{"enemies":"theVillain"}}}}
               ]}}}
             }]}]}
             """);

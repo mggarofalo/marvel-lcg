@@ -28,10 +28,10 @@ public sealed class SimultaneousDamageBarrierReviewTests
             {"cards":[
               {"card":"01101","abilities":[{
                 "trigger":{"event":"WhenCardDefeated","timing":"WhenDefeated","subject":"this"},
-                "effect":{"placeThreat":{"scheme":{"query":"mainScheme"},"amount":2}}}]},
+                "effect":{"placeThreat":{"scheme":"theMainScheme","amount":2}}}]},
               {"card":"01102","abilities":[{
                 "trigger":{"event":"WhenCardWouldBeDefeated","timing":"ForcedInterrupt","subject":"this"},
-                "effect":{"placeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}}]}
+                "effect":{"placeThreat":{"scheme":"theMainScheme","amount":1}}}]}
             ]}
             """;
         var (world, first, other, scheme) = Board(book);

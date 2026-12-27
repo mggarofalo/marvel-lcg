@@ -62,6 +62,8 @@ kernel chosen binding rr:choose-game-element The card the latest choice of this 
 kernel chosenPlayer binding rr:choose-game-element The owner of the card the latest choice of this resolution named.
 kernel that binding rr:that A reference to the game element an earlier part of the ability named.
 kernel you binding rr:you-your The player resolving the ability.
+kernel theVillain binding pack:mc03:new-rules The one villain a card's text means by "the villain": the active villain where a scenario marks one, else the villain the card can affect (pack:mc11:game-areas).
+kernel theMainScheme binding rr:main-scheme-main-scheme-deck The one main scheme a card's text means by "the main scheme": the one in the card's game area, else the central one (pack:mc11:areas); that preference is ours.
 kernel dealDamage effect rr:damage Damage reduces a character's hit points.
 kernel indirectDamage effect rr:indirect-damage Indirect damage is assigned by the damaged player among characters they control.
 kernel heal effect rr:heal Healing removes damage a character has sustained.
@@ -125,8 +127,8 @@ kernel minion selector rr:minion Minions, as a card kind the general selector ke
 kernel attachment selector rr:attachment Encounter attachments, as a card kind the general selector keeps.
 kernel obligation selector rr:obligation Obligations, as a card kind the general selector keeps.
 kernel environment selector rr:environment Environments, as a card kind the general selector keeps.
-kernel villain selector rr:villain-villain-deck Villains, leaders included (pack:mc56:leaders), as a card kind the general selector keeps. The legacy query, isKind and trigger roles read the word too; query and isKind mark those rows.
-kernel mainScheme selector rr:main-scheme-main-scheme-deck Main schemes, as a card kind the general selector keeps. The legacy query reads the word too, and marks its rows.
+kernel villain selector rr:villain-villain-deck Villains, leaders included (pack:mc56:leaders), as a card kind the general selector keeps. isKind and trigger roles read the word too; isKind marks those rows.
+kernel mainScheme selector rr:main-scheme-main-scheme-deck Main schemes, as a card kind the general selector keeps.
 kernel sideScheme selector rr:player-side-scheme.5 Side schemes, player side schemes included, as a card kind the general selector and the kind condition keep.
 
 # Values of closed sets the rulebook defines. The ability types are sort trigger: each is the
@@ -239,7 +241,6 @@ legacy against
 legacy Aggression
 legacy all
 legacy allies
-legacy alliesYouControl
 legacy allowPlayBeneath
 legacy allowPlayFromDiscard
 legacy ally_limit_excluded
@@ -300,7 +301,6 @@ legacy cardsDiscarded
 legacy cardSet
 legacy cardsInPlay
 legacy characters
-legacy charactersYouControl
 legacy charactersYouControlExceptCost
 legacy chooseCardsToHand
 legacy chooseDiscardToShuffle
@@ -436,7 +436,6 @@ legacy id
 legacy identities
 legacy identitiesWithinPerPlayerLimit
 legacy identity
-legacy identitySpecificInYourHand
 legacy ignoresCrisis
 legacy ignoresTough
 legacy inAttackChain
@@ -503,7 +502,6 @@ legacy onto
 legacy optional
 legacy or
 legacy other-hero
-legacy otherEnvironments
 legacy otherVillainSideSchemes
 legacy overkill
 legacy overridesCannotFrom
@@ -646,7 +644,6 @@ legacy upgradesOnYourHero
 legacy useAttackForThwart
 legacy uses
 legacy villainAndMinionsEngagedWithYou
-legacy villainInThisGameArea
 legacy villainOfAttachedScheme
 legacy villainPhase
 legacy villainsWithLeastSchemeThreat

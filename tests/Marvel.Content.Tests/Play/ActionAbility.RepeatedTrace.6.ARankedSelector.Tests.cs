@@ -23,7 +23,7 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
             { "eachPlayer": { "effect": { "if": {
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "seq": [
-                { "dealDamage": { "cards": { "query": "villain" }, "amount": 100 } },
+                { "dealDamage": { "cards": "theVillain", "amount": 100 } },
                 { "dealDamage": {
                   "cards": { "minBy": {
                     "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack"
@@ -31,14 +31,14 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
                   "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Spider-Man" },
                   "amount": 1
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -60,7 +60,7 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
         // Rhino I is below Sandman's attack, while Rhino II ties it. The live
         // maximum therefore gains the new stage after the defeat; its damage
         // must be visible to the following move before the action is offered.
-        var runner = RepeatedDynamicTargetRunner("""{ "query": "villain" }""", """{ "maxBy": { "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack" } }""");
+        var runner = RepeatedDynamicTargetRunner("\"theVillain\"", """{ "maxBy": { "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack" } }""");
         World? world = null;
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
@@ -117,8 +117,8 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """, includeAuthored: true);
@@ -153,8 +153,8 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -194,13 +194,13 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
                   "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Spider-Man" }, "amount": 1
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -232,7 +232,7 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "seq": [
                 { "grantUntil": {
-                  "card": { "query": "villain" },
+                  "card": "theVillain",
                   "trait": "AERIAL", "until": "EndOfRound"
                 } },
                 { "dealDamage": {
@@ -242,13 +242,13 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
                   "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Spider-Man" }, "amount": 1
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);

@@ -103,7 +103,7 @@ public sealed class QueuedBoostReceiptAcceptanceTests
     }
 
     private const string Thresholds = """
-        {"enemyAttacks":{"enemies":{"query":"villain"}}},
+        {"enemyAttacks":{"enemies":"theVillain"}},
         {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":2}},
           "then":{"draw":{"player":"you","count":1}}}},
         {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":3}},

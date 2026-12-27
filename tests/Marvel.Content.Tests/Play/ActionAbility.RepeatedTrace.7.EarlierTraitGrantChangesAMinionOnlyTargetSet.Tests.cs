@@ -39,8 +39,8 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -70,7 +70,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "seq": [
                 { "grantUntil": {
-                  "card": { "query": "villain" },
+                  "card": "theVillain",
                   "keyword": "attack", "amount": 2, "until": "EndOfRound"
                 } },
                 { "dealDamage": {
@@ -80,13 +80,13 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
                   "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Spider-Man" }, "amount": 1
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -110,7 +110,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
         // Sandman begins as the maximum attack enemy, but Ultron's next stage
         // exceeds him. The live maximum drops Sandman, so no damage is present
         // on him for the following move and the ability remains legal.
-        var runner = RepeatedDynamicTargetRunner("""{ "query": "villain" }""", """{ "maxBy": { "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack" } }""", """{ "titled": "Sandman" }""");
+        var runner = RepeatedDynamicTargetRunner("\"theVillain\"", """{ "maxBy": { "of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack" } }""", """{ "titled": "Sandman" }""");
         Card? source = null;
         var(game, world) = Playing(board =>
         {
@@ -135,7 +135,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
               "then": { "seq": [
                 { "dealDamage": {
                   "cards": { "maxBy": {
-                    "of": { "query": "charactersYouControl" }, "by": "attack"
+                    "of": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "by": "attack"
                   } },
                   "amount": 1
                 } },
@@ -145,8 +145,8 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -192,8 +192,8 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -240,13 +240,13 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
                   "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Spider-Man" }, "amount": 1
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);

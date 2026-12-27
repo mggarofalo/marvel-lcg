@@ -18,8 +18,8 @@ public sealed class HitPointAssignmentAreaTests
         var discarded = world.CreateCard("01099", world.AreaOf(DeckType.EncounterDiscardPile));
         var runner = ActionAbilitySupportFixtures.Runner(AuthoredCards.AuntMay, "Action", """
             {"seq":[
-              {"setHitPoints":{"card":{"query":"villain"},"amount":1}},
-              {"dealDamage":{"cards":{"query":"villain"},"amount":1}},
+              {"setHitPoints":{"card":"theVillain","amount":1}},
+              {"dealDamage":{"cards":"theVillain","amount":1}},
               {"moveCard":{"card":{"select":{"in":"encounterDiscardPile","title":"Charge"}},"to":"removedFromGame"}}
             ]}
             """, cost: """{"exhaust":"this"}""");

@@ -199,6 +199,17 @@ internal static class AbilityCostLowering
     {
         var fields = Fields(value, location, "from", "count", "trait", "matchingBasicPower");
         var from = SelectCards(Required(fields, "from", location), location.Child("from"));
+        // A chosen exhaust cost is paid among one of four groups, which it keeps by name: the
+        // resolving player's characters or allies, written through the general selector, the
+        // upgrades on their hero, or every hero and ally. That closed set is ours.
+        from = from switch
+        {
+            AbilityCardSelection.Filtered { Filter.SelectsCharactersYouControl: true } =>
+                new AbilityCardSelection.Query(AbilityCardQuery.CharactersYouControl),
+            AbilityCardSelection.Filtered { Filter.SelectsAlliesYouControl: true } =>
+                new AbilityCardSelection.Query(AbilityCardQuery.AlliesYouControl),
+            _ => from,
+        };
         if (from is not AbilityCardSelection.Query
             { Kind: AbilityCardQuery.HeroesAndAllies or AbilityCardQuery.CharactersYouControl or AbilityCardQuery.AlliesYouControl or AbilityCardQuery.UpgradesOnYourHero } query)
         {

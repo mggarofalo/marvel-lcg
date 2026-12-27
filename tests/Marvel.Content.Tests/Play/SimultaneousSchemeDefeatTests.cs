@@ -101,7 +101,7 @@ public sealed class SimultaneousSchemeDefeatTests : CoreCardTestBase
         // Two defeated-card facts share one window and must not re-trigger on the enclosing thwart.
         var runner = Runner(AuthoredCards.AuntMay, "ForcedInterrupt", """
             {"if":{"test":{"isKind":{"card":"defeated","kind":"sideScheme"}},
-              "then":{"placeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}}}
+              "then":{"placeThreat":{"scheme":"theMainScheme","amount":1}}}}
             """, eventName: "WhenCardDefeated", includeAuthored: true);
         var world = Hero("01001a");
         world.Abilities = runner;

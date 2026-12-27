@@ -28,9 +28,9 @@ public sealed class TargetReferenceAValidatedCrisisExceptionSurvivesAChoiceConti
                 { "draw": { "player": "you", "count": 2 } }
               ] } },
               { "thwart": {
-                "target": { "query": "mainScheme" },
+                "target": "theMainScheme",
                 "effect": { "removeThreat": {
-                  "scheme": { "query": "mainScheme" },
+                  "scheme": "theMainScheme",
                   "amount": 1,
                   "ignoresCrisis": "true"
                 } }
@@ -64,9 +64,9 @@ public sealed class TargetReferenceAValidatedCrisisExceptionSurvivesAChoiceConti
         // location rather than losing it through structural record equality.
         const string thwart = """
             { "thwart": {
-              "target": { "query": "mainScheme" },
+              "target": "theMainScheme",
               "effect": { "removeThreat": {
-                "scheme": { "query": "mainScheme" },
+                "scheme": "theMainScheme",
                 "amount": 1,
                 "ignoresCrisis": "true"
               } }
@@ -99,11 +99,11 @@ public sealed class TargetReferenceAValidatedCrisisExceptionSurvivesAChoiceConti
         // refusal before the following power is scheduled.
         var runner = Runner("01006", """
             { "seq": [
-              { "enemyAttacks": { "enemies": { "query": "villain" } } },
+              { "enemyAttacks": { "enemies": "theVillain" } },
               { "thwart": {
-                "target": { "query": "mainScheme" },
+                "target": "theMainScheme",
                 "effect": { "removeThreat": {
-                  "scheme": { "query": "mainScheme" },
+                  "scheme": "theMainScheme",
                   "amount": 1,
                   "ignoresCrisis": "true"
                 } }
@@ -144,17 +144,17 @@ public sealed class TargetReferenceAValidatedCrisisExceptionSurvivesAChoiceConti
               { "if": {
                 "test": { "inForm": { "player": "you", "form": "hero" } },
                 "then": { "thwart": {
-                  "target": { "query": "mainScheme" },
+                  "target": "theMainScheme",
                   "effect": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" },
+                    "scheme": "theMainScheme",
                     "amount": 1,
                     "ignoresCrisis": "true"
                   } }
                 } },
                 "else": { "thwart": {
-                  "target": { "query": "mainScheme" },
+                  "target": "theMainScheme",
                   "effect": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" }, "amount": 1
+                    "scheme": "theMainScheme", "amount": 1
                   } }
                 } }
               } }
@@ -187,17 +187,17 @@ public sealed class TargetReferenceAValidatedCrisisExceptionSurvivesAChoiceConti
               { "if": {
                 "test": { "inForm": { "player": "you", "form": "hero" } },
                 "then": { "thwart": {
-                  "target": { "query": "mainScheme" },
+                  "target": "theMainScheme",
                   "effect": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" },
+                    "scheme": "theMainScheme",
                     "amount": 1,
                     "ignoresCrisis": "true"
                   } }
                 } },
                 "else": { "thwart": {
-                  "target": { "query": "mainScheme" },
+                  "target": "theMainScheme",
                   "effect": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" }, "amount": 1
+                    "scheme": "theMainScheme", "amount": 1
                   } }
                 } }
               } }
@@ -235,17 +235,17 @@ public sealed class TargetReferenceAValidatedCrisisExceptionSurvivesAChoiceConti
               { "if": {
                 "test": { "inForm": { "player": "you", "form": "hero" } },
                 "then": { "thwart": {
-                  "target": { "query": "mainScheme" },
+                  "target": "theMainScheme",
                   "effect": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" },
+                    "scheme": "theMainScheme",
                     "amount": 1,
                     "ignoresCrisis": "true"
                   } }
                 } },
                 "else": { "thwart": {
-                  "target": { "query": "mainScheme" },
+                  "target": "theMainScheme",
                   "effect": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" }, "amount": 1
+                    "scheme": "theMainScheme", "amount": 1
                   } }
                 } }
               } }
@@ -284,17 +284,17 @@ public sealed class TargetReferenceAValidatedCrisisExceptionSurvivesAChoiceConti
               { "if": {
                 "test": { "inForm": { "player": "you", "form": "hero" } },
                 "then": { "thwart": {
-                  "target": { "query": "mainScheme" },
+                  "target": "theMainScheme",
                   "effect": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" },
+                    "scheme": "theMainScheme",
                     "amount": 1,
                     "ignoresCrisis": "true"
                   } }
                 } },
                 "else": { "thwart": {
-                  "target": { "query": "mainScheme" },
+                  "target": "theMainScheme",
                   "effect": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" }, "amount": 1
+                    "scheme": "theMainScheme", "amount": 1
                   } }
                 } }
               } }

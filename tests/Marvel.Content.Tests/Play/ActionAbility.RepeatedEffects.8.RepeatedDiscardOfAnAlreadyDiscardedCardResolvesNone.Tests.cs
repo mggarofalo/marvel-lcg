@@ -22,27 +22,27 @@ public sealed class ActionAbilityRepeatedEffectsRepeatedDiscardOfAnAlreadyDiscar
         // dependent villain damage never becomes available to move.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "discard": { "titled": "Helicarrier" } },
                 { "then": {
                   "effect": { "discard": { "titled": "Helicarrier" } },
                   "then": { "dealDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } }
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" }, "to": "you", "amount": 1
+                  "from": "theVillain", "to": "you", "amount": 1
                 } },
                 { "if": {
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -69,27 +69,27 @@ public sealed class ActionAbilityRepeatedEffectsRepeatedDiscardOfAnAlreadyDiscar
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "draw": { "player": "you", "count": 1 } },
                 { "then": {
                   "effect": { "changeForm": { "player": "you", "to": "hero" } },
                   "then": { "dealDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } }
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" }, "to": "you", "amount": 1
+                  "from": "theVillain", "to": "you", "amount": 1
                 } },
                 { "if": {
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }

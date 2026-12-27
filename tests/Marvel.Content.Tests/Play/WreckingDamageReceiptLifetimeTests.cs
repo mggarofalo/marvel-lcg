@@ -13,7 +13,7 @@ public sealed class WreckingDamageReceiptLifetimeTests
     [Theory]
     [InlineData(null, 3)]
     [InlineData("""{"select":{"kind":"minion"}}""", 0)]
-    [InlineData("""{"query":"villain"}""", 0)]
+    [InlineData("\"theVillain\"", 0)]
     [Rule("rr:defeat.1")]
     public void SubsequentDirectDamageReplacesTheReceiptEvenWithoutRecipients(string? subsequentQuery, int expectedThreat)
     {
@@ -45,7 +45,7 @@ public sealed class WreckingDamageReceiptLifetimeTests
         Assert.Equal(DeckType.DiscardPile, ally.Area.Type);
         Assert.Equal(expectedThreat, groups[0].Scheme.Tokens.GetValueOrDefault("k_threat"));
         Assert.All(groups.Skip(1), group => Assert.Equal(0, group.Scheme.Tokens.GetValueOrDefault("k_threat")));
-        Assert.All(groups, group => Assert.Equal(subsequentQuery == """{"query":"villain"}""" && group == groups[1] ? 1 : 0,
+        Assert.All(groups, group => Assert.Equal(subsequentQuery == "\"theVillain\"" && group == groups[1] ? 1 : 0,
             group.Villain.Damage));
     }
 

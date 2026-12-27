@@ -33,7 +33,7 @@ internal sealed class RonanJudgeProbeFixture : CoreCardTestBase
                   "timing":"ForcedResponse","subject":"game","actor":"enemy","player":"trigger.player"},
                 "when":{"and":[{"damageFromAttack":"trigger"},{"or":[{"isKind":{"card":"defeated","kind":"ally"}},
                   {"isYourIdentity":"defeated"}]}]},
-                "effect":{"placeThreat":{"scheme":{"query":"mainScheme"},"amount":2}}
+                "effect":{"placeThreat":{"scheme":"theMainScheme","amount":2}}
               },{
                 "trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
                 "effect":{"putIntoPlay":{"card":"this","where":"printedDestination"}}

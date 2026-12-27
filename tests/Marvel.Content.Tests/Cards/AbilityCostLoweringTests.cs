@@ -91,7 +91,7 @@ public sealed class AbilityCostLoweringTests
     [InlineData("{\"discardFromHand\":{\"max\":2}}", "missing argument 'min'")]
     [InlineData("{\"discardFromHand\":{\"min\":1,\"max\":0}}", "positive integer")]
     [InlineData("{\"discardFromHand\":{\"min\":1,\"most\":2}}", "most")]
-    [InlineData("{\"exhaustChosen\":{\"from\":{\"query\":\"villain\"}}}", "supported exhaust-cost relation")]
+    [InlineData("{\"exhaustChosen\":{\"from\":\"theVillain\"}}", "supported exhaust-cost relation")]
     [InlineData("{\"exhaustChosen\":{\"from\":{\"query\":\"heroesAndAllies\"},\"anyNumber\":\"true\"}}", "anyNumber")]
     [InlineData("{\"discardAnyFromHand\":\"yourHand\"}", "not a cost operation")]
     [InlineData("{\"discardUpToFromHand\":2}", "not a cost operation")]

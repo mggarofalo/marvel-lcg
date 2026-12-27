@@ -102,7 +102,7 @@ public sealed class WhenDefeatedTests
             """
             {"cards":[{"card":"32159","abilities":[{
               "trigger":{"event":"WhenCardDefeated","timing":"WhenDefeated","subject":"this"},
-              "effect":{"giveStatus":{"card":{"query":"villain"},"status":"tough"}}}]}]}
+              "effect":{"giveStatus":{"card":"theVillain","status":"tough"}}}]}]}
             """,
             out var runner);
         var scheme = world.CreateCard(
@@ -135,9 +135,9 @@ public sealed class WhenDefeatedTests
             """
             {"cards":[{"card":"32159","abilities":[
               {"trigger":{"event":"WhenCardDefeated","timing":"WhenDefeated","subject":"this"},
-               "effect":{"giveStatus":{"card":{"query":"villain"},"status":"tough"}}},
+               "effect":{"giveStatus":{"card":"theVillain","status":"tough"}}},
               {"trigger":{"event":"WhenCardDefeated","timing":"WhenDefeated","subject":"this"},
-               "effect":{"giveStatus":{"card":{"query":"villain"},"status":"stunned"}}}]}]}
+               "effect":{"giveStatus":{"card":"theVillain","status":"stunned"}}}]}]}
             """,
             out _);
         var scheme = world.CreateCard(
@@ -171,7 +171,7 @@ public sealed class WhenDefeatedTests
             """
             {"cards":[{"card":"01101","abilities":[{
               "trigger":{"event":"WhenCardDefeated","timing":"WhenDefeated","subject":"this"},
-              "effect":{"giveStatus":{"card":{"query":"villain"},"status":"stunned"}}}]}]}
+              "effect":{"giveStatus":{"card":"theVillain","status":"stunned"}}}]}]}
             """,
             out _);
         var minion = world.CreateCard(
@@ -198,7 +198,7 @@ public sealed class WhenDefeatedTests
             """
             {"cards":[{"card":"01094","abilities":[{
               "trigger":{"event":"WhenCardDefeated","timing":"WhenDefeated","subject":"this"},
-              "effect":{"placeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}}]},{"card":"01095","abilities":[]}]}
+              "effect":{"placeThreat":{"scheme":"theMainScheme","amount":1}}}]},{"card":"01095","abilities":[]}]}
             """,
             out _);
         var villain = world.TheCardIn(DeckType.VillainArea)!;

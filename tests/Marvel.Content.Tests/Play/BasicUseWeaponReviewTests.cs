@@ -15,7 +15,7 @@ public sealed class BasicUseWeaponReviewTests
         {"exhaustChosen":{"from":{"query":"upgradesOnYourHero"},"trait":"WEAPON","count":1}}
         """;
     private const string Attack = """
-        {"attack":{"target":{"query":"villain"},"effect":{"dealAttackDamage":{"cards":{"query":"villain"},"amount":1}}}}
+        {"attack":{"target":"theVillain","effect":{"dealAttackDamage":{"cards":"theVillain","amount":1}}}}
         """;
 
     // Synthetic programs isolate the prerequisite; they do not admit Thor.

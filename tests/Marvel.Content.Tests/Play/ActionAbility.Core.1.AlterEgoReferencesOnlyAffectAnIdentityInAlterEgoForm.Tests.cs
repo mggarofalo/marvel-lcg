@@ -172,8 +172,8 @@ public sealed class ActionAbilityCoreAlterEgoReferencesOnlyAffectAnIdentityInAlt
         // six, not four.
         var runner = Runner("01005", "Action", """
             { "seq": [
-              { "dealDamage": { "cards": { "query": "villain" }, "amount": 1 } },
-              { "dealDamage": { "cards": { "query": "villain" }, "amount": 1 } }
+              { "dealDamage": { "cards": "theVillain", "amount": 1 } },
+              { "dealDamage": { "cards": "theVillain", "amount": 1 } }
             ] }
             """);
         Card? played = null;
@@ -202,8 +202,8 @@ public sealed class ActionAbilityCoreAlterEgoReferencesOnlyAffectAnIdentityInAlt
         // of threat, each of those instances is modified."
         var runner = Runner("01005", "Action", """
             { "seq": [
-              { "removeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } },
-              { "removeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } }
+              { "removeThreat": { "scheme": "theMainScheme", "amount": 1 } },
+              { "removeThreat": { "scheme": "theMainScheme", "amount": 1 } }
             ] }
             """);
         Card? played = null;

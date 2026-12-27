@@ -58,7 +58,7 @@ public sealed class ActionAbilityDynamicHealthATargetlessConfusedThwartTests
                 "effect": { "seq": [
                   { "discard": { "titled": "Genetically Enhanced" } },
                   { "placeThreat": {
-                    "scheme": { "query": "mainScheme" }, "amount": 1
+                    "scheme": "theMainScheme", "amount": 1
                   } }
                 ] }
               }] },

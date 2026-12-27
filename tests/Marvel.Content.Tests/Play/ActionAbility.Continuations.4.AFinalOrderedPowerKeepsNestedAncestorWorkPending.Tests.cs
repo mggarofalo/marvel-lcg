@@ -17,7 +17,7 @@ public sealed class ActionAbilityContinuationsAFinalOrderedPowerKeepsNestedAnces
     [Fact]
     public void AFinalOrderedPowerKeepsNestedAncestorWorkPending()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "inForm": { "player": "you", "form": "hero" } }, "then": { "seq": [ { "and": [ { "draw": { "player": "you", "count": 1 } }, { "attack": { "target": { "query": "villain" }, "effect": { "dealAttackDamage": { "cards": { "query": "villain" }, "amount": 1 } } } } ] }, { "draw": { "player": "you", "count": 1 } } ] } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "inForm": { "player": "you", "form": "hero" } }, "then": { "seq": [ { "and": [ { "draw": { "player": "you", "count": 1 } }, { "attack": { "target": "theVillain", "effect": { "dealAttackDamage": { "cards": "theVillain", "amount": 1 } } } } ] }, { "draw": { "player": "you", "count": 1 } } ] } } }""");
         Card? source = null;
         var(game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, abilities: runner);
         int held = world.Seats[0].Hand.Cards.Count;
@@ -114,7 +114,7 @@ public sealed class ActionAbilityContinuationsAFinalOrderedPowerKeepsNestedAnces
     [Fact]
     public void AFirstActivationResumesTheRestOfASequence()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "WhenRevealed", """{ "seq": [ { "enemyAttacks": { "enemies": { "query": "villain" }, "first": "true" } }, { "draw": { "player": "you", "count": 1 } } ] }""", eventName: Steps.CardRevealed);
+        var runner = Runner(AuthoredCards.AuntMay, "WhenRevealed", """{ "seq": [ { "enemyAttacks": { "enemies": "theVillain", "first": "true" } }, { "draw": { "player": "you", "count": 1 } } ] }""", eventName: Steps.CardRevealed);
         Card? source = null;
         var(_, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner);
         int held = world.Seats[0].Hand.Cards.Count;
@@ -129,7 +129,7 @@ public sealed class ActionAbilityContinuationsAFinalOrderedPowerKeepsNestedAnces
     [Fact]
     public void AFinalNestedSequenceEndpointDoesNotInventAThreatContinuation()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "WhenRevealed", """{ "seq": [ { "seq": [ { "enemyAttacks": { "enemies": { "query": "villain" } } }, { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } } ] } ] }""", eventName: Steps.CardRevealed);
+        var runner = Runner(AuthoredCards.AuntMay, "WhenRevealed", """{ "seq": [ { "seq": [ { "enemyAttacks": { "enemies": "theVillain" } }, { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } } ] } ] }""", eventName: Steps.CardRevealed);
         Card? source = null;
         var(_, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner);
         runner.ExecuteReveal(world, source!, 0);
@@ -145,7 +145,7 @@ public sealed class ActionAbilityContinuationsAFinalOrderedPowerKeepsNestedAnces
     [Fact]
     public void NonFinalEachPlayerFrameDoesNotClaimTheOuterSuffix()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "WhenRevealed", """{ "seq": [ { "eachPlayer": { "effect": { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } } } }, { "draw": { "player": "you", "count": 1 } } ] }""", eventName: Steps.CardRevealed);
+        var runner = Runner(AuthoredCards.AuntMay, "WhenRevealed", """{ "seq": [ { "eachPlayer": { "effect": { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } } } }, { "draw": { "player": "you", "count": 1 } } ] }""", eventName: Steps.CardRevealed);
         Card? source = null;
         var(_, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay),
             heroes: ["spider_man", "captain_marvel"], abilities: runner);

@@ -21,16 +21,18 @@ public static class EncounterRouting
     /// <remarks>
     /// pack:mc11:game-areas: "Cards and components in one game area cannot affect
     /// another game area". While the table is split each game area has its own
-    /// Kang, so the villain is the one in the referring card's game area. A card
-    /// in no game area (Kang's central 2B) reaches every Kang, and which one it
-    /// means is not settled by any rule, so that raises.
+    /// Kang, so the villain is the one in the referring card's game area
+    /// (<see cref="CardReferences.Referrer"/>). A card in no game area (Kang's central 2B)
+    /// reaches every Kang, and which one it means is not settled by any rule,
+    /// so that raises.
     /// </remarks>
     public static Card? Villain(World world, Card source)
     {
         if (world.EncounterTopology is { } topology) return topology.Active.CurrentVillain;
         if (!SeparateGameAreas.Active(world)) return world.TheCardIn(DeckType.VillainArea);
+        var referrer = CardReferences.Referrer(world, source);
         var candidates = world.Areas.Where(area => area.Type == DeckType.VillainArea)
-            .SelectMany(area => area.Cards).Where(card => Places.CanAffect(world, source, card)).ToList();
+            .SelectMany(area => area.Cards).Where(card => Places.CanAffect(world, referrer, card)).ToList();
         return candidates.Count switch
         {
             0 => null,
@@ -38,6 +40,23 @@ public static class EncounterRouting
             _ => throw new RulesNotImplementedException(
                 $"'{source.FaceId}' refers to the villain from outside every Kang's game area"),
         };
+    }
+
+    /// <summary>The villain a card's text names, refusing where no rule says which of several it means.</summary>
+    /// <remarks>
+    /// <see cref="Villain(World, Card)"/> is the villain an analysis follows. A reference a card
+    /// resolves also refuses several villains in play with none active and no game areas: which one
+    /// the text means would be a choice (rr:choose-game-element.1), and a reference does not ask.
+    /// </remarks>
+    public static Card? ReferencedVillain(World world, Card source)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(source);
+        if (world.EncounterTopology is null && !SeparateGameAreas.Active(world)
+            && world.Areas.Where(area => area.Type == DeckType.VillainArea).Sum(area => area.Cards.Count) > 1)
+            throw new RulesNotImplementedException(
+                $"'{source.FaceId}' refers to the villain, and several villains are in play with none active");
+        return Villain(world, source);
     }
 
     /// <summary>The villain that can activate against this player in their game area.</summary>

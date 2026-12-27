@@ -17,8 +17,8 @@ public sealed class ActionAbilityTypedNumericPreflightIndirectDamageTests
               "test":{"inForm":{"player":"firstPlayer","form":"hero"}},
               "then":{"if":{"test":{"inForm":{"player":"you","form":"hero"}},
                 "then":{"indirectDamage":{"among":"you","amount":1}}}},
-              "else":{"attack":{"target":{"query":"villain"},
-                "effect":{"enemyAttacks":{"enemies":{"query":"villain"}}}}}
+              "else":{"attack":{"target":"theVillain",
+                "effect":{"enemyAttacks":{"enemies":"theVillain"}}}}
             }}}}
             """, cost: """{"exhaust":"this"}""");
         Card? source = null;
@@ -79,13 +79,13 @@ public sealed class ActionAbilityTypedNumericPreflightIndirectDamageTests
         const string effects = """
             {"grantUntil":{"card":{"titled":"Sandman"},"keyword":"guard","until":"EndOfRound"}},
             {"dealDamage":{"cards":{"query":"attackableEnemies"},"amount":1}},
-            {"moveDamage":{"from":{"query":"villain"},"to":{"titled":"Spider-Man"},"amount":1}}
+            {"moveDamage":{"from":"theVillain","to":{"titled":"Spider-Man"},"amount":1}}
             """;
         string effect = power ? $$"""
-            {"attack":{"target":{"query":"villain"},"effect":{"seq":[{{effects}},
+            {"attack":{"target":"theVillain","effect":{"seq":[{{effects}},
               {"if":{"test":{"inForm":{"player":"firstPlayer","form":"hero"} },
                 "then":{"draw":{"player":"you","count":1} },
-                "else":{"enemyAttacks":{"enemies":{"query":"villain"} } }
+                "else":{"enemyAttacks":{"enemies":"theVillain" } }
               } }
             ]} } }
             """ : $$"""
@@ -93,8 +93,8 @@ public sealed class ActionAbilityTypedNumericPreflightIndirectDamageTests
               "test":{"inForm":{"player":"firstPlayer","form":"hero"} },
               "then":{"if":{"test":{"inForm":{"player":"you","form":"hero"} },
                 "then":{"seq":[{{effects}}]} } },
-              "else":{"attack":{"target":{"query":"villain"},
-                "effect":{"enemyAttacks":{"enemies":{"query":"villain"} } } } }
+              "else":{"attack":{"target":"theVillain",
+                "effect":{"enemyAttacks":{"enemies":"theVillain" } } } }
             } } } }
             """;
         var runner = Runner(AuthoredCards.AuntMay, "Action", effect, cost: """{"exhaust":"this"}""");
@@ -132,8 +132,8 @@ public sealed class ActionAbilityTypedNumericPreflightIndirectDamageTests
         string target = operation switch
         {
             "heal" => "\"card\":\"you\"",
-            "placeThreat" or "removeThreat" => "\"scheme\":{\"query\":\"mainScheme\"}",
-            _ => "\"cards\":{\"query\":\"villain\"}",
+            "placeThreat" or "removeThreat" => "\"scheme\":\"theMainScheme\"",
+            _ => "\"cards\":\"theVillain\"",
         };
         var(runner, fields) = MutableNumericRunner(operation, $$"""
             { {{target}},"amount":{"if":{"test":{"inForm":{"player":"you","form":"hero"} },

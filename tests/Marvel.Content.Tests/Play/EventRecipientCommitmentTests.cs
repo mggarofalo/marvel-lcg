@@ -59,7 +59,7 @@ public sealed class EventRecipientCommitmentTests : ChoosingCardsTestBase
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01005","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
-              "effect":{"chooseCard":{"from":{"query":"identitySpecificInYourHand"},
+              "effect":{"chooseCard":{"from":{"select":{"in":"yourHand","class":"Hero"}},
                 "effect":{"discard":"chosen"}}}
             }]}]}
             """));

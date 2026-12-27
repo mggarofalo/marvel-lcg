@@ -186,7 +186,7 @@ public sealed class MinionEntryArrowCostTests : CoreCardTestBase
             "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
             "cost":{"discardUntilMinionEngaged":"you"},
             "labels":["thwart"],
-            "effect":{"thwart":{"target":{"query":"mainScheme"},"effect":{"removeThreat":{"scheme":{"query":"mainScheme"},"amount":3}}}}
+            "effect":{"thwart":{"target":"theMainScheme","effect":{"removeThreat":{"scheme":"theMainScheme","amount":3}}}}
           }]},
           {"card":"06001a","abilities":[{"limitPerPhase":1,
             "trigger":{"event":"WhenMinionEngaged","timing":"Response","subject":"you","form":"hero"},

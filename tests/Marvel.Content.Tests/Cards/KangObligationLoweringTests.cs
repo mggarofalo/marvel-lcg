@@ -68,7 +68,7 @@ public sealed class KangObligationLoweringTests
               "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
               "effect":{"choose":{"options":[
                 {"moveCard":{"card":{"topOf":"yourDeck"},"to":{"beneath":"this"}}},
-                {"placeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}]}}}]}]}
+                {"placeThreat":{"scheme":"theMainScheme","amount":1}}]}}}]}]}
             """));
         var (world, f) = Marvel.Content.Tests.Play.KangTemporalFixture.Board(players: 1, encounter: 0);
         world.Abilities = runner;

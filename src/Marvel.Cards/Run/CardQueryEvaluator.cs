@@ -26,7 +26,6 @@ internal sealed class CardQueryEvaluator(
     private static readonly ImmutableArray<AbilityCardQuery> ControlledQueries =
     [
         AbilityCardQuery.UpgradesOnYourHero,
-        AbilityCardQuery.IdentitySpecificInYourHand,
         AbilityCardQuery.CharactersYouControl, AbilityCardQuery.CharactersYouControlExceptCost,
         AbilityCardQuery.AlliesYouControl,
     ];
@@ -70,7 +69,6 @@ internal sealed class CardQueryEvaluator(
         AbilityCardQuery.OtherVillainSideSchemes => AbilityOtherVillainSchemeQuery.Live(cast),
         AbilityCardQuery.VillainOfAttachedScheme => AbilityAttachedSchemeVillainQuery.Live(cast),
         AbilityCardQuery.ActiveVillainSideScheme => AbilityActiveSchemeQuery.Live(cast.World),
-        AbilityCardQuery.VillainInThisGameArea => AbilityGameAreaQuery.Villain(cast),
         AbilityCardQuery.ObligationsInThisGameArea => AbilityGameAreaQuery.Obligations(cast),
         AbilityCardQuery.MinionsInThisGameArea => AbilityGameAreaQuery.Minions(cast),
         // Outside a resolution nothing has been discarded this way.
@@ -112,7 +110,7 @@ internal sealed class CardQueryEvaluator(
         AbilityCardQuery.YourAsidePile => [.. cast.World.Seats[cast.Player].Nemesis.Cards],
         // pack:mc03:new-rules.the-active-villain: a card reference to "the
         // villain" names the active villain; selecting an enemy remains plural.
-        AbilityCardQuery.Villain => EncounterRouting.Villain(cast.World, cast.Source) is { } villain ? [villain] : [],
+        AbilityCardQuery.Villain => EncounterRouting.ReferencedVillain(cast.World, cast.Source) is { } villain ? [villain] : [],
         AbilityCardQuery.MainScheme => CardReferences.TheCardIn(cast.World, DeckType.MainSchemesArea, cast.Source) is { } scheme ? [scheme] : [],
         AbilityCardQuery.YourAsideMinion => AsideOfKind(CardKind.Minion),
         AbilityCardQuery.YourAsideSideScheme => AsideOfKind(CardKind.EncounterSideScheme),
@@ -163,9 +161,6 @@ internal sealed class CardQueryEvaluator(
     {
         // rr:play-area.1: cards in a player's play area are under their control.
         AbilityCardQuery.UpgradesOnYourHero => AbilityCostSelection.Choices(cast.World, cast.Player, query),
-        // rr:identity-specific-card.3: the identity icon is extracted as Hero class.
-        AbilityCardQuery.IdentitySpecificInYourHand =>
-            [.. cast.World.Seats[cast.Player].Hand.Cards.Where(IsIdentitySpecific)],
         AbilityCardQuery.CharactersYouControlExceptCost => [.. EvaluateControlled(AbilityCardQuery.CharactersYouControl)
             .Where(card => !cast.ExhaustedForCost.Contains(card.ObjectId))],
         AbilityCardQuery.CharactersYouControl =>
@@ -180,9 +175,6 @@ internal sealed class CardQueryEvaluator(
         cast.World.Areas.Where(area => types.Contains(area.Type)
                 && area.PlayArea == PlayArea.Of(cast.Player))
             .SelectMany(area => area.Cards);
-
-    private bool IsIdentitySpecific(Card card) =>
-        CardClassification.Is(cast.World.Facts, card.FaceId, CardClassification.HeroSpecific);
 
     private IReadOnlyList<Card> EvaluateBoard(AbilityCardQuery query) => query switch
     {

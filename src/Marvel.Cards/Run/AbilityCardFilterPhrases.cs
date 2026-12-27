@@ -10,7 +10,8 @@ internal static class AbilityCardFilterPhrases
     /// <summary>One selected card, without an article, as an effect names its recipient: "upgrade or support".</summary>
     /// <remarks>A named kind carries the sentence alone; "you control" stays only on a bare "card".</remarks>
     internal static string Singular(AbilityCardFilter filter) =>
-        Phrase(filter.Kinds.IsEmpty ? filter : filter with { ControlledByYou = false, OwnedByYou = false }, plural: false);
+        YourCharacters(filter) ? "character"
+        : Phrase(filter.Kinds.IsEmpty ? filter : filter with { ControlledByYou = false, OwnedByYou = false }, plural: false);
 
     /// <summary>One selected card with its article: "an upgrade you control", "another scheme".</summary>
     internal static string Indefinite(AbilityCardFilter filter)
@@ -26,7 +27,7 @@ internal static class AbilityCardFilterPhrases
 
     /// <summary>What one selected card is, by its kinds alone: "enemy", "upgrade or support"; null for any card.</summary>
     internal static string? Noun(AbilityCardFilter filter) =>
-        filter.Kinds.IsEmpty ? null : string.Join(" or ", Nouns(filter.Kinds));
+        filter.Kinds.IsEmpty ? null : string.Join(" or ", Nouns(filter));
 
     /// <summary>Every selected card: "all upgrades you control".</summary>
     internal static string Every(AbilityCardFilter filter) => "all " + Phrase(filter, plural: true);
@@ -40,7 +41,7 @@ internal static class AbilityCardFilterPhrases
         if (filter.NotTrait is { } notTrait) words.Add("non-" + notTrait.Replace('_', ' '));
         words.Add(filter.Kinds.IsEmpty
             ? plural ? "cards" : "card"
-            : string.Join(" or ", Nouns(filter.Kinds).Select(noun => plural ? Plural(noun) : noun)));
+            : string.Join(" or ", Nouns(filter).Select(noun => plural ? Plural(noun) : noun)));
         words.AddRange(Printed(filter));
         // A card outside play is named by where it is: "an ally in your deck or your discard pile".
         if (filter.OutOfPlay) words.Add("in " + string.Join(" or ", filter.Areas.Select(AbilitySelectionPhrase.Area)));
@@ -69,6 +70,14 @@ internal static class AbilityCardFilterPhrases
     };
 
     // rr:enemy: villains and minions are enemies. rr:scheme-card-type: main and side schemes are schemes.
+    // rr:character: a player's identity and allies are the characters that player controls.
+    private static bool YourCharacters(AbilityCardFilter filter) =>
+        filter.ControlledByYou && filter.Kinds.Length == 3 && filter.Kinds.Contains(CardKind.Hero)
+        && filter.Kinds.Contains(CardKind.AlterEgo) && filter.Kinds.Contains(CardKind.Ally);
+
+    private static IEnumerable<string> Nouns(AbilityCardFilter filter) =>
+        YourCharacters(filter) ? ["character"] : Nouns(filter.Kinds);
+
     private static IEnumerable<string> Nouns(IReadOnlyCollection<CardKind> kinds)
     {
         if (kinds.Count == 2 && kinds.Contains(CardKind.EncounterVillain) && kinds.Contains(CardKind.Minion))

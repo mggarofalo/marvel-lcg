@@ -12,7 +12,7 @@ namespace Marvel.Content.Tests.Play;
 /// <summary>Synthetic variable-payment effects; no expansion ability is admitted.</summary>
 public sealed class VariableEnergyAdmissionTests
 {
-    private const string Damage = """{"dealDamage":{"cards":{"query":"villain"},"amount":{"result":"energy"}}}""";
+    private const string Damage = """{"dealDamage":{"cards":"theVillain","amount":{"result":"energy"}}}""";
     private const string Control = """{"placeCounters":{"card":"you","counter":"test","count":1}}""";
 
     [Theory]
@@ -111,7 +111,7 @@ public sealed class VariableEnergyAdmissionTests
     [InlineData(true)]
     public void OnlyTheCurrentTraitBranchEstablishesAnEffect(bool aerial)
     {
-        string effect = """{"if":{"test":{"hasTrait":{"card":"you","trait":"AERIAL"}},"then":DAMAGE,"else":{"dealDamage":{"cards":{"query":"villain"},"amount":0}}}}"""
+        string effect = """{"if":{"test":{"hasTrait":{"card":"you","trait":"AERIAL"}},"then":DAMAGE,"else":{"dealDamage":{"cards":"theVillain","amount":0}}}}"""
             .Replace("DAMAGE", Damage, StringComparison.Ordinal);
         var (world, runner, source) = Prepare(effect, "01014");
         if (aerial) world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
@@ -154,7 +154,7 @@ public sealed class VariableEnergyAdmissionTests
     [InlineData(true, 1, false)]
     public void DeclaredResourceBranchMustShareTheFeasibleCombinedReceipt(bool wild, int discount, bool offered)
     {
-        string effect = """{"if":{"test":{"paidWithResource":"R"},"then":DAMAGE,"else":{"dealDamage":{"cards":{"query":"villain"},"amount":0}}}}"""
+        string effect = """{"if":{"test":{"paidWithResource":"R"},"then":DAMAGE,"else":{"dealDamage":{"cards":"theVillain","amount":0}}}}"""
             .Replace("DAMAGE", Damage, StringComparison.Ordinal);
         var (world, runner, source) = Prepare(effect, "01088", discount);
         world.CreateCard(wild ? "01055" : "01089", world.Seats[0].Hand);

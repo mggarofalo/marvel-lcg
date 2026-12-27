@@ -42,7 +42,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAnAttachmentsYouTrigger
         var attachmentRunner = new Marvel.Cards.Run.AbilityRunner(Marvel.Cards.Dsl.AbilityCatalog.Parse($$"""
                 { "cards": [ { "card": "{{AuthoredCards.Charge}}", "abilities": [ {
                     "trigger": { "event": "WhenActionTriggered", "timing": "Resource", "subject": "game" },
-                    "when": { "exists": { "query": "alliesYouControl" } },
+                    "when": { "exists": {"select":{"kind":"ally","controller":"you"} } },
                     "effect": { "generate": "B" }
                 } ] } ] }
                 """));

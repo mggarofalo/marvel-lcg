@@ -6,7 +6,7 @@ namespace Marvel.Content.Tests.Cards;
 
 public sealed class BasicUseAllyLoweringTests
 {
-    private const string Cost = """{"exhaustChosen":{"from":{"query":"alliesYouControl"},"count":1,"matchingBasicPower":"true"}}""";
+    private const string Cost = """{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1,"matchingBasicPower":"true"}}""";
     private const string Boost = """{"boostBasicUse":"exhaustedAllyPower"}""";
 
     private static AbilityBook Book(string effect, string? cost = Cost, string timing = "Interrupt") =>
@@ -26,7 +26,7 @@ public sealed class BasicUseAllyLoweringTests
         string effect = wrapper switch
         {
             "seq" => $$$"""{"seq":[{{{Boost}}}]}""",
-            "attack" => $$$"""{"attack":{"target":{"query":"villain"},"effect":{{{Boost}}}}}""",
+            "attack" => $$$"""{"attack":{"target":"theVillain","effect":{{{Boost}}}}}""",
             _ => $$$"""{"choose":{"options":[{{{Boost}}},{"draw":{"player":"you","count":1}}]}}""",
         };
         var error = Assert.Throws<AbilityException>(() => AbilityLowering.Book(Book(effect, cost: null)));
@@ -41,7 +41,7 @@ public sealed class BasicUseAllyLoweringTests
     {
         string effect = shape switch
         {
-            "power" => $$$"""{"attack":{"target":{"query":"villain"},"effect":{{{Boost}}}}}""",
+            "power" => $$$"""{"attack":{"target":"theVillain","effect":{{{Boost}}}}}""",
             "twice" => $$$"""{"seq":[{{{Boost}}},{{{Boost}}}]}""",
             _ => $$$"""{"choose":{"options":[{{{Boost}}},{"draw":{"player":"you","count":1}}]}}""",
         };

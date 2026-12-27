@@ -29,13 +29,13 @@ internal sealed class PreparationResolutionFixture
             "trigger":{"event":"WhenCardEntersPlay","timing":"Response","subject":"game"},
             "cost":{"discard":"this"},
             "effect":{"choose":{"options":[
-              {"giveStatus":{"card":{"query":"villain"},"status":"stunned"}},
-              {"giveStatus":{"card":{"query":"villain"},"status":"confused"}}
+              {"giveStatus":{"card":"theVillain","status":"stunned"}},
+              {"giveStatus":{"card":"theVillain","status":"confused"}}
             ]}}
           }]},
           {"card":"08001a","abilities":[{
             "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","subject":"you"},
-            "effect":{"dealDamage":{"cards":{"query":"villain"},"amount":1}}
+            "effect":{"dealDamage":{"cards":"theVillain","amount":1}}
           }]},
           {"card":"08009","abilities":[{
             "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","subject":"you","form":"hero"},

@@ -23,15 +23,15 @@ public sealed class CardPowerContinuationTests
               } },
               { "discard": "this" },
               { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": { "dealAttackDamage": { "cards": "chosen", "amount": 1 } }
               } },
               { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": { "dealAttackDamage": { "cards": "chosen", "amount": 2 } }
               } },
               { "thwart": {
-                "target": { "query": "mainScheme" },
+                "target": "theMainScheme",
                 "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } }
               } },
               { "draw": { "player": "chosenPlayer", "count": 1 } }

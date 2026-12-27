@@ -91,7 +91,7 @@ public sealed class CorePlayerConsequenceMeaningTests
             { "cards": [{ "card": "01046", "abilities": [{
               "trigger": { "event": "ResolveSpecial", "timing": "Special", "subject": "this" },
               "effect": { "chooseCard": { "from": { "query": "identities" }, "effect": { "seq": [
-                { "dealDamage": { "cards": { "query": "villain" }, "amount":
+                { "dealDamage": { "cards": "theVillain", "amount":
                   { "count": { "select": { "in": "yourHand", "kind": "upgrade" } } } } },
                 { "dealDamage": { "cards": {"select": {"kind": "minion", "engagedWith": "chosenPlayer"}}, "amount": 1 } }
               ] } } }

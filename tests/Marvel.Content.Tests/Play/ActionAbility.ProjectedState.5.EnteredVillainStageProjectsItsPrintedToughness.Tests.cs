@@ -20,10 +20,10 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "moveCard": {"card": { "select": {
                 "in": "encounterDiscardPile", "title": "Armored Rhino Suit"

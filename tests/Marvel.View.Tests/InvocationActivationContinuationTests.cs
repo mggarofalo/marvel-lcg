@@ -21,7 +21,7 @@ public sealed class InvocationActivationContinuationTests
         const string special = """
             {"seq":[
               {"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[
-                {"enemyAttacks":{"enemies":{"query":"villain"}}},
+                {"enemyAttacks":{"enemies":"theVillain"}},
                 {"chooseCard":{"from":{"query":"identities"},"effect":{"draw":{"player":"you","count":1}}}}
               ]}}}
             ]}

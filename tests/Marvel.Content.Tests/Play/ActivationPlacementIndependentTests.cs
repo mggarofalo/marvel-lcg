@@ -17,7 +17,7 @@ public sealed class ActivationPlacementIndependentTests
     public void BoostRequestedMinionAndOuterContinuationKeepSeparatePlacement()
     {
         var runner = Runner("""
-            {"enemyAttacks":{"enemies":{"query":"villain"}}},
+            {"enemyAttacks":{"enemies":"theVillain"}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":3}},
               "then":{"draw":{"player":"you","count":1}}}}
             """, """
@@ -49,7 +49,7 @@ public sealed class ActivationPlacementIndependentTests
     public void SuspendedDamagePreventionRecordsOnce(bool indirect, bool prevent, long expected)
     {
         var runner = Runner("""
-            {"enemyAttacks":{"enemies":{"query":"villain"}}},
+            {"enemyAttacks":{"enemies":"theVillain"}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":2}},
               "then":{"draw":{"player":"you","count":1}}}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":3}},
@@ -94,13 +94,13 @@ public sealed class ActivationPlacementIndependentTests
     public void OverconfidenceThresholdCountsItsActivationsConcussiveBlastPlacement()
     {
         var runner = Runner("""
-            {"enemyAttacks":{"enemies":{"query":"villain"}}},
+            {"enemyAttacks":{"enemies":"theVillain"}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":3}},
               "then":{"draw":{"player":"you","count":1}}}}
             """, """
             ,{"card":"01154","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
-              "effect":{"dealDamage":{"cards":{"query":"charactersYouControl"},"amount":1}}
+              "effect":{"dealDamage":{"cards":{"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },"amount":1}}
             }]}
             """);
         var world = Board(runner);
@@ -121,7 +121,7 @@ public sealed class ActivationPlacementIndependentTests
     public void IndirectRecipientSharesSumAfterEachRecipientsPrevention(bool toughAlly, int drawn)
     {
         var runner = Runner("""
-            {"enemyAttacks":{"enemies":{"query":"villain"}}},
+            {"enemyAttacks":{"enemies":"theVillain"}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":2}},
               "then":{"draw":{"player":"you","count":1}}}}
             """, "");
@@ -153,8 +153,8 @@ public sealed class ActivationPlacementIndependentTests
     public void SchemeReceiptUsesPreventedThreatAndClearsEarlierDamage(int threshold, int drawn)
     {
         var runner = Runner("""
-            {"enemyAttacks":{"enemies":{"query":"villain"}}},
-            {"enemySchemes":{"enemies":{"query":"villain"}}},
+            {"enemyAttacks":{"enemies":"theVillain"}},
+            {"enemySchemes":{"enemies":"theVillain"}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":1}},
               "then":{"draw":{"player":"you","count":3}}}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationThreat"},"count":THRESHOLD}},

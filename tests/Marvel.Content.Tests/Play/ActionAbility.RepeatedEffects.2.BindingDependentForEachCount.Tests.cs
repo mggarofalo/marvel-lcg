@@ -32,9 +32,9 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
                     { "seq": [] }
                   ] } },
                   { "attack": {
-                    "target": { "query": "villain" },
+                    "target": "theVillain",
                     "effect": { "enemyAttacks": {
-                      "enemies": { "query": "villain" }
+                      "enemies": "theVillain"
                     } }
                   } }
                 ] }
@@ -90,16 +90,16 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
         // the labelled attack from an unreachable branch.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "if": {
                 "test": { "inForm": { "player": "you", "form": "hero" } },
                 "then": { "dealAttackDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } },
                 "else": { "forEach": {
                   "count": { "add": [ -1, { "damageOn": "you" } ] },
                   "effect": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } }
                 } }
               } }
@@ -120,7 +120,7 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
         // the enemy activation before the labelled attack is scheduled.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "changeForm": { "player": "you", "to": "alter-ego" } },
                 { "if": {
@@ -128,10 +128,10 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
                     "player": "you", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -153,11 +153,11 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
         // continuation must be refused while the action is still only offered.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "forEach": {
                 "count": { "damageOn": "chosen" },
                 "effect": { "placeThreat": {
-                  "scheme": { "query": "mainScheme" }, "amount": 1
+                  "scheme": "theMainScheme", "amount": 1
                 } }
               } }
             } }
@@ -195,7 +195,7 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
                     "count": 1
                   } },
                   "then": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } },
                   "else": { "removeThreat": {
                     "scheme": "chosen", "amount": 1
@@ -228,7 +228,7 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
         // therefore remains the only executable branch of this labelled power.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "draw": { "player": "you", "count": 1 } },
                 { "if": {
@@ -236,10 +236,10 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
                     "player": "you", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }

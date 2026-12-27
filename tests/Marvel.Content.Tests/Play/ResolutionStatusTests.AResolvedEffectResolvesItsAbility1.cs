@@ -22,7 +22,7 @@ public sealed class ResolutionStatusAResolvedEffectResolvesItsAbilityTests : Res
         // effects resolve.” A treachery is resolved by the same test applied
         // to its abilities. Giving Tough changes the villain's game state, so
         // both exact addresses are resolved.
-        var(world, card, occurrence, runner) = Revealing(AuthoredCards.ImTough, """{ "giveStatus": { "card": { "query": "villain" }, "status": "stunned" } }""");
+        var(world, card, occurrence, runner) = Revealing(AuthoredCards.ImTough, """{ "giveStatus": { "card": "theVillain", "status": "stunned" } }""");
         runner.ExecuteReveal(world, card, 0, occurrence);
         var ability = new PendingAbility(card.ObjectId, AbilityType.WhenRevealed, 0);
         Assert.Equal(ResolutionStatus.Resolved, occurrence.Resolution.StatusOf(ability));
@@ -65,7 +65,7 @@ public sealed class ResolutionStatusAResolvedEffectResolvesItsAbilityTests : Res
     [Fact]
     public void CancellationLeavesTheWholeTreacheryUnresolved()
     {
-        var(world, card, occurrence, runner) = Revealing(AuthoredCards.ImTough, """{ "giveStatus": { "card": { "query": "villain" }, "status": "tough" } }""");
+        var(world, card, occurrence, runner) = Revealing(AuthoredCards.ImTough, """{ "giveStatus": { "card": "theVillain", "status": "tough" } }""");
         world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect, Kind: "cancelWhenRevealed", Affects: card.ObjectId, Lasts: new Duration(Uses: 1)));
         runner.ExecuteReveal(world, card, 0, occurrence);
         var ability = new PendingAbility(card.ObjectId, AbilityType.WhenRevealed, 0);
@@ -93,7 +93,7 @@ public sealed class ResolutionStatusAResolvedEffectResolvesItsAbilityTests : Res
                 "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed",
                                "subject": "this" },
                 "effect": { "giveStatus": {
-                  "card": { "query": "villain" }, "status": "tough"
+                  "card": "theVillain", "status": "tough"
                 } }
               }
             ] } ] }
@@ -165,9 +165,9 @@ public sealed class ResolutionStatusAResolvedEffectResolvesItsAbilityTests : Res
               "trigger": { "event": "WhenActionTriggered", "timing": "Action",
                              "subject": "game" },
               "effect": { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": { "dealAttackDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } }
               } }
             } ] } ] }
@@ -187,7 +187,7 @@ public sealed class ResolutionStatusAResolvedEffectResolvesItsAbilityTests : Res
     [InlineData(false, ResolutionStatus.Unresolved)]
     public void ActivationResolutionWaitsForWhetherTheActivationWasMade(bool made, ResolutionStatus expected)
     {
-        var(world, card, occurrence, runner) = Revealing(AuthoredCards.Assault, """{ "enemyAttacks": { "enemies": { "query": "villain" } } }""");
+        var(world, card, occurrence, runner) = Revealing(AuthoredCards.Assault, """{ "enemyAttacks": { "enemies": "theVillain" } }""");
         runner.ExecuteReveal(world, card, 0, occurrence);
         var ability = new PendingAbility(card.ObjectId, AbilityType.WhenRevealed, 0);
         Assert.Equal(ResolutionStatus.Pending, occurrence.Resolution.StatusOf(ability));
@@ -216,7 +216,7 @@ public sealed class ResolutionStatusAResolvedEffectResolvesItsAbilityTests : Res
     {
         var(world, card, occurrence, runner) = Revealing(AuthoredCards.ImTough, $$"""
             { "placeThreat": {
-              "scheme": { "query": "mainScheme" }, "amount": {{amount}}
+              "scheme": "theMainScheme", "amount": {{amount}}
             } }
             """);
         world.Abilities = runner;

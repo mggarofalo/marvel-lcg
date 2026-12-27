@@ -20,14 +20,14 @@ public sealed class ActionAbilityProjectedMovementDependentHealTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 100
+                  "cards": "theVillain", "amount": 100
                 } },
                 { "then": {
                   "effect": { "heal": {
-                    "card": { "query": "villain" }, "amount": 1
+                    "card": "theVillain", "amount": 1
                   } },
                   "then": { "heal": {
                     "card": { "titled": "Weapons Runner" }, "amount": 1
@@ -42,10 +42,10 @@ public sealed class ActionAbilityProjectedMovementDependentHealTests
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -75,10 +75,10 @@ public sealed class ActionAbilityProjectedMovementDependentHealTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 100
+                  "cards": "theVillain", "amount": 100
                 } },
                 { "dealDamage": {
                   "cards": { "minBy": {
@@ -87,17 +87,17 @@ public sealed class ActionAbilityProjectedMovementDependentHealTests
                   "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" }, "to": "you", "amount": 1
+                  "from": "theVillain", "to": "you", "amount": 1
                 } },
                 { "if": {
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -120,10 +120,10 @@ public sealed class ActionAbilityProjectedMovementDependentHealTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 100
+                  "cards": "theVillain", "amount": 100
                 } },
                 { "dealDamage": {
                   "cards": { "maxBy": {
@@ -132,17 +132,17 @@ public sealed class ActionAbilityProjectedMovementDependentHealTests
                   "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" }, "to": "you", "amount": 1
+                  "from": "theVillain", "to": "you", "amount": 1
                 } },
                 { "if": {
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -169,10 +169,10 @@ public sealed class ActionAbilityProjectedMovementDependentHealTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "grantUntil": {
-                  "card": { "query": "villain" },
+                  "card": "theVillain",
                   "keyword": "attack", "amount": 2, "until": "EndOfRound"
                 } },
                 { "dealDamage": {
@@ -182,17 +182,17 @@ public sealed class ActionAbilityProjectedMovementDependentHealTests
                   "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" }, "to": "you", "amount": 1
+                  "from": "theVillain", "to": "you", "amount": 1
                 } },
                 { "if": {
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -219,13 +219,13 @@ public sealed class ActionAbilityProjectedMovementDependentHealTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 100
+                  "cards": "theVillain", "amount": 100
                 } },
                 { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 100
+                  "cards": "theVillain", "amount": 100
                 } },
                 { "dealDamage": {
                   "cards": { "minBy": {
@@ -252,7 +252,7 @@ public sealed class ActionAbilityProjectedMovementDependentHealTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "putIntoPlay": {
                   "card": { "select": {
@@ -265,17 +265,17 @@ public sealed class ActionAbilityProjectedMovementDependentHealTests
                   "cards": { "query": "attackableEnemies" }, "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" }, "to": "you", "amount": 1
+                  "from": "theVillain", "to": "you", "amount": 1
                 } },
                 { "if": {
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }

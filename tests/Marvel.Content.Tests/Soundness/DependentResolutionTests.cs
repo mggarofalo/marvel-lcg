@@ -12,7 +12,7 @@ namespace Marvel.Content.Tests.Soundness;
 public sealed class DependentResolutionTests
 {
     private const string Mark = "{\"placeCounters\":{\"card\":\"you\",\"counter\":\"soundness\",\"count\":1}}";
-    private const string DamageVillain = "{\"dealDamage\":{\"cards\":{\"query\":\"villain\"},\"amount\":1}}";
+    private const string DamageVillain = "{\"dealDamage\":{\"cards\":\"theVillain\",\"amount\":1}}";
     private const string DiscardThis = "{\"discard\":\"this\"}";
     private const string ChooseDiscardedAlly = "{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourDiscardPile\",\"kind\":\"ally\"}},"
         + "\"effect\":{\"moveCard\":{\"card\":\"chosen\",\"to\":\"removedFromGame\"}}}}";

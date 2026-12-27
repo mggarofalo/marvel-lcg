@@ -126,8 +126,8 @@ public sealed class AllTiedUpProhibitionTests
         var (game, world, _) = Playing(true, board => board.Seats[0].IdentityCard.TakeDamage(1), """
             {"seq":[{"changeForm":{"player":"you","to":"alter-ego"}},
               {"if":{"test":{"inForm":{"player":"you","form":"alter-ego"}},
-                "then":{"attack":{"target":{"query":"villain"},
-                  "effect":{"enemyAttacks":{"enemies":{"query":"villain"}}}}},
+                "then":{"attack":{"target":"theVillain",
+                  "effect":{"enemyAttacks":{"enemies":"theVillain"}}}},
                 "else":{"heal":{"card":"you","amount":1}}}}]}
             """);
         Act(game, Probe(world));
@@ -148,8 +148,8 @@ public sealed class AllTiedUpProhibitionTests
             : "{\"changeForm\":{\"player\":\"you\",\"to\":\"alter-ego\"}}";
         string departure = remove ? "{\"discard\":{\"titled\":\"All Tied Up\"}}," : "";
         string effect = $$$$$"""
-            {"attack":{"target":{"query":"villain"},"effect":{"seq":[{{{{{departure}}}}}
-              {"dealAttackDamage":{"cards":{"query":"villain"},"amount":1}},
+            {"attack":{"target":"theVillain","effect":{"seq":[{{{{{departure}}}}}
+              {"dealAttackDamage":{"cards":"theVillain","amount":1}},
               {"then":{"effect":{{{{{operation}}}}},"then":{"choose":{"options":[
                 {"draw":{"player":"you","count":1}},{"heal":{"card":"you","amount":1}}]}}}}]}}}
             """;

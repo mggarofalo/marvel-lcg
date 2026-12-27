@@ -95,7 +95,7 @@ public sealed class AttachToTests
         // `uses 3 size`, and an attachment that never entered play never got
         // them — the card arrived attached and empty, with an ability that
         // spends from an empty pool.
-        var world = Deal(Attaching(SizeIncrease, """{ "query": "villain" }"""));
+        var world = Deal(Attaching(SizeIncrease, "\"theVillain\""));
         var size = world.CreateCard(SizeIncrease, world.AreaOf(DeckType.RevealingArea));
 
         Reveal.Resolve(world, Cards, size, 0, []);
@@ -151,7 +151,7 @@ public sealed class AttachToTests
             $$"""
             { "cards": [ {
                 "card": "{{SizeIncrease}}",
-                "attachTo": { "query": "villain", "titled": "Ultron" },
+                "attachTo": { "query": "thwartableSchemes", "titled": "Ultron" },
                 "abilities": []
             } ] }
             """));
@@ -162,9 +162,13 @@ public sealed class AttachToTests
     [Fact]
     public void AttachmentTargetsUseTheCompiledSelectorSnapshot()
     {
+        var criteria = new Dictionary<string, AbilityValue>(StringComparer.Ordinal)
+        {
+            ["kind"] = new AbilityValue.Word("villain"),
+        };
         var fields = new Dictionary<string, AbilityValue>(StringComparer.Ordinal)
         {
-            ["query"] = new AbilityValue.Word("villain"),
+            ["select"] = new AbilityValue.Map(criteria),
         };
         var runner = new AbilityRunner(new AbilityBook([], new HashSet<string>(StringComparer.Ordinal)
             { AuthoredCards.Charge, "01097a", "01097b", "01094" },
@@ -177,7 +181,8 @@ public sealed class AttachToTests
         int villain = world.TheCardIn(DeckType.VillainArea)!.ObjectId;
 
         // Engine choice: compilation snapshots caller-owned selector syntax.
-        fields["query"] = new AbilityValue.Word("mainScheme");
+        criteria["kind"] = new AbilityValue.Word("mainScheme");
+        fields["select"] = new AbilityValue.Word("theMainScheme");
 
         Assert.Equal([villain], runner.AttachmentTargets(world, charge));
         Assert.Equal(villain, runner.AttachesTo(world, charge));

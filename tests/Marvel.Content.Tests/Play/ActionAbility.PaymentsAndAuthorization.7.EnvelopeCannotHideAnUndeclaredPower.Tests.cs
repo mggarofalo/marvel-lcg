@@ -23,15 +23,15 @@ public sealed class ActionAbilityPaymentsAndAuthorizationEnvelopeCannotHideAnUnd
         var runner = Runner("01017", "Action", """
             { "seq": [
               { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": { "dealAttackDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } }
               } },
               { "thwart": {
-                "target": { "query": "mainScheme" },
+                "target": "theMainScheme",
                 "effect": { "removeThreat": {
-                  "scheme": { "query": "mainScheme" }, "amount": 1
+                  "scheme": "theMainScheme", "amount": 1
                 } }
               } }
             ] }

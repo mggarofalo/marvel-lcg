@@ -15,7 +15,7 @@ public sealed class GiantStompLiveChoiceCausalityTests
     public void LiveChoiceRetainsUninterruptedAttackDamageCausality()
     {
         var actual = DamageEvents(Tail, true);
-        var expected = DamageEvents("""{"dealAttackDamage":{"cards":{"query":"villain"},"amount":8}}""", false);
+        var expected = DamageEvents("""{"dealAttackDamage":{"cards":"theVillain","amount":8}}""", false);
         Assert.Equal(2, actual.Count);
         Assert.Equal(expected, actual);
     }

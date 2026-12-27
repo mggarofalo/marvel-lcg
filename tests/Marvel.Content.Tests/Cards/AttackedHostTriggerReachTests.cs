@@ -39,8 +39,9 @@ public sealed class AttackedHostTriggerReachTests
                 && actor.GetString() == "enemy")))
         {
             var attachTo = row.GetProperty("attachTo");
-            bool villain = attachTo.TryGetProperty("titled", out var title) && villains.Contains(title.GetString()!)
-                || attachTo.TryGetProperty("query", out var query) && query.GetString() is "villain" or "villainInThisGameArea";
+            bool villain = attachTo.ValueKind == JsonValueKind.String
+                ? attachTo.GetString() == "theVillain"
+                : attachTo.TryGetProperty("titled", out var title) && villains.Contains(title.GetString()!);
             Assert.True(villain, $"{row.GetProperty("card").GetString()} attaches to {attachTo}");
         }
     }

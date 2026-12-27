@@ -77,7 +77,7 @@ public sealed class ThreatMovePairChoiceTests : CoreCardTestBase
           "effect":{"seq":[{"moveThreat":{
             "from":{"minBy":{"of":{"select": {"kind": "sideScheme"}},"by":"threat"}},
             "to":{"maxBy":{"of":{"select": {"kind": "sideScheme"}},"by":"threat"}},"amount":"all"}},
-            {"placeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}]}
+            {"placeThreat":{"scheme":"theMainScheme","amount":1}}]}
         }]}]}
         """));
 }

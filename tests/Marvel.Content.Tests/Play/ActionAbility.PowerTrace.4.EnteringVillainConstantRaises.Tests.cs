@@ -24,10 +24,10 @@ public sealed class ActionAbilityPowerTraceEnteringVillainConstantRaisesTests
         // the eligibility trace refuses to guess at that changed board.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 100
+                  "cards": "theVillain", "amount": 100
                 } },
                 { "dealDamage": {
                   "cards": {"faceDown": {"withTrait": {"cards": {"select": {"kind": "minion"}}, "trait": "DRONE"}}}, "amount": 1
@@ -36,17 +36,17 @@ public sealed class ActionAbilityPowerTraceEnteringVillainConstantRaisesTests
                   "cards": { "query": "attackableEnemies" }, "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" }, "to": "you", "amount": 1
+                  "from": "theVillain", "to": "you", "amount": 1
                 } },
                 { "if": {
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -84,26 +84,26 @@ public sealed class ActionAbilityPowerTraceEnteringVillainConstantRaisesTests
         // trace refuses to keep that modifier bound to the defeated stage.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 100
+                  "cards": "theVillain", "amount": 100
                 } },
                 { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 36
+                  "cards": "theVillain", "amount": 36
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" }, "to": "you", "amount": 1
+                  "from": "theVillain", "to": "you", "amount": 1
                 } },
                 { "if": {
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -147,13 +147,13 @@ public sealed class ActionAbilityPowerTraceEnteringVillainConstantRaisesTests
                     },
                     "cost": { "exhaust": "this" },
                     "effect": { "attack": {
-                      "target": { "query": "villain" },
+                      "target": "theVillain",
                       "effect": { "seq": [
                         { "dealDamage": {
-                          "cards": { "query": "villain" }, "amount": 100
+                          "cards": "theVillain", "amount": 100
                         } },
                         { "dealDamage": {
-                          "cards": { "query": "villain" }, "amount": 1
+                          "cards": "theVillain", "amount": 1
                         } }
                       ] }
                     } }
@@ -163,7 +163,7 @@ public sealed class ActionAbilityPowerTraceEnteringVillainConstantRaisesTests
                     "effect": { "if": {
                       "test": { "exists": { "select": { "title": "Bomb Scare" } } },
                       "then": { "grant": {
-                        "card": { "query": "villain" },
+                        "card": "theVillain",
                         "keyword": "health", "amount": 10
                       } }
                     } }
@@ -187,8 +187,8 @@ public sealed class ActionAbilityPowerTraceEnteringVillainConstantRaisesTests
     {
         var runner = ConditionalVillainGrantRunner(false, """
             {"seq":[
-              {"dealDamage":{"cards":{"query":"villain"},"amount":100}},
-              {"dealDamage":{"cards":{"query":"villain"},"amount":1}}
+              {"dealDamage":{"cards":"theVillain","amount":100}},
+              {"dealDamage":{"cards":"theVillain","amount":1}}
             ]}
             """, """
             {"atLeast":{"value":{"countersOn":{"card":"this","counter":"condition"}},"count":1}}
@@ -228,13 +228,13 @@ public sealed class ActionAbilityPowerTraceEnteringVillainConstantRaisesTests
                     },
                     "cost": { "exhaust": "this" },
                     "effect": { "attack": {
-                      "target": { "query": "villain" },
+                      "target": "theVillain",
                       "effect": { "seq": [
                         { "dealDamage": {
-                          "cards": { "query": "villain" }, "amount": 100
+                          "cards": "theVillain", "amount": 100
                         } },
                         { "dealDamage": {
-                          "cards": { "query": "villain" }, "amount": 1
+                          "cards": "theVillain", "amount": 1
                         } }
                       ] }
                     } }
@@ -247,7 +247,7 @@ public sealed class ActionAbilityPowerTraceEnteringVillainConstantRaisesTests
                         "card": "this", "keyword": "attack", "amount": 1
                       } },
                       "else": { "grant": {
-                        "card": { "query": "villain" },
+                        "card": "theVillain",
                         "keyword": "health", "amount": 10
                       } }
                     } }

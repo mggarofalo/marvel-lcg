@@ -32,7 +32,7 @@ public abstract class ChoosingCardsTestBase
             "Remove 2 threat from a scheme", "Draw 3 cards"
           ], "options": [
             { "removeThreat": {
-                "scheme": { "query": "mainScheme" }, "amount": 2 } },
+                "scheme": "theMainScheme", "amount": 2 } },
             { "draw": { "player": "you", "count": 3 } }
           ] } }
         } ] } ] }

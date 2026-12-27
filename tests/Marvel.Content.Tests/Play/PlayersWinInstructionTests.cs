@@ -34,7 +34,7 @@ public sealed class PlayersWinInstructionTests : CoreCardTestBase
         string json = """
             {"cards":[{"card":"01083","abilities":[{
               "trigger":{"event":"WhenCardDefeated","timing":"WhenDefeated","subject":"this"},
-              "effect":{"seq":[FIRST,{"exhaust":"this"},{"placeThreat":{"scheme":{"query":"mainScheme"},"amount":2}}]}
+              "effect":{"seq":[FIRST,{"exhaust":"this"},{"placeThreat":{"scheme":"theMainScheme","amount":2}}]}
             }]}]}
             """.Replace("FIRST", initial, StringComparison.Ordinal);
         world.Abilities = new AbilityRunner(AbilityCatalog.Parse(json));
@@ -54,7 +54,7 @@ public sealed class PlayersWinInstructionTests : CoreCardTestBase
 
     private static string InitialEffect(bool win, bool eachTime)
     {
-        string first = win ? "\"playersWin\":\"game\"" : "\"placeThreat\":{\"scheme\":{\"query\":\"mainScheme\"},\"amount\":1}";
+        string first = win ? "\"playersWin\":\"game\"" : "\"placeThreat\":{\"scheme\":\"theMainScheme\",\"amount\":1}";
         return eachTime
             ? "{\"eachTime\":{\"effect\":{\"discardTop\":{\"from\":\"encounterDeck\",\"count\":2}},\"when\":{\"and\":[]},\"then\":{" + first + "}}}"
             : "{" + first + "}";

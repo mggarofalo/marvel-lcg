@@ -16,7 +16,7 @@ public abstract class AbilityDataTestBase
     /// <remarks>
     /// <para>
     /// A query is the one place the vocabulary is in the value rather than the
-    /// key — <c>{ "query": "alliesYouControl" }</c> — because a query names a
+    /// key — <c>{"select":{"kind":"ally","controller":"you"} }</c> — because a query names a
     /// set of cards and the node names the act of asking.
     /// </para>
     /// <para>

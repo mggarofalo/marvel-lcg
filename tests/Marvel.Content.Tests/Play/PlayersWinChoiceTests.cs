@@ -29,7 +29,7 @@ public sealed class PlayersWinChoiceTests : CoreCardTestBase
         world.CreateCard("01101", world.AreaOf(DeckType.EncounterDeck));
         var ally = world.CreateCard("01083", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
         var scheme = world.CreateCard("01097b", world.AreaOf(DeckType.MainSchemesArea));
-        string middle = win ? "\"playersWin\":\"game\"" : "\"placeThreat\":{\"scheme\":{\"query\":\"mainScheme\"},\"amount\":1}";
+        string middle = win ? "\"playersWin\":\"game\"" : "\"placeThreat\":{\"scheme\":\"theMainScheme\",\"amount\":1}";
         string json = """
             {"cards":[{"card":"01083","abilities":[{
               "trigger":{"event":"WhenCardDefeated","timing":"WhenDefeated","subject":"this"},
@@ -38,8 +38,8 @@ public sealed class PlayersWinChoiceTests : CoreCardTestBase
             """;
         string body = """
             {"seq":[{"choose":{"options":[
-                {"placeThreat":{"scheme":{"query":"mainScheme"},"amount":1}},
-                {"placeThreat":{"scheme":{"query":"mainScheme"},"amount":2}}
+                {"placeThreat":{"scheme":"theMainScheme","amount":1}},
+                {"placeThreat":{"scheme":"theMainScheme","amount":2}}
               ]}},{ MIDDLE },{"exhaust":"this"}]}
             """.Replace("MIDDLE", middle, StringComparison.Ordinal);
         string effect = nested ? "{\"seq\":[" + body + ",{\"exhaust\":\"you\"}]}" : body;

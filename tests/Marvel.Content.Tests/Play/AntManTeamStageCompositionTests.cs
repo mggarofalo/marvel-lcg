@@ -63,7 +63,7 @@ public sealed class AntManTeamStageCompositionTests
     public void MusterStageBoundCannotLowerWhileFixedBoundCan()
     {
         // Printed 12032: up to the villain's stage number, maximum three.
-        const string dynamicMaximum = """{"modified":{"card":{"query":"villain"},"field":"printed_stage"}}""";
+        const string dynamicMaximum = """{"modified":{"card":"theVillain","field":"printed_stage"}}""";
         string effect = """{"chooseStatusRecipients":{"from":{"query":"heroesAndAllies"},"status":"tough","maximum":MAXIMUM}}""";
         var error = Assert.Throws<AbilityException>(() => Runner("12032", effect.Replace("MAXIMUM", dynamicMaximum, StringComparison.Ordinal)));
         Assert.Contains("maximum", error.Message);

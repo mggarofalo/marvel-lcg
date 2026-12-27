@@ -27,7 +27,7 @@ public sealed class MoveCardCompositionTests
         ("card", "{\"topOf\":\"yourDeck\"}"),
         ("card", "{\"topOf\":\"encounterDeck\"}"),
         ("card", "{\"topOf\":{\"auxiliaryDeck\":\"experimentalWeapons\"}}"),
-        ("card", "{\"topOf\":{\"villainDeckOf\":{\"query\":\"villain\"}}}"),
+        ("card", "{\"topOf\":{\"villainDeckOf\":\"theVillain\"}}"),
         ("cards", "{\"atRandom\":{\"player\":\"you\",\"count\":1}}"),
     ];
 

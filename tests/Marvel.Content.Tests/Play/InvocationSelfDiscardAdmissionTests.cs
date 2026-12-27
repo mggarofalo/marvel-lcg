@@ -16,8 +16,8 @@ public sealed class InvocationSelfDiscardAdmissionTests
         """;
     private const string Images = """
         {"seq":[
-          {"giveStatus":{"card":{"query":"villain"},"status":"confused"}},
-          {"removeThreat":{"scheme":{"query":"mainScheme"},"amount":4}},
+          {"giveStatus":{"card":"theVillain","status":"confused"}},
+          {"removeThreat":{"scheme":"theMainScheme","amount":4}},
           {"discardInvocation":"this"}
         ]}
         """;

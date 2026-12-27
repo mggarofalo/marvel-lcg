@@ -48,7 +48,7 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
     {
         // The engine's occurrence bindings retain the attacked player's
         // snapshot even when the named character changes control meanwhile.
-        var(runner, fields) = MutableEffectRunner("enemyAttacks", $$"""{"enemies":{"query":"villain"},"against":"{{role}}"}""", false);
+        var(runner, fields) = MutableEffectRunner("enemyAttacks", $$"""{"enemies":"theVillain","against":"{{role}}"}""", false);
         Card? source = null;
         Card? ally = null;
         var(_, world) = Playing(board =>

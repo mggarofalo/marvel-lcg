@@ -94,6 +94,8 @@ public sealed class ActionAbilityQueryIsolationEvaluationRetainsTheSourceIncarna
             "minionsEngagedWithYou" => """{"select":{"kind":"minion","engagedWith":"you"}}""",
             "sideSchemes" => """{"select":{"kind":"sideScheme"}}""",
             "schemes" => """{"select":{"kind":["mainScheme","sideScheme"]}}""",
+            "charactersYouControl" => """{"select":{"kind":["hero","alterEgo","ally"],"controller":"you"}}""",
+            "alliesYouControl" => """{"select":{"kind":"ally","controller":"you"}}""",
             "dronesEngagedWithYou" => """{"withTrait":{"cards":{"select": {"kind": "minion", "engagedWith": "you"}},"trait":"DRONE"}}""",
             "identitiesWithTechInDiscard" => """{"withMatchingPlayerArea":{"cards":{"query":"identities"},"area":"discardPile","kind":"upgrade","trait":"TECH"}}""",
             _ => $$$$$$"""{"query":"{{{{{{query}}}}}}"}""",

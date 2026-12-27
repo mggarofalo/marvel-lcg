@@ -15,7 +15,7 @@ public sealed class PowerContinuationDependencyTests : CoreCardTestBase
     public void IndependentDrawCannotAdmitAnUnsupportedMinionDeparture()
     {
         var runner = Runner("01006", "Action", """
-            {"attack":{"target":{"query":"villain"},"effect":{"seq":[
+            {"attack":{"target":"theVillain","effect":{"seq":[
               {"dealAttackDamage":{"cards":{"titled":"Sandman"},"amount":4}},
               {"draw":{"player":"you","count":1}}
             ]}}}
@@ -38,7 +38,7 @@ public sealed class PowerContinuationDependencyTests : CoreCardTestBase
     public void OneDamageEffectCannotReadAnotherRecipientAfterAnUnprojectedStageConstant()
     {
         var runner = Runner("01006", "Action", """
-            {"attack":{"target":{"query":"villain"},"effect":{"seq":[
+            {"attack":{"target":"theVillain","effect":{"seq":[
               {"dealAttackDamage":{"cards":{"select": {"kind": ["villain", "minion"]}},"amount":100}},
               {"draw":{"player":"you","count":1}}
             ]}}}
@@ -64,14 +64,14 @@ public sealed class PowerContinuationDependencyTests : CoreCardTestBase
         // continuation still needs the changed board. It must fail before costs.
         string damage = encounter
             ? """{"dealAttackDamage":{"cards":{"titled":"Hydra Soldier"},"amount":4}}"""
-            : """{"dealAttackDamage":{"cards":{"query":"villain"},"amount":100}}""";
+            : """{"dealAttackDamage":{"cards":"theVillain","amount":100}}""";
         string test = encounter
             ? """{"exists":{"select":{"in":"encounterDiscardPile"}}}"""
-            : """{"exists":{"query":"villain"}}""";
+            : """{"exists":"theVillain"}""";
         var runner = Runner("01006", "Action", """
-            {"attack":{"target":{"query":"villain"},"effect":{"seq":[
+            {"attack":{"target":"theVillain","effect":{"seq":[
               {"seq":[DAMAGE,{"draw":{"player":"you","count":1}}]},
-              {"if":{"test":TEST,"then":{"dealDamage":{"cards":{"query":"villain"},"amount":1}}}}
+              {"if":{"test":TEST,"then":{"dealDamage":{"cards":"theVillain","amount":1}}}}
             ]}}}
             """.Replace("DAMAGE", damage, StringComparison.Ordinal)
                 .Replace("TEST", test, StringComparison.Ordinal),

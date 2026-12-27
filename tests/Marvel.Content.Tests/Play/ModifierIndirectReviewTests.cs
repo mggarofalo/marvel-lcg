@@ -20,10 +20,10 @@ public sealed class ModifierIndirectReviewTests
           "cost":{"exhaust":"this"},"effect":{"modifyPlayedEvent":{"quantity":"damage","amount":2}}
         }]},{"card":"05003","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
-          "effect":{"seq":[{"draw":{"player":"you","count":1}},{"indirectDamage":{"among":{"query":"villain"},"amount":3}}]}
+          "effect":{"seq":[{"draw":{"player":"you","count":1}},{"indirectDamage":{"among":"theVillain","amount":3}}]}
         }]},{"card":"05005","abilities":[{
           "trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","subject":"you","form":"hero"},
-          "effect":{"seq":[{"draw":{"player":"you","count":1}},{"indirectDamage":{"among":{"query":"villain"},"amount":3}}]}
+          "effect":{"seq":[{"draw":{"player":"you","count":1}},{"indirectDamage":{"among":"theVillain","amount":3}}]}
         }]}]}
         """.Replace("TRAIT", trait, StringComparison.Ordinal)));
 

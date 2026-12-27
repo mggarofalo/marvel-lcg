@@ -230,7 +230,7 @@ public sealed class ActionAbilityContinuationBindingsANestedDependentChoiceTests
             { "chooseCard": {
               "from": { "query": "identities" },
               "effect": { "seq": [
-                { "enemyAttacks": { "enemies": { "query": "villain" } } },
+                { "enemyAttacks": { "enemies": "theVillain" } },
                 { "draw": { "player": "chosenPlayer", "count": 1 } }
               ] }
             } }

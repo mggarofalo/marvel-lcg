@@ -61,7 +61,7 @@ public sealed class AbilityFormCompletionTests
         // The synthetic suffix damages the surviving villain after actual 04093 eliminates its owner.
         var runner = ActionAbilitySupportFixtures.Runner("01006", "Action", """
             {"seq":[{"changeForm":{"player":"you","to":"hero"}},
-              {"dealDamage":{"cards":{"query":"villain"},"amount":1}}]}
+              {"dealDamage":{"cards":"theVillain","amount":1}}]}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);
         var world = Board(2);
         var seat = world.Seats[0];

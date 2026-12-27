@@ -195,7 +195,7 @@ public sealed class AdmissionAnswerTests
     public void ARemovalTakesAsManyOfItsCountersAsTheCardHolds(long held, long count, long left)
     {
         var runner = new AbilityRunner(SoundnessBook.Program(
-            "{\"removeCounters\":{\"card\":{\"query\":\"villain\"},\"counter\":\"soundness\",\"count\":" + count + "}}"));
+            "{\"removeCounters\":{\"card\":\"theVillain\",\"counter\":\"soundness\",\"count\":" + count + "}}"));
         var scene = SoundnessScenes.Deal("dealt", runner);
         var world = scene.World;
         var villain = world.AreaOf(DeckType.VillainArea).Cards[0];

@@ -110,8 +110,8 @@ public sealed class AstralFullCostReviewTests
         var removal = body["seq"]![0]!["and"]![0]!["removeThreat"]!;
         var tail = body["seq"]![1]!["removeThreat"]!;
         if (change == "amount") removal["amount"] = 4;
-        else if (change == "scheme") removal["scheme"] = JsonNode.Parse("""{"query":"mainScheme"}""");
-        else if (change == "tailScheme") tail["scheme"] = JsonNode.Parse("""{"query":"mainScheme"}""");
+        else if (change == "scheme") removal["scheme"] = JsonNode.Parse("\"theMainScheme\"");
+        else if (change == "tailScheme") tail["scheme"] = JsonNode.Parse("\"theMainScheme\"");
         else tail["amount"] = JsonNode.Parse("""{"result":"treacheriesLookedAt"}""");
         Assert.Contains("chooseScheme", Assert.Throws<AbilityException>(() => Runner(body)).Message);
     }

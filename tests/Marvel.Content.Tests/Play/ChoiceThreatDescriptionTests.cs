@@ -18,7 +18,7 @@ public sealed class ChoiceThreatDescriptionTests
         // Synthetic instructions constrain subject and numeric disclosure;
         // they do not define additional playable card content.
         string chosen = "\"chosen\"";
-        string main = """{"query":"mainScheme"}""";
+        string main = "\"theMainScheme\"";
         string target = shape == "other-target" ? main : chosen;
         string scheme = shape == "other-removal" ? main : chosen;
         string amount = shape == "unsupported-number" ? """{"add":[1,1]}""" : "2";

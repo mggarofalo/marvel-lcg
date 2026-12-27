@@ -127,7 +127,7 @@ public sealed class ReplacementEffectTests
             """
             {"cards":[{"card":"01098","abilities":[
               {"trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
-               "effect":{"attachTo":{"query":"villain"}}},
+               "effect":{"attachTo":"theVillain"}},
               {"trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt",
                           "subject":"attachedTo"},
                "effect":{"giveStatus":{"card":"this","status":"tough"}}}]}]}

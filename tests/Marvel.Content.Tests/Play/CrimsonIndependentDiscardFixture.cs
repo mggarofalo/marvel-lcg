@@ -28,7 +28,7 @@ internal static class CrimsonIndependentDiscardFixture
             """));
         if (blocked) replacements.Add(JsonNode.Parse("""
             {"card":"01134","abilities":[{"trigger":{"timing":"Constant","subject":"this"},
-             "effect":{"preventDamageWhile":{"card":"this","condition":{"exists":{"query":"villain"}}}}}]}
+             "effect":{"preventDamageWhile":{"card":"this","condition":{"exists":"theVillain"}}}}]}
             """));
         return DoctorStrangeAbilityFixture.WithReplacements(replacements);
     }

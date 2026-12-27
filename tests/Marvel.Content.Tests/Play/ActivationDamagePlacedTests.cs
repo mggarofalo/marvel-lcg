@@ -133,7 +133,7 @@ public sealed class ActivationDamagePlacedTests
         {"cards":[{"card":"02031","abilities":[{
           "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
           "effect":{"seq":[
-            {"enemyAttacks":{"enemies":{"query":"villain"}}},
+            {"enemyAttacks":{"enemies":"theVillain"}},
             SECOND_ATTACK
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":THRESHOLD}},
               "then":{"draw":{"player":"you","count":1}}}},
@@ -142,7 +142,7 @@ public sealed class ActivationDamagePlacedTests
           ]}
         }]}]}
         """.Replace("THRESHOLD", threshold.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
-        .Replace("SECOND_ATTACK", secondAttack ? "{\"enemyAttacks\":{\"enemies\":{\"query\":\"villain\"}}}," : "", StringComparison.Ordinal)));
+        .Replace("SECOND_ATTACK", secondAttack ? "{\"enemyAttacks\":{\"enemies\":\"theVillain\"}}," : "", StringComparison.Ordinal)));
 
     private static void Prepare(World world)
     {

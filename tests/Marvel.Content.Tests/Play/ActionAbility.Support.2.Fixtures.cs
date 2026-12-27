@@ -17,21 +17,21 @@ internal static class ActionAbilitySupportFixtures2
         const string sequence = """
             { "seq": [
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 1
+                "cards": "theVillain", "amount": 1
               } }
             ] }
             """;
         string effect = repeated ? $$"""
               { "eachPlayer": { "effect": { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } } } }
               """ : $$"""
               { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } }
               """;
@@ -74,7 +74,7 @@ internal static class ActionAbilitySupportFixtures2
                         "card": "this", "keyword": "attack", "amount": 1
                       } },
                       "else": { "grant": {
-                        "card": { "query": "villain" },
+                        "card": "theVillain",
                         "keyword": "health", "amount": 10
                       } }
                     } }
@@ -107,12 +107,12 @@ internal static class ActionAbilitySupportFixtures2
             """;
         string effect = repeated ? $$"""
               { "eachPlayer": { "effect": { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } } } }
               """ : $$"""
               { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } }
               """;
@@ -132,21 +132,21 @@ internal static class ActionAbilitySupportFixtures2
                 "card": { "titled": "Vulture" }, "status": "stunned"
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 100
+                "cards": "theVillain", "amount": 100
               } },
               { "dealDamage": {
-                "cards": { "query": "villain" }, "amount": 1
+                "cards": "theVillain", "amount": 1
               } }
             ] }
             """;
         string effect = repeated ? $$"""
               { "eachPlayer": { "effect": { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } } } }
               """ : $$"""
               { "attack": {
-                "target": { "query": "villain" },
+                "target": "theVillain",
                 "effect": {{sequence}}
               } }
               """;
@@ -168,7 +168,7 @@ internal static class ActionAbilitySupportFixtures2
                         "status": "stunned"
                       } } },
                       "then": { "grant": {
-                        "card": { "query": "villain" },
+                        "card": "theVillain",
                         "keyword": "health", "amount": 10
                       } }
                     } }
@@ -181,10 +181,10 @@ internal static class ActionAbilitySupportFixtures2
         { "seq": [
           { "giveStatus": { "card": "you", "status": "tough" } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 100
+            "cards": "theVillain", "amount": 100
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 1
+            "cards": "theVillain", "amount": 1
           } }
         ] }
         """, """
@@ -195,10 +195,10 @@ internal static class ActionAbilitySupportFixtures2
     internal static Marvel.Cards.Run.AbilityRunner UnrelatedDamageVillainGrantRunner(bool repeated) => ConditionalVillainGrantRunner(repeated, """
         { "seq": [
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 100
+            "cards": "theVillain", "amount": 100
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 1
+            "cards": "theVillain", "amount": 1
           } }
         ] }
         """, """
@@ -211,15 +211,15 @@ internal static class ActionAbilitySupportFixtures2
         { "seq": [
           { "discard": { "titled": "Vulture" } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 100
+            "cards": "theVillain", "amount": 100
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 1
+            "cards": "theVillain", "amount": 1
           } }
         ] }
         """, """
         { "atLeast": {
-          "value": { "count": { "query": "alliesYouControl" } },
+          "value": { "count": {"select":{"kind":"ally","controller":"you"} } },
           "count": 1
         } }
         """);
@@ -233,10 +233,10 @@ internal static class ActionAbilitySupportFixtures2
             "where": "engagedWithYou"
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 100
+            "cards": "theVillain", "amount": 100
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 1
+            "cards": "theVillain", "amount": 1
           } }
         ] }
         """, """
@@ -249,10 +249,10 @@ internal static class ActionAbilitySupportFixtures2
         { "seq": [
           { "changeForm": { "player": "you", "to": "alter-ego" } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 100
+            "cards": "theVillain", "amount": 100
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 1
+            "cards": "theVillain", "amount": 1
           } }
         ] }
         """, """
@@ -265,10 +265,10 @@ internal static class ActionAbilitySupportFixtures2
         { "seq": [
           { "changeForm": { "player": "you", "to": "hero" } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 100
+            "cards": "theVillain", "amount": 100
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 1
+            "cards": "theVillain", "amount": 1
           } }
         ] }
         """, """
@@ -283,10 +283,10 @@ internal static class ActionAbilitySupportFixtures2
             "cards": { "titled": "Spider-Man" }, "amount": 99
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 100
+            "cards": "theVillain", "amount": 100
           } },
           { "dealDamage": {
-            "cards": { "query": "villain" }, "amount": 1
+            "cards": "theVillain", "amount": 1
           } }
         ] }
         """, """

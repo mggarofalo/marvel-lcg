@@ -99,7 +99,7 @@ public sealed class RonanHammerProbeTests
         return new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"90004","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
-              "effect":{"chooseCard":{"from":{"query":"alliesYouControl"},"effect":{
+              "effect":{"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"} },"effect":{
                 "afterActivation":{"effect":{"seq":[
                   {"placeCounters":{"card":"you","counter":"probeCompleted","count":1}},
                   {"placeCounters":{"card":"you","counter":"probeDamage","count":{"result":"activationDamage"}}},

@@ -16,7 +16,7 @@ public sealed class ActivationBoostIndependentReviewTests
     public void BoostKeepsItsCardAsDamageSourceWhileLegacyAttackDamageRemainsTwo()
     {
         var runner = Runner("""
-            {"enemyAttacks":{"enemies":{"query":"villain"}}},
+            {"enemyAttacks":{"enemies":"theVillain"}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":1}},
               "then":{"draw":{"player":"you","count":1}}}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":2}},
@@ -43,7 +43,7 @@ public sealed class ActivationBoostIndependentReviewTests
     public void PaidInterruptEventInsideAttackDoesNotInheritBoostOwnership()
     {
         var runner = Runner("""
-            {"enemyAttacks":{"enemies":{"query":"villain"}}},
+            {"enemyAttacks":{"enemies":"theVillain"}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":3}},
               "then":{"draw":{"player":"you","count":1}}}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":4}},
@@ -77,7 +77,7 @@ public sealed class ActivationBoostIndependentReviewTests
     public void BoostIndirectAssignmentRetainsOwnershipAndCountsOnlyUnpreventedShares(bool toughAlly, int drawn)
     {
         var runner = Runner("""
-            {"enemyAttacks":{"enemies":{"query":"villain"}}},
+            {"enemyAttacks":{"enemies":"theVillain"}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":4}},
               "then":{"draw":{"player":"you","count":1}}}}
             """, """

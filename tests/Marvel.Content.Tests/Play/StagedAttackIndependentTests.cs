@@ -66,8 +66,8 @@ public sealed class StagedAttackIndependentTests
         // "a single attack"; each instance is increased, but "only ... one
         // of that ability's attacks" is increased for each available use.
         string body = """
-            {"seq":[BODY,{"attack":{"target":{"query":"villain"},"effect":{
-              "dealAttackDamage":{"cards":{"query":"villain"},"amount":1}}
+            {"seq":[BODY,{"attack":{"target":"theVillain","effect":{
+              "dealAttackDamage":{"cards":"theVillain","amount":1}}
             }}]}
             """.Replace("BODY", StagedAttackSafetyTests.Body, StringComparison.Ordinal);
         Card? source = null;

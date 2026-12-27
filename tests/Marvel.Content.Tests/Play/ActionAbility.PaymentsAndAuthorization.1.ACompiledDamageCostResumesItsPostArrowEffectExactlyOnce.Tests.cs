@@ -121,7 +121,13 @@ public sealed class ActionAbilityPaymentsAndAuthorizationACompiledDamageCostResu
             """);
         var fields = new Dictionary<string, AbilityValue>(StringComparer.Ordinal)
         {
-            ["from"] = new AbilityValue.Map(new Dictionary<string, AbilityValue>(StringComparer.Ordinal) { ["query"] = new AbilityValue.Word("alliesYouControl"), }),
+            ["from"] = new AbilityValue.Map(new Dictionary<string, AbilityValue>(StringComparer.Ordinal)
+            {
+                ["select"] = new AbilityValue.Map(new Dictionary<string, AbilityValue>(StringComparer.Ordinal)
+                {
+                    ["kind"] = new AbilityValue.Word("ally"), ["controller"] = new AbilityValue.Word("you"),
+                }),
+            }),
             ["count"] = new AbilityValue.Number(1),
         };
         var ability = parsed.Abilities[0] with

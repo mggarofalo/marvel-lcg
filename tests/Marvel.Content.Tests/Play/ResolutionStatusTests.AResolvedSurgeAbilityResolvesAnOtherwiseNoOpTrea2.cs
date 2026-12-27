@@ -170,7 +170,7 @@ public sealed class ResolutionStatusAResolvedSurgeAbilityResolvesAnOtherwiseNoOp
                                "subject": "this" },
                 "effect": { "choose": { "options": [
                   { "giveStatus": {
-                    "card": { "query": "villain" }, "status": "tough"
+                    "card": "theVillain", "status": "tough"
                   } },
                   { "seq": [] }
                 ] } }

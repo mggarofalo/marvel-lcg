@@ -18,7 +18,7 @@ public sealed class HarvestEffectReceiptTests : CoreCardTestBase
         """;
     private const string Body = """
         {"seq":[{"exhaust":{"withTrait":{"cards":{"inObjectIdOrder": {"select": {"kind": "support"}}},"trait":"PERSONA"}}},
-          {"heal":{"card":{"query":"villain"},"amount":{"result":"exhausted"}}},
+          {"heal":{"card":"theVillain","amount":{"result":"exhausted"}}},
           {"if":{"test":{"not":{"atLeast":{"value":{"result":"exhausted"},"count":1}}},
             "then":{"gainSurge":1}}}]}
         """;
@@ -101,7 +101,7 @@ public sealed class HarvestEffectReceiptTests : CoreCardTestBase
     {
         var f = Create($$$$$$"""
             {"seq":[{"exhaust":{{{{{{Persona}}}}}}},{"exhaust":{{{{{{Persona}}}}}}},
-              {"heal":{"card":{"query":"villain"},"amount":{"result":"exhausted"}}}]}
+              {"heal":{"card":"theVillain","amount":{"result":"exhausted"}}}]}
             """);
         Support(f.World, "05006", 0);
         f.Villain.TakeDamage(5);

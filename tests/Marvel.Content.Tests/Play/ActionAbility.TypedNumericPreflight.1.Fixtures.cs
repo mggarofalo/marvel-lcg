@@ -9,9 +9,12 @@ using Xunit;
 namespace Marvel.Content.Tests.Play;
 internal static class ActionAbilityTypedNumericPreflightFixtures
 {
-    // A book macro over the general selector names its filter; any other word is a named query.
-    private static AbilityValue.Map From(string cards) => cards switch
+    // A book macro over the general selector names its filter; a singular reference is a bare word;
+    // any other word is a named query.
+    private static AbilityValue From(string cards) => cards switch
     {
+        "villain" => new AbilityValue.Word("theVillain"),
+        "mainScheme" => new AbilityValue.Word("theMainScheme"),
         "minions" => Select(("kind", new AbilityValue.Word("minion"))),
         "minionsEngagedWithYou" => Select(("kind", new AbilityValue.Word("minion")), ("engagedWith", new AbilityValue.Word("you"))),
         "sideSchemes" => Select(("kind", new AbilityValue.Word("sideScheme"))),

@@ -36,7 +36,7 @@ public sealed class MsMarvelEmbiggenReviewTests
         // The test-only Melee row fixes the two legal recipients; target-choice
         // admission and whole-pack support are outside this modifier test.
         var runner = WithEvent("05030", """
-            {"seq":[{"dealDamage":{"cards":{"query":"villain"},"amount":3}},
+            {"seq":[{"dealDamage":{"cards":"theVillain","amount":3}},
               {"dealDamage":{"cards":{"titled":"Whirlwind"},"amount":3}}]}
             """);
         var (_, world) = Playing(_ => { }, hero: true, abilities: runner);
@@ -74,8 +74,8 @@ public sealed class MsMarvelEmbiggenReviewTests
         // Both fixtures execute the same attack-labelled body; only Big Hands
         // has the printed Attack trait. First Aid is a synthetic negative body.
         var runner = WithEvent(face, """
-            {"attack":{"target":{"query":"villain"},"effect":
-              {"dealAttackDamage":{"cards":{"query":"villain"},"amount":1}}}}
+            {"attack":{"target":"theVillain","effect":
+              {"dealAttackDamage":{"cards":"theVillain","amount":1}}}}
             """);
         Card? card = null;
         Card? payment = null;

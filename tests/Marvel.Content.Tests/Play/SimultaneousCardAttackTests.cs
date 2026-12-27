@@ -76,7 +76,7 @@ public sealed class SimultaneousCardAttackTests
             {"cards":[
               {"card":"01004","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
-                "effect":{"attack":{"target":{"query":"villain"},"effect":{
+                "effect":{"attack":{"target":"theVillain","effect":{
                   "dealAttackDamage":{"cards":{"select": {"kind": ["villain", "minion"]}},"amount":1,"simultaneous":1}
                 }}}
               }]},
@@ -142,7 +142,7 @@ public sealed class SimultaneousCardAttackTests
             {"cards":[
               {"card":"01004","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"game"},
-                "effect":{"attack":{"target":{"query":"villain"},"effect":{
+                "effect":{"attack":{"target":"theVillain","effect":{
                   "dealAttackDamage":{"cards":{"select": {"kind": ["villain", "minion"]}},"amount":1,"simultaneous":1}
                 }}}
               }]},

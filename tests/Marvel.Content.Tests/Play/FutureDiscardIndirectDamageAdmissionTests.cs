@@ -68,7 +68,7 @@ public sealed class FutureDiscardIndirectDamageAdmissionTests
             "missing" => Damage,
             "zero" => $$"""{"seq":[{{Discard.Replace("1", "0", StringComparison.Ordinal)}},{{Damage}}]}""",
             "later" => $$"""{"seq":[{{Damage}},{{Discard}}]}""",
-            _ => $$"""{"seq":[{{Discard}},{{Damage.Replace("\"you\"", "{\"query\":\"alliesYouControl\"}", StringComparison.Ordinal)}}]}""",
+            _ => $$"""{"seq":[{{Discard}},{{Damage.Replace("\"you\"", "{\"select\":{\"kind\":\"ally\",\"controller\":\"you\"} }", StringComparison.Ordinal)}}]}""",
         };
         var runner = Response(effect);
         var (world, source, occurrence) = Board(runner, "02041");

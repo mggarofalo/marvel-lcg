@@ -40,7 +40,7 @@ public sealed class AllPurposeCounterTests
         }, Runner(
             AuthoredCards.AuntMay,
             """{ "removeCounters": { "card": "you", "counter": "charge", "count": 2 } }""",
-            """{ "dealDamage": { "cards": { "query": "villain" }, "amount": 1 } }"""));
+            """{ "dealDamage": { "cards": "theVillain", "amount": 1 } }"""));
 
         var action = Assert.Single(game.Pending!.Affordances, option =>
             option.Verb == Game.ActionVerb && option.AnchorId == source!.ObjectId);
@@ -67,7 +67,7 @@ public sealed class AllPurposeCounterTests
         }, Runner(
             AuthoredCards.AuntMay,
             """{ "removeCounters": { "card": "this", "counter": "charge", "count": 2 } }""",
-            """{ "dealDamage": { "cards": { "query": "villain" }, "amount": 1 } }"""));
+            """{ "dealDamage": { "cards": "theVillain", "amount": 1 } }"""));
 
         Assert.DoesNotContain(game.Pending!.Affordances, option =>
             option.Verb == Game.ActionVerb && option.AnchorId == source!.ObjectId);
@@ -96,7 +96,7 @@ public sealed class AllPurposeCounterTests
               { "removeCounters": { "card": "this", "counter": "charge", "count": 2 } }
             ] }
             """,
-            """{ "dealDamage": { "cards": { "query": "villain" }, "amount": 1 } }"""));
+            """{ "dealDamage": { "cards": "theVillain", "amount": 1 } }"""));
 
         Assert.DoesNotContain(game.Pending!.Affordances, option =>
             option.Verb == Game.ActionVerb && option.AnchorId == source!.ObjectId);
@@ -127,7 +127,7 @@ public sealed class AllPurposeCounterTests
               ] }
             ] }
             """,
-            """{ "dealDamage": { "cards": { "query": "villain" }, "amount": 1 } }"""));
+            """{ "dealDamage": { "cards": "theVillain", "amount": 1 } }"""));
 
         Assert.DoesNotContain(game.Pending!.Affordances, option =>
             option.Verb == Game.ActionVerb && option.AnchorId == source!.ObjectId);
@@ -152,7 +152,7 @@ public sealed class AllPurposeCounterTests
         }, Runner(
             AuthoredCards.AuntMay,
             """{ "removeCounters": { "card": "this", "counter": "charge", "count": 2 } }""",
-            """{ "dealDamage": { "cards": { "query": "villain" }, "amount": 1 } }"""));
+            """{ "dealDamage": { "cards": "theVillain", "amount": 1 } }"""));
         var action = Assert.Single(game.Pending!.Affordances, option =>
             option.Verb == Game.ActionVerb && option.AnchorId == source!.ObjectId);
         source!.PlaceTokens("c_charge", -1);
@@ -180,7 +180,7 @@ public sealed class AllPurposeCounterTests
         }, Runner(
             AuthoredCards.AuntMay,
             cost,
-            """{ "dealDamage": { "cards": { "query": "villain" }, "amount": 1 } }""")));
+            """{ "dealDamage": { "cards": "theVillain", "amount": 1 } }""")));
 
         Assert.Contains(says, refused.Message, StringComparison.Ordinal);
     }
@@ -204,7 +204,7 @@ public sealed class AllPurposeCounterTests
         }, Runner(
             "01008",
             """{ "removeCounters": { "card": "this", "counter": "allPurpose", "count": 1 } }""",
-            """{ "dealDamage": { "cards": { "query": "villain" }, "amount": 1 } }"""));
+            """{ "dealDamage": { "cards": "theVillain", "amount": 1 } }"""));
 
         var action = Assert.Single(
             game.Pending!.Affordances,
@@ -236,7 +236,7 @@ public sealed class AllPurposeCounterTests
             null,
             """
             { "dealDamage": {
-              "cards": { "query": "villain" },
+              "cards": "theVillain",
               "amount": { "countersOn": { "card": "this", "counter": "allPurpose" } }
             } }
             """));
@@ -372,7 +372,7 @@ public sealed class AllPurposeCounterTests
             }, Runner(
                 AuthoredCards.AuntMay,
                 """{ "removeCounters": { "card": "this", "counter": "allPurpose", "count": 1 } }""",
-                """{ "dealDamage": { "cards": { "query": "villain" }, "amount": 1 } }""")));
+                """{ "dealDamage": { "cards": "theVillain", "amount": 1 } }""")));
 
         Assert.Equal(1, source!.Tokens["c_arrow"]);
         Assert.Equal(1, source.Tokens["c_web"]);

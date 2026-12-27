@@ -15,7 +15,7 @@ public sealed class BoundedDamageReviewTests
     {
         var runner = Runner("01006", "Action", """
             {"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[
-              {"dealDamage":{"cards":{"query":"villain"},"amount":1}},
+              {"dealDamage":{"cards":"theVillain","amount":1}},
               {"dealDamage":{"cards":{"select": {"kind": "minion", "engagedWith": "chosenPlayer"}},"amount":3MAXIMUM}}
             ]}}}
             """.Replace("MAXIMUM", bounded ? ",\"maximum\":1" : string.Empty, StringComparison.Ordinal));
@@ -87,7 +87,7 @@ public sealed class BoundedDamageReviewTests
         // Synthetic composition challenges the generic damage vocabulary; no pack is admitted.
         var runner = Runner("01006", "Action", """
             {"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[
-              {"dealDamage":{"cards":{"query":"villain"},"amount":1}},
+              {"dealDamage":{"cards":"theVillain","amount":1}},
               {"dealDamage":{"cards":{"select": {"kind": "minion", "engagedWith": "chosenPlayer"}},"amount":3,"maximum":1}}
             ]}}}
             """);

@@ -118,7 +118,7 @@ public sealed class ActionAbilityExpressionAdmissionAnEmptyFutureBindingStillAdm
             {"seq":[
               {"discard":{"titled":"Shocker"}},
               {"placeCounters":{"card":"this","counter":"test","count":{
-                "if":{"test":{"exists":{"query":"villain"}},
+                "if":{"test":{"exists":"theVillain"},
                   "then":{{{{{{(readsDiscard ? read : "1")}}}}}},
                   "else":{{{{{{(readsDiscard ? "1" : read)}}}}}}}
               }}}

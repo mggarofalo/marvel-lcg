@@ -17,7 +17,7 @@ public sealed class SimultaneousPowerBoundaryTests : CoreCardTestBase
     {
         // "Two or more effects within an ability resolve simultaneously."
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            {"thwart":{"target":{"query":"mainScheme"},"effect":{"seq":[{"and":[
+            {"thwart":{"target":"theMainScheme","effect":{"seq":[{"and":[
               {"removeThreat":{"scheme":"chosen","amount":3}},
               {"inspectEncounterTop":{"count":1,"result":"boostIconsLookedAt"}}
             ]},{"removeThreat":{"scheme":"chosen","amount":{"result":"boostIconsLookedAt"}}}]}}}
@@ -50,7 +50,7 @@ public sealed class SimultaneousPowerBoundaryTests : CoreCardTestBase
     public void ThirdSimultaneousMutationStillRaisesBeforeCost()
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            {"attack":{"target":{"query":"villain"},"effect":{"and":[
+            {"attack":{"target":"theVillain","effect":{"and":[
               {"dealAttackDamage":{"cards":"chosen","amount":1}},
               {"discardTop":{"from":"yourDeck","count":1}},
               {"draw":{"player":"you","count":1}}
@@ -72,7 +72,7 @@ public sealed class SimultaneousPowerBoundaryTests : CoreCardTestBase
     public void UnsupportedDiscardContinuationRaisesBeforeCost(string continuation)
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            {"attack":{"target":{"query":"villain"},"effect":{"seq":[
+            {"attack":{"target":"theVillain","effect":{"seq":[
               {"and":[{"dealAttackDamage":{"cards":"chosen","amount":1}},
                 {"discardTop":{"from":"yourDeck","count":1}}]},
               {"if":{"test":{"exists":{"select":{"in":"encounterDiscardPile"}}},

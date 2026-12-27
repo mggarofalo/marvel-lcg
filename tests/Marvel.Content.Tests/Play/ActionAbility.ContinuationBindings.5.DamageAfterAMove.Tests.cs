@@ -20,15 +20,15 @@ public sealed class ActionAbilityContinuationBindingsDamageAfterAMoveTests
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "seq": [
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Spider-Man" },
                   "amount": 1
                 } },
-                { "dealDamage": { "cards": { "query": "villain" }, "amount": 1 } }
+                { "dealDamage": { "cards": "theVillain", "amount": 1 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -51,13 +51,13 @@ public sealed class ActionAbilityContinuationBindingsDamageAfterAMoveTests
                 { "dealDamage": { "cards": { "titled": "Spider-Man" }, "amount": 1 } },
                 { "moveDamage": {
                   "from": { "titled": "Spider-Man" },
-                  "to": { "query": "villain" },
+                  "to": "theVillain",
                   "amount": 1
                 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -78,15 +78,15 @@ public sealed class ActionAbilityContinuationBindingsDamageAfterAMoveTests
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "seq": [
                 { "moveDamage": {
-                  "from": { "query": "villain" },
+                  "from": "theVillain",
                   "to": { "titled": "Spider-Man" },
                   "amount": 1
                 } },
                 { "heal": { "card": { "titled": "Spider-Man" }, "amount": 1 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -114,8 +114,8 @@ public sealed class ActionAbilityContinuationBindingsDamageAfterAMoveTests
                 "amount": 1
               } },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -148,8 +148,8 @@ public sealed class ActionAbilityContinuationBindingsDamageAfterAMoveTests
                 { "heal": { "card": { "titled": "Spider-Man" }, "amount": 1 } }
               ] },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);
@@ -174,8 +174,8 @@ public sealed class ActionAbilityContinuationBindingsDamageAfterAMoveTests
                 "cards": { "titled": "Spider-Man" }, "amount": 1
               } },
               "else": { "attack": {
-                "target": { "query": "villain" },
-                "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
+                "target": "theVillain",
+                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
               } }
             } } } }
             """);

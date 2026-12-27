@@ -50,7 +50,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsLegalPracticeTests
     {
         // A labeled thwart ability "is considered to be a thwart made by that
         // player's identity." Its whole nested power must be preflighted.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "thwartDifferentSchemes": { "schemes": { "query": "thwartableSchemes" }, "power": { "thwart": { "target": "chosen", "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } }""", cost: """{ "exhaust": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "thwartDifferentSchemes": { "schemes": { "query": "thwartableSchemes" }, "power": { "thwart": { "target": "chosen", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } }""", cost: """{ "exhaust": "this" }""");
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner));
         Assert.Contains("suspends inside a labelled power", thrown.Message, StringComparison.Ordinal);
@@ -63,7 +63,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsLegalPracticeTests
     {
         // The delayed subtree is still the action's effect. Preflight must see
         // its labeled attack before any cost is paid or activation state changes.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "afterActivation": { "effect": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } }""", cost: """{ "exhaust": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "afterActivation": { "effect": { "attack": { "target": "theVillain", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } }""", cost: """{ "exhaust": "this" }""");
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
         {
@@ -77,7 +77,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsLegalPracticeTests
     [Fact]
     public void AStableFormBranchIgnoresAnUnreachableSuspendingPower()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "inForm": { "player": "you", "form": "hero" } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } }""", cost: """{ "exhaust": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "inForm": { "player": "you", "form": "hero" } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "attack": { "target": "theVillain", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } }""", cost: """{ "exhaust": "this" }""");
         Card? source = null;
         var(game, _) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, abilities: runner);
         Assert.Contains(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
@@ -90,7 +90,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsLegalPracticeTests
     {
         // Changing form flips which dependent branch resolves. The unsupported
         // labeled attack must be found before the form change or cost occurs.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "then": { "effect": { "changeForm": { "player": "you", "to": "alter-ego" } }, "then": { "if": { "test": { "inForm": { "player": "you", "form": "hero" } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""", cost: """{ "exhaust": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "then": { "effect": { "changeForm": { "player": "you", "to": "alter-ego" } }, "then": { "if": { "test": { "inForm": { "player": "you", "form": "hero" } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "attack": { "target": "theVillain", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } } } }""", cost: """{ "exhaust": "this" }""");
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, abilities: runner));
         Assert.Contains("suspends inside a labelled power", thrown.Message, StringComparison.Ordinal);
@@ -104,7 +104,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsLegalPracticeTests
     {
         // "For each player" reaches both identities. A safe branch for the
         // initiating hero cannot hide an unsupported branch for an alter-ego.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "inForm": { "player": "you", "form": "hero" } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""", cost: """{ "exhaust": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "inForm": { "player": "you", "form": "hero" } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "attack": { "target": "theVillain", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } } } }""", cost: """{ "exhaust": "this" }""");
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, heroes: ["spider_man", "captain_marvel"], abilities: runner));
         Assert.Contains("suspends inside a labelled power", thrown.Message, StringComparison.Ordinal);
@@ -118,7 +118,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsLegalPracticeTests
     {
         // The choice binds "chosen" before its effect resolves. Every branch
         // that binding can open must be checked before the cost is paid.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "chooseCard": { "from": { "query": "attackableEnemies" }, "effect": { "if": { "test": { "exists": "chosen" }, "then": { "attack": { "target": "chosen", "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } }, "else": { "draw": { "player": "you", "count": 1 } } } } } }""", cost: """{ "exhaust": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "chooseCard": { "from": { "query": "attackableEnemies" }, "effect": { "if": { "test": { "exists": "chosen" }, "then": { "attack": { "target": "chosen", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } }, "else": { "draw": { "player": "you", "count": 1 } } } } } }""", cost: """{ "exhaust": "this" }""");
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, abilities: runner));
         Assert.Contains("suspends inside a labelled power", thrown.Message, StringComparison.Ordinal);
@@ -128,7 +128,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsLegalPracticeTests
     [Fact]
     public void ChosenCardDoesNotDestabilizeAnUnrelatedFormBranch()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "chooseCard": { "from": { "query": "attackableEnemies" }, "effect": { "if": { "test": { "inForm": { "player": "you", "form": "hero" } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "attack": { "target": "chosen", "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""", cost: """{ "exhaust": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "chooseCard": { "from": { "query": "attackableEnemies" }, "effect": { "if": { "test": { "inForm": { "player": "you", "form": "hero" } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "attack": { "target": "chosen", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } } } }""", cost: """{ "exhaust": "this" }""");
         Card? source = null;
         var(game, _) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, abilities: runner);
         Assert.Contains(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
@@ -192,7 +192,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsLegalPracticeTests
               { "chooseCard": {
                 "from": { "query": "identities" },
                 "effect": { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } }
               } },
               { "dealDamage": {

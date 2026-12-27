@@ -20,12 +20,12 @@ public sealed class ActionAbilityTypedDamageCompiledThreatExceptionOverridesOnly
         var parsed = AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[
               {"trigger":{"timing":"Constant","subject":"this"},
-               "effect":{"preventThreatRemoval":{"query":"mainScheme"}}},
+               "effect":{"preventThreatRemoval":"theMainScheme"}},
               {"trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
-               "effect":{"removeThreat":{"scheme":{"query":"mainScheme"},"amount":1,"overridesCannotFrom":"this"}}}
+               "effect":{"removeThreat":{"scheme":"theMainScheme","amount":1,"overridesCannotFrom":"this"}}}
             ]},{"card":"01091","abilities":[
               {"trigger":{"timing":"Constant","subject":"this"},
-               "effect":{"preventThreatRemoval":{"query":"mainScheme"}}}
+               "effect":{"preventThreatRemoval":"theMainScheme"}}
             ]}]}
             """);
         var fields = ((AbilityValue.Map)parsed.Abilities[1].Effect.Argument).Entries.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
@@ -92,7 +92,7 @@ public sealed class ActionAbilityTypedDamageCompiledThreatExceptionOverridesOnly
     public void OrdinaryDamageKeepsItsCompiledEventVerb(bool attackVerb)
     {
         string marker = attackVerb ? ",\"attack\":1" : string.Empty;
-        var(runner, fields) = MutableEffectRunner("dealDamage", $$"""{"cards":{"query":"villain"},"amount":1{{marker}}}""", false);
+        var(runner, fields) = MutableEffectRunner("dealDamage", $$"""{"cards":"theVillain","amount":1{{marker}}}""", false);
         Card? source = null;
         var(game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, abilities: runner);
         var action = Assert.Single(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
@@ -120,9 +120,9 @@ public sealed class ActionAbilityTypedDamageCompiledThreatExceptionOverridesOnly
     {
         string arguments = operation switch
         {
-            "moveDamage" or "moveAttackDamage" => """{"from":"you","to":{"query":"villain"},"amount":1}""",
-            "placeThreat" or "removeThreat" => """{"scheme":{"query":"mainScheme"},"amount":1}""",
-            _ => """{"cards":{"query":"villain"},"amount":1}""",
+            "moveDamage" or "moveAttackDamage" => """{"from":"you","to":"theVillain","amount":1}""",
+            "placeThreat" or "removeThreat" => """{"scheme":"theMainScheme","amount":1}""",
+            _ => """{"cards":"theVillain","amount":1}""",
         };
         var(runner, fields) = MutableEffectRunner(operation, arguments, repeated);
         Card? source = null;

@@ -154,7 +154,7 @@ public sealed class InvocationEmptyChoiceTests
     {
         // "can only be initiated if it has at least one valid target."
         const string body = """
-            {"seq":[{"giveStatus":{"card":{"query":"villain"},"status":"confused"}},
+            {"seq":[{"giveStatus":{"card":"theVillain","status":"confused"}},
               {"chooseCard":{"from":{"select": {"kind": ["mainScheme", "sideScheme"]}},"effect":{"removeThreat":{"scheme":"chosen","amount":4}}}}]}
             """;
         var runner = ActionAbilitySupportFixtures.Runner("01007", "Action", body, cost: """{"exhaust":"this"}""");
@@ -181,7 +181,7 @@ public sealed class InvocationEmptyChoiceTests
         // "must successfully resolve in full before" the dependent effect resolves.
         const string special = """
             {"then":{"effect":{"seq":[
-              {"giveStatus":{"card":{"query":"villain"},"status":"confused"}},
+              {"giveStatus":{"card":"theVillain","status":"confused"}},
               {"chooseCard":{"from":{"select": {"kind": ["mainScheme", "sideScheme"]}},"effect":{"removeThreat":{"scheme":"chosen","amount":4}}}}
             ]},"then":{"draw":{"player":"you","count":1}}}}
             """;

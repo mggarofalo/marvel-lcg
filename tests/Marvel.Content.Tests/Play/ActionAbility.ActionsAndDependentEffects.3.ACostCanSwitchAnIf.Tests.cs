@@ -122,7 +122,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsACostCanSwitchAnIfTes
         // The first player chooses the order of the independent effects. The
         // attack has its own agenda procedure, so the later draw must wait for
         // that procedure and then resume from the exact `and` branch.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "and": [ { "attack": { "target": { "query": "villain" }, "effect": { "dealAttackDamage": { "cards": { "query": "villain" }, "amount": 1 } } } }, { "draw": { "player": "you", "count": 1 } } ] }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "and": [ { "attack": { "target": "theVillain", "effect": { "dealAttackDamage": { "cards": "theVillain", "amount": 1 } } } }, { "draw": { "player": "you", "count": 1 } } ] }""");
         Card? source = null;
         var(game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, abilities: runner);
         var villain = world.TheCardIn(DeckType.VillainArea)!;
@@ -162,7 +162,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsACostCanSwitchAnIfTes
         // Threat placement has its own interrupt and response windows. Until
         // that agenda record carries a structural card continuation, accepting
         // an order that places it first would silently skip the later effect.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "and": [ { "placeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } }, { "draw": { "player": "you", "count": 1 } } ] }""", cost: """{ "exhaust": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "and": [ { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } }, { "draw": { "player": "you", "count": 1 } } ] }""", cost: """{ "exhaust": "this" }""");
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner));
         Assert.Contains("threat placement continuation", thrown.Message, StringComparison.Ordinal);
@@ -184,7 +184,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsACostCanSwitchAnIfTes
     [Fact]
     public void ACardPowerThatWouldSuspendRaisesBeforeTheActionCost()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "chooseCard": { "from": { "query": "attackableEnemies" }, "effect": { "attack": { "target": "chosen", "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } }""", cost: """{ "exhaust": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "chooseCard": { "from": { "query": "attackableEnemies" }, "effect": { "attack": { "target": "chosen", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } }""", cost: """{ "exhaust": "this" }""");
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, abilities: runner));
         Assert.Contains("suspends inside a labelled power", thrown.Message, StringComparison.Ordinal);
@@ -197,7 +197,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsACostCanSwitchAnIfTes
     {
         // A labeled thwart ability "is considered to be a thwart made by that
         // player's identity." Its whole nested power must be preflighted.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "legalPractice": { "schemes": { "query": "thwartableSchemes" }, "power": { "thwart": { "target": "chosen", "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } }""", cost: """{ "exhaust": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "legalPractice": { "schemes": { "query": "thwartableSchemes" }, "power": { "thwart": { "target": "chosen", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } }""", cost: """{ "exhaust": "this" }""");
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner));
         Assert.Contains("suspends inside a labelled power", thrown.Message, StringComparison.Ordinal);

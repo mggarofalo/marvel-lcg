@@ -33,7 +33,7 @@ public sealed class AttachedDefeatProjectionReviewTests : CoreCardTestBase
               {"card":"01007","abilities":[{
                 "trigger":{"event":"WhenCardDefeated","timing":"{{{{timing}}}}","subject":"game"},
                 {{{{extra}}}}
-                "effect":{"removeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}
+                "effect":{"removeThreat":{"scheme":"theMainScheme","amount":1}}
               }]}
             ]}
             """);

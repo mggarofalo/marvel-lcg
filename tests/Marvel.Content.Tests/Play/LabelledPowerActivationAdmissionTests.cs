@@ -7,7 +7,7 @@ public sealed class LabelledPowerActivationAdmissionTests
 {
     [Theory]
     [InlineData("{\"select\":{\"kind\":[\"villain\",\"minion\"]}}", "\"chosen\"")]
-    [InlineData("\"chosen\"", "{\"query\":\"villain\"}")]
+    [InlineData("\"chosen\"", "\"theVillain\"")]
     public void UnsupportedActivationOrDamageSelectionRaisesBeforePayment(string enemies, string recipient)
     {
         // Engine boundary choice: no projected arbitrary activation results.

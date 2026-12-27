@@ -45,7 +45,7 @@ internal sealed class PreparationReplayReviewFactory : IDurableGameFactory
               }]},
               {"card":"01001a","abilities":[{
                 "trigger":{"event":"WhenPreparationAbilityResolved","timing":"Response","subject":"you"},
-                "effect":{"chooseCard":{"from":{"query":"villain"},
+                "effect":{"chooseCard":{"from":"theVillain",
                   "effect":{"dealDamage":{"cards":"chosen","amount":1}}}}
               }]},
               {"card":"08009","abilities":[{

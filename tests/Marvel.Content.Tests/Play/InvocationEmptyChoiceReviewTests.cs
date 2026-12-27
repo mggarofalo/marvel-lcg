@@ -22,7 +22,7 @@ public sealed class InvocationEmptyChoiceReviewTests
             choice = "{\"then\":{\"effect\":" + choice + ",\"then\":{\"draw\":{\"player\":\"you\",\"count\":1}}}}";
         string body = $$$"""
             {"seq":[{{{choice}}},
-              {"giveStatus":{"card":{"query":"villain"},"status":"confused"}}]}
+              {"giveStatus":{"card":"theVillain","status":"confused"}}]}
             """;
         var runner = ActionAbilitySupportFixtures.Runner("01007", "Action", body, cost: """{"exhaust":"this"}""");
         Card? source = null;

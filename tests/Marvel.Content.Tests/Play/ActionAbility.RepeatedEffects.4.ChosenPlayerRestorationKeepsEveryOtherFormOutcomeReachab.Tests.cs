@@ -40,16 +40,16 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
                   "player": "firstPlayer", "form": "hero"
                 } },
                 "then": { "thwart": {
-                  "target": { "query": "mainScheme" },
+                  "target": "theMainScheme",
                   "effect": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" },
+                    "scheme": "theMainScheme",
                     "amount": 1, "ignoresCrisis": "true"
                   } }
                 } },
                 "else": { "thwart": {
-                  "target": { "query": "mainScheme" },
+                  "target": "theMainScheme",
                   "effect": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" }, "amount": 1
+                    "scheme": "theMainScheme", "amount": 1
                   } }
                 } }
               } }
@@ -92,16 +92,16 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
                   "player": "you", "form": "hero"
                 } },
                 "then": { "thwart": {
-                  "target": { "query": "mainScheme" },
+                  "target": "theMainScheme",
                   "effect": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" },
+                    "scheme": "theMainScheme",
                     "amount": 1, "ignoresCrisis": "true"
                   } }
                 } },
                 "else": { "thwart": {
-                  "target": { "query": "mainScheme" },
+                  "target": "theMainScheme",
                   "effect": { "removeThreat": {
-                    "scheme": { "query": "mainScheme" }, "amount": 1
+                    "scheme": "theMainScheme", "amount": 1
                   } }
                 } }
               } }
@@ -126,7 +126,7 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealDamage": { "cards": "you", "amount": 1 } },
                 { "dealDamage": { "cards": "you", "amount": 1 } },
@@ -135,10 +135,10 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -164,7 +164,7 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealDamage": {
                   "cards": { "titled": "Carol Danvers" }, "amount": 99
@@ -174,10 +174,10 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -195,23 +195,23 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } },
                 { "moveDamage": {
-                  "from": { "query": "villain" }, "to": "you", "amount": 1
+                  "from": "theVillain", "to": "you", "amount": 1
                 } },
                 { "if": {
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -238,7 +238,7 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "forEach": {
                   "count": 2,
@@ -249,10 +249,10 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -274,11 +274,11 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "giveStatus": { "card": "you", "status": "stunned" } },
                 { "dealAttackDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } }
               ] }
             } }

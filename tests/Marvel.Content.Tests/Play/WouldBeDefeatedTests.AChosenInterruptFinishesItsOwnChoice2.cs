@@ -23,7 +23,7 @@ public sealed class WouldBeDefeatedAChosenInterruptFinishesItsOwnChoiceTests : W
                          "subject":"attachedTo"},
               "effect":{"choose":{"options":[
                 {"heal":{"card":"attachedTo","amount":{"damageOn":"attachedTo"}}},
-                {"placeThreat":{"scheme":{"query":"mainScheme"},"amount":1}}
+                {"placeThreat":{"scheme":"theMainScheme","amount":1}}
               ]}}
             }]}]}
             """);

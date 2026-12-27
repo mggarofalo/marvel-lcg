@@ -23,11 +23,11 @@ public sealed class ActionAbilityPowerTraceDirectDiscardPreflightsPermanentHoste
         // source rather than discovering the unsupported cleanup afterwards.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "discard": { "titled": "Hydra Mercenary" } },
                 { "dealAttackDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } }
               ] }
             } }
@@ -58,7 +58,7 @@ public sealed class ActionAbilityPowerTraceDirectDiscardPreflightsPermanentHoste
         // refuse rather than trace the later effects against an empty board.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": { "query": "villain" },
+              "target": "theVillain",
               "effect": { "seq": [
                 { "dealDamage": {
                   "cards": { "titled": "Advanced Ultron Drone" }, "amount": 100
@@ -79,10 +79,10 @@ public sealed class ActionAbilityPowerTraceDirectDiscardPreflightsPermanentHoste
                     "player": "firstPlayer", "form": "hero"
                   } },
                   "then": { "dealAttackDamage": {
-                    "cards": { "query": "villain" }, "amount": 1
+                    "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
-                    "enemies": { "query": "villain" }
+                    "enemies": "theVillain"
                   } }
                 } }
               ] }
@@ -129,7 +129,7 @@ public sealed class ActionAbilityPowerTraceDirectDiscardPreflightsPermanentHoste
                       "amount": 100
                     } },
                     { "dealAttackDamage": {
-                      "cards": { "query": "villain" }, "amount": 1
+                      "cards": "theVillain", "amount": 1
                     } }
                   ] }
                 } }
@@ -172,7 +172,7 @@ public sealed class ActionAbilityPowerTraceDirectDiscardPreflightsPermanentHoste
                   "cards": {"select": {"kind": "minion", "engagedWith": "you"}}, "amount": 100
                 } },
                 { "dealAttackDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } }
               ] }
             } }
@@ -210,7 +210,7 @@ public sealed class ActionAbilityPowerTraceDirectDiscardPreflightsPermanentHoste
                   "cards": {"select": {"kind": "minion", "engagedWith": "you"}}, "amount": 100
                 } },
                 { "dealAttackDamage": {
-                  "cards": { "query": "villain" }, "amount": 1
+                  "cards": "theVillain", "amount": 1
                 } }
               ] }
             } }

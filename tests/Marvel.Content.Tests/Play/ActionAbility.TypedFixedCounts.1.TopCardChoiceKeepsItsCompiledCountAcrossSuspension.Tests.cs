@@ -136,14 +136,14 @@ public sealed class ActionAbilityTypedFixedCountsTopCardChoiceKeepsItsCompiledCo
     public void ProjectedDrawConsumesCardsBeforeTestingALaterDependentEffect()
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            {"attack":{"target":{"query":"villain"},"effect":{"seq":[
+            {"attack":{"target":"theVillain","effect":{"seq":[
               {"draw":{"player":"you","count":2}},
               {"otherwise":{"effect":{"draw":{"player":"you","count":1}},
-                "otherwise":{"heal":{"card":{"query":"villain"},"amount":1}}}},
-              {"moveDamage":{"from":{"query":"villain"},"to":"you","amount":1}},
+                "otherwise":{"heal":{"card":"theVillain","amount":1}}}},
+              {"moveDamage":{"from":"theVillain","to":"you","amount":1}},
               {"if":{"test":{"inForm":{"player":"firstPlayer","form":"hero"}},
-                "then":{"dealAttackDamage":{"cards":{"query":"villain"},"amount":1}},
-                "else":{"enemyAttacks":{"enemies":{"query":"villain"}}}}}
+                "then":{"dealAttackDamage":{"cards":"theVillain","amount":1}},
+                "else":{"enemyAttacks":{"enemies":"theVillain"}}}}
             ]}}}
             """, cost: """{"exhaust":"this"}""");
         var(world, source) = FixedCountBoard(runner, players: 2);
