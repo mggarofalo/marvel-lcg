@@ -136,6 +136,23 @@ public sealed class AdmissionAnswerTests
             failure => failure.Property is "admission" or "execution");
     }
 
+    // "That ability or game function does not resolve against any of those game elements that is not a
+    // valid target." Black Cat is the only ally in play, so once she is discarded neither counter
+    // instruction has a card; the discard has still resolved, and the ability does not raise.
+    [Theory]
+    [Rule("rr:target.4.1")]
+    [InlineData("placeCounters")]
+    [InlineData("removeCounters")]
+    public void ACounterInstructionWhoseCardAnEarlierStepRemovedIsPassedBy(string instruction)
+    {
+        var cells = SoundnessProbe.Run(new SoundnessProgram($"seq(discard(this);{instruction}([ally]))",
+            "{\"seq\":[{\"discard\":\"this\"},{\"" + instruction
+            + "\":{\"card\":{\"select\":{\"kind\":\"ally\"}},\"counter\":\"soundness\",\"count\":1}}]}", Depth: 2));
+
+        Assert.All(cells, cell => Assert.Equal(SoundnessOutcome.Ran, cell.Outcome));
+        Assert.All(cells, cell => Assert.Empty(cell.Failures));
+    }
+
     // "A target is valid for an ability or game function if any part of that ability can affect that
     // target." rr:and.1: "Resolve as much of each effect as possible."
     [Theory]
