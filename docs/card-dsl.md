@@ -644,7 +644,7 @@ added there is an engine change, reviewed as one.
   `ours` instead: the engine chose it. Those words have a ceiling of their own.
 - **structure**: not a mechanic but the shape a mechanic is written in. That is
   either an envelope field (`abilities`, `trigger`, `timing`, `effect`) or an
-  argument slot of a sort (`amount`, `count`, `card`, `from`, `to`). Each one
+  argument slot of a sort (`amount`, `card`, `from`, `to`). Each one
   names its home, which is the envelope or sort it belongs to, and gives a
   one-line justification. Structure words have a ceiling of their own.
 - **legacy**: today's tail. It may only shrink. A new word is kernel or
@@ -708,9 +708,8 @@ A word is structure only where it is one of these:
   parameter sort names);
 - a slot that a kernel word reads.
 
-A slot that only a legacy word reads, such as `by` for `maxBy` or `else` for
-`if`, stays legacy and goes when its word goes. So does a field whose name is a
-mechanic, such as `limitPerRound` or `startingCounters`.
+A slot that only a legacy word reads, such as `by` for `maxBy`, stays legacy
+and goes when its word goes. So does a field whose name is a mechanic, such as `limitPerRound` or `startingCounters`.
 
 The legacy, instruction, `ours` and structure counts have ceilings in the test,
 and the count of card-code literals in `src/Marvel.Rules` and `src/Marvel.Cards`
@@ -718,8 +717,10 @@ has its own. A ceiling may only go down: when a count falls below it, the test
 asks for the ceiling to follow. Two ceilings may rise, by reviewed exception:
 
 - the `ours` ceiling, when a general mechanic has no rule to cite, as a random
-  draw (`atRandom`) has none;
-- the structure ceiling, when a kernel word needs a new slot.
+  draw (`atRandom`) and a test that a card exists (`exists`) have none;
+- the structure ceiling, when a kernel word needs a new slot, as `if` needs
+  `test` and `else`, or when a rule names a part of the envelope, as
+  rr:ability.13 names the form in a bold timing trigger (`form`).
 
 A word the lowering no longer matches must be deleted from the file.
 
@@ -743,7 +744,10 @@ joined by `seq`, `and`, `then` or `otherwise`. A selector family then puts each 
 fixed set of general selectors, every criterion of `select` alone and some
 together, in each card position: the candidates of `chooseCard`, whose answer
 `chosen` names, the cards of `exhaust` and `dealDamage`, and a second choice
-that leaves out the first's answer. Each runs as Black Cat's Action
+that leaves out the first's answer. A condition family puts each of those
+selectors, and each selection outside play, under `exists` as the test of `if`
+and under `count` as an amount, alone and after a step that takes the mover out
+of play or changes the player's form. Each runs as Black Cat's Action
 on three canonical Core scenes shared by every program, so no cell has a
 fixture of its own. A program the loader accepts is sound on a scene when:
 
@@ -786,8 +790,7 @@ needs and no word provides. Its class is computed, not recorded:
 - **d**: it does not load, or its list of missing primitives is not empty.
 
 A row's words are its field names and the string values that are ledger words.
-The ledger lists named queries and the trigger's `form` field as legacy, so a
-row with a `query` or a Hero Action is class c. Rows for the
+The ledger lists named queries as legacy, so a row with a `query` is class c. Rows for the
 first sample were authored against the DSL; nobody tunes the second toward
 passing. Each sample's counts may only improve. The rule is our choice.
 
@@ -1098,6 +1101,71 @@ The contract:
   (rr:find) is not a word.
 - **A search takes one card.** "Search for each" is `moveCard` with `cards`
   over a selection that names the deck.
+
+### Conditions and counts over the selector
+
+A condition asks a question of the board, and an amount measures it. The two
+kernel forms read the one selector and nothing else:
+
+```json
+{ "if": { "test": { "exists": { "select": { "kind": "minion", "trait": "DEFENDER" } } },
+          "then": { "dealDamage": { "cards": "you", "amount": 2 } } } }
+{ "placeThreat": { "scheme": "this", "amount": { "count": { "select": { "kind": "environment", "trait": "SPELL" } } } } }
+```
+
+| Word | Sort | Means | Rule |
+|---|---|---|---|
+| `if` | effect, amount | resolves `then` when `test` holds and `else`, if written, when it does not; as an amount it is one of two values, and an unwritten `else` is 0 | rr:otherwise.1.1 |
+| `exists` | condition | the selector selects at least one card | ours |
+| `count` | amount | how many cards the selector selects | rr:for-each |
+
+rr:otherwise.1.1 names an effect with "a condition that is not true", and its
+example reads "If you are in hero form, take 2 damage. Otherwise, …".
+rr:for-each: "the number of a countable game element". No rule names a test
+that a card exists, so `exists` is ours.
+
+The contract:
+
+- **What they read.** What the selector reads: cards in play, or the open
+  areas a `select` names with `in`. `exists` is `count` above zero; neither has
+  a criterion of its own.
+- **A deck is refused at load.** A condition or an amount may not say what a
+  hidden area holds (rr:search: a player looks through a deck only when
+  searching it), so `select` with a deck under `exists` or `count` does not
+  load. A printed "search your deck for X; if you do" is a `search`.
+- **One answer on every board.** `AbilityCardFilters` selects the cards for the
+  live board, for a board projected through earlier steps and for a traced one,
+  and `exists` and `count` are that selection's size on each. Admission asks
+  the projected board, so a test that an earlier step makes true or false is
+  judged as it will be when it resolves: a card that left play is gone, one
+  that entered is kept, and an identity a projected step turned to its other
+  form is read by that face (rr:form-change-form).
+- **Where a projection cannot say, either branch may resolve.** A projection
+  records the cards that leave an area outside play and not the ones that
+  arrive, so after the cost or an earlier step it does not decide `exists`
+  over a hand, a discard pile or the set-aside cards. Admission then holds
+  that `then` or `else` may resolve, and never asks the live board about a
+  board that step has changed. That is ours.
+- **Stated, never evaluated, in a description.** "there is a DEFENDER minion
+  in play", "the number of all DEFENDER minions": a phrase reads the record
+  and not the board.
+
+`when` takes the same conditions for an ability's play or trigger condition.
+
+The trigger's `form` field is the other condition a printed card carries
+before its colon. rr:ability.13: "If the bold timing trigger of an ability
+contains the word "Hero" or "Alter-Ego," the ability can only be used if the
+player triggering the ability is in the specified form." It is a field of the
+trigger envelope, beside `timing`, and one check reads either value.
+
+Not yet in this form: comparison between amounts (`atLeast`), arithmetic
+(`add`), the counters and printed values of a card (`countersOn` and the
+rest), a filter on the trigger's subject, and the conditions that test one
+bound card (`hasTrait`, `isKind`). Each stays legacy until it reads the
+selector the same way. A deck under `exists` written with the legacy `cardsIn`
+still loads, for the three rows whose criteria (`set`, `cardClass`,
+`aspectOnly`) `search` does not state yet; the membership property holds every
+one of them to an offer that does not change with what the deck holds.
 
 ### Choice bindings
 
