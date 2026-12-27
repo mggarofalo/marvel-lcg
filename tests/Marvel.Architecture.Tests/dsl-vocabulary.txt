@@ -124,6 +124,8 @@ kernel minion selector rr:minion Minions, as a card kind the general selector ke
 kernel attachment selector rr:attachment Encounter attachments, as a card kind the general selector keeps.
 kernel obligation selector rr:obligation Obligations, as a card kind the general selector keeps.
 kernel environment selector rr:environment Environments, as a card kind the general selector keeps.
+kernel villain selector rr:villain-villain-deck Villains, leaders included (pack:mc56:leaders), as a card kind the general selector keeps. The legacy query, isKind and trigger roles read the word too; query and isKind mark those rows.
+kernel mainScheme selector rr:main-scheme-main-scheme-deck Main schemes, as a card kind the general selector keeps. The legacy query reads the word too, and marks its rows.
 kernel sideScheme selector rr:player-side-scheme.5 Side schemes, player side schemes included, as a card kind the general selector and the kind condition keep.
 
 # Values of closed sets the rulebook defines. The ability types are sort trigger: each is the
@@ -186,6 +188,7 @@ structure face effect The face slot of changeForm's destination.
 structure value effect The value slot of defineBaseValue, and the measured slot of atLeast.
 structure field effect The printed-value slot of defineBaseValue.
 structure in effect The area slot of search, and of select when it reads areas outside play.
+structure top effect The slot of search that reads only a deck's top cards. The legacy cardsIn reads the word too, and marks its rows.
 structure for effect The criteria slot of search.
 structure position effect The slot of moveCard saying where in a deck a card goes.
 structure condition duration The occurrence slot of delayUntil.
@@ -476,8 +479,6 @@ legacy legalPractice
 legacy limitGroup
 legacy limitPerPhase
 legacy limitPerRound
-# mainScheme is also a card kind of select; it stays legacy while it names the one main scheme as a query.
-legacy mainScheme
 legacy MainScheme
 legacy makeAttackIndirect
 legacy makeTheCall
@@ -644,7 +645,6 @@ legacy thwartEvent
 legacy thwartSchemes
 legacy titled
 legacy tokensOn
-legacy top
 legacy traits
 legacy treacheriesLookedAt
 legacy treachery
@@ -666,8 +666,6 @@ legacy upgradesOnThis
 legacy upgradesOnYourHero
 legacy useAttackForThwart
 legacy uses
-# villain is also a card kind of select; it stays legacy while it names the active villain as a query.
-legacy villain
 legacy villainAndMinionsEngagedWithYou
 legacy villainInThisGameArea
 legacy villainOfAttachedScheme

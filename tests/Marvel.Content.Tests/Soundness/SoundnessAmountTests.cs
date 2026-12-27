@@ -99,6 +99,23 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
         Assert.Equal(0, evaluator.Amount(new AbilityNumber.Sum([])));
     }
 
+    [Fact]
+    [Rule("rr:choose-game-element.1")]
+    public void ASelectorInAOneCardSlotIsItsOnlyCardAndIsNotDecidedWhenSeveralMatch()
+    {
+        // rr:choose-game-element.1: "The player resolving the ability that uses the word "choose" is
+        // the player who makes the choice", which only chooseCard asks, so several matches raise
+        // before the Action is offered. One is acted on.
+        var cells = SoundnessGrammar.Selectors()
+            .Where(program => program.Name is "placeCounters([titled])" or "placeCounters([every])")
+            .SelectMany(SoundnessProbe.Run).ToList();
+
+        Assert.Equal(2 * SoundnessScenes.Names.Length, cells.Count);
+        Assert.All(cells, cell => Assert.Equal(
+            cell.Program.Name == "placeCounters([titled])" ? SoundnessOutcome.Ran : SoundnessOutcome.RaisedBeforeOffer, cell.Outcome));
+        Assert.All(cells, cell => Assert.Empty(cell.Failures));
+    }
+
     private static AbilityNumber.Sum Sum(params long[] operands) =>
         new([.. operands.Select(operand => (AbilityNumber)new AbilityNumber.Constant(operand))]);
 

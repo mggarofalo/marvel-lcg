@@ -948,10 +948,16 @@ The contract:
   and one that can keep a villain, whose stage a traced defeat can replace by
   the next: the trace's villain is the stage it has in play. It reads a kind or
   title once.
-- **The singular relations stay.** `villain` and `mainScheme` as queries name
-  the one active villain and the one main scheme of the source's game area,
-  not a set; they are references, not filters, and stay until bindings cover
-  them.
+- **The singular relations stay.** `{"query": "villain"}` and
+  `{"query": "mainScheme"}` name the one active villain and the one main
+  scheme of the source's game area, not a set; they are references, not
+  filters, and stay until bindings cover them. The two words are kernel: each
+  names a card type (rr:villain-villain-deck: "Villain is an encounter card
+  type"; rr:main-scheme-main-scheme-deck: "Main scheme is an encounter card
+  type"), as `minion` and `sideScheme` do. A ledger word has one class, given
+  by what it names; the position it stands in says how it is read. The
+  reference is the legacy position, so `query` marks every row that uses it,
+  as `isKind` marks the kind test. That rule is ours.
 
 `AbilityCardFilters` is the one owner of these semantics; every analysis asks
 it. `AbilityCardFilterPhrases` words a description from the criteria: "an
