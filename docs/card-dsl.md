@@ -758,7 +758,9 @@ mover into an open area that a later step reads. An amount family puts
 and over areas outside play, with `add` and `perPlayer` written with no
 operand, a negative one and a sum beyond the engine's range, as the count of an
 effect and under `atLeast` and `not` as the test of `if`, alone and after a
-step that places the counter counted or takes its holder out of play. Each
+step that places the counter counted or takes its holder out of play. A repeat
+family puts counts that are zero on some scene under `forEach`, alone and beside
+a step that always applies. Each
 program runs as Black Cat's Action
 on three canonical Core scenes shared by every program, so no cell has a
 fixture of its own. A program the loader accepts is sound on a scene when:
@@ -1602,7 +1604,10 @@ answers admission *inert*: it asks for no target and changes nothing. An effect
 beside it that applies outweighs it (`rr:target.3.4`), and an ability whose
 effects are all inert is not offered, played or initiated. "Assuming you know"
 is read narrowly, and that reading is ours: the `if` is inert only when no
-payment, earlier step or later binding can change what its test reads.
+payment, earlier step or later binding can change what its test reads. A
+`forEach` whose count is zero repeats nothing and answers inert on the same
+terms; that is the ruling's own case, an ability that counts icons of which
+there are none.
 Admission treats a payment as able to change every test but `inForm`, and
 `paidWithResource` once the resources paid are known, so an ability with a cost
 whose effect is such an `if` on any other test is still offered; telling which

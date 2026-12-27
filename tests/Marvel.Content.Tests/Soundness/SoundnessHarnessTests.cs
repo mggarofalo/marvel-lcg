@@ -74,7 +74,8 @@ public sealed class SoundnessHarnessTests
             + SoundnessConditionGrammar.Programs().Count(program => program.Depth == 1)
             + SoundnessConditions.Programs().Count(program => program.Depth == 1)
             + SoundnessSubjects.Programs().Count(program => program.Depth == 1)
-            + SoundnessAmountGrammar.Programs().Count(program => program.Depth == 1),
+            + SoundnessAmountGrammar.Programs().Count(program => program.Depth == 1)
+            + SoundnessRepeats.Programs().Count(program => program.Depth == 1),
             first.Count(program => program.Depth == 1));
     }
 

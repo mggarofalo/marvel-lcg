@@ -44,9 +44,20 @@ internal static class AbilityStructureAdmissions
 
     internal static TargetLegality ForEachTargetLegality(
         AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange) =>
-        ForEachCount(node, cast) <= 0
-            ? TargetLegality.None
-            : TargetLegalityOf(EffectBody(node), cast, bindingMayChange);
+        ForEachCount(node, cast) > 0
+            ? TargetLegalityOf(EffectBody(node), cast, bindingMayChange)
+            : ZeroCountIsKnown(node, cast, bindingMayChange) ? TargetLegality.Inert : TargetLegality.None;
+
+    // A count of zero repeats nothing. That is known to stay so only when the count is bound
+    // and no payment, earlier step or later binding can change what it reads.
+    private static bool ZeroCountIsKnown(AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange)
+    {
+        var count = ForEachOf(node, cast).Count;
+        var reach = cast.Reachability;
+        return !AbilityEffectAdmissionConstraints.HasUnboundPowerAmount(node, cast)
+            && !((bindingMayChange || reach.PriorBindingMayChange) && BindingCanChange(count))
+            && !((reach.PaymentMayMutate || reach.PriorStepMayMutate) && AmountMayChange(count));
+    }
 
     internal static TargetLegality ChooseCardTargetLegality(
         AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange) =>
