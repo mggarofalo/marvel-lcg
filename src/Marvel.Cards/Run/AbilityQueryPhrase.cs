@@ -29,7 +29,6 @@ internal static class AbilityQueryPhrase
         AbilityCardQuery.AttachmentsOnVillain => "all attachments on the villain",
         AbilityCardQuery.BeneathThis => "all cards beneath this card",
         AbilityCardQuery.HeroesAndAllies => "all heroes and allies",
-        AbilityCardQuery.ThwartableSchemes => "all schemes that can be thwarted",
         AbilityCardQuery.PowerTargets => "all targets of this power",
         AbilityCardQuery.YourAsidePile => "all cards set aside for you",
         AbilityCardQuery.CharactersYouControl => "all characters you control",

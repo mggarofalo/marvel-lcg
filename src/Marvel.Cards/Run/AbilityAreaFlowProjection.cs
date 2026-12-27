@@ -244,8 +244,9 @@ internal static class AbilityAreaFlowProjection
             var projected = new List<AreaProjectionState>();
             foreach (var state in states)
             {
-                var schemes = ProjectedEvery(
-                    instruction.Schemes, state, projection.context);
+                var schemes = AbilityThwartTargets.Projected(
+                    ProjectedEvery(instruction.Schemes, state, projection.context), state,
+                    projection.context.World, AbilityRuntimeQueries.Resolver(projection.context));
                 if (schemes.Count == 0)
                 {
                     projected.Add(state);

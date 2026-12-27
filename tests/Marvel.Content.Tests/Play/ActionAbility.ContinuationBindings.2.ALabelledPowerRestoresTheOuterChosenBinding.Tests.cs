@@ -167,7 +167,7 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
     {
         // "Then" resolves only after its predecessor resolves in full. Binding
         // the threatened scheme makes that predecessor reachable and mutable.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "chooseCard": { "from": { "query": "thwartableSchemes" }, "effect": { "then": { "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } }, "then": { "attack": { "target": "theVillain", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } } } }""", cost: """{ "exhaust": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "chooseCard": { "from": { "select": { "kind": ["mainScheme", "sideScheme"] } }, "effect": { "then": { "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } }, "then": { "attack": { "target": "theVillain", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } } } }""", cost: """{ "exhaust": "this" }""");
         Card? source = null;
         Card? scheme = null;
         long threat = -1;

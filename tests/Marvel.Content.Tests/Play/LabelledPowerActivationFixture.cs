@@ -51,6 +51,7 @@ internal sealed class LabelledPowerActivationFixture
         {
             Abilities = [.. book.Abilities, .. AuthoredCards.Book.On("01052")],
             Authored = book.Authored.Append("01052").ToHashSet(StringComparer.Ordinal),
+            Macros = AuthoredCards.Book.Macros,
         };
         if (includeMoment)
         {

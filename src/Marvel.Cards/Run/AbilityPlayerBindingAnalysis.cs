@@ -272,6 +272,8 @@ internal static class AbilityPlayerBindingAnalysis
             or AbilityConditionFact.HeroDefended or AbilityConditionFact.HeroBasicDefended
             or AbilityConditionFact.UndefendedAttack,
         AbilityCondition.Exists exists => Contains(exists.Cards),
+        // rr:patrol.1 binds "the engaged player", so the answer depends on who resolves.
+        AbilityCondition.CanThwart => true,
         AbilityCondition.LegalPractice practice => Contains(practice.Schemes),
         AbilityCondition.AutomaticThwart thwart => Contains(thwart.Scheme),
         AbilityCondition.AtLeast comparison => Contains(comparison.Value) || Contains(comparison.Count),

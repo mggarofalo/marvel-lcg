@@ -55,7 +55,7 @@ public sealed class ThorDefenderCardTests : CoreCardTestBase
         var seat = world.Seats[0];
         var main = world.TheCardIn(DeckType.MainSchemesArea)!;
         main.PlaceTokens("k_threat", 6);
-        var side = world.CreateCard("01129", world.AreaOf(DeckType.SideSchemesArea));
+        var side = world.CreateCard("01109", world.AreaOf(DeckType.SideSchemesArea));
         side.PlaceTokens("k_threat", 4);
         var minion = world.CreateCard("01167", world.AreaOf(DeckType.EncounterDeck));
         var source = world.CreateCard("06003", seat.Hand);
@@ -121,7 +121,7 @@ public sealed class ThorDefenderCardTests : CoreCardTestBase
         var runner = AuthoredCards.Runner();
         var main = world.TheCardIn(DeckType.MainSchemesArea)!;
         main.PlaceTokens("k_threat", 6);
-        var side = sideScheme ? world.CreateCard("01129", world.AreaOf(DeckType.SideSchemesArea)) : null;
+        var side = sideScheme ? world.CreateCard("01109", world.AreaOf(DeckType.SideSchemesArea)) : null;
         side?.PlaceTokens("k_threat", 4);
         var patrol = world.CreateCard("16119", world.AreaOf(DeckType.EncounterDeck));
         var source = world.CreateCard("06003", world.Seats[0].Hand);

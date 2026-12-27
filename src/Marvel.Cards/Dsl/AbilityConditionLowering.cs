@@ -51,6 +51,7 @@ internal static class AbilityConditionLowering
                 var cause => throw child.Error($"'{cause}' is not a threat cause"),
             }),
             "exists" => new AbilityCondition.Exists(SelectCards(argument, child)),
+            "canThwart" => new AbilityCondition.CanThwart(SelectCards(argument, child)),
             "canLegalPractice" => new AbilityCondition.LegalPractice(SelectCards(argument, child)),
             "canAutomaticThwart" => new AbilityCondition.AutomaticThwart(SelectCards(argument, child)),
             "markedThisRound" => new AbilityCondition.MarkedThisRound(Text(argument, child)),

@@ -117,7 +117,7 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
                 "scheme": { "titled": "Kree Supremacy" }, "amount": 1
               } },
               { "thwartSchemes": {
-                "schemes": { "query": "thwartableSchemes" },
+                "schemes": { "select": { "kind": ["mainScheme", "sideScheme"] } },
                 "power": { "thwart": {
                   "target": "chosen",
                   "effect": { "discard": {
@@ -184,7 +184,7 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "thwartSchemes": {
-                "schemes": { "query": "thwartableSchemes" },
+                "schemes": { "select": { "kind": ["mainScheme", "sideScheme"] } },
                 "power": { "thwart": {
                   "target": "chosen",
                   "effect": { "removeThreat": {

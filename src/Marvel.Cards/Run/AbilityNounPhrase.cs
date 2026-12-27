@@ -2,14 +2,14 @@ namespace Marvel.Cards.Run;
 
 /// <summary>Turns the plural noun phrase a set is named by into the phrase for one of its cards.</summary>
 /// <remarks>
-/// A set's phrase is ours ("enemies that can be attacked", "heroes and allies"),
+/// A set's phrase is ours ("minions engaged with you", "heroes and allies"),
 /// so its nouns follow the few English plurals this vocabulary uses: the
 /// first plural word is the head, and a head joined to a second plural by
 /// "and" or "or" names either of them. The wording is ours.
 /// </remarks>
 internal static class AbilityNounPhrase
 {
-    /// <summary>The phrase for one card: "enemy that can be attacked", "hero or ally".</summary>
+    /// <summary>The phrase for one card: "minion engaged with you", "hero or ally".</summary>
     internal static string Singular(string plural)
     {
         string[] words = plural.Split(' ');

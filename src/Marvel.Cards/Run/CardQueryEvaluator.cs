@@ -18,7 +18,6 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
     ];
     private static readonly ImmutableArray<AbilityCardQuery> EnemyQueries =
     [
-        AbilityCardQuery.ThwartableSchemes,
         AbilityCardQuery.VillainAndMinionsEngagedWithYou,
     ];
     private static readonly ImmutableArray<AbilityCardQuery> ControlledQueries =
@@ -124,8 +123,6 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
             [.. Evaluate(AbilityCardQuery.Villain),
                 .. InArea(cast.World, DeckType.EngagedEnemiesArea, PlayArea.Of(cast.Player))
                     .Where(card => EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Minion)],
-        AbilityCardQuery.ThwartableSchemes =>
-            BasicPowers.Thwartable(cast.World, cast.World.Facts, Resolver(cast)),
         _ => throw new InvalidOperationException("Unknown enemy card query"),
     };
 

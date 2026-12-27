@@ -31,7 +31,7 @@ internal static class AbilityExpressionAreaDependencies
                 CollectCardsInDependencies(CardReadBy(condition), cast, areas);
                 break;
             case AbilityCondition.Flag or AbilityCondition.PaidWithResource
-                or AbilityCondition.CausedThreat or AbilityCondition.Exists or AbilityCondition.LegalPractice
+                or AbilityCondition.CausedThreat or AbilityCondition.Exists or AbilityCondition.CanThwart or AbilityCondition.LegalPractice
                 or AbilityCondition.AutomaticThwart or AbilityCondition.NamedInPlay or AbilityCondition.InForm
                 or AbilityCondition.ActivationIs or AbilityCondition.IsYourIdentity or AbilityCondition.MarkedThisRound:
                 break;

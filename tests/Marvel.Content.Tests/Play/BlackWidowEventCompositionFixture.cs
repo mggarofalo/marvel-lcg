@@ -53,7 +53,7 @@ internal static class BlackWidowEventCompositionFixture
             "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
             "labels": ["thwart"],
             "effect": { "seq": [
-              { "if": { "test": { "exists": { "query": "thwartableSchemes" } }, "then": { "chooseCard": { "from": { "query": "thwartableSchemes" }, "effect": {
+              { "if": { "test": { "canThwart": { "select": { "kind": ["mainScheme", "sideScheme"] } } }, "then": { "chooseCard": { "from": { "select": { "kind": ["mainScheme", "sideScheme"] } }, "effect": {
                 "thwart": { "target": "chosen", "effect": { "seq": [
                   { "removeThreat": { "scheme": "chosen", "amount": 4 } },
                   { "giveStatus": { "card": "theVillain", "status": "confused" } }

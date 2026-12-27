@@ -33,8 +33,8 @@ internal sealed class CovertOpsReplayReviewFactory : IDurableGameFactory
               {"card":"08003","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
                 "labels":["thwart"],
-                "effect":{"if":{"test":{"exists":{"query":"thwartableSchemes"}},
-                  "then":{"chooseCard":{"from":{"query":"thwartableSchemes"},"effect":{
+                "effect":{"if":{"test":{ "canThwart": { "select": { "kind": ["mainScheme", "sideScheme"] } } },
+                  "then":{"chooseCard":{"from":{ "select": { "kind": ["mainScheme", "sideScheme"] } },"effect":{
                     "thwart":{"target":"chosen","effect":{"seq":[
                       {"removeThreat":{"scheme":"chosen","amount":4}},
                       {"giveStatus":{"card":"theVillain","status":"confused"}}]}}}}},

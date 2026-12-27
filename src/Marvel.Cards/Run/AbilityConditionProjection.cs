@@ -97,6 +97,7 @@ internal static class AbilityConditionProjection
                 ValueReadsVillain(comparison.Value, cast)
                 || ValueReadsVillain(comparison.Count, cast),
             AbilityCondition.Exists exists => ValueReadsVillain(exists.Cards, cast),
+            AbilityCondition.CanThwart thwart => ValueReadsVillain(thwart.Schemes, cast),
             AbilityCondition.LegalPractice practice => ValueReadsVillain(practice.Schemes, cast),
             AbilityCondition.AutomaticThwart thwart => ValueReadsVillain(thwart.Scheme, cast),
             AbilityCondition.CardText text => ValueReadsVillain(text.Card, cast),

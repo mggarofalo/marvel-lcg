@@ -18,7 +18,7 @@ public sealed class ThorDefenderIndependentReviewTests : CoreCardTestBase
         var world = ThorActualFixture.Board("06001a");
         ClearEncounterDeck(world);
         world.CreateCard("01100", world.AreaOf(DeckType.EncounterDeck));
-        var side = world.CreateCard("01129", world.AreaOf(DeckType.SideSchemesArea));
+        var side = world.CreateCard("01109", world.AreaOf(DeckType.SideSchemesArea));
         side.PlaceTokens("k_threat", 5);
         Statuses.Give(world, world.Seats[0].IdentityCard, Statuses.Confused);
         var source = Play(world, 0);
@@ -111,7 +111,7 @@ public sealed class ThorDefenderIndependentReviewTests : CoreCardTestBase
         world.Abilities = AuthoredCards.Runner();
         var main = world.TheCardIn(DeckType.MainSchemesArea)!;
         main.PlaceTokens("k_threat", 7);
-        var side = world.CreateCard("01129", world.AreaOf(DeckType.SideSchemesArea));
+        var side = world.CreateCard("01109", world.AreaOf(DeckType.SideSchemesArea));
         side.PlaceTokens("k_threat", 5);
         var patrol = world.CreateCard("16119", world.AreaOf(DeckType.EncounterDeck));
         var source = Play(world, 1);

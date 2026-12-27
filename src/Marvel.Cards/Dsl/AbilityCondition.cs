@@ -22,6 +22,8 @@ public abstract record AbilityCondition
     public sealed record CausedThreat(ThreatCause Cause) : AbilityCondition;
     /// <summary>The selection contains at least one card.</summary>
     public sealed record Exists(AbilityCardSelection Cards) : AbilityCondition;
+    /// <summary>The resolver's thwart may target at least one of these schemes.</summary>
+    public sealed record CanThwart(AbilityCardSelection Schemes) : AbilityCondition;
     /// <summary>The resolver can discard to thwart one of these schemes.</summary>
     public sealed record LegalPractice(AbilityCardSelection Schemes) : AbilityCondition;
     /// <summary>The resolver can automatically thwart the selected scheme.</summary>

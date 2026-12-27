@@ -2,18 +2,17 @@ using Marvel.Cards.Dsl;
 
 namespace Marvel.Cards.Run;
 
-/// <summary>Recognizes a scheme choice guarded by the same scheme availability query.</summary>
+/// <summary>Recognizes a scheme choice guarded by a test that its thwart has a scheme to target.</summary>
 internal static class AbilityIndependentThwart
 {
     // Each branch is structurally preflighted by the caller. Current target
     // eligibility belongs to the taken branch: its guard supplies a scheme,
     // while the other branch affects the villain independently (rr:target.3).
     internal static bool IsSchemeAlternative(AbilityEffect.Conditional conditional) =>
-        conditional.Test is AbilityCondition.Exists
-            { Cards: AbilityCardSelection.Query { Kind: AbilityCardQuery.ThwartableSchemes } }
+        conditional.Test is AbilityCondition.CanThwart { Schemes: var tested }
         && conditional.Then is AbilityEffect.ChooseCard
         {
-            From: AbilityCardSelection.Query { Kind: AbilityCardQuery.ThwartableSchemes },
+            From: var offered,
             Effect: AbilityEffect.Power
             {
                 Kind: AbilityPowerKind.Thwart,
@@ -28,5 +27,12 @@ internal static class AbilityIndependentThwart
         && conditional.Else is AbilityEffect.Power
             { Kind: AbilityPowerKind.Thwart, Target: null, AutomaticTarget: false,
               TargetCount: null, Effect: AbilityEffect.GiveStatus independent }
-        && status == independent;
+        && status == independent && SameSchemes(tested, offered);
+
+    // The guard and the choice read one pool when both select by the same kinds and nothing
+    // else. A selector with any further criterion is not recognized, which only withholds the shape.
+    private static bool SameSchemes(AbilityCardSelection tested, AbilityCardSelection offered) =>
+        AbilityKindOnlySelection.Kinds(tested) is { } first
+        && AbilityKindOnlySelection.Kinds(offered) is { } second
+        && first.SequenceEqual(second);
 }

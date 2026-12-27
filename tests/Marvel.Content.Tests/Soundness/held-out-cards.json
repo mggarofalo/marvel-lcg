@@ -400,9 +400,7 @@
           ],
           "effect": {
            "chooseCard": {
-            "from": {
-             "query": "thwartableSchemes"
-            },
+            "from": { "select": { "kind": ["mainScheme", "sideScheme"] } },
             "effect": {
              "thwart": {
               "target": "chosen",

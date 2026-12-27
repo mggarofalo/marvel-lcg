@@ -151,7 +151,7 @@ public sealed class AttachToTests
             $$"""
             { "cards": [ {
                 "card": "{{SizeIncrease}}",
-                "attachTo": { "query": "thwartableSchemes", "titled": "Ultron" },
+                "attachTo": { "query": "powerTargets", "titled": "Ultron" },
                 "abilities": []
             } ] }
             """));

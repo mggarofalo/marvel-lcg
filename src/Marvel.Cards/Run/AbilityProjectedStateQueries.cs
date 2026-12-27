@@ -44,8 +44,6 @@ internal static class AbilityProjectedStateQueries
                         && ProjectedAfflicted(status.Status, card, state, context))],
             AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain } =>
                 ProjectedVillain(found, state, context),
-            AbilityCardSelection.Query query =>
-                ProjectedQuery(query, found, state, context),
             AbilityCardSelection.Titled titled =>
                 ProjectedTitled(titled, found, state, context),
             _ => Distinct(found),
@@ -108,31 +106,6 @@ internal static class AbilityProjectedStateQueries
         found.Add(context.World.Cards[state.ActiveVillain]);
         return Distinct(found);
     }
-
-    private static List<Card> ProjectedQuery(
-        AbilityCardSelection.Query query, List<Card> found,
-        AreaProjectionState state, AbilityAdmissionContext context)
-    {
-        found.AddRange(state.Entered
-            .Select(id => context.World.Cards[id])
-            .Where(card => !state.Departed.Contains(card.ObjectId))
-            .Where(card => EnteredMatchesQuery(query.Kind, card, state, context)));
-        return Distinct(found);
-    }
-
-    private static bool EnteredMatchesQuery(
-        AbilityCardQuery query, Card card, AreaProjectionState state,
-        AbilityAdmissionContext context)
-    {
-        var kind = EffectiveCards.Kind(card, context.World.Facts);
-        return query switch
-        {
-            _ => IsSchemeQuery(query) && kind == CardKind.EncounterSideScheme,
-        };
-    }
-
-    private static bool IsSchemeQuery(AbilityCardQuery query) =>
-        query is AbilityCardQuery.ThwartableSchemes;
 
     private static List<Card> ProjectedTitled(
         AbilityCardSelection.Titled titled, List<Card> found,

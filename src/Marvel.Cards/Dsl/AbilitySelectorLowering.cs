@@ -115,7 +115,6 @@ internal static class AbilitySelectorLowering
         "beneathThis" => AbilityCardQuery.BeneathThis,
         "invocationTop" => AbilityCardQuery.InvocationTop,
         "statusCards" => AbilityCardQuery.StatusCards,
-        "thwartableSchemes" => AbilityCardQuery.ThwartableSchemes,
         "powerTargets" => AbilityCardQuery.PowerTargets,
         "yourAsidePile" => AbilityCardQuery.YourAsidePile,
         "cardsInPlay" => AbilityCardQuery.CardsInPlay,

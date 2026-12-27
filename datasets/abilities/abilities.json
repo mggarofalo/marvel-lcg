@@ -852,7 +852,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "effect": { "chooseCard": {
-            "from": { "query": "thwartableSchemes" },
+            "from": {"use": {"schemes": {}}},
             "effect": { "thwart": { "target": "chosen", "effect":
               { "removeThreat": {
                 "scheme": "chosen",
@@ -2291,7 +2291,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "cost": { "exhaust": "this" },
-          "effect": { "if": { "test": { "hasTrait": { "card": "you", "trait": "AERIAL" } }, "then": { "thwartSchemes": { "schemes": { "query": "thwartableSchemes" }, "power": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": { "query": "powerTargets" }, "amount": 1 } } } } } }, "else": { "chooseCard": { "from": { "query": "thwartableSchemes" }, "effect": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } } } } } }
+          "effect": { "if": { "test": { "hasTrait": { "card": "you", "trait": "AERIAL" } }, "then": { "thwartSchemes": { "schemes": {"use": {"schemes": {}}}, "power": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": { "query": "powerTargets" }, "amount": 1 } } } } } }, "else": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } } } } } }
         }
       ]
     },
@@ -2612,7 +2612,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "effect": { "thwartDifferentSchemes": { "schemes": { "query": "thwartableSchemes" }, "power": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": { "query": "powerTargets" }, "amount": 2 } } } } } }
+          "effect": { "thwartDifferentSchemes": { "schemes": {"use": {"schemes": {}}}, "power": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": { "query": "powerTargets" }, "amount": 2 } } } } } }
         }
       ]
     },
@@ -2807,7 +2807,7 @@
       "name": "Tactical Genius",
       "note": "Special (thwart): choose a scheme and remove one threat, or two when this is the final step.",
       "abilities": [
-        { "trigger": { "event": "ResolveSpecial", "timing": "Special", "subject": "this" }, "effect": { "chooseCard": { "from": { "query": "thwartableSchemes" }, "effect": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": "chosen", "amount": { "if": { "test": { "finalStep": "true" }, "then": 2, "else": 1 } } } } } } } } }
+        { "trigger": { "event": "ResolveSpecial", "timing": "Special", "subject": "this" }, "effect": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": "chosen", "amount": { "if": { "test": { "finalStep": "true" }, "then": 2, "else": 1 } } } } } } } } }
       ]
     },
     {
@@ -2854,7 +2854,7 @@
         {
           "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": { "kind": [ "villain", "minion" ] } },
           "when": { "wasDefeated": "trigger.target" },
-          "effect": { "chooseCard": { "from": { "query": "thwartableSchemes" }, "effect": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": "chosen", "amount": 2 } } } } } }
+          "effect": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": "chosen", "amount": 2 } } } } } }
         }
       ]
     },
@@ -2955,8 +2955,8 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "alter-ego" },
-          "when": { "canLegalPractice": { "query": "thwartableSchemes" } },
-          "effect": { "legalPractice": { "schemes": { "query": "thwartableSchemes" }, "power": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": "chosen", "amount": { "powerAmount": "cardsDiscarded" } } } } } } }
+          "when": { "canLegalPractice": {"select": {"kind": ["mainScheme", "sideScheme"]}} },
+          "effect": { "legalPractice": { "schemes": {"use": {"schemes": {}}}, "power": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": "chosen", "amount": { "powerAmount": "cardsDiscarded" } } } } } } }
         }
       ]
     },
@@ -9724,9 +9724,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "thwartableSchemes"
-              },
+              "from": {"use": {"schemes": {}}},
               "effect": {
                 "thwart": {
                   "target": "chosen",
@@ -11692,9 +11690,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "thwartableSchemes"
-              },
+              "from": {"use": {"schemes": {}}},
               "effect": {
                 "removeThreat": {
                   "scheme": "chosen",
@@ -16016,9 +16012,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "thwartableSchemes"
-              },
+              "from": {"use": {"schemes": {}}},
               "effect": {
                 "thwart": {
                   "target": "chosen",
@@ -16148,9 +16142,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "thwartableSchemes"
-              },
+              "from": {"use": {"schemes": {}}},
               "effect": {
                 "thwart": {
                   "target": "chosen",
@@ -17497,16 +17489,10 @@
             "seq": [
               {
                 "if": {
-                  "test": {
-                    "exists": {
-                      "query": "thwartableSchemes"
-                    }
-                  },
+                  "test": {"canThwart": {"use": {"schemes": {}}}},
                   "then": {
                     "chooseCard": {
-                      "from": {
-                        "query": "thwartableSchemes"
-                      },
+                      "from": {"use": {"schemes": {}}},
                       "effect": {
                         "thwart": {
                           "target": "chosen",
@@ -19356,9 +19342,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "thwartableSchemes"
-              },
+              "from": {"use": {"schemes": {}}},
               "effect": {
                 "thwart": {
                   "target": "chosen",
@@ -19737,9 +19721,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "thwartableSchemes"
-              },
+              "from": {"use": {"schemes": {}}},
               "effect": {
                 "removeThreat": {
                   "scheme": "chosen",
@@ -19880,9 +19862,7 @@
           "when": {"atLeast": {"value": {"receivedAttackDamage": "game"}, "count": 1}},
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "thwartableSchemes"
-              },
+              "from": {"use": {"schemes": {}}},
               "effect": {
                 "thwart": {
                   "target": "chosen",
@@ -19956,9 +19936,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "thwartableSchemes"
-              },
+              "from": {"use": {"schemes": {}}},
               "effect": {
                 "thwart": {
                   "target": "chosen",
@@ -20889,9 +20867,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "thwartableSchemes"
-              },
+              "from": {"use": {"schemes": {}}},
               "effect": {
                 "thwart": {
                   "target": "chosen",
@@ -22131,7 +22107,7 @@
       "note": "Hero Action (thwart): in Giant hero form remove a total of 4 threat divided among schemes (pack:mc13:wasp-hero-pack#rules-clarifications: each scheme is thwarted); otherwise remove 3 threat from one scheme. Each reading is its own form-gated Action, so the form is read when the card is played; distributeThreat schedules its own thwart, as Inconspicuous (04038) does. Both readings carry the thwart label, so a hero who cannot thwart (rr:cannot) is offered neither.",
       "abilities": [
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "when": {"hasTrait": {"card": "you", "trait": "GIANT"}}, "effect": {"distributeThreat": {"schemes": {"use": {"schemes": {}}}, "amount": 4}}},
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "when": {"not": {"hasTrait": {"card": "you", "trait": "GIANT"}}}, "effect": {"chooseCard": {"from": {"query": "thwartableSchemes"}, "effect": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": "chosen", "amount": 3}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "when": {"not": {"hasTrait": {"card": "you", "trait": "GIANT"}}}, "effect": {"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": "chosen", "amount": 3}}}}}}}
       ]
     },
     {
@@ -23061,7 +23037,7 @@
       "name": "\"I am Groot\"",
       "note": "Hero Action (thwart): remove threat from a scheme equal to Groot's growth counters, read when the threat is removed. With no counters it would remove nothing and is not offered.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "when": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 1}}, "effect": {"chooseCard": {"from": {"query": "thwartableSchemes"}, "effect": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": "chosen", "amount": {"countersOn": {"card": "you", "counter": "growth"}}}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "when": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 1}}, "effect": {"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": "chosen", "amount": {"countersOn": {"card": "you", "counter": "growth"}}}}}}}}}
       ]
     },
     {
@@ -23376,7 +23352,7 @@
       "name": "Chase Them Down",
       "note": "Reprint of 01052.",
       "abilities": [
-        {"trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": { "kind": [ "villain", "minion" ] } }, "when": {"wasDefeated": "trigger.target"}, "effect": {"chooseCard": {"from": {"query": "thwartableSchemes"}, "effect": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}}}}
+        {"trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": { "kind": [ "villain", "minion" ] } }, "when": {"wasDefeated": "trigger.target"}, "effect": {"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}}}}
       ]
     },
     {
@@ -23713,7 +23689,7 @@
       "name": "Multitasking",
       "note": "Hero Action (thwart): Remove 2 threat from a scheme. If you paid for this card using a mental resource, remove 2 threat from a different scheme. The paid branch is Crisis Interdiction's (01012) two-scheme thwart.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"if": {"test": {"paidWithResource": "B"}, "then": {"thwartDifferentSchemes": {"schemes": {"query": "thwartableSchemes"}, "power": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": {"query": "powerTargets"}, "amount": 2}}}}}}, "else": {"chooseCard": {"from": {"query": "thwartableSchemes"}, "effect": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"if": {"test": {"paidWithResource": "B"}, "then": {"thwartDifferentSchemes": {"schemes": {"use": {"schemes": {}}}, "power": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": {"query": "powerTargets"}, "amount": 2}}}}}}, "else": {"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}}}}}}
       ]
     },
     {

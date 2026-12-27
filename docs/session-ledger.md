@@ -814,7 +814,7 @@ packet. Public wire support is protocol 38 and rejects protocol 37 peers.
 
 ### Replay identity
 
-The current replay identity is `engine-replay-v39`. Every earlier replay
+The current replay identity is `engine-replay-v40`. Every earlier replay
 identity is refused. Under v39 a triggered ability that answers "the villain"
 attacking, scheming or turning a boost card faceup (01001a, 01085, 04004,
 05014, 10016) answers only the active villain (`pack:mc03:new-rules`), so a
