@@ -156,8 +156,15 @@ internal static class AbilityCardFilters
                 && (!filter.OwnedByYou || card.Owner == you));
     }
 
+    /// <summary>Whether a card that a projected step puts into one of the filter's open areas meets the filter there.</summary>
+    internal static bool KeepsOutsidePlay(AbilityCardFilter filter, Card card, AbilityQueryContext context) =>
+        Places.CanAffect(context.World, context.Source, card)
+        && card.ObjectId != Excluded(filter, context) && Printed(filter, card, context.World)
+        && (!filter.OwnedByYou || card.Owner == AbilityCardQueries.Resolver(context))
+        && HasTraits(filter, card, context.World);
+
     // A player's own area is the resolving player's; an encounter area names no player.
-    private static int Player(AbilityCardFilter filter, AbilitySearchArea area, AbilityQueryContext context) =>
+    internal static int Player(AbilityCardFilter filter, AbilitySearchArea area, AbilityQueryContext context) =>
         area is AbilitySearchArea.YourHand or AbilitySearchArea.YourDeck or AbilitySearchArea.YourDiscardPile
             ? AbilityCardQueries.Resolver(context) : context.Player;
 
@@ -170,9 +177,7 @@ internal static class AbilityCardFilters
     internal static List<Card> Projected(
         AbilityCardFilter filter, AreaProjectionState state, AbilityAdmissionContext context)
     {
-        // A projection records which cards left their area; an open area's other cards stay.
-        if (filter.OutOfPlay)
-            return [.. Open(filter, context.Query).Where(card => !state.Departed.Contains(card.ObjectId))];
+        if (filter.OutOfPlay) return AbilityOpenAreaProjection.Cards(filter, state, context.Query);
         int except = Excluded(filter, context.Query);
         var entered = state.Entered.Select(id => context.World.Cards[id])
             .Where(card => !state.Departed.Contains(card.ObjectId) && card.ObjectId != except

@@ -42,6 +42,7 @@ internal sealed class AbilityAreaProjection
         pending.Push(root);
         while (pending.TryPop(out var card))
         {
+            state.Arrived.Remove(card.ObjectId);
             if (!state.Departed.Add(card.ObjectId))
             {
                 continue;
