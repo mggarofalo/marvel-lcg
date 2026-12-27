@@ -42,7 +42,6 @@ internal static class AbilitySelectionPhrase
         AbilityCardSelection.TopOf top => $"the top card of {Deck(top.Deck)}",
         AbilityCardSelection.AtRandom random =>
             $"{AbilityValuePhrase.Count(random.Count, "random card")} from {AbilityValuePhrase.Hands(random.Players)}",
-        AbilityCardSelection.InAreas areas => InAreas(areas),
         _ => throw new InvalidOperationException($"selection '{selection.GetType().Name}' has no phrase"),
     };
 
@@ -79,7 +78,6 @@ internal static class AbilitySelectionPhrase
         AbilityCardSelection.WithStatus status => Noun(status.Cards),
         AbilityCardSelection.Discardable cards => Noun(cards.Cards),
         AbilityCardSelection.InObjectIdOrder ordered => Noun(ordered.Cards),
-        AbilityCardSelection.InAreas { Kind: { } kind } => Kind(kind),
         AbilityCardSelection.StatusCardsOn => "status card",
         _ => null,
     };
@@ -143,9 +141,6 @@ internal static class AbilitySelectionPhrase
         AbilitySearchArea.YourDeck => "your deck",
         AbilitySearchArea.YourDiscardPile => "your discard pile",
         AbilitySearchArea.YourHand => "your hand",
-        AbilitySearchArea.YourPlayArea => "your play area",
-        AbilitySearchArea.PlayerPlayAreas => "each player's play area",
-        AbilitySearchArea.VillainPlayArea => "the villain's play area",
         _ => throw new InvalidOperationException($"area '{area}' has no phrase"),
     };
 
@@ -158,18 +153,6 @@ internal static class AbilitySelectionPhrase
         (trait is null ? "" : Trait(trait) + " ") + (kind is { } named ? Kind(named) : "card");
 
     internal static string Kind(CardKind kind) => kind == CardKind.AlterEgo ? "alter-ego" : kind.ToString().ToLowerInvariant();
-
-    private static string InAreas(AbilityCardSelection.InAreas selection)
-    {
-        string where = string.Join(" or ", selection.Areas.Select(Area));
-        if (selection.Top is { } top) where = $"the top {top} cards of {where}";
-        string?[] words = [selection.AspectOnly ? "aspect" : null, selection.CardClass, Kinded(selection.Kind, selection.Trait)];
-        string cards = string.Join(' ', words.OfType<string>());
-        if (selection.Title is { } title) cards += $" titled {title}";
-        if (selection.Set is { } set) cards += $" from the {Trait(set)} set";
-        if (selection.DifferentTitleFromRevealed) cards += " with a title not yet revealed";
-        return $"each {cards} in {where}";
-    }
 
     private static string Rank(AbilityCardRank rank) => rank switch
     {

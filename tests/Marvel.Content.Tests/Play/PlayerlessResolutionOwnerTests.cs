@@ -90,13 +90,13 @@ public sealed class PlayerlessResolutionOwnerTests
         // A player card resolving for no seat has no rule naming who answers.
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{"trigger":{"timing":"Setup"},
-              "effect":{"chooseCard":{"from":{"cardsIn":{"area":"encounterDeck"}},"effect":{"reveal":"chosen"}}}}]}]}
+              "effect":{"chooseCard":{"from":{"select":{"in":"encounterDiscardPile"}},"effect":{"reveal":"chosen"}}}}]}]}
             """));
         var world = new World(CardCatalogData, 1, 241);
         var seat = world.CreateSeat("p0");
         seat.IdentityCard = world.CreateCard("01001a,01001b", seat.Hero);
-        world.CreateCard("01104", world.AreaOf(DeckType.EncounterDeck));
-        world.CreateCard("01104", world.AreaOf(DeckType.EncounterDeck));
+        world.CreateCard("01104", world.AreaOf(DeckType.EncounterDiscardPile));
+        world.CreateCard("01104", world.AreaOf(DeckType.EncounterDiscardPile));
         var aunt = world.CreateCard("01006", world.AreaOf(DeckType.VillainArea));
         world.Abilities = runner;
         Assert.True(aunt.Owner < 0);

@@ -21,7 +21,7 @@ public sealed class ActionAbilityExpressionAdmissionAnEmptyFutureBindingStillAdm
               {"discard":{"titled":"Shocker"}},
               {"placeCounters":{"card":"this","counter":"test","count":{
                 "if":{"test":{"exists":"chosen"},"then":1,
-                  "else":{"damageOn":{"cardsIn":{"area":"encounterDiscardPile","title":"Shocker"}}}}
+                  "else":{"damageOn":{"select":{"in":"encounterDiscardPile","title":"Shocker"}}}}
               }}}
             ]}
             """, cost: """{"exhaust":"this"}""");
@@ -113,7 +113,7 @@ public sealed class ActionAbilityExpressionAdmissionAnEmptyFutureBindingStillAdm
         // The engine refuses a singular read whose candidates can change
         // before resolution. An unvisited numeric branch requests no read
         // and therefore must not invoke that admission policy.
-        const string read = """{"damageOn":{"cardsIn":{"area":"encounterDiscardPile","title":"Shocker"}}}""";
+        const string read = """{"damageOn":{"select":{"in":"encounterDiscardPile","title":"Shocker"}}}""";
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$$$$"""
             {"seq":[
               {"discard":{"titled":"Shocker"}},

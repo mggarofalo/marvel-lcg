@@ -75,7 +75,7 @@ internal static class AbilityBindingAnalysis
         AbilityCardSelection.TopOf { Deck: AbilityDeck.VillainDeckOf villain } => BindingCanChange(villain.Villain),
         AbilityCardSelection.TopOf => false,
         AbilityCardSelection.AtRandom random => BindingCanChange(random.Players) || BindingCanChange(random.Count),
-        AbilityCardSelection.DefeatedAllyInYourDiscardPile or AbilityCardSelection.DefeatedWithProfile or AbilityCardSelection.Titled or AbilityCardSelection.EnemiesWithTrait or AbilityCardSelection.InAreas => false,
+        AbilityCardSelection.DefeatedAllyInYourDiscardPile or AbilityCardSelection.DefeatedWithProfile or AbilityCardSelection.Titled or AbilityCardSelection.EnemiesWithTrait => false,
         _ => throw new InvalidOperationException("Unknown compiled selector in binding analysis"),
     };
 

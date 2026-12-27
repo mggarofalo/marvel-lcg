@@ -26,8 +26,8 @@ public sealed class ActionAbilityProjectedMovementNestedChoiceTests
                   { "discard": { "titled": "Hydra Mercenary" } }
                 ] } }
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -54,8 +54,8 @@ public sealed class ActionAbilityProjectedMovementNestedChoiceTests
                 { "discard": { "titled": "Hydra Mercenary" } }
               ] } },
               { "chooseCard": {
-                "from": { "cardsIn": {
-                  "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+                "from": { "select": {
+                  "in": "encounterDiscardPile", "title": "Hydra Mercenary"
                 } },
                 "effect": { "moveCard": {"card": "chosen", "to": "removedFromGame"} }
               } }
@@ -81,8 +81,8 @@ public sealed class ActionAbilityProjectedMovementNestedChoiceTests
               { "eachPlayer": { "effect": {
                 "discard": {"select": {"kind": "minion", "engagedWith": "you"}}
               } } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -108,8 +108,8 @@ public sealed class ActionAbilityProjectedMovementNestedChoiceTests
               { "dealDamage": {
                 "cards": { "titled": "Hydra Mercenary" }, "amount": 1
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -145,8 +145,8 @@ public sealed class ActionAbilityProjectedMovementNestedChoiceTests
                   "cards": { "titled": "Hydra Mercenary" }, "amount": 1
                 }
               } } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """);
@@ -184,8 +184,8 @@ public sealed class ActionAbilityProjectedMovementNestedChoiceTests
                 "from": { "titled": "Hawkeye" },
                 "to": { "titled": "Hydra Mercenary" }, "amount": 1
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -219,8 +219,8 @@ public sealed class ActionAbilityProjectedMovementNestedChoiceTests
                 "from": "you", "to": { "titled": "Hydra Mercenary" },
                 "amount": 1
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """);

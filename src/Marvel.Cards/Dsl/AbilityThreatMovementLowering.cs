@@ -19,7 +19,6 @@ internal static class AbilityThreatMovementLowering
             || selection is AbilityCardSelection.Filtered filtered && KeepsOnlySchemes(filtered.Filter)
             || selection is AbilityCardSelection.Bound or AbilityCardSelection.Titled
             or AbilityCardSelection.FirstAvailable or AbilityCardSelection.Last
-            or AbilityCardSelection.InAreas
             or AbilityCardSelection.Query { Kind: AbilityCardQuery.MainScheme
                 or AbilityCardQuery.YourAsideSideScheme or AbilityCardQuery.ActiveVillainSideScheme
                 or AbilityCardQuery.VillainOfAttachedScheme }

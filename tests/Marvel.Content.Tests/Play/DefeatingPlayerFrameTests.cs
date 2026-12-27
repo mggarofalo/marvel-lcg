@@ -61,7 +61,7 @@ public sealed class DefeatingPlayerFrameTests : CoreCardTestBase
         {"cards":[{"card":"04141","abilities":[{
           "trigger":{"timing":"WhenDefeated","event":"WhenCardDefeated","subject":"this"},
           "effect":{"eachPlayer":{"player":"defeater","effect":{"seq":[
-            {"chooseCard":{"from":{"cardsIn":{"area":"yourHand"}},"effect":{"discard":"chosen"}}},
+            {"chooseCard":{"from":{"select":{"in":"yourHand"}},"effect":{"discard":"chosen"}}},
             {"draw":{"player":"you","count":1}}
           ]}}}
         }]}]}

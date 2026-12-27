@@ -118,39 +118,31 @@ internal static class AbilitySubjectAreas
     /// <summary>Whether a selection, as written, can only select cards outside play.</summary>
     /// <param name="cards">The selection.</param>
     /// <param name="chosenOutsidePlay">Whether <c>chosen</c> names a card that was chosen or found outside play and has not yet been acted on.</param>
-    /// <param name="legacyAreas">Whether the areas of the legacy <c>cardsIn</c> are judged as well.</param>
     /// <remarks>
     /// A selection that names its areas says so itself. One bound while the ability resolves, or
     /// answered by a named query, is known only on the board, and admission judges it there.
-    /// The loader does not judge <c>cardsIn</c>: no shipped row gives one outside play to a
-    /// record that acts only in play, which <c>AbilitySubjectAreasTests</c> holds the book to,
-    /// and the word goes when its last row does. That exemption is ours.
     /// </remarks>
-    internal static bool OutsidePlay(AbilityCardSelection? cards, bool chosenOutsidePlay, bool legacyAreas = false) => cards switch
+    internal static bool OutsidePlay(AbilityCardSelection? cards, bool chosenOutsidePlay) => cards switch
     {
         null => false,
         AbilityCardSelection.Filtered select => select.Filter.OutOfPlay,
-        AbilityCardSelection.InAreas areas => legacyAreas && !areas.Areas.Any(InPlay),
         AbilityCardSelection.InPlayerArea area => !DeckTypes.IsInPlay(area.Area),
         AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom or AbilityCardSelection.DefeatedAllyInYourDiscardPile => true,
         AbilityCardSelection.Bound bound => bound.Binding == AbilityCardBinding.Chosen && chosenOutsidePlay,
         AbilityCardSelection.FirstAvailable fallback =>
-            !fallback.Options.IsEmpty && fallback.Options.All(option => OutsidePlay(option, chosenOutsidePlay, legacyAreas)),
-        AbilityCardSelection.WithTrait filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay, legacyAreas),
-        AbilityCardSelection.WithStatus filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay, legacyAreas),
-        AbilityCardSelection.FaceDown filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay, legacyAreas),
-        AbilityCardSelection.Last last => OutsidePlay(last.Cards, chosenOutsidePlay, legacyAreas),
-        AbilityCardSelection.InObjectIdOrder ordered => OutsidePlay(ordered.Cards, chosenOutsidePlay, legacyAreas),
-        AbilityCardSelection.WithoutAnotherCopyAttached filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay, legacyAreas),
-        AbilityCardSelection.Discardable filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay, legacyAreas),
-        AbilityCardSelection.Ranked ranked => OutsidePlay(ranked.Cards, chosenOutsidePlay, legacyAreas),
+            !fallback.Options.IsEmpty && fallback.Options.All(option => OutsidePlay(option, chosenOutsidePlay)),
+        AbilityCardSelection.WithTrait filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay),
+        AbilityCardSelection.WithStatus filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay),
+        AbilityCardSelection.FaceDown filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay),
+        AbilityCardSelection.Last last => OutsidePlay(last.Cards, chosenOutsidePlay),
+        AbilityCardSelection.InObjectIdOrder ordered => OutsidePlay(ordered.Cards, chosenOutsidePlay),
+        AbilityCardSelection.WithoutAnotherCopyAttached filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay),
+        AbilityCardSelection.Discardable filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay),
+        AbilityCardSelection.Ranked ranked => OutsidePlay(ranked.Cards, chosenOutsidePlay),
         AbilityCardSelection.Query or AbilityCardSelection.StatusCardsOn or AbilityCardSelection.Titled
             or AbilityCardSelection.EnemiesWithTrait or AbilityCardSelection.WithMatchingPlayerArea
             or AbilityCardSelection.DefeatedWithProfile => false,
         _ => throw new RulesNotImplementedException(
             $"card selection '{cards.GetType().Name}' does not say whether it names an area outside play"),
     };
-
-    private static bool InPlay(AbilitySearchArea area) =>
-        area is AbilitySearchArea.YourPlayArea or AbilitySearchArea.PlayerPlayAreas or AbilitySearchArea.VillainPlayArea;
 }

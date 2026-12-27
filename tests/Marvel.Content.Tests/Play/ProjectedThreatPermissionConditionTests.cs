@@ -78,7 +78,7 @@ public sealed class ProjectedThreatPermissionConditionTests : CoreCardTestBase
                 "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
                 "cost": { "exhaust": "this" }, "labels": ["thwart"],
                 "effect": {"thwart":{"target":{"titled":"Total Destruction"},"effect":{"seq":[
-                  {"putIntoPlay":{"card":{"cardsIn":{"areas":["encounterDiscardPile"],"title":"ENTERING"}},"where":"WHERE"}},
+                  {"putIntoPlay":{"card":{"select":{"in":["encounterDiscardPile"],"title":"ENTERING"}},"where":"WHERE"}},
                   {"removeThreat":{"scheme":{"titled":"Total Destruction"},"amount":2}}
                 ]}}} } ] },
               { "card": "10027", "abilities": [ {

@@ -22,10 +22,12 @@ public sealed class PrintedSetSearchReviewTests
         world.CreateCard("09012", world.Seats[1].Deck);
         world.CreateCard("01005", Discard(world));
         world.CreateCard("09007", Discard(world, 0));
-        var selection = new AbilityCardSelection.InAreas(
-            [AbilitySearchArea.YourDeck, AbilitySearchArea.YourDiscardPile],
-            CardKind.Event, "SPELL", "Protective Ward")
-        { Set = "doctor_strange", CardClass = "Hero" };
+        // A discard pile is open (rr:discard-pile.2), so a selection reads it; a deck is read by search.
+        var selection = Selection("doctor_strange");
+        var search = new AbilityEffect.Search(selection.Filter with
+        {
+            Areas = [AbilitySearchArea.YourDeck, AbilitySearchArea.YourDiscardPile],
+        }, null, new AbilityEffect.Sequence([]));
         var context = new AbilityQueryContext(world, source, new Occurrence(1, []),
             1, source.Incarnation, null, null, null, []);
         var evaluator = new AbilitySelectorEvaluation(context);
@@ -40,9 +42,11 @@ public sealed class PrintedSetSearchReviewTests
 
         Assert.Equal([match], evaluator.Every(selection));
         Assert.Same(match, evaluator.Find(selection));
+        Assert.Equal([match], AbilityTakenCardsExecution.Found(search, expressions));
         Assert.Equal([match], AbilityProjectedStateQueries.ProjectedEvery(selection, projected, admission));
         Assert.Same(match, AbilityProjectedStateQueries.ProjectedFind(selection, projected, admission));
-        var wrongCase = selection with { Set = "Doctor_Strange" };
+        var wrongCase = Selection("Doctor_Strange");
+        Assert.Empty(AbilityTakenCardsExecution.Found(search with { For = search.For with { Set = "Doctor_Strange" } }, expressions));
         Assert.Empty(evaluator.Every(wrongCase));
         Assert.Null(evaluator.Find(wrongCase));
         Assert.Empty(AbilityProjectedStateQueries.ProjectedEvery(wrongCase, projected, admission));
@@ -77,7 +81,7 @@ public sealed class PrintedSetSearchReviewTests
         Assert.Equal("Search your deck and discard pile for a card from the Doctor Strange set and add it to your hand",
             offer.DisplayLabel);
         Assert.Equal(offer.DisplayLabel, offer.CommitLabel);
-        Assert.Contains("if there is one: add the chosen card to your hand; either way, shuffle your deck", offer.Description);
+        Assert.Contains("Search your deck and discard pile for a card from the Doctor Strange set: add it to your hand; either way, shuffle your deck", offer.Description);
         Assert.Null(offer.Targets);
         Assert.Equal(before, world.Digest().Canonical());
         Assert.Equal(random.Index, world.Random.Generator.GetState().Index);
@@ -86,31 +90,11 @@ public sealed class PrintedSetSearchReviewTests
         Assert.Empty(world.Agenda.Outstanding);
     }
 
-    [Theory]
-    [InlineData("", false)]
-    [InlineData(",\"set\":\"Doctor_Strange\"", false)]
-    [InlineData(",\"set\":\"doctor_strange \"", false)]
-    [InlineData(",\"set\":\"doctor_strange\"", true)]
-    public void ConditionalSearchDescriptionRequiresTheExactSameSetRestriction(string guardSet, bool described)
-    {
-        var world = Board(Runner(Areas + ",\"set\":\"doctor_strange\"", Areas + guardSet));
-        var source = world.CreateCard("09006", world.Seats[1].Hand);
-        world.CreateCard("01093", world.Seats[1].Hand);
-        world.CreateCard("09007", world.Seats[1].Deck);
-        var runner = world.Abilities!;
-        var action = Assert.Single(runner.Actions(world, 1), action => action.Card == source.ObjectId);
-
-        string? label = runner.Describe(world, action).DisplayLabel;
-
-        if (described) Assert.Contains("Doctor Strange set", label);
-        else Assert.Null(label);
-    }
-
     [Fact]
     public void WhitespaceSetIsRejectedAtItsExactPath()
     {
-        var failure = Assert.Throws<AbilityException>(() => Runner(Areas + ",\"set\":\"\\t\\r\\n\""));
-        Assert.Contains("cardsIn/set", failure.Message);
+        var failure = Assert.Throws<AbilityException>(() => Runner("\"set\":\"\\t\\r\\n\""));
+        Assert.Contains("search/for/set", failure.Message);
     }
 
     [Theory]
@@ -119,14 +103,28 @@ public sealed class PrintedSetSearchReviewTests
     [InlineData("null")]
     public void NonValueSetSyntaxIsRejectedByTheParser(string value)
     {
-        var failure = Assert.Throws<AbilityException>(() => Runner(Areas + ",\"set\":" + value));
+        var failure = Assert.Throws<AbilityException>(() => Runner("\"set\":" + value));
         Assert.Contains("where a value was expected", failure.Message);
     }
 
     [Fact]
     public void UnsupportedCardSetAliasIsRejectedInsteadOfSilentlyBroadeningSearch()
     {
-        var failure = Assert.Throws<AbilityException>(() => Runner(Areas + ",\"cardSet\":\"doctor_strange\""));
+        var failure = Assert.Throws<AbilityException>(() => Runner("\"cardSet\":\"doctor_strange\""));
         Assert.Contains("cardSet", failure.Message);
+    }
+
+    private static AbilityCardSelection.Filtered Selection(string set)
+    {
+        var effect = AbilityCatalog.Parse("""
+            {"cards":[{"card":"09006","abilities":[{
+              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
+              "effect":{"moveCard":{"cards":{"select":{"in":"yourDiscardPile","kind":"event","trait":"SPELL",
+                "title":"Protective Ward","set":"SET","class":"Hero"}},"to":"ownerHand"}}
+            }]}]}
+            """.Replace("SET", set, StringComparison.Ordinal)).Abilities[0].Effect;
+        return Assert.IsType<AbilityCardSelection.Filtered>(Assert.IsType<AbilityEffect.MoveCard>(AbilityLowering.Effect(
+            new AbilityValue.Map(new Dictionary<string, AbilityValue>(StringComparer.Ordinal)
+            { [effect.Kind] = effect.Argument }), new AbilityLocation("09006", 0, "effect"))).Cards);
     }
 }

@@ -18,7 +18,7 @@ internal static class AbilityCounterTargetAdmission
             return TargetLegality.Invalid;
         var areas = AbilitySelectionAreaReads.For(effect.Card);
         var probe = scope.ForReachability(scope.Reachability with { FilteringContinuationOption = true });
-        if (effect.Card is AbilityCardSelection.InAreas or AbilityCardSelection.Filtered { Filter.OutOfPlay: true } or AbilityCardSelection.Last
+        if (effect.Card is AbilityCardSelection.Filtered { Filter.OutOfPlay: true } or AbilityCardSelection.Last
             or AbilityCardSelection.Query { Kind: AbilityCardQuery.InvocationTop }
             && areas.Count > 0 && !AbilityRuntimeQueries.SingularAreaQueryIsStable(areas, probe.Context))
             return TargetLegality.None;

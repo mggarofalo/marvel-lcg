@@ -7,26 +7,19 @@ using Xunit;
 
 namespace Marvel.Content.Tests.Play;
 
-// Actual Studies by default; altered selectors are explicit synthetic controls.
+// Actual Studies by default; altered searches are explicit synthetic controls.
 // Prepared boards do not establish product admission.
 internal static class PrintedSetSearchFixture
 {
-    internal const string Areas = "\"areas\":[\"yourDeck\",\"yourDiscardPile\"]";
+    internal const string Areas = "\"in\":[\"yourDeck\",\"yourDiscardPile\"]";
 
-    internal static AbilityRunner Runner(string fields = Areas + ",\"set\":\"doctor_strange\"", string? guardFields = null)
-    {
-        string selection = "{\"cardsIn\":{" + fields + "}}";
-        return new AbilityRunner(AbilityCatalog.Parse("""
+    internal static AbilityRunner Runner(string criteria = "\"set\":\"doctor_strange\"", string searched = Areas) =>
+        new(AbilityCatalog.Parse("""
         {"cards":[{"card":"09006","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"alter-ego"},
-          "effect":{"if":{"test":{"exists":GUARD},
-            "then":{"chooseCard":{"from":SELECTION,"effect":{"seq":[
-              {"moveCard":{"card":"chosen","to":"yourHand"}},{"shuffle":"yourDeck"}]}}},
-            "else":{"shuffle":"yourDeck"}}}
+          "effect":{"search":{SEARCHED,"for":{CRITERIA},"then":{"moveCard":{"card":"chosen","to":"yourHand"}}}}
         }]}]}
-        """.Replace("SELECTION", selection, StringComparison.Ordinal)
-            .Replace("GUARD", "{\"cardsIn\":{" + (guardFields ?? fields) + "}}", StringComparison.Ordinal)));
-    }
+        """.Replace("SEARCHED", searched, StringComparison.Ordinal).Replace("CRITERIA", criteria, StringComparison.Ordinal)));
 
     internal static World Board(AbilityRunner? runner = null)
     {

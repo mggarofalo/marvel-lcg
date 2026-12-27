@@ -48,13 +48,13 @@ public sealed class ChoiceDamageDescriptionTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"chooseCard":{"from":{"query":"villain"},"effect":
                 {"dealDamage":{"cards":"chosen","amount":
-                    {"count":{"cardsIn":{"area":"yourDeck","kind":"Upgrade"}}}}}}}
+                    {"count":{"select":{"in":"yourHand","kind":"upgrade"}}}}}}}
             """);
         Card? source = null;
         var (_, world) = Playing(board =>
         {
             source = InPlay(board, AuthoredCards.AuntMay);
-            for (int index = 0; index < count; index++) board.CreateCard("01047", board.Seats[0].Deck);
+            for (int index = 0; index < count; index++) board.CreateCard("01047", board.Seats[0].Hand);
         }, hero: true, abilities: runner);
         string before = world.Digest().Fingerprint();
         Prompt prompt = Assert.IsType<Prompt>(runner.PreviewChoice(world, source!, 0, 0, null, false));
@@ -78,7 +78,7 @@ public sealed class ChoiceDamageDescriptionTests
         string then = nesting == "inner-final"
             ? $$$$$$"""{"if":{"test":{"finalStep":"true"},"then":{{{{{{damage20}}}}}},"else":{{{{{{damage21}}}}}}}}"""
             : damage20;
-        string effect = $$$$$$"""{"if":{"test":{"exists":{"withTrait":{"cards":{"cardsIn":{"area":"yourDeck","kind":"Upgrade"}},"trait":"BLACK_PANTHER"}}},"then":{{{{{{then}}}}}},"else":{{{{{{damage21}}}}}}}}""";
+        string effect = $$$$$$"""{"if":{"test":{"exists":{"withTrait":{"cards":{"select":{"in":"yourHand","kind":"upgrade"}},"trait":"BLACK_PANTHER"}}},"then":{{{{{{then}}}}}},"else":{{{{{{damage21}}}}}}}}""";
         if (nesting == "outer-final")
             effect = $$$$$$"""{"if":{"test":{"finalStep":"true"},"then":{{{{{{effect}}}}}},"else":{{{{{{damage20}}}}}}}}""";
         var descriptions = new List<string>();
@@ -88,8 +88,8 @@ public sealed class ChoiceDamageDescriptionTests
                 $$$$$$"""{"chooseCard":{"from":{"query":"villain"},"effect":{{{{{{effect}}}}}}}}""");
             Card? source = null;
             var (_, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, abilities: runner);
-            world.CreateCard(hiddenFace, world.Seats[0].Deck);
-            Assert.Equal(hiddenFace == "01047", world.Seats[0].Deck.Cards.Any(card => card.FaceId == "01047"));
+            world.CreateCard(hiddenFace, world.Seats[0].Hand);
+            Assert.Equal(hiddenFace == "01047", world.Seats[0].Hand.Cards.Any(card => card.FaceId == "01047"));
             string before = world.Digest().Fingerprint();
             Prompt prompt = Assert.IsType<Prompt>(runner.PreviewChoice(world, source!, 0, 0, null, true));
             string description = Assert.IsType<string>(Assert.Single(prompt.Affordances).Description);

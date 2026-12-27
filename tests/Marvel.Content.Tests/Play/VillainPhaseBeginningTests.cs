@@ -173,7 +173,7 @@ public sealed class VillainPhaseBeginningTests : CoreCardTestBase
               {"card":"90001","abilities":[{
                 "trigger":{"event":"WhenVillainPhaseBegins","timing":"__TIMING__","subject":"game"},
                 "effect":{"eachPlayer":{"order":"playerOrder","effect":{
-                  "putIntoPlay":{"card":{"cardsIn":{"area":"encounterDiscardPile","kind":"Minion"}},
+                  "putIntoPlay":{"card":{"select":{"in":"encounterDiscardPile","kind":"minion"}},
                     "where":"engagedWithYou"}}}}}]},
               {"card":"01103","abilities":[{
                 "trigger":{"event":"WhenVillainPhaseStepOneCompleted","timing":"ForcedResponse","subject":"game"},

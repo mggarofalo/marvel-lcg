@@ -9,7 +9,7 @@ namespace Marvel.Content.Tests.Soundness;
 /// <summary>Runs the membership property over every shipped ability that reads a pool outside play.</summary>
 /// <remarks>
 /// A generated program reads a deck only through its top card; a shipped ability also reads
-/// what a deck holds, through <c>cardsIn</c>, <c>search</c> or <c>discardUntil</c>, in an
+/// what a deck holds, through <c>search</c>, a take of each card or <c>discardUntil</c>, in an
 /// effect, a condition or an amount. Each such ability's effect, with its condition, is made
 /// the mover's Action, as a generated program is, and its offer on each scene is compared with
 /// the offer on the same scene whose hidden decks hold other cards. The ability's own trigger,
@@ -26,7 +26,7 @@ internal static class SoundnessShippedRows
     // a destination is probed too, and cannot fail.
     private static readonly HashSet<string> Pools = new(StringComparer.Ordinal)
     {
-        "cardsIn", "in", "search", "topOf", "discardUntil", "discardUntilMinionEngaged", "anyDeck", "deck",
+        "in", "search", "topOf", "discardUntil", "discardUntilMinionEngaged", "anyDeck", "deck",
         "yourDeck", "ownerDeck", "encounterDeck", "auxiliaryDeck", "villainDeckOf", "invocationDeck",
         "discardPile", "yourDiscardPile", "encounterDiscardPile", "defeatedAllyInYourDiscardPile",
         "scenarioSetAside", "yourAsidePile", "yourAsideMinion", "yourAsideSideScheme",

@@ -25,19 +25,6 @@ public sealed class AbilitySubjectAreasTests
         Assert.Equal(carried, AbilitySubjectAreas.Of(effect).Length);
     }
 
-    // The loader leaves the legacy cardsIn to the board; the shipped book gives it no such card.
-    [Fact]
-    [Rule("rr:in-play-and-out-of-play.4")]
-    public void NoShippedRowGivesALegacySelectionOutsidePlayToARecordThatActsOnlyInPlay()
-    {
-        var given = Marvel.Content.Tests.Cards.AuthoredCards.Program.Effects
-            .Where(pair => AbilitySubjectAreas.Of(pair.Value).Any(subject => subject.Area == AbilitySubjectArea.Play
-                && AbilitySubjectAreas.OutsidePlay(subject.Cards, chosenOutsidePlay: false, legacyAreas: true)))
-            .Select(pair => pair.Key.ToString()).ToList();
-
-        Assert.Empty(given);
-    }
-
     [Fact]
     public void ARecordWithoutAnArmRaisesWhenTheBookLoads()
     {

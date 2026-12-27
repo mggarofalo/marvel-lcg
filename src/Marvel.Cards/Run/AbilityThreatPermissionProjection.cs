@@ -41,11 +41,12 @@ internal sealed record AbilityThreatPermissionProjection(
         AbilityCondition.Any any => any.Operands.Any(operand => Test(operand, selectors)),
         AbilityCondition.Negated negated => !Test(negated.Operand, selectors),
         AbilityCondition.Exists { Cards: AbilityCardSelection.Titled titled } => Titled(titled, selectors).Any(),
-        AbilityCondition.Exists { Cards: AbilityCardSelection.InAreas
+        AbilityCondition.Exists { Cards: AbilityCardSelection.Filtered { Filter:
         {
-            Areas: [AbilitySearchArea.VillainPlayArea], Kind: null, Trait: null, Title: { } title,
-            Top: null, AspectOnly: false,
-        } } => InVillainPlayArea(title),
+            Title: { } title, PlayArea: AbilityCardPlayArea.Villain, Kinds.IsEmpty: true, Classes.IsEmpty: true,
+            Trait: null, NotTrait: null, Set: null, Except: null, EngagedWith: null,
+            ControlledByYou: false, OwnedByYou: false,
+        } } } => InVillainPlayArea(title),
         _ => throw new RulesNotImplementedException(
             "projected conditional threat-removal permission requires projected predicate evaluation"),
     };

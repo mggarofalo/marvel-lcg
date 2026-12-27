@@ -37,7 +37,7 @@ internal sealed class EncounterRevealOriginReplayFactory : IDurableGameFactory
               "trigger":{"event":"WhenCardRevealed","timing":"Interrupt","subject":"game"},
               "when":{"isTitle":{"card":"trigger.subject","title":"Shadow of the Past"}},
               "cost":{"exhaust":"this"},
-              "effect":{"reveal":{"cardsIn":{"area":"encounterDiscardPile"}}}}]},
+              "effect":{"reveal":{"select":{"in":"encounterDiscardPile"}}}}]},
              {"card":"01092","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"Interrupt","subject":"game"},
               "effect":{"dealDamage":{"cards":"you","amount":1}}}]}

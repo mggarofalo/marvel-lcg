@@ -12,7 +12,7 @@ public sealed class EncounterEntryContinuationTests
     {
         var f = AbsorbingManFixture.Create(extra: """
             {"card":"01006","abilities":[{"trigger":{"timing":"Action","event":"WhenActionTriggered","subject":"this"},"effect":{"seq":[
-              {"putIntoPlay":{"card":{"cardsIn":{"area":"encounterDiscardPile","title":"Dense Forest"}},"where":"printedDestination"}},
+              {"putIntoPlay":{"card":{"select":{"in":"encounterDiscardPile","title":"Dense Forest"}},"where":"printedDestination"}},
               {"if":{"test":{ "exists": { "select": { "title": "Dense Forest" } } },"then":{"placeCounters":{"card":"this","counter":"finished","count":1}}}}
             ]}}]}
             """);

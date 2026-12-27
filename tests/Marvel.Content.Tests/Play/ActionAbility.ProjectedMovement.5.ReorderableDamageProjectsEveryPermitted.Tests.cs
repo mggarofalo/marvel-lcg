@@ -28,8 +28,8 @@ public sealed class ActionAbilityProjectedMovementReorderableDamageProjectsEvery
                   "cards": { "titled": "Hydra Mercenary" }, "amount": 1
                 } }
               ] },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -64,8 +64,8 @@ public sealed class ActionAbilityProjectedMovementReorderableDamageProjectsEvery
                 "from": "you", "to": { "titled": "Hydra Mercenary" },
                 "amount": 3
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -109,8 +109,8 @@ public sealed class ActionAbilityProjectedMovementReorderableDamageProjectsEvery
                 "from": { "titled": "Black Cat" },
                 "to": { "titled": "Hydra Mercenary" }, "amount": 1
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """);
@@ -140,8 +140,8 @@ public sealed class ActionAbilityProjectedMovementReorderableDamageProjectsEvery
               { "dealDamage": {
                 "cards": { "titled": "Hydra Mercenary" }, "amount": 1
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """);
@@ -171,8 +171,8 @@ public sealed class ActionAbilityProjectedMovementReorderableDamageProjectsEvery
                 } },
                 { "draw": { "player": "you", "count": 1 } }
               ] } } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -207,8 +207,8 @@ public sealed class ActionAbilityProjectedMovementReorderableDamageProjectsEvery
                 } },
                 "else": { "draw": { "player": "you", "count": 1 } }
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """);
@@ -236,8 +236,8 @@ public sealed class ActionAbilityProjectedMovementReorderableDamageProjectsEvery
                 "card": { "titled": "Scientist Supreme" },
                 "status": "stunned"
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Scientist Supreme"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Scientist Supreme"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");

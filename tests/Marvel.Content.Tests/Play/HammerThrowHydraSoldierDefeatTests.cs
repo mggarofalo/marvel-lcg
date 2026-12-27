@@ -79,7 +79,7 @@ public sealed class HammerThrowHydraSoldierDefeatTests
         book["cards"]!.AsArray().Single(row => row!["card"]!.GetValue<string>() == "06005")!
             ["abilities"]![0]!["effect"]!["chooseCard"]!["effect"]!["attack"]!["effect"]!["seq"]!.AsArray()
             .Add(JsonNode.Parse("""
-                {"if":{"test":{"exists":{"cardsIn":{"area":"encounterDeck"}}},
+                {"if":{"test":{"exists":{"select":{"in":"encounterDiscardPile"}}},
                   "then":{"draw":{"player":"you","count":1}}}}
                 """));
         var game = Board(tough: true, new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString())));

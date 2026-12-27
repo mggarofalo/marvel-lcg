@@ -17,7 +17,7 @@ public sealed class BeneathCardsTests
         Card? candidate = null;
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"seq":[
-                {"storeBeneath":{"cards":{"cardsIn":{"area":"yourDeck","title":"Swinging Web Kick"}},"host":"this","randomCount":1}},
+                {"search":{"in":"yourDeck","for":{"title":"Swinging Web Kick"},"then":{"storeBeneath":{"cards":"chosen","host":"this","faceUp":"true"}}}},
                 {"moveCard":{"cards":{"query":"beneathThis"},"to":"ownerHand"}}
             ]}
             """, cost: """{"exhaust":"this"}""");
@@ -30,6 +30,10 @@ public sealed class BeneathCardsTests
         var action = Assert.Single(game.Pending!.Affordances, offer => offer.AnchorId == source!.ObjectId);
 
         game.Resolve(Decision.Take(action.Id));
+        // rr:search.1: the deck holds several copies, and the player chooses among them.
+        var found = game.Pending!;
+        Assert.All(found.Affordances, option => Assert.Equal(candidate!.FaceId, world.Cards[option.AnchorId].FaceId));
+        game.Resolve(Decision.Take(found.Affordances.Single(option => option.AnchorId == candidate!.ObjectId).Id));
 
         Assert.Equal(before + 1, world.Seats[0].Hand.Cards.Count);
         Assert.Empty(BeneathCards.Of(world, source!));

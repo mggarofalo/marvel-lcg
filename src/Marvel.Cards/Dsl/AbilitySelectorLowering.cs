@@ -67,7 +67,6 @@ internal static class AbilitySelectorLowering
             "withoutAnotherCopyAttached" => new AbilityCardSelection.WithoutAnotherCopyAttached(SelectCards(node.Argument, child)),
             "discardable" => new AbilityCardSelection.Discardable(SelectCards(node.Argument, child)),
             "minBy" or "maxBy" => Ranked(node.Argument, child, node.Kind == "maxBy"),
-            "cardsIn" => InAreas(node.Argument, child),
             _ => throw child.Error($"'{node.Kind}' is not a card selector"),
         };
     }
@@ -195,48 +194,7 @@ internal static class AbilitySelectorLowering
         return new(SelectCards(Required(fields, "of", location), location.Child("of")), rank, maximum);
     }
 
-    internal static AbilityCardSelection.InAreas InAreas(AbilityValue value, AbilityLocation location)
-    {
-        var fields = Fields(value, location, "area", "areas", "kind", "trait", "title", "top", "aspectOnly", "cardClass", "set",
-            "differentTitleFromRevealed");
-        if (fields.ContainsKey("area") == fields.ContainsKey("areas"))
-        {
-            throw location.Error("expected exactly one of 'area' and 'areas'");
-        }
-        ImmutableArray<AbilitySearchArea> areas;
-        if (fields.TryGetValue("area", out var area))
-        {
-            areas = [SearchArea(area, location.Child("area"), allowPlayArea: true)];
-        }
-        else
-        {
-            var several = Required(fields, "areas", location);
-            if (several is not AbilityValue.List list)
-            {
-                throw location.Child("areas").Error("expected a list of search areas");
-            }
-            var builder = ImmutableArray.CreateBuilder<AbilitySearchArea>(list.Values.Count);
-            for (int index = 0; index < list.Values.Count; index++)
-            {
-                builder.Add(SearchArea(list.Values[index], location.Child("areas").Item(index), allowPlayArea: true));
-            }
-            areas = builder.MoveToImmutable();
-        }
-        CardKind? kind = null;
-        if (fields.TryGetValue("kind", out var kindValue))
-        {
-            string name = Text(kindValue, location.Child("kind"));
-            if (!Enum.TryParse<CardKind>(name, out var parsed)
-                || !string.Equals(Enum.GetName(parsed), name, StringComparison.Ordinal))
-            {
-                throw location.Child("kind").Error($"'{name}' is not a printed card kind");
-            }
-            kind = parsed;
-        }
-        return AbilitySearchFilters.Lower(new(areas, kind, OptionalText(fields, "trait", location), OptionalText(fields, "title", location)), fields, location);
-    }
-
-    internal static AbilitySearchArea SearchArea(AbilityValue value, AbilityLocation location, bool allowPlayArea = false) =>
+    internal static AbilitySearchArea SearchArea(AbilityValue value, AbilityLocation location) =>
         Text(value, location) switch
         {
             "encounterDeck" => AbilitySearchArea.EncounterDeck,
@@ -245,9 +203,6 @@ internal static class AbilitySelectorLowering
             "yourDeck" => AbilitySearchArea.YourDeck,
             "yourDiscardPile" => AbilitySearchArea.YourDiscardPile,
             "yourHand" => AbilitySearchArea.YourHand,
-            "yourPlayArea" when allowPlayArea => AbilitySearchArea.YourPlayArea,
-            "playerPlayAreas" when allowPlayArea => AbilitySearchArea.PlayerPlayAreas,
-            "villainPlayArea" when allowPlayArea => AbilitySearchArea.VillainPlayArea,
             var name => throw location.Error($"'{name}' is not a supported search area"),
         };
 

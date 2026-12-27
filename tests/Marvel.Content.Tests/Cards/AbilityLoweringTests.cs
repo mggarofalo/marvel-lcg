@@ -115,11 +115,11 @@ public sealed class AbilityLoweringTests
     public void SearchRetainsAreaOrderAndAllPrintedFilters()
     {
         var selected = AbilityLowering.Cards(Selector(
-            """{"cardsIn":{"areas":["encounterDiscardPile","encounterDeck"],"kind":"Minion","trait":"CRIMINAL","title":"A title"}}"""), Location);
+            """{"select":{"in":["encounterDiscardPile","scenarioSetAside"],"kind":"minion","trait":"CRIMINAL","title":"A title"}}"""), Location);
 
-        var search = Assert.IsType<AbilityCardSelection.InAreas>(selected);
-        Assert.Equal(new[] { AbilitySearchArea.EncounterDiscardPile, AbilitySearchArea.EncounterDeck }, search.Areas);
-        Assert.Equal(Marvel.Rules.State.CardKind.Minion, search.Kind);
+        var search = Assert.IsType<AbilityCardSelection.Filtered>(selected).Filter;
+        Assert.Equal(new[] { AbilitySearchArea.EncounterDiscardPile, AbilitySearchArea.ScenarioSetAside }, search.Areas);
+        Assert.Equal([Marvel.Rules.State.CardKind.Minion], search.Kinds);
         Assert.Equal("CRIMINAL", search.Trait);
         Assert.Equal("A title", search.Title);
     }
@@ -144,10 +144,16 @@ public sealed class AbilityLoweringTests
     [InlineData("{\"withStatus\":{\"cards\":{\"query\":\"heroesAndAllies\"},\"status\":\"stun\"}}", "withStatus/status")]
     [InlineData("{\"withStatus\":{\"cards\":{\"query\":\"heroesAndAllies\"},\"status\":\"stunned\",\"optional\":1}}", "withStatus/optional")]
     [InlineData("{\"withStatus\":{\"status\":\"stunned\"}}", "withStatus/cards")]
-    [InlineData("{\"cardsIn\":{\"area\":\"encounterDeck\",\"areas\":[]}}", "cardsIn")]
-    [InlineData("{\"cardsIn\":{\"areas\":\"encounterDeck\"}}", "cardsIn/areas")]
-    [InlineData("{\"cardsIn\":{\"area\":\"unknown\"}}", "cardsIn/area")]
-    [InlineData("{\"cardsIn\":{\"area\":\"encounterDeck\",\"kind\":\"1\"}}", "cardsIn/kind")]
+    [InlineData("{\"select\":{\"in\":[]}}", "select/in")]
+    [InlineData("{\"select\":{\"in\":\"encounterDeck\"}}", "select/in")]
+    [InlineData("{\"select\":{\"in\":\"unknown\"}}", "select/in")]
+    [InlineData("{\"select\":{\"in\":\"encounterDiscardPile\",\"kind\":\"1\"}}", "select/kind")]
+    [InlineData("{\"select\":{\"in\":\"yourHand\",\"playArea\":\"you\"}}", "select/playArea")]
+    [InlineData("{\"select\":{\"playArea\":\"yours\"}}", "select/playArea")]
+    [InlineData("{\"select\":{\"class\":[]}}", "select/class")]
+    [InlineData("{\"select\":{\"set\":\"\"}}", "select/set")]
+    [InlineData("{\"select\":{\"notCopyOf\":\"revealed\"}}", "select/notCopyOf")]
+    [InlineData("{\"cardsIn\":{\"area\":\"yourHand\"}}", "cardsIn")]
     [InlineData("{\"maxBy\":{\"of\":\"you\",\"by\":\"typo\"}}", "maxBy/by")]
     [InlineData("{\"query\":\"allTheCards\"}", "query")]
     [InlineData("\"someCard\"", "effect/amount")]

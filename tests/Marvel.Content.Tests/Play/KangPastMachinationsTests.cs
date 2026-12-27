@@ -107,7 +107,8 @@ public sealed class KangPastMachinationsTests : CoreCardTestBase
         // Ruling f9a6f072c87c1d0e: without a printed order the players decide as a
         // group, and the first player decides if they cannot agree; the engine asks
         // the first player (rr:each-player.1). Player 1 goes first and takes the
-        // only Depowered, so player 0 may take only Weakened.
+        // only Depowered, so player 0 finds only Weakened. rr:search: a player who finds
+        // one card "adds that card", so player 0 is not asked.
         var (world, f) = KangTemporalFixture.Board(players: 2, encounter: 2);
         var depowered = Deck(world, Depowered);
         var weakened = Deck(world, Weakened);
@@ -128,7 +129,7 @@ public sealed class KangPastMachinationsTests : CoreCardTestBase
             return Decision.Take(prompt.Affordances.Single(option => option.AnchorId == chosen.ObjectId).Id);
         });
 
-        Assert.Equal([1, 0], askers);
+        Assert.Equal([1], askers);
         Assert.Equal(world.AreaOf(DeckType.ObligationsArea, PlayArea.Of(1)), depowered.Area);
         Assert.Equal(world.AreaOf(DeckType.ObligationsArea, PlayArea.Of(0)), weakened.Area);
     }
@@ -147,8 +148,7 @@ public sealed class KangPastMachinationsTests : CoreCardTestBase
         int[] before = [.. deck.Cards.Where(card => card != depowered && card != weakened).Select(card => card.ObjectId)];
 
         f.Reveal(PastMachinations);
-        f.Finish(prompt => RevealOrder(prompt, inciteFirst: true)
-            ?? Take(prompt, prompt.Player == 0 ? depowered : weakened));
+        f.Finish(prompt => RevealOrder(prompt, inciteFirst: true) ?? Take(prompt, depowered));
 
         Assert.Equal(DeckType.ObligationsArea, depowered.Area.Type);
         Assert.Equal(DeckType.ObligationsArea, weakened.Area.Type);
@@ -163,7 +163,8 @@ public sealed class KangPastMachinationsTests : CoreCardTestBase
     {
         // Two copies of Stolen Memories. The first Past Machinations reveals one;
         // player 1 is not offered the other. A later Past Machinations is a new
-        // resolution, so its first player may reveal the remaining copy.
+        // resolution, so its first player reveals the remaining copy, the one card
+        // found, without being asked (rr:search).
         var (world, f) = KangTemporalFixture.Board(players: 2, encounter: 2);
         var first = Deck(world, StolenMemories);
         var second = Deck(world, StolenMemories);
@@ -180,7 +181,7 @@ public sealed class KangPastMachinationsTests : CoreCardTestBase
         f.Reveal(PastMachinations);
         f.Finish(Answer);
 
-        Assert.Equal([Asked(0, first, second), Asked(0, second)], offered);
+        Assert.Equal([Asked(0, first, second)], offered);
         Assert.Equal(world.AreaOf(DeckType.ObligationsArea, PlayArea.Of(0)), first.Area);
         Assert.Equal(world.AreaOf(DeckType.ObligationsArea, PlayArea.Of(0)), second.Area);
     }
@@ -191,7 +192,7 @@ public sealed class KangPastMachinationsTests : CoreCardTestBase
     {
         // rr:reveal.step.4 applies the reveal procedure to a card revealed by card
         // text, so player 0's Time-Travel Hijinks asks player 0 for the card it
-        // discards before player 1 searches.
+        // discards before player 1 searches. Player 1 finds one card and is not asked.
         var (world, f) = KangTemporalFixture.Board(players: 2, encounter: 2);
         var hijinks = Deck(world, "11021");
         var depowered = Deck(world, Depowered);
@@ -208,7 +209,7 @@ public sealed class KangPastMachinationsTests : CoreCardTestBase
                 : anchors.Contains(cat.ObjectId) ? cat : depowered);
         });
 
-        Assert.Equal([Asked(0, hijinks, depowered), Asked(0, cat), Asked(1, depowered)], asked);
+        Assert.Equal([Asked(0, hijinks, depowered), Asked(0, cat)], asked);
         Assert.Equal(DeckType.ObligationsArea, depowered.Area.Type);
     }
 

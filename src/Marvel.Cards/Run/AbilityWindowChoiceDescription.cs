@@ -39,7 +39,7 @@ internal static class AbilityWindowChoiceDescription
     private static WindowChoice[] Recipients(AbilityResolutionExecution execution,
         AbilityResolutionState cast, AbilityEffect.ChooseCard choice)
     {
-        if (execution.InspectsConcealedPile(choice.From) || !CompleteEffect(choice.Effect)) return [];
+        if (!CompleteEffect(choice.Effect)) return [];
         var context = execution.StructuralContext(cast);
         var legal = AbilityAdmission.LegalCardChoices(choice, context.Admission());
         if (legal.Count == 0 || legal.Any(card => !DeckTypes.IsInPlay(card.Area.Type))) return [];

@@ -173,7 +173,7 @@ public sealed class QuakeActorIncarnationTests
                 "trigger":{ {{{{trigger}}}} },
                 "effect":{"seq":[
                   {"discard":"{{{{target}}}}"},
-                  {"putIntoPlay":{"card":{"cardsIn":{"areas":["encounterDiscardPile"],"title":"Taskmaster"}},"where":"engagedWithYou"}}
+                  {"putIntoPlay":{"card":{"select":{"in":["encounterDiscardPile"],"title":"Taskmaster"}},"where":"engagedWithYou"}}
                 ]}
               }]}
             ]}

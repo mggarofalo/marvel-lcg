@@ -6,23 +6,6 @@ namespace Marvel.Cards.Run;
 
 internal static class AbilityResolutionTypedSelectors
 {
-    internal static bool InspectsConcealedPile(this AbilityResolutionExecution execution, AbilityCardSelection selector) => selector switch
-    {
-        AbilityCardSelection.InAreas areas => areas.Areas.Any(area => area is
-            AbilitySearchArea.YourDeck or AbilitySearchArea.EncounterDeck),
-        AbilityCardSelection.WithTrait filtered => execution.InspectsConcealedPile(filtered.Cards),
-        AbilityCardSelection.WithStatus filtered => execution.InspectsConcealedPile(filtered.Cards),
-        AbilityCardSelection.FaceDown filtered => execution.InspectsConcealedPile(filtered.Cards),
-        AbilityCardSelection.FirstAvailable fallback => fallback.Options.Any(execution.InspectsConcealedPile),
-        AbilityCardSelection.Last filtered => execution.InspectsConcealedPile(filtered.Cards),
-        AbilityCardSelection.InObjectIdOrder filtered => execution.InspectsConcealedPile(filtered.Cards),
-        AbilityCardSelection.WithMatchingPlayerArea filtered => execution.InspectsConcealedPile(filtered.Cards),
-        AbilityCardSelection.WithoutAnotherCopyAttached filtered => execution.InspectsConcealedPile(filtered.Cards),
-        AbilityCardSelection.Discardable filtered => execution.InspectsConcealedPile(filtered.Cards),
-        AbilityCardSelection.Ranked ranked => execution.InspectsConcealedPile(ranked.Cards),
-        _ => false,
-    };
-
     internal static AbilitySingularAreaAdmission? SingularAreaAdmission(this AbilityResolutionExecution execution, AbilityResolutionState cast) =>
         cast.Reachability.CheckingInitiation
             ? areas => execution.SingularAreaQueryIsStable(areas, cast)

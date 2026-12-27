@@ -66,7 +66,7 @@ public sealed class PowerContinuationDependencyTests : CoreCardTestBase
             ? """{"dealAttackDamage":{"cards":{"titled":"Hydra Soldier"},"amount":4}}"""
             : """{"dealAttackDamage":{"cards":{"query":"villain"},"amount":100}}""";
         string test = encounter
-            ? """{"exists":{"cardsIn":{"area":"encounterDeck"}}}"""
+            ? """{"exists":{"select":{"in":"encounterDiscardPile"}}}"""
             : """{"exists":{"query":"villain"}}""";
         var runner = Runner("01006", "Action", """
             {"attack":{"target":{"query":"villain"},"effect":{"seq":[

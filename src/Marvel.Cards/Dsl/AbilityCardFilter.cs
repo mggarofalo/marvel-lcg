@@ -14,8 +14,9 @@ namespace Marvel.Cards.Dsl;
 /// them is hidden (<see cref="IsHidden"/>), only the action that takes the cards reads it.
 /// An empty criterion places no constraint. The filter has no arithmetic,
 /// no joins and no predicates of its own; the only relations it reads between two game elements are
-/// <see cref="Except"/>, which leaves one bound card out, and <see cref="EngagedWith"/>, which keeps
-/// minions engaged with one bound player.
+/// <see cref="Except"/>, which leaves one bound card out, <see cref="NotCopyOf"/>, which leaves out
+/// the copies of bound cards, and <see cref="EngagedWith"/>, which keeps minions engaged with one
+/// bound player.
 /// </remarks>
 /// <param name="Kinds">
 /// The card kinds kept; empty keeps every kind. <see cref="CardKind.EncounterVillain"/> keeps every
@@ -48,8 +49,30 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// <summary>Keep only cards with this current title.</summary>
     public string? Title { get; init; }
 
+    /// <summary>Keep only cards printed in this card set, as the card dataset names it.</summary>
+    /// <remarks>
+    /// rr:identity-specific-card.2 and rr:encounter-set name the sets: an identity's accompanying
+    /// cards "share a set icon with that identity", and "An encounter set is a grouping of
+    /// encounter cards." The identifier is the dataset's, so a new set needs no new word.
+    /// </remarks>
+    public string? Set { get; init; }
+
+    /// <summary>Keep only cards printed in one of these classifications; empty keeps every class.</summary>
+    /// <remarks>
+    /// rr:classifications: "A card's classification is the group that a card belongs to as
+    /// determined by its specific attributes." The names are the card dataset's printed ones.
+    /// </remarks>
+    public ImmutableArray<string> Classes { get; init; } = [];
+
+    /// <summary>Keep only cards in this play area (rr:play-area.3).</summary>
+    public AbilityCardPlayArea? PlayArea { get; init; }
+
     /// <summary>Leave out the card this binding names, when it names one (“another”).</summary>
     public AbilityCardBinding? Except { get; init; }
+
+    /// <summary>Leave out every copy of a card this binding names (“a different”).</summary>
+    /// <remarks>rr:copy: "A second copy of a card is any other card that shares the same title and subtitle (if any)".</remarks>
+    public AbilityCardBinding? NotCopyOf { get; init; }
 
     /// <summary>Whether the filter reads areas outside play instead of the cards in play.</summary>
     public bool OutOfPlay => !Areas.IsEmpty;
@@ -69,7 +92,8 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
 
     /// <summary>Whether every card in the areas read is kept: no criterion but <see cref="Areas"/> is set.</summary>
     public bool KeepsEveryCard => Kinds.IsDefaultOrEmpty && !ControlledByYou && !OwnedByYou && EngagedWith is null
-        && Trait is null && NotTrait is null && Title is null && Except is null;
+        && Trait is null && NotTrait is null && Title is null && Set is null && Classes.IsDefaultOrEmpty
+        && PlayArea is null && Except is null && NotCopyOf is null;
 
     /// <summary>Whether a card's control decides membership.</summary>
     public bool ReadsControl => ControlledByYou;
@@ -77,11 +101,15 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// <summary>Whether a minion's engagement decides membership.</summary>
     public bool ReadsEngagement => EngagedWith is not null;
 
+    /// <summary>Whether the play area a card is in decides membership.</summary>
+    public bool ReadsPlayArea => PlayArea is not null;
+
     /// <summary>Whether a card's current traits decide membership.</summary>
     public bool ReadsTraits => Trait is not null || NotTrait is not null;
 
     /// <summary>Whether membership depends on which player resolves the ability.</summary>
     public bool ReadsResolver => ControlledByYou || OwnedByYou || EngagedWith == AbilityPlayer.You
+        || PlayArea == AbilityCardPlayArea.You
         || Areas.Any(area => area is AbilitySearchArea.YourHand or AbilitySearchArea.YourDeck or AbilitySearchArea.YourDiscardPile);
 
     /// <summary>Whether membership depends on the player the latest choice named.</summary>

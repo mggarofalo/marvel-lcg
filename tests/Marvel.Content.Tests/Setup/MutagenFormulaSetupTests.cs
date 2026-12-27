@@ -91,9 +91,16 @@ public sealed class MutagenFormulaSetupTests
 
     private static void CompleteSetupOrders(Game game)
     {
-        for (int i = 0; game.Phase == GamePhase.ScenarioSetup && i < 4; i++)
+        for (int i = 0; game.Phase == GamePhase.ScenarioSetup && i < 12; i++)
         {
             var prompt = game.Pending!;
+            // rr:search.1: a player who finds several Goblin Thralls chooses among them.
+            if (prompt.Asking == Question.Element)
+            {
+                Assert.All(prompt.Affordances, option => Assert.Equal("02024", option.Label));
+                game.Resolve(Decision.Take(prompt.Affordances.MaxBy(option => option.AnchorId)!.Id));
+                continue;
+            }
             Assert.Equal(Question.Order, prompt.Asking);
             var order = Assert.Single(prompt.Affordances);
             game.Resolve(Decision.Take(order.Id, order.Targets!.Legal, []));

@@ -11,8 +11,14 @@ internal static class AbilityAuxiliaryDeckLowering
     {
         var fields = Fields(value, location, "deck", "cards");
         return new(Deck(Required(fields, "deck", location), location.Child("deck")),
-            Selected(fields, "cards", location));
+            Cards(Required(fields, "cards", location), location.Child("cards")));
     }
+
+    // pack:mc10:side-scheme-deck: "search the encounter deck for each side scheme and shuffle them
+    // together into their own deck." The instruction takes each card a selection outside play
+    // finds, so it may read a deck, which rr:search.3 then shuffles.
+    private static AbilityCardSelection Cards(AbilityValue value, AbilityLocation location) =>
+        AbilityCardFilterLowering.TryLowerTaken(value, location) ?? SelectCards(value, location);
 
     internal static AuxiliaryDeckKind Deck(AbilityValue value, AbilityLocation location) => Text(value, location) switch
     {

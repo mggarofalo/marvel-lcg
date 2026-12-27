@@ -23,13 +23,14 @@ public sealed class TeenSpiritCompositionTests
               "cost":{"exhaust":"this"},
               "effect":{"seq":[
                 {"discardUntil":{"from":"yourDeck","set":"ms_marvel","then":"yourHand"}},
-                {"placeCounters":{"card":LOOKUP,"counter":"review","count":1}}
+                STEP
               ]}
             }]}]}
             """;
-        var runner = new AbilityRunner(AbilityCatalog.Parse(program.Replace("LOOKUP",
-            """{"cardsIn":{"area":"yourDiscardPile","title":"Energy"}}""", StringComparison.Ordinal)));
-        var safe = new AbilityRunner(AbilityCatalog.Parse(program.Replace("LOOKUP", "\"this\"", StringComparison.Ordinal)));
+        var runner = new AbilityRunner(AbilityCatalog.Parse(program.Replace("STEP",
+            """{"moveCard":{"card":{"select":{"in":"yourDiscardPile","title":"Energy"}},"to":"removedFromGame"}}""", StringComparison.Ordinal)));
+        var safe = new AbilityRunner(AbilityCatalog.Parse(program.Replace("STEP",
+            """{"placeCounters":{"card":"this","counter":"review","count":1}}""", StringComparison.Ordinal)));
         Card? source = null;
         Card? recovered = null;
         var (game, world) = Playing(board =>

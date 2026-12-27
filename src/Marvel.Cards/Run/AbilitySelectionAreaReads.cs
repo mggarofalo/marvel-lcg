@@ -25,8 +25,6 @@ internal static class AbilitySelectionAreaReads
             case AbilityCardSelection.FirstAvailable fallback:
                 foreach (var option in fallback.Options) Collect(option, areas);
                 break;
-            case AbilityCardSelection.InAreas searched:
-                areas.UnionWith(searched.Areas.SelectMany(SearchTypes)); break;
             case AbilityCardSelection.InPlayerArea named: areas.Add(named.Area); break;
             case AbilityCardSelection.DefeatedAllyInYourDiscardPile: areas.Add(DeckType.DiscardPile); break;
             case AbilityCardSelection.WithMatchingPlayerArea filtered:
@@ -70,10 +68,6 @@ internal static class AbilitySelectionAreaReads
 
     private static bool ReadsPairedScheme(AbilityCardQuery query) =>
         query is AbilityCardQuery.OtherVillainSideSchemes or AbilityCardQuery.ActiveVillainSideScheme or AbilityCardQuery.VillainOfAttachedScheme || AbilityEncounterSchemeQueries.IsRanked(query);
-
-    private static IEnumerable<DeckType> SearchTypes(AbilitySearchArea area) =>
-        area is AbilitySearchArea.YourPlayArea or AbilitySearchArea.PlayerPlayAreas or AbilitySearchArea.VillainPlayArea ? Enum.GetValues<DeckType>().Where(DeckTypes.IsInPlay)
-            : [AbilitySelectorEvaluation.AreaType(area)];
 
     private static AbilityCardSelection? Operand(AbilityCardSelection selection) => selection switch
     {

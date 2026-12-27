@@ -17,7 +17,7 @@ retain independent discard and Master discard/disclosure/recycle/return order.
 The printed-set, Crimson independent-discard and Seven Rings prerequisite
 records supply the reviewed mechanisms; this packet changes no such mechanism.
 
-Studies uses exact `cardsIn.set: doctor_strange` over its resolving player's
+Studies uses a `search` for the exact `set: doctor_strange` over its resolving player's
 ordinary deck and discard. Actual default-program tests cover each physical
 search area, another Hero set, same pack/different set, foreign seat and typed
 Invocation exclusion, alter-ego-only admission, paid miss shuffle, and rejected

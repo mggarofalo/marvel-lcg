@@ -33,17 +33,6 @@ public sealed class RonanLoweringTests : CoreCardTestBase
         Assert.Equal(11, pool.StartingFor(4));
     }
 
-    [Fact]
-    public void TheVillainPlayAreaIsReadAsEveryInPlayArea()
-    {
-        var reads = AbilitySelectionAreaReads.For(new AbilityCardSelection.InAreas(
-            [AbilitySearchArea.VillainPlayArea], null, null, "Power Stone"));
-
-        Assert.Contains(DeckType.UpgradesArea, reads);
-        Assert.Contains(DeckType.VillainArea, reads);
-        Assert.DoesNotContain(DeckType.EncounterDeck, reads);
-    }
-
     [Theory]
     [InlineData("identity", true)]
     [InlineData("allies", false)]
@@ -67,7 +56,7 @@ public sealed class RonanLoweringTests : CoreCardTestBase
     }
 
     private static readonly AbilityCondition StoneOnRonan = new AbilityCondition.Exists(
-        new AbilityCardSelection.InAreas([AbilitySearchArea.VillainPlayArea], null, null, "Power Stone"));
+        new AbilityCardSelection.Filtered(new([]) { Title = "Power Stone", PlayArea = AbilityCardPlayArea.Villain }));
 
     [Theory]
     [InlineData(false, false)]
@@ -121,19 +110,19 @@ public sealed class RonanLoweringTests : CoreCardTestBase
     [InlineData("yourPlayArea")]
     [InlineData("kind")]
     [InlineData("trait")]
-    [InlineData("top")]
-    [InlineData("aspectOnly")]
+    [InlineData("set")]
+    [InlineData("class")]
     public void AProjectedPlayAreaTestOfAnyOtherShapeRaises(string shape)
     {
-        var stone = new AbilityCardSelection.InAreas([AbilitySearchArea.VillainPlayArea], null, null, "Power Stone");
-        var selection = shape switch
+        var stone = new AbilityCardFilter([]) { Title = "Power Stone", PlayArea = AbilityCardPlayArea.Villain };
+        var selection = new AbilityCardSelection.Filtered(shape switch
         {
-            "yourPlayArea" => stone with { Areas = [AbilitySearchArea.YourPlayArea] },
-            "kind" => stone with { Kind = CardKind.Attachment },
+            "yourPlayArea" => stone with { PlayArea = AbilityCardPlayArea.You },
+            "kind" => stone with { Kinds = [CardKind.Attachment] },
             "trait" => stone with { Trait = "Infinity Stone" },
-            "top" => stone with { Top = 1 },
-            _ => stone with { AspectOnly = true },
-        };
+            "set" => stone with { Set = "power_stone" },
+            _ => stone with { Classes = ["Encounter"] },
+        });
         var world = RonanBoards.Board();
         RonanBoards.Stone(world, GrootBoards.Villain(world));
         var projection = new AbilityThreatPermissionProjection(

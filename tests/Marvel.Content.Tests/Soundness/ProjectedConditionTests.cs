@@ -86,6 +86,26 @@ public sealed class ProjectedConditionTests
     }
 
     [Fact]
+    public void ASelectionKeepsEveryCardOnlyWithNoCriterionButItsAreas()
+    {
+        // An unnamed card is known to be selected only when nothing is asked of it. Every
+        // criterion is listed here, so one added to the filter must be added to this list.
+        var areas = new AbilityCardFilter([]) { Areas = [AbilitySearchArea.YourDiscardPile] };
+        AbilityCardFilter[] narrowed =
+        [
+            areas with { Kinds = [CardKind.Ally] }, areas with { ControlledByYou = true }, areas with { OwnedByYou = true },
+            areas with { EngagedWith = AbilityPlayer.You }, areas with { Trait = "AERIAL" }, areas with { NotTrait = "AERIAL" },
+            areas with { Title = "Black Cat" }, areas with { Set = "rhino" }, areas with { Classes = ["Justice"] },
+            areas with { PlayArea = default(AbilityCardPlayArea) }, areas with { Except = AbilityCardBinding.This },
+            areas with { NotCopyOf = AbilityCardBinding.This },
+        ];
+
+        Assert.True(areas.KeepsEveryCard);
+        Assert.All(narrowed, filter => Assert.False(filter.KeepsEveryCard));
+        Assert.Equal(narrowed.Length + 1, typeof(AbilityCardFilter).GetProperties().Count(property => property.CanWrite));
+    }
+
+    [Fact]
     [Rule("rr:player-deck.1")]
     public void TheTopOfADeckThatKeepsACardArrivesUnnamedInItsOwnersDiscardPile()
     {
