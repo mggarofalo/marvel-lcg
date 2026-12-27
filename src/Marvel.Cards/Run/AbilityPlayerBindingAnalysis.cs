@@ -185,7 +185,8 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityEffect.StoreBeneath store => Contains(store.Cards) || Contains(store.Host),
         AbilityEffect.InitializeAuxiliaryDeck initialize => Contains(initialize.Cards),
         AbilityEffect.Shuffle shuffle => shuffle.Area == AbilitySearchArea.YourDeck,
-        AbilityEffect.Search search => search.Areas.Contains(AbilitySearchArea.YourDeck),
+        AbilityEffect.Search search => search.For.ReadsResolver || search.For.Areas.Any(area => area is AbilitySearchArea.YourDeck
+            or AbilitySearchArea.YourDiscardPile or AbilitySearchArea.YourHand) || Contains(search.Then),
         AbilityEffect.DefineProfile or AbilityEffect.GainSurge or AbilityRoundEffect.MarkThisRound or AbilityEffect.Fixed or AbilityEffect.Generate
             or AbilityEffect.AllowPlayBeneath or AbilityEffect.AllowPlayFromDiscard or AbilityPricingEffect.ReduceSelfCostPerEngagedMinion or AbilityPricingEffect.ReduceSelfCostPerControlledTrait or AbilityPricingEffect.ReduceFirstAllyCost or AbilityPricingEffect.ReduceUpgradeCostOnThis or AbilityEffect.DoubleResourceFor or AbilityEffect.PreventDamageFrom
             or AbilityEffect.DelayedStun

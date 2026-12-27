@@ -6,7 +6,11 @@ namespace Marvel.Cards.Run;
 /// <summary>Describes compiled deck searches without consulting hidden candidates.</summary>
 internal static class AbilitySearchDescription
 {
-    internal static string? Action(AbilityEffect effect) => SearchChoice(effect) is { } choice
+    internal static string? Action(AbilityEffect effect) => effect is AbilityEffect.Search search
+        ? AbilityFramePhrases.SearchCaption(search)
+        : LegacyAction(effect);
+
+    private static string? LegacyAction(AbilityEffect effect) => SearchChoice(effect) is { } choice
         && Criterion(choice.From) is { } criterion
         && SearchExtent(choice.From) is { } extent
             ? $"Search {extent} for {criterion} and add it to your hand"

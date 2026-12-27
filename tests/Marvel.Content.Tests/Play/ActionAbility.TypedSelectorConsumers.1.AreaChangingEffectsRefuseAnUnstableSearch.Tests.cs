@@ -14,22 +14,24 @@ public sealed class ActionAbilityTypedSelectorConsumersAreaChangingEffectsRefuse
     [InlineData("moveDamage")]
     [InlineData("removeThreat")]
     [InlineData("putIntoPlay")]
-    public void AreaChangingEffectsRefuseAnUnstableSearchBeforePaying(string operation)
+    public void AnEffectThatChangesASearchedAreaLeavesTheSearchInitiable(string operation)
     {
+        // rr:search: what the searched area holds is read when the search resolves, after the
+        // steps before it, so a step that changes the area is no reason to refuse the offer.
         var(effect, face, area) = AreaChangeCase(operation);
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$$$$"""
             {"seq":[{{{{{{effect}}}}}},
-              {"search":{"in":[{"encounterDiscardPile":1}],"for":"{{{{{{face}}}}}}"}}]}
+              {"search":{"in":"encounterDiscardPile","for":{"kind":["minion","sideScheme"]},"then":{"moveCard":{"card":"chosen","to":"removedFromGame"}}}}]}
             """, cost: """{"exhaust":"this"}""");
         Card? source = null;
         Card? affected = null;
         World? world = null;
-        var failure = Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
+        var(game, _) = Playing(board =>
         {
             world = board;
             (source, affected) = PrepareAreaChange(board, operation, face, area);
-        }, hero: true, abilities: runner));
-        Assert.Contains("searches an area after its matching cards may change", failure.Message, StringComparison.Ordinal);
+        }, hero: true, abilities: runner);
+        Assert.Contains(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
         Assert.True(source!.Ready);
         Assert.Equal(area, affected!.Area.Type);
         AssertAreaChangePreserved(operation, affected, world!);
@@ -151,7 +153,7 @@ public sealed class ActionAbilityTypedSelectorConsumersAreaChangingEffectsRefuse
     [InlineData("face", true)]
     public void SearchEligibilityChecksItsCompiledAreasAndFace(string changed, bool ambiguous)
     {
-        var(runner, fields) = MutableEffectRunner("search", """{"in":[{"encounterDiscardPile":1}],"for":"01103"}""", false);
+        var(runner, fields) = MutableEffectRunner("search", """{"in":"encounterDiscardPile","for":{"title":"Shocker"},"then":{"reveal":"chosen"}}""", false);
         var(world, source) = FixedCountBoard(runner);
         var discard = world.AreaOf(DeckType.EncounterDiscardPile);
         var first = world.CreateCard("01103", discard);
@@ -162,21 +164,21 @@ public sealed class ActionAbilityTypedSelectorConsumersAreaChangingEffectsRefuse
         if (changed == "areas")
             fields["in"] = new AbilityValue.List([]);
         else
-            fields["for"] = new AbilityValue.Word("01102");
-        if (ambiguous)
-        {
-            var failure = Assert.Throws<RulesNotImplementedException>(() => runner.Actions(world, 0));
-            Assert.Contains("2 copies of '01103'", failure.Message, StringComparison.Ordinal);
-            Assert.Equal(original, discard.Cards);
-            Assert.True(source.Ready);
-            Assert.Empty(world.Agenda.Outstanding);
-            return;
-        }
-
+            fields["for"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["title"] = new AbilityValue.Word("Sandman") });
         var action = Assert.Single(runner.Actions(world, 0), ability => ability.Card == source.ObjectId);
         Assert.True(source.Ready);
         Assert.Equal(original, discard.Cards);
         runner.ExecuteAction(world, new PlayerAction(action, [], []));
+        if (ambiguous)
+        {
+            // rr:search.1: the two copies found are the player's choice, and neither has moved.
+            var asked = Sequence.Work(world, world.Facts, runner, []);
+            Assert.NotNull(asked);
+            Assert.Equal(original.Where(card => card.FaceId == "01103").Select(card => card.ObjectId), asked.Affordances.Select(option => option.AnchorId));
+            Assert.Equal(original, discard.Cards);
+            return;
+        }
+
         Assert.Equal([other], discard.Cards);
         Assert.Equal(DeckType.RevealingArea, first.Area.Type);
         Assert.Equal(first.ObjectId, Assert.Single(world.Agenda.Outstanding, step => step.What == Steps.RevealEncounterCard).Subject);

@@ -29,6 +29,23 @@ internal static class AbilityCardFilterLowering
     {
         var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "except");
         var areas = fields.TryGetValue("in", out var place) ? Areas(place, location.Child("in")) : [];
+        return Build(fields, areas, taken, location);
+    }
+
+    /// <summary>The filter a <c>search</c> states: its own <c>in</c>, and the criteria of its <c>for</c>.</summary>
+    /// <remarks>
+    /// rr:search: a search looks through the areas it names, hidden or open, and the take that
+    /// resolves it is the only reader of them. Control and engagement are refused as for any
+    /// selection outside play.
+    /// </remarks>
+    internal static AbilityCardFilter Searched(
+        AbilityValue areas, AbilityLocation areasLocation, AbilityValue criteria, AbilityLocation location) =>
+        Build(Fields(criteria, location, "kind", "owner", "trait", "notTrait", "title", "except"),
+            Areas(areas, areasLocation), taken: true, location);
+
+    private static AbilityCardFilter Build(
+        IReadOnlyDictionary<string, AbilityValue> fields, ImmutableArray<AbilitySearchArea> areas, bool taken, AbilityLocation location)
+    {
         if (!areas.IsEmpty) RefuseOutOfPlay(fields, taken || !areas.Any(AbilityCardFilter.IsHidden), location);
         var kinds = fields.TryGetValue("kind", out var kind) ? Kinds(kind, areas, location.Child("kind")) : [];
         return new AbilityCardFilter(kinds)
@@ -50,7 +67,7 @@ internal static class AbilityCardFilterLowering
     private static void RefuseOutOfPlay(IReadOnlyDictionary<string, AbilityValue> fields, bool readable, AbilityLocation location)
     {
         if (!readable)
-            throw location.Child("in").Error("a deck is hidden: its cards are selected only by an action that takes them, moveCard or reveal");
+            throw location.Child("in").Error("a deck is hidden: its cards are selected only by search, or by a moveCard that takes each of them");
         if (fields.ContainsKey("controller"))
             throw location.Child("controller").Error("only cards in play are controlled; a card outside play is selected by owner");
         if (fields.ContainsKey("engagedWith"))
@@ -69,6 +86,10 @@ internal static class AbilityCardFilterLowering
         if (!areas.IsEmpty && kinds.Any(kept => kept is CardKind.Hero or CardKind.AlterEgo
                 or CardKind.EncounterVillain or CardKind.MainScheme))
             throw location.Error("an identity, a villain and a main scheme are not selected outside play");
+        // rr:in-play-and-out-of-play.7: "Event cards and treachery cards implicitly resolve from an
+        // out-of-play area", so an event is found in a hand, deck or discard pile and never in play.
+        if (areas.IsEmpty && kinds.Contains(CardKind.Event))
+            throw location.Error("an event is never in play; it is selected in an area outside play");
         return kinds;
     }
 
@@ -107,7 +128,8 @@ internal static class AbilityCardFilterLowering
         "attachment" => CardKind.Attachment,
         "obligation" => CardKind.Obligation,
         "environment" => CardKind.Environment,
-        var name => throw location.Error($"'{name}' is not a card kind the general selector can find in play"),
+        "event" => CardKind.Event,
+        var name => throw location.Error($"'{name}' is not a card kind the general selector can find"),
     };
 
     // rr:engage: a minion engages a player, and only a minion does (rr:player-s-play-area.3).

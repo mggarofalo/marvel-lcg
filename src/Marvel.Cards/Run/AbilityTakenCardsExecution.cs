@@ -41,14 +41,43 @@ internal static class AbilityTakenCardsExecution
             EncounterDeck.Reset(context.World, trigger, events);
     }
 
+    /// <summary>Searches for a <c>search</c>: the one read of its areas that begins the search.</summary>
+    /// <remarks>
+    /// rr:search.3: each deck searched is shuffled once the ability completes, so the running
+    /// invocation records it here, when a portion of it is first looked through.
+    /// </remarks>
+    internal static IReadOnlyList<Card> Search(AbilityEffect.Search search, AbilityExpressionContext context)
+    {
+        ShuffleOnCompletion(search.For, context);
+        return Publish(AbilityCardFilters.Searched(search.For, context.Bindings, search.Top), context.World);
+    }
+
+    /// <summary>The cards a <c>search</c> finds, in the order its areas are named; the order is ours.</summary>
+    /// <remarks>
+    /// The pending choice among them stores no card, so the prompt and its answer read them again
+    /// here, from a world the suspension left unchanged. The search that began published what
+    /// it showed; reading again for its own question publishes nothing and changes nothing.
+    /// rr:search.2: the cards searched do not leave their area.
+    /// </remarks>
+    internal static IReadOnlyList<Card> Found(AbilityEffect.Search search, AbilityExpressionContext context) =>
+        AbilityCardFilters.Searched(search.For, context.Bindings, search.Top).Value;
+
     // rr:search.1: "If a player finds multiple cards that satisfy the criteria of a search, the player
-    // chooses among those options." A take of one card that finds several raises rather than choose.
+    // chooses among those options." A take of one card that finds several raises rather than choose;
+    // search asks.
     private static IEnumerable<Card> Search(AbilityCardFilter filter, bool each, AbilityExpressionContext context)
     {
+        ShuffleOnCompletion(filter, context);
         var found = Publish(AbilityCardFilters.Searched(filter, context.Bindings), context.World);
         if (each || found.Count <= 1) return found;
         throw new RulesNotImplementedException(
-            $"'{context.Source.FaceId}' found {found.Count} matching cards; rr:search.1 gives the player that choice and asking is not implemented");
+            $"'{context.Source.FaceId}' found {found.Count} matching cards; rr:search.1 gives the player that choice and only search asks");
+    }
+
+    private static void ShuffleOnCompletion(AbilityCardFilter filter, AbilityExpressionContext context)
+    {
+        foreach (var deck in AbilityCardFilters.SearchedDecks(filter, context.Bindings))
+            context.World.Agenda.Executions.RecordSearch(context.World, deck);
     }
 
     private static Card? TakeTop(AbilityDeck deck, AbilityExpressionContext context, string trigger, List<GameEvent> events) => deck switch

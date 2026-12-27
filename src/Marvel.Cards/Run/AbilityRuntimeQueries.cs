@@ -70,7 +70,7 @@ internal static class AbilityRuntimeQueries
 
     internal static HashSet<DeckType> SearchAreaTypes(
         AbilityEffect effect, AbilityAdmissionContext context) =>
-        EffectOf<AbilityEffect.Search>(effect, context).Areas
+        EffectOf<AbilityEffect.Search>(effect, context).For.Areas
             .Select(AbilitySelectorEvaluation.AreaType).ToHashSet();
 
     internal static long ForEachCount(AbilityEffect effect, AbilityAdmissionContext context)

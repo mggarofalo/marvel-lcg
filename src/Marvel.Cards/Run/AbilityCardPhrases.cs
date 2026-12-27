@@ -30,9 +30,6 @@ internal static class AbilityCardPhrases
 
     internal static string Shuffle(AbilityEffect.Shuffle shuffle) => $"shuffle {Area(shuffle.Area)}";
 
-    internal static string Search(AbilityEffect.Search search) =>
-        $"search {string.Join(" then ", search.Areas.Select(Area))} for the card it names and reveal it";
-
     internal static string DealEncounterCard(AbilityEffect.DealEncounterCard deal) =>
         $"deal {Of(deal.Card)} to {Player(deal.Player)}";
 

@@ -74,6 +74,7 @@ public sealed class BlackWidowIdentitySearchReviewTests
         var world = Board();
         var seat = world.Seats[1];
         var own = world.CreateCard("08017", world.AreaOf(DeckType.DiscardPile, PlayArea.Of(1)));
+        var inDeck = world.CreateCard("08017", seat.Deck);
         var inHand = world.CreateCard("08018", seat.Hand);
         var foreign = world.CreateCard("08017", world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         var nonPreparation = world.CreateCard("08015", seat.Deck);
@@ -85,12 +86,13 @@ public sealed class BlackWidowIdentitySearchReviewTests
             offer => offer.AnchorId == coulson.ObjectId).Id);
         var search = Prompt(world);
         Assert.Equal(1, search.Player);
-        var offered = Assert.Single(search.Affordances);
-        Assert.Equal(own.ObjectId, offered.AnchorId);
+        Assert.Equal(new[] { own.ObjectId, inDeck.ObjectId }.Order(), search.Affordances.Select(offer => offer.AnchorId).Order());
+        var offered = Assert.Single(search.Affordances, offer => offer.AnchorId == own.ObjectId);
         long before = world.Random.Generator.WordsConsumed;
         Answer(world, search, offered.Id);
         Finish(world);
         Assert.Same(seat.Hand, own.Area);
+        Assert.Same(seat.Deck, inDeck.Area);
         Assert.Same(seat.Hand, inHand.Area);
         Assert.Same(world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)), foreign.Area);
         Assert.Same(seat.Deck, nonPreparation.Area);

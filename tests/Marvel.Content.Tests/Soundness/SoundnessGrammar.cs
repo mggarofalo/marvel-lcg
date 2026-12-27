@@ -95,8 +95,63 @@ internal static class SoundnessGrammar
         ("heroInDeck", "{\"in\":\"yourDeck\",\"kind\":\"hero\"}"),
     ];
 
-    /// <summary>Every leaf, then the drawn programs of depth 2, then the selector family, then the out-of-play family.</summary>
-    internal static IReadOnlyList<SoundnessProgram> Programs() => [.. MovingAndTokenPrograms(), .. Selectors(), .. OutOfPlay()];
+    // The areas and criteria of a search: each area alone, decks with open areas, a deck's top
+    // cards, and four the loader must refuse.
+    private static readonly (string Name, string Json)[] Searches =
+    [
+        ("deckAlly", "\"in\":\"yourDeck\",\"for\":{\"kind\":\"ally\"}"),
+        ("deckAny", "\"in\":\"yourDeck\",\"for\":{}"),
+        ("deckTop3", "\"in\":\"yourDeck\",\"top\":3,\"for\":{}"),
+        ("deckTop3Ally", "\"in\":\"yourDeck\",\"top\":3,\"for\":{\"kind\":\"ally\"}"),
+        ("deckOrDiscardUpgrade", "\"in\":[\"yourDeck\",\"yourDiscardPile\"],\"for\":{\"kind\":\"upgrade\"}"),
+        ("discardPile", "\"in\":\"yourDiscardPile\",\"for\":{}"),
+        ("handAlly", "\"in\":\"yourHand\",\"for\":{\"kind\":\"ally\"}"),
+        ("deckEvent", "\"in\":\"yourDeck\",\"for\":{\"kind\":\"event\"}"),
+        ("encounterMinion", "\"in\":\"encounterDeck\",\"for\":{\"kind\":\"minion\"}"),
+        ("encounterTop2", "\"in\":\"encounterDeck\",\"top\":2,\"for\":{}"),
+        ("encounterDeckOrDiscard", "\"in\":[\"encounterDeck\",\"encounterDiscardPile\"],\"for\":{\"kind\":\"minion\"}"),
+        ("setAside", "\"in\":\"scenarioSetAside\",\"for\":{}"),
+        ("controlled", "\"in\":\"yourDeck\",\"for\":{\"controller\":\"you\"}"),
+        ("discardTop", "\"in\":\"yourDiscardPile\",\"top\":2,\"for\":{}"),
+        ("twoAreasTop", "\"in\":[\"yourDeck\",\"yourDiscardPile\"],\"top\":2,\"for\":{}"),
+        ("criteriaWithArea", "\"in\":\"yourDeck\",\"for\":{\"in\":\"yourHand\"}"),
+    ];
+
+    // What a search does with the card it finds; the last holds a choice, which the loader refuses.
+    private static readonly (string Name, string Json)[] SearchResults =
+    [
+        ("moveCard(yourHand)", "{\"moveCard\":{\"card\":\"chosen\",\"to\":\"yourHand\"}}"),
+        ("moveCard(removed)", "{\"moveCard\":{\"card\":\"chosen\",\"to\":\"removedFromGame\"}}"),
+        ("putIntoPlay", "{\"putIntoPlay\":{\"card\":\"chosen\",\"where\":\"yourPlayArea\"}}"),
+        ("reveal", "{\"reveal\":\"chosen\"}"),
+        ("chooseCard", "{\"chooseCard\":{\"from\":{\"select\":{}},\"effect\":{\"exhaust\":\"chosen\"}}}"),
+    ];
+
+    /// <summary>Every leaf, then the drawn programs of depth 2, then the selector family, the out-of-play family and the search family.</summary>
+    internal static IReadOnlyList<SoundnessProgram> Programs() =>
+        [.. MovingAndTokenPrograms(), .. Selectors(), .. OutOfPlay(), .. SearchPrograms()];
+
+    /// <summary>Every search with every result, then each followed by a draw and by a written shuffle of your deck.</summary>
+    /// <remarks>
+    /// A search is the only reader of a deck that asks: it finds nothing, one card or several, by
+    /// what the scene's decks hold. A step after it resolves once the search has. The loader
+    /// refuses a written shuffle of a deck the same ability searches.
+    /// </remarks>
+    internal static IReadOnlyList<SoundnessProgram> SearchPrograms()
+    {
+        var programs = new List<SoundnessProgram>();
+        foreach (var (searchName, areas) in Searches)
+        {
+            foreach (var (resultName, then) in SearchResults)
+                programs.Add(Leaf($"search({searchName},{resultName})", "{\"search\":{" + areas + ",\"then\":" + then + "}}"));
+            string toHand = "{\"search\":{" + areas + ",\"then\":" + SearchResults[0].Json + "}}";
+            programs.Add(new($"seq(search({searchName},moveCard(yourHand));draw(you))",
+                "{\"seq\":[" + toHand + ",{\"draw\":{\"player\":\"you\",\"count\":1}}]}", Depth: 2));
+            programs.Add(new($"seq(search({searchName},moveCard(yourHand));shuffle(yourDeck))",
+                "{\"seq\":[" + toHand + ",{\"shuffle\":\"yourDeck\"}]}", Depth: 2));
+        }
+        return programs;
+    }
 
     /// <summary>Every selection outside play in every position that takes cards, and in those that read an open area.</summary>
     /// <remarks>

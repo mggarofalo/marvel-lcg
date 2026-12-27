@@ -86,14 +86,31 @@ internal static class AbilityCardFilters
     /// Area by area in the order the filter names them, each from its first card to its last, as
     /// <c>cardsIn</c> reads them; the order is ours. Reading a deck is a search (rr:search), which
     /// shows the resolving player its cards, so it is published; rr:search.2: the cards searched do
-    /// not leave the area. Called only from <see cref="AbilityTakenCardsExecution"/>.
+    /// not leave the area. With <paramref name="top"/>, only that many of a deck's top cards are
+    /// read; a deck's last card is its top. Called only from <see cref="AbilityTakenCardsExecution"/>.
     /// </remarks>
-    internal static AbilityQueryResult<IReadOnlyList<Card>> Searched(AbilityCardFilter filter, AbilityQueryContext context)
+    internal static AbilityQueryResult<IReadOnlyList<Card>> Searched(AbilityCardFilter filter, AbilityQueryContext context, int? top = null)
     {
         if (!filter.OutOfPlay) throw new InvalidOperationException("Not a selection outside play");
-        IReadOnlyList<Card> found = [.. OutOfPlayCandidates(filter, context, filter.Areas).Where(card => HasTraits(filter, card, context.World))];
+        IReadOnlyList<Card> found = [.. OutOfPlayCandidates(filter, context, filter.Areas, top).Where(card => HasTraits(filter, card, context.World))];
         return new(found, filter.ReadsHiddenArea ? [InformationKind.Search] : []);
     }
+
+    /// <summary>The decks among the areas a filter searches, which rr:search.3 shuffles once its ability completes.</summary>
+    /// <remarks>A discard pile, a hand and the set-aside cards are not decks, and are not shuffled.</remarks>
+    internal static IEnumerable<Area> SearchedDecks(AbilityCardFilter filter, AbilityQueryContext context) =>
+        filter.Areas.Where(AbilityCardFilter.IsHidden).Select(area => area == AbilitySearchArea.YourDeck
+            ? context.World.Seats[AbilityCardQueries.Resolver(context)].Deck
+            : context.World.AreaOf(DeckType.EncounterDeck));
+
+    /// <summary>Whether an area a search names holds a card, which is all admission may know of it.</summary>
+    /// <remarks>
+    /// ruling:3bdad6b3608ce352: a player needs only "1 or more cards in their deck to search", and
+    /// knowing where the card is "does not prevent the search", so a search is never judged by what
+    /// an area holds, hidden or open.
+    /// </remarks>
+    internal static bool HoldsACard(AbilityCardFilter filter, AbilityQueryContext context) =>
+        filter.Areas.Any(area => AbilitySelectorEvaluation.AreaCards(context.World, Player(filter, area, context), area).Count > 0);
 
     /// <summary>How many cards the take of an out-of-play filter may yield, from public facts only.</summary>
     /// <remarks>
@@ -128,11 +145,12 @@ internal static class AbilityCardFilters
     ];
 
     private static IEnumerable<Card> OutOfPlayCandidates(
-        AbilityCardFilter filter, AbilityQueryContext context, IEnumerable<AbilitySearchArea> areas)
+        AbilityCardFilter filter, AbilityQueryContext context, IEnumerable<AbilitySearchArea> areas, int? top = null)
     {
         int except = Excluded(filter, context);
         int you = filter.OwnedByYou ? AbilityCardQueries.Resolver(context) : -1;
-        return areas.SelectMany(area => AbilitySelectorEvaluation.AreaCards(context.World, Player(filter, area, context), area))
+        return areas.SelectMany(area => AbilitySelectorEvaluation.AreaCards(context.World, Player(filter, area, context), area)
+                .TakeLast(top ?? int.MaxValue))
             .Where(card => Places.CanAffect(context.World, context.Source, card))
             .Where(card => card.ObjectId != except && Printed(filter, card, context.World)
                 && (!filter.OwnedByYou || card.Owner == you));

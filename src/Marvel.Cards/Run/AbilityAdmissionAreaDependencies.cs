@@ -180,7 +180,7 @@ internal static class AbilityAdmissionAreaDependencies
                 CollectCardsInDependencies(create.Scheme, context, areas);
                 break;
             case AbilityEffect.Search search:
-                areas.UnionWith(search.Areas.Select(AbilitySelectorEvaluation.AreaType));
+                areas.UnionWith(search.For.Areas.Select(AbilitySelectorEvaluation.AreaType));
                 break;
             case AbilityEffect.PutIntoPlay entering:
                 CollectCardsInDependencies(entering.Card, context, areas);

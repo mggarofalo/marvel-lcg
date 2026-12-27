@@ -233,7 +233,11 @@ public sealed class SearchAndDiscardCardsTests
 
         var stage = world.CreateCard(
             AuthoredCards.RhinoTwo, world.AreaOf(DeckType.RevealingArea));
-        AuthoredCards.Runner().ExecuteReveal(world, stage, 0);
+        var runner = AuthoredCards.Runner();
+        runner.ExecuteReveal(world, stage, 0);
+        // The deck is shuffled when the ability completes, after the side scheme it revealed.
+        Assert.Equal(before.Where(id => id != wanted.ObjectId), world.AreaOf(DeckType.EncounterDeck).Cards.Select(c => c.ObjectId));
+        Agendas.Finish(world, Cards, runner);
 
         var after = world.AreaOf(DeckType.EncounterDeck).Cards.Select(c => c.ObjectId).ToList();
         Assert.NotEqual(before.Where(id => id != wanted.ObjectId), after);

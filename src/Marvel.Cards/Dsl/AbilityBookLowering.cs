@@ -115,6 +115,7 @@ internal static class AbilityBookLowering
         AbilitySchemeChoiceLowering.Validate(ability, compiledCost, effect, location);
         AbilityScopedPlayLowering.Validate(ability, compiledCost, effect, location, nodes);
         AbilityRevealMemoryLowering.Validate(ability, location, nodes);
+        AbilitySearchLowering.Validate(effect, location);
         // rr:when-revealed-abilities: "When a player reveals a card ... all 'When Revealed'
         // abilities on the card resolve." Nothing gates their resolution, so a condition on
         // one is an if inside its effect.
@@ -214,6 +215,8 @@ internal static class AbilityBookLowering
                 child(eachTime.Then, "eachTime/then"); return true;
             case AbilityEffect.ChooseCard chooseCard:
                 child(chooseCard.Effect, "chooseCard/effect"); return true;
+            case AbilityEffect.Search search:
+                child(search.Then, "search/then"); return true;
             case AbilityEffect.AfterActivation afterActivation:
                 child(afterActivation.Effect, "afterActivation/effect"); return true;
             default: return false;

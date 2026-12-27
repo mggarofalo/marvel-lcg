@@ -69,12 +69,21 @@ internal static class AbilityStageEntryDependencies
             { Binding: AbilityCardBinding.This } } => true,
         AbilityEffect.PlaceThreat { Schemes: AbilityCardSelection.Bound
             { Binding: AbilityCardBinding.This }, Amount: AbilityNumber.Constant or AbilityNumber.PerPlayer } => true,
-        AbilityEffect.Search search => search.Areas.All(area => area is AbilitySearchArea.EncounterDeck
+        AbilityEffect.Search { For.Title: { } title, Then: AbilityEffect.CardAction
+            { Instruction: AbilityCardInstruction.Reveal, Selection: AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen } } } search =>
+            search.For.Areas.All(area => area is AbilitySearchArea.EncounterDeck
                 or AbilitySearchArea.EncounterDiscardPile or AbilitySearchArea.ScenarioSetAside)
-            && cast.World.Facts.Kind(search.Face) == CardKind.EncounterSideScheme
-            && RevealPreserves(search.Face, cast, new HashSet<string>(visiting)),
+            && Titled(title, cast) is { Length: > 0 } faces
+            && faces.All(face => cast.World.Facts.Kind(face) == CardKind.EncounterSideScheme
+                && RevealPreserves(face, cast, new HashSet<string>(visiting))),
         _ => false,
     };
+
+    // Every face the book knows by that title, whichever copy a search would find: public
+    // definitions, never the cards a deck holds.
+    private static string[] Titled(string title, AbilityAdmissionScope cast) =>
+        [.. cast.Context.Program.Authored.Union(cast.Context.Program.PlacementOnly)
+            .Where(face => string.Equals(cast.World.Facts.Title(face), title, StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
 
     // Conditional health and recipient sets can change during reveal. Nonhealth
     // stat/trait grants cannot make a departure settle a new character defeat.

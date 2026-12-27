@@ -264,47 +264,20 @@ internal static class AbilityRepeatedStatusTrace
     internal static bool CanDraw(World world, int player) =>
         world.Seats[player].Deck.Cards.Count > 0;
 
-    /// <summary>Whether a search names at least one searchable game area.</summary>
+    /// <summary>Whether an area a search names holds a card to look through.</summary>
+    /// <remarks>
+    /// ruling:3bdad6b3608ce352: a search needs only "1 or more cards" in the searched area, and
+    /// knowing what it holds "does not prevent the search". Nothing here reads which cards those are.
+    /// An area that is empty when the ability is initiated may hold a card once the cost or an
+    /// earlier step has resolved; that such a search is admitted is ours.
+    /// </remarks>
     internal static bool HasSearchableArea(AbilityEffect node, AbilityAdmissionScope cast)
     {
-        var search = EffectOf<AbilityEffect.Search>(node, cast);
-        if (search.Areas.IsEmpty)
-        {
-            return false;
-        }
-
-        var searchedAreas = search.Areas
-            .Select(value => Area(value, cast))
-            .ToList();
-
+        if (AbilityCardFilters.HoldsACard(EffectOf<AbilityEffect.Search>(node, cast).For, cast.Context.Query)) return true;
         var searched = SearchAreaTypes(node, cast);
-        if (cast.Reachability.CheckingInitiation
-            && (cast.Reachability.PriorSteps.Any(step =>
-                    MayChangeAnyArea(step, searched, cast))
-                || cast.Reachability.PaymentCost is { } cost
-                    && CostMayChangeAnyArea(cost, searched, cast)))
-        {
-            if (cast.Reachability.FilteringContinuationOption)
-            {
-                return false;
-            }
-            throw new RulesNotImplementedException(
-                $"'{cast.Source.FaceId}' searches an area after its matching "
-                + "cards may change");
-        }
-
-        string wanted = search.Face;
-        int matches = searchedAreas.SelectMany(area => area.Cards)
-            .Count(card => string.Equals(
-                card.FaceId, wanted, StringComparison.Ordinal));
-        if (matches > 1)
-        {
-            throw new RulesNotImplementedException(
-                $"'{cast.Source.FaceId}' searched and found {matches} copies of "
-                + $"'{wanted}'; rr:search.1 gives the player that choice and asking is "
-                + "not implemented");
-        }
-        return true;
+        return cast.Reachability.CheckingInitiation
+            && (cast.Reachability.PriorSteps.Any(step => MayChangeAnyArea(step, searched, cast))
+                || cast.Reachability.PaymentCost is { } cost && CostMayChangeAnyArea(cost, searched, cast));
     }
 
 }

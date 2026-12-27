@@ -154,25 +154,40 @@ public sealed class ActionAbilityProjectedMovementChosenBindingRemembersTheTests
     [Rule("rr:cost.6")]
     [Rule("rr:search.1")]
     [Fact]
-    public void AmbiguousSearchRaisesBeforeActionCost()
+    public void ASearchThatFindsTwoCopiesAsksOnceItsCostIsPaid()
     {
-        // Searching two named areas finds two copies and therefore requires
-        // the player's rr:search.1 choice. Until that prompt exists, the
-        // unsupported branch raises while the source can still remain ready.
+        // rr:search.1: "If a player finds multiple cards that satisfy the criteria of a search,
+        // the player chooses among those options." What the areas hold is read once the search
+        // resolves, after the cost (rr:cost.6), so the offer does not depend on it.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "search": {
-              "in": [ { "encounterDeck": 1 }, { "encounterDiscardPile": 1 } ],
-              "for": "08028"
+              "in": [ "encounterDeck", "encounterDiscardPile" ],
+              "for": { "title": "Hydra Mercenary" },
+              "then": { "moveCard": { "card": "chosen", "to": "removedFromGame" } }
             } }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
-        Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
+        Card? inDeck = null;
+        Card? discarded = null;
+        var(game, _) = Playing(board =>
         {
             source = InPlay(board, AuthoredCards.AuntMay);
-            board.CreateCard("08028", board.AreaOf(DeckType.EncounterDeck));
-            board.CreateCard("08028", board.AreaOf(DeckType.EncounterDiscardPile));
-        }, hero: true, abilities: runner));
+            inDeck = board.CreateCard("08028", board.AreaOf(DeckType.EncounterDeck));
+            discarded = board.CreateCard("08028", board.AreaOf(DeckType.EncounterDiscardPile));
+        }, hero: true, abilities: runner);
         Assert.True(source!.Ready);
+        var action = Assert.Single(game.Pending!.Affordances, option => option.AnchorId == source.ObjectId);
+        var searched = game.Resolve(Decision.Take(action.Id));
+        // The search is published once, when it begins; describing its question publishes nothing.
+        Assert.Single(searched.Information, signal => signal.Kind == InformationKind.Search);
+        Assert.False(source.Ready);
+        Assert.Equal(Question.Element, game.Pending!.Asking);
+        Assert.Contains(game.Pending.Affordances, option => option.AnchorId == inDeck!.ObjectId);
+        Assert.Contains(game.Pending.Affordances, option => option.AnchorId == discarded!.ObjectId);
+        Assert.All(game.Pending.Affordances, option => Assert.Equal("Hydra Mercenary", option.DisplayLabel));
+        Assert.DoesNotContain(game.Resolve(Decision.Take(discarded!.ObjectId)).Information, signal => signal.Kind == InformationKind.Search);
+        Assert.Equal(DeckType.RemovedArea, discarded.Area.Type);
+        Assert.Equal(DeckType.EncounterDeck, inDeck!.Area.Type);
     }
 
     [Rule("rr:choose-option.2")]

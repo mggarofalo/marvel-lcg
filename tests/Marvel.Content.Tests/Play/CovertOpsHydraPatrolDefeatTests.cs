@@ -30,6 +30,7 @@ public sealed class CovertOpsHydraPatrolDefeatTests : CoreCardTestBase
         var scheme = world.CreateCard("04154", world.AreaOf(DeckType.SideSchemesArea));
         scheme.PlaceTokens("k_threat", 2);
         var minion = world.CreateCard("04152", world.AreaOf(DeckType.EncounterDeck));
+        var second = world.CreateCard("04152", world.AreaOf(DeckType.EncounterDiscardPile));
         world.CreateCard("01186", world.AreaOf(DeckType.EncounterDeck));
         var card = world.CreateCard("08003", world.Seats[0].Hand);
         int[] payment = [.. Enumerable.Range(0, 3).Select(_ => world.CreateCard("01093", world.Seats[0].Hand).ObjectId)];
@@ -39,7 +40,7 @@ public sealed class CovertOpsHydraPatrolDefeatTests : CoreCardTestBase
         Sequence.Answer(world, Cards, runner, choice, Decision.Take(scheme.ObjectId), events);
 
         choice = Sequence.Work(world, Cards, runner, events)!;
-        Assert.Equal(minion.ObjectId, Assert.Single(choice.Affordances).AnchorId);
+        Assert.Equal(new[] { minion.ObjectId, second.ObjectId }.Order(), choice.Affordances.Select(offer => offer.AnchorId).Order());
         Assert.False(Statuses.Has(world, villain, Statuses.Confused));
         Sequence.Answer(world, Cards, runner, choice, Decision.Take(minion.ObjectId), events);
         Sequence.Finish(world, Cards, runner, events);

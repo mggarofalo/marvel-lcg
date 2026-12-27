@@ -150,6 +150,7 @@ public sealed class BlackWidowIdentitySearchTests
     {
         var world = Board();
         var own = world.CreateCard("08017", world.Seats[1].Deck);
+        var second = world.CreateCard("08017", world.Seats[1].Deck);
         var foreign = world.CreateCard("08017", world.Seats[0].Deck);
         var coulson = PlayCard(world, "08011", 1);
         var response = Prompt(world);
@@ -163,9 +164,11 @@ public sealed class BlackWidowIdentitySearchTests
         Assert.Equal(random.Words, world.Random.Generator.GetState().Words);
         Assert.Equal(random.Index, world.Random.Generator.GetState().Index);
         Assert.Equal(pending, world.Agenda.Outstanding);
-        Answer(world, selection, Assert.Single(selection.Affordances).Id);
+        Assert.Equal(new[] { own.ObjectId, second.ObjectId }.Order(), selection.Affordances.Select(a => a.AnchorId).Order());
+        Answer(world, selection, own.ObjectId);
         Finish(world);
         Assert.Same(world.Seats[1].Hand, own.Area);
+        Assert.Same(world.Seats[1].Deck, second.Area);
         Assert.Empty(world.Agenda.Outstanding);
     }
 

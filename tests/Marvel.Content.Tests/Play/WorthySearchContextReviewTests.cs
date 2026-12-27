@@ -44,8 +44,11 @@ public sealed class WorthySearchContextReviewTests
         var control = ThorActualFixture.Board("06001b");
         if (matching)
         {
-            probed.CreateCard("06009", probed.Seats[0].Deck);
-            control.CreateCard("06009", control.Seats[0].Deck);
+            foreach (var board in new[] { probed, control })
+            {
+                board.CreateCard("06009", board.Seats[0].Deck);
+                board.CreateCard("06009", board.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+            }
         }
         var runner = AuthoredCards.Runner();
         string before = Snapshot(probed);
@@ -66,13 +69,13 @@ public sealed class WorthySearchContextReviewTests
             var pending = Assert.Single(probed.Agenda.Outstanding);
             before = Snapshot(probed);
             for (int index = 0; index < 3; index++)
-                Assert.Equal("Odinson: choose the Mjolnir upgrade to add to your hand", runner.Choosing(probed, pending)!.DisplayQuestion);
+                Assert.Equal("Odinson: choose an upgrade titled Mjolnir to add to your hand", runner.Choosing(probed, pending)!.DisplayQuestion);
             Assert.Equal(before, Snapshot(probed));
             foreach (var world in new[] { probed, control })
             {
                 var step = Assert.Single(world.Agenda.Outstanding);
                 var prompt = Sequence.Work(world, world.Facts, runner, [])!;
-                Sequence.Answer(world, world.Facts, runner, prompt, Decision.Take(Assert.Single(prompt.Affordances).Id), []);
+                Sequence.Answer(world, world.Facts, runner, prompt, Decision.Take(prompt.Affordances[0].Id), []);
             }
         }
         Sequence.Finish(probed, probed.Facts, runner, []);

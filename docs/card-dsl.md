@@ -989,27 +989,28 @@ The contract:
   nothing when none matches, and raises `RulesNotImplementedException` when
   several do: rr:choose-game-element.1 makes that the player's choice, and
   only `chooseCard` asks.
-- **Only a take reads a hidden area.** A selection that names a deck is read
-  once, by the action that takes its cards: `moveCard` and `reveal`, through
-  `AbilityTakenCardsExecution.Take`, as `topOf` and `atRandom` are. Reading a
-  deck there is a search: it publishes `InformationKind.Search`, and the cards
-  searched do not leave the area (rr:search.2). No check, projection, trace or
-  description reads the cards before.
+- **Only a take reads a hidden area.** A deck is read once, by the step that
+  takes its cards: a `search`, which takes one, and `moveCard` with `cards`,
+  which takes each, both through `AbilityTakenCardsExecution`, as `topOf` and
+  `atRandom` are. Reading a deck there is a search: it publishes
+  `InformationKind.Search`, and the cards searched do not leave the area
+  (rr:search.2). No check, projection, trace or description reads the cards
+  before.
 - **Admission of a take sees a public plan.** An open area is counted as it is:
   its matching cards. A hidden area is known only by how many cards it holds,
   so an ability that searches a deck is offered whenever the deck holds a card,
   and may find nothing. Permuting a deck changes no offer and no description.
 - **Order.** Area by area as `in` lists them, each from its first card to its
   last; a deck's last card is its top. The order is ours.
-- **Refused at load.** A hidden area in `in` anywhere but `moveCard` and
-  `reveal`: in `chooseCard`, `putIntoPlay`, `attachCards`, `exists` and every
-  other position that reads cards; `controller`
+- **Refused at load.** A hidden area in a `select` anywhere but the `cards` of
+  `moveCard`: in `chooseCard`, `putIntoPlay`, `attachCards`, `exists` and every
+  other position that reads cards, each of which a `search` states; `controller`
   with `in` (rr:ownership-and-control.8: "you control" refers only to cards in
   play); `engagedWith` with `in`; the kinds `hero`, `alterEgo`, `villain` and
   `mainScheme` with `in`; an area named twice; a play area. A take of one card
   (`moveCard` with `card`, or `reveal`) that would search a deck: rr:search.1
   gives the player the choice among what a search finds, which a take does not
-  ask. A `reveal` of a player's area, which holds no encounter card
+  ask and a `search` does. A `reveal` of a player's area, which holds no encounter card
   (rr:reveal.step.4). A `discard` of cards outside play. An encounter card into
   a player's hand, deck or discard pile (rr:ownership-and-control), and a card
   into an area it is selected from, or onto the top of the deck it is selected
@@ -1020,14 +1021,83 @@ The contract:
   over the same selection asks.
 - **Empty decks.** A take that moves the last card out of your deck applies
   rr:player-deck.1, and out of the encounter deck rr:encounter-deck.1.
-- **Shuffling is written.** rr:search.3 shuffles a searched deck once the
-  ability completes; a row says so with `shuffle`, as rows that use `cardsIn`
-  do.
-- **Not yet.** Nothing but a take reads a deck, so `cardsIn` stays for the rows
-  that choose, test or put into play a card of a hidden deck, until a search
-  holds the choice inside the take. `cardsIn` also stays where a row filters by
-  `set`, `cardClass`, `aspectOnly`, `top` or `differentTitleFromRevealed`, or
-  names a play area, none of which `select` with `in` states.
+- **The engine shuffles a searched deck.** rr:search.3: "If any portion of a
+  deck is searched, upon completion of that game step, game function, or card
+  ability, shuffle that entire deck." A deck read by `search`, or by `moveCard`
+  with `cards`, is shuffled once when the ability completes, however often the
+  ability read it (rr:shuffle.2), so a row writes no `shuffle` for it. Rows
+  that use `cardsIn` still write theirs.
+- **Not yet.** `cardsIn` stays where a row filters by `set`, `cardClass`,
+  `aspectOnly` or `differentTitleFromRevealed`, or names a play area, none of
+  which `select` or `search` states, and where printed text takes a card from a
+  deck without searching it, which shuffles nothing.
+
+#### Search
+
+`search` is a choice inside the take: it reads its areas, and asks only when
+it finds several cards.
+
+```json
+{ "search": { "in": ["yourDeck", "yourDiscardPile"], "for": { "kind": "ally" },
+              "then": { "putIntoPlay": { "card": "chosen", "where": "yourPlayArea" } } } }
+{ "search": { "in": "yourDeck", "top": 5, "for": { "kind": "event" },
+              "then": { "moveCard": { "card": "chosen", "to": "yourHand" } } } }
+{ "search": { "in": ["encounterDeck", "encounterDiscardPile"], "for": { "title": "Madame Hydra" },
+              "then": { "putIntoPlay": { "card": "chosen", "where": "engagedWithYou" } } } }
+```
+
+| Field | Means |
+|---|---|
+| `in` | the areas searched, as `select` names them: one or a list |
+| `top` | only that many cards from the top of the one deck `in` names |
+| `for` | the criteria: `kind`, `owner`, `trait`, `notTrait`, `title`, `except` |
+| `then` | what is done with the card found, which it names `chosen` |
+
+The contract:
+
+- **Admission knows only that there is a card to search.** A search is offered
+  when one of its areas holds a card, whatever the card is
+  (ruling:3bdad6b3608ce352: a search needs "1 or more cards" to search, not a
+  card to find). An area that is empty when the ability is initiated still
+  admits the search when the cost or an earlier step may fill it; that is ours.
+  Replacing what a deck holds changes no offer and no description.
+- **The candidates exist only inside the take.** The step reads its areas when
+  it resolves and at no other time. It finds nothing: `then` is skipped. It
+  finds one card: that card is `chosen`, with no question (rr:search). It finds
+  several: the resolving player chooses (rr:search.1), and an encounter card
+  that names no player asks the first player (rr:first-player.2). The
+  candidates are not narrowed by what `then` could do with them: `then`
+  resolves as much as it can (ruling:99bd5c5d639281e8).
+- **The question holds no card.** A pending search stores its address in the
+  program. The prompt and the answer each read the areas again, so a replayed
+  answer meets the same candidates, and one outside them is refused. Only the
+  searching player is shown the candidates
+  (`Prompt.ExposesConcealedCandidates`).
+- **`chosen` is the found card only inside `then`.** After `then`, `chosen` is
+  whatever it was before the search. That is ours.
+- **The rest stay.** rr:search.2: "Cards being searched are not considered to
+  leave the searched area." A search has no disposition for the cards it did
+  not take.
+- **The shuffle follows the ability.** Each searched deck is shuffled once when
+  the ability completes, a search of its top cards included
+  (ruling:b216c9af67e04d26: "the entire deck is shuffled"). Completion is the
+  engine's: the ability's own steps have resolved, and so has everything the
+  ability owns, so a card the search put into play or revealed resolves its own
+  abilities against the deck as it was searched. Where the rulebook leaves that
+  order open, the choice is ours. `AbilityExecution.RecordSearch` holds the
+  decks, and `AbilityExecutions` shuffles them, in the order first searched,
+  each drawing from the one seeded stream. A deck the shuffle reorders counts
+  as the ability resolving (rr:resolve.1); a deck of fewer than two cards has
+  no order to change.
+- **Refused at load.** `top` with anything but one deck in `in`; `in` or a
+  play-only criterion in `for`; a choice or another search anywhere in `then`,
+  since one resolution binds one `chosen`; a written `shuffle` of a deck that
+  the same resolution searches, which would shuffle it twice (a `shuffle` on
+  the branch of an `if` that does not search is the card's own instruction and
+  stays). A cost is never a search: the cost words are their own list. `find`
+  (rr:find) is not a word.
+- **A search takes one card.** "Search for each" is `moveCard` with `cards`
+  over a selection that names the deck.
 
 ### Choice bindings
 

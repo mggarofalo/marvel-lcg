@@ -15,6 +15,7 @@ internal static class AbilityStructuralQueries
         AbilityStructuralContext context, AbilityEffect choice,
         AbilityContinuationFacts continuation, Decision answer)
     {
+        if (choice is AbilityEffect.Search search) return AbilitySearchChoice.Answer(context, search, answer);
         var evidence = NewEvidence();
         if (choice is AbilityEffect.ChooseCard chooseCard)
             return AnswerCardChoice(context, chooseCard, continuation, answer, evidence);

@@ -45,6 +45,7 @@ internal static class AbilityStructuralExecution
             AbilityEffect.EachTime repeated => new StartEachTimeCommand(repeated),
             AbilityEffect.Choose choose => Choose(context, choose),
             AbilityEffect.ChooseCard choose => ChooseCard(context, choose),
+            AbilityEffect.Search search => AbilitySearchChoice.Start(context, search),
             AbilityEffect.EachPlayer each => EachPlayer(context, each),
             AbilityEffect.CardAction { Instruction: AbilityCardInstruction.ResolveSpecials } specials =>
                 AbilitySpecialSequence.Start(context, specials),

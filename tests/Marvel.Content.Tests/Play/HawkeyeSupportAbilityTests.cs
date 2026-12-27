@@ -90,8 +90,7 @@ public sealed class HawkeyeSupportAbilityTests : CoreCardTestBase
         world.CreateCard("01089", world.Seats[0].Deck);
         var action = Assert.Single(runner.Actions(world, 0), item => item.Card == world.Seats[0].IdentityCard.ObjectId);
         var events = runner.ExecuteAction(world, new PlayerAction(action, [payment.ObjectId], [])).Events.ToList();
-        var choice = Sequence.Work(world, Cards, runner, events)!;
-        Sequence.Answer(world, Cards, runner, choice, Decision.Take(bow.ObjectId), events);
+        // rr:search: the one bow is found and added without a choice.
         Sequence.Finish(world, Cards, runner, events);
         Assert.Same(world.Seats[0].Hand, bow.Area);
         Assert.Same(discard, payment.Area);

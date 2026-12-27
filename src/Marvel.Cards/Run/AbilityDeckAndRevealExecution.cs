@@ -28,7 +28,6 @@ internal static class AbilityDeckAndRevealExecution
             AbilityEffect.InitializeAuxiliaryDeck initialize => AbilityAuxiliaryDeckExecution.Run(initialize, context),
             AbilityEffect.MoveCard move => AbilityCardMoveExecution.Run(move, context),
             AbilityEffect.Shuffle shuffle => Shuffle(shuffle, context),
-            AbilityEffect.Search search => Search(search, context),
             AbilityEffect.RecruitDiscarded recruit => AbilityDiscardedRecruitment.Run(recruit, context),
             AbilityEffect.PutIntoPlay placement => PutIntoPlay(placement, context),
             _ => AbilityDeckAndRevealResult.NotHandled,
@@ -135,36 +134,6 @@ internal static class AbilityDeckAndRevealExecution
         AbilityEffect.Shuffle shuffle, AbilityDeckAndRevealContext context) =>
         new(true, context.World.Shuffle(Area(shuffle.Area, context)), null,
             ImmutableDictionary<string, long>.Empty);
-
-    /// <summary>Searches without moving inspected cards â€” <c>rr:search.2</c>.</summary>
-    /// <remarks>
-    /// A found card leaves before <c>rr:search.3</c> shuffles the searched deck.
-    /// Several matches require the player choice in <c>rr:search.1</c>, which
-    /// remains an explicit unsupported boundary.
-    /// </remarks>
-    private static AbilityDeckAndRevealResult Search(
-        AbilityEffect.Search search, AbilityDeckAndRevealContext context)
-    {
-        var areas = search.Areas.Select(where => Area(where, context)).ToList();
-        var found = areas.SelectMany(area => area.Cards)
-            .Where(card => string.Equals(
-                card.FaceId, search.Face, StringComparison.Ordinal))
-            .ToList();
-        if (found.Count > 1)
-        {
-            throw new RulesNotImplementedException(
-                $"'{context.Source.FaceId}' searched and found {found.Count} copies of "
-                + $"'{search.Face}'; rr:search.1 gives the player that choice and asking is "
-                + "not implemented");
-        }
-        context.World.RecordInformation(InformationKind.Search);
-        var reveal = found.Count == 1 ? AbilityEncounterReveal.Prepare(found[0], context) : null;
-        bool applied = reveal is not null;
-        foreach (var deck in areas.Where(area => area.Type == DeckType.EncounterDeck))
-            applied |= context.World.Shuffle(deck);
-        return new(true, applied, reveal,
-            ImmutableDictionary<string, long>.Empty.Add("found", found.Count));
-    }
 
     /// <summary>Puts a card into play without triggering When Revealed.</summary>
     /// <remarks>

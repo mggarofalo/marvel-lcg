@@ -14,6 +14,7 @@ internal static class AbilityChoicePromptDescription
         AbilityStructuralContext context, AbilityEffect choice,
         AbilityContinuationFacts continuation)
     {
+        if (choice is AbilityEffect.Search search) return AbilitySearchChoice.Describe(context, search);
         var evidence = NewEvidence();
         bool cards = choice is AbilityEffect.ChooseCard;
         bool concealedCards = choice is AbilityEffect.ChooseCard exposureChoice

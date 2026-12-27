@@ -270,6 +270,7 @@ public sealed class AbilityExecutions
     private void CompleteOwnedInvocation(AbilityExecution invocation, PhaseStep? removing = null)
     {
         if (!invocation.ReadyToComplete) return;
+        invocation.ShuffleSearched();
         invocation.State = AbilityExecutionState.Complete;
         if (invocation.Resolution is { } ability) invocation.Occurrence.Resolution.Complete(ability);
         invocations.Remove(invocation);
@@ -301,4 +302,5 @@ public sealed class AbilityExecutions
         running.Clear();
         invocations.Clear();
     }
+    internal AbilityExecution? Owner => Active ?? procedureOwner;
 }

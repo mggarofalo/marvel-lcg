@@ -152,7 +152,7 @@ internal static class AbilityEffectLowering
             "dealEncounterCard" => DealCardEffect(argument, child),
             "discardTop" => DiscardTopEffect(argument, child),
             "discardUntil" => DiscardUntilEffect(argument, child),
-            "search" => SearchEffect(argument, child),
+            "search" => AbilitySearchLowering.Lower(argument, child),
             "putIntoPlay" => PutIntoPlayEffect(argument, child),
             "createGameArea" => AbilityGameAreaLowering.Create(argument, child),
             "chooseTopForHand" or "chooseDiscardToShuffle" => ChoiceFromPile(argument, child, node.Kind == "chooseTopForHand"),

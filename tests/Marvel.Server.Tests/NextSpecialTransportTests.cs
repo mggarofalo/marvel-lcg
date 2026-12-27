@@ -37,9 +37,9 @@ public sealed class NextSpecialTransportTests : TransportTestBase
         await Exchange(EngineRequest.ResolveGame("keep-guest", game, guest.Capability!,
             TakeOnly(guestOpening), guestOpening.Revision));
         EngineResponse current = await Exchange(EngineRequest.SyncGame("setup", game, owner));
-        Assert.Equal(PublicDecisionKind.CardSearch, current.Prompt!.PublicKind);
-        current = await Exchange(EngineRequest.ResolveGame("search", game, owner,
-            new Decision(current.Prompt.Affordances[0].Id, []), current.Revision));
+        // rr:search: Black Panther's setup search found one upgrade in this deal and added it
+        // without a choice, so the owner's first decision is their turn.
+        Assert.Equal(PublicDecisionKind.PlayerAction, current.Prompt!.PublicKind);
         Affordance change = Assert.Single(current.Prompt!.Affordances, offer => offer.Verb == Game.ChangeForm);
         current = await Exchange(EngineRequest.ResolveGame("hero", game, owner,
             new Decision(change.Id, []), current.Revision));
