@@ -93,6 +93,7 @@ internal static class AbilityAreaMovementProjection
                 projection.couldDiscard |= projection.queried.Contains(projection.context.Source.Area.Type)
                     || projection.queried.Contains(DeckType.UpgradesArea);
                 state.Departed.Remove(projection.context.Source.ObjectId);
+                state.Arrived.Remove(projection.context.Source.ObjectId);
                 state.Entered.Add(projection.context.Source.ObjectId);
                 state.Hosts[projection.context.Source.ObjectId] = host.ObjectId;
             }
