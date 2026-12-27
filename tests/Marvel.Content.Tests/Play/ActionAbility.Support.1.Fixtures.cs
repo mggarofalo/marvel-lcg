@@ -56,34 +56,6 @@ internal static class ActionAbilitySupportFixtures
         return new Marvel.Cards.Run.AbilityRunner(book);
     }
 
-    internal static Marvel.Cards.Run.AbilityRunner GuardEntryRunner() => Runner(AuthoredCards.AuntMay, "Action", """
-        { "eachPlayer": { "effect": { "if": {
-          "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
-          "then": { "seq": [
-            { "if": {
-              "test": { "not": { "exists": { "select": { "title": "Hydra Mercenary" } } } },
-              "then": { "putIntoPlay": {
-                "card": { "select": {
-                  "in": [ "encounterDiscardPile" ],
-                  "title": "Hydra Mercenary"
-                } },
-                "where": "engagedWithYou"
-              } }
-            } },
-            { "dealDamage": {
-              "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 1
-            } },
-            { "moveDamage": {
-              "from": "theVillain",
-              "to": { "titled": "Spider-Man" }, "amount": 1
-            } }
-          ] },
-          "else": { "attack": {
-            "target": "theVillain",
-            "effect": { "enemyAttacks": { "enemies": "theVillain" } }
-          } }
-        } } } }
-        """);
     internal static Marvel.Cards.Run.AbilityRunner ReenteredAttachmentRankRunner(string rank) => Runner(AuthoredCards.AuntMay, "Action", $$"""
         { "eachPlayer": { "effect": { "if": {
           "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },

@@ -15,7 +15,7 @@ public sealed class HeroicStrikeMinionDefeatTests : CoreCardTestBase
         // Synthetic attack: the first minion's defeat may change the next target.
         // No speculative board result authorizes damage to that next character.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            {"attack":{"target":"theVillain","effect":{"seq":[
+            {"attack":{"target": { "titled": "Goblin Soldier" },"effect":{"seq":[
               {"dealDamage":{"cards":{"select": {"kind": "minion"}},"amount":100}},
               {"draw":{"player":"you","count":1}}
             ]}}}

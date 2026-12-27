@@ -36,7 +36,7 @@ public sealed class CoreTargetEffectDescriptionTests
         Assert.False(offered.DeferredTargetSelection);
         Assert.False(offered.DirectRecipientCommit);
         Assert.Equal(world.TheCardIn(DeckType.VillainArea)!.ObjectId, Assert.Single(offered.Targets!.Legal));
-        Assert.Equal("Choose an enemy in play: attack the chosen enemy for 8 damage. "
+        Assert.Equal("Choose an enemy that can be attacked: attack the chosen enemy for 8 damage. "
             + "Modifiers, prevention and later effects can change the result.", offered.Description);
 
         var events = runner.ExecuteAction(world, new PlayerAction(action, [genius.ObjectId, energy.ObjectId], [])).Events.ToList();
@@ -118,7 +118,7 @@ public sealed class CoreTargetEffectDescriptionTests
         Prompt prompt = Assert.IsType<Prompt>(Sequence.Work(world, Cards, runner, []));
 
         Assert.Equal("For Justice!: choose a scheme to remove threat from", prompt.DisplayQuestion);
-        Assert.Equal("Choose a scheme in play: thwart the chosen scheme for 4 threat if a mental resource was spent, "
+        Assert.Equal("Choose a scheme that can be thwarted: thwart the chosen scheme for 4 threat if a mental resource was spent, "
             + "otherwise 3. Modifiers, prevention and later effects can change the result.", prompt.Description);
         Assert.Equal("Remove threat from The Break-In!", Assert.Single(prompt.Affordances).Description);
         Assert.Equal("Remove threat from The Break-In!", Assert.Single(prompt.Affordances).CommitLabel);

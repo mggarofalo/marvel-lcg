@@ -16,7 +16,7 @@ public sealed class PhotonicBlastAttachedDefeatTests : CoreCardTestBase
         // Synthetic attack: Spider-Tracer's chosen threat removal is unknown
         // when the next damage recipient would read the projected board.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            {"attack":{"target":"theVillain","effect":{"seq":[
+            {"attack":{"target": { "titled": "Goblin Thrall" },"effect":{"seq":[
               {"dealDamage":{"cards":{"select": {"kind": "minion"}},"amount":100}},
               {"draw":{"player":"you","count":1}}
             ]}}}

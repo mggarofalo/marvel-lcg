@@ -238,7 +238,7 @@ public sealed class ActionAbilityRepeatedEffectsGuaranteedBranchTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": "theVillain",
+              "target": { "titled": "Hydra Mercenary" },
               "effect": { "seq": [
                 { "discard": { "titled": "Hydra Mercenary" } },
                 { "then": {

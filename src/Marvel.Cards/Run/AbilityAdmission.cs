@@ -190,6 +190,9 @@ internal static class AbilityAdmission
     internal static bool CanInitiate(AbilityEffect node, AbilityAdmissionScope cast)
     {
         AbilityFormDestinationResolver.RequireStandalone(node);
+        // The declared target is judged before the body: a power that may not target it is not
+        // initiated (rr:target.2), so nothing inside it is reached and nothing there is traced.
+        if (node is AbilityEffect.Power power && AbilityPowerTargetAdmission.DeclaredTargetIsIllegal(power, cast)) return false;
         if (HasNestedEachPlayer(
             node, cast, bindingMayChange: cast.Reachability.PriorBindingMayChange))
         {

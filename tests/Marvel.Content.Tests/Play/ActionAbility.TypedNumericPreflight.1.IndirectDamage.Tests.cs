@@ -68,36 +68,28 @@ public sealed class ActionAbilityTypedNumericPreflightIndirectDamageTests
         Assert.False(world.Agenda.IsBusy);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void OmittedLastingAmountDoesNotInventGuardDuringPreflight(bool power)
+    [Fact]
+    public void OmittedLastingAmountInventsNoModifierDuringPreflight()
     {
-        // Engine choice: an omitted lasting-modifier amount is zero. Inventing
-        // Guard would hide the villain damage that can eliminate the first
-        // player and expose a continuation this engine cannot suspend inside.
-        const string effects = """
-            {"grantUntil":{"card":{"titled":"Sandman"},"keyword":"guard","until":"EndOfRound"}},
-            {"dealDamage":{"cards":{ "select": { "kind": ["villain", "minion"] } },"amount":1}},
-            {"moveDamage":{"from":"theVillain","to":{"titled":"Spider-Man"},"amount":1}}
-            """;
-        string effect = power ? $$"""
-            {"attack":{"target":"theVillain","effect":{"seq":[{{effects}},
+        // Engine choice: an omitted lasting-modifier amount is zero. Shocker
+        // has three hit points, so three damage defeats him and he is not
+        // there to take the villain's damage; that damage moves to the first
+        // player, eliminates them, and exposes a continuation this engine
+        // cannot suspend inside. An invented hit point would keep him alive
+        // to take it.
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """
+            {"attack":{"target":"theVillain","effect":{"seq":[
+              {"grantUntil":{"card":{"titled":"Shocker"},"keyword":"health","until":"EndOfRound"}},
+              {"dealDamage":{"cards":{"titled":"Shocker"},"amount":3}},
+              {"dealDamage":{"cards":"theVillain","amount":1}},
+              {"moveDamage":{"from":"theVillain","to":{"titled":"Shocker"},"amount":1}},
+              {"moveDamage":{"from":"theVillain","to":{"titled":"Spider-Man"},"amount":1}},
               {"if":{"test":{"inForm":{"player":"firstPlayer","form":"hero"} },
                 "then":{"draw":{"player":"you","count":1} },
                 "else":{"enemyAttacks":{"enemies":"theVillain" } }
               } }
             ]} } }
-            """ : $$"""
-            {"eachPlayer":{"effect":{"if":{
-              "test":{"inForm":{"player":"firstPlayer","form":"hero"} },
-              "then":{"if":{"test":{"inForm":{"player":"you","form":"hero"} },
-                "then":{"seq":[{{effects}}]} } },
-              "else":{"attack":{"target":"theVillain",
-                "effect":{"enemyAttacks":{"enemies":"theVillain" } } } }
-            } } } }
-            """;
-        var runner = Runner(AuthoredCards.AuntMay, "Action", effect, cost: """{"exhaust":"this"}""");
+            """, cost: """{"exhaust":"this"}""");
         Card? source = null;
         Card? minion = null;
         World? world = null;
@@ -105,7 +97,7 @@ public sealed class ActionAbilityTypedNumericPreflightIndirectDamageTests
         {
             world = board;
             source = InPlay(board, AuthoredCards.AuntMay);
-            minion = board.CreateCard("01102", board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
+            minion = board.CreateCard("01103", board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
             board.Seats[0].IdentityCard.TakeDamage(9);
         }, hero: true, heroes: ["spider_man", "captain_marvel"], abilities: runner));
         Assert.Contains("suspends inside a labelled power", refused.Message, StringComparison.Ordinal);
@@ -113,7 +105,7 @@ public sealed class ActionAbilityTypedNumericPreflightIndirectDamageTests
         Assert.Equal(0, minion!.Damage);
         Assert.Equal(9, world!.Seats[0].IdentityCard.Damage);
         Assert.Equal(0, world.TheCardIn(DeckType.VillainArea)!.Damage);
-        Assert.Equal(0, StateFields.Modified(world, minion, "guard", world.Facts, world.Players));
+        Assert.Equal(3, Damage.Health(world, world.Facts, minion));
     }
 
     [Theory]

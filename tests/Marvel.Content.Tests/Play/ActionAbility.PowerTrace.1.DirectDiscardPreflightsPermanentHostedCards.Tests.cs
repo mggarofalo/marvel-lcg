@@ -23,7 +23,7 @@ public sealed class ActionAbilityPowerTraceDirectDiscardPreflightsPermanentHoste
         // source rather than discovering the unsupported cleanup afterwards.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": "theVillain",
+              "target": { "titled": "Hydra Mercenary" },
               "effect": { "seq": [
                 { "discard": { "titled": "Hydra Mercenary" } },
                 { "dealAttackDamage": {
@@ -58,7 +58,7 @@ public sealed class ActionAbilityPowerTraceDirectDiscardPreflightsPermanentHoste
         // refuse rather than trace the later effects against an empty board.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": "theVillain",
+              "target": { "titled": "Advanced Ultron Drone" },
               "effect": { "seq": [
                 { "dealDamage": {
                   "cards": { "titled": "Advanced Ultron Drone" }, "amount": 100

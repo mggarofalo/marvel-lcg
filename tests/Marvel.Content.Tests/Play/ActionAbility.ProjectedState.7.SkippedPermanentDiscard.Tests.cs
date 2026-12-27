@@ -58,7 +58,7 @@ public sealed class ActionAbilityProjectedStateSkippedPermanentDiscardTests
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": "theVillain",
+              "target": { "titled": "Hydra Mercenary" },
               "effect": { "seq": [
                 { "dealDamage": {
                   "cards": { "titled": "Hydra Mercenary" }, "amount": 3
@@ -135,22 +135,22 @@ public sealed class ActionAbilityProjectedStateSkippedPermanentDiscardTests
     [Rule("rr:guard.1")]
     [Rule("rr:labeled-ability.4")]
     [Fact]
-    public void DiscardedConstantHealthGrantCannotKeepAGuardAliveInTheTrace()
+    public void DiscardedConstantHealthGrantCannotKeepAMinionAliveInTheTrace()
     {
         // Constant abilities are active only while their source remains in
         // play. Discarding Genetically Enhanced removes its +3 hit points, so
-        // the following 3 damage defeats Hydra Mercenary and removes Guard.
+        // the following 3 damage defeats Hydra Mercenary, and it is not there
+        // to take the villain's damage before the lethal move.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "attack": {
-              "target": "theVillain",
+              "target": { "titled": "Hydra Mercenary" },
               "effect": { "seq": [
                 { "discard": { "titled": "Genetically Enhanced" } },
                 { "dealDamage": {
                   "cards": { "titled": "Hydra Mercenary" }, "amount": 3
                 } },
-                { "dealDamage": {
-                  "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 1
-                } },
+                { "dealDamage": { "cards": "theVillain", "amount": 1 } },
+                { "moveDamage": { "from": "theVillain", "to": { "select": { "kind": "minion", "engagedWith": "you" } }, "amount": 1 } },
                 { "moveDamage": {
                   "from": "theVillain", "to": "you", "amount": 1
                 } },

@@ -67,6 +67,15 @@ internal static class AbilitySelectionPhrase
         },
     };
 
+    /// <summary>One card of the selection that a power may target: "an enemy that can be attacked".</summary>
+    /// <remarks>The clause says more than "in play" does, so it stands in its place.</remarks>
+    internal static string Candidate(AbilityCardSelection selection, string able) => selection switch
+    {
+        AbilityCardSelection.Filtered { Filter.SelectsIdentities: false } filtered =>
+            $"{AbilityCardFilterPhrases.Indefinite(filtered.Filter)} {able}",
+        _ => $"{Candidate(selection)} {able}",
+    };
+
     /// <summary>What one selected card is, as the chosen card is named: "enemy", "upgrade or support"; null when only "card" says it.</summary>
     internal static string? Noun(AbilityCardSelection selection) => selection switch
     {

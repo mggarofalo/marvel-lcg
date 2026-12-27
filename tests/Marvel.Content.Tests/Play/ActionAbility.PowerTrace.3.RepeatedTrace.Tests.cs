@@ -21,7 +21,7 @@ public sealed class ActionAbilityPowerTraceRepeatedTraceTests
     {
         // The repeated-frame tracer sees the same continuous update as direct
         // reachability: at eight Gene Pool threat, Infinite Soldier has three
-        // hit points, so its defeat removes Guard before the next frame.
+        // hit points, so three damage defeats it.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "eachPlayer": { "effect": { "if": {
               "test": { "inForm": {
@@ -34,9 +34,8 @@ public sealed class ActionAbilityPowerTraceRepeatedTraceTests
                 { "dealDamage": {
                   "cards": { "titled": "Infinite Soldier" }, "amount": 3
                 } },
-                { "dealDamage": {
-                  "cards": { "select": { "kind": ["villain", "minion"] } }, "amount": 1
-                } },
+                { "dealDamage": { "cards": "theVillain", "amount": 1 } },
+                { "moveDamage": { "from": "theVillain", "to": { "select": { "kind": "minion", "engagedWith": "you" } }, "amount": 1 } },
                 { "moveDamage": {
                   "from": "theVillain",
                   "to": { "titled": "Spider-Man" }, "amount": 1

@@ -85,8 +85,8 @@ public sealed class ForEachTests
         // The one-target rule applies to the whole repeated effect, including
         // a target nested in a sequence. The executable binding that would
         // persist that target does not exist yet, so the engine refuses before
-        // the first iteration rather than defeating Guard and silently
-        // re-running the selector against the newly legal villain.
+        // the first iteration rather than defeating the minion and silently
+        // re-running the selector against the enemies that remain.
         var world = Deal();
         var guard = world.CreateCard(
             "01101", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
