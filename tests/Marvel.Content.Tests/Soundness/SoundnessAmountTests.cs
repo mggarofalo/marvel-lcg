@@ -59,6 +59,10 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
             "and(placeCounters(this);placeCounters(you,countersOn(this)))",
             "seq(placeCounters(this);placeCounters(you,countersOn(this)))",
             "seq(moveCard(this,ownerHand);if(not(exists([titled])),draw(you)))",
+            // rr:then: a placement puts every counter it names, so it is "fully ... resolved"
+            // and the text after "then" reads the counter it placed.
+            "then(placeCounters(this);if(atLeast(countersOn(this),1),draw(you)))",
+            "then(placeCounters(this);placeCounters(you,countersOn(this)))",
         ];
         var cells = Cells.Value.Where(cell => decided.Contains(cell.Program.Name)).ToList();
 
@@ -99,10 +103,6 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
         Assert.Equal(0, evaluator.Amount(new AbilityNumber.Sum([])));
     }
 
-    [Fact]
-    [Rule("rr:choose-game-element.1")]
-    public void ASelectorInAOneCardSlotIsItsOnlyCardAndIsNotDecidedWhenSeveralMatch()
-    {
     [Theory]
     [InlineData(1L, new[] { long.MaxValue, 1L, long.MinValue + 1 })]
     [InlineData(long.MaxValue - 1, new[] { long.MaxValue, 1L, -2L })]
@@ -119,6 +119,10 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
         Assert.Equal(total, evaluator.Amount(Sum([.. operands.AsEnumerable().Reverse()])));
     }
 
+    [Fact]
+    [Rule("rr:choose-game-element.1")]
+    public void ASelectorInAOneCardSlotIsItsOnlyCardAndIsNotDecidedWhenSeveralMatch()
+    {
         // rr:choose-game-element.1: "The player resolving the ability that uses the word "choose" is
         // the player who makes the choice", which only chooseCard asks, so several matches raise
         // before the Action is offered. One is acted on.
@@ -132,10 +136,6 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
         Assert.All(cells, cell => Assert.Empty(cell.Failures));
     }
 
-    private static AbilityNumber.Sum Sum(params long[] operands) =>
-        new([.. operands.Select(operand => (AbilityNumber)new AbilityNumber.Constant(operand))]);
-
-    private static AbilityNumber.Counters Counters(AbilityCardSelection card) => new(card, "soundness");
     [Fact]
     [Rule("rr:non-numerical-variable")]
     public void TheVillainTraceReadsTheCountersOnSeveralCardsWithoutAskingForOne()
@@ -160,20 +160,24 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
         new Dictionary<int, long>(), new Dictionary<int, long>(), new Dictionary<(int Card, string Field), long>(),
         new Dictionary<int, HashSet<string>>(), new HashSet<(int Card, string Status)>(), new Dictionary<int, int>());
 
+    private static AbilityNumber.Sum Sum(params long[] operands) =>
+        new([.. operands.Select(operand => (AbilityNumber)new AbilityNumber.Constant(operand))]);
+
+    private static AbilityNumber.Counters Counters(AbilityCardSelection card) => new(card, "soundness");
 
     private static AbilityCardSelection.Filtered Select(AbilityCardFilter filter) => new(filter);
 
     private static (AbilityExpressionEvaluation Evaluator, Card Mover, Card Identity) Dealt()
-    {
-        var runner = AuthoredCards.Runner();
-        var scene = SoundnessScenes.Deal("dealt", runner);
-        var mover = scene.Find(new SceneCard(SoundnessBook.Mover));
     {
         var (context, mover, identity) = Context();
         return (context.Evaluator(), mover, identity);
     }
 
     private static (AbilityAdmissionContext Context, Card Mover, Card Identity) Context()
+    {
+        var runner = AuthoredCards.Runner();
+        var scene = SoundnessScenes.Deal("dealt", runner);
+        var mover = scene.Find(new SceneCard(SoundnessBook.Mover));
         var occurrence = new Occurrence(0, [Steps.TurnAction], Subject: mover.ObjectId, Player: 0);
         var query = new AbilityQueryContext(scene.World, mover, occurrence, 0, mover.Incarnation, null, null, null, []);
         var expressions = new AbilityExpressionContext(query, ImmutableDictionary<string, long>.Empty, [], string.Empty, -1, false, null);

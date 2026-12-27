@@ -33,8 +33,7 @@ internal static class SoundnessArrivals
             programs.Add(new($"seq({name};if(exists{reader},dealDamage))",
                 "{\"seq\":[" + move + ",{\"if\":{\"test\":{\"exists\":" + cards
                 + "},\"then\":{\"dealDamage\":{\"cards\":{\"query\":\"villain\"},\"amount\":1}}}}]}", Depth: 2));
-            // Under then, admission does not yet read the area as the first step leaves it, so on
-            // an otherwise empty area this is not offered; where it is offered it must be sound.
+            // rr:then.1: the text after "then" resolves on the board the text before it leaves.
             programs.Add(new($"then({name};chooseCard({reader},moveCard(removed)))",
                 "{\"then\":{\"effect\":" + move + ",\"then\":{\"chooseCard\":{\"from\":" + cards
                 + ",\"effect\":{\"moveCard\":{\"card\":\"chosen\",\"to\":\"removedFromGame\"}}}}}}", Depth: 2));

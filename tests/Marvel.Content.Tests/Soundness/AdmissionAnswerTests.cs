@@ -106,6 +106,11 @@ public sealed class AdmissionAnswerTests
     [InlineData("seq(discard(this);chooseCard({yourDiscardPile:ally},moveCard(removed)))", "worn")]
     [InlineData("seq(moveCard(this,ownerHand);chooseCard({yourHand:ally},moveCard(removed)))", "spent")]
     [InlineData("seq(dealDamage(this,9);chooseCard({yourDiscardPile:ally},moveCard(removed)))", "dealt")]
+    // rr:then.1: "If the pre-"then" text of an effect fully resolves, the post-"then" text of the
+    // effect must also attempt to resolve", on the board the earlier text leaves.
+    [InlineData("then(moveCard(this,ownerDiscard);chooseCard({yourDiscardPile:ally},moveCard(removed)))", "dealt")]
+    [InlineData("then(discard(this);chooseCard({yourDiscardPile:ally},moveCard(removed)))", "worn")]
+    [InlineData("then(moveCard(this,ownerHand);chooseCard({yourHand:ally},moveCard(removed)))", "spent")]
     public void AChoiceReadsAnOpenAreaAsTheEarlierStepsLeaveIt(string name, string scene)
     {
         var cell = SoundnessProbe.Run(SoundnessArrivals.Programs().Single(program => program.Name == name))

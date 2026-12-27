@@ -1013,8 +1013,8 @@ The contract:
   projected board reads it as the ability's earlier steps leave it: its cards
   less those a step took, with those a followed `discard` or `moveCard` put
   into a discard pile or a hand (`AbilityOpenAreaProjection`), so a later
-  `chooseCard` in the same `seq` may answer with a card an earlier step put
-  there. Under `then` admission still reads the board. Every card it reads is public, so
+  `chooseCard` in the same `seq`, or after `then`, may answer with a card an
+  earlier step put there (`rr:then.1`). Every card it reads is public, so
   admission may count them, and the hidden-membership twin holds: replacing
   what the decks hold changes no offer.
 - **A choice there is a choice of target.** "Return a copy of Bamf! from your
@@ -3259,6 +3259,12 @@ from it. It resolves at each damage instance, including overkill (ruling
 moves up to N counters of a type from one card to another. A destination that
 is the source is not a valid target (`rr:target.3`), and a source without the
 counter leaves nothing to move.
+
+Before `then` or `otherwise` (`rr:then`), `placeCounters` resolves in full when
+its card is there and its count is positive, and not at all otherwise;
+`removeCounters` and `moveCounters` resolve in full only from a card holding
+the whole count, in part from one holding fewer, and not at all from one
+holding none.
 
 `cardsIn` accepts `area: "playerPlayAreas"`, every player's in-play areas, for
 card selection only (Flora and Fauna's "a Rocket Raccoon upgrade").

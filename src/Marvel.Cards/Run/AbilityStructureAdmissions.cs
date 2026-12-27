@@ -99,12 +99,9 @@ internal static class AbilityStructureAdmissions
         var body = EffectBody(node);
         if (body is AbilityEffect.ActivateEnemies { Dynamic: false } || ActiveChoices(body, cast).Any())
             return TargetLegalityOf(body, cast, bindingMayChange);
+        // rr:then.1: the text after "then" resolves on the board the text before it leaves.
         return ResolutionOf(body, cast) == AdmissionResolution.Full
-            ? CombineTargetLegality(
-            [
-                TargetLegalityOf(body, cast, bindingMayChange),
-                TargetLegalityOf(EffectFollowing(node), cast.AfterBoostCancellation(body), bindingMayChange),
-            ])
+            ? OrderedTargetLegality([body, EffectFollowing(node)], cast.AfterBoostCancellation(body), bindingMayChange)
             : TargetLegalityOf(body, cast, bindingMayChange);
     }
 

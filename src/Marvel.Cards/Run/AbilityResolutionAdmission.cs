@@ -195,6 +195,7 @@ internal static class AbilityResolutionAdmission
             ?? StatusResolutionOf(node, cast)
             ?? AbilityCardResolutionAdmission.ResolutionOf(node, cast)
             ?? AbilityInvocationPayment.ResolutionOf(node, cast)
+            ?? AbilityCounterTargetAdmission.ResolutionOf(node, cast)
             ?? LeafResolutionOf(node, cast);
     }
 
