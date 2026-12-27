@@ -128,6 +128,7 @@ internal static class AbilityBindingReachability
         if (AbilityIndependentStatusChoice.IsRemovalChoice(node)) return before;
         var prior = cast.CaptureChosen();
         var priorSelection = cast.CapturePlayerSelection();
+        var priorNames = cast.CaptureNames();
         var possible = new List<Card>();
         bool mayBeEmpty = false;
         try
@@ -140,7 +141,7 @@ internal static class AbilityBindingReachability
                 {
                     foreach (var chosen in legal)
                     {
-                        cast.ChooseSelection(chosen);
+                        cast.Answer(node, chosen);
                         var afterEffect = BindingCandidatesAfter(
                             EffectBody(node), cast,
                             new BindingCandidateState([chosen], MayBeEmpty: false));
@@ -177,6 +178,7 @@ internal static class AbilityBindingReachability
         {
             cast.RestoreChosen(prior);
             cast.RestorePlayerSelection(priorSelection);
+            cast.RestoreNames(priorNames);
         }
         return new BindingCandidateState(
             possible.DistinctBy(card => card.ObjectId).ToList(), mayBeEmpty);

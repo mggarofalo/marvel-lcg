@@ -110,7 +110,7 @@ internal static class AbilityChoiceStability
         var chosenEffect = EffectBody(effect);
         return LegalCardChoices(effect, cast).Any(candidate =>
         {
-            cast.ChooseSelection(candidate);
+            cast.Answer(effect, candidate);
             return !MayChangeAnyArea(chosenEffect, sensitiveAreas, cast)
                 && ChoicesAreStable(chosenEffect, sensitiveAreas, cast);
         });

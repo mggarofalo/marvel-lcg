@@ -78,6 +78,9 @@ public abstract record AbilityEffect
     {
         /// <summary>The first player answers while the original player's resolution bindings remain intact.</summary>
         public bool FirstPlayerChooses { get; init; }
+
+        /// <summary>The name the answer has inside <see cref="Effect"/>, beside <c>chosen</c>; null when the row gives none.</summary>
+        public string? Name { get; init; }
     }
     /// <summary>Resolve an effect after the current enemy activation.</summary>
     public sealed record AfterActivation(AbilityEffect Effect) : AbilityEffect;

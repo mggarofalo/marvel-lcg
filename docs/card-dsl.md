@@ -859,7 +859,11 @@ operand, a negative one and a sum beyond the engine's range, as the count of an
 effect and under `atLeast` and `not` as the test of `if`, alone and after a
 step that places the counter counted or takes its holder out of play. A repeat
 family puts counts that are zero on some scene under `forEach`, alone and beside
-a step that always applies. Each
+a step that always applies. A names family names the answers of one choice, of
+two nested choices read in both orders, and of a choice under `forEach`, puts a
+name in each position a reference takes, and takes a named card out of play
+before it is read; `NamedChoiceTests` holds each name to the card its own
+prompt was answered with, read from the answers and the board. Each
 program runs as Black Cat's Action
 on three canonical Core scenes shared by every program, so no cell has a
 fixture of its own. A program the loader accepts is sound on a scene when:
@@ -927,8 +931,8 @@ criteria, on the mover and on the identity, in windows that include ones
 opened after the target was defeated. A changed-facts family has the bearer
 change the identity's form in the interrupt window of the villain's attack and
 asks about the response window of the same occurrence. An effect family runs
-the card-moving and token leaves, and each in-play effect on `trigger.actor`
-and `trigger.target`, in four windows.
+the card-moving and token leaves, each in-play effect on `trigger.actor`
+and `trigger.target`, and a draw by `trigger.player`, in four windows.
 `soundness-allowlist.txt` holds the failures known today. The test holds the
 cells to it exactly, so a fix removes its line and the ceiling falls; the list
 is the work queue.
@@ -1525,7 +1529,8 @@ target is written on the trigger ("Which occurrences a trigger answers").
 ### Choice bindings
 
 A choice binds its answer so that later steps of the same ability can name it.
-Two kernel words read those bindings; both cite `rr:choose-game-element`, whose
+Two kernel words read the latest answer, and `bound` reads an answer by the name
+its row gave it (below); all three cite `rr:choose-game-element`, whose
 first clause makes the resolving player the one who chooses.
 
 | Word | Names | Set by |
@@ -1548,12 +1553,59 @@ first clause makes the resolving player the one who chooses.
   `rr:villain-defeat.3.1` calls the same character, is followed.
 - **Before any choice.** Reading `chosenPlayer` when no card has been chosen
   raises; it never guesses a player.
-- **One binding per kind.** A second card choice replaces the first. A
-  resolution can name a chosen card and a chosen player apart, but not two
-  chosen cards: no word names a choice by a label, so `{"chooseCard": …}` cannot
-  say `as`, and nothing reads an earlier choice once a later one has answered.
-  The second choice can still leave the first out with `except: "chosen"`,
-  because the filter is read before the second answer binds.
+- **One `chosen`.** A second card choice replaces `chosen`. A resolution that
+  must read two chosen cards after the second answer gives the first a name.
+
+#### Named choices
+
+`"as": <name>` on a `chooseCard` gives its answer a name, and
+`{"bound": <name>}` reads it wherever a card binding stands: a card position,
+`except`, `attachedTo`, a member of `union`. `chosen` still names the latest
+answer.
+
+```json
+{ "chooseCard": { "from": { "select": { "kind": "ally" } }, "as": "guard",
+    "effect": { "chooseCard": { "from": { "select": { "kind": ["villain", "minion"] } }, "as": "foe",
+        "effect": { "seq": [ { "exhaust": { "bound": "guard" } },
+                             { "dealDamage": { "cards": { "bound": "foe" }, "amount": 2 } } ] } } } } }
+```
+
+No rule names a chosen element afterwards (`rr:choose-game-element` only has
+the player choose it), so every part of this is ours:
+
+- **A name holds one card.** A choice's answer is the only thing a name is
+  bound to. An occurrence's participants keep their reserved words
+  (`trigger.actor`, `trigger.target`, and `trigger.player` for its player), a
+  number stays a `result`, and a player is read from a card as `chosenPlayer`
+  reads one. Those kinds are bound at other times, by the occurrence or by a
+  step that counts, and are not given a second spelling here.
+- **Scope is the choice's own `effect`.** A name is read nowhere else: not in
+  its choice's `from`, not in a step after the choice, not in an `otherwise`
+  beside it. So a read never meets a name no answer has filled. A choice nested
+  in the effect reads the outer name, which is how two choices are told apart.
+  An effect that resolves at a later timing point (`delayUntil`, `eachTime`,
+  `afterActivation`) starts with no names.
+- **One name, one choice.** A name may not be given again inside the effect of
+  the choice that has it. A choice inside `forEach` or `eachPlayer` binds its
+  name again each time round.
+- **Spelling.** A lower-case letter, then letters and digits. The explicit
+  `bound` keeps a row's name apart from every DSL word, now and later.
+- **Macros.** Names are checked on the expanded row, so a name a macro body
+  writes follows the same rule at its use site.
+- **In play only.** A named choice is made among cards in play; `as` on a choice
+  over an area outside play is refused when the book loads.
+- **Identity.** A name names nothing once its card has left play or is a later
+  copy (`rr:leaves-play.1`: "a new copy of the card"); a villain's next stage is
+  followed (`rr:villain-defeat.3.1`). This is the rule `trigger.actor` and
+  `trigger.target` follow. `chosen` differs today: it goes on naming a card
+  that has left play until that card enters play again.
+- **Admission.** A choice is admitted by binding each candidate in turn and
+  judging its effect, a nested choice inside an outer candidate; a name is bound
+  with its candidate. A read that reaches no bound name raises
+  `RulesNotImplementedException` before the offer.
+- **A paused resolution keeps its names**, as it keeps `chosen`.
+- **Descriptions.** The choice reads "choose an ally as “guard”" and a read
+  reads "the card chosen as “guard”", so the row's own word ties the two.
 
 ### Boost-icon counts
 

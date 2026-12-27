@@ -65,7 +65,7 @@ internal sealed class AbilityAreaMutationQuery(
     // The body resolves with the answer bound as chosen; any candidate may be the answer.
     internal bool ChosenBodyChange(AbilityEffect.ChooseCard choice) =>
         Every(choice.From, context).Any(candidate =>
-            new AbilityAreaMutationQuery(queried, context.WithSelection(candidate), multiplier)
+            new AbilityAreaMutationQuery(queried, context.WithAnswer(choice, candidate), multiplier)
                 .MayChange(choice.Effect));
 
     // A discard changes the areas its take reads and the discard piles. A reveal from a

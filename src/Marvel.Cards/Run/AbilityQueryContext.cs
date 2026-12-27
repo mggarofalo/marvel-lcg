@@ -23,6 +23,9 @@ internal sealed record AbilityQueryContext(
     // counted, in discard order; null outside an ability resolution.
     internal IReadOnlyList<int>? UncountedDiscarded { get; init; }
 
+    // The cards this resolution's choices have named with `as`.
+    internal AbilityNamedCards Names { get; init; } = AbilityNamedCards.None;
+
     internal Defeated? TriggeringDefeat { get; init; }
     internal Attacked? TriggeringAttack { get; init; }
     internal Defeated? Defeat => TriggeringDefeat ?? Occurrence.Defeat;

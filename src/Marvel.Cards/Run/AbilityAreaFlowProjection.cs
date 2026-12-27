@@ -171,7 +171,7 @@ internal static class AbilityAreaFlowProjection
             ? states.SelectMany(state => AbilityCardFilters.Projected(select.Filter, state, context))
             : context.Selectors().Every(choice.From);
         return candidates.DistinctBy(card => card.ObjectId).Any(candidate => AbilityRuntimeQueries.MayChangeAnyArea(
-            choice.Effect, projection.queried, context.WithSelection(candidate), projection.baseMultiplier));
+            choice.Effect, projection.queried, context.WithAnswer(choice, candidate), projection.baseMultiplier));
     }
 
     private static bool ContainsExactFormChange(AbilityEffect effect) =>

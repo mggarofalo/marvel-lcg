@@ -37,6 +37,13 @@ internal sealed record AbilityAdmissionContext(
         });
     }
 
+    internal AbilityAdmissionContext WithName(string name, Card? card) =>
+        WithQuery(Query with { Names = Query.Names.With(name, card) });
+
+    /// <summary>This context with a candidate answer of <paramref name="choice"/> bound, under its name too when it has one.</summary>
+    internal AbilityAdmissionContext WithAnswer(AbilityEffect.ChooseCard choice, Card? card) =>
+        choice.Name is { } name ? WithSelection(card).WithName(name, card) : WithSelection(card);
+
     internal AbilityAdmissionContext WithChosen(Card? card)
     {
         AbilityCardReference? binding = card is null

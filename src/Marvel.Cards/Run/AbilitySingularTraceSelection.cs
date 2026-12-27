@@ -30,7 +30,7 @@ internal static class AbilitySingularTraceSelection
     }
 
     private static bool Supports(AbilityCardSelection selector) => selector is
-        AbilityCardSelection.Bound or AbilityCardSelection.Titled or AbilityCardSelection.Last
+        AbilityCardSelection.Bound or AbilityCardSelection.Named or AbilityCardSelection.Titled or AbilityCardSelection.Last
         or AbilityCardSelection.Filtered { Filter.OutOfPlay: true }
         // One card corresponds to another, so the selection names one card or none.
         or AbilityCardSelection.Filtered { Filter.ReadsCorrespondence: true } or AbilityCardSelection.Query

@@ -217,6 +217,9 @@ internal sealed record AbilityResolutionState(
     public void RestoreSourceIncarnation(int incarnation) => Bindings.RestoreSourceIncarnation(incarnation);
     public void Choose(Card? card) => Bindings.Choose(card);
     public void ChooseSelection(Card? card) => Bindings.ChooseSelection(card);
+    public void Name(string name, Card? card) => Bindings.Name(name, card);
+    public AbilityNamedCards CaptureNames() => Bindings.CaptureNames();
+    public void RestoreNames(AbilityNamedCards names) => Bindings.RestoreNames(names);
     public AbilityCardReference? CaptureChosen() => Bindings.CaptureChosen();
     public AbilityCardReference? CapturePlayerSelection() => Bindings.CapturePlayerSelection();
     public AbilityCardReference? CaptureCurrentSelection() => Bindings.CaptureCurrentSelection();

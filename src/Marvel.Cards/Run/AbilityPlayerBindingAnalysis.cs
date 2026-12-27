@@ -216,7 +216,7 @@ internal static class AbilityPlayerBindingAnalysis
            ,
         AbilityCardSelection.StatusCardsOn statuses => Contains(new AbilityCardSelection.Bound(statuses.Host)),
         AbilityCardSelection.Filtered select => select.Filter.ReadsResolver
-            || select.Filter.Except is { } except && Contains(new AbilityCardSelection.Bound(except))
+            || select.Filter.Except is { } except && Contains(except)
             || select.Filter.AttachedTo is { } host && Contains(host)
             || select.Filter.CorrespondingTo is { } paired && Contains(paired),
         AbilityCardSelection.WithTrait trait => Contains(trait.Cards),
@@ -239,7 +239,8 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityCardSelection.AtRandom random => Contains(random.Players) || Contains(random.Count),
         AbilityCardSelection.InPlayerArea area => area.Player is AbilityPlayer.You or AbilityPlayer.Controller,
         AbilityCardSelection.DefeatedAllyInYourDiscardPile => true,
-        AbilityCardSelection.DefeatedWithProfile or AbilityCardSelection.Titled or AbilityCardSelection.EnemiesWithTrait => false,
+        AbilityCardSelection.DefeatedWithProfile or AbilityCardSelection.Titled or AbilityCardSelection.EnemiesWithTrait
+            or AbilityCardSelection.Named => false,
         _ => throw new InvalidOperationException(
             "Unknown compiled selector in player-binding analysis"),
     };

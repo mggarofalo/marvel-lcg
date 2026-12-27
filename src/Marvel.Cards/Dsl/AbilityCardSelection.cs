@@ -10,6 +10,13 @@ public abstract record AbilityCardSelection
 
     /// <summary>A card bound by the current resolution.</summary>
     public sealed record Bound(AbilityCardBinding Binding) : AbilityCardSelection;
+    /// <summary>The card a choice of this ability named <paramref name="Name"/>.</summary>
+    /// <remarks>
+    /// rr:choose-game-element: a player chooses a game element, and the rest of the ability acts on
+    /// it. The name is the row's own, written by <c>as</c> on the choice and read only inside that
+    /// choice's effect, so two choices of one ability are told apart. The form is ours.
+    /// </remarks>
+    public sealed record Named(string Name) : AbilityCardSelection;
     /// <summary>A named engine query.</summary>
     public sealed record Query(AbilityCardQuery Kind) : AbilityCardSelection;
     /// <summary>Every card in play that meets a closed filter, in physical order.</summary>

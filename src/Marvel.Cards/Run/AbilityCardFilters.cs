@@ -210,5 +210,10 @@ internal static class AbilityCardFilters
 
     /// <summary>The object id of the card the filter leaves out, or -1.</summary>
     internal static int Excluded(AbilityCardFilter filter, AbilityQueryContext context) =>
-        filter.Except is { } binding && AbilityCardQueries.Named(binding, context) is { } card ? card.ObjectId : -1;
+        filter.Except switch
+        {
+            AbilityCardSelection.Bound bound => AbilityCardQueries.Named(bound.Binding, context),
+            AbilityCardSelection.Named named => context.Names.Named(named.Name, context.World, context.Source),
+            _ => null,
+        } is { } card ? card.ObjectId : -1;
 }

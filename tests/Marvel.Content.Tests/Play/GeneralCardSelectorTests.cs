@@ -94,7 +94,7 @@ public sealed class GeneralCardSelectorTests
         var theirs = world.CreateCard("01091", world.AreaOf(DeckType.SupportsArea, PlayArea.Of(1), cardOwner: 1));
 
         Assert.Equal([source, mine, theirs], Evaluate(world, source).Every(Select(new AbilityCardFilter([CardKind.Support]))));
-        Assert.Equal([mine, theirs], Evaluate(world, source).Every(Select(new AbilityCardFilter([CardKind.Support]) { Except = AbilityCardBinding.This })));
+        Assert.Equal([mine, theirs], Evaluate(world, source).Every(Select(new AbilityCardFilter([CardKind.Support]) { Except = new AbilityCardSelection.Bound(AbilityCardBinding.This) })));
         Assert.Equal([mine, theirs], Evaluate(world, source).Every(Select(new AbilityCardFilter([]) { Title = Cards.Title("01091") })));
         Assert.Equal([source, mine], Evaluate(world, source).Every(Select(new AbilityCardFilter([CardKind.Support]) { OwnedByYou = true })));
     }
@@ -148,7 +148,7 @@ public sealed class GeneralCardSelectorTests
         Assert.Equal([staying, entering], AbilityProjectedStateQueries.ProjectedEvery(
             Select(new AbilityCardFilter([CardKind.Ally])), state, context));
         Assert.Empty(AbilityProjectedStateQueries.ProjectedEvery(
-            Select(new AbilityCardFilter([CardKind.Support]) { ControlledByYou = true, Except = AbilityCardBinding.This }), state, context));
+            Select(new AbilityCardFilter([CardKind.Support]) { ControlledByYou = true, Except = new AbilityCardSelection.Bound(AbilityCardBinding.This) }), state, context));
         Assert.Throws<RulesNotImplementedException>(() => AbilityProjectedStateQueries.ProjectedEvery(
             Select(new AbilityCardFilter([CardKind.Ally]) { ControlledByYou = true }), state, context));
     }
