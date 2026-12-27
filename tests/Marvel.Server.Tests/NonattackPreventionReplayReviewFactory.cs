@@ -29,7 +29,7 @@ internal sealed class NonattackPreventionReplayReviewFactory(bool simultaneous, 
         var cards = CardCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));
         var setup = SetupCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("setup", "setup.json")));
         var authored = JsonNode.Parse(File.ReadAllText(RepositoryPaths.Dataset("abilities", "abilities.json")))!;
-        string selector = simultaneous ? "{\"query\":\"heroesAndAllies\"}" : "\"you\"";
+        string selector = simultaneous ? "{\"select\":{\"kind\":[\"hero\",\"alterEgo\",\"ally\"]} }" : "\"you\"";
         var book = JsonNode.Parse($$$"""
             {"cards":[{"card":"01092","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},

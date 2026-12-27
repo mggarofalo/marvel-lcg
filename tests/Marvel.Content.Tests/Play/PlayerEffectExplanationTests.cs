@@ -69,7 +69,7 @@ public sealed class PlayerEffectExplanationTests
     public void AModifierIsDescribedByItsOwnFieldAndDuration(string until, string field, string stat, string lasting)
     {
         var choice = new AbilityEffect.ChooseCard(
-            new AbilityCardSelection.Query(AbilityCardQuery.Identities),
+            new AbilityCardSelection.Filtered(new([CardKind.Hero, CardKind.AlterEgo])),
             new AbilityEffect.GrantControlledCharacters(AbilityPlayer.ChosenPlayer,
                 [field], new AbilityNumber.Constant(1), until));
         Assert.Equal($"Choose a player: each character the chosen player controls gets +1 {stat} {lasting}.",

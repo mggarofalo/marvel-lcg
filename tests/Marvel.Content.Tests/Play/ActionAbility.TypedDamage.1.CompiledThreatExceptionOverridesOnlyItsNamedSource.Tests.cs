@@ -151,7 +151,7 @@ public sealed class ActionAbilityTypedDamageCompiledThreatExceptionOverridesOnly
     [InlineData(false)]
     public void IndirectAssignmentKeepsCompiledAmountAndRecipients(bool mutateBeforeAction)
     {
-        var(runner, fields) = MutableEffectRunner("indirectDamage", """{"among":{"query":"heroesAndAllies"},"amount":2}""", repeated: false);
+        var(runner, fields) = MutableEffectRunner("indirectDamage", """{"among":{"select":{"kind":["hero","alterEgo","ally"]} },"amount":2}""", repeated: false);
         Card? source = null;
         Card? ally = null;
         var(game, world) = Playing(board =>

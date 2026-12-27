@@ -24,7 +24,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsSuffixValidationRepla
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "chooseCard": {
-                "from": { "query": "identities" },
+                "from": {"select":{"kind":["hero","alterEgo"]} },
                 "effect": { "seq": [] }
               } },
               { "choose": { "options": [
@@ -65,7 +65,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsSuffixValidationRepla
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "chooseCard": {
-                "from": { "query": "identities" },
+                "from": {"select":{"kind":["hero","alterEgo"]} },
                 "effect": { "seq": [] }
               } },
               { "if": {
@@ -111,7 +111,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsSuffixValidationRepla
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "chooseCard": {
-                "from": { "query": "identities" },
+                "from": {"select":{"kind":["hero","alterEgo"]} },
                 "effect": { "chooseCard": {
                   "from": { "query": "attackableEnemies" },
                   "effect": { "seq": [] }
@@ -137,7 +137,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsSuffixValidationRepla
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "then": {
               "effect": { "chooseCard": {
-                "from": { "query": "identities" },
+                "from": {"select":{"kind":["hero","alterEgo"]} },
                 "effect": { "draw": {
                   "player": "you", "count": 1
                 } }

@@ -71,7 +71,7 @@ public sealed class ExhaustionResultProjectionTests
     public void AreaProjectionRefusesToInventAnExhaustionAmount(bool receipt)
     {
         var (world, _, scope) = WreckingProjectionFixture.Create();
-        var identity = new AbilityCardSelection.Query(AbilityCardQuery.Identities);
+        var identity = new AbilityCardSelection.Filtered(new([CardKind.Hero, CardKind.AlterEgo]));
         AbilityEffect[] effects = [
             new AbilityEffect.CardAction(AbilityCardInstruction.Exhaust, identity),
             new AbilityEffect.Heal(identity, receipt ? new AbilityNumber.Result("exhausted")

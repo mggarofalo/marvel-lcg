@@ -22,9 +22,9 @@ public sealed class ActionAbilityContinuationBindingsANestedDependentChoiceTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "then": {
               "effect": { "chooseCard": {
-                "from": { "query": "identities" },
+                "from": {"select":{"kind":["hero","alterEgo"]} },
                 "effect": { "chooseCard": {
-                  "from": { "query": "identities" },
+                  "from": {"select":{"kind":["hero","alterEgo"]} },
                   "effect": { "draw": { "player": "you", "count": 1 } }
                 } }
               } },
@@ -60,11 +60,11 @@ public sealed class ActionAbilityContinuationBindingsANestedDependentChoiceTests
             { "then": {
               "effect": { "seq": [
                 { "chooseCard": {
-                  "from": { "query": "identities" },
+                  "from": {"select":{"kind":["hero","alterEgo"]} },
                   "effect": { "draw": { "player": "you", "count": 1 } }
                 } },
                 { "chooseCard": {
-                  "from": { "query": "identities" },
+                  "from": {"select":{"kind":["hero","alterEgo"]} },
                   "effect": { "draw": { "player": "you", "count": 1 } }
                 } },
                 { "heal": { "card": "you", "amount": 1 } }
@@ -124,7 +124,7 @@ public sealed class ActionAbilityContinuationBindingsANestedDependentChoiceTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "chooseCard": {
-                "from": { "query": "characters" },
+                "from": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} },
                 "effect": { "seq": [] }
               } },
               { "draw": { "player": "chosenPlayer", "count": 1 } }
@@ -152,7 +152,7 @@ public sealed class ActionAbilityContinuationBindingsANestedDependentChoiceTests
               { "forEach": {
                 "count": 2,
                 "effect": { "chooseCard": {
-                  "from": { "query": "identities" },
+                  "from": {"select":{"kind":["hero","alterEgo"]} },
                   "effect": { "seq": [] }
                 } }
               } },
@@ -192,7 +192,7 @@ public sealed class ActionAbilityContinuationBindingsANestedDependentChoiceTests
                   "card": "that", "set": "kree_fanatic"
                 } },
                 "then": { "chooseCard": {
-                  "from": { "query": "characters" },
+                  "from": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} },
                   "effect": { "seq": [] }
                 } }
               } },
@@ -228,7 +228,7 @@ public sealed class ActionAbilityContinuationBindingsANestedDependentChoiceTests
         // must retain which identity the player selected.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "chooseCard": {
-              "from": { "query": "identities" },
+              "from": {"select":{"kind":["hero","alterEgo"]} },
               "effect": { "seq": [
                 { "enemyAttacks": { "enemies": "theVillain" } },
                 { "draw": { "player": "chosenPlayer", "count": 1 } }

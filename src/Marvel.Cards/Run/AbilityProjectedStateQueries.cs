@@ -168,9 +168,6 @@ internal static class AbilityProjectedStateQueries
         var kind = EffectiveCards.Kind(card, context.World.Facts);
         return query switch
         {
-            AbilityCardQuery.Characters => CardKinds.IsCharacter(kind),
-            AbilityCardQuery.HeroesAndAllies => kind is CardKind.Hero or CardKind.AlterEgo or CardKind.Ally,
-            AbilityCardQuery.HeroAndAllyTargets => kind is CardKind.Hero or CardKind.Ally,
             _ => IsSchemeQuery(query) && kind == CardKind.EncounterSideScheme,
         };
     }

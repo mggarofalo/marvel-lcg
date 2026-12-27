@@ -42,7 +42,7 @@ internal static class AbilityPlayerDamageDescription
 
     private static (AbilityEffect.Damage Villain, AbilityEffect.Damage Enemies)? Amounts(AbilityEffect.ChooseCard choice)
     {
-        if (choice.From is not AbilityCardSelection.Query { Kind: AbilityCardQuery.Identities }
+        if (choice.From is not AbilityCardSelection.Filtered { Filter.SelectsIdentities: true }
             || choice.Effect is not AbilityEffect.Sequence sequence) return null;
         if (sequence.Effects is [
             AbilityEffect.Damage { Cards: AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain } } villain,

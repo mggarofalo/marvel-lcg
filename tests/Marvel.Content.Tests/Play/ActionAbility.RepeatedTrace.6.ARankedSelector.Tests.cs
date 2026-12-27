@@ -111,7 +111,7 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
                 { "discard": { "titled": "Cosmic Flight" } },
                 { "dealDamage": {
                   "cards": { "withTrait": {
-                    "cards": { "query": "characters" }, "trait": "AERIAL"
+                    "cards": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} }, "trait": "AERIAL"
                   } },
                   "amount": 1
                 } }
@@ -147,7 +147,7 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
                 { "discard": { "titled": "Rocket Boots" } },
                 { "dealDamage": {
                   "cards": { "withTrait": {
-                    "cards": { "query": "characters" }, "trait": "AERIAL"
+                    "cards": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} }, "trait": "AERIAL"
                   } },
                   "amount": 1
                 } }

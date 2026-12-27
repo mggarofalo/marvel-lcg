@@ -17,7 +17,7 @@ internal static class HostedInvocationFixture
     {
         var (world, _, deck, _, _) = InvocationTopDiscardFixture.Board(0, last);
         string release = """{"releaseBeneath":{"invocationDeck":"true"}}""";
-        if (choice) release = """{"seq":[RELEASE,{"chooseCard":{"from":{"query":"identities"},"chooser":"firstPlayer","effect":{"draw":{"player":"firstPlayer","count":1}}}}]}""".Replace("RELEASE", release, StringComparison.Ordinal);
+        if (choice) release = """{"seq":[RELEASE,{"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"chooser":"firstPlayer","effect":{"draw":{"player":"firstPlayer","count":1}}}}]}""".Replace("RELEASE", release, StringComparison.Ordinal);
         var row = JsonNode.Parse("""
             {"card":"09029","abilities":[
               {"trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},

@@ -18,8 +18,8 @@ namespace Marvel.Cards.Run;
 /// nothing more (<see cref="MayTake"/>). It draws nothing.
 /// </para>
 /// <para>
-/// The order is ours: the board's physical order, area by area as the world holds them and each
-/// area from its first card to its last. It is a function of the board alone.
+/// The order of the cards in play is <see cref="AbilityCardOrder"/>'s: the identities in player
+/// order, then every other card as the board holds it. It is ours.
 /// </para>
 /// </remarks>
 internal static class AbilityCardFilters
@@ -71,14 +71,15 @@ internal static class AbilityCardFilters
         int you = filter.ReadsResolver ? AbilityCardQueries.Resolver(context) : -1;
         int engaged = EngagedPlayer(filter, context);
         int except = Excluded(filter, context);
-        return context.World.Areas.Where(area => DeckTypes.IsInPlay(area.Type))
+        return AbilityCardOrder.InPlay(context.World, context.World.Areas.Where(area => DeckTypes.IsInPlay(area.Type))
             .SelectMany(area => area.Cards)
             .Where(card => Places.CanAffect(context.World, context.Source, card))
             .Where(card => card.ObjectId != except
                 && Printed(filter, card, context.World)
                 && (!filter.ControlledByYou || CardControl.ControllerOf(context.World, card) == you)
                 && (!filter.OwnedByYou || card.Owner == you)
-                && InPlace(filter, card, engaged, context));
+                && InPlace(filter, card, engaged, context)
+                && !AbilityCardOrder.IsEliminatedIdentity(context.World, card)));
     }
 
     private static bool InPlace(AbilityCardFilter filter, Card card, int engaged, AbilityQueryContext context) =>

@@ -50,6 +50,7 @@ public sealed class SingularReferenceLoweringTests
     [Theory]
     [InlineData("""{"kind":["hero","alterEgo","ally"],"controller":"you"}""", AbilityCardQuery.CharactersYouControl)]
     [InlineData("""{"kind":"ally","controller":"you"}""", AbilityCardQuery.AlliesYouControl)]
+    [InlineData("""{"kind":["hero","ally"]}""", AbilityCardQuery.HeroesAndAllies)]
     public void AChosenExhaustCostKeepsTheGroupItsSelectionNames(string select, AbilityCardQuery group)
     {
         var program = AbilityLowering.Book(Effect("""{"draw":{"player":"you","count":1}}""",
@@ -61,7 +62,8 @@ public sealed class SingularReferenceLoweringTests
 
     [Theory]
     [InlineData("""{"kind":"ally"}""")]
-    [InlineData("""{"kind":["hero","ally"]}""")]
+    [InlineData("""{"kind":["hero","alterEgo","ally"]}""")]
+    [InlineData("""{"kind":["hero","ally"],"trait":"AVENGER"}""")]
     [InlineData("""{"kind":["hero","alterEgo","ally"],"controller":"you","trait":"AVENGER"}""")]
     [InlineData("""{"kind":"upgrade","controller":"you"}""")]
     public void AChosenExhaustCostRefusesAnyOtherSelection(string select)

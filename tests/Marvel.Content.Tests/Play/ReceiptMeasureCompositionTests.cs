@@ -61,7 +61,7 @@ public sealed class ReceiptMeasureCompositionTests
         var runner = Runner("01006", "Action", """
             {"chooseCard":{"from":{"select": {"kind": ["villain", "minion"]}},"effect":{"dealDamage":{"cards":"chosen",
               "amount":{"measure":{"of":"exhausted","total":"printedResources"}}}}}}
-            """, cost: """{"exhaustChosen":{"from":{"query":"heroesAndAllies"},"count":{"min":1}}}""");
+            """, cost: """{"exhaustChosen":{"from":{"select":{"kind":["hero","ally"]} },"count":{"min":1}}}""");
         Card? source = null;
         Card? ally = null;
         var (game, world) = Playing(board =>

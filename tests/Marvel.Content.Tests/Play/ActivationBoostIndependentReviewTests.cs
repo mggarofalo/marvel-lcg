@@ -83,7 +83,7 @@ public sealed class ActivationBoostIndependentReviewTests
             """, """
             ,{"card":"01154","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
-              "effect":{"indirectDamage":{"among":{"query":"heroesAndAllies"},"amount":3}}
+              "effect":{"indirectDamage":{"among":{"select":{"kind":["hero","alterEgo","ally"]} },"amount":3}}
             }]}
             """);
         var world = Board(runner);

@@ -182,7 +182,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
                 } },
                 { "dealDamage": {
                   "cards": { "maxBy": {
-                    "of": { "query": "characters" }, "by": "attack"
+                    "of": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} }, "by": "attack"
                   } },
                   "amount": 1
                 } },

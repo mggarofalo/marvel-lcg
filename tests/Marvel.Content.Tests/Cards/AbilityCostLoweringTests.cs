@@ -69,7 +69,7 @@ public sealed class AbilityCostLoweringTests
     {
         Assert.Equal(new AbilityCost.ExhaustChosen(AbilityCardQuery.HeroesAndAllies,
             new AbilityCostRange.UpTo(2)), Lower(
-            """{"exhaustChosen":{"from":{"query":"heroesAndAllies"},"count":{"min":1,"max":2}}}"""));
+            """{"exhaustChosen":{"from":{"select":{"kind":["hero","ally"]} },"count":{"min":1,"max":2}}}"""));
         Assert.Equal(new AbilityCost.DiscardFromHand(new AbilityCostRange.Exact(2)),
             Lower("""{"discardFromHand":2}"""));
         Assert.Equal(new AbilityCost.DiscardFromHand(new AbilityCostRange.Any()),
@@ -86,13 +86,13 @@ public sealed class AbilityCostLoweringTests
     }
 
     [Theory]
-    [InlineData("{\"exhaustChosen\":{\"from\":{\"query\":\"heroesAndAllies\"},\"count\":{\"min\":0}}}", "at least one card")]
+    [InlineData("{\"exhaustChosen\":{\"from\":{\"select\":{\"kind\":[\"hero\",\"ally\"]} },\"count\":{\"min\":0}}}", "at least one card")]
     [InlineData("{\"discardFromHand\":{\"min\":2}}", "at least one card")]
     [InlineData("{\"discardFromHand\":{\"max\":2}}", "missing argument 'min'")]
     [InlineData("{\"discardFromHand\":{\"min\":1,\"max\":0}}", "positive integer")]
     [InlineData("{\"discardFromHand\":{\"min\":1,\"most\":2}}", "most")]
     [InlineData("{\"exhaustChosen\":{\"from\":\"theVillain\"}}", "supported exhaust-cost relation")]
-    [InlineData("{\"exhaustChosen\":{\"from\":{\"query\":\"heroesAndAllies\"},\"anyNumber\":\"true\"}}", "anyNumber")]
+    [InlineData("{\"exhaustChosen\":{\"from\":{\"select\":{\"kind\":[\"hero\",\"ally\"]} },\"anyNumber\":\"true\"}}", "anyNumber")]
     [InlineData("{\"discardAnyFromHand\":\"yourHand\"}", "not a cost operation")]
     [InlineData("{\"discardUpToFromHand\":2}", "not a cost operation")]
     [InlineData("{\"discardFromHand\":0}", "positive integer")]

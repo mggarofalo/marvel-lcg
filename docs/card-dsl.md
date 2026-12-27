@@ -669,7 +669,7 @@ afterActivation allies alliesAndSupportsYouControl
 alsoAttackEachOtherHero among
 atLeast atRandom attachedThis attachedToThis attackDamageDealt attackDamaged attackableEnemies attackableMinions
 automaticTarget canAutomaticThwart canLegalPractice
-canMakeTheCall cancelOccurrence cancelWhenRevealed changeForm characters countDiscardedInstead decreaseBoostCount
+canMakeTheCall cancelOccurrence cancelWhenRevealed changeForm countDiscardedInstead decreaseBoostCount
 choose chooseCard chooseDiscardToShuffle chooseTopForHand
 countersOn damageOn damagedHero dealAttackDamage dealDamage dealEncounterCards
 bottom deck defeatedByYou delayUntil discardClassFromHand discardEach discardFromHand
@@ -679,7 +679,6 @@ eachPlayer else encounterDeck encounterDiscardPile enemies incomingDamage
 enemiesEngagedWithChosenPlayer enemiesWithTrait enemyAttacks enemySchemes exists
 finalStep generate generateTopDiscard giveAdditionalBoost
 chooseHealRecipients grantCharactersControlledBy grantEach grantUntil hasStatus hasTrait heroBasicDefended heroDefended
-heroes heroesAndAllies heroAndAllyTargets identities
 identitiesWithinPerPlayerLimit inForm increaseBoostCount indirectDamage initiated isEnemyAttacker isFirstPlayer isKind isTitle
 isYourIdentity keyword kind legalPractice mainScheme makeTheCall markThisRound markedThisRound maxBy measure minions
 minionsEngagedWithYou minionsInThisGameArea modified moveAttackDamage moveCard mul namedInPlay obligationsInThisGameArea onto options overkill
@@ -1012,10 +1011,17 @@ The contract:
   from the seeded stream. With `in`, only the take step reads it, as it reads
   `topOf` and `atRandom` ("Cards outside play", below). Under `pack:mc11:game-areas` a card the
   source cannot affect is never selected.
-- **Order.** The board's physical order: area by area as the world holds them,
-  each from its first card to its last. The order is ours and depends only on
-  the board. `inObjectIdOrder` re-sorts it where printed text needs the stable
-  object order.
+- **Order.** One order, whatever the filter: the identities first, in player
+  order (rr:in-player-order: the first player, then the others clockwise),
+  then every other card as the board holds it, area by area as the world made
+  them and each from its first card to its last. The order is ours and depends
+  only on the world's state. No rule orders the cards one effect affects or
+  the options a choice offers: rr:each-player.1 gives the first player the
+  order in which players resolve an effect and rr:first-player.3 the order of
+  simultaneous effects, and the engine asks neither. A choice offers its
+  candidates in this order and a recorded game holds it.
+  `inObjectIdOrder` re-sorts it where printed text needs the stable object
+  order.
 - **Kinds that name a rule's group.** `villain` keeps leaders too
   (`pack:mc56:leaders`: a leader functions exactly like a villain), and
   `sideScheme` keeps player side schemes (rr:player-side-scheme.5: effects that
@@ -1025,12 +1031,11 @@ The contract:
   `["mainScheme", "sideScheme"]` "scheme" (rr:scheme-card-type), and an
   identity beside allies that the resolving player controls "character"
   (rr:character).
-- **Five sets keep their names for their order.** `heroes`, `identities`,
-  `heroesAndAllies`, `heroAndAllyTargets` and `characters` list identities in
-  player order before any other card, where `select` lists cards as the board
-  holds them. A choice offers its candidates in that order and recorded games
-  hold it, so these stay queries until `select` can say an order. That order is
-  ours.
+- **Identities and characters are kinds.** `["hero", "alterEgo"]` names every
+  identity, and a choice among them is a choice of player; `"hero"` names the
+  identities in hero form (rr:form-change-form.5: an alter-ego is not a hero);
+  `["hero", "alterEgo", "ally"]` names every friendly character, and with
+  `"villain"` and `"minion"` every character (rr:character).
 - **Where an effect acts on one card.** A slot that takes one card, such as
   the `card` of `placeCounters`, reads the selection's only card, and no card
   when it selects none. When it selects several, the player would choose
@@ -1561,15 +1566,15 @@ physical cards in top-to-bottom order. The cards remain in that deck during
 inspection; only the acting seat sees their faces until the ordered return.
 The discard follows ordinary encounter-deck reset rules.
 
-`heroAndAllyTargets` selects hero-form identities and allies. The existing
-`heroesAndAllies` selector includes identities in either form for effects that
+`{"select":{"kind":["hero","ally"]} }` selects hero-form identities and allies.
+`{"select":{"kind":["hero","alterEgo","ally"]} }` includes identities in either form for effects that
 name friendly characters; it is not appropriate when printed text names heroes.
 `allies` includes other players' allies, while `"controller": "you"` restricts
 selection to the resolving player's control.
 
 `withStatus` filters a selection to in-play characters currently afflicted by
 `tough`, `stunned`, or `confused`. For example,
-`{"count":{"withStatus":{"cards":{"query":"heroesAndAllies"},"status":"stunned"}}}`
+`{"count":{"withStatus":{"cards":{"select":{"kind":["hero","alterEgo","ally"]} },"status":"stunned"}}}`
 counts stunned friendly characters across all players. An identity in either form
 and each in-play ally can count; an enemy, a card out of play, and a Steady
 character with only one stunned card do not. The selector reads the current
@@ -2149,8 +2154,8 @@ character's current traits as well as its declared control relation. Both the
 offer and payment validation use the same restriction. Its `from` names one of
 four groups and the cost keeps which: the resolving player's characters
 (`select` of `hero`, `alterEgo` and `ally` with `"controller": "you"`), their
-allies (`"kind": "ally"` with `"controller": "you"`), every identity and ally
-(`{"query": "heroesAndAllies"}`), or `{"query": "upgradesOnYourHero"}`.
+allies (`"kind": "ally"` with `"controller": "you"`), every hero and ally
+(`{"select":{"kind":["hero","ally"]} }`), or `{"query": "upgradesOnYourHero"}`.
 Any other selection is refused at load. That closed set is ours.
 `charactersYouControlExceptCost` selects controlled characters excluding the
 physical cards exhausted for this ability's chosen-card cost. This evidence is

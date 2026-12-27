@@ -970,7 +970,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "dealDamage": { "cards": { "query": "heroes" }, "amount": 1 } }
+          "effect": { "dealDamage": { "cards": {"select":{"kind":"hero"} }, "amount": 1 } }
         }
       ]
     },
@@ -1407,7 +1407,7 @@
               "test": {"use": {"titleInPlay": {"title": "Bomb Scare"}}},
               "then": {
                 "indirectDamage": {
-                  "among": { "query": "heroAndAllyTargets" },
+                  "among": {"select":{"kind":["hero","ally"]} },
                   "amount": { "tokensOn": { "titled": "Bomb Scare" } }
                 }
               },
@@ -1475,7 +1475,7 @@
             "subject": "this"
           },
           "effect": {
-            "giveStatus": { "card": { "query": "heroes" }, "status": "stunned" }
+            "giveStatus": { "card": {"select":{"kind":"hero"} }, "status": "stunned" }
           }
         }
       ]
@@ -1789,7 +1789,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
           "cost": { "seq": [ { "exhaust": "this" }, { "removeCounters": { "card": "this", "counter": "medical", "count": 1 } } ] },
-          "effect": { "chooseCard": { "from": { "query": "heroesAndAllies" }, "effect": { "heal": { "card": "chosen", "amount": 2 } } } }
+          "effect": { "chooseCard": { "from": {"select":{"kind":["hero","alterEgo","ally"]} }, "effect": { "heal": { "card": "chosen", "amount": 2 } } } }
         }
       ]
     },
@@ -1979,7 +1979,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "dealDamage": { "cards": { "query": "heroesAndAllies" }, "amount": 1 } }
+          "effect": { "dealDamage": { "cards": {"select":{"kind":["hero","alterEgo","ally"]} }, "amount": 1 } }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
@@ -2081,7 +2081,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "alter-ego" },
           "limitPerRound": 1,
-          "effect": { "chooseCard": { "from": { "query": "identities" }, "effect": { "draw": { "player": "chosenPlayer", "count": 1 } } } }
+          "effect": { "chooseCard": { "from": {"select":{"kind":["hero","alterEgo"]} }, "effect": { "draw": { "player": "chosenPlayer", "count": 1 } } } }
         }
       ]
     },
@@ -2220,7 +2220,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
-          "effect": { "chooseCard": { "from": { "query": "characters" }, "effect": { "heal": { "card": "chosen", "amount": 2 } } } }
+          "effect": { "chooseCard": { "from": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} }, "effect": { "heal": { "card": "chosen", "amount": 2 } } } }
         }
       ]
     },
@@ -2232,7 +2232,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
           "cost": { "exhaust": "this" },
-          "effect": { "chooseCard": { "from": { "query": "identities" }, "effect": { "draw": { "player": "chosenPlayer", "count": 1 } } } }
+          "effect": { "chooseCard": { "from": {"select":{"kind":["hero","alterEgo"]} }, "effect": { "draw": { "player": "chosenPlayer", "count": 1 } } } }
         }
       ]
     },
@@ -2243,7 +2243,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "effect": { "chooseCard": { "from": { "query": "identities" }, "effect": { "grantCharactersControlledBy": { "player": "chosenPlayer", "fields": [ "thwart", "attack" ], "amount": 1, "until": "EndOfPlayerPhase" } } } }
+          "effect": { "chooseCard": { "from": {"select":{"kind":["hero","alterEgo"]} }, "effect": { "grantCharactersControlledBy": { "player": "chosenPlayer", "fields": [ "thwart", "attack" ], "amount": 1, "until": "EndOfPlayerPhase" } } } }
         }
       ]
     },
@@ -2267,7 +2267,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
           "cost": { "exhaust": "this" },
-          "effect": { "chooseCard": { "from": { "query": "identities" }, "effect": { "reduceNextCardCost": { "player": "chosenPlayer", "amount": 1 } } } }
+          "effect": { "chooseCard": { "from": {"select":{"kind":["hero","alterEgo"]} }, "effect": { "reduceNextCardCost": { "player": "chosenPlayer", "amount": 1 } } } }
         }
       ]
     },
@@ -2729,7 +2729,7 @@
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "alter-ego" },
           "cost": { "exhaust": "this" },
           "effect": { "chooseCard": {
-            "from": {"withMatchingPlayerArea": {"cards": {"query": "identities"}, "area": "discardPile", "kind": "upgrade", "trait": "TECH"}},
+            "from": {"withMatchingPlayerArea": {"cards": {"select":{"kind":["hero","alterEgo"]} }, "area": "discardPile", "kind": "upgrade", "trait": "TECH"}},
             "effect": { "moveCard": {"card": {"last": {"withTrait": {"cards": {"inPlayerArea": {"area": "discardPile", "player": "chosenPlayer"}}, "trait": "TECH"}}}, "to": "ownerHand"} }
           } }
         }
@@ -2788,7 +2788,7 @@
       "name": "Energy Daggers",
       "note": "Special: choose a player, then deal the same amount to the villain before each enemy engaged with that player. That order preserves the simultaneous-damage ruling for Ultron III: his Drone prohibition is checked while the Drone is still in play. The amount is two only for the final step.",
       "abilities": [
-        { "trigger": { "event": "ResolveSpecial", "timing": "Special", "subject": "this" }, "effect": { "chooseCard": { "from": { "query": "identities" }, "effect": { "seq": [
+        { "trigger": { "event": "ResolveSpecial", "timing": "Special", "subject": "this" }, "effect": { "chooseCard": { "from": {"select":{"kind":["hero","alterEgo"]} }, "effect": { "seq": [
           { "dealDamage": { "cards": "theVillain", "amount": { "if": { "test": { "finalStep": "true" }, "then": 2, "else": 1 } } } },
           { "dealDamage": { "cards": {"use": {"enemiesEngagedWithChosenPlayer": {}}}, "amount": { "if": { "test": { "finalStep": "true" }, "then": 2, "else": 1 } } } }
         ] } } } }
@@ -2828,7 +2828,7 @@
           "effect": { "seq": [
             { "discardTop": { "from": "yourDeck", "count": 1 } },
             { "if": { "test": { "or": [ { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "R" } }, "count": 1 } }, { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 } } ] }, "then": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } } } } } },
-            { "if": { "test": { "or": [ { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "Y" } }, "count": 1 } }, { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 } } ] }, "then": { "dealDamage": { "cards": { "query": "characters" }, "amount": 1 } } } },
+            { "if": { "test": { "or": [ { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "Y" } }, "count": 1 } }, { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 } } ] }, "then": { "dealDamage": { "cards": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} }, "amount": 1 } } } },
             { "if": { "test": { "or": [ { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "B" } }, "count": 1 } }, { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 } } ] }, "then": { "discard": "this" } } }
           ] }
         }
@@ -2918,7 +2918,7 @@
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
-          "effect": { "dealDamage": { "cards": { "query": "heroes" }, "amount": 1 } }
+          "effect": { "dealDamage": { "cards": {"select":{"kind":"hero"} }, "amount": 1 } }
         }
       ]
     },
@@ -3242,9 +3242,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "identities"
-              },
+              "from": {"select":{"kind":["hero","alterEgo"]} },
               "effect": {
                 "seq": [
                   {
@@ -3315,9 +3313,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "identities"
-              },
+              "from": {"select":{"kind":["hero","alterEgo"]} },
               "effect": {
                 "grantCharactersControlledBy": {
                   "player": "chosenPlayer",
@@ -11249,9 +11245,7 @@
             "seq": [
               {
                 "dealDamage": {
-                  "cards": {
-                    "query": "heroesAndAllies"
-                  },
+                  "cards": {"select":{"kind":["hero","alterEgo","ally"]} },
                   "amount": 2
                 }
               },
@@ -11315,9 +11309,7 @@
             "seq": [
               {
                 "giveStatus": {
-                  "card": {
-                    "query": "heroesAndAllies"
-                  },
+                  "card": {"select":{"kind":["hero","alterEgo","ally"]} },
                   "status": "stunned"
                 }
               },
@@ -11561,7 +11553,7 @@
               "chooser": "firstPlayer",
               "from": {
                 "minBy": {
-                  "of": { "query": "heroAndAllyTargets" },
+                  "of": {"select":{"kind":["hero","ally"]} },
                   "by": "remainingHealth"
                 }
               },
@@ -12277,7 +12269,7 @@
       "card": "03025",
       "name": "Honorary Avenger",
       "note": "The printed play prerequisite requires the acting identity's current Avenger trait. Attach to a friendly character, max one per character; attached character gets +1 hit point and gains Avenger.",
-      "attachTo": { "withoutAnotherCopyAttached": { "query": "heroesAndAllies" } },
+      "attachTo": { "withoutAnotherCopyAttached": {"select":{"kind":["hero","alterEgo","ally"]} } },
       "abilities": [{
         "trigger": { "timing": "Constant", "subject": "this" },
         "effect": { "seq": [
@@ -12882,7 +12874,7 @@
       "abilities": [{
         "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
         "effect": { "placeThreat": { "scheme": "this", "amount": { "mul": [2,
-          { "count": { "withStatus": { "cards": { "query": "heroesAndAllies" }, "status": "stunned" } } }
+          { "count": { "withStatus": { "cards": {"select":{"kind":["hero","alterEgo","ally"]} }, "status": "stunned" } } }
         ] } } }
       }]
     },
@@ -13456,18 +13448,14 @@
               "then": {
                 "if": {
                   "test": {
-                    "exists": {
-                      "query": "heroes"
-                    }
+                    "exists": {"select":{"kind":"hero"} }
                   },
                   "then": {
                     "chooseCard": {
                       "chooser": "firstPlayer",
                       "from": {
                         "minBy": {
-                          "of": {
-                            "query": "heroes"
-                          },
+                          "of": {"select":{"kind":"hero"} },
                           "by": "remainingHealth"
                         }
                       },
@@ -15132,9 +15120,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "identities"
-              },
+              "from": {"select":{"kind":["hero","alterEgo"]} },
               "effect": {
                 "draw": {
                   "player": "chosenPlayer",
@@ -15279,9 +15265,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "heroes"
-              },
+              "from": {"select":{"kind":"hero"} },
               "effect": {
                 "seq": [
                   {
@@ -16275,9 +16259,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "identities"
-              },
+              "from": {"select":{"kind":["hero","alterEgo"]} },
               "effect": {
                 "draw": {
                   "player": "chosenPlayer",
@@ -16302,9 +16284,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "identities"
-              },
+              "from": {"select":{"kind":["hero","alterEgo"]} },
               "effect": {
                 "if": {
                   "test": {
@@ -18033,9 +18013,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "heroesAndAllies"
-              },
+              "from": {"select":{"kind":["hero","alterEgo","ally"]} },
               "effect": {
                 "heal": {
                   "card": "chosen",
@@ -18081,9 +18059,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "identities"
-              },
+              "from": {"select":{"kind":["hero","alterEgo"]} },
               "effect": {
                 "draw": {
                   "player": "chosenPlayer",
@@ -18604,9 +18580,7 @@
       "card": "09010",
       "name": "Magical Enhancements",
       "note": "Printed play-under-control instruction uses the existing identity attachment contract. The current controller hero receives all three bonuses; mandatory round-end discard also applies in alter-ego. Research content; no complete-product admission.",
-      "attachTo": {
-        "query": "identities"
-      },
+      "attachTo": {"select":{"kind":["hero","alterEgo"]} },
       "abilities": [
         {
           "trigger": {
@@ -18704,9 +18678,7 @@
             "seq": [
               {
                 "chooseStatusRecipients": {
-                  "from": {
-                    "query": "characters"
-                  },
+                  "from": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} },
                   "status": "tough",
                   "maximum": 3
                 }
@@ -18805,9 +18777,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "heroes"
-              },
+              "from": {"select":{"kind":"hero"} },
               "effect": {
                 "and": [
                   {
@@ -19503,7 +19473,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
           "cost": { "exhaust": "this" },
-          "effect": { "chooseCard": { "from": { "query": "identities" }, "effect": { "draw": { "player": "chosenPlayer", "count": 1 } } } }
+          "effect": { "chooseCard": { "from": {"select":{"kind":["hero","alterEgo"]} }, "effect": { "draw": { "player": "chosenPlayer", "count": 1 } } } }
         }
       ]
     },
@@ -19515,7 +19485,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
           "cost": { "exhaust": "this" },
-          "effect": { "chooseCard": { "from": { "query": "identities" }, "effect": { "reduceNextCardCost": { "player": "chosenPlayer", "amount": 1 } } } }
+          "effect": { "chooseCard": { "from": {"select":{"kind":["hero","alterEgo"]} }, "effect": { "reduceNextCardCost": { "player": "chosenPlayer", "amount": 1 } } } }
         }
       ]
     },
@@ -20293,9 +20263,7 @@
                   "chooser": "firstPlayer",
                   "from": {
                     "maxBy": {
-                      "of": {
-                        "query": "heroAndAllyTargets"
-                      },
+                      "of": {"select":{"kind":["hero","ally"]} },
                       "by": "attack"
                     }
                   },
@@ -20447,9 +20415,7 @@
               "chooser": "firstPlayer",
               "from": {
                 "minBy": {
-                  "of": {
-                    "query": "heroes"
-                  },
+                  "of": {"select":{"kind":"hero"} },
                   "by": "remainingHealth"
                 }
               },
@@ -20734,9 +20700,7 @@
           },
           "effect": {
             "chooseCard": {
-              "from": {
-                "query": "characters"
-              },
+              "from": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} },
               "effect": {
                 "heal": {
                   "card": "chosen",
@@ -21261,9 +21225,7 @@
           },
           "then": {
             "chooseStatusRecipients": {
-              "from": {
-                "query": "heroesAndAllies"
-              },
+              "from": {"select":{"kind":["hero","alterEgo","ally"]} },
               "status": "tough",
               "maximum": 3
             }
@@ -21283,18 +21245,14 @@
               },
               "then": {
                 "chooseStatusRecipients": {
-                  "from": {
-                    "query": "heroesAndAllies"
-                  },
+                  "from": {"select":{"kind":["hero","alterEgo","ally"]} },
                   "status": "tough",
                   "maximum": 2
                 }
               },
               "else": {
                 "chooseStatusRecipients": {
-                  "from": {
-                    "query": "heroesAndAllies"
-                  },
+                  "from": {"select":{"kind":["hero","alterEgo","ally"]} },
                   "status": "tough",
                   "maximum": 1
                 }
@@ -22066,7 +22024,7 @@
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
-          "effect": { "grantEach": { "cards": { "query": "identities" }, "keyword": "obligation_alter_ego_action_prohibited", "amount": 1 } }
+          "effect": { "grantEach": { "cards": {"select":{"kind":["hero","alterEgo"]} }, "keyword": "obligation_alter_ego_action_prohibited", "amount": 1 } }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
@@ -22479,7 +22437,7 @@
       "name": "Mother's Orders",
       "note": "Nemesis side scheme. As an additional cost for each hero to make a basic attack, that hero spends 1 resource of any type, paid simultaneously with the attack's exhaustion (rr:cost.10). The modifier name is an engine choice.",
       "abilities": [
-        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grantEach": {"cards": {"inObjectIdOrder": {"query": "heroes"}}, "keyword": "attack_resource_cost", "amount": 1}}}
+        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grantEach": {"cards": {"inObjectIdOrder": {"select":{"kind":"hero"} }}, "keyword": "attack_resource_cost", "amount": 1}}}
       ]
     },
     {
@@ -23109,7 +23067,7 @@
       "name": "United We Stand",
       "note": "Play only if your identity has the Avenger trait. Hero Action: heal 1 damage from each of up to X different friendly characters, X the villain's stage number, to a maximum of 3 (rr:choose-game-element.3.1). Ruling 31d886a41646771b: a letter with no defined value is 0, so a villain with no stage number gives X = 0 and the event cannot be played. Fixed recipient bounds selected by stage conditions are engine-chosen composition, as for Muster Courage.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "when": {"and": [{"hasTrait": {"card": "you", "trait": "AVENGER"}}, {"atLeast": {"value": {"modified": {"card": "theVillain", "field": "printed_stage"}}, "count": 1}}]}, "effect": {"if": {"test": {"atLeast": {"value": {"modified": {"card": "theVillain", "field": "printed_stage"}}, "count": 3}}, "then": {"chooseHealRecipients": {"from": {"query": "heroesAndAllies"}, "amount": 1, "maximum": 3}}, "else": {"if": {"test": {"atLeast": {"value": {"modified": {"card": "theVillain", "field": "printed_stage"}}, "count": 2}}, "then": {"chooseHealRecipients": {"from": {"query": "heroesAndAllies"}, "amount": 1, "maximum": 2}}, "else": {"chooseHealRecipients": {"from": {"query": "heroesAndAllies"}, "amount": 1, "maximum": 1}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "when": {"and": [{"hasTrait": {"card": "you", "trait": "AVENGER"}}, {"atLeast": {"value": {"modified": {"card": "theVillain", "field": "printed_stage"}}, "count": 1}}]}, "effect": {"if": {"test": {"atLeast": {"value": {"modified": {"card": "theVillain", "field": "printed_stage"}}, "count": 3}}, "then": {"chooseHealRecipients": {"from": {"select":{"kind":["hero","alterEgo","ally"]} }, "amount": 1, "maximum": 3}}, "else": {"if": {"test": {"atLeast": {"value": {"modified": {"card": "theVillain", "field": "printed_stage"}}, "count": 2}}, "then": {"chooseHealRecipients": {"from": {"select":{"kind":["hero","alterEgo","ally"]} }, "amount": 1, "maximum": 2}}, "else": {"chooseHealRecipients": {"from": {"select":{"kind":["hero","alterEgo","ally"]} }, "amount": 1, "maximum": 1}}}}}}}
       ]
     },
     {
@@ -23173,7 +23131,7 @@
       "name": "\"We Are Groot\"",
       "note": "Hero Action: remove up to 4 growth counters from Groot -> choose that many friendly characters and give each a tough status card. rr:cost.9 gives an 'up to' cost a minimum of 1. The player picks how many counters to remove; an option needing more counters than Groot has changes nothing and is not offered (rr:choose-option.2); rr:choose-game-element.3 then chooses that many friendly characters, all that can take a tough status card if fewer can. The removal is the first instruction of the chosen option rather than a separate cost step, an engine choice: nothing in the admitted card pool responds between paying growth counters and choosing the characters, so the order changes no outcome. Not offered without a growth counter.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "when": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 1}}, "effect": {"choose": {"descriptions": ["Remove 1 growth counter: give 1 friendly character a tough status card", "Remove 2 growth counters: give 2 friendly characters a tough status card", "Remove 3 growth counters: give 3 friendly characters a tough status card", "Remove 4 growth counters: give 4 friendly characters a tough status card"], "options": [{"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 1}}, "then": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"chooseStatusRecipients": {"from": {"query": "heroesAndAllies"}, "status": "tough", "count": 1}}]}}}, {"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 2}}, "then": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 2}}, {"chooseStatusRecipients": {"from": {"query": "heroesAndAllies"}, "status": "tough", "count": 2}}]}}}, {"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 3}}, "then": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 3}}, {"chooseStatusRecipients": {"from": {"query": "heroesAndAllies"}, "status": "tough", "count": 3}}]}}}, {"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 4}}, "then": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 4}}, {"chooseStatusRecipients": {"from": {"query": "heroesAndAllies"}, "status": "tough", "count": 4}}]}}}]}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "when": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 1}}, "effect": {"choose": {"descriptions": ["Remove 1 growth counter: give 1 friendly character a tough status card", "Remove 2 growth counters: give 2 friendly characters a tough status card", "Remove 3 growth counters: give 3 friendly characters a tough status card", "Remove 4 growth counters: give 4 friendly characters a tough status card"], "options": [{"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 1}}, "then": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"chooseStatusRecipients": {"from": {"select":{"kind":["hero","alterEgo","ally"]} }, "status": "tough", "count": 1}}]}}}, {"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 2}}, "then": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 2}}, {"chooseStatusRecipients": {"from": {"select":{"kind":["hero","alterEgo","ally"]} }, "status": "tough", "count": 2}}]}}}, {"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 3}}, "then": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 3}}, {"chooseStatusRecipients": {"from": {"select":{"kind":["hero","alterEgo","ally"]} }, "status": "tough", "count": 3}}]}}}, {"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 4}}, "then": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 4}}, {"chooseStatusRecipients": {"from": {"select":{"kind":["hero","alterEgo","ally"]} }, "status": "tough", "count": 4}}]}}}]}}}
       ]
     },
     {
@@ -23431,7 +23389,7 @@
       "startingCounters": {"type": "charge", "count": 2, "uses": false},
       "note": "Restricted. Enters play with 2 charge counters (not Uses; ruling c0c1782ca297d006). Hero Action: exhaust Rocket Launcher and remove 1 charge counter from it -> choose a player; deal 2 damage to the villain and each minion engaged with that player. Not an attack. The player is chosen through their identity and the villain is dealt damage first, as for Explosive Arrow (04006).",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"query": "identities"}, "effect": {"seq": [{"dealDamage": {"cards": "theVillain", "amount": 2}}, {"dealDamage": {"cards": {"use": {"enemiesEngagedWithChosenPlayer": {}}}, "amount": 2}}]}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"select":{"kind":["hero","alterEgo"]} }, "effect": {"seq": [{"dealDamage": {"cards": "theVillain", "amount": 2}}, {"dealDamage": {"cards": {"use": {"enemiesEngagedWithChosenPlayer": {}}}, "amount": 2}}]}}}}
       ]
     },
     {
@@ -23785,7 +23743,7 @@
       "name": "Hex Bolt",
       "note": "Hero Action: Discard the top 3 cards of the encounter deck. For each card discarded this way that has boost icons equal to 0, deal 2 damage to an enemy; 1, remove 2 threat from a scheme; 2, draw 1 card; 3 or more, place a status card on a character. Ruling 123a79b5c8900e0c: the discard resolves completely first. Rulings a5028ed150b39433 and 805b3f9b199ca68b: the player chooses the order the cards resolve, and each card is counted as it resolves, so a constant that leaves play changes the later counts. Ruling 0870bc11f295fbb0 and 89231097b60d9dfe: each card resolves separately and may choose a different target. rr:encounter-deck.2: the discard stops when the encounter deck empties and does not continue into the reshuffled deck, so fewer than three cards may be discarded; an iteration with no uncounted card left does nothing. The status card is chosen from tough, stunned and confused.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 3}}, {"forEach": {"count": 3, "effect": {"if": {"test": {"exists": {"query": "uncountedDiscarded"}}, "then": {"chooseCard": {"from": {"query": "uncountedDiscarded"}, "effect": {"if": {"test": {"atLeast": {"value": {"boostIcons": "chosen"}, "count": 3}}, "then": {"chooseCard": {"from": {"query": "characters"}, "effect": {"choose": {"descriptions": ["Give it a tough status card", "Give it a stunned status card", "Give it a confused status card"], "options": [{"giveStatus": {"card": "chosen", "status": "tough"}}, {"giveStatus": {"card": "chosen", "status": "stunned"}}, {"giveStatus": {"card": "chosen", "status": "confused"}}]}}}}, "else": {"if": {"test": {"atLeast": {"value": {"boostIcons": "chosen"}, "count": 2}}, "then": {"draw": {"player": "you", "count": 1}}, "else": {"if": {"test": {"atLeast": {"value": {"boostIcons": "chosen"}, "count": 1}}, "then": {"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}, "else": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}}}}}}}}}}}}}]}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 3}}, {"forEach": {"count": 3, "effect": {"if": {"test": {"exists": {"query": "uncountedDiscarded"}}, "then": {"chooseCard": {"from": {"query": "uncountedDiscarded"}, "effect": {"if": {"test": {"atLeast": {"value": {"boostIcons": "chosen"}, "count": 3}}, "then": {"chooseCard": {"from": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} }, "effect": {"choose": {"descriptions": ["Give it a tough status card", "Give it a stunned status card", "Give it a confused status card"], "options": [{"giveStatus": {"card": "chosen", "status": "tough"}}, {"giveStatus": {"card": "chosen", "status": "stunned"}}, {"giveStatus": {"card": "chosen", "status": "confused"}}]}}}}, "else": {"if": {"test": {"atLeast": {"value": {"boostIcons": "chosen"}, "count": 2}}, "then": {"draw": {"player": "you", "count": 1}}, "else": {"if": {"test": {"atLeast": {"value": {"boostIcons": "chosen"}, "count": 1}}, "then": {"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}, "else": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}}}}}}}}}}}}}]}}
       ]
     },
     {

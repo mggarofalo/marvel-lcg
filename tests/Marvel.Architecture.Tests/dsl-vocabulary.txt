@@ -301,7 +301,6 @@ legacy cardClass
 legacy cardsDiscarded
 legacy cardSet
 legacy cardsInPlay
-legacy characters
 legacy charactersYouControlExceptCost
 legacy chooseCardsToHand
 legacy chooseDiscardToShuffle
@@ -425,15 +424,11 @@ legacy hasTrait
 legacy healEachTimeYouDamageAnEnemy
 legacy healed
 legacy Hero
-legacy heroAndAllyTargets
 legacy heroBasicDefended
 legacy heroDefended
-legacy heroes
-legacy heroesAndAllies
 legacy host
 legacy HP
 legacy id
-legacy identities
 legacy identitiesWithinPerPlayerLimit
 legacy identity
 legacy ignoresCrisis

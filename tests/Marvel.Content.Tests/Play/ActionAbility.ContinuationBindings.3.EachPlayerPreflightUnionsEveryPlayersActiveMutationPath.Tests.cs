@@ -45,7 +45,7 @@ public sealed class ActionAbilityContinuationBindingsEachPlayerPreflightUnionsEv
             { "eachPlayer": { "effect": { "if": {
               "test": { "exists": { "select": { "title": "Aunt May" } } },
               "then": { "chooseCard": {
-                "from": { "query": "identities" },
+                "from": {"select":{"kind":["hero","alterEgo"]} },
                 "effect": { "if": {
                   "test": { "inForm": { "player": "chosenPlayer", "form": "hero" } },
                   "then": { "draw": { "player": "chosenPlayer", "count": 1 } },

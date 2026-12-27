@@ -91,13 +91,13 @@ public sealed class ActionAbilityQueryIsolationEvaluationRetainsTheSourceIncarna
         // their future ids must be unchanged by repeatedly asking for actions.
         string selector = query switch
         {
-            "minionsEngagedWithYou" => """{"select":{"kind":"minion","engagedWith":"you"}}""",
-            "sideSchemes" => """{"select":{"kind":"sideScheme"}}""",
-            "schemes" => """{"select":{"kind":["mainScheme","sideScheme"]}}""",
-            "charactersYouControl" => """{"select":{"kind":["hero","alterEgo","ally"],"controller":"you"}}""",
-            "alliesYouControl" => """{"select":{"kind":"ally","controller":"you"}}""",
+            "minionsEngagedWithYou" => """{"select":{"kind":"minion","engagedWith":"you"} }""",
+            "sideSchemes" => """{"select":{"kind":"sideScheme"} }""",
+            "schemes" => """{"select":{"kind":["mainScheme","sideScheme"]} }""",
+            "charactersYouControl" => """{"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }""",
+            "alliesYouControl" => """{"select":{"kind":"ally","controller":"you"} }""",
             "dronesEngagedWithYou" => """{"withTrait":{"cards":{"select": {"kind": "minion", "engagedWith": "you"}},"trait":"DRONE"}}""",
-            "identitiesWithTechInDiscard" => """{"withMatchingPlayerArea":{"cards":{"query":"identities"},"area":"discardPile","kind":"upgrade","trait":"TECH"}}""",
+            "identitiesWithTechInDiscard" => """{"withMatchingPlayerArea":{"cards":{"select":{"kind":["hero","alterEgo"]} },"area":"discardPile","kind":"upgrade","trait":"TECH"}}""",
             _ => $$$$$$"""{"query":"{{{{{{query}}}}}}"}""",
         };
         string condition = query == "canMakeTheCall" ? """{"canMakeTheCall":"game"}""" : $$$$$$"""{"exists":{{{{{{selector}}}}}}}""";

@@ -46,10 +46,8 @@ public enum AbilityCardQuery
     AttachmentsOnVillain,
     /// <summary>Out-of-play cards explicitly stored beneath this source.</summary>
     BeneathThis,
-    /// <summary>The authored heroesAndAllies relation.</summary>
+    /// <summary>Every hero and every ally in play, as a chosen exhaust cost reads them.</summary>
     HeroesAndAllies,
-    /// <summary>Hero-form identities and allies; alter-egos are excluded.</summary>
-    HeroAndAllyTargets,
     /// <summary>The authored attackableEnemies relation.</summary>
     AttackableEnemies,
     /// <summary>The authored attackableMinions relation.</summary>
@@ -68,12 +66,6 @@ public enum AbilityCardQuery
     VillainAndMinionsEngagedWithYou,
     /// <summary>The resolving player's allies, as a chosen exhaust cost reads them.</summary>
     AlliesYouControl,
-    /// <summary>The authored heroes relation.</summary>
-    Heroes,
-    /// <summary>The authored identities relation.</summary>
-    Identities,
-    /// <summary>The authored characters relation.</summary>
-    Characters,
     /// <summary>In-play environments other than the card entering in this occurrence.</summary>
     OtherEnvironments,
     /// <summary>Live schemes paired with living villains other than this attachment's host.</summary>

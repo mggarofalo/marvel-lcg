@@ -10,8 +10,8 @@ public sealed class QuicksilverLoweringTests
         """{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"}""";
 
     [Theory]
-    [InlineData("""{"chooseHealRecipients":{"from":{"query":"heroesAndAllies"},"amount":1}}""", "maximum")]
-    [InlineData("""{"chooseHealRecipients":{"from":{"query":"heroesAndAllies"},"amount":0,"maximum":2}}""", "amount")]
+    [InlineData("""{"chooseHealRecipients":{"from":{"select":{"kind":["hero","alterEgo","ally"]} },"amount":1}}""", "maximum")]
+    [InlineData("""{"chooseHealRecipients":{"from":{"select":{"kind":["hero","alterEgo","ally"]} },"amount":0,"maximum":2}}""", "amount")]
     [InlineData("""{"chooseStatusRecipients":{"from":{"select": {"kind": ["villain", "minion"]}},"status":"stunned","maximum":2,"count":2}}""", "either")]
     [InlineData("""{"boostBasicUse":{"result":"energy"}}""", "boost icons discarded this way")]
     [InlineData("""{"seqEachTargeted":[{"draw":{"player":"you","count":1}}]}""", "choice option")]

@@ -60,7 +60,7 @@ public sealed class ActionAbilityDamageContinuationsDirectAttackDamageResumesIts
         // defeat interrupt finishes and then runs once.
         var runner = DamageContinuationRunner("""
             { "indirectDamage": {
-              "among": { "query": "heroesAndAllies" }, "amount": 1
+              "among": {"select":{"kind":["hero","alterEgo","ally"]} }, "amount": 1
             } }
             """);
         Card? source = null;

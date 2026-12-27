@@ -72,7 +72,7 @@ public sealed class EncounterChoicePlayerTests : ChoosingCardsTestBase
     {
         // Synthetic player-card reveal distinguishes the mandatory encounter-only automatic path.
         var world = Deal("spider_man", "captain_marvel");
-        var runner = Runner(chooser, """{"last":{"query":"identities"}}""", face);
+        var runner = Runner(chooser, """{"last":{"select":{"kind":["hero","alterEgo"]} }}""", face);
         var source = world.CreateCard(face, world.AreaOf(DeckType.RevealingArea));
         runner.ExecuteReveal(world, source, 1);
 
@@ -82,7 +82,7 @@ public sealed class EncounterChoicePlayerTests : ChoosingCardsTestBase
         Assert.Equal(world.Seats[1].IdentityCard.ObjectId, prompt.Affordances[0].Id);
     }
 
-    private static AbilityRunner Runner(string chooser, string selector = """{"query":"identities"}""",
+    private static AbilityRunner Runner(string chooser, string selector = """{"select":{"kind":["hero","alterEgo"]} }""",
         string face = "01110") =>
         new(AbilityCatalog.Parse("""
         {"cards":[{"card":"FACE","abilities":[{

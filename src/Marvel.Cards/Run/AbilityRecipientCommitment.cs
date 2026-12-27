@@ -48,7 +48,7 @@ internal static class AbilityRecipientCommitment
             || ability.Trigger.Timing != AbilityType.Action || ability.Labels.Length != 0
             || ability.Cost is not AbilityCost.Exhaust { Card: AbilityCostCard.Source }
             || ability.Effect is not AbilityEffect.ChooseCard
-            { From: AbilityCardSelection.Query { Kind: AbilityCardQuery.Identities } } choice)
+            { From: AbilityCardSelection.Filtered { Filter.SelectsIdentities: true } } choice)
             return null;
         return choice.Effect switch
         {

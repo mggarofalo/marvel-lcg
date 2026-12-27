@@ -141,8 +141,8 @@ public sealed class AbilityLoweringTests
 
     [Theory]
     [InlineData("{\"withTrait\":{\"cards\":\"you\",\"trait\":\"TECH\",\"optional\":1}}", "withTrait/optional")]
-    [InlineData("{\"withStatus\":{\"cards\":{\"query\":\"heroesAndAllies\"},\"status\":\"stun\"}}", "withStatus/status")]
-    [InlineData("{\"withStatus\":{\"cards\":{\"query\":\"heroesAndAllies\"},\"status\":\"stunned\",\"optional\":1}}", "withStatus/optional")]
+    [InlineData("{\"withStatus\":{\"cards\":{\"select\":{\"kind\":[\"hero\",\"alterEgo\",\"ally\"]} },\"status\":\"stun\"}}", "withStatus/status")]
+    [InlineData("{\"withStatus\":{\"cards\":{\"select\":{\"kind\":[\"hero\",\"alterEgo\",\"ally\"]} },\"status\":\"stunned\",\"optional\":1}}", "withStatus/optional")]
     [InlineData("{\"withStatus\":{\"status\":\"stunned\"}}", "withStatus/cards")]
     [InlineData("{\"select\":{\"in\":[]}}", "select/in")]
     [InlineData("{\"select\":{\"in\":\"encounterDeck\"}}", "select/in")]

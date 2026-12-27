@@ -46,7 +46,7 @@ public sealed class ActionAbilityCompiledTreeAContinuationFrameMustIdentifyAChil
     public void PlayerQualifiedDiscardChoiceChecksTheSelectedDeck(bool selectedDeckEmpty)
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            {"chooseCard":{"from":{"query":"identities"},"effect":{"choose":{"options":[
+            {"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"effect":{"choose":{"options":[
               {"discardTop":{"from":"yourDeck","player":"chosenPlayer","count":1}},
               {"heal":{"card":"you","amount":1}}
             ]}}}}

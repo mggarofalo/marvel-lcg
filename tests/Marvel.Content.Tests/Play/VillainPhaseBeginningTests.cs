@@ -193,7 +193,7 @@ public sealed class VillainPhaseBeginningTests : CoreCardTestBase
     private static AbilityRunner Runner(string timing) => new(AbilityCatalog.Parse("""
         {"cards":[{"card":"90001","abilities":[{
           "trigger":{"event":"WhenVillainPhaseBegins","timing":"__TIMING__"},
-          "effect":{"chooseCard":{"chooser":"firstPlayer","from":{"query":"heroes"},
+          "effect":{"chooseCard":{"chooser":"firstPlayer","from":{"select":{"kind":"hero"} },
             "effect":{"dealDamage":{"cards":"chosen","amount":1}}}}
         }]}]}
         """.Replace("__TIMING__", timing, StringComparison.Ordinal)));

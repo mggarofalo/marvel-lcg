@@ -97,6 +97,15 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// <summary>Whether the filter keeps every ally the resolving player controls and nothing else.</summary>
     public bool SelectsAlliesYouControl => OnlyKindsYouControl && Kinds is [CardKind.Ally];
 
+    /// <summary>Whether the filter keeps every identity in play, in either form, and nothing else: a choice among them is a choice of player.</summary>
+    public bool SelectsIdentities => OnlyKinds && Kinds.Length == 2 && Kinds.Contains(CardKind.Hero) && Kinds.Contains(CardKind.AlterEgo);
+
+    /// <summary>Whether the filter keeps every hero and every ally in play and nothing else.</summary>
+    public bool SelectsHeroesAndAllies => OnlyKinds && Kinds.Length == 2 && Kinds.Contains(CardKind.Hero) && Kinds.Contains(CardKind.Ally);
+
+    /// <summary>Whether the filter keeps every identity in hero form and nothing else (rr:form-change-form.5).</summary>
+    public bool SelectsHeroes => OnlyKinds && Kinds is [CardKind.Hero];
+
     private bool OnlyKindsYouControl => ControlledByYou && (this with { ControlledByYou = false }).OnlyKinds;
 
     // Whether the kinds are the filter's only criterion, over the cards in play.

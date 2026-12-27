@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.State;
 
@@ -69,7 +70,6 @@ internal static class AbilityCardFilterPhrases
         _ => null,
     };
 
-    // rr:enemy: villains and minions are enemies. rr:scheme-card-type: main and side schemes are schemes.
     // rr:character: a player's identity and allies are the characters that player controls.
     private static bool YourCharacters(AbilityCardFilter filter) =>
         filter.ControlledByYou && filter.Kinds.Length == 3 && filter.Kinds.Contains(CardKind.Hero)
@@ -78,12 +78,23 @@ internal static class AbilityCardFilterPhrases
     private static IEnumerable<string> Nouns(AbilityCardFilter filter) =>
         YourCharacters(filter) ? ["character"] : Nouns(filter.Kinds);
 
+    // The kinds that together are a group a rule names, and its name. rr:enemy: villains and minions
+    // are enemies. rr:scheme-card-type: main and side schemes are schemes. rr:identity: a hero and an
+    // alter-ego are the two forms of an identity. rr:friendly: identities and allies are the
+    // friendly characters. rr:character: with enemies, they are the characters.
+    private static readonly ImmutableArray<(ImmutableArray<CardKind> Kinds, string Noun)> Groups =
+    [
+        ([CardKind.EncounterVillain, CardKind.Minion], "enemy"),
+        ([CardKind.MainScheme, CardKind.EncounterSideScheme], "scheme"),
+        ([CardKind.Hero, CardKind.AlterEgo], "identity"),
+        ([CardKind.Hero, CardKind.AlterEgo, CardKind.Ally], "friendly character"),
+        ([CardKind.Hero, CardKind.AlterEgo, CardKind.Ally, CardKind.EncounterVillain, CardKind.Minion], "character"),
+    ];
+
     private static IEnumerable<string> Nouns(IReadOnlyCollection<CardKind> kinds)
     {
-        if (kinds.Count == 2 && kinds.Contains(CardKind.EncounterVillain) && kinds.Contains(CardKind.Minion))
-            return ["enemy"];
-        if (kinds.Count == 2 && kinds.Contains(CardKind.MainScheme) && kinds.Contains(CardKind.EncounterSideScheme))
-            return ["scheme"];
+        foreach (var group in Groups)
+            if (kinds.Count == group.Kinds.Length && group.Kinds.All(kinds.Contains)) return [group.Noun];
         return kinds.Select(Noun);
     }
 
@@ -107,6 +118,7 @@ internal static class AbilityCardFilterPhrases
     private static string Plural(string noun) => noun switch
     {
         "ally" => "allies",
+        "identity" => "identities",
         "enemy" => "enemies",
         "hero" => "heroes",
         _ => noun + "s",

@@ -48,14 +48,14 @@ internal static class AbilitySelectionPhrase
     /// <summary>One card of the selection: "an ally in play", "an enemy in play", "the villain".</summary>
     internal static string Candidate(AbilityCardSelection selection) => selection switch
     {
+        // An identity is chosen as its player.
+        AbilityCardSelection.Filtered { Filter.SelectsIdentities: true } => "a player",
         AbilityCardSelection.Filtered filtered => AbilityCardFilterPhrases.Candidate(filtered.Filter),
         AbilityCardSelection.StatusCardsOn statuses =>
             AbilityConditionPhrase.Article($"{Statuses(statuses)}status card on {Binding(statuses.Host)}"),
         AbilityCardSelection.InPlayerArea area => $"a card in {AbilityValuePhrase.Possessive(area.Player)} {Area(area.Area)}",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.VillainAndMinionsEngagedWithYou } =>
             "the villain or a minion engaged with you",
-        // An identity is chosen as its player.
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.Identities } => "a player",
         // Every phrase of a set opens "all" or "each", by this class's own wording, so
         // one card of it is named by swapping that opening for an article and the
         // set's plural nouns for their singulars; any other names one card.
@@ -70,8 +70,8 @@ internal static class AbilitySelectionPhrase
     /// <summary>What one selected card is, as the chosen card is named: "enemy", "upgrade or support"; null when only "card" says it.</summary>
     internal static string? Noun(AbilityCardSelection selection) => selection switch
     {
+        AbilityCardSelection.Filtered { Filter.SelectsIdentities: true } => "player's identity",
         AbilityCardSelection.Filtered filtered => AbilityCardFilterPhrases.Noun(filtered.Filter),
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.Identities } => "player's identity",
         AbilityCardSelection.Query query when AbilityQueryPhrase.Of(query.Kind) is ['a', 'l', 'l', ' ', .. var rest] =>
             AbilityNounPhrase.Head(rest),
         AbilityCardSelection.WithTrait trait => Noun(trait.Cards),
