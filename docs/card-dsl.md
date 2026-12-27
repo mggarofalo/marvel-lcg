@@ -1551,6 +1551,16 @@ first clause makes the resolving player the one who chooses.
   that card leaves the area it was chosen in and comes back, it is a new
   object, and `chosen` names nothing; only a villain's next stage, which
   `rr:villain-defeat.3.1` calls the same character, is followed.
+- **A chosen card that left play.** `chosen` still names the physical card
+  after it leaves play, until it returns as a new copy. A name bound with `as`,
+  a trigger role and an `exhausted` receipt card do not: each names nothing once
+  its card is out of play (`rr:leaves-play.1`). The difference is ours and is
+  kept on purpose. A condition reads what the chosen card was after it is gone
+  (`hasTrait`, `isKind`, `wasDefeatedByDamage`), the projections that admit an
+  ability follow the card the same way, and an instruction that acts only on
+  cards in play does not act on it. `putIntoPlay` of `chosen` binds `chosen`
+  again to the copy that entered, so a later step acts on that ally. A row that
+  means the card a step discarded writes `discarded`.
 - **Before any choice.** Reading `chosenPlayer` when no card has been chosen
   raises; it never guesses a player.
 - **One `chosen`.** A second card choice replaces `chosen`. A resolution that
