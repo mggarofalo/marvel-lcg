@@ -33,19 +33,21 @@ internal static class AbilityDeckTopCostTrace
             return AbilityFacts.None;
         }
         Empty(pile, player, state, unnamed);
-        return DealEncounterCard(world, state, unnamed);
+        return DealEncounterCard(world, player, state, unnamed);
     }
 
-    // The dealt card waits facedown outside play, where no projection follows it.
-    private static AbilityFacts DealEncounterCard(World world, AreaProjectionState state, AbilityUnnamedArrivals unnamed)
+    // The dealt card waits facedown among its player's dealt encounter cards, unnamed. The
+    // acceleration token a new encounter deck places is not followed.
+    private static AbilityFacts DealEncounterCard(World world, int player, AreaProjectionState state, AbilityUnnamedArrivals unnamed)
     {
         var deck = EncounterRouting.Deck(world);
         var pile = EncounterRouting.Discard(world);
-        if (deck.Cards.Count > 1) return AbilityFacts.Elsewhere;
         // rr:encounter-deck: with no card to make a new deck from, the game ends.
-        if (deck.Cards.Count == 0 || Held(pile, -1, state, unnamed) == 0) return AbilityFacts.Everything;
+        if (deck.Cards.Count == 0 || deck.Cards.Count == 1 && Held(pile, -1, state, unnamed) == 0) return AbilityFacts.Everything;
+        unnamed.Arrive((DeckType.DealtEncounterCardsDeck, player), 1);
+        if (deck.Cards.Count > 1) return AbilityFacts.None;
         Empty(pile, -1, state, unnamed);
-        return AbilityFacts.Elsewhere | AbilityFacts.Tokens;
+        return AbilityFacts.Tokens;
     }
 
     private static long Held(Area pile, int player, AreaProjectionState state, AbilityUnnamedArrivals unnamed) =>

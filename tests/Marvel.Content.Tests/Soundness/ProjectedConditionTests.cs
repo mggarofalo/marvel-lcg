@@ -139,7 +139,8 @@ public sealed class ProjectedConditionTests
 
         var untraced = AbilityDeckTopCostTrace.Trace(new AbilityCost.DiscardTop(AbilitySearchArea.YourDeck, 1), context, state, unnamed);
 
-        Assert.Equal(AbilityFacts.Elsewhere | AbilityFacts.Tokens, untraced);
+        Assert.Equal(AbilityFacts.Tokens, untraced);
+        Assert.Equal(1, unnamed.In((DeckType.DealtEncounterCardsDeck, 0)));
         Assert.False(AbilityProjectedConditions.Test(yours, state, context, unnamed));
         Assert.False(AbilityProjectedConditions.Test(encounter, state, context, unnamed));
     }

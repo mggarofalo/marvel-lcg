@@ -746,11 +746,12 @@ fixed set of general selectors, every criterion of `select` alone and some
 together, in each card position: the candidates of `chooseCard`, whose answer
 `chosen` names, the cards of `exhaust` and `dealDamage`, the one card of
 `placeCounters`, and a second choice that leaves out the first's answer. A condition family puts each of those
-selectors, and each selection outside play, under `exists` as the test of `if`
-and under `count` as an amount, alone and after a step that takes the mover out
-of play or changes the player's form, joined by `seq`, `then` or `and`. A
-conditional family puts each other condition an Action can test, alone, negated
-and with an `else`, around an effect that always applies. A subject family
+selectors, and each selection outside play, under `count` as an amount, alone,
+and under `exists` as the test of `if` and under `count` after a step that
+takes the mover out of play or changes the player's form, joined by `seq`,
+`then` or `and`. A conditional family puts `exists` over those same selections,
+and each other condition an Action can test, alone, negated and with an `else`,
+around an effect that always applies. The two share one list of selections. A subject family
 gives a card outside play to each effect that acts only in play: written,
 chosen, and moved out of play by an earlier step. An arrival family moves the
 mover into an open area that a later step reads. An amount family puts
@@ -1642,7 +1643,8 @@ is known to hold a card, and one with a criterion may or may not, which stays
 unknown. A deck that empties is made anew from its discard pile, and its player
 is dealt an encounter card, which may empty the encounter deck in turn
 (`rr:player-deck.1`, `rr:encounter-deck.1`); a pile made into a deck is known
-to hold nothing. The dealt card and the acceleration token are not followed. A
+to hold nothing. The dealt card is followed, unnamed, to its player's dealt
+encounter cards; the acceleration token is not followed. A
 test is answered on the traced board when it reads nothing the trace does not
 follow.
 
