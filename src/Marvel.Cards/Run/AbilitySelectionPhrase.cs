@@ -149,6 +149,7 @@ internal static class AbilitySelectionPhrase
         AbilitySearchArea.EncounterDeck => "the encounter deck",
         AbilitySearchArea.EncounterDiscardPile => "the encounter discard pile",
         AbilitySearchArea.ScenarioSetAside => "the set-aside cards",
+        AbilitySearchArea.YourNemesisSetAside => "your set-aside nemesis set",
         AbilitySearchArea.YourDeck => "your deck",
         AbilitySearchArea.YourDiscardPile => "your discard pile",
         AbilitySearchArea.YourHand => "your hand",

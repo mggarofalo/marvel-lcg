@@ -102,7 +102,7 @@ public sealed class NestedRevealCompletionTests : CoreCardTestBase
     {
         var world = Hero("01001a");
         var source = world.CreateCard("01190", world.AreaOf(DeckType.RevealingArea));
-        var runner = Runner("{\"reveal\":{\"query\":\"yourAsideMinion\"}}", dependent: true);
+        var runner = Runner("{\"reveal\":{ \"select\": { \"in\": \"yourNemesisSetAside\", \"kind\": \"nemesisMinion\" } }}", dependent: true);
         var before = (world.Digest().Canonical(), world.Random.Generator.WordsConsumed);
         Assert.Throws<RulesNotImplementedException>(() => runner.ExecuteReveal(world, source, 0));
         Assert.Equal(before, (world.Digest().Canonical(), world.Random.Generator.WordsConsumed));

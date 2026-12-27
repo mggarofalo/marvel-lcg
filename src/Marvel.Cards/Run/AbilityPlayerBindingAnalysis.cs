@@ -210,9 +210,7 @@ internal static class AbilityPlayerBindingAnalysis
             AbilityCardBinding.You or AbilityCardBinding.YourHero
             or AbilityCardBinding.YourAlterEgo,
         AbilityCardSelection.Query query => query.Kind is
-            AbilityCardQuery.YourAsideMinion or AbilityCardQuery.YourAsideSideScheme
-            or AbilityCardQuery.YourAsidePile
-            or AbilityCardQuery.CharactersYouControl
+            AbilityCardQuery.CharactersYouControl
             or AbilityCardQuery.CharactersYouControlExceptCost
             or AbilityCardQuery.AlliesYouControl
            ,

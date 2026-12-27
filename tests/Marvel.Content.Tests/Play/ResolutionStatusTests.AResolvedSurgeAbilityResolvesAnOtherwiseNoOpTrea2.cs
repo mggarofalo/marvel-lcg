@@ -93,7 +93,7 @@ public sealed class ResolutionStatusAResolvedSurgeAbilityResolvesAnOtherwiseNoOp
     {
         var(world, card, occurrence, runner) = Revealing(AuthoredCards.ShadowOfThePast, """
             { "moveCard": {
-              "cards": { "query": "yourAsidePile" },
+              "cards": { "select": { "in": "yourNemesisSetAside" } },
               "to": "encounterDeck", "position": "shuffled"
             } }
             """);
@@ -113,7 +113,7 @@ public sealed class ResolutionStatusAResolvedSurgeAbilityResolvesAnOtherwiseNoOp
     {
         var(world, card, occurrence, runner) = Revealing(AuthoredCards.ShadowOfThePast, """
             { "moveCard": {
-              "cards": { "query": "yourAsidePile" },
+              "cards": { "select": { "in": "yourNemesisSetAside" } },
               "to": "encounterDeck", "position": "shuffled"
             } }
             """);

@@ -35,7 +35,6 @@ internal static class AbilitySingularTraceSelection
         // One card corresponds to another, so the selection names one card or none.
         or AbilityCardSelection.Filtered { Filter.ReadsCorrespondence: true } or AbilityCardSelection.Query
         {
-            Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme
-                or AbilityCardQuery.YourAsideMinion or AbilityCardQuery.YourAsideSideScheme,
+            Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme,
         };
 }

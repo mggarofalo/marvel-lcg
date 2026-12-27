@@ -18,6 +18,12 @@ public enum AbilitySearchArea
     YourDiscardPile,
     /// <summary>The resolving player's hand.</summary>
     YourHand,
+    /// <summary>The resolving player's nemesis set, set aside out of play.</summary>
+    /// <remarks>
+    /// rr:nemesis-encounter-set: "each player sets aside the cards from their associated nemesis
+    /// set, out of play." Only a selection or a search names it; no deck effect does.
+    /// </remarks>
+    YourNemesisSetAside,
     /// <summary>The cards stored beneath the card a filter's <see cref="AbilityCardFilter.AttachedTo"/> names.</summary>
     /// <remarks>
     /// rr:in-play-and-out-of-play.10: "Facedown cards attached to in-play cards are out of play."

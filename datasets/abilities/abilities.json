@@ -1186,20 +1186,20 @@
             "seq": [
               {
                 "if": {
-                  "test": { "exists": { "query": "yourAsideMinion" } },
-                  "then": { "reveal": { "query": "yourAsideMinion" } },
+                  "test": { "exists": { "select": { "in": "yourNemesisSetAside", "kind": "nemesisMinion" } } },
+                  "then": { "reveal": { "select": { "in": "yourNemesisSetAside", "kind": "nemesisMinion" } } },
                   "else": { "gainSurge": 1 }
                 }
               },
               {
                 "if": {
-                  "test": { "exists": { "query": "yourAsideSideScheme" } },
-                  "then": { "reveal": { "query": "yourAsideSideScheme" } }
+                  "test": { "exists": { "select": { "in": "yourNemesisSetAside", "kind": "sideScheme" } } },
+                  "then": { "reveal": { "select": { "in": "yourNemesisSetAside", "kind": "sideScheme" } } }
                 }
               },
               {
                 "moveCard": {
-                  "cards": { "query": "yourAsidePile" },
+                  "cards": { "select": { "in": "yourNemesisSetAside" } },
                   "to": "encounterDeck", "position": "shuffled"
                 }
               }

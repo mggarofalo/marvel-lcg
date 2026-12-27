@@ -32,6 +32,13 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// </remarks>
     public ImmutableArray<AbilitySearchArea> Areas { get; init; } = [];
 
+    /// <summary>Among minions, keep only one its nemesis set designates as the nemesis minion.</summary>
+    /// <remarks>
+    /// rr:nemesis-encounter-set.3: "An identity’s “nemesis minion” is the minion belonging to that
+    /// identity’s nemesis set", and where a set has several, .3.1 has printed text designate it.
+    /// </remarks>
+    public bool NemesisMinion { get; init; }
+
     /// <summary>Keep only cards the resolving player controls (rr:ownership-and-control.8).</summary>
     public bool ControlledByYou { get; init; }
 
@@ -103,7 +110,7 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// area", and rr:look-looked-at speaks of cards "otherwise hidden from the players"; a deck is
     /// such an area. rr:discard-pile.2: "Each discard pile is open information, and may be looked
     /// at by any player at any time." That the resolving player sees their own hand, and every
-    /// player the set-aside cards a scenario names, is ours: no rule says either.
+    /// player the set-aside cards a scenario names and a set-aside nemesis set, is ours: no rule says either.
     /// </remarks>
     public static bool IsHidden(AbilitySearchArea area) => area is AbilitySearchArea.YourDeck or AbilitySearchArea.EncounterDeck;
 
@@ -131,11 +138,11 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     private bool OnlyKindsYouControl => ControlledByYou && (this with { ControlledByYou = false }).OnlyKinds;
 
     // Whether the kinds are the filter's only criterion, over the cards in play.
-    private bool OnlyKinds => !OutOfPlay && !ControlledByYou && !OwnedByYou && EngagedWith is null && !ReadsTraits && Title is null && Set is null
+    private bool OnlyKinds => !OutOfPlay && !NemesisMinion && !ControlledByYou && !OwnedByYou && EngagedWith is null && !ReadsTraits && Title is null && Set is null
         && Classes.IsEmpty && PlayArea is null && Except is null && NotCopyOf is null && AttachedTo is null && CorrespondingTo is null;
 
     /// <summary>Whether every card in the areas read is kept: no criterion but <see cref="Areas"/> is set.</summary>
-    public bool KeepsEveryCard => Kinds.IsDefaultOrEmpty && !ControlledByYou && !OwnedByYou && EngagedWith is null
+    public bool KeepsEveryCard => Kinds.IsDefaultOrEmpty && !NemesisMinion && !ControlledByYou && !OwnedByYou && EngagedWith is null
         && Trait is null && NotTrait is null && Title is null && Set is null && Classes.IsDefaultOrEmpty
         && PlayArea is null && Except is null && NotCopyOf is null && AttachedTo is null && CorrespondingTo is null;
 
@@ -164,7 +171,8 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     public bool ReadsResolver => ControlledByYou || OwnedByYou || EngagedWith == AbilityPlayer.You
         || PlayArea == AbilityCardPlayArea.You
         || NamesResolver(AttachedTo) || NamesResolver(CorrespondingTo)
-        || Areas.Any(area => area is AbilitySearchArea.YourHand or AbilitySearchArea.YourDeck or AbilitySearchArea.YourDiscardPile);
+        || Areas.Any(area => area is AbilitySearchArea.YourHand or AbilitySearchArea.YourDeck or AbilitySearchArea.YourDiscardPile
+            or AbilitySearchArea.YourNemesisSetAside);
 
     private static bool NamesResolver(AbilityCardSelection? reference) => reference is AbilityCardSelection.Bound
     {

@@ -698,7 +698,7 @@ finalStep generate generateTopDiscard giveAdditionalBoost
 chooseHealRecipients grantCharactersControlledBy grantEach grantUntil hasStatus hasTrait heroBasicDefended heroDefended
 identitiesWithinPerPlayerLimit inForm increaseBoostCount indirectDamage initiated isEnemyAttacker isFirstPlayer isKind isTitle
 isYourIdentity keyword kind legalPractice mainScheme makeTheCall markThisRound markedThisRound maxBy measure minions
-minionsEngagedWithYou minionsInThisGameArea modified moveAttackDamage moveCard mul namedInPlay obligationsInThisGameArea onto options overkill
+minionsEngagedWithYou minionsInThisGameArea modified moveAttackDamage moveCard mul namedInPlay nemesisMinion obligationsInThisGameArea onto options overkill
 inspectEncounterTop paidWithResource payOrEffect payOrExhaust peekTop perPlayer placeAccelerationToken
 placeCounters placeThreat playFromHand playIgnoringResourceCost power powerAmount powerTargets cardsDiscarded
 preventDamage preventDamageFrom preventDamageWhile preventDamageWithCounters preventPlayerAttackDamage preventThreat
@@ -709,9 +709,9 @@ ownerDiscardPile ownerHand position resolveSpecials scheme schemes search
 seqEachTargeted shuffle shuffled sideSchemes soakDamage sourceKind sourceTrait spend star
 spendEnergyX spendX startingCounters startingHealth statusCards takeDamage then threatCause thwartDifferentSchemes thwartSchemes
 theMainScheme theVillain titleInPlay titled tokensOn topOf
-uncountedDiscarded undefendedAttack until upgradesAndSupportsYouControl
+uncountedDiscarded undefendedAttack union until upgradesAndSupportsYouControl
 upgradesYouControl wasDefeated withStatus withTrait within withoutAnotherCopyAttached
-yourAsideMinion yourAsidePile yourAsideSideScheme
+yourNemesisSetAside
 ```
 
 ### The vocabulary gate
@@ -1040,7 +1040,7 @@ every card in play.
 | Field | Keeps a card when | Rule |
 |---|---|---|
 | `in` | it is in one of the named areas outside play rather than in play; only `moveCard` and `reveal` take such cards ("Cards outside play") | rr:in-play-and-out-of-play.4, .8, .9 |
-| `kind` | its current kind is the one named, or one of a list: `hero`, `alterEgo`, `ally`, `support`, `upgrade`, `minion`, `attachment`, `obligation`, `environment`, `villain`, `mainScheme`, `sideScheme` | rr:in-play-and-out-of-play.1, .2 |
+| `kind` | its current kind is the one named, or one of a list: `hero`, `alterEgo`, `ally`, `support`, `upgrade`, `minion`, `attachment`, `obligation`, `environment`, `villain`, `mainScheme`, `sideScheme`. `nemesisMinion` is the minion its nemesis set designates (rr:nemesis-encounter-set.3; .3.1 where the set holds several), so "your set-aside nemesis minion" is `{"in": "yourNemesisSetAside", "kind": "nemesisMinion"}` | rr:in-play-and-out-of-play.1, .2 |
 | `controller` | `you`: the resolving player controls it | rr:ownership-and-control.8 |
 | `owner` | `you`: the resolving player owns it | rr:ownership-and-control |
 | `engagedWith` | `you` or `chosenPlayer`: it is a minion engaged with that player | rr:engage, rr:player-s-play-area.3 |
@@ -1198,10 +1198,14 @@ That wording is ours.
 
 `in` names the areas outside play the filter reads instead of play, in the
 order it reads them: one area or a list of `yourHand`, `yourDeck`,
-`yourDiscardPile`, `encounterDeck`, `encounterDiscardPile` and
-`scenarioSetAside`. rr:in-play-and-out-of-play.4 lets an ability reach a card
-out of play when its text "specifically refers to an out-of-play area", and
-.8, .9 and rr:set-aside-set-aside name these. `beneath` is one more, named
+`yourDiscardPile`, `encounterDeck`, `encounterDiscardPile`,
+`scenarioSetAside` and `yourNemesisSetAside`. rr:in-play-and-out-of-play.4
+lets an ability reach a card out of play when its text "specifically refers to
+an out-of-play area", and .8, .9 and rr:set-aside-set-aside name these.
+`yourNemesisSetAside` is the resolving player's nemesis set while it is set
+aside (rr:nemesis-encounter-set: "each player sets aside the cards from their
+associated nemesis set, out of play"); a selection and a `search` name it, and
+no deck effect such as `shuffle` does. `beneath` is one more, named
 alone and with `attachedTo`: the cards stored beneath the card that binding
 names (rr:in-play-and-out-of-play.10: "Facedown cards attached to in-play
 cards are out of play"; that a card stored faceup there is out of play too is
@@ -1221,6 +1225,7 @@ Which areas are open and which hidden:
 | `yourDiscardPile`, `encounterDiscardPile` | yes | rr:discard-pile.2: "Each discard pile is open information" |
 | `yourHand` | yes, for the resolving player | ours: no rule says a player sees their own hand |
 | `scenarioSetAside` | yes | ours: the set-aside cards are the ones a scenario names |
+| `yourNemesisSetAside` | yes | ours: no rule says who may look at a set-aside nemesis set |
 | `beneath` | yes, while no earlier step of the ability can have stored or released a card there; after one the engine raises `RulesNotImplementedException` | ours: the engine reads what a card holds beneath it, as it counts and returns those cards |
 | `yourDeck`, `encounterDeck` | only how many cards it holds | rr:search: a player looks through a deck only when searching it; rr:look-looked-at |
 

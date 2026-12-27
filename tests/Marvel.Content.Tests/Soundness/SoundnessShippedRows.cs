@@ -29,7 +29,7 @@ internal static class SoundnessShippedRows
         "in", "search", "topOf", "discardUntil", "discardUntilMinionEngaged", "anyDeck", "deck",
         "yourDeck", "ownerDeck", "encounterDeck", "auxiliaryDeck", "villainDeckOf", "invocationDeck",
         "discardPile", "yourDiscardPile", "encounterDiscardPile", "defeatedAllyInYourDiscardPile",
-        "scenarioSetAside", "yourAsidePile", "yourAsideMinion", "yourAsideSideScheme",
+        "scenarioSetAside", "yourNemesisSetAside",
     };
 
     private static readonly Lazy<IReadOnlyList<SoundnessCell>> Probed = new(() => [.. Abilities().SelectMany(Probe)]);

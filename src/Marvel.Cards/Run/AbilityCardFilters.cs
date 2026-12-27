@@ -167,9 +167,10 @@ internal static class AbilityCardFilters
         Printed(filter, EffectiveCards.Kind(card, world.Facts), EffectiveCards.Title(card, world.Facts))
         && PrintedOn(filter, card.FaceId, world.Facts);
 
-    /// <summary>Whether a face meets the filter's set and classification criteria, which no effect changes.</summary>
+    /// <summary>Whether a face meets the filter's set, nemesis-minion and classification criteria, which no effect changes.</summary>
     internal static bool PrintedOn(AbilityCardFilter filter, string face, ICardFacts facts) =>
         (filter.Set is null || string.Equals(facts.EncounterSet(face), filter.Set, StringComparison.Ordinal))
+        && (!filter.NemesisMinion || facts.IsNemesisMinion(face))
         && (filter.Classes.IsEmpty || filter.Classes.Any(kept => CardClassification.Is(facts, face, kept)));
 
     /// <summary>Whether a card of this kind and title meets the filter's kind and title criteria.</summary>

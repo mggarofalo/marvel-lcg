@@ -99,7 +99,8 @@ internal static class AbilityCardFilterPhrases
         && filter.Kinds.Contains(CardKind.AlterEgo) && filter.Kinds.Contains(CardKind.Ally);
 
     private static IEnumerable<string> Nouns(AbilityCardFilter filter) =>
-        YourCharacters(filter) ? ["character"] : Nouns(filter.Kinds);
+        YourCharacters(filter) ? ["character"]
+        : Nouns(filter.Kinds).Select(noun => filter.NemesisMinion && noun == "minion" ? "nemesis minion" : noun);
 
     // The kinds that together are a group a rule names, and its name. rr:enemy: villains and minions
     // are enemies. rr:scheme-card-type: main and side schemes are schemes. rr:identity: a hero and an

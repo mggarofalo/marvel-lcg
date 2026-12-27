@@ -15,13 +15,10 @@ internal static class AbilityQueryPhrase
         AbilityCardQuery.MinionsInThisGameArea => "all minions in this game area",
         AbilityCardQuery.UpgradesOnYourHero => "all upgrades you control attached to your hero",
         AbilityCardQuery.MainScheme => "the main scheme",
-        AbilityCardQuery.YourAsideMinion => "your set-aside minion",
-        AbilityCardQuery.YourAsideSideScheme => "your set-aside side scheme",
         AbilityCardQuery.IdentitiesWithinPerPlayerLimit => "each identity within its per-player limit",
         AbilityCardQuery.UncountedDiscarded => "all cards discarded this way, not yet resolved",
         AbilityCardQuery.HeroesAndAllies => "all heroes and allies",
         AbilityCardQuery.PowerTargets => "all targets of this power",
-        AbilityCardQuery.YourAsidePile => "all cards set aside for you",
         AbilityCardQuery.CharactersYouControl => "all characters you control",
         AbilityCardQuery.CharactersYouControlExceptCost =>
             "all characters you control other than the character exhausted for this cost",

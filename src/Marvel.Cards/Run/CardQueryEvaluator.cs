@@ -10,10 +10,8 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
 {
     private static readonly ImmutableArray<AbilityCardQuery> ScenarioQueries =
     [
-        AbilityCardQuery.PowerTargets,
-        AbilityCardQuery.YourAsidePile, AbilityCardQuery.OtherEnvironments,
+        AbilityCardQuery.PowerTargets, AbilityCardQuery.OtherEnvironments,
         AbilityCardQuery.Villain, AbilityCardQuery.MainScheme,
-        AbilityCardQuery.YourAsideMinion, AbilityCardQuery.YourAsideSideScheme,
     ];
     private static readonly ImmutableArray<AbilityCardQuery> ControlledQueries =
     [
@@ -62,19 +60,16 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
         query == AbilityCardQuery.InvocationTop
             ? AbilityInvocationTopQuery.Live(cast.World) : AbilityInPlayCardQuery.Live(cast);
 
-    private IReadOnlyList<Card> EvaluateScenario(AbilityCardQuery query) => query switch
+    private ImmutableArray<Card> EvaluateScenario(AbilityCardQuery query) => query switch
     {
         AbilityCardQuery.OtherEnvironments => [.. cast.World.Cards.Where(card =>
             DeckTypes.IsInPlay(card.Area.Type) && card.ObjectId != cast.Occurrence.Subject
             && EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Environment)],
         AbilityCardQuery.PowerTargets => cast.PowerTargets,
-        AbilityCardQuery.YourAsidePile => [.. cast.World.Seats[cast.Player].Nemesis.Cards],
         // pack:mc03:new-rules.the-active-villain: a card reference to "the
         // villain" names the active villain; selecting an enemy remains plural.
         AbilityCardQuery.Villain => EncounterRouting.ReferencedVillain(cast.World, cast.Source) is { } villain ? [villain] : [],
         AbilityCardQuery.MainScheme => CardReferences.TheCardIn(cast.World, DeckType.MainSchemesArea, cast.Source) is { } scheme ? [scheme] : [],
-        AbilityCardQuery.YourAsideMinion => AsideOfKind(CardKind.Minion),
-        AbilityCardQuery.YourAsideSideScheme => AsideOfKind(CardKind.EncounterSideScheme),
         _ => throw new InvalidOperationException("Unknown scenario card query"),
     };
 
@@ -113,7 +108,4 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
         .Count(card => DeckTypes.IsInPlay(card.Area.Type)
             && string.Equals(
                 EffectiveCards.Title(card, cast.World.Facts), title, StringComparison.Ordinal));
-
-    private IReadOnlyList<Card> AsideOfKind(CardKind kind) =>
-        Aside(cast, kind) is { } card ? [card] : [];
 }

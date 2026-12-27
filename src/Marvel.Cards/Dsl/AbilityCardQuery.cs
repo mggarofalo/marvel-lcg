@@ -20,10 +20,6 @@ public enum AbilityCardQuery
     UpgradesOnYourHero,
     /// <summary>The one main scheme a card's text means by "the main scheme".</summary>
     MainScheme,
-    /// <summary>The authored yourAsideMinion relation.</summary>
-    YourAsideMinion,
-    /// <summary>The authored yourAsideSideScheme relation.</summary>
-    YourAsideSideScheme,
     /// <summary>The authored identitiesWithinPerPlayerLimit relation.</summary>
     IdentitiesWithinPerPlayerLimit,
     /// <summary>Encounter cards this resolution discarded and has not yet counted.</summary>
@@ -33,8 +29,6 @@ public enum AbilityCardQuery
     HeroesAndAllies,
     /// <summary>The authored powerTargets relation.</summary>
     PowerTargets,
-    /// <summary>The authored yourAsidePile relation.</summary>
-    YourAsidePile,
     /// <summary>The resolving player's identity and allies, as a chosen exhaust cost reads them.</summary>
     CharactersYouControl,
     /// <summary>Controlled characters other than those exhausted for this ability cost.</summary>

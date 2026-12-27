@@ -3,8 +3,8 @@
 Delivery branch: `fix/designated-nemesis-minion`, based on `cfec0321`.
 Plane issue: `59ce1699-16c5-4123-a3a3-94a60ea0c30c`.
 
-`yourAsideMinion` selects the printed nemesis role rather than the first minion
-remaining set aside. `ICardFacts.IsNemesisMinion` supplies that role from the
+The `nemesisMinion` kind of `select` keeps the printed nemesis role rather than
+every minion remaining set aside. `ICardFacts.IsNemesisMinion` supplies that role from the
 catalog. Its complete printed product/set membership determines whether the set
 has one minion face or multiple faces; physical copy counts, current locations
 and set-aside ordering cannot change that classification.

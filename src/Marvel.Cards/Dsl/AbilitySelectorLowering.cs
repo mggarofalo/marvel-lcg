@@ -136,14 +136,11 @@ internal static class AbilitySelectorLowering
     internal static AbilityCardQuery Query(string name, AbilityLocation location) => name switch
     {
         "otherVillainSideSchemes" => AbilityCardQuery.OtherVillainSideSchemes,
-        "yourAsideMinion" => AbilityCardQuery.YourAsideMinion,
-        "yourAsideSideScheme" => AbilityCardQuery.YourAsideSideScheme,
         "identitiesWithinPerPlayerLimit" => AbilityCardQuery.IdentitiesWithinPerPlayerLimit,
         "uncountedDiscarded" => AbilityCardQuery.UncountedDiscarded,
         "invocationTop" => AbilityCardQuery.InvocationTop,
         "statusCards" => AbilityCardQuery.StatusCards,
         "powerTargets" => AbilityCardQuery.PowerTargets,
-        "yourAsidePile" => AbilityCardQuery.YourAsidePile,
         "cardsInPlay" => AbilityCardQuery.CardsInPlay,
         "charactersYouControlExceptCost" => AbilityCardQuery.CharactersYouControlExceptCost,
         _ => AbilityGameAreaQueryNames.Lower(name) ?? throw location.Error($"'{name}' is not a card query"),

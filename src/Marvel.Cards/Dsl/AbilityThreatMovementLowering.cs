@@ -19,7 +19,7 @@ internal static class AbilityThreatMovementLowering
             || selection is AbilityCardSelection.Filtered filtered && KeepsOnlySchemes(filtered.Filter)
             || selection is AbilityCardSelection.Bound or AbilityCardSelection.Titled
             or AbilityCardSelection.FirstAvailable or AbilityCardSelection.Last
-            or AbilityCardSelection.Query { Kind: AbilityCardQuery.MainScheme or AbilityCardQuery.YourAsideSideScheme }
+            or AbilityCardSelection.Query { Kind: AbilityCardQuery.MainScheme }
             ? selection : throw location.Error("moveThreat endpoints require a single-card selector, a selection of schemes, or threat-ranked schemes");
 
     // rr:move: threat moves only between schemes, so a selected endpoint keeps nothing else.

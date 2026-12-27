@@ -62,6 +62,7 @@ internal static class AbilityCardFilterLowering
         return new AbilityCardFilter(kinds)
         {
             Areas = areas,
+            NemesisMinion = NamesNemesisMinion(fields, location),
             ControlledByYou = fields.TryGetValue("controller", out var controller) && You(controller, location.Child("controller")),
             OwnedByYou = fields.TryGetValue("owner", out var owner) && You(owner, location.Child("owner")),
             EngagedWith = fields.TryGetValue("engagedWith", out var engaged)
@@ -78,6 +79,12 @@ internal static class AbilityCardFilterLowering
             NotCopyOf = Bound(fields, "notCopyOf", location),
         };
     }
+
+    // rr:nemesis-encounter-set.3: the nemesis minion is the minion its set designates. The kind
+    // word lowers to a minion, and this says the filter keeps only the designated one.
+    private static bool NamesNemesisMinion(IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location) =>
+        fields.TryGetValue("kind", out var kind)
+        && Words(kind, location.Child("kind")).Any(word => word.Value is AbilityValue.Word { Value: "nemesisMinion" });
 
     // pack:mc03:additional-setup pairs each side scheme with "its corresponding villain", and nothing
     // else with anything, so the criterion keeps a villain or a side scheme and says which.
@@ -174,8 +181,14 @@ internal static class AbilityCardFilterLowering
         var words = Words(value, location);
         if (words.Length == 0) throw location.Error("expected at least one area");
         // Only the general selector names the cards beneath a card; a search looks through no such area.
-        var areas = words.Select(word => beneath && word.Value is AbilityValue.Word { Value: "beneath" }
-            ? AbilitySearchArea.Beneath : AbilitySelectorLowering.SearchArea(word.Value, word.Location)).ToImmutableArray();
+        var areas = words.Select(word => word.Value switch
+        {
+            AbilityValue.Word { Value: "beneath" } when beneath => AbilitySearchArea.Beneath,
+            // rr:nemesis-encounter-set: a nemesis set is set aside, out of play. A selection and a
+            // search name it; no deck effect (shuffle, discardTop) does, so the word is read here.
+            AbilityValue.Word { Value: "yourNemesisSetAside" } => AbilitySearchArea.YourNemesisSetAside,
+            _ => AbilitySelectorLowering.SearchArea(word.Value, word.Location),
+        }).ToImmutableArray();
         if (areas.Distinct().Count() != areas.Length) throw location.Error("an area is named twice");
         return areas;
     }
@@ -203,6 +216,8 @@ internal static class AbilityCardFilterLowering
         "support" => CardKind.Support,
         "upgrade" => CardKind.Upgrade,
         "minion" => CardKind.Minion,
+        // rr:nemesis-encounter-set.3: the nemesis minion is a minion; the filter holds which (NemesisMinion).
+        "nemesisMinion" => CardKind.Minion,
         "attachment" => CardKind.Attachment,
         "obligation" => CardKind.Obligation,
         "environment" => CardKind.Environment,
