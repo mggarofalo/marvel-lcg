@@ -19,7 +19,7 @@ public sealed class DeckBottomMovementTests
         { "cards": [{ "card": "05006", "abilities": [{
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "game" },
           "cost": { "exhaust": "this" },
-          "effect": { "chooseCard": { "from": { "cardsIn": { "area": "yourDiscardPile" } }, "effect": {
+          "effect": { "chooseCard": { "from": { "select": { "in": "yourDiscardPile" } }, "effect": {
             "then": { "effect": { "moveCard": {"card": "chosen", "to": "yourDeck", "position": "bottom"} },
                       "then": { "draw": { "player": "you", "count": 1 } } }
           } } }

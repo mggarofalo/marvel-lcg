@@ -35,8 +35,8 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
                 } },
                 "amount": 100
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] } } ] } ] }
             """);
@@ -81,8 +81,8 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "putIntoPlay": {
-                "card": { "cardsIn": {
-                  "areas": [ "encounterDeck" ], "title": "Titania"
+                "card": { "select": {
+                  "in": [ "scenarioSetAside" ], "title": "Titania"
                 } },
                 "where": "engagedWithYou"
               } },
@@ -92,8 +92,8 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
                 } },
                 "amount": 100
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Titania"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Titania"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""", includeAuthored: true);
@@ -104,12 +104,12 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
             source = InPlay(board, AuthoredCards.AuntMay);
             var criminal = board.CreateCard("02007", board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
             Statuses.Give(board, criminal, Statuses.Tough);
-            titania = board.CreateCard("01162", board.AreaOf(DeckType.EncounterDeck));
+            titania = board.CreateCard("01162", board.AreaOf(DeckType.AsideDeck));
             board.CreateCard("01162", board.AreaOf(DeckType.EncounterDiscardPile));
         }, hero: true, abilities: runner));
         Assert.Contains("conditional constant", refused.Message);
         Assert.True(source!.Ready);
-        Assert.Equal(DeckType.EncounterDeck, titania!.Area.Type);
+        Assert.Equal(DeckType.AsideDeck, titania!.Area.Type);
     }
 
     [Rule("rr:attachment.1")]
@@ -123,8 +123,8 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
               { "dealDamage": {
                 "cards": { "titled": "Hydra Mercenary" }, "amount": 3
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, includeAuthored: true);
@@ -153,8 +153,8 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
               { "dealDamage": {
                 "cards": { "titled": "Hydra Mercenary" }, "amount": 3
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""", includeAuthored: true);
@@ -187,8 +187,8 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
               { "dealDamage": {
                 "cards": { "query": "villain" }, "amount": 100
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Armored Rhino Suit"
               } }, "to": "removedFromGame"} }
             ] }
             """);
@@ -209,16 +209,16 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "putIntoPlay": {
-                "card": { "cardsIn": {
-                  "areas": [ "encounterDeck" ], "title": "Sandman"
+                "card": { "select": {
+                  "in": [ "scenarioSetAside" ], "title": "Sandman"
                 } },
                 "where": "engagedWithYou"
               } },
               { "dealDamage": {
                 "cards": { "titled": "Sandman" }, "amount": 100
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Armored Rhino Suit"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -228,9 +228,10 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
         {
             source = InPlay(board, AuthoredCards.AuntMay);
             sandman = Assert.Single(board.AreaOf(DeckType.EncounterDeck).Cards, card => string.Equals(board.Facts.Title(card.FaceId), "Sandman", StringComparison.Ordinal));
+            World.MoveToTop(sandman, board.AreaOf(DeckType.AsideDeck));
             board.CreateCard("01098", board.AreaOf(DeckType.EncounterDiscardPile));
         }, hero: true, abilities: AuthoredCards.Runner());
         Assert.Contains(runner.Actions(world, 0), action => action.Card == source!.ObjectId);
-        Assert.Equal(DeckType.EncounterDeck, sandman!.Area.Type);
+        Assert.Equal(DeckType.AsideDeck, sandman!.Area.Type);
     }
 }

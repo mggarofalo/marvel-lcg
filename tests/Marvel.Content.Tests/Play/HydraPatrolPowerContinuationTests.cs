@@ -30,7 +30,7 @@ public sealed class HydraPatrolPowerContinuationTests : CoreCardTestBase
     [InlineData("encounterDeck")]
     public void OpaqueDefeatCannotAdmitBoardOrPileDependentFollowup(string read)
     {
-        string selection = read == "minions" ? """{"select": {"kind": "minion"}}""" : """{"cardsIn":{"area":"encounterDeck"}}""";
+        string selection = read == "minions" ? """{"select": {"kind": "minion"}}""" : """{"select":{"in":"encounterDiscardPile"}}""";
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"thwart":{"target":{"titled":"Hydra Patrol"},"effect":{"seq":[
               {"removeThreat":{"scheme":{"titled":"Hydra Patrol"},"amount":2}},

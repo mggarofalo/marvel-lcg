@@ -22,7 +22,7 @@ public sealed class AuxiliaryDeckAbilityTests
         Card? unrelated = null;
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$$$"""
             {"seq":[
-                {"initializeAuxiliaryDeck":{"deck":"{{{{{deck}}}}}","cards":{"cardsIn":{"area":"scenarioSetAside","title":"Bomb Scare"}}}},
+                {"initializeAuxiliaryDeck":{"deck":"{{{{{deck}}}}}","cards":{"select":{"in":"scenarioSetAside","title":"Bomb Scare"}}}},
                 {"reveal":{"topOf":{"auxiliaryDeck":"{{{{{deck}}}}}"}}}
             ]}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);

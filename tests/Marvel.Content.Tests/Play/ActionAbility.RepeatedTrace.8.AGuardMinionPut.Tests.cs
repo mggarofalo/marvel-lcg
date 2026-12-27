@@ -28,8 +28,8 @@ public sealed class ActionAbilityRepeatedTraceAGuardMinionPutTests
                   { "if": {
                     "test": { "not": { "exists": { "select": { "title": "Hydra Mercenary" } } } },
                     "then": { "putIntoPlay": {
-                      "card": { "cardsIn": {
-                        "areas": [ "encounterDiscardPile" ],
+                      "card": { "select": {
+                        "in": [ "encounterDiscardPile" ],
                         "title": "Hydra Mercenary"
                       } },
                       "where": "engagedWithYou"

@@ -60,7 +60,7 @@ public sealed class LabelledPowerDefeatContinuationTests : CoreCardTestBase
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"attack":{"target":{"query":"villain"},"effect":{"seq":[
               {"dealAttackDamage":{"cards":{"titled":"Hydra Soldier"},"amount":4}},
-              {"if":{"test":{"exists":{"cardsIn":{"area":"encounterDeck"}}},
+              {"if":{"test":{"exists":{"select":{"in":"encounterDiscardPile"}}},
                 "then":{"draw":{"player":"you","count":1}}}}
             ]}}}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);

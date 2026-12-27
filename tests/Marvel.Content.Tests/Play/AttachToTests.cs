@@ -193,8 +193,8 @@ public sealed class AttachToTests
     [InlineData("""{"maxBy":{"of":{"select": {"kind": "ally"}},"by":"printedHealth"}}""", "hawkeye")]
     [InlineData("""{"maxBy":{"of":{"select": {"kind": "ally"}},"by":"attack"}}""", "hawkeye")]
     [InlineData("""{"maxBy":{"of":{"select": {"kind": "ally"}},"by":"cost"}}""", "ties")]
-    [InlineData("""{"cardsIn":{"area":"encounterDiscardPile","kind":"Ally","title":"Hawkeye","trait":"AVENGER"}}""", "discarded")]
-    [InlineData("""{"discardable":{"cardsIn":{"area":"encounterDiscardPile","kind":"Ally","title":"Hawkeye"}}}""", "discarded")]
+    [InlineData("""{"select":{"in":"encounterDiscardPile","kind":"ally","title":"Hawkeye","trait":"AVENGER"}}""", "discarded")]
+    [InlineData("""{"discardable":{"select":{"in":"encounterDiscardPile","kind":"ally","title":"Hawkeye"}}}""", "discarded")]
     public void CompiledAttachmentSelectorsComposeAndPreserveTies(string selector, string expected)
     {
         var runner = Attaching(AuthoredCards.Charge, selector);

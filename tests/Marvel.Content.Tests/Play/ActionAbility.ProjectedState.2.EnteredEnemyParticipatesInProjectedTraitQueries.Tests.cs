@@ -20,16 +20,16 @@ public sealed class ActionAbilityProjectedStateEnteredEnemyParticipatesInProject
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "putIntoPlay": {
-                "card": { "cardsIn": {
-                  "areas": [ "encounterDeck" ], "title": "Hired Gun"
+                "card": { "select": {
+                  "in": [ "scenarioSetAside" ], "title": "Hired Gun"
                 } },
                 "where": "engagedWithYou"
               } },
               { "dealDamage": {
                 "cards": { "enemiesWithTrait": "CRIMINAL" }, "amount": 100
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hired Gun"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hired Gun"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -40,11 +40,11 @@ public sealed class ActionAbilityProjectedStateEnteredEnemyParticipatesInProject
             source = InPlay(board, AuthoredCards.AuntMay);
             var protectedMinion = board.CreateCard("02007", board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
             Statuses.Give(board, protectedMinion, Statuses.Tough);
-            entrant = board.CreateCard("02007", board.AreaOf(DeckType.EncounterDeck));
+            entrant = board.CreateCard("02007", board.AreaOf(DeckType.AsideDeck));
             board.CreateCard("02007", board.AreaOf(DeckType.EncounterDiscardPile));
         }, hero: true, abilities: runner));
         Assert.True(source!.Ready);
-        Assert.Equal(DeckType.EncounterDeck, entrant!.Area.Type);
+        Assert.Equal(DeckType.AsideDeck, entrant!.Area.Type);
     }
 
     [Rule("rr:lasting-effects")]
@@ -61,8 +61,8 @@ public sealed class ActionAbilityProjectedStateEnteredEnemyParticipatesInProject
               { "dealDamage": {
                 "cards": { "enemiesWithTrait": "CRIMINAL" }, "amount": 100
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile",
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile",
                 "title": "Private Security Specialist"
               } }, "to": "removedFromGame"} }
             ] }
@@ -92,8 +92,8 @@ public sealed class ActionAbilityProjectedStateEnteredEnemyParticipatesInProject
               { "dealDamage": {
                 "cards": { "enemiesWithTrait": "CRIMINAL" }, "amount": 100
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -131,8 +131,8 @@ public sealed class ActionAbilityProjectedStateEnteredEnemyParticipatesInProject
                 } },
                 "amount": 100
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -161,8 +161,8 @@ public sealed class ActionAbilityProjectedStateEnteredEnemyParticipatesInProject
               { "dealDamage": {
                 "cards": { "titled": "Hydra Mercenary" }, "amount": 3
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -196,8 +196,8 @@ public sealed class ActionAbilityProjectedStateEnteredEnemyParticipatesInProject
               { "dealDamage": {
                 "cards": { "query": "attackableEnemies" }, "amount": 100
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Armored Rhino Suit"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");

@@ -35,8 +35,8 @@
 # and their closed sets are ours too. A word is structure only where it is an
 # envelope field, a macro's shape, or a slot of a kernel word; a slot that only
 # a legacy word reads, or a field that names a mechanic, stays legacy. So does
-# a value that only a legacy word's slot reads, such as the card kinds of
-# cardsIn, and a value of a set no rule closes, such as a timing point.
+# a value that only a legacy word's slot reads, such as the forms of
+# changeForm, and a value of a set no rule closes, such as a timing point.
 
 # Kernel
 kernel seq effect rr:then Sentences of one effect resolve in order, each fully before the next.
@@ -83,6 +83,7 @@ kernel ownerDiscardPile area rr:ownership-and-control A card goes to its owner's
 kernel bottom area rr:deck A card goes to the bottom of a deck.
 kernel shuffled area rr:shuffle A card goes into a deck, which is then randomised.
 kernel beneath area rr:in-play-and-out-of-play A card placed facedown beneath an in-play card is out of play.
+kernel aPlayer area rr:player-s-play-area Any player's play area, as select's playArea names it; each player in the game has their own.
 kernel yourHand area rr:in-play-and-out-of-play.8 The resolving player's hand, an area out of play that only its player sees.
 kernel yourDeck area rr:in-play-and-out-of-play.8 The resolving player's deck, an area out of play whose cards are hidden until searched.
 kernel yourDiscardPile area rr:discard-pile.2 The resolving player's discard pile, an area out of play that is open information.
@@ -134,7 +135,7 @@ kernel sideScheme selector rr:player-side-scheme.5 Side schemes, player side sch
 # StatusForcedInterrupt stay legacy: no card prints either as a timing trigger.
 kernel Constant trigger rr:ability.5 An ability without a bold timing trigger is a constant ability, active while its card is in play.
 kernel Setup trigger rr:setup-triggered-ability A Setup ability resolves during setup.
-kernel Resource trigger rr:resource-ability.1 A Resource ability may be triggered while a cost is paid. The kind slot of the legacy cardsIn reads the word too.
+kernel Resource trigger rr:resource-ability.1 A Resource ability may be triggered while a cost is paid.
 kernel Action trigger rr:action An Action ability may be triggered during a player's turn.
 kernel ForcedAction trigger rr:action.2 A Forced Action ability must be resolved before the player phase can end.
 kernel Interrupt trigger rr:interrupt An Interrupt ability may be triggered before its triggering condition resolves.
@@ -188,7 +189,7 @@ structure face effect The face slot of changeForm's destination.
 structure value effect The value slot of defineBaseValue, and the measured slot of atLeast.
 structure field effect The printed-value slot of defineBaseValue.
 structure in effect The area slot of search, and of select when it reads areas outside play.
-structure top effect The slot of search that reads only a deck's top cards. The legacy cardsIn reads the word too, and marks its rows.
+structure top effect The slot of search that reads only a deck's top cards.
 structure for effect The criteria slot of search.
 structure position effect The slot of moveCard saying where in a deck a card goes.
 structure condition duration The occurrence slot of delayUntil.
@@ -212,6 +213,10 @@ structure notTrait selector The slot of select keeping cards that lack a trait.
 structure title selector The title slot of select.
 structure except selector The slot of select leaving out one bound card.
 structure engagedWith selector The slot of select keeping minions engaged with a bound player.
+structure set selector The slot of select and search keeping cards printed in one card set (rr:encounter-set, rr:identity-specific-card.2). The legacy cardSet reads the word too, and marks its rows.
+structure class selector The slot of select and search keeping cards of printed classifications (rr:classifications). The legacy cardClass and isNot read the word too, and mark their rows.
+structure playArea selector The slot of select keeping cards in one play area (rr:play-area.3).
+structure notCopyOf selector The slot of search leaving out the copies of bound cards (rr:copy).
 
 # Legacy
 legacy activatedOrEngagedPlayer
@@ -237,25 +242,20 @@ legacy allies
 legacy alliesYouControl
 legacy allowPlayBeneath
 legacy allowPlayFromDiscard
-legacy Ally
 legacy ally_limit_excluded
 legacy alsoAttackEachOtherHero
 legacy alsoHappened
-legacy AlterEgo
 legacy any
 legacy anyDeck
 legacy anyPlayer
 legacy area
-legacy areas
 legacy arrowEvent
 legacy aspectCard
-legacy aspectOnly
 legacy ATK
 legacy attachCards
 legacy attachedThis
 legacy attachedTo
 legacy attachedToThis
-legacy Attachment
 legacy attachmentsOnThis
 legacy attachmentsOnVillain
 legacy attachTo
@@ -298,9 +298,7 @@ legacy cardAbility
 legacy cardClass
 legacy cardsDiscarded
 legacy cardSet
-legacy cardsIn
 legacy cardsInPlay
-legacy Challenge
 legacy characters
 legacy charactersYouControl
 legacy charactersYouControlExceptCost
@@ -312,7 +310,6 @@ legacy chooseHealRecipients
 legacy chooseScheme
 legacy chooseStatusRecipients
 legacy chooseTopForHand
-legacy class
 legacy completedAttackDamageDealt
 legacy consequentialDamage
 legacy consumeCampaignCard
@@ -344,7 +341,6 @@ legacy Defense
 legacy defenseEvent
 legacy defineProfile
 legacy destinationForcedResponseTriggered
-legacy differentTitleFromRevealed
 legacy differentTitles
 legacy discardable
 legacy discardClassFromHand
@@ -367,8 +363,6 @@ legacy divisor
 legacy doubleResourceFor
 legacy dynamic
 legacy each
-legacy EncounterSideScheme
-legacy EncounterVillain
 legacy EndOfActivation
 legacy EndOfAttack
 legacy EndOfNextPlayerTurn
@@ -391,11 +385,9 @@ legacy engagedWithFirstPlayer
 legacy engagedWithYou
 legacy engageTopAsMinion
 legacy entryResourceExcess
-legacy Environment
 legacy Event
 legacy eventDamage
 legacy eventThreatRemoval
-legacy Evidence
 legacy excessDamageAsThreat
 legacy excessDamageDealt
 legacy exhaustAnyNumber
@@ -459,7 +451,6 @@ legacy initializeAuxiliaryDeck
 legacy initiated
 legacy inObjectIdOrder
 legacy inPlayerArea
-legacy Insert
 legacy inspectDiscardOrderEncounterTop
 legacy inspectEncounterTop
 legacy invocationDeck
@@ -473,13 +464,11 @@ legacy isYourIdentity
 legacy Justice
 legacy Keyword
 legacy last
-legacy Leader
 legacy Leadership
 legacy legalPractice
 legacy limitGroup
 legacy limitPerPhase
 legacy limitPerRound
-legacy MainScheme
 legacy makeAttackIndirect
 legacy makeTheCall
 legacy mark
@@ -497,7 +486,6 @@ legacy maxPerPhase
 legacy maxPerRound
 legacy min
 legacy minBy
-legacy Minion
 legacy minionsInThisGameArea
 legacy modified
 legacy modifier
@@ -509,7 +497,6 @@ legacy mul
 legacy namedInPlay
 legacy next
 legacy nothing
-legacy Obligation
 legacy obligations
 legacy obligationsInThisGameArea
 legacy onto
@@ -529,8 +516,6 @@ legacy piercing
 legacy placeAccelerationToken
 legacy placeThreatOnMainScheme
 legacy playerOrder
-legacy playerPlayAreas
-legacy PlayerSideScheme
 legacy playFromHand
 legacy playIgnoringResourceCost
 legacy playSharedHeroTraitCard
@@ -606,7 +591,6 @@ legacy schemeDestination
 legacy schemes
 legacy schemesCleared
 legacy seqEachTargeted
-legacy set
 legacy sideSchemes
 legacy simultaneous
 legacy soakDamage
@@ -621,7 +605,6 @@ legacy spendX
 legacy splitKangStageTwo
 legacy startingCounters
 legacy startingHealth
-legacy Status
 legacy statusCards
 legacy statusCardsOn
 legacy statuses
@@ -629,7 +612,6 @@ legacy StatusForcedInterrupt
 legacy storeBeneath
 legacy stunUndamagedDefendersAttacker
 legacy sumPrintedCost
-legacy Support
 legacy supports
 legacy takeDamage
 legacy taken
@@ -648,7 +630,6 @@ legacy tokensOn
 legacy traits
 legacy treacheriesLookedAt
 legacy treachery
-legacy Treachery
 legacy trigger.actor
 legacy trigger.discardedEvent
 legacy trigger.player
@@ -658,9 +639,7 @@ legacy true
 legacy type
 legacy uncountedDiscarded
 legacy undefendedAttack
-legacy Unknown
 legacy until
-legacy Upgrade
 legacy upgrades
 legacy upgradesOnThis
 legacy upgradesOnYourHero
@@ -670,7 +649,6 @@ legacy villainAndMinionsEngagedWithYou
 legacy villainInThisGameArea
 legacy villainOfAttachedScheme
 legacy villainPhase
-legacy villainPlayArea
 legacy villainsWithLeastSchemeThreat
 legacy villainsWithMostSchemeThreat
 legacy wasDefeated

@@ -35,7 +35,6 @@ internal sealed class AbilitySelectorEvaluation(
                 return null;
             return LastCard(Every(last.Cards));
         }
-        if (selector is AbilityCardSelection.InAreas areas) return FindInAreas(areas);
         if (selector is AbilityCardSelection.Filtered selected) return FindSelected(selected);
         return FindNamedPlace(selector);
     }
@@ -64,21 +63,6 @@ internal sealed class AbilitySelectorEvaluation(
         if (query.Kind == AbilityCardQuery.InvocationTop && admitSingularArea is not null
             && !admitSingularArea(AbilitySelectionAreaReads.For(query))) return null;
         return Every(query).SingleOrDefault();
-    }
-
-    private Card? FindInAreas(AbilityCardSelection.InAreas areas)
-    {
-        if (admitSingularArea is not null && !admitSingularArea(AbilitySelectionAreaReads.For(areas)))
-            return null;
-        var found = CardsIn(areas);
-        return found.Count switch
-        {
-            0 => null,
-            1 => found[0],
-            _ => throw new RulesNotImplementedException(
-                $"'{context.Source.FaceId}' searched and found {found.Count} matching cards; "
-                + "rr:search.1 gives the player that choice and asking is not implemented"),
-        };
     }
 
     // rr:choose-game-element.1: several matching cards are the player's choice, which chooseCard
@@ -152,7 +136,6 @@ internal sealed class AbilitySelectorEvaluation(
                     && string.Equals(context.World.Facts.Title(attached.FaceId), context.World.Facts.Title(context.Source.FaceId), StringComparison.Ordinal)))],
         AbilityCardSelection.Discardable discardable => [.. Every(discardable.Cards).Where(card => Rules.Play.Discard.CanDiscardFromPlay(card, context.World.Facts) && CanRemove(discardable.Cards, card))],
         AbilityCardSelection.Ranked ranked => Ranked(ranked),
-        AbilityCardSelection.InAreas areas => CardsIn(areas),
         AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom => RefuseTaken(selector),
         _ => throw new InvalidOperationException("Unknown compiled card selection"),
     };
@@ -216,45 +199,11 @@ internal sealed class AbilitySelectorEvaluation(
                 && (selection.Trait is null || Rules.State.Traits.Has(
                     context.World, card, selection.Trait, context.World.Facts))))];
 
-    private IReadOnlyList<Card> CardsIn(AbilityCardSelection.InAreas selection)
-    {
-        // rr:search.2: "cards being searched are not considered to leave the
-        // searched area." Exposure is an output, never a write to the board.
-        if (selection.Areas.Any(area => area is AbilitySearchArea.YourDeck or AbilitySearchArea.EncounterDeck))
-            information.Add(InformationKind.Search);
-        return [.. selection.Areas.SelectMany(area => SearchRange(area, selection.Top))
-            .Where(card => selection.Set is null || string.Equals(selection.Set,
-                context.World.Facts.EncounterSet(card.FaceId), StringComparison.Ordinal))
-            .Where(card => !selection.AspectOnly || IsAspect(card))
-            .Where(card => selection.CardClass is null || string.Equals(selection.CardClass,
-                context.World.Facts.Attributes(card.FaceId).GetValueOrDefault("Class"), StringComparison.Ordinal))
-            .Where(card => selection.Kind is null || EffectiveCards.Kind(card, context.World.Facts) == selection.Kind)
-            .Where(card => selection.Trait is null || Rules.State.Traits.Has(context.World, card, selection.Trait, context.World.Facts))
-            .Where(card => selection.Title is null || string.Equals(context.World.Facts.Title(card.FaceId), selection.Title, StringComparison.Ordinal))
-            .Where(card => !selection.DifferentTitleFromRevealed || !RevealedTitle(card))];
-    }
-
-    private bool RevealedTitle(Card card) => (context.RevealedThisResolution
-        ?? throw new RulesNotImplementedException(
-            "differentTitleFromRevealed outside an ability invocation has no reveals to compare"))
-        .Any(revealed =>
-        string.Equals(context.World.Facts.Title(context.World.Cards[revealed].FaceId),
-            context.World.Facts.Title(card.FaceId), StringComparison.Ordinal));
-
-    private IEnumerable<Card> SearchRange(AbilitySearchArea area, int? top) => top is { } count
-        ? AreaCards(area).Reverse().Take(count) : AreaCards(area);
-
-    private bool IsAspect(Card card) => context.World.Facts.Attributes(card.FaceId).GetValueOrDefault("Class")
-        is "Aggression" or "Justice" or "Leadership" or "Protection";
-
-    private IReadOnlyList<Card> AreaCards(AbilitySearchArea area) => AreaCards(context.World, context.Player, area);
-
     /// <summary>The cards of one searched area, from its first card to its last; a deck's last card is its top.</summary>
     internal static IReadOnlyList<Card> AreaCards(World world, int player, AbilitySearchArea area)
     {
         if (area == AbilitySearchArea.YourDeck) return world.Seats[player].Deck.Cards;
         if (area == AbilitySearchArea.YourHand) return world.Seats[player].Hand.Cards;
-        if (AbilityPlayAreaCards.For(world, area, player) is { } inPlay) return inPlay;
         var playArea = area == AbilitySearchArea.YourDiscardPile ? PlayArea.Of(player) : PlayArea.Villains;
         return world.Areas.FirstOrDefault(candidate => candidate.Type == AreaType(area)
             && candidate.PlayArea == playArea && candidate.Host == -1)?.Cards ?? [];

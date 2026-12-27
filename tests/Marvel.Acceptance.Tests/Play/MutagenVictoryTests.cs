@@ -31,9 +31,18 @@ public sealed class MutagenVictoryTests(ITestOutputHelper output)
         var game = factory.Create(specification).Game;
         var replay = factory.Create(specification).Game;
         Assert.Equal("02014", game.State.TheCardIn(DeckType.VillainArea)!.FaceId);
-        Assert.Equal("02017b", game.State.TheCardIn(DeckType.MainSchemesArea)!.FaceId);
         Assert.Equal("03001b", Assert.Single(game.State.Seats).IdentityCard.FaceId);
         var policy = new MutagenTacticalPolicy(game.State.Facts);
+        // 02017a Setup: "Put a Goblin Thrall minion into play engaged with each player." The
+        // player chooses among the Thralls found (rr:search.1), and setup ends on that answer.
+        // Here the player takes the Thrall with the highest object id.
+        while (game.Phase == GamePhase.ScenarioSetup)
+        {
+            var found = Decision.Take(game.Pending!.Affordances.MaxBy(option => option.AnchorId)!.Id);
+            game.Resolve(found);
+            replay.Resolve(found);
+        }
+        Assert.Equal("02017b", game.State.TheCardIn(DeckType.MainSchemesArea)!.FaceId);
         var stages = new HashSet<string>(StringComparer.Ordinal);
         Assert.Equal(Observe(game), Observe(replay));
         while (game.Pending is not null)

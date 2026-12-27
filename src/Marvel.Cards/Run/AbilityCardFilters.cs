@@ -78,13 +78,17 @@ internal static class AbilityCardFilters
                 && Printed(filter, card, context.World)
                 && (!filter.ControlledByYou || CardControl.ControllerOf(context.World, card) == you)
                 && (!filter.OwnedByYou || card.Owner == you)
-                && (!filter.ReadsEngagement || EngagedWith(card) == engaged));
+                && InPlace(filter, card, engaged, context));
     }
+
+    private static bool InPlace(AbilityCardFilter filter, Card card, int engaged, AbilityQueryContext context) =>
+        (!filter.ReadsEngagement || EngagedWith(card) == engaged)
+        && AbilityCardFilterPlayAreas.Keeps(filter, card.Area.PlayArea, context);
 
     /// <summary>The cards outside play the filter selects, which only the action that takes them reads.</summary>
     /// <remarks>
-    /// Area by area in the order the filter names them, each from its first card to its last, as
-    /// <c>cardsIn</c> reads them; the order is ours. Reading a deck is a search (rr:search), which
+    /// Area by area in the order the filter names them, each from its first card to its last;
+    /// the order is ours. Reading a deck is a search (rr:search), which
     /// shows the resolving player its cards, so it is published; rr:search.2: the cards searched do
     /// not leave the area. With <paramref name="top"/>, only that many of a deck's top cards are
     /// read; a deck's last card is its top. Called only from <see cref="AbilityTakenCardsExecution"/>.
@@ -153,7 +157,8 @@ internal static class AbilityCardFilters
                 .TakeLast(top ?? int.MaxValue))
             .Where(card => Places.CanAffect(context.World, context.Source, card))
             .Where(card => card.ObjectId != except && Printed(filter, card, context.World)
-                && (!filter.OwnedByYou || card.Owner == you));
+                && (!filter.OwnedByYou || card.Owner == you))
+            .Where(card => !AbilityCardCopies.IsCopyOfNamed(filter.NotCopyOf, card, context));
     }
 
     /// <summary>Whether a card that a projected step puts into one of the filter's open areas meets the filter there.</summary>
@@ -184,16 +189,18 @@ internal static class AbilityCardFilters
                 && Printed(filter, card, context.World)
                 && (!filter.OwnedByYou || card.Owner == AbilityCardQueries.Resolver(context.Query)))
             .ToList();
-        if (filter.ReadsControl && entered.Count > 0)
+        if ((filter.ReadsControl || filter.ReadsPlayArea) && entered.Count > 0)
             throw new RulesNotImplementedException(
-                $"'{context.Source.FaceId}' selects by control a card a projected step puts into play");
-        var unengaged = filter with { EngagedWith = null };
+                $"'{context.Source.FaceId}' selects by control or play area a card a projected step puts into play");
+        var unengaged = filter with { EngagedWith = null, PlayArea = null };
         int engaged = EngagedPlayer(filter, context.Query);
         return [.. AbilityProjectedFaces.Turned(filter, state, context,
                 Board(unengaged, context.Query).Where(card => !state.Departed.Contains(card.ObjectId)))
             .Concat(entered).DistinctBy(card => card.ObjectId)
             .Where(card => !filter.ReadsEngagement
                 || state.EngagedWith.GetValueOrDefault(card.ObjectId, EngagedWith(card)) == engaged)
+            .Where(card => AbilityCardFilterPlayAreas.Keeps(
+                filter, AbilityCardFilterPlayAreas.Projected(card, state, context.World), context.Query))
             .Where(card => ProjectedTraits(filter, card, state, context))];
     }
 
@@ -208,6 +215,7 @@ internal static class AbilityCardFilters
         && candidate.ObjectId != Excluded(filter, trace.Cast.Context.Query)
         && Printed(filter, candidate, trace.Cast.World)
         && TracePlayers(filter, candidate, trace)
+        && AbilityCardFilterPlayAreas.Keeps(filter, AbilityCardFilterPlayAreas.Traced(candidate, trace), trace.Cast.Context.Query)
         && TraceTraits(filter, candidate, trace);
 
     private static bool TraceInPlay(Card candidate, AbilitySelectorTraceContext trace) =>
@@ -246,7 +254,13 @@ internal static class AbilityCardFilters
                 && Printed(filter, card, cast.World));
 
     private static bool Printed(AbilityCardFilter filter, Card card, World world) =>
-        Printed(filter, EffectiveCards.Kind(card, world.Facts), EffectiveCards.Title(card, world.Facts));
+        Printed(filter, EffectiveCards.Kind(card, world.Facts), EffectiveCards.Title(card, world.Facts))
+        && PrintedOn(filter, card.FaceId, world.Facts);
+
+    /// <summary>Whether a face meets the filter's set and classification criteria, which no effect changes.</summary>
+    internal static bool PrintedOn(AbilityCardFilter filter, string face, ICardFacts facts) =>
+        (filter.Set is null || string.Equals(facts.EncounterSet(face), filter.Set, StringComparison.Ordinal))
+        && (filter.Classes.IsEmpty || filter.Classes.Any(kept => CardClassification.Is(facts, face, kept)));
 
     /// <summary>Whether a card of this kind and title meets the filter's kind and title criteria.</summary>
     internal static bool Printed(AbilityCardFilter filter, CardKind kind, string title) =>

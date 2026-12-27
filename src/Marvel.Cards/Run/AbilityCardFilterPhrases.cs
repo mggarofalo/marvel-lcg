@@ -17,7 +17,7 @@ internal static class AbilityCardFilterPhrases
     {
         string phrase = Phrase(filter, plural: false);
         if (filter.Except is not null) return "an" + phrase;
-        return ("aeiou".Contains(phrase[0]) ? "an " : "a ") + phrase;
+        return ("aeiouAEIOU".Contains(phrase[0]) ? "an " : "a ") + phrase;
     }
 
     /// <summary>One chosen card, for a choice: the selected card, or "in play" when nothing else qualifies it.</summary>
@@ -35,16 +35,25 @@ internal static class AbilityCardFilterPhrases
     {
         var words = new List<string>();
         if (filter.Except is not null) words.Add("other");
+        if (!filter.Classes.IsEmpty) words.Add(Classes(filter.Classes));
         if (filter.Trait is { } trait) words.Add(trait.Replace('_', ' '));
         if (filter.NotTrait is { } notTrait) words.Add("non-" + notTrait.Replace('_', ' '));
         words.Add(filter.Kinds.IsEmpty
             ? plural ? "cards" : "card"
             : string.Join(" or ", Nouns(filter.Kinds).Select(noun => plural ? Plural(noun) : noun)));
-        if (filter.Title is { } title) words.Add($"titled {title}");
+        words.AddRange(Printed(filter));
         // A card outside play is named by where it is: "an ally in your deck or your discard pile".
         if (filter.OutOfPlay) words.Add("in " + string.Join(" or ", filter.Areas.Select(AbilitySelectionPhrase.Area)));
         if (Qualifier(filter) is { } qualifier) words.Add(qualifier);
         return string.Join(' ', words);
+    }
+
+    // What the card prints or is a copy of, after its noun: "titled Mjolnir", "from the Rocket set".
+    private static IEnumerable<string> Printed(AbilityCardFilter filter)
+    {
+        if (filter.Title is { } title) yield return $"titled {title}";
+        if (filter.Set is { } set) yield return $"from the {SetName(set)} set";
+        if (filter.NotCopyOf is not null) yield return "that is not a copy of a card already named";
     }
 
     private static string? Qualifier(AbilityCardFilter filter) => filter switch
@@ -53,6 +62,9 @@ internal static class AbilityCardFilterPhrases
         { OwnedByYou: true } => "you own",
         { EngagedWith: AbilityPlayer.You } => "engaged with you",
         { EngagedWith: AbilityPlayer.ChosenPlayer } => "engaged with the chosen player",
+        { PlayArea: AbilityCardPlayArea.You } => "in your play area",
+        { PlayArea: AbilityCardPlayArea.APlayer } => "in a player's play area",
+        { PlayArea: AbilityCardPlayArea.Villain } => "in the villain's play area",
         _ => null,
     };
 
@@ -74,6 +86,14 @@ internal static class AbilityCardFilterPhrases
         CardKind.EncounterSideScheme => "side scheme",
         _ => kind.ToString().ToLowerInvariant(),
     };
+
+    // rr:classifications.2 names the aspect classification; one or more aspects read as "aspect".
+    private static string Classes(IReadOnlyCollection<string> classes) =>
+        classes.Count > 1 && classes.All(CardClassification.IsAspect)
+            ? "aspect" : string.Join(" or ", classes.Select(name => CardClassification.Describe(name).ToLowerInvariant()));
+
+    private static string SetName(string set) =>
+        System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(set.Replace('_', ' '));
 
     private static string Plural(string noun) => noun switch
     {

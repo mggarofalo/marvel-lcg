@@ -10,29 +10,15 @@ namespace Marvel.Content.Tests.Play;
 public sealed class WorthySearchContextReviewTests
 {
     [Theory]
-    [InlineData("{\"areas\":[\"yourDeck\",\"yourDiscardPile\"],\"title\":\"Mjolnir\",\"kind\":\"Upgrade\"}", "Search your deck and discard pile for the Mjolnir upgrade and add it to your hand")]
-    [InlineData("{\"areas\":[\"yourDiscardPile\",\"yourDeck\"],\"title\":\"Mjolnir\"}", "Search your deck and discard pile for Mjolnir and add it to your hand")]
-    [InlineData("{\"area\":\"yourDeck\",\"top\":3,\"kind\":\"Upgrade\"}", "Search the top 3 cards of your deck for an upgrade and add it to your hand")]
-    [InlineData("{\"area\":\"yourDiscardPile\",\"kind\":\"Upgrade\"}", null)]
-    [InlineData("{\"area\":\"encounterDeck\",\"kind\":\"Upgrade\"}", null)]
-    [InlineData("{\"areas\":[\"yourDeck\",\"yourHand\"],\"kind\":\"Upgrade\"}", null)]
-    [InlineData("{\"area\":\"yourDeck\",\"title\":\"Mjolnir\",\"trait\":\"ASGARD\"}", null)]
-    [InlineData("{\"area\":\"yourDeck\",\"title\":\"Mjolnir\",\"cardClass\":\"Hero\"}", null)]
-    public void SyntheticSearchDescriptionPreservesExtentAndRefusesPartialCriteria(string fields, string? expected)
+    [InlineData("\"in\":[\"yourDeck\",\"yourDiscardPile\"]", "\"title\":\"Mjolnir\",\"kind\":\"upgrade\"", "Search your deck and discard pile for an upgrade titled Mjolnir and add it to your hand")]
+    [InlineData("\"in\":[\"yourDiscardPile\",\"yourDeck\"]", "\"title\":\"Mjolnir\"", "Search your discard pile and deck for a card titled Mjolnir and add it to your hand")]
+    [InlineData("\"in\":\"yourDeck\",\"top\":3", "\"kind\":\"upgrade\"", "Search the top 3 cards of your deck for an upgrade and add it to your hand")]
+    [InlineData("\"in\":\"yourDeck\",\"top\":3", "\"kind\":\"upgrade\",\"trait\":\"ASGARD\"", "Search the top 3 cards of your deck for an ASGARD upgrade and add it to your hand")]
+    [InlineData("\"in\":\"yourDeck\",\"top\":3", "\"kind\":\"upgrade\",\"notTrait\":\"ASGARD\"", "Search the top 3 cards of your deck for a non-ASGARD upgrade and add it to your hand")]
+    public void SyntheticSearchDescriptionPreservesExtentAndCriteria(string searched, string criteria, string expected)
     {
-        // Synthetic description contract; these selectors do not admit new product content.
-        var selector = "{\"cardsIn\":" + fields + "}";
-        Assert.Equal(expected, DescribeSynthetic(selector).DisplayLabel);
-    }
-
-    [Theory]
-    [InlineData(false, "Search the top 3 cards of your deck for an ASGARD upgrade and add it to your hand")]
-    [InlineData(true, "Search the top 3 cards of your deck for an upgrade without the ASGARD trait and add it to your hand")]
-    public void SyntheticTraitWrapperRetainsBoundedExtent(bool exclude, string expected)
-    {
-        string operation = exclude ? "withoutTrait" : "withTrait";
-        string selector = "{\"" + operation + "\":{\"cards\":{\"cardsIn\":{\"area\":\"yourDeck\",\"top\":3,\"kind\":\"Upgrade\"}},\"trait\":\"ASGARD\"}}";
-        Assert.Equal(expected, DescribeSynthetic(selector).DisplayLabel);
+        // Synthetic description contract; these searches do not admit new product content. The wording is ours.
+        Assert.Equal(expected, DescribeSynthetic(searched, criteria).DisplayLabel);
     }
 
     [Theory]
@@ -83,10 +69,10 @@ public sealed class WorthySearchContextReviewTests
         Assert.Equal(Snapshot(control), Snapshot(probed));
     }
 
-    private static Affordance DescribeSynthetic(string selector)
+    private static Affordance DescribeSynthetic(string searched, string criteria)
     {
-        string effect = "{\"if\":{\"test\":{\"exists\":" + selector + "},\"then\":{\"chooseCard\":{\"from\":" + selector
-            + ",\"effect\":{\"seq\":[{\"moveCard\":{\"card\":\"chosen\",\"to\":\"yourHand\"}},{\"shuffle\":\"yourDeck\"}]}}},\"else\":{\"shuffle\":\"yourDeck\"}}}";
+        string effect = "{\"search\":{" + searched + ",\"for\":{" + criteria
+            + "},\"then\":{\"moveCard\":{\"card\":\"chosen\",\"to\":\"yourHand\"}}}}";
         var runner = Runner("06001b", "Action", effect);
         var world = ThorActualFixture.Board("06001b");
         var action = Assert.Single(runner.Actions(world, 0), option => option.Card == world.Seats[0].IdentityCard.ObjectId);

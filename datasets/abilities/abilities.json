@@ -1497,7 +1497,7 @@
     {
       "card": "01183",
       "name": "The Doomsday Chair",
-      "note": "When Revealed: If M.O.D.O.K. is not in play, search the encounter deck and discard pile for M.O.D.O.K. and put him into play engaged with you, then shuffle the encounter deck. The title check reads only in-play areas, so a copy in either searched out-of-play area does not suppress the effect. rr:search.1 makes a matching card the player's choice if more than one exists; the core set has one M.O.D.O.K., and singular cardsIn refuses rather than guesses if a future board produces several. rr:search.2 leaves every card where it is until putIntoPlay moves the match. rr:search.3 requires the encounter deck shuffle even when no match exists, so both branches say it. And rr:when-revealed-abilities.2 is why the move is putIntoPlay rather than reveal: a When Revealed ability on M.O.D.O.K. would not trigger, while rr:enters-play still applies its printed keywords.",
+      "note": "When Revealed: If M.O.D.O.K. is not in play, search the encounter deck and discard pile for M.O.D.O.K. and put him into play engaged with you, then shuffle the encounter deck. The title check reads only in-play areas, so a copy in either searched out-of-play area does not suppress the effect. rr:search.1 makes a matching card the player's choice if more than one exists; the core set has one M.O.D.O.K., and search asks the player if a future board produces several. rr:search.2 leaves every card where it is until putIntoPlay moves the match. rr:search.3 requires the encounter deck shuffle even when no match exists, so both branches say it. And rr:when-revealed-abilities.2 is why the move is putIntoPlay rather than reveal: a When Revealed ability on M.O.D.O.K. would not trigger, while rr:enters-play still applies its printed keywords.",
       "abilities": [
         {
           "trigger": {
@@ -3805,52 +3805,9 @@
             "subject": "this",
             "form": "alter-ego"
           },
-          "effect": {
-            "if": {
-              "test": {
-                "exists": {
-                  "cardsIn": {
-                    "area": "yourDeck",
-                    "top": 5,
-                    "aspectOnly": "true"
-                  }
-                }
-              },
-              "then": {
-                "chooseCard": {
-                  "from": {
-                    "cardsIn": {
-                      "area": "yourDeck",
-                      "top": 5,
-                      "aspectOnly": "true"
-                    }
-                  },
-                  "effect": {
-                    "seq": [
-                      {
-                        "moveCard": {"card": "chosen", "to": "yourHand"}
-                      },
-                      {
-                        "shuffle": "yourDeck"
-                      }
-                    ]
-                  }
-                }
-              },
-              "else": {
-                "shuffle": "yourDeck"
-              }
-            }
-          },
+          "effect": {"search": {"in": "yourDeck", "top": 5, "for": {"class": ["Aggression", "Justice", "Leadership", "Protection", "'Pool"]}, "then": {"moveCard": {"card": "chosen", "to": "yourHand"}}}},
           "cost": {
             "exhaust": "this"
-          },
-          "when": {
-            "exists": {
-              "cardsIn": {
-                "area": "yourDeck"
-              }
-            }
           }
         }
       ]
@@ -6194,68 +6151,7 @@
             "event": "WhenCardRevealed"
           },
           "effect": {
-            "seq": [
-              {
-                "eachPlayer": {
-                  "effect": {
-                    "if": {
-                      "test": {
-                        "exists": {
-                          "cardsIn": {
-                            "areas": [
-                              "yourDeck",
-                              "yourDiscardPile",
-                              "yourHand"
-                            ],
-                            "kind": "Ally",
-                            "cardClass": "Hero"
-                          }
-                        }
-                      },
-                      "then": {
-                        "chooseCard": {
-                          "from": {
-                            "cardsIn": {
-                              "areas": [
-                                "yourDeck",
-                                "yourDiscardPile",
-                                "yourHand"
-                              ],
-                              "kind": "Ally",
-                              "cardClass": "Hero"
-                            }
-                          },
-                          "effect": {
-                            "storeBeneath": {
-                              "cards": "chosen",
-                              "host": "this",
-                              "faceUp": "false"
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "placeThreat": {
-                  "scheme": "this",
-                  "amount": {
-                    "sumPrintedCost": {
-                      "query": "beneathThis"
-                    }
-                  }
-                }
-              },
-              {
-                "eachPlayer": {
-                  "effect": {
-                    "shuffle": "yourDeck"
-                  }
-                }
-              }
-            ]
+            "seq": [{"eachPlayer": {"effect": {"search": {"in": ["yourDeck", "yourDiscardPile", "yourHand"], "for": {"kind": "ally", "class": "Hero"}, "then": {"storeBeneath": {"cards": "chosen", "host": "this", "faceUp": "false"}}}}}}, {"placeThreat": {"scheme": "this", "amount": {"sumPrintedCost": {"query": "beneathThis"}}}}]
           }
         },
         {
@@ -7786,32 +7682,7 @@
                       "set": "hawkeye"
                     }
                   },
-                  "then": {
-                    "seq": [
-                      {
-                        "storeBeneath": {
-                          "cards": {
-                            "cardsIn": {
-                              "areas": [
-                                "yourHand",
-                                "yourDeck",
-                                "yourDiscardPile",
-                                "yourPlayArea"
-                              ],
-                              "kind": "Ally",
-                              "title": "Mockingbird",
-                              "cardClass": "Hero"
-                            }
-                          },
-                          "host": "this",
-                          "faceUp": "true"
-                        }
-                      },
-                      {
-                        "shuffle": "yourDeck"
-                      }
-                    ]
-                  }
+                  "then": {"seq": [{"storeBeneath": {"cards": {"select": {"kind": "ally", "title": "Mockingbird", "class": "Hero", "controller": "you"}}, "host": "this", "faceUp": "true"}}, {"search": {"in": ["yourHand", "yourDeck", "yourDiscardPile"], "for": {"kind": "ally", "title": "Mockingbird", "class": "Hero"}, "then": {"storeBeneath": {"cards": "chosen", "host": "this", "faceUp": "true"}}}}]}
                 }
               }
             }
@@ -9687,32 +9558,7 @@
             "timing": "Setup",
             "subject": "this"
           },
-          "effect": {
-            "seq": [
-              {
-                "putIntoPlay": {
-                  "card": {
-                    "cardsIn": {
-                      "area": "encounterDeck",
-                      "title": "The Red House"
-                    }
-                  },
-                  "where": "printedDestination"
-                }
-              },
-              {
-                "initializeAuxiliaryDeck": {
-                  "deck": "sideSchemes",
-                  "cards": {
-                    "cardsIn": {
-                      "area": "encounterDeck",
-                      "kind": "EncounterSideScheme"
-                    }
-                  }
-                }
-              }
-            ]
-          }
+          "effect": {"seq": [{"search": {"in": "encounterDeck", "for": {"title": "The Red House"}, "then": {"putIntoPlay": {"card": "chosen", "where": "printedDestination"}}}}, {"initializeAuxiliaryDeck": {"deck": "sideSchemes", "cards": {"select": {"in": "encounterDeck", "kind": "sideScheme"}}}}]}
         }
       ]
     },
@@ -14725,40 +14571,14 @@
     {
       "card": "02017a",
       "name": "Unleashing the Mutagen",
-      "note": "Printed setup puts one Goblin Thrall engaged with each player, then shuffles. Engine choice: select the last object-id copy of identical Thralls from the assembled deck. Appendix II owns the advance to 1B.",
+      "note": "Printed setup puts one Goblin Thrall engaged with each player, then shuffles. Each player looks through the encounter deck for one, which is a search: the player chooses among the copies found (rr:search.1) and the deck is shuffled when the ability completes (rr:search.3). Appendix II owns the advance to 1B.",
       "abilities": [
         {
           "trigger": {
             "timing": "Setup",
             "subject": "this"
           },
-          "effect": {
-            "seq": [
-              {
-                "eachPlayer": {
-                  "order": "playerOrder",
-                  "effect": {
-                    "putIntoPlay": {
-                      "card": {
-                        "last": {
-                          "inObjectIdOrder": {
-                            "cardsIn": {
-                              "area": "encounterDeck",
-                              "title": "Goblin Thrall"
-                            }
-                          }
-                        }
-                      },
-                      "where": "engagedWithYou"
-                    }
-                  }
-                }
-              },
-              {
-                "shuffle": "encounterDeck"
-              }
-            ]
-          }
+          "effect": {"eachPlayer": {"order": "playerOrder", "effect": {"search": {"in": "encounterDeck", "for": {"kind": "minion", "title": "Goblin Thrall"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}
         }
       ]
     },
@@ -17408,17 +17228,7 @@
                     },
                     {
                       "seq": [
-                        {
-                          "discard": {
-                            "cardsIn": {
-                              "areas": [
-                                "yourHand",
-                                "yourPlayArea"
-                              ],
-                              "title": "Mjolnir"
-                            }
-                          }
-                        },
+                        {"discard": {"select": {"title": "Mjolnir", "controller": "you"}}}, {"discard": {"select": {"in": "yourHand", "title": "Mjolnir"}}},
                         {
                           "giveStatus": {
                             "card": "you",
@@ -19511,47 +19321,7 @@
             "subject": "this",
             "form": "alter-ego"
           },
-          "effect": {
-            "if": {
-              "test": {
-                "exists": {
-                  "cardsIn": {
-                    "areas": [
-                      "yourDeck",
-                      "yourDiscardPile"
-                    ],
-                    "set": "doctor_strange"
-                  }
-                }
-              },
-              "then": {
-                "chooseCard": {
-                  "from": {
-                    "cardsIn": {
-                      "areas": [
-                        "yourDeck",
-                        "yourDiscardPile"
-                      ],
-                      "set": "doctor_strange"
-                    }
-                  },
-                  "effect": {
-                    "seq": [
-                      {
-                        "moveCard": {"card": "chosen", "to": "yourHand"}
-                      },
-                      {
-                        "shuffle": "yourDeck"
-                      }
-                    ]
-                  }
-                }
-              },
-              "else": {
-                "shuffle": "yourDeck"
-              }
-            }
-          }
+          "effect": {"search": {"in": ["yourDeck", "yourDiscardPile"], "for": {"set": "doctor_strange"}, "then": {"moveCard": {"card": "chosen", "to": "yourHand"}}}}
         }
       ]
     },
@@ -21698,12 +21468,7 @@
                   "effect": {
                     "if": {
                       "test": {
-                        "exists": {
-                          "cardsIn": {
-                            "area": "yourPlayArea",
-                            "title": "Ronan the Accuser"
-                          }
-                        }
+                        "exists": {"select": {"kind": "minion", "title": "Ronan the Accuser", "engagedWith": "you"}}
                       },
                       "then": {
                         "if": {
@@ -21715,23 +21480,13 @@
                           },
                           "then": {
                             "enemyAttacks": {
-                              "enemies": {
-                                "cardsIn": {
-                                  "area": "yourPlayArea",
-                                  "title": "Ronan the Accuser"
-                                }
-                              },
+                              "enemies": {"select": {"kind": "minion", "title": "Ronan the Accuser", "engagedWith": "you"}},
                               "against": "you"
                             }
                           },
                           "else": {
                             "enemySchemes": {
-                              "enemies": {
-                                "cardsIn": {
-                                  "area": "yourPlayArea",
-                                  "title": "Ronan the Accuser"
-                                }
-                              },
+                              "enemies": {"select": {"kind": "minion", "title": "Ronan the Accuser", "engagedWith": "you"}},
                               "against": "you"
                             }
                           }
@@ -22041,13 +21796,7 @@
                         "add": [
                           2,
                           {
-                            "count": {
-                              "cardsIn": {
-                                "area": "yourPlayArea",
-                                "kind": "Support",
-                                "title": "Army of Ants"
-                              }
-                            }
+                            "count": {"select": {"kind": "support", "title": "Army of Ants", "controller": "you"}}
                           }
                         ]
                       }
@@ -23181,13 +22930,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "seq": [
-            { "eachPlayer": { "effect": { "chooseCard": {
-              "from": { "cardsIn": { "areas": ["encounterDeck", "encounterDiscardPile"], "kind": "Obligation", "differentTitleFromRevealed": "true" } },
-              "effect": { "reveal": "chosen" }
-            } } } },
-            { "shuffle": "encounterDeck" }
-          ] }
+          "effect": {"eachPlayer": {"effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "obligation", "notCopyOf": "revealed"}, "then": {"reveal": "chosen"}}}}}
         }
       ]
     },
@@ -24364,7 +24107,7 @@
       "name": "Flora and Fauna",
       "note": "Team-Up (Groot and Rocket Raccoon), read from the printed attribute: both named characters must be in play, hero, alter-ego or ally (rr:team-up; ruling 9e3a063b5c91ec99). Hero Action: place 2 growth counters on Groot (to a maximum of 10, rr:max-maximum.6) and ready him, or place 2 charge counters on a Rocket Raccoon upgrade and ready that upgrade. A Rocket Raccoon upgrade is an upgrade in any play area printed in Rocket Raccoon's identity set. Groot is the one card titled Groot in play (ruling 3cd8971cc0a58466). An option that would change nothing is not offered (rr:choose-option.2); with neither available the action is withheld (rulings 342e7b62e13a6806, e015aa6cd98e8ef2). With no Rocket Raccoon upgrade in play the second option has no valid target and cannot be chosen (rr:choose-option.2.2), so the Groot option resolves without a choice.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"if": {"test": {"exists": {"cardsIn": {"area": "playerPlayAreas", "kind": "Upgrade", "set": "rocket"}}}, "then": {"choose": {"descriptions": ["Place 2 growth counters on Groot and ready him", "Place 2 charge counters on a Rocket Raccoon upgrade and ready it"], "options": [{"seq": [{"placeCounters": {"card": {"titled": "Groot"}, "counter": "growth", "count": {"min": [2, {"add": [10, {"mul": [-1, {"countersOn": {"card": {"titled": "Groot"}, "counter": "growth"}}]}]}]}}}, {"ready": {"titled": "Groot"}}]}, {"chooseCard": {"from": {"cardsIn": {"area": "playerPlayAreas", "kind": "Upgrade", "set": "rocket"}}, "effect": {"seq": [{"placeCounters": {"card": "chosen", "counter": "charge", "count": 2}}, {"ready": "chosen"}]}}}]}}, "else": {"seq": [{"placeCounters": {"card": {"titled": "Groot"}, "counter": "growth", "count": {"min": [2, {"add": [10, {"mul": [-1, {"countersOn": {"card": {"titled": "Groot"}, "counter": "growth"}}]}]}]}}}, {"ready": {"titled": "Groot"}}]}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"if": {"test": {"exists": {"select": {"kind": "upgrade", "set": "rocket"}}}, "then": {"choose": {"descriptions": ["Place 2 growth counters on Groot and ready him", "Place 2 charge counters on a Rocket Raccoon upgrade and ready it"], "options": [{"seq": [{"placeCounters": {"card": {"titled": "Groot"}, "counter": "growth", "count": {"min": [2, {"add": [10, {"mul": [-1, {"countersOn": {"card": {"titled": "Groot"}, "counter": "growth"}}]}]}]}}}, {"ready": {"titled": "Groot"}}]}, {"chooseCard": {"from": {"select": {"kind": "upgrade", "set": "rocket"}}, "effect": {"seq": [{"placeCounters": {"card": "chosen", "counter": "charge", "count": 2}}, {"ready": "chosen"}]}}}]}}, "else": {"seq": [{"placeCounters": {"card": {"titled": "Groot"}, "counter": "growth", "count": {"min": [2, {"add": [10, {"mul": [-1, {"countersOn": {"card": {"titled": "Groot"}, "counter": "growth"}}]}]}]}}}, {"ready": {"titled": "Groot"}}]}}}}
       ]
     },
     {
@@ -24621,7 +24364,7 @@
       "name": "Flora and Fauna",
       "note": "Team-Up (Groot and Rocket Raccoon), read from the printed attribute: both named characters must be in play, hero, alter-ego or ally (rr:team-up; ruling 9e3a063b5c91ec99). Hero Action: place 2 growth counters on Groot (to a maximum of 10, rr:max-maximum.6) and ready him, or place 2 charge counters on a Rocket Raccoon upgrade and ready that upgrade. A Rocket Raccoon upgrade is an upgrade in any play area printed in Rocket Raccoon's identity set. Groot is the one card titled Groot in play (ruling 3cd8971cc0a58466). An option that would change nothing is not offered (rr:choose-option.2); with neither available the action is withheld (rulings 342e7b62e13a6806, e015aa6cd98e8ef2). With no Rocket Raccoon upgrade in play the second option has no valid target and cannot be chosen (rr:choose-option.2.2), so the Groot option resolves without a choice.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"if": {"test": {"exists": {"cardsIn": {"area": "playerPlayAreas", "kind": "Upgrade", "set": "rocket"}}}, "then": {"choose": {"descriptions": ["Place 2 growth counters on Groot and ready him", "Place 2 charge counters on a Rocket Raccoon upgrade and ready it"], "options": [{"seq": [{"placeCounters": {"card": {"titled": "Groot"}, "counter": "growth", "count": {"min": [2, {"add": [10, {"mul": [-1, {"countersOn": {"card": {"titled": "Groot"}, "counter": "growth"}}]}]}]}}}, {"ready": {"titled": "Groot"}}]}, {"chooseCard": {"from": {"cardsIn": {"area": "playerPlayAreas", "kind": "Upgrade", "set": "rocket"}}, "effect": {"seq": [{"placeCounters": {"card": "chosen", "counter": "charge", "count": 2}}, {"ready": "chosen"}]}}}]}}, "else": {"seq": [{"placeCounters": {"card": {"titled": "Groot"}, "counter": "growth", "count": {"min": [2, {"add": [10, {"mul": [-1, {"countersOn": {"card": {"titled": "Groot"}, "counter": "growth"}}]}]}]}}}, {"ready": {"titled": "Groot"}}]}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"if": {"test": {"exists": {"select": {"kind": "upgrade", "set": "rocket"}}}, "then": {"choose": {"descriptions": ["Place 2 growth counters on Groot and ready him", "Place 2 charge counters on a Rocket Raccoon upgrade and ready it"], "options": [{"seq": [{"placeCounters": {"card": {"titled": "Groot"}, "counter": "growth", "count": {"min": [2, {"add": [10, {"mul": [-1, {"countersOn": {"card": {"titled": "Groot"}, "counter": "growth"}}]}]}]}}}, {"ready": {"titled": "Groot"}}]}, {"chooseCard": {"from": {"select": {"kind": "upgrade", "set": "rocket"}}, "effect": {"seq": [{"placeCounters": {"card": "chosen", "counter": "charge", "count": 2}}, {"ready": "chosen"}]}}}]}}, "else": {"seq": [{"placeCounters": {"card": {"titled": "Groot"}, "counter": "growth", "count": {"min": [2, {"add": [10, {"mul": [-1, {"countersOn": {"card": {"titled": "Groot"}, "counter": "growth"}}]}]}]}}}, {"ready": {"titled": "Groot"}}]}}}}
       ]
     },
     {
@@ -25062,8 +24805,8 @@
       "note": "Nebula (I). The first Technique attachment revealed each round gains surge: a forced interrupt to each card revealed records that a Technique attachment has been revealed this round (markThisRound) and, for the first, gives that card surge until the end of the phase. Canceling the card's effects cancels the surge, a When Revealed ability (rr:surge.1; ruling 4e44bf466c0d8971), but the card was still revealed, so the round stays marked. Every attachment the recipe's encounter deck holds is a Technique, so the Technique test excludes nothing today; it follows the printed text. A boost card is turned faceup, not revealed (rr:boost-boost-icon), and an attachment put into play or attached by an ability is not revealed (rr:attach-to.3.1), so neither counts. Forced Interrupt: when Nebula initiates an activation against you, resolve the Special ability on each Technique attachment in play. An activation is an attack or a scheme (rr:activation), split by its kind as for Ronan the Accuser (16103); 'you' is the player it is against (rr:you-your.7), who resolves each Special (rr:special) and chooses their order. Every Technique attachment attaches to Nebula, so those in play are the ones in the villain's play area. With none in play the interrupt has nothing to resolve. A facedown boost card a Special gives Nebula joins this activation. Then discard each of those attachments, in any order (rr:discard.3).",
       "abilities": [
         {"trigger": {"event": "WhenCardRevealed", "timing": "ForcedInterrupt", "subject": "game"}, "when": {"and": [{"isKind": {"card": "trigger.subject", "kind": "attachment"}}, {"hasTrait": {"card": "trigger.subject", "trait": "TECHNIQUE"}}, {"not": {"markedThisRound": "Technique"}}]}, "effect": {"seq": [{"markThisRound": "Technique"}, {"grantUntil": {"card": "trigger.subject", "keyword": "surge", "amount": 1, "until": "EndOfPhase"}}]}},
-        {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this"}, "when": {"exists": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}}}, {"discardEach": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}}]}},
-        {"trigger": {"event": "WhenEnemySchemes", "timing": "ForcedInterrupt", "subject": "this"}, "when": {"exists": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}}}, {"discardEach": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}}]}}
+        {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this"}, "when": {"exists": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}}, {"discardEach": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}]}},
+        {"trigger": {"event": "WhenEnemySchemes", "timing": "ForcedInterrupt", "subject": "this"}, "when": {"exists": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}}, {"discardEach": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}]}}
       ]
     },
     {
@@ -25072,8 +24815,8 @@
       "note": "Nebula (II). The first Technique attachment revealed each round gains surge: a forced interrupt to each card revealed records that a Technique attachment has been revealed this round (markThisRound) and, for the first, gives that card surge until the end of the phase. Canceling the card's effects cancels the surge, a When Revealed ability (rr:surge.1; ruling 4e44bf466c0d8971), but the card was still revealed, so the round stays marked. Every attachment the recipe's encounter deck holds is a Technique, so the Technique test excludes nothing today; it follows the printed text. A boost card is turned faceup, not revealed (rr:boost-boost-icon), and an attachment put into play or attached by an ability is not revealed (rr:attach-to.3.1), so neither counts. Forced Interrupt: when Nebula initiates an activation against you, resolve the Special ability on each Technique attachment in play. An activation is an attack or a scheme (rr:activation), split by its kind as for Ronan the Accuser (16103); 'you' is the player it is against (rr:you-your.7), who resolves each Special (rr:special) and chooses their order. Every Technique attachment attaches to Nebula, so those in play are the ones in the villain's play area. With none in play the interrupt has nothing to resolve. A facedown boost card a Special gives Nebula joins this activation. Then the player it is against chooses and discards 1 of those attachments.",
       "abilities": [
         {"trigger": {"event": "WhenCardRevealed", "timing": "ForcedInterrupt", "subject": "game"}, "when": {"and": [{"isKind": {"card": "trigger.subject", "kind": "attachment"}}, {"hasTrait": {"card": "trigger.subject", "trait": "TECHNIQUE"}}, {"not": {"markedThisRound": "Technique"}}]}, "effect": {"seq": [{"markThisRound": "Technique"}, {"grantUntil": {"card": "trigger.subject", "keyword": "surge", "amount": 1, "until": "EndOfPhase"}}]}},
-        {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this"}, "when": {"exists": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}}}, {"chooseCard": {"from": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}, "effect": {"discard": "chosen"}}}]}},
-        {"trigger": {"event": "WhenEnemySchemes", "timing": "ForcedInterrupt", "subject": "this"}, "when": {"exists": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}}}, {"chooseCard": {"from": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}, "effect": {"discard": "chosen"}}}]}}
+        {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this"}, "when": {"exists": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}}, {"chooseCard": {"from": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}, "effect": {"discard": "chosen"}}}]}},
+        {"trigger": {"event": "WhenEnemySchemes", "timing": "ForcedInterrupt", "subject": "this"}, "when": {"exists": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}}, {"chooseCard": {"from": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}, "effect": {"discard": "chosen"}}}]}}
       ]
     },
     {
@@ -25082,8 +24825,8 @@
       "note": "Nebula (III). The first Technique attachment revealed each round gains surge: a forced interrupt to each card revealed records that a Technique attachment has been revealed this round (markThisRound) and, for the first, gives that card surge until the end of the phase. Canceling the card's effects cancels the surge, a When Revealed ability (rr:surge.1; ruling 4e44bf466c0d8971), but the card was still revealed, so the round stays marked. Every attachment the recipe's encounter deck holds is a Technique, so the Technique test excludes nothing today; it follows the printed text. A boost card is turned faceup, not revealed (rr:boost-boost-icon), and an attachment put into play or attached by an ability is not revealed (rr:attach-to.3.1), so neither counts. Forced Interrupt: when Nebula initiates an activation against you, resolve the Special ability on each Technique attachment in play. An activation is an attack or a scheme (rr:activation), split by its kind as for Ronan the Accuser (16103); 'you' is the player it is against (rr:you-your.7), who resolves each Special (rr:special) and chooses their order. Every Technique attachment attaches to Nebula, so those in play are the ones in the villain's play area. With none in play the interrupt has nothing to resolve. A facedown boost card a Special gives Nebula joins this activation. Then that player may remove the top card of their deck from the game to choose and discard 1 of those attachments. The removal pays for the discard, so the option is offered only while each of its sentences has a target: a card in that player's deck and a Technique still attached (seqEachTargeted). A deck the removal empties resets at once (rr:player-deck.1).",
       "abilities": [
         {"trigger": {"event": "WhenCardRevealed", "timing": "ForcedInterrupt", "subject": "game"}, "when": {"and": [{"isKind": {"card": "trigger.subject", "kind": "attachment"}}, {"hasTrait": {"card": "trigger.subject", "trait": "TECHNIQUE"}}, {"not": {"markedThisRound": "Technique"}}]}, "effect": {"seq": [{"markThisRound": "Technique"}, {"grantUntil": {"card": "trigger.subject", "keyword": "surge", "amount": 1, "until": "EndOfPhase"}}]}},
-        {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this"}, "when": {"exists": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}}}, {"choose": {"descriptions": ["Remove the top card of your deck from the game to discard a Technique", "Do not remove a card"], "options": [{"seqEachTargeted": [{"moveCard": {"card": {"topOf": "yourDeck"}, "to": "removedFromGame"}}, {"chooseCard": {"from": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}, "effect": {"discard": "chosen"}}}]}, {"seq": []}]}}]}},
-        {"trigger": {"event": "WhenEnemySchemes", "timing": "ForcedInterrupt", "subject": "this"}, "when": {"exists": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}}}, {"choose": {"descriptions": ["Remove the top card of your deck from the game to discard a Technique", "Do not remove a card"], "options": [{"seqEachTargeted": [{"moveCard": {"card": {"topOf": "yourDeck"}, "to": "removedFromGame"}}, {"chooseCard": {"from": {"cardsIn": {"area": "villainPlayArea", "kind": "Attachment", "trait": "TECHNIQUE"}}, "effect": {"discard": "chosen"}}}]}, {"seq": []}]}}]}}
+        {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this"}, "when": {"exists": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}}, {"choose": {"descriptions": ["Remove the top card of your deck from the game to discard a Technique", "Do not remove a card"], "options": [{"seqEachTargeted": [{"moveCard": {"card": {"topOf": "yourDeck"}, "to": "removedFromGame"}}, {"chooseCard": {"from": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}, "effect": {"discard": "chosen"}}}]}, {"seq": []}]}}]}},
+        {"trigger": {"event": "WhenEnemySchemes", "timing": "ForcedInterrupt", "subject": "this"}, "when": {"exists": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}, "effect": {"seq": [{"resolveSpecials": {"cards": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}}}, {"choose": {"descriptions": ["Remove the top card of your deck from the game to discard a Technique", "Do not remove a card"], "options": [{"seqEachTargeted": [{"moveCard": {"card": {"topOf": "yourDeck"}, "to": "removedFromGame"}}, {"chooseCard": {"from": {"select": {"kind": "attachment", "trait": "TECHNIQUE"}}, "effect": {"discard": "chosen"}}}]}, {"seq": []}]}}]}}
       ]
     },
     {
@@ -25222,8 +24965,8 @@
       "name": "Ronan the Accuser",
       "note": "Forced Interrupt: when Ronan the Accuser activates against you, give him 1 additional boost card if you control the Power Stone. An activation is an attack or a scheme (rr:activation), so the printed ability is split by the activation's kind, as for Hysteria (02020); 'you' is the player it is against (rr:you-your.7). Engine choice: the player who controls the Power Stone is the player in whose play area it is, attached to their identity. An encounter card is under the scenario's control (rr:ownership-and-control.2), but the card names a player who controls it, and the card wins (rr:the-golden-rules); an attachment's 'you' already follows the controller of the card it is attached to (rr:attachment.2). Toughness is a printed keyword the engine reads (rr:toughness).",
       "abilities": [
-        {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this", "player": "trigger.player"}, "when": {"exists": {"cardsIn": {"area": "yourPlayArea", "title": "Power Stone"}}}, "effect": {"giveAdditionalBoost": {"enemy": "this"}}},
-        {"trigger": {"event": "WhenEnemySchemes", "timing": "ForcedInterrupt", "subject": "this", "player": "trigger.player"}, "when": {"exists": {"cardsIn": {"area": "yourPlayArea", "title": "Power Stone"}}}, "effect": {"giveAdditionalBoost": {"enemy": "this"}}}
+        {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this", "player": "trigger.player"}, "when": {"exists": {"select": {"title": "Power Stone", "playArea": "you"}}}, "effect": {"giveAdditionalBoost": {"enemy": "this"}}},
+        {"trigger": {"event": "WhenEnemySchemes", "timing": "ForcedInterrupt", "subject": "this", "player": "trigger.player"}, "when": {"exists": {"select": {"title": "Power Stone", "playArea": "you"}}}, "effect": {"giveAdditionalBoost": {"enemy": "this"}}}
       ]
     },
     {
@@ -25232,8 +24975,8 @@
       "note": "Ronan the Accuser (II). When Revealed: search the encounter deck and discard pile for the Cut the Power side scheme (16111), reveal it and shuffle the encounter deck, as for Klaw (01114); when it is already in play the search finds nothing (rr:search). Forced Interrupt: when Ronan the Accuser activates against you, give him 1 additional boost card if you control the Power Stone. An activation is an attack or a scheme (rr:activation), so the printed ability is split by the activation's kind, as for Hysteria (02020); 'you' is the player it is against (rr:you-your.7). Engine choice: the player who controls the Power Stone is the player in whose play area it is, attached to their identity. An encounter card is under the scenario's control (rr:ownership-and-control.2), but the card names a player who controls it, and the card wins (rr:the-golden-rules); an attachment's 'you' already follows the controller of the card it is attached to (rr:attachment.2). Toughness is a printed keyword the engine reads (rr:toughness).",
       "abilities": [
         {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Cut the Power"}, "then": {"reveal": "chosen"}}}},
-        {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this", "player": "trigger.player"}, "when": {"exists": {"cardsIn": {"area": "yourPlayArea", "title": "Power Stone"}}}, "effect": {"giveAdditionalBoost": {"enemy": "this"}}},
-        {"trigger": {"event": "WhenEnemySchemes", "timing": "ForcedInterrupt", "subject": "this", "player": "trigger.player"}, "when": {"exists": {"cardsIn": {"area": "yourPlayArea", "title": "Power Stone"}}}, "effect": {"giveAdditionalBoost": {"enemy": "this"}}}
+        {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this", "player": "trigger.player"}, "when": {"exists": {"select": {"title": "Power Stone", "playArea": "you"}}}, "effect": {"giveAdditionalBoost": {"enemy": "this"}}},
+        {"trigger": {"event": "WhenEnemySchemes", "timing": "ForcedInterrupt", "subject": "this", "player": "trigger.player"}, "when": {"exists": {"select": {"title": "Power Stone", "playArea": "you"}}}, "effect": {"giveAdditionalBoost": {"enemy": "this"}}}
       ]
     },
     {
@@ -25242,8 +24985,8 @@
       "note": "Ronan the Accuser (III). Retaliate 1 is a printed keyword the engine reads (rr:retaliate-x). When Revealed: search the encounter deck and discard pile for the Superior Tactics side scheme (16113), reveal it and shuffle the encounter deck, as for Klaw (01114). Forced Interrupt: when Ronan the Accuser activates against you, give him 1 additional boost card if you control the Power Stone. An activation is an attack or a scheme (rr:activation), so the printed ability is split by the activation's kind, as for Hysteria (02020); 'you' is the player it is against (rr:you-your.7). Engine choice: the player who controls the Power Stone is the player in whose play area it is, attached to their identity. An encounter card is under the scenario's control (rr:ownership-and-control.2), but the card names a player who controls it, and the card wins (rr:the-golden-rules); an attachment's 'you' already follows the controller of the card it is attached to (rr:attachment.2). Toughness is a printed keyword the engine reads (rr:toughness).",
       "abilities": [
         {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Superior Tactics"}, "then": {"reveal": "chosen"}}}},
-        {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this", "player": "trigger.player"}, "when": {"exists": {"cardsIn": {"area": "yourPlayArea", "title": "Power Stone"}}}, "effect": {"giveAdditionalBoost": {"enemy": "this"}}},
-        {"trigger": {"event": "WhenEnemySchemes", "timing": "ForcedInterrupt", "subject": "this", "player": "trigger.player"}, "when": {"exists": {"cardsIn": {"area": "yourPlayArea", "title": "Power Stone"}}}, "effect": {"giveAdditionalBoost": {"enemy": "this"}}}
+        {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this", "player": "trigger.player"}, "when": {"exists": {"select": {"title": "Power Stone", "playArea": "you"}}}, "effect": {"giveAdditionalBoost": {"enemy": "this"}}},
+        {"trigger": {"event": "WhenEnemySchemes", "timing": "ForcedInterrupt", "subject": "this", "player": "trigger.player"}, "when": {"exists": {"select": {"title": "Power Stone", "playArea": "you"}}}, "effect": {"giveAdditionalBoost": {"enemy": "this"}}}
       ]
     },
     {
@@ -25267,7 +25010,7 @@
       "name": "\"Take What Is Mine\"",
       "note": "When Revealed: attach the Power Stone to Ronan the Accuser. If it is already attached to him, give him 1 facedown boost card. The condition is read before the attachment moves, so only a stone already on Ronan gives the boost card. A facedown boost card dealt outside an activation waits for his next activation (rr:boost-boost-icon.6), as for Drang (16059). The stone attached to Ronan is the stone in the villain's play area; it moves onto him without leaving play (rr:attach-to.3.1).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"exists": {"cardsIn": {"area": "villainPlayArea", "title": "Power Stone"}}}, "then": {"giveAdditionalBoost": {"enemy": {"titled": "Ronan the Accuser"}}}, "else": {"attachCards": {"cards": {"titled": "Power Stone"}, "host": {"titled": "Ronan the Accuser"}}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "villain"}}}, "then": {"giveAdditionalBoost": {"enemy": {"titled": "Ronan the Accuser"}}}, "else": {"attachCards": {"cards": {"titled": "Power Stone"}, "host": {"titled": "Ronan the Accuser"}}}}}}
       ]
     },
     {
@@ -25275,7 +25018,7 @@
       "name": "\"Take What Is Mine\"",
       "note": "While the Power Stone is attached to Ronan the Accuser, threat cannot be removed from this scheme. rr:cannot makes the prohibition absolute while it applies, as for Total Destruction (10027); the stone attached to Ronan is the stone in the villain's play area. Completing this final stage loses the game (rr:main-scheme-main-scheme-deck.2.1).",
       "abilities": [
-        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"exists": {"cardsIn": {"area": "villainPlayArea", "title": "Power Stone"}}}, "then": {"preventThreatRemoval": "this"}}}}
+        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "villain"}}}, "then": {"preventThreatRemoval": "this"}}}}
       ]
     },
     {
@@ -25329,8 +25072,8 @@
       "name": "Superior Tactics",
       "note": "Side scheme. The Power Stone cannot be unattached from Ronan the Accuser: while the stone is in the villain's play area, attached to Ronan, it gains cannot_be_unattached, and rr:cannot keeps any ability from moving it to another host; its own forced response to a hero dealing 3 or more damage does not move it. A stone attached to a hero is not covered and still moves to Ronan. When Revealed: attach the Power Stone to Ronan the Accuser. If it is already attached to him, place 1 threat per player here. The condition is read before the stone moves (rr:attach-to.3.1).",
       "abilities": [
-        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"exists": {"cardsIn": {"area": "villainPlayArea", "title": "Power Stone"}}}, "then": {"grant": {"card": {"cardsIn": {"area": "villainPlayArea", "title": "Power Stone"}}, "keyword": "cannot_be_unattached", "amount": 1}}}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"exists": {"cardsIn": {"area": "villainPlayArea", "title": "Power Stone"}}}, "then": {"placeThreat": {"scheme": "this", "amount": {"perPlayer": 1}}}, "else": {"attachCards": {"cards": {"titled": "Power Stone"}, "host": {"titled": "Ronan the Accuser"}}}}}}
+        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "villain"}}}, "then": {"grant": {"card": {"select": {"title": "Power Stone", "playArea": "villain"}}, "keyword": "cannot_be_unattached", "amount": 1}}}}},
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "villain"}}}, "then": {"placeThreat": {"scheme": "this", "amount": {"perPlayer": 1}}}, "else": {"attachCards": {"cards": {"titled": "Power Stone"}, "host": {"titled": "Ronan the Accuser"}}}}}}
       ]
     },
     {
@@ -25338,7 +25081,7 @@
       "name": "Single-Minded Fury",
       "note": "When Revealed: Ronan the Accuser attacks the player who controls the Power Stone (even if that player is in alter-ego form). If no attack was made this way, this card gains surge. The player who controls the stone is the one in whose play area it is (see Ronan the Accuser, 16103). An ability may attack a player's alter-ego (rr:attack-enemy-activation.1.1). When the stone is attached to Ronan no player controls it, so no attack is made; a canceled attack, such as one a stunned Ronan replaces, is not made either (rr:activation.7), as for Mad Genius (02013). Boost: attach the Power Stone to Ronan the Accuser; a stone already on him stays.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"exists": {"cardsIn": {"area": "playerPlayAreas", "title": "Power Stone"}}}, "then": {"eachPlayer": {"order": "playerOrder", "effect": {"if": {"test": {"exists": {"cardsIn": {"area": "yourPlayArea", "title": "Power Stone"}}}, "then": {"seq": [{"enemyAttacks": {"enemies": {"titled": "Ronan the Accuser"}, "against": "you"}}, {"if": {"test": {"not": {"atLeast": {"value": {"result": "activationMade"}, "count": 1}}}, "then": {"gainSurge": 1}}}]}}}}}, "else": {"gainSurge": 1}}}},
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "aPlayer"}}}, "then": {"eachPlayer": {"order": "playerOrder", "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "you"}}}, "then": {"seq": [{"enemyAttacks": {"enemies": {"titled": "Ronan the Accuser"}, "against": "you"}}, {"if": {"test": {"not": {"atLeast": {"value": {"result": "activationMade"}, "count": 1}}}, "then": {"gainSurge": 1}}}]}}}}}, "else": {"gainSurge": 1}}}},
         {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"attachCards": {"cards": {"titled": "Power Stone"}, "host": {"titled": "Ronan the Accuser"}}}}
       ]
     },

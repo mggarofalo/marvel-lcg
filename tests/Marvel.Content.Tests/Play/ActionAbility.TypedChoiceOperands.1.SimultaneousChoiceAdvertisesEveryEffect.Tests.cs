@@ -101,17 +101,17 @@ public sealed class ActionAbilityTypedChoiceOperandsSimultaneousChoiceAdvertises
     }
 
     [Theory]
-    [InlineData("yourDeck", "plain", true)]
-    [InlineData("encounterDeck", "plain", true)]
-    [InlineData("encounterDiscardPile", "plain", false)]
-    [InlineData("yourDeck", "discardable", true)]
-    [InlineData("yourDeck", "withoutAnotherCopyAttached", true)]
-    [InlineData("yourDeck", "minBy", true)]
-    [InlineData("yourDeck", "maxBy", true)]
-    [InlineData("yourDeck", "withTrait", true)]
-    public void CardChoicesKeepTheirCompiledCandidatesAndConcealment(string area, string wrapper, bool concealed)
+    [InlineData("yourDiscardPile", "plain")]
+    [InlineData("encounterDiscardPile", "plain")]
+    [InlineData("yourDiscardPile", "discardable")]
+    [InlineData("yourDiscardPile", "withoutAnotherCopyAttached")]
+    [InlineData("yourDiscardPile", "minBy")]
+    [InlineData("yourDiscardPile", "maxBy")]
+    [InlineData("yourDiscardPile", "withTrait")]
+    public void CardChoicesOverAnOpenAreaKeepTheirCompiledCandidatesAndConcealNothing(string area, string wrapper)
     {
-        string selection = $$$"""{"cardsIn":{"area":"{{{area}}}"}}""";
+        // rr:discard-pile.2: "Each discard pile is open information", so the choice exposes no concealed card.
+        string selection = $$$"""{"select":{"in":"{{{area}}}"}}""";
         selection = wrapper switch
         {
             "plain" => selection,
@@ -123,8 +123,7 @@ public sealed class ActionAbilityTypedChoiceOperandsSimultaneousChoiceAdvertises
         var(world, source) = FixedCountBoard(runner);
         var pile = area switch
         {
-            "yourDeck" => world.Seats[0].Deck,
-            "encounterDeck" => world.AreaOf(DeckType.EncounterDeck),
+            "yourDiscardPile" => world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)),
             _ => world.AreaOf(DeckType.EncounterDiscardPile),
         };
         string face = wrapper == "withTrait" ? "01035" : "01005";
@@ -135,7 +134,7 @@ public sealed class ActionAbilityTypedChoiceOperandsSimultaneousChoiceAdvertises
         fields["from"] = new AbilityValue.Word("you");
         var prompt = runner.Choosing(world, choice)!;
         Assert.Equal(Question.Element, prompt.Asking);
-        Assert.Equal(concealed, prompt.ExposesConcealedCandidates);
+        Assert.False(prompt.ExposesConcealedCandidates);
         Assert.Equal([first.ObjectId, second.ObjectId], prompt.Affordances.Select(option => option.Id));
         Assert.Throws<ArgumentException>(() => runner.Chose(world, choice, Decision.Take(world.Seats[0].IdentityCard.ObjectId)));
         Assert.Equal([first, second], pile.Cards);

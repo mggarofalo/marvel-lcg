@@ -8,15 +8,6 @@ admission dealt dealDamage([every]) # offered, then raised: a MainScheme was def
 admission worn dealDamage([every]) # offered, then raised: a MainScheme was defeated, and rr:defeat does not say what happens to one
 admission spent dealDamage([every]) # offered, then raised: a MainScheme was defeated, and rr:defeat does not say what happens to one
 
-# The membership family. Admission reads what a hidden deck holds (rr:deck), so an offer
-# changes when a deck holds other cards. A shipped ability is grafted onto the mover's Action
-# (SoundnessShippedRows), so a setup ability is admitted here as no player would admit it; the
-# admission path it reaches is the one every Action shares. The Red House is put into play from
-# the deck as assembled, which printed text does not call a search, so the row keeps cardsIn.
-membership dealt row(04128a/0) # putIntoPlay of cardsIn encounterDeck: AbilityAllyEntry.HasTarget finds the deck's matching card
-membership spent row(04128a/0) # putIntoPlay of cardsIn encounterDeck: AbilityAllyEntry.HasTarget finds the deck's matching card
-membership worn row(04128a/0) # putIntoPlay of cardsIn encounterDeck: AbilityAllyEntry.HasTarget finds the deck's matching card
-
 # The search family. rr:target.6: "An ability with a search effect requires only a searchable
 # game area in order to initiate", so a search is admitted by its areas and never by what then
 # can do with the card found (ruling:99bd5c5d639281e8). This one finds a card in an open

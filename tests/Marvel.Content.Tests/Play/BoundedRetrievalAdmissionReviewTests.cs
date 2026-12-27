@@ -16,7 +16,7 @@ public sealed class BoundedRetrievalAdmissionReviewTests
         // "The cost ... is not considered" when determining whether it can affect it.
         Card host = null!;
         var runner = Runner("05007", "Action", """
-            {"chooseCardsToHand":{"from":{"cardsIn":{"area":"yourHand"}},"maximum":3}}
+            {"chooseCardsToHand":{"from":{"select":{"in":"yourHand"}},"maximum":3}}
             """, cost: """{"exhaust":"this"}""");
         var (game, world) = Playing(board => host = InPlay(board, "05007"), abilities: runner);
         Assert.NotEmpty(world.Seats[0].Hand.Cards);
@@ -62,7 +62,7 @@ public sealed class BoundedRetrievalAdmissionReviewTests
         Card host = null!;
         Card recover = null!;
         var runner = Runner("05007", "Action", """
-            {"chooseCardsToHand":{"from":{"cardsIn":{"area":"yourDiscardPile","title":"Swinging Web Kick"}},"maximum":3}}
+            {"chooseCardsToHand":{"from":{"select":{"in":"yourDiscardPile","title":"Swinging Web Kick"}},"maximum":3}}
             """, cost: """{"exhaust":"this"}""");
         var (game, world) = Playing(board =>
         {

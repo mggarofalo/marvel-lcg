@@ -16,7 +16,7 @@ public sealed class OutOfPlaySelectorTests
     [Theory]
     [InlineData("{\"exhaust\":{\"select\":{\"in\":\"encounterDeck\"}}}", "select/in")]
     [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":[\"yourHand\",\"yourDeck\"]}},\"effect\":{\"exhaust\":\"chosen\"}}}", "select/in")]
-    [InlineData("{\"discard\":{\"select\":{\"in\":\"yourHand\"}}}", "discard/select")]
+    [InlineData("{\"discard\":{\"select\":{\"in\":\"yourDiscardPile\"}}}", "discard/select")]
     [InlineData("{\"moveCard\":{\"cards\":{\"select\":{\"in\":\"yourHand\",\"controller\":\"you\"}},\"to\":\"removedFromGame\"}}", "select/controller")]
     [InlineData("{\"moveCard\":{\"cards\":{\"select\":{\"in\":\"encounterDeck\",\"kind\":\"minion\",\"engagedWith\":\"you\"}},\"to\":\"removedFromGame\"}}", "select/engagedWith")]
     [InlineData("{\"moveCard\":{\"cards\":{\"select\":{\"in\":\"yourDeck\",\"kind\":\"hero\"}},\"to\":\"removedFromGame\"}}", "select/kind")]

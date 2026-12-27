@@ -10,7 +10,7 @@ namespace Marvel.Server.Tests;
 public sealed class ZolaSetupOpeningTests
 {
     [Theory]
-    [InlineData(1u, new[] { "spider_man" }, "04122: choose a card")]
+    [InlineData(1u, new[] { "spider_man" }, "04112a: choose a card")]
     [InlineData(2u, new[] { "spider_man", "captain_marvel" }, "order the players for 04122")]
     [Rule("rr:first-player.2")]
     public void TheIslandOfDrZolaRevealsHydraPrisonBeforeAskingTheFirstPlayer(
@@ -22,8 +22,10 @@ public sealed class ZolaSetupOpeningTests
         // 04112a Setup: "Search the encounter deck for Hydra Prison and reveal it.
         // Each player searches the encounter deck for a copy of Ultimate Bio-Servant
         // and puts it into play engaged with them." The encounter deck holds one
-        // Hydra Prison, so the first player's search has one answer, and the
-        // opener's first question comes from Hydra Prison's When Revealed text.
+        // Hydra Prison, so the first player's search has one answer. Hydra Prison's
+        // When Revealed text resolves next: several players are first asked their
+        // order, and a lone player, who holds one hero-specific ally, "adds that card"
+        // (rr:search) unasked, so the first question is the Ultimate Bio-Servant search.
         var factory = DatasetGameFactory.Load(RepositoryPaths.Root);
         var host = new EngineHost(factory);
         var opened = host.Exchange(EngineRequest.OpenGame("open", "zola",

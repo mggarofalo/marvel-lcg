@@ -46,12 +46,12 @@ public sealed class ActionAbilityProjectedMovementChosenBindingRemembersTheTests
     [Fact]
     public void AreaNamedSelectorCanRemoveAnOutOfPlayCard()
     {
-        // cardsIn expressly names the encounter discard pile, so the ability
+        // The selection expressly names the encounter discard pile, so the ability
         // may affect its matching out-of-play card. This is distinct from a
         // stale binding that merely follows a target after an earlier move.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            { "moveCard": {"card": { "cardsIn": {
-              "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+            { "moveCard": {"card": { "select": {
+              "in": "encounterDiscardPile", "title": "Hydra Mercenary"
             } }, "to": "removedFromGame"} }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -77,8 +77,8 @@ public sealed class ActionAbilityProjectedMovementChosenBindingRemembersTheTests
         // results. The ambiguity is found while the action is offered, before
         // its exhaust cost can change the source.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            { "moveCard": {"card": { "cardsIn": {
-              "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+            { "moveCard": {"card": { "select": {
+              "in": "encounterDiscardPile", "title": "Hydra Mercenary"
             } }, "to": "removedFromGame"} }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -103,8 +103,8 @@ public sealed class ActionAbilityProjectedMovementChosenBindingRemembersTheTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "discard": { "titled": "Hydra Mercenary" } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -127,16 +127,16 @@ public sealed class ActionAbilityProjectedMovementChosenBindingRemembersTheTests
     [Fact]
     public void EarlierMoveCannotCreateDiscardAmbiguityAfterActionCost()
     {
-        // Every singular cardsIn consumer has the same atomicity boundary.
-        // The second discard would need a player choice after the first adds a
+        // Every singular out-of-play consumer has the same atomicity boundary.
+        // The move would need a player choice after the discard adds a
         // matching card, so the action is refused before either component or
         // its exhaust cost runs.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "discard": { "titled": "Hydra Mercenary" } },
-              { "discard": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
-              } } }
+              { "moveCard": { "card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
+              } }, "to": "removedFromGame" } }
             ] }
             """, cost: """{ "exhaust": "this" }""");
         Card? source = null;
@@ -204,8 +204,8 @@ public sealed class ActionAbilityProjectedMovementChosenBindingRemembersTheTests
                 { "discard": { "titled": "Hydra Mercenary" } },
                 { "draw": { "player": "you", "count": 1 } }
               ] } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -235,8 +235,8 @@ public sealed class ActionAbilityProjectedMovementChosenBindingRemembersTheTests
                 { "discard": { "titled": "Hydra Mercenary" } },
                 { "discard": { "titled": "Hydra Mercenary" } }
               ] } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");

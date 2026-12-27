@@ -116,7 +116,7 @@ public sealed class StunnedFriendlyCountTests
         Statuses.Give(world, ally, Statuses.Stunned);
         World.MoveToTop(ally, world.Seats[0].Hand);
         var selection = new AbilityCardSelection.WithStatus(
-            new AbilityCardSelection.InAreas([AbilitySearchArea.YourHand], null, null, null),
+            new AbilityCardSelection.Filtered(new([]) { Areas = [AbilitySearchArea.YourHand] }),
             Statuses.Stunned);
         var admission = Admission(world, scheme);
         var projected = new AreaProjectionState(admission);

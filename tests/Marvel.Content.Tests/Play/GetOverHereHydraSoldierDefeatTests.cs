@@ -87,7 +87,7 @@ public sealed class GetOverHereHydraSoldierDefeatTests
     public void AReadAfterTheGuardedEngagementStillRaisesBeforeTheSoldierIsDamaged()
     {
         var runner = Runner(later: """
-            {"if":{"test":{"exists":{"cardsIn":{"area":"encounterDeck"}}},
+            {"if":{"test":{"exists":{"select":{"in":"encounterDiscardPile"}}},
               "then":{"draw":{"player":"you","count":1}}}}
             """);
         AssertRefused(Board(aerial: true, runner), runner, "resolves on the live board");

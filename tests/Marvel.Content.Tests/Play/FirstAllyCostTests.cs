@@ -145,7 +145,7 @@ public sealed class FirstAllyCostTests
           "trigger":{"timing":"Constant","subject":"this"},"effect":{"reduceFirstAllyCost":1}
         }]},{"card":"01006","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-          "effect":{"putIntoPlay":{"card":{"cardsIn":{"area":"yourHand","title":"Vision"}},"where":"yourPlayArea"}}
+          "effect":{"putIntoPlay":{"card":{"select":{"in":"yourHand","title":"Vision"}},"where":"yourPlayArea"}}
         }]}]}
         """));
 

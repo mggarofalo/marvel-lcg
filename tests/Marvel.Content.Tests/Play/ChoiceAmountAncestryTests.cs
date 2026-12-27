@@ -23,7 +23,7 @@ public sealed class ChoiceAmountAncestryTests
         string effect = $$$$$$"""
             {"if": {
                 "test": {"exists": {"withTrait": {
-                    "cards": {"cardsIn": {"area":"yourDeck","kind":"Upgrade"}},
+                    "cards": {"select": {"in":"yourHand","kind":"upgrade"}},
                     "trait": "BLACK_PANTHER"
                 }}},
                 "then": {{{{{{then}}}}}},
@@ -40,8 +40,8 @@ public sealed class ChoiceAmountAncestryTests
                 source = InPlay(board, AuthoredCards.AuntMay);
                 board.TheCardIn(DeckType.MainSchemesArea)!.PlaceTokens("k_threat", 1);
             }, hero: true, abilities: runner);
-            world.CreateCard(hiddenFace, world.Seats[0].Deck);
-            Assert.Equal(hiddenFace == "01047", world.Seats[0].Deck.Cards.Any(card => card.FaceId == "01047"));
+            world.CreateCard(hiddenFace, world.Seats[0].Hand);
+            Assert.Equal(hiddenFace == "01047", world.Seats[0].Hand.Cards.Any(card => card.FaceId == "01047"));
             Prompt prompt;
             if (persisted)
             {

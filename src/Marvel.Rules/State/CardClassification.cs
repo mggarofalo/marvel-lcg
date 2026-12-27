@@ -18,6 +18,14 @@ public static class CardClassification
             .Contains(classification, StringComparer.Ordinal);
     }
 
+    /// <summary>Whether <paramref name="classification"/> names an aspect.</summary>
+    /// <remarks>
+    /// rr:classifications.2: "Cards in the "aspect" classification are cards that belong to the
+    /// Aggression, Justice, Leadership, Protection, and/or 'Pool aspects."
+    /// </remarks>
+    public static bool IsAspect(string? classification) =>
+        classification is "Aggression" or "Justice" or "Leadership" or "Protection" or "'Pool";
+
     /// <summary>The player-facing name of a printed classification.</summary>
     public static string Describe(string classification) =>
         classification == HeroSpecific ? "hero-specific" : classification;

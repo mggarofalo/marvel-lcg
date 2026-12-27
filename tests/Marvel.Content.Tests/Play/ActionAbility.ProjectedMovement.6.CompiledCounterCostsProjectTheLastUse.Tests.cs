@@ -29,8 +29,8 @@ public sealed class ActionAbilityProjectedMovementCompiledCounterCostsProjectThe
                   { "removeCounters": { "card": "this", "counter": "medical", "count": 1 } },
                   { "removeCounters": { "card": "this", "counter": "medical", "count": 1 } }
                 ] },
-                "effect": { "moveCard": {"card": { "cardsIn": {
-                  "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
+                "effect": { "moveCard": {"card": { "select": {
+                  "in": "encounterDiscardPile", "title": "Armored Rhino Suit"
                 } }, "to": "removedFromGame"} }
               }]
             }] }
@@ -76,8 +76,8 @@ public sealed class ActionAbilityProjectedMovementCompiledCounterCostsProjectThe
                   "cards": { "titled": "Hydra Mercenary" }, "amount": 1
                 } }
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """);
@@ -114,8 +114,8 @@ public sealed class ActionAbilityProjectedMovementCompiledCounterCostsProjectThe
                 } },
                 "else": { "draw": { "player": "you", "count": 1 } }
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """);
@@ -145,8 +145,8 @@ public sealed class ActionAbilityProjectedMovementCompiledCounterCostsProjectThe
                   "cards": "chosen", "amount": 1
                 } }
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -179,8 +179,8 @@ public sealed class ActionAbilityProjectedMovementCompiledCounterCostsProjectThe
                   "cards": { "titled": "Hydra Mercenary" }, "amount": 1
                 } }
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -209,8 +209,8 @@ public sealed class ActionAbilityProjectedMovementCompiledCounterCostsProjectThe
                 "card": { "titled": "Scientist Supreme" },
                 "status": "stunned"
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Armored Rhino Suit"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -240,8 +240,8 @@ public sealed class ActionAbilityProjectedMovementCompiledCounterCostsProjectThe
               { "dealDamage": {
                 "cards": { "titled": "Hawkeye" }, "amount": 1
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Armored Rhino Suit"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");

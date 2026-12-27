@@ -1098,8 +1098,8 @@
             {
              "chooseCard": {
               "from": {
-               "cardsIn": {
-                "area": "yourDiscardPile",
+               "select": {
+                "in": "yourDiscardPile",
                 "set": "daredevil"
                }
               },
@@ -1585,7 +1585,7 @@
      "name": "Brimstone Strike",
      "type": "Treachery",
      "missing": [],
-     "note": "'Find' = search in-play-or-out; reveal of a found minion approximated by cardsIn",
+     "note": "'Find' = search in-play-or-out; reveal of a found minion approximated by search",
      "row": {
       "cards": [
        {
@@ -1602,14 +1602,17 @@
           "effect": {
            "seq": [
             {
-             "reveal": {
-              "cardsIn": {
-               "areas": [
-                "encounterDeck",
-                "encounterDiscardPile",
-                "scenarioSetAside"
-               ],
+             "search": {
+              "in": [
+               "encounterDeck",
+               "encounterDiscardPile",
+               "scenarioSetAside"
+              ],
+              "for": {
                "title": "Azazel"
+              },
+              "then": {
+               "reveal": "chosen"
               }
              }
             },
@@ -1633,14 +1636,17 @@
           "effect": {
            "seq": [
             {
-             "reveal": {
-              "cardsIn": {
-               "areas": [
-                "encounterDeck",
-                "encounterDiscardPile",
-                "scenarioSetAside"
-               ],
+             "search": {
+              "in": [
+               "encounterDeck",
+               "encounterDiscardPile",
+               "scenarioSetAside"
+              ],
+              "for": {
                "title": "Azazel"
+              },
+              "then": {
+               "reveal": "chosen"
               }
              }
             }
@@ -2097,18 +2103,21 @@
            "subject": "this"
           },
           "effect": {
-           "putIntoPlay": {
-            "card": {
-             "cardsIn": {
-              "areas": [
-               "encounterDeck",
-               "encounterDiscardPile",
-               "scenarioSetAside"
-              ],
-              "title": "M.U.S.I.C."
-             }
+           "search": {
+            "in": [
+             "encounterDeck",
+             "encounterDiscardPile",
+             "scenarioSetAside"
+            ],
+            "for": {
+             "title": "M.U.S.I.C."
             },
-            "where": "engagedWithYou"
+            "then": {
+             "putIntoPlay": {
+              "card": "chosen",
+              "where": "engagedWithYou"
+             }
+            }
            }
           }
          },
@@ -2710,7 +2719,7 @@
      "missing": [
       "M1"
      ],
-     "note": "No trigger or modifier for consequential damage specifically; X = count of AERIAL cards in hand needs count+cardsIn.",
+     "note": "No trigger or modifier for consequential damage specifically; X = count of AERIAL cards in hand needs count+select in.",
      "row": {
       "cards": [
        {
@@ -4625,7 +4634,7 @@
      "name": "Nightcrawler",
      "type": "Hero",
      "missing": [],
-     "note": "spendAny macro cost; chooseCard cardsIn yourDiscardPile titled Bamf!, moveCard to yourHand; limitPerPhase is plumbing.",
+     "note": "spendAny macro cost; chooseCard select in yourDiscardPile titled Bamf!, moveCard to yourHand; limitPerPhase is plumbing.",
      "row": {
       "cards": [
        {
@@ -4726,25 +4735,21 @@
            "subject": "this"
           },
           "effect": {
-           "seq": [
-            {
+           "search": {
+            "in": [
+             "encounterDeck",
+             "encounterDiscardPile"
+            ],
+            "for": {
+             "title": "Tooth and Nail"
+            },
+            "then": {
              "putIntoPlay": {
-              "card": {
-               "cardsIn": {
-                "areas": [
-                 "encounterDeck",
-                 "encounterDiscardPile"
-                ],
-                "title": "Tooth and Nail"
-               }
-              },
+              "card": "chosen",
               "where": "printedDestination"
              }
-            },
-            {
-             "shuffle": "encounterDeck"
             }
-           ]
+           }
           }
          }
         ]

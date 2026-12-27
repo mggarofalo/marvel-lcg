@@ -75,7 +75,7 @@ public sealed class SimultaneousPowerBoundaryTests : CoreCardTestBase
             {"attack":{"target":{"query":"villain"},"effect":{"seq":[
               {"and":[{"dealAttackDamage":{"cards":"chosen","amount":1}},
                 {"discardTop":{"from":"yourDeck","count":1}}]},
-              {"if":{"test":{"exists":{"cardsIn":{"area":"encounterDeck"}}},
+              {"if":{"test":{"exists":{"select":{"in":"encounterDiscardPile"}}},
                 "then":CONTINUATION}}
             ]}}}
             """.Replace("CONTINUATION", continuation, StringComparison.Ordinal),

@@ -20,8 +20,8 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
             { "seq": [
               { "moveCard": {"card": { "titled": "Hydra Mercenary" }, "to": "removedFromGame"} },
               { "discard": { "titled": "Hydra Mercenary" } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Armored Rhino Suit"
               } }, "to": "removedFromGame"} }
             ] }
             """);
@@ -50,8 +50,8 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
               { "dealDamage": {
                 "cards": { "query": "villain" }, "amount": 100
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Armored Rhino Suit"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Armored Rhino Suit"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -79,16 +79,16 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "putIntoPlay": {
-                "card": { "cardsIn": {
-                  "areas": [ "encounterDeck" ], "title": "Hired Gun"
+                "card": { "select": {
+                  "in": [ "scenarioSetAside" ], "title": "Hired Gun"
                 } },
                 "where": "engagedWithYou"
               } },
               { "dealDamage": {
                 "cards": {"select": {"kind": "minion", "engagedWith": "you"}}, "amount": 100
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hired Gun"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hired Gun"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -99,11 +99,11 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
             source = InPlay(board, AuthoredCards.AuntMay);
             var protectedMinion = board.CreateCard("16183", board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
             Statuses.Give(board, protectedMinion, Statuses.Tough);
-            hydra = board.CreateCard("02007", board.AreaOf(DeckType.EncounterDeck));
+            hydra = board.CreateCard("02007", board.AreaOf(DeckType.AsideDeck));
             board.CreateCard("02007", board.AreaOf(DeckType.EncounterDiscardPile));
         }, hero: true, abilities: runner));
         Assert.True(source!.Ready);
-        Assert.Equal(DeckType.EncounterDeck, hydra!.Area.Type);
+        Assert.Equal(DeckType.AsideDeck, hydra!.Area.Type);
     }
 
     [Rule("rr:enters-play")]
@@ -113,8 +113,8 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "putIntoPlay": {
-                "card": { "cardsIn": {
-                  "areas": [ "encounterDeck" ], "title": "Hired Gun"
+                "card": { "select": {
+                  "in": [ "scenarioSetAside" ], "title": "Hired Gun"
                 } },
                 "where": "engagedWithYou"
               } },
@@ -124,8 +124,8 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
                 } },
                 "amount": 100
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hired Gun"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hired Gun"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -136,11 +136,11 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
             source = InPlay(board, AuthoredCards.AuntMay);
             var protectedMinion = board.CreateCard("16183", board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
             Statuses.Give(board, protectedMinion, Statuses.Tough);
-            hydra = board.CreateCard("02007", board.AreaOf(DeckType.EncounterDeck));
+            hydra = board.CreateCard("02007", board.AreaOf(DeckType.AsideDeck));
             board.CreateCard("02007", board.AreaOf(DeckType.EncounterDiscardPile));
         }, hero: true, abilities: runner));
         Assert.True(source!.Ready);
-        Assert.Equal(DeckType.EncounterDeck, hydra!.Area.Type);
+        Assert.Equal(DeckType.AsideDeck, hydra!.Area.Type);
     }
 
     [Rule("rr:status-cards.1")]
@@ -151,8 +151,8 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "putIntoPlay": {
-                "card": { "cardsIn": {
-                  "areas": [ "encounterDeck" ], "title": "Hired Gun"
+                "card": { "select": {
+                  "in": [ "scenarioSetAside" ], "title": "Hired Gun"
                 } },
                 "where": "engagedWithYou"
               } },
@@ -163,8 +163,8 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
               { "dealDamage": {
                 "cards": { "titled": "Hired Gun" }, "amount": 100
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hired Gun"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hired Gun"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -173,11 +173,11 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
         var(_, world) = Playing(board =>
         {
             source = InPlay(board, AuthoredCards.AuntMay);
-            hydra = board.CreateCard("02007", board.AreaOf(DeckType.EncounterDeck));
+            hydra = board.CreateCard("02007", board.AreaOf(DeckType.AsideDeck));
             board.CreateCard("02007", board.AreaOf(DeckType.EncounterDiscardPile));
         }, hero: true, abilities: AuthoredCards.Runner());
         Assert.Contains(runner.Actions(world, 0), action => action.Card == source!.ObjectId);
-        Assert.Equal(DeckType.EncounterDeck, hydra!.Area.Type);
+        Assert.Equal(DeckType.AsideDeck, hydra!.Area.Type);
     }
 
     [Rule("rr:in-play-and-out-of-play.4")]
@@ -189,8 +189,8 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
               { "moveCard": {"card": "this", "to": "removedFromGame"} },
               { "putIntoPlay": { "card": "this", "where": "engagedWithYou" } },
               { "discard": "this" },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hired Gun"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hired Gun"
               } }, "to": "removedFromGame"} }
             ] }
             """);
@@ -220,8 +220,8 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
                 } },
                 "then": { "discard": { "titled": "Hired Gun" } }
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hired Gun"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hired Gun"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");

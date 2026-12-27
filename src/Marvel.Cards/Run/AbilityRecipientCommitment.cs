@@ -74,8 +74,7 @@ internal static class AbilityRecipientCommitment
     internal static TargetRequest? Targets(AbilityResolutionExecution execution, World world,
         Card source, CompiledCardAbility ability, int player, PendingAbility? triggeringAbility = null)
     {
-        if (Choice(world, source, ability) is not { } choice
-            || execution.InspectsConcealedPile(choice.From)) return null;
+        if (Choice(world, source, ability) is not { } choice) return null;
         var cast = new AbilityResolutionState(world, source,
             world.Windows.Current?.Occurrence
                 ?? new Occurrence(0, [Steps.TurnAction], Subject: source.ObjectId, Player: player), player, [])
@@ -105,8 +104,7 @@ internal static class AbilityRecipientCommitment
     internal static AbilityEffect.ChooseCard? Validate(AbilityResolutionExecution execution,
         AbilityResolutionState cast, CompiledCardAbility ability, IReadOnlyList<int> chosen)
     {
-        if (chosen.Count == 0 || Choice(cast.World, cast.Source, ability) is not { } choice
-            || execution.InspectsConcealedPile(choice.From)) return null;
+        if (chosen.Count == 0 || Choice(cast.World, cast.Source, ability) is not { } choice) return null;
         var legal = AbilityAdmission.LegalCardChoices(choice, execution.AdmissionContext(cast));
         if (chosen.Count != 1 || !legal.Any(card => card.ObjectId == chosen[0]))
             throw new RulesNotImplementedException("The activation requires one currently legal recipient.");

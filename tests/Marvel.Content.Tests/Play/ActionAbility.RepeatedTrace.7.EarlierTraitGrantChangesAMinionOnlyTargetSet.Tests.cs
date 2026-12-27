@@ -227,8 +227,8 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
                 { "if": {
                   "test": { "not": { "exists": { "select": { "title": "Sandman" } } } },
                   "then": { "putIntoPlay": {
-                    "card": { "cardsIn": {
-                      "areas": [ "encounterDiscardPile" ], "title": "Sandman"
+                    "card": { "select": {
+                      "in": [ "encounterDiscardPile" ], "title": "Sandman"
                     } },
                     "where": "engagedWithYou"
                   } }

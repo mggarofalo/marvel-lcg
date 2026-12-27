@@ -118,17 +118,19 @@ public sealed class GlobalPersonaCountTests : CoreCardTestBase
     }
 
     [Fact]
-    public void SingleEachPlayerInstructionFreezesItsAmountBeforeTheFirstDeckChanges()
+    public void SingleEachPlayerInstructionFreezesItsAmountBeforeTheFirstDiscardChangesIt()
     {
         // Engine choice: evaluate an instruction's numeric expression once. The
         // first discard changes the expression, but not the second player's quota.
         var world = Board();
+        for (int index = 0; index < 8; index++)
+            world.CreateCard("01088", world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         var source = world.CreateCard("05026", world.AreaOf(DeckType.SideSchemesArea));
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"05026","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
               "effect":{"discardTop":{"from":"yourDeck","player":"each","count":
-                {"floorDiv":{"value":{"count":{"cardsIn":{"area":"yourDeck"}}},"divisor":2}}}}
+                {"floorDiv":{"value":{"count":{"select":{"in":"yourDiscardPile"}}},"divisor":2}}}}
             }]}]}
             """));
         runner.ExecuteReveal(world, source, 0);

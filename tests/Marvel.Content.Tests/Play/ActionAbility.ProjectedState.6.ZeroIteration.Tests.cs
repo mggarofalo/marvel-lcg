@@ -22,8 +22,8 @@ public sealed class ActionAbilityProjectedStateZeroIterationTests
               { "forEach": { "count": 0, "effect": {
                 "discard": { "titled": "Hydra Mercenary" }
               } } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -49,8 +49,8 @@ public sealed class ActionAbilityProjectedStateZeroIterationTests
               { "dealDamage": {
                 "cards": { "query": "villain" }, "amount": 1
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -79,8 +79,8 @@ public sealed class ActionAbilityProjectedStateZeroIterationTests
               { "removeThreat": {
                 "scheme": { "titled": "Breakin' & Takin'" }, "amount": 1
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Breakin' & Takin'"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Breakin' & Takin'"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -111,8 +111,8 @@ public sealed class ActionAbilityProjectedStateZeroIterationTests
                   "scheme": { "titled": "Breakin' & Takin'" }, "amount": 1
                 }
               } } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Breakin' & Takin'"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Breakin' & Takin'"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -142,8 +142,8 @@ public sealed class ActionAbilityProjectedStateZeroIterationTests
               { "removeThreat": {
                 "scheme": { "titled": "Breakin' & Takin'" }, "amount": 1
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Breakin' & Takin'"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Breakin' & Takin'"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -172,8 +172,8 @@ public sealed class ActionAbilityProjectedStateZeroIterationTests
                 "from": "you", "to": { "titled": "Hydra Mercenary" },
                 "amount": 1
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Hydra Mercenary"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Hydra Mercenary"
               } }, "to": "removedFromGame"} }
             ] }
             """, cost: """{ "exhaust": "this" }""");
@@ -205,8 +205,8 @@ public sealed class ActionAbilityProjectedStateZeroIterationTests
               { "removeThreat": {
                 "scheme": { "titled": "Breakin' & Takin'" }, "amount": 1
               } },
-              { "moveCard": {"card": { "cardsIn": {
-                "area": "encounterDiscardPile", "title": "Breakin' & Takin'"
+              { "moveCard": {"card": { "select": {
+                "in": "encounterDiscardPile", "title": "Breakin' & Takin'"
               } }, "to": "removedFromGame"} }
             ] }
             """);
@@ -235,8 +235,8 @@ public sealed class ActionAbilityProjectedStateZeroIterationTests
         // target is already in an expressly named discard pile, so a card from
         // another set may remove it from the game.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            { "moveCard": {"card": { "cardsIn": {
-              "area": "encounterDiscardPile", "title": "Compact Darts"
+            { "moveCard": {"card": { "select": {
+              "in": "encounterDiscardPile", "title": "Compact Darts"
             } }, "to": "removedFromGame"} }
             """);
         Card? source = null;

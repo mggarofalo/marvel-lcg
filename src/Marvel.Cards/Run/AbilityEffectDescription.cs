@@ -16,13 +16,12 @@ internal static class AbilityEffectDescription
     }
 
     private static string? Selection(AbilityEffect.ChooseCard choice) =>
-        AbilitySearchDescription.Selection(choice) ?? AbilityPlayerChoiceDescription.Selection(choice) ?? (Action(choice.Effect) is { } action
+        AbilityPlayerChoiceDescription.Selection(choice) ?? (Action(choice.Effect) is { } action
             ? $"choose {Article(Noun(choice.From))} to {action}"
             : null);
 
     internal static string? Choice(AbilityEffect effect, string title) =>
-        AbilitySearchDescription.Commitment(effect, title)
-        ?? (Moved(effect) is { } move ? AbilityMoveDescription.Instruction(move, title) : null)
+        (Moved(effect) is { } move ? AbilityMoveDescription.Instruction(move, title) : null)
         ?? (Action(effect) is { } action ? $"{Imperative(action)} {title}" : null);
 
     private static string? Action(AbilityEffect effect) => effect switch

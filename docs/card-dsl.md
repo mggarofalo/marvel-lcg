@@ -587,7 +587,7 @@ afterActivation allies alliesAndSupportsYouControl alliesYouControl
 alsoAttackEachOtherHero among
 atLeast atRandom attachedThis attachedToThis attackDamageDealt attackDamaged attackableEnemies attackableMinions
 automaticTarget canAutomaticThwart canLegalPractice
-canMakeTheCall cancelOccurrence cancelWhenRevealed cardsIn changeForm characters countDiscardedInstead decreaseBoostCount
+canMakeTheCall cancelOccurrence cancelWhenRevealed changeForm characters countDiscardedInstead decreaseBoostCount
 charactersYouControl choose chooseCard chooseDiscardToShuffle chooseTopForHand
 countersOn damageOn damagedHero dealAttackDamage dealDamage dealEncounterCards
 bottom deck defeatedByYou delayUntil discardClassFromHand discardEach discardFromHand
@@ -693,7 +693,7 @@ These values stay legacy:
 - a value of a set no rule closes: the timing points (`EndOfPhase` and the
   rest), because `rr:lasting-effects` introduces durations with "such as";
 - a value that only a legacy word's slot reads, which goes when its word goes:
-  the card kinds that `cardsIn` reads (`Ally`, `Treachery`), the aspect names;
+  the forms `changeForm` reads, the aspect names;
 - a value one operation is written for, such as `R`, `Y` and `other-hero`.
 
 A cost is a position that effects stand in, not a sort, so no kernel word has
@@ -908,6 +908,9 @@ every card in play.
 | `trait` | it has that trait now, granted traits included | rr:traits.1 |
 | `notTrait` | it lacks that trait now | rr:traits.1 |
 | `title` | its current title is exactly that | ours |
+| `set` | it is printed in that card set, as the card dataset names the set (`doctor_strange`, `rocket`) | rr:encounter-set, rr:identity-specific-card.2 |
+| `class` | its printed classification is the one named, or one of a list (`Hero`, `Basic`, `Aggression`, …), as the card dataset prints it; "an aspect card" is the list of aspects | rr:classifications |
+| `playArea` | `you`, `aPlayer` or `villain`: it is in that play area; an attachment is in its host's and an engaged minion in its player's. In play only | rr:play-area.3, rr:villain-s-play-area.2, rr:player-s-play-area.3 |
 | `except` | it is not the card a binding names (`this`, `chosen`, `trigger.target`, …): "another" | ours |
 
 The contract:
@@ -915,7 +918,7 @@ The contract:
 - **What it reads.** Without `in`, only cards in play (rr:in-play-and-out-of-play.4: "Card
   abilities only interact with, and can only target, cards that are in play"),
   and only their public characteristics: effective kind, current traits and
-  title, controller, owner, and the player a minion is engaged with. It then never reads a deck, a hand, a discard pile or
+  title, printed set and classification, controller, owner, play area, and the player a minion is engaged with. It then never reads a deck, a hand, a discard pile or
   a card stored facedown, so evaluating it reveals nothing and draws nothing
   from the seeded stream. With `in`, only the take step reads it, as it reads
   `topOf` and `atRandom` ("Cards outside play", below). Under `pack:mc11:game-areas` a card the
@@ -1050,15 +1053,15 @@ The contract:
   `chooseCard` or `search` among cards outside play; once an earlier step of
   the same `seq` has taken the chosen card, as `putIntoPlay` does, it is judged
   on the board. A card that leaves play while an ability resolves is a new copy
-  (rr:leaves-play.1) and is no longer bound, so the effect passes it by. The
-  legacy `cardsIn` is not judged at load, which is ours: no shipped row gives
-  one outside play to such a record, and a test holds the book to that.
+  (rr:leaves-play.1) and is no longer bound, so the effect passes it by.
 - **Refused at load.** A hidden area in a `select` anywhere but the `cards` of
   `moveCard`: in `chooseCard`, `putIntoPlay`, `attachCards`, `exists` and every
   other position that reads cards, each of which a `search` states; `controller`
   with `in` (rr:ownership-and-control.8: "you control" refers only to cards in
   play); `engagedWith` with `in`; the kinds `hero`, `alterEgo`, `villain` and
-  `mainScheme` with `in`; an area named twice; a play area. A take of one card
+  `mainScheme` with `in`; an area named twice; `playArea` with `in`
+  (rr:play-area.1 puts a hand, deck and discard pile in their player's play area, so it
+  would say nothing there); `notCopyOf` outside a search's `for`. A take of one card
   (`moveCard` with `card`, or `reveal`) that would search a deck: rr:search.1
   gives the player the choice among what a search finds, which a take does not
   ask and a `search` does. A `reveal` of a player's area, which holds no encounter card
@@ -1070,18 +1073,24 @@ The contract:
   with `card`, or `reveal`) raises `RulesNotImplementedException` before the
   offer when several cards match, since the take does not ask; `chooseCard`
   over the same selection asks.
+  It raises the same way when an earlier step of the effect, or the payment,
+  may change what those areas hold: the board then cannot say which card the
+  take will name, and the engine does not guess. That is ours.
 - **Empty decks.** A take that moves the last card out of your deck applies
   rr:player-deck.1, and out of the encounter deck rr:encounter-deck.1.
 - **The engine shuffles a searched deck.** rr:search.3: "If any portion of a
   deck is searched, upon completion of that game step, game function, or card
   ability, shuffle that entire deck." A deck read by `search`, or by `moveCard`
   with `cards`, is shuffled once when the ability completes, however often the
-  ability read it (rr:shuffle.2), so a row writes no `shuffle` for it. Rows
-  that use `cardsIn` still write theirs.
-- **Not yet.** `cardsIn` stays where a row filters by `set`, `cardClass`,
-  `aspectOnly` or `differentTitleFromRevealed`, or names a play area, none of
-  which `select` or `search` states, and where printed text takes a card from a
-  deck without searching it, which shuffles nothing.
+  ability read it (rr:shuffle.2), so a row writes no `shuffle` for it.
+- **A setup instruction that takes each card.** `initializeAuxiliaryDeck` with
+  a `select` that names areas outside play takes each card found, as `moveCard`
+  with `cards` does, and a deck it reads is shuffled when the ability
+  completes. pack:mc10:side-scheme-deck: "search the encounter deck for each
+  side scheme and shuffle them together into their own deck."
+- **A discard from hand.** `discard` accepts a `select` whose only area is
+  `yourHand` (rr:discard.3: "discarded from a player's hand or from play").
+  A discard from a deck or a discard pile by criteria is refused.
 
 #### Search
 
@@ -1101,7 +1110,7 @@ it finds several cards.
 |---|---|
 | `in` | the areas searched, as `select` names them: one or a list |
 | `top` | only that many cards from the top of the one deck `in` names |
-| `for` | the criteria: `kind`, `owner`, `trait`, `notTrait`, `title`, `except` |
+| `for` | the criteria: `kind`, `owner`, `trait`, `notTrait`, `title`, `set`, `class`, `except`, and `notCopyOf`: it is not a copy (rr:copy: same title and subtitle) of a card a binding names, where `revealed` names every card the resolution has revealed |
 | `then` | what is done with the card found, which it names `chosen` |
 
 The contract:
@@ -1210,11 +1219,6 @@ before its colon. rr:ability.13: "If the bold timing trigger of an ability
 contains the word "Hero" or "Alter-Ego," the ability can only be used if the
 player triggering the ability is in the specified form." It is a field of the
 trigger envelope, beside `timing`, and one check reads either value.
-
-A deck under `exists` written with the legacy `cardsIn`
-still loads, for the three rows whose criteria (`set`, `cardClass`,
-`aspectOnly`) `search` does not state yet; the membership property holds every
-one of them to an offer that does not change with what the deck holds.
 
 ### Amounts and comparison
 
@@ -1863,16 +1867,9 @@ deck from its selected cards. `{"reveal": {"topOf": {"auxiliaryDeck": <deck>}}}`
 resolves its top card through the ordinary encounter reveal procedure. Deck exhaustion and recycling are owned by
 the engine's auxiliary-deck rules.
 
-`cardsIn` also accepts `yourPlayArea`, including the resolver's in-play areas
-and attached cards, with the same printed filters. This aggregate is a selection
-boundary, not a shuffleable deck. It excludes other players and out-of-play cards.
 `preventSideSchemeDeparture: "this"` is a constant instruction, optionally inside
 an `if`, that prevents this side scheme leaving play. It also prevents defeat
 and its defeat events (ruling:25a8a46bc9925963); it does not prevent threat removal.
-`cardsIn` accepts `yourDiscardPile` as well as the named decks. Its optional
-positive `top` bound examines the top of one deck before applying kind, trait,
-title, or `aspectOnly` filters. `aspectOnly: "true"` selects printed Aggression,
-Justice, Leadership, or Protection cards; identity and Basic cards do not match.
 
 `allowPlayBeneath` is a Constant permission with printed `kind: "Event"` and a
 `trait`. The engine may play matching owned cards stored under the live controlled
@@ -1921,9 +1918,7 @@ and `attachToThis` (the resolving source overrides the attachment's printed host
 Their `kind` also accepts `attachment` and `environment`.
 
 Card ranking accepts `remainingHealth`, including current HP modifiers and damage,
-and preserves all ties for the printed chooser. `cardsIn` accepts `yourHand` and
-an optional `cardClass` printed classification filter, such as `Hero` for a
-hero-specific card. These spellings are authored DSL choices; the printed card
+and preserves all ties for the printed chooser. These spellings are authored DSL choices; the printed card
 and Rules Reference determine which criteria an ability must use.
 Deck arrow costs use `discardTop: { from: "yourDeck" | "encounterDeck", count: N }` or `dealEncounterCard: "you"`. The complete cost is admitted before payment, movement uses ordinary deck-reset rules, and physical discard receipts are available to the post-arrow numeric expressions. Resource-payment discards are excluded from those receipts.
 
@@ -1991,9 +1986,7 @@ from card names.
 
 Whether a card discarded by the current resolution has a trait is `{"atLeast": {"value": {"measure": {"of": "discarded", "total": "traits", "trait": T}}, "count": 1}}`. It reads the discard receipt, including cards that have subsequently moved, rather than searching the current discard pile. The same form with `"total": "printedResources", "resource": R` tests whether a discarded card prints resource R.
 
-The `cardsIn` filter `set` matches the canonical printed card-set identifier, independently of class or title.
-The separate `cardSet` condition tests one selected card's printed set; `cardSet`
-is not a `cardsIn` filter.
+The `cardSet` condition tests one selected card's printed set.
 `useAttackForThwart: "trigger"` is an interrupt instruction attached to the exact
 initiated thwart. It substitutes the acting character's ATK for THW and uses ATK
 consequential icons for an ally. It does not grant permission to initiate a
@@ -2192,12 +2185,11 @@ An encounter option whose only effect is that discard is therefore not offered t
 a player with an empty hand: the player must choose an option they can fully
 resolve (ruling 304a4798e0b453b4, `rr:choose-option.1`).
 
-`cardsIn` accepts `differentTitleFromRevealed: "true"`, which leaves out cards
-titled as any card the resolving invocation has already revealed, across all its
-`eachPlayer` frames. The invocation records each card its `reveal` instruction
-schedules. The field's spelling is an engine choice. Lowering admits it only in
-the effect of an ability that also reveals a card, never in its `when` or cost.
-Initiation checks see an empty record; an evaluation that belongs to no ability
+A search's `notCopyOf: "revealed"` leaves out every copy of a card the resolving
+invocation has already revealed, across all its `eachPlayer` frames (rr:copy).
+The invocation records each card its `reveal` instruction schedules. Lowering
+admits the binding only in the effect of an ability that also reveals a card,
+never in its `when` or cost; an evaluation that belongs to no ability
 resolution raises `RulesNotImplementedException`.
 
 `{"discard": {"atRandom": {"player": "you", "count": N}}}` is a positive fixed-count
@@ -2830,16 +2822,6 @@ An explicit `discard` uses ordinary discard routing, separate Invocation
 recycling and top disclosure. This primitive creates no Special execution path
 or public pack admission.
 
-### Exact printed-set search
-
-`cardsIn` accepts optional `set: "doctor_strange"`. This engine-chosen spelling
-compares the current face catalog set exactly with ordinal case sensitivity,
-using the existing `ICardFacts.EncounterSet` metadata port. It combines with all
-other search filters and never broadens the named areas. `top` bounds the physical
-search range before set or other criteria apply. Omitting `set` retains existing
-search behavior. This prerequisite does not author Mystical Studies or admit the
-Doctor Strange product.
-
 ### Independent enemy selection and self-discard
 
 An independent `chooseCard(enemies)` sentence with a sequential body of
@@ -3236,9 +3218,6 @@ moves up to N counters of a type from one card to another. A destination that
 is the source is not a valid target (`rr:target.3`), and a source without the
 counter leaves nothing to move.
 
-`cardsIn` accepts `area: "playerPlayAreas"`, every player's in-play areas, for
-card selection only (Flora and Fauna's "a Rocket Raccoon upgrade").
-
 `{"defendedBy": <card>}` is true when the completed enemy attack of the current
 attack-end occurrence was defended by that card (Groot's "after Groot defends").
 
@@ -3312,11 +3291,10 @@ The spellings in this section are engine choices.
 
 ## Villain play area, additional counters and attachments that cannot leave
 
-`cardsIn` accepts `area: "villainPlayArea"`, the in-play areas of the villain's
-play area, for card selection only. An attachment on the villain is there, so
-`{"exists": {"cardsIn": {"area": "villainPlayArea", "title": "Power Stone"}}}`
-asks whether the Power Stone is attached to the villain, as `yourPlayArea`
-asks whether it is attached to the resolving player's identity.
+`{"exists": {"select": {"title": "Power Stone", "playArea": "villain"}}}` asks
+whether the Power Stone is attached to the villain: an attachment on a card in
+the villain's play area is there (rr:villain-s-play-area.2). `"playArea": "you"`
+asks whether it is attached to a card in the resolving player's play area.
 
 `startingCounters` accepts an optional positive integer `additional`, placed
 after the per-player multiplication and never multiplied: Fanaticism's "1 fury
@@ -3352,9 +3330,9 @@ condition is an `if` inside its effect.
 The `revealed` card binding names the card the current ability invocation
 revealed last, once its reveal has resolved, so Combat Ready "reveal[s] that card,
 then resolve[s] its Special ability" as a `discardUntil` with `then: "reveal"`
-followed by `{"resolveSpecials": {"cards": "revealed"}}`. As for
-`differentTitleFromRevealed`, an ability may name it only in an effect that
-reveals a card, and never in a cost or a `when`.
+followed by `{"resolveSpecials": {"cards": "revealed"}}`. An ability may name
+it only in an effect that reveals a card, and never in a cost or a `when`; the
+same holds where a search's `notCopyOf` names it.
 
 The `attachedThis` card binding names this physical card once the same effect has
 attached it with `attachCards` of `this`: attaching makes the card a new object

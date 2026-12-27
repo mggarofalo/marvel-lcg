@@ -17,7 +17,7 @@ public sealed class GreenGoblinGameTests(ITestOutputHelper output)
     [InlineData("mutagen_formula_expert", "captain_america", 23u, Outcome.PlayersLose, "02015")]
     [InlineData("risky_business", "spider_man", 1u, Outcome.PlayersLose, "02001a,02001b")]
     [InlineData("risky_business_expert", "spider_man", 2u, Outcome.PlayersLose, "02002a,02002b")]
-    [InlineData("mutagen_formula", "spider_man", 3u, Outcome.PlayersLose, "02014,02015")]
+    [InlineData("mutagen_formula", "spider_man", 3u, Outcome.PlayersLose, "02014")]
     [InlineData("mutagen_formula_expert", "spider_man", 4u, Outcome.PlayersLose, "02015")]
     [InlineData("risky_business", "captain_america", 3u, Outcome.PlayersLose, "02001a,02001b,02002a,02002b")]
     [InlineData("risky_business_expert", "captain_america", 10u, Outcome.PlayersLose, "02002a,02002b,02003a,02003b")]

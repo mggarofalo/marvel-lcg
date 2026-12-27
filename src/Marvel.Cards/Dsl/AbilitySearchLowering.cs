@@ -58,6 +58,7 @@ internal static class AbilitySearchLowering
     {
         AbilityEffect.Search search => (Hidden(search.For.Areas), 0),
         AbilityEffect.MoveCard { Cards: AbilityCardSelection.Filtered { Filter: var filter } } => (Hidden(filter.Areas), 0),
+        AbilityEffect.InitializeAuxiliaryDeck { Cards: AbilityCardSelection.Filtered { Filter: var filter } } => (Hidden(filter.Areas), 0),
         AbilityEffect.Shuffle shuffle => (0, Hidden([shuffle.Area])),
         _ => (0, 0),
     };
