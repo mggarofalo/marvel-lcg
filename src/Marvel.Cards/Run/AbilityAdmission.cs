@@ -242,6 +242,20 @@ internal static class AbilityAdmission
                     steps[step], steps.Skip(step + 1).ToList(), scope));
     }
 
+    /// <summary>The scope a step is admitted in once an earlier step of the same effect has resolved.</summary>
+    /// <remarks>
+    /// rr:then.1: "If the pre-"then" text of an effect fully resolves, the post-"then" text of the
+    /// effect must also attempt to resolve", on the board the earlier text leaves. The later step
+    /// is admitted as the second step of a sequence is.
+    /// </remarks>
+    internal static AbilityAdmissionScope ScopeAfter(
+        AbilityEffect earlier, AbilityEffect later, AbilityAdmissionScope cast)
+    {
+        var state = new SequenceAdmissionState(cast);
+        state.Advance([earlier, later], 0, state.ScopeFor(0));
+        return state.ScopeFor(1);
+    }
+
     private sealed class SequenceAdmissionState
     {
         private readonly AbilityAdmissionScope _cast;

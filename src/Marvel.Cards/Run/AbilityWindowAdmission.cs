@@ -165,6 +165,7 @@ internal static class AbilityWindowAdmission
             {
                 PaymentMayMutate = cost is not null
                     || EffectiveCards.Kind(card, world.Facts) == CardKind.Event,
+                PaymentPending = cost is not null,
                 PaymentCost = cost,
             },
             Power: null);

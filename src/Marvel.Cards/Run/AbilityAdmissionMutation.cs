@@ -57,9 +57,13 @@ internal static class AbilityAdmissionMutation
         // continuation boundary now, while no cost has been paid, then use
         // only the currently active branch for ordinary target eligibility.
         var test = ConditionalOf(node, cast).Test;
-        bool paymentCanSwitch = AbilityConditionalStability.PaymentCanSwitch(test, cast);
         bool bindingCanSwitch = AbilityConditionalStability.BindingCanSwitch(test, cast);
-        bool stateCanSwitch = AbilityConditionalStability.CanSwitch(test, cast);
+        // A branch the payment is known to switch into is reached by payment all the same, and
+        // is held to what a branch the payment may switch into is held to.
+        bool paymentCanSwitch = AbilityConditionalStability.PaymentCanSwitch(test, cast)
+            || !bindingCanSwitch && AbilityConditionalStability.AnswerWhenReached(test, cast) is { } paid
+                && paid != Test(test, cast);
+        bool stateCanSwitch = paymentCanSwitch || AbilityConditionalStability.CanSwitch(test, cast);
         if (!PreflightConditionalBranches(
                 (AbilityEffect.Conditional)node, cast, stateCanSwitch, paymentCanSwitch))
         {
@@ -71,7 +75,8 @@ internal static class AbilityAdmissionMutation
                 .Where(value => value is not null)
                 .All(value => CanInitiate(value, cast));
         }
-        return ConditionalBranch(node, Test(test, cast) ? "then" : "else")
+        bool taken = AbilityConditionalStability.AnswerWhenReached(test, cast) ?? Test(test, cast);
+        return ConditionalBranch(node, taken ? "then" : "else")
             is not { } active || CanInitiate(active, cast);
     }
 

@@ -758,7 +758,9 @@ mover into an open area that a later step reads. An amount family puts
 and over areas outside play, with `add` and `perPlayer` written with no
 operand, a negative one and a sum beyond the engine's range, as the count of an
 effect and under `atLeast` and `not` as the test of `if`, alone and after a
-step that places the counter counted or takes its holder out of play. Each
+step that places the counter counted or takes its holder out of play. A repeat
+family puts counts that are zero on some scene under `forEach`, alone and beside
+a step that always applies. Each
 program runs as Black Cat's Action
 on three canonical Core scenes shared by every program, so no cell has a
 fixture of its own. A program the loader accepts is sound on a scene when:
@@ -788,8 +790,12 @@ condition names a pool outside play. Its effect and condition become the
 mover's Action, without its trigger, cost or form, so a Core scene can offer it;
 each failure in the allowlist names the admission path that reads the deck.
 
-The grammar has no cost position yet, so "decided before cost" is untested, and
-the harness does not observe interrupt and response windows.
+A cost family puts each cost that asks its player nothing before the arrow of
+each conditional and of a repeat of none. Paying a cost always changes the
+state, so such a program is held to more: the same cost is paid on a second
+deal for an effect that only places one counter, and the program is unsound if
+it leaves the same board, since its effect then changed nothing. The harness
+does not observe interrupt and response windows.
 `soundness-allowlist.txt` holds the failures known today. The test holds the
 cells to it exactly, so a fix removes its line and the ceiling falls; the list
 is the work queue.
@@ -1007,8 +1013,8 @@ The contract:
   projected board reads it as the ability's earlier steps leave it: its cards
   less those a step took, with those a followed `discard` or `moveCard` put
   into a discard pile or a hand (`AbilityOpenAreaProjection`), so a later
-  `chooseCard` in the same `seq` may answer with a card an earlier step put
-  there. Under `then` admission still reads the board. Every card it reads is public, so
+  `chooseCard` in the same `seq`, or after `then`, may answer with a card an
+  earlier step put there (`rr:then.1`). Every card it reads is public, so
   admission may count them, and the hidden-membership twin holds: replacing
   what the decks hold changes no offer.
 - **A choice there is a choice of target.** "Return a copy of Bamf! from your
@@ -1602,11 +1608,29 @@ answers admission *inert*: it asks for no target and changes nothing. An effect
 beside it that applies outweighs it (`rr:target.3.4`), and an ability whose
 effects are all inert is not offered, played or initiated. "Assuming you know"
 is read narrowly, and that reading is ours: the `if` is inert only when no
-payment, earlier step or later binding can change what its test reads.
-Admission treats a payment as able to change every test but `inForm`, and
-`paidWithResource` once the resources paid are known, so an ability with a cost
-whose effect is such an `if` on any other test is still offered; telling which
-costs can change which tests is not implemented.
+payment, earlier step or later binding can change what its test reads. A
+`forEach` whose count is zero repeats nothing and answers inert on the same
+terms; that is the ruling's own case, an ability that counts icons of which
+there are none.
+Admission is asked before the cost is paid (`rr:initiating-abilities.step.2`
+precedes step 5), so it answers each test as the payment leaves it, where that
+is known. `AbilityPaymentFacts` states, for every cost record, which kinds of
+fact paying it changes, and for every condition, amount and selection record
+which it reads: readiness, damage, status cards, tokens, the cost's own choice,
+the resources paid, the cards in play, and the cards in each kind of area
+outside play. A payment that writes nothing the test reads leaves the test as
+the board reads it. A cost the area projection follows card by card (healing,
+damage and the defeat it causes, a card discarded or returned to hand with what
+is attached to it, counters removed, threat that leaves the main scheme short
+of its target) is traced, and a test the projection decides is answered on the
+board the trace leaves; so `discard this -> if this is in play` is not offered
+and `discard this -> if this is not in play` is. Everything else is not known:
+the `if` is not inert, and the ability may be initiated, as the ruling allows
+for "costs on incomplete information". An ability that answers the payment
+itself is not anticipated. Which facts are told apart, and that last reading,
+are ours. A card a cost takes from the top of a deck is not one the projection
+names, so a test of a pile, or of a current trait, stays unknown after such a
+cost; the allowlist holds those cells.
 
 `cost: {"discardUntilMinionEngaged":"you"}` discards from the encounter deck
 until a minion is discarded, then puts that exact physical minion into play
@@ -3235,6 +3259,12 @@ from it. It resolves at each damage instance, including overkill (ruling
 moves up to N counters of a type from one card to another. A destination that
 is the source is not a valid target (`rr:target.3`), and a source without the
 counter leaves nothing to move.
+
+Before `then` or `otherwise` (`rr:then`), `placeCounters` resolves in full when
+its card is there and its count is positive, and not at all otherwise;
+`removeCounters` and `moveCounters` resolve in full only from a card holding
+the whole count, in part from one holding fewer, and not at all from one
+holding none.
 
 `cardsIn` accepts `area: "playerPlayAreas"`, every player's in-play areas, for
 card selection only (Flora and Fauna's "a Rocket Raccoon upgrade").

@@ -33,13 +33,13 @@ internal sealed class AbilityAreaMutationQuery(
         EffectsMayChangeAnyArea(effect is AbilityEffect.Simultaneous ? [effect] : OrderedEffects(effect).ToList(),
             queried, context, multiplier);
 
-    // rr:then: the text after "then" resolves once the text before it has, so it reads the board
-    // that leaves, on which either branch of a conditional may resolve. An "otherwise" effect
-    // follows one that changed nothing, and reads the board as it is.
-    internal bool DependentChange(AbilityEffect.Dependent effect) =>
-        MayChange(effect.Effect) || new AbilityAreaMutationQuery(queried, effect.OnFull
-            ? context with { Reachability = context.Reachability with { PriorStepMayMutate = true } }
-            : context, multiplier).MayChange(effect.Continuation);
+    // rr:then: the text after "then" resolves once the text before it has, so the two are traced
+    // as the steps of a sequence are: the later on the board the earlier leaves. Where the earlier
+    // text does not fully resolve the later does not run, and this declares no less. An
+    // "otherwise" effect follows one that changed nothing, and reads the board as it is.
+    internal bool DependentChange(AbilityEffect.Dependent effect) => effect.OnFull
+        ? EffectsMayChangeAnyArea([effect.Effect, effect.Continuation], queried, context, multiplier)
+        : MayChange(effect.Effect) || MayChange(effect.Continuation);
 
     internal bool RepeatedChange(AbilityEffect effect)
     {

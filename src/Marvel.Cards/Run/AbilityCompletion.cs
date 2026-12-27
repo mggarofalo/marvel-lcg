@@ -28,6 +28,7 @@ internal static class AbilityCompletion
         var committed = events.Skip(start);
         if (AbilityTakenCards.Takes(effect) || Searches(effect)) return null;
         return ObserveFieldChanges(effect.OperationName(), committed.OfType<FieldSet>(), requested)
+            ?? ObserveCounterChanges(effect.OperationName(), committed.OfType<FieldSet>(), requested)
             ?? effect.OperationName() switch
         {
             "moveCard" when effect is AbilityEffect.MoveCard move =>
@@ -60,11 +61,25 @@ internal static class AbilityCompletion
         _ => null,
     };
 
+    private static AbilityStructuralOutcome? ObserveCounterChanges(
+        string operation, IEnumerable<FieldSet> fields, long requested) => operation switch
+    {
+        // A placement puts every counter it names or none; a removal or a move takes what the
+        // card holds (rr:and.1: "Resolve as much of each effect as possible").
+        "placeCounters" => fields.Any(item => item.Verb == "Place_Counters")
+            ? AbilityStructuralOutcome.Full : AbilityStructuralOutcome.None,
+        "removeCounters" => Amount(fields.Where(item => item.Verb == "Remove_Counter").Sum(item => (item.From ?? 0) - (item.To ?? 0)), requested),
+        "moveCounters" => Amount(fields.Where(item => item.Verb == "Move_Counters").Sum(item => (item.To ?? 0) - (item.From ?? 0)), requested),
+        _ => null,
+    };
+
     internal static long Requested(AbilityResolutionExecution execution, AbilityEffect effect,
         AbilityResolutionState cast) => effect switch
     {
         _ when AbilityTakenCards.Takes(effect) || Searches(effect) => 0,
         AbilityEffect.CardAction { Instruction: AbilityCardInstruction.MoveActiveCounter } => 1,
+        AbilityCounterEffect.RemoveCounters removal => removal.Count,
+        AbilityCounterEffect.MoveCounters move => move.Count,
         AbilityEffect.MoveCard { Cards: AbilityCardSelection.AtRandom random } => execution.Amount(random.Count, cast)
             * (random.Players is AbilityPlayerSelection.AllPlayers ? EachPlayerEffects.Players(cast.World, cast.Source).Count : 1),
         AbilityEffect.MoveCard { Each: true } move => execution.Every(move.Cards, cast).Count,

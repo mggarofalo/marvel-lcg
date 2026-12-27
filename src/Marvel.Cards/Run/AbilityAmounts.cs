@@ -3,27 +3,21 @@ namespace Marvel.Cards.Run;
 /// <summary>Shared arithmetic for accumulated ability amounts.</summary>
 internal static class AbilityAmounts
 {
-    internal static long SaturatingSum(long own, IEnumerable<long> rest)
-    {
-        foreach (long amount in rest)
-        {
-            own = amount > long.MaxValue - own ? long.MaxValue : own + amount;
-        }
-        return own;
-    }
+    internal static long SaturatingSum(long own, IEnumerable<long> rest) => SaturatingTotal(rest.Prepend(own));
 
-    /// <summary>The sum of amounts of either sign, held at the least or greatest value instead of wrapping.</summary>
-    /// <remarks>Our choice: no rule says what a value beyond the engine's range is, so it stays at the bound.</remarks>
+    /// <summary>The exact sum of amounts of either sign, held at the least or greatest value when it lies beyond them.</summary>
+    /// <remarks>
+    /// Our choice: no rule says what a value beyond the engine's range is, so it stays at the
+    /// bound. Only the total is held there: the order of the amounts never changes the answer.
+    /// </remarks>
     internal static long SaturatingTotal(IEnumerable<long> amounts)
     {
-        long total = 0;
+        Int128 total = 0;
         foreach (long amount in amounts)
         {
-            total = amount > 0 && total > long.MaxValue - amount ? long.MaxValue
-                : amount < 0 && total < long.MinValue - amount ? long.MinValue
-                : total + amount;
+            total += amount;
         }
-        return total;
+        return (long)Int128.Clamp(total, long.MinValue, long.MaxValue);
     }
 
     internal static long SaturatingMultiply(long left, long right) =>

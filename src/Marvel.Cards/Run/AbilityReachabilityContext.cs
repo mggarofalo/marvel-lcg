@@ -11,6 +11,9 @@ internal sealed record AbilityReachabilityContext
     internal bool CheckingInitiation { get; init; }
     internal bool FilteringContinuationOption { get; init; }
     internal bool PaymentMayMutate { get; init; }
+    // The ability's cost is still to be paid: the question is asked when the ability is offered
+    // or initiated (rr:initiating-abilities.step.2), never while its effect resolves.
+    internal bool PaymentPending { get; init; }
     internal bool PaymentReceiptKnown { get; init; }
     internal AbilityCost? PaymentCost { get; init; }
     internal ImmutableList<AbilityEffect> PriorSteps { get; init; } = [];

@@ -20,6 +20,8 @@ namespace Marvel.Content.Tests.Soundness;
 /// raise once offered. rr:initiating-abilities.step.2: "If the card or ability does not have at
 /// least one valid target, it cannot be played or initiated." The engine raises before it
 /// offers, not after the player has committed.</item>
+/// A program with a cost always changes the state by paying it, so <see cref="SoundnessPayment"/>
+/// holds its effect to changing something the payment alone does not.</item>
 /// <item><c>hidden</c>: whether the Action is offered, and its affordance, do not change when
 /// every deck's order is reversed.</item>
 /// <item><c>membership</c>: whether the Action is offered, and its affordance, do not change
@@ -47,7 +49,7 @@ internal static class SoundnessProbe
         AbilityProgram compiled;
         try
         {
-            compiled = SoundnessBook.Program(program.Effect);
+            compiled = SoundnessBook.Program(program.Effect, cost: program.Cost);
         }
         catch (AbilityException)
         {
@@ -59,12 +61,10 @@ internal static class SoundnessProbe
                 [new SoundnessFailure("load", Describe(error))]))];
         }
         var runner = new AbilityRunner(compiled);
-        var effect = compiled.On(SoundnessBook.Mover)[0].Effect;
-        return [.. SoundnessScenes.Names.Select(scene => Probe(scene, program, compiled, runner, effect))];
+        return [.. SoundnessScenes.Names.Select(scene => Probe(scene, program, compiled, runner))];
     }
 
-    private static SoundnessCell Probe(string scene, SoundnessProgram program, AbilityProgram compiled,
-        AbilityRunner runner, AbilityEffect effect)
+    private static SoundnessCell Probe(string scene, SoundnessProgram program, AbilityProgram compiled, AbilityRunner runner)
     {
         var failures = new List<SoundnessFailure>();
         var first = SoundnessScenes.Deal(scene, runner);
@@ -75,9 +75,11 @@ internal static class SoundnessProbe
         if (offer is null) return new(scene, program, SoundnessOutcome.NotOffered, failures);
 
         var twin = SoundnessScenes.Deal(scene, runner);
-        var declared = SoundnessAreaDeclaration.Declared(twin, compiled, runner, effect, failures);
+        var ability = compiled.On(SoundnessBook.Mover)[0];
+        var declared = SoundnessAreaDeclaration.Declared(twin, compiled, runner, ability.Effect, failures, ability.Cost);
         long drawn = Resolve(first, runner, offer.Value, declared, failures);
         if (drawn >= 0) CheckTwin(first, twin, runner, failures);
+        if (drawn >= 0 && program.Cost is { } cost) SoundnessPayment.Check(scene, cost, first.World, failures);
         return new(scene, program, SoundnessOutcome.Ran, failures, Math.Max(drawn, 0));
     }
 
@@ -158,10 +160,11 @@ internal static class SoundnessProbe
             failures.Add(new("determinism", "two runs of one deal ended in different states"));
     }
 
-    private static string Observed(World world) =>
+    /// <summary>Everything the harness compares of a board: its digest, each card's damage and tokens, and the words drawn.</summary>
+    internal static string Observed(World world) =>
         world.Digest().Canonical() + Unregistered(world) + world.Random.Generator.WordsConsumed;
 
-    private static (PendingAbility? Offer, string View) Offer(CanonicalCoreScene scene, AbilityRunner runner,
+    internal static (PendingAbility? Offer, string View) Offer(CanonicalCoreScene scene, AbilityRunner runner,
         List<SoundnessFailure> failures, out bool raised) =>
         Offer(scene.World, scene.Find(new SceneCard(SoundnessBook.Mover)), runner, failures, out raised);
 
@@ -193,7 +196,7 @@ internal static class SoundnessProbe
         }
     }
 
-    private static bool Execute(CanonicalCoreScene scene, AbilityRunner runner, PendingAbility offer,
+    internal static bool Execute(CanonicalCoreScene scene, AbilityRunner runner, PendingAbility offer,
         List<SoundnessFailure> failures)
     {
         try
