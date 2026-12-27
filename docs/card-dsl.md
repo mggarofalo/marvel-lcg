@@ -1781,6 +1781,14 @@ assignment read the projection. Any other effect answers as its record does on
 the live board, which is the projected board only while no projected step has
 changed it; after one has, it raises by name.
 
+`grant` and `grantEach` name no duration, so they are a constant ability's own
+effect and apply while its card is in play. A lasting effect has "a specified
+duration" (`rr:lasting-effects`); an ability that resolves writes `grantUntil`,
+and a book that puts a grant with no duration anywhere else is refused when it
+loads. `attachTo` attaches the source to another card in play: a host that is
+the source itself is not a valid target (`rr:attach-to`), so the ability is not
+offered for it.
+
 A source leaving play does not stop the ability it already initiated. The tree
 continues with its captured source and occurrence context unless a rule or node
 explicitly stops it.

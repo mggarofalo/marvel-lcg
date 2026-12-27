@@ -153,6 +153,38 @@ public sealed class AdmissionAnswerTests
         Assert.All(cells, cell => Assert.Empty(cell.Failures));
     }
 
+    // A lasting effect affects the game "for a specified duration", and for that duration "is
+    // treated as if it was a constant ability". A grant that names none is a constant ability's
+    // own; in an Action it has no end and nothing to resolve, so the book is refused when it loads.
+    [Theory]
+    [Rule("rr:lasting-effects")]
+    [InlineData("{\"grant\":{\"card\":\"you\",\"keyword\":\"health\",\"amount\":1}}")]
+    [InlineData("{\"grant\":{\"card\":\"you\",\"trait\":\"AERIAL\"}}")]
+    [InlineData("{\"seq\":[{\"draw\":{\"player\":\"you\",\"count\":1}},{\"grant\":{\"card\":\"you\",\"trait\":\"AERIAL\"}}]}")]
+    public void AGrantWithNoDurationIsRefusedOutsideAConstantAbility(string effect)
+    {
+        var cells = SoundnessProbe.Run(new SoundnessProgram("grant", effect, Depth: 1));
+
+        Assert.All(cells, cell => Assert.Equal(SoundnessOutcome.RefusedAtLoad, cell.Outcome));
+        Assert.All(cells, cell => Assert.Empty(cell.Failures));
+    }
+
+    // An attached card is "placed beneath and slightly overlapped by" its host, so the host is
+    // another card. Black Cat is the only ally in play, so a choice among allies has no host for her.
+    [Theory]
+    [Rule("rr:attach-to")]
+    [InlineData("{\"attachTo\":\"this\"}", false)]
+    [InlineData("{\"attachTo\":{\"select\":{\"kind\":\"ally\"}}}", false)]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"kind\":\"ally\"}},\"effect\":{\"attachTo\":\"chosen\"}}}", false)]
+    [InlineData("{\"attachTo\":\"you\"}", true)]
+    public void ACardIsNotAttachedToItself(string effect, bool offered)
+    {
+        var cells = SoundnessProbe.Run(new SoundnessProgram("attachTo", effect, Depth: 1));
+
+        Assert.All(cells, cell => Assert.Equal(offered ? SoundnessOutcome.Ran : SoundnessOutcome.NotOffered, cell.Outcome));
+        Assert.All(cells, cell => Assert.Empty(cell.Failures));
+    }
+
     // "A target is valid for an ability or game function if any part of that ability can affect that
     // target." rr:and.1: "Resolve as much of each effect as possible."
     [Theory]
