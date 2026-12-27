@@ -68,6 +68,7 @@ kernel theMainScheme binding rr:main-scheme-main-scheme-deck The one main scheme
 kernel attachedTo binding rr:attach-to The game element a card is attached to: the card its host is, the criterion of select keeping the cards attached to a bound card, and the destination of moveCard that attaches a card to one.
 kernel correspondingTo selector pack:mc03:additional-setup Each side scheme is placed above its corresponding villain; the criterion of select keeping the villain or side scheme that corresponds to one referenced card.
 kernel corresponding value pack:mc03:additional-setup The card a scenario pairs with another, as the value of on: the villain's side scheme, or the side scheme's villain.
+kernel union selector ours Every card that one of several selections selects, members in written order ("the villain and each minion engaged with you"); no rule names joining game elements.
 kernel minBy selector rr:dash-value A selection's cards with the lowest value of a stated measure, every tie kept ("the ally with the lowest SCH").
 kernel maxBy selector pack:mc03:new-rules A selection's cards with the highest value of a stated measure, every tie kept ("the villain whose side scheme has the most threat").
 kernel dealDamage effect rr:damage Damage reduces a character's hit points.
@@ -631,7 +632,6 @@ legacy until
 legacy upgrades
 legacy useAttackForThwart
 legacy uses
-legacy villainAndMinionsEngagedWithYou
 legacy villainPhase
 legacy wasDefeated
 legacy wasDefeatedByDamage

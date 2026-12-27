@@ -32,7 +32,7 @@ public sealed class LightningTopologyOrderTests : CoreCardTestBase
         var current = world.Cards[state.CurrentVillain];
         var trace = new AbilitySelectorTraceContext(current.ObjectId, scope, [], [], [], [])
         { EncounterStages = state.EncounterStages, EncounterOrder = state.EncounterOrder };
-        AbilityCardSelection query = new AbilityCardSelection.Query(AbilityCardQuery.VillainAndMinionsEngagedWithYou);
+        AbilityCardSelection query = new AbilityCardSelection.Union([new AbilityCardSelection.Query(AbilityCardQuery.Villain), new AbilityCardSelection.Filtered(new([CardKind.Minion]) { EngagedWith = AbilityPlayer.You })]);
         AbilityCardSelection[] selectors = [query,
             new AbilityCardSelection.WithTrait(query, "absent") { Exclude = true },
             new AbilityCardSelection.FirstAvailable([new AbilityCardSelection.Filtered(new([CardKind.Support]) { ControlledByYou = true }), query])];

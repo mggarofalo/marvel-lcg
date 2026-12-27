@@ -91,11 +91,24 @@ This selector spelling is an engine choice. Putting this selection into
 returned incarnation for subsequent instructions, including after entry windows.
 These primitives do not admit Rapid Response or the Black Widow product.
 
-`villainAndMinionsEngagedWithYou` selects the current villain and every effective
-minion engaged with the resolving player. It follows the active villain and
-projected stage/engagement changes, excludes other players' minions, and can feed
-one simultaneous `dealDamage`. The query spelling and villain-first ordering are
-engine choices. This primitive does not itself admit Lightning Strike.
+`union` joins two to eight card selections into one, as printed text joins game
+elements with "and":
+
+```json
+{ "union": ["theVillain", { "select": { "kind": "minion", "engagedWith": "you" } }] }
+```
+
+is "the villain and each minion engaged with you". It selects every card that
+one of its members selects. The members are read in the order written, each in
+its own order, and a card that several members select keeps its first place.
+No rule names the form or orders the cards one effect affects, so the word and
+its order are ours. Each reading (the live board, a projected board, a trace)
+reads every member with that member's own reader, so the union follows the
+active villain, a projected stage and a projected engagement as its members do,
+and it can feed one simultaneous `dealDamage`. A member is a card binding,
+`theVillain`, `theMainScheme` or a `select` of cards in play. A member outside
+play, a taken selection, a wrapped member, a union within a union and a wrapper
+around a union are refused at load until a printed card needs one.
 
 `blankPrintedTextUntilEndOfPhase: "this"` is an engine spelling for a standalone
 self-blank Action on a live nonpermanent minion. It suppresses the whole printed
@@ -802,8 +815,8 @@ has its own. A ceiling may only go down: when a count falls below it, the test
 asks for the ceiling to follow. Two ceilings may rise, by reviewed exception:
 
 - the `ours` ceiling, when a general mechanic has no rule to cite, as a random
-  draw (`atRandom`), a test that a card exists (`exists`), a sum (`add`) and a
-  comparison (`atLeast`) have none;
+  draw (`atRandom`), a test that a card exists (`exists`), a sum (`add`), a
+  comparison (`atLeast`) and a union of selections (`union`) have none;
 - the structure ceiling, when a kernel word needs a new slot, as `if` needs
   `test` and `else`, or when a rule names a part of the envelope, as
   rr:ability.13 names the form in a bold timing trigger (`form`).

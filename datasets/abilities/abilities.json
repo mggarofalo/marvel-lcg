@@ -16661,9 +16661,7 @@
               },
               "then": {
                 "dealDamage": {
-                  "cards": {
-                    "query": "villainAndMinionsEngagedWithYou"
-                  },
+                  "cards": {"union": ["theVillain", {"select": {"kind": "minion", "engagedWith": "you"}}]},
                   "amount": {
                     "result": "energy"
                   },
@@ -16672,9 +16670,7 @@
               },
               "else": {
                 "dealDamage": {
-                  "cards": {
-                    "query": "villainAndMinionsEngagedWithYou"
-                  },
+                  "cards": {"union": ["theVillain", {"select": {"kind": "minion", "engagedWith": "you"}}]},
                   "amount": {
                     "result": "energy"
                   }
@@ -22854,7 +22850,7 @@
       "name": "Beat 'Em Up",
       "note": "Hero Action: deal 1 damage to the villain and to each minion engaged with you as one simultaneous instruction. This is not an attack: the event has no attack label.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"dealDamage": {"cards": {"query": "villainAndMinionsEngagedWithYou"}, "amount": 1}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"dealDamage": {"cards": {"union": ["theVillain", {"select": {"kind": "minion", "engagedWith": "you"}}]}, "amount": 1}}}
       ]
     },
     {

@@ -104,6 +104,7 @@ internal sealed class AbilitySelectorEvaluation(
     internal IReadOnlyList<Card> Every(AbilityCardSelection selector) => selector switch
     {
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Select(Every).FirstOrDefault(cards => cards.Count > 0) ?? [],
+        AbilityCardSelection.Union union => AbilityCardUnions.Of(union, Every),
         AbilityCardSelection.Bound bound => AbilityCardQueries.Named(bound.Binding, context) is { } card ? [card] : [],
         AbilityCardSelection.StatusCardsOn statuses => StatusCardsOn(statuses),
         AbilityCardSelection.Query query => AbilityCardQueries.Cards(query.Kind, context),

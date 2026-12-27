@@ -9,8 +9,6 @@ internal static class AbilityProjectedRelationQueries
     internal static List<Card>? Select(
         AbilityCardQuery query, AreaProjectionState state, AbilityAdmissionContext context) => query switch
     {
-        AbilityCardQuery.VillainAndMinionsEngagedWithYou =>
-            AbilityProjectedDamageRecipients.Select(state, context),
         AbilityCardQuery.OtherVillainSideSchemes =>
             [.. AbilityOtherVillainSchemeQuery.InAreas(context, state)],
         _ => null,

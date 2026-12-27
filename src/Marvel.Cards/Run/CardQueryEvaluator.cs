@@ -15,10 +15,6 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
         AbilityCardQuery.Villain, AbilityCardQuery.MainScheme,
         AbilityCardQuery.YourAsideMinion, AbilityCardQuery.YourAsideSideScheme,
     ];
-    private static readonly ImmutableArray<AbilityCardQuery> EnemyQueries =
-    [
-        AbilityCardQuery.VillainAndMinionsEngagedWithYou,
-    ];
     private static readonly ImmutableArray<AbilityCardQuery> ControlledQueries =
     [
         AbilityCardQuery.UpgradesOnYourHero,
@@ -47,7 +43,6 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
         if (EvaluateEncounterRelations(query) is { } related)
             return related;
         if (ScenarioQueries.Contains(query)) return EvaluateScenario(query);
-        if (EnemyQueries.Contains(query)) return EvaluateEnemies(query);
         if (ControlledQueries.Contains(query)) return EvaluateControlled(query);
         if (query == AbilityCardQuery.IdentitiesWithinPerPlayerLimit) return IdentitiesWithinLimit();
         throw new InvalidOperationException("Unknown compiled card query");
@@ -81,16 +76,6 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
         AbilityCardQuery.YourAsideMinion => AsideOfKind(CardKind.Minion),
         AbilityCardQuery.YourAsideSideScheme => AsideOfKind(CardKind.EncounterSideScheme),
         _ => throw new InvalidOperationException("Unknown scenario card query"),
-    };
-
-    private IReadOnlyList<Card> EvaluateEnemies(AbilityCardQuery query) => query switch
-    {
-        // Engine choice: villain first, followed by the engaged area's physical order.
-        AbilityCardQuery.VillainAndMinionsEngagedWithYou =>
-            [.. Evaluate(AbilityCardQuery.Villain),
-                .. InArea(cast.World, DeckType.EngagedEnemiesArea, PlayArea.Of(cast.Player))
-                    .Where(card => EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Minion)],
-        _ => throw new InvalidOperationException("Unknown enemy card query"),
     };
 
     private IReadOnlyList<Card> EvaluateControlled(AbilityCardQuery query) => query switch

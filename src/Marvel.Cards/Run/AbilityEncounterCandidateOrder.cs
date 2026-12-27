@@ -43,28 +43,28 @@ internal static class AbilityEncounterCandidateOrder
     {
         if (AbilitySelectorTrace.UsesObjectIdOrder(selector))
             return candidates.OrderBy(card => card.ObjectId);
-        // Engine choice: the simultaneous villain/engaged-minion cohort puts its
-        // villain first, independently of projected villain-area chronology.
-        return VillainFirst(selector, trace)
-            ? candidates.OrderByDescending(card => CardKinds.IsVillain(EffectiveCards.Kind(card, trace.Cast.World.Facts)))
+        // A union is read member by member, whatever projected villain-area chronology says
+        // and whatever wraps it (AbilityCardUnions; the order is ours).
+        return UnionRead(selector, trace) is { } union
+            ? AbilityCardUnions.InMemberOrder(union, candidates, trace)
             : candidates;
     }
 
-    private static bool VillainFirst(AbilityCardSelection? selector,
+    private static AbilityCardSelection.Union? UnionRead(AbilityCardSelection? selector,
         AbilitySelectorTraceContext trace) => selector switch
     {
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.VillainAndMinionsEngagedWithYou } => true,
-        AbilityCardSelection.WithTrait filter => VillainFirst(filter.Cards, trace),
-        AbilityCardSelection.WithStatus filter => VillainFirst(filter.Cards, trace),
-        AbilityCardSelection.FaceDown filter => VillainFirst(filter.Cards, trace),
-        AbilityCardSelection.Last filter => VillainFirst(filter.Cards, trace),
-        AbilityCardSelection.WithMatchingPlayerArea filter => VillainFirst(filter.Cards, trace),
-        AbilityCardSelection.WithoutAnotherCopyAttached filter => VillainFirst(filter.Cards, trace),
-        AbilityCardSelection.Discardable filter => VillainFirst(filter.Cards, trace),
-        AbilityCardSelection.Ranked filter => VillainFirst(filter.Cards, trace),
-        AbilityCardSelection.FirstAvailable fallback => VillainFirst(fallback.Options.FirstOrDefault(
+        AbilityCardSelection.Union union => union,
+        AbilityCardSelection.WithTrait filter => UnionRead(filter.Cards, trace),
+        AbilityCardSelection.WithStatus filter => UnionRead(filter.Cards, trace),
+        AbilityCardSelection.FaceDown filter => UnionRead(filter.Cards, trace),
+        AbilityCardSelection.Last filter => UnionRead(filter.Cards, trace),
+        AbilityCardSelection.WithMatchingPlayerArea filter => UnionRead(filter.Cards, trace),
+        AbilityCardSelection.WithoutAnotherCopyAttached filter => UnionRead(filter.Cards, trace),
+        AbilityCardSelection.Discardable filter => UnionRead(filter.Cards, trace),
+        AbilityCardSelection.Ranked filter => UnionRead(filter.Cards, trace),
+        AbilityCardSelection.FirstAvailable fallback => UnionRead(fallback.Options.FirstOrDefault(
             option => AbilitySelectorTrace.MatchingCandidates(option, trace).Any()), trace),
-        _ => false,
+        _ => null,
     };
 
     private static int StageArea(World world, int id)

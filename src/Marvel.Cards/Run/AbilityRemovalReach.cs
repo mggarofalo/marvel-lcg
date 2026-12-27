@@ -40,6 +40,7 @@ internal sealed class AbilityRemovalReach(AbilityQueryContext context, AbilitySe
         AbilityCardSelection.DefeatedAllyInYourDiscardPile => selectors.Every(selector).Contains(target),
         AbilityCardSelection.FaceDown filtered => ExplicitlySelectsOutOfPlayCard(filtered.Cards, target),
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Any(option => ExplicitlySelectsOutOfPlayCard(option, target)),
+        AbilityCardSelection.Union union => union.Members.Any(member => ExplicitlySelectsOutOfPlayCard(member, target)),
         AbilityCardSelection.Last last => ExplicitlySelectsOutOfPlayCard(last.Cards, target),
         AbilityCardSelection.InPlayerArea area => !DeckTypes.IsInPlay(area.Area)
             && selectors.Every(area).Any(card => card == target),

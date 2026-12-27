@@ -25,7 +25,6 @@ internal static class AbilityQueryPhrase
         AbilityCardQuery.CharactersYouControl => "all characters you control",
         AbilityCardQuery.CharactersYouControlExceptCost =>
             "all characters you control other than the character exhausted for this cost",
-        AbilityCardQuery.VillainAndMinionsEngagedWithYou => "the villain and each minion engaged with you",
         AbilityCardQuery.AlliesYouControl => "all allies you control",
         AbilityCardQuery.OtherEnvironments => "all other environments",
         AbilityCardQuery.OtherVillainSideSchemes => "each other villain's side scheme",

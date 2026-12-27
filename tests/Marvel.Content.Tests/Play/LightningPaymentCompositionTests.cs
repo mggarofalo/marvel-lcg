@@ -25,8 +25,8 @@ public sealed class LightningPaymentCompositionTests : CoreCardTestBase
               "when":{"inForm":{"player":"you","form":"hero"}},
               "cost":{"spendEnergyX":"Y"},
               "effect":{"if":{"test":{"hasTrait":{"card":"you","trait":"AERIAL"}},
-                "then":{"dealDamage":{"cards":{"query":"villainAndMinionsEngagedWithYou"},"amount":{"result":"energy"},"ignoresTough":1}},
-                "else":{"dealDamage":{"cards":{"query":"villainAndMinionsEngagedWithYou"},"amount":{"result":"energy"}}}}}
+                "then":{"dealDamage":{"cards":{"union":["theVillain",{"select":{"kind":"minion","engagedWith":"you"}}]},"amount":{"result":"energy"},"ignoresTough":1}},
+                "else":{"dealDamage":{"cards":{"union":["theVillain",{"select":{"kind":"minion","engagedWith":"you"}}]},"amount":{"result":"energy"}}}}}
             }]}]}
             """));
         var world = ThorActualFixture.Board("06001a", 2);

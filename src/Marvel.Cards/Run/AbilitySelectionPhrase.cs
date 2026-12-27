@@ -27,6 +27,7 @@ internal static class AbilitySelectionPhrase
         AbilityCardSelection.WithStatus status => $"{Of(status.Cards)} that are {status.Status}",
         AbilityCardSelection.FaceDown facedown => $"{Of(facedown.Cards)} that are facedown",
         AbilityCardSelection.FirstAvailable first => "the first available of " + string.Join(" or ", first.Options.Select(Of)),
+        AbilityCardSelection.Union union => string.Join(" and ", union.Members.Select(Of)),
         AbilityCardSelection.Last last => $"the last of {Of(last.Cards)}",
         AbilityCardSelection.InPlayerArea area => $"the cards in {AbilityValuePhrase.Possessive(area.Player)} {Area(area.Area)}",
         AbilityCardSelection.WithMatchingPlayerArea matching =>
@@ -56,8 +57,7 @@ internal static class AbilitySelectionPhrase
         AbilityCardSelection.StatusCardsOn statuses =>
             AbilityConditionPhrase.Article($"{Statuses(statuses)}status card on {Binding(statuses.Host)}"),
         AbilityCardSelection.InPlayerArea area => $"a card in {AbilityValuePhrase.Possessive(area.Player)} {Area(area.Area)}",
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.VillainAndMinionsEngagedWithYou } =>
-            "the villain or a minion engaged with you",
+        AbilityCardSelection.Union union => string.Join(" or ", union.Members.Select(Candidate)),
         // Every phrase of a set opens "all" or "each", by this class's own wording, so
         // one card of it is named by swapping that opening for an article and the
         // set's plural nouns for their singulars; any other names one card.

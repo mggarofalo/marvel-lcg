@@ -86,7 +86,8 @@ internal static class AbilityRepeatedSelectorTrace
     internal static bool SelectorCanTrackVillain(
         AbilityCardSelection selector, Card current, AbilityAdmissionScope cast) => selector switch
         {
-            AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.VillainAndMinionsEngagedWithYou or AbilityCardQuery.Villain,
+            AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.Villain,
+            AbilityCardSelection.Union union => union.Members.Any(member => SelectorCanTrackVillain(member, current, cast)),
             AbilityCardSelection.Filtered select => AbilityCardFilterChanges.CanTrackVillain(select.Filter, current, cast),
             AbilityCardSelection.Titled titled => string.Equals(
                 titled.Title, cast.World.Facts.Title(current.FaceId), StringComparison.Ordinal),
@@ -127,9 +128,6 @@ internal static class AbilityRepeatedSelectorTrace
         return query switch
         {
             AbilityCardQuery.Villain => candidate.ObjectId == trace.CurrentVillain,
-            AbilityCardQuery.VillainAndMinionsEngagedWithYou =>
-                candidate.ObjectId == trace.CurrentVillain
-                || IsEngagedMinion(EffectiveCards.Kind(candidate, cast.World.Facts), candidate, cast.Player, trace.Engagement),
             _ => QueryCards(query, cast).Any(card =>
                 card.ObjectId == candidate.ObjectId),
         };
@@ -144,10 +142,6 @@ internal static class AbilityRepeatedSelectorTrace
 
     private static bool IsCharacter(bool villain, CardKind kind) =>
         villain || kind is CardKind.Minion or CardKind.Hero or CardKind.AlterEgo or CardKind.Ally;
-
-    private static bool IsEngagedMinion(
-        CardKind kind, Card candidate, int player, Dictionary<int, int> engagement) =>
-        kind == CardKind.Minion && TraceEngagedWith(candidate, player, engagement);
 
     internal static bool TraceEngagedWith(
         Card card, int player, Dictionary<int, int> engagement) =>

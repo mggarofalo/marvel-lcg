@@ -19,13 +19,12 @@ internal static class AbilitySelectionAreaReads
         areas.UnionWith(OpenAreas(selection));
         if (selection is AbilityCardSelection.Ranked { OnCorresponding: true }) areas.UnionWith(AbilityCardFilterCorrespondence.PairAreas);
         if (Operand(selection) is { } child) Collect(child, areas);
+        foreach (var part in Parts(selection)) Collect(part, areas);
         switch (selection)
         {
             case AbilityCardSelection.Query query:
                 areas.UnionWith(QueryAreas(query.Kind)); break;
-            case AbilityCardSelection.FirstAvailable fallback:
-                foreach (var option in fallback.Options) Collect(option, areas);
-                break;
+            case AbilityCardSelection.FirstAvailable or AbilityCardSelection.Union: break;
             case AbilityCardSelection.InPlayerArea named: areas.Add(named.Area); break;
             case AbilityCardSelection.DefeatedAllyInYourDiscardPile: areas.Add(DeckType.DiscardPile); break;
             case AbilityCardSelection.WithMatchingPlayerArea filtered:
@@ -52,8 +51,6 @@ internal static class AbilitySelectionAreaReads
 
     private static IEnumerable<DeckType> QueryAreas(AbilityCardQuery query) => query switch
     {
-        AbilityCardQuery.VillainAndMinionsEngagedWithYou =>
-            [DeckType.VillainArea, DeckType.EngagedEnemiesArea],
         AbilityCardQuery.ObligationsInThisGameArea => [DeckType.ObligationsArea],
         // The resolution's own discard receipt, not an area: a later step that
         // moves a discarded card does not change which cards were discarded this way.
@@ -64,6 +61,14 @@ internal static class AbilitySelectionAreaReads
         AbilityCardQuery.InvocationTop => [DeckType.AdditionalDeck],
         AbilityCardQuery.StatusCards => [DeckType.StatusArea],
         AbilityCardQuery.OtherVillainSideSchemes => [DeckType.VillainArea, DeckType.SideSchemesArea],
+        _ => [],
+    };
+
+    // The selections a fallback or a union is made of; each reads its own areas.
+    private static System.Collections.Immutable.ImmutableArray<AbilityCardSelection> Parts(AbilityCardSelection selection) => selection switch
+    {
+        AbilityCardSelection.FirstAvailable fallback => fallback.Options,
+        AbilityCardSelection.Union union => union.Members,
         _ => [],
     };
 

@@ -36,6 +36,13 @@ public abstract record AbilityCardSelection
     public sealed record FaceDown(AbilityCardSelection Cards) : AbilityCardSelection;
     /// <summary>The first nonempty ordered selection.</summary>
     public sealed record FirstAvailable(ImmutableArray<AbilityCardSelection> Options) : AbilityCardSelection;
+    /// <summary>Every card that one of several selections selects.</summary>
+    /// <remarks>
+    /// Printed text joins game elements with "and": "the villain and each minion engaged with you".
+    /// No rule names the form, so it is ours, and so is its order: the members as written, each in
+    /// its own order, a card that several members select keeping its first place.
+    /// </remarks>
+    public sealed record Union(ImmutableArray<AbilityCardSelection> Members) : AbilityCardSelection;
     /// <summary>The last card in an explicitly ordered selection.</summary>
     public sealed record Last(AbilityCardSelection Cards) : AbilityCardSelection;
     /// <summary>Cards in one player's explicitly named public area.</summary>

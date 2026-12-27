@@ -39,8 +39,6 @@ public enum AbilityCardQuery
     CharactersYouControl,
     /// <summary>Controlled characters other than those exhausted for this ability cost.</summary>
     CharactersYouControlExceptCost,
-    /// <summary>The current villain and each effective minion engaged with the resolving player.</summary>
-    VillainAndMinionsEngagedWithYou,
     /// <summary>The resolving player's allies, as a chosen exhaust cost reads them.</summary>
     AlliesYouControl,
     /// <summary>In-play environments other than the card entering in this occurrence.</summary>

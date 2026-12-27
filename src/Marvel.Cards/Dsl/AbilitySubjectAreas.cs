@@ -131,6 +131,7 @@ internal static class AbilitySubjectAreas
         AbilityCardSelection.Bound bound => bound.Binding == AbilityCardBinding.Chosen && chosenOutsidePlay,
         AbilityCardSelection.FirstAvailable fallback =>
             !fallback.Options.IsEmpty && fallback.Options.All(option => OutsidePlay(option, chosenOutsidePlay)),
+        AbilityCardSelection.Union union => union.Members.All(member => OutsidePlay(member, chosenOutsidePlay)),
         AbilityCardSelection.WithTrait filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay),
         AbilityCardSelection.WithStatus filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay),
         AbilityCardSelection.FaceDown filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay),

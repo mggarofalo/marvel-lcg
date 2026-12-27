@@ -19,6 +19,8 @@ internal static class AbilityProjectedStateQueries
         if (selector is AbilityCardSelection.Query relation
             && AbilityProjectedRelationQueries.Select(relation.Kind, state, context) is { } related)
             return related;
+        if (selector is AbilityCardSelection.Union union)
+            return AbilityCardUnions.Of(union, member => ProjectedEvery(member, state, context));
         var found = ProjectedCandidates(selector, state, context)
             .Where(card => !state.Departed.Contains(card.ObjectId))
             .ToList();

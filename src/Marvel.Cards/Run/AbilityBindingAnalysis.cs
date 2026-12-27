@@ -69,6 +69,7 @@ internal static class AbilityBindingAnalysis
         AbilityCardSelection.WithStatus status => BindingCanChange(status.Cards),
         AbilityCardSelection.FaceDown trait => BindingCanChange(trait.Cards),
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Any(BindingCanChange),
+        AbilityCardSelection.Union union => union.Members.Any(BindingCanChange),
         AbilityCardSelection.Last trait => BindingCanChange(trait.Cards),
         AbilityCardSelection.InObjectIdOrder trait => BindingCanChange(trait.Cards),
         AbilityCardSelection.WithMatchingPlayerArea trait => BindingCanChange(trait.Cards),
