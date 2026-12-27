@@ -797,9 +797,7 @@
           },
           "effect": {
            "chooseCard": {
-            "from": {
-             "query": "identities"
-            },
+            "from": {"select":{"kind":["hero","alterEgo"]} },
             "effect": {
              "reduceNextCardCost": {
               "player": "chosenPlayer",
@@ -881,9 +879,7 @@
            "chooseCard": {
             "from": {
              "withTrait": {
-              "cards": {
-               "query": "characters"
-              },
+              "cards": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} },
               "trait": "X-MEN"
              }
             },
@@ -3280,9 +3276,7 @@
           },
           "effect": {
            "grant": {
-            "card": {
-             "query": "characters"
-            },
+            "card": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} },
             "keyword": "retaliate",
             "amount": 1
            }
@@ -3342,9 +3336,7 @@
           },
           "effect": {
            "chooseCard": {
-            "from": {
-             "query": "identities"
-            },
+            "from": {"select":{"kind":["hero","alterEgo"]} },
             "effect": {
              "seq": [
               {

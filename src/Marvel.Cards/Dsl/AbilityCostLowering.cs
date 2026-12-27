@@ -208,6 +208,8 @@ internal static class AbilityCostLowering
                 new AbilityCardSelection.Query(AbilityCardQuery.CharactersYouControl),
             AbilityCardSelection.Filtered { Filter.SelectsAlliesYouControl: true } =>
                 new AbilityCardSelection.Query(AbilityCardQuery.AlliesYouControl),
+            AbilityCardSelection.Filtered { Filter.SelectsHeroesAndAllies: true } =>
+                new AbilityCardSelection.Query(AbilityCardQuery.HeroesAndAllies),
             _ => from,
         };
         if (from is not AbilityCardSelection.Query

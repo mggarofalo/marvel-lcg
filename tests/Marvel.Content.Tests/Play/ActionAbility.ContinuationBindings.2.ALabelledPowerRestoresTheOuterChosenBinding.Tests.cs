@@ -23,7 +23,7 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "chooseCard": {
-                "from": { "query": "identities" },
+                "from": {"select":{"kind":["hero","alterEgo"]} },
                 "effect": { "seq": [] }
               } },
               { "attack": {
@@ -132,9 +132,9 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
         // reaches an attack targeting that identity and is therefore illegal.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "chooseCard": {
-              "from": { "query": "identities" },
+              "from": {"select":{"kind":["hero","alterEgo"]} },
               "effect": { "chooseCard": {
-                "from": { "query": "identities" },
+                "from": {"select":{"kind":["hero","alterEgo"]} },
                 "effect": { "if": {
                   "test": { "inForm": {
                     "player": "chosenPlayer", "form": "hero"

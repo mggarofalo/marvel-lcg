@@ -139,7 +139,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsContinuationFiltering
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "chooseCard": {
-                "from": { "query": "identities" },
+                "from": {"select":{"kind":["hero","alterEgo"]} },
                 "effect": { "seq": [] }
               } },
               { "chooseCard": {
@@ -169,7 +169,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsContinuationFiltering
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "chooseCard": {
-                "from": { "query": "identities" },
+                "from": {"select":{"kind":["hero","alterEgo"]} },
                 "effect": { "seq": [] }
               } },
               { "chooseCard": {
@@ -235,7 +235,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsContinuationFiltering
             { "seq": [
               { "choose": { "options": [
                 { "chooseCard": {
-                  "from": { "query": "identities" },
+                  "from": {"select":{"kind":["hero","alterEgo"]} },
                   "effect": { "seq": [] }
                 } },
                 { "chooseCard": {

@@ -18,8 +18,8 @@ public sealed class IndirectEventModifierTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
         {"cards":[{"card":"FACE","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
-          "effect":{"seq":[{"indirectDamage":{"among":{"query":"heroesAndAllies"},"amount":3}},
-            {"indirectDamage":{"among":{"query":"heroesAndAllies"},"amount":3}}]}
+          "effect":{"seq":[{"indirectDamage":{"among":{"select":{"kind":["hero","alterEgo","ally"]} },"amount":3}},
+            {"indirectDamage":{"among":{"select":{"kind":["hero","alterEgo","ally"]} },"amount":3}}]}
         }]}]}
         """.Replace("FACE", face, StringComparison.Ordinal)));
         var (_, world) = Playing(_ => { }, hero: true,

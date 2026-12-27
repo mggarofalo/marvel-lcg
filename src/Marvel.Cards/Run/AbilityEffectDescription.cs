@@ -94,9 +94,7 @@ internal static class AbilityEffectDescription
             or AbilityCardQuery.AttackableMinions
             or AbilityCardQuery.VillainAndMinionsEngagedWithYou } => "enemy",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.ThwartableSchemes } => "scheme",
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.Characters
-            or AbilityCardQuery.CharactersYouControl
-            or AbilityCardQuery.HeroesAndAllies } => "character",
+        AbilityCardSelection.Query { Kind: AbilityCardQuery.CharactersYouControl } => "character",
         _ => "card",
     };
 

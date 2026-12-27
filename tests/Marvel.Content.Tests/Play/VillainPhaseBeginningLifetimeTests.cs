@@ -25,7 +25,7 @@ public sealed class VillainPhaseBeginningLifetimeTests : CoreCardTestBase
               {"card":"01103","abilities":[
                 {"trigger":{"event":"WhenVillainPhaseBegins","timing":"__TIMING__"},
                  "effect":{"seq":[
-                   {"chooseCard":{"chooser":"firstPlayer","from":{"query":"heroes"},
+                   {"chooseCard":{"chooser":"firstPlayer","from":{"select":{"kind":"hero"} },
                      "effect":{"dealDamage":{"cards":"chosen","amount":1}}}},
                    {"discard":"this"}]}},
                 {"trigger":{"event":"WhenVillainPhaseStepOneCompleted","timing":"ForcedResponse"},
@@ -98,7 +98,7 @@ public sealed class VillainPhaseBeginningLifetimeTests : CoreCardTestBase
             {"cards":[{"card":"90001","abilities":[{
               "trigger":{"event":"WhenVillainPhaseBegins","timing":"ForcedInterrupt"},
               "effect":{"seq":[{"dealDamage":{"cards":"this","amount":1}},
-                {"chooseCard":{"chooser":"firstPlayer","from":{"query":"heroes"},
+                {"chooseCard":{"chooser":"firstPlayer","from":{"select":{"kind":"hero"} },
                   "effect":{"dealDamage":{"cards":"chosen","amount":1}}}}]}
             }]}]}
             """));

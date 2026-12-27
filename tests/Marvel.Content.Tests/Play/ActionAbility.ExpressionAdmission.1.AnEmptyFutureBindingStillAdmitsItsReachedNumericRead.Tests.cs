@@ -15,7 +15,7 @@ public sealed class ActionAbilityExpressionAdmissionAnEmptyFutureBindingStillAdm
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"seq":[
               {"choose":{"options":[
-                {"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[]}}},
+                {"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"effect":{"seq":[]}}},
                 {"seq":[]}
               ]}},
               {"discard":{"titled":"Shocker"}},
@@ -47,7 +47,7 @@ public sealed class ActionAbilityExpressionAdmissionAnEmptyFutureBindingStillAdm
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"seq":[
               {"choose":{"options":[
-                {"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[]}}},
+                {"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"effect":{"seq":[]}}},
                 {"seq":[]}
               ]}},
               {"placeCounters":{"card":"this","counter":"test","count":{
@@ -85,7 +85,7 @@ public sealed class ActionAbilityExpressionAdmissionAnEmptyFutureBindingStillAdm
         // The earlier answer supplies the player used by this count.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"seq":[
-              {"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[]}}},
+              {"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"effect":{"seq":[]}}},
               {"placeCounters":{"card":"this","counter":"test","count":{
                 "if":{"test":{"inForm":{"player":"chosenPlayer","form":"alter-ego"}},"then":1,"else":2}
               }}}

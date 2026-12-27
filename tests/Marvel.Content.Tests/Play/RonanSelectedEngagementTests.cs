@@ -206,7 +206,7 @@ public sealed class RonanSelectedEngagementTests : CoreCardTestBase
         {"cards":[{"card":"90001","abilities":[{
           "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
           "effect":{"chooseCard":{"chooser":"firstPlayer",
-            "from":{"minBy":{"of":{"query":"heroes"},"by":"remainingHealth"}},
+            "from":{"minBy":{"of":{"select":{"kind":"hero"} },"by":"remainingHealth"}},
             "effect":{"eachPlayer":{"order":"playerOrder","effect":{"if":{"test":{"and":[
               {"isYourIdentity":"chosen"},{"isInPlay":"chosen"},
               {"inForm":{"player":"you","form":"hero"}}]},

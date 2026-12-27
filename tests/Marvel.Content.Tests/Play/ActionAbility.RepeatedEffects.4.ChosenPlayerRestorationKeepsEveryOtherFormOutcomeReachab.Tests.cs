@@ -30,7 +30,7 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
                 { "changeForm": { "player": "you", "to": "alter-ego" } }
               ] } },
               { "chooseCard": {
-                "from": { "query": "identities" },
+                "from": {"select":{"kind":["hero","alterEgo"]} },
                 "effect": { "changeForm": {
                   "player": "chosenPlayer", "to": "hero"
                 } }

@@ -18,7 +18,7 @@ public sealed class LabelledPowerDefeatContinuationTests : CoreCardTestBase
         string villainDamage = """{"dealAttackDamage":{"cards":"theVillain","amount":1}}""";
         string sequence = soldierFirst ? soldierDamage + "," + villainDamage : villainDamage + "," + soldierDamage;
         var runner = Runner("04043", "Action", """
-            {"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[
+            {"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"effect":{"seq":[
               {"attack":{"target":"theVillain","effect":{"seq":[SEQUENCE]}}},
               {"heal":{"card":"chosen","amount":1}}
             ]}}}

@@ -24,7 +24,7 @@ public sealed class ActionAbilityReachabilityIsolationARejectedSiblingProbeTests
         string options = reverseOptions ? $"{retain},{enemy}" : $"{enemy},{retain}";
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$$$$"""
             {"seq":[
-              {"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[]}}},
+              {"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"effect":{"seq":[]}}},
               {"choose":{"options":[{{{{{{options}}}}}}]}},
               {"draw":{"player":"chosenPlayer","count":1}}
             ]}

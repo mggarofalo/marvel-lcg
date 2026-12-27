@@ -19,7 +19,7 @@ public sealed class CardPowerContinuationTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "chooseCard": {
-                "from": { "query": "identities" }, "effect": { "seq": [] }
+                "from": {"select":{"kind":["hero","alterEgo"]} }, "effect": { "seq": [] }
               } },
               { "discard": "this" },
               { "attack": {

@@ -73,7 +73,7 @@ public sealed class CoreChoiceMeaningTests : ChoosingCardsTestBase
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             { "cards": [{ "card": "01110", "abilities": [{
               "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-              "effect": { "chooseCard": { "from": { "query": "identities" },
+              "effect": { "chooseCard": { "from": {"select":{"kind":["hero","alterEgo"]} },
                 "effect": { "giveStatus": { "card": "chosen", "status": "tough" } } } }
             }]}]}
             """));

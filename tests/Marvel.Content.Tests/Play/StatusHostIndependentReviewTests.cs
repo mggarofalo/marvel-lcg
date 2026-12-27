@@ -24,8 +24,8 @@ public sealed class StatusHostIndependentReviewTests
     {
         // "Individual effects connected by 'and' are not dependent on each other."
         // Local component binding and ordinary nested chosen persistence are engine choices.
-        string inner = "{\"chooseCard\":{\"from\":{\"query\":\"heroes\"},\"effect\":" + Combined + "}}";
-        string body = "{\"chooseCard\":{\"from\":{\"query\":\"heroes\"},\"effect\":{\"seq\":["
+        string inner = "{\"chooseCard\":{\"from\":{\"select\":{\"kind\":\"hero\"} },\"effect\":" + Combined + "}}";
+        string body = "{\"chooseCard\":{\"from\":{\"select\":{\"kind\":\"hero\"} },\"effect\":{\"seq\":["
             + inner + ", {\"heal\":{\"card\":\"chosen\",\"amount\":1}},"
             + "{\"draw\":{\"player\":\"chosenPlayer\",\"count\":1}}]}}}";
         var (world, runner, source) = Board(body);

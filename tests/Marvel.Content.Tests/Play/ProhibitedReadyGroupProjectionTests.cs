@@ -28,7 +28,7 @@ public sealed class ProhibitedReadyGroupProjectionTests
               {"card":"01008","abilities":[
                 {"trigger":{"event":"WhenActionTriggered","timing":"Action"},
                  "cost":{"spend":"R"},"effect":{"attack":{"target":"theVillain",
-                   "effect":{"then":{"effect":{"ready":{"query":"identities"}},
+                   "effect":{"then":{"effect":{"ready":{"select":{"kind":["hero","alterEgo"]} }},
                      "then":{"choose":{"options":[{"draw":{"player":"you","count":1}},
                        {"heal":{"card":"you","amount":1}}]}}}}}}}]}]}
             """));

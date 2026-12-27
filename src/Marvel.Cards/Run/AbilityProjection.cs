@@ -57,7 +57,7 @@ internal static class AbilityProjection
         return selector switch
         {
             AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.VillainAndMinionsEngagedWithYou or AbilityCardQuery.Villain
-                or AbilityCardQuery.AttackableEnemies or AbilityCardQuery.Characters
+                or AbilityCardQuery.AttackableEnemies
                 || AbilityEncounterSchemeQueries.IsRanked(query.Kind),
             AbilityCardSelection.Titled titled => PotentialStages(cast.World)
                 .Any(stage => string.Equals(titled.Title, cast.World.Facts.Title(stage.FaceId), StringComparison.Ordinal)),
@@ -102,7 +102,7 @@ internal static class AbilityProjection
         if (selector is AbilityCardSelection.Bound
             { Binding: AbilityCardBinding.YourHero or AbilityCardBinding.YourAlterEgo } formSelector)
             return TryTraceFormCount(formSelector, cast, changes.Discarded, formsMayChange, out count);
-        if (selector is AbilityCardSelection.Query { Kind: AbilityCardQuery.Heroes })
+        if (selector is AbilityCardSelection.Filtered { Filter.SelectsHeroes: true })
             return TryTraceHeroCount(cast, changes.Discarded, formsMayChange, out count);
         if (CountSelectorFormsMayChange(selector, cast, formsMayChange))
         {
@@ -257,10 +257,7 @@ internal static class AbilityProjection
     internal static bool? TraceVillainExists(AbilityCardSelection selector, Card next, AbilityAdmissionScope cast, HashSet<int> discarded) =>
         selector switch
         {
-            AbilityCardSelection.Query
-            {
-                Kind: AbilityCardQuery.Villain or AbilityCardQuery.Characters
-            } => true,
+            AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain } => true,
             AbilityCardSelection.Filtered select => AbilityCardFilterChanges.KeepsNextVillain(select.Filter, next, cast.World),
             AbilityCardSelection.Titled titled => string.Equals(cast.World.Facts.Title(next.FaceId), titled.Title,
                     StringComparison.Ordinal)

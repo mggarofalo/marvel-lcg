@@ -15,8 +15,13 @@ public sealed class AbilityPhraseWordingTests
 {
     [Theory]
     // One card of a set is named in the singular with its article, and the chosen card by what it was chosen among.
-    [InlineData("01080", 0, "Choose a hero or ally: heal 2 damage from the chosen hero or ally.")]
+    [InlineData("01080", 0, "Choose a friendly character in play: heal 2 damage from the chosen friendly character.")]
     [InlineData("01091", 0, "Choose a player: the chosen player draws 1 card.")]
+    // Kinds that together are a rule's group take its name: rr:identity, rr:friendly, rr:character.
+    [InlineData("01086", 0, "Choose a character in play: heal 2 damage from the chosen character.")]
+    [InlineData("01154", 0, "Deal 1 damage to all friendly characters." + Note)]
+    [InlineData("11022", 0, "Give all identities +1 obligation alter ego action prohibited.")]
+    [InlineData("01103", 0, "Deal 1 damage to all heroes." + Note)]
     [InlineData("01188", 0, "If there is an upgrade or support you control that can be discarded, choose an upgrade or support you control that can be discarded: discard the chosen upgrade or support; otherwise, gain surge 1 time.")]
     // A power that deals or removes its own amount reads as the power done to its target for that amount.
     [InlineData("01005", 0, "Choose an enemy that can be attacked: attack the chosen enemy for 8 damage." + Note)]

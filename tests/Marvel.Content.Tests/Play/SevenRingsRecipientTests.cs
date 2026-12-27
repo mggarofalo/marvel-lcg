@@ -12,7 +12,7 @@ namespace Marvel.Content.Tests.Play;
 public sealed class SevenRingsRecipientTests
 {
     internal const string Special = """
-        {"seq":[{"chooseStatusRecipients":{"from":{"query":"characters"},"status":"tough","maximum":3}},
+        {"seq":[{"chooseStatusRecipients":{"from":{"select":{"kind":["hero","alterEgo","ally","villain","minion"]} },"status":"tough","maximum":3}},
           {"discardInvocation":"this"}]}
         """;
 

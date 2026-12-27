@@ -12,7 +12,7 @@ public sealed class WreckingDamageReceiptLifetimeTests
 {
     [Theory]
     [InlineData(null, 3)]
-    [InlineData("""{"select":{"kind":"minion"}}""", 0)]
+    [InlineData("""{"select":{"kind":"minion"} }""", 0)]
     [InlineData("\"theVillain\"", 0)]
     [Rule("rr:defeat.1")]
     public void SubsequentDirectDamageReplacesTheReceiptEvenWithoutRecipients(string? subsequentQuery, int expectedThreat)
@@ -30,7 +30,7 @@ public sealed class WreckingDamageReceiptLifetimeTests
         {"cards":[{"card":"07016","abilities":[{
           "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
           "effect":{"chooseCard":{"chooser":"firstPlayer",
-            "from":{"minBy":{"of":{"query":"heroesAndAllies"},"by":"remainingHealth"}},
+            "from":{"minBy":{"of":{"select":{"kind":["hero","alterEgo","ally"]} },"by":"remainingHealth"}},
             "effect":{"seq":[{"dealDamage":{"cards":"chosen","amount":1}}NEXT_DAMAGE_JSON,
               {"if":{"test":{"wasDefeatedByDamage":"chosen"},
                 "then":{"placeThreat":{"scheme":{"titled":"Day of Reckoning"},"amount":3}}}}
@@ -64,10 +64,10 @@ public sealed class WreckingDamageReceiptLifetimeTests
         {"cards":[{"card":"07016","abilities":[{
           "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
           "effect":{"chooseCard":{"chooser":"firstPlayer",
-            "from":{"minBy":{"of":{"query":"heroesAndAllies"},"by":"remainingHealth"}},
+            "from":{"minBy":{"of":{"select":{"kind":["hero","alterEgo","ally"]} },"by":"remainingHealth"}},
             "effect":{"seq":[{"dealDamage":{"cards":"chosen","amount":1}},
               {"chooseCard":{"chooser":"firstPlayer",
-                "from":{"minBy":{"of":{"query":"heroesAndAllies"},"by":"remainingHealth"}},
+                "from":{"minBy":{"of":{"select":{"kind":["hero","alterEgo","ally"]} },"by":"remainingHealth"}},
                 "effect":{"if":{"test":{"wasDefeatedByDamage":"chosen"},
                   "then":{"placeThreat":{"scheme":{"titled":"Day of Reckoning"},"amount":3}}}}}}
             ]}}}

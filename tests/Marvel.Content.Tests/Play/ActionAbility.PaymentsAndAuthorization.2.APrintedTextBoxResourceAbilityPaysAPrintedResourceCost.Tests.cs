@@ -121,7 +121,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAPrintedTextBoxResource
         // may choose cards the payer does not control.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """
             { "exhaustChosen": {
-              "from": { "query": "heroesAndAllies" },
+              "from": {"select":{"kind":["hero","ally"]} },
               "count": 1
             } }
             """);

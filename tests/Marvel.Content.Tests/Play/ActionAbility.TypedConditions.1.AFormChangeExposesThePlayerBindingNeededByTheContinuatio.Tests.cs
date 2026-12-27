@@ -18,7 +18,7 @@ public sealed class ActionAbilityTypedConditionsAFormChangeExposesThePlayerBindi
             {"seq":[
               {"changeForm":{"player":"you","to":"hero"}},
               {"if":{"test":{"inForm":{"player":"you","form":"hero"}},
-                "then":{"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[]}}},
+                "then":{"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"effect":{"seq":[]}}},
                 "else":{"chooseCard":{"from":"theVillain","effect":{"seq":[]}}}
               }},
               {"draw":{"player":"chosenPlayer","count":1}}
@@ -71,7 +71,7 @@ public sealed class ActionAbilityTypedConditionsAFormChangeExposesThePlayerBindi
         };
         bool hasCost = wrapper is "direct" or "and" or "or" or "not";
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$"""
-            {"chooseCard":{"from":{"query":"identities"},"effect":{"if":{
+            {"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"effect":{"if":{
               "test":{{condition}},
               "then":{"draw":{"player":"chosenPlayer","count":1} },
               "else":{"draw":{"player":"chosenPlayer","count":2} }

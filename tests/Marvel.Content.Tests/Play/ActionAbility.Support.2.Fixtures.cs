@@ -255,7 +255,7 @@ internal static class ActionAbilitySupportFixtures2
         ] }
         """, """
         { "not": { "atLeast": {
-          "value": { "count": { "query": "heroes" } },
+          "value": { "count": {"select":{"kind":"hero"} } },
           "count": 1
         } } }
         """);
@@ -289,7 +289,7 @@ internal static class ActionAbilitySupportFixtures2
         ] }
         """, """
         { "atLeast": {
-          "value": { "count": { "query": "heroes" } },
+          "value": { "count": {"select":{"kind":"hero"} } },
           "count": 1
         } }
         """);

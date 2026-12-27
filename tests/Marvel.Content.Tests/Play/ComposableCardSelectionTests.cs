@@ -78,7 +78,7 @@ public sealed class ComposableCardSelectionTests
         Assert.Equal([lower, upper], evaluation.Every(((AbilityCardSelection.WithTrait)last.Cards).Cards));
         Assert.DoesNotContain(owned, evaluation.Every(last));
         var identities = new AbilityCardSelection.WithMatchingPlayerArea(
-            new AbilityCardSelection.Query(AbilityCardQuery.Identities), DeckType.DiscardPile, CardKind.Upgrade, "TECH");
+            new AbilityCardSelection.Filtered(new([CardKind.Hero, CardKind.AlterEgo])), DeckType.DiscardPile, CardKind.Upgrade, "TECH");
         Assert.Equal(world.Seats.Select(seat => seat.IdentityCard), evaluation.Every(identities));
         Assert.Null(new AbilitySelectorEvaluation(context,
             areasRead => !areasRead.Contains(DeckType.DiscardPile)).Find(last));

@@ -82,7 +82,7 @@ public sealed class WindowIntentTests : ChoosingCardsTestBase
     {
         var (world, _, source, occurrence, _) = Bird(false);
         var runner = Synthetic("Response", costly ? "\"cost\":{\"spend\":\"G\"}," : "", """
-            {"chooseCard":{"from":{"query":"identities"},"effect":{"draw":{"player":"chosenPlayer","count":1}}}}
+            {"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"effect":{"draw":{"player":"chosenPlayer","count":1}}}}
             """);
         world.Abilities = runner;
         var offer = runner.Describe(world, new PendingAbility(source.ObjectId, AbilityType.Response, 0));

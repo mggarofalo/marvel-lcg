@@ -220,7 +220,7 @@ public sealed class ActivationDefeatOutcomeTests
             ]}
             """;
         string body = suspended
-            ? """{"chooseCard":{"from":{"query":"identities"},"effect":BODY}}""".Replace("BODY", condition, StringComparison.Ordinal)
+            ? """{"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"effect":BODY}}""".Replace("BODY", condition, StringComparison.Ordinal)
             : condition;
         return new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"90004","abilities":[{

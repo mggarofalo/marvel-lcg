@@ -20,9 +20,9 @@ public sealed class InvocationActivationContinuationTests
         // Synthetic Special: two explicit choices bracket a scheduled enemy activation.
         const string special = """
             {"seq":[
-              {"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[
+              {"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"effect":{"seq":[
                 {"enemyAttacks":{"enemies":"theVillain"}},
-                {"chooseCard":{"from":{"query":"identities"},"effect":{"draw":{"player":"you","count":1}}}}
+                {"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"effect":{"draw":{"player":"you","count":1}}}}
               ]}}}
             ]}
             """;

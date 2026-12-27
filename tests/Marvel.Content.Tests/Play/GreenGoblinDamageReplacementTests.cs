@@ -79,7 +79,7 @@ public sealed class GreenGoblinDamageReplacementTests
           "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
           "effect":{"eachPlayer":{"effect":{"if":{
             "test":{"inForm":{"player":"you","form":"hero"}},
-            "then":{"indirectDamage":{"among":{"query":"heroesAndAllies"},"amount":3}}
+            "then":{"indirectDamage":{"among":{"select":{"kind":["hero","alterEgo","ally"]} },"amount":3}}
           }}}}
         }]}]}
         """));

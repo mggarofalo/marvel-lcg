@@ -7,7 +7,7 @@ namespace Marvel.Cards.Run;
 internal static class AbilityPlayerChoiceDescription
 {
     internal static int? DrawCount(AbilityEffect.ChooseCard choice) => choice is
-        { From: AbilityCardSelection.Query { Kind: AbilityCardQuery.Identities },
+        { From: AbilityCardSelection.Filtered { Filter.SelectsIdentities: true },
           Effect: AbilityEffect.Draw { Players: AbilityPlayerSelection.OnePlayer
               { Player: AbilityPlayer.ChosenPlayer } } draw } ? draw.Count : null;
 
@@ -51,7 +51,7 @@ internal static class AbilityPlayerChoiceDescription
     }
 
     private static long? Discount(AbilityEffect.ChooseCard choice) => choice is
-        { From: AbilityCardSelection.Query { Kind: AbilityCardQuery.Identities },
+        { From: AbilityCardSelection.Filtered { Filter.SelectsIdentities: true },
           Effect: AbilityPricingEffect.ReduceNextCardCost { Player: AbilityPlayer.ChosenPlayer,
               Amount: AbilityNumber.Constant amount } } ? amount.Value : null;
 

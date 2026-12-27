@@ -24,7 +24,7 @@ internal static class AbilityPlayerModifierDescription
     {
         // Describe checked instructions only; do not evaluate a variable or guess a duration.
         if (choice is not
-            { From: AbilityCardSelection.Query { Kind: AbilityCardQuery.Identities },
+            { From: AbilityCardSelection.Filtered { Filter.SelectsIdentities: true },
               Effect: AbilityEffect.GrantControlledCharacters
               { Player: AbilityPlayer.ChosenPlayer, Amount: AbilityNumber.Constant { Value: > 0 } amount,
                 Until: "EndOfPlayerPhase" } grant }

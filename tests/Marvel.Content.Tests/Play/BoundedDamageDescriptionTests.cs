@@ -61,7 +61,7 @@ public sealed class BoundedDamageDescriptionTests
     {
         string maximum = bounded ? ",\"maximum\":1" : string.Empty;
         var runner = Runner("01006", "Action", """
-            {"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[
+            {"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"effect":{"seq":[
               {"dealDamage":{"cards":"theVillain","amount":1VILLAIN_MAXIMUM}},
               {"dealDamage":{"cards":{"select": {"kind": "minion", "engagedWith": "chosenPlayer"}},"amount":3MAXIMUM}}
             ]}}}

@@ -87,7 +87,7 @@ internal static class AbilityRepeatedSelectorTrace
         AbilityCardSelection selector, Card current, AbilityAdmissionScope cast) => selector switch
         {
             AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.VillainAndMinionsEngagedWithYou or AbilityCardQuery.Villain
-                or AbilityCardQuery.AttackableEnemies or AbilityCardQuery.Characters
+                or AbilityCardQuery.AttackableEnemies
                 || AbilityEncounterSchemeQueries.IsRanked(query.Kind),
             AbilityCardSelection.Filtered select => AbilityCardFilterChanges.CanTrackVillain(select.Filter, current, cast),
             AbilityCardSelection.Titled titled => string.Equals(
@@ -138,7 +138,6 @@ internal static class AbilityRepeatedSelectorTrace
             AbilityCardQuery.VillainAndMinionsEngagedWithYou =>
                 candidate.ObjectId == trace.CurrentVillain
                 || IsEngagedMinion(kind, candidate, cast.Player, engagement),
-            AbilityCardQuery.Characters => IsCharacter(villain, kind),
             AbilityCardQuery.AttackableEnemies => IsAttackableEnemy(
                 villain, kind, candidate, trace),
             _ => QueryCards(query, cast).Any(card =>

@@ -87,7 +87,7 @@ public sealed class MediaCoverageRevealTests
     public void EachCopyWaitsForItsChoiceAndPreservesTheNonFirstRevealingPlayer()
     {
         var f = Create(effect: """
-        {"chooseCard":{"from":{"query":"identities"},
+        {"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },
           "effect":{"seq":[{"dealDamage":{"cards":"chosen","amount":1}},
             {"dealDamage":{"cards":"you","amount":1}}]}}}
         """);
@@ -181,7 +181,7 @@ public sealed class MediaCoverageRevealTests
     }
 
     private const string ChoiceEffect = """
-        {"chooseCard":{"from":{"query":"identities"},
+        {"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },
           "effect":{"dealDamage":{"cards":"chosen","amount":1}}}}
         """;
 
@@ -195,7 +195,7 @@ public sealed class MediaCoverageRevealTests
         // Additional resolutions modify that selected ability before the next ability is selected.
         var f = Create(effect: ChoiceEffect, extra: """
         ,{"trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
-          "effect":{"chooseCard":{"from":{"query":"identities"},
+          "effect":{"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },
             "effect":{"dealDamage":{"cards":"chosen","amount":2}}}}}
         """);
         Attach(f, 1);

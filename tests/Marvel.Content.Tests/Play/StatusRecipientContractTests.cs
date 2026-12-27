@@ -34,11 +34,11 @@ public sealed class StatusRecipientContractTests
     }
 
     [Theory]
-    [InlineData("{\"from\":{\"query\":\"characters\"},\"status\":\"ready\",\"maximum\":3}")]
-    [InlineData("{\"from\":{\"query\":\"characters\"},\"status\":\"tough\",\"maximum\":0}")]
-    [InlineData("{\"from\":{\"query\":\"characters\"},\"status\":\"tough\",\"maximum\":-1}")]
-    [InlineData("{\"from\":{\"query\":\"characters\"},\"status\":\"tough\"}")]
-    [InlineData("{\"from\":{\"query\":\"characters\"},\"status\":\"tough\",\"maximum\":3,\"repeated\":1}")]
+    [InlineData("{\"from\":{\"select\":{\"kind\":[\"hero\",\"alterEgo\",\"ally\",\"villain\",\"minion\"]} },\"status\":\"ready\",\"maximum\":3}")]
+    [InlineData("{\"from\":{\"select\":{\"kind\":[\"hero\",\"alterEgo\",\"ally\",\"villain\",\"minion\"]} },\"status\":\"tough\",\"maximum\":0}")]
+    [InlineData("{\"from\":{\"select\":{\"kind\":[\"hero\",\"alterEgo\",\"ally\",\"villain\",\"minion\"]} },\"status\":\"tough\",\"maximum\":-1}")]
+    [InlineData("{\"from\":{\"select\":{\"kind\":[\"hero\",\"alterEgo\",\"ally\",\"villain\",\"minion\"]} },\"status\":\"tough\"}")]
+    [InlineData("{\"from\":{\"select\":{\"kind\":[\"hero\",\"alterEgo\",\"ally\",\"villain\",\"minion\"]} },\"status\":\"tough\",\"maximum\":3,\"repeated\":1}")]
     public void LoweringRejectsMalformedOrUnboundedStatusSelections(string argument)
     {
         string json = """

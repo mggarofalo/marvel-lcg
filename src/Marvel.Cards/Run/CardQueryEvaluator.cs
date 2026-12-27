@@ -29,13 +29,6 @@ internal sealed class CardQueryEvaluator(
         AbilityCardQuery.CharactersYouControl, AbilityCardQuery.CharactersYouControlExceptCost,
         AbilityCardQuery.AlliesYouControl,
     ];
-    private static readonly ImmutableArray<AbilityCardQuery> BoardQueries =
-    [
-        AbilityCardQuery.IdentitiesWithinPerPlayerLimit,
-        AbilityCardQuery.HeroesAndAllies, AbilityCardQuery.HeroAndAllyTargets,
-        AbilityCardQuery.Heroes, AbilityCardQuery.Identities,
-        AbilityCardQuery.Characters,
-    ];
 
     // pack:mc11:game-areas: "Cards and components in one game area cannot affect
     // another game area". Every card a query names is one the source might act
@@ -60,7 +53,7 @@ internal sealed class CardQueryEvaluator(
         if (ScenarioQueries.Contains(query)) return EvaluateScenario(query);
         if (EnemyQueries.Contains(query)) return EvaluateEnemies(query);
         if (ControlledQueries.Contains(query)) return EvaluateControlled(query);
-        if (BoardQueries.Contains(query)) return EvaluateBoard(query);
+        if (query == AbilityCardQuery.IdentitiesWithinPerPlayerLimit) return IdentitiesWithinLimit();
         throw new InvalidOperationException("Unknown compiled card query");
     }
 
@@ -175,37 +168,6 @@ internal sealed class CardQueryEvaluator(
         cast.World.Areas.Where(area => types.Contains(area.Type)
                 && area.PlayArea == PlayArea.Of(cast.Player))
             .SelectMany(area => area.Cards);
-
-    private IReadOnlyList<Card> EvaluateBoard(AbilityCardQuery query) => query switch
-    {
-        AbilityCardQuery.IdentitiesWithinPerPlayerLimit => IdentitiesWithinLimit(),
-        // rr:indirect-damage.2 and rr:you-your.3 include alter-egos with HP.
-        AbilityCardQuery.HeroesAndAllies =>
-            [.. Identities(),
-             .. cast.World.Areas.Where(area => area.Type == DeckType.AlliesArea)
-                .SelectMany(area => area.Cards)],
-        // rr:form-change-form.5 excludes alter-egos when printed text names heroes.
-        // rr:friendly and rr:upgrade.3.1 reach allies controlled by any player.
-        AbilityCardQuery.HeroAndAllyTargets =>
-            [.. EvaluateBoard(AbilityCardQuery.Heroes),
-             .. cast.World.Areas.Where(area => area.Type == DeckType.AlliesArea)
-                .SelectMany(area => area.Cards)],
-        // rr:form-change-form.5: alter-ego identities are not heroes.
-        AbilityCardQuery.Heroes =>
-            [.. cast.World.PlayerOrder.Select(player => cast.World.Seats[player])
-                .Where(seat => Forms.In(cast.World, seat, cast.World.Facts, Forms.Hero))
-                .Select(seat => seat.IdentityCard)],
-        AbilityCardQuery.Identities => [.. Identities()],
-        AbilityCardQuery.Characters =>
-            [.. Identities(),
-             .. cast.World.Areas.Where(area => area.Type is DeckType.AlliesArea
-                    or DeckType.VillainArea or DeckType.EngagedEnemiesArea)
-                .SelectMany(area => area.Cards)],
-        _ => throw new InvalidOperationException("Unknown board card query"),
-    };
-
-    private IEnumerable<Card> Identities() => cast.World.PlayerOrder
-        .Select(player => cast.World.Seats[player].IdentityCard);
 
     private IReadOnlyList<Card> IdentitiesWithinLimit()
     {

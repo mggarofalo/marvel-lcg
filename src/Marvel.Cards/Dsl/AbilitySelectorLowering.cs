@@ -115,8 +115,6 @@ internal static class AbilitySelectorLowering
         "beneathThis" => AbilityCardQuery.BeneathThis,
         "invocationTop" => AbilityCardQuery.InvocationTop,
         "statusCards" => AbilityCardQuery.StatusCards,
-        "heroesAndAllies" => AbilityCardQuery.HeroesAndAllies,
-        "heroAndAllyTargets" => AbilityCardQuery.HeroAndAllyTargets,
         "attackableEnemies" => AbilityCardQuery.AttackableEnemies,
         "attackableMinions" => AbilityCardQuery.AttackableMinions,
         "thwartableSchemes" => AbilityCardQuery.ThwartableSchemes,
@@ -126,9 +124,6 @@ internal static class AbilitySelectorLowering
         "charactersYouControlExceptCost" => AbilityCardQuery.CharactersYouControlExceptCost,
         "villainAndMinionsEngagedWithYou" => AbilityCardQuery.VillainAndMinionsEngagedWithYou,
         "upgradesOnYourHero" => AbilityCardQuery.UpgradesOnYourHero,
-        "heroes" => AbilityCardQuery.Heroes,
-        "identities" => AbilityCardQuery.Identities,
-        "characters" => AbilityCardQuery.Characters,
         _ => AbilityGameAreaQueryNames.Lower(name) ?? throw location.Error($"'{name}' is not a card query"),
     };
 

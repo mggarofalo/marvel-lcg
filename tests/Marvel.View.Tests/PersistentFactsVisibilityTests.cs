@@ -126,7 +126,7 @@ public sealed class PersistentFactsVisibilityTests
         // authoring an additional playable card or parsing its printed text.
         World world = PersistentFixture.Board();
         world.Abilities = new AbilityRunner(AbilityCatalog.Parse("""
-            {"cards":[{"card":"01035","name":"Synthetic", "attachTo":{"query":"heroes"},"abilities":[]}]}
+            {"cards":[{"card":"01035","name":"Synthetic", "attachTo":{"select":{"kind":"hero"} },"abilities":[]}]}
             """));
         Card source = world.CreateCard("01035", PersistentFixture.Controlled(world));
         Assert.Equal("Attached", PersistentFixture.Facts(world, source).Relation.Kind);

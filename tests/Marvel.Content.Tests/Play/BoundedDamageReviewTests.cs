@@ -14,7 +14,7 @@ public sealed class BoundedDamageReviewTests
     public void PlayerSummaryMatchesDirectVillainDamageAndTheChosenPlayersLaterGroup(bool bounded)
     {
         var runner = Runner("01006", "Action", """
-            {"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[
+            {"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"effect":{"seq":[
               {"dealDamage":{"cards":"theVillain","amount":1}},
               {"dealDamage":{"cards":{"select": {"kind": "minion", "engagedWith": "chosenPlayer"}},"amount":3MAXIMUM}}
             ]}}}
@@ -86,7 +86,7 @@ public sealed class BoundedDamageReviewTests
     {
         // Synthetic composition challenges the generic damage vocabulary; no pack is admitted.
         var runner = Runner("01006", "Action", """
-            {"chooseCard":{"from":{"query":"identities"},"effect":{"seq":[
+            {"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"effect":{"seq":[
               {"dealDamage":{"cards":"theVillain","amount":1}},
               {"dealDamage":{"cards":{"select": {"kind": "minion", "engagedWith": "chosenPlayer"}},"amount":3,"maximum":1}}
             ]}}}

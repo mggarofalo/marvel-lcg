@@ -124,7 +124,7 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
             { "eachPlayer": { "effect": { "if": {
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "dealDamage": {
-                "cards": { "query": "identities" }, "amount": 1
+                "cards": {"select":{"kind":["hero","alterEgo"]} }, "amount": 1
               } },
               "else": { "attack": {
                 "target": "theVillain",
