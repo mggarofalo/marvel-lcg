@@ -643,7 +643,6 @@ legacy thwartDifferentSchemes
 legacy thwartEvent
 legacy thwartSchemes
 legacy titled
-legacy titleInPlay
 legacy tokensOn
 legacy top
 legacy traits

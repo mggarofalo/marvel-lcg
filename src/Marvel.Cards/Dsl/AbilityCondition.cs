@@ -26,8 +26,6 @@ public abstract record AbilityCondition
     public sealed record LegalPractice(AbilityCardSelection Schemes) : AbilityCondition;
     /// <summary>The resolver can automatically thwart the selected scheme.</summary>
     public sealed record AutomaticThwart(AbilityCardSelection Scheme) : AbilityCondition;
-    /// <summary>A card with this printed title is in play.</summary>
-    public sealed record TitleInPlay(string Title) : AbilityCondition;
     /// <summary>A named fact was recorded this round.</summary>
     public sealed record MarkedThisRound(string Mark) : AbilityCondition;
     /// <summary>A faceup card in play has this title or subtitle.</summary>

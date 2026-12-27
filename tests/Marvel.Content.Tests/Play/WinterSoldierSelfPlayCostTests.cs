@@ -222,7 +222,7 @@ public sealed class WinterSoldierSelfPlayCostTests
     }
 
     [Theory]
-    [InlineData("\"when\":{\"titleInPlay\":\"Spider-Man\"},")]
+    [InlineData("\"when\":{\"exists\":{\"select\":{\"title\":\"Spider-Man\"}}},")]
     [InlineData("\"cost\":{\"exhaust\":\"this\"},")]
     [InlineData("\"anyPlayer\":true,")]
     [InlineData("\"limitPerRound\":1,")]

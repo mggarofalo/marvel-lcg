@@ -46,7 +46,7 @@ public sealed class ActionAbilityRepeatedTraceZeroForEachTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "if": {
-                "test": { "titleInPlay": "Aunt May" },
+                "test": { "exists": { "select": { "title": "Aunt May" } } },
                 "then": { "forEach": { "count": 0, "effect": { "and": [
                   { "placeThreat": {
                     "scheme": { "query": "mainScheme" }, "amount": 1

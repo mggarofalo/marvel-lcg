@@ -21,7 +21,6 @@ internal static class AbilityConditionPhrase
         AbilityCondition.Exists exists => $"there is {AbilitySelectionPhrase.Candidate(exists.Cards)}",
         AbilityCondition.LegalPractice practice => $"{AbilitySelectionPhrase.Of(practice.Schemes)} can be thwarted",
         AbilityCondition.AutomaticThwart thwart => $"{AbilitySelectionPhrase.Of(thwart.Scheme)} is thwarted automatically",
-        AbilityCondition.TitleInPlay title => $"{title.Title} is in play",
         AbilityCondition.MarkedThisRound mark => $"{mark.Mark} has happened this round",
         AbilityCondition.NamedInPlay named => $"a card named {named.Name} is in play",
         AbilityCondition.AtLeast least =>

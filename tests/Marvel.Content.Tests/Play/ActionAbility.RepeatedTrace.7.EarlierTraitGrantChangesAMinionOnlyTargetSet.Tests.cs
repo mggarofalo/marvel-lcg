@@ -225,7 +225,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "seq": [
                 { "if": {
-                  "test": { "not": { "titleInPlay": "Sandman" } },
+                  "test": { "not": { "exists": { "select": { "title": "Sandman" } } } },
                   "then": { "putIntoPlay": {
                     "card": { "cardsIn": {
                       "areas": [ "encounterDiscardPile" ], "title": "Sandman"

@@ -160,13 +160,6 @@ internal static class AbilityDamageProtectionTrace
             AbilityCondition.Negated negated => !TraceTest(negated.Operand, cast, discarded),
             AbilityCondition.Exists exists => Every(exists.Cards, cast).Any(card =>
                 !discarded.Contains(card.ObjectId)),
-            AbilityCondition.TitleInPlay title => cast.World.Areas
-                .Where(area => DeckTypes.IsInPlay(area.Type))
-                .SelectMany(area => area.Cards)
-                .Any(card => !discarded.Contains(card.ObjectId)
-                    && string.Equals(
-                        cast.World.Facts.Title(card.FaceId),
-                        title.Title, StringComparison.Ordinal)),
             _ => Test(condition, cast),
         };
 

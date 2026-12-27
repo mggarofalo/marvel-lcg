@@ -251,7 +251,7 @@ public sealed class ActionAbilityContinuationsANoOpPlayerFramePreservesEarlierDa
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "seq": [
                 { "if": {
-                  "test": { "not": { "titleInPlay": "Hydra Mercenary" } },
+                  "test": { "not": { "exists": { "select": { "title": "Hydra Mercenary" } } } },
                   "then": { "putIntoPlay": {
                     "card": { "cardsIn": {
                       "areas": [ "encounterDiscardPile" ],

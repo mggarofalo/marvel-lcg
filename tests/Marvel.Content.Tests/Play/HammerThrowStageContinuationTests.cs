@@ -93,7 +93,7 @@ public sealed class HammerThrowStageContinuationTests
             {"seq":[{"moveCard":{"cards": {"titled":"Mjolnir"}, "to": "ownerHand"}},
             {"dealDamage":{"cards":"you","amount":1}}]}
             """, helmet: """
-            {"if":{"test":{"titleInPlay":"Breakin' & Takin'"},
+            {"if":{"test":{ "exists": { "select": { "title": "Breakin' & Takin'" } } },
             "then":{"grant":{"card":"you","keyword":"health","amount":5}}}}
             """);
         var game = Prepare(runner, true);

@@ -2977,7 +2977,8 @@ title or subtitle. Only an identity's faceup side is in play (`rr:identity.4`),
 and a subtitle is an alias the character uses (`rr:subtitle`), so the Scarlet
 Witch ally (14002) satisfies Pietro Maximoff's "if Wanda Maximoff is in play".
 Reading the name as `rr:team-up.2` reads a named character is an engine choice;
-`titleInPlay` keeps its title-only meaning.
+the `titleInPlay` macro, `exists` over `select` by title, keeps the title-only
+meaning.
 
 `isKind` alone accepts `kind: "villain"`. Side Step (14015) uses it with
 `minion` to find "that enemy" among the sources of damage.

@@ -249,6 +249,10 @@ internal static class AbilityCardFilters
     internal static bool MembershipCanChange(AbilityCardFilter filter) =>
         !filter.OutOfPlay && (filter.ReadsControl || filter.ReadsEngagement || filter.ReadsTraits || MaySelectVillain(filter));
 
+    /// <summary>Whether only a card entering or leaving play can change membership: the filter reads a kind or a title and nothing else.</summary>
+    internal static bool ChangesOnlyWithCardsInPlay(AbilityCardFilter filter) =>
+        !filter.OutOfPlay && !filter.ReadsControl && !filter.ReadsEngagement && !filter.ReadsTraits && !ReadsForm(filter);
+
     /// <summary>Whether the filter can keep a villain, whose stages a projected defeat can replace.</summary>
     internal static bool MaySelectVillain(AbilityCardFilter filter) =>
         !filter.OutOfPlay && (filter.Kinds.IsEmpty || filter.Kinds.Contains(CardKind.EncounterVillain));

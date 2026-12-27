@@ -62,7 +62,7 @@ public sealed class HitPointAssignmentAdmissionTests
     [Theory]
     [InlineData("{\"eachPlayer\":{\"effect\":BODY}}")]
     [InlineData("{\"forEach\":{\"count\":2,\"effect\":BODY}}")]
-    [InlineData("{\"eachTime\":{\"effect\":BODY,\"when\":{\"titleInPlay\":\"Spider-Man\"},\"then\":{\"draw\":{\"player\":\"you\",\"count\":1}}}}")]
+    [InlineData("{\"eachTime\":{\"effect\":BODY,\"when\":{\"exists\":{\"select\":{\"title\":\"Spider-Man\"}}},\"then\":{\"draw\":{\"player\":\"you\",\"count\":1}}}}")]
     public void RepeatedAssignmentRefusesBeforeExhaustionOrHealthChanges(string wrapper)
     {
         // Synthetic future shape: repeated damage transfers do not represent an absolute dial assignment.

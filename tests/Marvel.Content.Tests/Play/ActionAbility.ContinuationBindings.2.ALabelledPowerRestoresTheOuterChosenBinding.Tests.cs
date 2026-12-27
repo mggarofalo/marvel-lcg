@@ -188,7 +188,7 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
     {
         // The first player can remove the source before another player's frame
         // tests whether its title remains in play.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "titleInPlay": "Aunt May" }, "then": { "discard": "this" }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "exists": { "select": { "title": "Aunt May" } } }, "then": { "discard": "this" }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""");
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board => source = InPlay(board, AuthoredCards.AuntMay), heroes: ["spider_man", "captain_marvel"], abilities: runner));
         Assert.Contains("suspends inside a labelled power", thrown.Message, StringComparison.Ordinal);
@@ -215,7 +215,7 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
             { "chooseCard": {
               "from": { "query": "attackableEnemies" },
               "effect": { "if": {
-                "test": { "titleInPlay": "Kang's Chosen" },
+                "test": { "exists": { "select": { "title": "Kang's Chosen" } } },
                 "then": { "attack": {
                   "target": "chosen",
                   "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } }
@@ -236,7 +236,7 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
     {
         // Damage tokens equal to remaining hit points defeat a minion. A later
         // player's title test therefore sees a different in-play board.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "titleInPlay": "Hydra Mercenary" }, "then": { "dealDamage": { "cards": { "titled": "Hydra Mercenary" }, "amount": 3 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "exists": { "select": { "title": "Hydra Mercenary" } } }, "then": { "dealDamage": { "cards": { "titled": "Hydra Mercenary" }, "amount": 3 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""");
         Card? minion = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
         {

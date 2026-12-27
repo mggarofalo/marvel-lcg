@@ -51,17 +51,6 @@ internal static class AbilityPowerStateProjection
                     && !discarded.Contains(card.ObjectId));
 
 
-    internal static bool TraceTitlePresenceMayDiffer(
-        string title, HashSet<int> discarded, AbilityAdmissionScope cast) =>
-        cast.World.Cards.Any(card => string.Equals(
-                cast.World.Facts.Title(card.FaceId), title,
-                StringComparison.Ordinal)
-            && (DeckTypes.IsInPlay(card.Area.Type)
-                ? discarded.Contains(card.ObjectId)
-                : EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Minion
-                    && !discarded.Contains(card.ObjectId)));
-
-
     internal static long PowerDamage(AbilityPowerState state, Card card) =>
         state.CardDamage.TryGetValue(card.ObjectId, out long damage)
             ? damage

@@ -316,7 +316,7 @@ internal static class ActionAbilitySupportFixtures4
                   { "card": "01092", "abilities": [ {
                     "trigger": { "timing": "Constant", "subject": "this" },
                     "effect": { "if": {
-                      "test": { "titleInPlay": "Klaw" },
+                      "test": { "exists": { "select": { "title": "Klaw" } } },
                       {{branches}}
                     } }
                   } ] }

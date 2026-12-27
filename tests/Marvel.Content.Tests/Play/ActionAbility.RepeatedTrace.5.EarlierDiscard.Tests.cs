@@ -20,7 +20,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierDiscardTests
               "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
               "then": { "seq": [
                 { "if": {
-                  "test": { "titleInPlay": "Legions of Hydra" },
+                  "test": { "exists": { "select": { "title": "Legions of Hydra" } } },
                   "then": { "discard": { "titled": "Legions of Hydra" } }
                 } },
                 { "moveDamage": {

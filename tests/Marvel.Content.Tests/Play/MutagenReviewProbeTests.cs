@@ -23,7 +23,7 @@ public sealed class MutagenReviewProbeTests
               "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
               "effect":{"{{{{operation}}}}":{
                 "effect":{"discardTop":{"from":"encounterDeck","count":{{{{count}}}}}},
-                "when":{"titleInPlay":"Spider-Man"},
+                "when":{ "exists": { "select": { "title": "Spider-Man" } } },
                 "then":{"placeCounters":{"card":"you","counter":"body","count":1}}
               }}
             }]}]}
@@ -56,7 +56,7 @@ public sealed class MutagenReviewProbeTests
               "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
               "effect":{"{{{{operation}}}}":{
                 "effect":{"placeCounters":{"card":"you","counter":"probe","count":1}},
-                "when":{"titleInPlay":"Spider-Man"},
+                "when":{ "exists": { "select": { "title": "Spider-Man" } } },
                 "then":{"placeCounters":{"card":"you","counter":"body","count":1}}
               }}
             }]}]}

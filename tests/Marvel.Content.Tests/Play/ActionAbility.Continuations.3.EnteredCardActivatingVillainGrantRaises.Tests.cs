@@ -85,7 +85,7 @@ public sealed class ActionAbilityContinuationsEnteredCardActivatingVillainGrantR
     [Fact]
     public void BoundedThreatRemovalCannotDefeatADistantSideScheme()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "titleInPlay": "Bomb Scare" }, "then": { "removeThreat": { "scheme": { "titled": "Bomb Scare" }, "amount": 1 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "exists": { "select": { "title": "Bomb Scare" } } }, "then": { "removeThreat": { "scheme": { "titled": "Bomb Scare" }, "amount": 1 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""");
         Card? source = null;
         var(game, _) = Playing(board =>
         {
@@ -101,7 +101,7 @@ public sealed class ActionAbilityContinuationsEnteredCardActivatingVillainGrantR
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "eachPlayer": { "effect": { "if": {
-              "test": { "titleInPlay": "Bomb Scare" },
+              "test": { "exists": { "select": { "title": "Bomb Scare" } } },
               "then": { "removeThreat": {
                 "scheme": { "titled": "Bomb Scare" }, "amount": 1
               } },
@@ -142,7 +142,7 @@ public sealed class ActionAbilityContinuationsEnteredCardActivatingVillainGrantR
               } },
               { "discard": "this" },
               { "if": {
-                "test": { "not": { "titleInPlay": "Aunt May" } },
+                "test": { "not": { "exists": { "select": { "title": "Aunt May" } } } },
                 "then": { "changeForm": { "player": "firstPlayer", "to": "alter-ego" } }
               } }
             ] } } }

@@ -23,7 +23,7 @@ public sealed class ActionAbilityContinuationBindingsEachPlayerPreflightUnionsEv
               "test": { "inForm": { "player": "you", "form": "hero" } },
               "then": { "discard": "this" },
               "else": { "if": {
-                "test": { "titleInPlay": "Aunt May" },
+                "test": { "exists": { "select": { "title": "Aunt May" } } },
                 "then": { "draw": { "player": "you", "count": 1 } },
                 "else": { "attack": {
                   "target": { "query": "villain" },
@@ -43,7 +43,7 @@ public sealed class ActionAbilityContinuationBindingsEachPlayerPreflightUnionsEv
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "eachPlayer": { "effect": { "if": {
-              "test": { "titleInPlay": "Aunt May" },
+              "test": { "exists": { "select": { "title": "Aunt May" } } },
               "then": { "chooseCard": {
                 "from": { "query": "identities" },
                 "effect": { "if": {
@@ -98,7 +98,7 @@ public sealed class ActionAbilityContinuationBindingsEachPlayerPreflightUnionsEv
         // form change makes the unsupported third-frame branch reachable.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "eachPlayer": { "effect": { "if": {
-              "test": { "titleInPlay": "Aunt May" },
+              "test": { "exists": { "select": { "title": "Aunt May" } } },
               "then": { "discard": "this" },
               "else": { "if": {
                 "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
@@ -121,7 +121,7 @@ public sealed class ActionAbilityContinuationBindingsEachPlayerPreflightUnionsEv
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "eachPlayer": { "effect": { "if": {
-              "test": { "titleInPlay": "Aunt May" },
+              "test": { "exists": { "select": { "title": "Aunt May" } } },
               "then": { "discard": "this" },
               "else": { "if": {
                 "test": { "inForm": { "player": "firstPlayer", "form": "hero" } },
@@ -141,7 +141,7 @@ public sealed class ActionAbilityContinuationBindingsEachPlayerPreflightUnionsEv
     [Fact]
     public void RemovingThreatDoesNotChangeWhichTitlesAreInPlay()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "titleInPlay": "Aunt May" }, "then": { "removeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "exists": { "select": { "title": "Aunt May" } } }, "then": { "removeThreat": { "scheme": { "query": "mainScheme" }, "amount": 1 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""");
         Card? source = null;
         var(game, _) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), heroes: ["spider_man", "captain_marvel"], abilities: runner);
         Assert.Contains(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
@@ -210,7 +210,7 @@ public sealed class ActionAbilityContinuationBindingsEachPlayerPreflightUnionsEv
     [Fact]
     public void RemovingLastThreatCanDefeatATitleBetweenFrames()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "titleInPlay": "Bomb Scare" }, "then": { "removeThreat": { "scheme": { "titled": "Bomb Scare" }, "amount": 1 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "exists": { "select": { "title": "Bomb Scare" } } }, "then": { "removeThreat": { "scheme": { "titled": "Bomb Scare" }, "amount": 1 } }, "else": { "attack": { "target": { "query": "villain" }, "effect": { "enemyAttacks": { "enemies": { "query": "villain" } } } } } } } } }""");
         Card? scheme = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
         {
