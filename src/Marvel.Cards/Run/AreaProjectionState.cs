@@ -13,6 +13,8 @@ internal sealed class AreaProjectionState(AbilityAdmissionContext context)
     public Dictionary<(int Card, string Status), long> Status { get; } = [];
     public HashSet<int> Departed { get; } = [];
     public HashSet<int> Entered { get; } = [];
+    // The area outside play a projected step put a card into, and the player whose area it is.
+    public Dictionary<int, (DeckType Type, int Player)> Arrived { get; } = [];
     public Dictionary<int, int> Hosts { get; } = [];
     public Dictionary<int, int> EngagedWith { get; } = [];
     public Dictionary<int, HashSet<string>> Traits { get; } = [];
@@ -265,6 +267,10 @@ internal sealed class AreaProjectionState(AbilityAdmissionContext context)
         }
         clone.Departed.UnionWith(Departed);
         clone.Entered.UnionWith(Entered);
+        foreach (var (card, area) in Arrived)
+        {
+            clone.Arrived[card] = area;
+        }
         foreach (var (card, host) in Hosts)
         {
             clone.Hosts[card] = host;

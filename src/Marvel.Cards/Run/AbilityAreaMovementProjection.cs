@@ -68,6 +68,7 @@ internal static class AbilityAreaMovementProjection
                     projection.couldDiscard |= projection.queried.Contains(card.Area.Type)
                         || projection.DiscardTreeChangesArea(card);
                     projection.MarkDiscardedTree(state, card);
+                    state.Arrived[card.ObjectId] = AbilityOpenAreaProjection.DiscardPileOf(card);
                 }
             }
             return states;
@@ -131,12 +132,21 @@ internal static class AbilityAreaMovementProjection
                         || state.Hosts.ContainsKey(card.ObjectId) && projection.queried.Contains(DeckType.UpgradesArea)
                         || destinations.Any(projection.queried.Contains)
                         || projection.HostedCardsChangeArea(state, card.ObjectId);
-                    if (!StaysInPlay(projection, effect, state, card)) projection.MarkDiscardedTree(state, card);
+                    if (!StaysInPlay(projection, effect, state, card)) Depart(projection, effect, state, card);
                 }
             }
             return states;
         }
         return null;
+    }
+
+    // The card leaves its area, and a move the projection follows puts it into a discard pile or a hand.
+    private static void Depart(AbilityAreaProjection projection, AbilityEffect effect, AreaProjectionState state, Card card)
+    {
+        projection.MarkDiscardedTree(state, card);
+        if (effect is AbilityEffect.MoveCard move
+            && AbilityOpenAreaProjection.Destination(move, card, projection.context) is { } area)
+            state.Arrived[card.ObjectId] = area;
     }
 
     // rr:leaves-play: a card leaves play when it "transitions from an in-play area to an
@@ -175,6 +185,7 @@ internal static class AbilityAreaMovementProjection
                 foreach (var card in cards)
                 {
                     state.Departed.Remove(card.ObjectId);
+                    state.Arrived.Remove(card.ObjectId);
                     state.Entered.Add(card.ObjectId);
                     if (instruction.Engages)
                     {

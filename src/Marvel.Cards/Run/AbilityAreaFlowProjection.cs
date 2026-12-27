@@ -150,9 +150,23 @@ internal static class AbilityAreaFlowProjection
                         "projecting form changes within an unresolved card choice is not implemented");
                 return TraceFormChoice(projection, choice, states, repetitions, baseMultiplier);
             }
+            if (effect is AbilityEffect.ChooseCard chosen) projection.couldDiscard |= ChosenBodyMayChange(projection, chosen, states);
             return states;
         }
         return null;
+    }
+
+    // The body writes what it writes for any card the choice can answer with. An open area is
+    // read as the earlier steps leave it; any other candidates are read from the board.
+    private static bool ChosenBodyMayChange(
+        AbilityAreaProjection projection, AbilityEffect.ChooseCard choice, List<AreaProjectionState> states)
+    {
+        var context = projection.context;
+        var candidates = choice.From is AbilityCardSelection.Filtered { Filter.OutOfPlay: true } open
+            ? states.SelectMany(state => AbilityOpenAreaProjection.Cards(open.Filter, state, context.Query))
+            : context.Selectors().Every(choice.From);
+        return candidates.DistinctBy(card => card.ObjectId).Any(candidate => AbilityRuntimeQueries.MayChangeAnyArea(
+            choice.Effect, projection.queried, context.WithSelection(candidate), projection.baseMultiplier));
     }
 
     private static bool ContainsExactFormChange(AbilityEffect effect) =>
