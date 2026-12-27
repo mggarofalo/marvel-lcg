@@ -17,11 +17,11 @@ internal static class AbilityOpenAreaProjection
     {
         var arrived = state.Arrived
             .Where(pair => filter.Areas.Any(area => AbilitySelectorEvaluation.AreaType(area) == pair.Value.Type
-                && (pair.Value.Player < 0 || pair.Value.Player == AbilityCardFilters.Player(filter, area, context))))
+                && (pair.Value.Player < 0 || pair.Value.Player == AbilityCardFilterAreas.Player(filter, area, context))))
             .OrderBy(pair => pair.Key)
             .Select(pair => context.World.Cards[pair.Key])
-            .Where(card => AbilityCardFilters.KeepsOutsidePlay(filter, card, context));
-        return [.. AbilityCardFilters.Open(filter, context)
+            .Where(card => AbilityCardFilterAreas.KeepsOutsidePlay(filter, card, context));
+        return [.. AbilityCardFilterAreas.Open(filter, context)
             .Where(card => !state.Departed.Contains(card.ObjectId) && !state.Arrived.ContainsKey(card.ObjectId))
             .Concat(arrived)];
     }
@@ -34,9 +34,9 @@ internal static class AbilityOpenAreaProjection
     internal static IReadOnlyList<Card> AfterPriorSteps(AbilityCardFilter filter, AbilityAdmissionContext context)
     {
         var prior = context.Reachability.PriorSteps;
-        var areas = AbilityCardFilters.OpenAreasRead(filter).ToHashSet();
+        var areas = AbilityCardFilterAreas.OpenAreasRead(filter).ToHashSet();
         if (prior.Count == 0 || !AbilityRuntimeQueries.EffectsMayChangeAnyArea(prior, areas, context))
-            return AbilityCardFilters.Open(filter, context.Query);
+            return AbilityCardFilterAreas.Open(filter, context.Query);
         var states = new AbilityAreaProjection(prior, null, areas, context, 1)
             .TraceSequence(prior, [new AreaProjectionState(context)]);
         return [.. states.SelectMany(state => Cards(filter, state, context.Query)).DistinctBy(card => card.ObjectId)];

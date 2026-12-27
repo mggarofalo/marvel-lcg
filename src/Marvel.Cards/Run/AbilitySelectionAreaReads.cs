@@ -46,7 +46,7 @@ internal static class AbilitySelectionAreaReads
     }
 
     private static IEnumerable<DeckType> OpenAreas(AbilityCardSelection selection) =>
-        selection is AbilityCardSelection.Filtered select ? AbilityCardFilters.OpenAreasRead(select.Filter) : [];
+        selection is AbilityCardSelection.Filtered select ? AbilityCardFilterAreas.OpenAreasRead(select.Filter) : [];
 
     private static IEnumerable<DeckType> QueryAreas(AbilityCardQuery query) => query switch
     {

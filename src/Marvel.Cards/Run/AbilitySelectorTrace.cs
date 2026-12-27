@@ -57,7 +57,7 @@ internal static class AbilitySelectorTrace
             [.. (cast.World.EncounterTopology?.Groups
                 ?? throw new Marvel.Rules.Play.RulesNotImplementedException("ranked encounter schemes require encounter topology"))
                 .SelectMany(group => group.Stages)],
-        AbilityCardSelection.Filtered select => [.. AbilityCardFilters.TraceCandidates(select.Filter, cast)],
+        AbilityCardSelection.Filtered select => [.. AbilityCardFilterTraces.TraceCandidates(select.Filter, cast)],
         AbilityCardSelection.Ranked ranked => TraceCandidateCards(ranked.Cards, cast),
         AbilityCardSelection.WithTrait filtered => TraceCandidateCards(filtered.Cards, cast),
         AbilityCardSelection.WithStatus filtered => TraceCandidateCards(filtered.Cards, cast),
@@ -85,7 +85,7 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection selector, Card candidate, AbilitySelectorTraceContext trace) => selector switch
     {
         AbilityCardSelection.Query query => TraceQueryMatches(query.Kind, candidate, trace),
-        AbilityCardSelection.Filtered select => AbilityCardFilters.TraceMatches(select.Filter, candidate, trace),
+        AbilityCardSelection.Filtered select => AbilityCardFilterTraces.TraceMatches(select.Filter, candidate, trace),
         AbilityCardSelection.Titled titled => string.Equals(titled.Title,
             EffectiveCards.Title(candidate, trace.Cast.World.Facts), StringComparison.Ordinal),
         AbilityCardSelection.EnemiesWithTrait filtered => HasTrait(candidate, filtered.Trait, trace),

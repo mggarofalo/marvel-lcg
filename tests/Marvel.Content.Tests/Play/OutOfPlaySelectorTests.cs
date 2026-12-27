@@ -73,12 +73,12 @@ public sealed class OutOfPlaySelectorTests
         var matching = pile.Where(card => EffectiveCards.Kind(card, world.Facts) == CardKind.Upgrade).ToList();
         Assert.True(matching.Count > 1, "the spent deal discards more than one upgrade");
 
-        Assert.Equal(deck.Count + matching.Count, AbilityCardFilters.MayTake(upgrades, Context(world, source), each: true));
-        Assert.Equal(matching.Count, AbilityCardFilters.MayTake(open, Context(world, source), each: true));
-        var searched = AbilityCardFilters.Searched(upgrades, Context(world, source));
+        Assert.Equal(deck.Count + matching.Count, AbilityCardFilterAreas.MayTake(upgrades, Context(world, source), each: true));
+        Assert.Equal(matching.Count, AbilityCardFilterAreas.MayTake(open, Context(world, source), each: true));
+        var searched = AbilityCardFilterAreas.Searched(upgrades, Context(world, source));
         Assert.Equal([.. deck.Where(card => EffectiveCards.Kind(card, world.Facts) == CardKind.Upgrade), .. matching], searched.Value);
         Assert.Equal([InformationKind.Search], searched.Information);
-        Assert.Empty(AbilityCardFilters.Searched(open, Context(world, source)).Information);
+        Assert.Empty(AbilityCardFilterAreas.Searched(open, Context(world, source)).Information);
         Assert.Equal(deck, world.Seats[0].Deck.Cards);
     }
 
@@ -91,7 +91,7 @@ public sealed class OutOfPlaySelectorTests
         var (world, source) = Board("spent");
         var upgrades = new AbilityCardFilter([CardKind.Upgrade]) { Areas = [AbilitySearchArea.YourDiscardPile] };
 
-        Assert.Throws<RulesNotImplementedException>(() => AbilityCardFilters.MayTake(upgrades, Context(world, source), each: false));
+        Assert.Throws<RulesNotImplementedException>(() => AbilityCardFilterAreas.MayTake(upgrades, Context(world, source), each: false));
     }
 
     [Rule("rr:player-deck.1")]

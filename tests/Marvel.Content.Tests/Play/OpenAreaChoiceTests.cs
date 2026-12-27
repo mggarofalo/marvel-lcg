@@ -64,7 +64,7 @@ public sealed class OpenAreaChoiceTests
         Assert.Equal(upgrades, new AbilitySelectorEvaluation(Context(world, source)).Every(open));
         Assert.Throws<InvalidOperationException>(() => new AbilitySelectorEvaluation(Context(world, source)).Every(hidden));
         Assert.Throws<InvalidOperationException>(() => new AbilitySelectorEvaluation(Context(world, source)).Find(hidden));
-        Assert.Throws<InvalidOperationException>(() => AbilityCardFilters.Open(hidden.Filter, Context(world, source)));
+        Assert.Throws<InvalidOperationException>(() => AbilityCardFilterAreas.Open(hidden.Filter, Context(world, source)));
     }
 
     [Rule("rr:choose-game-element.1")]

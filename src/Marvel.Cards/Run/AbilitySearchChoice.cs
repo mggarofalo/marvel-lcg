@@ -13,7 +13,7 @@ namespace Marvel.Cards.Run;
 /// rr:search: "When a player is instructed to search for a card, that player is permitted to look
 /// at each of the cards in the searched area." The searched areas are read here and nowhere
 /// earlier: admission knows only that one of them holds a card
-/// (<see cref="AbilityCardFilters.HoldsACard"/>), so what a deck holds never decides an offer.
+/// (<see cref="AbilityCardFilterAreas.HoldsACard"/>), so what a deck holds never decides an offer.
 /// </para>
 /// <para>
 /// The pending question holds the search's address in the program and no card. The prompt and the

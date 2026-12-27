@@ -1145,8 +1145,10 @@ The contract:
   scenario plays under them, and a binding does not ask. The spellings are
   ours.
 
-`AbilityCardFilters` is the one owner of these semantics; every analysis asks
-it. `AbilityCardFilterPhrases` words a description from the criteria: "an
+`AbilityCardFilters` is the owner of these semantics for the cards in play,
+live and projected; `AbilityCardFilterAreas` reads the areas outside play with
+its criteria and `AbilityCardFilterTraces` answers for a trace. Every analysis
+asks one of the three. `AbilityCardFilterPhrases` words a description from the criteria: "an
 upgrade you control", "another ally", "all upgrades or supports you control".
 That wording is ours.
 
@@ -1180,7 +1182,7 @@ The contract:
   loads wherever an ability may refer to a card outside play: the candidates of
   `chooseCard`, the card of `putIntoPlay`, the cards of `attachCards`, a
   condition such as `exists`, an amount such as `count`.
-  `AbilityCardFilters.Open` reads it, for the live board and a trace alike. A
+  `AbilityCardFilterAreas.Open` reads it, for the live board and a trace alike. A
   projected board reads it as the ability's earlier steps leave it: its cards
   less those a step took, with those a followed `discard` or `moveCard` put
   into a discard pile or a hand (`AbilityOpenAreaProjection`), so a later
