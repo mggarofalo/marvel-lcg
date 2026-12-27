@@ -135,7 +135,7 @@ internal sealed class AbilityAreaMutationQuery(
     /// abilities count is ours: the entering card's own, the only ones its entry always reaches.
     /// </remarks>
     internal bool EntryMayBeAnswered(AbilityCardSelection selector) =>
-        queried.Count > 0 && (AbilityTakenCardsAdmission.ReadOnTake(selector)
+        queried.Count > 0 && (AbilityTakenCardsAdmission.Hidden(selector)
             || Every(selector, context).Any(card => context.Program.On(card.FaceId).Any(ability =>
                 ability.Trigger.Timing is AbilityType.Interrupt or AbilityType.ForcedInterrupt
                     or AbilityType.Response or AbilityType.ForcedResponse)));
