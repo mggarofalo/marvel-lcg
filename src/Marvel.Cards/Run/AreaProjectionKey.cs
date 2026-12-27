@@ -17,6 +17,8 @@ internal static class AreaProjectionKey
                     $"x{pair.Key.Card}:{pair.Key.Status}:{pair.Value}"))
             .Concat(state.Departed.Order().Select(card => $"o{card}"))
             .Concat(state.Entered.Order().Select(card => $"i{card}"))
+            .Concat(state.Arrived.OrderBy(pair => pair.Key)
+                .Select(pair => $"a{pair.Key}:{pair.Value.Type}:{pair.Value.Player}"))
             .Concat(state.Hosts.OrderBy(pair => pair.Key)
                 .Select(pair => $"h{pair.Key}:{pair.Value}"))
             .Concat(state.EngagedWith.OrderBy(pair => pair.Key)

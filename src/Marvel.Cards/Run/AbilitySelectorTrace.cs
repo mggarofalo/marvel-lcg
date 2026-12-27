@@ -33,7 +33,7 @@ internal static class AbilitySelectorTrace
             SeatMayChange(formsMayChange, Resolver(cast)),
         AbilityCardSelection.Query { Kind: AbilityCardQuery.Heroes } =>
             Enumerable.Range(0, cast.World.Seats.Count).Any(seat => SeatMayChange(formsMayChange, seat)),
-        AbilityCardSelection.Filtered select => AbilityCardFilters.ReadsForm(select.Filter)
+        AbilityCardSelection.Filtered select => AbilityCardFilterChanges.ReadsForm(select.Filter)
             && Enumerable.Range(0, cast.World.Seats.Count).Any(seat => SeatMayChange(formsMayChange, seat)),
         AbilityCardSelection.WithTrait filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),
         AbilityCardSelection.WithStatus filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),

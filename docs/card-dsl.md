@@ -748,20 +748,29 @@ together, in each card position: the candidates of `chooseCard`, whose answer
 `placeCounters`, and a second choice that leaves out the first's answer. A condition family puts each of those
 selectors, and each selection outside play, under `exists` as the test of `if`
 and under `count` as an amount, alone and after a step that takes the mover out
-of play or changes the player's form, joined by `seq`, `then` or `and`. An amount family puts `countersOn` over a
-bound card, over selections of none, one and several cards and over areas
-outside play, with `add` and `perPlayer` written with no operand, a negative
-one and a sum beyond the engine's range, as the count of an effect and under
-`atLeast` and `not` as the test of `if`, alone and after a step that places
-the counter counted or takes its holder out of play. Each
-runs as Black Cat's Action
+of play or changes the player's form, joined by `seq`, `then` or `and`. A
+conditional family puts each other condition an Action can test, alone, negated
+and with an `else`, around an effect that always applies. A subject family
+gives a card outside play to each effect that acts only in play: written,
+chosen, and moved out of play by an earlier step. An arrival family moves the
+mover into an open area that a later step reads. An amount family puts
+`countersOn` over a bound card, over selections of none, one and several cards
+and over areas outside play, with `add` and `perPlayer` written with no
+operand, a negative one and a sum beyond the engine's range, as the count of an
+effect and under `atLeast` and `not` as the test of `if`, alone and after a
+step that places the counter counted or takes its holder out of play. Each
+program runs as Black Cat's Action
 on three canonical Core scenes shared by every program, so no cell has a
 fixture of its own. A program the loader accepts is sound on a scene when:
 
 - nothing throws except `RulesNotImplementedException`, and that only before the
   Action is offered;
 - an offered Action changes the state when it resolves
-  (`rr:initiating-abilities.step.2`);
+  (`rr:initiating-abilities.step.2`; ruling:342e7b62e13a6806, "you cannot
+  trigger an ability that has no effect (assuming you know it will have no
+  effect)");
+- no card that stays in an area outside play has its damage, tokens or recorded
+  state changed (`play`, rr:in-play-and-out-of-play.4);
 - reversing every deck changes neither whether it is offered nor its affordance;
 - neither changes when the cards of every deck are replaced, each deck keeping
   its size (`membership`): the dealt board is compared with the same board whose
@@ -991,10 +1000,15 @@ Which areas are open and which hidden:
 The contract:
 
 - **An open area is read like play.** A selection that names only open areas
-  loads wherever a card selector does: the candidates of `chooseCard`, the card
-  of `putIntoPlay`, the cards of `attachCards`, a condition such as `exists`,
-  an amount such as `count`. `AbilityCardFilters.Open` reads it, for the live
-  board, a projected one and a trace alike. Every card it reads is public, so
+  loads wherever an ability may refer to a card outside play: the candidates of
+  `chooseCard`, the card of `putIntoPlay`, the cards of `attachCards`, a
+  condition such as `exists`, an amount such as `count`.
+  `AbilityCardFilters.Open` reads it, for the live board and a trace alike. A
+  projected board reads it as the ability's earlier steps leave it: its cards
+  less those a step took, with those a followed `discard` or `moveCard` put
+  into a discard pile or a hand (`AbilityOpenAreaProjection`), so a later
+  `chooseCard` in the same `seq` may answer with a card an earlier step put
+  there. Under `then` admission still reads the board. Every card it reads is public, so
   admission may count them, and the hidden-membership twin holds: replacing
   what the decks hold changes no offer.
 - **A choice there is a choice of target.** "Return a copy of Bamf! from your
@@ -1024,6 +1038,21 @@ The contract:
   and may find nothing. Permuting a deck changes no offer and no description.
 - **Order.** Area by area as `in` lists them, each from its first card to its
   last; a deck's last card is its top. The order is ours.
+- **Only some effects act outside play.** rr:in-play-and-out-of-play.4: "Card
+  abilities only interact with, and can only target, cards that are in play
+  (unless the ability text specifically refers to an out-of-play area)."
+  `AbilitySubjectAreas` says, for every effect record and with no default,
+  where each card selection it carries may be. A move, a reveal, a discard,
+  putting a card into play, attaching or storing cards, dealing an encounter
+  card and the candidates of a choice take cards from any area; every other
+  record acts only on cards in play. The loader refuses one of those given a
+  selection that names an area outside play, or `chosen` straight after a
+  `chooseCard` or `search` among cards outside play; once an earlier step of
+  the same `seq` has taken the chosen card, as `putIntoPlay` does, it is judged
+  on the board. A card that leaves play while an ability resolves is a new copy
+  (rr:leaves-play.1) and is no longer bound, so the effect passes it by. The
+  legacy `cardsIn` is not judged at load, which is ours: no shipped row gives
+  one outside play to such a record, and a test holds the book to that.
 - **Refused at load.** A hidden area in a `select` anywhere but the `cards` of
   `moveCard`: in `chooseCard`, `putIntoPlay`, `attachCards`, `exists` and every
   other position that reads cards, each of which a `search` states; `controller`
@@ -1562,6 +1591,22 @@ before payment, using separate candidate bindings when an earlier choice is
 pending. Live resolution recomputes the amount from the resulting state.
 
 ## Costs and legality
+
+An ability known to have no effect is not initiated. ruling:342e7b62e13a6806:
+"you cannot trigger an ability that has no effect (assuming you know it will
+have no effect)"; ruling:e015aa6cd98e8ef2: such an ability "will have no
+effect, and therefore cannot be initiated". Both were asked of an ability whose
+cost could be paid, and `rr:target.3.3` leaves the cost out of whether an
+ability can affect a target. An `if` whose test is false and that has no `else`
+answers admission *inert*: it asks for no target and changes nothing. An effect
+beside it that applies outweighs it (`rr:target.3.4`), and an ability whose
+effects are all inert is not offered, played or initiated. "Assuming you know"
+is read narrowly, and that reading is ours: the `if` is inert only when no
+payment, earlier step or later binding can change what its test reads.
+Admission treats a payment as able to change every test but `inForm`, and
+`paidWithResource` once the resources paid are known, so an ability with a cost
+whose effect is such an `if` on any other test is still offered; telling which
+costs can change which tests is not implemented.
 
 `cost: {"discardUntilMinionEngaged":"you"}` discards from the encounter deck
 until a minion is discarded, then puts that exact physical minion into play

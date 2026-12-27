@@ -23,8 +23,9 @@ internal static class AbilityCardActionTargetAdmission
             "exhaust" or "ready" => Readiness(node, cast),
             "giveStatus" => CardsLegality(StatusTargets(node, cast)),
             "declareDefender" => DeclaredDefenderLegality(node, cast),
-            "attachTo" => Find(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast) is null
-                ? TargetLegality.Invalid : TargetLegality.Valid,
+            // rr:in-play-and-out-of-play.4: the host is a card in play.
+            "attachTo" => Find(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast) is { } host
+                && DeckTypes.IsInPlay(host.Area.Type) ? TargetLegality.Valid : TargetLegality.Invalid,
             "grantUntil" => Find(GrantSelectionOf(node, cast), cast) is null
                 ? TargetLegality.Invalid : TargetLegality.Valid,
             "discard" => EffectOf<AbilityEffect.CardAction>(node, cast).Selection is var discardTarget

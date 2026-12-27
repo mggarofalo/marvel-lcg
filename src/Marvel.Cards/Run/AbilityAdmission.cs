@@ -74,7 +74,10 @@ internal static class AbilityAdmission
         // change nothing; that effect then resolves as much as it can.
         if (IsDiscardReceiptChoice(from))
             return [.. Every(from, scope)];
-        foreach (var card in Every(from, scope))
+        // An open area is read as the ability's earlier steps leave it (rr:discard-pile.2).
+        var candidates = from is AbilityCardSelection.Filtered { Filter: { OutOfPlay: true, ReadsHiddenArea: false } filter }
+            ? AbilityOpenAreaProjection.AfterPriorSteps(filter, scope.Context) : Every(from, scope);
+        foreach (var card in candidates)
         {
             var candidate = scope.ForReachability(scope.Reachability);
             candidate.ChooseSelection(card);

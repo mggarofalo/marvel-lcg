@@ -29,6 +29,10 @@ namespace Marvel.Content.Tests.Soundness;
 /// and tokens, and the same number of words drawn.</item>
 /// <item><c>areas</c>: every area a card entered or left is one the engine's own
 /// area-mutation query says the effect may change.</item>
+/// <item><c>play</c>: no card that stays in an area outside play has its damage, tokens or
+/// recorded state changed. rr:in-play-and-out-of-play.4: "Card abilities only interact with, and
+/// can only target, cards that are in play (unless the ability text specifically refers to an
+/// out-of-play area)."</item>
 /// <item><c>description</c>: an offered Action has a description.</item>
 /// <item><c>digest</c>: every change the harness sees is one <c>World.Digest()</c> records, since
 /// the determinism property and replay compare digests.</item>
@@ -127,10 +131,21 @@ internal static class SoundnessProbe
             && before.Unregistered != after.Value.Unregistered && before.Recorded == after.Value.Recorded).ToList();
         if (unseen.Count > 0)
             failures.Add(new("digest", "resolving it changed damage or tokens the state digest does not record"));
+        CheckOutsidePlay(world, areas, cards, failures);
         var undeclared = ChangedAreas(areas, world).Except(declared ?? ChangedAreas(areas, world)).ToList();
         if (undeclared.Count > 0)
             failures.Add(new("areas", "changed " + string.Join(",", undeclared) + ", which the query does not declare"));
         return world.Random.Generator.WordsConsumed - drawn;
+    }
+
+    // A card that stays where it was outside play keeps its damage, tokens and recorded state.
+    private static void CheckOutsidePlay(World world, Dictionary<int, Area> areas,
+        Dictionary<int, (string Unregistered, string Recorded)> cards, List<SoundnessFailure> failures)
+    {
+        bool touched = PerCard(world).Any(after => cards.TryGetValue(after.Key, out var before) && before != after.Value
+            && areas[after.Key] is var area && !DeckTypes.IsInPlay(area.Type)
+            && ReferenceEquals(area, world.Cards[after.Key].Area));
+        if (touched) failures.Add(new("play", "resolving it changed a card that stayed outside play"));
     }
 
     // The same deal given the same answers ends in the same state, having drawn as many words.

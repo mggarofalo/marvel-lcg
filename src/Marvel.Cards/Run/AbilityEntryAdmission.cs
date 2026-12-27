@@ -17,7 +17,7 @@ internal static class AbilityEntryAdmission
             context.WithReachability(context.Reachability with { CheckingInitiation = true }),
             evidence);
         bool admissible = CanInitiate(effect, scope)
-            && TargetLegalityOf(effect, scope) != TargetLegality.Invalid;
+            && Initiates(TargetLegalityOf(effect, scope));
         return new AbilityAdmissionResult(
             admissible,
             ImmutableHashSet.CreateRange<AbilityEffect>(

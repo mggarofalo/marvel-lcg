@@ -69,9 +69,16 @@ internal static class AbilityStructureAdmissions
                 .Where(value => value is not null)
                 .Select(value => TargetLegalityOf(value, cast, bindingMayChange)));
         }
-        return ConditionalBranch(node, Test(ConditionalOf(node, cast).Test, cast) ? "then" : "else") is { } branch
-            ? TargetLegalityOf(branch, cast, bindingMayChange)
-            : TargetLegality.None;
+        var test = ConditionalOf(node, cast).Test;
+        if (ConditionalBranch(node, Test(test, cast) ? "then" : "else") is { } branch)
+        {
+            return TargetLegalityOf(branch, cast, bindingMayChange);
+        }
+        // No branch is taken as the board stands. That is known to stay so only when no
+        // payment, earlier step or later binding can change what the test reads.
+        return AbilityConditionalStability.CanSwitch(test, cast) || bindingMayChange && BindingCanChange(test)
+            ? TargetLegality.None
+            : TargetLegality.Inert;
     }
 
     private static TargetLegality ThenTargetLegality(

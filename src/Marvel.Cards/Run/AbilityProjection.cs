@@ -40,7 +40,7 @@ internal static class AbilityProjection
         AbilityCardSelection.StatusCardsOn => true,
         AbilityCardSelection.FirstAvailable or AbilityCardSelection.FaceDown or AbilityCardSelection.Last or AbilityCardSelection.WithMatchingPlayerArea => true,
         AbilityCardSelection.InObjectIdOrder ordered => SelectorMembershipCanChange(ordered.Cards),
-        AbilityCardSelection.Filtered select => AbilityCardFilters.MembershipCanChange(select.Filter),
+        AbilityCardSelection.Filtered select => AbilityCardFilterChanges.MembershipCanChange(select.Filter),
         AbilityCardSelection.InPlayerArea { Area: DeckType.EngagedEnemiesArea } => true,
         AbilityCardSelection.WithTrait or AbilityCardSelection.WithStatus or AbilityCardSelection.EnemiesWithTrait
             or AbilityCardSelection.Ranked or AbilityCardSelection.WithoutAnotherCopyAttached => true,
@@ -62,7 +62,7 @@ internal static class AbilityProjection
             AbilityCardSelection.Titled titled => PotentialStages(cast.World)
                 .Any(stage => string.Equals(titled.Title, cast.World.Facts.Title(stage.FaceId), StringComparison.Ordinal)),
             AbilityCardSelection.EnemiesWithTrait => true,
-            AbilityCardSelection.Filtered select => AbilityCardFilters.MaySelectVillain(select.Filter),
+            AbilityCardSelection.Filtered select => AbilityCardFilterChanges.MaySelectVillain(select.Filter),
             AbilityCardSelection.WithTrait filtered => PotentialVillainSelector(filtered.Cards, cast),
             AbilityCardSelection.WithStatus filtered => PotentialVillainSelector(filtered.Cards, cast),
 
@@ -254,7 +254,7 @@ internal static class AbilityProjection
             {
                 Kind: AbilityCardQuery.Villain or AbilityCardQuery.Characters
             } => true,
-            AbilityCardSelection.Filtered select => AbilityCardFilters.KeepsNextVillain(select.Filter, next, cast.World),
+            AbilityCardSelection.Filtered select => AbilityCardFilterChanges.KeepsNextVillain(select.Filter, next, cast.World),
             AbilityCardSelection.Titled titled => string.Equals(cast.World.Facts.Title(next.FaceId), titled.Title,
                     StringComparison.Ordinal)
                 || cast.World.Areas.Where(area => DeckTypes.IsInPlay(area.Type)).SelectMany(area => area.Cards)

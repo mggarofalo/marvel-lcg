@@ -179,7 +179,7 @@ internal static class AbilityRepeatedEffectAnalysis
                     && form.Player != AbilityPlayer.You,
             AbilityCondition.NamedInPlay => changes.HasFlag(RepeatedChange.CardsInPlay),
             AbilityCondition.Exists { Cards: AbilityCardSelection.Filtered select }
-                when AbilityCardFilters.ChangesOnlyWithCardsInPlay(select.Filter) => changes.HasFlag(RepeatedChange.CardsInPlay),
+                when AbilityCardFilterChanges.ChangesOnlyWithCardsInPlay(select.Filter) => changes.HasFlag(RepeatedChange.CardsInPlay),
             AbilityCondition.Flag { Kind: AbilityConditionFact.FinalStep }
                 or AbilityCondition.PaidWithResource or AbilityCondition.CausedThreat => false,
             _ => true,

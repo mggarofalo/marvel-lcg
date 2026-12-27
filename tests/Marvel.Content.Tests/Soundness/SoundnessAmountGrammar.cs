@@ -9,9 +9,9 @@ namespace Marvel.Content.Tests.Soundness;
 /// operand, a negative one and a sum below zero. Each comparison is also read after a step that
 /// places the counter it counts, joined by <c>seq</c> or <c>and</c>, or that takes its holder out
 /// of play, joined by <c>then</c> as well, so admission must answer it on the board that step
-/// leaves. A conditional alone has both branches: one whose test is false and that has no
-/// <c>else</c> is the condition family's. Which holders and steps are here is our choice; the
-/// rules decide only what each program does.
+/// leaves. A conditional alone is written with one branch and with two, so one whose test is
+/// false and that has no <c>else</c> must not be offered. Which holders and steps are here is
+/// our choice; the rules decide only what each program does.
 /// </remarks>
 internal static class SoundnessAmountGrammar
 {
@@ -56,6 +56,8 @@ internal static class SoundnessAmountGrammar
         foreach (var (name, json) in Amounts())
         {
             programs.Add(new($"placeCounters(you,{name})", Placed(json), Depth: 1));
+            programs.Add(new($"if(atLeast({name},1),draw(you))", If(AtLeast(json, "1"), Draw), Depth: 1));
+            programs.Add(new($"if(not(atLeast({name},1)),draw(you))", If(Not(AtLeast(json, "1")), Draw), Depth: 1));
             programs.Add(new($"if(not(atLeast({name},1)),draw(you),placeCounters(you))",
                 "{\"if\":{\"test\":" + Not(AtLeast(json, "1")) + ",\"then\":" + Draw + ",\"else\":" + Mark + "}}", Depth: 1));
             programs.Add(new($"if(atLeast({name},1),draw(you),placeCounters(you))",
