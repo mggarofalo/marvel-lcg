@@ -1628,9 +1628,25 @@ and `discard this -> if this is not in play` is. Everything else is not known:
 the `if` is not inert, and the ability may be initiated, as the ruling allows
 for "costs on incomplete information". An ability that answers the payment
 itself is not anticipated. Which facts are told apart, and that last reading,
-are ours. A card a cost takes from the top of a deck is not one the projection
-names, so a test of a pile, or of a current trait, stays unknown after such a
-cost; the allowlist holds those cells.
+are ours.
+
+A card a cost takes from the top of your deck is not one the projection names
+(`rr:deck`), but how many cards each pile holds is public, and the trace follows
+that. A deck that keeps a card puts unnamed cards in its owner's discard pile:
+a selection with no criterion but its areas selects each of them, so the pile
+is known to hold a card, and one with a criterion may or may not, which stays
+unknown. A deck that empties is made anew from its discard pile, and its player
+is dealt an encounter card, which may empty the encounter deck in turn
+(`rr:player-deck.1`, `rr:encounter-deck.1`); a pile made into a deck is known
+to hold nothing. The dealt card and the acceleration token are not followed. A
+test is answered on the traced board when it reads nothing the trace does not
+follow.
+
+A current trait is a printed one or one a continuous effect grants or removes,
+so it depends on a pile, a hand or a counter only where a constant ability of a
+card in play reads one: `AbilityConstantReads` collects what those abilities
+read, and a constant of a shape it does not know is not narrowed. A modified
+value is still taken to depend on every such fact. Both readings are ours.
 
 `cost: {"discardUntilMinionEngaged":"you"}` discards from the encounter deck
 until a minion is discarded, then puts that exact physical minion into play

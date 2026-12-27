@@ -19,19 +19,21 @@ namespace Marvel.Cards.Run;
 /// </remarks>
 internal static class AbilityPaymentFacts
 {
-    // What a continuous effect can make a current trait or a modified value depend on: its
-    // condition is a test of this same vocabulary, and none reads readiness, a cost's choice
-    // or the resources paid.
-    private const AbilityFacts Derived = AbilityFacts.Damage | AbilityFacts.Tokens | AbilityFacts.Statuses
+    /// <summary>What a continuous effect can make a modified value depend on.</summary>
+    /// <remarks>
+    /// Its condition is a test of this same vocabulary, and none reads readiness, a cost's choice
+    /// or the resources paid.
+    /// </remarks>
+    internal const AbilityFacts Derived = AbilityFacts.Damage | AbilityFacts.Tokens | AbilityFacts.Statuses
         | AbilityFacts.Play | AbilityFacts.Hands | AbilityFacts.PlayerPiles | AbilityFacts.EncounterPiles | AbilityFacts.Elsewhere;
 
     /// <summary>Whether paying for the ability may change the test's answer in a way not known before payment.</summary>
     internal static bool PaymentMayChange(AbilityCondition test, AbilityAdmissionScope cast)
     {
-        var read = Read(test);
+        var read = Read(test, cast);
         if (read == AbilityFacts.None) return false;
         if (Paid(cast) is not { } paid) return true;
-        return (paid.Written & read) != AbilityFacts.None && Projected(test, paid, cast) is null;
+        return (paid.Written & read) != AbilityFacts.None && Projected(test, read, paid, cast) is null;
     }
 
     /// <summary>The test's answer once the ability's cost is paid, or null when it is not known before payment.</summary>
@@ -43,39 +45,49 @@ internal static class AbilityPaymentFacts
     /// </remarks>
     internal static bool? AfterPayment(AbilityCondition test, AbilityAdmissionScope cast)
     {
-        var read = Read(test);
+        var read = Read(test, cast);
         if (read == AbilityFacts.None) return AbilityInitiationPrimitives.Test(test, cast);
         if (Paid(cast) is not { } paid) return null;
         return (paid.Written & read) == AbilityFacts.None
-            ? AbilityInitiationPrimitives.Test(test, cast) : Projected(test, paid, cast);
+            ? AbilityInitiationPrimitives.Test(test, cast) : Projected(test, read, paid, cast);
     }
 
-    private static bool? Projected(
-        AbilityCondition test, (AbilityFacts Untraced, AbilityFacts Written, AreaProjectionState State) paid,
-        AbilityAdmissionScope cast) =>
-        (paid.Untraced & ~AbilityFacts.Readiness) == AbilityFacts.None
-            ? AbilityProjectedConditions.Test(test, paid.State, cast.Context, arrivalsFollowed: true)
+    // The traced board answers a test that reads nothing the trace does not follow.
+    private static bool? Projected(AbilityCondition test, AbilityFacts read, Payment paid, AbilityAdmissionScope cast) =>
+        (paid.Untraced & read & ~AbilityFacts.Readiness) == AbilityFacts.None
+            ? AbilityProjectedConditions.Test(test, paid.State, cast.Context, paid.Unnamed)
             : null;
+
+    // The facts the test reads, a current trait being read from what the constant abilities in play read.
+    private static AbilityFacts Read(AbilityCondition test, AbilityAdmissionScope cast) =>
+        Read(test) is var read && (read & AbilityFacts.Traits) == AbilityFacts.None
+            ? read : read | AbilityConstantReads.Of(cast.Context);
+
+    private sealed record Payment(
+        AbilityFacts Untraced, AbilityFacts Written, AreaProjectionState State, AbilityUnnamedArrivals Unnamed);
 
     // The payment still to be made, traced: what it writes that the projection does not follow,
     // everything it writes, and the board the trace leaves. Null when no cost is pending, and for
     // an event, whose resource cost is paid with cards from hand and resource abilities
     // whatever its arrow cost is (rr:cost.3).
-    private static (AbilityFacts Untraced, AbilityFacts Written, AreaProjectionState State)? Paid(AbilityAdmissionScope cast)
+    private static Payment? Paid(AbilityAdmissionScope cast)
     {
         if (!cast.Reachability.PaymentPending || cast.Reachability.PaymentCost is not { } cost
             || EffectiveCards.Kind(cast.Source, cast.World.Facts) == CardKind.Event) return null;
         var projection = new AbilityAreaProjection([], cost, new HashSet<DeckType>(), cast.Context, 1);
         var state = new AreaProjectionState(cast.Context);
-        var untraced = Written(cost, projection, state);
-        return (untraced, untraced | Changed(projection, state, cast.World), state);
+        var unnamed = new AbilityUnnamedArrivals();
+        var untraced = Written(cost, projection, state, unnamed);
+        var written = unnamed.Touched.Aggregate(untraced | Changed(projection, state, cast.World), (facts, area) => facts | Of(area));
+        return new(untraced, written, state, unnamed);
     }
 
     /// <summary>The facts paying this cost may change that the projection does not trace; a traced cost changes the state given.</summary>
-    private static AbilityFacts Written(AbilityCost cost, AbilityAreaProjection projection, AreaProjectionState state) => cost switch
+    private static AbilityFacts Written(
+        AbilityCost cost, AbilityAreaProjection projection, AreaProjectionState state, AbilityUnnamedArrivals unnamed) => cost switch
     {
         AbilityCost.Sequence sequence =>
-            sequence.Costs.Aggregate(AbilityFacts.None, (facts, step) => facts | Written(step, projection, state)),
+            sequence.Costs.Aggregate(AbilityFacts.None, (facts, step) => facts | Written(step, projection, state, unnamed)),
         // Exhausting a card opens no window and changes nothing else.
         AbilityCost.Exhaust or AbilityCost.ExhaustTitled => AbilityFacts.Readiness,
         AbilityCost.ExhaustChosen => AbilityFacts.Readiness | AbilityFacts.Binding,
@@ -87,9 +99,11 @@ internal static class AbilityPaymentFacts
             Traced(cost, projection, state),
         // Threat that leaves the scheme short of its target changes only the threat on it.
         AbilityCost.PlaceMainSchemeThreat threat => Unless(projection.TraceThreatCost(threat, state), AbilityFacts.Everything),
-        // A card taken from a deck or a hand is not one the projection names.
-        AbilityCost.DiscardTop { From: AbilitySearchArea.YourDeck } top => AbilityFacts.PlayerPiles
-            | Unless(Deck(top.From, projection.context).Cards.Count > top.Count, PlayerDeckReset | EncounterTaken(1, projection.context)),
+        // The card taken from the top of your deck is not one the projection names; how many
+        // cards each pile then holds is public, and the trace follows that.
+        AbilityCost.DiscardTop { From: AbilitySearchArea.YourDeck } top =>
+            AbilityDeckTopCostTrace.Trace(top, projection.context, state, unnamed),
+        // A card taken from the encounter deck or a hand is not one the projection names.
         AbilityCost.DiscardTop top => EncounterTaken(top.Count, projection.context),
         AbilityCost.DealEncounterToYou => AbilityFacts.Elsewhere | EncounterTaken(1, projection.context),
         AbilityCost.DiscardFromHand or AbilityCost.RandomDiscardFromHand => AbilityFacts.Hands | AbilityFacts.PlayerPiles,
@@ -120,19 +134,10 @@ internal static class AbilityPaymentFacts
         return state.Departed.Aggregate(facts, (found, card) => found | Of(world.Cards[card].Area.Type));
     }
 
-    // rr:player-deck.1: "If a player deck empties, the player shuffles their discard pile to make a
-    // new deck. That player immediately deals themself one facedown encounter card".
-    private const AbilityFacts PlayerDeckReset = AbilityFacts.PlayerPiles | AbilityFacts.Elsewhere;
-
     // rr:encounter-deck.1: "If the encounter deck is empty, the encounter discard pile is immediately
     // shuffled to create a new encounter deck. When this occurs, place an acceleration token".
     private static AbilityFacts EncounterTaken(int count, AbilityAdmissionContext context) =>
-        AbilityFacts.EncounterPiles | Unless(Deck(AbilitySearchArea.EncounterDeck, context).Cards.Count > count, AbilityFacts.Tokens);
-
-    private static Area Deck(AbilitySearchArea deck, AbilityAdmissionContext context) =>
-        deck == AbilitySearchArea.YourDeck
-            ? context.World.Seats[AbilityCardQueries.Resolver(context.Query)].Deck
-            : context.World.AreaOf(DeckType.EncounterDeck);
+        AbilityFacts.EncounterPiles | Unless(context.World.AreaOf(DeckType.EncounterDeck).Cards.Count > count, AbilityFacts.Tokens);
 
     // The fact that says which cards an area of this type holds.
     private static AbilityFacts Of(DeckType area) => area switch
@@ -160,7 +165,7 @@ internal static class AbilityPaymentFacts
         // rr:leaves-play.1 makes a card that leaves play a new copy of the same card: its kind is its face's.
         AbilityCondition.IsKind kind => Read(kind.Card),
         AbilityCondition.IsYourIdentity identity => Read(identity.Card),
-        AbilityCondition.CardText { Property: AbilityCardTextProperty.Trait } text => Derived | Read(text.Card),
+        AbilityCondition.CardText { Property: AbilityCardTextProperty.Trait } text => AbilityFacts.Traits | Read(text.Card),
         AbilityCondition.CardText { Property: AbilityCardTextProperty.Set or AbilityCardTextProperty.Title or AbilityCardTextProperty.Class } text =>
             Read(text.Card),
         AbilityCondition.CardText { Property: AbilityCardTextProperty.Status } text => AbilityFacts.Statuses | Read(text.Card),
@@ -171,7 +176,7 @@ internal static class AbilityPaymentFacts
         _ => throw new InvalidOperationException("Unknown compiled condition in payment facts"),
     };
 
-    private static AbilityFacts Read(AbilityNumber number) => number switch
+    internal static AbilityFacts Read(AbilityNumber number) => number switch
     {
         AbilityNumber.Constant or AbilityNumber.PerPlayer => AbilityFacts.None,
         AbilityNumber.Sum sum => ReadAll(sum.Operands),
@@ -196,13 +201,13 @@ internal static class AbilityPaymentFacts
         numbers.Aggregate(AbilityFacts.None, (facts, number) => facts | Read(number));
 
     // Which cards a selection selects; what is then read of them is the reader's to add.
-    private static AbilityFacts Read(AbilityCardSelection cards) => cards switch
+    internal static AbilityFacts Read(AbilityCardSelection cards) => cards switch
     {
         AbilityCardSelection.Bound bound => Read(bound.Binding),
         AbilityCardSelection.Filtered select => (select.Filter.OutOfPlay
                 ? select.Filter.Areas.Aggregate(AbilityFacts.None, (facts, area) => facts | Of(AbilitySelectorEvaluation.AreaType(area)))
                 : AbilityFacts.Play)
-            | (select.Filter.Trait is null && select.Filter.NotTrait is null ? AbilityFacts.None : Derived)
+            | (select.Filter.ReadsTraits ? AbilityFacts.Traits : AbilityFacts.None)
             | (select.Filter.Except is { } except ? Read(except) : AbilityFacts.None),
         AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme } => AbilityFacts.Play,
         // The named queries and the older selection words read what each was written to read.

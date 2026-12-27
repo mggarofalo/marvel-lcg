@@ -67,6 +67,10 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// </remarks>
     public static bool IsHidden(AbilitySearchArea area) => area is AbilitySearchArea.YourDeck or AbilitySearchArea.EncounterDeck;
 
+    /// <summary>Whether every card in the areas read is kept: no criterion but <see cref="Areas"/> is set.</summary>
+    public bool KeepsEveryCard => Kinds.IsDefaultOrEmpty && !ControlledByYou && !OwnedByYou && EngagedWith is null
+        && Trait is null && NotTrait is null && Title is null && Except is null;
+
     /// <summary>Whether a card's control decides membership.</summary>
     public bool ReadsControl => ControlledByYou;
 

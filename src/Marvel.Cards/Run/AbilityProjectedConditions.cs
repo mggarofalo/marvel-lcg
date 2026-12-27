@@ -12,12 +12,14 @@ internal static class AbilityProjectedConditions
     /// <param name="state">The projected board.</param>
     /// <param name="context">The ability being admitted.</param>
     /// <param name="arrivalsFollowed">
-    /// Whether every card that entered an open area outside play is recorded in the state, as it
-    /// is for a traced cost. A projection of effects does not follow a card drawn, searched for or
-    /// taken from a deck, so it cannot say what such an area holds.
+    /// The cards that entered an open area outside play without a name, where every other such
+    /// card is recorded in the state, as it is for a traced cost; null where arrivals are not
+    /// followed. A projection of effects does not follow a card drawn, searched for or taken
+    /// from a deck, so it cannot say what such an area holds.
     /// </param>
     internal static bool? Test(
-        AbilityCondition test, AreaProjectionState state, AbilityAdmissionContext context, bool arrivalsFollowed = false) => test switch
+        AbilityCondition test, AreaProjectionState state, AbilityAdmissionContext context,
+        AbilityUnnamedArrivals? arrivalsFollowed = null) => test switch
     {
         AbilityCondition.InForm form => FormTest(form, state, context),
         AbilityCondition.CardText { Property: AbilityCardTextProperty.Trait } trait =>
@@ -26,7 +28,8 @@ internal static class AbilityProjectedConditions
         // The general selector answers for a projected board itself. A hidden area is not one a
         // test may read (rr:search).
         AbilityCondition.Exists { Cards: AbilityCardSelection.Filtered { Filter: var filter } } when Decides(filter, arrivalsFollowed) =>
-            AbilityCardFilters.Projected(filter, state, context).Count > 0,
+            filter.OutOfPlay ? arrivalsFollowed!.Exists(filter, state, context)
+                : AbilityCardFilters.Projected(filter, state, context).Count > 0,
         AbilityCondition.IsInPlay inPlay => Tracked(inPlay.Card, context) is { } card ? InPlay(card, state) : null,
         AbilityCondition.NamedInPlay named => NamedInPlay(named.Name, state, context),
         AbilityCondition.AtLeast comparison => AtLeast(comparison, state, context, arrivalsFollowed),
@@ -49,15 +52,16 @@ internal static class AbilityProjectedConditions
                 || string.Equals(context.World.Facts.Subtitle(card.FaceId), name, StringComparison.Ordinal)));
 
     private static bool? AtLeast(
-        AbilityCondition.AtLeast comparison, AreaProjectionState state, AbilityAdmissionContext context, bool arrivalsFollowed) =>
+        AbilityCondition.AtLeast comparison, AreaProjectionState state, AbilityAdmissionContext context,
+        AbilityUnnamedArrivals? arrivalsFollowed) =>
         Amount(comparison.Value, state, context, arrivalsFollowed) is { } value
         && Amount(comparison.Count, state, context, arrivalsFollowed) is { } count
             ? value >= count : null;
 
     // A selection of cards in play is read from any projection; one of open areas outside play
     // only from a projection that records each card that arrived there.
-    private static bool Decides(AbilityCardFilter filter, bool arrivalsFollowed) =>
-        !filter.OutOfPlay || arrivalsFollowed && !filter.ReadsHiddenArea;
+    private static bool Decides(AbilityCardFilter filter, AbilityUnnamedArrivals? arrivalsFollowed) =>
+        !filter.OutOfPlay || arrivalsFollowed is not null && !filter.ReadsHiddenArea;
 
     // A card the projection follows by identity: the source and the resolving identity.
     private static Card? Tracked(AbilityCardSelection selection, AbilityAdmissionContext context) =>
@@ -74,14 +78,16 @@ internal static class AbilityProjectedConditions
     /// counters a cost removes for its own use and not each card's count.
     /// </remarks>
     private static long? Amount(
-        AbilityNumber number, AreaProjectionState state, AbilityAdmissionContext context, bool arrivalsFollowed) => number switch
+        AbilityNumber number, AreaProjectionState state, AbilityAdmissionContext context,
+        AbilityUnnamedArrivals? arrivalsFollowed) => number switch
     {
         AbilityNumber.Constant or AbilityNumber.PerPlayer => context.Evaluator().Amount(number),
         AbilityNumber.Sum sum => sum.Operands.Select(operand => Amount(operand, state, context, arrivalsFollowed)).ToList() is var operands
             && operands.TrueForAll(operand => operand is not null)
                 ? AbilityAmounts.SaturatingTotal(operands.Select(operand => operand!.Value)) : null,
         AbilityNumber.Count { Cards: AbilityCardSelection.Filtered { Filter: var filter } } when Decides(filter, arrivalsFollowed) =>
-            AbilityCardFilters.Projected(filter, state, context).Count,
+            filter.OutOfPlay ? arrivalsFollowed!.Count(filter, state, context)
+                : AbilityCardFilters.Projected(filter, state, context).Count,
         AbilityNumber.CardValue { Property: AbilityCardNumberProperty.Damage } value =>
             Tracked(value.Card, context) is { } card && InPlay(card, state) ? state.DamageOf(card) : null,
         AbilityNumber.Count or AbilityNumber.CardValue or AbilityNumber.Counters or AbilityNumber.Modified
@@ -99,7 +105,7 @@ internal static class AbilityProjectedConditions
 
     private static bool? ProjectedCompoundTest(
         AbilityCondition test, AreaProjectionState state,
-        AbilityAdmissionContext context, bool arrivalsFollowed)
+        AbilityAdmissionContext context, AbilityUnnamedArrivals? arrivalsFollowed)
     {
         var operands = test is AbilityCondition.All all
             ? all.Operands : ((AbilityCondition.Any)test).Operands;
