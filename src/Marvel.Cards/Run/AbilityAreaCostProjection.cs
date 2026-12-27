@@ -160,8 +160,12 @@ internal static class AbilityAreaCostProjection
     }
 
     private static bool UsesExhausted(this AbilityAreaProjection projection, Card holder, long removed) =>
+        state.Arrived[target.ObjectId] = (DeckType.HandsArea, target.Owner);
         CounterCount(holder, "allPurpose") == removed
         && !Characteristics.IsLost(projection.context.World, holder, "uses")
         && AbilityProgramQueries.CounterPool(
             projection.context.World, projection.context.Program, holder)?.Uses == true;
 }
+        // rr:victory-x: a card with uses and victory is added "to the victory display instead of discarding it".
+        if (Keywords.Has(projection.context.World, holder, "victory", projection.context.World.Facts))
+            state.Arrived[holder.ObjectId] = (DeckType.VictoryDisplay, -1);

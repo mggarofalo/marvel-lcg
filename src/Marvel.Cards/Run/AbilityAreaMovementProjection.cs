@@ -68,7 +68,6 @@ internal static class AbilityAreaMovementProjection
                     projection.couldDiscard |= projection.queried.Contains(card.Area.Type)
                         || projection.DiscardTreeChangesArea(card);
                     projection.MarkDiscardedTree(state, card);
-                    state.Arrived[card.ObjectId] = AbilityOpenAreaProjection.DiscardPileOf(card);
                 }
             }
             return states;
@@ -141,13 +140,15 @@ internal static class AbilityAreaMovementProjection
         return null;
     }
 
-    // The card leaves its area, and a move the projection follows puts it into a discard pile or a hand.
+    // The card leaves its area with what is attached to it, which is discarded. A move the
+    // projection follows puts the card itself into a discard pile or a hand; any other is not followed.
     private static void Depart(AbilityAreaProjection projection, AbilityEffect effect, AreaProjectionState state, Card card)
     {
         projection.MarkDiscardedTree(state, card);
         if (effect is AbilityEffect.MoveCard move
             && AbilityOpenAreaProjection.Destination(move, card, projection.context) is { } area)
             state.Arrived[card.ObjectId] = area;
+        else state.Arrived.Remove(card.ObjectId);
     }
 
     // rr:leaves-play: a card leaves play when it "transitions from an in-play area to an

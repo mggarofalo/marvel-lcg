@@ -36,6 +36,8 @@ internal static class AbilityAreaEncounterProjection
         // "When a villain is defeated, their side scheme is also removed".
         projection.couldDiscard |= projection.HostedCardsChangeArea(state, group.Scheme.ObjectId);
         projection.MarkDiscardedTree(state, group.Scheme);
+        // Where a removed side scheme goes is not followed.
+        state.Arrived.Remove(group.Scheme.ObjectId);
         if (state.ActiveVillain == target.ObjectId) SelectActive(world, state);
     }
 

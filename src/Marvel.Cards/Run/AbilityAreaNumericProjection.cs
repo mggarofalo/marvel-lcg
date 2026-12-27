@@ -137,7 +137,7 @@ internal static class AbilityAreaNumericProjection
                         && EffectiveCards.Kind(scheme, projection.context.World.Facts)
                             == CardKind.EncounterSideScheme)
                     {
-                        projection.MarkDiscardedTree(state, scheme);
+                        projection.MarkDiscardedTree(state, scheme, defeated: true);
                     }
                 }
             }

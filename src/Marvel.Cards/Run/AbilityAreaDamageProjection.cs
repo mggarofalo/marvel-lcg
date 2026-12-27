@@ -56,7 +56,7 @@ internal sealed class AbilityAreaDamageProjection(AbilityAreaProjection projecti
         else if (villains.RootLeavesOnDefeat(target))
         {
             projection.couldDiscard |= DefeatedHostsCardsChangeArea(state, target.ObjectId);
-            projection.MarkDiscardedTree(state, target);
+            projection.MarkDiscardedTree(state, target, defeated: true);
         }
     }
 

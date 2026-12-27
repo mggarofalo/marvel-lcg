@@ -36,17 +36,27 @@ internal sealed class AbilityAreaProjection
     }
 
 
-    internal void MarkDiscardedTree(AreaProjectionState state, Card root)
+    /// <summary>Marks a card, and every card hosted on it, as gone from its area to where a discard or a defeat puts it.</summary>
+    /// <remarks>
+    /// rr:leaves-play.2.1: when a card leaves play, "Discard each card attached to or tucked under
+    /// that card." rr:victory-x: a character or side scheme with victory, and an attachment with
+    /// victory on a card that is defeated, is placed "in the victory display instead of its
+    /// owner's discard pile". A caller whose root goes somewhere else, a hand for instance, says
+    /// so after this.
+    /// </remarks>
+    internal void MarkDiscardedTree(AreaProjectionState state, Card root, bool defeated = false)
     {
         var pending = new Stack<Card>();
         pending.Push(root);
         while (pending.TryPop(out var card))
         {
-            state.Arrived.Remove(card.ObjectId);
             if (!state.Departed.Add(card.ObjectId))
             {
                 continue;
             }
+            state.Arrived[card.ObjectId] = defeated && Keywords.Has(context.World, card, "victory", context.World.Facts)
+                ? (DeckType.VictoryDisplay, -1)
+                : AbilityOpenAreaProjection.DiscardPileOf(card);
             foreach (var child in ProjectedHostedCards(
                          state, card.ObjectId).ToList())
             {
