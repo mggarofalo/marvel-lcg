@@ -36,11 +36,13 @@ internal static class AbilityPersistentQueries
         && AbilityPersistentEffects.CoveredByValues(ability.Effect);
 
     private static bool HasAttachmentInstruction(AbilityProgram program, Card card) =>
-        // The checked identity-limit selector implements "play under the control"
-        // placement. Its hosted storage is not an attach-to instruction.
+        // A row whose placement is a choice among the identities prints "Play under any player's
+        // control": the choice is of a controller, and the card's hosted storage on that player's
+        // identity is not an attach-to instruction.
         !EffectiveCards.HasProfile(card)
         && program.AttachTo.TryGetValue(card.FaceId, out AbilityCardSelection? placement)
-        && placement is not AbilityCardSelection.Query { Kind: AbilityCardQuery.IdentitiesWithinPerPlayerLimit };
+        && placement is not AbilityCardSelection.Query { Kind: AbilityCardQuery.IdentitiesWithinPerPlayerLimit }
+            and not AbilityCardSelection.Filtered { Filter.SelectsIdentities: true };
 
     private static bool SupportedEnvelope(CompiledCardAbility ability) => ability.When is null
         && ability.Limit is null && ability.Maximum is null && ability.Trigger.Also is null && ability.Labels.IsEmpty;

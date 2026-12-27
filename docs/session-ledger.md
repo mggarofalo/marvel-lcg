@@ -814,8 +814,12 @@ packet. Public wire support is protocol 38 and rejects protocol 37 peers.
 
 ### Replay identity
 
-The current replay identity is `engine-replay-v41`. Every earlier replay
-identity is refused. Under v41 Crossbones (04058, 04059, 04060) has a Weapon
+The current replay identity is `engine-replay-v42`. Every earlier replay
+identity is refused. Under v42 Deft Focus (16024), which prints "Max 1 per
+player." and no "Play under any player's control", is played under its
+player's own control and offers no host (rr:upgrade, rr:max-maximum.3), so a
+v41 trace that plays it onto another player's identity records a host v42 does
+not ask for. Under v41 Crossbones (04058, 04059, 04060) has a Weapon
 attachment only when a Weapon in play is attached to him (rr:attach-to.1), so a
 v40 trace in which a Weapon lay on him as a boost card records attacks with
 piercing that v41 does not give. Under v39 a triggered ability that answers "the villain"
