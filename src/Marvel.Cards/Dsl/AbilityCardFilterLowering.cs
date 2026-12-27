@@ -57,7 +57,7 @@ internal static class AbilityCardFilterLowering
         IReadOnlyDictionary<string, AbilityValue> fields, ImmutableArray<AbilitySearchArea> areas, bool taken, AbilityLocation location,
         bool role = false)
     {
-        if (!areas.IsEmpty) RefuseOutOfPlay(fields, taken || !areas.Any(AbilityCardFilter.IsHidden), location);
+        RefuseAreas(fields, areas, taken, location);
         var kinds = fields.TryGetValue("kind", out var kind) ? Kinds(kind, areas, location.Child("kind"), role) : [];
         return new AbilityCardFilter(kinds)
         {
@@ -78,6 +78,17 @@ internal static class AbilityCardFilterLowering
             CorrespondingTo = Corresponding(fields, kinds, location),
             NotCopyOf = Bound(fields, "notCopyOf", location),
         };
+    }
+
+    // What a selection outside play may not say. A status card is chosen, then discarded or replaced
+    // where it lies; that no action moves or reveals one is our refusal, since no printed card does.
+    private static void RefuseAreas(
+        IReadOnlyDictionary<string, AbilityValue> fields, ImmutableArray<AbilitySearchArea> areas, bool taken, AbilityLocation location)
+    {
+        if (areas.IsEmpty) return;
+        RefuseOutOfPlay(fields, taken || !areas.Any(AbilityCardFilter.IsHidden), location);
+        if (taken && areas.Contains(AbilitySearchArea.StatusCards))
+            throw location.Child("in").Error("a status card is chosen and discarded or replaced; no action takes one");
     }
 
     // rr:nemesis-encounter-set.3: the nemesis minion is the minion its set designates. The kind
@@ -184,6 +195,8 @@ internal static class AbilityCardFilterLowering
         var areas = words.Select(word => word.Value switch
         {
             AbilityValue.Word { Value: "beneath" } when beneath => AbilitySearchArea.Beneath,
+            // rr:status-cards: the status cards on the characters in play, which a search never looks through.
+            AbilityValue.Word { Value: "statusCards" } when beneath => AbilitySearchArea.StatusCards,
             // rr:nemesis-encounter-set: a nemesis set is set aside, out of play. A selection and a
             // search name it; no deck effect (shuffle, discardTop) does, so the word is read here.
             AbilityValue.Word { Value: "yourNemesisSetAside" } => AbilitySearchArea.YourNemesisSetAside,

@@ -100,6 +100,7 @@ kernel encounterDeck area rr:in-play-and-out-of-play.9 The encounter deck, an ar
 kernel encounterDiscardPile area rr:discard-pile.2 The encounter discard pile, an area out of play that is open information.
 kernel scenarioSetAside area rr:set-aside-set-aside The cards a scenario sets aside, out of play until an instruction names them.
 kernel yourNemesisSetAside area rr:nemesis-encounter-set The resolving player's nemesis set, which each player sets aside out of play; open information, which is ours.
+kernel statusCards area rr:status-cards The status cards placed on the characters in play, as an area the general selector reads; the engine holds them outside the areas in play.
 kernel reveal effect rr:reveal A card is revealed and its revelation abilities resolve.
 kernel topOf selector rr:deck The top card of a named deck, which only the action that takes it reads.
 kernel auxiliaryDeck area rr:deck A scenario adds a deck of its own beside the four main decks.
@@ -302,7 +303,6 @@ legacy cardAbility
 legacy cardClass
 legacy cardsDiscarded
 legacy cardSet
-legacy cardsInPlay
 legacy charactersYouControlExceptCost
 legacy chooseCardsToHand
 legacy chooseDiscardToShuffle
@@ -598,7 +598,6 @@ legacy spendX
 legacy splitKangStageTwo
 legacy startingCounters
 legacy startingHealth
-legacy statusCards
 legacy statusCardsOn
 legacy statuses
 legacy StatusForcedInterrupt

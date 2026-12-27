@@ -203,6 +203,8 @@ internal sealed class AbilitySelectorEvaluation(
         if (area == AbilitySearchArea.YourDeck) return world.Seats[player].Deck.Cards;
         if (area == AbilitySearchArea.YourHand) return world.Seats[player].Hand.Cards;
         if (area == AbilitySearchArea.YourNemesisSetAside) return world.Seats[player].Nemesis.Cards;
+        // Object-id order: the order of the status cards is ours.
+        if (area == AbilitySearchArea.StatusCards) return StatusReplacement.Candidates(world);
         var playArea = area == AbilitySearchArea.YourDiscardPile ? PlayArea.Of(player) : PlayArea.Villains;
         return world.Areas.FirstOrDefault(candidate => candidate.Type == AreaType(area)
             && candidate.PlayArea == playArea && candidate.Host == -1)?.Cards ?? [];
@@ -217,6 +219,7 @@ internal sealed class AbilitySelectorEvaluation(
         AbilitySearchArea.YourDeck => DeckType.PlayerDeck,
         AbilitySearchArea.YourDiscardPile => DeckType.DiscardPile,
         AbilitySearchArea.YourHand => DeckType.HandsArea,
+        AbilitySearchArea.StatusCards => DeckType.StatusArea,
         // Cards are stored beneath a card facedown or faceup (BeneathCards.IsStored); the analyses
         // that ask which areas a step writes name the facedown pile for both.
         AbilitySearchArea.Beneath => DeckType.BeneathCardsPile,

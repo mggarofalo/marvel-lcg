@@ -16150,14 +16150,7 @@
             "placeThreat": {
               "scheme": "this",
               "amount": {
-                "count": {
-                  "withTrait": {
-                    "cards": {
-                      "query": "cardsInPlay"
-                    },
-                    "trait": "ASGARD"
-                  }
-                }
+                "count": { "select": { "trait": "ASGARD" } }
               }
             }
           }
@@ -18436,9 +18429,7 @@
             "seq": [
               {
                 "chooseCard": {
-                  "from": {
-                    "query": "statusCards"
-                  },
+                  "from": {"select": {"in": "statusCards"}},
                   "effect": {
                     "choose": {
                       "descriptions": [

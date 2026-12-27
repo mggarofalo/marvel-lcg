@@ -34,10 +34,7 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
 
     private IReadOnlyList<Card> EvaluateAnywhere(AbilityCardQuery query)
     {
-        if (query == AbilityCardQuery.StatusCards)
-            return StatusReplacement.Candidates(cast.World);
-        if (query is AbilityCardQuery.InvocationTop or AbilityCardQuery.CardsInPlay)
-            return EvaluatePublicCards(query);
+        if (query == AbilityCardQuery.InvocationTop) return AbilityInvocationTopQuery.Live(cast.World);
         if (EvaluateEncounterRelations(query) is { } related)
             return related;
         if (ScenarioQueries.Contains(query)) return EvaluateScenario(query);
@@ -55,10 +52,6 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
         AbilityCardQuery.UncountedDiscarded => [.. (cast.UncountedDiscarded ?? []).Select(id => cast.World.Cards[id])],
         _ => null,
     };
-
-    private IReadOnlyList<Card> EvaluatePublicCards(AbilityCardQuery query) =>
-        query == AbilityCardQuery.InvocationTop
-            ? AbilityInvocationTopQuery.Live(cast.World) : AbilityInPlayCardQuery.Live(cast);
 
     private ImmutableArray<Card> EvaluateScenario(AbilityCardQuery query) => query switch
     {

@@ -7,8 +7,8 @@ public sealed class StatusReplacementLoweringTests
 {
     [Theory]
     [InlineData("{\"card\":\"chosen\",\"status\":\"ready\"}")]
-    [InlineData("{\"card\":\"chosen\",\"status\":{\"query\":\"statusCards\"}}")]
-    [InlineData("{\"card\":{\"query\":\"statusCards\"},\"status\":\"tough\"}")]
+    [InlineData("{\"card\":\"chosen\",\"status\":{\"select\": {\"in\": \"statusCards\"}}}")]
+    [InlineData("{\"card\":{\"select\": {\"in\": \"statusCards\"}},\"status\":\"tough\"}")]
     [InlineData("{\"card\":\"chosen\",\"status\":\"tough\",\"amount\":2}")]
     [InlineData("{\"card\":\"chosen\"}")]
     public void ReplacementRejectsUnboundedOrMalformedDestination(string argument)

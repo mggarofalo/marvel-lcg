@@ -8,8 +8,6 @@ public enum AbilityCardQuery
 {
     /// <summary>The public physical top of the unique typed Invocation deck.</summary>
     InvocationTop,
-    /// <summary>Physical status cards on live characters.</summary>
-    StatusCards,
     /// <summary>The one villain a card's text means by "the villain".</summary>
     Villain,
     /// <summary>Every obligation in play in the source's game area.</summary>
@@ -39,6 +37,4 @@ public enum AbilityCardQuery
     OtherEnvironments,
     /// <summary>Live schemes paired with living villains other than this attachment's host.</summary>
     OtherVillainSideSchemes,
-    /// <summary>Every physical in-play card reachable from the source.</summary>
-    CardsInPlay,
 }

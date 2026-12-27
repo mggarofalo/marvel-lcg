@@ -122,8 +122,6 @@ internal static class AbilityRepeatedSelectorTrace
     {
         if (TraceRelation(query, trace) is { } related)
             return related.Contains(candidate);
-        if (query == AbilityCardQuery.CardsInPlay)
-            throw new RulesNotImplementedException("cardsInPlay in a repeated projection requires complete projected placement");
         var cast = trace.Cast;
         return query switch
         {

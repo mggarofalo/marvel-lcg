@@ -15,7 +15,6 @@ internal static class AbilitySelectionAreaReads
 
     private static void Collect(AbilityCardSelection selection, HashSet<DeckType> areas)
     {
-        AbilityInPlayCardQuery.CollectAreas(selection, areas);
         areas.UnionWith(OpenAreas(selection));
         if (selection is AbilityCardSelection.Ranked { OnCorresponding: true }) areas.UnionWith(AbilityCardFilterCorrespondence.PairAreas);
         if (Operand(selection) is { } child) Collect(child, areas);
@@ -45,9 +44,14 @@ internal static class AbilitySelectionAreaReads
         }
     }
 
-    private static IEnumerable<DeckType> OpenAreas(AbilityCardSelection selection) =>
-        selection is AbilityCardSelection.Filtered select
-            ? AbilityCardFilterAreas.OpenAreasRead(select.Filter).Concat(AbilityCardFilterCorrespondence.AreasRead(select.Filter)) : [];
+    private static IEnumerable<DeckType> OpenAreas(AbilityCardSelection selection) => selection switch
+    {
+        AbilityCardSelection.Filtered select =>
+            AbilityCardFilterAreas.OpenAreasRead(select.Filter).Concat(AbilityCardFilterCorrespondence.AreasRead(select.Filter)),
+        // The status cards on one character lie where every status card does.
+        AbilityCardSelection.StatusCardsOn => [DeckType.StatusArea],
+        _ => [],
+    };
 
     private static IEnumerable<DeckType> QueryAreas(AbilityCardQuery query) => query switch
     {
@@ -59,7 +63,6 @@ internal static class AbilitySelectionAreaReads
         // declaring the read keeps a future one refusing rather than reading stale.
         AbilityCardQuery.MinionsInThisGameArea => [DeckType.EngagedEnemiesArea],
         AbilityCardQuery.InvocationTop => [DeckType.AdditionalDeck],
-        AbilityCardQuery.StatusCards => [DeckType.StatusArea],
         AbilityCardQuery.OtherVillainSideSchemes => [DeckType.VillainArea, DeckType.SideSchemesArea],
         _ => [],
     };

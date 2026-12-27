@@ -67,7 +67,9 @@ internal static class AbilitySubjectAreas
         AbilityEffect.AttackDamage damage => [new(damage.Cards, In.Play)],
         AbilityEffect.MoveDamage move => [new(move.From, In.Play), new(move.To, In.Play)],
         AbilityEffect.IndirectDamage damage => [new(damage.Among, In.Play)],
-        AbilityEffect.ReplaceStatus status => [new(status.Card, In.Play)],
+        // rr:status-cards: a status card is placed on its character. The engine holds it there,
+        // outside the areas in play, so the status card a replacement names is never among them.
+        AbilityEffect.ReplaceStatus status => [new(status.Card, In.AnyArea)],
         AbilityEffect.GiveStatus status => [new(status.Cards, In.Play)],
         AbilityEffect.RemoveStatuses removal => [new(removal.Cards, In.Play)],
         AbilityEffect.ChooseStatusRecipients recipients => [new(recipients.From, In.Play)],

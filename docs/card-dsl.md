@@ -72,7 +72,7 @@ Special procedure completes, including its intermediate discard/reveal/reset.
 These spellings are engine choices. Production Doctor Strange rows use them on
 nonpublic research boards; complete pack admission remains separate.
 
-`statusCards` selects physical statuses on live characters. `replaceStatus` takes
+`{"select": {"in": "statusCards"}}` selects the physical status cards on the characters in play (rr:status-cards: a status card is placed "on that character"); the engine holds them outside the areas in play, so `select` names them as an area, in the order they were made. No `search` looks through it and no action takes its cards. `replaceStatus` takes
 `card: "chosen"` and a fixed `status` of `tough`, `stunned`, or `confused`.
 The destination must differ from the selected kind and obey the host's status
 limits and restrictions. A nested three-option `choose` filters illegal kinds;
@@ -1199,7 +1199,7 @@ That wording is ours.
 `in` names the areas outside play the filter reads instead of play, in the
 order it reads them: one area or a list of `yourHand`, `yourDeck`,
 `yourDiscardPile`, `encounterDeck`, `encounterDiscardPile`,
-`scenarioSetAside` and `yourNemesisSetAside`. rr:in-play-and-out-of-play.4
+`scenarioSetAside`, `yourNemesisSetAside` and `statusCards`. rr:in-play-and-out-of-play.4
 lets an ability reach a card out of play when its text "specifically refers to
 an out-of-play area", and .8, .9 and rr:set-aside-set-aside name these.
 `yourNemesisSetAside` is the resolving player's nemesis set while it is set
@@ -1225,6 +1225,7 @@ Which areas are open and which hidden:
 | `yourDiscardPile`, `encounterDiscardPile` | yes | rr:discard-pile.2: "Each discard pile is open information" |
 | `yourHand` | yes, for the resolving player | ours: no rule says a player sees their own hand |
 | `scenarioSetAside` | yes | ours: the set-aside cards are the ones a scenario names |
+| `statusCards` | yes | ours: a status card lies faceup on its character |
 | `yourNemesisSetAside` | yes | ours: no rule says who may look at a set-aside nemesis set |
 | `beneath` | yes, while no earlier step of the ability can have stored or released a card there; after one the engine raises `RulesNotImplementedException` | ours: the engine reads what a card holds beneath it, as it counts and returns those cards |
 | `yourDeck`, `encounterDeck` | only how many cards it holds | rr:search: a player looks through a deck only when searching it; rr:look-looked-at |
@@ -2858,16 +2859,15 @@ limit or maximum and does not generalize to other card kinds or another owner.
 
 ### Complete in-play census
 
-`{"query":"cardsInPlay"}` selects physical cards in in-play engine areas, in
-object-id order, independently of controller, card kind or attachment host.
-It uses `Places.CanAffect` for game-area reach, including central shared cards.
-Use the existing `withTrait` selector and one `count` numeric expression to
-snapshot the additional threat quantity of Family Feud (06027). Its printed
-starting threat remains the ordinary reveal pipeline's responsibility.
-Out-of-play areas, including beneath-card storage in either orientation, do not
-contribute or produce search information. This engine selector does not admit
-Thor or author its actual ability row. Area-changing and repeated projections
-requiring complete projected placement explicitly refuse this selector.
+An empty `select` names every card in play, whoever controls it, whatever its
+kind and whatever it is attached to, and `Places.CanAffect` decides game-area
+reach, central shared cards included. Family Feud (06027) counts
+`{"select": {"trait": "ASGARD"}}` in one `count`, which snapshots the
+additional threat; its printed starting threat remains the ordinary reveal
+pipeline's responsibility. Areas outside play, the cards beneath a card in
+either orientation included, contribute nothing and produce no search
+information. A projection and a trace follow the selection as they follow any
+`select`.
 
 ### Variable energy arrow cost with a printed event price
 

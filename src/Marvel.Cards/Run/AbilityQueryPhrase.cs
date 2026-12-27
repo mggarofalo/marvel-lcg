@@ -9,7 +9,6 @@ internal static class AbilityQueryPhrase
     internal static string Of(AbilityCardQuery query) => query switch
     {
         AbilityCardQuery.InvocationTop => "the public top of your Invocation deck",
-        AbilityCardQuery.StatusCards => "all status cards on characters",
         AbilityCardQuery.Villain => "the villain",
         AbilityCardQuery.ObligationsInThisGameArea => "all obligations in this game area",
         AbilityCardQuery.MinionsInThisGameArea => "all minions in this game area",
@@ -25,7 +24,6 @@ internal static class AbilityQueryPhrase
         AbilityCardQuery.AlliesYouControl => "all allies you control",
         AbilityCardQuery.OtherEnvironments => "all other environments",
         AbilityCardQuery.OtherVillainSideSchemes => "each other villain's side scheme",
-        AbilityCardQuery.CardsInPlay => "all cards in play",
         _ => throw new InvalidOperationException($"query '{query}' has no phrase"),
     };
 }

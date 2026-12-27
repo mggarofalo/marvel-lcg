@@ -26,7 +26,7 @@ public sealed class StatusReplacementIndependentReviewTests
         // "A character cannot have more than one status card of each type at a time."
         // A different Invocation face deliberately carries this synthetic body.
         string special = """
-            {"seq":[{"chooseCard":{"from":{"query":"statusCards"},"effect":{
+            {"seq":[{"chooseCard":{"from":{"select": {"in": "statusCards"}},"effect":{
               "replaceStatus":{"card":"chosen","status":"NEW"}}}},
               {"discardInvocation":"this"}]}
             """.Replace("NEW", newKind, StringComparison.Ordinal);
@@ -75,7 +75,7 @@ public sealed class StatusReplacementIndependentReviewTests
         // must also attempt to resolve." No earlier step has changed the board the pair is
         // projected on, so the replacement answers as it does on the board itself.
         const string special = """
-            {"seq":[{"chooseCard":{"from":{"query":"statusCards"},"effect":{
+            {"seq":[{"chooseCard":{"from":{"select": {"in": "statusCards"}},"effect":{
               "then":{"effect":{"replaceStatus":{"card":"chosen","status":"tough"}},
                 "then":{"draw":{"player":"you","count":1}}}}}},
               {"discardInvocation":"this"}]}
@@ -103,7 +103,7 @@ public sealed class StatusReplacementIndependentReviewTests
     {
         // "Cannot ... is absolute and cannot be countermanded by other abilities or effects."
         const string special = """
-            {"seq":[{"chooseCard":{"from":{"query":"statusCards"},"effect":{"choose":{
+            {"seq":[{"chooseCard":{"from":{"select": {"in": "statusCards"}},"effect":{"choose":{
               "options":[{"replaceStatus":{"card":"chosen","status":"tough"}},
                 {"replaceStatus":{"card":"chosen","status":"stunned"}},
                 {"replaceStatus":{"card":"chosen","status":"confused"}}]}}}},
