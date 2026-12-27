@@ -18,4 +18,11 @@ public enum AbilitySearchArea
     YourDiscardPile,
     /// <summary>The resolving player's hand.</summary>
     YourHand,
+    /// <summary>The cards stored beneath the card a filter's <see cref="AbilityCardFilter.AttachedTo"/> names.</summary>
+    /// <remarks>
+    /// rr:in-play-and-out-of-play.10: "Facedown cards attached to in-play cards are out of play."
+    /// That a card stored faceup beneath another is out of play too is ours. A search names no
+    /// such area: only the general selector does, with the card they are beneath.
+    /// </remarks>
+    Beneath,
 }

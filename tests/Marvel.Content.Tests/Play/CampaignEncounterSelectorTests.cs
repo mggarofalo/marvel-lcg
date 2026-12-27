@@ -96,7 +96,7 @@ public sealed class CampaignEncounterSelectorTests
         var attachment = world.CreateCard("04117", hosted);
         world.CreateCard("01007", hosted);
         Statuses.Give(world, minion, Statuses.Tough);
-        var selector = Selection("""{"query":"attachmentsOnThis"}""");
+        var selector = Selection("""{"select":{"kind":"attachment","attachedTo":"this"}}""");
 
         Assert.Equal([attachment], new AbilitySelectorEvaluation(Context(world, minion)).Every(selector));
     }

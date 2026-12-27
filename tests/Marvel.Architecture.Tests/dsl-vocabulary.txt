@@ -65,6 +65,7 @@ kernel that binding rr:that A reference to the game element an earlier part of t
 kernel you binding rr:you-your The player resolving the ability.
 kernel theVillain binding pack:mc03:new-rules The one villain a card's text means by "the villain": the active villain where a scenario marks one, else the villain the card can affect (pack:mc11:game-areas).
 kernel theMainScheme binding rr:main-scheme-main-scheme-deck The one main scheme a card's text means by "the main scheme": the one in the card's game area, else the central one (pack:mc11:areas); that preference is ours.
+kernel attachedTo binding rr:attach-to The game element a card is attached to: the card its host is, the criterion of select keeping the cards attached to a bound card, and the destination of moveCard that attaches a card to one.
 kernel dealDamage effect rr:damage Damage reduces a character's hit points.
 kernel indirectDamage effect rr:indirect-damage Indirect damage is assigned by the damaged player among characters they control.
 kernel heal effect rr:heal Healing removes damage a character has sustained.
@@ -85,7 +86,7 @@ kernel ownerHand area rr:ownership-and-control A card returns to the hand of the
 kernel ownerDiscardPile area rr:ownership-and-control A card goes to its owner's discard pile without being discarded.
 kernel bottom area rr:deck A card goes to the bottom of a deck.
 kernel shuffled area rr:shuffle A card goes into a deck, which is then randomised.
-kernel beneath area rr:in-play-and-out-of-play A card placed facedown beneath an in-play card is out of play.
+kernel beneath area rr:in-play-and-out-of-play A card placed facedown beneath an in-play card is out of play; select reads the cards there with the card they are beneath.
 kernel aPlayer area rr:player-s-play-area Any player's play area, as select's playArea names it; each player in the game has their own.
 kernel yourHand area rr:in-play-and-out-of-play.8 The resolving player's hand, an area out of play that only its player sees.
 kernel yourDeck area rr:in-play-and-out-of-play.8 The resolving player's deck, an area out of play whose cards are hidden until searched.
@@ -257,10 +258,6 @@ legacy aspectCard
 legacy ATK
 legacy attachCards
 legacy attachedThis
-legacy attachedTo
-legacy attachedToThis
-legacy attachmentsOnThis
-legacy attachmentsOnVillain
 legacy attachTo
 legacy attachToThis
 legacy Attack
@@ -276,7 +273,6 @@ legacy automaticTarget
 legacy baseValues
 legacy basic
 legacy Basic
-legacy beneathThis
 legacy blankPrintedTextUntilEndOfPhase
 legacy blankTechPlayerCards
 legacy boostBasicUse
@@ -631,8 +627,6 @@ legacy uncountedDiscarded
 legacy undefendedAttack
 legacy until
 legacy upgrades
-legacy upgradesOnThis
-legacy upgradesOnYourHero
 legacy useAttackForThwart
 legacy uses
 legacy villainAndMinionsEngagedWithYou

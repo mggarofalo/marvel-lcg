@@ -27,8 +27,8 @@ internal static class AbilityCardFilterLowering
     /// </param>
     internal static AbilityCardFilter Lower(AbilityValue value, AbilityLocation location, bool taken = false)
     {
-        var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "set", "class", "playArea", "except");
-        var areas = fields.TryGetValue("in", out var place) ? Areas(place, location.Child("in")) : [];
+        var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "set", "class", "playArea", "except", "attachedTo");
+        var areas = fields.TryGetValue("in", out var place) ? Areas(place, location.Child("in"), beneath: true) : [];
         return Build(fields, areas, taken, location);
     }
 
@@ -73,6 +73,7 @@ internal static class AbilityCardFilterLowering
             Classes = fields.TryGetValue("class", out var classes) ? Classes(classes, location.Child("class")) : [],
             PlayArea = fields.TryGetValue("playArea", out var playArea) ? PlayArea(playArea, location.Child("playArea")) : null,
             Except = Bound(fields, "except", location),
+            AttachedTo = fields.TryGetValue("attachedTo", out var host) ? Reference(host, location.Child("attachedTo")) : null,
             NotCopyOf = Bound(fields, "notCopyOf", location),
         };
     }
@@ -94,6 +95,21 @@ internal static class AbilityCardFilterLowering
         // so the criterion would say nothing of a card there; it keeps cards in play.
         if (fields.ContainsKey("playArea"))
             throw location.Child("playArea").Error("playArea keeps cards in play; a card outside play is selected by its area");
+        RefuseAttachment(fields, location);
+    }
+
+    // rr:attach-to.1: an attached card "remains in play" while what it is attached to does.
+    // rr:in-play-and-out-of-play.10: "Facedown cards attached to in-play cards are out of play":
+    // those are the cards beneath one, and the criterion says which card that is.
+    private static void RefuseAttachment(IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location)
+    {
+        bool beneath = fields.TryGetValue("in", out var place) && Words(place, location.Child("in")).Any(word => word.Value is AbilityValue.Word { Value: "beneath" });
+        if (beneath && Words(place!, location.Child("in")).Length > 1)
+            throw location.Child("in").Error("the cards beneath a card are selected alone");
+        if (beneath && !fields.ContainsKey("attachedTo"))
+            throw location.Child("in").Error("'beneath' needs attachedTo, naming the card they are beneath");
+        if (!beneath && fields.ContainsKey("attachedTo"))
+            throw location.Child("attachedTo").Error("only a card in play, or one stored beneath a card, is attached to another");
     }
 
     private static AbilityCardPlayArea PlayArea(AbilityValue value, AbilityLocation location) => Text(value, location) switch
@@ -138,11 +154,13 @@ internal static class AbilityCardFilterLowering
     // rr:in-play-and-out-of-play.8 and .9: a player's hand, deck and discard pile, and the encounter
     // deck and discard pile, are out of play; rr:set-aside-set-aside: so are set-aside cards. The resolving
     // player's own are the only player areas named, which is ours: no printed card yet reads another's.
-    private static ImmutableArray<AbilitySearchArea> Areas(AbilityValue value, AbilityLocation location)
+    private static ImmutableArray<AbilitySearchArea> Areas(AbilityValue value, AbilityLocation location, bool beneath = false)
     {
         var words = Words(value, location);
         if (words.Length == 0) throw location.Error("expected at least one area");
-        var areas = words.Select(word => AbilitySelectorLowering.SearchArea(word.Value, word.Location)).ToImmutableArray();
+        // Only the general selector names the cards beneath a card; a search looks through no such area.
+        var areas = words.Select(word => beneath && word.Value is AbilityValue.Word { Value: "beneath" }
+            ? AbilitySearchArea.Beneath : AbilitySelectorLowering.SearchArea(word.Value, word.Location)).ToImmutableArray();
         if (areas.Distinct().Count() != areas.Length) throw location.Error("an area is named twice");
         return areas;
     }
@@ -197,6 +215,13 @@ internal static class AbilityCardFilterLowering
         if (OptionalText(fields, name, location) is not { } text) return null;
         return !string.IsNullOrWhiteSpace(text) ? text : throw location.Child(name).Error("expected a name");
     }
+
+    // One card, never a set: a binding, or the villain or main scheme a card's text means.
+    private static AbilityCardSelection Reference(AbilityValue value, AbilityLocation location) =>
+        value is AbilityValue.Word && SelectCards(value, location) is var reference
+            and (AbilityCardSelection.Bound or AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme })
+            ? reference
+            : throw location.Error("expected a card binding, 'theVillain' or 'theMainScheme'");
 
     private static AbilityCardBinding Binding(AbilityValue value, AbilityLocation location) =>
         value is AbilityValue.Word && SelectCards(value, location) is AbilityCardSelection.Bound bound

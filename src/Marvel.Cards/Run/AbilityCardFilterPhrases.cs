@@ -44,10 +44,22 @@ internal static class AbilityCardFilterPhrases
             ? plural ? "cards" : "card"
             : string.Join(" or ", Nouns(filter).Select(noun => plural ? Plural(noun) : noun)));
         words.AddRange(Printed(filter));
-        // A card outside play is named by where it is: "an ally in your deck or your discard pile".
-        if (filter.OutOfPlay) words.Add("in " + string.Join(" or ", filter.Areas.Select(AbilitySelectionPhrase.Area)));
-        if (Qualifier(filter) is { } qualifier) words.Add(qualifier);
+        words.AddRange(Place(filter));
         return string.Join(' ', words);
+    }
+
+    // Where the card is and whose it is, after its noun. A card outside play is named by where it
+    // is: "an ally in your deck or your discard pile"; the cards beneath a card by that card:
+    // "cards beneath this card".
+    private static IEnumerable<string> Place(AbilityCardFilter filter)
+    {
+        if (filter is { Areas: [AbilitySearchArea.Beneath], AttachedTo: { } above })
+        {
+            yield return "beneath " + AbilitySelectionPhrase.Of(above);
+            filter = filter with { AttachedTo = null };
+        }
+        else if (filter.OutOfPlay) yield return "in " + string.Join(" or ", filter.Areas.Select(AbilitySelectionPhrase.Area));
+        if (Qualifier(filter) is { } qualifier) yield return qualifier;
     }
 
     // What the card prints or is a copy of, after its noun: "titled Mjolnir", "from the Rocket set".
@@ -60,6 +72,7 @@ internal static class AbilityCardFilterPhrases
 
     private static string? Qualifier(AbilityCardFilter filter) => filter switch
     {
+        { ControlledByYou: true, AttachedTo: { } host } => $"you control attached to {AbilitySelectionPhrase.Of(host)}",
         { ControlledByYou: true } => "you control",
         { OwnedByYou: true } => "you own",
         { EngagedWith: AbilityPlayer.You } => "engaged with you",
@@ -67,6 +80,7 @@ internal static class AbilityCardFilterPhrases
         { PlayArea: AbilityCardPlayArea.You } => "in your play area",
         { PlayArea: AbilityCardPlayArea.APlayer } => "in a player's play area",
         { PlayArea: AbilityCardPlayArea.Villain } => "in the villain's play area",
+        { AttachedTo: { } host } => $"attached to {AbilitySelectionPhrase.Of(host)}",
         _ => null,
     };
 

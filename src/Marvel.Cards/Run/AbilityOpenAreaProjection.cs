@@ -33,6 +33,7 @@ internal static class AbilityOpenAreaProjection
     /// </remarks>
     internal static IReadOnlyList<Card> AfterPriorSteps(AbilityCardFilter filter, AbilityAdmissionContext context)
     {
+        AbilityCardFilterAreas.RequireBeneathUnchanged(filter, context);
         var prior = context.Reachability.PriorSteps;
         var areas = AbilityCardFilterAreas.OpenAreasRead(filter).ToHashSet();
         if (prior.Count == 0 || !AbilityRuntimeQueries.EffectsMayChangeAnyArea(prior, areas, context))

@@ -16,7 +16,7 @@ public enum AbilityCardQuery
     ObligationsInThisGameArea,
     /// <summary>Every minion in play in the source's game area.</summary>
     MinionsInThisGameArea,
-    /// <summary>Controlled upgrades physically attached to the resolving hero.</summary>
+    /// <summary>Controlled upgrades physically attached to the resolving hero, as a chosen exhaust cost reads them.</summary>
     UpgradesOnYourHero,
     /// <summary>The side scheme paired with the current active villain.</summary>
     ActiveVillainSideScheme,
@@ -34,18 +34,9 @@ public enum AbilityCardQuery
     YourAsideSideScheme,
     /// <summary>The authored identitiesWithinPerPlayerLimit relation.</summary>
     IdentitiesWithinPerPlayerLimit,
-    /// <summary>The authored attachedToThis relation.</summary>
-    AttachedToThis,
-    /// <summary>Encounter attachment cards attached to the source, excluding upgrades and statuses.</summary>
-    AttachmentsOnThis,
-    /// <summary>In-play upgrades attached to the source.</summary>
-    UpgradesOnThis,
     /// <summary>Encounter cards this resolution discarded and has not yet counted.</summary>
     UncountedDiscarded,
-    /// <summary>Encounter attachments hosted by the current villain.</summary>
-    AttachmentsOnVillain,
     /// <summary>Out-of-play cards explicitly stored beneath this source.</summary>
-    BeneathThis,
     /// <summary>Every hero and every ally in play, as a chosen exhaust cost reads them.</summary>
     HeroesAndAllies,
     /// <summary>The authored powerTargets relation.</summary>

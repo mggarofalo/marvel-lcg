@@ -63,7 +63,7 @@ internal static class AbilityCardFilterAreas
     /// an area holds, hidden or open.
     /// </remarks>
     internal static bool HoldsACard(AbilityCardFilter filter, AbilityQueryContext context) =>
-        filter.Areas.Any(area => AbilitySelectorEvaluation.AreaCards(context.World, Player(filter, area, context), area).Count > 0);
+        filter.Areas.Any(area => AreaCards(filter, area, context).Count > 0);
 
     /// <summary>How many cards the take of an out-of-play filter may yield, from public facts only.</summary>
     /// <remarks>
@@ -102,13 +102,36 @@ internal static class AbilityCardFilterAreas
     {
         int except = AbilityCardFilters.Excluded(filter, context);
         int you = filter.OwnedByYou ? AbilityCardQueries.Resolver(context) : -1;
-        return areas.SelectMany(area => AbilitySelectorEvaluation.AreaCards(context.World, Player(filter, area, context), area)
-                .TakeLast(top ?? int.MaxValue))
+        return areas.SelectMany(area => AreaCards(filter, area, context).TakeLast(top ?? int.MaxValue))
             .Where(card => Places.CanAffect(context.World, context.Source, card))
             .Where(card => card.ObjectId != except && AbilityCardFilters.Printed(filter, card, context.World)
                 && (!filter.OwnedByYou || card.Owner == you))
             .Where(card => !AbilityCardCopies.IsCopyOfNamed(filter.NotCopyOf, card, context));
     }
+
+    // The cards beneath a card are those of the host the filter names, in stored order
+    // (rr:in-play-and-out-of-play.10); a host out of play has none. Every other area is its player's.
+    private static IReadOnlyList<Card> AreaCards(AbilityCardFilter filter, AbilitySearchArea area, AbilityQueryContext context) =>
+        area != AbilitySearchArea.Beneath ? AbilitySelectorEvaluation.AreaCards(context.World, Player(filter, area, context), area)
+            : AbilityCardFilters.HostOf(filter, context) is { } host ? BeneathCards.Of(context.World, context.World.Cards[host]) : [];
+
+    /// <summary>Refuses to say what is beneath a card once an earlier step of the ability may have changed it.</summary>
+    /// <remarks>
+    /// No projection or trace follows a card stored beneath another or released from there, so the
+    /// board no longer says what is beneath, and the engine raises rather than guess.
+    /// </remarks>
+    internal static void RequireBeneathUnchanged(AbilityCardFilter filter, AbilityAdmissionContext context)
+    {
+        if (filter.Areas.Contains(AbilitySearchArea.Beneath) && context.Reachability.PriorSteps.Any(ChangesBeneath))
+            throw new RulesNotImplementedException(
+                $"'{context.Source.FaceId}' selects the cards beneath a card after a step that may store or release one");
+    }
+
+    private static bool ChangesBeneath(AbilityEffect effect) =>
+        effect is AbilityEffect.StoreBeneath or AbilityEffect.ReleaseBeneath or AbilityEffect.ChooseCardsToHand
+            or AbilityEffect.MoveCard { To: AbilityMoveDestination.Beneath }
+            or AbilityEffect.MoveCard { Cards: AbilityCardSelection.Filtered { Filter.Areas: [AbilitySearchArea.Beneath] } }
+        || AbilityEffectStructure.AllEffectChildren(effect).Any(ChangesBeneath);
 
     /// <summary>Whether a card that a projected step puts into one of the filter's open areas meets the filter there.</summary>
     internal static bool KeepsOutsidePlay(AbilityCardFilter filter, Card card, AbilityQueryContext context) =>

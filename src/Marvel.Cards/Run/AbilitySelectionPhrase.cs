@@ -150,6 +150,7 @@ internal static class AbilitySelectionPhrase
         AbilitySearchArea.YourDeck => "your deck",
         AbilitySearchArea.YourDiscardPile => "your discard pile",
         AbilitySearchArea.YourHand => "your hand",
+        AbilitySearchArea.Beneath => "the cards beneath a card",
         _ => throw new InvalidOperationException($"area '{area}' has no phrase"),
     };
 

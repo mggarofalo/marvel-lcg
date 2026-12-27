@@ -19,12 +19,39 @@ internal static class AbilityCardFilterTraces
     /// play (rr:engage.2), wherever the live board still holds it.
     /// </remarks>
     internal static bool TraceMatches(AbilityCardFilter filter, Card candidate, AbilitySelectorTraceContext trace) =>
-        filter.OutOfPlay ? AbilityCardFilterAreas.Open(filter, trace.Cast.Context.Query).Contains(candidate) : TraceInPlay(candidate, trace)
+        filter.OutOfPlay ? TraceOpen(filter, trace.Cast).Contains(candidate) : TraceInPlay(candidate, trace)
         && candidate.ObjectId != AbilityCardFilters.Excluded(filter, trace.Cast.Context.Query)
         && AbilityCardFilters.Printed(filter, candidate, trace.Cast.World)
         && TracePlayers(filter, candidate, trace)
         && AbilityCardFilterPlayAreas.Keeps(filter, AbilityCardFilterPlayAreas.Traced(candidate, trace), trace.Cast.Context.Query)
+        && TraceAttached(filter, candidate, trace)
         && TraceTraits(filter, candidate, trace);
+
+    // A trace reads an open area outside play as the board holds it; what is beneath a card it
+    // reads only while no earlier step can have changed that.
+    private static IReadOnlyList<Card> TraceOpen(AbilityCardFilter filter, AbilityAdmissionScope cast)
+    {
+        AbilityCardFilterAreas.RequireBeneathUnchanged(filter, cast.Context);
+        return AbilityCardFilterAreas.Open(filter, cast.Context.Query);
+    }
+
+    // The trace carries no hosts, so it reads the board's. A host the trace has discarded takes
+    // what is attached to it out of play (rr:attach-to.1); once an earlier step may have attached
+    // a card, the board no longer says what is attached, and the trace refuses rather than guess.
+    private static bool TraceAttached(AbilityCardFilter filter, Card candidate, AbilitySelectorTraceContext trace)
+    {
+        if (!filter.ReadsAttachment) return true;
+        if (trace.Cast.Reachability.PriorSteps.Any(MayAttach))
+            throw new RulesNotImplementedException(
+                $"'{trace.Cast.Source.FaceId}' selects attached cards in a trace after a step that may attach one");
+        return AbilityCardFilters.HostOf(filter, trace.Cast.Context.Query) is { } host
+            && candidate.Area.Host == host && !trace.Discarded.Contains(host);
+    }
+
+    private static bool MayAttach(AbilityEffect effect) =>
+        effect is AbilityEffect.AttachCards or AbilityEffect.MoveCard { To: AbilityMoveDestination.AttachedTo }
+            or AbilityEffect.CardAction { Instruction: AbilityCardInstruction.AttachTo }
+        || AbilityEffectStructure.AllEffectChildren(effect).Any(MayAttach);
 
     private static bool TraceInPlay(Card candidate, AbilitySelectorTraceContext trace) =>
         CardKinds.IsVillain(EffectiveCards.Kind(candidate, trace.Cast.World.Facts))
@@ -57,7 +84,7 @@ internal static class AbilityCardFilterTraces
     /// with a player (rr:engage.2); <see cref="TraceMatches"/> keeps it only once the trace says so.
     /// </remarks>
     internal static IEnumerable<Card> TraceCandidates(AbilityCardFilter filter, AbilityAdmissionScope cast) =>
-        filter.OutOfPlay ? AbilityCardFilterAreas.Open(filter, cast.Context.Query) : cast.World.Areas.SelectMany(area => area.Cards)
+        filter.OutOfPlay ? TraceOpen(filter, cast) : cast.World.Areas.SelectMany(area => area.Cards)
             .Where(card => (DeckTypes.IsInPlay(card.Area.Type) || EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Minion)
                 && AbilityCardFilters.Printed(filter, card, cast.World));
 

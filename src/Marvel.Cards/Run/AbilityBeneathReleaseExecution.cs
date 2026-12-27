@@ -8,6 +8,12 @@ namespace Marvel.Cards.Run;
 /// <summary>Resolves a host's printed return instruction before ordinary departure can discard stored cards.</summary>
 internal static class AbilityBeneathReleaseExecution
 {
+    private static readonly AbilityCardSelection Beneath = new AbilityCardSelection.Filtered(new AbilityCardFilter([])
+    {
+        Areas = [AbilitySearchArea.Beneath],
+        AttachedTo = new AbilityCardSelection.Bound(AbilityCardBinding.This),
+    });
+
     internal static AbilityDeckAndRevealResult Run(AbilityEffect.ReleaseBeneath effect, AbilityDeckAndRevealContext context)
     {
         if (effect.InvocationDeck)
@@ -24,7 +30,7 @@ internal static class AbilityBeneathReleaseExecution
         // A released card is turned face up in its owner's hand, which is our choice:
         // every player sees what was returned.
         var released = BeneathCards.Of(context.World, context.Source).ToArray();
-        AbilityCardMoveExecution.Run(new AbilityEffect.MoveCard(new AbilityCardSelection.Query(AbilityCardQuery.BeneathThis),
+        AbilityCardMoveExecution.Run(new AbilityEffect.MoveCard(Beneath,
             AbilityMoveDestination.OwnerHand, null, Each: true), context);
         foreach (var card in released.Where(card => card.Area.Type == DeckType.HandsArea)) card.TurnFaceUp();
         if (effect.RemoveHost)

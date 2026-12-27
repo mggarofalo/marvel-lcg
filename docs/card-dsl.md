@@ -667,7 +667,7 @@ language without documentation.
 ```text
 afterActivation allies alliesAndSupportsYouControl
 alsoAttackEachOtherHero among
-atLeast atRandom attachedThis attachedToThis attackDamageDealt attackDamaged
+atLeast atRandom attachedThis attackDamageDealt attackDamaged
 automaticTarget canAutomaticThwart canLegalPractice canThwart
 canMakeTheCall cancelOccurrence cancelWhenRevealed changeForm countDiscardedInstead decreaseBoostCount
 choose chooseCard chooseDiscardToShuffle chooseTopForHand
@@ -1034,6 +1034,7 @@ every card in play.
 | `class` | its printed classification is the one named, or one of a list (`Hero`, `Basic`, `Aggression`, …), as the card dataset prints it; "an aspect card" is the list of aspects | rr:classifications |
 | `playArea` | `you`, `aPlayer` or `villain`: it is in that play area; an attachment is in its host's and an engaged minion in its player's. In play only | rr:play-area.3, rr:villain-s-play-area.2, rr:player-s-play-area.3 |
 | `except` | it is not the card a binding names (`this`, `chosen`, `trigger.target`, …): "another" | ours |
+| `attachedTo` | it is attached to the one card a binding names (`this`, `yourHero`, `theVillain`, …). In play, a card stored beneath another and a boost card are not attached; with `in: "beneath"` it names the card the stored cards are beneath | rr:attach-to.1, rr:in-play-and-out-of-play.10 |
 
 The contract:
 
@@ -1104,9 +1105,11 @@ The contract:
   raises `RulesNotImplementedException`. An amount is different: it totals
   what it measures over every card selected ("Amounts and comparison").
 - **Closed.** No arithmetic, no joins and no predicates of its own. The only
-  relations it reads between two game elements are `except` and `engagedWith`.
+  relations it reads between two game elements are `except`, `engagedWith` and
+  `attachedTo`.
 - **Refused at load.** An unknown field or kind, an empty kind list, a kind
-  named twice, and `except` naming anything but a card binding. A trait both
+  named twice, and `except` or `attachedTo` naming anything but a card binding
+  (`attachedTo` also takes `theVillain` and `theMainScheme`). A trait both
   required and excluded loads, and selects nothing. `engagedWith` loads only
   with `kind: "minion"` alone: only a minion engages a player (rr:engage), and
   `engagedWith` names no other player. `chosenPlayer` raises
@@ -1117,12 +1120,16 @@ The contract:
   projection records that a card entered play but not where, so a filter on
   control that such a card would otherwise meet raises
   `RulesNotImplementedException` rather than guess its controller. A projection
-  does record whom a minion engages, and `engagedWith` reads that.
+  does record whom a minion engages, and `engagedWith` reads that. It records
+  the host a projected step gives a card, and `attachedTo` reads that; a host
+  that left play has nothing attached (rr:attach-to.1).
 - **Traces.** A trace over repeated or ordered steps follows a filter on
   control, engagement or traits, which can change while an ability resolves,
   and one that can keep a villain, whose stage a traced defeat can replace by
   the next: the trace's villain is the stage it has in play. It reads a kind or
-  title once.
+  title once. A trace carries no hosts: `attachedTo` reads the board's, less
+  those of a host the trace discarded, and raises
+  `RulesNotImplementedException` once an earlier step may have attached a card.
 - **The singular references are bindings.** `"theVillain"` and
   `"theMainScheme"` are bare words, written wherever a card is named, as `this`
   is. Each names one card or none, never a set, so it stands in a one-card slot
@@ -1159,12 +1166,17 @@ order it reads them: one area or a list of `yourHand`, `yourDeck`,
 `yourDiscardPile`, `encounterDeck`, `encounterDiscardPile` and
 `scenarioSetAside`. rr:in-play-and-out-of-play.4 lets an ability reach a card
 out of play when its text "specifically refers to an out-of-play area", and
-.8, .9 and rr:set-aside-set-aside name these.
+.8, .9 and rr:set-aside-set-aside name these. `beneath` is one more, named
+alone and with `attachedTo`: the cards stored beneath the card that binding
+names (rr:in-play-and-out-of-play.10: "Facedown cards attached to in-play
+cards are out of play"; that a card stored faceup there is out of play too is
+ours). A `search` names no such area.
 
 ```json
 { "moveCard": { "cards": { "select": { "in": "encounterDiscardPile", "trait": "TEMPORAL" } }, "to": "encounterDeck", "position": "shuffled" } }
 { "moveCard": { "cards": { "select": { "in": ["yourDeck", "yourDiscardPile"], "kind": "upgrade" } }, "to": "yourHand" } }
 { "chooseCard": { "from": { "select": { "in": "yourDiscardPile", "title": "Bamf!" } }, "effect": { "moveCard": { "card": "chosen", "to": "yourHand" } } } }
+{ "placeThreat": { "scheme": "this", "amount": { "sumPrintedCost": { "select": { "in": "beneath", "attachedTo": "this" } } } } }
 ```
 
 Which areas are open and which hidden:
@@ -1174,6 +1186,7 @@ Which areas are open and which hidden:
 | `yourDiscardPile`, `encounterDiscardPile` | yes | rr:discard-pile.2: "Each discard pile is open information" |
 | `yourHand` | yes, for the resolving player | ours: no rule says a player sees their own hand |
 | `scenarioSetAside` | yes | ours: the set-aside cards are the ones a scenario names |
+| `beneath` | yes, while no earlier step of the ability can have stored or released a card there; after one the engine raises `RulesNotImplementedException` | ours: the engine reads what a card holds beneath it, as it counts and returns those cards |
 | `yourDeck`, `encounterDeck` | only how many cards it holds | rr:search: a player looks through a deck only when searching it; rr:look-looked-at |
 
 The contract:
@@ -1234,7 +1247,9 @@ The contract:
   `moveCard`: in `chooseCard`, `putIntoPlay`, `attachCards`, `exists` and every
   other position that reads cards, each of which a `search` states; `controller`
   with `in` (rr:ownership-and-control.8: "you control" refers only to cards in
-  play); `engagedWith` with `in`; the kinds `hero`, `alterEgo`, `villain` and
+  play); `engagedWith` with `in`; `attachedTo` with any `in` but `beneath`
+  (rr:attach-to.1: an attached card is in play), `beneath` without it, and
+  `beneath` beside another area; the kinds `hero`, `alterEgo`, `villain` and
   `mainScheme` with `in`; an area named twice; `playArea` with `in`
   (rr:play-area.1 puts a hand, deck and discard pile in their player's play area, so it
   would say nothing there); `notCopyOf` outside a search's `for`. A take of one card
@@ -2094,8 +2109,8 @@ already removed, or non-TECH instances cannot pay this cost.
 
 `storeBeneath` moves selected `cards` underneath a selected `host` outside play.
 `faceUp` controls public visibility; optional positive `randomCount` selects without
-replacement using the seeded game stream. `beneathThis` selects those stored cards,
-separately from in-play attachments. Host departure discards stored cards to their
+replacement using the seeded game stream. `{"select": {"in": "beneath", "attachedTo": "this"}}`
+selects those stored cards, separately from in-play attachments. Host departure discards stored cards to their
 owners' discard piles.
 
 The top 8 cards of your deck go facedown beneath a card as a repeated move:
@@ -2198,8 +2213,9 @@ survives source departure and defender changes, and does not apply to later atta
 placement after a group of captive choices. `releaseBeneath: {removeHost: true}`
 returns stored cards to their physical owners' hands before host departure can
 discard them, and removes the host. Omit `removeHost` or use false when ordinary
-defeat should discard the host. `attachmentsOnThis` selects encounter attachment
-cards only; upgrades and status cards are different types (ruling:81bce25b60d865d5).
+defeat should discard the host. `{"select": {"kind": "attachment", "attachedTo": "this"}}`
+selects encounter attachment cards only; upgrades and status cards are different types
+(ruling:81bce25b60d865d5).
 `ignoresCrisis` is a scoped thwart modifier: it permits that ability to remove main-scheme threat while a crisis side scheme is in play, without removing the crisis icon or changing other thwarts.
 `releaseBeneath` optionally takes `rescue: "true"` for CAPTIVE allies: the player credited with the triggering defeat becomes their physical owner, the campaign records that rescue when present, and they enter that player's hand before host removal. Ordinary release preserves each card's existing owner.
 
@@ -2218,7 +2234,8 @@ offer and payment validation use the same restriction. Its `from` names one of
 four groups and the cost keeps which: the resolving player's characters
 (`select` of `hero`, `alterEgo` and `ally` with `"controller": "you"`), their
 allies (`"kind": "ally"` with `"controller": "you"`), every hero and ally
-(`{"select":{"kind":["hero","ally"]} }`), or `{"query": "upgradesOnYourHero"}`.
+(`{"select":{"kind":["hero","ally"]} }`), or the upgrades they control on their hero
+(`{"select": {"kind": "upgrade", "attachedTo": "yourHero", "controller": "you"}}`).
 Any other selection is refused at load. That closed set is ours.
 `charactersYouControlExceptCost` selects controlled characters excluding the
 physical cards exhausted for this ability's chosen-card cost. This evidence is
@@ -2309,7 +2326,7 @@ resource; outside payment a wild icon is only a wild resource (`rr:wild-resource
 choose any number, including none, of the selected ready in-play cards and
 exhausts them. It records `{ "result": "exhausted" }` as the number exhausted;
 with no ready candidate it asks nothing. The spelling is an engine choice.
-`attachmentsOnVillain` selects only printed encounter attachments hosted by the current villain, excluding hosted statuses and player upgrades.
+`{"select": {"kind": "attachment", "attachedTo": "theVillain"}}` selects only encounter attachments attached to the villain a card's text means, excluding its status cards and player upgrades.
 The `supportsYouControl` macro selects the resolving player's controlled supports in play.
 `forEach` takes a numeric `count` and an `effect` body, repeating that body for the resolved count. It supports printed counted instructions such as one additional boost card per side scheme.
 
@@ -2762,7 +2779,7 @@ the committed event payment ledger and its paid-resource receipt.
 one physical-card group with zero through that maximum distinct ids; the entire
 answer is validated before any card moves. Only out-of-play player-owned cards outside the resolving hand
 are candidates. The selected cards enter the resolving player's hand faceup,
-preserving physical ownership. `from: {"query":"beneathThis"}` selects only the
+preserving physical ownership. `from: {"select": {"in": "beneath", "attachedTo": "this"}}` selects only the
 source host's stored cards. The selector follows the captured source incarnation; it cannot retrieve from a
 reentered new copy. An ongoing ability may finish after its source leaves play. Costs precede the
 choice; accepting an empty group does not undo costs. This operation suspends and
@@ -2863,7 +2880,7 @@ It excludes fixed card attacks, labeled attack continuations and ally attacks.
 `BasicUse` retains the performer incarnation, matching field and accumulated
 bonus; it creates no general ATK effect and cannot affect another attack.
 
-`exhaustChosen` accepts `from: {query: "upgradesOnYourHero"}` and an optional
+`exhaustChosen` accepts `from: {"select": {"kind": "upgrade", "attachedTo": "yourHero", "controller": "you"}}` and an optional
 current `trait`. Candidates must be ready upgrades controlled by the resolving
 player and physically attached to that player's hero. Exact selected cards are
 validated before payment and the existing prepared payment binds their
@@ -3310,15 +3327,12 @@ and advance to 4A are the reunion; each 3B's "If all the players at this stage
 are defeated, this stage is completed" is the engine's elimination handling.
 Kang is not admitted as a product.
 
-`upgradesOnThis` selects in-play cards of effective Upgrade kind attached to the
-source’s current incarnation. It excludes encounter Attachment cards and cards
-stored beneath the source. Its name is an engine choice; `rr:upgrade.3` and
-`rr:attach-to.1` distinguish attached upgrades from the Attachment card type.
-Projected selection follows projected host, entry and departure changes. The engine
-chooses ascending physical object-id order for this new selector in both live and
-projected evaluation. The printed condition requires existence, not attachment
-chronology; `last` therefore selects the greatest matching object id. Other
-queries retain their existing order.
+`{"select": {"kind": "upgrade", "attachedTo": "this"}}` selects the in-play cards of
+effective Upgrade kind attached to the source. It excludes encounter Attachment
+cards and cards stored beneath the source; `rr:upgrade.3` and `rr:attach-to.1`
+distinguish attached upgrades from the Attachment card type. Projected selection
+follows projected host, entry and departure changes. The printed condition
+requires existence, not attachment chronology, so the row reads no order.
 
 ### Shared limits, names in play and identity-set shuffles
 

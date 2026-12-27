@@ -209,6 +209,8 @@ internal static class AbilityPaymentFacts
                 : AbilityFacts.Play)
             | (select.Filter.ReadsTraits ? AbilityFacts.Traits : AbilityFacts.None)
             | (select.Filter.Except is { } except ? Read(except) : AbilityFacts.None)
+            // Which card hosts another is a fact of play, already read; the reference adds what names it.
+            | (select.Filter.AttachedTo is { } host ? Read(host) : AbilityFacts.None)
             // A printed set or classification is no fact of the board; a play area is where a card in play lies.
             | (select.Filter.NotCopyOf is { } copied ? Read(copied) : AbilityFacts.None),
         AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme } => AbilityFacts.Play,

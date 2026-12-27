@@ -123,7 +123,8 @@ internal static class AbilityTakenCardsLowering
     private static void RefuseMove(
         AbilityCardFilter filter, AbilityMoveDestination to, AbilityDeckPosition? position, AbilityLocation location)
     {
-        if (!filter.Areas.All(IsPlayerArea) && to is AbilityMoveDestination.YourHand or AbilityMoveDestination.OwnerHand
+        // A card beneath another may be a player's or the scenario's; which is read when it moves.
+        if (!filter.Areas.All(area => IsPlayerArea(area) || area == AbilitySearchArea.Beneath) && to is AbilityMoveDestination.YourHand or AbilityMoveDestination.OwnerHand
                 or AbilityMoveDestination.YourDeck or AbilityMoveDestination.OwnerDeck or AbilityMoveDestination.OwnerDiscardPile)
             throw location.Error("an encounter card does not move into a player's hand, deck or discard pile");
         bool stays = to switch

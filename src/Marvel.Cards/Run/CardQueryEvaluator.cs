@@ -10,7 +10,6 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
 {
     private static readonly ImmutableArray<AbilityCardQuery> ScenarioQueries =
     [
-        AbilityCardQuery.AttachmentsOnVillain, AbilityCardQuery.AttachedToThis, AbilityCardQuery.AttachmentsOnThis, AbilityCardQuery.UpgradesOnThis, AbilityCardQuery.BeneathThis,
         AbilityCardQuery.PowerTargets,
         AbilityCardQuery.YourAsidePile, AbilityCardQuery.OtherEnvironments,
         AbilityCardQuery.Villain, AbilityCardQuery.MainScheme,
@@ -75,27 +74,9 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
 
     private IReadOnlyList<Card> EvaluateScenario(AbilityCardQuery query) => query switch
     {
-        // rr:attachment: an attachment is in an area hosted by its card.
-        AbilityCardQuery.AttachedToThis =>
-            [.. cast.World.Areas.Where(area => area.Host == cast.Source.ObjectId && !BeneathCards.IsStored(area.Type))
-                .SelectMany(area => area.Cards)],
-        // Engine choice: stable physical object id order for this selector.
-        AbilityCardQuery.UpgradesOnThis => cast.SourceReference is { } source
-            ? [.. cast.World.Areas.Where(area => area.Host == source.ObjectId && DeckTypes.IsInPlay(area.Type))
-                .SelectMany(area => area.Cards).Where(card => EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Upgrade)
-                .OrderBy(card => card.ObjectId)]
-            : [],
-        AbilityCardQuery.AttachmentsOnVillain => VillainAttachments(),
-        AbilityCardQuery.AttachmentsOnThis =>
-            [.. cast.World.Areas.Where(area => area.Host == cast.Source.ObjectId && DeckTypes.IsInPlay(area.Type))
-                .SelectMany(area => area.Cards).Where(card => EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Attachment)],
         AbilityCardQuery.OtherEnvironments => [.. cast.World.Cards.Where(card =>
             DeckTypes.IsInPlay(card.Area.Type) && card.ObjectId != cast.Occurrence.Subject
             && EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Environment)],
-        // rr:leaves-play.1: a departed card is "a new copy of the card".
-        // A continuing ability cannot follow storage beneath its source's new incarnation.
-        AbilityCardQuery.BeneathThis => cast.SourceReference is { } host
-            ? BeneathCards.Of(cast.World, host) : [],
         AbilityCardQuery.PowerTargets => cast.PowerTargets,
         AbilityCardQuery.YourAsidePile => [.. cast.World.Seats[cast.Player].Nemesis.Cards],
         // pack:mc03:new-rules.the-active-villain: a card reference to "the
@@ -106,15 +87,6 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
         AbilityCardQuery.YourAsideSideScheme => AsideOfKind(CardKind.EncounterSideScheme),
         _ => throw new InvalidOperationException("Unknown scenario card query"),
     };
-
-    private Card[] VillainAttachments()
-    {
-        var villain = EncounterRouting.Villain(cast.World, cast.Source);
-        if (villain is null) return [];
-        return [.. cast.World.Areas.Where(area => area.Host == villain.ObjectId && DeckTypes.IsInPlay(area.Type))
-            .SelectMany(area => area.Cards)
-            .Where(card => EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Attachment)];
-    }
 
     private IReadOnlyList<Card> EvaluateEnemies(AbilityCardQuery query) => query switch
     {

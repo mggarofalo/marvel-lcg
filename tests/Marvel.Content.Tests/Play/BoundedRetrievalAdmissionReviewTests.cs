@@ -34,7 +34,7 @@ public sealed class BoundedRetrievalAdmissionReviewTests
         Card host = null!;
         Card stored = null!;
         var runner = Runner("05007", "Action", """
-            {"chooseCardsToHand":{"from":{"query":"beneathThis"},"maximum":3}}
+            {"chooseCardsToHand":{"from":{"select":{"in":"beneath","attachedTo":"this"}},"maximum":3}}
             """, cost: """{"exhaust":"this"}""");
         var (game, world) = Playing(board =>
         {

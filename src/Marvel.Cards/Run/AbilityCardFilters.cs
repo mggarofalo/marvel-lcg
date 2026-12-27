@@ -12,7 +12,8 @@ namespace Marvel.Cards.Run;
 /// This is the owner of <see cref="AbilityCardFilter"/> semantics; every analysis asks it, or the
 /// two readings beside it, rather than reading the filter's fields. It reads only cards in play
 /// (rr:in-play-and-out-of-play.4) and only their public characteristics: effective kind, current
-/// traits, current title, controller, owner and the player a minion is engaged with.
+/// traits, current title, controller, owner, the player a minion is engaged with and the card
+/// another is attached to.
 /// <see cref="AbilityCardFilterAreas"/> reads the areas outside play a filter names, and
 /// <see cref="AbilityCardFilterTraces"/> answers for a trace; both ask the criteria here. It draws nothing.
 /// </para>
@@ -49,7 +50,7 @@ internal static class AbilityCardFilters
         int you = filter.ReadsResolver ? AbilityCardQueries.Resolver(context) : -1;
         int engaged = EngagedPlayer(filter, context);
         int except = Excluded(filter, context);
-        return AbilityCardOrder.InPlay(context.World, context.World.Areas.Where(area => DeckTypes.IsInPlay(area.Type))
+        return AbilityCardOrder.InPlay(context.World, AreasInPlay(filter, context)
             .SelectMany(area => area.Cards)
             .Where(card => Places.CanAffect(context.World, context.Source, card))
             .Where(card => card.ObjectId != except
@@ -58,6 +59,15 @@ internal static class AbilityCardFilters
                 && (!filter.OwnedByYou || card.Owner == you)
                 && InPlace(filter, card, engaged, context)
                 && !AbilityCardOrder.IsEliminatedIdentity(context.World, card)));
+    }
+
+    // The areas in play the filter reads: every one, or those a named host carries. A reference
+    // that names no card in play has nothing attached.
+    private static IEnumerable<Area> AreasInPlay(AbilityCardFilter filter, AbilityQueryContext context)
+    {
+        var areas = context.World.Areas.Where(area => DeckTypes.IsInPlay(area.Type));
+        if (!filter.ReadsAttachment) return areas;
+        return HostOf(filter, context) is { } host ? areas.Where(area => area.Host == host) : [];
     }
 
     private static bool InPlace(AbilityCardFilter filter, Card card, int engaged, AbilityQueryContext context) =>
@@ -73,7 +83,7 @@ internal static class AbilityCardFilters
     internal static List<Card> Projected(
         AbilityCardFilter filter, AreaProjectionState state, AbilityAdmissionContext context)
     {
-        if (filter.OutOfPlay) return AbilityOpenAreaProjection.Cards(filter, state, context.Query);
+        if (filter.OutOfPlay) return ProjectedOutsidePlay(filter, state, context);
         int except = Excluded(filter, context.Query);
         var entered = state.Entered.Select(id => context.World.Cards[id])
             .Where(card => !state.Departed.Contains(card.ObjectId) && card.ObjectId != except
@@ -83,16 +93,53 @@ internal static class AbilityCardFilters
         if ((filter.ReadsControl || filter.ReadsPlayArea) && entered.Count > 0)
             throw new RulesNotImplementedException(
                 $"'{context.Source.FaceId}' selects by control or play area a card a projected step puts into play");
-        var unengaged = filter with { EngagedWith = null, PlayArea = null };
+        var unengaged = filter with { EngagedWith = null, PlayArea = null, AttachedTo = null };
         int engaged = EngagedPlayer(filter, context.Query);
-        return [.. AbilityProjectedFaces.Turned(filter, state, context,
+        var inPlay = AbilityProjectedFaces.Turned(filter, state, context,
                 Board(unengaged, context.Query).Where(card => !state.Departed.Contains(card.ObjectId)))
             .Concat(entered).DistinctBy(card => card.ObjectId)
             .Where(card => !filter.ReadsEngagement
-                || state.EngagedWith.GetValueOrDefault(card.ObjectId, EngagedWith(card)) == engaged)
+                || state.EngagedWith.GetValueOrDefault(card.ObjectId, EngagedWith(card)) == engaged);
+        return [.. ProjectedAttached(filter, state, context, inPlay)
             .Where(card => AbilityCardFilterPlayAreas.Keeps(
                 filter, AbilityCardFilterPlayAreas.Projected(card, state, context.World), context.Query))
             .Where(card => ProjectedTraits(filter, card, state, context))];
+    }
+
+    private static List<Card> ProjectedOutsidePlay(
+        AbilityCardFilter filter, AreaProjectionState state, AbilityAdmissionContext context)
+    {
+        AbilityCardFilterAreas.RequireBeneathUnchanged(filter, context);
+        // The cards beneath a host that a projected step took out of play are no longer beneath it.
+        return filter.ReadsAttachment && ProjectedHost(filter, state, context) is null
+            ? [] : AbilityOpenAreaProjection.Cards(filter, state, context.Query);
+    }
+
+    // The cards the projection holds attached to the host the filter names, where it names one.
+    private static IEnumerable<Card> ProjectedAttached(
+        AbilityCardFilter filter, AreaProjectionState state, AbilityAdmissionContext context, IEnumerable<Card> cards)
+    {
+        if (!filter.ReadsAttachment) return cards;
+        return ProjectedHost(filter, state, context) is { } host
+            ? cards.Where(card => state.Hosts.GetValueOrDefault(card.ObjectId, card.Area.Host) == host) : [];
+    }
+
+    /// <summary>The object id of the card the filter's <see cref="AbilityCardFilter.AttachedTo"/> names, if it names one.</summary>
+    /// <remarks>
+    /// The one place the reference is resolved. rr:attach-to.1: a card stays attached while "the
+    /// element it is attached to" is in play, so a reference to a card outside play names no host.
+    /// </remarks>
+    internal static int? HostOf(AbilityCardFilter filter, AbilityQueryContext context) =>
+        filter.AttachedTo is { } reference && new AbilitySelectorEvaluation(context).Find(reference) is { } host
+            && DeckTypes.IsInPlay(host.Area.Type) ? host.ObjectId : null;
+
+    // The host as a projected board holds it: gone once a step takes it out of play, and gone as
+    // "this" once the source is a new copy (rr:leaves-play.1).
+    private static int? ProjectedHost(AbilityCardFilter filter, AreaProjectionState state, AbilityAdmissionContext context)
+    {
+        if (HostOf(filter, context.Query) is not { } host || state.Departed.Contains(host)) return null;
+        return filter.AttachedTo is AbilityCardSelection.Bound { Binding: AbilityCardBinding.This } && !state.SourceReferenceCurrent
+            ? null : host;
     }
 
     /// <summary>Whether a card meets the filter's kind, title, set and classification criteria.</summary>
