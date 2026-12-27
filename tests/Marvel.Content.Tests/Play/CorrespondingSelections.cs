@@ -3,7 +3,7 @@ using Marvel.Rules.State;
 
 namespace Marvel.Content.Tests.Play;
 
-/// <summary>The two selections the Wrecking Crew cards spell with <c>correspondingTo</c>.</summary>
+/// <summary>The selections the Wrecking Crew cards spell with <c>correspondingTo</c> and <c>on: corresponding</c>.</summary>
 internal static class CorrespondingSelections
 {
     /// <summary><c>{"select": {"kind": "sideScheme", "correspondingTo": "theVillain"}}</c></summary>
@@ -19,4 +19,11 @@ internal static class CorrespondingSelections
         {
             CorrespondingTo = new AbilityCardSelection.Bound(AbilityCardBinding.AttachedTo),
         });
+
+    /// <summary><c>{"minBy" or "maxBy": {"of": {"select": {"kind": "villain"}}, "by": "threat", "on": "corresponding"}}</c></summary>
+    internal static AbilityCardSelection.Ranked VillainsBySchemeThreat(bool most) =>
+        new(new AbilityCardSelection.Filtered(new AbilityCardFilter([CardKind.EncounterVillain])), AbilityCardRank.Threat, most)
+        {
+            OnCorresponding = true,
+        };
 }

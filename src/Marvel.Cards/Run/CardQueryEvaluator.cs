@@ -60,9 +60,6 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
         AbilityCardQuery.MinionsInThisGameArea => AbilityGameAreaQuery.Minions(cast),
         // Outside a resolution nothing has been discarded this way.
         AbilityCardQuery.UncountedDiscarded => [.. (cast.UncountedDiscarded ?? []).Select(id => cast.World.Cards[id])],
-        _ when AbilityEncounterSchemeQueries.IsRanked(query) =>
-            EncounterSchemeRelations.AtThreatExtreme(cast.World,
-                query == AbilityCardQuery.VillainsWithMostSchemeThreat),
         _ => null,
     };
 

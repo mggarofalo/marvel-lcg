@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Play;
 using Marvel.Rules.State;
@@ -88,9 +89,27 @@ internal static class AbilityCardFilterCorrespondence
             : throw new RulesNotImplementedException("a projected villain has no live corresponding side scheme");
     }
 
+    /// <summary>The cards in the order their pairs were set up.</summary>
+    /// <remarks>
+    /// The order is ours. A selection ranked on corresponding cards, and one that names each other
+    /// pair, is read pair by pair, so its order does not change when a villain's next stage enters play.
+    /// </remarks>
+    internal static IEnumerable<Card> InPairOrder(World world, IEnumerable<Card> cards)
+    {
+        var groups = Groups(world);
+        int Pair(Card card) => groups.TakeWhile(group => !ReferenceEquals(group.Scheme, card) && !group.Stages.Contains(card)).Count();
+        return cards.OrderBy(Pair);
+    }
+
+    /// <summary>The card a ranking on corresponding cards reads its value on.</summary>
+    internal static Card Required(Card ranked, Card? corresponding) => corresponding
+        ?? throw new RulesNotImplementedException($"'{ranked.FaceId}' is ranked on a corresponding card it does not have");
+
     /// <summary>The areas whose cards decide the answer: where the villains and the side schemes are.</summary>
-    internal static IEnumerable<DeckType> AreasRead(AbilityCardFilter filter) =>
-        filter.ReadsCorrespondence ? [DeckType.VillainArea, DeckType.SideSchemesArea] : [];
+    internal static IEnumerable<DeckType> AreasRead(AbilityCardFilter filter) => filter.ReadsCorrespondence ? PairAreas : [];
+
+    /// <summary>Where the cards a scenario pairs are in play.</summary>
+    internal static ImmutableArray<DeckType> PairAreas { get; } = [DeckType.VillainArea, DeckType.SideSchemesArea];
 
     private static EncounterDeckGroup? SchemeGroup(IReadOnlyList<EncounterDeckGroup> groups, Card card) =>
         groups.SingleOrDefault(group => ReferenceEquals(group.Scheme, card));

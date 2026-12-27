@@ -18,10 +18,9 @@ public sealed class CorrespondingToCriterionTests
         scope.Context.Query with { Source = source, SourceIncarnation = source.Incarnation };
 
     [Fact]
-    [Rule("pack:mc03:additional-setup")]
     public void AVillainAndItsSideSchemeCorrespondToEachOtherAndToNothingElse()
     {
-        // "Place each side scheme directly above its corresponding villain". The pair is the
+        // pack:mc03:additional-setup: "Place each side scheme directly above its corresponding villain". The pair is the
         // setup's, whichever villain is active: a card attached to the fourth side scheme names the
         // fourth villain, and one attached to the fourth villain names the fourth side scheme.
         var (world, groups, scope) = WreckingProjectionFixture.Create();
@@ -52,10 +51,10 @@ public sealed class CorrespondingToCriterionTests
     }
 
     [Fact]
-    [Rule("rr:villain-defeat.3")]
+    [Rule("rr:villain-defeat.3.1")]
     public void AVillainsNextStageKeepsItsSideSchemeInATraceAndOnAProjection()
     {
-        // rr:villain-defeat.3: "The new stage of the villain is considered the same character as
+        // rr:villain-defeat.3.1: "The new stage of the villain is considered the same character as
         // the defeated stage", so the active villain's next stage corresponds to the same side scheme.
         var (_, groups, scope) = WreckingProjectionFixture.Create();
         var next = groups[1].Stages[1];

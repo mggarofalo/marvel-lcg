@@ -13,8 +13,6 @@ internal static class AbilityProjectedRelationQueries
             AbilityProjectedDamageRecipients.Select(state, context),
         AbilityCardQuery.OtherVillainSideSchemes =>
             [.. AbilityOtherVillainSchemeQuery.InAreas(context, state)],
-        _ when AbilityEncounterSchemeQueries.IsRanked(query) =>
-            [.. AbilityEncounterSchemeQueries.InAreas(query, context.World, state)],
         _ => null,
     };
 }

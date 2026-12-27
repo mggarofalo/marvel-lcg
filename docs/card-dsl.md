@@ -601,12 +601,15 @@ player in the most recent scheduled activation collection. Canceled attacks do
 not count; a different defending player receives the attack receipt. Each-player
 continuations retain these receipts, and an empty new collection resets them.
 `undefendedAttack` reads the matching completed attack in an attack-end window.
-`villainsWithLeastSchemeThreat` and `villainsWithMostSchemeThreat` select every
-living villain tied at the corresponding scheme-threat extreme, including the
-active villain. Engine choice: their order follows immutable setup groups,
-including after stage promotion. Projected evaluation uses projected threat and
-physical stage membership; a trace without those facts raises. These queries
-select activation targets; they do not move the active counter.
+`{"minBy": {"of": {"select": {"kind": "villain"}}, "by": "threat", "on": "corresponding"}}`
+and its `maxBy` select every living villain tied at the least or most threat on
+its corresponding side scheme, including the active villain
+(pack:mc03:new-rules: "the villain whose side scheme has the most threat").
+Engine choice: their order follows the pairs as set up, including after stage
+promotion. Projected evaluation uses projected threat and physical stage
+membership; a trace without those facts raises. These selections name
+activation targets; they do not move the active counter. Every tie is kept, and
+the rows give the choice to the first player (rr:first-player.1).
 
 `chooseCard` accepts `chooser: "firstPlayer"` when the first player must select
 the target. A mandatory encounter instruction with this declaration resolves its
@@ -790,7 +793,7 @@ A word is structure only where it is one of these:
   parameter sort names);
 - a slot that a kernel word reads.
 
-A slot that only a legacy word reads, such as `by` for `maxBy`, stays legacy
+A slot that only a legacy word reads, such as `profile` for `defeatedWithProfile`, stays legacy
 and goes when its word goes. So does a field whose name is a mechanic, such as `limitPerRound` or `startingCounters`.
 
 The legacy, instruction, `ours` and structure counts have ceilings in the test,
@@ -2488,7 +2491,10 @@ prompt is offered for this cost.
 `minBy` and `maxBy` rank every card in their explicit `of` selector and retain
 all ties. Supported `by` values include `cost`, `attack`, `printedHealth`,
 `remainingHealth`, and `threat`. Threat reads the projected scheme state during
-admission. Ranking alone does not imply removal; a removal effect ranks an
+admission. `on: "corresponding"` reads the value on the card a scenario pairs
+with each ranked card (see `correspondingTo`) instead of on the card itself; a
+ranked card with no corresponding card in play raises, and the cards are
+yielded in the order the pairs were set up, which is ours. Ranking alone does not imply removal; a removal effect ranks an
 explicit `discardable` pool when permanent cards must be excluded before the
 comparison (rr:permanent.4.1).
 

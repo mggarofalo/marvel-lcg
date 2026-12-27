@@ -119,13 +119,15 @@ internal static class AbilityRepeatedStatusTrace
     }
 
     internal static bool TraceRankedCandidatesInclude(
-        List<Card> candidates, Card candidate, AbilityCardRank rank, bool maximum,
+        List<Card> candidates, Card candidate, AbilityCardSelection.Ranked ranked,
         AbilitySelectorTraceContext trace)
     {
         var cast = trace.Cast;
         var discarded = trace.Discarded;
         var modifiers = trace.Modifiers;
-        long Rank(Card card) => rank switch
+        Card Read(Card among) => ranked.OnCorresponding
+            ? AbilityCardFilterCorrespondence.Required(among, AbilityCardFilterCorrespondence.Traced(among, trace)) : among;
+        long Rank(Card among) => Read(among) is var card ? ranked.By switch
         {
             AbilityCardRank.Threat => (trace.SchemeThreat
                 ?? throw new RulesNotImplementedException("threat ranking requires projected scheme threat"))
@@ -140,8 +142,8 @@ internal static class AbilityRepeatedStatusTrace
                 card, cast.World.Facts, "HP", cast.World.Players)
                 + TraceModified(card, "health", cast, discarded, modifiers) - card.Damage),
             _ => throw new InvalidOperationException("Unknown compiled rank in a projected selector"),
-        };
-        long extreme = maximum ? candidates.Max(Rank) : candidates.Min(Rank);
+        } : 0;
+        long extreme = ranked.Maximum ? candidates.Max(Rank) : candidates.Min(Rank);
         return Rank(candidate) == extreme;
     }
 

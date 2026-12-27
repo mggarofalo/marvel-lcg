@@ -6,7 +6,27 @@ namespace Marvel.Cards.Run;
 /// <summary>Applies projected villain-area chronology to candidates in board order.</summary>
 internal static class AbilityEncounterCandidateOrder
 {
-    internal static IEnumerable<Card> Apply(IEnumerable<Card> candidates, World world, int[]? order)
+    /// <summary>The candidates of a selection in the order a trace reads them.</summary>
+    internal static IEnumerable<Card> Apply(IEnumerable<Card> candidates, AbilityCardSelection selector, World world, int[]? order) =>
+        ReadInPairOrder(selector) ? AbilityCardFilterCorrespondence.InPairOrder(world, candidates) : Apply(candidates, world, order);
+
+    // A selection over the pairs a scenario sets up is read pair by pair, whatever wraps it.
+    private static bool ReadInPairOrder(AbilityCardSelection selector) => selector switch
+    {
+        AbilityCardSelection.Query query => query.Kind == AbilityCardQuery.OtherVillainSideSchemes,
+        AbilityCardSelection.Ranked ranked => ranked.OnCorresponding || ReadInPairOrder(ranked.Cards),
+        AbilityCardSelection.WithTrait filter => ReadInPairOrder(filter.Cards),
+        AbilityCardSelection.WithStatus filter => ReadInPairOrder(filter.Cards),
+        AbilityCardSelection.FaceDown filter => ReadInPairOrder(filter.Cards),
+        AbilityCardSelection.Last filter => ReadInPairOrder(filter.Cards),
+        AbilityCardSelection.InObjectIdOrder filter => ReadInPairOrder(filter.Cards),
+        AbilityCardSelection.WithMatchingPlayerArea filter => ReadInPairOrder(filter.Cards),
+        AbilityCardSelection.WithoutAnotherCopyAttached filter => ReadInPairOrder(filter.Cards),
+        AbilityCardSelection.Discardable filter => ReadInPairOrder(filter.Cards),
+        _ => false,
+    };
+
+    private static IEnumerable<Card> Apply(IEnumerable<Card> candidates, World world, int[]? order)
     {
         if (order is null) return candidates;
         var included = candidates.Select(card => card.ObjectId).ToHashSet();

@@ -49,8 +49,7 @@ public sealed class WreckingActiveCounterProjectionTests
             area.Departed.Add(groups[0].Villain.ObjectId);
             area.Entered.Add(target.ObjectId);
         }
-        var select = new AbilityCardSelection.Last(
-            new AbilityCardSelection.Query(AbilityCardQuery.VillainsWithMostSchemeThreat));
+        var select = new AbilityCardSelection.Last(CorrespondingSelections.VillainsBySchemeThreat(most: true));
         groups[0].Scheme.PlaceTokens("k_threat", 9);
         var effect = new AbilityEffect.CardAction(AbilityCardInstruction.MoveActiveCounter, select);
         var before = (world.Digest().Canonical(), world.Random.Generator.WordsConsumed,

@@ -37,6 +37,8 @@ internal static class AbilitySelectionPhrase
         AbilityCardSelection.InObjectIdOrder ordered => Of(ordered.Cards),
         AbilityCardSelection.WithoutAnotherCopyAttached cards => $"{Of(cards.Cards)} without another copy attached",
         AbilityCardSelection.Discardable cards => $"{Of(cards.Cards)} that can be discarded",
+        AbilityCardSelection.Ranked { OnCorresponding: true } ranked => "each " + RankedOnCorresponding(
+            ranked, ranked.Cards is AbilityCardSelection.Filtered among ? AbilityCardFilterPhrases.Singular(among.Filter) : "card"),
         AbilityCardSelection.Ranked ranked =>
             $"{Definite(Candidate(ranked.Cards))} with the {(ranked.Maximum ? "highest" : "lowest")} {Rank(ranked.By)}",
         AbilityCardSelection.TopOf top => $"the top card of {Deck(top.Deck)}",
@@ -163,6 +165,10 @@ internal static class AbilitySelectionPhrase
         (trait is null ? "" : Trait(trait) + " ") + (kind is { } named ? Kind(named) : "card");
 
     internal static string Kind(CardKind kind) => kind == CardKind.AlterEgo ? "alter-ego" : kind.ToString().ToLowerInvariant();
+
+    /// <summary>A card ranked by a value on its corresponding card: "villain whose side scheme has the least threat".</summary>
+    internal static string RankedOnCorresponding(AbilityCardSelection.Ranked ranked, string noun) =>
+        $"{noun} whose {AbilityCardFilterPhrases.Correspondent(ranked.Cards)} has the {(ranked.Maximum ? "most" : "least")} {Rank(ranked.By)}";
 
     private static string Rank(AbilityCardRank rank) => rank switch
     {

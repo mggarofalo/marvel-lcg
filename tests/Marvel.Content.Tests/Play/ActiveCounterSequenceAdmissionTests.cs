@@ -31,7 +31,7 @@ public sealed class ActiveCounterSequenceAdmissionTests
         {"cards":[{"card":"07014","abilities":[{
           "trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
           "effect":{"chooseCard":{"chooser":"firstPlayer",
-            "from":{"query":"villainsWithLeastSchemeThreat"},
+            "from":{"minBy":{"of":{"select":{"kind":"villain"}},"by":"threat","on":"corresponding"}},
             "effect":{"seq":[{"moveActiveCounter":"chosen"},
               {"if":{"test":{"inAttackChain":"attack"},"then":{
                 "afterActivation":{"effect":{"enemyAttacks":{

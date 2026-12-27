@@ -85,6 +85,14 @@ internal static class AbilityCardFilterPhrases
         _ => null,
     };
 
+    /// <summary>What corresponds to a card of the selection: a villain's side scheme, a side scheme's villain.</summary>
+    internal static string Correspondent(AbilityCardSelection cards) => cards switch
+    {
+        AbilityCardSelection.Filtered { Filter.Kinds: [CardKind.EncounterVillain] } => "side scheme",
+        AbilityCardSelection.Filtered { Filter.Kinds: [CardKind.EncounterSideScheme] } => "villain",
+        _ => "corresponding card",
+    };
+
     // rr:character: a player's identity and allies are the characters that player controls.
     private static bool YourCharacters(AbilityCardFilter filter) =>
         filter.ControlledByYou && filter.Kinds.Length == 3 && filter.Kinds.Contains(CardKind.Hero)

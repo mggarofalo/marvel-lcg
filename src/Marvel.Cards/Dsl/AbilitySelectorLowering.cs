@@ -100,8 +100,6 @@ internal static class AbilitySelectorLowering
     internal static AbilityCardQuery Query(string name, AbilityLocation location) => name switch
     {
         "otherVillainSideSchemes" => AbilityCardQuery.OtherVillainSideSchemes,
-        "villainsWithLeastSchemeThreat" => AbilityCardQuery.VillainsWithLeastSchemeThreat,
-        "villainsWithMostSchemeThreat" => AbilityCardQuery.VillainsWithMostSchemeThreat,
         "yourAsideMinion" => AbilityCardQuery.YourAsideMinion,
         "yourAsideSideScheme" => AbilityCardQuery.YourAsideSideScheme,
         "identitiesWithinPerPlayerLimit" => AbilityCardQuery.IdentitiesWithinPerPlayerLimit,
@@ -172,7 +170,7 @@ internal static class AbilitySelectorLowering
     internal static AbilityCardSelection.Ranked Ranked(
         AbilityValue value, AbilityLocation location, bool maximum)
     {
-        var fields = Fields(value, location, "of", "by");
+        var fields = Fields(value, location, "of", "by", "on");
         string by = Text(Required(fields, "by", location), location.Child("by"));
         var rank = by switch
         {
@@ -184,8 +182,15 @@ internal static class AbilitySelectorLowering
             "threat" => AbilityCardRank.Threat,
             _ => throw location.Child("by").Error($"'{by}' is not a card ranking"),
         };
-        return new(SelectCards(Required(fields, "of", location), location.Child("of")), rank, maximum);
+        return new(SelectCards(Required(fields, "of", location), location.Child("of")), rank, maximum)
+        {
+            OnCorresponding = fields.TryGetValue("on", out var on) && OnCorresponding(on, location.Child("on")),
+        };
     }
+
+    // The value is read on the card itself unless the row says on its corresponding card.
+    private static bool OnCorresponding(AbilityValue value, AbilityLocation location) =>
+        Text(value, location) == "corresponding" ? true : throw location.Error("expected 'corresponding'");
 
     internal static AbilitySearchArea SearchArea(AbilityValue value, AbilityLocation location) =>
         Text(value, location) switch

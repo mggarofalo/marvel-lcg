@@ -18,10 +18,6 @@ public enum AbilityCardQuery
     MinionsInThisGameArea,
     /// <summary>Controlled upgrades physically attached to the resolving hero, as a chosen exhaust cost reads them.</summary>
     UpgradesOnYourHero,
-    /// <summary>Living villains tied for the least threat on their corresponding schemes.</summary>
-    VillainsWithLeastSchemeThreat,
-    /// <summary>Living villains tied for the most threat on their corresponding schemes.</summary>
-    VillainsWithMostSchemeThreat,
     /// <summary>The one main scheme a card's text means by "the main scheme".</summary>
     MainScheme,
     /// <summary>The authored yourAsideMinion relation.</summary>

@@ -73,8 +73,7 @@ internal static class AbilityPowerSelectionTrace
         [
             .. AbilityEncounterCandidateOrder.Apply(candidates.Select(card => CurrentVillainCard(card, liveVillain, cast, reachability, sameCharacter: false))
                 .Where(card => card is not null).Cast<Card>()
-                .DistinctBy(card => card.ObjectId), cast.World,
-                AbilityEncounterSchemeQueries.UsesGroupOrder(value) ? null : reachability.EncounterOrder)
+                .DistinctBy(card => card.ObjectId), value, cast.World, reachability.EncounterOrder)
                 .Where(card => !reachability.Discarded.Contains(card.ObjectId)
                     && TraceSelectorMatches(
                         value, card, new(reachability.CurrentVillain, cast,
