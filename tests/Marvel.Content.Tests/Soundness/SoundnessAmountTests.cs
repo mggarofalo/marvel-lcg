@@ -149,8 +149,12 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
         var villain = context.World.AreaOf(DeckType.VillainArea).Cards[0];
         var identities = Counters(Select(new AbilityCardFilter([CardKind.Hero, CardKind.AlterEgo])));
 
-        Assert.False(AbilityProjection.TryTraceCountAmount(Counters(Select(new AbilityCardFilter([]))), villain, cast,
-            Changes([]), 0, out _));
+        // The identity and Black Cat: two cards, neither of which a villain's defeat removes.
+        var characters = Counters(Select(new AbilityCardFilter([CardKind.Hero, CardKind.AlterEgo, CardKind.Ally])));
+
+        Assert.Equal(2, context.Selectors().Every(characters.Card).Count);
+        Assert.False(AbilityProjection.TryTraceCountAmount(characters, villain, cast, Changes([]), 0, out _));
+        Assert.False(AbilityProjection.TryTraceCountAmount(characters, villain, cast, Changes([identity.ObjectId]), 0, out _));
         Assert.False(AbilityProjection.TryTraceCountAmount(identities, villain, cast, Changes([]), 0, out _));
         Assert.True(AbilityProjection.TryTraceCountAmount(identities, villain, cast, Changes([identity.ObjectId]), 0, out long removed));
         Assert.Equal(0, removed);
