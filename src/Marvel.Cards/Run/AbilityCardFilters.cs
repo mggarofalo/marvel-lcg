@@ -152,13 +152,14 @@ internal static class AbilityCardFilters
         filter.AttachedTo is { } reference && new AbilitySelectorEvaluation(context).Find(reference) is { } host
             && DeckTypes.IsInPlay(host.Area.Type) ? host.ObjectId : null;
 
-    // The host as a projected board holds it: gone once a step takes it out of play, and gone as
-    // "this" once the source is a new copy (rr:leaves-play.1).
+    // The host as a projected board holds it: gone once a step takes it out of play, gone as
+    // "this" once the source is a new copy (rr:leaves-play.1), and the villain's next stage once a
+    // step defeats a stage (rr:villain-defeat.3.2: attachments "carry over to the new stage").
     private static int? ProjectedHost(AbilityCardFilter filter, AreaProjectionState state, AbilityAdmissionContext context)
     {
-        if (HostOf(filter, context.Query) is not { } host || state.Departed.Contains(host)) return null;
-        return filter.AttachedTo is AbilityCardSelection.Bound { Binding: AbilityCardBinding.This } && !state.SourceReferenceCurrent
-            ? null : host;
+        if (AbilityCardFilterReferences.Projected(filter.AttachedTo!, state, context) is not { } host
+            || state.Departed.Contains(host.ObjectId)) return null;
+        return DeckTypes.IsInPlay(host.Area.Type) || state.Entered.Contains(host.ObjectId) ? host.ObjectId : null;
     }
 
     /// <summary>Whether a card meets the filter's kind, title, set and classification criteria.</summary>

@@ -1137,7 +1137,12 @@ The contract:
   the next: the trace's villain is the stage it has in play. It reads a kind or
   title once. A trace carries no hosts: `attachedTo` reads the board's, less
   those of a host the trace discarded, and raises
-  `RulesNotImplementedException` once an earlier step may have attached a card.
+  `RulesNotImplementedException` once an earlier step may have attached a card:
+  an `attachCards`, a `moveCard` to `attachedTo`, an `attachTo`, or a
+  `putIntoPlay` or `reveal`, whose card attaches where its own row says. The
+  villain is the exception to a discarded host: its attachments carry to the
+  stage a projected or traced defeat reveals (rr:villain-defeat.3.2), so
+  `attachedTo: "theVillain"` reads them there.
   `correspondingTo` reads the trace's villain and stages, and raises without
   traced stages rather than read the board's.
 - **Corresponding cards.** pack:mc03:additional-setup places "each side scheme
