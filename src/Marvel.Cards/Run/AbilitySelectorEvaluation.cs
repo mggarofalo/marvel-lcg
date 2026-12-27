@@ -36,9 +36,17 @@ internal sealed class AbilitySelectorEvaluation(
             return LastCard(Every(last.Cards));
         }
         if (selector is AbilityCardSelection.InAreas areas) return FindInAreas(areas);
-        if (selector is AbilityCardSelection.Filtered { Filter.OutOfPlay: true } open) return FindOpen(open);
+        if (selector is AbilityCardSelection.Filtered selected) return FindSelected(selected);
         return FindNamedPlace(selector);
     }
+
+    /// <summary>The cards an amount reads a value from: every card the general selector selects, or the one card a reference names.</summary>
+    /// <remarks>
+    /// The general selector names a set, so an amount over it measures each card selected and
+    /// never asks which one; a binding or a named reference is one card or none. That split is ours.
+    /// </remarks>
+    internal IReadOnlyList<Card> Measured(AbilityCardSelection selector) =>
+        selector is AbilityCardSelection.Filtered ? Every(selector) : Find(selector) is { } card ? [card] : [];
 
     private Card? FindNamedPlace(AbilityCardSelection selector)
     {
@@ -75,11 +83,13 @@ internal sealed class AbilitySelectorEvaluation(
 
     // rr:choose-game-element.1: several matching cards are the player's choice, which chooseCard
     // asks; an effect that names one card and finds several raises rather than choose.
-    private Card? FindOpen(AbilityCardSelection.Filtered open)
+    // The general selector names a set; where an effect acts on one card it is that set's only card.
+    private Card? FindSelected(AbilityCardSelection.Filtered selected)
     {
-        if (admitSingularArea is not null && !admitSingularArea(AbilitySelectionAreaReads.For(open)))
+        if (selected.Filter.OutOfPlay && admitSingularArea is not null
+            && !admitSingularArea(AbilitySelectionAreaReads.For(selected)))
             return null;
-        var found = AbilityCardFilters.Open(open.Filter, context);
+        var found = AbilityCardFilters.Live(selected.Filter, context);
         return found.Count switch
         {
             0 => null,

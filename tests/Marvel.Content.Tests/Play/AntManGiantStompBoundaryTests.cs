@@ -45,7 +45,7 @@ public sealed class AntManGiantStompBoundaryTests
         world.CreateCard("12023", world.Seats[0].Hand);
         string before = world.Digest().Canonical();
         var failure = Assert.Throws<RulesNotImplementedException>(() => runner.Actions(world, 0));
-        Assert.Contains("selector whose single-card resolution", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("suspends inside a labelled power", failure.Message, StringComparison.Ordinal);
         Assert.Equal(before, world.Digest().Canonical());
         Assert.Same(world.Seats[0].Hand, source.Area);
         Discard.Card(world, source, "test", []);

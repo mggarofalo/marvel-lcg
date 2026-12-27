@@ -2569,7 +2569,9 @@
           "effect": {
            "placeCounters": {
             "card": {
-             "titled": "Electric Charge"
+             "select": {
+              "title": "Electric Charge"
+             }
             },
             "counter": "charge",
             "count": {
@@ -2587,7 +2589,9 @@
           "effect": {
            "placeCounters": {
             "card": {
-             "titled": "Electric Charge"
+             "select": {
+              "title": "Electric Charge"
+             }
             },
             "counter": "charge",
             "count": 2

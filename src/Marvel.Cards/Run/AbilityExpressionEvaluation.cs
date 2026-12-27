@@ -21,17 +21,19 @@ internal sealed class AbilityExpressionEvaluation(
     internal long Amount(AbilityNumber number) => number switch
     {
         AbilityNumber.Constant constant => constant.Value,
-        AbilityNumber.PerPlayer perPlayer => perPlayer.Value * context.World.Players,
+        AbilityNumber.PerPlayer perPlayer => AbilityAmounts.SaturatingMultiply(perPlayer.Value, context.World.Players),
         AbilityNumber.Result { Name: "cancelledBoostIcons" } when !context.Results.ContainsKey("cancelledBoostIcons") =>
             throw new RulesNotImplementedException("cancelled boost icons require an executed or directly projected cancellation receipt"),
         AbilityNumber.Result result => context.Results.GetValueOrDefault(result.Name),
-        AbilityNumber.Sum sum => sum.Operands.Sum(operand => Amount(operand)),
+        AbilityNumber.Sum sum => AbilityAmounts.SaturatingTotal(sum.Operands.Select(Amount)),
         AbilityNumber.Product product => product.Operands.Aggregate(1L, (value, operand) => value * Amount(operand)),
         AbilityNumber.FloorDivide division => IntegerQuotients.Floor(Amount(division.Operands[0]), Amount(division.Operands[1])),
         AbilityNumber.Minimum minimum => minimum.Operands.Min(operand => Amount(operand)),
         AbilityNumber.CardValue value => CardNumber(value),
-        AbilityNumber.Counters counters => selectors.Find(counters.Card) is { } holder
-            ? CounterCount(context.Bindings.Quantities(holder), counters.Counter) : 0,
+        // Our choice: the counters on several selected cards are their total, as count is their
+        // number. rr:non-numerical-variable: a value nothing defines is "equal to 0", so no card is 0.
+        AbilityNumber.Counters counters => AbilityAmounts.SaturatingTotal(selectors.Measured(counters.Card)
+            .Select(holder => CounterCount(context.Bindings.Quantities(holder), counters.Counter))),
         AbilityNumber.Modified modified => selectors.Find(modified.Card) is { } holder
             ? Modified(holder, modified.Field) : 0,
         AbilityNumber.Count count => selectors.Every(count.Cards).Count,

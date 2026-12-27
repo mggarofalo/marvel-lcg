@@ -717,7 +717,8 @@ has its own. A ceiling may only go down: when a count falls below it, the test
 asks for the ceiling to follow. Two ceilings may rise, by reviewed exception:
 
 - the `ours` ceiling, when a general mechanic has no rule to cite, as a random
-  draw (`atRandom`) and a test that a card exists (`exists`) have none;
+  draw (`atRandom`), a test that a card exists (`exists`), a sum (`add`) and a
+  comparison (`atLeast`) have none;
 - the structure ceiling, when a kernel word needs a new slot, as `if` needs
   `test` and `else`, or when a rule names a part of the envelope, as
   rr:ability.13 names the form in a bold timing trigger (`form`).
@@ -743,11 +744,16 @@ argument's sort, then 160 programs of depth 2 drawn from a seeded MT19937 stream
 joined by `seq`, `and`, `then` or `otherwise`. A selector family then puts each of a
 fixed set of general selectors, every criterion of `select` alone and some
 together, in each card position: the candidates of `chooseCard`, whose answer
-`chosen` names, the cards of `exhaust` and `dealDamage`, and a second choice
-that leaves out the first's answer. A condition family puts each of those
+`chosen` names, the cards of `exhaust` and `dealDamage`, the one card of
+`placeCounters`, and a second choice that leaves out the first's answer. A condition family puts each of those
 selectors, and each selection outside play, under `exists` as the test of `if`
 and under `count` as an amount, alone and after a step that takes the mover out
-of play or changes the player's form, joined by `seq`, `then` or `and`. Each
+of play or changes the player's form, joined by `seq`, `then` or `and`. An amount family puts `countersOn` over a
+bound card, over selections of none, one and several cards and over areas
+outside play, with `add` and `perPlayer` written with no operand, a negative
+one and a sum beyond the engine's range, as the count of an effect and under
+`atLeast` and `not` as the test of `if`, alone and after a step that places
+the counter counted or takes its holder out of play. Each
 runs as Black Cat's Action
 on three canonical Core scenes shared by every program, so no cell has a
 fixture of its own. A program the loader accepts is sound on a scene when:
@@ -916,6 +922,12 @@ The contract:
   top stage of its stack, and the filter keeps whichever stage is in play when
   it reads. A description names `["villain", "minion"]` "enemy" (rr:enemy) and
   `["mainScheme", "sideScheme"]` "scheme" (rr:scheme-card-type).
+- **Where an effect acts on one card.** A slot that takes one card, such as
+  the `card` of `placeCounters`, reads the selection's only card, and no card
+  when it selects none. When it selects several, the player would choose
+  (rr:choose-game-element.1), which only `chooseCard` asks, so the engine
+  raises `RulesNotImplementedException`. An amount is different: it totals
+  what it measures over every card selected ("Amounts and comparison").
 - **Closed.** No arithmetic, no joins and no predicates of its own. The only
   relations it reads between two game elements are `except` and `engagedWith`.
 - **Refused at load.** An unknown field or kind, an empty kind list, a kind
@@ -1164,14 +1176,79 @@ contains the word "Hero" or "Alter-Ego," the ability can only be used if the
 player triggering the ability is in the specified form." It is a field of the
 trigger envelope, beside `timing`, and one check reads either value.
 
-Not yet in this form: comparison between amounts (`atLeast`), arithmetic
-(`add`), the counters and printed values of a card (`countersOn` and the
-rest), a filter on the trigger's subject, and the conditions that test one
-bound card (`hasTrait`, `isKind`). Each stays legacy until it reads the
-selector the same way. A deck under `exists` written with the legacy `cardsIn`
+A deck under `exists` written with the legacy `cardsIn`
 still loads, for the three rows whose criteria (`set`, `cardClass`,
 `aspectOnly`) `search` does not state yet; the membership property holds every
 one of them to an offer that does not change with what the deck holds.
+
+### Amounts and comparison
+
+An amount is a number an effect or a comparison reads. Beside a printed
+integer, `count` and `if`, four more kernel words build one, and `not` turns a
+condition around:
+
+```json
+{ "grant": { "card": "this", "keyword": "attack",
+             "amount": { "countersOn": { "card": "this", "counter": "momentum" } } } }
+{ "placeCounters": { "card": "this", "counter": "charge", "count": { "perPlayer": 3 } } }
+{ "if": { "test": { "not": { "atLeast": { "value": { "count": { "select": { "kind": "environment" } } }, "count": 1 } } },
+          "then": { "gainSurge": 1 } } }
+```
+
+| Word | Sort | Means | Rule |
+|---|---|---|---|
+| `countersOn` | amount | how many counters of the named type are on `card` | rr:all-purpose-counter |
+| `perPlayer` | amount | the printed value times the players who started the scenario | rr:per-player-icon |
+| `add` | amount | the sum of its operands; no operand is 0 | ours |
+| `atLeast` | condition | `value` is `count` or more | ours |
+| `not` | condition | its condition does not hold | rr:otherwise.1.1 |
+
+rr:all-purpose-counter: "Card abilities can create and define a number of
+different counter types". rr:per-player-icon: the icon "next to a value
+multiplies that value by the number of players who **started** the scenario".
+rr:otherwise.1.1 names "a condition that is not true". No rule names a sum or
+a comparison of two values, so `add` and `atLeast` are ours.
+
+The contract:
+
+- **What a card value reads.** `card` takes a binding (`this`, `you`,
+  `chosen`) or the general selector. A binding names one card or none. A
+  `select` names a set, and the amount is the total over every card it
+  selects, as `count` is their number; it never asks which one. That total is
+  ours. No card selected is 0 (rr:non-numerical-variable: a value nothing
+  defines is "equal to 0").
+- **A deck is refused at load.** `select` with a deck under `countersOn` does
+  not load, as under `exists` and `count`: an amount may not say what a hidden
+  area holds (rr:search).
+- **Refused at load.** A negative `perPlayer` value: no printed value beside
+  the icon is below zero. An operand of `add` that is not an amount, and a
+  `value` or `count` of `atLeast` that is not one.
+- **Arithmetic is total.** An amount is a finite tree, so evaluating it ends.
+  A sum beyond the engine's range stays at the greatest or least value instead
+  of wrapping, and so does a per-player product. That is ours. A sum may be
+  below zero; the effect that reads it decides what a negative amount does.
+- **One evaluator.** `AbilityExpressionEvaluation` computes every amount and
+  tests every condition, over the selector evaluation of the board it is
+  asked about. A trace that follows a villain to its next stage adds the
+  operands it traced with the same bounded sum. A
+  comparison after a step that can change what it reads is not answered
+  ahead of time: admission holds that either branch may resolve, and the test
+  is read when it resolves.
+- **The other comparisons are written with these.** At most *n* is
+  `not atLeast n + 1`; fewer than is `not atLeast`; "there is no" is `not`
+  over `exists`.
+- **Stated, never evaluated, in a description.** "the number of momentum
+  counters on this card", "3 per player", "… is at least 3": a phrase reads
+  the record and not the board.
+
+`atLeast` keeps the slot names `value` and `count`; `count` is the number slot
+of several kernel words as well as the amount word.
+
+Not yet in this form: the other arithmetic words (`mul`, `min`, `floorDiv`),
+the threat, damage and statistics of a card (`tokensOn`, `damageOn`,
+`modified` and the rest), the conditions `and` and `or`, a filter on the
+trigger's subject, and the conditions that test one bound card (`hasTrait`,
+`isKind`). Each stays legacy until it reads the selector the same way.
 
 ### Choice bindings
 
