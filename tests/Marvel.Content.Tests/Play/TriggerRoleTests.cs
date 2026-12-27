@@ -33,6 +33,65 @@ public sealed class TriggerRoleTests
     }
 
     [Fact]
+    [Rule("rr:after")]
+    public void TheVillainOfAnAttackIsTheOneActiveWhenItBeganThoughTheCounterMovesBeforeItEnds()
+    {
+        // rr:after: "The word “after” refers to a game occurrence that just concluded." The
+        // occurrence is the villain's attack. No rule says which villain an after-ability means
+        // once the active counter (pack:mc03:new-rules: "moved by card effects") has moved during
+        // that attack, so answering for the villain that attacked is ours.
+        // 07009 Escaped Convict, as a boost: moves the active counter, and "that villain attacks
+        // you after this attack".
+        var (world, groups, convict) = WreckingEncounterCardFixture.Create("07009", 0);
+        var root = System.Text.Json.Nodes.JsonNode.Parse(AuthoredCards.Text)!;
+        var cards = root["cards"]!.AsArray();
+        foreach (var existing in cards.Where(card => card!["card"]!.GetValue<string>() == "01001a").ToArray())
+            cards.Remove(existing);
+        cards.Add(System.Text.Json.Nodes.JsonNode.Parse(
+            "{\"card\":\"01001a\",\"abilities\":[{\"trigger\":{\"event\":\"WhenAttackEnds\",\"timing\":\"Response\","
+            + "\"actor\":\"theVillain\",\"player\":\"you\"},\"effect\":{\"draw\":{\"player\":\"you\",\"count\":1}}}]}"));
+        var runner = new AbilityRunner(AbilityCatalog.Parse(root.ToJsonString()));
+        world.Abilities = runner;
+        world.EncounterTopology!.SelectActive(groups[0].Villain, "setup", []);
+        for (int index = 0; index < 4; index++) groups[index].Scheme.PlaceTokens("k_threat", index == 2 ? 0 : 5);
+        World.MoveToTop(convict, groups[0].Deck);
+        world.Agenda.Add(new PhaseStep(new EnemyAttackOperation(), 1, 1, Subject: groups[0].Villain.ObjectId, Seat: 0));
+
+        var answered = Attackers(world, runner, world.Seats[0].IdentityCard);
+
+        Assert.Same(groups[2], world.EncounterTopology.Active);
+        Assert.Equal([groups[0].Villain.ObjectId, groups[2].Villain.ObjectId], answered);
+    }
+
+    [Fact]
+    public void ATargetOrSubjectThatWasTheVillainStaysTheVillainOfAnOccurrenceUnderWay()
+    {
+        // The same engine choice for every role: the villain of an occurrence is the one active
+        // when it began (pack:mc03:new-rules names the active villain; no rule dates the reference).
+        var (world, groups, _) = WreckingEncounterCardFixture.Create("07009", 3);
+        var source = world.Seats[0].IdentityCard;
+        world.EncounterTopology!.SelectActive(groups[0].Villain, "setup", []);
+        var occurrence = Occurrence.ForAttack(7, [Steps.AttackInitiated], world, world.Facts,
+            source.ObjectId, groups[0].Villain.ObjectId, 0);
+        world.Windows.Open(occurrence, WindowKind.Interrupt);
+        var theVillain = AbilityTriggerRole.Of(AbilityTriggerReference.TheVillain);
+        var first = OccurrenceRoleCapture.Capture(world, groups[0].Villain);
+        var second = OccurrenceRoleCapture.Capture(world, groups[2].Villain);
+        Assert.True(AbilityTriggerRoleMatching.Role(world, theVillain, source, first, null, occurrence));
+        Assert.False(AbilityTriggerRoleMatching.Role(world, theVillain, source, second, null, occurrence));
+
+        world.EncounterTopology.SelectActive(groups[2].Villain, "test", []);
+
+        Assert.True(AbilityTriggerRoleMatching.Role(world, theVillain, source, first, null, occurrence));
+        Assert.False(AbilityTriggerRoleMatching.Role(world, theVillain, source, second, null, occurrence));
+        // An occurrence that begins after the counter moved means the villain now active.
+        var later = Occurrence.ForAttack(8, [Steps.AttackInitiated], world, world.Facts,
+            source.ObjectId, groups[2].Villain.ObjectId, 0);
+        Assert.True(AbilityTriggerRoleMatching.Role(world, theVillain, source, second, null, later));
+        Assert.False(AbilityTriggerRoleMatching.Role(world, theVillain, source, first, null, later));
+    }
+
+    [Fact]
     [Rule("rr:leaves-play.1")]
     public void AFilterReadsWhatADepartedParticipantWasAndNotTheCopyThatLeftPlay()
     {
@@ -157,6 +216,22 @@ public sealed class TriggerRoleTests
     private static AbilityProgram Lower(string name, string role) => AbilityLowering.Book(AbilityCatalog.Parse(
         "{\"cards\":[{\"card\":\"01002\",\"abilities\":[{\"trigger\":{\"event\":\"WhenAttackEnds\",\"timing\":\"Response\",\"" + name + "\":" + role
         + "},\"effect\":{\"draw\":{\"player\":\"you\",\"count\":1}}}]}]}"));
+
+    // Works the agenda, declining every opportunity, and lists the actor of each occurrence the card's ability was offered for.
+    private static List<int> Attackers(World world, AbilityRunner runner, Card card)
+    {
+        List<int> actors = [];
+        for (int asked = 0; asked < 64; asked++)
+        {
+            if (Sequence.Work(world, world.Facts, runner, []) is not { } prompt) return actors;
+            if (prompt.Asking == Question.Opportunity && prompt.Affordances.Any(option => option.AnchorId == card.ObjectId)
+                && world.Windows.Current!.Value.Occurrence.Actor is var actor && !actors.Contains(actor))
+                actors.Add(actor);
+            Sequence.Answer(world, world.Facts, runner, prompt,
+                prompt.Cancellable ? Decision.Decline : Decision.Take(prompt.Affordances[0].Id), []);
+        }
+        throw new InvalidOperationException("still asking");
+    }
 
     // Works the agenda, declining every opportunity, and says whether one offered the card's ability.
     private static bool OfferedTo(World world, AbilityRunner runner, Card card)

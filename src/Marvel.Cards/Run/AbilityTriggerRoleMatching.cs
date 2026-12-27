@@ -86,11 +86,13 @@ internal static class AbilityTriggerRoleMatching
         };
 
     // pack:mc03:new-rules: "Any card effect that refers to “the villain” only refers to the active
-    // villain." Read when the window asks, as the binding is wherever else it is written; that is
-    // ours. rr:villain-defeat.3.1: the next stage of a villain "is considered the same character",
-    // so a stage that left play during the occurrence is followed to the stage in play.
+    // villain." The villain of an occurrence is the one that was active when it began
+    // (OccurrenceRoleCapture.ActiveVillainMoves; ours), and otherwise the one the card's text now
+    // means. rr:villain-defeat.3.1: the next stage of a villain "is considered the same
+    // character", so a stage that left play during the occurrence is followed to the stage in play.
     private static bool IsTheVillain(World world, Card card, OccurrenceCard role, Occurrence occurrence)
     {
+        if (occurrence.VillainWhenBegun is { } begun) return begun == role.Card;
         if (EncounterRouting.ReferencedVillain(world, card) is not { } villain) return false;
         if (villain.ObjectId == role.Card) return true;
         var participant = world.Cards[role.Card];

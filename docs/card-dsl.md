@@ -433,13 +433,17 @@ resolves: `this` (rr:this), `attachedTo` (the card this one is attached to,
 rr:attach-to), `you` (the identity of the player the ability is offered to,
 rr:you-your) and `theVillain` (`pack:mc03:new-rules`: "Any card effect that
 refers to “the villain” only refers to the active villain"). The reference is
-resolved when the window asks, as the same binding is in an effect. A villain
-stage that left play during the occurrence is followed to the stage in play
-(rr:villain-defeat.3.1: it "is considered the same character"). So if a boost
-moves the active counter in the middle of an attack, "after the villain
-attacks you" answers for neither villain: the attacker is no longer the
-villain, and the villain did not attack. Which words a role may name, and
-reading them at the window, are ours.
+resolved when the window asks, as the same binding is in an effect, with one
+exception for `theVillain`. The villain of an occurrence is the villain that
+was active when the occurrence began. So if a boost moves the active counter
+in the middle of an attack, "after the villain attacks you" still answers for
+the villain that attacked, and not for the villain now holding the counter.
+The pack says the counter "is placed and/or moved by card effects" and no
+rule dates the reference; rr:after makes a response answer "a game occurrence
+that just concluded", and the engine reads the villain of that occurrence.
+That reading is ours. A villain stage that left play during the occurrence is
+followed to the stage in play (rr:villain-defeat.3.1: it "is considered the
+same character"). Which words a role may name is ours too.
 
 **A map states the general selector's criteria** ("The general selector"),
 written bare: `kind` (one or a list), `controller: "you"`, `owner: "you"`,

@@ -33,6 +33,32 @@ public static class OccurrenceRoleCapture
         occurrence.TargetFacts = Refreshed(world, occurrence.TargetFacts);
     }
 
+    /// <summary>Record, on every occurrence still under way, the villain losing the active counter.</summary>
+    /// <remarks>
+    /// pack:mc03:new-rules: "Any card effect that refers to “the villain” only refers to the active
+    /// villain", and the active counter "is placed and/or moved by card effects". No rule says which
+    /// villain an ability that answers an occurrence means once the counter has moved during it.
+    /// rr:after makes a response answer "a game occurrence that just concluded", so the engine
+    /// reads "the villain" of an occurrence as the villain that was active when it began: the
+    /// villain that attacked is the one "after the villain attacks you" answers for. That is ours.
+    /// An occurrence keeps the first villain recorded, which is the one active when it began, and
+    /// an enemy attack hands its own to each occurrence it makes afterwards.
+    /// </remarks>
+    public static void ActiveVillainMoves(World world, Card previous)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(previous);
+        foreach (var occurrence in world.Agenda.items.Select(item => item.Occurrence).Concat(world.Windows.Occurrences))
+            if (occurrence is not null) occurrence.VillainWhenBegun ??= previous.ObjectId;
+        // An enemy attack makes a further occurrence for each of its later steps.
+        if (world.Attack is { VillainWhenBegun: null } attack)
+            world.Activity.ReviseAttack(attack with { VillainWhenBegun = previous.ObjectId });
+    }
+
+    /// <summary>The villain that was active when the enemy attack under way began, for an occurrence that attack makes.</summary>
+    internal static int? VillainOfAttack(World world, int actor) =>
+        world.Attack is { } attack && attack.Enemy == actor ? attack.VillainWhenBegun : null;
+
     /// <summary>One card's facts and characteristics as the board now has it.</summary>
     public static OccurrenceCard Capture(World world, Card card)
     {

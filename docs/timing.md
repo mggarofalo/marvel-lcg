@@ -395,7 +395,10 @@ keeps its last capture: `rr:leaves-play.1` makes the card in the discard pile
 change while a window is open. The capture points, and which facts stay as
 first captured, are engine choices. A trigger role that names one card
 (`this`, `attachedTo`, `you`, `theVillain`) is resolved when the window asks,
-as that binding is wherever else it is written; see
+as that binding is wherever else it is written. The exception is ours: when
+the active counter moves, every occurrence under way, and the enemy attack
+under way, records the villain that held it, and `theVillain` in a role means
+that villain for them (`OccurrenceRoleCapture.ActiveVillainMoves`). See
 [card-dsl.md](card-dsl.md#triggers).
 
 `Agenda.Then` puts a scheduled step after the current one's *response* window,

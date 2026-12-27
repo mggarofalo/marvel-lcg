@@ -27,7 +27,10 @@ public sealed record BoostFaceupOperation(int Enemy, bool Attacking, BoostIconCa
         var occurrence = new Occurrence(id, Attacking ? [Faceup, AttackFaceup, BoostIconCounting.Counted]
                 : [Faceup, BoostIconCounting.Counted], subject, player, Enemy, subject,
             OccurrenceCard.Capture(enemy, world.Facts), OccurrenceCard.Capture(world.Cards[subject], world.Facts))
-        { BoostIcons = Icons, BoostAbility = Ability, BoostCount = Icons.Count };
+        {
+            BoostIcons = Icons, BoostAbility = Ability, BoostCount = Icons.Count,
+            VillainWhenBegun = Attacking ? OccurrenceRoleCapture.VillainOfAttack(world, Enemy) : null,
+        };
         Icons.Occurrence = occurrence;
         if (Ability is not null) Ability.Occurrence = occurrence;
         return occurrence;

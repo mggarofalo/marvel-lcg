@@ -819,7 +819,8 @@ identity is refused. Under v39 a triggered ability that answers "the villain"
 attacking, scheming or turning a boost card faceup (01001a, 01085, 04004,
 05014, 10016) answers only the active villain (`pack:mc03:new-rules`), so a
 v38 Wrecking Crew trace in which another villain acts records an opportunity
-v39 no longer offers. A trigger that filters a participant by title or trait
+v39 no longer offers; the villain an occurrence means is the one active when
+it began, though the counter moves before it ends. A trigger that filters a participant by title or trait
 reads what the occurrence captured as its window opened, and not the copy of a
 card that has since left play (rr:leaves-play.1). Under v38 a printed search is one take that asks among
 several matches, takes a single match unasked, and shuffles each deck it

@@ -40,6 +40,9 @@ public sealed class Windows(World world)
     /// <summary>How deep the nesting goes.</summary>
     public int Depth => open.Count;
 
+    /// <summary>The occurrence of every open window, outermost first.</summary>
+    internal IEnumerable<Occurrence> Occurrences => open.Select(window => window.Occurrence);
+
     /// <summary>The innermost open window, which is the one being offered.</summary>
     public Window? Current => open.Count > 0 ? open[^1] : null;
 

@@ -91,6 +91,10 @@ public sealed record Occurrence
     [JsonIgnore]
     public OccurrenceCard? SubjectFacts { get; internal set; }
 
+    /// <summary>The villain that held the active counter when this began, set only once the counter has moved since.</summary>
+    [JsonIgnore]
+    public int? VillainWhenBegun { get; internal set; }
+
     /// <summary>The exact reveal source, reconstructed from its scheduled operation.</summary>
     [JsonIgnore]
     public EncounterRevealOrigin? RevealOrigin { get; init; }
