@@ -47,10 +47,10 @@ internal static class AbilityEffectTargetAdmission
                 AbilityDamageRecipients.Candidates(group, cast.Context).Count > 0
                     ? TargetLegality.Valid : TargetLegality.Invalid,
             "dealDamage" or "dealAttackDamage" =>
-                AbilityFutureDiscardAdmission.MayHavePositiveAmount(DamageAmountOf(node, cast), cast)
+                AbilityFutureReceiptAdmission.MayHavePositiveAmount(DamageAmountOf(node, cast), cast)
                     ? CardsLegality(DamageTargets(DamageSelectionOf(node, cast), cast))
                     : TargetLegality.Invalid,
-            "indirectDamage" => (AbilityFutureDiscardAdmission.MayHavePositiveAmount(
+            "indirectDamage" => (AbilityFutureReceiptAdmission.MayHavePositiveAmount(
                 EffectOf<AbilityEffect.IndirectDamage>(node, cast).Amount, cast)
                 || AbilityEventModifiers.DamageAmount(cast.World, cast.Source,
                     Amount(EffectOf<AbilityEffect.IndirectDamage>(node, cast).Amount, cast)) > 0)

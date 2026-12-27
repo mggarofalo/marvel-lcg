@@ -130,6 +130,8 @@ internal static class AbilitySubjectAreas
         AbilityCardSelection.Filtered select => select.Filter.OutOfPlay,
         AbilityCardSelection.InPlayerArea area => !DeckTypes.IsInPlay(area.Area),
         AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom or AbilityCardSelection.DefeatedAllyInYourDiscardPile => true,
+        // A discarded card lies outside play; an exhausted card is read only while it stays in play.
+        AbilityCardSelection.Receipt receipt => receipt.Of == AbilityReceipt.Discarded,
         AbilityCardSelection.Bound bound => bound.Binding == AbilityCardBinding.Chosen && chosenOutsidePlay,
         AbilityCardSelection.FirstAvailable fallback =>
             !fallback.Options.IsEmpty && fallback.Options.All(option => OutsidePlay(option, chosenOutsidePlay)),

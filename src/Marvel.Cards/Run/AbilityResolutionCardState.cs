@@ -28,6 +28,7 @@ internal static class AbilityResolutionCardState
             execution.cardPlayAbilities, execution.readinessAbilities, result));
         if (!handled) return false;
         cast.Discarded.AddRange(result.Discarded);
+        cast.Exhausted.AddRange(result.Exhausted);
         foreach (var (key, value) in result.Values) cast.Results[key] = value;
         if (result.InterruptedReady is { } ready) execution.ScheduleReady(effect, ready, cast);
         return true;

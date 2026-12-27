@@ -62,6 +62,8 @@ internal static class AbilityBindingAnalysis
             or AbilityCardBinding.Revealed or AbilityCardBinding.AttachedThis,
         // A name is a choice's answer, as `chosen` is.
         AbilityCardSelection.Named => true,
+        // A receipt grows as the steps before a read resolve.
+        AbilityCardSelection.Receipt => true,
         AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.PowerTargets,
         AbilityCardSelection.Filtered select => select.Filter.ReadsChosenPlayer
             || select.Filter.Except is { } except && BindingCanChange(except)
@@ -85,9 +87,31 @@ internal static class AbilityBindingAnalysis
         _ => throw new InvalidOperationException("Unknown compiled selector in binding analysis"),
     };
 
+    /// <summary>Whether an amount read now may differ when its step resolves, given the steps before it.</summary>
+    /// <remarks>
+    /// The number of cards exhausted this way is fixed by an accepted cost, and grows only when
+    /// an earlier step of the ability exhausts by effect.
+    /// </remarks>
+    internal static bool AmountMayChange(AbilityNumber number, AbilityReachabilityContext reach) =>
+        AmountMayChange(number) || CountsExhausted(number) && reach.PriorSteps.Any(ExhaustsByEffect);
+
+    private static bool CountsExhausted(AbilityNumber number) => number switch
+    {
+        AbilityNumber.Measure { Of: AbilityReceipt.Exhausted, Field: AbilityReceiptField.Cards } => true,
+        AbilityNumber.Sum sum => sum.Operands.Any(CountsExhausted),
+        AbilityNumber.Product product => product.Operands.Any(CountsExhausted),
+        AbilityNumber.FloorDivide division => division.Operands.Any(CountsExhausted),
+        AbilityNumber.Minimum minimum => minimum.Operands.Any(CountsExhausted),
+        _ => false,
+    };
+
+    private static bool ExhaustsByEffect(AbilityEffect effect) =>
+        effect is AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Exhaust } or AbilityEffect.ExhaustAnyNumber
+        || AbilityEffectStructure.AllEffectChildren(effect).Any(ExhaustsByEffect);
+
     internal static bool AmountMayChange(AbilityNumber number) => number switch
     {
-        // The accepted exhaustion receipt survives state changes and continuations.
+        // An accepted exhaustion cost's receipt survives state changes and continuations.
         AbilityNumber.Measure { Of: AbilityReceipt.Exhausted, Field: AbilityReceiptField.Cards } => false,
         AbilityNumber.Constant or AbilityNumber.PerPlayer => false,
         AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.PowerAmount } => false,

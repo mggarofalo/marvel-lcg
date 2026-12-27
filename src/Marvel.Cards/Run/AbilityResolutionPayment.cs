@@ -47,7 +47,7 @@ internal static class AbilityResolutionPayment
     {
         result.BasicUseAlly?.Store(cast.Results);
         cast.Discarded.AddRange(result.Discarded);
-        cast.ExhaustedForCost.UnionWith(result.Exhausted);
+        cast.Exhausted.AddRange(result.Exhausted.Select(id => cast.World.Cards[id]));
         if (result.Healed is { } healed) cast.Results["healed"] = healed;
         if (result.Energy is { } energy) cast.Results["energy"] = energy;
         if (result.Suspended)

@@ -21,6 +21,7 @@ internal static class AbilitySelectorLowering
         if (value is AbilityValue.Word word)
         {
             if (Reference(word.Value) is { } reference) return new AbilityCardSelection.Query(reference);
+            if (AbilityMeasureLowering.Receipt(word.Value) is { } receipt) return new AbilityCardSelection.Receipt(receipt);
             return new AbilityCardSelection.Bound(word.Value switch
             {
                 "this" => AbilityCardBinding.This,

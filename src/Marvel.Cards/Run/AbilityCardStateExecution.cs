@@ -176,12 +176,9 @@ internal static class AbilityCardStateExecution
 
     private static void Exhaust(AbilityCardSelection selection, AbilityCardStateContext context)
     {
-        long exhausted = 0;
+        // Only a committed ready-to-exhausted transition is a card exhausted this way.
         foreach (var card in Every(selection, context))
-            if (AbilityCardOperations.Exhaust(card, context.Trigger, context.Events)) exhausted++;
-        // Engine choice: the latest exhaust instruction replaces this resolution result,
-        // including zero. Only committed ready-to-exhausted transitions contribute.
-        context.Result.Values["exhausted"] = exhausted;
+            if (AbilityCardOperations.Exhaust(card, context.Trigger, context.Events)) context.Result.Exhausted.Add(card);
     }
 
     private static void Ready(AbilityCardSelection selection, AbilityCardStateContext context)
@@ -210,10 +207,10 @@ internal static class AbilityCardStateExecution
 
     private static void Discard(AbilityCardSelection selection, AbilityCardStateContext context)
     {
-        if (Find(selection, context) is { } target
-            && CanRemove(selection, target, context))
-            Rules.Play.Discard.CardFromEffect(context.World, context.World.Facts, context.Source, target,
-                context.Trigger, context.Events);
+        if (Find(selection, context) is not { } target || !CanRemove(selection, target, context)) return;
+        Rules.Play.Discard.CardFromEffect(context.World, context.World.Facts, context.Source, target,
+            context.Trigger, context.Events);
+        context.Result.Discarded.Add(target);
     }
 
     internal static long Amount(AbilityNumber value, AbilityCardStateContext context)

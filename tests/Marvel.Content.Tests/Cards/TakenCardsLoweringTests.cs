@@ -211,7 +211,7 @@ public sealed class TakenCardsLoweringTests
     [InlineData("""{"player":"each","count":1}""")]
     [InlineData("""{"player":"firstPlayer","count":1}""")]
     [InlineData("""{"player":"you","count":0}""")]
-    [InlineData("""{"player":"you","count":{"result":"discarded"}}""")]
+    [InlineData("""{"player":"you","count":{"measure":{"of":"discarded"}}}""")]
     public void ARandomDiscardCostTakesAFixedCountFromYourHand(string random)
     {
         var error = Assert.Throws<AbilityException>(() => Cost("""{"discard":{"atRandom":""" + random + "}}"));

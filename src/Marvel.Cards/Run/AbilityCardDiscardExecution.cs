@@ -14,7 +14,7 @@ internal static class AbilityCardDiscardExecution
     // emptied player deck's rule itself (rr:player-deck.1).
     internal static void DiscardTaken(AbilityCardSelection cards, AbilityCardStateContext context)
     {
-        long discarded = 0; var types = new SortedSet<char>();
+        var types = new SortedSet<char>();
         int start = context.Events.Count;
         Area? from = null;
         foreach (var card in AbilityTakenCardsExecution.Take(cards, each: false, context.Expressions, context.Trigger, context.Events))
@@ -28,10 +28,9 @@ internal static class AbilityCardDiscardExecution
             types.UnionWith(Resources.GeneratedBy(card.FaceId, context.World.Facts));
             Rules.Play.Discard.Card(context.World, card, context.Trigger, context.Events);
             context.Result.Discarded.Add(card);
-            discarded++;
         }
         if (from is not null) ActivityBatches.Complete(context.Events, start, "Discard", from.PlayArea.Player);
-        context.Result.Values["discarded"] = discarded; context.Result.Values["resourceTypes"] = types.Count;
+        context.Result.Values["resourceTypes"] = types.Count;
     }
 
     internal static void DiscardTop(AbilityEffect.DiscardTop discard, AbilityCardStateContext context)
@@ -72,11 +71,5 @@ internal static class AbilityCardDiscardExecution
         foreach (var card in context.World.Seats[context.Player].Hand.Cards.Where(matches).ToList())
         { Rules.Play.Discard.Card(context.World, card, context.Trigger, context.Events); context.Result.Discarded.Add(card); }
         ActivityBatches.Complete(context.Events, start, "Discard", context.Player);
-        // `result.discarded` is resolution evidence: cards discarded by an
-        // earlier node remain visible to later nodes. The owner sees that
-        // immutable prior evidence through its expression context and adds
-        // only this operation's new discards.
-        context.Result.Values["discarded"] = context.Expressions.Discarded.Length
-            + context.Result.Discarded.Count;
     }
 }

@@ -89,10 +89,10 @@ internal sealed record AbilityResolutionState(
         this with { Reachability = context };
 
     /// <summary>Cards discarded earlier in this resolution, in order.</summary>
-    public List<Card> Discarded { get; } = [];
+    public AbilityCardReceipt Discarded { get; } = new(once: false);
 
-    /// <summary>Physical cards exhausted to pay this ability, retained across choices.</summary>
-    internal HashSet<int> ExhaustedForCost { get; } = [];
+    /// <summary>Physical cards this ability exhausted, as a cost or by an effect, each once.</summary>
+    internal AbilityCardReceipt Exhausted { get; } = new(once: true);
 
     /// <summary>The game element bound by the current alteration frame.</summary>
     public Card? Altered { get; private set; }

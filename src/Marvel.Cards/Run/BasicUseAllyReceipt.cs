@@ -54,11 +54,11 @@ internal sealed record BasicUseAllyReceipt(int Card, int Incarnation, int Player
         // Engine boundary: matching payment is supported only for the live agenda
         // occurrence whose cost selection and exhaustion own the receipt.
         if (!ReferenceEquals(context.World.Agenda.Occurrence, context.Query.Occurrence)) return false;
-        if (context.Query.ExhaustedForCost.Count == 0)
+        if (context.Query.Receipts.Exhausted.IsEmpty)
             return AbilityCostSelection.Choices(context.World, context.Query.Player, AbilityCardQuery.AlliesYouControl)
                 .Any(ally => ally.Ready && ControlledAlly(context.World, ally, context.Query.Player) && Power(context.World, ally, use) > 0);
-        return context.Query.ExhaustedForCost.Count == 1
-            && context.Query.ExhaustedForCost.Select(id => context.World.Cards[id]).Any(ally =>
+        return context.Query.Receipts.Exhausted.Length == 1
+            && context.Query.Receipts.Exhausted.Select(reference => reference.Card).Any(ally =>
                 ControlledAlly(context.World, ally, context.Query.Player) && Power(context.World, ally, use) > 0);
     }
 

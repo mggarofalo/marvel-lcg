@@ -296,9 +296,9 @@ internal static class AbilityResolutionEffectChoices
             new AbilityCursor([.. frames ?? cast.StructuralPath], cast.Position, cast.Player,
                 cast.HasContinuation, cast.FinalStep, cast.FinalPlayer, cast.EachPlayerFrame),
             new AbilityMemory(cast.Results.ToImmutableDictionary(StringComparer.Ordinal),
-                [.. cast.Discarded.Select(card => card.ObjectId)], binding, crisis,
+                new(cast.Discarded.Capture(), cast.Exhausted.Capture()), binding, crisis,
                 cast.CaptureSourceState(), cast.GainedKeywords.Contains("surge"))
-            { ExhaustedForCost = cast.ExhaustedForCost.ToImmutableHashSet(), DamageDefeats = cast.DamageDefeats,
+            { DamageDefeats = cast.DamageDefeats,
                 SourceWasPublicInPlay = cast.SourceWasPublicInPlay, Names = cast.CaptureNames() })
         { Execution = cast.Execution, ThreatMovePairs = cast.ThreatMovePairs, ThreatMove = cast.PendingThreatMove, ThreatMoveRequested = cast.ThreatMoveRequested, Completion = cast.PendingCompletion, DamageCompletion = cast.PendingDamageCompletion,
             CompletedOutcome = cast.CompletedOutcome, Payment = cast.PendingPayment, AllyEntryBinding = cast.PendingAllyEntryBinding, DamageReplacement = cast.DamageReplacement,

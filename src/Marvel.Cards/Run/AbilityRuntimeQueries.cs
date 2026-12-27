@@ -84,20 +84,9 @@ internal static class AbilityRuntimeQueries
         effect is AbilityEffect.ForEach repeated
         && !(context.Expressions.PowerAmount < 0 && ContainsPowerAmount(repeated.Count))
         && !((context.Reachability.PaymentMayMutate || context.Reachability.PriorStepMayMutate)
-             && AmountMayChange(repeated.Count))
+             && AbilityBindingAnalysis.AmountMayChange(repeated.Count, context.Reachability))
         && ForEachCount(effect, context) == 0;
 
-    private static bool AmountMayChange(AbilityNumber number) => number switch
-    {
-        AbilityNumber.Measure { Of: AbilityReceipt.Exhausted, Field: AbilityReceiptField.Cards } => false,
-        AbilityNumber.Constant or AbilityNumber.PerPlayer
-            or AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.PowerAmount } => false,
-        AbilityNumber.Sum sum => sum.Operands.Any(AmountMayChange),
-        AbilityNumber.Product product => product.Operands.Any(AmountMayChange),
-        AbilityNumber.FloorDivide division => division.Operands.Any(AmountMayChange),
-        AbilityNumber.Minimum minimum => minimum.Operands.Any(AmountMayChange),
-        _ => true,
-    };
 
     private static bool ContainsPowerAmount(AbilityNumber number) => number switch
     {

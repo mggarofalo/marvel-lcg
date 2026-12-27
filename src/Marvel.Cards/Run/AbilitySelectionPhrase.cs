@@ -18,6 +18,7 @@ internal static class AbilitySelectionPhrase
     {
         AbilityCardSelection.Bound bound => Binding(bound.Binding),
         AbilityCardSelection.Named named => Name(named.Name),
+        AbilityCardSelection.Receipt receipt => $"the cards {AbilityReceipts.Word(receipt.Of)} this way",
         AbilityCardSelection.Query query => AbilityQueryPhrase.Of(query.Kind),
         AbilityCardSelection.Filtered filtered => AbilityCardFilterPhrases.Every(filtered.Filter),
         AbilityCardSelection.StatusCardsOn statuses => $"the {Statuses(statuses)}status cards on {Binding(statuses.Host)}",
@@ -58,6 +59,7 @@ internal static class AbilitySelectionPhrase
         AbilityCardSelection.StatusCardsOn statuses =>
             AbilityConditionPhrase.Article($"{Statuses(statuses)}status card on {Binding(statuses.Host)}"),
         AbilityCardSelection.InPlayerArea area => $"a card in {AbilityValuePhrase.Possessive(area.Player)} {Area(area.Area)}",
+        AbilityCardSelection.Receipt receipt => $"a card {AbilityReceipts.Word(receipt.Of)} this way",
         AbilityCardSelection.Union union => string.Join(" or ", union.Members.Select(Candidate)),
         // Every phrase of a set opens "all" or "each", by this class's own wording, so
         // one card of it is named by swapping that opening for an article and the

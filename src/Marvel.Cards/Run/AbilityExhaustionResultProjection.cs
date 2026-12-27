@@ -15,7 +15,7 @@ internal static class AbilityExhaustionResultProjection
             && nodes.Any(node => AbilityEffectStructure.EffectNumbers(node).Any(Reads)
                 || AbilityEffectStructure.EffectConditions(node).Any(Reads)))
             throw new RulesNotImplementedException(
-                "projected exhaustion-result reads require an uncommitted exhaustion receipt");
+                "projected reads of the cards an effect exhausts require an uncommitted exhaustion receipt");
     }
 
     private static IEnumerable<AbilityEffect> Tree(AbilityEffect effect) =>
@@ -23,7 +23,8 @@ internal static class AbilityExhaustionResultProjection
 
     private static bool Reads(AbilityNumber number) => number switch
     {
-        AbilityNumber.Result { Name: "exhausted" } => true,
+        AbilityNumber.Measure { Of: AbilityReceipt.Exhausted } => true,
+        AbilityNumber.Count { Cards: AbilityCardSelection.Receipt { Of: AbilityReceipt.Exhausted } } => true,
         AbilityNumber.Sum sum => sum.Operands.Any(Reads),
         AbilityNumber.Product product => product.Operands.Any(Reads),
         AbilityNumber.Minimum minimum => minimum.Operands.Any(Reads),

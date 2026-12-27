@@ -31,7 +31,7 @@ internal static class AbilityExhaustionReceiptAdmission
         AbilityAdmissionContext context, IReadOnlyList<int> receipt)
     {
         var projected = context.WithQuery(context.Query with
-        { ExhaustedForCost = receipt.ToImmutableHashSet() });
+        { Receipts = context.Query.Receipts.WithExhausted(receipt.Select(id => context.World.Cards[id])) });
         var result = AbilityEntryAdmission.Admit(ability.Effect, projected);
         return result.IsAdmissible ? result : null;
     }

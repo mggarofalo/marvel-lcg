@@ -230,7 +230,7 @@ internal static class AbilityAdmissionResolutionPreflight
         long? count = countWillBind ? null : ForEachCount(node, cast);
         if (!countWillBind
             && (stateMayChange || bindingMayChange || cast.Reachability.PaymentMayMutate)
-            && AmountMayChange(ForEachOf(node, cast).Count))
+            && AmountMayChange(ForEachOf(node, cast).Count, cast))
         {
             throw new RulesNotImplementedException(
                 $"'{cast.Source.FaceId}' reaches a for-each count after state may change");

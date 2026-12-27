@@ -34,6 +34,8 @@ internal static class AbilitySelectionAreaReads
                 or AbilityCardSelection.Ranked:
             case AbilityCardSelection.StatusCardsOn or AbilityCardSelection.DefeatedWithProfile or AbilityCardSelection.Bound
                 or AbilityCardSelection.Named
+                // The resolution's own receipt, not an area: the step that added a card read where it lay.
+                or AbilityCardSelection.Receipt
                 or AbilityCardSelection.Titled or AbilityCardSelection.EnemiesWithTrait
                 // In-play membership: a projection follows what enters and leaves play; OpenAreas names
                 // the open areas a selection outside play reads. A deck top, a random draw and a hidden

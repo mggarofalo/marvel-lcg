@@ -240,7 +240,7 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityCardSelection.InPlayerArea area => area.Player is AbilityPlayer.You or AbilityPlayer.Controller,
         AbilityCardSelection.DefeatedAllyInYourDiscardPile => true,
         AbilityCardSelection.DefeatedWithProfile or AbilityCardSelection.Titled or AbilityCardSelection.EnemiesWithTrait
-            or AbilityCardSelection.Named => false,
+            or AbilityCardSelection.Named or AbilityCardSelection.Receipt => false,
         _ => throw new InvalidOperationException(
             "Unknown compiled selector in player-binding analysis"),
     };

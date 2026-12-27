@@ -13,7 +13,7 @@ internal static class AbilityCounterTargetAdmission
     {
         // rr:target.3: a target is valid if any part of the ability can affect it.
         // Composite target admission retains any other independently effective sentence.
-        if (!AbilityFutureDiscardAdmission.MayHavePositiveAmount(effect.Count, scope)
+        if (!AbilityFutureReceiptAdmission.MayHavePositiveAmount(effect.Count, scope)
             && !AbilityFutureResultAdmission.MayBePositive(effect.Count, scope))
             return TargetLegality.Invalid;
         var areas = AbilitySelectionAreaReads.For(effect.Card);

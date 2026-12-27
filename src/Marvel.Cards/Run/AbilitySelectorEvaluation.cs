@@ -43,13 +43,14 @@ internal sealed class AbilitySelectorEvaluation(
     /// never asks which one; a binding or a named reference is one card or none. That split is ours.
     /// </remarks>
     internal IReadOnlyList<Card> Measured(AbilityCardSelection selector) =>
-        selector is AbilityCardSelection.Filtered ? Every(selector) : Find(selector) is { } card ? [card] : [];
+        selector is AbilityCardSelection.Filtered or AbilityCardSelection.Receipt ? Every(selector) : Find(selector) is { } card ? [card] : [];
 
     private Card? FindNamedPlace(AbilityCardSelection selector)
     {
         // A player's identity area holds exactly one card, their identity.
         if (selector is AbilityCardSelection.InPlayerArea { Area: DeckType.HeroArea } identity)
             return Every(identity).SingleOrDefault();
+        if (selector is AbilityCardSelection.Receipt receipt) return Only(Every(receipt));
         if (selector is AbilityCardSelection.DefeatedAllyInYourDiscardPile)
             return AbilityDefeatedAllySelection.Find(context);
         throw new RulesNotImplementedException(
@@ -71,16 +72,17 @@ internal sealed class AbilitySelectorEvaluation(
         if (selected.Filter.OutOfPlay && admitSingularArea is not null
             && !admitSingularArea(AbilitySelectionAreaReads.For(selected)))
             return null;
-        var found = AbilityCardFilters.Live(selected.Filter, context);
-        return found.Count switch
-        {
-            0 => null,
-            1 => found[0],
-            _ => throw new RulesNotImplementedException(
-                $"'{context.Source.FaceId}' names one card and {found.Count} cards match; "
-                + "rr:choose-game-element.1 gives the player that choice, which only chooseCard asks"),
-        };
+        return Only(AbilityCardFilters.Live(selected.Filter, context));
     }
+
+    private Card? Only(IReadOnlyList<Card> found) => found.Count switch
+    {
+        0 => null,
+        1 => found[0],
+        _ => throw new RulesNotImplementedException(
+            $"'{context.Source.FaceId}' names one card and {found.Count} cards match; "
+            + "rr:choose-game-element.1 gives the player that choice, which only chooseCard asks"),
+    };
 
     private Card? FindTitle(AbilityCardSelection.Titled titled)
     {
@@ -107,6 +109,7 @@ internal sealed class AbilitySelectorEvaluation(
         AbilityCardSelection.Union union => AbilityCardUnions.Of(union, Every),
         // A binding or a name is one card or none.
         AbilityCardSelection.Bound or AbilityCardSelection.Named => Find(selector) is { } card ? [card] : [],
+        AbilityCardSelection.Receipt receipt => context.Receipts.Current(receipt.Of, context.World, context.Source),
         AbilityCardSelection.StatusCardsOn statuses => StatusCardsOn(statuses),
         AbilityCardSelection.Query query => AbilityCardQueries.Cards(query.Kind, context),
         AbilityCardSelection.Filtered { Filter.ReadsHiddenArea: true } => RefuseTaken(selector),

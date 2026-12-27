@@ -56,7 +56,7 @@ internal static class AbilityStructureAdmissions
         var reach = cast.Reachability;
         return !AbilityEffectAdmissionConstraints.HasUnboundPowerAmount(node, cast)
             && !((bindingMayChange || reach.PriorBindingMayChange) && BindingCanChange(count))
-            && !((reach.PaymentMayMutate || reach.PriorStepMayMutate) && AmountMayChange(count));
+            && !((reach.PaymentMayMutate || reach.PriorStepMayMutate) && AmountMayChange(count, cast));
     }
 
     internal static TargetLegality ChooseCardTargetLegality(

@@ -15,7 +15,7 @@ internal static class AbilityAmountDescription
     /// <summary>One unit of a counted amount, as in "for each card discarded this way".</summary>
     /// <remarks>Only a receipt's card count can count a repeat or a set of targets today.</remarks>
     internal static string? Each(AbilityNumber amount) => amount is AbilityNumber.Measure { Field: AbilityReceiptField.Cards } measure
-        ? $"card {Verb(measure.Of)} this way" : null;
+        ? $"card {AbilityReceipts.Word(measure.Of)} this way" : null;
 
     /// <summary>The whole amount, as in "the number of cards discarded this way".</summary>
     internal static string? Total(AbilityNumber amount) => amount switch
@@ -24,7 +24,7 @@ internal static class AbilityAmountDescription
         AbilityNumber.Measure { Reading: AbilityMeasureReading.Distinct } measure =>
             $"the number of different {Noun(measure)} among {Cards(measure)}",
         AbilityNumber.Measure { Field: AbilityReceiptField.Cards } measure =>
-            $"the number of cards {Verb(measure.Of)} this way",
+            $"the number of cards {AbilityReceipts.Word(measure.Of)} this way",
         AbilityNumber.Measure measure => $"the {Noun(measure)} {On(measure)} {Cards(measure)}",
         AbilityNumber.Sum sum => Sum(sum.Operands),
         _ => null,
@@ -40,7 +40,7 @@ internal static class AbilityAmountDescription
     private static string On(AbilityNumber.Measure measure) =>
         measure.Field == AbilityReceiptField.PrintedCost ? "of" : "on";
 
-    private static string Cards(AbilityNumber.Measure measure) => $"the cards {Verb(measure.Of)} this way";
+    private static string Cards(AbilityNumber.Measure measure) => $"the cards {AbilityReceipts.Word(measure.Of)} this way";
 
     private static string Noun(AbilityNumber.Measure measure) => measure.Field switch
     {
@@ -54,12 +54,5 @@ internal static class AbilityAmountDescription
         AbilityReceiptField.Traits => "traits",
         AbilityReceiptField.StarIcon => "star icons",
         _ => throw new InvalidOperationException("Unknown compiled receipt field"),
-    };
-
-    private static string Verb(AbilityReceipt receipt) => receipt switch
-    {
-        AbilityReceipt.Discarded => "discarded",
-        AbilityReceipt.Exhausted => "exhausted",
-        _ => throw new InvalidOperationException("Unknown compiled receipt"),
     };
 }

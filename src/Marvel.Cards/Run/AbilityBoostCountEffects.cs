@@ -51,7 +51,8 @@ internal static class AbilityBoostCountEffects
 
     private static bool Replace(AbilityResolutionState cast, BoostIconCount count)
     {
-        if (cast.Discarded.LastOrDefault() is not { } card) return false;
+        if (cast.Discarded.Count == 0) return false;
+        var card = cast.Discarded[^1];
         count.Replace(cast.World, card);
         return true;
     }

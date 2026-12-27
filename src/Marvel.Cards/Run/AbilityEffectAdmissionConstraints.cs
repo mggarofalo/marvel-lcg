@@ -24,8 +24,8 @@ internal static class AbilityEffectAdmissionConstraints
 
     internal static bool ContainsMutableAmount(
         AbilityEffect node, AbilityAdmissionScope cast) =>
-        (EffectAmount(node) is { } amount && AmountMayChange(amount))
-        || (node.OperationName() == "forEach" && AmountMayChange(ForEachOf(node, cast).Count))
+        (EffectAmount(node) is { } amount && AmountMayChange(amount, cast))
+        || (node.OperationName() == "forEach" && AmountMayChange(ForEachOf(node, cast).Count, cast))
         || ContinuationChildren(node).Any(child => ContainsMutableAmount(child, cast));
 
     internal static long ForEachCount(AbilityEffect node, AbilityAdmissionScope cast) =>
@@ -44,7 +44,7 @@ internal static class AbilityEffectAdmissionConstraints
         AbilityEffect node, AbilityAdmissionScope cast)
     {
         if ((cast.Reachability.PaymentMayMutate || cast.Reachability.PriorStepMayMutate)
-            && AmountMayChange(ForEachOf(node, cast).Count))
+            && AmountMayChange(ForEachOf(node, cast).Count, cast))
         {
             throw new RulesNotImplementedException(
                 $"'{cast.Source.FaceId}' reaches a for-each count after state may change");
@@ -69,7 +69,7 @@ internal static class AbilityEffectAdmissionConstraints
         }
 
         long count = ForEachCount(node, cast);
-        return !AmountMayChange(ForEachOf(node, cast).Count) && count == 0;
+        return !AmountMayChange(ForEachOf(node, cast).Count, cast) && count == 0;
     }
 
     internal static bool CurrentlyZeroForEach(
@@ -80,7 +80,7 @@ internal static class AbilityEffectAdmissionConstraints
             return false;
         }
         if ((cast.Reachability.PaymentMayMutate || cast.Reachability.PriorStepMayMutate)
-            && AmountMayChange(ForEachOf(node, cast).Count))
+            && AmountMayChange(ForEachOf(node, cast).Count, cast))
         {
             return false;
         }

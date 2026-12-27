@@ -206,6 +206,8 @@ internal static class AbilityPaymentFacts
         AbilityCardSelection.Bound bound => Read(bound.Binding),
         // A name is a choice's answer, as `chosen` is.
         AbilityCardSelection.Named => AbilityFacts.Binding,
+        // A cost adds the cards it discards or exhausts, so any payment may change a receipt.
+        AbilityCardSelection.Receipt => AbilityFacts.Everything,
         AbilityCardSelection.Filtered select => (select.Filter.OutOfPlay
                 ? select.Filter.Areas.Aggregate(AbilityFacts.None, (facts, area) => facts | Of(AbilitySelectorEvaluation.AreaType(area)))
                 : AbilityFacts.Play)

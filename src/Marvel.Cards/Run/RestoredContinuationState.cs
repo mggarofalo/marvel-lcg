@@ -8,11 +8,10 @@ using static Marvel.Cards.Run.AbilityEffectStructure;
 
 namespace Marvel.Cards.Run;
 internal sealed record RestoredContinuationState(
-    ImmutableArray<Card> Discarded, ImmutableDictionary<string, long> Results,
+    AbilityReceipts Receipts, ImmutableDictionary<string, long> Results,
     int SourceIncarnation, AbilityContinuationCardBinding? Chosen, Card? Actor,
     ImmutableHashSet<int> CrisisIgnoringThwarts, CardInstanceState? SourceState)
 {
-    internal ImmutableHashSet<int> ExhaustedForCost { get; init; } = [];
     internal bool SourceWasPublicInPlay { get; init; }
     internal AbilityNamedCards Names { get; init; } = AbilityNamedCards.None;
 }

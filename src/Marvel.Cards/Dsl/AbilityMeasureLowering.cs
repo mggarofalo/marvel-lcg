@@ -45,11 +45,16 @@ internal static class AbilityMeasureLowering
             throw location.Error("this field has no values to tell apart");
     }
 
-    private static AbilityReceipt Receipt(AbilityValue value, AbilityLocation location) => Text(value, location) switch
+    private static AbilityReceipt Receipt(AbilityValue value, AbilityLocation location) =>
+        Receipt(Text(value, location)) ?? throw location.Error($"'{Text(value, location)}' is not a receipt a measure can read");
+
+    /// <summary>The receipt a reserved word names, if <paramref name="word"/> is one.</summary>
+    /// <remarks>A measure and a card position read a receipt by the same word; the two spellings are ours.</remarks>
+    internal static AbilityReceipt? Receipt(string word) => word switch
     {
         "discarded" => AbilityReceipt.Discarded,
         "exhausted" => AbilityReceipt.Exhausted,
-        var name => throw location.Error($"'{name}' is not a receipt a measure can read"),
+        _ => null,
     };
 
     private static AbilityReceiptField Field(AbilityValue value, AbilityLocation location) => Text(value, location) switch

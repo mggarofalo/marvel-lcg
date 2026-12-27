@@ -146,7 +146,7 @@ public sealed class ActionAbilityTypedMovementMovementKeepsCompiledTargetTests
     [Fact]
     public void HandResourceDiscardKeepsEarlierDiscardEvidenceForTheSequence()
     {
-        // `result.discarded` spans the resolution. The hand operation has no
+        // The discarded receipt spans the resolution. The hand operation has no
         // matching cards here, but must not erase the card its preceding
         // discardTop operation recorded.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
@@ -154,7 +154,7 @@ public sealed class ActionAbilityTypedMovementMovementKeepsCompiledTargetTests
               { "discardTop": { "from": "yourDeck", "count": 1 } },
               { "discardHandWithResource": "Y" },
               { "if": { "test": { "atLeast": {
-                "value": { "result": "discarded" }, "count": 1
+                "value": { "measure": { "of": "discarded" } }, "count": 1
               } }, "then": { "placeCounters": {
                 "card": "this", "counter": "test", "count": 1
               } } } }

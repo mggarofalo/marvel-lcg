@@ -2419,7 +2419,7 @@ multiple physical cards with the same title. `resource: "B"` (or `"R"`, `"Y"`,
 resource; outside payment a wild icon is only a wild resource (`rr:wild-resource.3`).
 `{ "exhaustAnyNumber": { "from": <selector> } }` asks the resolving player to
 choose any number, including none, of the selected ready in-play cards and
-exhausts them. It records `{ "result": "exhausted" }` as the number exhausted;
+exhausts them. Each card it exhausts joins the `exhausted` receipt;
 with no ready candidate it asks nothing. The spelling is an engine choice.
 `{"select": {"kind": "attachment", "attachedTo": "theVillain"}}` selects only encounter attachments attached to the villain a card's text means, excluding its status cards and player upgrades.
 The `supportsYouControl` macro selects the resolving player's controlled supports in play.
@@ -2448,13 +2448,41 @@ plus the boost icons on the cards discarded this way. The receipts are:
 
 - `"discarded"`: the physical cards this ability discarded, as costs or effects,
   in resolution order. Event resource payments are not part of it.
-- `"exhausted"`: the physical cards committed by the ability's `exhaustChosen`
-  cost. It does not count resource generators, automatic source exhaustion, or
-  allies that were already exhausted. The retained receipt survives later card
-  movement and resolution continuations; its cards are read in object-id order.
+- `"exhausted"`: the physical cards this ability exhausted, each once: those
+  committed by its `exhaustChosen` cost, and those an `exhaust` or
+  `exhaustAnyNumber` effect turned from ready to exhausted. It does not count
+  resource generators, automatic source exhaustion, or cards that were already
+  exhausted. Its cards are read in object-id order.
+
+A receipt is a list that only grows while its ability resolves, and it survives
+later card movement and resolution continuations. A choice is different: the
+next one replaces `chosen`. That difference is ours. The result bag holds no
+count of either receipt; `measure` is the one way to read how many cards were
+discarded or exhausted this way.
+
+**A receipt in a card position.** The same two words are kernel reserved card
+names: `"discarded"` and `"exhausted"` stand wherever a selection does, as in
+`{"ready": "exhausted"}`, and name the cards of the receipt that are still the
+cards the ability acted on. The rule is the one a choice's name follows
+(`rr:leaves-play.1`: a card that leaves play and returns is "a new copy of the
+card"):
+
+- A discarded card was recorded outside play. It is followed between areas
+  outside play and names nothing once it enters play.
+- An exhausted card was recorded in play. It names nothing once it is out of
+  play or is a later copy.
+
+A measure still counts such a card: how many cards were exhausted this way does
+not change when one of them leaves. A slot that takes one card reads the
+receipt's only card and raises when it holds several, as it does for `select`
+("Where an effect acts on one card"). A card of a receipt is described as "the
+cards discarded this way". Applying the rule to receipts, and the two reserved
+words, are ours.
 
 The receipt, field and reading spellings are engine choices. Admission projects each
-legal exhaustion subset, so any field composes with that receipt. A multi-card
+legal exhaustion subset, so any field composes with that receipt. An amount that
+counts a receipt an earlier step of the ability adds to is admitted as possibly
+positive, since the board at admission holds none of those cards yet. A multi-card
 hand discard is projected by count alone, so a field read over it raises
 `RulesNotImplementedException` at admission rather than guessing which cards
 would be discarded. A measure is described from its parts, in one place for
@@ -2685,8 +2713,8 @@ text. Unavailable entry has no completion. A `chooseCard` conditional with no
 reachable branch does not offer an unaffected candidate.
 
 `discardHandOfKind: "event"` discards every event in the resolving player's hand
-(rr:you-your.8) without a choice and records them in `result: "discarded"`, so
-"if no events are discarded this way" reads that result. Only `event` is admitted.
+(rr:you-your.8) without a choice and records them in the `discarded` receipt, so
+"if no events are discarded this way" reads `{"measure": {"of": "discarded"}}`. Only `event` is admitted.
 
 The arrow cost `discardResourceFromHand: "R"` asks for exactly one hand card
 printing that resource. A wild icon does not qualify (rr:wild-resource.3;
@@ -2887,11 +2915,11 @@ resumes the ordinary ability continuation once. Its spelling and movement order
 
 ### Committed effect exhaustion
 
-`{ "result": "exhausted" }` is the number of ready-to-exhausted transitions
-committed by the latest `exhaust` effect in the current resolution. Each exhaust
-instruction replaces it, including with zero; later readying does not change it.
-The engine chooses this result name and replacement behavior. Exhaustion paid as
-a cost remains in the separate `exhausted` receipt that `measure` reads.
+An `exhaust` effect adds each card it turns from ready to exhausted to the
+`exhausted` receipt that `measure` reads, beside the cards an `exhaustChosen`
+cost committed. A card that was already exhausted is not added, and later
+readying does not remove one. That an effect and a cost share the receipt is
+ours.
 
 Live resolution can consume this receipt after the exhaustion commits, including
 after nested choices. Area and labelled-power projections cannot produce it.
