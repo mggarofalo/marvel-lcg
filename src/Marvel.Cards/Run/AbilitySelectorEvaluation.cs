@@ -24,7 +24,7 @@ internal sealed class AbilitySelectorEvaluation(
             {
                 Kind:
             AbilityCardQuery.Villain or AbilityCardQuery.MainScheme or AbilityCardQuery.YourAsideMinion
-            or AbilityCardQuery.InvocationTop or AbilityCardQuery.YourAsideSideScheme or AbilityCardQuery.ActiveVillainSideScheme or AbilityCardQuery.VillainOfAttachedScheme
+            or AbilityCardQuery.InvocationTop or AbilityCardQuery.YourAsideSideScheme
             } query)
             return FindQuery(query);
         if (selector is AbilityCardSelection.Last last)

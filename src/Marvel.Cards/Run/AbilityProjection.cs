@@ -45,7 +45,7 @@ internal static class AbilityProjection
         AbilityCardSelection.WithTrait or AbilityCardSelection.WithStatus or AbilityCardSelection.EnemiesWithTrait
             or AbilityCardSelection.Ranked or AbilityCardSelection.WithoutAnotherCopyAttached => true,
         AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.VillainAndMinionsEngagedWithYou
-            or AbilityCardQuery.OtherVillainSideSchemes or AbilityCardQuery.ActiveVillainSideScheme or AbilityCardQuery.VillainOfAttachedScheme
+            or AbilityCardQuery.OtherVillainSideSchemes
             || AbilityEncounterSchemeQueries.IsRanked(query.Kind),
         _ => false,
     };

@@ -24,7 +24,7 @@ internal static class AbilityCardFilterTraces
         && AbilityCardFilters.Printed(filter, candidate, trace.Cast.World)
         && TracePlayers(filter, candidate, trace)
         && AbilityCardFilterPlayAreas.Keeps(filter, AbilityCardFilterPlayAreas.Traced(candidate, trace), trace.Cast.Context.Query)
-        && TraceAttached(filter, candidate, trace)
+        && TraceAttached(filter, candidate, trace) && TraceCorresponds(filter, candidate, trace)
         && TraceTraits(filter, candidate, trace);
 
     // A trace reads an open area outside play as the board holds it; what is beneath a card it
@@ -47,6 +47,9 @@ internal static class AbilityCardFilterTraces
         return AbilityCardFilters.HostOf(filter, trace.Cast.Context.Query) is { } host
             && candidate.Area.Host == host && !trace.Discarded.Contains(host);
     }
+
+    private static bool TraceCorresponds(AbilityCardFilter filter, Card candidate, AbilitySelectorTraceContext trace) =>
+        !filter.ReadsCorrespondence || AbilityCardFilterCorrespondence.Traced(filter, trace)?.ObjectId == candidate.ObjectId;
 
     private static bool MayAttach(AbilityEffect effect) =>
         effect is AbilityEffect.AttachCards or AbilityEffect.MoveCard { To: AbilityMoveDestination.AttachedTo }

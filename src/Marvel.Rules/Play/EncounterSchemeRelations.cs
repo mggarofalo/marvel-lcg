@@ -23,6 +23,22 @@ public static class EncounterSchemeRelations
         return group.CurrentVillain;
     }
 
+    /// <summary>The card in play that corresponds to this one: a villain's side scheme, or a side scheme's villain.</summary>
+    /// <remarks>
+    /// pack:mc03:additional-setup: "Place each side scheme directly above its corresponding villain,
+    /// as identified in the side scheme’s text box". The pairs are the scenario's; a card that is
+    /// in none has no corresponding card, and no rule says what then, so that raises.
+    /// </remarks>
+    public static Card Corresponding(World world, Card card)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(card);
+        var groups = Topology(world).Groups;
+        if (groups.Any(group => ReferenceEquals(group.Scheme, card))) return Villain(world, card);
+        return groups.Any(group => group.Stages.Contains(card)) ? Scheme(world, card)
+            : throw new RulesNotImplementedException($"'{card.FaceId}' has no corresponding villain or side scheme");
+    }
+
     /// <summary>Every living villain tied at the global scheme-threat extreme, in setup order.</summary>
     public static IReadOnlyList<Card> AtThreatExtreme(World world, bool maximum)
     {

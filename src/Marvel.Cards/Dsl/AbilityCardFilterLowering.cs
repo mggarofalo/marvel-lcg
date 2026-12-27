@@ -27,7 +27,7 @@ internal static class AbilityCardFilterLowering
     /// </param>
     internal static AbilityCardFilter Lower(AbilityValue value, AbilityLocation location, bool taken = false)
     {
-        var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "set", "class", "playArea", "except", "attachedTo");
+        var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "set", "class", "playArea", "except", "attachedTo", "correspondingTo");
         var areas = fields.TryGetValue("in", out var place) ? Areas(place, location.Child("in"), beneath: true) : [];
         return Build(fields, areas, taken, location);
     }
@@ -74,8 +74,20 @@ internal static class AbilityCardFilterLowering
             PlayArea = fields.TryGetValue("playArea", out var playArea) ? PlayArea(playArea, location.Child("playArea")) : null,
             Except = Bound(fields, "except", location),
             AttachedTo = fields.TryGetValue("attachedTo", out var host) ? Reference(host, location.Child("attachedTo")) : null,
+            CorrespondingTo = Corresponding(fields, kinds, location),
             NotCopyOf = Bound(fields, "notCopyOf", location),
         };
+    }
+
+    // pack:mc03:additional-setup pairs each side scheme with "its corresponding villain", and nothing
+    // else with anything, so the criterion keeps a villain or a side scheme and says which.
+    private static AbilityCardSelection? Corresponding(
+        IReadOnlyDictionary<string, AbilityValue> fields, ImmutableArray<CardKind> kinds, AbilityLocation location)
+    {
+        if (!fields.TryGetValue("correspondingTo", out var value)) return null;
+        return kinds is [CardKind.EncounterVillain] or [CardKind.EncounterSideScheme]
+            ? Reference(value, location.Child("correspondingTo"))
+            : throw location.Child("correspondingTo").Error("only a villain and a side scheme correspond; expected kind 'villain' or 'sideScheme'");
     }
 
     private static AbilityCardBinding? Bound(IReadOnlyDictionary<string, AbilityValue> fields, string key, AbilityLocation location) =>
@@ -95,6 +107,9 @@ internal static class AbilityCardFilterLowering
         // so the criterion would say nothing of a card there; it keeps cards in play.
         if (fields.ContainsKey("playArea"))
             throw location.Child("playArea").Error("playArea keeps cards in play; a card outside play is selected by its area");
+        // The pairs are of cards in play: a side scheme "above its corresponding villain".
+        if (fields.ContainsKey("correspondingTo"))
+            throw location.Child("correspondingTo").Error("only cards in play correspond; a card outside play is selected by its area");
         RefuseAttachment(fields, location);
     }
 

@@ -46,7 +46,8 @@ internal static class AbilitySelectionAreaReads
     }
 
     private static IEnumerable<DeckType> OpenAreas(AbilityCardSelection selection) =>
-        selection is AbilityCardSelection.Filtered select ? AbilityCardFilterAreas.OpenAreasRead(select.Filter) : [];
+        selection is AbilityCardSelection.Filtered select
+            ? AbilityCardFilterAreas.OpenAreasRead(select.Filter).Concat(AbilityCardFilterCorrespondence.AreasRead(select.Filter)) : [];
 
     private static IEnumerable<DeckType> QueryAreas(AbilityCardQuery query) => query switch
     {
@@ -66,7 +67,7 @@ internal static class AbilitySelectionAreaReads
     };
 
     private static bool ReadsPairedScheme(AbilityCardQuery query) =>
-        query is AbilityCardQuery.OtherVillainSideSchemes or AbilityCardQuery.ActiveVillainSideScheme or AbilityCardQuery.VillainOfAttachedScheme || AbilityEncounterSchemeQueries.IsRanked(query);
+        query is AbilityCardQuery.OtherVillainSideSchemes || AbilityEncounterSchemeQueries.IsRanked(query);
 
     private static AbilityCardSelection? Operand(AbilityCardSelection selection) => selection switch
     {

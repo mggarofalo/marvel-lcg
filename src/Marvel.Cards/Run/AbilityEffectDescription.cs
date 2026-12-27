@@ -73,11 +73,9 @@ internal static class AbilityEffectDescription
     {
         AbilityCardSelection.Query { Kind: AbilityCardQuery.InvocationTop } => "public Invocation top",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.OtherVillainSideSchemes } => "each other villain's side scheme",
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.ActiveVillainSideScheme } => "active villain's side scheme",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.ObligationsInThisGameArea } => "obligation in this game area",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.MinionsInThisGameArea } => "minion in this game area",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.UncountedDiscarded } => "card discarded this way, not yet resolved",
-        AbilityCardSelection.Query { Kind: AbilityCardQuery.VillainOfAttachedScheme } => "villain corresponding to the attached scheme",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.VillainsWithLeastSchemeThreat } =>
             "villain whose side scheme has the least threat",
         AbilityCardSelection.Query { Kind: AbilityCardQuery.VillainsWithMostSchemeThreat } =>

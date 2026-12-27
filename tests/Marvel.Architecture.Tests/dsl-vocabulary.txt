@@ -66,6 +66,7 @@ kernel you binding rr:you-your The player resolving the ability.
 kernel theVillain binding pack:mc03:new-rules The one villain a card's text means by "the villain": the active villain where a scenario marks one, else the villain the card can affect (pack:mc11:game-areas).
 kernel theMainScheme binding rr:main-scheme-main-scheme-deck The one main scheme a card's text means by "the main scheme": the one in the card's game area, else the central one (pack:mc11:areas); that preference is ours.
 kernel attachedTo binding rr:attach-to The game element a card is attached to: the card its host is, the criterion of select keeping the cards attached to a bound card, and the destination of moveCard that attaches a card to one.
+kernel correspondingTo selector pack:mc03:additional-setup Each side scheme is placed above its corresponding villain; the criterion of select keeping the villain or side scheme that corresponds to one referenced card.
 kernel dealDamage effect rr:damage Damage reduces a character's hit points.
 kernel indirectDamage effect rr:indirect-damage Indirect damage is assigned by the damaged player among characters they control.
 kernel heal effect rr:heal Healing removes damage a character has sustained.
@@ -235,7 +236,6 @@ legacy activationIs
 legacy activationMade
 legacy activationThreat
 legacy activationUndefended
-legacy activeVillainSideScheme
 legacy additional
 legacy additionalWhenRevealed
 legacy advanceMainScheme
@@ -630,7 +630,6 @@ legacy upgrades
 legacy useAttackForThwart
 legacy uses
 legacy villainAndMinionsEngagedWithYou
-legacy villainOfAttachedScheme
 legacy villainPhase
 legacy villainsWithLeastSchemeThreat
 legacy villainsWithMostSchemeThreat

@@ -14,8 +14,6 @@ internal static class AbilityQueryPhrase
         AbilityCardQuery.ObligationsInThisGameArea => "all obligations in this game area",
         AbilityCardQuery.MinionsInThisGameArea => "all minions in this game area",
         AbilityCardQuery.UpgradesOnYourHero => "all upgrades you control attached to your hero",
-        AbilityCardQuery.ActiveVillainSideScheme => "the active villain's side scheme",
-        AbilityCardQuery.VillainOfAttachedScheme => "the villain corresponding to the attached scheme",
         AbilityCardQuery.VillainsWithLeastSchemeThreat => "each villain whose side scheme has the least threat",
         AbilityCardQuery.VillainsWithMostSchemeThreat => "each villain whose side scheme has the most threat",
         AbilityCardQuery.MainScheme => "the main scheme",

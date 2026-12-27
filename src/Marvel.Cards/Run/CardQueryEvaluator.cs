@@ -56,8 +56,6 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
     private IReadOnlyList<Card>? EvaluateEncounterRelations(AbilityCardQuery query) => query switch
     {
         AbilityCardQuery.OtherVillainSideSchemes => AbilityOtherVillainSchemeQuery.Live(cast),
-        AbilityCardQuery.VillainOfAttachedScheme => AbilityAttachedSchemeVillainQuery.Live(cast),
-        AbilityCardQuery.ActiveVillainSideScheme => AbilityActiveSchemeQuery.Live(cast.World),
         AbilityCardQuery.ObligationsInThisGameArea => AbilityGameAreaQuery.Obligations(cast),
         AbilityCardQuery.MinionsInThisGameArea => AbilityGameAreaQuery.Minions(cast),
         // Outside a resolution nothing has been discarded this way.

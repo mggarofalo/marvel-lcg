@@ -70,7 +70,7 @@ public sealed class WreckingActiveCounterProjectionTests
         var active = new AbilityCardSelection.Query(AbilityCardQuery.Villain);
         Assert.Same(target, AbilityPowerSelectionTrace.PowerFind(active, scope, changed));
         Assert.Same(target, AbilityProjectedStateQueries.ProjectedFind(active, changedArea, scope.Context));
-        var scheme = new AbilityCardSelection.Query(AbilityCardQuery.ActiveVillainSideScheme);
+        var scheme = CorrespondingSelections.SchemeOfTheVillain;
         Assert.Same(groups[0].Scheme, AbilityPowerSelectionTrace.PowerFind(scheme, scope, changed));
         Assert.Same(groups[0].Scheme, AbilityProjectedStateQueries.ProjectedFind(scheme, changedArea, scope.Context));
         var trace = new AbilitySelectorTraceContext(changedRepeated.CurrentVillain, scope,

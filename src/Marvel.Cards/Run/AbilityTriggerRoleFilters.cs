@@ -35,7 +35,7 @@ internal static class AbilityTriggerRoleFilters
 
     private static bool Answerable(AbilityCardFilter filter) =>
         !filter.OutOfPlay && filter.EngagedWith is null && filter.PlayArea is null
-        && filter.Except is null && filter.NotCopyOf is null && filter.AttachedTo is null;
+        && filter.Except is null && filter.NotCopyOf is null && filter.AttachedTo is null && filter.CorrespondingTo is null;
 
     // Kind, owner and controller: the facts every occurrence holds of a participant.
     private static bool Held(World world, AbilityCardFilter filter, Card source, OccurrenceCard participant, int? restricted) =>

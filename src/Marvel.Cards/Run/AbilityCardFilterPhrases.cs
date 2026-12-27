@@ -81,6 +81,7 @@ internal static class AbilityCardFilterPhrases
         { PlayArea: AbilityCardPlayArea.APlayer } => "in a player's play area",
         { PlayArea: AbilityCardPlayArea.Villain } => "in the villain's play area",
         { AttachedTo: { } host } => $"attached to {AbilitySelectionPhrase.Of(host)}",
+        { CorrespondingTo: { } paired } => $"corresponding to {AbilitySelectionPhrase.Of(paired)}",
         _ => null,
     };
 

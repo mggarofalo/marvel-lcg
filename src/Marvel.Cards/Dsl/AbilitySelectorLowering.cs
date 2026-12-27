@@ -100,8 +100,6 @@ internal static class AbilitySelectorLowering
     internal static AbilityCardQuery Query(string name, AbilityLocation location) => name switch
     {
         "otherVillainSideSchemes" => AbilityCardQuery.OtherVillainSideSchemes,
-        "activeVillainSideScheme" => AbilityCardQuery.ActiveVillainSideScheme,
-        "villainOfAttachedScheme" => AbilityCardQuery.VillainOfAttachedScheme,
         "villainsWithLeastSchemeThreat" => AbilityCardQuery.VillainsWithLeastSchemeThreat,
         "villainsWithMostSchemeThreat" => AbilityCardQuery.VillainsWithMostSchemeThreat,
         "yourAsideMinion" => AbilityCardQuery.YourAsideMinion,

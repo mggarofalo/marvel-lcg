@@ -211,6 +211,8 @@ internal static class AbilityPaymentFacts
             | (select.Filter.Except is { } except ? Read(except) : AbilityFacts.None)
             // Which card hosts another is a fact of play, already read; the reference adds what names it.
             | (select.Filter.AttachedTo is { } host ? Read(host) : AbilityFacts.None)
+            // Which cards a scenario pairs is fixed at setup; the reference adds what names one of them.
+            | (select.Filter.CorrespondingTo is { } paired ? Read(paired) : AbilityFacts.None)
             // A printed set or classification is no fact of the board; a play area is where a card in play lies.
             | (select.Filter.NotCopyOf is { } copied ? Read(copied) : AbilityFacts.None),
         AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme } => AbilityFacts.Play,

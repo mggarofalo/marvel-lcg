@@ -140,8 +140,6 @@ internal static class AbilityRepeatedSelectorTrace
         AbilityCardQuery query, AbilitySelectorTraceContext trace) => query switch
     {
         AbilityCardQuery.OtherVillainSideSchemes => AbilityOtherVillainSchemeQuery.InTrace(trace),
-        AbilityCardQuery.VillainOfAttachedScheme => AbilityAttachedSchemeVillainQuery.InTrace(trace),
-        AbilityCardQuery.ActiveVillainSideScheme => AbilityActiveSchemeQuery.InTrace(trace),
         _ when AbilityEncounterSchemeQueries.IsRanked(query) => AbilityEncounterSchemeQueries.InTrace(query, trace),
         _ => null,
     };

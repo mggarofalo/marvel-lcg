@@ -2,6 +2,7 @@ using Marvel.Cards.Dsl;
 using Marvel.Cards.Run;
 using Marvel.Rules.Play;
 using Marvel.Rules.State;
+using Marvel.Rules.Timing;
 using Xunit;
 
 namespace Marvel.Content.Tests.Play;
@@ -22,7 +23,7 @@ public sealed class WreckingActiveSchemeTests
         {"cards":[{"card":"07043","abilities":[{
           "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
           "effect":{"seq":[{"moveActiveCounter":{"titled":"TARGET"}},
-            {"placeThreat":{"scheme":{"query":"activeVillainSideScheme"},"amount":2}}]}
+            {"placeThreat":{"scheme":{"select":{"kind":"sideScheme","correspondingTo":"theVillain"}},"amount":2}}]}
         }]}]}
         """.Replace("TARGET", villain, StringComparison.Ordinal)));
         runner.ExecuteReveal(world, source, 0);
@@ -37,13 +38,13 @@ public sealed class WreckingActiveSchemeTests
         var (world, groups, scope) = WreckingProjectionFixture.Create();
         var area = new AreaProjectionState(scope.Context);
         area.Departed.Add(groups[1].Scheme.ObjectId);
-        Assert.Throws<RulesNotImplementedException>(() => AbilityActiveSchemeQuery.InAreas(world, area));
+        var query = CorrespondingSelections.SchemeOfTheVillain;
+        Assert.Throws<RulesNotImplementedException>(() => AbilityProjectedStateQueries.ProjectedEvery(query, area, scope.Context));
         var power = AbilityPowerStateFactory.Initial(scope);
         power.Discarded.Add(groups[1].Scheme.ObjectId);
-        var query = new AbilityCardSelection.Query(AbilityCardQuery.ActiveVillainSideScheme);
         Assert.Throws<RulesNotImplementedException>(() => AbilityPowerSelectionTrace.PowerFind(query, scope, power));
         World.MoveToTop(groups[1].Scheme, world.AreaOf(DeckType.RemovedArea));
-        Assert.Throws<RulesNotImplementedException>(() => AbilityActiveSchemeQuery.Live(world));
+        Assert.Throws<RulesNotImplementedException>(() => AbilityInitiationPrimitives.Every(query, scope));
     }
 
     [Fact]
@@ -51,17 +52,19 @@ public sealed class WreckingActiveSchemeTests
     {
         var (configured, _, _) = WreckingProjectionFixture.Create();
         var world = new World(configured.Facts, 1, 1);
-        Assert.Throws<RulesNotImplementedException>(() => AbilityActiveSchemeQuery.Live(world));
+        var source = world.CreateCard("07043", world.AreaOf(DeckType.RevealingArea));
+        var context = new AbilityQueryContext(world, source, new Occurrence(0, []), 0, source.Incarnation, null, null, null, []);
+        Assert.Throws<RulesNotImplementedException>(() =>
+            AbilityCardFilters.Live(CorrespondingSelections.SchemeOfTheVillain.Filter, context));
     }
 
     [Fact]
     public void NoLivingVillainProducesNoProjectedScheme()
     {
-        var (world, _, scope) = WreckingProjectionFixture.Create();
+        var (_, _, scope) = WreckingProjectionFixture.Create();
         var area = new AreaProjectionState(scope.Context) { ActiveVillain = -1 };
-        Assert.Empty(AbilityActiveSchemeQuery.InAreas(world, area));
+        Assert.Empty(AbilityProjectedStateQueries.ProjectedEvery(CorrespondingSelections.SchemeOfTheVillain, area, scope.Context));
         var power = AbilityPowerStateFactory.Initial(scope) with { CurrentVillain = -1 };
-        Assert.Empty(AbilityPowerSelectionTrace.PowerEvery(
-            new AbilityCardSelection.Query(AbilityCardQuery.ActiveVillainSideScheme), scope, power));
+        Assert.Empty(AbilityPowerSelectionTrace.PowerEvery(CorrespondingSelections.SchemeOfTheVillain, scope, power));
     }
 }

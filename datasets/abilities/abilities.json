@@ -10362,7 +10362,7 @@
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
           "effect": { "if": {
             "test": { "hasStatus": { "card": "theVillain", "status": "tough" } },
-            "then": { "placeThreat": { "scheme": { "query": "activeVillainSideScheme" }, "amount": 2 } },
+            "then": { "placeThreat": { "scheme": { "select": { "kind": "sideScheme", "correspondingTo": "theVillain" } }, "amount": 2 } },
             "else": { "giveStatus": { "card": "theVillain", "status": "tough" } }
           } }
         }
@@ -10426,7 +10426,7 @@
       "card": "07005",
       "name": "Held Hostage",
       "note": "The attached physical scheme determines the corresponding villain, independent of source deck and active counter. The thwart-only prohibition allows other threat removal; discard follows a completed attack, including zero damage, but not a canceled attack.",
-      "attachTo": { "query": "activeVillainSideScheme" },
+      "attachTo": { "select": { "kind": "sideScheme", "correspondingTo": "theVillain" } },
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -10435,7 +10435,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "effect": { "then": {
-            "effect": { "enemyAttacks": { "enemies": { "query": "villainOfAttachedScheme" }, "against": "you" } },
+            "effect": { "enemyAttacks": { "enemies": { "select": { "kind": "villain", "correspondingTo": "attachedTo" } }, "against": "you" } },
             "then": { "discard": "this" }
           } }
         }
@@ -10445,7 +10445,7 @@
       "card": "07021",
       "name": "Held Hostage",
       "note": "The attached physical scheme determines the corresponding villain, independent of source deck and active counter. The thwart-only prohibition allows other threat removal; discard follows a completed attack, including zero damage, but not a canceled attack.",
-      "attachTo": { "query": "activeVillainSideScheme" },
+      "attachTo": { "select": { "kind": "sideScheme", "correspondingTo": "theVillain" } },
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -10454,7 +10454,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "effect": { "then": {
-            "effect": { "enemyAttacks": { "enemies": { "query": "villainOfAttachedScheme" }, "against": "you" } },
+            "effect": { "enemyAttacks": { "enemies": { "select": { "kind": "villain", "correspondingTo": "attachedTo" } }, "against": "you" } },
             "then": { "discard": "this" }
           } }
         }
@@ -10484,7 +10484,7 @@
       "card": "07036",
       "name": "Held Hostage",
       "note": "The attached physical scheme determines the corresponding villain, independent of source deck and active counter. The thwart-only prohibition allows other threat removal; discard follows a completed attack, including zero damage, but not a canceled attack.",
-      "attachTo": { "query": "activeVillainSideScheme" },
+      "attachTo": { "select": { "kind": "sideScheme", "correspondingTo": "theVillain" } },
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -10493,7 +10493,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "effect": { "then": {
-            "effect": { "enemyAttacks": { "enemies": { "query": "villainOfAttachedScheme" }, "against": "you" } },
+            "effect": { "enemyAttacks": { "enemies": { "select": { "kind": "villain", "correspondingTo": "attachedTo" } }, "against": "you" } },
             "then": { "discard": "this" }
           } }
         }
@@ -10519,7 +10519,7 @@
       "card": "07050",
       "name": "Held Hostage",
       "note": "The attached physical scheme determines the corresponding villain, independent of source deck and active counter. The thwart-only prohibition allows other threat removal; discard follows a completed attack, including zero damage, but not a canceled attack.",
-      "attachTo": { "query": "activeVillainSideScheme" },
+      "attachTo": { "select": { "kind": "sideScheme", "correspondingTo": "theVillain" } },
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -10528,7 +10528,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "effect": { "then": {
-            "effect": { "enemyAttacks": { "enemies": { "query": "villainOfAttachedScheme" }, "against": "you" } },
+            "effect": { "enemyAttacks": { "enemies": { "select": { "kind": "villain", "correspondingTo": "attachedTo" } }, "against": "you" } },
             "then": { "discard": "this" }
           } }
         }
@@ -10565,7 +10565,7 @@
                         {
                           "placeThreat": {
                             "scheme": {
-                              "query": "activeVillainSideScheme"
+                              "select": { "kind": "sideScheme", "correspondingTo": "theVillain" }
                             },
                             "amount": {
                               "count": {"use": {"upgradesYouControl": {}}}
@@ -10655,7 +10655,7 @@
                         {
                           "placeThreat": {
                             "scheme": {
-                              "query": "activeVillainSideScheme"
+                              "select": { "kind": "sideScheme", "correspondingTo": "theVillain" }
                             },
                             "amount": {
                               "count": {"use": {"upgradesYouControl": {}}}
@@ -10745,7 +10745,7 @@
                         {
                           "placeThreat": {
                             "scheme": {
-                              "query": "activeVillainSideScheme"
+                              "select": { "kind": "sideScheme", "correspondingTo": "theVillain" }
                             },
                             "amount": {
                               "count": {"use": {"upgradesYouControl": {}}}
@@ -11037,7 +11037,7 @@
               "else": {
                 "placeThreat": {
                   "scheme": {
-                    "query": "activeVillainSideScheme"
+                    "select": { "kind": "sideScheme", "correspondingTo": "theVillain" }
                   },
                   "amount": 2
                 }
