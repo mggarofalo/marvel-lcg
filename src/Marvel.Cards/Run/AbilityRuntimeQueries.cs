@@ -141,15 +141,6 @@ internal static class AbilityRuntimeQueries
         available <= 0 || wanted <= 0 ? AbilityProjectionResolution.None
         : available >= wanted ? AbilityProjectionResolution.Full : AbilityProjectionResolution.Partial;
 
-    internal static AbilityProjectionResolution ResolutionOf(AbilityEffect effect, AbilityAdmissionContext context) =>
-        effect.OperationName() switch
-        {
-            "seq" or "and" => CombinedOutcomes(OrderedEffects(effect).Select(child => ResolutionOf(child, context))),
-            "forEach" when ForEachCount(effect, context) == 0 => AbilityProjectionResolution.None,
-            "forEach" => ResolutionOf(EffectBody(effect), context),
-            _ => throw new RulesNotImplementedException($"'{context.Source.FaceId}' uses '{effect.OperationName()}' before dependent text, whose projected resolution is not implemented"),
-        };
-
     internal static bool SingularAreaQueryIsStable(IReadOnlySet<DeckType> areas, AbilityAdmissionContext context)
     {
         bool priorCanChange = EffectsMayChangeAnyArea(

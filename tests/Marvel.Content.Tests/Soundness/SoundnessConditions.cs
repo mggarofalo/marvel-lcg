@@ -5,8 +5,10 @@ namespace Marvel.Content.Tests.Soundness;
 /// Each test stands alone, negated, and with an <c>else</c>, so on every scene one of the first
 /// two is false and has no other branch. The body deals damage to the villain, which always
 /// changes the state, so a program that is offered and changes nothing was offered while its
-/// test was false. Which tests are drawn is our choice: each form that reads the board or the
-/// game, none that reads a triggering occurrence an Action does not have.
+/// test was false. Which tests are drawn is our choice: <c>exists</c> over every general selector
+/// and every selection outside play, and each other form that reads the board or the game, none
+/// that reads a triggering occurrence an Action does not have. A selection of a hidden area is
+/// among them: the loader must refuse it in a condition (rr:search).
 /// </remarks>
 internal static class SoundnessConditions
 {
@@ -14,13 +16,11 @@ internal static class SoundnessConditions
 
     private const string Other = "{\"placeCounters\":{\"card\":\"this\",\"counter\":\"soundness\",\"count\":1}}";
 
+    /// <summary>Every test: <c>exists</c> over each selection of <see cref="SoundnessConditionGrammar.Selections"/>, then each other form.</summary>
     internal static readonly (string Name, string Json)[] Tests =
     [
-        ("exists[minion]", "{\"exists\":{\"select\":{\"kind\":\"minion\"}}}"),
-        ("exists[ally]", "{\"exists\":{\"select\":{\"kind\":\"ally\"}}}"),
-        ("exists{discardPile}", "{\"exists\":{\"select\":{\"in\":\"yourDiscardPile\"}}}"),
-        ("exists{handAlly}", "{\"exists\":{\"select\":{\"in\":\"yourHand\",\"kind\":\"ally\"}}}"),
-        ("exists{encounterDiscard}", "{\"exists\":{\"select\":{\"in\":\"encounterDiscardPile\"}}}"),
+        .. SoundnessConditionGrammar.Selections().Select(selection =>
+            (Name: "exists" + selection.Name, Json: "{\"exists\":" + selection.Cards + "}")),
         ("atLeast(count[minion],1)", "{\"atLeast\":{\"value\":{\"count\":{\"select\":{\"kind\":\"minion\"}}},\"count\":1}}"),
         ("atLeast(damageOn(you),1)", "{\"atLeast\":{\"value\":{\"damageOn\":\"you\"},\"count\":1}}"),
         ("inForm(hero)", "{\"inForm\":{\"player\":\"you\",\"form\":\"hero\"}}"),

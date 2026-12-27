@@ -142,8 +142,10 @@ internal static class AbilityAreaWrites
     internal static bool Moved(AbilityEffect node, AbilityAreaMutationQuery query) =>
         query.MoveCardChange((AbilityEffect.MoveCard)node);
 
+    /// <summary>The card leaves its area for play, where its own interrupt or response may answer its entry.</summary>
     internal static bool EnteredPlay(AbilityEffect node, AbilityAreaMutationQuery query) =>
-        query.SelectedCardMoves(((AbilityEffect.PutIntoPlay)node).Card,
+        query.EntryMayBeAnswered(((AbilityEffect.PutIntoPlay)node).Card)
+        || query.SelectedCardMoves(((AbilityEffect.PutIntoPlay)node).Card,
             DeckType.AlliesArea, DeckType.SupportsArea, DeckType.UpgradesArea,
             DeckType.EngagedEnemiesArea, DeckType.SideSchemesArea,
             DeckType.EnvironmentArea, DeckType.ObligationsArea, DeckType.VillainArea);

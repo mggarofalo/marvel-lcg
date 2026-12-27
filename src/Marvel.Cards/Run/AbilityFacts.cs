@@ -44,6 +44,13 @@ internal enum AbilityFacts
     /// <summary>Which cards any other area outside play holds.</summary>
     Elsewhere = 1024,
 
+    /// <summary>A card's current traits.</summary>
+    /// <remarks>
+    /// No payment writes this directly: a current trait is derived from the facts
+    /// <see cref="AbilityConstantReads"/> names, and a reader of it reads those.
+    /// </remarks>
+    Traits = 2048,
+
     /// <summary>Every fact, for a payment or a reader whose reach is not narrowed here.</summary>
     Everything = ~0,
 }

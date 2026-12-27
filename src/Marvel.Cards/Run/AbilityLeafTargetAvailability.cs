@@ -24,8 +24,11 @@ internal static class AbilityLeafTargetAvailability
         "reveal" =>
             Every(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast).Count > 0,
         "moveCard" => AbilityCardMovementAdmission.HasEffect((AbilityEffect.MoveCard)node, cast),
-        "soakDamage" or "attachTo" or "discard" =>
+        "soakDamage" or "discard" =>
             Find(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast) is not null,
+        // rr:attach-to: the host is another card.
+        "attachTo" => Find(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast) is { } host
+            && host.ObjectId != cast.Source.ObjectId,
         "giveStatus" => StatusTargets(node, cast).Count > 0,
         "declareDefender" => Find(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast) is { } declared
             && Attack.CanDeclareByAbility(

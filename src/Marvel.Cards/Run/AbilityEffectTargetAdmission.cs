@@ -21,6 +21,7 @@ using static Marvel.Cards.Run.AbilityBindingReachability;
 using static Marvel.Cards.Run.AbilityInitiationConstraints;
 using static Marvel.Cards.Run.AbilityTargetAdmission;
 
+using static Marvel.Cards.Run.AbilityPartialResolution;
 namespace Marvel.Cards.Run;
 
 using static Marvel.Cards.Run.AbilityPowerTargetAdmission;

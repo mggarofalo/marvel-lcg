@@ -103,6 +103,11 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     private bool OnlyKinds => !OutOfPlay && !ControlledByYou && !OwnedByYou && EngagedWith is null && !ReadsTraits && Title is null && Set is null
         && Classes.IsEmpty && PlayArea is null && Except is null && NotCopyOf is null;
 
+    /// <summary>Whether every card in the areas read is kept: no criterion but <see cref="Areas"/> is set.</summary>
+    public bool KeepsEveryCard => Kinds.IsDefaultOrEmpty && !ControlledByYou && !OwnedByYou && EngagedWith is null
+        && Trait is null && NotTrait is null && Title is null && Set is null && Classes.IsDefaultOrEmpty
+        && PlayArea is null && Except is null && NotCopyOf is null;
+
     /// <summary>Whether a card's control decides membership.</summary>
     public bool ReadsControl => ControlledByYou;
 
