@@ -1270,8 +1270,8 @@
             "seq": [
               {
                 "if": {
-                  "test": { "exists": "yourHero" },
-                  "then": { "giveStatus": { "card": "yourHero", "status": "stunned" } }
+                  "test": { "exists": { "inForm": { "player": "you", "form": "hero" } } },
+                  "then": { "giveStatus": { "card": { "inForm": { "player": "you", "form": "hero" } }, "status": "stunned" } }
                 }
               },
               {
@@ -1379,7 +1379,7 @@
                     "Discard 1 random card, give Eviction Notice surge, and discard it"
                   ],
                   "options": [
-                    { "then": { "effect": { "exhaust": "yourAlterEgo" }, "then": { "moveCard": {"card": "this", "to": "removedFromGame"} } } },
+                    { "then": { "effect": { "exhaust": { "inForm": { "player": "you", "form": "alter-ego" } } }, "then": { "moveCard": {"card": "this", "to": "removedFromGame"} } } },
                     {
                       "seq": [
                         { "discard": { "atRandom": { "player": "you", "count": 1 } } },
@@ -1715,7 +1715,7 @@
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
-          "effect": { "grant": { "card": "yourHero", "keyword": "attack", "amount": 1 } }
+          "effect": { "grant": { "card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "attack", "amount": 1 } }
         }
       ]
     },
@@ -1740,7 +1740,7 @@
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
-          "effect": { "grant": { "card": "yourHero", "keyword": "thwart", "amount": 1 } }
+          "effect": { "grant": { "card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "thwart", "amount": 1 } }
         }
       ]
     },
@@ -1801,7 +1801,7 @@
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
-          "effect": { "grant": { "card": "yourHero", "keyword": "defense", "amount": 1 } }
+          "effect": { "grant": { "card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "defense", "amount": 1 } }
         }
       ]
     },
@@ -1903,7 +1903,7 @@
           "effect": { "afterActivation": { "effect": {
             "if": {
               "test": { "atLeast": { "value": { "result": "activationDamageToYou" }, "count": 1 } },
-              "then": { "exhaust": "yourHero" }
+              "then": { "exhaust": { "inForm": { "player": "you", "form": "hero" } } }
             }
           } } }
         }
@@ -2382,7 +2382,7 @@
           "effect": { "seq": [
             { "choose": { "options": [ { "changeForm": { "player": "you", "to": "alter-ego" } }, { "seq": [] } ] } },
             { "choose": { "options": [
-              { "then": { "effect": { "exhaust": "yourAlterEgo" }, "then": { "moveCard": {"card": "this", "to": "removedFromGame"} } } },
+              { "then": { "effect": { "exhaust": { "inForm": { "player": "you", "form": "alter-ego" } } }, "then": { "moveCard": {"card": "this", "to": "removedFromGame"} } } },
               { "seq": [ { "placeAccelerationToken": 1 }, { "discard": "this" } ] }
             ] } }
           ] }
@@ -2428,7 +2428,7 @@
           "effect": { "seq": [
             { "choose": { "options": [ { "changeForm": { "player": "you", "to": "alter-ego" } }, { "seq": [] } ] } },
             { "choose": { "options": [
-              { "then": { "effect": { "exhaust": "yourAlterEgo" }, "then": { "moveCard": {"card": "this", "to": "removedFromGame"} } } },
+              { "then": { "effect": { "exhaust": { "inForm": { "player": "you", "form": "alter-ego" } } }, "then": { "moveCard": {"card": "this", "to": "removedFromGame"} } } },
               { "chooseCard": { "from": { "withTrait": { "cards": {"use": {"upgradesYouControl": {}}}, "trait": "BLACK_PANTHER" } }, "effect": { "seq": [ { "discard": "chosen" }, { "discard": "this" } ] } } }
             ] } }
           ] }
@@ -2445,7 +2445,7 @@
           "effect": { "seq": [
             { "choose": { "options": [ { "changeForm": { "player": "you", "to": "alter-ego" } }, { "seq": [] } ] } },
             { "choose": { "options": [
-              { "then": { "effect": { "exhaust": "yourAlterEgo" }, "then": { "moveCard": {"card": "this", "to": "removedFromGame"} } } },
+              { "then": { "effect": { "exhaust": { "inForm": { "player": "you", "form": "alter-ego" } } }, "then": { "moveCard": {"card": "this", "to": "removedFromGame"} } } },
               { "seq": [ { "exhaust": {"use": {"upgradesYouControl": {}}} }, { "discard": "this" } ] }
             ] } }
           ] }
@@ -2462,7 +2462,7 @@
           "effect": { "seq": [
             { "choose": { "options": [ { "changeForm": { "player": "you", "to": "alter-ego" } }, { "seq": [] } ] } },
             { "choose": { "options": [
-              { "then": { "effect": { "exhaust": "yourAlterEgo" }, "then": { "moveCard": {"card": "this", "to": "removedFromGame"} } } },
+              { "then": { "effect": { "exhaust": { "inForm": { "player": "you", "form": "alter-ego" } } }, "then": { "moveCard": {"card": "this", "to": "removedFromGame"} } } },
               { "seq": [ { "giveStatus": { "card": "you", "status": "stunned" } }, { "gainSurge": 1 }, { "discard": "this" } ] }
             ] } }
           ] }
@@ -2495,7 +2495,7 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "choose": { "options": [
-            { "dealDamage": { "cards": "yourHero", "amount": { "count": {"use": {"upgradesYouControl": {}}} } } },
+            { "dealDamage": { "cards": { "inForm": { "player": "you", "form": "hero" } }, "amount": { "count": {"use": {"upgradesYouControl": {}}} } } },
             { "chooseCard": { "from": {"use": {"upgradesYouControl": {}}}, "effect": { "discard": "chosen" } } }
           ] } }
         },
@@ -3134,7 +3134,7 @@
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "eachPlayer": { "effect": { "choose": { "options": [
             { "placeThreat": { "scheme": "this", "amount": 2 } },
-            { "dealDamage": { "cards": "yourHero", "amount": 3 } }
+            { "dealDamage": { "cards": { "inForm": { "player": "you", "form": "hero" } }, "amount": 3 } }
           ] } } } }
         }
       ]
@@ -3149,7 +3149,7 @@
           "effect": { "seq": [
             { "discardTop": { "from": "encounterDeck", "count": 1 } },
             { "choose": { "options": [
-              { "dealDamage": { "cards": "yourHero", "amount": { "add": [ 1, { "measure": { "of": "discarded", "total": "boostIcons" } } ] } } },
+              { "dealDamage": { "cards": { "inForm": { "player": "you", "form": "hero" } }, "amount": { "add": [ 1, { "measure": { "of": "discarded", "total": "boostIcons" } } ] } } },
               { "placeThreat": { "scheme": "theMainScheme", "amount": { "add": [ 1, { "measure": { "of": "discarded", "total": "boostIcons" } } ] } } }
             ] } }
           ] }
@@ -3447,13 +3447,13 @@
             "seq": [
               {
                 "heal": {
-                  "card": "yourHero",
+                  "card": { "inForm": { "player": "you", "form": "hero" } },
                   "amount": 3
                 }
               },
               {
                 "giveStatus": {
-                  "card": "yourHero",
+                  "card": { "inForm": { "player": "you", "form": "hero" } },
                   "status": "tough"
                 }
               }
@@ -3477,11 +3477,11 @@
           "effect": {
             "seq": [
               {
-                "ready": "yourHero"
+                "ready": { "inForm": { "player": "you", "form": "hero" } }
               },
               {
                 "grantUntil": {
-                  "card": "yourHero",
+                  "card": { "inForm": { "player": "you", "form": "hero" } },
                   "trait": "AERIAL",
                   "until": "EndOfRound"
                 }
@@ -3504,7 +3504,7 @@
           },
           "effect": {
             "grant": {
-              "card": "yourHero",
+              "card": { "inForm": { "player": "you", "form": "hero" } },
               "keyword": "attack",
               "amount": 1
             }
@@ -3569,7 +3569,7 @@
           },
           "effect": {
             "grant": {
-              "card": "yourHero",
+              "card": { "inForm": { "player": "you", "form": "hero" } },
               "keyword": "thwart",
               "amount": 1
             }
@@ -3667,11 +3667,11 @@
           "effect": {
             "seq": [
               {
-                "ready": "yourHero"
+                "ready": { "inForm": { "player": "you", "form": "hero" } }
               },
               {
                 "heal": {
-                  "card": "yourHero",
+                  "card": { "inForm": { "player": "you", "form": "hero" } },
                   "amount": 5
                 }
               }
@@ -4244,7 +4244,7 @@
               },
               {
                 "grant": {
-                  "card": "yourHero",
+                  "card": { "inForm": { "player": "you", "form": "hero" } },
                   "keyword": "thwart",
                   "amount": 1
                 }
@@ -4275,7 +4275,7 @@
               },
               {
                 "grant": {
-                  "card": "yourHero",
+                  "card": { "inForm": { "player": "you", "form": "hero" } },
                   "keyword": "thwart",
                   "amount": 1
                 }
@@ -4331,7 +4331,7 @@
               },
               {
                 "grant": {
-                  "card": "yourHero",
+                  "card": { "inForm": { "player": "you", "form": "hero" } },
                   "keyword": "attack",
                   "amount": 1
                 }
@@ -4362,7 +4362,7 @@
               },
               {
                 "grant": {
-                  "card": "yourHero",
+                  "card": { "inForm": { "player": "you", "form": "hero" } },
                   "keyword": "attack",
                   "amount": 1
                 }
@@ -4418,7 +4418,7 @@
               },
               {
                 "grant": {
-                  "card": "yourHero",
+                  "card": { "inForm": { "player": "you", "form": "hero" } },
                   "keyword": "defense",
                   "amount": 1
                 }
@@ -4449,7 +4449,7 @@
               },
               {
                 "grant": {
-                  "card": "yourHero",
+                  "card": { "inForm": { "player": "you", "form": "hero" } },
                   "keyword": "defense",
                   "amount": 1
                 }
@@ -4495,7 +4495,7 @@
               },
               {
                 "grant": {
-                  "card": "yourAlterEgo",
+                  "card": { "inForm": { "player": "you", "form": "alter-ego" } },
                   "keyword": "recover",
                   "amount": 1
                 }
@@ -4526,7 +4526,7 @@
               },
               {
                 "grant": {
-                  "card": "yourAlterEgo",
+                  "card": { "inForm": { "player": "you", "form": "alter-ego" } },
                   "keyword": "recover",
                   "amount": 1
                 }
@@ -7258,7 +7258,7 @@
                     {
                       "then": {
                         "effect": {
-                          "exhaust": "yourAlterEgo"
+                          "exhaust": { "inForm": { "player": "you", "form": "alter-ego" } }
                         },
                         "then": {
                           "moveCard": {"card": "this", "to": "removedFromGame"}
@@ -8314,7 +8314,7 @@
           "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "grant": {
-              "card": "yourHero",
+              "card": { "inForm": { "player": "you", "form": "hero" } },
               "keyword": "attack",
               "amount": 1
             }
@@ -8571,7 +8571,7 @@
                 {
                   "then": {
                     "effect": {
-                      "exhaust": "yourAlterEgo"
+                      "exhaust": { "inForm": { "player": "you", "form": "alter-ego" } }
                     },
                     "then": {
                       "moveCard": {"card": "this", "to": "removedFromGame"}
@@ -12576,7 +12576,7 @@
                     {
                       "then": {
                         "effect": {
-                          "exhaust": "yourAlterEgo"
+                          "exhaust": { "inForm": { "player": "you", "form": "alter-ego" } }
                         },
                         "then": {
                           "moveCard": {"card": "this", "to": "removedFromGame"}
@@ -15200,7 +15200,7 @@
           },
           "effect": {
             "grant": {
-              "card": "yourAlterEgo",
+              "card": { "inForm": { "player": "you", "form": "alter-ego" } },
               "keyword": "recover",
               "amount": 2
             }
@@ -15477,7 +15477,7 @@
                     {
                       "then": {
                         "effect": {
-                          "exhaust": "yourAlterEgo"
+                          "exhaust": { "inForm": { "player": "you", "form": "alter-ego" } }
                         },
                         "then": {
                           "moveCard": {"card": "this", "to": "removedFromGame"}
@@ -16171,7 +16171,7 @@
           },
           "effect": {
             "giveStatus": {
-              "card": "yourHero",
+              "card": { "inForm": { "player": "you", "form": "hero" } },
               "status": "tough"
             }
           }
@@ -16360,7 +16360,7 @@
           },
           "cost": {
             "exhaustChosen": {
-              "from": { "select": { "kind": "upgrade", "attachedTo": "yourHero", "controller": "you" } },
+              "from": { "select": { "kind": "upgrade", "attachedTo": { "inForm": { "player": "you", "form": "hero" } }, "controller": "you" } },
               "trait": "WEAPON",
               "count": 1
             }
@@ -16526,7 +16526,7 @@
                     {
                       "then": {
                         "effect": {
-                          "exhaust": "yourAlterEgo"
+                          "exhaust": { "inForm": { "player": "you", "form": "alter-ego" } }
                         },
                         "then": {
                           "moveCard": {"card": "this", "to": "removedFromGame"}
@@ -17240,7 +17240,7 @@
                     {
                       "then": {
                         "effect": {
-                          "exhaust": "yourAlterEgo"
+                          "exhaust": { "inForm": { "player": "you", "form": "alter-ego" } }
                         },
                         "then": {
                           "moveCard": {"card": "this", "to": "removedFromGame"}
@@ -18500,21 +18500,21 @@
             "seq": [
               {
                 "grant": {
-                  "card": "yourHero",
+                  "card": { "inForm": { "player": "you", "form": "hero" } },
                   "keyword": "thwart",
                   "amount": 1
                 }
               },
               {
                 "grant": {
-                  "card": "yourHero",
+                  "card": { "inForm": { "player": "you", "form": "hero" } },
                   "keyword": "attack",
                   "amount": 1
                 }
               },
               {
                 "grant": {
-                  "card": "yourHero",
+                  "card": { "inForm": { "player": "you", "form": "hero" } },
                   "keyword": "defense",
                   "amount": 1
                 }
@@ -19012,7 +19012,7 @@
                     {
                       "then": {
                         "effect": {
-                          "exhaust": "yourAlterEgo"
+                          "exhaust": { "inForm": { "player": "you", "form": "alter-ego" } }
                         },
                         "then": {
                           "moveCard": {"card": "this", "to": "removedFromGame"}
@@ -19215,7 +19215,7 @@
       "card": "09030",
       "name": "Counterspell",
       "note": "Hero-only attachment, with a form-independent Forced Interrupt for the attached identity. Independent cancellation and event discard precede dependent self-discard (rr:and.1-.2, rr:then.1-.2). rr:event.2 retains paid costs; rr:status-cards.2 gives stun priority.",
-      "attachTo": "yourHero",
+      "attachTo": { "inForm": { "player": "you", "form": "hero" } },
       "abilities": [
         {
           "trigger": { "event": "WhenEventPlayInitiated", "timing": "ForcedInterrupt", "player": "you" },
@@ -20059,7 +20059,7 @@
                     "discardHandCards": 2
                   },
                   "else": {
-                    "exhaust": "yourHero"
+                    "exhaust": { "inForm": { "player": "you", "form": "hero" } }
                   }
                 }
               },
@@ -20993,7 +20993,7 @@
         "seq": [
           {
             "grantUntil": {
-              "card": "yourHero",
+              "card": { "inForm": { "player": "you", "form": "hero" } },
               "keyword": "thwart",
               "amount": 1,
               "until": "EndOfRound"
@@ -21001,7 +21001,7 @@
           },
           {
             "grantUntil": {
-              "card": "yourHero",
+              "card": { "inForm": { "player": "you", "form": "hero" } },
               "keyword": "attack",
               "amount": 1,
               "until": "EndOfRound"
@@ -21009,7 +21009,7 @@
           },
           {
             "grantUntil": {
-              "card": "yourHero",
+              "card": { "inForm": { "player": "you", "form": "hero" } },
               "keyword": "defense",
               "amount": 1,
               "until": "EndOfRound"
@@ -21168,7 +21168,7 @@
         "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
         "effect": { "seq": [
           { "changeForm": { "player": "you", "to": "other-hero" } },
-          { "ready": "yourHero" }
+          { "ready": { "inForm": { "player": "you", "form": "hero" } } }
         ] }
       }]
     }
@@ -21410,7 +21410,7 @@
               },
               "then": {
                 "heal": {
-                  "card": "yourHero",
+                  "card": { "inForm": { "player": "you", "form": "hero" } },
                   "amount": 2
                 }
               },
@@ -21498,7 +21498,7 @@
                     {
                       "then": {
                         "effect": {
-                          "exhaust": "yourAlterEgo"
+                          "exhaust": { "inForm": { "player": "you", "form": "alter-ego" } }
                         },
                         "then": {
                           "moveCard": {"card": "this", "to": "removedFromGame"}
@@ -22087,7 +22087,7 @@
       "name": "Pym Particles",
       "note": "Reprint of 12006: the spent physical card responds after the completed cost; Giant heals 2 from your hero, Tiny draws 1.",
       "abilities": [
-        {"trigger": {"event": "WhenResourceCardSpent", "timing": "Response", "subject": "this", "player": "you", "form": "hero"}, "effect": {"if": {"test": {"hasTrait": {"card": "you", "trait": "GIANT"}}, "then": {"heal": {"card": "yourHero", "amount": 2}}, "else": {"if": {"test": {"hasTrait": {"card": "you", "trait": "TINY"}}, "then": {"draw": {"player": "you", "count": 1}}}}}}}
+        {"trigger": {"event": "WhenResourceCardSpent", "timing": "Response", "subject": "this", "player": "you", "form": "hero"}, "effect": {"if": {"test": {"hasTrait": {"card": "you", "trait": "GIANT"}}, "then": {"heal": {"card": { "inForm": { "player": "you", "form": "hero" } }, "amount": 2}}, "else": {"if": {"test": {"hasTrait": {"card": "you", "trait": "TINY"}}, "then": {"draw": {"player": "you", "count": 1}}}}}}}
       ]
     },
     {
@@ -22113,8 +22113,8 @@
       "name": "Wasp's Helmet",
       "note": "Giant hero form: +1 THW. Tiny hero form: +1 ATK.",
       "abilities": [
-        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"hasTrait": {"card": "you", "trait": "GIANT"}}, "then": {"grant": {"card": "yourHero", "keyword": "thwart", "amount": 1}}}}},
-        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"hasTrait": {"card": "you", "trait": "TINY"}}, "then": {"grant": {"card": "yourHero", "keyword": "attack", "amount": 1}}}}}
+        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"hasTrait": {"card": "you", "trait": "GIANT"}}, "then": {"grant": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "thwart", "amount": 1}}}}},
+        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"hasTrait": {"card": "you", "trait": "TINY"}}, "then": {"grant": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "attack", "amount": 1}}}}}
       ]
     },
     {
@@ -22179,7 +22179,7 @@
       "name": "Swarm Tactics",
       "note": "Reprint of 12020: change to the other hero form, then ready your hero; printed Team-Up governs play.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"seq": [{"changeForm": {"player": "you", "to": "other-hero"}}, {"ready": "yourHero"}]}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"seq": [{"changeForm": {"player": "you", "to": "other-hero"}}, {"ready": { "inForm": { "player": "you", "form": "hero" } }}]}}
       ]
     },
     {
@@ -22221,7 +22221,7 @@
       "name": "Red Dreams",
       "note": "Obligation: you may flip to alter-ego form, then choose: exhaust Nadia Van Dyne to remove Red Dreams from the game, or discard each hand card with a printed mental resource, take 1 damage and discard this obligation. rr:then: removal requires the exhaustion.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Nadia Van Dyne and remove Red Dreams from the game", "Discard each card with a printed mental resource from your hand, take 1 damage and discard Red Dreams"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"discardHandWithResource": "B"}, {"dealDamage": {"cards": "you", "amount": 1}}, {"discard": "this"}]}]}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Nadia Van Dyne and remove Red Dreams from the game", "Discard each card with a printed mental resource from your hand, take 1 damage and discard Red Dreams"], "options": [{"then": {"effect": {"exhaust": { "inForm": { "player": "you", "form": "alter-ego" } }}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"discardHandWithResource": "B"}, {"dealDamage": {"cards": "you", "amount": 1}}, {"discard": "this"}]}]}}]}}
       ]
     },
     {
@@ -22263,7 +22263,7 @@
       "name": "Perseverance",
       "note": "Hero Response after you change form: give your hero a tough status card.",
       "abilities": [
-        {"trigger": { "event": "WhenFormChanged", "timing": "Response", "player": "you", "form": "hero" }, "effect": {"giveStatus": {"card": "yourHero", "status": "tough"}}}
+        {"trigger": { "event": "WhenFormChanged", "timing": "Response", "player": "you", "form": "hero" }, "effect": {"giveStatus": {"card": { "inForm": { "player": "you", "form": "hero" } }, "status": "tough"}}}
       ]
     },
     {
@@ -22306,7 +22306,7 @@
       "name": "Athletic Conditioning",
       "note": "Hero Action: discard one stunned or confused status card from your hero.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"chooseCard": {"from": {"statusCardsOn": {"card": "yourHero", "statuses": ["stunned", "confused"]}}, "effect": {"discard": "chosen"}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"chooseCard": {"from": {"statusCardsOn": {"card": { "inForm": { "player": "you", "form": "hero" } }, "statuses": ["stunned", "confused"]}}, "effect": {"discard": "chosen"}}}}
       ]
     },
     {
@@ -22702,7 +22702,7 @@
       "name": "Always Be Running",
       "note": "Hero Action: ready Quicksilver. The resolving player's hero is Quicksilver while this identity-specific event can be played; readying must change the game (rr:ready.1).",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"ready": "yourHero"}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"ready": { "inForm": { "player": "you", "form": "hero" } }}}
       ]
     },
     {
@@ -22710,7 +22710,7 @@
       "name": "Maximum Velocity",
       "note": "Max 1 per phase is a title maximum on playing the event (rr:max-maximum). Hero Action: your hero gets +2 THW, +2 ATK and +2 DEF until the end of the round (rr:lasting-effects).",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "maxPerPhase": 1, "effect": {"seq": [{"grantUntil": {"card": "yourHero", "keyword": "thwart", "amount": 2, "until": "EndOfRound"}}, {"grantUntil": {"card": "yourHero", "keyword": "attack", "amount": 2, "until": "EndOfRound"}}, {"grantUntil": {"card": "yourHero", "keyword": "defense", "amount": 2, "until": "EndOfRound"}}]}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "maxPerPhase": 1, "effect": {"seq": [{"grantUntil": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "thwart", "amount": 2, "until": "EndOfRound"}}, {"grantUntil": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "attack", "amount": 2, "until": "EndOfRound"}}, {"grantUntil": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "defense", "amount": 2, "until": "EndOfRound"}}]}}
       ]
     },
     {
@@ -22751,7 +22751,7 @@
       "note": "Reprint of 01081. The controlling player's hero gets +1 DEF. The play-under-control instruction is handled by card play.",
       "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "abilities": [
-        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "yourHero", "keyword": "defense", "amount": 1}}}
+        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "defense", "amount": 1}}}
       ]
     },
     {
@@ -22777,7 +22777,7 @@
       "name": "Adrenaline Rush",
       "note": "Hero Action: discard this upgrade as the cost; your hero gets +1 ATK until the end of the phase.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"discard": "this"}, "effect": {"grantUntil": {"card": "yourHero", "keyword": "attack", "amount": 1, "until": "EndOfPhase"}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"discard": "this"}, "effect": {"grantUntil": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "attack", "amount": 1, "until": "EndOfPhase"}}}
       ]
     },
     {
@@ -22785,7 +22785,7 @@
       "name": "Civic Duty",
       "note": "Hero Action: discard this upgrade as the cost; your hero gets +1 THW until the end of the phase.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"discard": "this"}, "effect": {"grantUntil": {"card": "yourHero", "keyword": "thwart", "amount": 1, "until": "EndOfPhase"}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"discard": "this"}, "effect": {"grantUntil": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "thwart", "amount": 1, "until": "EndOfPhase"}}}
       ]
     },
     {
@@ -22816,7 +22816,7 @@
       "name": "Brute Force",
       "note": "Your hero gets +1 ATK and your basic attacks gain piercing (rr:piercing). Forced Response: after you make a basic attack, discard Brute Force; a card ability attack is not a basic attack.",
       "abilities": [
-        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"seq": [{"grant": {"card": "yourHero", "keyword": "attack", "amount": 1}}, {"grant": {"card": "yourHero", "keyword": "piercing", "amount": 1, "attackScope": "basic"}}]}},
+        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"seq": [{"grant": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "attack", "amount": 1}}, {"grant": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "piercing", "amount": 1, "attackScope": "basic"}}]}},
         {"trigger": {"event": "WhenBasicAttackEnds", "timing": "ForcedResponse", "actor": "you"}, "effect": {"discard": "this"}}
       ]
     },
@@ -22909,7 +22909,7 @@
       "name": "Need for Speed",
       "note": "Give to the Pietro Maximoff player through obligation routing. You may flip to alter-ego form, then choose: exhaust Pietro Maximoff to remove Need for Speed from the game (rr:then: removal requires the exhaustion), or exhaust your identity, be unable to ready it until your next turn ends, and discard this obligation. The exhaustion is not an arrow cost: the prohibition and discard resolve even if the identity was already exhausted.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Pietro Maximoff and remove Need for Speed from the game", "Exhaust your identity; you cannot ready it until your next turn ends; discard Need for Speed"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"exhaust": "you"}, {"grantUntil": {"card": "you", "keyword": "ready_prohibited", "amount": 1, "until": "EndOfNextPlayerTurn"}}, {"discard": "this"}]}]}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Pietro Maximoff and remove Need for Speed from the game", "Exhaust your identity; you cannot ready it until your next turn ends; discard Need for Speed"], "options": [{"then": {"effect": {"exhaust": { "inForm": { "player": "you", "form": "alter-ego" } }}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"exhaust": "you"}, {"grantUntil": {"card": "you", "keyword": "ready_prohibited", "amount": 1, "until": "EndOfNextPlayerTurn"}}, {"discard": "this"}]}]}}]}}
       ]
     },
     {
@@ -23074,7 +23074,7 @@
       "name": "Fighting Fit",
       "note": "Hero Action (attack): deal 2 damage to the villain, 5 instead while your hero's remaining hit points are at least its starting hit points. rr:hit-points.1: 'The phrase \"starting hit points\" refers to an identity's printed hit point value.' Ruling 7cb6a0fe6e2d6039 (pre-1.5) reads it as the value after setup; Rules Reference 1.8 governs, so startingHealth is the printed value. The amount is read when the damage is dealt.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"attack": {"target": "theVillain", "effect": {"dealAttackDamage": {"cards": "theVillain", "amount": {"if": {"test": {"atLeast": {"value": {"remainingHealth": "yourHero"}, "count": {"startingHealth": "yourHero"}}}, "then": 5, "else": 2}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"attack": {"target": "theVillain", "effect": {"dealAttackDamage": {"cards": "theVillain", "amount": {"if": {"test": {"atLeast": {"value": {"remainingHealth": { "inForm": { "player": "you", "form": "hero" } }}, "count": {"startingHealth": { "inForm": { "player": "you", "form": "hero" } }}}}, "then": 5, "else": 2}}}}}}}
       ]
     },
     {
@@ -23083,7 +23083,7 @@
       "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "note": "Play under any player's control; max 1 per player. While your hero's remaining hit points are at least its starting hit points, your hero gains retaliate 1. rr:hit-points.1 makes starting hit points the printed value (see Fighting Fit for ruling 7cb6a0fe6e2d6039). 'Your hero' is the controller's hero; in alter-ego form there is none, so nothing is granted.",
       "abilities": [
-        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"atLeast": {"value": {"remainingHealth": "yourHero"}, "count": {"startingHealth": "yourHero"}}}, "then": {"grant": {"card": "yourHero", "keyword": "retaliate", "amount": 1}}}}}
+        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"atLeast": {"value": {"remainingHealth": { "inForm": { "player": "you", "form": "hero" } }}, "count": {"startingHealth": { "inForm": { "player": "you", "form": "hero" } }}}}, "then": {"grant": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "retaliate", "amount": 1}}}}}
       ]
     },
     {
@@ -23123,7 +23123,7 @@
       "name": "Wilt",
       "note": "Obligation. You may flip to alter-ego form, then choose: exhaust your alter-ego -> remove Wilt from the game; or remove 3 growth counters from Groot, gaining surge if none were removed, and discard Wilt. The removal does as much as it can: nested conditions remove 3, 2 or 1 by the counters present; with no counters there is nothing to remove and the card gains surge. The structure follows Need for Speed (14024).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust your alter-ego and remove Wilt from the game", "Remove 3 growth counters from Groot (surge if none are removed); discard Wilt"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 3}}, "then": {"removeCounters": {"card": "you", "counter": "growth", "count": 3}}, "else": {"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 2}}, "then": {"removeCounters": {"card": "you", "counter": "growth", "count": 2}}, "else": {"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 1}}, "then": {"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, "else": {"gainSurge": 1}}}}}}}, {"discard": "this"}]}]}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust your alter-ego and remove Wilt from the game", "Remove 3 growth counters from Groot (surge if none are removed); discard Wilt"], "options": [{"then": {"effect": {"exhaust": { "inForm": { "player": "you", "form": "alter-ego" } }}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 3}}, "then": {"removeCounters": {"card": "you", "counter": "growth", "count": 3}}, "else": {"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 2}}, "then": {"removeCounters": {"card": "you", "counter": "growth", "count": 2}}, "else": {"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 1}}, "then": {"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, "else": {"gainSurge": 1}}}}}}}, {"discard": "this"}]}]}}]}}
       ]
     },
     {
@@ -23254,7 +23254,7 @@
       "name": "Cybernetic Skeleton",
       "note": "You get +3 hit points. While in hero form, Rocket Raccoon gets +1 ATK: the bonus is granted to your hero, which exists only in hero form.",
       "abilities": [
-        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"seq": [{"grant": {"card": "you", "keyword": "health", "amount": 3}}, {"grant": {"card": "yourHero", "keyword": "attack", "amount": 1}}]}}
+        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"seq": [{"grant": {"card": "you", "keyword": "health", "amount": 3}}, {"grant": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "attack", "amount": 1}}]}}
       ]
     },
     {
@@ -23290,7 +23290,7 @@
       "name": "Thruster Boots",
       "note": "While in hero form, Rocket Raccoon gets +1 THW and gains the [aerial] trait. The THW bonus goes to your hero; the trait is granted only while the identity is in hero form, as Cosmic Flight grants AERIAL.",
       "abilities": [
-        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"seq": [{"grant": {"card": "yourHero", "keyword": "thwart", "amount": 1}}, {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"grant": {"card": "you", "trait": "AERIAL"}}}}]}}
+        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"seq": [{"grant": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "thwart", "amount": 1}}, {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"grant": {"card": "you", "trait": "AERIAL"}}}}]}}
       ]
     },
     {
@@ -23397,7 +23397,7 @@
       "name": "Crisis on Halfworld",
       "note": "Obligation. You may flip to alter-ego form, then choose: exhaust your alter-ego -> remove Crisis on Halfworld from the game; or discard the highest cost upgrade you control, gaining surge if no upgrade was discarded this way, and discard this obligation. Only upgrades that can be discarded are ranked (rr:permanent.4.1) and the first player breaks a tie for highest cost (rr:first-player.1), as for Oversized Hands (07042). The structure follows Wilt (16025).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust your alter-ego and remove Crisis on Halfworld from the game", "Discard your highest cost upgrade (surge if none is discarded); discard Crisis on Halfworld"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"if": {"test": {"exists": {"discardable": {"use": {"upgradesYouControl": {}}}}}, "then": {"chooseCard": {"chooser": "firstPlayer", "from": {"maxBy": {"of": {"discardable": {"use": {"upgradesYouControl": {}}}}, "by": "cost"}}, "effect": {"discard": "chosen"}}}, "else": {"gainSurge": 1}}}, {"discard": "this"}]}]}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust your alter-ego and remove Crisis on Halfworld from the game", "Discard your highest cost upgrade (surge if none is discarded); discard Crisis on Halfworld"], "options": [{"then": {"effect": {"exhaust": { "inForm": { "player": "you", "form": "alter-ego" } }}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"if": {"test": {"exists": {"discardable": {"use": {"upgradesYouControl": {}}}}}, "then": {"chooseCard": {"chooser": "firstPlayer", "from": {"maxBy": {"of": {"discardable": {"use": {"upgradesYouControl": {}}}}, "by": "cost"}}, "effect": {"discard": "chosen"}}}, "else": {"gainSurge": 1}}}, {"discard": "this"}]}]}}]}}
       ]
     },
     {
@@ -23475,7 +23475,7 @@
       "note": "Reprint of 01065: the controlling player's hero gets +1 THW. The play-under-control instruction is handled by card play.",
       "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "abilities": [
-        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "yourHero", "keyword": "thwart", "amount": 1}}}
+        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "thwart", "amount": 1}}}
       ]
     },
     {
@@ -23611,7 +23611,7 @@
       "name": "Slipping Sanity",
       "note": "Obligation: you may flip to alter-ego form, then choose: exhaust Wanda Maximoff to remove Slipping Sanity from the game, or discard the top 5 cards of the encounter deck, place 1 threat on the main scheme for each star icon in the boost area of a card discarded this way, and discard this obligation. rr:then: removal requires the exhaustion. rr:boost-boost-icon.1: a star icon is not a boost icon, so this is not a boost-icon count. Ruling b29d66914e946389: the pack has two copies.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Wanda Maximoff and remove Slipping Sanity from the game", "Discard the top 5 cards of the encounter deck, place 1 threat on the main scheme for each star icon discarded, and discard Slipping Sanity"], "options": [{"then": {"effect": {"exhaust": "yourAlterEgo"}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"discardTop": {"from": "encounterDeck", "count": 5}}, {"placeThreat": {"scheme": "theMainScheme", "amount": {"measure": {"of": "discarded", "total": "star"}}}}, {"discard": "this"}]}]}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Wanda Maximoff and remove Slipping Sanity from the game", "Discard the top 5 cards of the encounter deck, place 1 threat on the main scheme for each star icon discarded, and discard Slipping Sanity"], "options": [{"then": {"effect": {"exhaust": { "inForm": { "player": "you", "form": "alter-ego" } }}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"discardTop": {"from": "encounterDeck", "count": 5}}, {"placeThreat": {"scheme": "theMainScheme", "amount": {"measure": {"of": "discarded", "total": "star"}}}}, {"discard": "this"}]}]}}]}}
       ]
     },
     {

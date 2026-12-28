@@ -37,9 +37,7 @@ internal static class AbilityCardFilterPhrases
     {
         var words = new List<string>();
         if (Another(filter)) words.Add("other");
-        if (!filter.Classes.IsEmpty) words.Add(Classes(filter.Classes));
-        if (filter.Trait is { } trait) words.Add(trait.Replace('_', ' '));
-        if (filter.NotTrait is { } notTrait) words.Add("non-" + notTrait.Replace('_', ' '));
+        words.AddRange(Qualities(filter));
         words.Add(filter.Kinds.IsEmpty
             ? (OnCharacters(filter) ? "status " : "") + (plural ? "cards" : "card")
             : string.Join(" or ", Nouns(filter).Select(noun => plural ? Plural(noun) : noun)));
@@ -47,6 +45,15 @@ internal static class AbilityCardFilterPhrases
         words.AddRange(Place(filter));
         if (filter.Except is AbilityCardSelection.Receipt receipt) words.Add($"not {AbilityReceipts.Word(receipt.Of)} this way");
         return string.Join(' ', words);
+    }
+
+    // What the card is, before its noun: "Justice", "AERIAL", "non-ELITE", "suit form".
+    private static IEnumerable<string> Qualities(AbilityCardFilter filter)
+    {
+        if (!filter.Classes.IsEmpty) yield return Classes(filter.Classes);
+        if (filter.Trait is { } trait) yield return trait.Replace('_', ' ');
+        if (filter.NotTrait is { } notTrait) yield return "non-" + notTrait.Replace('_', ' ');
+        if (filter.Form is { } form) yield return form + " form";
     }
 
     // Where the card is and whose it is, after its noun. A card outside play is named by where it

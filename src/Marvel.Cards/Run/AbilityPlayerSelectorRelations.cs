@@ -24,8 +24,7 @@ internal static class AbilityPlayerSelectorRelations
 
     internal static bool RebindsToEachPlayer(AbilityCardSelection targets) => targets switch
     {
-        AbilityCardSelection.Bound bound => bound.Binding is AbilityCardBinding.You
-            or AbilityCardBinding.YourHero or AbilityCardBinding.YourAlterEgo,
+        AbilityCardSelection.Bound bound => bound.Binding is AbilityCardBinding.You or AbilityCardBinding.IdentityInForm,
         AbilityCardSelection.Query query => query.Kind == AbilityCardQuery.CharactersYouControl,
         AbilityCardSelection.Filtered select => select.Filter.ReadsResolver,
         AbilityCardSelection.WithTrait trait => RebindsToEachPlayer(trait.Cards),

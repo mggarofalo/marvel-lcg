@@ -123,7 +123,7 @@ public sealed class ChoosingCardsHydraBomberAsksRatherThanDecidingTests : Choosi
               "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed",
                            "subject": "this" },
               "effect": { "choose": { "options": [
-                { "dealDamage": { "cards": "yourHero", "amount": 1 } },
+                { "dealDamage": { "cards": {"inForm":{"player":"you","form":"hero"}}, "amount": 1 } },
                 { "chooseCard": {
                     "from": { "select": {"kind": "upgrade", "controller": "you"} },
                     "effect": { "discard": "chosen" } } }

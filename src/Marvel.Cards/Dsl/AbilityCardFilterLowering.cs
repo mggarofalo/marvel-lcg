@@ -27,7 +27,7 @@ internal static class AbilityCardFilterLowering
     /// </param>
     internal static AbilityCardFilter Lower(AbilityValue value, AbilityLocation location, bool taken = false)
     {
-        var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "set", "class", "playArea", "except", "attachedTo", "correspondingTo");
+        var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "form", "set", "class", "playArea", "except", "attachedTo", "correspondingTo");
         var areas = fields.TryGetValue("in", out var place) ? Areas(place, location.Child("in"), beneath: true) : [];
         return Build(fields, areas, taken, location);
     }
@@ -70,6 +70,7 @@ internal static class AbilityCardFilterLowering
             Trait = Named(fields, "trait", location),
             NotTrait = Named(fields, "notTrait", location),
             Title = Named(fields, "title", location),
+            Form = Form(fields, areas, location),
             Set = Named(fields, "set", location),
             Classes = fields.TryGetValue("class", out var classes) ? Classes(classes, location.Child("class")) : [],
             PlayArea = fields.TryGetValue("playArea", out var playArea) ? PlayArea(playArea, location.Child("playArea")) : null,
@@ -78,6 +79,15 @@ internal static class AbilityCardFilterLowering
             CorrespondingTo = Corresponding(fields, kinds, location),
             NotCopyOf = Bound(fields, "notCopyOf", location),
         };
+    }
+
+    // A form's type is card data in lower case. Only a faceup card in play grants a form
+    // (rr:form-change-form.6), so a selection outside play cannot ask for one.
+    private static string? Form(IReadOnlyDictionary<string, AbilityValue> fields, ImmutableArray<AbilitySearchArea> areas, AbilityLocation location)
+    {
+        if (Named(fields, "form", location) is not { } form) return null;
+        if (!areas.IsEmpty) throw location.Child("form").Error("a card grants a form only in play");
+        return AbilityConditionLowering.FormType(form, location.Child("form"));
     }
 
     // What a selection outside play may not say. A status card is chosen, then discarded or replaced
@@ -269,7 +279,7 @@ internal static class AbilityCardFilterLowering
 
     // One card, never a set: a binding, or the villain or main scheme a card's text means.
     private static AbilityCardSelection Reference(AbilityValue value, AbilityLocation location) =>
-        (value is AbilityValue.Word || value is AbilityValue.Map map && map.Entry("bound") is not null)
+        (value is AbilityValue.Word || value is AbilityValue.Map map && (map.Entry("bound") ?? map.Entry("inForm")) is not null)
             && SelectCards(value, location) is var reference
             and (AbilityCardSelection.Bound or AbilityCardSelection.Named
                 or AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme })

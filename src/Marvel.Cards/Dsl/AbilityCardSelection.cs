@@ -9,7 +9,14 @@ public abstract record AbilityCardSelection
     private AbilityCardSelection() { }
 
     /// <summary>A card bound by the current resolution.</summary>
-    public sealed record Bound(AbilityCardBinding Binding) : AbilityCardSelection;
+    public sealed record Bound(AbilityCardBinding Binding) : AbilityCardSelection
+    {
+        /// <summary>The form an <see cref="AbilityCardBinding.IdentityInForm"/> reference requires; null on every other binding.</summary>
+        public AbilityFormName? Form { get; init; }
+
+        /// <summary>The resolving player's identity, naming no card unless that player is in <paramref name="form"/>.</summary>
+        public static Bound IdentityIn(AbilityFormName form) => new(AbilityCardBinding.IdentityInForm) { Form = form };
+    }
     /// <summary>The card a choice of this ability named <paramref name="Name"/>.</summary>
     /// <remarks>
     /// rr:choose-game-element: a player chooses a game element, and the rest of the ability acts on
@@ -29,8 +36,8 @@ public abstract record AbilityCardSelection
     public sealed record Query(AbilityCardQuery Kind) : AbilityCardSelection;
     /// <summary>Every card in play that meets a closed filter, in physical order.</summary>
     public sealed record Filtered(AbilityCardFilter Filter) : AbilityCardSelection;
-    /// <summary>Physical status cards on one currently bound character.</summary>
-    public sealed record StatusCardsOn(AbilityCardBinding Host) : AbilityCardSelection
+    /// <summary>Physical status cards on the one character a reference names.</summary>
+    public sealed record StatusCardsOn(Bound Host) : AbilityCardSelection
     {
         /// <summary>The status kinds selected; empty selects every status card.</summary>
         public System.Collections.Immutable.ImmutableArray<string> Statuses { get; init; } = [];

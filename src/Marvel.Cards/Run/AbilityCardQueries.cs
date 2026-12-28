@@ -12,6 +12,20 @@ internal static class AbilityCardQueries
     internal static IReadOnlyList<Card> Cards(
         AbilityCardQuery query, AbilityQueryContext cast) =>
         new CardQueryEvaluator(cast).Evaluate(query);
+    /// <summary>The card a reference names: a binding's card, or the resolver's identity while they are in the form it states.</summary>
+    /// <remarks>
+    /// "Your hero" and not "you". rr:form-change-form.5: "while a player is in alter-ego form,
+    /// card abilities that interact with their hero do not interact with their identity", and .4
+    /// says the same of the alter-ego. So the reference names nothing while the player is in
+    /// another form, and a card that has something to say about that says it with <c>exists</c>.
+    /// </remarks>
+    internal static Card? Named(AbilityCardSelection.Bound reference, AbilityQueryContext cast)
+    {
+        if (reference.Form is not { } form) return Named(reference.Binding, cast);
+        int seat = Resolver(cast);
+        return AbilityFormNames.In(cast.World, seat, form) ? cast.World.Seats[seat].IdentityCard : null;
+    }
+
     internal static Card? Named(AbilityCardBinding name, AbilityQueryContext cast) => name switch
     {
         AbilityCardBinding.This => cast.SourceReference,
@@ -30,23 +44,9 @@ internal static class AbilityCardQueries
         // still asking, which is why nothing before the answer can read it.
         AbilityCardBinding.Chosen => cast.Chosen,
 
-        // "Your hero" and not "you". `rr:form-change-form.5`: "while a player
-        // is in alter-ego form, card abilities that interact with their hero do
-        // not interact with their identity" -- so this names nothing at all
-        // when the player has flipped down, and a card that has something to
-        // say about that says it with `exists`.
-        AbilityCardBinding.YourHero => Forms.In(
-            cast.World, cast.World.Seats[Resolver(cast)], cast.World.Facts, Forms.Hero)
-            ? cast.World.Seats[Resolver(cast)].IdentityCard
-            : null,
-
-        // The other half of the form-specific reference. `rr:form-change-form.4`
-        // says a hero-form identity is not its alter-ego for card abilities,
-        // just as `.5` says an alter-ego-form identity is not its hero.
-        AbilityCardBinding.YourAlterEgo => Forms.In(
-            cast.World, cast.World.Seats[Resolver(cast)], cast.World.Facts, Forms.AlterEgo)
-            ? cast.World.Seats[Resolver(cast)].IdentityCard
-            : null,
+        // The form is on the reference, so only the overload that takes the reference answers.
+        AbilityCardBinding.IdentityInForm => throw new InvalidOperationException(
+            "an identity in a form is resolved from its reference, which carries the form"),
 
         // `rr:you-your.5`: "if a card ability places a status card on 'you'
         // (such as 'you are stunned'), the player resolving that card ability

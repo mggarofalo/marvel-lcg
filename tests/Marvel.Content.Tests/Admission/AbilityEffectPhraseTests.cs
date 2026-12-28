@@ -113,7 +113,7 @@ public sealed class AbilityEffectPhraseTests
     [Fact]
     public void ASelectionOfStatusCardsNamesItsStatusesAndOneOfThemIsOneCard()
     {
-        var statuses = new AbilityCardSelection.StatusCardsOn(AbilityCardBinding.YourHero) { Statuses = ["stunned", "confused"] };
+        var statuses = new AbilityCardSelection.StatusCardsOn(AbilityCardSelection.Bound.IdentityIn(new("hero"))) { Statuses = ["stunned", "confused"] };
         var choice = new AbilityEffect.ChooseCard(statuses,
             new AbilityEffect.CardAction(AbilityCardInstruction.Discard, new AbilityCardSelection.Bound(AbilityCardBinding.Chosen)));
 

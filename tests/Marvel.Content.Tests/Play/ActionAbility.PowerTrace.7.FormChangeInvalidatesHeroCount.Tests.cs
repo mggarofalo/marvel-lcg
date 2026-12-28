@@ -46,7 +46,7 @@ public sealed class ActionAbilityPowerTraceFormChangeInvalidatesHeroCountTests
     [InlineData(true)]
     public void FormChangeInvalidatesYourHeroCount(bool repeated)
     {
-        // The resolving player begins in alter-ego, so "yourHero" names no
+        // The resolving player begins in alter-ego, so {"inForm":{"player":"you","form":"hero"}} names no
         // card. Changing to hero makes its count one and activates the villain
         // grant before Klaw advances.
         var runner = YourHeroCountVillainGrantRunner(repeated);

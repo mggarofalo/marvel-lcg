@@ -72,7 +72,7 @@ public sealed class GetOverHereHydraSoldierDefeatTests
     // before the soldier is damaged.
     [Theory]
     [InlineData("""{"if":{"test":{"hasTrait":{"card":"you","trait":"AERIAL"}},"then":{"putIntoPlay":{"card":"chosen","where":"engagedWithYou"}}}}""")]
-    [InlineData("""{"if":{"test":{"and":[{"hasTrait":{"card":"you","trait":"AERIAL"}},{"isInPlay":"yourHero"}]},"then":{"putIntoPlay":{"card":"chosen","where":"engagedWithYou"}}}}""")]
+    [InlineData("""{"if":{"test":{"and":[{"hasTrait":{"card":"you","trait":"AERIAL"}},{"isInPlay":{"inForm":{"player":"you","form":"hero"}}}]},"then":{"putIntoPlay":{"card":"chosen","where":"engagedWithYou"}}}}""")]
     [InlineData("""{"if":{"test":{"isInPlay":"chosen"},"then":{"putIntoPlay":{"card":"chosen","where":"engagedWithYou"}},"else":{"draw":{"player":"you","count":1}}}}""")]
     [InlineData("""{"if":{"test":{"isInPlay":"theVillain"},"then":{"putIntoPlay":{"card":"theVillain","where":"engagedWithYou"}}}}""")]
     [Rule("rr:deal-deal-an-encounter-card")]
@@ -96,10 +96,10 @@ public sealed class GetOverHereHydraSoldierDefeatTests
     [Theory]
     [InlineData("""{"isInPlay":"chosen"}""", true)]
     [InlineData("""{"and":[{"hasTrait":{"card":"you","trait":"AERIAL"}},{"isInPlay":"chosen"}]}""", true)]
-    [InlineData("""{"and":[{"isInPlay":"chosen"},{"isInPlay":"yourHero"}]}""", true)]
+    [InlineData("""{"and":[{"isInPlay":"chosen"},{"isInPlay":{"inForm":{"player":"you","form":"hero"}}}]}""", true)]
     [InlineData("""{"hasTrait":{"card":"you","trait":"AERIAL"}}""", false)]
-    [InlineData("""{"isInPlay":"yourHero"}""", false)]
-    [InlineData("""{"or":[{"isInPlay":"chosen"},{"isInPlay":"yourHero"}]}""", false)]
+    [InlineData("""{"isInPlay":{"inForm":{"player":"you","form":"hero"}}}""", false)]
+    [InlineData("""{"or":[{"isInPlay":"chosen"},{"isInPlay":{"inForm":{"player":"you","form":"hero"}}}]}""", false)]
     [InlineData("""{"not":{"isInPlay":"chosen"}}""", false)]
     public void OnlyAnInPlayTestOfThePutCardGuardsTheLivePutIntoPlay(string test, bool resolves)
     {

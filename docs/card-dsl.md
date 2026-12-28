@@ -528,7 +528,7 @@ An executable node is a map with exactly one entry:
 { "giveStatus": { "card": "you", "status": "tough" } }
 { "seq": [
     { "draw": { "player": "you", "count": 1 } },
-    { "heal": { "card": "yourHero", "amount": 2 } }
+    { "heal": { "card": { "inForm": { "player": "you", "form": "hero" } }, "amount": 2 } }
 ] }
 ```
 
@@ -902,7 +902,7 @@ it leaves the same board, since its effect then changed nothing.
 Window families run an ability as an Interrupt, a Response, a Forced Interrupt
 and a Forced Response. Three recipes make an occurrence on every scene: Black
 Cat's basic attack on the villain, the villain's attack on the player, and that
-attack defended by Black Cat. No scene has the identity in hero form or threat
+attack defended by Black Cat. None of the three shared scenes has the identity in hero form or threat
 to remove, so no recipe makes a thwart, a hero's basic power or a played card;
 the only subject an occurrence carries is the attack's boost card. A window
 nobody has an ability in closes without a prompt, so the book also gives the
@@ -936,6 +936,17 @@ and `trigger.target`, and a draw by `trigger.player`, in four windows.
 `soundness-allowlist.txt` holds the failures known today. The test holds the
 cells to it exactly, so a fix removes its line and the ceiling falls; the list
 is the work queue.
+
+A form family (`SoundnessForms`) has scenes of its own beside `dealt`, so each
+form is read where the player is in it and where they are not. `heroic` shows
+the identity's hero face. `formed` adds a faceup card whose face prints "Mass
+form", made after the deal as a probe, since the Spider-Man deal holds none;
+`masked` turns that card facedown. Each form a row can name (hero, alter-ego,
+a keyword type, a type with the title of the granting face) is the test of
+`if`, alone, negated, with an `else` and after a form change. The identity
+`inForm` and the `form` criterion of `select` stand in each position a card is
+read. `FormReadingTests` holds each program to its answer on each scene: it is
+offered exactly while the player is in the form.
 
 `held-out-cards.json` beside it measures what the DSL can author. It holds two
 samples of 60 unimplemented printed cards, six of each type, drawn by one rule
@@ -1051,11 +1062,12 @@ every card in play.
 | `trait` | it has that trait now, granted traits included | rr:traits.1 |
 | `notTrait` | it lacks that trait now | rr:traits.1 |
 | `title` | its current title is exactly that | ours |
+| `form` | it is faceup and its showing face grants a form of that type: `hero` or `alter-ego` for an identity face, otherwise the type its "[type] form" keyword prints, in lower case (`mass`, `suit`). In play only | rr:identity, rr:form-change-form.6 |
 | `set` | it is printed in that card set, as the card dataset names the set (`doctor_strange`, `rocket`) | rr:encounter-set, rr:identity-specific-card.2 |
 | `class` | its printed classification is the one named, or one of a list (`Hero`, `Basic`, `Aggression`, …), as the card dataset prints it; "an aspect card" is the list of aspects | rr:classifications |
 | `playArea` | `you`, `aPlayer` or `villain`: it is in that play area; an attachment is in its host's and an engaged minion in its player's. In play only | rr:play-area.3, rr:villain-s-play-area.2, rr:player-s-play-area.3 |
 | `except` | it is not the card a binding names (`this`, `chosen`, `trigger.target`, …): "another"; or it is none of the cards a receipt (`discarded`, `exhausted`) still names | ours |
-| `attachedTo` | it is attached to the one card a binding names (`this`, `yourHero`, `theVillain`, …). In play, a card stored beneath another and a boost card are not attached; with `in: "beneath"` it names the card the stored cards are beneath | rr:attach-to.1, rr:in-play-and-out-of-play.10 |
+| `attachedTo` | it is attached to the one card a reference names (`this`, `theVillain`, an identity `inForm`, …). In play, a card stored beneath another and a boost card are not attached; with `in: "beneath"` it names the card the stored cards are beneath | rr:attach-to.1, rr:in-play-and-out-of-play.10 |
 | `correspondingTo` | it is the card a scenario pairs with the one card a reference names: the side scheme of a villain, or the living villain of a side scheme. In play only, and only with `kind: "villain"` or `kind: "sideScheme"` alone | pack:mc03:additional-setup |
 
 The contract:
@@ -1708,6 +1720,58 @@ The default `rest` is `discard`.
 that thwart takes a scheme's last threat while the thwarting identity is in
 hero form. Answer it with `alsoHappened` on `WhenThwartEnds`.
 
+### Forms
+
+A player's forms are read off the faceup faces in play and never stored
+(`Forms.Grants`, [forms.md](forms.md)). The identity's face gives hero or
+alter-ego form (rr:identity). rr:form-change-form.6: "Cards with the '[type]
+form' keyword grant an identity unique forms". Printed text names such a form
+by the face granting it and the keyword's type, "Dense mass form", so a row
+names a form by a `form` type and an optional `title`. Both are card data in
+the card dataset's spelling, the type in lower case; neither is a word of the
+DSL, so a new form needs no build.
+
+`inForm` reads a form in two positions, with the same slots:
+
+```json
+{ "inForm": { "player": "you", "form": "hero" } }
+{ "inForm": { "player": "you", "form": "mass", "title": "Dense" } }
+```
+
+- As a condition it is true while the player is in the form. With `title` the
+  form must be the one a face of that title grants. `player` is any player a
+  condition can name.
+- Where a card is read it names that player's identity while they are in the
+  form, and no card otherwise. rr:form-change-form.5: "While a player is in
+  alter-ego form, card abilities that interact with their hero do not interact
+  with their identity", and .4 says the same of the alter-ego. It is one card
+  or none, so it also stands where one card is read: `attachedTo`, the row
+  field `attachTo` and the host of `statusCardsOn`. Only `player: "you"` is
+  read there; that limit is ours, since no printed card refers to another
+  player's identity in one form.
+
+The criterion `form` of `select` keeps the cards that grant a form, "your suit
+form upgrade":
+
+```json
+{ "select": { "form": "suit", "owner": "you" } }
+```
+
+A trigger's `form` field stays `hero` or `alter-ego`: rr:ability.13 names only
+those two before a bold timing word. A keyword form on a trigger is a `when`
+condition.
+
+A description words a form as printed text does: "you are in Dense mass
+form", "your hero", "your alter-ego", "suit form upgrade". "Your identity in
+Dense mass form", for an identity read in a keyword form, is ours.
+
+An admission trace that follows a form change holds a hero or alter-ego form
+to the identity's projected face. It reads a keyword form off the cards as
+they lie, and refuses a projected step that moves a card granting one. It
+refuses a titled hero or alter-ego form once the identity may have turned,
+since rr:form-change-form says only that the identity is then in the other of
+the two.
+
 ### Identity form destinations
 
 The engine chooses `changeForm.to` spellings. `hero` and `alter-ego` name a
@@ -2340,7 +2404,7 @@ four groups and the cost keeps which: the resolving player's characters
 (`select` of `hero`, `alterEgo` and `ally` with `"controller": "you"`), their
 allies (`"kind": "ally"` with `"controller": "you"`), every hero and ally
 (`{"select":{"kind":["hero","ally"]} }`), or the upgrades they control on their hero
-(`{"select": {"kind": "upgrade", "attachedTo": "yourHero", "controller": "you"}}`).
+(`{"select": {"kind": "upgrade", "attachedTo": {"inForm": {"player": "you", "form": "hero"}}, "controller": "you"}}`).
 Any other selection is refused at load. That closed set is ours.
 A `select` with `"except": "exhausted"` leaves out the cards this ability
 exhausted, so an effect saying “another” cannot ready the character that paid
@@ -3016,7 +3080,7 @@ It excludes fixed card attacks, labeled attack continuations and ally attacks.
 `BasicUse` retains the performer incarnation, matching field and accumulated
 bonus; it creates no general ATK effect and cannot affect another attack.
 
-`exhaustChosen` accepts `from: {"select": {"kind": "upgrade", "attachedTo": "yourHero", "controller": "you"}}` and an optional
+`exhaustChosen` accepts `from: {"select": {"kind": "upgrade", "attachedTo": {"inForm": {"player": "you", "form": "hero"}}, "controller": "you"}}` and an optional
 current `trait`. Candidates must be ready upgrades controlled by the resolving
 player and physically attached to that player's hero. Exact selected cards are
 validated before payment and the existing prepared payment binds their
@@ -3273,7 +3337,7 @@ is captured before staging movement and belongs to that one revelation.
 `{ "statusCardsOn": "chosen" }` selects physical status cards attached to the
 exact bound character. A nested `chooseCard` can discard one of those cards,
 including Tough; it does not select statuses on a different character. The
-object form `{ "statusCardsOn": { "card": "yourHero", "statuses": ["stunned",
+object form `{ "statusCardsOn": { "card": { "inForm": { "player": "you", "form": "hero" } }, "statuses": ["stunned",
 "confused"] } }` keeps only the named distinct kinds.
 
 `{ "reduceUpgradeCostOnThis": 1 }` is a direct unconditional Constant that

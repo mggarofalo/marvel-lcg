@@ -27,7 +27,7 @@ internal static class AbilityConditionPhrase
         AbilityCondition.AtLeast least =>
             $"{AbilityValuePhrase.Amount(least.Value)} is at least {AbilityValuePhrase.Amount(least.Count)}",
         AbilityCondition.InForm form =>
-            $"{AbilityValuePhrase.Player(form.Player)} {(form.Player == AbilityPlayer.You ? "are" : "is")} in {form.Form} form",
+            $"{AbilityValuePhrase.Player(form.Player)} {(form.Player == AbilityPlayer.You ? "are" : "is")} in {AbilityFormNames.Phrase(form.Form)}",
         AbilityCondition.ActivationIs activation => $"the enemy is {(activation.Attack ? "attacking" : "scheming")}",
         AbilityCondition.CardText text => $"{AbilitySelectionPhrase.Of(text.Card)} has the {Text(text.Property)} {text.Text}",
         AbilityCondition.IsKind kind => $"{AbilitySelectionPhrase.Of(kind.Card)} is {Article(AbilitySelectionPhrase.Kind(kind.Kind))}",

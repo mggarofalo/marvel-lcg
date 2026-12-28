@@ -299,10 +299,8 @@
      "code": "26009",
      "name": "Superdense Strike",
      "type": "Event",
-     "missing": [
-      "M4"
-     ],
-     "note": "",
+     "missing": [],
+     "note": "'Play only if Vision is in Dense mass form' is when inForm with form mass and title Dense.",
      "row": {
       "cards": [
        {
@@ -333,6 +331,7 @@
           "labels": [
            "attack"
           ],
+          "when": {"inForm": {"player": "you", "form": "mass", "title": "Dense"}},
           "effect": {
            "chooseCard": {
             "from": {"select": {"kind": ["villain", "minion"]}},
@@ -568,7 +567,7 @@
           },
           "effect": {
            "grantUntil": {
-            "card": "yourHero",
+            "card": {"inForm": {"player": "you", "form": "hero"}},
             "keyword": "attack",
             "amount": 1,
             "until": "EndOfPhase"
@@ -649,7 +648,7 @@
            ]
           },
           "effect": {
-           "ready": "yourHero"
+           "ready": {"inForm": {"player": "you", "form": "hero"}}
           }
          }
         ]
@@ -2832,7 +2831,7 @@
      "missing": [
       "X:discard a chosen card as a cost"
      ],
-     "note": "Discard-Tech-upgrade cost, ready yourHero, choose power, grantUntil EndOfRound with X from measure of discarded cost; assumes measure reads a cost discard. A discard cost takes one named card, not a chosen Tech upgrade, so the Action cannot be written.",
+     "note": "Discard-Tech-upgrade cost, ready your hero (inForm), choose power, grantUntil EndOfRound with X from measure of discarded cost; assumes measure reads a cost discard. A discard cost takes one named card, not a chosen Tech upgrade, so the Action cannot be written.",
      "row": {
       "cards": [
        {
@@ -2975,7 +2974,7 @@
      "name": "Combat Training",
      "type": "Upgrade",
      "missing": [],
-     "note": "Reprint of 01057: card-fact control line; grant card you attack 1 (book row uses legacy yourHero; you suffices as in the 21002 trial).",
+     "note": "Reprint of 01057: card-fact control line; grant card you attack 1 (book row reads the hero through inForm; you suffices as in the 21002 trial).",
      "row": {
       "cards": [
        {
@@ -3152,15 +3151,48 @@
      "name": "Secret Agent",
      "type": "Upgrade",
      "missing": [
-      "M4"
+      "X:moveThreat to a card that is not a scheme"
      ],
-     "note": "WhenPreparationAbilityResolved trigger exists; threat on Nick Fury's suit form upgrade (form-keyword upgrade) has no word.",
+     "note": "WhenPreparationAbilityResolved trigger exists; 'your suit form upgrade' is select with form suit and owner you, which moveThreat refuses as an endpoint: it takes a binding or a selection of schemes.",
      "row": {
       "cards": [
        {
         "card": "50046",
         "name": "Secret Agent",
-        "abilities": []
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenPreparationAbilityResolved",
+           "timing": "Response",
+           "player": "you",
+           "form": "hero"
+          },
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "select": {
+              "kind": [
+               "mainScheme",
+               "sideScheme"
+              ]
+             }
+            },
+            "effect": {
+             "moveThreat": {
+              "from": "chosen",
+              "to": {
+               "select": {
+                "form": "suit",
+                "owner": "you"
+               }
+              },
+              "amount": 1
+             }
+            }
+           }
+          }
+         }
+        ]
        }
       ]
      }
@@ -3355,16 +3387,49 @@
      "code": "50041",
      "name": "Safe House #221",
      "type": "Support",
-     "missing": [
-      "M4"
-     ],
-     "note": "choose heal you 2 is kernel; placing threat on the suit form upgrade needs the form-keyword state.",
+     "missing": [],
+     "note": "choose heal you 2 is kernel; 'your suit form upgrade' is select with form suit and owner you.",
      "row": {
       "cards": [
        {
         "card": "50041",
         "name": "Safe House #221",
-        "abilities": []
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenActionTriggered",
+           "timing": "Action",
+           "subject": "this",
+           "form": "alter-ego"
+          },
+          "cost": {
+           "exhaust": "this"
+          },
+          "effect": {
+           "choose": {
+            "options": [
+             {
+              "heal": {
+               "card": "you",
+               "amount": 2
+              }
+             },
+             {
+              "placeThreat": {
+               "scheme": {
+                "select": {
+                 "form": "suit",
+                 "owner": "you"
+                }
+               },
+               "amount": 1
+              }
+             }
+            ]
+           }
+          }
+         }
+        ]
        }
       ]
      }
@@ -3704,7 +3769,7 @@
            "seq": [
             {
              "dealDamage": {
-              "cards": "yourHero",
+              "cards": {"inForm": {"player": "you", "form": "hero"}},
               "amount": {
                "count": {
                 "select": {
@@ -4068,7 +4133,7 @@
      "name": "Genetic Enhancement",
      "type": "Attachment",
      "missing": [],
-     "note": "attachTo titled Dark Beast; cost exhaust yourHero, resolveSpecials on the Setting environment, discard this; Boost attaches this to Dark Beast. The row resolves the Setting's Special in the effect rather than as the cost.",
+     "note": "attachTo titled Dark Beast; cost exhaust your hero (inForm), resolveSpecials on the Setting environment, discard this; Boost attaches this to Dark Beast. The row resolves the Setting's Special in the effect rather than as the cost.",
      "row": {
       "cards": [
        {

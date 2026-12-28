@@ -43,7 +43,8 @@ internal static class AbilityProjectedConditions
         if (form.Player is AbilityPlayer.ChosenPlayer or AbilityPlayer.FirstPlayer)
             return null;
         int player = context.Evaluator().Seat(form.Player);
-        return AbilityAreaFormProjection.FormsOf(state, context, player).Contains(form.Form);
+        AbilityAreaFormProjection.FormsOf(state, context, player);
+        return AbilityFormNames.InWithIdentityFace(context.World, player, form.Form, state.FaceOf(context.World.Seats[player].IdentityCard));
     }
 
     private static bool NamedInPlay(string name, AreaProjectionState state, AbilityAdmissionContext context) =>

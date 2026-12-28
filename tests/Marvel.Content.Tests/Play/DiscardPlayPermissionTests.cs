@@ -132,7 +132,7 @@ public sealed class DiscardPlayPermissionTests
         string effect = variant == "wrong-marker" ? "{\"allowPlayFromDiscard\":\"yourHand\"}"
             : "{\"allowPlayFromDiscard\":\"this\"}";
         if (variant == "nested") effect = "{\"seq\":[" + effect + "]}";
-        string when = variant == "when" ? ",\"when\":{\"exists\":\"yourHero\"}" : "";
+        string when = variant == "when" ? ",\"when\":{\"exists\":{\"inForm\":{\"player\":\"you\",\"form\":\"hero\"}}}" : "";
         string json = "{\"cards\":[{\"card\":\"05018\",\"abilities\":[{\"trigger\":" + trigger
             + ",\"effect\":" + effect + when + "}]}]}";
         Assert.Throws<AbilityException>(() => AbilityLowering.Book(AbilityCatalog.Parse(json)));

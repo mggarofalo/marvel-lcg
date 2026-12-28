@@ -16,12 +16,13 @@ internal static class AbilitySelectionPhrase
     /// <summary>The selected cards as the object of an instruction: "this card", "all allies".</summary>
     internal static string Of(AbilityCardSelection selection) => selection switch
     {
+        AbilityCardSelection.Bound { Form: { } form } => AbilityFormNames.Identity(form),
         AbilityCardSelection.Bound bound => Binding(bound.Binding),
         AbilityCardSelection.Named named => Name(named.Name),
         AbilityCardSelection.Receipt receipt => $"the cards {AbilityReceipts.Word(receipt.Of)} this way",
         AbilityCardSelection.Query query => AbilityQueryPhrase.Of(query.Kind),
         AbilityCardSelection.Filtered filtered => AbilityCardFilterPhrases.Every(filtered.Filter),
-        AbilityCardSelection.StatusCardsOn statuses => $"the {Statuses(statuses)}status cards on {Binding(statuses.Host)}",
+        AbilityCardSelection.StatusCardsOn statuses => $"the {Statuses(statuses)}status cards on {Of(statuses.Host)}",
         AbilityCardSelection.Titled titled => titled.Title,
         AbilityCardSelection.EnemiesWithTrait trait => $"all {Trait(trait.Trait)} enemies",
         AbilityCardSelection.WithTrait { Exclude: true } trait => $"{Of(trait.Cards)} without the {Trait(trait.Trait)} trait",
@@ -57,7 +58,7 @@ internal static class AbilitySelectionPhrase
         AbilityCardSelection.Filtered { Filter.SelectsIdentities: true } => "a player",
         AbilityCardSelection.Filtered filtered => AbilityCardFilterPhrases.Candidate(filtered.Filter),
         AbilityCardSelection.StatusCardsOn statuses =>
-            AbilityConditionPhrase.Article($"{Statuses(statuses)}status card on {Binding(statuses.Host)}"),
+            AbilityConditionPhrase.Article($"{Statuses(statuses)}status card on {Of(statuses.Host)}"),
         AbilityCardSelection.InPlayerArea area => $"a card in {AbilityValuePhrase.Possessive(area.Player)} {Area(area.Area)}",
         AbilityCardSelection.Receipt receipt => $"a card {AbilityReceipts.Word(receipt.Of)} this way",
         AbilityCardSelection.Union union => string.Join(" or ", union.Members.Select(Candidate)),
@@ -120,8 +121,6 @@ internal static class AbilitySelectionPhrase
         AbilityCardBinding.TriggerActor => "the card that acted",
         AbilityCardBinding.TriggerTarget => "the card it targeted",
         AbilityCardBinding.Chosen => "the chosen card",
-        AbilityCardBinding.YourHero => "your hero",
-        AbilityCardBinding.YourAlterEgo => "your alter-ego",
         AbilityCardBinding.Defeater => "the identity of the player who defeated it",
         AbilityCardBinding.ActivatingEnemy => "the activating enemy",
         AbilityCardBinding.Defeated => "the defeated card",

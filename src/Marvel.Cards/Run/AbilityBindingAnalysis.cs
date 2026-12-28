@@ -56,7 +56,7 @@ internal static class AbilityBindingAnalysis
 
     internal static bool BindingCanChange(AbilityCardSelection selector) => selector switch
     {
-        AbilityCardSelection.StatusCardsOn statuses => statuses.Host is AbilityCardBinding.Chosen or AbilityCardBinding.That,
+        AbilityCardSelection.StatusCardsOn statuses => statuses.Host.Binding is AbilityCardBinding.Chosen or AbilityCardBinding.That,
         AbilityCardSelection.InPlayerArea area => area.Player == AbilityPlayer.ChosenPlayer,
         AbilityCardSelection.Bound bound => bound.Binding is AbilityCardBinding.Chosen or AbilityCardBinding.That
             or AbilityCardBinding.Revealed or AbilityCardBinding.AttachedThis,

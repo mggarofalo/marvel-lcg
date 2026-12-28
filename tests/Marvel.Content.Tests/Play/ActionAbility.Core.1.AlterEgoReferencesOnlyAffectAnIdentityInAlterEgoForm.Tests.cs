@@ -22,7 +22,7 @@ public sealed class ActionAbilityCoreAlterEgoReferencesOnlyAffectAnIdentityInAlt
         // their alter-ego do not interact with their identity." The explicit
         // alter-ego selector therefore has no target in hero form and names the
         // same physical identity card after it changes to alter-ego form.
-        var runner = Runner("01017", "Action", """{ "heal": { "card": "yourAlterEgo", "amount": 1 } }""");
+        var runner = Runner("01017", "Action", """{ "heal": { "card": {"inForm":{"player":"you","form":"alter-ego"}}, "amount": 1 } }""");
         Card? source = null;
         var(game, world) = Playing(board =>
         {

@@ -24,6 +24,18 @@ an additional form alongside hero or alter-ego form. Sorting preserves
 deterministic iteration. Later card data validates this representation without
 making those cards part of the runtime.
 
+`Forms.Grants` is the one reading every form question is answered from. It
+returns each form a seat is in with the card whose faceup face grants it and
+that face's title: the identity first, then each faceup in-play card the seat
+owns whose face prints a form keyword. `Forms.Of` is the set of the grants'
+types. Printed text names a keyword form by the granting face and the type,
+"Dense mass form", so `Forms.In` takes an optional title beside the type. That
+a keyword form belongs to the card's owner is our choice; the rule says "an
+identity" and no more.
+
+Rows read forms through `inForm` and the `form` criterion of `select`; see
+[card-dsl.md](card-dsl.md#forms).
+
 `CardCatalog.FormOf` recognizes a keyword only when a complete keyword sentence
 has the form `<name> form`. Prose that merely mentions a form is not a keyword.
 

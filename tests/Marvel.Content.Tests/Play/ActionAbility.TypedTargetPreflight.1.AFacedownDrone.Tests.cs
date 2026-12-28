@@ -79,7 +79,7 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
         var(runner, fields) = MutableNumericRunner(operation, arguments, choice);
         // Engine contract: input maps are not a live source of target bindings.
         // In this alter-ego scene, the replacement names no card at all.
-        fields[field] = new AbilityValue.Word("yourHero");
+        fields[field] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["inForm"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["player"] = new AbilityValue.Word("you"), ["form"] = new AbilityValue.Word("hero") }) });
         Card? source = null;
         var(game, world) = Playing(board =>
         {

@@ -18,7 +18,7 @@ public sealed class WreckingSingularTraceTests
         var (world, groups, scope) = WreckingProjectionFixture.Create(firstSuccessor: "07017");
         AbilityCardSelection title = new AbilityCardSelection.Titled("Thunderball");
         var selection = fallback
-            ? new AbilityCardSelection.FirstAvailable([title, new AbilityCardSelection.Bound(AbilityCardBinding.YourHero)])
+            ? new AbilityCardSelection.FirstAvailable([title, AbilityCardSelection.Bound.IdentityIn(new("hero"))])
             : title;
         var before = (world.Digest().Canonical(), world.Random.Generator.WordsConsumed);
         var state = AbilityPowerHealthTrace.ApplyPowerDamage(AbilityPowerStateFactory.Initial(scope),
@@ -52,7 +52,7 @@ public sealed class WreckingSingularTraceTests
         var (world, groups, scope) = WreckingProjectionFixture.Create(firstSuccessor: "07017");
         AbilityCardSelection title = new AbilityCardSelection.Titled("Thunderball");
         var selected = fallback
-            ? new AbilityCardSelection.FirstAvailable([title, new AbilityCardSelection.Bound(AbilityCardBinding.YourHero)])
+            ? new AbilityCardSelection.FirstAvailable([title, AbilityCardSelection.Bound.IdentityIn(new("hero"))])
             : title;
         var effect = new AbilityEffect.Heal(selected, new AbilityNumber.Constant(1));
         var before = (world.Digest().Canonical(), world.Random.Generator.WordsConsumed);
@@ -74,7 +74,7 @@ public sealed class WreckingSingularTraceTests
         var target = groups[0].Villain;
         var scope = new AbilityAdmission.AbilityAdmissionScope(original.Context.WithChosen(target), []);
         var effect = new AbilityEffect.MoveDamage(
-            new AbilityCardSelection.Bound(AbilityCardBinding.YourHero),
+            AbilityCardSelection.Bound.IdentityIn(new("hero")),
             new AbilityCardSelection.Bound(AbilityCardBinding.Chosen), new AbilityNumber.Constant(1), false);
         var before = (world.Digest().Canonical(), world.Random.Generator.WordsConsumed);
         var trace = Assert.Single(AbilityRepeatedDamageAnalysis.DamageTraces(

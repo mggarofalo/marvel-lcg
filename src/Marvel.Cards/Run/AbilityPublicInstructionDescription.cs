@@ -88,7 +88,7 @@ internal static class AbilityPublicInstructionDescription
     {
         AbilityCardSelection.Bound { Binding: AbilityCardBinding.This } =>
             EffectiveCards.Title(context.Expressions.Source, context.Expressions.World.Facts),
-        AbilityCardSelection.Bound { Binding: AbilityCardBinding.You or AbilityCardBinding.YourAlterEgo or AbilityCardBinding.YourHero } =>
+        AbilityCardSelection.Bound { Binding: AbilityCardBinding.You or AbilityCardBinding.IdentityInForm } =>
             EffectiveCards.Title(context.Expressions.World.Seats[AbilityCardQueries.Resolver(
                 context.Expressions.Bindings)].IdentityCard, context.Expressions.World.Facts),
         AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen } => chosenTitle ?? "the chosen card",

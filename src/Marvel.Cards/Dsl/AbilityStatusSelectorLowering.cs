@@ -16,8 +16,8 @@ internal static class AbilityStatusSelectorLowering
         var host = SelectCards(fields is null ? value : Required(fields, "card", location),
             fields is null ? location : location.Child("card")) as AbilityCardSelection.Bound
             ?? throw location.Error("expected a card binding for the status host");
-        if (fields is null) return new(host.Binding);
-        return new(host.Binding) { Statuses = Kinds(Required(fields, "statuses", location), location.Child("statuses")) };
+        if (fields is null) return new(host);
+        return new(host) { Statuses = Kinds(Required(fields, "statuses", location), location.Child("statuses")) };
     }
 
     private static ImmutableArray<string> Kinds(AbilityValue value, AbilityLocation location)

@@ -57,6 +57,15 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// <summary>Keep only cards with this current title.</summary>
     public string? Title { get; init; }
 
+    /// <summary>Keep only faceup cards whose showing face grants a form of this type.</summary>
+    /// <remarks>
+    /// rr:form-change-form.6: "Cards with the '[type] form' keyword grant an identity unique
+    /// forms"; an identity's own face gives hero or alter-ego form (rr:identity). The type is card
+    /// data in lower case, as <see cref="AbilityFormName.Type"/> is. A facedown card shows no
+    /// face and grants nothing, so it is never kept.
+    /// </remarks>
+    public string? Form { get; init; }
+
     /// <summary>Keep only cards printed in this card set, as the card dataset names it.</summary>
     /// <remarks>
     /// rr:identity-specific-card.2 and rr:encounter-set name the sets: an identity's accompanying
@@ -132,18 +141,18 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
 
     /// <summary>Whether the filter keeps every upgrade the resolving player controls that is attached to their hero, and nothing else.</summary>
     public bool SelectsUpgradesOnYourHero => Kinds is [CardKind.Upgrade] && ControlledByYou
-        && AttachedTo is AbilityCardSelection.Bound { Binding: AbilityCardBinding.YourHero }
+        && AttachedTo is AbilityCardSelection.Bound { Binding: AbilityCardBinding.IdentityInForm, Form: { Type: Forms.Hero, Title: null } }
         && (this with { ControlledByYou = false, AttachedTo = null }).OnlyKinds;
 
     private bool OnlyKindsYouControl => ControlledByYou && (this with { ControlledByYou = false }).OnlyKinds;
 
     // Whether the kinds are the filter's only criterion, over the cards in play.
-    private bool OnlyKinds => !OutOfPlay && !NemesisMinion && !ControlledByYou && !OwnedByYou && EngagedWith is null && !ReadsTraits && Title is null && Set is null
+    private bool OnlyKinds => !OutOfPlay && !NemesisMinion && !ControlledByYou && !OwnedByYou && EngagedWith is null && !ReadsTraits && Title is null && Form is null && Set is null
         && Classes.IsEmpty && PlayArea is null && Except is null && NotCopyOf is null && AttachedTo is null && CorrespondingTo is null;
 
     /// <summary>Whether every card in the areas read is kept: no criterion but <see cref="Areas"/> is set.</summary>
     public bool KeepsEveryCard => Kinds.IsDefaultOrEmpty && !NemesisMinion && !ControlledByYou && !OwnedByYou && EngagedWith is null
-        && Trait is null && NotTrait is null && Title is null && Set is null && Classes.IsDefaultOrEmpty
+        && Trait is null && NotTrait is null && Title is null && Form is null && Set is null && Classes.IsDefaultOrEmpty
         && PlayArea is null && Except is null && NotCopyOf is null && AttachedTo is null && CorrespondingTo is null;
 
     /// <summary>Whether the card another card is attached to decides membership.</summary>
@@ -176,7 +185,7 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
 
     private static bool NamesResolver(AbilityCardSelection? reference) => reference is AbilityCardSelection.Bound
     {
-        Binding: AbilityCardBinding.YourHero or AbilityCardBinding.YourAlterEgo or AbilityCardBinding.You,
+        Binding: AbilityCardBinding.IdentityInForm or AbilityCardBinding.You,
     };
 
     /// <summary>Whether membership depends on the player the latest choice named.</summary>

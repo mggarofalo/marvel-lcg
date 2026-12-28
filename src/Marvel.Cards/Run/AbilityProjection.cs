@@ -97,8 +97,8 @@ internal static class AbilityProjection
             return false;
         }
         if (selector is AbilityCardSelection.Bound
-            { Binding: AbilityCardBinding.YourHero or AbilityCardBinding.YourAlterEgo } formSelector)
-            return TryTraceFormCount(formSelector, cast, changes.Discarded, formsMayChange, out count);
+            { Form: { } tracedForm })
+            return TryTraceFormCount(tracedForm, cast, changes.Discarded, formsMayChange, out count);
         if (selector is AbilityCardSelection.Filtered { Filter.SelectsHeroes: true })
             return TryTraceHeroCount(cast, changes.Discarded, formsMayChange, out count);
         if (CountSelectorFormsMayChange(selector, cast, formsMayChange))
@@ -133,14 +133,12 @@ internal static class AbilityProjection
     }
 
     private static bool TryTraceFormCount(
-        AbilityCardSelection.Bound selector, AbilityAdmissionScope cast,
+        AbilityFormName form, AbilityAdmissionScope cast,
         HashSet<int> discarded, ulong formsMayChange, out long count)
     {
         int seat = Resolver(cast);
         var identity = cast.World.Seats[seat].IdentityCard;
-        string form = selector.Binding == AbilityCardBinding.YourHero ? Forms.Hero : Forms.AlterEgo;
-        bool live = Forms.In(cast.World, cast.World.Seats[seat], cast.World.Facts, form);
-        bool traced = SeatMayChange(formsMayChange, seat) ? !live : live;
+        bool traced = AbilityFormNames.Traced(cast.World, seat, form, SeatMayChange(formsMayChange, seat));
         count = traced && !discarded.Contains(identity.ObjectId) ? 1 : 0;
         return true;
     }

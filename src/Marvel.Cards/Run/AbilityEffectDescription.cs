@@ -78,7 +78,7 @@ internal static class AbilityEffectDescription
         AbilityCardSelection.Query { Kind: AbilityCardQuery.UncountedDiscarded } => "card discarded this way, not yet resolved",
         AbilityCardSelection.Ranked { OnCorresponding: true } ranked => AbilitySelectionPhrase.RankedOnCorresponding(ranked, Noun(ranked.Cards)),
         AbilityCardSelection.Filtered select => AbilityCardFilterPhrases.Singular(select.Filter),
-        AbilityCardSelection.StatusCardsOn statuses => $"status card on {Noun(new AbilityCardSelection.Bound(statuses.Host))}",
+        AbilityCardSelection.StatusCardsOn statuses => $"status card on {Noun(statuses.Host)}",
         AbilityCardSelection.Discardable discardable => Noun(discardable.Cards),
         AbilityCardSelection.WithTrait trait => $"{(trait.Exclude ? "non-" : "")}{trait.Trait} {Noun(trait.Cards)}",
         AbilityCardSelection.WithStatus status => $"{status.Status} {Noun(status.Cards)}",

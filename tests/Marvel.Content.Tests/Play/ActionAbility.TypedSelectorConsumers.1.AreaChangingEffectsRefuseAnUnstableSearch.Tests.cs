@@ -47,7 +47,7 @@ public sealed class ActionAbilityTypedSelectorConsumersAreaChangingEffectsRefuse
         var(target, body, cards) = PowerCase(operation, choice);
         string arguments = "{\"target\":" + target + ",\"effect\":" + body + "}";
         var(runner, fields) = MutableNumericRunner(operation, arguments, false, cards: cards);
-        fields["target"] = new AbilityValue.Word("yourAlterEgo");
+        fields["target"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["inForm"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["player"] = new AbilityValue.Word("you"), ["form"] = new AbilityValue.Word("alter-ego") }) });
         Card? source = null;
         Card? minion = null;
         var(game, world) = Playing(board =>

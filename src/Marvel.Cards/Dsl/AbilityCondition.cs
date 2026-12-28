@@ -34,8 +34,8 @@ public abstract record AbilityCondition
     public sealed record NamedInPlay(string Name) : AbilityCondition;
     /// <summary>The left numeric expression is at least the right.</summary>
     public sealed record AtLeast(AbilityNumber Value, AbilityNumber Count) : AbilityCondition;
-    /// <summary>The selected player is in this supported form.</summary>
-    public sealed record InForm(AbilityPlayer Player, string Form) : AbilityCondition;
+    /// <summary>The selected player is in this form (rr:form-change-form).</summary>
+    public sealed record InForm(AbilityPlayer Player, AbilityFormName Form) : AbilityCondition;
     /// <summary>The current activation is an attack, or otherwise a scheme.</summary>
     public sealed record ActivationIs(bool Attack) : AbilityCondition;
     /// <summary>A named property of a card matches the authored text.</summary>

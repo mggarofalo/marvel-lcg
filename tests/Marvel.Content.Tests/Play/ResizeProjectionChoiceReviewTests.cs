@@ -28,7 +28,7 @@ public sealed class ResizeProjectionChoiceReviewTests : CoreCardTestBase
             new AbilityEffect.ChangeForm(AbilityPlayer.You, new AbilityFormDestination.Form(Forms.AlterEgo)),
             new AbilityEffect.Sequence([])], ["change", "stay"]);
         var self = new AbilityCardSelection.Bound(AbilityCardBinding.You);
-        var branch = new AbilityEffect.Conditional(new AbilityCondition.InForm(AbilityPlayer.You, Forms.AlterEgo),
+        var branch = new AbilityEffect.Conditional(new AbilityCondition.InForm(AbilityPlayer.You, new(Forms.AlterEgo)),
             new AbilityEffect.GrantTrait(self, "SYNTHETIC", false, "endOfPhase"), null);
         var states = projection.TraceSequence([choice, branch], [new AreaProjectionState(context)]);
         Assert.Contains(states, state => state.HasTrait(context, hero, "SYNTHETIC"));
@@ -52,7 +52,7 @@ public sealed class ResizeProjectionChoiceReviewTests : CoreCardTestBase
             new AbilityEffect.ChangeForm(AbilityPlayer.You, new AbilityFormDestination.Form(Forms.AlterEgo)),
             new AbilityEffect.Sequence([])], ["change", "stay"]);
         var self = new AbilityCardSelection.Bound(AbilityCardBinding.You);
-        var branch = new AbilityEffect.Conditional(new AbilityCondition.InForm(AbilityPlayer.You, Forms.AlterEgo),
+        var branch = new AbilityEffect.Conditional(new AbilityCondition.InForm(AbilityPlayer.You, new(Forms.AlterEgo)),
             new AbilityEffect.GrantTrait(self, "SYNTHETIC", false, "endOfPhase"), null);
         var states = projection.Trace(choice, [new AreaProjectionState(context)], repetitions: repeat ? 2 : 1);
         states = projection.Trace(branch, states);
