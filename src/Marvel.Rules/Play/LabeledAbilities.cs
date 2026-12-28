@@ -32,6 +32,14 @@ public static class LabeledAbilities
     /// support in play, and <c>rr:upgrade.4</c> excludes an upgrade attached to
     /// a different friendly character; that host performs the upgrade's
     /// ability. Allies perform their own abilities under <c>rr:ally.5</c>.
+    /// <para>
+    /// <c>rr:support.3</c> and <c>rr:you-your.18</c>: "Attacks, thwarts, defenses, action
+    /// abilities, and triggered abilities that resolve from supports in play under a player's
+    /// control are not considered to be performed by that player's identity." The rules say who
+    /// does not perform a support's labelled attack or thwart and name nobody who does. Recording
+    /// the support itself as its actor is our choice: it keeps the identity's statuses, attack
+    /// history and "after you attack" abilities out of it, as the clause requires.
+    /// </para>
     /// </remarks>
     public static Card Performer(World world, ICardFacts facts, int player, Card source)
     {
