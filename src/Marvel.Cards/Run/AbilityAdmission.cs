@@ -200,7 +200,7 @@ internal static class AbilityAdmission
     /// <summary>Whether every choice required to initiate this effect has an answer.</summary>
     internal static bool CanInitiate(AbilityEffect node, AbilityAdmissionScope cast)
     {
-        AbilityFormDestinationResolver.RequireStandalone(node);
+        AbilityUnprojectedEffects.Require(node);
         // The declared target is judged before the body: a power that may not target it is not
         // initiated (rr:target.2), so nothing inside it is reached and nothing there is traced.
         if (node is AbilityEffect.Power power && AbilityPowerTargetAdmission.DeclaredTargetIsIllegal(power, cast)) return false;

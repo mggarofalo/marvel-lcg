@@ -241,7 +241,7 @@ internal static class AbilityAdmissionAreaDependencies
     private static bool HasNoAreaDependencies(AbilityEffect effect) =>
         effect switch
         {
-            AbilityEffect.ReplaceStatus or AbilityEffect.AttackAnotherEnemy or AbilityEffect.GiveStatus or AbilityEffect.RemoveStatuses or AbilityEffect.ChangeForm or AbilityEffect.Draw
+            AbilityEffect.ReplaceStatus or AbilityEffect.AttackAnotherEnemy or AbilityEffect.GiveStatus or AbilityEffect.RemoveStatuses or AbilityEffect.ChangeForm or AbilityEffect.Flip or AbilityEffect.Draw
                 or AbilityEffect.DrawToHandSize or AbilityEffect.GainSurge or AbilityRoundEffect.MarkThisRound
                 or AbilityEffect.Fixed or AbilityEffect.Generate
                 or AbilityEffect.InitializeAuxiliaryDeck

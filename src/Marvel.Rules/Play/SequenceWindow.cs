@@ -120,8 +120,7 @@ internal static class SequenceWindow
         SharedThreatWindowHandles(step, kind)
         // rr:response: response abilities resolve after their triggering condition occurs.
         // An ineffective form change creates no after-change condition.
-        || (kind == WindowKind.Response && step.Operation is IdentityFormChangeOperation form
-            && form.Completion.IsComplete && form.Completion.Applied == 0);
+        || (kind == WindowKind.Response && step.Operation is FlipOperation flip && flip.Ineffective);
 
     private static PendingAbility AcceptedAbility(
         World world, IWindowAbilities abilities, Window window, Prompt asked, Decision input)

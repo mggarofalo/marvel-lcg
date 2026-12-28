@@ -31,7 +31,7 @@ internal static class AbilityResolutionImmediateEffects
         if (effect is AbilityEffect.Fixed { Instruction: AbilityFixedInstruction.CancelBoostAbility
             or AbilityFixedInstruction.CancelOccurrence or AbilityFixedInstruction.ReplaceReady })
             cast.CompletedOutcome = result.ResolveEffect ? AbilityStructuralOutcome.Full : AbilityStructuralOutcome.None;
-        if (effect is AbilityEffect.ChangeForm)
+        if (result.Deferred)
         {
             cast.PendingCompletion = result.Completion;
             cast.CompletedOutcome = AbilityStructuralOutcome.None;
@@ -46,9 +46,7 @@ internal static class AbilityResolutionImmediateEffects
         bool declaredDefense = result.ResolveEffect && effect is AbilityEffect.CardAction
             { Instruction: AbilityCardInstruction.DeclareDefender };
         if (declaredDefense) cast.CompletedOutcome = AbilityStructuralOutcome.Full;
-        bool kang = effect is AbilityEffect.Fixed { Instruction: AbilityFixedInstruction.RevealKangStageThree
-            or AbilityFixedInstruction.PutKangNemesesIntoPlay };
-        if (result.ProcedureScheduled && (declaredDefense || kang || effect is AbilityEffect.GainSurge or AbilityEffect.ChangeForm))
+        if (result.ProcedureScheduled)
             execution.SuspendAfterProcedure(effect, cast, owner, occurrence);
     }
 }

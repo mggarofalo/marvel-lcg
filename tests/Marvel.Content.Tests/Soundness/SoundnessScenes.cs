@@ -48,6 +48,9 @@ internal static class SoundnessScenes
             case "heroic" or "formed" or "masked":
                 SoundnessForms.Arrange(name, scene);
                 break;
+            case "energised" or "dormant":
+                SoundnessFlips.Arrange(name, scene);
+                break;
         }
         return scene;
     }

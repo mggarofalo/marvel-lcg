@@ -61,6 +61,8 @@ internal static class AbilitySubjectAreas
         // rr:deal-deal-an-encounter-card: the card is dealt from where the ability names.
         AbilityEffect.DealEncounterCard deal => [new(deal.Card, In.AnyArea)],
 
+        // rr:flip names a card in play; a card outside play has no side that shows.
+        AbilityEffect.Flip flip => [new(flip.Cards, In.Play)],
         AbilityEffect.Heal heal => [new(heal.Card, In.Play)],
         AbilityEffect.SetHitPoints assignment => [new(assignment.Card, In.Play)],
         AbilityEffect.Damage damage => [new(damage.Cards, In.Play)],

@@ -136,7 +136,7 @@ internal static class AbilityWindowAdmission
     private static bool ControllerCanInitiate(int controller, CompiledCardAbility ability,
         AbilityAdmissionContext context)
     {
-        AbilityFormDestinationResolver.RequireStandalone(ability.Effect);
+        AbilityUnprojectedEffects.Require(ability.Effect);
         return controller < 0 || CanInitiate(ability, context);
     }
 

@@ -122,6 +122,7 @@ kernel drawToHandSize effect rr:hand-size A player draws up to their hand size.
 kernel discard effect rr:discard A card moves to its owner's discard pile.
 kernel generate effect rr:generate A card generates resources toward a cost.
 kernel changeForm effect rr:form-change-form A player's identity flips between hero and alter-ego form.
+kernel flip effect rr:flip A card is turned over, or turned faceup or facedown where it lies; the flip is an occurrence, and a form change when a player's forms then differ.
 kernel gainSurge effect rr:surge A card gains the surge keyword's effect.
 kernel giveAdditionalBoost effect rr:boost-boost-icon An enemy is dealt an additional boost card for its activation.
 kernel attack effect rr:attack-player-ability-type A character makes an attack.
@@ -192,7 +193,7 @@ structure form trigger The form a trigger's bold timing word requires of the pla
 structure amount effect The quantity slot of dealDamage, heal, placeThreat, removeThreat and grant.
 structure cards effect The card-selection slot of dealDamage, moveCard and withTrait.
 structure from effect The source slot of chooseCard and the card-moving effects.
-structure to effect The destination slot of moveCard, moveThreat, moveCounters and changeForm.
+structure to effect The destination slot of moveCard, moveThreat, moveCounters, changeForm and flip.
 structure among effect The candidate slot of indirectDamage.
 structure chooser effect The slot of chooseCard naming who chooses.
 structure as effect The slot of chooseCard giving its answer a name that bound reads.

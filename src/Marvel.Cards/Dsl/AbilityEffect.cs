@@ -121,6 +121,8 @@ public abstract record AbilityEffect
     public sealed record RemoveStatuses(AbilityCardSelection Cards, ImmutableArray<string> Statuses) : AbilityEffect;
     /// <summary>Change the selected player's form.</summary>
     public sealed record ChangeForm(AbilityPlayer Player, AbilityFormDestination Destination) : AbilityEffect;
+    /// <summary>Flip every selected card: turn it over, or with <paramref name="FaceUp"/> turn it faceup or facedown where it lies (<c>rr:flip</c>).</summary>
+    public sealed record Flip(AbilityCardSelection Cards, bool? FaceUp) : AbilityEffect;
     /// <summary>Permit matching cards beneath the source to be played as if in hand.</summary>
     public sealed record AllowPlayBeneath(CardKind Kind, string Trait) : AbilityEffect;
     /// <summary>Permit this ally to be played from its owner's discard during their turn.</summary>

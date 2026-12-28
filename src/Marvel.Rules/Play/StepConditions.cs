@@ -58,7 +58,12 @@ public static class StepConditions
         [EventPlayed] = [CardPlayed],
         [EventPlayTiming.Initiated] = [EventPlayTiming.Initiated],
         [CardEntersPlay] = [CardEntersPlay],
-        [FormChanged] = [FormChanged],
+        // Two conditions at one moment: a form change is a flip of the card
+        // that grants the form (`rr:form-change-form.1`, `.6`), so "after you
+        // change form" and "when a character flips" are both true of it and
+        // `rr:triggering-condition.2` gives them one window pair.
+        [FormChanged] = [FormChanged, CardFlipOperation.Flipped],
+        [CardFlipOperation.Flipped] = [CardFlipOperation.Flipped],
         [PlayerTurnTiming.Ends] = [PlayerTurnTiming.Ends],
         [PlayerTurnTiming.Begins] = [PlayerTurnTiming.Begins],
         [BasicPowerTiming.RecoveryUsed] = [BasicPowerTiming.RecoveryUsed],
