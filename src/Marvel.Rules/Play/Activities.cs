@@ -47,6 +47,17 @@ public static class Activities
         return null;
     }
 
+    /// <summary>Whether this activity is still in progress: begun, and neither ended nor aborted.</summary>
+    /// <remarks>
+    /// False in the response window after a player's attack ends, where
+    /// <see cref="AttackScope"/> still names that attack: nothing begun there can end with it.
+    /// </remarks>
+    public static bool InProgress(World world, Activity activity)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        return Open(world).Any(open => open.Activity == activity);
+    }
+
     /// <summary>The attack whose damage is being dealt or bounded, or null outside one.</summary>
     /// <remarks>
     /// Unlike <see cref="For"/>, a player's attack still names its scope through the response
