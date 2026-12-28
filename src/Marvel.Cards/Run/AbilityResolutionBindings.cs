@@ -95,7 +95,7 @@ internal sealed class AbilityResolutionBindings(World world, Card source)
         chosenBinding, playerSelectionBinding, resolution.Altered, [.. resolution.PowerTargets])
         { Names = names, DamageDefeats = resolution.DamageDefeats, SourceState = sourceState, SourceWasPublicInPlay = SourceWasPublicInPlay,
             TriggeringAttack = resolution.TriggeringAttack, TriggeringDefeat = resolution.TriggeringDefeat,
-            ExhaustedForCost = System.Collections.Immutable.ImmutableHashSet.CreateRange(resolution.ExhaustedForCost),
+            Receipts = new(resolution.Discarded.Capture(), resolution.Exhausted.Capture()),
             // An invocation not yet begun is checked for initiation and has revealed nothing.
             RevealedThisResolution = resolution.Execution?.Revealed ?? [],
             UncountedDiscarded = [.. resolution.Discarded.Where(card => AbilityBoostCounting.IsEncounterCard(resolution.World, card)

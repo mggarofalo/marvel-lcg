@@ -18,7 +18,7 @@ internal static class AbilityCardFilterPhrases
     internal static string Indefinite(AbilityCardFilter filter)
     {
         string phrase = Phrase(filter, plural: false);
-        if (filter.Except is not null) return "an" + phrase;
+        if (Another(filter)) return "an" + phrase;
         return ("aeiouAEIOU".Contains(phrase[0]) ? "an " : "a ") + phrase;
     }
 
@@ -36,7 +36,7 @@ internal static class AbilityCardFilterPhrases
     private static string Phrase(AbilityCardFilter filter, bool plural)
     {
         var words = new List<string>();
-        if (filter.Except is not null) words.Add("other");
+        if (Another(filter)) words.Add("other");
         if (!filter.Classes.IsEmpty) words.Add(Classes(filter.Classes));
         if (filter.Trait is { } trait) words.Add(trait.Replace('_', ' '));
         if (filter.NotTrait is { } notTrait) words.Add("non-" + notTrait.Replace('_', ' '));
@@ -45,6 +45,7 @@ internal static class AbilityCardFilterPhrases
             : string.Join(" or ", Nouns(filter).Select(noun => plural ? Plural(noun) : noun)));
         words.AddRange(Printed(filter));
         words.AddRange(Place(filter));
+        if (filter.Except is AbilityCardSelection.Receipt receipt) words.Add($"not {AbilityReceipts.Word(receipt.Of)} this way");
         return string.Join(' ', words);
     }
 
@@ -63,6 +64,9 @@ internal static class AbilityCardFilterPhrases
         else if (filter.OutOfPlay) yield return "in " + string.Join(" or ", filter.Areas.Select(AbilitySelectionPhrase.Area));
         if (Qualifier(filter) is { } qualifier) yield return qualifier;
     }
+
+    // One card left out reads "another"; the cards of a receipt are named after the noun.
+    private static bool Another(AbilityCardFilter filter) => filter.Except is not (null or AbilityCardSelection.Receipt);
 
     private static bool OnCharacters(AbilityCardFilter filter) => filter.Areas is [AbilitySearchArea.StatusCards];
 

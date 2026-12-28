@@ -84,7 +84,6 @@ internal static class AbilityOrderedEncounterInspection
             Discard.Card(cast.World, discarded, cast.Trigger, cast.Events);
             cast.Discarded.Add(discarded);
             cast.Results[Discarded] = discarded.ObjectId;
-            cast.Results["discarded"] = cast.Discarded.Count;
             if (discarded.Area.Type == DeckType.EncounterDiscardPile)
                 EncounterDeck.Reset(cast.World, cast.Trigger, cast.Events);
             if (retained.Count == 1) return Finish(cast);

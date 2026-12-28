@@ -10,7 +10,8 @@ internal static class AbilityMeasureEvaluation
     internal static long Amount(AbilityExpressionContext context, AbilityNumber.Measure measure)
     {
         var world = context.World;
-        var cards = AbilityReceiptCards.Of(measure.Of, context.Discarded, context.Bindings.ExhaustedForCost, world);
+        // A projected cost receipt is held by the expression context, so the discarded cards are read there.
+        var cards = measure.Of == AbilityReceipt.Discarded ? context.Discarded : context.Bindings.Receipts.Cards(measure.Of);
         return (measure.Reading, measure.Field) switch
         {
             (AbilityMeasureReading.Total, AbilityReceiptField.PrintedCost) => cards.Sum(card =>

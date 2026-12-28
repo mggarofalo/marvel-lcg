@@ -47,7 +47,7 @@ internal static class AbilityInvocationContinuationDescription
         if (world.Facts.Kind(address.Face) == CardKind.Event)
             commitment += $" {title}'s event cost is also paid.";
         foreach (int exhausted in Exhaustions(ability.Cost, source.ObjectId, world.Seats[prompt.Player].IdentityCard.ObjectId)
-                     .Concat(parent.Memory.ExhaustedForCost).Distinct().Order())
+                     .Concat(parent.Memory.Receipts.Exhausted.Select(reference => reference.Card.ObjectId)).Distinct().Order())
             commitment += $" {world.Facts.Title(world.Cards[exhausted].FaceId)} was exhausted for this cost.";
         return prompt with
         {

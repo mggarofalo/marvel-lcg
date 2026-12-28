@@ -16,7 +16,7 @@ namespace Marvel.Cards.Run;
 /// rr:leaves-play.1: a card that leaves play and returns is "a new copy of the card". A named
 /// choice is made among cards in play (the loader refuses any other), so a name names nothing
 /// once its card is out of play or is a later copy; a villain's next stage is still that
-/// character (rr:villain-defeat.3.1). Applying the trigger roles' rule to names is ours.
+/// character (rr:villain-defeat.3.1). <see cref="AbilityCardReference.Current"/> is that rule.
 /// </para>
 /// </remarks>
 internal sealed record AbilityNamedCards(ImmutableSortedDictionary<string, AbilityCardReference> Cards)
@@ -43,6 +43,6 @@ internal sealed record AbilityNamedCards(ImmutableSortedDictionary<string, Abili
         if (!Cards.TryGetValue(name, out var bound))
             throw new RulesNotImplementedException(
                 $"'{source.FaceId}' reads the choice named '{name}' where no answer has bound it");
-        return bound.Resolve(world, source, name) is { } card && DeckTypes.IsInPlay(card.Area.Type) ? card : null;
+        return bound.Current(world, source, name);
     }
 }

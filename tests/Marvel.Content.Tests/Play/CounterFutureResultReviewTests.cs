@@ -60,7 +60,7 @@ public sealed class CounterFutureResultReviewTests : CoreCardTestBase
             {"cards":[{"card":"01006","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
               "effect":{"seq":[{"exhaust":"you"},
-                {"placeCounters":{"card":"this","counter":"test","count":{"result":"exhausted"}}}]}
+                {"placeCounters":{"card":"this","counter":"test","count":{"measure":{"of":"exhausted"}}}}]}
             }]}]}
             """));
         var world = Hero("01001a");

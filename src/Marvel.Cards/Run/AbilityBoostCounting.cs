@@ -97,7 +97,7 @@ internal static class AbilityBoostCounting
         IEnumerable<Card> read = number switch
         {
             AbilityNumber.Measure { Field: AbilityReceiptField.BoostIcons } measure =>
-                AbilityReceiptCards.Of(measure.Of, cast.Discarded, cast.ExhaustedForCost, cast.World),
+                measure.Of == AbilityReceipt.Discarded ? cast.Discarded : cast.Exhausted,
             AbilityNumber.CardValue { Property: AbilityCardNumberProperty.BoostIcons } value =>
                 execution.Find(value.Card, cast) is { } card ? [card] : [],
             _ => [],

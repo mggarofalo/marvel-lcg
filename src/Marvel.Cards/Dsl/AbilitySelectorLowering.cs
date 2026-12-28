@@ -21,6 +21,7 @@ internal static class AbilitySelectorLowering
         if (value is AbilityValue.Word word)
         {
             if (Reference(word.Value) is { } reference) return new AbilityCardSelection.Query(reference);
+            if (AbilityMeasureLowering.Receipt(word.Value) is { } receipt) return new AbilityCardSelection.Receipt(receipt);
             return new AbilityCardSelection.Bound(word.Value switch
             {
                 "this" => AbilityCardBinding.This,
@@ -141,7 +142,6 @@ internal static class AbilitySelectorLowering
         "uncountedDiscarded" => AbilityCardQuery.UncountedDiscarded,
         "invocationTop" => AbilityCardQuery.InvocationTop,
         "powerTargets" => AbilityCardQuery.PowerTargets,
-        "charactersYouControlExceptCost" => AbilityCardQuery.CharactersYouControlExceptCost,
         _ => AbilityGameAreaQueryNames.Lower(name) ?? throw location.Error($"'{name}' is not a card query"),
     };
 

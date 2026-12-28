@@ -29,8 +29,6 @@ public enum AbilityCardQuery
     PowerTargets,
     /// <summary>The resolving player's identity and allies, as a chosen exhaust cost reads them.</summary>
     CharactersYouControl,
-    /// <summary>Controlled characters other than those exhausted for this ability cost.</summary>
-    CharactersYouControlExceptCost,
     /// <summary>The resolving player's allies, as a chosen exhaust cost reads them.</summary>
     AlliesYouControl,
     /// <summary>In-play environments other than the card entering in this occurrence.</summary>

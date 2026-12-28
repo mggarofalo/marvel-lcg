@@ -165,8 +165,8 @@ internal static class AbilityInitiationPrimitives
     internal static bool BindingCanChange(AbilityCardSelection selection) =>
         AbilityBindingAnalysis.BindingCanChange(selection);
 
-    internal static bool AmountMayChange(AbilityNumber number) =>
-        AbilityBindingAnalysis.AmountMayChange(number);
+    internal static bool AmountMayChange(AbilityNumber number, AbilityAdmissionScope cast) =>
+        AbilityBindingAnalysis.AmountMayChange(number, cast.Reachability);
 
     internal static bool ContainsPowerAmount(AbilityNumber number) =>
         AbilityBindingAnalysis.ContainsPowerAmount(number);

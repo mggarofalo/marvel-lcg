@@ -26,7 +26,7 @@ internal static class AbilityContinuationFixtures
                     new(source.ObjectId, source.Area.Id, source.Incarnation),
                     new Occurrence(1, [Steps.TurnAction]), Steps.TurnAction, 0, -1),
                 new([.. frames], 0, 0, false, false, true, false),
-                new(ImmutableDictionary<string, long>.Empty, [], null, [], source.InstanceState, false))
+                new(ImmutableDictionary<string, long>.Empty, AbilityReceipts.None, null, [], source.InstanceState, false))
             { Reason = AbilityResumeReason.EffectProcedure },
         }, 1, 2, Subject: source.ObjectId, Seat: 0);
 }

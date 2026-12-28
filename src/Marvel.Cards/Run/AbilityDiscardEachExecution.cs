@@ -16,9 +16,10 @@ internal static class AbilityDiscardEachExecution
     {
         foreach (var target in Every(selection, context).ToArray())
         {
-            if (DeckTypes.IsInPlay(target.Area.Type) && CanRemove(selection, target, context))
-                Rules.Play.Discard.CardFromEffect(context.World, context.World.Facts, context.Source, target,
-                    context.Trigger, context.Events);
+            if (!DeckTypes.IsInPlay(target.Area.Type) || !CanRemove(selection, target, context)) continue;
+            Rules.Play.Discard.CardFromEffect(context.World, context.World.Facts, context.Source, target,
+                context.Trigger, context.Events);
+            context.Result.Discarded.Add(target);
         }
         return true;
     }

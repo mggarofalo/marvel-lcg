@@ -15,7 +15,8 @@ internal sealed record AbilityQueryContext(
     ImmutableArray<Card> PowerTargets)
 {
     internal System.Collections.Immutable.ImmutableArray<(int Card, int Incarnation)> DamageDefeats { get; init; } = [];
-    internal ImmutableHashSet<int> ExhaustedForCost { get; init; } = [];
+    // The cards this resolution has discarded and exhausted this way; none outside a resolution.
+    internal AbilityReceipts Receipts { get; init; } = AbilityReceipts.None;
     // Cards revealed earlier in this invocation, including earlier each-player
     // frames; null when the evaluation belongs to no ability resolution.
     internal IReadOnlyList<int>? RevealedThisResolution { get; init; }

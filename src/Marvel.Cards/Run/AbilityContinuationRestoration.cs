@@ -18,10 +18,14 @@ internal static class AbilityContinuationRestoration
                 ? new AbilityContinuationCardBinding(entered.Card, entered.Area, entered.Incarnation)
                 : throw new InvalidOperationException("ally entry binding has not completed")
             : memory.Chosen;
-        return new(memory.Discarded.Select(At).ToImmutableArray(), memory.Results,
+        // A captured card is read from the board being restored, by id, as the other bindings are.
+        AbilityCardReference Held(AbilityCardReference reference) => reference with { Card = At(reference.Card.ObjectId) };
+        var receipts = new AbilityReceipts(
+            [.. memory.Receipts.Discarded.Select(Held)], [.. memory.Receipts.Exhausted.Select(Held)]);
+        return new(receipts, memory.Results,
             state.Invocation.Source.Incarnation, chosen,
             state.Invocation.AbilityActor >= 0 ? At(state.Invocation.AbilityActor) : null,
             memory.CrisisIgnoringThwarts, memory.SourceState)
-        { ExhaustedForCost = memory.ExhaustedForCost, SourceWasPublicInPlay = memory.SourceWasPublicInPlay, Names = memory.Names };
+        { SourceWasPublicInPlay = memory.SourceWasPublicInPlay, Names = memory.Names };
     }
 }

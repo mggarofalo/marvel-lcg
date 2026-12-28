@@ -55,12 +55,12 @@ internal static class AbilityAnyNumberExhaustion
     {
         if (Answer(context, (AbilityEffect.ExhaustAnyNumber)choice, answer) is not ExhaustSelectedCommand command)
             throw new RulesNotImplementedException("select distinct currently ready characters to exhaust");
-        long exhausted = command.Targets.Count(id =>
-            AbilityCardOperations.Exhaust(cast.World.Cards[id], cast.Trigger, cast.Events));
-        cast.Results["exhausted"] = exhausted;
+        var exhausted = command.Targets.Select(id => cast.World.Cards[id])
+            .Where(card => AbilityCardOperations.Exhaust(card, cast.Trigger, cast.Events)).ToArray();
+        cast.Exhausted.AddRange(exhausted);
         // Exhausting is an effect that applied. In All for One the attack that follows
         // always applies too, so dropping this record changes no admitted outcome.
-        if (exhausted > 0) cast.ResolveEffect();
+        if (exhausted.Length > 0) cast.ResolveEffect();
         return true;
     }
 }

@@ -62,7 +62,7 @@ internal static class AbilityRepeatedDamageAnalysis
     private static void EnsureStableRepeatedDamage(
         AbilityEffect node, AbilityAdmissionScope cast)
     {
-        if (AmountMayChange(ForEachOf(node, cast).Count))
+        if (AmountMayChange(ForEachOf(node, cast).Count, cast))
         {
             throw new RulesNotImplementedException(
                 $"'{cast.Source.FaceId}' has a for-each count that can change "

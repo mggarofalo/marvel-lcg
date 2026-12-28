@@ -14,7 +14,7 @@ public sealed class ExhaustionReceiptMembershipReviewTests
         // Step 1 requires that "the effect of that ability can change the game state."
         // Synthetic support: the paid ally cannot be the recipient of its healing.
         var runner = Runner("01006", "Action", """
-            {"heal":{"card":{"last":{"query":"charactersYouControlExceptCost"}},"amount":1}}
+            {"heal":{"card":{"last":{"select":{"kind":["hero","alterEgo","ally"],"controller":"you","except":"exhausted"}}},"amount":1}}
             """, cost: """
             {"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1}}
             """);

@@ -91,7 +91,7 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// </remarks>
     public AbilityCardSelection? CorrespondingTo { get; init; }
 
-    /// <summary>Leave out the card this binding or name names, when it names one (“another”).</summary>
+    /// <summary>Leave out the card this binding or name names, when it names one (“another”), or the cards a receipt still names.</summary>
     public AbilityCardSelection? Except { get; init; }
 
     /// <summary>Leave out every copy of a card this binding names (“a different”).</summary>

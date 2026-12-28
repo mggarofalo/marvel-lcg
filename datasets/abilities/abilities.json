@@ -3179,7 +3179,7 @@
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "seq": [
             { "discardHandWithResource": "Y" },
-            { "if": { "test": { "not": { "atLeast": { "value": { "result": "discarded" }, "count": 1 } } }, "then": { "gainSurge": 1 } } }
+            { "if": { "test": { "not": { "atLeast": { "value": { "measure": { "of": "discarded" } }, "count": 1 } } }, "then": { "gainSurge": 1 } } }
           ] }
         }
       ]
@@ -7405,7 +7405,7 @@
               "from": {
                 "withTrait": {
                   "cards": {
-                    "query": "charactersYouControlExceptCost"
+                    "select": { "kind": ["hero", "alterEgo", "ally"], "controller": "you", "except": "exhausted" }
                   },
                   "trait": "AVENGER"
                 }
@@ -15785,7 +15785,7 @@
                 "heal": {
                   "card": "theVillain",
                   "amount": {
-                    "result": "exhausted"
+                    "measure": { "of": "exhausted" }
                   }
                 }
               },
@@ -15795,7 +15795,7 @@
                     "not": {
                       "atLeast": {
                         "value": {
-                          "result": "exhausted"
+                          "measure": { "of": "exhausted" }
                         },
                         "count": 1
                       }
@@ -21804,7 +21804,7 @@
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "seq": [
             { "discardHandOfKind": "event" },
-            { "if": { "test": { "not": { "atLeast": { "value": { "result": "discarded" }, "count": 1 } } }, "then": { "gainSurge": 1 } } }
+            { "if": { "test": { "not": { "atLeast": { "value": { "measure": { "of": "discarded" } }, "count": 1 } } }, "then": { "gainSurge": 1 } } }
           ] }
         }
       ]
@@ -22330,7 +22330,7 @@
       "name": "All for One",
       "note": "Hero Action (attack): choose the enemy, exhaust any number of ready Avenger characters you control, then attack for 3 damage plus 1 per character exhausted as one damage instance. Engine choice: the exhaustion resolves before the attack begins because its additional damage counts it, and the engine does not suspend for a choice inside a labelled attack.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"seq": [{"exhaustAnyNumber": {"from": {"withTrait": {"cards": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "trait": "AVENGER"}}}}, {"attack": {"target": "chosen", "effect": {"dealAttackDamage": {"cards": "chosen", "amount": {"add": [3, {"result": "exhausted"}]}}}}}]}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"seq": [{"exhaustAnyNumber": {"from": {"withTrait": {"cards": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "trait": "AVENGER"}}}}, {"attack": {"target": "chosen", "effect": {"dealAttackDamage": {"cards": "chosen", "amount": {"add": [3, {"measure": {"of": "exhausted"}}]}}}}}]}}}}
       ]
     },
     {

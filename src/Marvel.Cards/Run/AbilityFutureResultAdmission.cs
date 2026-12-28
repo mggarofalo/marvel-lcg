@@ -65,12 +65,8 @@ internal static class AbilityFutureResultAdmission
     {
         AbilityEffect.Sequence sequence => sequence.Effects.Any(item => Produces(item, name, scope)),
         AbilityEffect.Heal heal when name == "healed" => HealCanProduce(heal, scope),
-        AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Exhaust } exhausted when name == "exhausted" =>
-            AbilityCardActionTargetAdmission.Of(exhausted, scope) == AbilityTargetAdmission.TargetLegality.Valid,
-        AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Discard } when name is "discarded" or "resourceTypes"
+        AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Discard } when name is "resourceTypes"
             && AbilityTakenCards.Taken(effect) is { } taken => AbilityInitiationPrimitives.Amount(AbilityTakenCardsAdmission.Count(taken), scope) > 0,
-        AbilityEffect.DiscardHandWithResource or AbilityEffect.DiscardHandOfKind when name == "discarded" => true,
-        AbilityEffect.DiscardHandCards discard when name == "discarded" => AbilityInitiationPrimitives.Amount(discard.Count, scope) > 0,
         AbilityEffect.MoveThreat move when name is "threatMoved" or "threatRemovedByMove" or "destinationForcedResponseTriggered" =>
             AbilityThreatMovementAdmission.CanMove(move, scope),
         AbilityEffect.RemoveThreat remove when name == "schemesCleared" =>
@@ -79,10 +75,6 @@ internal static class AbilityFutureResultAdmission
         AbilityEffect.Fixed { Instruction: AbilityFixedInstruction.PlayIgnoringResourceCost } when name == AbilityScopedPlay.PrintedCostPlayed => true,
         AbilityEffect.InspectEncounterTop inspect when name == inspect.Result =>
             AbilityEncounterInspection.Cards(scope.World, inspect).Count > 0,
-        AbilityEffect.InspectDiscardOrderEncounterTop when name == "discarded" =>
-            EncounterRouting.Deck(scope.World).Cards.Count > 0,
-        AbilityEffect.ExhaustAnyNumber exhaust when name == "exhausted" =>
-            AbilityAnyNumberExhaustion.Candidates(exhaust, scope.Context).Count > 0,
         AbilityEffect.ActivateEnemies when name.StartsWith("activation", StringComparison.Ordinal) => true,
         _ => false,
     };

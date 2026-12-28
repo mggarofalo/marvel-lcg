@@ -53,7 +53,6 @@ internal static class AbilitySelectedHandDiscard
             Discard.Card(cast.World, card, cast.Trigger, cast.Events);
             cast.Discarded.Add(card);
         }
-        cast.Results["discarded"] = cast.Discarded.Count;
         ActivityBatches.Complete(cast.Events, start, "Discard", cast.Player);
     }
 

@@ -17,6 +17,14 @@ public abstract record AbilityCardSelection
     /// choice's effect, so two choices of one ability are told apart. The form is ours.
     /// </remarks>
     public sealed record Named(string Name) : AbilityCardSelection;
+    /// <summary>The cards of a receipt that are still the cards this ability acted on.</summary>
+    /// <remarks>
+    /// Printed text reads them as "each card discarded this way". A discarded card lies outside
+    /// play and is followed there until it enters play; an exhausted card was in play and is read
+    /// only while it stays (rr:leaves-play.1: a card that leaves play and returns is "a new copy of
+    /// the card"). The reserved words <c>discarded</c> and <c>exhausted</c> are ours.
+    /// </remarks>
+    public sealed record Receipt(AbilityReceipt Of) : AbilityCardSelection;
     /// <summary>A named engine query.</summary>
     public sealed record Query(AbilityCardQuery Kind) : AbilityCardSelection;
     /// <summary>Every card in play that meets a closed filter, in physical order.</summary>

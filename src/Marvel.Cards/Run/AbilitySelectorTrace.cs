@@ -104,6 +104,8 @@ internal static class AbilitySelectorTrace
             or AbilityCardSelection.DefeatedWithProfile
             => Every(selector, trace.Cast).Contains(candidate),
         AbilityCardSelection.Bound or AbilityCardSelection.Named => BoundMatches(selector, candidate, trace),
+        // A receipt is what the resolution has recorded, which a projection does not add to.
+        AbilityCardSelection.Receipt => Every(selector, trace.Cast).Contains(candidate),
         _ => throw new InvalidOperationException("Unknown compiled selector in projected membership"),
     };
 

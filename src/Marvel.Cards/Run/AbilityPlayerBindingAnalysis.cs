@@ -211,7 +211,6 @@ internal static class AbilityPlayerBindingAnalysis
             or AbilityCardBinding.YourAlterEgo,
         AbilityCardSelection.Query query => query.Kind is
             AbilityCardQuery.CharactersYouControl
-            or AbilityCardQuery.CharactersYouControlExceptCost
             or AbilityCardQuery.AlliesYouControl
            ,
         AbilityCardSelection.StatusCardsOn statuses => Contains(new AbilityCardSelection.Bound(statuses.Host)),
@@ -240,7 +239,7 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityCardSelection.InPlayerArea area => area.Player is AbilityPlayer.You or AbilityPlayer.Controller,
         AbilityCardSelection.DefeatedAllyInYourDiscardPile => true,
         AbilityCardSelection.DefeatedWithProfile or AbilityCardSelection.Titled or AbilityCardSelection.EnemiesWithTrait
-            or AbilityCardSelection.Named => false,
+            or AbilityCardSelection.Named or AbilityCardSelection.Receipt => false,
         _ => throw new InvalidOperationException(
             "Unknown compiled selector in player-binding analysis"),
     };

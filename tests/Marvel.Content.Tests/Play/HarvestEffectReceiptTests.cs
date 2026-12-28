@@ -18,8 +18,8 @@ public sealed class HarvestEffectReceiptTests : CoreCardTestBase
         """;
     private const string Body = """
         {"seq":[{"exhaust":{"withTrait":{"cards":{"inObjectIdOrder": {"select": {"kind": "support"}}},"trait":"PERSONA"}}},
-          {"heal":{"card":"theVillain","amount":{"result":"exhausted"}}},
-          {"if":{"test":{"not":{"atLeast":{"value":{"result":"exhausted"},"count":1}}},
+          {"heal":{"card":"theVillain","amount":{"measure":{"of":"exhausted"}}}},
+          {"if":{"test":{"not":{"atLeast":{"value":{"measure":{"of":"exhausted"}},"count":1}}},
             "then":{"gainSurge":1}}}]}
         """;
 
@@ -84,29 +84,31 @@ public sealed class HarvestEffectReceiptTests : CoreCardTestBase
         var f = Create($$$$$$"""
             {"seq":[{"exhaust":{{{{{{Persona}}}}}}},
               {"choose":{"options":[{"choose":{"options":[{"ready":{{{{{{Persona}}}}}}},{"exhaust":"you"}]}},{"exhaust":"you"}]}},
-              {"placeCounters":{"card":"you","counter":"observed","count":{"result":"exhausted"}}},
-              {"placeCounters":{"card":"you","counter":"cost","count":{"measure":{"of":"exhausted"}}}}]}
+              {"placeCounters":{"card":"you","counter":"observed","count":{"measure":{"of":"exhausted"}}}},
+              {"placeCounters":{"card":"you","counter":"named","count":{"count":"exhausted"}}}]}
             """);
         var a = Support(f.World, "05006", 0);
         var b = Support(f.World, "05008", 1);
         f.Reveal("05029", 1);
         f.Finish(prompt => Decision.Take(prompt.Affordances[0].Id));
         Assert.True(a.Ready); Assert.True(b.Ready);
+        // Readying does not take a card out of the receipt, and a card position still names it.
         Assert.Equal(2, f.World.Seats[1].IdentityCard.Tokens["c_observed"]);
-        Assert.False(f.World.Seats[1].IdentityCard.Tokens.ContainsKey("c_cost"));
+        Assert.Equal(2, f.World.Seats[1].IdentityCard.Tokens["c_named"]);
     }
 
     [Fact]
-    public void LaterNoOpExhaustionOverwritesEarlierPositiveReceipt()
+    public void ALaterExhaustionThatExhaustsNothingKeepsTheCardExhaustedThisWay()
     {
         var f = Create($$$$$$"""
             {"seq":[{"exhaust":{{{{{{Persona}}}}}}},{"exhaust":{{{{{{Persona}}}}}}},
-              {"heal":{"card":"theVillain","amount":{"result":"exhausted"}}}]}
+              {"heal":{"card":"theVillain","amount":{"measure":{"of":"exhausted"}}}}]}
             """);
         Support(f.World, "05006", 0);
         f.Villain.TakeDamage(5);
         f.Reveal("05029"); f.Finish();
-        Assert.Equal(5, f.Villain.Damage);
+        // The receipt accumulates: the second instruction exhausts nothing and removes nothing.
+        Assert.Equal(4, f.Villain.Damage);
     }
 
     private static Card Support(World world, string face, int player) => world.CreateCard(face,

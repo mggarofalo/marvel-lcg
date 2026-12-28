@@ -80,8 +80,7 @@ internal static class AbilityDiscardReceiptAdmission
     {
         if (!AbilityPaymentRules.EventPayable(context.World, context.Source, context.Query.Player,
             ability, context.ResourceAbilities, selected, receipt.Length)) return null;
-        return Accepted(ability.Effect, context with
-        { Expressions = context.Expressions with { Discarded = [.. receipt] } });
+        return Accepted(ability.Effect, context.WithDiscarded(receipt));
     }
 
     private static AbilityAdmissionResult? Accepted(AbilityEffect effect, AbilityAdmissionContext context)

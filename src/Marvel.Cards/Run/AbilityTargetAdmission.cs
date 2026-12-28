@@ -204,7 +204,7 @@ internal static class AbilityTargetAdmission
     internal static bool CanInitiateForEach(AbilityEffect node, AbilityAdmissionScope cast)
     {
         bool stateMayChange = cast.Reachability.PaymentMayMutate || cast.Reachability.PriorStepMayMutate;
-        if (stateMayChange && AmountMayChange(ForEachOf(node, cast).Count))
+        if (stateMayChange && AmountMayChange(ForEachOf(node, cast).Count, cast))
         {
             throw new RulesNotImplementedException(
                 $"'{cast.Source.FaceId}' reaches a for-each count after state may change");
@@ -267,7 +267,7 @@ internal static class AbilityTargetAdmission
         var preceding = EachTimePreceding(node, cast);
         var authoredCount = preceding.Count;
         if ((cast.Reachability.PaymentMayMutate || cast.Reachability.PriorStepMayMutate)
-            && AmountMayChange(authoredCount))
+            && AmountMayChange(authoredCount, cast))
         {
             throw new RulesNotImplementedException(
                 $"'{cast.Source.FaceId}' reaches an each-time count after state may change");

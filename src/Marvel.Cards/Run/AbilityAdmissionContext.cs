@@ -58,6 +58,20 @@ internal sealed record AbilityAdmissionContext(
     internal AbilityAdmissionContext WithPowerTargets(IEnumerable<Card> targets) =>
         WithQuery(Query with { PowerTargets = [.. targets] });
 
+    /// <summary>This context with a projected discard receipt of <paramref name="cards"/>, for measures and card positions alike.</summary>
+    internal AbilityAdmissionContext WithDiscarded(IEnumerable<Card> cards)
+    {
+        ImmutableArray<Card> receipt = [.. cards];
+        return this with
+        {
+            Expressions = Expressions with
+            {
+                Discarded = receipt,
+                Bindings = Query with { Receipts = Query.Receipts.WithDiscarded(receipt) },
+            },
+        };
+    }
+
     internal AbilityAdmissionContext WithPower(string? power) => this with { Power = power };
 
     internal AbilityAdmissionContext WithContinuation(bool hasContinuation) =>

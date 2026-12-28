@@ -46,7 +46,7 @@ internal static class AbilityPowerStateMutation
     {
         if (EffectAmount(node) is not { } amount
             || state.CardDamage.Count == 0 && state.SchemeThreat.Count == 0
-            || !AmountMayChange(amount)) return;
+            || !AmountMayChange(amount, cast)) return;
         throw new RulesNotImplementedException(
             $"'{cast.Source.FaceId}' reads a mutable power amount after damage changed");
     }
