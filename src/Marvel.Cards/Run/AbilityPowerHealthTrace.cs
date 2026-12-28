@@ -146,7 +146,7 @@ internal static class AbilityPowerHealthTrace
         if (effect is AbilityEffect.Conditional conditional)
             return TryTraceConditionalHealth(
                 conditional, character, schemeThreat, cast, out amount);
-        if (effect is AbilityEffect.GrantField { Until: null, Field: "health" } grant
+        if (effect is AbilityEffect.GrantField { Lasts: null, Field: "health" } grant
             && (grant.EachCard
                 ? Every(grant.Cards, cast).Any(card => card.ObjectId == character.ObjectId)
                 : Find(grant.Cards, cast)?.ObjectId == character.ObjectId))

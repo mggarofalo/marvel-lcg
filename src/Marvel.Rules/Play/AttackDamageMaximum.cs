@@ -41,27 +41,28 @@ public static class AttackDamageMaximum
     public static long? Remaining(World world, Card target)
     {
         if (Amount(world, target) is not { } maximum) return null;
-        return AttackDamageReduction.CurrentScope(world) is { } scope ? Math.Max(0, maximum - TakenSoFar(world, Key(scope, target))) : maximum;
+        return Activities.AttackScope(world) is { } attack ? Math.Max(0, maximum - TakenSoFar(world, attack, Key(target))) : maximum;
     }
 
     /// <summary>The damage taken after this attack's maximum, recording what the attack has dealt.</summary>
     internal static long Apply(World world, Card target, long taken)
     {
         if (taken <= 0 || Amount(world, target) is not { } maximum) return taken;
-        string key = Key(AttackDamageReduction.CurrentScope(world)
-            ?? throw new RulesNotImplementedException("an attack damage maximum requires an active attack"), target);
-        long bounded = Math.Min(taken, Math.Max(0, maximum - TakenSoFar(world, key)));
+        var attack = Activities.AttackScope(world)
+            ?? throw new RulesNotImplementedException("an attack damage maximum requires an active attack");
+        string key = Key(target);
+        long bounded = Math.Min(taken, Math.Max(0, maximum - TakenSoFar(world, attack, key)));
         if (bounded > 0)
             world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect, key, bounded,
                 Card: target.ObjectId, Affects: target.ObjectId,
-                Lasts: Duration.UntilEndOf(TimingPoints.EndOfAttack)));
+                Lasts: Duration.During(attack)));
         return bounded;
     }
 
-    private static long TakenSoFar(World world, string key) => world.Effects.Active()
-        .Where(effect => string.Equals(effect.Kind, key, StringComparison.Ordinal)).Sum(effect => effect.Amount);
+    private static long TakenSoFar(World world, Activity attack, string key) => world.Effects.Active()
+        .Where(effect => effect.Activity == attack && string.Equals(effect.Kind, key, StringComparison.Ordinal)).Sum(effect => effect.Amount);
 
-    private static string Key(string scope, Card target) =>
-        $"{Taken}:{scope}:{target.ObjectId.ToString(CultureInfo.InvariantCulture)}:"
+    private static string Key(Card target) =>
+        $"{Taken}:{target.ObjectId.ToString(CultureInfo.InvariantCulture)}:"
         + target.Incarnation.ToString(CultureInfo.InvariantCulture);
 }

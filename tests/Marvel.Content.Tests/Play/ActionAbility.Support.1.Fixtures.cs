@@ -146,9 +146,7 @@ internal static class ActionAbilitySupportFixtures
     {
         const string sequence = """
             { "seq": [
-              { "grantUntil": {
-                "card": "you", "trait": "AERIAL", "until": "EndOfAttack"
-              } },
+              { "grant": { "card": "you", "trait": "AERIAL", "during": "attack" } },
               { "dealDamage": {
                 "cards": "theVillain", "amount": 100
               } },

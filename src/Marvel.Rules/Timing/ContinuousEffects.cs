@@ -98,8 +98,21 @@ public sealed class ContinuousEffects(World state)
     public bool Use(ContinuousEffect effect) => this.UseCore(effect);
 
     /// <summary>Returns delayed effects whose condition just occurred.</summary>
+    /// <param name="condition">What has just happened.</param>
+    /// <param name="activationId">The enemy activation responsible for it, if any.</param>
     public IReadOnlyList<ContinuousEffect> Occur(string condition, int? activationId = null) =>
-        this.OccurCore(condition, activationId);
+        this.OccurCore(condition, activationId is { } id ? Activity.OfEnemy(id) : null);
+
+    /// <summary>Returns delayed effects whose condition just occurred in one activity.</summary>
+    public IReadOnlyList<ContinuousEffect> OccurIn(string condition, Activity activity) =>
+        this.OccurCore(condition, activity);
+
+    /// <summary>Ends what an attack, thwart or activation owns, as that activity ends.</summary>
+    /// <param name="activity">The activity that is over.</param>
+    /// <param name="awaiting">The condition its ending is, whose delayed effects resolve next; null when it never ends that way.</param>
+    /// <param name="events">Where to record what ending them did.</param>
+    public void EndActivity(Activity activity, string? awaiting, List<GameEvent> events) =>
+        this.EndActivityCore(activity, awaiting, awaiting ?? "activity ended", events);
 
     /// <summary>Captures effective character health before constants change.</summary>
     public IReadOnlyDictionary<int, long> CaptureCharacterHealth() =>

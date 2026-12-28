@@ -30,8 +30,9 @@ internal static class AbilityAvailability
         }
 
         string key = MaximumSpent(world, card, maximum.Period, occurrence);
-        return world.Effects.Active().Count(effect =>
-            string.Equals(effect.Kind, key, StringComparison.Ordinal)) < maximum.Uses;
+        var during = MaximumActivity(world, maximum.Period, occurrence);
+        return world.Effects.Active().Count(effect => effect.Activity == during
+            && string.Equals(effect.Kind, key, StringComparison.Ordinal)) < maximum.Uses;
     }
 
     internal static int IndexOf(AbilityProgram program, Card card, CompiledCardAbility ability)
@@ -52,22 +53,21 @@ internal static class AbilityAvailability
                 ?? throw new RulesNotImplementedException(
                     $"'{card.FaceId}' has a per-instance maximum without an occurrence"))
                 .ToString(CultureInfo.InvariantCulture),
-            MaximumPeriod.Attack => ":" + AttackScope(world),
-            MaximumPeriod.Activation => ":" + ActivationScope(world, occurrence),
             _ => string.Empty,
         };
         return $"maximum:{period}:{world.Facts.Title(card.FaceId)}{instance}";
     }
 
-    private static string AttackScope(World world) => world.Agenda.PlayerAttackScope() is { } frame
-        ? "player:" + frame.ToString(CultureInfo.InvariantCulture)
-        : world.Activation is { Attacking: true } ? "enemy:" + ActivationScope(world, world.Agenda.Occurrence)
-        : throw new RulesNotImplementedException("a per-attack maximum requires an active attack");
-
-    private static string ActivationScope(World world, Occurrence? occurrence) => (world.Agenda.EnemyActivationScope(occurrence)
-        ?? world.Activation?.Id) is >= 0 and var activation
-        ? activation.ToString(CultureInfo.InvariantCulture)
-        : throw new RulesNotImplementedException("a per-activation maximum requires an active activation");
+    /// <summary>The attack or activation a per-attack or per-activation maximum counts within, else null.</summary>
+    /// <remarks>The record of each use lasts for that activity, so the next one starts from none.</remarks>
+    internal static Activity? MaximumActivity(World world, MaximumPeriod period, Occurrence? occurrence) => period switch
+    {
+        MaximumPeriod.Attack => Activities.AttackScope(world)
+            ?? throw new RulesNotImplementedException("a per-attack maximum requires an active attack"),
+        MaximumPeriod.Activation => Activities.ActivationScope(world, occurrence)
+            ?? throw new RulesNotImplementedException("a per-activation maximum requires an active activation"),
+        _ => null,
+    };
 
     internal static string Spent(Card card, CompiledCardAbility ability, int abilityIndex) =>
         "spent:"

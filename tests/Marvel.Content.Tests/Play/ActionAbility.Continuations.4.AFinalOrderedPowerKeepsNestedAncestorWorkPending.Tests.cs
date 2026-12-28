@@ -74,7 +74,7 @@ public sealed class ActionAbilityContinuationsAFinalOrderedPowerKeepsNestedAnces
     [Fact]
     public void ADirectLastingEffectCannotBeginOutsideItsPeriod()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "WhenRevealed", """{ "grantUntil": { "card": "this", "trait": "AERIAL", "until": "EndOfAttack" } }""", eventName: Steps.CardRevealed);
+        var runner = Runner(AuthoredCards.AuntMay, "WhenRevealed", """{ "grant": { "card": "this", "trait": "AERIAL", "during": "attack" } }""", eventName: Steps.CardRevealed);
         Card? source = null;
         var(_, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner);
         var thrown = Assert.Throws<RulesNotImplementedException>(() => runner.ExecuteReveal(world, source!, 0));
@@ -85,7 +85,7 @@ public sealed class ActionAbilityContinuationsAFinalOrderedPowerKeepsNestedAnces
     [Fact]
     public void PaymentCannotSwitchIntoALastingEffectOutsideItsPeriod()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "exists": { "select": { "title": "Aunt May" } } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "grantUntil": { "card": "you", "trait": "AERIAL", "until": "EndOfAttack" } } } }""", cost: """{ "discard": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "exists": { "select": { "title": "Aunt May" } } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "grant": { "card": "you", "trait": "AERIAL", "during": "attack" } } } }""", cost: """{ "discard": "this" }""");
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner));
         Assert.Contains("outside its named period", thrown.Message, StringComparison.Ordinal);
@@ -95,7 +95,7 @@ public sealed class ActionAbilityContinuationsAFinalOrderedPowerKeepsNestedAnces
     [Fact]
     public void AStableFormBranchIgnoresAnUnreachableLastingConstraint()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "inForm": { "player": "you", "form": "hero" } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "grantUntil": { "card": "this", "trait": "AERIAL", "until": "EndOfAttack" } } } }""", cost: """{ "exhaust": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "inForm": { "player": "you", "form": "hero" } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "grant": { "card": "this", "trait": "AERIAL", "during": "attack" } } } }""", cost: """{ "exhaust": "this" }""");
         Card? source = null;
         var(game, _) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, abilities: runner);
         Assert.Contains(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
@@ -164,7 +164,7 @@ public sealed class ActionAbilityContinuationsAFinalOrderedPowerKeepsNestedAnces
     [Fact]
     public void AChoiceCannotOfferALastingEffectOutsideItsPeriod()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "choose": { "options": [ { "grantUntil": { "card": "this", "keyword": "attack", "amount": 1, "until": "EndOfAttack" } }, { "draw": { "player": "you", "count": 1 } } ] } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "choose": { "options": [ { "grant": { "card": "this", "keyword": "attack", "amount": 1, "during": "attack" } }, { "draw": { "player": "you", "count": 1 } } ] } }""");
         Card? source = null;
         var(game, _) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner);
         var action = Assert.Single(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);

@@ -33,7 +33,7 @@ internal static class AbilityFormDestinationResolver
             { Player: AbilityPlayer.You, Destination: AbilityFormDestination.Face }
         && sequence.Effects[1] is AbilityEffect.BoostBasicUse { MatchingAlly: false }
             or AbilityEffect.GrantField { Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.You },
-                Amount: AbilityNumber.Constant, EachCard: false, Until: not null, AttackRestriction: null };
+                Amount: AbilityNumber.Constant, EachCard: false, Lasts: not null, AttackRestriction: null };
 
     private static bool ContainsExplicitDestination(AbilityEffect effect) =>
         effect is AbilityEffect.ChangeForm { Destination: not AbilityFormDestination.Form }

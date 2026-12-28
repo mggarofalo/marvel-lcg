@@ -16,7 +16,7 @@ internal static class AbilityAllyLimitExclusionLowering
             if (ability.Trigger.Timing != AbilityType.Constant
                 || ability.Effect is not AbilityEffect.GrantField
                 { Field: AllyLimitExclusion.Modifier, Cards: AbilityCardSelection.Bound
-                    { Binding: AbilityCardBinding.This }, EachCard: false, Until: null,
+                    { Binding: AbilityCardBinding.This }, EachCard: false, Lasts: null,
                     Amount: AbilityNumber.Constant { Value: 1 } })
                 throw new AbilityException("ally-limit exclusion requires a standalone constant self grant");
         }

@@ -29,8 +29,9 @@ internal static class AbilityUseRecording
         {
             MaximumPeriod.Round => Duration.UntilEndOf(TimingPoints.EndOfRound),
             MaximumPeriod.Phase => Duration.UntilEndOf(TimingPoints.EndOfPhase),
-            MaximumPeriod.Game or MaximumPeriod.Instance or MaximumPeriod.Attack
-                or MaximumPeriod.Activation => Duration.WhileInPlay,
+            MaximumPeriod.Game or MaximumPeriod.Instance => Duration.WhileInPlay,
+            MaximumPeriod.Attack or MaximumPeriod.Activation => Duration.During(
+                AbilityAvailability.MaximumActivity(world, maximum.Period, occurrence)!.Value),
             _ => throw new ArgumentOutOfRangeException(nameof(ability)),
         };
         world.Effects.Register(new ContinuousEffect(

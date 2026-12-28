@@ -85,17 +85,37 @@ public sealed class BasicAttackOverkillTests
     }
 
     [Theory]
-    [InlineData("WhenHeroBasicUseInitiated", "Interrupt")]
-    [InlineData("WhenActionTriggered", "Action")]
-    [InlineData("WhenHeroBasicAttackInitiated", "Response")]
-    [InlineData("WhenAllyBasicUseInitiated", "Interrupt")]
-    [InlineData("WhenHeroBasicThwartInitiated", "Interrupt")]
-    public void KeywordOnlyInstructionRequiresExactBasicAttackInterrupt(string occurrence, string timing)
+    [InlineData("WhenHeroBasicUseInitiated", "Interrupt", "attack", true)]
+    [InlineData("WhenHeroBasicUseInitiated", "Interrupt", "thwart", false)]
+    [InlineData("WhenHeroBasicThwartInitiated", "Interrupt", "thwart", false)]
+    [InlineData("WhenHeroBasicAttackInitiated", "Interrupt", "attack", true)]
+    [InlineData("WhenActionTriggered", "Action", null, false)]
+    [Rule("rr:lasting-effects.6")]
+    [Rule("rr:overkill.1")]
+    public void AKeywordOnlyInstructionIsOfferedExactlyWhileAnAttackIsInProgress(string occurrence, string timing, string? power, bool offered)
     {
-        var text = """{"cards":[{"card":"10003","abilities":[{"trigger":{"event":"EVENT","timing":"TIMING","subject":"this"},"effect":{"grant":{"keyword":"overkill","during":"attack"}}}]}]}"""
-            .Replace("EVENT", occurrence, StringComparison.Ordinal).Replace("TIMING", timing, StringComparison.Ordinal);
-        var error = Assert.Throws<AbilityException>(() => new Marvel.Cards.Run.AbilityRunner(AbilityCatalog.Parse(text)));
-        Assert.Contains("interrupt a basic attack", error.Message);
+        // rr:lasting-effects.6: an effect lasting for a period "can only be initiated during
+        // that time period". Synthetic row on a board that is not a played scenario.
+        string trigger = timing == "Action" ? "\"subject\":\"this\"" : "\"player\":\"you\"";
+        var text = """{"cards":[{"card":"01092","abilities":[{"trigger":{"event":"EVENT","timing":"TIMING",ROLE},"effect":{"grant":{"keyword":"overkill","during":"attack"}}}]}]}"""
+            .Replace("EVENT", occurrence, StringComparison.Ordinal).Replace("TIMING", timing, StringComparison.Ordinal)
+            .Replace("ROLE", trigger, StringComparison.Ordinal);
+        var runner = new Marvel.Cards.Run.AbilityRunner(AbilityCatalog.Parse(text));
+        var world = ScarletWitchBoards.Board();
+        world.Abilities = runner;
+        var bearer = ScarletWitchBoards.InPlay(world, "01092", DeckType.SupportsArea);
+        var scheme = world.TheCardIn(DeckType.MainSchemesArea)!;
+        scheme.PlaceTokens("k_threat", 6);
+        if (power == "attack") BasicPowers.BasicAttack(world, world.Facts, 0, world.TheCardIn(DeckType.VillainArea)!, []);
+        else if (power == "thwart") BasicPowers.BasicThwart(world, world.Facts, 0, scheme, []);
+        bool seen = power is null && runner.Actions(world, 0).Any(action => action.Card == bearer.ObjectId);
+        ScarletWitchBoards.Drive(world, runner, prompt =>
+        {
+            seen |= ScarletWitchBoards.OfferOn(prompt, bearer) is not null;
+            return null;
+        });
+
+        Assert.Equal(offered, seen);
     }
 
     [Theory]

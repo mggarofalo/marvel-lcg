@@ -126,7 +126,7 @@ internal sealed class AbilityConstantQueries
                     Affects: bindings.Source.ObjectId, Lasts: Duration.WhileInPlay)
                 { ValueRole = ContinuousValueRole.BaseDefinition });
                 return true;
-            case AbilityEffect.GrantField { Until: null } grant:
+            case AbilityEffect.GrantField { Lasts: null } grant:
                 foreach (var target in ConstantTargets(grant.Cards, grant.EachCard, bindings, selectors))
                 {
                     found.Add(new ContinuousEffect(
@@ -137,7 +137,7 @@ internal sealed class AbilityConstantQueries
                     { AttackRestriction = grant.AttackRestriction });
                 }
                 return true;
-            case AbilityEffect.GrantTrait { Until: null } grant:
+            case AbilityEffect.GrantTrait { Lasts: null } grant:
                 foreach (var target in ConstantTargets(grant.Cards, grant.EachCard, bindings, selectors))
                 {
                     found.Add(new ContinuousEffect(

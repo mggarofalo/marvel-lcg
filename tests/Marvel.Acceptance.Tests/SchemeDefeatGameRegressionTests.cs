@@ -134,7 +134,7 @@ public sealed class SchemeDefeatGameRegressionTests : SimulationHarnessTestBase
             var result = game.Resolve(DecisionFor(game, source).Resolve(prompt));
             var expectedEvents = index == 16
                 ? source.Events.Concat(ReadStep(lines, 17).Events).ToList() : source.Events;
-            JournalReplay.RequireEvents(expectedEvents, result.Events, $"control source {index}");
+            FrozenEventCompatibility.Require(expectedEvents, result.Events, $"control source {index}");
             JournalReplay.RequireFingerprint(ReadStep(lines, index == 16 ? 17 : index).Digest,
                 FrozenDigestCompatibility.Fingerprint(game.State), $"control source {index}");
             if (index == 87)

@@ -28,7 +28,7 @@ public sealed class DoctorStrangeFoiledTests
         // Weapons Runner's star puts itself into play; its numeric icons are separate.
         var first = world.CreateCard("01121", world.AreaOf(DeckType.BoostCardsDeck, villain.Area.PlayArea, host: villain.ObjectId));
         world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
-            "boost_const", 1, Affects: first.ObjectId, Lasts: Duration.UntilEndOf(TimingPoints.EndOfActivation)));
+            "boost_const", 1, Affects: first.ObjectId, Lasts: Duration.UntilEndOf(TimingPoints.EndOfPhase)));
         world.CreateCard("01092", world.AreaOf(DeckType.SupportsArea, PlayArea.Of(0), cardOwner: 0));
         var events = new List<GameEvent>();
         if (insideAttack)

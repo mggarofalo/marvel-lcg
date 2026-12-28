@@ -16,6 +16,9 @@ internal sealed record AbilityAdmissionContext(
     bool HasContinuation = false)
 {
     internal AbilityQueryContext Query => Expressions.Bindings;
+
+    /// <summary>The occurrence of the labelled attack or thwart whose effect is resolving, or null outside one.</summary>
+    internal Marvel.Rules.Timing.Occurrence? PowerOccurrence { get; init; }
     internal World World => Query.World;
     internal Card Source => Query.Source;
 

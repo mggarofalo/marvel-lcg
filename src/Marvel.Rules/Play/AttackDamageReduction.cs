@@ -32,7 +32,7 @@ public static class AttackDamageReduction
     public static long Available(World world, Card target)
     {
         long reduction = Amount(world, target);
-        return reduction > 0 && CurrentScope(world) is { } scope && Used(world, Key(scope, target)) ? 0 : reduction;
+        return reduction > 0 && Activities.AttackScope(world) is { } attack && Used(world, attack, Key(target)) ? 0 : reduction;
     }
 
     /// <summary>The damage taken after this attack's reduction, recording that the attack used it.</summary>
@@ -40,27 +40,22 @@ public static class AttackDamageReduction
     {
         long reduction = Amount(world, target);
         if (reduction == 0 || taken <= 0) return taken;
-        string key = Key(CurrentScope(world)
-            ?? throw new RulesNotImplementedException("an attack damage reduction requires an active attack"), target);
+        var attack = Activities.AttackScope(world)
+            ?? throw new RulesNotImplementedException("an attack damage reduction requires an active attack");
+        string key = Key(target);
         // "From each attack": a second damage instance of the same attack to the
-        // same character is not reduced again.
-        if (Used(world, key)) return taken;
+        // same character is not reduced again. The record lasts for that attack.
+        if (Used(world, attack, key)) return taken;
         world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect, key,
             Card: target.ObjectId, Affects: target.ObjectId,
-            Lasts: Duration.UntilEndOf(TimingPoints.EndOfAttack)));
+            Lasts: Duration.During(attack)));
         return Math.Max(0, taken - reduction);
     }
 
-    private static bool Used(World world, string key) =>
-        world.Effects.Active().Any(effect => string.Equals(effect.Kind, key, StringComparison.Ordinal));
+    private static bool Used(World world, Activity attack, string key) =>
+        world.Effects.Active().Any(effect => effect.Activity == attack && string.Equals(effect.Kind, key, StringComparison.Ordinal));
 
-    private static string Key(string scope, Card target) =>
-        $"{Spent}:{scope}:{target.ObjectId.ToString(CultureInfo.InvariantCulture)}:"
+    private static string Key(Card target) =>
+        $"{Spent}:{target.ObjectId.ToString(CultureInfo.InvariantCulture)}:"
         + target.Incarnation.ToString(CultureInfo.InvariantCulture);
-
-    internal static string? CurrentScope(World world) => world.Agenda.PlayerAttackScope() is { } frame
-        ? "player:" + frame.ToString(CultureInfo.InvariantCulture)
-        : world.Activation is { Attacking: true } activation
-            ? "enemy:" + activation.Id.ToString(CultureInfo.InvariantCulture)
-            : null;
 }

@@ -96,6 +96,10 @@ public sealed record EnemyAttack(
     /// <summary>Identities that took damage from this attack, including overkill.</summary>
     public IReadOnlyList<int> DamagedIdentities { get; init; } = [];
 
+    /// <summary>The keywords this attack has itself gained, which are never keywords of its attacker.</summary>
+    /// <remarks>rr:overkill.1, rr:piercing.1 and rr:ranged.1 each define their keyword on "this attack".</remarks>
+    public System.Collections.Immutable.ImmutableSortedSet<string> Granted { get; init; } = Timing.AttackGrants.None;
+
     /// <summary>Whether any character was declared the defender.</summary>
     public bool IsDefended => Defender >= 0;
 

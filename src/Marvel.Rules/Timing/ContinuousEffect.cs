@@ -57,10 +57,10 @@ public sealed record ContinuousEffect(
     /// <summary>Whether the numeric amount defines the base or modifies it.</summary>
     public ContinuousValueRole ValueRole { get; init; }
 
-    /// <summary>The activation whose duration and damage own this effect.</summary>
-    public int? ActivationId { get; init; }
+    /// <summary>The attack, thwart or activation whose duration and damage own this effect.</summary>
+    public Activity? Activity => Lasts?.Activity;
 
-    /// <summary>An ability occurrence waiting to schedule the owning activation.</summary>
+    /// <summary>An ability occurrence waiting to schedule the activation that will own this effect.</summary>
     public int? AwaitingActivation { get; init; }
 
     /// <summary>Apply to each qualifying recipient until the owning period ends.</summary>

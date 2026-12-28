@@ -172,10 +172,10 @@ public abstract record AbilityEffect
         /// <summary>Total resources required, including unrestricted resources.</summary>
         public int Amount => checked(Resources.Length + Generic);
     }
-    /// <summary>Grant a live trait, continuously or until a timing point.</summary>
-    public sealed record GrantTrait(AbilityCardSelection Cards, string Trait, bool EachCard, string? Until) : AbilityEffect;
-    /// <summary>Grant a supported modifier, continuously or until a timing point.</summary>
-    public sealed record GrantField(AbilityCardSelection Cards, string Field, AbilityNumber Amount, bool EachCard, string? Until) : AbilityEffect
+    /// <summary>Grant a live trait: continuously, or for the period <paramref name="Lasts"/> names.</summary>
+    public sealed record GrantTrait(AbilityCardSelection Cards, string Trait, bool EachCard, AbilityGrantPeriod? Lasts) : AbilityEffect;
+    /// <summary>Grant a supported modifier: continuously, or for the period <paramref name="Lasts"/> names.</summary>
+    public sealed record GrantField(AbilityCardSelection Cards, string Field, AbilityNumber Amount, bool EachCard, AbilityGrantPeriod? Lasts) : AbilityEffect
     {
         /// <summary>The printed attack class receiving this keyword, if restricted.</summary>
         public Marvel.Rules.Timing.AttackKeywordRestriction? AttackRestriction { get; init; }
@@ -197,7 +197,7 @@ public abstract record AbilityEffect
     /// <summary>Discard the selected card when the named occurrence happens.</summary>
     public sealed record DelayedDiscard(AbilityCardSelection Card, string Condition) : AbilityEffect;
     /// <summary>Stun the character damaged by the bounded attack or activation.</summary>
-    public sealed record DelayedStun(string? Within, bool HeroOnly = false) : AbilityEffect;
+    public sealed record DelayedStun(Marvel.Rules.Timing.ActivityKind? During, bool HeroOnly = false) : AbilityEffect;
     /// <summary>Deal facedown encounter cards to selected players.</summary>
     public sealed record DealEncounterCards(AbilityPlayerSelection Players, int Count) : AbilityEffect;
     /// <summary>Assign top physical player-deck cards the declared minion identity.</summary>

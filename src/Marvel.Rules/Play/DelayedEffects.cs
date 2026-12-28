@@ -102,6 +102,15 @@ public static class DelayedEffects
         }
     }
 
+    internal static void Occur(
+        World world, string condition, int subject, List<GameEvent> events, Activity activity)
+    {
+        foreach (var effect in world.Effects.OccurIn(condition, activity))
+        {
+            Resolve(world, effect, condition, subject, events);
+        }
+    }
+
     private static void Resolve(
         World world, ContinuousEffect effect, string condition, int subject,
         List<GameEvent> events)

@@ -77,11 +77,11 @@ internal static class AbilityModifierPhrases
         "you may play this ally from your discard pile during your turn";
 
     internal static string GrantTrait(AbilityEffect.GrantTrait grant) =>
-        $"give {Of(grant.Cards)} the {Trait(grant.Trait)} trait{Lasting(grant.Until)}";
+        $"give {Of(grant.Cards)} the {Trait(grant.Trait)} trait{Lasting(grant.Lasts)}";
 
     internal static string GrantField(AbilityEffect.GrantField grant) => grant.Field == PrintedText.Blanked
-        ? $"blank the printed text box of {Of(grant.Cards)}{Lasting(grant.Until)}"
-        : $"give {Of(grant.Cards)} {Signed(grant.Amount)} {Stat(grant.Field)}{Lasting(grant.Until)}";
+        ? $"blank the printed text box of {Of(grant.Cards)}{Lasting(grant.Lasts)}"
+        : $"give {Of(grant.Cards)} {Signed(grant.Amount)} {Stat(grant.Field)}{Lasting(grant.Lasts)}";
 
     internal static string DefineBaseValue(AbilityEffect.DefineBaseValue define) =>
         $"this card's base {define.Field} is {Amount(define.Value)}";
@@ -116,8 +116,6 @@ internal static class AbilityModifierPhrases
         TimingPoints.EndOfVillainPhase => "until the end of the villain phase",
         TimingPoints.EndOfPhase => "until the end of the phase",
         TimingPoints.EndOfRound => "until the end of the round",
-        TimingPoints.EndOfAttack => "until the end of the attack",
-        TimingPoints.EndOfActivation => "until the end of the activation",
         _ => "for a limited time",
     };
 
@@ -126,6 +124,15 @@ internal static class AbilityModifierPhrases
         string.Join(" and ", fields.Select(field => $"{amount} {Stat(field)}"));
 
     private static string Lasting(string? until) => until is null ? "" : " " + Until(until);
+
+    // "for this attack" is the printed duration (rr:lasting-effects); the wording is ours.
+    private static string Lasting(AbilityGrantPeriod? period) => period switch
+    {
+        null => "",
+        AbilityGrantPeriod.Until until => " " + Until(until.TimingPoint),
+        AbilityGrantPeriod.During during => " for " + AbilityLastingDuration.Name(during.Activity),
+        _ => throw new InvalidOperationException("Unknown grant period"),
+    };
 
     private static string Signed(AbilityNumber amount) => amount is AbilityNumber.Constant { Value: < 0 } negative
         ? Amount(negative) : "+" + Amount(amount);

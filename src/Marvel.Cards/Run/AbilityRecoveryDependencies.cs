@@ -62,10 +62,10 @@ internal sealed class AbilityRecoveryDependencies(
 
     private static bool Supported(AbilityEffect effect) => effect switch
     {
-        AbilityEffect.GrantField { Until: null, Field: "health" } health =>
+        AbilityEffect.GrantField { Lasts: null, Field: "health" } health =>
             health.Amount is AbilityNumber.Constant && StableRecipient(health.Cards),
-        AbilityEffect.GrantField { Until: null } => true,
-        AbilityEffect.GrantTrait { Until: null } => true,
+        AbilityEffect.GrantField { Lasts: null } => true,
+        AbilityEffect.GrantTrait { Lasts: null } => true,
         // Copied environment traits set no hit points, and a recovery's encounter discard moves only
         // out-of-play cards (rr:in-play-and-out-of-play.9), so no environment enters or leaves play.
         AbilityEffect.Fixed { Instruction: AbilityFixedInstruction.GainEnvironmentTraits } => true,

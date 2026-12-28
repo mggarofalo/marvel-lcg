@@ -87,7 +87,7 @@ internal static class AbilityTokenPhrases
         $"choose up to {choice.Maximum} of {Of(choice.From)} and heal {choice.Amount} damage from each";
 
     internal static string DelayedStun(AbilityEffect.DelayedStun stun) =>
-        $"stun the {(stun.HeroOnly ? "hero" : "character")} damaged by the {(stun.Within is null ? "attack" : "attack or activation")}";
+        $"stun the {(stun.HeroOnly ? "hero" : "character")} damaged by the {(stun.During is null ? "attack" : "attack or activation")}";
 
     internal static string HealOnEnemyDamage(AbilityEnemyDamageEffect.HealOnEnemyDamage heal) =>
         $"{AbilityModifierPhrases.Until(heal.Until)}, heal {heal.Amount} damage from your identity each time you deal damage to an enemy";

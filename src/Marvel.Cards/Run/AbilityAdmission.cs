@@ -111,9 +111,9 @@ internal static class AbilityAdmission
     internal static bool CanDraw(AbilityEffect effect, AbilityAdmissionContext context) =>
         AbilityRepeatedStatusTrace.CanDraw(
             effect, new AbilityAdmissionScope(context, []));
-    internal static bool LastingPeriodIsOpen(string until, AbilityAdmissionContext context) =>
+    internal static bool LastingPeriodIsOpen(AbilityGrantPeriod period, AbilityAdmissionContext context) =>
         AbilityEffectAdmissionConstraints.LastingPeriodIsOpen(
-            until, new AbilityAdmissionScope(context, []));
+            period, new AbilityAdmissionScope(context, []));
     internal static void PreflightContinuationBoundaries(
         AbilityEffect effect, AbilityAdmissionContext context) =>
         AbilityBindingReachability.PreflightContinuationBoundaries(

@@ -123,7 +123,7 @@ public sealed class CombatEffectLifetimeTests
         world.Activity.Restore(world.Activity.State with { Activation = new EnemyActivation(villain.ObjectId, 0, true, Id: 20) });
         world.Effects.Register(new ContinuousEffect(EffectSource.DelayedEffect,
             DelayedEffects.StunTheSubject, Card: villain.ObjectId,
-            Lasts: new Duration(Until: TimingPoints.EndOfAttack, OnCondition: Steps.DamageDealt))
+            Lasts: new Duration(OnCondition: Steps.DamageDealt) { Activity = Activity.OfEnemy(20) })
         { RepeatsWithinDuration = true });
         world.Effects.CompleteActivation(21, []);
         DamageAttacks.Attack(world, Cards, hero, villain, 1, "test", "Attack", []);

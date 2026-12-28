@@ -23,7 +23,7 @@ public static class UndamagedDefenseStun
         var hero = world.Seats[player].IdentityCard;
         world.Effects.Register(new(EffectSource.DelayedEffect, Kind,
             Card: source.ObjectId, Affects: hero.ObjectId,
-            Lasts: Duration.NextTime(Steps.AttackEnds))
+            Lasts: Duration.NextTime(Steps.AttackEnds) with { Activity = AttackDamage.LiveAttack(world) })
         { TargetIncarnation = hero.Incarnation });
     }
 

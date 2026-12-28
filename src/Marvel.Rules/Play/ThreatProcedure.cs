@@ -203,14 +203,14 @@ internal static class ThreatProcedure
         // says "this activation" was given for *this* scheme and must not
         // survive into somebody's attack -- `rr:activation` makes a scheme an
         // activation, and `rr:activation.6` gives an activation an end.
-        world.Effects.Expire(TimingPoints.EndOfActivation, events);
+        Activities.EndActivation(world, Steps.SchemeEnds, events);
         world.Activity.FinishScheme(placed);
     }
 
     /// <summary>Ends a scheme without placing threat when its minion left play.</summary>
     internal static void EndSchemeEarly(World world, List<GameEvent> events)
     {
-        world.Effects.Expire(TimingPoints.EndOfActivation, events);
+        Activities.EndActivation(world, ended: null, events);
         world.Activity.FinishScheme(placed: 0);
     }
 

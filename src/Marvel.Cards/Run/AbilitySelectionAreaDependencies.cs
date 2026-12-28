@@ -87,12 +87,12 @@ internal static class AbilitySelectionAreaDependencies
     {
         if (effect is AbilityEffect.GrantTrait trait)
         {
-            if (trait.Until is not null)
+            if (trait.Lasts is not null)
                 CollectCardsInDependencies(trait.Cards, context, areas);
             return;
         }
         var field = (AbilityEffect.GrantField)effect;
-        if (field.Until is not null)
+        if (field.Lasts is not null)
             CollectCardsInDependencies(field.Cards, context, areas);
         CollectSingularAreaDependencies(field.Amount, context, areas);
     }

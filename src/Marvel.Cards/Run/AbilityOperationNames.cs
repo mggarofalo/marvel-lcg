@@ -133,8 +133,8 @@ internal static class AbilityOperationNames
         AbilityEffect.MoveDamage move => move.Attack ? "moveAttackDamage" : "moveDamage",
         AbilityEffect.DrawToHandSize => "drawToHandSize",
         AbilityEffect.PayOrEffect payment => payment.ExhaustOnly ? "payOrExhaust" : "payOrEffect",
-        AbilityEffect.GrantTrait grant => grant.Until is not null ? "grantUntil" : grant.EachCard ? "grantEach" : "grant",
-        AbilityEffect.GrantField grant => grant.Until is not null ? "grantUntil" : grant.EachCard ? "grantEach" : "grant",
+        AbilityEffect.GrantTrait grant => grant.Lasts is not null ? "grantUntil" : grant.EachCard ? "grantEach" : "grant",
+        AbilityEffect.GrantField grant => grant.Lasts is not null ? "grantUntil" : grant.EachCard ? "grantEach" : "grant",
         AbilityEffect.ActivateEnemies activation => activation.Attack ? "enemyAttacks" : "enemySchemes",
         AbilityEffect.Power power => power.Kind switch
         {

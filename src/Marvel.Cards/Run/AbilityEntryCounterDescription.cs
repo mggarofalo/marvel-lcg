@@ -66,7 +66,7 @@ internal static class AbilityEntryCounterDescription
         if (ability.Effect is not AbilityEffect.GrantField
         {
             Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.This },
-            EachCard: false, Until: null, Field: "health", Amount: AbilityNumber.Counters
+            EachCard: false, Lasts: null, Field: "health", Amount: AbilityNumber.Counters
             { Card: AbilityCardSelection.Bound { Binding: AbilityCardBinding.This } } counters,
         }) return false;
         return counters.Counter == counter;

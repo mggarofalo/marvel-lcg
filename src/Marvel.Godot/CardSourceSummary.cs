@@ -85,7 +85,7 @@ internal static class CardSourceSummary
             "RedirectAllDamage" => $"All damage → {Role(value.Target, here: true)}",
             "RemoveThreat" => $"remove {value.Amount} threat from {Role(value.Target)}",
             "BlankPrintedText" => $"blank {Role(value.Target)} card's printed text box",
-            "Grant" => value.Field == "overkill" ? "overkill" : $"{value.Field} {value.Amount?.ToString(CultureInfo.InvariantCulture)}",
+            "Grant" => value.Amount is null || value.Field == "overkill" ? value.Field ?? "" : $"{value.Field} {value.Amount?.ToString(CultureInfo.InvariantCulture)}",
             _ => value.Operation,
         };
         if (value.Until is { } until) text += until switch

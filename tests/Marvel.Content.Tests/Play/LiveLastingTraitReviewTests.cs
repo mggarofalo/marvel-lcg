@@ -32,7 +32,7 @@ public sealed class LiveLastingTraitReviewTests
             Assert.Equal(3, Attack(world, ultron));
             using (world.Effects.Register(new(EffectSource.LastingEffect,
                 Characteristics.Lost + Traits.Granted + "DRONE", Card: ultron.ObjectId,
-                Affects: drone.ObjectId, Lasts: Duration.UntilEndOf(TimingPoints.EndOfAttack))))
+                Affects: drone.ObjectId, Lasts: Duration.UntilEndOf(TimingPoints.EndOfPhase))))
                 Assert.Equal(2, Attack(world, ultron));
             Assert.Equal(3, Attack(world, ultron));
             World.MoveToTop(drone, world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));

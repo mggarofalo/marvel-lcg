@@ -67,7 +67,7 @@ internal static class AttackDamage
         var attacker = world.Cards[attack.Enemy];
         var target = world.Cards[attack.Target];
         attack = attack with { Retaliation = new(attacker.ObjectId, attacker.Incarnation,
-            AttackKeywords.Has(world, attacker, attacker, Keywords.Ranged),
+            AttackKeywords.Has(world, attacker, attacker, Keywords.Ranged, granted: attack.Granted),
             [new(Attacked.Capture(target, facts), target.Area.Id)], Steps.AttackInitiated) };
         world.Activity.ReviseAttack(attack);
         MarkDamageStepResolved(world, attack);
@@ -91,7 +91,7 @@ internal static class AttackDamage
         DamageAttacks.Resolve(world, facts,
             new AttackDamageRequest(world.Cards[attack.Enemy], world.Cards[attack.Enemy],
                 world.Cards[attack.Target], amount, Steps.AttackInitiated, "Deal_Damage",
-                Retaliate: false, ActivationId: world.Agenda.Current?.ActivationId) { EnemyAttack = attack,
+                Retaliate: false, ActivationId: world.Agenda.Current?.ActivationId) { EnemyAttack = attack, Granted = attack.Granted,
                     Replacement = PreparedReplacement(world, attack) }, events);
 
     }
@@ -110,7 +110,12 @@ internal static class AttackDamage
             EffectSource.LastingEffect,
             Kind: AttackDamageResolved,
             Affects: attack.Target,
-            Lasts: Duration.UntilEndOf(TimingPoints.EndOfAttack)));
+            Lasts: Duration.During(LiveAttack(world))));
+
+    // The enemy attack in progress, as the activity its own bookkeeping lasts for.
+    internal static Activity LiveAttack(World world) => world.Activation is { Attacking: true } activation
+        ? Timing.Activity.OfEnemy(activation.Id)
+        : throw new RulesNotImplementedException("an enemy attack is resolving outside an attack activation");
 
     /// <summary>Ask the attacked player to assign indirect attack damage.</summary>
     public static Prompt IndirectDamagePrompt(World world, ICardFacts facts, PhaseStep step) =>

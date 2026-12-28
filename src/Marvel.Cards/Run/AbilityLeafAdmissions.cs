@@ -37,7 +37,7 @@ internal static class AbilityLeafAdmissions
         BasicUseLegality((AbilityEffect.BoostBasicUse)node, cast);
 
     internal static TargetLegality ActivityGrant(AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange) =>
-        ValidWhen(AbilityActivityGrants.CanApply(cast.Context));
+        ValidWhen(AbilityActivityGrants.CanApply(cast.Context, (AbilityActivityEffect.Grant)node));
 
     internal static TargetLegality PlayedEventModification(AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange) =>
         ValidWhen(AbilityPlayedEventModifier.CanModify(EffectOf<AbilityEffect.ModifyPlayedEvent>(node, cast), cast.Context));

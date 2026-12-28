@@ -1,4 +1,5 @@
 using static Marvel.Cards.Dsl.AbilityLowering;
+using static Marvel.Cards.Dsl.AbilitySelectorLowering;
 using System.Collections.Immutable;
 using Marvel.Cards.Run;
 using Marvel.Rules.Play;
@@ -17,23 +18,29 @@ namespace Marvel.Cards.Dsl;
 /// <para>
 /// Which attack is decided by where the grant stands. In an attack's own effect it must lead that
 /// effect, alone or under an <c>if</c> with no <c>else</c>, and is carried by the attack from its
-/// start. Anywhere else it answers the initiation of a basic attack and names that attack. Every
-/// other position is refused when the book loads.
+/// start, and a grant standing later in that effect is refused when the book loads. Anywhere
+/// else it names the attack its ability answers, and otherwise the innermost attack in progress
+/// (<see cref="Marvel.Rules.Play.Activities"/>).
 /// </para>
 /// </remarks>
 internal static class AbilityActivityGrantLowering
 {
+    /// <summary>Lowers a grant with <c>during</c>: the activity's own when no card is named, else the card's for that activity.</summary>
+    internal static AbilityEffect During(IReadOnlyDictionary<string, AbilityValue> fields, string target,
+        AbilityValue during, AbilityLocation location)
+    {
+        if (!fields.ContainsKey(target)) return Lower(fields, during, location);
+        AbilityModifierLowering.RequireOneSubject(fields, location);
+        return LowerCard(fields, AbilityEffectLowering.Selected(fields, target, location), during, location);
+    }
+
     internal static AbilityActivityEffect.Grant Lower(
         IReadOnlyDictionary<string, AbilityValue> fields, AbilityValue during, AbilityLocation location)
     {
-        var activity = Text(during, location.Child("during")) switch
-        {
-            "attack" => AbilityPowerKind.Attack,
-            "thwart" => throw location.Child("during").Error("a grant during a thwart is not implemented"),
-            var other => throw location.Child("during").Error($"'{other}' is not an activity a grant lasts during"),
-        };
-        if (fields.ContainsKey("card"))
-            throw location.Error("a grant to a card during an activity is not implemented; without 'card' the activity gains the keyword");
+        var activity = Activity(during, location.Child("during"));
+        // Only an attack has keywords a rule defines on it.
+        if (activity != ActivityKind.Attack)
+            throw location.Child("during").Error("only an attack gains a keyword; a grant during a thwart or an activation names a card");
         if (fields.Count != 2 || !fields.TryGetValue("keyword", out var keyword))
             throw location.Error("a grant during an activity takes one keyword and nothing else");
         string field = Text(keyword, location.Child("keyword"));
@@ -42,6 +49,40 @@ internal static class AbilityActivityGrantLowering
             throw location.Child("keyword").Error($"'{field}' is not a keyword an attack gains");
         return new(activity, field);
     }
+
+    /// <summary>Lowers a grant to a card that lasts for the activity in progress.</summary>
+    /// <remarks>
+    /// rr:modifiers.6: "gets +N" modifies the character, and rr:lasting-effects names "until the
+    /// end of this attack" as its duration. The same slot that makes the attack the subject when
+    /// no card is named bounds a card's grant when one is; that spelling is our choice.
+    /// </remarks>
+    internal static AbilityEffect LowerCard(IReadOnlyDictionary<string, AbilityValue> fields,
+        AbilityCardSelection cards, AbilityValue during, AbilityLocation location)
+    {
+        var period = new AbilityGrantPeriod.During(Activity(during, location.Child("during")));
+        if (fields.ContainsKey("attackScope"))
+            throw location.Error("a grant to a card during an activity takes no attack scope");
+        if (fields.TryGetValue("trait", out var trait))
+            return fields.ContainsKey("amount") ? throw location.Error("a trait grant has no numeric amount")
+                : new AbilityEffect.GrantTrait(cards, Text(trait, location.Child("trait")), false, period);
+        string field = AbilityModifierLowering.Modifier(Required(fields, "keyword", location), location.Child("keyword"), keyword: true);
+        // An attack's keywords belong to the attack (rr:overkill.1, rr:piercing.1, rr:ranged.1).
+        if (Keywords.Granted.Contains(field))
+            throw location.Child("keyword").Error($"'{field}' is gained by the attack, not by a card: write the grant without 'card'");
+        // The amount a lasting grant takes when none is written, as grantUntil does.
+        var amount = fields.TryGetValue("amount", out var number)
+            ? Number(number, location.Child("amount")) : new AbilityNumber.Constant(0);
+        return new AbilityEffect.GrantField(cards, field, amount, false, period);
+    }
+
+    /// <summary>The activity a <c>during</c> slot names.</summary>
+    internal static ActivityKind Activity(AbilityValue during, AbilityLocation location) => Text(during, location) switch
+    {
+        "attack" => ActivityKind.Attack,
+        "thwart" => ActivityKind.Thwart,
+        "activation" => ActivityKind.Activation,
+        var other => throw location.Error($"'{other}' is not an activity an effect lasts during"),
+    };
 
     /// <summary>Takes the leading grants out of an attack's effect.</summary>
     /// <remarks>
@@ -64,14 +105,6 @@ internal static class AbilityActivityGrantLowering
         if (Contains(remaining))
             throw location.Error("what an attack gains must lead its effect, alone or under an if with no else");
         return (grants, remaining);
-    }
-
-    /// <summary>Refuses a grant that neither an attack's effect carried nor a basic attack's initiation answers.</summary>
-    internal static void Validate(CardAbility ability, AbilityEffect effect, AbilityLocation location)
-    {
-        if (Contains(effect) && (ability.Trigger.Timing != AbilityType.Interrupt
-            || ability.Trigger.Event is not (BasicPowerTiming.HeroAttackInitiated or BasicPowerTiming.AllyAttackInitiated)))
-            throw location.Error("a grant during an attack must lead that attack's effect or interrupt a basic attack");
     }
 
     private static bool Leading(AbilityEffect step) => step is AbilityActivityEffect.Grant

@@ -97,13 +97,10 @@ internal static class AttackCompletion
         if (world.Activation is { } activation)
             world.Activity.ReviseActivation(activation with { CompletedAttack = completed });
 
-        world.Effects.Expire(TimingPoints.EndOfAttack, events);
-
         // An attack is one of the two kinds of activation -- `rr:activation` --
-        // so anything bounded by "this activation" ends here too, and there is
-        // no longer an activating enemy for a card to name.
-        world.Effects.Expire(TimingPoints.EndOfActivation, events);
-        DelayedEffects.Occur(world, Steps.AttackEnds, -1, events, world.Activation?.Id);
+        // so what lasted for "this attack" and for "this activation" ends here
+        // together, and there is no longer an activating enemy for a card to name.
+        Activities.EndActivation(world, Steps.AttackEnds, events);
 
         // Kept for the window that follows this step. `.step.6.a`'s abilities
         // are the ones that ask what the attack did, and they run after the

@@ -58,7 +58,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationEnvelopeCannotHideAnUnd
     [Fact]
     public void AnUntilEndOfAttackEffectCannotBeginOutsideAnAttack()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "grantUntil": { "card": "this", "keyword": "attack", "amount": 1, "until": "EndOfAttack" } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "grant": { "card": "this", "keyword": "attack", "amount": 1, "during": "attack" } }""");
         Card? source = null;
         var(game, _) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, abilities: runner);
         Assert.DoesNotContain(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);

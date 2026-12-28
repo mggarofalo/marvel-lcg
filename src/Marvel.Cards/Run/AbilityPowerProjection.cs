@@ -49,8 +49,8 @@ internal static class AbilityPowerProjection
         }
         AbilityCardSelection? target = node switch
         {
-            AbilityEffect.GrantField { Until: null } grant => grant.Cards,
-            AbilityEffect.GrantTrait { Until: null } grant => grant.Cards,
+            AbilityEffect.GrantField { Lasts: null } grant => grant.Cards,
+            AbilityEffect.GrantTrait { Lasts: null } grant => grant.Cards,
             _ => null,
         };
         if (target is not null && PotentialVillainSelector(target, cast)) return true;

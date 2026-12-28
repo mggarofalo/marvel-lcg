@@ -143,7 +143,7 @@ public sealed class SchemeDefeatReplayBoundaryTests : SimulationHarnessTestBase
     private static void AssertRifleThenMachineGun(Game game, StepRecord recorded, IReadOnlyList<GameEvent> events)
     {
         Assert.Equal(6, events.Count);
-        JournalReplay.RequireEvents(recorded.Events.Skip(12).ToList(), events.Take(1).ToList(), "Laser Rifle");
+        FrozenEventCompatibility.Require(recorded.Events.Skip(12).ToList(), events.Take(1).ToList(), "Laser Rifle");
         var ammo = Assert.IsType<FieldSet>(events[1]);
         Assert.Equal((53, "c_ammo", 2, 1), (ammo.Card, ammo.Field, ammo.From, ammo.To));
         var discarded = Assert.IsType<CardsMoved>(events[2]);

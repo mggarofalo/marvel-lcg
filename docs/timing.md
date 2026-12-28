@@ -142,25 +142,35 @@ this attack')"*. Timing points are its examples, not its definition, and
 resolves after its *"specified timing point **or future condition** occurs or
 becomes true"*.
 
-So `Duration` carries three nullable bounds:
+So `Duration` carries four nullable bounds:
 
 | | Means | Cited |
 |---|---|---|
 | `Until` | a timing point — "until the end of the round" | `rr:lasting-effects.5` |
 | `OnCondition` | a future condition — "the next time an enemy attacks you" | `rr:delayed-effect.1` |
 | `Uses` | how many applications remain — "the next card you play" | |
+| `Activity` | the one attack, thwart or activation it was begun in — "for this attack" | `rr:lasting-effects.5` |
 
 **An effect ends at whichever comes first.** "Reduce the cost of the next ally
 you play this phase by 1" carries a timing point *and* a use count: play the ally
 and it is spent, play nothing and the phase ending takes it. Modelling only one
 bound leaves a discount available next round, or spends one that was never used.
-That is why these are three bounds on one record rather than three kinds of
-effect.
+That is why these are bounds on one record rather than kinds of effect.
+
+`Activity` names one activity, not a kind of timing point. A player's attack
+or thwart is identified by the agenda frame of its operation and an enemy's
+activation by its activation id; the ids are an engine choice. An effect bound
+to an activity ends when that activity does (`Activities.End`): its normal end,
+an abort (`rr:consequential-damage.2`), or a replaced or cancelled activation
+(`rr:activation.6`). Activities nest, and the end of one leaves what was begun
+for the activity around it. Beside `Until` or `OnCondition`, `Activity` narrows
+them: the timing point or condition counts only when it occurs in that
+activity.
 
 `Uses` is also the count on a condition — "the next 2 times X happens" is
 `OnCondition` with `Uses` of 2.
 
-`Duration.WhileInPlay` is all three absent. A constant ability states no duration
+`Duration.WhileInPlay` is all four absent. A constant ability states no duration
 of its own; that its card must stay in play is the general rule from
 `rr:ability`, not something the card says.
 

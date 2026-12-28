@@ -93,20 +93,19 @@ internal static class AbilityEffectAdmissionConstraints
             || PrintedText.CanBeginBlank(cast.World, cast.Source)) &&
         LastingPeriodIsOpen(node switch
         {
-            AbilityEffect.GrantField { Until: { } until } => until,
-            AbilityEffect.GrantTrait { Until: { } until } => until,
+            AbilityEffect.GrantField { Lasts: { } lasts } => lasts,
+            AbilityEffect.GrantTrait { Lasts: { } lasts } => lasts,
             _ => throw new InvalidOperationException("Expected a lasting grant"),
         }, cast);
 
     internal static bool LastingPeriodIsOpen(
-        string until, AbilityAdmissionScope cast) =>
-        until switch
+        AbilityGrantPeriod period, AbilityAdmissionScope cast) =>
+        period switch
         {
-            TimingPoints.EndOfTurn => cast.World.Agenda.PlayerTurnOpen,
+            AbilityGrantPeriod.Until { TimingPoint: TimingPoints.EndOfTurn } => cast.World.Agenda.PlayerTurnOpen,
             // rr:lasting-effects.6: "can only be initiated during that time
-            // period". The retained last character attack has no period.
-            TimingPoints.EndOfAttack => ActiveAttack.PeriodOpen(cast.World, cast.Occurrence),
-            TimingPoints.EndOfActivation => cast.World.Activation is not null,
+            // period": the attack, thwart or activation must be in progress.
+            AbilityGrantPeriod.During during => AbilityLastingDuration.Find(cast.Context, during.Activity) is not null,
             _ => true,
         };
 

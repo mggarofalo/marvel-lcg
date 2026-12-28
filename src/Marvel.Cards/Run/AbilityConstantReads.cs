@@ -33,8 +33,8 @@ internal static class AbilityConstantReads
         AbilityEffect.Simultaneous simultaneous => simultaneous.Effects.Aggregate(AbilityFacts.None, (facts, step) => facts | Of(step)),
         AbilityEffect.Conditional conditional =>
             AbilityPaymentFacts.Read(conditional.Test) | Of(conditional.Then) | Of(conditional.Else),
-        AbilityEffect.GrantTrait { Until: null } grant => AbilityPaymentFacts.Read(grant.Cards),
-        AbilityEffect.GrantField { Until: null } grant => AbilityPaymentFacts.Read(grant.Cards) | AbilityPaymentFacts.Read(grant.Amount),
+        AbilityEffect.GrantTrait { Lasts: null } grant => AbilityPaymentFacts.Read(grant.Cards),
+        AbilityEffect.GrantField { Lasts: null } grant => AbilityPaymentFacts.Read(grant.Cards) | AbilityPaymentFacts.Read(grant.Amount),
         AbilityEffect.DefineBaseValue definition => AbilityPaymentFacts.Read(definition.Value),
         _ => AbilityFacts.Everything,
     };

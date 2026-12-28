@@ -176,9 +176,7 @@ internal static class AttackBoost
                 Amount: icons,
                 Card: boost.ObjectId,
                 Affects: activation.Enemy,
-                Lasts: Duration.UntilEndOf(activation.Attacking
-                    ? TimingPoints.EndOfAttack
-                    : TimingPoints.EndOfActivation)));
+                Lasts: Duration.During(Timing.Activity.OfEnemy(activation.Id))));
         }
 
         // Our event contract records the applied contribution and current stat,

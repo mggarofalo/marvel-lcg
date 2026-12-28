@@ -98,7 +98,7 @@ public sealed class WreckingSingularTraceTests
         var target = groups[3].Villain;
         var selected = new AbilityCardSelection.Query(AbilityCardQuery.Villain);
         AbilityEffect effect = grantHealth
-            ? new AbilityEffect.GrantField(selected, "health", new AbilityNumber.Constant(1), false, "EndOfPlayerPhase")
+            ? new AbilityEffect.GrantField(selected, "health", new AbilityNumber.Constant(1), false, new AbilityGrantPeriod.Until("EndOfPlayerPhase"))
             : new AbilityEffect.Heal(selected, new AbilityNumber.Constant(1));
         var before = (world.Digest().Canonical(), world.Random.Generator.WordsConsumed);
         var trace = Assert.Single(AbilityRepeatedDamageAnalysis.DamageTraces(
