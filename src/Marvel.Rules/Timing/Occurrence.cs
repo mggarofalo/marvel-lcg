@@ -187,8 +187,10 @@ public sealed record Occurrence
     }
 
     /// <summary>The exact printed basic power being used, reconstructed by replay.</summary>
-    [JsonIgnore]
-    public Play.BasicUse? BasicUse { get; init; }
+    [JsonIgnore] public Play.BasicUse? BasicUse { get; init; }
+
+    /// <summary>What the player attack this occurrence initiates has itself gained.</summary>
+    [JsonIgnore] public AttackGrants AttackGrants { get; } = new();
 
     /// <summary>The lifecycle owner for abilities and cards resolving in this occurrence.</summary>
     [JsonIgnore]

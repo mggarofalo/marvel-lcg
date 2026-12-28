@@ -14,14 +14,6 @@ internal static class AbilityAttackDamageExecution
         AbilityEffectBoundary.Begin(context, state);
         var attacker = context.PowerActor ?? context.AbilityActor
             ?? context.World.Seats[Resolver(context)].IdentityCard;
-        ContinuousEffect? temporaryOverkill = null;
-        if (damage.Overkill)
-        {
-            temporaryOverkill = new ContinuousEffect(EffectSource.LastingEffect, Kind: Keywords.Overkill,
-                Amount: 1, Card: context.Source.ObjectId, Affects: attacker.ObjectId,
-                Lasts: new Duration(Uses: 1));
-            context.World.Effects.Register(temporaryOverkill);
-        }
         var attackModifiers = AbilityEventModifiers.Effects(context.World, context.Source, "attackDamage");
         long amount = AbilityAmounts.SaturatingSum(Amount(damage.Amount, context),
             [AbilityEventModifiers.Amount(context.World, context.Source, "eventDamage"),
@@ -33,7 +25,6 @@ internal static class AbilityAttackDamageExecution
             suspended = DealSeparateAttackDamage(damage, context, state, attacker, amount);
         foreach (var modifier in context.Power == BasicPowers.AttackVerb ? [] : attackModifiers)
             context.World.Effects.Use(modifier);
-        if (temporaryOverkill is not null) context.World.Effects.Use(temporaryOverkill);
         if (suspended) state.Suspension = AbilityDamageAndThreatSuspension.Procedure;
     }
 
@@ -55,7 +46,8 @@ internal static class AbilityAttackDamageExecution
                 context.PowerOccurrence.Retaliation = retaliation.Include(target, context.World.Facts);
             var damaged = DamageAttacks.Resolve(context.World, context.World.Facts,
                 new AttackDamageRequest(attacker, context.Source, target, amount, context.Trigger, "Attack", Retaliate: false)
-                { Origin = retained ? context.PowerOccurrence : null, LateRecipient = AbilityAttackRecipients.IsLate(context, target) },
+                { Origin = retained ? context.PowerOccurrence : null, LateRecipient = AbilityAttackRecipients.IsLate(context, target),
+                    Granted = AbilityActivityGrants.Of(context.PowerOccurrence) },
                 context.Events);
             state.Attacked.Add(target);
             (state.Damage ??= new(context.Occurrence)).Add(damaged, amount, recipient, context.PowerOccurrence);

@@ -33,9 +33,9 @@ internal static class AbilityModifierLowering
     internal static AbilityEffect GrantEffect(AbilityValue value, AbilityLocation location, bool each, bool lasting)
     {
         string target = each ? "cards" : "card";
-        var fields = lasting
-            ? Fields(value, location, target, "trait", "keyword", "amount", "until")
-            : Fields(value, location, target, "trait", "keyword", "amount", "attackScope");
+        var fields = GrantFields(value, location, target, each, lasting);
+        if (fields.TryGetValue("during", out var during))
+            return AbilityActivityGrantLowering.Lower(fields, during, location);
         if (fields.ContainsKey("trait") == fields.ContainsKey("keyword"))
         {
             throw location.Error("expected exactly one of 'trait' and 'keyword'");
@@ -56,6 +56,13 @@ internal static class AbilityModifierLowering
         return new AbilityEffect.GrantField(cards, field, amount, each, until)
         { AttackRestriction = attackRestriction };
     }
+
+    // The slots of each grant word; only the plain grant can name an activity it lasts during.
+    private static IReadOnlyDictionary<string, AbilityValue> GrantFields(
+        AbilityValue value, AbilityLocation location, string target, bool each, bool lasting) =>
+        lasting ? Fields(value, location, target, "trait", "keyword", "amount", "until")
+        : each ? Fields(value, location, target, "trait", "keyword", "amount", "attackScope")
+        : Fields(value, location, target, "trait", "keyword", "amount", "attackScope", "during");
 
     private static string GrantTiming(AbilityValue value, AbilityLocation location) =>
         Text(value, location) == TimingPoints.EndOfNextPlayerTurn

@@ -19,12 +19,23 @@ namespace Marvel.Cards.Run;
 /// rr:cannot: "The word cannot is absolute". A recipient the attacking character
 /// cannot attack is not dealt the attack's damage.
 /// </para>
+/// <para>
+/// rr:attack-player-ability-type.2.1: "An ability labeled as an attack is considered a single
+/// attack, even if that attack deals multiple instances of damage", so every damage sentence of
+/// one is that attack's damage. No rule says what such a sentence is when its recipient is not
+/// an enemy, so one that reaches a card of another kind raises.
+/// </para>
 /// </remarks>
 internal static class AbilityAttackRecipients
 {
     internal static IReadOnlyList<Card> Admit(
-        AbilityDamageAndThreatContext context, Card attacker, IReadOnlyList<Card> targets) =>
-        [.. targets.Where(target => AttackPermissions.CanAttack(context.World, attacker, target))];
+        AbilityDamageAndThreatContext context, Card attacker, IReadOnlyList<Card> targets)
+    {
+        if (targets.FirstOrDefault(target => !CardKinds.IsEnemy(EffectiveCards.Kind(target, context.World.Facts))) is { } other)
+            throw new RulesNotImplementedException(
+                $"'{context.Source.FaceId}' deals an attack's damage to '{other.FaceId}', which is not an enemy; that is not implemented");
+        return [.. targets.Where(target => AttackPermissions.CanAttack(context.World, attacker, target))];
+    }
 
     /// <summary>Whether the attack reaches <paramref name="target"/> after its initiation window.</summary>
     /// <remarks>

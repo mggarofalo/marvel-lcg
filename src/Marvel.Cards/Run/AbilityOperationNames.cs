@@ -48,6 +48,7 @@ internal static class AbilityOperationNames
         AbilityEffect.ReturnInvocation => "returnInvocation",
         AbilityEffect.AttackAnotherEnemy => "attackAnotherEnemy",
         AbilityEffect.BoostBasicUse => "boostBasicUse",
+        AbilityActivityEffect.Grant => "grantDuring",
         AbilityEffect.ModifyPlayedEvent => "modifyPlayedEvent",
         AbilityEffect.Heal => "heal",
         AbilityEffect.SetHitPoints => "setHitPoints",

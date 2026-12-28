@@ -136,14 +136,14 @@ internal static class AbilityFramePhrases
     internal static string Power(AbilityEffect.Power power) => power.Effect switch
     {
         AbilityEffect.AttackDamage damage when power.TargetCount is { } count =>
-            Counted(power, count, AbilityValuePhrase.Quantity(damage.Amount, "damage")) + (damage.Overkill ? ", with overkill" : ""),
+            Counted(power, count, AbilityValuePhrase.Quantity(damage.Amount, "damage")) + AbilityActivityGrants.Suffix(power),
         AbilityEffect.AttackDamage damage =>
             $"{Kind(power.Kind)} {AbilitySelectionPhrase.Of(damage.Cards)} for {AbilityValuePhrase.Quantity(damage.Amount, "damage")}"
-            + Suffixes(damage),
+            + Suffixes(damage) + AbilityActivityGrants.Suffix(power),
         AbilityEffect.RemoveThreat threat =>
             $"{Kind(power.Kind)} {AbilitySelectionPhrase.Of(threat.Schemes)} for {AbilityValuePhrase.Quantity(threat.Amount, "threat")}"
             + (threat.Maximum is { } maximum ? $" (maximum {maximum})" : "") + (threat.IgnoresCrisis ? ", ignoring crisis" : ""),
-        _ => $"{Kind(power.Kind)}: {Clause(power.Effect)}",
+        _ => $"{Kind(power.Kind)}{AbilityActivityGrants.Suffix(power)}: {Clause(power.Effect)}",
     };
 
     // A counted set of targets is named before the damage each takes; a divided
@@ -156,7 +156,7 @@ internal static class AbilityFramePhrases
     };
 
     private static string Suffixes(AbilityEffect.AttackDamage damage) =>
-        (damage.Distributed ? ", divided as you choose" : "") + (damage.Overkill ? ", with overkill" : "");
+        damage.Distributed ? ", divided as you choose" : "";
 
     internal static string ThwartGroup(AbilityEffect.ThwartGroup group) => group.Selection switch
     {

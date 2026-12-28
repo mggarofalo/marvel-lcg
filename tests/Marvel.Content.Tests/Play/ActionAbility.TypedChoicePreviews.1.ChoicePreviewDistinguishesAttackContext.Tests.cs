@@ -35,12 +35,14 @@ public sealed class ActionAbilityTypedChoicePreviewsChoicePreviewDistinguishesAt
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void ChoicePreviewKeepsItsCompiledOverkillFlag(bool overkill)
+    public void ChoicePreviewKeepsItsCompiledOverkillGrant(bool overkill)
     {
         // The engine's preview and execution share the compiled keyword,
         // independently of subsequent changes to the supplied syntax map.
-        string marker = overkill ? ",\"overkill\":1" : string.Empty;
-        var(runner, fields) = MutableNumericRunner("dealAttackDamage", $$"""{"cards":"chosen","amount":5{{marker}}}""", false, "minionsEngagedWithYou");
+        static string Attack(bool gains) => "{\"target\":\"chosen\",\"effect\":{\"seq\":["
+            + (gains ? "{\"grant\":{\"keyword\":\"overkill\",\"during\":\"attack\"}}," : string.Empty)
+            + "{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":5}}]}}";
+        var(runner, fields) = MutableNumericRunner("attack", Attack(overkill), false, "minionsEngagedWithYou");
         Card? source = null;
         Card? minion = null;
         var(game, world) = Playing(board =>
@@ -51,10 +53,7 @@ public sealed class ActionAbilityTypedChoicePreviewsChoicePreviewDistinguishesAt
         var action = Assert.Single(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
         long excess = 5 - Damage.Health(world, world.Facts, minion!);
         Assert.True(excess > 0);
-        if (overkill)
-            fields.Remove("overkill");
-        else
-            fields["overkill"] = new AbilityValue.Number(1);
+        fields["effect"] = MutableNumericRunner("attack", Attack(!overkill), false, "minionsEngagedWithYou").Fields["effect"];
         game.Resolve(Decision.Take(action.Id));
         var choice = Assert.Single(game.Pending!.Affordances);
         Assert.Equal(minion!.ObjectId, choice.Id);

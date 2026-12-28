@@ -79,7 +79,7 @@ internal static class AbilityStagedAttack
             ?? throw new ArgumentException("The second enemy is no longer eligible", nameof(answer));
         cast.Choose(target);
         var damage = new AbilityEffect.AttackDamage(
-            new AbilityCardSelection.Bound(AbilityCardBinding.Chosen), new AbilityNumber.Constant(effect.Amount), false);
+            new AbilityCardSelection.Bound(AbilityCardBinding.Chosen), new AbilityNumber.Constant(effect.Amount));
         execution.ApplyDamageAndThreat(AbilityDamageAndThreatExecution.Run(damage, effect,
             execution.DamageAndThreatContext(cast)), effect, cast);
     }

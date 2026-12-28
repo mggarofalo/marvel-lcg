@@ -198,16 +198,13 @@ public sealed class IgnoreToughDamageTests
         Assert.True(Statuses.Has(world, world.Seats[0].IdentityCard, Statuses.Tough));
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void PowerProjectionRecognizesIgnoredToughDefeatWindow(bool ignores)
+    [Fact]
+    public void PowerProjectionKeepsAToughMinionAnAttackCannotDefeat()
     {
-        string marker = ignores ? ",\"ignoresTough\":1" : "";
-        var runner = Runner(AuthoredCards.AuntMay, "Action", $$$$$$"""
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"attack":{"target":{"titled":"Shocker"},"effect":{"seq":[
-              {"dealDamage":{"cards":{"titled":"Shocker"},"amount":100{{{{{{marker}}}}}}}},
-              {"dealAttackDamage":{"cards":"theVillain","amount":1}}
+              {"dealDamage":{"cards":{"titled":"Shocker"},"amount":100}},
+              {"dealDamage":{"cards":"theVillain","amount":1}}
             ]}}}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);
         Card? source = null;
@@ -220,15 +217,26 @@ public sealed class IgnoreToughDamageTests
             Statuses.Give(board, minion, Statuses.Tough);
             board.TheCardIn(DeckType.MainSchemesArea)!.PlaceTokens("k_threat", 1);
         }, hero: true, abilities: AuthoredCards.Runner());
-        if (ignores)
-        {
-            var error = Assert.Throws<RulesNotImplementedException>(() => runner.Actions(world, 0));
-            Assert.Contains("unprojected defeat window", error.Message);
-        }
-        else Assert.Contains(runner.Actions(world, 0), item => item.Card == source!.ObjectId);
+        Assert.Contains(runner.Actions(world, 0), item => item.Card == source!.ObjectId);
         Assert.True(source!.Ready);
         Assert.Equal(0, minion!.Damage);
         Assert.True(Statuses.Has(world, minion, Statuses.Tough));
+    }
+
+    [Fact]
+    [Rule("rr:attack-player-ability-type.2.1")]
+    public void AnAttacksOwnDamageCannotBeWrittenToIgnoreTough()
+    {
+        // "An ability labeled as an attack is considered a single attack, even if that attack
+        // deals multiple instances of damage." Damage in an attack's effect is the attack's,
+        // and an attack ignores tough by piercing (rr:piercing.1), so the marker is refused.
+        var error = Assert.Throws<AbilityException>(() => Runner(AuthoredCards.AuntMay, "Action", """
+            {"attack":{"target":{"titled":"Shocker"},"effect":{"seq":[
+              {"dealDamage":{"cards":{"titled":"Shocker"},"amount":100,"ignoresTough":1}},
+              {"dealDamage":{"cards":"theVillain","amount":1}}
+            ]}}}
+            """, cost: """{"exhaust":"this"}""", includeAuthored: true));
+        Assert.Contains("dealDamage/ignoresTough", error.Message, StringComparison.Ordinal);
     }
 
 }

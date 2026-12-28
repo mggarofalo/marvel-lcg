@@ -12,7 +12,7 @@ internal static class AbilityChoiceDamageDescription
         ProjectedDamage(context, choice.Effect, publicPath: AbilityPublicChoicePath.AllowsAmount(context, choice)) is { } projection ? DescribeDamage(context, choice, projection, card) : null;
 
     private static string DescribeDamage(AbilityStructuralContext context, AbilityEffect.ChooseCard choice,
-        (AbilityNumber Amount, bool IsAttack, bool Overkill, bool PublicPath, int? Maximum) projection, Card card)
+        (AbilityNumber Amount, bool IsAttack, IReadOnlySet<string> Granted, bool PublicPath, int? Maximum) projection, Card card)
     {
         var world = context.Expressions.World;
         string title = EffectiveCards.Title(card, world.Facts);
@@ -29,7 +29,7 @@ internal static class AbilityChoiceDamageDescription
         long amount = ProjectedDamageAmount(context, projection.Amount, projection.IsAttack);
         string consequence = projection.IsAttack
             ? Damage.PreviewAttack(world, world.Facts, attacker, context.Expressions.Source, card,
-                amount, projection.Overkill)
+                amount, projection.Granted)
             : Damage.PreviewDamage(world, world.Facts, context.Expressions.Source, card, amount);
         return $"{title} · {CurrentAmount(context, choice, projection.Amount, amount, projection.IsAttack, projection.PublicPath)}{consequence}";
     }
@@ -46,22 +46,25 @@ internal static class AbilityChoiceDamageDescription
             + "Later effects may change it. ";
     }
 
-    private static (AbilityNumber Amount, bool IsAttack, bool Overkill, bool PublicPath, int? Maximum)? ProjectedDamage(
-        AbilityStructuralContext context, AbilityEffect? effect, bool attack = false, bool publicPath = true)
+    private static (AbilityNumber Amount, bool IsAttack, IReadOnlySet<string> Granted, bool PublicPath, int? Maximum)? ProjectedDamage(
+        AbilityStructuralContext context, AbilityEffect? effect, bool attack = false, bool publicPath = true,
+        IReadOnlySet<string>? granted = null)
     {
+        granted ??= AttackGrants.None;
         if (effect is AbilityEffect.Power { Kind: AbilityPowerKind.Attack } power)
-            return ProjectedDamage(context, power.Effect, attack: true, publicPath);
+            return ProjectedDamage(context, power.Effect, attack: true, publicPath,
+                AbilityActivityGrants.Previewed(power, condition => Test(condition, context.Expressions)));
         if (effect is AbilityEffect.Conditional conditional)
             return ProjectedDamage(context,
                 Test(conditional.Test, context.Expressions)
                     ? conditional.Then : conditional.Else, attack,
-                publicPath && AbilityPublicAmounts.IsCurrentStep(conditional.Test));
+                publicPath && AbilityPublicAmounts.IsCurrentStep(conditional.Test), granted);
         if (effect is AbilityEffect.Sequence sequence)
-            return ProjectedDamage(context, sequence.Effects.FirstOrDefault(), attack, publicPath);
+            return ProjectedDamage(context, sequence.Effects.FirstOrDefault(), attack, publicPath, granted);
         return effect switch
         {
-            AbilityEffect.AttackDamage damage => (damage.Amount, true, damage.Overkill, publicPath, null),
-            AbilityEffect.Damage damage => (damage.Amount, attack, false, publicPath, damage.Maximum),
+            AbilityEffect.AttackDamage damage => (damage.Amount, true, granted, publicPath, null),
+            AbilityEffect.Damage damage => (damage.Amount, attack, AttackGrants.None, publicPath, damage.Maximum),
             _ => null,
         };
     }

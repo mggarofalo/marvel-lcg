@@ -20,7 +20,7 @@ internal static class AbilityEffectStructure
         AbilityEffect.Search search => [search.Then],
         AbilityEffect.AfterActivation after => [after.Effect],
         AbilityEffect.PayOrEffect payment => [payment.Otherwise],
-        AbilityEffect.Power power => [power.Effect],
+        AbilityEffect.Power power => [.. power.Grants, power.Effect],
         AbilityEffect.ThwartGroup group => [group.Thwart],
         _ => [],
     };

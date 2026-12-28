@@ -143,7 +143,7 @@ public sealed class HammerThrowRecoveryPreflightTests
         if (continuation is not null)
         {
             var hammer = book["cards"]!.AsArray().Single(row => row!["card"]!.GetValue<string>() == "06005")!;
-            hammer["abilities"]![0]!["effect"]!["chooseCard"]!["effect"]!["attack"]!["effect"]!["seq"]![1] =
+            hammer["abilities"]![0]!["effect"]!["chooseCard"]!["effect"]!["attack"]!["effect"]!["seq"]![2] =
                 JsonNode.Parse(continuation);
         }
         return new(AbilityCatalog.Parse(book.ToJsonString()));

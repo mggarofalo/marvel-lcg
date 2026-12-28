@@ -15,7 +15,7 @@ public sealed class AbilityEffectFactsTests
     public static TheoryData<AbilityEffect, PromptEffect?> Effects => new()
     {
         { new AbilityEffect.Damage(Chosen, Eight, AttackVerb: false), new PromptEffect(PromptEffectKind.Damage, 8) },
-        { new AbilityEffect.AttackDamage(Chosen, Eight, Overkill: false), new PromptEffect(PromptEffectKind.Damage, 8) },
+        { new AbilityEffect.AttackDamage(Chosen, Eight), new PromptEffect(PromptEffectKind.Damage, 8) },
         { new AbilityEffect.RemoveThreat(Chosen, new AbilityNumber.Constant(3), false, null),
             new PromptEffect(PromptEffectKind.RemoveThreat, 3) },
         { new AbilityEffect.Draw(new AbilityPlayerSelection.OnePlayer(AbilityPlayer.TriggerPlayer), 2),
@@ -23,7 +23,7 @@ public sealed class AbilityEffectFactsTests
         { new AbilityEffect.GiveStatus(Chosen, "stunned"), new PromptEffect(PromptEffectKind.Stun, 0) },
         { new AbilityEffect.GiveStatus(Chosen, "confused"), new PromptEffect(PromptEffectKind.Confuse, 0) },
         { new AbilityEffect.GiveStatus(Chosen, "tough"), new PromptEffect(PromptEffectKind.Tough, 0) },
-        { new AbilityEffect.Power(AbilityPowerKind.Attack, Chosen, new AbilityEffect.AttackDamage(Chosen, Eight, false), false),
+        { new AbilityEffect.Power(AbilityPowerKind.Attack, Chosen, new AbilityEffect.AttackDamage(Chosen, Eight), false),
             new PromptEffect(PromptEffectKind.Damage, 8) },
         { new AbilityEffect.Sequence([new AbilityEffect.Damage(Chosen, Eight, false)]),
             new PromptEffect(PromptEffectKind.Damage, 8) },

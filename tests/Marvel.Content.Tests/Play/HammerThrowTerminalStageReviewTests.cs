@@ -91,7 +91,7 @@ public sealed class HammerThrowTerminalStageReviewTests
             JsonNode.Parse("""{"discard":{"titled":"Mjolnir"}}""");
         var sequence = rows.Single(row => row!["card"]!.GetValue<string>() == "06005")!
             ["abilities"]![0]!["effect"]!["chooseCard"]!["effect"]!["attack"]!["effect"]!["seq"]!.AsArray();
-        sequence[1] = JsonNode.Parse(nested);
+        sequence[2] = JsonNode.Parse(nested);
         sequence.Add(JsonNode.Parse("""{"dealDamage":{"cards":"you","amount":1}}"""));
         var runner = new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString()));
         var game = Prepare(runner, "01094", "01095");

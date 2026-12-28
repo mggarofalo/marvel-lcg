@@ -20,7 +20,7 @@ public abstract record AbilityEffect
     public sealed record ReturnInvocation : AbilityEffect;
 
     /// <summary>Increase only the current basic use, optionally from its selected ally receipt or a resolution number (<paramref name="Variable"/>).</summary>
-    public sealed record BoostBasicUse(int Amount, bool MatchingAlly = false, bool Overkill = false, AbilityNumber? Variable = null) : AbilityEffect;
+    public sealed record BoostBasicUse(int Amount, bool MatchingAlly = false, AbilityNumber? Variable = null) : AbilityEffect;
 
     /// <summary>Select up to a bounded number of physical out-of-play cards to add to your hand.</summary>
     public sealed record ChooseCardsToHand(AbilityCardSelection From, int Maximum) : AbilityEffect;
@@ -100,7 +100,7 @@ public abstract record AbilityEffect
         public int? Maximum { get; init; }
     }
     /// <summary>Deal attack damage with its attack-specific rule handling.</summary>
-    public sealed record AttackDamage(AbilityCardSelection Cards, AbilityNumber Amount, bool Overkill) : AbilityEffect
+    public sealed record AttackDamage(AbilityCardSelection Cards, AbilityNumber Amount) : AbilityEffect
     {
         /// <summary>Whether every recipient receives damage before any recipient is defeated.</summary>
         public bool SimultaneousPlacement { get; init; }
@@ -284,6 +284,8 @@ public abstract record AbilityEffect
         public AbilityNumber? TargetCount { get; init; }
         /// <summary>Whether <see cref="TargetCount"/> is a total divided among repeated attack targets.</summary>
         public bool Distributed { get; init; }
+        /// <summary>What this attack gains from its start: each a grant, alone or under the test its text states.</summary>
+        public ImmutableArray<AbilityEffect> Grants { get; init; } = [];
     }
     /// <summary>A rule-specific way to select schemes and run a thwart power.</summary>
     public sealed record ThwartGroup(AbilityThwartSelection Selection, AbilityCardSelection Schemes, Power Thwart) : AbilityEffect

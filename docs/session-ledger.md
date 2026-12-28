@@ -814,8 +814,12 @@ packet. Public wire support is protocol 38 and rejects protocol 37 peers.
 
 ### Replay identity
 
-The current replay identity is `engine-replay-v44`. Every earlier replay
-identity is refused. Under v44 the number of cards an ability discarded or
+The current replay identity is `engine-replay-v45`. Every earlier replay
+identity is refused. Under v45 a keyword an attack gains is a fact of that attack
+(rr:overkill.1, rr:piercing.1, rr:ranged.1), written in the attack's own effect: Vibranium
+Arrow (04009), Piercing Strike (04044) and Particle Cannon (16036) have one ability where
+they had two, and an attack that gains a keyword says so where it is offered, so a v44
+trace records ability ordinals and prompts v45 does not give. Under v44 the number of cards an ability discarded or
 exhausted "this way" is a measure of its receipt and is described that way, and
 a later exhaust instruction adds to that receipt instead of replacing a count,
 and a selection that leaves out the cards exhausted this way says so, so

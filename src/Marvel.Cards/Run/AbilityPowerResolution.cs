@@ -113,8 +113,9 @@ internal static class AbilityPowerResolution
                     ExcludedEnemyStages = AbilityStagedAttack.CaptureIdentity(world,
                     cast.Chosen ?? throw new InvalidOperationException("A staged attack requires its first enemy.")) };
             var attacker = cast.PowerActor ?? world.Seats[player].IdentityCard;
+            AbilityActivityGrants.Begin(restored.Grants, occurrence, condition => execution.Test(condition, cast));
             occurrence.Retaliation = new(attacker.ObjectId, attacker.Incarnation,
-                AttackKeywords.Has(world, attacker, source, Keywords.Ranged),
+                AttackKeywords.Has(world, attacker, source, Keywords.Ranged, granted: occurrence.AttackGrants.Keywords),
                 continuation.DeclaredRecipients.IsDefault
                     ? cast.PowerTargets.Select(target => new RetaliationRecipient(
                         Attacked.Capture(target, world.Facts), target.Area.Id))

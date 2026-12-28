@@ -195,7 +195,7 @@ public static class BasicPowerInitiation
     /// </remarks>
     public static bool CardAttack(
         World world, ICardFacts facts, CardPowerInvocation power, List<GameEvent> events,
-        bool overkill = false, Card? moveFrom = null, bool nested = false)
+        Card? moveFrom = null, bool nested = false)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(facts);
@@ -209,7 +209,7 @@ public static class BasicPowerInitiation
         RequireCardAttackTarget(world, facts, power, attacker);
         ScheduleAttack(world, new CharacterAttack(
             attacker.ObjectId, power.Target?.ObjectId ?? -1, power.Player, power.Amount,
-            power.Source.ObjectId, moveFrom?.ObjectId ?? -1, overkill, power.Trigger,
+            power.Source.ObjectId, moveFrom?.ObjectId ?? -1, power.Trigger,
             power.Continuation, power.Origin, power.SurgeGained, power.Target?.Incarnation ?? -1), nested);
         return true;
     }

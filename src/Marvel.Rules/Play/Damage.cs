@@ -79,20 +79,20 @@ public static class Damage
     /// </remarks>
     public static string PreviewAttack(
         World world, ICardFacts facts, Card attacker, Card source, Card target, long amount,
-        bool grantsOverkill = false) =>
-        new DamageConsequencePreview(world, facts, source, target)
-            .Describe(attacker, amount, isAttack: true, grantsOverkill);
+        IReadOnlySet<string>? granted = null) =>
+        new DamageConsequencePreview(world, facts, source, target) { Granted = granted ?? AttackGrants.None }
+            .Describe(attacker, amount, isAttack: true);
 
     /// <summary>Describes the consequence of a character's basic ATK power.</summary>
     public static string PreviewBasicAttack(World world, ICardFacts facts, Card attacker, Card target, long amount) =>
         new DamageConsequencePreview(world, facts, attacker, target, basic: true)
-            .Describe(attacker, amount, isAttack: true, grantsOverkill: false);
+            .Describe(attacker, amount, isAttack: true);
 
     /// <summary>Describes presently knowable non-attack damage consequences.</summary>
     public static string PreviewDamage(
         World world, ICardFacts facts, Card source, Card target, long amount) =>
         new DamageConsequencePreview(world, facts, source, target)
-            .Describe(source, amount, isAttack: false, grantsOverkill: false);
+            .Describe(source, amount, isAttack: false);
 
     /// <summary>Damage fixed through step 4, ready for simultaneous placement.</summary>
     internal sealed record PlacedDamage(Card Target, long Dealt, long Taken)

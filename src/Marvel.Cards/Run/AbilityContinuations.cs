@@ -40,7 +40,8 @@ internal static class AbilityContinuations
         if (ordinal < 0) throw new RulesNotImplementedException(
             $"'{source.FaceId}' cannot identify its saved {power.ToLowerInvariant()} ability");
         var frames = continuation.Capture.Cursor.Frames;
-        return new(ability, EffectBody(wrapper), frames, ordinal);
+        return new(ability, EffectBody(wrapper), frames, ordinal)
+            { Grants = wrapper is AbilityEffect.Power { Grants: var grants } ? grants : [] };
     }
 
     internal static DecodedEachPlayerContinuation DecodeEachPlayer(

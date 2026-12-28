@@ -20,10 +20,27 @@ internal static class AbilityDamageLowering
         { IgnoresTough = Marker(fields, "ignoresTough", location), Maximum = maximum };
     }
 
+    /// <summary>Lowers <c>dealDamage</c> where it stands.</summary>
+    /// <remarks>
+    /// rr:attack-player-ability-type.2.1: an ability labeled as an attack "is considered a single
+    /// attack, even if that attack deals multiple instances of damage", so dealDamage in an
+    /// attack's effect is that attack's damage. rr:attack-player-ability-type.5 counts the
+    /// attacker as having "attacked each of those enemies": the attack's damage is dealt to
+    /// enemies. Damage whose recipient is written as <c>you</c> can reach no enemy, and stays
+    /// ordinary damage the player takes; reading only that one word here is our choice, and
+    /// <see cref="Marvel.Cards.Run.AbilityAttackRecipients"/> raises for any other recipient
+    /// that turns out not to be an enemy. Bounded recipients and ignoring tough are not
+    /// implemented for attack damage, and the fields are refused there.
+    /// </remarks>
+    internal static AbilityEffect Placed(AbilityValue value, AbilityLocation location) =>
+        location.InAttack && !(value is AbilityValue.Map map && map.Entries.TryGetValue("cards", out var cards)
+            && cards is AbilityValue.Word { Value: "you" })
+            ? AttackDamageEffect(value, location) : DamageEffect(value, location);
+
     internal static AbilityEffect.AttackDamage AttackDamageEffect(AbilityValue value, AbilityLocation location)
     {
-        var fields = Fields(value, location, "cards", "amount", "overkill", "simultaneous");
-        return new(Selected(fields, "cards", location), Numeric(fields, "amount", location), Marker(fields, "overkill", location))
+        var fields = Fields(value, location, "cards", "amount", "simultaneous");
+        return new(Selected(fields, "cards", location), Numeric(fields, "amount", location))
         { SimultaneousPlacement = Marker(fields, "simultaneous", location) };
     }
 

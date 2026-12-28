@@ -82,7 +82,7 @@ public sealed class BasicAttackOverkillContinuationTests
             Assert.Equal(random.Index, world.Random.Generator.GetState().Index);
             Assert.Equal(work, world.Agenda.Outstanding.ToArray());
             Assert.Equal(0, occurrence.BasicUse!.Bonus);
-            Assert.False(occurrence.BasicUse.Overkill);
+            Assert.Empty(occurrence.AttackGrants.Keywords);
         }
         foreach (var setup in new[] { probed, control })
         {
@@ -97,12 +97,22 @@ public sealed class BasicAttackOverkillContinuationTests
         Assert.Equal(9, world.TheCardIn(DeckType.VillainArea)!.Damage);
     }
 
-    [Fact]
-    public void NonAttackBasicUseCannotReceiveTheKeyword()
+    [Theory]
+    [InlineData(BasicPowerTiming.HeroThwartInitiated)]
+    [InlineData(BasicPowerTiming.HeroUseInitiated)]
+    [Rule("rr:overkill.1")]
+    public void NonAttackBasicUseCannotReceiveTheKeyword(string trigger)
     {
-        var use = new BasicUse(0, 0, "thwart");
-        Assert.Throws<InvalidOperationException>(() => use.GrantOverkill());
-        Assert.False(use.Overkill);
+        // "If this attack defeats": only an attack has the keyword, so a book that gives it
+        // to a basic thwart, or to a use that may be one, is refused when it loads.
+        string book = """
+            {"cards":[{"card":"10003","abilities":[{
+              "trigger":{"event":"EVENT","timing":"Interrupt","actor":"you","player":"you"},
+              "effect":{"grant":{"keyword":"overkill","during":"attack"}}
+            }]}]}
+            """.Replace("EVENT", trigger, StringComparison.Ordinal);
+        var error = Assert.Throws<AbilityException>(() => new AbilityRunner(AbilityCatalog.Parse(book)));
+        Assert.Contains("interrupt a basic attack", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -126,7 +136,7 @@ public sealed class BasicAttackOverkillContinuationTests
         Assert.Equal(random.Index, world.Random.Generator.GetState().Index);
         Assert.Equal(pending, world.Agenda.Outstanding.ToArray());
         Assert.Equal(0, world.Agenda.Occurrence!.BasicUse!.Bonus);
-        Assert.False(world.Agenda.Occurrence.BasicUse.Overkill);
+        Assert.Empty(world.Agenda.Occurrence.AttackGrants.Keywords);
         Assert.Equal(DeckType.HandsArea, source.Area.Type);
     }
 }

@@ -11,8 +11,8 @@ public sealed record AttackDamageRequest(
     /// <summary>Whether damage belongs to the character's basic ATK power.</summary>
     public bool Basic { get; init; }
 
-    /// <summary>Overkill granted to this exact attack before damage resolution.</summary>
-    public bool GrantedOverkill { get; init; }
+    /// <summary>The keywords this exact attack gained, apart from its attacker's and its source's.</summary>
+    public IReadOnlySet<string> Granted { get; init; } = AttackGrants.None;
 
     /// <summary>
     /// Whether the target is an enemy the begun player attack reaches after its

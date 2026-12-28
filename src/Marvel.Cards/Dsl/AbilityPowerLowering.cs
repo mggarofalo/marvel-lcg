@@ -16,12 +16,15 @@ internal static class AbilityPowerLowering
                 : Fields(value, location, "target", "effect", "count", "total", "initiated");
         bool automatic = Marker(fields, "automaticTarget", location);
         bool initiated = Marker(fields, "initiated", location);
-        var body = LowerEffect(Required(fields, "effect", location), location.Child("effect"));
-        if (fields.ContainsKey("total")) return DistributedAttack(fields, body, location);
+        var lowered = LowerEffect(Required(fields, "effect", location),
+            location.Child("effect") with { InAttack = kind == AbilityPowerKind.Attack });
+        var (grants, body) = kind == AbilityPowerKind.Attack
+            ? AbilityActivityGrantLowering.Lift(lowered, location.Child("effect")) : ([], lowered);
+        if (fields.ContainsKey("total")) return DistributedAttack(fields, body, location) with { Grants = grants };
         var count = AttackCount(fields, body, location);
         var target = PowerTarget(fields, body, kind, automatic, location);
         AbilityStagedAttackLowering.Validate(body, kind, target, count, location);
-        return new(kind, target, body, automatic, initiated) { TargetCount = count };
+        return new(kind, target, body, automatic, initiated) { TargetCount = count, Grants = grants };
     }
 
     // An engine-chosen shape for "deal a total of N damage divided among enemies":
@@ -34,7 +37,7 @@ internal static class AbilityPowerLowering
             throw location.Child("total").Error("a divided attack cannot also declare a target count");
         var total = new AbilityNumber.Constant(PositiveInteger(Required(fields, "total", location), location.Child("total")));
         if (body is not AbilityEffect.AttackDamage
-            { SimultaneousPlacement: true, Overkill: false, Amount: AbilityNumber.Constant { Value: 1 },
+            { SimultaneousPlacement: true, Amount: AbilityNumber.Constant { Value: 1 },
               Cards: AbilityCardSelection.Query { Kind: AbilityCardQuery.PowerTargets } } damage)
             throw location.Child("effect").Error("a divided attack requires one simultaneous 1-damage effect over powerTargets");
         return new(AbilityPowerKind.Attack, Selected(fields, "target", location), damage with { Distributed = true }, false)

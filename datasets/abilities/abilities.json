@@ -106,7 +106,7 @@
           "effect": { "chooseCard": {
             "from": {"use": {"enemies": {}}},
             "effect": { "attack": { "target": "chosen", "effect":
-              { "dealAttackDamage": { "cards": "chosen", "amount": 8 } }
+              { "dealDamage": { "cards": "chosen", "amount": 8 } }
             } }
           } }
         }
@@ -809,7 +809,7 @@
             "from": {"use": {"enemies": {}}},
             "effect": { "attack": { "target": "chosen", "effect":
               { "seq": [
-                { "dealAttackDamage": { "cards": "chosen", "amount": 5 } },
+                { "dealDamage": { "cards": "chosen", "amount": 5 } },
                 {
                   "if": {
                     "test": { "paidWithResource": "Y" },
@@ -834,11 +834,10 @@
             "from": {"use": {"minions": {}}},
             "effect": { "attack": { "target": "chosen", "effect":
               {
-              "if": {
-                "test": { "paidWithResource": "R" },
-                "then": { "dealAttackDamage": { "cards": "chosen", "amount": 5, "overkill": 1 } },
-                "else": { "dealAttackDamage": { "cards": "chosen", "amount": 5 } }
-              }
+              "seq": [
+                { "if": { "test": { "paidWithResource": "R" }, "then": { "grant": { "keyword": "overkill", "during": "attack" } } } },
+                { "dealDamage": { "cards": "chosen", "amount": 5 } }
+              ]
             } } }
           } }
         }
@@ -1690,7 +1689,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "dealAttackDamage": { "cards": "chosen", "amount": 5 } } } } } }
+          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "dealDamage": { "cards": "chosen", "amount": 5 } } } } } }
         }
       ]
     },
@@ -1823,7 +1822,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "dealAttackDamage": { "cards": "chosen", "amount": 3 } } } } } }
+          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "dealDamage": { "cards": "chosen", "amount": 3 } } } } } }
         }
       ]
     },
@@ -2116,7 +2115,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "when": { "atLeast": { "value": { "damageOn": "you" }, "count": 1 } },
-          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "dealAttackDamage": { "cards": "chosen", "amount": { "min": [ 15, { "damageOn": "you" } ] } } } } } } }
+          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "dealDamage": { "cards": "chosen", "amount": { "min": [ 15, { "damageOn": "you" } ] } } } } } } }
         }
       ]
     },
@@ -2141,7 +2140,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "seq": [ { "discardTop": { "from": "yourDeck", "count": 5 } }, { "dealAttackDamage": { "cards": "chosen", "amount": { "add": [ 1, { "mul": [ 2, { "measure": { "of": "discarded", "total": "printedResources", "resource": "Y" } } ] } ] } } } ] } } } } }
+          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "seq": [ { "discardTop": { "from": "yourDeck", "count": 5 } }, { "dealDamage": { "cards": "chosen", "amount": { "add": [ 1, { "mul": [ 2, { "measure": { "of": "discarded", "total": "printedResources", "resource": "Y" } } ] } ] } } } ] } } } } }
         }
       ]
     },
@@ -2152,7 +2151,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "dealAttackDamage": { "cards": "chosen", "amount": { "if": { "test": { "hasTrait": { "card": "you", "trait": "AERIAL" } }, "then": 8, "else": 4 } } } } } } } }
+          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "dealDamage": { "cards": "chosen", "amount": { "if": { "test": { "hasTrait": { "card": "you", "trait": "AERIAL" } }, "then": 8, "else": 4 } } } } } } } }
         }
       ]
     },
@@ -2176,7 +2175,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "cost": { "exhaust": "this" },
-          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "dealAttackDamage": { "cards": "chosen", "amount": { "if": { "test": { "hasTrait": { "card": "you", "trait": "AERIAL" } }, "then": 2, "else": 1 } } } } } } } }
+          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "dealDamage": { "cards": "chosen", "amount": { "if": { "test": { "hasTrait": { "card": "you", "trait": "AERIAL" } }, "then": 2, "else": 1 } } } } } } } }
         }
       ]
     },
@@ -2667,7 +2666,7 @@
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "when": { "atLeast": { "value": { "countersOn": { "card": "this", "counter": "energy" } }, "count": 1 } },
           "cost": { "discard": "this" },
-          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "dealAttackDamage": { "cards": "chosen", "amount": { "min": [ 10, { "mul": [ 2, { "countersOn": { "card": "this", "counter": "energy" } } ] } ] } } } } } } }
+          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "dealDamage": { "cards": "chosen", "amount": { "min": [ 10, { "mul": [ 2, { "countersOn": { "card": "this", "counter": "energy" } } ] } ] } } } } } } }
         }
       ]
     },
@@ -2799,7 +2798,7 @@
       "name": "Panther Claws",
       "note": "Special (attack): choose an enemy and deal two damage, or four when this is the final step. The upgrade is the damage source.",
       "abilities": [
-        { "trigger": { "event": "ResolveSpecial", "timing": "Special", "subject": "this" }, "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "dealAttackDamage": { "cards": "chosen", "amount": { "if": { "test": { "finalStep": "true" }, "then": 4, "else": 2 } } } } } } } } }
+        { "trigger": { "event": "ResolveSpecial", "timing": "Special", "subject": "this" }, "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "dealDamage": { "cards": "chosen", "amount": { "if": { "test": { "finalStep": "true" }, "then": 4, "else": 2 } } } } } } } } }
       ]
     },
     {
@@ -2891,7 +2890,7 @@
           "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" } },
           "when": { "heroDefended": "you" },
           "labels": [ "attack" ],
-          "effect": { "attack": { "target": "trigger.actor", "effect": { "dealAttackDamage": { "cards": "trigger.actor", "amount": { "modified": { "card": "you", "field": "attack" } } } } } }
+          "effect": { "attack": { "target": "trigger.actor", "effect": { "dealDamage": { "cards": "trigger.actor", "amount": { "modified": { "card": "you", "field": "attack" } } } } } }
         }
       ]
     },
@@ -3383,7 +3382,7 @@
                 "attack": {
                   "target": "chosen",
                   "effect": {
-                    "dealAttackDamage": {
+                    "dealDamage": {
                       "cards": "chosen",
                       "amount": 5
                     }
@@ -4093,7 +4092,7 @@
                   "effect": {
                     "seq": [
                       {
-                        "dealAttackDamage": {
+                        "dealDamage": {
                           "cards": "chosen",
                           "amount": 2
                         }
@@ -6091,7 +6090,7 @@
                         }
                       },
                       "then": {
-                        "dealAttackDamage": {
+                        "dealDamage": {
                           "cards": "chosen",
                           "amount": 5
                         }
@@ -6105,7 +6104,7 @@
                             }
                           },
                           {
-                            "dealAttackDamage": {
+                            "dealDamage": {
                               "cards": "chosen",
                               "amount": 3
                             }
@@ -6154,7 +6153,7 @@
                         }
                       },
                       "then": {
-                        "dealAttackDamage": {
+                        "dealDamage": {
                           "cards": "chosen",
                           "amount": 5
                         }
@@ -6168,7 +6167,7 @@
                             }
                           },
                           {
-                            "dealAttackDamage": {
+                            "dealDamage": {
                               "cards": "chosen",
                               "amount": 3
                             }
@@ -8340,16 +8339,6 @@
       "card": "04009",
       "abilities": [
         {
-          "trigger": { "timing": "Constant", "subject": "this" },
-          "effect": {
-            "grant": {
-              "card": "this",
-              "keyword": "piercing",
-              "attackScope": "source"
-            }
-          }
-        },
-        {
           "trigger": {
             "event": "WhenActionTriggered",
             "timing": "Action",
@@ -8369,10 +8358,10 @@
                 "attack": {
                   "target": "chosen",
                   "effect": {
-                    "dealAttackDamage": {
-                      "cards": "chosen",
-                      "amount": 6
-                    }
+                    "seq": [
+                      {"grant": {"keyword": "piercing", "during": "attack"}},
+                      {"dealDamage": {"cards": "chosen", "amount": 6}}
+                    ]
                   }
                 }
               }
@@ -8512,16 +8501,6 @@
       "note": "Hero Action (attack): Deal 3 damage to an enemy. This attack gains piercing.",
       "abilities": [
         {
-          "trigger": { "timing": "Constant", "subject": "this" },
-          "effect": {
-            "grant": {
-              "card": "this",
-              "keyword": "piercing",
-              "attackScope": "source"
-            }
-          }
-        },
-        {
           "trigger": {
             "event": "WhenActionTriggered",
             "timing": "Action",
@@ -8538,10 +8517,10 @@
                 "attack": {
                   "target": "chosen",
                   "effect": {
-                    "dealAttackDamage": {
-                      "cards": "chosen",
-                      "amount": 3
-                    }
+                    "seq": [
+                      {"grant": {"keyword": "piercing", "during": "attack"}},
+                      {"dealDamage": {"cards": "chosen", "amount": 3}}
+                    ]
                   }
                 }
               }
@@ -12087,7 +12066,7 @@
                   "effect": {
                     "seq": [
                       {
-                        "dealAttackDamage": {
+                        "dealDamage": {
                           "cards": "chosen",
                           "amount": 6
                         }
@@ -14778,7 +14757,7 @@
                 "attack": {
                   "target": "chosen",
                   "effect": {
-                    "dealAttackDamage": {
+                    "dealDamage": {
                       "cards": "chosen",
                       "amount": 4
                     }
@@ -15339,7 +15318,7 @@
                             }
                           },
                           {
-                            "dealAttackDamage": {
+                            "dealDamage": {
                               "cards": "chosen",
                               "amount": 3
                             }
@@ -15403,7 +15382,7 @@
                             }
                           },
                           {
-                            "dealAttackDamage": {
+                            "dealDamage": {
                               "cards": "chosen",
                               "amount": 3
                             }
@@ -15657,7 +15636,7 @@
                   "effect": {
                     "seq": [
                       {
-                        "dealAttackDamage": {
+                        "dealDamage": {
                           "cards": "chosen",
                           "amount": 3
                         }
@@ -16308,11 +16287,11 @@
                   "target": "chosen",
                   "effect": {
                     "seq": [
+                      {"grant": {"keyword": "overkill", "during": "attack"}},
                       {
-                        "dealAttackDamage": {
+                        "dealDamage": {
                           "cards": "chosen",
-                          "amount": 8,
-                          "overkill": 1
+                          "amount": 8
                         }
                       },
                       {
@@ -16688,7 +16667,7 @@
                   "effect": {
                     "seq": [
                       {
-                        "dealAttackDamage": {
+                        "dealDamage": {
                           "cards": "chosen",
                           "amount": 1
                         }
@@ -17152,7 +17131,7 @@
               "effect": {
                 "seq": [
                   {
-                    "dealAttackDamage": {
+                    "dealDamage": {
                       "cards": "chosen",
                       "amount": 2
                     }
@@ -17517,7 +17496,7 @@
                     "attack": {
                       "target": "chosen",
                       "effect": {
-                        "dealAttackDamage": {
+                        "dealDamage": {
                           "cards": "chosen",
                           "amount": 1
                         }
@@ -17533,7 +17512,7 @@
                     "attack": {
                       "target": "chosen",
                       "effect": {
-                        "dealAttackDamage": {
+                        "dealDamage": {
                           "cards": "chosen",
                           "amount": 2
                         }
@@ -17549,7 +17528,7 @@
                     "attack": {
                       "target": "chosen",
                       "effect": {
-                        "dealAttackDamage": {
+                        "dealDamage": {
                           "cards": "chosen",
                           "amount": 3
                         }
@@ -17587,7 +17566,7 @@
                     "attack": {
                       "target": "chosen",
                       "effect": {
-                        "dealAttackDamage": {
+                        "dealDamage": {
                           "cards": "chosen",
                           "amount": 4
                         }
@@ -17720,7 +17699,7 @@
                     "cancelBoostIcons": "trigger"
                   },
                   "then": {
-                    "dealAttackDamage": {
+                    "dealDamage": {
                       "cards": "chosen",
                       "amount": {
                         "result": "cancelledBoostIcons"
@@ -17832,7 +17811,7 @@
             "attack": {
               "target": "trigger.actor",
               "effect": {
-                "dealAttackDamage": {
+                "dealDamage": {
                   "cards": "trigger.actor",
                   "amount": {
                     "receivedAttackDamage": "game"
@@ -18315,7 +18294,7 @@
                 "attack": {
                   "target": "chosen",
                   "effect": {
-                    "dealAttackDamage": {
+                    "dealDamage": {
                       "cards": "chosen",
                       "amount": 2
                     }
@@ -18803,7 +18782,7 @@
                       {
                         "and": [
                           {
-                            "dealAttackDamage": {
+                            "dealDamage": {
                               "cards": "chosen",
                               "amount": 5
                             }
@@ -18849,7 +18828,7 @@
                             ]
                           },
                           "then": {
-                            "dealAttackDamage": {
+                            "dealDamage": {
                               "cards": "chosen",
                               "amount": 2
                             }
@@ -19411,7 +19390,7 @@
                 "attack": {
                   "target": "chosen",
                   "effect": {
-                    "dealAttackDamage": {
+                    "dealDamage": {
                       "cards": "chosen",
                       "amount": {
                         "modified": {
@@ -19472,7 +19451,7 @@
                     ]
                   },
                   "then": {
-                    "boostBasicUse": "overkill"
+                    "grant": {"keyword": "overkill", "during": "attack"}
                   }
                 }
               }
@@ -19755,7 +19734,7 @@
                   "effect": {
                     "seq": [
                       {
-                        "dealAttackDamage": {
+                        "dealDamage": {
                           "cards": "chosen",
                           "amount": 4
                         }
@@ -20203,7 +20182,7 @@
                         }
                       },
                       {
-                        "dealAttackDamage": {
+                        "dealDamage": {
                           "cards": "chosen",
                           "amount": 5
                         }
@@ -22070,7 +22049,7 @@
       "name": "Pinpoint Strike",
       "note": "Hero Action (attack): deal 7 damage to an enemy; in Tiny hero form the same attack deals 8 and gains overkill.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"if": {"test": {"hasTrait": {"card": "you", "trait": "TINY"}}, "then": {"dealAttackDamage": {"cards": "chosen", "amount": 8, "overkill": 1}}, "else": {"dealAttackDamage": {"cards": "chosen", "amount": 7}}}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"if": {"test": {"hasTrait": {"card": "you", "trait": "TINY"}}, "then": {"grant": {"keyword": "overkill", "during": "attack"}}}}, {"if": {"test": {"hasTrait": {"card": "you", "trait": "TINY"}}, "then": {"dealDamage": {"cards": "chosen", "amount": 8}}, "else": {"dealDamage": {"cards": "chosen", "amount": 7}}}}]}}}}}}
       ]
     },
     {
@@ -22130,7 +22109,7 @@
       "name": "Surprise Attack",
       "note": "Hero Response (attack) after you change form: deal 3 damage to an enemy, or 4 when the event's paid price included a physical resource. Ruling 0c42b72128ba00a5: the response window follows the form change itself.",
       "abilities": [
-        {"trigger": { "event": "WhenFormChanged", "timing": "Response", "player": "you", "form": "hero" }, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"if": {"test": {"paidWithResource": "R"}, "then": {"dealAttackDamage": {"cards": "chosen", "amount": 4}}, "else": {"dealAttackDamage": {"cards": "chosen", "amount": 3}}}}}}}}}
+        {"trigger": { "event": "WhenFormChanged", "timing": "Response", "player": "you", "form": "hero" }, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"if": {"test": {"paidWithResource": "R"}, "then": {"dealDamage": {"cards": "chosen", "amount": 4}}, "else": {"dealDamage": {"cards": "chosen", "amount": 3}}}}}}}}}
       ]
     },
     {
@@ -22155,7 +22134,7 @@
       "name": "Lie in Wait",
       "note": "Max 1 per player. Hero Response (attack): after a minion engages you, discard Lie in Wait to deal 3 attack damage to that minion. Ruling c19705d175b8f85e: its When Revealed and Incite resolve first.",
       "abilities": [
-        {"trigger": { "event": "WhenMinionEngaged", "timing": "Response", "player": "you", "form": "hero" }, "labels": ["attack"], "cost": {"discard": "this"}, "effect": {"attack": {"target": "trigger.subject", "effect": {"dealAttackDamage": {"cards": "trigger.subject", "amount": 3}}}}}
+        {"trigger": { "event": "WhenMinionEngaged", "timing": "Response", "player": "you", "form": "hero" }, "labels": ["attack"], "cost": {"discard": "this"}, "effect": {"attack": {"target": "trigger.subject", "effect": {"dealDamage": {"cards": "trigger.subject", "amount": 3}}}}}
       ]
     },
     {
@@ -22281,7 +22260,7 @@
       "note": "Two Hero Actions (attack). Giant: deal a total of 4 damage divided among enemies; each enemy dealt damage is attacked (pack:mc13:wasp-hero-pack#rules-clarifications) and all shares are dealt simultaneously. The divided total is an engine-chosen attack shape. Tiny: deal 5 damage to an enemy. Each action is offered only in its printed form; ruling abf1048bf26e566f concerns a hero with neither form.",
       "abilities": [
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "when": {"hasTrait": {"card": "you", "trait": "GIANT"}}, "effect": {"attack": {"target": {"use": {"enemies": {}}}, "total": 4, "effect": {"dealAttackDamage": {"cards": {"query": "powerTargets"}, "amount": 1, "simultaneous": 1}}}}},
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "when": {"hasTrait": {"card": "you", "trait": "TINY"}}, "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"dealAttackDamage": {"cards": "chosen", "amount": 5}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "when": {"hasTrait": {"card": "you", "trait": "TINY"}}, "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"dealDamage": {"cards": "chosen", "amount": 5}}}}}}}
       ]
     },
     {
@@ -22314,7 +22293,7 @@
       "name": "Into the Fray",
       "note": "Hero Action (attack): deal 6 damage to a minion, then remove 1 threat from the main scheme per point of excess damage dealt by this attack. Ruling dd353e3498f6b923: excess damage is damage dealt beyond remaining hit points, independent of damage taken or defeat.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"minions": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"dealAttackDamage": {"cards": "chosen", "amount": 6}}, {"removeThreat": {"scheme": "theMainScheme", "amount": {"result": "excessDamageDealt"}}}]}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"minions": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"dealDamage": {"cards": "chosen", "amount": 6}}, {"removeThreat": {"scheme": "theMainScheme", "amount": {"result": "excessDamageDealt"}}}]}}}}}}
       ]
     },
     {
@@ -22330,7 +22309,7 @@
       "name": "All for One",
       "note": "Hero Action (attack): choose the enemy, exhaust any number of ready Avenger characters you control, then attack for 3 damage plus 1 per character exhausted as one damage instance. Engine choice: the exhaustion resolves before the attack begins because its additional damage counts it, and the engine does not suspend for a choice inside a labelled attack.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"seq": [{"exhaustAnyNumber": {"from": {"withTrait": {"cards": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "trait": "AVENGER"}}}}, {"attack": {"target": "chosen", "effect": {"dealAttackDamage": {"cards": "chosen", "amount": {"add": [3, {"measure": {"of": "exhausted"}}]}}}}}]}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"seq": [{"exhaustAnyNumber": {"from": {"withTrait": {"cards": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "trait": "AVENGER"}}}}, {"attack": {"target": "chosen", "effect": {"dealDamage": {"cards": "chosen", "amount": {"add": [3, {"measure": {"of": "exhausted"}}]}}}}}]}}}}
       ]
     },
     {
@@ -23000,7 +22979,7 @@
       "name": "\"I. AM. GROOT!\"",
       "note": "Hero Action (attack): deal damage to an enemy equal to Groot's growth counters. With no counters it would deal nothing and is not offered.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "when": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 1}}, "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"dealAttackDamage": {"cards": "chosen", "amount": {"countersOn": {"card": "you", "counter": "growth"}}}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "when": {"atLeast": {"value": {"countersOn": {"card": "you", "counter": "growth"}}, "count": 1}}, "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"dealDamage": {"cards": "chosen", "amount": {"countersOn": {"card": "you", "counter": "growth"}}}}}}}}}
       ]
     },
     {
@@ -23008,7 +22987,7 @@
       "name": "Root Stomp",
       "note": "Hero Action (attack): deal 5 damage to an enemy; if this attack defeats it, place 1 growth counter on Groot (to a maximum of 10, rr:max-maximum.6). 'Defeats' reads the defeat the attack's damage caused, as Stealth Strike does.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"seq": [{"attack": {"target": "chosen", "effect": {"dealAttackDamage": {"cards": "chosen", "amount": 5}}}}, {"if": {"test": {"wasDefeatedByDamage": "chosen"}, "then": {"placeCounters": {"card": "you", "counter": "growth", "count": {"min": [1, {"add": [10, {"mul": [-1, {"countersOn": {"card": "you", "counter": "growth"}}]}]}]}}}}}]}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"seq": [{"attack": {"target": "chosen", "effect": {"dealDamage": {"cards": "chosen", "amount": 5}}}}, {"if": {"test": {"wasDefeatedByDamage": "chosen"}, "then": {"placeCounters": {"card": "you", "counter": "growth", "count": {"min": [1, {"add": [10, {"mul": [-1, {"countersOn": {"card": "you", "counter": "growth"}}]}]}]}}}}}]}}}}
       ]
     },
     {
@@ -23074,7 +23053,7 @@
       "name": "Fighting Fit",
       "note": "Hero Action (attack): deal 2 damage to the villain, 5 instead while your hero's remaining hit points are at least its starting hit points. rr:hit-points.1: 'The phrase \"starting hit points\" refers to an identity's printed hit point value.' Ruling 7cb6a0fe6e2d6039 (pre-1.5) reads it as the value after setup; Rules Reference 1.8 governs, so startingHealth is the printed value. The amount is read when the damage is dealt.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"attack": {"target": "theVillain", "effect": {"dealAttackDamage": {"cards": "theVillain", "amount": {"if": {"test": {"atLeast": {"value": {"remainingHealth": { "inForm": { "player": "you", "form": "hero" } }}, "count": {"startingHealth": { "inForm": { "player": "you", "form": "hero" } }}}}, "then": 5, "else": 2}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"attack": {"target": "theVillain", "effect": {"dealDamage": {"cards": "theVillain", "amount": {"if": {"test": {"atLeast": {"value": {"remainingHealth": { "inForm": { "player": "you", "form": "hero" } }}, "count": {"startingHealth": { "inForm": { "player": "you", "form": "hero" } }}}}, "then": 5, "else": 2}}}}}}}
       ]
     },
     {
@@ -23099,7 +23078,7 @@
       "name": "Rocket Raccoon",
       "note": "Play only if your identity has the [guardian] trait: a printed prerequisite read from card text. Interrupt: when Rocket Raccoon attacks a minion, +3 ATK for that attack and it gains overkill. The bonus and overkill belong to that basic attack (rr:basic-power.1); WhenAllyBasicAttackInitiated is the ally-attack-only view of the basic-use interrupt. Ruling 3cd8971cc0a58466: only one card titled Rocket Raccoon can be in play for the group.",
       "abilities": [
-        {"trigger": { "event": "WhenAllyBasicAttackInitiated", "timing": "Interrupt", "actor": "this", "target": { "kind": "minion" } },  "effect": {"seq": [{"boostBasicUse": 3}, {"boostBasicUse": "overkill"}]}}
+        {"trigger": { "event": "WhenAllyBasicAttackInitiated", "timing": "Interrupt", "actor": "this", "target": { "kind": "minion" } },  "effect": {"seq": [{"boostBasicUse": 3}, {"grant": {"keyword": "overkill", "during": "attack"}}]}}
       ]
     },
     {
@@ -23261,10 +23240,9 @@
       "card": "16036",
       "name": "Particle Cannon",
       "startingCounters": {"type": "charge", "count": 2, "uses": false},
-      "note": "Restricted. Enters play with 2 charge counters (not Uses; ruling c0c1782ca297d006). Hero Action (attack): exhaust Particle Cannon and remove 1 charge counter from it -> deal 4 damage to an enemy; this attack gains overkill and ranged. Ranged is granted to this card's own attack (attackScope source).",
+      "note": "Restricted. Enters play with 2 charge counters (not Uses; ruling c0c1782ca297d006). Hero Action (attack): exhaust Particle Cannon and remove 1 charge counter from it -> deal 4 damage to an enemy; this attack gains overkill and ranged. Both keywords are gained by this attack itself (rr:overkill.1, rr:ranged.1).",
       "abilities": [
-        {"trigger": { "timing": "Constant", "subject": "this" }, "effect": {"grant": {"card": "this", "keyword": "ranged", "attackScope": "source"}}},
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"dealAttackDamage": {"cards": "chosen", "amount": 4, "overkill": 1}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"grant": {"keyword": "ranged", "during": "attack"}}, {"grant": {"keyword": "overkill", "during": "attack"}}, {"dealDamage": {"cards": "chosen", "amount": 4}}]}}}}}}
       ]
     },
     {
@@ -23282,7 +23260,7 @@
       "startingCounters": {"type": "charge", "count": 3, "uses": false},
       "note": "Restricted. Enters play with 3 charge counters (not Uses; ruling c0c1782ca297d006). Hero Action (attack): exhaust Rocket's Pistol and remove 1 charge counter from it -> deal 2 damage to an enemy.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"dealAttackDamage": {"cards": "chosen", "amount": 2}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}}}}
       ]
     },
     {
@@ -23314,7 +23292,7 @@
       "name": "Into the Fray",
       "note": "Reprint of 13013.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"minions": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"dealAttackDamage": {"cards": "chosen", "amount": 6}}, {"removeThreat": {"scheme": "theMainScheme", "amount": {"result": "excessDamageDealt"}}}]}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"minions": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"dealDamage": {"cards": "chosen", "amount": 6}}, {"removeThreat": {"scheme": "theMainScheme", "amount": {"result": "excessDamageDealt"}}}]}}}}}}
       ]
     },
     {
@@ -23330,7 +23308,7 @@
       "name": "Relentless Assault",
       "note": "Reprint of 01053.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"minions": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"if": {"test": {"paidWithResource": "R"}, "then": {"dealAttackDamage": {"cards": "chosen", "amount": 5, "overkill": 1}}, "else": {"dealAttackDamage": {"cards": "chosen", "amount": 5}}}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"minions": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"if": {"test": {"paidWithResource": "R"}, "then": {"grant": {"keyword": "overkill", "during": "attack"}}}}, {"dealDamage": {"cards": "chosen", "amount": 5}}]}}}}}}
       ]
     },
     {
@@ -23347,7 +23325,7 @@
       "startingCounters": {"type": "charge", "count": 3, "uses": true},
       "note": "Restricted. Uses (3 charge counters): the keyword discards Hand Cannon with its last counter (rr:uses-x-type). Hero Interrupt: when your hero makes a basic attack, exhaust Hand Cannon and remove 1 charge counter from it -> +2 ATK for that attack, which gains overkill. Both belong to that basic-use occurrence (rr:basic-power.1).",
       "abilities": [
-        {"trigger": {"event": "WhenHeroBasicAttackInitiated", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"seq": [{"boostBasicUse": 2}, {"boostBasicUse": "overkill"}]}}
+        {"trigger": {"event": "WhenHeroBasicAttackInitiated", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"seq": [{"boostBasicUse": 2}, {"grant": {"keyword": "overkill", "during": "attack"}}]}}
       ]
     },
     {
@@ -23458,7 +23436,7 @@
       "name": "Swift Retribution",
       "note": "Hero Action (attack): The villain schemes. Deal 4 damage to the villain. The villain is the declared target of the attack, initiated with the card (rr:initiating-abilities step 6). Rulings 6fd4652a06512d03 and 9817ecd3f1ac49d0: Guard or stun gained during the villain's scheme does not prevent the damage, so the attack is marked initiated. Engine choice, as for All for One (13032): the villain schemes immediately before the attack begins, because the engine does not suspend for an activation inside a labelled attack. rr:stun-stunned replaces the whole attack, so a hero stunned at initiation takes the else branch: the villain does not scheme and the attack removes the stun.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"if": {"test": {"not": {"hasStatus": {"card": "you", "status": "stunned"}}}, "then": {"seq": [{"enemySchemes": {"enemies": "theVillain"}}, {"attack": {"target": "theVillain", "effect": {"dealAttackDamage": {"cards": "theVillain", "amount": 4}}, "initiated": 1}}]}, "else": {"attack": {"target": "theVillain", "effect": {"dealAttackDamage": {"cards": "theVillain", "amount": 4}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"if": {"test": {"not": {"hasStatus": {"card": "you", "status": "stunned"}}}, "then": {"seq": [{"enemySchemes": {"enemies": "theVillain"}}, {"attack": {"target": "theVillain", "effect": {"dealDamage": {"cards": "theVillain", "amount": 4}}, "initiated": 1}}]}, "else": {"attack": {"target": "theVillain", "effect": {"dealDamage": {"cards": "theVillain", "amount": 4}}}}}}}
       ]
     },
     {
@@ -23512,7 +23490,7 @@
       "name": "Browbeat",
       "note": "Play only if your identity has the Avenger trait. Hero Action (attack): deal 2 damage to the villain plus X, where X is the villain's stage number to a maximum of 3, as one damage instance.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "when": {"hasTrait": {"card": "you", "trait": "AVENGER"}}, "effect": {"attack": {"target": "theVillain", "effect": {"dealAttackDamage": {"cards": "theVillain", "amount": {"add": [2, {"min": [3, {"modified": {"card": "theVillain", "field": "printed_stage"}}]}]}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "when": {"hasTrait": {"card": "you", "trait": "AVENGER"}}, "effect": {"attack": {"target": "theVillain", "effect": {"dealDamage": {"cards": "theVillain", "amount": {"add": [2, {"min": [3, {"modified": {"card": "theVillain", "field": "printed_stage"}}]}]}}}}}}
       ]
     },
     {
@@ -23568,7 +23546,7 @@
       "name": "Molecular Decay",
       "note": "Hero Action (attack): Deal 5 damage to an enemy and discard the top 2 cards of the encounter deck. For each boost icon discarded this way, deal 1 additional damage to that enemy. rr:for-each.2 makes the additional damage part of one instance. Engine choice, as for All for One (13032): the enemy is chosen, then the discard and count resolve before the attack begins, because the attack's damage counts them.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 2}}, {"attack": {"target": "chosen", "effect": {"dealAttackDamage": {"cards": "chosen", "amount": {"add": [5, {"measure": {"of": "discarded", "total": "boostIcons"}}]}}}}}]}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 2}}, {"attack": {"target": "chosen", "effect": {"dealDamage": {"cards": "chosen", "amount": {"add": [5, {"measure": {"of": "discarded", "total": "boostIcons"}}]}}}}}]}}}}
       ]
     },
     {
@@ -23675,7 +23653,7 @@
       "name": "Turn the Tide",
       "note": "Response (attack): After your hero thwarts and removes all threat from a scheme, deal 3 damage to an enemy. Ruling 2f5ce668fd00dbb2: the identity must be in hero form when the last threat is removed; ruling 0e978ae1cc77dc8c: the event may then be played in alter-ego form. Ruling 05f47a1bee74848c: it answers the thwart's response window. Ruling 350ab70047bb342d: only a thwart counts. The damage is an attack (rr:attack-player-ability-type).",
       "abilities": [
-        {"trigger": {"event": "WhenThwartEnds", "timing": "Response", "actor": "you", "alsoHappened": "WhenHeroThwartRemovesAllThreat"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"dealAttackDamage": {"cards": "chosen", "amount": 3}}}}}}}
+        {"trigger": {"event": "WhenThwartEnds", "timing": "Response", "actor": "you", "alsoHappened": "WhenHeroThwartRemovesAllThreat"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"dealDamage": {"cards": "chosen", "amount": 3}}}}}}}
       ]
     },
     {

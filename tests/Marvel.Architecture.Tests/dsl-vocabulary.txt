@@ -128,7 +128,7 @@ kernel giveAdditionalBoost effect rr:boost-boost-icon An enemy is dealt an addit
 kernel attack effect rr:attack-player-ability-type A character makes an attack.
 kernel thwart effect rr:thwart A character makes a thwart attempt.
 kernel defense effect rr:defend-defense A character defends against an enemy attack.
-kernel grant effect rr:gains A card gains a characteristic for a stated duration.
+kernel grant effect rr:gains A card gains a characteristic for a stated duration; with during and no card, the attack in progress gains a keyword (rr:overkill.1, rr:piercing.1, rr:ranged.1: "this attack").
 kernel defineBaseValue effect rr:base-value A value is defined before modifiers apply.
 kernel playersWin effect rr:winning-the-game The players win the game.
 kernel withTrait selector rr:traits A selection is narrowed to cards with a trait.
@@ -172,6 +172,8 @@ kernel stunned value rr:status-cards.2 One of the three status card types; a val
 kernel confused value rr:status-cards.2 One of the three status card types; a value of the status slot of giveStatus.
 kernel tough value rr:status-cards.2 One of the three status card types; a value of the status slot of giveStatus.
 kernel alter-ego value rr:form-change-form One of the two forms a player can be in; a value of the destination slot of changeForm.
+kernel true value rr:flip One of the two ways a card lies, faceup; a value of the faceUp slot of flip and select, and the yes of any slot that asks yes or no.
+kernel false value rr:flip One of the two ways a card lies, facedown; a value of the faceUp slot of flip and select, and the no of any slot that asks yes or no.
 
 # Structure: the envelopes a row is built from, and the argument slots of sorts.
 structure abilities row A row's list of abilities.
@@ -206,6 +208,7 @@ structure scheme effect The scheme slot of placeThreat, removeThreat and createG
 structure counter effect The counter-type slot of placeCounters, removeCounters and moveCounters.
 structure status effect The status slot of giveStatus.
 structure keyword effect The keyword slot of grant.
+structure during effect The slot of grant naming the activity in progress it lasts for: attack (rr:lasting-effects: "until the end of this attack").
 structure where effect The entry-place slot of putIntoPlay.
 structure face effect The face slot of changeForm's destination.
 structure faceUp effect The slot saying which way a card lies: the destination of flip, the criterion of select keeping the faceup or the facedown cards in play (rr:flip), and how storeBeneath places and defeatedWithProfile found a card.
@@ -406,7 +409,6 @@ legacy exhaustedAllyPower
 legacy exhaustTitled
 legacy experimentalWeapons
 legacy expert
-legacy false
 legacy fields
 legacy finalStep
 legacy first
@@ -502,14 +504,12 @@ legacy optional
 legacy or
 legacy other-hero
 legacy otherVillainSideSchemes
-legacy overkill
 legacy overridesCannotFrom
 legacy ownerDeck
 legacy paidWithResource
 legacy payOrEffect
 legacy payOrExhaust
 legacy peekTop
-legacy piercing
 legacy placeAccelerationToken
 legacy placeThreatOnMainScheme
 legacy playerOrder
@@ -547,7 +547,6 @@ legacy quantity
 legacy query
 legacy R
 legacy randomCount
-legacy ranged
 legacy ready_prohibited
 legacy readyUndamagedDefender
 legacy receivedAttackDamage
@@ -591,7 +590,6 @@ legacy seqEachTargeted
 legacy sideSchemes
 legacy simultaneous
 legacy soakDamage
-legacy source
 legacy sourceKind
 legacy sourceTrait
 legacy spend
@@ -626,7 +624,6 @@ legacy traits
 legacy treacheriesLookedAt
 legacy trigger.discardedEvent
 legacy trigger.subject
-legacy true
 legacy type
 legacy uncountedDiscarded
 legacy undefendedAttack

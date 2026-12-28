@@ -287,7 +287,7 @@ public sealed class KangSplitAreaIsolationTests
         var identity = world.Seats[1].IdentityCard;
 
         DamageAttacks.Resolve(world, world.Facts,
-            new AttackDamageRequest(identity, identity, minion, 9, "prepared overkill", "Attack") { GrantedOverkill = true },
+            new AttackDamageRequest(identity, identity, minion, 9, "prepared overkill", "Attack") { Granted = new HashSet<string> { Keywords.Overkill } },
             events);
         Sequence.Finish(world, world.Facts, world.Abilities, events);
 
