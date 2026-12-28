@@ -77,6 +77,5 @@ internal sealed class AbilityRecoveryDependencies(
 
     private static bool StableRecipient(AbilityCardSelection selection) => selection is
         AbilityCardSelection.Titled or AbilityCardSelection.Bound
-        { Binding: AbilityCardBinding.This or AbilityCardBinding.You or AbilityCardBinding.YourHero
-            or AbilityCardBinding.YourAlterEgo or AbilityCardBinding.AttachedTo };
+        { Binding: AbilityCardBinding.This or AbilityCardBinding.You or AbilityCardBinding.IdentityInForm or AbilityCardBinding.AttachedTo };
 }

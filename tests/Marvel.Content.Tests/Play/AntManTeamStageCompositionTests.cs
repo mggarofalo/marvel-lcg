@@ -19,7 +19,7 @@ public sealed class AntManTeamStageCompositionTests
     [Fact]
     public void SwarmChangesFormAndReadiesAfterPaymentWithSameCostControl()
     {
-        const string desired = """{"seq":[{"changeForm":{"player":"you","to":"other-hero"}},{"ready":"yourHero"}]}""";
+        const string desired = """{"seq":[{"changeForm":{"player":"you","to":"other-hero"}},{"ready":{"inForm":{"player":"you","form":"hero"}}}]}""";
         const string control = """{"draw":{"player":"you","count":1}}""";
         var runner = Runner("12020", desired);
         var (world, source, payment) = Board(runner, "12020");

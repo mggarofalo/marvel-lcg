@@ -102,7 +102,7 @@ public sealed class ActionAbilityContinuationBindingsANestedDependentChoiceTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "eachPlayer": { "effect": { "chooseCard": {
-                "from": "yourHero",
+                "from": {"inForm":{"player":"you","form":"hero"}},
                 "effect": { "seq": [] }
               } } } },
               { "draw": { "player": "chosenPlayer", "count": 1 } }

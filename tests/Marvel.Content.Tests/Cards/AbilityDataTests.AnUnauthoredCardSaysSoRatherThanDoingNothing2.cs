@@ -93,9 +93,9 @@ public sealed class AbilityDataAnUnauthoredCardSaysSoRatherThanDoingNothingTests
         var book = AbilityCatalog.Parse("""
             {"cards":[{"card":"01105","abilities":[
               {"trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
-               "effect":{"giveStatus":{"card":"yourHero","status":"tough"}}},
+               "effect":{"giveStatus":{"card":{"inForm":{"player":"you","form":"hero"}},"status":"tough"}}},
               {"trigger":{"event":"WhenCardRevealed","timing":"Interrupt","subject":"this"},
-               "effect":{"giveStatus":{"card":"yourHero","status":"stunned"}}}]}]}
+               "effect":{"giveStatus":{"card":{"inForm":{"player":"you","form":"hero"}},"status":"stunned"}}}]}]}
             """);
         new Marvel.Cards.Run.AbilityRunner(book).ExecuteReveal(world, card, 0);
         Assert.True(Statuses.Has(world, hero, "tough"));

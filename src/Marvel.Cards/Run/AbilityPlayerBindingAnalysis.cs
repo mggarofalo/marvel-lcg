@@ -207,13 +207,12 @@ internal static class AbilityPlayerBindingAnalysis
     internal static bool Contains(AbilityCardSelection selector) => selector switch
     {
         AbilityCardSelection.Bound bound => bound.Binding is
-            AbilityCardBinding.You or AbilityCardBinding.YourHero
-            or AbilityCardBinding.YourAlterEgo,
+            AbilityCardBinding.You or AbilityCardBinding.IdentityInForm,
         AbilityCardSelection.Query query => query.Kind is
             AbilityCardQuery.CharactersYouControl
             or AbilityCardQuery.AlliesYouControl
            ,
-        AbilityCardSelection.StatusCardsOn statuses => Contains(new AbilityCardSelection.Bound(statuses.Host)),
+        AbilityCardSelection.StatusCardsOn statuses => Contains(statuses.Host),
         AbilityCardSelection.Filtered select => select.Filter.ReadsResolver
             || select.Filter.Except is { } except && Contains(except)
             || select.Filter.AttachedTo is { } host && Contains(host)

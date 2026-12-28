@@ -271,7 +271,7 @@ internal static class ActionAbilitySupportFixtures2
         ] }
         """, """
         { "atLeast": {
-          "value": { "count": "yourHero" },
+          "value": { "count": {"inForm":{"player":"you","form":"hero"}} },
           "count": 1
         } }
         """);

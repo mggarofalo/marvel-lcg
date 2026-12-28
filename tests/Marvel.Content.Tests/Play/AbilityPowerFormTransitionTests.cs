@@ -123,7 +123,7 @@ public sealed class AbilityPowerFormTransitionTests : CoreCardTestBase
         initial = AbilityPowerStateFactory.Initial(scope);
         var change = new AbilityEffect.ChangeForm(AbilityPlayer.You, new AbilityFormDestination.OtherHero());
         var ready = new AbilityEffect.CardAction(AbilityCardInstruction.Ready,
-            new AbilityCardSelection.Bound(AbilityCardBinding.YourHero));
+            AbilityCardSelection.Bound.IdentityIn(new("hero")));
         var giant = AbilityPowerOutcomeTrace.ChangeFormState(change, scope, false, initial);
         Assert.Equal("12001c", giant.IdentityFaces[0]);
         Assert.Equal(PowerReadiness.Exhausted, AbilityPowerStateProjection.PowerReady(hero, giant));

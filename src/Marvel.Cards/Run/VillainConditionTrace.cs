@@ -90,9 +90,7 @@ internal sealed class VillainConditionTrace(
     {
         int seat = form.Player == AbilityPlayer.FirstPlayer
             ? traceFirstPlayer : Seat(form.Player, cast);
-        bool live = Forms.In(
-            cast.World, cast.World.Seats[seat], cast.World.Facts, form.Form);
-        return SeatMayChange(formsMayChange, seat) ? !live : live;
+        return AbilityFormNames.Traced(cast.World, seat, form.Form, SeatMayChange(formsMayChange, seat));
     }
 
     private bool TryTraceExists(AbilityCardSelection cards, out bool result)

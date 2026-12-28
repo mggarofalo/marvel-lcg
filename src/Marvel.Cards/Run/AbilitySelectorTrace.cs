@@ -30,7 +30,7 @@ internal static class AbilitySelectorTrace
     internal static bool CountSelectorFormsMayChange(AbilityCardSelection selector,
         AbilityAdmissionScope cast, ulong formsMayChange) => selector switch
     {
-        AbilityCardSelection.Bound { Binding: AbilityCardBinding.YourHero or AbilityCardBinding.YourAlterEgo } =>
+        AbilityCardSelection.Bound { Binding: AbilityCardBinding.IdentityInForm } =>
             SeatMayChange(formsMayChange, Resolver(cast)),
         AbilityCardSelection.Filtered select => AbilityCardFilterChanges.ReadsForm(select.Filter)
             && Enumerable.Range(0, cast.World.Seats.Count).Any(seat => SeatMayChange(formsMayChange, seat)),

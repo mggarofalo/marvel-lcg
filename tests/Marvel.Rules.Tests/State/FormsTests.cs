@@ -102,6 +102,37 @@ public sealed class FormsTests
         Assert.Equal(["energy", Forms.Hero], Forms.Of(world, seat, printed));
     }
 
+    [Rule("rr:form-change-form.6")]
+    [Fact]
+    public void AFormIsGrantedByAFaceupCardInPlayAndNamedByItsTitle()
+    {
+        // "Cards with the '[type] form' keyword grant an identity unique forms."
+        // Printed text names one by the granting face: "Dense mass form". Two
+        // cards of one keyword are two forms of one type, told apart by title.
+        var printed = new Printed();
+        printed.Forms["gamma"] = "energy";
+        printed.Forms["pulsar"] = "energy";
+        var world = Board(printed);
+        var seat = world.Seats[0];
+        var gamma = InPlay(world, seat, "gamma");
+        var pulsar = InPlay(world, seat, "pulsar");
+        pulsar.TurnFaceDown();
+
+        var grants = Forms.Grants(world, seat, printed);
+
+        Assert.Equal(
+            [new FormGrant(seat.IdentityCard, Forms.AlterEgo, "alterego"), new FormGrant(gamma, "energy", "gamma")],
+            grants);
+        Assert.True(Forms.In(world, seat, printed, "energy", "gamma"));
+        Assert.True(Forms.In(world, seat, printed, "energy", null));
+        // The facedown card shows no face, so it grants nothing under its title.
+        Assert.False(Forms.In(world, seat, printed, "energy", "pulsar"));
+        // A title names a form only with its own type.
+        Assert.False(Forms.In(world, seat, printed, Forms.AlterEgo, "gamma"));
+        Assert.True(Forms.In(world, seat, printed, Forms.AlterEgo, "alterego"));
+        Assert.False(Forms.In(world, seat, printed, Forms.Hero, null));
+    }
+
     [Rule("rr:form-change-form.6.1")]
     [Fact]
     public void SpeculativeIdentityFaceRetainsOtherFaceupKeywordForms()

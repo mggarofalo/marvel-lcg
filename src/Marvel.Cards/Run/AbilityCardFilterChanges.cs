@@ -39,13 +39,17 @@ internal static class AbilityCardFilterChanges
     /// <summary>True when the villain stage a projected defeat reveals meets the filter on its printed criteria alone.</summary>
     /// <returns>Null otherwise, and the trace counts what it selects instead.</returns>
     internal static bool? KeepsNextVillain(AbilityCardFilter filter, Card next, World world) =>
-        MaySelectVillain(filter) && !filter.ReadsResolver && !filter.ReadsChosenPlayer && !filter.ReadsTraits
-            && filter.Except is null && !filter.ReadsPlayArea && !filter.ReadsRelation
+        MaySelectVillain(filter) && DecidedByPrintAlone(filter)
             && AbilityCardFilters.Printed(filter, EffectiveCards.Kind(next, world.Facts), EffectiveCards.Title(next, world.Facts))
             && AbilityCardFilters.PrintedOn(filter, next.FaceId, world.Facts)
             ? true : null;
 
+    // Whether nothing but a face's kind, title, set and classification decides membership.
+    private static bool DecidedByPrintAlone(AbilityCardFilter filter) =>
+        !filter.ReadsResolver && !filter.ReadsChosenPlayer && !filter.ReadsTraits
+            && filter.Except is null && !filter.ReadsPlayArea && !filter.ReadsRelation && filter.Form is null;
+
     /// <summary>Whether a player's change of form can change membership (rr:form-change-form).</summary>
     internal static bool ReadsForm(AbilityCardFilter filter) =>
-        filter.Kinds.Contains(CardKind.Hero) || filter.Kinds.Contains(CardKind.AlterEgo);
+        filter.Kinds.Contains(CardKind.Hero) || filter.Kinds.Contains(CardKind.AlterEgo) || filter.Form is not null;
 }

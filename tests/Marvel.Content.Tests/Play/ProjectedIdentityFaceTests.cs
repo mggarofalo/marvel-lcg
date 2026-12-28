@@ -118,12 +118,12 @@ public sealed class ProjectedIdentityFaceTests : CoreCardTestBase
 
         state = Assert.Single(projection.Trace(giant, [state]));
         Assert.Equal("12001c", state.FaceOf(hero));
-        Assert.True(AbilityProjectedConditions.Test(new AbilityCondition.InForm(AbilityPlayer.You, Forms.Hero), state, context));
+        Assert.True(AbilityProjectedConditions.Test(new AbilityCondition.InForm(AbilityPlayer.You, new(Forms.Hero)), state, context));
         state = Assert.Single(projection.Trace(conditional, [state]));
         Assert.True(state.HasTrait(context, hero, "SYNTHETIC"));
         Assert.Equal(AbilityProjectionResolution.None, AbilityProjectedStateQueries.ProjectedResolution(giant, state, context));
         state = Assert.Single(projection.Trace(alter, [state]));
-        Assert.True(AbilityProjectedConditions.Test(new AbilityCondition.InForm(AbilityPlayer.You, Forms.AlterEgo), state, context));
+        Assert.True(AbilityProjectedConditions.Test(new AbilityCondition.InForm(AbilityPlayer.You, new(Forms.AlterEgo)), state, context));
         state = Assert.Single(projection.Trace(tiny, [state]));
         Assert.Equal("12001a", state.FaceOf(hero));
         Assert.Equal(digest, world.Digest().Canonical());
@@ -214,7 +214,7 @@ public sealed class ProjectedIdentityFaceTests : CoreCardTestBase
         var sequence = new AbilityEffect.Sequence([
             new AbilityEffect.ChangeForm(AbilityPlayer.You, new AbilityFormDestination.OtherHero()),
             new AbilityEffect.CardAction(AbilityCardInstruction.Ready,
-                new AbilityCardSelection.Bound(AbilityCardBinding.YourHero))]);
+                AbilityCardSelection.Bound.IdentityIn(new("hero")))]);
         string before = world.Digest().Canonical();
         var state = Assert.Single(projection.Trace(sequence, [new AreaProjectionState(context)]));
         Assert.Equal("12001c", state.FaceOf(hero));

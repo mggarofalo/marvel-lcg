@@ -29,10 +29,10 @@ public sealed class WaspLoweringTests
     }
 
     [Theory]
-    [InlineData("""{"card":"yourHero","statuses":[]}""", "nonempty list")]
-    [InlineData("""{"card":"yourHero","statuses":["stunned","stunned"]}""", "distinct")]
-    [InlineData("""{"card":"yourHero","statuses":["dazed"]}""", "not a status kind")]
-    [InlineData("""{"card":"yourHero","statuses":["stunned"],"kind":"x"}""", "kind")]
+    [InlineData("""{"card":{"inForm":{"player":"you","form":"hero"}},"statuses":[]}""", "nonempty list")]
+    [InlineData("""{"card":{"inForm":{"player":"you","form":"hero"}},"statuses":["stunned","stunned"]}""", "distinct")]
+    [InlineData("""{"card":{"inForm":{"player":"you","form":"hero"}},"statuses":["dazed"]}""", "not a status kind")]
+    [InlineData("""{"card":{"inForm":{"player":"you","form":"hero"}},"statuses":["stunned"],"kind":"x"}""", "kind")]
     public void AStatusFilterRefusesAnyOtherShape(string from, string says)
     {
         var failure = Assert.Throws<AbilityException>(() => AbilityLowering.Book(Action(
@@ -44,7 +44,7 @@ public sealed class WaspLoweringTests
     public void AStatusFilterLowersItsKinds()
     {
         var program = AbilityLowering.Book(Action(
-            """{"chooseCard":{"from":{"statusCardsOn":{"card":"yourHero","statuses":["stunned","confused"]}},"effect":{"discard":"chosen"}}}"""));
+            """{"chooseCard":{"from":{"statusCardsOn":{"card":{"inForm":{"player":"you","form":"hero"}},"statuses":["stunned","confused"]}},"effect":{"discard":"chosen"}}}"""));
         var choose = Assert.IsType<AbilityEffect.ChooseCard>(Assert.Single(program.On("13006")).Effect);
         var from = Assert.IsType<AbilityCardSelection.StatusCardsOn>(choose.From);
         Assert.Equal(["stunned", "confused"], from.Statuses);

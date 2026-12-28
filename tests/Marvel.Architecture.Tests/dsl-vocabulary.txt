@@ -52,6 +52,7 @@ kernel delayUntil effect rr:delayed-effect An effect waits for a stated future t
 kernel if effect rr:otherwise.1.1 An effect with a condition resolves only when its condition is true; as an amount it takes one of two values.
 kernel canThwart condition rr:target A thwart has at least one scheme it may target, which rr:target.2 asks before it is initiated.
 kernel exists condition ours True when a selector selects at least one card; no rule names a test for existence.
+kernel inForm condition rr:form-change-form A player is in a form: hero, alter-ego, or one a "[type] form" keyword grants (rr:form-change-form.6), named by its type and, with title, by the face granting it; where a card is read, that player's identity only while they are in it (rr:form-change-form.4 and .5).
 kernel count amount rr:for-each An amount that is the number of cards a selector selects; also the number slot of forEach, draw, placeCounters, removeCounters, measure and atLeast.
 kernel countersOn amount rr:all-purpose-counter An amount that is the number of counters of one type on a card, or on every card a selector selects.
 kernel perPlayer amount rr:per-player-icon A printed value multiplied by the number of players who started the scenario.
@@ -187,7 +188,7 @@ structure subject trigger The game element a trigger's occurrence must be about.
 structure actor trigger The game element a trigger's occurrence must be performed by.
 structure target trigger The target a trigger's occurrence must have, and the target slot of attack and thwart.
 structure player trigger The player a trigger's occurrence concerns, and the player slot of draw, changeForm and the rest.
-structure form trigger The form a trigger's bold timing word requires of the player: Hero or Alter-Ego.
+structure form trigger The form a trigger's bold timing word requires of the player: Hero or Alter-Ego; also the form slot of inForm, and the criterion of select keeping the faceup cards whose face grants a form of that type (rr:form-change-form.6).
 structure amount effect The quantity slot of dealDamage, heal, placeThreat, removeThreat and grant.
 structure cards effect The card-selection slot of dealDamage, moveCard and withTrait.
 structure from effect The source slot of chooseCard and the card-moving effects.
@@ -230,7 +231,7 @@ structure kind selector The card-kind slot of select.
 structure controller selector The slot of select keeping cards the resolving player controls.
 structure owner selector The slot of select keeping cards the resolving player owns.
 structure notTrait selector The slot of select keeping cards that lack a trait.
-structure title selector The title slot of select.
+structure title selector The title slot of select, and the slot of inForm naming the face that grants the form.
 structure except selector The slot of select leaving out one bound or named card.
 structure engagedWith selector The slot of select keeping minions engaged with a bound player.
 structure set selector The slot of select and search keeping cards printed in one card set (rr:encounter-set, rr:identity-specific-card.2). The legacy cardSet reads the word too, and marks its rows.
@@ -446,7 +447,6 @@ legacy increaseBoostCount
 legacy increaseExcessDamage
 legacy increaseNextEventCost
 legacy inExpertMode
-legacy inForm
 legacy initializeAuxiliaryDeck
 legacy initiated
 legacy inObjectIdOrder
@@ -650,8 +650,6 @@ legacy withoutTrait
 legacy withStatus
 legacy would
 legacy Y
-legacy yourAlterEgo
-legacy yourHero
 legacy yourPlayArea
 
 # AbilityFixedInstruction members

@@ -16,10 +16,13 @@ public enum AbilityCardBinding
     TriggerTarget,
     /// <summary>The authored chosen binding.</summary>
     Chosen,
-    /// <summary>The authored yourHero binding.</summary>
-    YourHero,
-    /// <summary>The authored yourAlterEgo binding.</summary>
-    YourAlterEgo,
+    /// <summary>The resolving player's identity, only while that player is in the form the reference states.</summary>
+    /// <remarks>
+    /// rr:form-change-form.4 and .5: while a player is in one form, "card abilities that interact
+    /// with" their identity's other form "do not interact with their identity". The form is data
+    /// on the reference (<see cref="AbilityCardSelection.Bound.Form"/>), never a binding of its own.
+    /// </remarks>
+    IdentityInForm,
     /// <summary>The authored defeater binding.</summary>
     Defeater,
     /// <summary>The authored activatingEnemy binding.</summary>

@@ -183,7 +183,7 @@ internal sealed class AbilityConstantQueries
         if (each) return selectors.Every(selection);
         if (selectors.Find(selection) is { } target) return [target];
         if (selection is AbilityCardSelection.Bound
-            { Binding: AbilityCardBinding.YourHero or AbilityCardBinding.YourAlterEgo }) return [];
+            { Binding: AbilityCardBinding.IdentityInForm }) return [];
         throw new RulesNotImplementedException(
             $"'{bindings.Source.FaceId}' card {bindings.Source.ObjectId} in "
             + $"{bindings.Source.Area.Type} hosted by {bindings.Source.Area.Host} would grant "

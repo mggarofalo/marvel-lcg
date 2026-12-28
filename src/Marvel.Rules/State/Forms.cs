@@ -78,6 +78,45 @@ public static class Forms
 
     private static SortedSet<string> Collect(World world, Seat seat, ICardFacts facts, string? identityFace)
     {
+        // Sorted, and ordinally. Non-negotiable 1 in `AGENTS.md` forbids
+        // "iteration over unordered set/dict where order can affect game
+        // state", and a form set is read to decide what a card may do -- a hash
+        // set would hand two runs of one game different orders.
+        var forms = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var grant in GrantsOf(world, seat, facts, identityFace))
+        {
+            forms.Add(grant.Type);
+        }
+
+        return forms;
+    }
+
+    /// <summary>
+    /// Every form a seat is in, with the card whose faceup face grants it.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The one reading of the board every form question is answered from. The
+    /// identity's faceup face grants hero or alter-ego form (<c>rr:identity</c>),
+    /// and <c>rr:form-change-form.6</c>: "Cards with the '[type] form' keyword
+    /// grant an identity unique forms." Printed text names such a form by the
+    /// granting face's title and the keyword's type, "Dense mass form", so a
+    /// grant carries both.
+    /// </para>
+    /// <para>
+    /// The identity first, then the form cards in the order the board holds
+    /// them. That a keyword form is granted to the card's owner is ours: the
+    /// rule says "an identity" and no more.
+    /// </para>
+    /// </remarks>
+    /// <param name="world">The board.</param>
+    /// <param name="seat">Whose forms.</param>
+    /// <param name="facts">The printed card data.</param>
+    public static IReadOnlyList<FormGrant> Grants(World world, Seat seat, ICardFacts facts) =>
+        GrantsOf(world, seat, facts, null);
+
+    private static List<FormGrant> GrantsOf(World world, Seat seat, ICardFacts facts, string? identityFace)
+    {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(seat);
         ArgumentNullException.ThrowIfNull(facts);
@@ -85,42 +124,29 @@ public static class Forms
             || !seat.IdentityCard.Faces.Contains(identityFace, StringComparer.Ordinal)))
             throw new ArgumentException("Face must belong to the identity.", nameof(identityFace));
 
-        // Sorted, and ordinally. Non-negotiable 1 in `AGENTS.md` forbids
-        // "iteration over unordered set/dict where order can affect game
-        // state", and a form set is read to decide what a card may do -- a hash
-        // set would hand two runs of one game different orders.
-        var forms = new SortedSet<string>(StringComparer.Ordinal);
+        var grants = new List<FormGrant>();
         if (seat.IdentityCard is { } identity && OfFace(identityFace ?? identity.FaceId, facts) is { } own)
         {
             // `rr:identity.4` -- the faceup side is in play and the facedown
             // side is out of play, so there is no question of being in both.
-            forms.Add(own);
+            grants.Add(new(identity, own, facts.Title(identityFace ?? identity.FaceId)));
         }
 
-        AddAdditionalForms(world, seat, facts, identityFace, forms);
-        return forms;
+        grants.AddRange(KeywordGrants(world, seat, facts, identityFace));
+        return grants;
     }
 
-    private static void AddAdditionalForms(
-        World world, Seat seat, ICardFacts facts, string? identityFace, SortedSet<string> forms)
+    // The forms the seat's faceup cards in play grant by keyword, in board order.
+    private static IEnumerable<FormGrant> KeywordGrants(World world, Seat seat, ICardFacts facts, string? identityFace)
     {
-        foreach (var area in world.Areas)
+        foreach (var card in world.Areas.Where(area => DeckTypes.IsInPlay(area.Type)).SelectMany(area => area.Cards))
         {
-            if (!DeckTypes.IsInPlay(area.Type))
+            string face = card == seat.IdentityCard ? identityFace ?? card.FaceId : card.FaceId;
+            if (card.Owner == seat.Index && card.FaceUp && facts.FormKeyword(face) is { } granted)
             {
-                continue;
-            }
-
-            foreach (var card in area.Cards)
-            {
-                if (card.Owner == seat.Index && card.FaceUp
-                    && facts.FormKeyword(card == seat.IdentityCard ? identityFace ?? card.FaceId : card.FaceId) is { } granted)
-                {
-                    forms.Add(granted);
-                }
+                yield return new(card, granted, facts.Title(face));
             }
         }
-
     }
 
     /// <summary>Whether a seat is in one particular form.</summary>
@@ -130,6 +156,20 @@ public static class Forms
     /// <param name="form">The form's name.</param>
     public static bool In(World world, Seat seat, ICardFacts facts, string form) =>
         Of(world, seat, facts).Contains(form);
+
+    /// <summary>Whether a seat is in one form, and if a title is given, the form a face of that title grants.</summary>
+    /// <remarks>
+    /// "Play only if Vision is in Dense mass form" asks for the mass form the
+    /// face titled Dense grants, and no other mass form.
+    /// </remarks>
+    /// <param name="world">The board.</param>
+    /// <param name="seat">Whose form.</param>
+    /// <param name="facts">The printed card data.</param>
+    /// <param name="form">The form's type: hero, alter-ego or a keyword's.</param>
+    /// <param name="title">The granting face's title, or null for any.</param>
+    public static bool In(World world, Seat seat, ICardFacts facts, string form, string? title) =>
+        Grants(world, seat, facts).Any(grant => string.Equals(grant.Type, form, StringComparison.Ordinal)
+            && (title is null || string.Equals(grant.Title, title, StringComparison.Ordinal)));
 
     /// <summary>Flips a keyword-form card and schedules the form-change window.</summary>
     /// <remarks>

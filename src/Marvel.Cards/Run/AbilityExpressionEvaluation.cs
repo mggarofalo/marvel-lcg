@@ -106,7 +106,7 @@ internal sealed class AbilityExpressionEvaluation(
                 string.Equals(context.World.Facts.Title(card.FaceId), named.Name, StringComparison.Ordinal)
                 || string.Equals(context.World.Facts.Subtitle(card.FaceId), named.Name, StringComparison.Ordinal)),
         AbilityCondition.AtLeast comparison => Amount(comparison.Value) >= Amount(comparison.Count),
-        AbilityCondition.InForm form => Forms.In(context.World, context.World.Seats[Seat(form.Player)], context.World.Facts, form.Form),
+        AbilityCondition.InForm form => AbilityFormNames.In(context.World, Seat(form.Player), form.Form),
         AbilityCondition.ActivationIs activation => context.World.Activation is { } current && current.Attacking == activation.Attack,
         AbilityCondition.CardText text => TestCardText(text),
         AbilityCondition.IsKind kind => IsKind(kind),

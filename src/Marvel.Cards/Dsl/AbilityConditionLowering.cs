@@ -129,13 +129,41 @@ internal static class AbilityConditionLowering
 
     internal static AbilityCondition.InForm InForm(AbilityValue value, AbilityLocation location)
     {
-        var fields = Fields(value, location, "player", "form");
-        string form = Text(Required(fields, "form", location), location.Child("form"));
-        if (form is not ("hero" or "alter-ego"))
-        {
-            throw location.Child("form").Error($"'{form}' is not a supported form");
-        }
-        return new(LowerPlayer(Required(fields, "player", location), location.Child("player")), form);
+        var fields = Fields(value, location, "player", "form", "title");
+        return new(LowerPlayer(Required(fields, "player", location), location.Child("player")), FormName(fields, location));
+    }
+
+    /// <summary>The form the <c>form</c> and optional <c>title</c> slots name.</summary>
+    /// <remarks>
+    /// A form's type is card data, as a trait is: hero and alter-ego are the two an identity face
+    /// gives, and any other is the type a card's "[type] form" keyword prints, in lower case as
+    /// the card facts hold it. A type no card prints names a form no player is ever in.
+    /// </remarks>
+    internal static AbilityFormName FormName(IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location)
+    {
+        string form = FormType(Text(Required(fields, "form", location), location.Child("form")), location.Child("form"));
+        string? title = OptionalText(fields, "title", location);
+        if (title is not null && string.IsNullOrWhiteSpace(title)) throw location.Child("title").Error("expected a title");
+        return new(form, title);
+    }
+
+    /// <summary>A form's type as a row writes it: card data in lower case, as the card facts hold a keyword's type.</summary>
+    internal static string FormType(string form, AbilityLocation location) =>
+        string.IsNullOrWhiteSpace(form) || form.Any(char.IsUpper)
+            ? throw location.Error("expected a form's type in lower case") : form;
+
+    /// <summary>The resolving player's identity while that player is in a form: <c>inForm</c> where a card is read.</summary>
+    /// <remarks>
+    /// rr:form-change-form.4 and .5 make "your hero" name no card while you are in alter-ego form,
+    /// and the reverse. Only <c>you</c> is read: no printed card refers to another player's
+    /// identity in one form by a reference of its own, so that limit is ours.
+    /// </remarks>
+    internal static AbilityCardSelection.Bound IdentityInForm(AbilityValue value, AbilityLocation location)
+    {
+        var fields = Fields(value, location, "player", "form", "title");
+        if (LowerPlayer(Required(fields, "player", location), location.Child("player")) != AbilityPlayer.You)
+            throw location.Child("player").Error("an identity in a form is read only of 'you'");
+        return AbilityCardSelection.Bound.IdentityIn(FormName(fields, location));
     }
 
     /// <summary>A printed classification, as the card dataset spells it.</summary>

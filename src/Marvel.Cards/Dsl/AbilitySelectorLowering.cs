@@ -29,8 +29,6 @@ internal static class AbilitySelectorLowering
                 "trigger.actor" => AbilityCardBinding.TriggerActor,
                 "trigger.target" => AbilityCardBinding.TriggerTarget,
                 "chosen" => AbilityCardBinding.Chosen,
-                "yourHero" => AbilityCardBinding.YourHero,
-                "yourAlterEgo" => AbilityCardBinding.YourAlterEgo,
                 "defeater" => AbilityCardBinding.Defeater,
                 "activatingEnemy" => AbilityCardBinding.ActivatingEnemy,
                 "defeated" => AbilityCardBinding.Defeated,
@@ -48,6 +46,7 @@ internal static class AbilitySelectorLowering
         var child = location.Child(node.Kind);
         return Unwrapped(node.Kind switch
         {
+            "inForm" => IdentityInForm(node.Argument, child),
             "bound" => new AbilityCardSelection.Named(AbilityNameScopes.Name(node.Argument, child)),
             "query" => new AbilityCardSelection.Query(Query(Text(node.Argument, child), child)),
             "select" => new AbilityCardSelection.Filtered(AbilityCardFilterLowering.Lower(node.Argument, child)),

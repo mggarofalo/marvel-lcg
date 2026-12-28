@@ -18,7 +18,7 @@ internal sealed class AbilitySelectorEvaluation(
     {
         RefuseTaken(selector);
         if (selector is AbilityCardSelection.FirstAvailable fallback) return FindFirstAvailable(fallback);
-        if (selector is AbilityCardSelection.Bound bound) return AbilityCardQueries.Named(bound.Binding, context);
+        if (selector is AbilityCardSelection.Bound bound) return AbilityCardQueries.Named(bound, context);
         if (selector is AbilityCardSelection.Named named) return context.Names.Named(named.Name, context.World, context.Source);
         if (selector is AbilityCardSelection.Titled titled) return FindTitle(titled);
         if (selector is AbilityCardSelection.Query

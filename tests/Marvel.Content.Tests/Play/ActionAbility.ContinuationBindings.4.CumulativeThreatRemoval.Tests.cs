@@ -149,9 +149,9 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
     [Rule("rr:damage.2")]
     [Rule("rr:each-player.1")]
     [Theory]
-    [InlineData("\"yourHero\"")]
+    [InlineData("{\"inForm\":{\"player\":\"you\",\"form\":\"hero\"}}")]
     [InlineData("{\"select\":{\"kind\":[\"hero\",\"alterEgo\",\"ally\"],\"controller\":\"you\"} }")]
-    [InlineData("{ \"withTrait\": { \"cards\": \"yourHero\", \"trait\": \"AVENGER\" } }")]
+    [InlineData("{ \"withTrait\": { \"cards\": {\"inForm\":{\"player\":\"you\",\"form\":\"hero\"}}, \"trait\": \"AVENGER\" } }")]
     [InlineData("{ \"withTrait\": { \"cards\": {\"select\":{\"kind\":[\"hero\",\"alterEgo\",\"ally\"],\"controller\":\"you\"} }, \"trait\": \"AVENGER\" } }")]
     [InlineData("{ \"maxBy\": { \"of\": {\"select\":{\"kind\":[\"hero\",\"alterEgo\",\"ally\"],\"controller\":\"you\"} }, \"by\": \"attack\" } }")]
     public void PlayerRelativeDamageTargetsApplyOnlyInTheirPlayersFrame(string targets)

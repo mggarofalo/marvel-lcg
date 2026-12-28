@@ -260,7 +260,7 @@ public sealed class ConstantAbilityTests
             """
             { "cards": [ { "card": "01057", "abilities": [ {
                 "trigger": { "timing": "Constant", "subject": "this" },
-                "effect": { "grant": { "card": "yourHero", "keyword": "attack",
+                "effect": { "grant": { "card": {"inForm":{"player":"you","form":"hero"}}, "keyword": "attack",
                                          "amount": 1 } }
             } ] } ] }
             """));

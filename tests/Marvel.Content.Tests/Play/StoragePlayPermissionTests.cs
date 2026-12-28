@@ -18,7 +18,7 @@ public sealed class StoragePlayPermissionTests
         const string permission = """{"allowPlayBeneath":{"kind":"Event","trait":"ARROW"}}""";
         string effect = variant == "nested" ? "{\"seq\":[" + permission + "]}" : permission;
         string form = variant == "form" ? ",\"form\":\"hero\"" : string.Empty;
-        string condition = variant == "when" ? ",\"when\":{\"exists\":\"yourHero\"}" : string.Empty;
+        string condition = variant == "when" ? ",\"when\":{\"exists\":{\"inForm\":{\"player\":\"you\",\"form\":\"hero\"}}}" : string.Empty;
         var book = AbilityCatalog.Parse("{\"cards\":[{\"card\":\"01006\",\"abilities\":[{\"trigger\":{\"timing\":\"Constant\",\"subject\":\"this\""
             + form + "},\"effect\":" + effect + condition + "}]}]}");
 

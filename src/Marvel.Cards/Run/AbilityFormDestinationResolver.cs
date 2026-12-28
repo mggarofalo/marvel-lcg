@@ -18,7 +18,7 @@ internal static class AbilityFormDestinationResolver
                     { Players: AbilityPlayerSelection.OnePlayer { Player: AbilityPlayer.You } }
                 || sequence.Effects[1] is AbilityEffect.CardAction
                     { Instruction: AbilityCardInstruction.Ready,
-                      Selection: AbilityCardSelection.Bound { Binding: AbilityCardBinding.YourHero } })) return;
+                      Selection: AbilityCardSelection.Bound { Form: { Type: Forms.Hero, Title: null } } })) return;
         if (IsExactFaceThenUseBonus(effect)) return;
         if (ContainsExplicitDestination(effect))
             throw new RulesNotImplementedException(

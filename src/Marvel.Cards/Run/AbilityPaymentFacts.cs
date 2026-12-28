@@ -240,8 +240,7 @@ internal static class AbilityPaymentFacts
     private static AbilityFacts Read(AbilityCardBinding binding) => binding switch
     {
         // The source and the resolving identity are the same cards whatever is paid.
-        AbilityCardBinding.This or AbilityCardBinding.You or AbilityCardBinding.YourHero
-            or AbilityCardBinding.YourAlterEgo => AbilityFacts.None,
+        AbilityCardBinding.This or AbilityCardBinding.You or AbilityCardBinding.IdentityInForm => AbilityFacts.None,
         AbilityCardBinding.Chosen or AbilityCardBinding.That => AbilityFacts.Binding,
         AbilityCardBinding.AttachedTo or AbilityCardBinding.AttachedThis => AbilityFacts.Play,
         AbilityCardBinding.TriggerActor or AbilityCardBinding.TriggerTarget or AbilityCardBinding.TriggerSubject

@@ -93,8 +93,7 @@ internal static class AbilityStageEntryDependencies
         AbilityEffect.Conditional conditional => Harmless(conditional.Then) && Harmless(conditional.Else),
         AbilityEffect.GrantField { Until: null, Field: "health", Amount: AbilityNumber.Constant,
             Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.This
-                or AbilityCardBinding.You or AbilityCardBinding.YourHero
-                or AbilityCardBinding.YourAlterEgo or AbilityCardBinding.AttachedTo } } => true,
+                or AbilityCardBinding.You or AbilityCardBinding.IdentityInForm or AbilityCardBinding.AttachedTo } } => true,
         _ => Harmless(effect),
     };
 

@@ -162,16 +162,21 @@ internal static class AbilityCardFilters
         return DeckTypes.IsInPlay(host.Area.Type) || state.Entered.Contains(host.ObjectId) ? host.ObjectId : null;
     }
 
-    /// <summary>Whether a card meets the filter's kind, title, set and classification criteria.</summary>
+    /// <summary>Whether a card meets the filter's kind, title, set, classification and form criteria.</summary>
     internal static bool Printed(AbilityCardFilter filter, Card card, World world) =>
         Printed(filter, EffectiveCards.Kind(card, world.Facts), EffectiveCards.Title(card, world.Facts))
-        && PrintedOn(filter, card.FaceId, world.Facts);
+        && PrintedOn(filter, card.FaceId, world.Facts)
+        && (filter.Form is null || card.FaceUp && GrantsForm(filter, card.FaceId, world.Facts));
 
     /// <summary>Whether a face meets the filter's set, nemesis-minion and classification criteria, which no effect changes.</summary>
     internal static bool PrintedOn(AbilityCardFilter filter, string face, ICardFacts facts) =>
         (filter.Set is null || string.Equals(facts.EncounterSet(face), filter.Set, StringComparison.Ordinal))
         && (!filter.NemesisMinion || facts.IsNemesisMinion(face))
         && (filter.Classes.IsEmpty || filter.Classes.Any(kept => CardClassification.Is(facts, face, kept)));
+
+    /// <summary>Whether a showing face grants the form the filter asks for: an identity face its own, another face its keyword's.</summary>
+    internal static bool GrantsForm(AbilityCardFilter filter, string face, ICardFacts facts) =>
+        filter.Form is null || string.Equals(Forms.OfFace(face, facts) ?? facts.FormKeyword(face), filter.Form, StringComparison.Ordinal);
 
     /// <summary>Whether a card of this kind and title meets the filter's kind and title criteria.</summary>
     internal static bool Printed(AbilityCardFilter filter, CardKind kind, string title) =>
@@ -211,7 +216,7 @@ internal static class AbilityCardFilters
     /// <summary>The object ids of the cards the filter leaves out: the one card a binding or name names, or the cards a receipt still names.</summary>
     internal static HashSet<int> Excluded(AbilityCardFilter filter, AbilityQueryContext context) => filter.Except switch
     {
-        AbilityCardSelection.Bound bound => AbilityCardQueries.Named(bound.Binding, context) is { } card ? [card.ObjectId] : [],
+        AbilityCardSelection.Bound bound => AbilityCardQueries.Named(bound, context) is { } card ? [card.ObjectId] : [],
         AbilityCardSelection.Named named => context.Names.Named(named.Name, context.World, context.Source) is { } card ? [card.ObjectId] : [],
         AbilityCardSelection.Receipt receipt =>
             [.. context.Receipts.Current(receipt.Of, context.World, context.Source).Select(card => card.ObjectId)],
