@@ -114,6 +114,7 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityEffect.GrantField grant => Contains(grant.Cards) || Contains(grant.Amount),
         AbilityEffect.DefineBaseValue definition => Contains(definition.Value),
         AbilityEffect.PreventDamageWhile prevention => Contains(prevention.Condition),
+        AbilityEffect.BoostBasicUse or AbilityActivityEffect.Grant or AbilityEffect.ModifyPlayedEvent => false,
         _ => throw new InvalidOperationException("Unknown threat player-binding effect"),
     };
 

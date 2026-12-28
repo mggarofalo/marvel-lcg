@@ -80,7 +80,7 @@ public sealed class AttackAllyDefenseRequirementTests
             enemy.ObjectId, world.Seats[0].IdentityCard.ObjectId, 0);
         var pending = Assert.Single(runner.Waiting(world, occurrence, WindowKind.Interrupt));
         runner.ResolveWindow(world, occurrence, pending, Decision.Take(pending.Card));
-        Assert.Single(world.Effects.Registered, effect => effect.ActivationId == 1);
+        Assert.Single(world.Effects.Registered, effect => effect.Activity == Activity.OfEnemy(1));
     }
 
     private static Card Ally(World world, int player) => world.CreateCard("01011",

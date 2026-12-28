@@ -73,7 +73,7 @@ public sealed class AbilityPhraseWordingTests
     [Theory]
     [InlineData("16011", "WhenHeroBasicAttackInitiated", "Add 2 ATK for this basic attack only.")]
     [InlineData("16008", "WhenHeroBasicThwartInitiated", "Add 2 THW for this basic thwart only.")]
-    [InlineData("16019", "WhenAllyBasicAttackInitiated", "Add 3 ATK for this basic attack only; give this basic attack overkill.")]
+    [InlineData("16019", "WhenAllyBasicAttackInitiated", "Add 3 ATK for this basic attack only; give this attack overkill.")]
     [InlineData("16011", "WhenHeroBasicUseInitiated", null)]
     public void ABasicUseBonusIsNamedByThePowerItsTriggerAnswers(string card, string trigger, string? expected)
     {

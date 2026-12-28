@@ -101,18 +101,37 @@ public sealed class BasicAttackOverkillContinuationTests
     [InlineData(BasicPowerTiming.HeroThwartInitiated)]
     [InlineData(BasicPowerTiming.HeroUseInitiated)]
     [Rule("rr:overkill.1")]
+    [Rule("rr:lasting-effects.6")]
     public void NonAttackBasicUseCannotReceiveTheKeyword(string trigger)
     {
-        // "If this attack defeats": only an attack has the keyword, so a book that gives it
-        // to a basic thwart, or to a use that may be one, is refused when it loads.
+        // "If this attack defeats": only an attack has the keyword. rr:lasting-effects.6: it
+        // "can only be initiated during that time period", so a basic thwart never offers it,
+        // and the thwart resolves as it would without the card.
         string book = """
-            {"cards":[{"card":"10003","abilities":[{
+            {"cards":[{"card":"01092","abilities":[{
               "trigger":{"event":"EVENT","timing":"Interrupt","actor":"you","player":"you"},
               "effect":{"grant":{"keyword":"overkill","during":"attack"}}
             }]}]}
             """.Replace("EVENT", trigger, StringComparison.Ordinal);
-        var error = Assert.Throws<AbilityException>(() => new AbilityRunner(AbilityCatalog.Parse(book)));
-        Assert.Contains("interrupt a basic attack", error.Message, StringComparison.Ordinal);
+        var runner = new AbilityRunner(AbilityCatalog.Parse(book));
+        var world = ScarletWitchBoards.Board();
+        world.Abilities = runner;
+        var bearer = ScarletWitchBoards.InPlay(world, "01092", DeckType.SupportsArea);
+        var hero = world.Seats[0].IdentityCard;
+        var scheme = world.TheCardIn(DeckType.MainSchemesArea)!;
+        scheme.PlaceTokens("k_threat", 6);
+        long thwart = StateFields.Modified(world, hero, "thwart", world.Facts, world.Players);
+        BasicPowers.BasicThwart(world, world.Facts, 0, scheme, []);
+        bool offered = false;
+        ScarletWitchBoards.Drive(world, runner, prompt =>
+        {
+            offered |= ScarletWitchBoards.OfferOn(prompt, bearer) is not null;
+            return null;
+        });
+
+        Assert.False(offered);
+        Assert.Equal(6 - thwart, scheme.Tokens["k_threat"]);
+        Assert.False(AttackKeywords.Has(world, hero, hero, Keywords.Overkill, basic: true));
     }
 
     [Fact]

@@ -654,32 +654,60 @@ Constant keyword grants accept `attackScope: "basic"` for basic ATK only and
 Scoped grants do not become unrestricted character keywords. Damage, retaliation
 and consequence previews share the engine's attacker/source/basic-power query.
 
-### What an attack gains
+### What lasts for an attack, a thwart or an activation
+
+`during` on `grant` names the activity in progress the grant lasts for:
+`attack`, `thwart` or `activation`. `rr:lasting-effects`: an effect may last
+"until the end of this attack"; `rr:lasting-effects.6`: such an effect "can only
+be initiated during that time period", so the ability is not offered when no
+activity of that kind is in progress. An enemy's attack and its activation end
+together (`rr:attack-enemy-activation.step.6`), so `attack` and `activation`
+name the same period for an enemy; `activation` also names its scheme
+(`rr:activation`). Writing the activity as the value of `during` is an engine
+choice.
+
+`{"grant": {"card": X, "keyword": F, "amount": N, "during": A}}` modifies the
+card for that one activity: "+3 ATK for that attack". With `trait` in place of
+`keyword` the card has the trait for it. The effect ends when the activity
+does, by whichever path: its normal end, an attack or thwart that aborts
+because its character left play (`rr:consequential-damage.2.1`: it "is not
+considered to have attacked or thwarted"), or an activation that is replaced or
+cancelled (`rr:activation.6`).
 
 `{"grant": {"keyword": K, "during": "attack"}}` names no card: the attack in
 progress gains the keyword. `rr:overkill.1`, `rr:piercing.1` and `rr:ranged.1`
 each define their keyword on "this attack", so the subject is the attack and
 never its attacker; no card reads as having the keyword, and nothing expires,
-because the attack's own occurrence holds it. `K` is `overkill`, `piercing` or
-`ranged`. Writing the subject as the absence of `card`, and the activity as the
-value of `during`, is an engine choice.
+because the attack itself holds it. `K` is `overkill`, `piercing` or `ranged`;
+a `card` beside one of them, and a thwart or an activation as the subject, are
+refused when the book loads. Writing the subject as the absence of `card` is an
+engine choice.
 
-Which attack is decided by where the grant stands:
+Which activity is decided by where the grant stands, innermost first; the order
+is an engine choice:
 
-- In the effect of an `attack`, it must lead that effect, alone or under an
-  `if` with no `else`, and something else must follow. The attack has the
-  keyword from its start, before its target is offered, so the consequence
-  preview, the ranged check and the damage all read it. Applying it at the
-  start wherever the sentence stands in the printed text is an engine choice.
-  The test of an `if` is read when the attack begins.
-- Anywhere else, the ability must be an Interrupt to
-  `WhenHeroBasicAttackInitiated` or `WhenAllyBasicAttackInitiated`, and the
-  basic attack it interrupts gains the keyword. `rr:lasting-effects.6`: it "can
-  only be initiated during that time period", so it is not offered once the
-  attacker has left play.
+- In the effect of an `attack` or a `thwart`, it names that attack or thwart.
+  A keyword the attack gains must lead that effect, alone or under an `if`
+  with no `else`, with something else following: the attack has the keyword
+  from its start, before its target is offered, so the consequence preview,
+  the ranged check and the damage all read it. Applying it at the start
+  wherever the sentence stands in the printed text is an engine choice. The
+  test of an `if` is read when the attack begins.
+- Otherwise it names the activity its ability answers: the attack whose
+  initiation it interrupts, the activation whose boost card it is. In the
+  window after "The attack ends" that attack is over, and the grant names
+  nothing.
+- Otherwise it names the innermost activity of that kind in progress.
 
-Every other position is refused when the book loads. `during: "thwart"` and a
-`card` beside `during` are refused as not implemented.
+Activities nest: an attack a player makes while an enemy attacks, or while
+another player attack resolves, is its own activity. What was begun for it ends
+with it, and what was begun for the attack around it stays.
+
+`delayUntil` takes the same `during`: the delayed effect waits for its condition
+in that one activity (`rr:delayed-effect.1`), and is dropped unresolved when the
+activity is aborted, replaced or cancelled before the condition occurs. Dropping
+it is an engine choice. A `delayUntil` on `WhenAttackEnds` with no `during`
+waits for the end of the attack it was made in.
 
 `dealDamage` in the effect of an `attack` is that attack's damage
 (`rr:attack-player-ability-type.2.1`: "An ability labeled as an attack is
@@ -717,7 +745,7 @@ query, selector, and value names. This compact index is intentionally exhaustive
 language without documentation.
 
 ```text
-afterActivation allies alliesAndSupportsYouControl
+activation afterActivation allies alliesAndSupportsYouControl
 alsoAttackEachOtherHero among
 atLeast atRandom attachedThis attackDamageDealt attackDamaged
 automaticTarget canAutomaticThwart canLegalPractice canThwart
@@ -745,7 +773,7 @@ seqEachTargeted shuffle shuffled sideSchemes soakDamage sourceKind sourceTrait s
 spendEnergyX spendX startingCounters startingHealth statusCards takeDamage then threatCause thwartDifferentSchemes thwartSchemes
 theMainScheme theVillain titleInPlay titled tokensOn topOf
 uncountedDiscarded undefendedAttack union until upgradesAndSupportsYouControl
-upgradesYouControl wasDefeated withStatus withTrait within withoutAnotherCopyAttached
+upgradesYouControl wasDefeated withStatus withTrait withoutAnotherCopyAttached
 yourNemesisSetAside
 ```
 
@@ -2256,7 +2284,8 @@ changed it; after one has, it raises by name.
 
 `grant` and `grantEach` name no duration, so they are a constant ability's own
 effect and apply while its card is in play. A lasting effect has "a specified
-duration" (`rr:lasting-effects`); an ability that resolves writes `grantUntil`,
+duration" (`rr:lasting-effects`); an ability that resolves writes `grantUntil`
+for a timing point or `grant` with `during` for an activity in progress,
 and a book that puts a grant with no duration anywhere else is refused when it
 loads. `attachTo` attaches the source to another card in play: a host that is
 the source itself is not a valid target (`rr:attach-to`), so the ability is not
@@ -3742,8 +3771,7 @@ points (ruling `dc116cb456de74af`). Outside a damage window it raises.
 
 `WhenHeroBasicThwartInitiated` is the hero-thwart-only view of the hero
 basic-use interrupt, and `WhenAllyBasicAttackInitiated` the ally-attack-only
-view of the ally basic-use interrupt. `{"grant": {"keyword": "overkill", "during": "attack"}}`
-is admitted on either basic-attack interrupt.
+view of the ally basic-use interrupt.
 
 `reduceNextCardCost` for one player accepts `trait`, `kind` and
 `until: "EndOfTurn"` ("this turn"). Without `until` a single player's reduction

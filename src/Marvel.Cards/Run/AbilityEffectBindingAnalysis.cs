@@ -156,6 +156,7 @@ internal static class AbilityEffectBindingAnalysis
         AbilityEffect.GrantField grant => BindingCanChange(grant.Cards) || BindingCanChange(grant.Amount),
         AbilityEffect.DefineBaseValue definition => BindingCanChange(definition.Value),
         AbilityEffect.PreventDamageWhile prevention => BindingCanChange(prevention.Condition),
+        AbilityEffect.BoostBasicUse or AbilityActivityEffect.Grant or AbilityEffect.ModifyPlayedEvent => false,
         _ => throw new InvalidOperationException("Unknown threat binding effect"),
     };
 

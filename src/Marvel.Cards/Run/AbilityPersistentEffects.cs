@@ -34,10 +34,24 @@ internal static class AbilityPersistentEffects
             => new("RemoveThreat", "ChosenScheme", amount.Value),
         AbilityEffect.CardAction action when Target(action.Selection) is { } target => Action(action.Instruction, target),
         AbilityEffect.GrantField { EachCard: false, Amount: AbilityNumber.Constant amount } grant
-            when Target(grant.Cards) is { } target => new("Grant", target, amount.Value, grant.Field, grant.Until),
+            when Target(grant.Cards) is { } target => new("Grant", target, amount.Value, grant.Field, Until(grant.Lasts)),
+        // The attack is the subject, and no card: rr:overkill.1, "this attack".
+        AbilityActivityEffect.Grant grant => new("Grant", "Attack", Field: grant.Field, Until: Until(new AbilityGrantPeriod.During(grant.Activity))),
         AbilityEffect.DelayedDiscard delayed when Target(delayed.Card) is { } target
             => new("Discard", target, After: delayed.Condition),
         _ => null,
+    };
+
+    // What the descriptor calls the end of each period. These spellings are a view contract of
+    // ours, kept apart from the timing points the engine expires at.
+    private static string? Until(AbilityGrantPeriod? period) => period switch
+    {
+        null => null,
+        AbilityGrantPeriod.Until until => until.TimingPoint,
+        AbilityGrantPeriod.During { Activity: Marvel.Rules.Timing.ActivityKind.Attack } => "EndOfAttack",
+        AbilityGrantPeriod.During { Activity: Marvel.Rules.Timing.ActivityKind.Thwart } => "EndOfThwart",
+        AbilityGrantPeriod.During => "EndOfActivation",
+        _ => throw new InvalidOperationException("Unknown grant period"),
     };
 
     private static PersistentEffect? Action(AbilityCardInstruction instruction, string target)

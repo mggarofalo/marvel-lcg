@@ -814,8 +814,14 @@ packet. Public wire support is protocol 38 and rejects protocol 37 peers.
 
 ### Replay identity
 
-The current replay identity is `engine-replay-v45`. Every earlier replay
-identity is refused. Under v45 a keyword an attack gains is a fact of that attack
+The current replay identity is `engine-replay-v46`. Every earlier replay
+identity is refused. Under v46 an effect that lasts for an attack, a thwart or an activation
+is bound to that one activity and ends when it does (rr:lasting-effects.5), so an attack made
+inside another attack no longer ends the outer attack's effects or resolves its delayed
+effects, and an aborted attack or thwart (rr:consequential-damage.2.1) ends its own; an
+enemy's attack that "gains" a keyword holds it as the attack's own fact and its card no longer
+reads as having it; and such a grant is worded "for this attack", so a v45 trace records
+prompts and outcomes v46 does not give. Under v45 a keyword an attack gains is a fact of that attack
 (rr:overkill.1, rr:piercing.1, rr:ranged.1), written in the attack's own effect: Vibranium
 Arrow (04009), Piercing Strike (04044) and Particle Cannon (16036) have one ability where
 they had two, and an attack that gains a keyword says so where it is offered, so a v44

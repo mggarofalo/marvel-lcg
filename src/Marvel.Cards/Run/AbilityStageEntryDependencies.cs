@@ -91,7 +91,7 @@ internal static class AbilityStageEntryDependencies
     {
         AbilityEffect.Sequence sequence => sequence.Effects.All(StableConstant),
         AbilityEffect.Conditional conditional => Harmless(conditional.Then) && Harmless(conditional.Else),
-        AbilityEffect.GrantField { Until: null, Field: "health", Amount: AbilityNumber.Constant,
+        AbilityEffect.GrantField { Lasts: null, Field: "health", Amount: AbilityNumber.Constant,
             Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.This
                 or AbilityCardBinding.You or AbilityCardBinding.IdentityInForm or AbilityCardBinding.AttachedTo } } => true,
         _ => Harmless(effect),
@@ -102,8 +102,8 @@ internal static class AbilityStageEntryDependencies
         null => true,
         AbilityEffect.Sequence sequence => sequence.Effects.All(Harmless),
         AbilityEffect.Conditional conditional => Harmless(conditional.Then) && Harmless(conditional.Else),
-        AbilityEffect.GrantTrait { Until: null } => true,
-        AbilityEffect.GrantField { Until: null, Amount: AbilityNumber.Constant,
+        AbilityEffect.GrantTrait { Lasts: null } => true,
+        AbilityEffect.GrantField { Lasts: null, Amount: AbilityNumber.Constant,
             Field: "attack" or "defense" or "thwart" or "hand_size" or "target_threat" } => true,
         _ => false,
     };

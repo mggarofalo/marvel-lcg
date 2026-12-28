@@ -100,9 +100,9 @@ public sealed class KangPhaseBoundaryReviewTests : CoreCardTestBase
         world.Agenda.KangTransitions.CaptureJoin(world, kang, 7, PhaseTransitionKind.EndPlayerPhase);
         world.Effects.Register(new ContinuousEffect(EffectSource.DelayedEffect,
             DelayedEffects.DiscardFromPlay, Card: target.ObjectId, Affects: target.ObjectId,
-            Lasts: Duration.NextTime(mismatch == 0 ? Steps.AttackEnds : PhaseEnd.PlayerPhaseEnds))
+            Lasts: Duration.NextTime(mismatch == 0 ? Steps.AttackEnds : PhaseEnd.PlayerPhaseEnds)
+                with { Activity = mismatch == 1 ? Activity.OfEnemy(123) : null })
         {
-            ActivationId = mismatch == 1 ? 123 : null,
             AwaitingActivation = mismatch == 2 ? 456 : null,
         });
         AddBoundary(world);

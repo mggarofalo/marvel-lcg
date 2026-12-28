@@ -11,18 +11,21 @@ namespace Marvel.Content.Tests.Play;
 
 public sealed class AttackLifecycleTests
 {
+    private const string ForThisAttack = """{ "grant": { "card": "you", "trait": "AERIAL", "during": "attack" } }""";
+    private const string UntilEndOfTurn = """{ "grantUntil": { "card": "you", "trait": "AERIAL", "until": "EndOfTurn" } }""";
+
     [Rule("rr:lasting-effects.6")]
     [Theory]
-    [InlineData("EndOfAttack", false)]
-    [InlineData("EndOfTurn", true)]
-    public void AnEndOfAttackGrantIsNotOfferedAfterThePlayersAttackHasEnded(string until, bool offered)
+    [InlineData(ForThisAttack, false)]
+    [InlineData(UntilEndOfTurn, true)]
+    public void AnEndOfAttackGrantIsNotOfferedAfterThePlayersAttackHasEnded(string grant, bool offered)
     {
         // rr:lasting-effects.6: "A lasting effect that expires at the end of a
         // specified time period can only be initiated during that time period."
         // A finished player attack leaves no attack period open; the turn's
         // period is open, so the same grant until the end of the turn is offered.
         var runner = Runner(AuthoredCards.AuntMay, "Action",
-            $$"""{ "grantUntil": { "card": "you", "trait": "AERIAL", "until": "{{until}}" } }""");
+            grant);
         Card? source = null;
         var (game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay),
             hero: true, abilities: runner);
@@ -41,15 +44,15 @@ public sealed class AttackLifecycleTests
     [Rule("rr:lasting-effects.6")]
     [Rule("rr:attack-player-ability-type.step.7")]
     [Theory]
-    [InlineData("EndOfAttack", false)]
-    [InlineData("EndOfTurn", true)]
-    public void AnEndOfAttackGrantIsNotOfferedInTheResponseToThatAttacksEnd(string until, bool offered)
+    [InlineData(ForThisAttack, false)]
+    [InlineData(UntilEndOfTurn, true)]
+    public void AnEndOfAttackGrantIsNotOfferedInTheResponseToThatAttacksEnd(string grant, bool offered)
     {
         // The window after the attack ends belongs to that attack's
         // occurrence, but its period is over: "can only be initiated during
         // that time period". The turn's period is still open.
         var runner = Runner(AuthoredCards.AuntMay, "Response",
-            $$"""{ "grantUntil": { "card": "you", "trait": "AERIAL", "until": "{{until}}" } }""",
+            grant,
             eventName: "WhenAttackEnds");
         Card? source = null;
         var (game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay),

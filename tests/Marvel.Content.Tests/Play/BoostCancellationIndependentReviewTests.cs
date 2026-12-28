@@ -25,8 +25,8 @@ public sealed class BoostCancellationIndependentReviewTests : CoreCardTestBase
             ,{"card":"01092","abilities":[{
               "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","actor":{"kind":"villain"}},
               "cost":{"exhaust":"this"},
-              "effect":{"grantUntil":{"card":"trigger.subject","keyword":"boost_const",
-                "amount":MODIFIER,"until":"EndOfActivation"}}
+              "effect":{"grant":{"card":"trigger.subject","keyword":"boost_const",
+                "amount":MODIFIER,"during":"activation"}}
             }]}
             """.Replace("MODIFIER", modifier.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal));
         var world = Board(runner);
@@ -65,8 +65,8 @@ public sealed class BoostCancellationIndependentReviewTests : CoreCardTestBase
             ,{"card":"01092","abilities":[{
               "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt","actor":{"kind":"villain"}},
               "cost":{"exhaust":"this"},
-              "effect":{"grantUntil":{"card":"trigger.subject","keyword":"boost_const",
-                "amount":MODIFIER,"until":"EndOfActivation"}}
+              "effect":{"grant":{"card":"trigger.subject","keyword":"boost_const",
+                "amount":MODIFIER,"during":"activation"}}
             }]}
             """.Replace("MODIFIER", modifier.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal));
         var world = Board(runner);
@@ -228,7 +228,7 @@ public sealed class BoostCancellationIndependentReviewTests : CoreCardTestBase
         var boost = world.CreateCard("02023", world.AreaOf(DeckType.EncounterDeck));
         world.Effects.Register(new Marvel.Rules.Timing.ContinuousEffect(
             Marvel.Rules.Timing.EffectSource.LastingEffect, "boost_const", 1, Affects: boost.ObjectId,
-            Lasts: Marvel.Rules.Timing.Duration.UntilEndOf(Marvel.Rules.Timing.TimingPoints.EndOfActivation)));
+            Lasts: Marvel.Rules.Timing.Duration.UntilEndOf(Marvel.Rules.Timing.TimingPoints.EndOfPhase)));
         long expected = Modified(world, boost, "boost_const");
         Assert.True(expected > 0);
         var events = new List<GameEvent>();

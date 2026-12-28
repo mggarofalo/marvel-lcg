@@ -107,7 +107,6 @@ internal static class AbilityBookLowering
         AbilitySelfPlayCostLowering.Validate(ability, effect, location, nodes);
         AbilityAllyCostLowering.Validate(ability, effect, location, nodes);
         AbilityBasicUseLowering.Validate(ability, effect, location);
-        AbilityActivityGrantLowering.Validate(ability, effect, location);
         ValidateTargetedSentences(nodes, location);
         AbilityAttackKeywordLowering.Validate(ability, ordinal, own, location);
         AbilityExcessDamageLowering.Validate(ability, effect, location, nodes);

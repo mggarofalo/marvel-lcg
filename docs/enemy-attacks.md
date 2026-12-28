@@ -100,8 +100,8 @@ interrupts observe them.
 ## Boosts and scoped effects
 
 Each boost icon adds one to the attacking enemy's ATK for that attack. The
-modifier is a lasting effect with `EndOfAttack` duration, so it survives any
-prompt between reveal and damage and expires in step 6.
+modifier is a lasting effect bound to that activation (`Duration.During`), so it
+survives any prompt between reveal and damage and ends in step 6.
 
 A star in an attachment's modified stat field tells the engine to inspect that
 attachment when the enemy uses the stat. A star in a boost field instead marks
@@ -110,10 +110,12 @@ a Boost ability. The printed field and card location decide which rule applies.
 Charge demonstrates both non-immediate effect shapes supported by the Core
 ability data:
 
-- a lasting effect grants overkill until the attack ends; and
+- the attack itself gains overkill (`rr:overkill.1` defines the keyword on
+  "this attack"), so Rhino never reads as having it; and
 - a delayed effect discards Charge when the attack ends.
 
-Activation-bound effects retain the agenda's exact activation ID. A delayed
+Activation-bound effects retain the agenda's exact activation ID as their
+`Activity`; an attack a player makes inside the activation has its own. A delayed
 instruction authored before its attack is scheduled binds through the source
 ability occurrence to that scheduled activation. Damage notifications carry the
 originating activation ID through direct, indirect and overkill placement;

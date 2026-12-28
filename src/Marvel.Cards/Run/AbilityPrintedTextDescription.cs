@@ -12,7 +12,7 @@ internal static class AbilityPrintedTextDescription
         Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.This },
         Amount: AbilityNumber.Constant { Value: 1 },
         EachCard: false,
-        Until: TimingPoints.EndOfPhase,
+        Lasts: AbilityGrantPeriod.Until { TimingPoint: TimingPoints.EndOfPhase },
     };
 
     internal static string? Caption(AbilityEffect effect) => IsPhaseBlanking(effect)

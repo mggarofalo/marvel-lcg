@@ -79,7 +79,7 @@ public sealed class CardsInWindowsTests
         Assert.True(receipt.Completed);
         Assert.Equal(AbilityType.ForcedInterrupt, receipt.Type);
         Assert.Equal("01099", Assert.Single(receipt.SubjectFaces!).Value);
-        Assert.Contains("attacking enemy gains overkill", receipt.Description);
+        Assert.Contains("This attack gains overkill", receipt.Description);
         Assert.Contains("Discard this card at the end", receipt.Description);
         WindowChoice sense = Assert.Single(asked.Affordances[0].WindowChoices);
         Assert.Equal("Spider-Man draws 1 card", sense.Label);
@@ -89,11 +89,10 @@ public sealed class CardsInWindowsTests
         Assert.NotNull(Sequence.Work(world, Cards, abilities, repeated));
         Assert.Empty(repeated.OfType<AbilityWindowResult>());
 
-        // Charge fired on the way past, and what it did is a lasting effect
-        // rather than anything the board shows at this moment.
-        Assert.Contains(
-            world.Effects.Active(),
-            effect => effect.Kind == Keywords.Overkill);
+        // Charge fired on the way past, and what it did is a fact of the attack
+        // (rr:overkill.1, "this attack") rather than anything a card shows.
+        Assert.Contains(Keywords.Overkill, world.Attack!.Granted);
+        Assert.False(Keywords.Has(world, world.TheCardIn(DeckType.VillainArea)!, Keywords.Overkill, Cards));
     }
 
     [Rule("rr:status-cards.2")]
@@ -141,7 +140,9 @@ public sealed class CardsInWindowsTests
             world, Cards, abilities, asked!, Decision.Take(identity.ObjectId), events);
         Sequence.Work(world, Cards, abilities, events);
 
-        Assert.Single(world.Effects.Active(), effect => effect.Kind == Keywords.Overkill);
+        // rr:overkill.1, "this attack": the attack holds it; one resolution, one delayed discard.
+        Assert.Contains(Keywords.Overkill, world.Attack!.Granted);
+        Assert.Single(world.Effects.Active(), effect => effect.Kind == "DiscardFromPlay");
     }
 
     [Rule("rr:attack-enemy-activation.1.4")]
@@ -372,7 +373,7 @@ public sealed class CardsInWindowsTests
         // Spider-Sense, just as the narrower agenda test requires.
         Assert.Equal(TimingPriority.Interrupt, result.Prompt.When);
         Assert.True(result.Prompt.Cancellable);
-        Assert.Contains(game.State.Effects.Active(), effect => effect.Kind == Keywords.Overkill);
+        Assert.Contains(Keywords.Overkill, game.State.Attack!.Granted);
         Assert.True(game.State.Windows.IsResolving);
     }
 

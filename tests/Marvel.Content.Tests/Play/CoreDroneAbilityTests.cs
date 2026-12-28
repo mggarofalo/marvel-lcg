@@ -37,6 +37,12 @@ public sealed class CoreDroneAbilityTests
         var ultron = world.CreateCard("01135", world.AreaOf(DeckType.VillainArea));
         var runner = AuthoredCards.Runner();
         world.Abilities = runner;
+        // Ultron is attacking: "until the end of this attack" needs the attack it names.
+        world.Activity.Restore(world.Activity.State with
+        {
+            Attack = new EnemyAttack(ultron.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId),
+            Activation = new EnemyActivation(ultron.ObjectId, 0, Attacking: true),
+        });
         var occurrence = Occurrence.ForAttack(
             1, [Steps.AttackInitiated], world, Cards, ultron.ObjectId,
             world.Seats[0].IdentityCard.ObjectId, player: 0);

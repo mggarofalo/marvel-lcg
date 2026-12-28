@@ -13,7 +13,7 @@ internal static class AbilityExcessDamageLowering
         if (!effects.Any(effect => effect is AbilityEffect.GrantField { Field: ExcessDamageThreat.Modifier })) return;
         bool direct = root is AbilityEffect.GrantField
         {
-            Field: ExcessDamageThreat.Modifier, Until: null, EachCard: false,
+            Field: ExcessDamageThreat.Modifier, Lasts: null, EachCard: false,
             Amount: AbilityNumber.Constant { Value: 1 }, AttackRestriction: null,
             Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.AttachedTo },
         };

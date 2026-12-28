@@ -11,7 +11,7 @@ internal static class AbilityResolutionAdmissionAdapter
         new(
             execution.program, execution.resourceAbilities,
             cast.ExpressionContext(), cast.Reachability, cast.Power,
-            cast.HasContinuation);
+            cast.HasContinuation) { PowerOccurrence = cast.PowerExecution?.Occurrence };
 
     // The executor owns this one-way snapshot boundary. Structural execution
     // receives values, never AbilityResolutionState or an execution callback.
@@ -86,8 +86,8 @@ internal static class AbilityResolutionAdmissionAdapter
         AbilityAdmission.CanDraw(effect, execution.AdmissionContext(cast));
     internal static bool CanDraw(this AbilityResolutionExecution execution, Marvel.Rules.State.World world, int player) =>
         AbilityRepeatedStatusTrace.CanDraw(world, player);
-    internal static bool LastingPeriodIsOpen(this AbilityResolutionExecution execution, string until, AbilityResolutionState cast) =>
-        AbilityAdmission.LastingPeriodIsOpen(until, execution.AdmissionContext(cast));
+    internal static bool LastingPeriodIsOpen(this AbilityResolutionExecution execution, AbilityGrantPeriod period, AbilityResolutionState cast) =>
+        AbilityAdmission.LastingPeriodIsOpen(period, execution.AdmissionContext(cast));
     internal static void PreflightContinuationBoundaries(this AbilityResolutionExecution execution, AbilityEffect effect, AbilityResolutionState cast) =>
         AbilityAdmission.PreflightContinuationBoundaries(effect, execution.AdmissionContext(cast));
     internal static bool PriorStepCanChange(this AbilityResolutionExecution execution, AbilityCondition condition, AbilityResolutionState cast) =>

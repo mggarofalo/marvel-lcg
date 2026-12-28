@@ -26,7 +26,7 @@ internal static class AbilityPowerStateProjection
     internal static bool ContainsFieldGrant(
         AbilityEffect node, Card source, Card target, string field, AbilityAdmissionScope cast)
     {
-        if (node is AbilityEffect.GrantField { Until: null } grant
+        if (node is AbilityEffect.GrantField { Lasts: null } grant
             && string.Equals(grant.Field, field, StringComparison.Ordinal)
             && ConstantSelectorAffects(
                 grant.Cards, source, target, cast))

@@ -49,6 +49,7 @@ kernel forEach effect rr:for-each An effect repeats once per counted game elemen
 kernel eachPlayer effect rr:each-player Each player resolves the effect in turn, one at a time.
 kernel eachTime effect rr:each-time An effect resolves again each time its condition is met.
 kernel delayUntil effect rr:delayed-effect An effect waits for a stated future timing point.
+kernel activation duration rr:activation An enemy's attack or scheme, as the period an effect lasts for ("for this activation").
 kernel if effect rr:otherwise.1.1 An effect with a condition resolves only when its condition is true; as an amount it takes one of two values.
 kernel canThwart condition rr:target A thwart has at least one scheme it may target, which rr:target.2 asks before it is initiated.
 kernel exists condition ours True when a selector selects at least one card; no rule names a test for existence.
@@ -128,7 +129,7 @@ kernel giveAdditionalBoost effect rr:boost-boost-icon An enemy is dealt an addit
 kernel attack effect rr:attack-player-ability-type A character makes an attack.
 kernel thwart effect rr:thwart A character makes a thwart attempt.
 kernel defense effect rr:defend-defense A character defends against an enemy attack.
-kernel grant effect rr:gains A card gains a characteristic for a stated duration; with during and no card, the attack in progress gains a keyword (rr:overkill.1, rr:piercing.1, rr:ranged.1: "this attack").
+kernel grant effect rr:gains A card gains a characteristic for a stated duration, with during for the attack, thwart or activation in progress; with during and no card, the attack in progress gains a keyword (rr:overkill.1, rr:piercing.1, rr:ranged.1: "this attack").
 kernel defineBaseValue effect rr:base-value A value is defined before modifiers apply.
 kernel playersWin effect rr:winning-the-game The players win the game.
 kernel withTrait selector rr:traits A selection is narrowed to cards with a trait.
@@ -208,7 +209,7 @@ structure scheme effect The scheme slot of placeThreat, removeThreat and createG
 structure counter effect The counter-type slot of placeCounters, removeCounters and moveCounters.
 structure status effect The status slot of giveStatus.
 structure keyword effect The keyword slot of grant.
-structure during effect The slot of grant naming the activity in progress it lasts for: attack (rr:lasting-effects: "until the end of this attack").
+structure during effect The slot of grant and of delayUntil naming the activity in progress an effect lasts for: attack, thwart or activation (rr:lasting-effects: "until the end of this attack").
 structure where effect The entry-place slot of putIntoPlay.
 structure face effect The face slot of changeForm's destination.
 structure faceUp effect The slot saying which way a card lies: the destination of flip, the criterion of select keeping the faceup or the facedown cards in play (rr:flip), and how storeBeneath places and defeatedWithProfile found a card.
@@ -219,7 +220,6 @@ structure top effect The slot of search that reads only a deck's top cards.
 structure for effect The criteria slot of search.
 structure position effect The slot of moveCard saying where in a deck a card goes.
 structure condition duration The occurrence slot of delayUntil.
-structure within duration The slot of delayUntil bounding how long it waits.
 structure trait selector The trait slot of withTrait, select and grant.
 structure of amount The selection slot of measure.
 structure total amount The printed field measure totals.
@@ -376,8 +376,6 @@ legacy divisor
 legacy doubleResourceFor
 legacy dynamic
 legacy each
-legacy EndOfActivation
-legacy EndOfAttack
 legacy EndOfNextPlayerTurn
 legacy EndOfPhase
 legacy EndOfPlayerPhase
@@ -634,11 +632,9 @@ legacy uses
 legacy villainPhase
 legacy wasDefeated
 legacy wasDefeatedByDamage
-legacy WhenAllyBasicAttackInitiated
 legacy WhenAttackExcessDamageWouldBeDealt
 legacy WhenDamageDealt
 legacy WhenDamageWouldBeDealt
-legacy WhenHeroBasicAttackInitiated
 legacy WhenHeroBasicUseInitiated
 legacy WhenPreparationAbilityResolved
 legacy withMatchingPlayerArea

@@ -19,7 +19,7 @@ internal static class ContinuousEffectRegistry
     internal static ContinuousEffects.Registration RegisterCore(this ContinuousEffects effects, ContinuousEffect effect)
     {
         ArgumentNullException.ThrowIfNull(effect);
-        effect = DelayedEffects.CaptureTarget(effects.world, effects.BindCurrentActivation(effect));
+        effect = DelayedEffects.CaptureTarget(effects.world, effect);
         var entry = new ContinuousEffectEntry(effect, CardEffectSources.Capture(effects.world, effect));
         bool changesTraits = effect.Kind.StartsWith(Traits.Granted, StringComparison.Ordinal)
             || effect.Kind.StartsWith(Characteristics.Lost + Traits.Granted, StringComparison.Ordinal);

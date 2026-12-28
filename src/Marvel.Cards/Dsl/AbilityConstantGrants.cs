@@ -22,7 +22,7 @@ internal static class AbilityConstantGrants
         foreach (var (address, effect) in effects.OrderBy(pair => pair.Key.Card, StringComparer.Ordinal)
                      .ThenBy(pair => pair.Key.Ability).ThenBy(pair => pair.Key.Path, StringComparer.Ordinal))
         {
-            if (effect is AbilityEffect.GrantTrait { Until: null } or AbilityEffect.GrantField { Until: null }
+            if (effect is AbilityEffect.GrantTrait { Lasts: null } or AbilityEffect.GrantField { Lasts: null }
                 && !constant.Contains((address.Card, address.Ability)))
                 throw new AbilityLocation(address.Card, address.Ability, address.Path).Error(
                     "a grant with no duration belongs to a constant ability; an ability that resolves needs 'grantUntil'");

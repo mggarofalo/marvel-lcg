@@ -158,15 +158,18 @@ public sealed class ActiveAttackTests : AttackTestBase
     [Rule("rr:lasting-effects.6")]
     [Rule("rr:attack-enemy-activation.step.6")]
     [Theory]
-    [InlineData(true, Steps.AttackEnds, true)]
+    [InlineData(true, Steps.AttackInitiated, true)]
+    [InlineData(true, Steps.DamageDealt, true)]
+    [InlineData(true, Steps.AttackEnds, false)]
     [InlineData(false, Steps.AttackEnds, false)]
-    [InlineData(false, Steps.AttackInitiated, true)]
+    [InlineData(false, Steps.AttackInitiated, false)]
     [InlineData(false, Steps.DamageDealt, false)]
     public void TheAttackPeriodIsOpenFromInitiationUntilItsEnd(bool liveEnemyAttack, string condition, bool open)
     {
-        // "Can only be initiated during that time period." The window after an
-        // attack ends is outside it; a player attack ending inside a live
-        // enemy attack leaves the enemy attack's period open.
+        // "Can only be initiated during that time period." An attack must be in
+        // progress, and the window after an attack ends is outside that attack:
+        // an attack that ended inside a live enemy attack does not lend its
+        // window the enemy attack's period.
         var world = Board(Printed(atk: 3, boost: 0));
         world.Agenda.Abandon();
         int villain = world.TheCardIn(DeckType.VillainArea)!.ObjectId;
@@ -175,7 +178,7 @@ public sealed class ActiveAttackTests : AttackTestBase
             world.Activity.Restore(new EnemyActivationState(
                 new EnemyActivation(villain, 0, Attacking: true), new EnemyAttack(villain, 0, hero)));
 
-        Assert.Equal(open, ActiveAttack.PeriodOpen(world, new Occurrence(1, [condition])));
+        Assert.Equal(open, Activities.For(world, new Occurrence(1, [condition]), ActivityKind.Attack) is not null);
     }
 
     [Rule("rr:lasting-effects.6")]
@@ -187,18 +190,18 @@ public sealed class ActiveAttackTests : AttackTestBase
         int villain = world.TheCardIn(DeckType.VillainArea)!.ObjectId;
         int hero = world.Seats[0].IdentityCard.ObjectId;
         var unrelated = new Occurrence(9, [Steps.DamageDealt]);
-        Assert.False(ActiveAttack.PeriodOpen(world, unrelated));
+        Assert.Null(Activities.For(world, unrelated, ActivityKind.Attack));
         // A character attack's own occurrence carries its initiation and, once
         // it ends, its end.
-        Assert.False(ActiveAttack.PeriodOpen(world, new Occurrence(8, [Steps.AttackInitiated, Steps.AttackEnds])));
+        Assert.Null(Activities.For(world, new Occurrence(8, [Steps.AttackInitiated, Steps.AttackEnds]), ActivityKind.Attack));
         world.CharacterAttack = new CharacterAttack(hero, villain, 0);
         world.Agenda.Now(new PhaseStep(new CharacterAttackOperation(Attack: world.CharacterAttack), Round: 1, Number: 3));
         var owner = world.Agenda.Begin(world, world.Facts);
 
-        Assert.True(ActiveAttack.PeriodOpen(world, unrelated));
+        Assert.NotNull(Activities.For(world, unrelated, ActivityKind.Attack));
         owner.Also(Steps.AttackEnds);
-        Assert.False(ActiveAttack.PeriodOpen(world, unrelated));
+        Assert.Null(Activities.For(world, unrelated, ActivityKind.Attack));
         world.Finish(Outcome.PlayersWin);
-        Assert.False(ActiveAttack.PeriodOpen(world, new Occurrence(1, [Steps.AttackInitiated])));
+        Assert.Null(Activities.For(world, new Occurrence(1, [Steps.AttackInitiated]), ActivityKind.Attack));
     }
 }

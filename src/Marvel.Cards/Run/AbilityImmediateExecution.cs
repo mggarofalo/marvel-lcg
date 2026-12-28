@@ -185,12 +185,12 @@ internal static class AbilityImmediateExecution
                     world, source, evaluator.Seat(reduction.Player),
                     evaluator.Amount(reduction.Amount), reduction.Filter, reduction.Until);
                 return new(true, true);
-            case AbilityEffect.GrantField { Until: { } until } field:
+            case AbilityEffect.GrantField { Lasts: { } until } field:
                 GrantUntil(
                     field.Cards, field.Field, field.Amount, until, context,
                     context.Admission.Selectors().Find, evaluator.Amount);
                 return new(true, true);
-            case AbilityEffect.GrantTrait { Until: { } until } trait:
+            case AbilityEffect.GrantTrait { Lasts: { } until } trait:
                 GrantUntil(
                     trait.Cards, Traits.Granted + trait.Trait,
                     new AbilityNumber.Constant(1), until, context,
@@ -241,7 +241,7 @@ internal static class AbilityImmediateExecution
         Draw.Cards(world, player, (int)Math.Max(0, size - hand), context.Trigger, context.Events);
     }
 
-    private static void GrantUntil(AbilityCardSelection selection, string kind, AbilityNumber amount, string until,
+    private static void GrantUntil(AbilityCardSelection selection, string kind, AbilityNumber amount, AbilityGrantPeriod until,
         AbilityImmediateContext context, Func<AbilityCardSelection, Card?> find, Func<AbilityNumber, long> resolveAmount)
     {
         World world = context.Admission.World;
@@ -263,7 +263,7 @@ internal static class AbilityImmediateExecution
             throw new RulesNotImplementedException($"live lasting field '{kind}' is not implemented");
         world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect, Kind: kind,
             Amount: liveAmount is null ? resolveAmount(amount) : 0, Card: context.Admission.Source.ObjectId,
-            Affects: target.ObjectId, Lasts: AbilityLastingDuration.For(world, target, until)) { LiveAmount = liveAmount });
+            Affects: target.ObjectId, Lasts: AbilityLastingDuration.For(context.Admission, target, until)) { LiveAmount = liveAmount });
         if (string.Equals(kind, "stalwart", StringComparison.Ordinal))
             Statuses.RemoveAfflictionsIfStalwart(world, world.Facts, target, context.Trigger, context.Events);
     }

@@ -454,19 +454,7 @@
                 }
               },
               {
-                "grantUntil": {
-                  "card": "this",
-                  "keyword": "attack",
-                  "amount": {
-                    "count": {
-                      "withTrait": {
-                        "cards": {"use": {"minionsEngagedWithYou": {}}},
-                        "trait": "DRONE"
-                      }
-                    }
-                  },
-                  "until": "EndOfAttack"
-                }
+                "grant": { "card": "this", "keyword": "attack", "amount": { "count": { "withTrait": { "cards": { "use": { "minionsEngagedWithYou": {} } }, "trait": "DRONE" } } }, "during": "attack" }
               }
             ]
           }
@@ -883,7 +871,7 @@
           },
           "effect": {
             "seq": [
-              { "grantUntil": { "keyword": "overkill", "card": "trigger.actor", "until": "EndOfAttack" } },
+              { "grant": { "keyword": "overkill", "during": "attack" } },
               { "delayUntil": { "condition": "WhenAttackEnds", "effect": { "discard": "this" } } }
             ]
           }
@@ -1245,7 +1233,7 @@
                   {
                     "delayUntil": {
                       "condition": "WhenDamageDealt",
-                      "within": "EndOfAttack",
+                      "during": "attack",
                       "effect": { "giveStatus": { "card": "damaged", "status": "stunned" } }
                     }
                   },
@@ -1287,7 +1275,7 @@
           "effect": {
             "delayUntil": {
               "condition": "WhenDamageDealt",
-              "within": "EndOfActivation",
+              "during": "activation",
               "effect": { "giveStatus": { "card": "damaged", "status": "stunned" } }
             }
           }
@@ -5282,12 +5270,7 @@
             "actor": "attachedTo"
           },
           "effect": {
-            "grantUntil": {
-              "card": "attachedTo",
-              "keyword": "ranged",
-              "amount": 1,
-              "until": "EndOfAttack"
-            }
+            "grant": { "keyword": "ranged", "during": "attack" }
           }
         },
         {
@@ -5673,30 +5656,10 @@
                 }
               },
               {
-                "grantUntil": {
-                  "card": "theVillain",
-                  "keyword": "scheme",
-                  "amount": {
-                    "countersOn": {
-                      "card": "theMainScheme",
-                      "counter": "test"
-                    }
-                  },
-                  "until": "EndOfActivation"
-                }
+                "grant": { "card": "theVillain", "keyword": "scheme", "amount": { "countersOn": { "card": "theMainScheme", "counter": "test" } }, "during": "activation" }
               },
               {
-                "grantUntil": {
-                  "card": "theVillain",
-                  "keyword": "attack",
-                  "amount": {
-                    "countersOn": {
-                      "card": "theMainScheme",
-                      "counter": "test"
-                    }
-                  },
-                  "until": "EndOfActivation"
-                }
+                "grant": { "card": "theVillain", "keyword": "attack", "amount": { "countersOn": { "card": "theMainScheme", "counter": "test" } }, "during": "activation" }
               }
             ]
           }
@@ -8430,12 +8393,7 @@
                 "activationIs": "attack"
               },
               "then": {
-                "grantUntil": {
-                  "card": "activatingEnemy",
-                  "keyword": "piercing",
-                  "amount": 1,
-                  "until": "EndOfAttack"
-                }
+                "grant": { "keyword": "piercing", "during": "attack" }
               }
             }
           }
@@ -8456,12 +8414,7 @@
             "actor": "attachedTo"
           },
           "effect": {
-            "grantUntil": {
-              "card": "attachedTo",
-              "keyword": "ranged",
-              "amount": 1,
-              "until": "EndOfAttack"
-            }
+            "grant": { "keyword": "ranged", "during": "attack" }
           }
         },
         {
@@ -8732,12 +8685,7 @@
             "actor": "attachedTo"
           },
           "effect": {
-            "grantUntil": {
-              "card": "attachedTo",
-              "keyword": "ranged",
-              "amount": 1,
-              "until": "EndOfAttack"
-            }
+            "grant": { "keyword": "ranged", "during": "attack" }
           }
         },
         {
@@ -9847,7 +9795,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this" },
-          "effect": { "grantUntil": { "keyword": "overkill", "card": "trigger.actor", "until": "EndOfAttack" } }
+          "effect": { "grant": { "keyword": "overkill", "during": "attack" } }
         }
       ]
     },
@@ -9859,7 +9807,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "this" },
-          "effect": { "grantUntil": { "keyword": "overkill", "card": "trigger.actor", "until": "EndOfAttack" } }
+          "effect": { "grant": { "keyword": "overkill", "during": "attack" } }
         }
       ]
     },
@@ -11476,7 +11424,7 @@
             "choose": {
               "descriptions": ["Wrecker gets +3 ATK for this activation", "Place 2 threat on Wrecker's side scheme"],
               "options": [
-                { "grantUntil": { "card": { "titled": "Wrecker" }, "keyword": "attack", "amount": 3, "until": "EndOfActivation" } },
+                { "grant": { "card": { "titled": "Wrecker" }, "keyword": "attack", "amount": 3, "during": "activation" } },
                 { "placeThreat": { "scheme": { "titled": "Day of Reckoning" }, "amount": 2 } }
               ]
             }
@@ -12903,12 +12851,7 @@
             "defense"
           ],
           "effect": {
-            "grantUntil": {
-              "card": "you",
-              "keyword": "defense",
-              "amount": 3,
-              "until": "EndOfAttack"
-            }
+            "grant": { "card": "you", "keyword": "defense", "amount": 3, "during": "attack" }
           }
         }
       ]
@@ -14656,12 +14599,7 @@
                 }
               },
               "then": {
-                "grantUntil": {
-                  "card": "this",
-                  "keyword": "boost_const",
-                  "amount": 1,
-                  "until": "EndOfActivation"
-                }
+                "grant": { "card": "this", "keyword": "boost_const", "amount": 1, "during": "activation" }
               }
             }
           }
@@ -16560,7 +16498,7 @@
               "then": {
                 "delayUntil": {
                   "condition": "WhenDamageDealt",
-                  "within": "EndOfActivation",
+                  "during": "activation",
                   "effect": {
                     "giveStatus": {
                       "card": "damaged",
@@ -17328,24 +17266,10 @@
           "effect": {
             "seq": [
               {
-                "grantUntil": {
-                  "card": "theVillain",
-                  "keyword": "scheme",
-                  "amount": {
-                    "count": {"use": {"upgradesYouControl": {}}}
-                  },
-                  "until": "EndOfActivation"
-                }
+                "grant": { "card": "theVillain", "keyword": "scheme", "amount": { "count": { "use": { "upgradesYouControl": {} } } }, "during": "activation" }
               },
               {
-                "grantUntil": {
-                  "card": "theVillain",
-                  "keyword": "attack",
-                  "amount": {
-                    "count": {"use": {"upgradesYouControl": {}}}
-                  },
-                  "until": "EndOfActivation"
-                }
+                "grant": { "card": "theVillain", "keyword": "attack", "amount": { "count": { "use": { "upgradesYouControl": {} } } }, "during": "activation" }
               }
             ]
           }
@@ -18934,12 +18858,7 @@
           "effect": {
             "seq": [
               {
-                "grantUntil": {
-                  "card": "you",
-                  "keyword": "defense",
-                  "amount": 2,
-                  "until": "EndOfAttack"
-                }
+                "grant": { "card": "you", "keyword": "defense", "amount": 2, "during": "attack" }
               },
               {
                 "readyUndamagedDefender": "you"
@@ -20343,12 +20262,7 @@
         {
           "trigger": { "event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "target": "attachedTo", "actor": { "kind": [ "villain", "minion" ] } },
           "effect": {
-            "grantUntil": {
-              "card": "trigger.actor",
-              "keyword": "attack",
-              "amount": 1,
-              "until": "EndOfAttack"
-            }
+            "grant": { "card": "trigger.actor", "keyword": "attack", "amount": 1, "during": "attack" }
           }
         },
         {
@@ -20424,12 +20338,7 @@
                 "activationIs": "attack"
               },
               "then": {
-                "grantUntil": {
-                  "card": "activatingEnemy",
-                  "keyword": "overkill",
-                  "until": "EndOfAttack",
-                  "amount": 1
-                }
+                "grant": { "keyword": "overkill", "during": "attack" }
               }
             }
           }
@@ -21802,12 +21711,7 @@
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
-          "effect": { "grantUntil": {
-            "card": "this",
-            "keyword": "boost_const",
-            "amount": { "count": { "inPlayerArea": { "area": "obligations", "player": "you" } } },
-            "until": "EndOfActivation"
-          } }
+          "effect": { "grant": { "card": "this", "keyword": "boost_const", "amount": { "count": { "inPlayerArea": { "area": "obligations", "player": "you" } } }, "during": "activation" } }
         }
       ]
     },
@@ -21939,8 +21843,8 @@
         {
           "trigger": { "event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "attachedTo" },
           "effect": { "seq": [
-            { "grantUntil": { "keyword": "overkill", "card": "trigger.actor", "until": "EndOfAttack" } },
-            { "delayUntil": { "condition": "WhenDamageDealt", "within": "EndOfAttack", "effect": { "giveStatus": { "card": "damagedHero", "status": "stunned" } } } },
+            { "grant": { "keyword": "overkill", "during": "attack" } },
+            { "delayUntil": { "condition": "WhenDamageDealt", "during": "attack", "effect": { "giveStatus": { "card": "damagedHero", "status": "stunned" } } } },
             { "delayUntil": { "condition": "WhenAttackEnds", "effect": { "discard": "this" } } }
           ] }
         }
@@ -22058,7 +21962,7 @@
       "note": "Hero Interrupt when your hero uses a basic power: change to the Giant hero face and add 2 to that use. Ruling 6bff49b5ea66043b: using a basic power means exhausting to apply the stat to its action. Ruling 9cfb9119e5c7f0d7: the interrupt boosts the stat being used for that action. The change of form and the bonus are independent instructions; already being Giant leaves the bonus. A basic defense (DEF) uses the committed hero-defense interrupt and adds 2 DEF until that attack ends; a defense-labeled ability is not a basic power use.",
       "abilities": [
         {"trigger": { "event": "WhenHeroBasicUseInitiated", "timing": "Interrupt", "player": "you", "form": "hero" }, "effect": {"seq": [{"changeForm": {"player": "you", "to": {"face": "13001c"}}}, {"boostBasicUse": 2}]}},
-        {"trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" }, "when": {"heroBasicDefended": "you"}, "effect": {"seq": [{"changeForm": {"player": "you", "to": {"face": "13001c"}}}, {"grantUntil": {"card": "you", "keyword": "defense", "amount": 2, "until": "EndOfAttack"}}]}}
+        {"trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" }, "when": {"heroBasicDefended": "you"}, "effect": {"seq": [{"changeForm": {"player": "you", "to": {"face": "13001c"}}}, {"grant": { "card": "you", "keyword": "defense", "amount": 2, "during": "attack" }}]}}
       ]
     },
     {
@@ -22323,7 +22227,7 @@
             "descriptions": ["Place 1 threat on the main scheme", "Kang gets +2 ATK for this attack"],
             "options": [
               { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } },
-              { "grantUntil": { "card": "this", "keyword": "attack", "amount": 2, "until": "EndOfAttack" } }
+              { "grant": { "card": "this", "keyword": "attack", "amount": 2, "during": "attack" } }
             ]
           } }
         },
@@ -22370,7 +22274,7 @@
             "descriptions": ["Place 1 threat on the main scheme", "Kang gets +2 ATK for this attack"],
             "options": [
               { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } },
-              { "grantUntil": { "card": "this", "keyword": "attack", "amount": 2, "until": "EndOfAttack" } }
+              { "grant": { "card": "this", "keyword": "attack", "amount": 2, "during": "attack" } }
             ]
           } }
         },
@@ -22391,7 +22295,7 @@
             "descriptions": ["Place 1 threat on the main scheme", "Kang gets +2 ATK for this attack"],
             "options": [
               { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } },
-              { "grantUntil": { "card": "this", "keyword": "attack", "amount": 2, "until": "EndOfAttack" } }
+              { "grant": { "card": "this", "keyword": "attack", "amount": 2, "during": "attack" } }
             ]
           } }
         },
@@ -22438,7 +22342,7 @@
             "descriptions": ["Place 1 threat on the main scheme", "Kang gets +2 ATK for this attack"],
             "options": [
               { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } },
-              { "grantUntil": { "card": "this", "keyword": "attack", "amount": 2, "until": "EndOfAttack" } }
+              { "grant": { "card": "this", "keyword": "attack", "amount": 2, "during": "attack" } }
             ]
           } }
         },
@@ -22896,7 +22800,7 @@
       "name": "Never Back Down",
       "note": "Hero Interrupt (defense): when you defend against an attack, your hero gets +2 DEF for this attack. If you take no damage from this attack, stun the attacking enemy: a delayed instruction captures the defending hero and the attack, and at the attack's end stuns its attacker if that attack placed no damage on the hero (rr:delayed-effect.1, rr:stun-stunned). Ruling da8c5c381de666bb: it cannot be played before an ally becomes the defender.",
       "abilities": [
-        {"trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" }, "labels": ["defense"], "effect": {"seq": [{"grantUntil": {"card": "you", "keyword": "defense", "amount": 2, "until": "EndOfAttack"}}, {"stunUndamagedDefendersAttacker": "you"}]}}
+        {"trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" }, "labels": ["defense"], "effect": {"seq": [{"grant": { "card": "you", "keyword": "defense", "amount": 2, "during": "attack" }}, {"stunUndamagedDefendersAttacker": "you"}]}}
       ]
     },
     {
@@ -23029,7 +22933,7 @@
       "name": "Vine Shield",
       "note": "Hero Interrupt: when Groot defends against an attack, remove 1 growth counter from him and exhaust Vine Shield -> +3 DEF for that attack. Any defense counts, as for Desperate Defense; the bonus lasts until the attack ends.",
       "abilities": [
-        {"trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" }, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"grantUntil": {"card": "you", "keyword": "defense", "amount": 3, "until": "EndOfAttack"}}}
+        {"trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" }, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"grant": { "card": "you", "keyword": "defense", "amount": 3, "during": "attack" }}}
       ]
     },
     {
@@ -23134,7 +23038,7 @@
       "name": "Desperate Defense",
       "note": "Reprint of 09015.",
       "abilities": [
-        {"trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" }, "labels": ["defense"], "effect": {"seq": [{"grantUntil": {"card": "you", "keyword": "defense", "amount": 2, "until": "EndOfAttack"}}, {"readyUndamagedDefender": "you"}]}}
+        {"trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" }, "labels": ["defense"], "effect": {"seq": [{"grant": { "card": "you", "keyword": "defense", "amount": 2, "during": "attack" }}, {"readyUndamagedDefender": "you"}]}}
       ]
     },
     {
@@ -23661,7 +23565,7 @@
       "name": "Last Stand",
       "note": "Hero Interrupt: When an ally you control attacks, it gets +3 ATK for that attack. After that attack resolves, discard that ally. Ruling 01d17bfed5e5dad8 discards the ally before its consequential damage; rr:delayed-effect.1 resolves the discard before responses to the attack's end. The delay is registered first so an attack the engine cannot bound raises before any change.",
       "abilities": [
-        {"trigger": { "event": "WhenAttackInitiated", "timing": "Interrupt", "actor": { "kind": "ally" }, "player": "you", "form": "hero" }, "effect": {"seq": [{"delayUntil": {"condition": "WhenAttackEnds", "effect": {"discard": "trigger.actor"}}}, {"grantUntil": {"card": "trigger.actor", "keyword": "attack", "amount": 3, "until": "EndOfAttack"}}]}}
+        {"trigger": { "event": "WhenAttackInitiated", "timing": "Interrupt", "actor": { "kind": "ally" }, "player": "you", "form": "hero" }, "effect": {"seq": [{"delayUntil": {"condition": "WhenAttackEnds", "effect": {"discard": "trigger.actor"}}}, {"grant": { "card": "trigger.actor", "keyword": "attack", "amount": 3, "during": "attack" }}]}}
       ]
     },
     {
@@ -24024,7 +23928,7 @@
       "startingCounters": {"type": "fury", "count": 1, "uses": true, "perPlayer": true, "additional": 1},
       "note": "Surge. Attach to Ronan the Accuser. Uses (1 fury counter, plus 1 per hero additional fury counters): the pool is 1 plus 1 per player who started the scenario, and the card is discarded when the last counter leaves it (rr:uses-x-type.1). The printed ATK modifier is read from the attachment (rr:attachment.1). Forced Interrupt: when Ronan the Accuser attacks you, that attack gains overkill and piercing; at the end of that attack, remove 1 fury counter from here. Engine choice: the removal is a forced response to the end of each attack Ronan makes against a player; the interrupt answers every such attack, so each attack that gained overkill and piercing loses exactly one counter. Two copies each answer the same attack. The boost icons are printed values.",
       "abilities": [
-        {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "attachedTo", "player": "trigger.player"}, "effect": {"seq": [{"grantUntil": {"card": "trigger.actor", "keyword": "overkill", "amount": 1, "until": "EndOfAttack"}}, {"grantUntil": {"card": "trigger.actor", "keyword": "piercing", "amount": 1, "until": "EndOfAttack"}}]}},
+        {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "attachedTo", "player": "trigger.player"}, "effect": {"seq": [{"grant": { "keyword": "overkill", "during": "attack" }}, {"grant": { "keyword": "piercing", "during": "attack" }}]}},
         {"trigger": {"event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "attachedTo", "player": "trigger.player"}, "effect": {"removeCounters": {"card": "this", "counter": "fury", "count": 1}}}
       ]
     },
@@ -24086,7 +23990,7 @@
       "note": "Forced Response: after Badoon Assassin engages your hero, it attacks you with +2 ATK. 'Your hero' is quickstrike's wording (rr:quickstrike), so it triggers only while the player it engaged is in hero form. The +2 belongs to that attack alone. Boost: if this activation is an attack, this attack gains overkill, piercing and ranged, until the attack ends, as for Crossfire (04027).",
       "abilities": [
         {"trigger": {"event": "WhenMinionEngaged", "timing": "ForcedResponse", "subject": "this"}, "when": {"inForm": {"player": "engagedPlayer", "form": "hero"}}, "effect": {"enemyAttacks": {"enemies": "this", "against": "you", "modifier": 2}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"activationIs": "attack"}, "then": {"seq": [{"grantUntil": {"card": "activatingEnemy", "keyword": "overkill", "amount": 1, "until": "EndOfAttack"}}, {"grantUntil": {"card": "activatingEnemy", "keyword": "piercing", "amount": 1, "until": "EndOfAttack"}}, {"grantUntil": {"card": "activatingEnemy", "keyword": "ranged", "amount": 1, "until": "EndOfAttack"}}]}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"activationIs": "attack"}, "then": {"seq": [{"grant": { "keyword": "overkill", "during": "attack" }}, {"grant": { "keyword": "piercing", "during": "attack" }}, {"grant": { "keyword": "ranged", "during": "attack" }}]}}}}
       ]
     },
     {
@@ -24103,7 +24007,7 @@
       "name": "Badoon Lieutenant",
       "note": "Patrol and its boost icon are printed values the engine reads (rr:patrol). Boost: if this activation is a scheme, this card gets +2 boost icons for this activation. A Boost ability resolves before the card's icons are added (rr:scheme-enemy-activation.step.2.b, step.2.c), so the +2 is counted, and an interrupt that cancels the printed icons does not cancel it (ruling 1ea208998735ef4b).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"activationIs": "scheme"}, "then": {"grantUntil": {"card": "this", "keyword": "boost_const", "amount": 2, "until": "EndOfActivation"}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"activationIs": "scheme"}, "then": {"grant": { "card": "this", "keyword": "boost_const", "amount": 2, "during": "activation" }}}}}
       ]
     },
     {
@@ -24111,7 +24015,7 @@
       "name": "Badoon Sentry",
       "note": "Retaliate 1 and its boost icon are printed values the engine reads (rr:retaliate-x). Boost: give the villain a tough status card. If the villain already has a tough status card, this card gets +2 boost icons for this activation. A character cannot have two tough status cards (rr:status-cards.1), so the condition is read before the status is given. The added icons are counted after the Boost ability (rr:attack-enemy-activation.step.3.b, step.3.c).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"hasStatus": {"card": "theVillain", "status": "tough"}}, "then": {"grantUntil": {"card": "this", "keyword": "boost_const", "amount": 2, "until": "EndOfActivation"}}, "else": {"giveStatus": {"card": "theVillain", "status": "tough"}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"hasStatus": {"card": "theVillain", "status": "tough"}}, "then": {"grant": { "card": "this", "keyword": "boost_const", "amount": 2, "during": "activation" }}, "else": {"giveStatus": {"card": "theVillain", "status": "tough"}}}}}
       ]
     },
     {
@@ -24120,7 +24024,7 @@
       "note": "Badoon Warlord's attacks gain overkill (rr:overkill). Boost: if this activation is an attack, this card gets +2 boost icons for this activation, counted after the Boost ability (rr:attack-enemy-activation.step.3.b, step.3.c).",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "this", "keyword": "overkill", "amount": 1}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"activationIs": "attack"}, "then": {"grantUntil": {"card": "this", "keyword": "boost_const", "amount": 2, "until": "EndOfActivation"}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"activationIs": "attack"}, "then": {"grant": { "card": "this", "keyword": "boost_const", "amount": 2, "during": "activation" }}}}}
       ]
     },
     {
@@ -24288,7 +24192,7 @@
       "name": "Kree Commando",
       "note": "Patrol is a printed keyword the engine reads (rr:patrol). Boost: if this activation is an attack, the attack gains piercing until it ends, as for Crossfire (04027).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"activationIs": "attack"}, "then": {"grantUntil": {"card": "activatingEnemy", "keyword": "piercing", "amount": 1, "until": "EndOfAttack"}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"activationIs": "attack"}, "then": {"grant": { "keyword": "piercing", "during": "attack" }}}}}
       ]
     },
     {
@@ -24296,7 +24200,7 @@
       "name": "Kree Lieutenant",
       "note": "Guard and stalwart are printed keywords the engine reads (rr:guard, rr:stalwart). Boost: if this activation is an attack, this card gets +3 boost icons for this activation. A Boost ability resolves before the card's icons are counted (rr:attack-enemy-activation.step.3.b, step.3.c), so the +3 is counted, and an interrupt that cancels printed icons does not cancel it (ruling 1ea208998735ef4b).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"activationIs": "attack"}, "then": {"grantUntil": {"card": "this", "keyword": "boost_const", "amount": 3, "until": "EndOfActivation"}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"activationIs": "attack"}, "then": {"grant": { "card": "this", "keyword": "boost_const", "amount": 3, "during": "activation" }}}}}
       ]
     },
     {
@@ -24304,7 +24208,7 @@
       "name": "Kree Private",
       "note": "Quickstrike is a printed keyword the engine reads (rr:quickstrike). Boost: if this activation is an attack, the attack gains overkill until it ends, as for You Dare Oppose Me? (90005).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"activationIs": "attack"}, "then": {"grantUntil": {"card": "activatingEnemy", "keyword": "overkill", "amount": 1, "until": "EndOfAttack"}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"activationIs": "attack"}, "then": {"grant": { "keyword": "overkill", "during": "attack" }}}}}
       ]
     },
     {

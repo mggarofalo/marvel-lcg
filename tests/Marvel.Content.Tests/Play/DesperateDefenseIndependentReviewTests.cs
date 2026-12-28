@@ -53,7 +53,7 @@ public sealed class DesperateDefenseIndependentReviewTests
         UndamagedDefenseReady.Install(world, occurrence, source, 1);
         var registration = Assert.Single(world.Effects.Registered,
             effect => effect.Kind == UndamagedDefenseReady.Kind);
-        Assert.Equal(world.Activation!.Id, registration.ActivationId);
+        Assert.Equal(Activity.OfEnemy(world.Activation!.Id), registration.Activity);
         Assert.Equal(world.Seats[1].IdentityCard.Incarnation, registration.TargetIncarnation);
         var home = enemy.Area;
         World.MoveToTop(enemy, world.AreaOf(DeckType.AsideDeck));

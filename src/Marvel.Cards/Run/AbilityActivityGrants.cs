@@ -8,8 +8,8 @@ namespace Marvel.Cards.Run;
 /// <summary>Gives the attack in progress what an ability says that attack gains.</summary>
 /// <remarks>
 /// rr:overkill.1, rr:piercing.1 and rr:ranged.1 define each keyword on "this attack". The grant
-/// is held by the attack's own occurrence (<see cref="Occurrence.AttackGrants"/>) and read with
-/// the attack's damage; no card gains the keyword and nothing has to expire.
+/// is held by the attack itself (<see cref="AttackKeywords.Grant"/>) and read with the attack's
+/// damage; no card gains the keyword and nothing has to expire.
 /// </remarks>
 internal static class AbilityActivityGrants
 {
@@ -26,28 +26,26 @@ internal static class AbilityActivityGrants
     internal static IReadOnlySet<string> Previewed(AbilityEffect.Power power, Func<AbilityCondition, bool> test) =>
         power.Grants.IsEmpty ? AttackGrants.None : new SortedSet<string>(Held(power.Grants, test), StringComparer.Ordinal);
 
-    /// <summary>Whether the ability answers the initiation of a basic attack whose attacker is still in play.</summary>
+    /// <summary>Whether the attack the ability names is in progress.</summary>
     /// <remarks>
     /// rr:lasting-effects.6: an effect lasting for a period "can only be initiated during that
-    /// time period". A grant standing outside an attack's effect names the basic attack whose
-    /// initiation its ability interrupts; the lowering admits no other trigger.
+    /// time period". A grant standing outside an attack's effect names the attack its ability
+    /// answers, else the innermost attack in progress (<see cref="AbilityLastingDuration.Find"/>). A basic
+    /// attack whose attacker has left play is about to abort, and is not in progress either.
     /// </remarks>
-    internal static bool CanApply(AbilityAdmissionContext context) =>
-        context.Query.Occurrence.BasicUse is { Field: "attack" } use && use.IsCurrent(context.World);
+    internal static bool CanApply(AbilityAdmissionContext context, AbilityActivityEffect.Grant grant) =>
+        AbilityLastingDuration.Find(context, grant.Activity) is not null
+        && (context.Query.Occurrence.BasicUse is not { } use || use.IsCurrent(context.World));
 
     internal static AbilityImmediateResult Run(AbilityActivityEffect.Grant grant, AbilityImmediateContext context)
     {
-        var occurrence = context.Admission.Query.Occurrence;
-        var use = occurrence.BasicUse is { Field: "attack" } basic ? basic
-            : throw new RulesNotImplementedException(
-                $"'{context.Admission.Source.FaceId}' grants {grant.Field} to an attack that is not the basic attack it answers");
-        if (!use.IsCurrent(context.Admission.World)) return new(true, false);
-        occurrence.AttackGrants.Add(grant.Field);
-        return new(true, true);
+        if (!CanApply(context.Admission, grant)) return new(true, false);
+        var attack = AbilityLastingDuration.During(context.Admission, grant.Activity);
+        return new(true, AttackKeywords.Grant(context.Admission.World, attack, grant.Field));
     }
 
-    /// <summary>"give this basic attack overkill": a grant standing alone answers a basic attack. The wording is ours.</summary>
-    internal static string Phrase(AbilityActivityEffect.Grant grant) => $"give this basic attack {grant.Field}";
+    /// <summary>"give this attack overkill": a grant standing alone names the attack in progress. The wording is ours.</summary>
+    internal static string Phrase(AbilityActivityEffect.Grant grant) => $"give this attack {grant.Field}";
 
     /// <summary>What an attack's own effect gives it, after the attack is named: ", with overkill".</summary>
     internal static string Suffix(AbilityEffect.Power power) => string.Concat(power.Grants.Select(Parts).Select(grant =>

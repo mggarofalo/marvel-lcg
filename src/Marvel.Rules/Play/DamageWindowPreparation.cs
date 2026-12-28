@@ -43,7 +43,7 @@ internal static class DamageWindowPreparation
     private static void DiscardPiercedTough(World world, EnemyAttack attack, List<GameEvent> events)
     {
         var enemy = world.Cards[attack.Enemy];
-        if (AttackKeywords.Has(world, enemy, enemy, Keywords.Piercing))
+        if (AttackKeywords.Has(world, enemy, enemy, Keywords.Piercing, granted: attack.Granted))
             DamageAttacks.DiscardPiercedTough(world, world.Cards[attack.Target], enemy,
                 attack.CalculatedDamage ?? 0, Steps.AttackInitiated, events);
     }

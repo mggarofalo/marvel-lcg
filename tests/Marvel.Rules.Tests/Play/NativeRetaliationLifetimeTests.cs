@@ -1,3 +1,4 @@
+using Marvel.Rules.Play;
 using Marvel.Rules.State;
 using Marvel.Rules.Timing;
 using Marvel.Tests;
@@ -7,11 +8,14 @@ namespace Marvel.Rules.Tests.Play;
 
 public sealed class NativeRetaliationLifetimeTests : AttackTestBase
 {
+    // The duration "until the end of this attack": the effect lasts for the attack in progress.
+    private const string ThisAttack = "this attack";
+
     [Rule("rr:lasting-effects.5")]
     [Rule("rr:attack-enemy-activation.step.6")]
     [Rule("rr:retaliate-x.1")]
     [Theory]
-    [InlineData(TimingPoints.EndOfAttack, 0, 1)]
+    [InlineData(ThisAttack, 0, 1)]
     [InlineData(TimingPoints.EndOfPhase, 2, 1)]
     [InlineData(TimingPoints.EndOfPhase, 2, 0)]
     [InlineData(null, 2, 1)]
@@ -25,14 +29,19 @@ public sealed class NativeRetaliationLifetimeTests : AttackTestBase
         var world = Board(facts);
         var hero = world.Seats[0].IdentityCard;
         var villain = world.TheCardIn(DeckType.VillainArea)!;
+        // The attack has begun, so "this attack" names it: the first prompt asks for a defender.
+        var abilities = new NoCardAbilities();
+        var defender = Sequence.Work(world, facts, abilities, [])!;
         world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
-            "retaliate", 2, Affects: hero.ObjectId, Lasts: new Duration(Until: until)));
+            "retaliate", 2, Affects: hero.ObjectId, Lasts: until == ThisAttack
+                ? Duration.During(Activity.OfEnemy(world.Activation!.Id)) : new Duration(Until: until)));
 
-        Finish(world, facts);
+        Sequence.Answer(world, facts, abilities, defender, Decision.Decline, []);
+        Finish(world, facts, abilities);
 
         Assert.Equal(damage, villain.Damage);
         Assert.Equal(attack, hero.Damage);
-        Assert.Equal(until == TimingPoints.EndOfAttack ? 0 : 2,
+        Assert.Equal(until == ThisAttack ? 0 : 2,
             StateFields.Modified(world, hero, "retaliate", facts, 1));
     }
 }

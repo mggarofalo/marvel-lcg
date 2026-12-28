@@ -91,16 +91,35 @@ public sealed class AbilityEffectLoweringTests
             """{"grantUntil":{"card":"you","keyword":"retaliate","until":"EndOfRound"}}"""));
 
         Assert.Equal(new AbilityNumber.Constant(1), constant.Amount);
-        Assert.Null(constant.Until);
+        Assert.Null(constant.Lasts);
         Assert.Equal(new AbilityNumber.Constant(0), lasting.Amount);
-        Assert.Equal(TimingPoints.EndOfRound, lasting.Until);
+        Assert.Equal(new AbilityGrantPeriod.Until(TimingPoints.EndOfRound), lasting.Lasts);
+    }
+
+    [Theory]
+    [InlineData("attack", ActivityKind.Attack)]
+    [InlineData("thwart", ActivityKind.Thwart)]
+    [InlineData("activation", ActivityKind.Activation)]
+    [Rule("rr:lasting-effects")]
+    public void AGrantToACardDuringAnActivityLastsForThatKindOfActivity(string written, ActivityKind activity)
+    {
+        // rr:lasting-effects: a lasting effect "affects the game state for a specified duration
+        // (such as 'until the end of the phase' or 'until the end of this attack')".
+        var grant = Assert.IsType<AbilityEffect.GrantField>(Lower(
+            $$$"""{"grant":{"card":"you","keyword":"attack","amount":2,"during":"{{{written}}}"}}"""));
+        var trait = Assert.IsType<AbilityEffect.GrantTrait>(Lower(
+            $$$"""{"grant":{"card":"you","trait":"AERIAL","during":"{{{written}}}"}}"""));
+
+        Assert.Equal(new AbilityGrantPeriod.During(activity), grant.Lasts);
+        Assert.Equal(new AbilityNumber.Constant(2), grant.Amount);
+        Assert.Equal(new AbilityGrantPeriod.During(activity), trait.Lasts);
     }
 
     [Fact]
     public void DelayedStunHasAFutureRecipientRatherThanAnOrdinaryCardSelector()
     {
-        Assert.Equal(new AbilityEffect.DelayedStun(TimingPoints.EndOfAttack), Lower(
-            """{"delayUntil":{"condition":"WhenDamageDealt","within":"EndOfAttack","effect":{"giveStatus":{"card":"damaged","status":"stunned"}}}}"""));
+        Assert.Equal(new AbilityEffect.DelayedStun(ActivityKind.Attack), Lower(
+            """{"delayUntil":{"condition":"WhenDamageDealt","during":"attack","effect":{"giveStatus":{"card":"damaged","status":"stunned"}}}}"""));
     }
 
     [Fact]
@@ -157,9 +176,9 @@ public sealed class AbilityEffectLoweringTests
             """{"attack":{"target":"chosen","effect":{"seq":[{"grant":{"keyword":"piercing","during":"attack"}},{"if":{"test":{"paidWithResource":"R"},"then":{"grant":{"keyword":"overkill","during":"attack"}}}},{"dealDamage":{"cards":"chosen","amount":3}}]}}}"""));
 
         Assert.IsType<AbilityEffect.AttackDamage>(power.Effect);
-        Assert.Equal(new AbilityActivityEffect.Grant(AbilityPowerKind.Attack, "piercing"), power.Grants[0]);
+        Assert.Equal(new AbilityActivityEffect.Grant(ActivityKind.Attack, "piercing"), power.Grants[0]);
         var conditional = Assert.IsType<AbilityEffect.Conditional>(power.Grants[1]);
-        Assert.Equal(new AbilityActivityEffect.Grant(AbilityPowerKind.Attack, "overkill"), conditional.Then);
+        Assert.Equal(new AbilityActivityEffect.Grant(ActivityKind.Attack, "overkill"), conditional.Then);
         Assert.Null(conditional.Else);
         // The payment a lifted test reads is still found by what walks the program.
         Assert.Equal(['R'], Marvel.Cards.Run.AbilityEffectStructure.PaidResourceQueries(power));
@@ -231,9 +250,18 @@ public sealed class AbilityEffectLoweringTests
     [InlineData("{\"grant\":{\"card\":\"you\",\"keyword\":\"attack\",\"trait\":\"AERIAL\"}}", "exactly one")]
     [InlineData("{\"grant\":{\"card\":\"you\",\"trait\":\"AERIAL\",\"amount\":1}}", "no numeric amount")]
     [InlineData("{\"grantUntil\":{\"card\":\"you\",\"keyword\":\"attack\",\"until\":\"Eventually\"}}", "supported timing point")]
-    [InlineData("{\"grant\":{\"keyword\":\"overkill\",\"during\":\"defense\"}}", "is not an activity a grant lasts during")]
-    [InlineData("{\"grant\":{\"keyword\":\"overkill\",\"during\":\"thwart\"}}", "a grant during a thwart is not implemented")]
-    [InlineData("{\"grant\":{\"card\":\"you\",\"keyword\":\"overkill\",\"during\":\"attack\"}}", "a grant to a card during an activity is not implemented")]
+    [InlineData("{\"grant\":{\"keyword\":\"overkill\",\"during\":\"defense\"}}", "is not an activity an effect lasts during")]
+    [InlineData("{\"grant\":{\"keyword\":\"overkill\",\"during\":\"thwart\"}}", "only an attack gains a keyword")]
+    [InlineData("{\"grant\":{\"keyword\":\"overkill\",\"during\":\"activation\"}}", "only an attack gains a keyword")]
+    [InlineData("{\"grant\":{\"card\":\"you\",\"keyword\":\"overkill\",\"during\":\"attack\"}}", "is gained by the attack, not by a card")]
+    [InlineData("{\"grant\":{\"card\":\"you\",\"keyword\":\"attack\",\"amount\":1,\"during\":\"defense\"}}", "is not an activity an effect lasts during")]
+    [InlineData("{\"grant\":{\"card\":\"you\",\"keyword\":\"attack\",\"amount\":1,\"during\":\"attack\",\"attackScope\":\"basic\"}}", "takes no attack scope")]
+    [InlineData("{\"grant\":{\"card\":\"you\",\"trait\":\"AERIAL\",\"amount\":1,\"during\":\"attack\"}}", "no numeric amount")]
+    [InlineData("{\"grant\":{\"card\":\"you\",\"keyword\":\"togh\",\"during\":\"thwart\"}}", "modifier implemented by the engine")]
+    [InlineData("{\"grantUntil\":{\"card\":\"you\",\"keyword\":\"attack\",\"until\":\"EndOfAttack\"}}", "supported timing point")]
+    [InlineData("{\"grantUntil\":{\"card\":\"you\",\"keyword\":\"attack\",\"until\":\"EndOfActivation\"}}", "supported timing point")]
+    [InlineData("{\"delayUntil\":{\"condition\":\"WhenDamageDealt\",\"during\":\"soon\",\"effect\":{\"giveStatus\":{\"card\":\"damaged\",\"status\":\"stunned\"}}}}", "is not an activity an effect lasts during")]
+    [InlineData("{\"delayUntil\":{\"condition\":\"WhenDamageDealt\",\"within\":\"attack\",\"effect\":{\"giveStatus\":{\"card\":\"damaged\",\"status\":\"stunned\"}}}}", "delayUntil/within")]
     [InlineData("{\"grant\":{\"keyword\":\"overkill\",\"amount\":1,\"during\":\"attack\"}}", "takes one keyword and nothing else")]
     [InlineData("{\"grant\":{\"trait\":\"AERIAL\",\"during\":\"attack\"}}", "takes one keyword and nothing else")]
     [InlineData("{\"grant\":{\"keyword\":\"attack\",\"during\":\"attack\"}}", "is not a keyword an attack gains")]
@@ -247,7 +275,7 @@ public sealed class AbilityEffectLoweringTests
     [InlineData("{\"attack\":{\"target\":\"chosen\",\"effect\":{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":1,\"maximum\":1}}}}", "dealDamage/maximum")]
     [InlineData("{\"attack\":{\"target\":\"chosen\",\"effect\":{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":1,\"ignoresTough\":1}}}}", "dealDamage/ignoresTough")]
     [InlineData("{\"preventDamageWhile\":{\"card\":\"chosen\",\"condition\":{\"finalStep\":\"true\"}}}", "expected 'this'")]
-    [InlineData("{\"delayUntil\":{\"condition\":\"WhenRoundEnds\",\"within\":\"EndOfAttack\",\"effect\":{\"discard\":\"this\"}}}", "does not implement a separate timing bound")]
+    [InlineData("{\"delayUntil\":{\"condition\":\"WhenRoundEnds\",\"during\":\"attack\",\"effect\":{\"discard\":\"this\"}}}", "does not implement a separate bound")]
     public void InvalidEffectPropertiesFailBeforeChoosingAPath(string json, string expected)
     {
         var failure = Assert.Throws<AbilityException>(() => Lower(json));

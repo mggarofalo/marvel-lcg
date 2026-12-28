@@ -39,7 +39,7 @@ public static class UndamagedDefenseReady
         var hero = world.Seats[player].IdentityCard;
         world.Effects.Register(new(EffectSource.DelayedEffect, Kind,
             Card: source.ObjectId, Affects: hero.ObjectId,
-            Lasts: Duration.NextTime(Steps.AttackEnds))
+            Lasts: Duration.NextTime(Steps.AttackEnds) with { Activity = AttackDamage.LiveAttack(world) })
         { TargetIncarnation = hero.Incarnation });
     }
 
@@ -57,7 +57,7 @@ public static class UndamagedDefenseReady
     /// <summary>The captured hero, if it is still in play and its exact attack placed no damage on it.</summary>
     internal static Card? UndamagedHero(World world, ContinuousEffect effect)
     {
-        if (world.Activation?.Id != effect.ActivationId || world.Attack is not { } attack
+        if (world.Activation is not { } activation || effect.Activity != Timing.Activity.OfEnemy(activation.Id) || world.Attack is not { } attack
             || effect.Affects is not { } id || id < 0 || id >= world.Cards.Count) return null;
         var hero = world.Cards[id];
         // Printed 09015 says "from that attack"; boost/ability damage is not an attack placement.

@@ -44,6 +44,7 @@ public static class BasicPowerResolution
         {
             world.Agenda.CancelConsequentialDamage(
                 thwart.Thwarter, thwart.Scheme, attack: false);
+            CharacterAttackEnd.Abort(world, world.Agenda.Occurrence, events);
             return;
         }
 
@@ -53,7 +54,7 @@ public static class BasicPowerResolution
                 ?? throw new RulesNotImplementedException(
                     "a character thwart resolved without an occurrence for its response window");
             world.PowerAbilities.ResolveCardThwart(world, thwart, occurrence, events);
-            occurrence.Also(CharacterPowerTiming.ThwartEnds);
+            CharacterAttackEnd.CompleteThwart(world, occurrence, basic: false, events);
             return;
         }
 
@@ -67,20 +68,18 @@ public static class BasicPowerResolution
                     thwart.Amount, thwart.Trigger, ThwartVerb,
                     LabeledAbilities.IdentityPlayer(world, world.Cards[thwart.Thwarter]))
                     { ResponsiblePlayer = thwart.Player, ByThwarting = true }, events);
-            CompleteThwart(world, basic: false);
+            CompleteThwart(world, basic: false, events);
             return;
         }
 
         RemoveThreat(
             world, facts, world.Cards[thwart.Thwarter], world.Cards[thwart.Scheme], events, thwart.Player);
-        CompleteThwart(world, basic: true);
+        CompleteThwart(world, basic: true, events);
     }
 
-    private static void CompleteThwart(World world, bool basic)
+    private static void CompleteThwart(World world, bool basic, List<GameEvent> events)
     {
-        if (world.Agenda.Occurrence is not { } occurrence) return;
-        occurrence.Also(CharacterPowerTiming.ThwartEnds);
-        if (basic) occurrence.Also(BasicPowerTiming.ThwartEnds);
+        if (world.Agenda.Occurrence is { } occurrence) CharacterAttackEnd.CompleteThwart(world, occurrence, basic, events);
     }
 
     /// <summary>
@@ -119,6 +118,7 @@ public static class BasicPowerResolution
             // is added because the attack itself aborted.
             world.Agenda.CancelConsequentialDamage(
                 attack.Attacker, attack.Enemy, attack: true);
+            CharacterAttackEnd.Abort(world, occurrence, events);
             return;
         }
         if (attack.Continuation is not null)

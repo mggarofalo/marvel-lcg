@@ -105,7 +105,7 @@ public sealed class IndividualBoostCancellationTests : CoreCardTestBase
         var runner = Runner("""
             ,{"card":"02030","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
-              "effect":{"grantUntil":{"card":"this","keyword":"boost_const","amount":1,"until":"EndOfActivation"}}
+              "effect":{"grant": { "card": "this", "keyword": "boost_const", "amount": 1, "during": "activation" }}
             }]}
             """);
         var world = Board(runner);
@@ -113,9 +113,9 @@ public sealed class IndividualBoostCancellationTests : CoreCardTestBase
         var boost = world.CreateCard("02030", world.AreaOf(DeckType.EncounterDeck));
         Assert.Equal(1, Cards.PrintedValue(boost.FaceId, "Boost", 1));
         world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
-            "boost_const", modifier, Affects: boost.ObjectId, Lasts: Duration.UntilEndOf(TimingPoints.EndOfActivation)));
+            "boost_const", modifier, Affects: boost.ObjectId, Lasts: Duration.UntilEndOf(TimingPoints.EndOfPhase)));
         world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
-            "amplify", amplify, Affects: villain.ObjectId, Lasts: Duration.UntilEndOf(TimingPoints.EndOfActivation)));
+            "amplify", amplify, Affects: villain.ObjectId, Lasts: Duration.UntilEndOf(TimingPoints.EndOfPhase)));
         var source = world.CreateCard("05014", world.Seats[0].Hand);
         var payment = world.CreateCard("01089", world.Seats[0].Hand);
         var events = new List<GameEvent>();

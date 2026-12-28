@@ -68,7 +68,20 @@ public sealed record Duration(string? Until = null, string? OnCondition = null, 
     public static readonly Duration WhileInPlay = new();
 
     /// <summary>Whether nothing bounds this but its card staying in play.</summary>
-    public bool IsWhileInPlay => Until is null && OnCondition is null && Uses is null && NextTurnSeat is null;
+    public bool IsWhileInPlay => Until is null && OnCondition is null && Uses is null && NextTurnSeat is null
+        && Activity is null;
+
+    /// <summary>The one attack, thwart or activation this lasts for, when it names one.</summary>
+    /// <remarks>
+    /// "For this attack" (rr:lasting-effects). The effect ends when that activity does, and a
+    /// condition beside it counts only what that activity does. A fourth bound, beside the three
+    /// above; whichever comes first still ends the effect.
+    /// </remarks>
+    public Activity? Activity { get; init; }
+
+    /// <summary>"For this attack", and its like.</summary>
+    /// <param name="activity">The activity it lasts for.</param>
+    public static Duration During(Activity activity) => new() { Activity = activity };
 
     /// <summary>"Until the end of the round", and its like.</summary>
     /// <param name="timingPoint">One of <see cref="TimingPoints"/>.</param>

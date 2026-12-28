@@ -30,8 +30,8 @@ namespace Marvel.Rules.State;
 /// <param name="Attacking">
 /// Whether this is an attack activation. <c>rr:activation.1</c> reads the
 /// player's form to choose, and the two kinds are told apart here because
-/// <c>rr:lasting-effects</c> gives them different endings —
-/// <c>TimingPoints.EndOfAttack</c> is not <c>TimingPoints.EndOfActivation</c>.
+/// only an attack activation is an attack an effect can last for
+/// (<c>rr:lasting-effects</c>, "until the end of this attack").
 /// </param>
 /// <param name="Id">The agenda-assigned identity of this activation.</param>
 /// <param name="Made">

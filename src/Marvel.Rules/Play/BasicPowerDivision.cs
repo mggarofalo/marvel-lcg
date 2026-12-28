@@ -65,8 +65,7 @@ public static class BasicPowerDivision
         ThreatBatchRemoval.Remove(world, world.ThreatAbilities, [.. shares.Select(share =>
             new ThreatRemovalRequest(share.Card, share.Amount, BasicPowers.ThwartVerb, BasicPowers.ThwartVerb, by)
             { ResponsiblePlayer = plan.Player, ByThwarting = true })], events);
-        occurrence.Also(CharacterPowerTiming.ThwartEnds);
-        occurrence.Also(BasicPowerTiming.ThwartEnds);
+        CharacterAttackEnd.CompleteThwart(world, occurrence, basic: true, events);
     }
 
     private static Prompt Prompt(World world, ICardFacts facts, PhaseStep step, BasicDivisionPlan plan)

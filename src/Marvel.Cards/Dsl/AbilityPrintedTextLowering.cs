@@ -22,7 +22,7 @@ internal static class AbilityPrintedTextLowering
                 throw new AbilityException("printed-text blanking is admitted only as a standalone action");
             if (ability.Effect is not AbilityEffect.GrantField
                 { Field: PrintedText.Blanked, Cards: AbilityCardSelection.Bound
-                    { Binding: AbilityCardBinding.This }, Until: TimingPoints.EndOfPhase,
+                    { Binding: AbilityCardBinding.This }, Lasts: AbilityGrantPeriod.Until { TimingPoint: TimingPoints.EndOfPhase },
                     EachCard: false, Amount: AbilityNumber.Constant { Value: 1 } })
                 throw new AbilityException("printed-text blanking requires a standalone body; projected later effects are unsupported");
         }
@@ -46,6 +46,6 @@ internal static class AbilityPrintedTextLowering
         return new AbilityEffect.GrantField(
             new AbilityCardSelection.Bound(AbilityCardBinding.This),
             PrintedText.Blanked, new AbilityNumber.Constant(1), false,
-            TimingPoints.EndOfPhase);
+            new AbilityGrantPeriod.Until(TimingPoints.EndOfPhase));
     }
 }

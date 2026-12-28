@@ -52,7 +52,7 @@ internal sealed class AbilityProjectedConstantQueries(AreaProjectionState state)
             return ConditionalBranchesGrant(conditional, field, source, target, current);
         if (effect is AbilityEffect.DefineBaseValue definition)
             return DefinesDynamicBase(definition, field, source, target);
-        if (effect is AbilityEffect.GrantField { Until: null } grant
+        if (effect is AbilityEffect.GrantField { Lasts: null } grant
             && string.Equals(grant.Field, field, StringComparison.Ordinal))
         {
             bool dynamicAmount = grant.Amount is not AbilityNumber.Constant;

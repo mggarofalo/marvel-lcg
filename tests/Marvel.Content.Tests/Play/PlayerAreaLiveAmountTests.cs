@@ -21,9 +21,7 @@ public sealed class PlayerAreaLiveAmountTests : CoreCardTestBase
     // card in the obligations area of the given player relation.
     private static string CountingBoost(string player) => """
         [{"trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
-          "effect":{"grantUntil":{"card":"this","keyword":"boost_const",
-            "amount":{"count":{"inPlayerArea":{"area":"obligations","player":"PLAYER"}}},
-            "until":"EndOfActivation"}}}]
+          "effect":{"grant": { "card": "this", "keyword": "boost_const", "amount": { "count": { "inPlayerArea": { "area": "obligations", "player": "PLAYER" } } }, "during": "activation" }}}]
         """.Replace("PLAYER", player, StringComparison.Ordinal);
 
     // Avengers Mansion (01091): Action: exhaust this → your identity gets +1 ATK

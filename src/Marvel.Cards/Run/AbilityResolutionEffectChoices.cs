@@ -199,8 +199,7 @@ internal static class AbilityResolutionEffectChoices
                 cast.World.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
                     Kind: command.Effect.Attack ? "attack" : "scheme",
                     Amount: execution.Amount(modifier, cast), Card: cast.Source.ObjectId,
-                    Affects: target.Enemy.ObjectId, Lasts: Duration.UntilEndOf(TimingPoints.EndOfActivation))
-                { ActivationId = activationId });
+                    Affects: target.Enemy.ObjectId, Lasts: Duration.During(Activity.OfEnemy(activationId))));
         }
         return activationIds;
     }

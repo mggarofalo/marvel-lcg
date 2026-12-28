@@ -174,6 +174,7 @@ internal static class AttackProcedure
         List<GameEvent> events)
     {
         bool attacking = step.What == Steps.CompleteAttackActivation;
+        // The sentinel also runs when a replaced or cancelled activation had no end of its own.
         world.Effects.CompleteActivation(step.ActivationId, events);
         var result = world.Activity.BeginCompletion(new EnemyActivation(
             step.Subject, step.Seat, attacking, step.ActivationId, Made: false));

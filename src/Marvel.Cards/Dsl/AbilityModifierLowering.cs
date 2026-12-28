@@ -35,13 +35,10 @@ internal static class AbilityModifierLowering
         string target = each ? "cards" : "card";
         var fields = GrantFields(value, location, target, each, lasting);
         if (fields.TryGetValue("during", out var during))
-            return AbilityActivityGrantLowering.Lower(fields, during, location);
-        if (fields.ContainsKey("trait") == fields.ContainsKey("keyword"))
-        {
-            throw location.Error("expected exactly one of 'trait' and 'keyword'");
-        }
-        string? until = lasting ? GrantTiming(Required(fields, "until", location), location.Child("until")) : null;
+            return AbilityActivityGrantLowering.During(fields, target, during, location);
+        RequireOneSubject(fields, location);
         var cards = Selected(fields, target, location);
+        string? until = lasting ? GrantTiming(Required(fields, "until", location), location.Child("until")) : null;
         if (fields.TryGetValue("trait", out var trait))
             return TraitGrant(fields, cards, trait, location, each, until);
         string field = Modifier(Required(fields, "keyword", location), location.Child("keyword"), keyword: true);
@@ -53,8 +50,14 @@ internal static class AbilityModifierLowering
         ValidateHandSizeMaximum(field, cards, amount, lasting, each, location);
         ValidateAllyLimitExclusion(field, cards, amount, lasting, each, location);
         var attackRestriction = AbilityAttackKeywordLowering.Restriction(fields, location, cards, field, each);
-        return new AbilityEffect.GrantField(cards, field, amount, each, until)
+        return new AbilityEffect.GrantField(cards, field, amount, each, until is null ? null : new AbilityGrantPeriod.Until(until))
         { AttackRestriction = attackRestriction };
+    }
+
+    internal static void RequireOneSubject(IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location)
+    {
+        if (fields.ContainsKey("trait") == fields.ContainsKey("keyword"))
+            throw location.Error("expected exactly one of 'trait' and 'keyword'");
     }
 
     // The slots of each grant word; only the plain grant can name an activity it lasts during.
@@ -104,7 +107,7 @@ internal static class AbilityModifierLowering
             throw location.Error("next-turn duration does not support trait grants");
         if (fields.ContainsKey("amount") || fields.ContainsKey("attackScope"))
             throw location.Error("a trait grant has no numeric amount or attack scope");
-        return new(cards, Text(trait, location.Child("trait")), each, until);
+        return new(cards, Text(trait, location.Child("trait")), each, until is null ? null : new AbilityGrantPeriod.Until(until));
     }
 
     internal static AbilityEffect.GrantControlledCharacters GrantControlledEffect(AbilityValue value, AbilityLocation location)
@@ -134,7 +137,7 @@ internal static class AbilityModifierLowering
     {
         string name = Text(value, location);
         return name is TimingPoints.EndOfTurn or TimingPoints.EndOfPlayerPhase or TimingPoints.EndOfVillainPhase
-            or TimingPoints.EndOfPhase or TimingPoints.EndOfRound or TimingPoints.EndOfAttack or TimingPoints.EndOfActivation
+            or TimingPoints.EndOfPhase or TimingPoints.EndOfRound
             ? name : throw location.Error($"'{name}' is not a supported timing point");
     }
 
@@ -159,7 +162,7 @@ internal static class AbilityModifierLowering
 
     internal static AbilityEffect DelayedEffect(AbilityValue value, AbilityLocation location)
     {
-        var fields = Fields(value, location, "condition", "effect", "within");
+        var fields = Fields(value, location, "condition", "effect", "during");
         string condition = Text(Required(fields, "condition", location), location.Child("condition"));
         if (!StepConditions.EveryCondition.Contains(condition))
         {
@@ -178,16 +181,16 @@ internal static class AbilityModifierLowering
             {
                 throw location.Child("condition").Error("a delayed stun requires WhenDamageDealt");
             }
-            return new AbilityEffect.DelayedStun(fields.TryGetValue("within", out var within)
-                ? TimingPoint(within, location.Child("within")) : null, damaged == "damagedHero");
+            return new AbilityEffect.DelayedStun(fields.TryGetValue("during", out var during)
+                ? AbilityActivityGrantLowering.Activity(during, location.Child("during")) : null, damaged == "damagedHero");
         }
         if (effect.Kind != "discard")
         {
             throw location.Child("effect").Error("only discard and damage-triggered stun are supported delayed effects");
         }
-        if (fields.ContainsKey("within"))
+        if (fields.ContainsKey("during"))
         {
-            throw location.Child("within").Error("a delayed discard does not implement a separate timing bound");
+            throw location.Child("during").Error("a delayed discard does not implement a separate bound");
         }
         return new AbilityEffect.DelayedDiscard(DiscardEffect(effect.Argument, location.Child("effect/discard")).Selection, condition);
     }

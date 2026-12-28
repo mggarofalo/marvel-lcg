@@ -111,7 +111,7 @@ public sealed class ProjectedIdentityFaceTests : CoreCardTestBase
         var alter = new AbilityEffect.ChangeForm(AbilityPlayer.You, new AbilityFormDestination.Face("12001b"));
         var tiny = new AbilityEffect.ChangeForm(AbilityPlayer.You, new AbilityFormDestination.Face("12001a"));
         var self = new AbilityCardSelection.Bound(AbilityCardBinding.You);
-        var mark = new AbilityEffect.GrantTrait(self, "SYNTHETIC", false, "endOfPhase");
+        var mark = new AbilityEffect.GrantTrait(self, "SYNTHETIC", false, new AbilityGrantPeriod.Until("endOfPhase"));
         var conditional = new AbilityEffect.Conditional(
             new AbilityCondition.CardText(self, AbilityCardTextProperty.Trait, "GIANT"), mark, null);
         string digest = world.Digest().Canonical();
@@ -138,7 +138,7 @@ public sealed class ProjectedIdentityFaceTests : CoreCardTestBase
         var projection = new AbilityAreaProjection([], null, new HashSet<DeckType>(), context, 1);
         var change = new AbilityEffect.ChangeForm(AbilityPlayer.You, new AbilityFormDestination.Face("12001c"));
         var self = new AbilityCardSelection.Bound(AbilityCardBinding.You);
-        var mark = new AbilityEffect.GrantTrait(self, "SYNTHETIC", false, "endOfPhase");
+        var mark = new AbilityEffect.GrantTrait(self, "SYNTHETIC", false, new AbilityGrantPeriod.Until("endOfPhase"));
         var dependent = new AbilityEffect.Dependent(change, mark, true);
         var success = Assert.Single(projection.Trace(dependent, [new AreaProjectionState(context)]));
         Assert.True(success.HasTrait(context, hero, "SYNTHETIC"));

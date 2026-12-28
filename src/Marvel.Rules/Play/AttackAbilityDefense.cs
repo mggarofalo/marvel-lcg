@@ -158,7 +158,7 @@ internal static class AttackAbilityDefense
                 Kind: DefenseFallback,
                 Amount: attack.Defender,
                 Affects: defender.ObjectId,
-                Lasts: Duration.UntilEndOf(TimingPoints.EndOfAttack)));
+                Lasts: Duration.During(AttackDamage.LiveAttack(world))));
         }
         int player = defender.Area.PlayArea.Player;
         world.Activity.ChangeDefender(attack with

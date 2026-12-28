@@ -18,15 +18,14 @@ public static class AttackAllyDefenseRequirement
         world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
             Kind, Amount: attack.Enemy, Card: source.ObjectId,
             Affects: world.Seats[attack.Player].IdentityCard.ObjectId,
-            Lasts: Duration.UntilEndOf(TimingPoints.EndOfActivation))
-        { ActivationId = activation.Id });
+            Lasts: Duration.During(Timing.Activity.OfEnemy(activation.Id))));
     }
 
     internal static IReadOnlyList<Card> RequiredAllies(World world)
     {
         if (world.Attack is not { } attack || world.Activation is not { } activation
             || !world.Effects.Active().Any(effect => effect.Kind == Kind
-                && effect.ActivationId == activation.Id && effect.Amount == attack.Enemy
+                && effect.Activity == Timing.Activity.OfEnemy(activation.Id) && effect.Amount == attack.Enemy
                 && effect.Affects == world.Seats[attack.Player].IdentityCard.ObjectId)) return [];
         return [.. AttackDefenderCandidates.For(world, world.Facts, attack.Player)
             .Where(card => EffectiveCards.Kind(card, world.Facts) == CardKind.Ally)];

@@ -12,5 +12,5 @@ public abstract record AbilityActivityEffect : AbilityEffect
     /// stands: an attack's own effect carries it as <see cref="AbilityEffect.Power.Grants"/>,
     /// and a grant answering a basic attack's initiation names that attack.
     /// </remarks>
-    public sealed record Grant(AbilityPowerKind Activity, string Field) : AbilityActivityEffect;
+    public sealed record Grant(Marvel.Rules.Timing.ActivityKind Activity, string Field) : AbilityActivityEffect;
 }

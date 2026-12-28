@@ -50,9 +50,10 @@ internal static class AbilityWindowReceipt
     private static string? Description(AbilityEffect effect) => effect switch
     {
         AbilityEffect.Sequence sequence => Sequence(sequence),
-        AbilityEffect.GrantField { Cards: AbilityCardSelection.Bound
-            { Binding: AbilityCardBinding.TriggerActor }, Until: "EndOfAttack" } grant =>
+        AbilityEffect.GrantField { Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.TriggerActor },
+            Lasts: AbilityGrantPeriod.During { Activity: Marvel.Rules.Timing.ActivityKind.Attack } } grant =>
             $"The attacking enemy gains {grant.Field.ToLowerInvariant().Replace('_', ' ')} until the end of this attack",
+        AbilityActivityEffect.Grant grant => $"This attack gains {grant.Field}",
         AbilityEffect.DelayedDiscard { Card: AbilityCardSelection.Bound
             { Binding: AbilityCardBinding.This }, Condition: "WhenAttackEnds" } =>
             "Discard this card at the end of this attack",

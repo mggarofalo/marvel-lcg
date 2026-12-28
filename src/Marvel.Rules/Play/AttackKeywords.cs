@@ -9,6 +9,31 @@ public static class AttackKeywords
     /// <summary>Internal effect spelling; scoped grants never become global character keywords.</summary>
     public const string ScopedPrefix = "attackKeyword:";
 
+    /// <summary>The attack in progress gains a keyword.</summary>
+    /// <remarks>
+    /// The attack itself holds it, so it is gone when the attack is and nothing expires: an
+    /// enemy's on its <see cref="EnemyAttack"/> record, a player's on the occurrence that
+    /// initiated it. Where each is held is our choice.
+    /// </remarks>
+    /// <returns>False when that attack is no longer in progress.</returns>
+    public static bool Grant(World world, Activity attack, string keyword)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        if (attack.Enemy)
+        {
+            if (world.Attack is not { } live || world.Activation?.Id != attack.Id) return false;
+            world.Activity.ReviseAttack(live with { Granted = live.Granted.Add(keyword) });
+            return true;
+        }
+        foreach (var (step, _, occurrence) in world.Agenda.items)
+            if (step.FrameId == attack.Id && occurrence is not null && step.Operation is CharacterAttackOperation)
+            {
+                occurrence.AttackGrants.Add(keyword);
+                return true;
+            }
+        return false;
+    }
+
     /// <summary>Whether this particular attack carries the keyword.</summary>
     /// <remarks>
     /// rr:overkill.1, rr:piercing.1 and rr:ranged.1 each define their keyword on "this attack".

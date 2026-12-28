@@ -16,7 +16,7 @@ internal static class AbilitySourceActionDescription
             Attack(damage.Amount) is { } attack ? $"{attack}, one enemy for each {unit}" : null,
         AbilityEffect.Power { Effect: AbilityEffect.AttackDamage damage } => Attack(damage.Amount),
         AbilityEffect.GrantTrait { Cards: AbilityCardSelection.Bound
-            { Binding: AbilityCardBinding.You }, Until: { } until } grant =>
+            { Binding: AbilityCardBinding.You }, Lasts: AbilityGrantPeriod.Until { TimingPoint: var until } } grant =>
             Duration(until) is { } duration ? $"Gain {grant.Trait} until {duration}" : null,
         _ when PlaysMatchingCard(effect) => MatchingCardPlay,
         _ => null,
@@ -52,8 +52,6 @@ internal static class AbilitySourceActionDescription
         TimingPoints.EndOfVillainPhase => "end of villain phase",
         TimingPoints.EndOfPhase => "end of phase",
         TimingPoints.EndOfRound => "end of round",
-        TimingPoints.EndOfAttack => "end of attack",
-        TimingPoints.EndOfActivation => "end of activation",
         _ => null,
     };
 }
