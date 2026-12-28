@@ -15,6 +15,7 @@ internal static class AbilityImmediateExecution
             AbilityPricingEffect.IncreaseNextEventCost increase => IncreaseEventCost(increase, context),
             AbilityEnemyDamageEffect.HealOnEnemyDamage heal => HealOnEnemyDamage(heal, context),
             AbilityEffect.BoostBasicUse bonus => AbilityBasicUseBoost.Run(bonus, context),
+            AbilityActivityEffect.Grant grant => AbilityActivityGrants.Run(grant, context),
             AbilityEffect.ModifyPlayedEvent modifier => AbilityPlayedEventModifier.Run(modifier, context),
             AbilityEffect.Fixed fixedEffect => RunFixed(fixedEffect, context),
             AbilityEffect.CardAction action => RunCardAction(action, context),

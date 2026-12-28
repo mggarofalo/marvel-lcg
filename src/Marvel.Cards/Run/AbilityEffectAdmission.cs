@@ -107,6 +107,9 @@ internal sealed record AbilityEffectAdmission(
         AbilityEffect.ReturnInvocation => Leaf(NoTarget, Unconstrained, Writes.Anything),
         AbilityEffect.AttackAnotherEnemy => Leaf(NoTarget, Unconstrained, Writes.Anything),
         AbilityEffect.BoostBasicUse => Leaf(BasicUse, Unconstrained, Writes.Nothing),
+        // rr:lasting-effects.6: an effect lasting for a period "can only be initiated during that
+        // time period". An attack's own grants are carried by its Power record and need no arm.
+        AbilityActivityEffect.Grant => Leaf(ActivityGrant, Unconstrained, Writes.Nothing),
         AbilityEffect.ModifyPlayedEvent => Leaf(PlayedEventModification, Unconstrained, Writes.Nothing),
         // rr:target.1 includes "you"; rr:target.3.5 excludes a target
         // that "cannot perform" the requested game function.

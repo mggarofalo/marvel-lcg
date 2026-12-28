@@ -22,7 +22,7 @@ internal static class AbilityIndependentAttack
             {
                 Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen },
                 Amount: AbilityNumber.Result { Name: "cancelledBoostIcons" },
-                Overkill: false, SimultaneousPlacement: false,
+                SimultaneousPlacement: false,
             },
         },
     };

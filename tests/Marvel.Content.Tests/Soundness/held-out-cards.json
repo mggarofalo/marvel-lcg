@@ -309,20 +309,6 @@
         "abilities": [
          {
           "trigger": {
-           "timing": "Constant",
-           "subject": "this"
-          },
-          "effect": {
-           "grant": {
-            "card": "this",
-            "keyword": "piercing",
-            "amount": 1,
-            "attackScope": "source"
-           }
-          }
-         },
-         {
-          "trigger": {
            "event": "WhenActionTriggered",
            "timing": "Action",
            "subject": "this",
@@ -339,10 +325,10 @@
              "attack": {
               "target": "chosen",
               "effect": {
-               "dealAttackDamage": {
-                "cards": "chosen",
-                "amount": 5
-               }
+               "seq": [
+                {"grant": {"keyword": "piercing", "during": "attack"}},
+                {"dealDamage": {"cards": "chosen", "amount": 5}}
+               ]
               }
              }
             }
@@ -2813,7 +2799,7 @@
      "name": "Full Auto",
      "type": "Event",
      "missing": [],
-     "note": "removeCounters ammo on you is kernel; chooseCard over select enemies, chosen, dealAttackDamage with overkill.",
+     "note": "removeCounters ammo on you is kernel; chooseCard over select enemies, chosen; the attack gains overkill and deals its damage.",
      "row": {
       "cards": [
        {
@@ -2838,31 +2824,20 @@
            }
           },
           "effect": {
-           "seq": [
-            {
-             "grantUntil": {
-              "card": "you",
-              "keyword": "overkill",
-              "until": "EndOfAttack"
-             }
-            },
-            {
-             "chooseCard": {
-              "from": {"select": {"kind": ["villain", "minion"]}},
+           "chooseCard": {
+            "from": {"select": {"kind": ["villain", "minion"]}},
+            "effect": {
+             "attack": {
+              "target": "chosen",
               "effect": {
-               "attack": {
-                "target": "chosen",
-                "effect": {
-                 "dealAttackDamage": {
-                  "cards": "chosen",
-                  "amount": 8
-                 }
-                }
-               }
+               "seq": [
+                {"grant": {"keyword": "overkill", "during": "attack"}},
+                {"dealDamage": {"cards": "chosen", "amount": 8}}
+               ]
               }
              }
             }
-           ]
+           }
           }
          }
         ]
@@ -2893,7 +2868,7 @@
      "name": "A Good Workout",
      "type": "Event",
      "missing": [],
-     "note": "discard topOf yourDeck, measure of discarded printedResources (discarded is legacy), chooseCard enemies, dealAttackDamage. Its out-of-play areas are kernel area words, so it needs no L3 word. The row discards before the attack, so the added damage is part of the one attack rather than dealt to any enemy.",
+     "note": "discard topOf yourDeck, measure of discarded printedResources (discarded is legacy), chooseCard enemies, dealDamage in the attack. Its out-of-play areas are kernel area words, so it needs no L3 word. The row discards before the attack, so the added damage is part of the one attack rather than dealt to any enemy.",
      "row": {
       "cards": [
        {
@@ -2924,7 +2899,7 @@
                "attack": {
                 "target": "chosen",
                 "effect": {
-                 "dealAttackDamage": {
+                 "dealDamage": {
                   "cards": "chosen",
                   "amount": {
                    "add": [
@@ -2982,7 +2957,7 @@
              "attack": {
               "target": "chosen",
               "effect": {
-               "dealAttackDamage": {
+               "dealDamage": {
                 "cards": "chosen",
                 "amount": 4
                }

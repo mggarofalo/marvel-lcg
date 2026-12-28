@@ -18,7 +18,7 @@ internal sealed class BasicAttackDivisionResolution
     private readonly CharacterAttack attack;
     private readonly Card performer;
     private readonly (Card Card, long Amount)[] shares;
-    private readonly bool overkill;
+    private readonly IReadOnlySet<string> granted;
     private bool announced;
     private SimultaneousAttackDamageResult? damage;
 
@@ -30,7 +30,7 @@ internal sealed class BasicAttackDivisionResolution
         this.attack = attack;
         this.performer = performer;
         this.shares = [.. shares];
-        overkill = occurrence.BasicUse?.Overkill == true;
+        granted = occurrence.AttackGrants.Keywords;
         Execution = execution;
     }
 
@@ -40,7 +40,7 @@ internal sealed class BasicAttackDivisionResolution
         IReadOnlyList<(Card Card, long Amount)> shares, Occurrence occurrence, List<GameEvent> events)
     {
         occurrence.Retaliation = new(performer.ObjectId, performer.Incarnation,
-            AttackKeywords.Has(world, performer, performer, Keywords.Ranged, basic: true),
+            AttackKeywords.Has(world, performer, performer, Keywords.Ranged, basic: true, occurrence.AttackGrants.Keywords),
             shares.Select(share => new RetaliationRecipient(Attacked.Capture(share.Card, facts), share.Card.Area.Id)),
             attack.Trigger);
         world.Agenda.Executions.RunBatch(occurrence, entry =>
@@ -66,7 +66,7 @@ internal sealed class BasicAttackDivisionResolution
                 Retaliate = false,
                 Amounts = [.. shares.Select(share => share.Amount)],
                 Basic = true,
-                GrantedOverkill = overkill,
+                Granted = granted,
             }, events);
         if (!damage.IsComplete || world.IsOver) { Suspend(events); return; }
         CharacterAttackEnd.Complete(world, Execution.Occurrence, events);

@@ -2,6 +2,7 @@ using Marvel.Content.Tests.Cards;
 using Marvel.Cards.Dsl;
 using Marvel.Cards.Run;
 using Marvel.Rules.Play;
+using Marvel.Rules.Prompts;
 using Marvel.Rules.State;
 using Marvel.Rules.Timing;
 using Marvel.Tests;
@@ -15,8 +16,7 @@ public sealed class ScopedAttackKeywordTests
         {"cards":[
           {"card":"04012","abilities":[{"trigger":{"timing":"Constant","subject":"this"},"effect":{"grant":{"card":"this","keyword":"piercing","attackScope":"basic"}}}]},
           {"card":"04020","abilities":[{"trigger":{"timing":"Constant","subject":"this"},"effect":{"grant":{"card":"this","keyword":"ranged","attackScope":"basic"}}}]},
-          {"card":"04002","abilities":[{"trigger":{"timing":"Constant","subject":"this"},"effect":{"grant":{"card":"you","keyword":"ranged","attackScope":{"sourceTrait":"ARROW"}}}}]},
-          {"card":"04009","abilities":[{"trigger":{"timing":"Constant","subject":"this"},"effect":{"grant":{"card":"this","keyword":"piercing","attackScope":"source"}}}]}
+          {"card":"04002","abilities":[{"trigger":{"timing":"Constant","subject":"this"},"effect":{"grant":{"card":"you","keyword":"ranged","attackScope":{"sourceTrait":"ARROW"}}}}]}
         ]}
         """;
 
@@ -92,21 +92,32 @@ public sealed class ScopedAttackKeywordTests
     }
 
     [Fact]
-    public void VibraniumPiercingBelongsToItsOwnEventInPreviewAndDamage()
+    [Rule("rr:piercing.1")]
+    public void VibraniumPiercingBelongsToTheAttackItMakes()
     {
+        // "Before this attack deals damage to a character, discard each tough status card from
+        // that character." The attack has the keyword; the hero making it never does.
         var runner = AuthoredCards.Runner();
-        var (_, world) = Playing(_ => { }, abilities: runner);
+        var (_, world) = Playing(_ => { }, hero: true, abilities: runner);
         var hero = world.Seats[0].IdentityCard;
-        var source = world.CreateCard("04009", world.Seats[0].Hand);
-        var other = world.CreateCard("01005", world.Seats[0].Hand);
+        InPlay(world, "04002");
+        var arrow = world.CreateCard("04009", world.Seats[0].Hand);
+        var energy = world.CreateCard("01088", world.Seats[0].Hand);
         var target = world.TheCardIn(DeckType.VillainArea)!;
         Statuses.Give(world, target, Statuses.Tough);
-        Assert.Contains("Piercing", Damage.PreviewAttack(world, world.Facts, hero, source, target, 6));
-        Assert.DoesNotContain("Piercing", Damage.PreviewAttack(world, world.Facts, hero, other, target, 6));
-        DamageAttacks.Attack(world, world.Facts, hero, source, target, 6, "test", "Attack", []);
-        Assert.Equal(6, target.Damage);
+        var action = Assert.Single(runner.Actions(world, 0), offered => offered.Card == arrow.ObjectId);
+        runner.ExecuteAction(world, new PlayerAction(action, [energy.ObjectId], []));
+        var choice = Sequence.Work(world, world.Facts, runner, [])!;
+        Assert.Contains("Piercing discards Tough", Assert.Single(choice.Affordances, option => option.Id == target.ObjectId).Description);
+        Sequence.Answer(world, world.Facts, runner, choice, Decision.Take(target.ObjectId), []);
         Assert.False(Keywords.Has(world, hero, Keywords.Piercing, world.Facts));
+        Sequence.Finish(world, world.Facts, runner, []);
+        Assert.Equal(6, target.Damage);
+        Assert.False(Statuses.Has(world, target, Statuses.Tough));
+        Assert.False(Keywords.Has(world, hero, Keywords.Piercing, world.Facts));
+        Assert.False(AttackKeywords.Has(world, hero, hero, Keywords.Piercing, basic: true));
     }
+
     [Theory]
     [InlineData("basic", "all")]
     [InlineData("piercing", "attack")]

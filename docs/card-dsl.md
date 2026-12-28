@@ -649,13 +649,48 @@ the existing unsupported-stage-constant boundary.
 Form-qualified `WhenRevealed` abilities retain their authored ordinals while only
 the revealing player's current form is offered and resolved.
 
-Constant keyword grants accept `attackScope: "basic"` for basic ATK only,
-`attackScope: {"sourceTrait": "ARROW"}` for attacks with a matching source trait,
-and `attackScope: "source"` when the card itself supplies the attack. The last
-form must grant to `this`; an event's source grant is read for its own attack
-preview and resolution even while it is in hand. Scoped grants do not become
-unrestricted character keywords. Damage, retaliation and consequence previews
-share the engine's attacker/source/basic-power query.
+Constant keyword grants accept `attackScope: "basic"` for basic ATK only and
+`attackScope: {"sourceTrait": "ARROW"}` for attacks with a matching source trait.
+Scoped grants do not become unrestricted character keywords. Damage, retaliation
+and consequence previews share the engine's attacker/source/basic-power query.
+
+### What an attack gains
+
+`{"grant": {"keyword": K, "during": "attack"}}` names no card: the attack in
+progress gains the keyword. `rr:overkill.1`, `rr:piercing.1` and `rr:ranged.1`
+each define their keyword on "this attack", so the subject is the attack and
+never its attacker; no card reads as having the keyword, and nothing expires,
+because the attack's own occurrence holds it. `K` is `overkill`, `piercing` or
+`ranged`. Writing the subject as the absence of `card`, and the activity as the
+value of `during`, is an engine choice.
+
+Which attack is decided by where the grant stands:
+
+- In the effect of an `attack`, it must lead that effect, alone or under an
+  `if` with no `else`, and something else must follow. The attack has the
+  keyword from its start, before its target is offered, so the consequence
+  preview, the ranged check and the damage all read it. Applying it at the
+  start wherever the sentence stands in the printed text is an engine choice.
+  The test of an `if` is read when the attack begins.
+- Anywhere else, the ability must be an Interrupt to
+  `WhenHeroBasicAttackInitiated` or `WhenAllyBasicAttackInitiated`, and the
+  basic attack it interrupts gains the keyword. `rr:lasting-effects.6`: it "can
+  only be initiated during that time period", so it is not offered once the
+  attacker has left play.
+
+Every other position is refused when the book loads. `during: "thwart"` and a
+`card` beside `during` are refused as not implemented.
+
+`dealDamage` in the effect of an `attack` is that attack's damage
+(`rr:attack-player-ability-type.2.1`: "An ability labeled as an attack is
+considered a single attack, even if that attack deals multiple instances of
+damage"). It takes `cards`, `amount` and `simultaneous`; `maximum` and
+`ignoresTough` are refused there. Damage whose `cards` is the word `you` can
+reach no enemy and stays ordinary damage the player takes; reading that one
+word is an engine choice. Any other recipient that is not an enemy raises
+`RulesNotImplementedException`: no rule says what an attack's damage to a card
+of another kind is. `dealAttackDamage` is the same instruction spelled outside
+an attack's effect, and on the three rows that use `simultaneous`.
 
 The implemented vocabulary covers these groups:
 
@@ -2679,7 +2714,7 @@ ordinary attack form remains a single declared target.
 
 An `attack` may instead specify a positive constant `total` with no `count`. Its
 body must be one `dealAttackDamage` of `amount: 1`, `simultaneous: 1` over
-`powerTargets` without overkill. The player divides the total among legal
+`powerTargets`. The player divides the total among legal
 enemies, repeating a target once per point; each enemy given a share is dealt
 that many points as one simultaneous placement and is attacked. The spelling is
 an engine choice.
@@ -3707,8 +3742,8 @@ points (ruling `dc116cb456de74af`). Outside a damage window it raises.
 
 `WhenHeroBasicThwartInitiated` is the hero-thwart-only view of the hero
 basic-use interrupt, and `WhenAllyBasicAttackInitiated` the ally-attack-only
-view of the ally basic-use interrupt. `boostBasicUse: "overkill"` is admitted
-on either basic-attack interrupt.
+view of the ally basic-use interrupt. `{"grant": {"keyword": "overkill", "during": "attack"}}`
+is admitted on either basic-attack interrupt.
 
 `reduceNextCardCost` for one player accepts `trait`, `kind` and
 `until: "EndOfTurn"` ("this turn"). Without `until` a single player's reduction

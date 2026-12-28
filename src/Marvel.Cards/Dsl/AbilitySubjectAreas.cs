@@ -99,7 +99,7 @@ internal static class AbilitySubjectAreas
             or AbilityEffect.AfterActivation or AbilityEffect.PayOrEffect or AbilityEffect.Search
             or AbilityEffect.Fixed or AbilityEffect.DelayedStun
             or AbilityEffect.ResolveInvocation or AbilityEffect.DiscardInvocation or AbilityEffect.ReturnInvocation
-            or AbilityEffect.BoostBasicUse or AbilityEffect.AttackAnotherEnemy or AbilityEffect.ReleaseBeneath
+            or AbilityEffect.BoostBasicUse or AbilityActivityEffect.Grant or AbilityEffect.AttackAnotherEnemy or AbilityEffect.ReleaseBeneath
             or AbilityEffect.ChangeForm or AbilityEffect.AllowPlayBeneath or AbilityEffect.AllowPlayFromDiscard
             or AbilityEffect.Draw or AbilityEffect.DrawToHandSize or AbilityEffect.PreventThreat
             or AbilityEffect.PreventDamage or AbilityEffect.PreventDamageFrom or AbilityEffect.ModifyPlayedEvent

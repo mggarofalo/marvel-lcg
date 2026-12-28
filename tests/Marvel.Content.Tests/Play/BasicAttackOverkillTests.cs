@@ -92,14 +92,15 @@ public sealed class BasicAttackOverkillTests
     [InlineData("WhenHeroBasicThwartInitiated", "Interrupt")]
     public void KeywordOnlyInstructionRequiresExactBasicAttackInterrupt(string occurrence, string timing)
     {
-        var text = """{"cards":[{"card":"10003","abilities":[{"trigger":{"event":"EVENT","timing":"TIMING","subject":"this"},"effect":{"boostBasicUse":"overkill"}}]}]}"""
+        var text = """{"cards":[{"card":"10003","abilities":[{"trigger":{"event":"EVENT","timing":"TIMING","subject":"this"},"effect":{"grant":{"keyword":"overkill","during":"attack"}}}]}]}"""
             .Replace("EVENT", occurrence, StringComparison.Ordinal).Replace("TIMING", timing, StringComparison.Ordinal);
         var error = Assert.Throws<AbilityException>(() => new Marvel.Cards.Run.AbilityRunner(AbilityCatalog.Parse(text)));
-        Assert.Contains("basic-attack interrupt", error.Message);
+        Assert.Contains("interrupt a basic attack", error.Message);
     }
 
     [Theory]
     [InlineData("{\"keyword\":\"overkill\"}")]
+    [InlineData("\"overkill\"")]
     [InlineData("\"Overkill\"")]
     [InlineData("-1")]
     [InlineData("0")]

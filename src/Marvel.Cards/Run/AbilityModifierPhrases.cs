@@ -11,7 +11,6 @@ internal static class AbilityModifierPhrases
 {
     internal static string BoostBasicUse(AbilityEffect.BoostBasicUse boost) => boost switch
     {
-        { Overkill: true } => "give this basic attack overkill",
         { MatchingAlly: true } =>
             "add the exhausted ally's matching modified power to this basic use only, with no ally consequential damage",
         { Variable: { } variable } => $"add {Amount(variable)} to this basic use only",

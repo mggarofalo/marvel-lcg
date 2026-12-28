@@ -146,22 +146,16 @@ public static class BasicPowerResolution
         var target = world.Cards[attack.Enemy];
         occurrence.Retaliation = new(attacker.ObjectId, attacker.Incarnation,
             AttackKeywords.Has(world, attacker, source, Keywords.Ranged,
-                basic: attack.Amount < 0 && attack.Source < 0),
+                basic: attack.Amount < 0 && attack.Source < 0, occurrence.AttackGrants.Keywords),
             [new(Attacked.Capture(target, facts), target.Area.Id)], attack.Trigger);
 
-        ContinuousEffect? temporaryOverkill = RegisterOverkill(world, attack, source, attacker);
         amount = MoveDamage(world, facts, attack, source, amount, events);
 
         DamageAttacks.Resolve(world, facts,
             new AttackDamageRequest(attacker, source, world.Cards[attack.Enemy], amount, attack.Trigger, AttackVerb, Retaliate: false)
             { Basic = attack.Amount < 0 && attack.Source < 0,
-                GrantedOverkill = occurrence.BasicUse?.Overkill == true,
+                Granted = occurrence.AttackGrants.Keywords,
                 BasicRecipient = Attacked.Capture(target, facts) }, events);
-
-        if (temporaryOverkill is not null)
-        {
-            world.Effects.Use(temporaryOverkill);
-        }
 
         CharacterAttackEnd.Complete(world, occurrence, events);
         occurrence.Also(Steps.BasicAttackEnds);
@@ -174,17 +168,6 @@ public static class BasicPowerResolution
     private static bool TargetRemains(World world, CharacterAttack attack) =>
         DeckTypes.IsInPlay(world.Cards[attack.Enemy].Area.Type)
         && world.Cards[attack.Enemy].Incarnation == attack.TargetIncarnation;
-
-    private static ContinuousEffect? RegisterOverkill(
-        World world, CharacterAttack attack, Card source, Card attacker)
-    {
-        if (!attack.Overkill) return null;
-        var effect = new ContinuousEffect(EffectSource.LastingEffect,
-            Kind: Keywords.Overkill, Amount: 1, Card: source.ObjectId,
-            Affects: attacker.ObjectId, Lasts: new Duration(Uses: 1));
-        world.Effects.Register(effect);
-        return effect;
-    }
 
     private static long MoveDamage(
         World world, ICardFacts facts, CharacterAttack attack, Card source,

@@ -10,7 +10,7 @@ internal static class BasicAttackOverkillFixture
     // Synthetic prerequisite definitions; no Hulk ability-book row or public admission.
     internal const string Conditional = """
         {"if":{"test":{"not":{"or":[{"paidWithResource":"B"},{"paidWithResource":"Y"},{"paidWithResource":"G"}]}},
-          "then":{"boostBasicUse":"overkill"}}}
+          "then":{"grant":{"keyword":"overkill","during":"attack"}}}}
         """;
 
     internal static AbilityRunner Runner(bool suspend = false, string? after = null, string extra = "") =>

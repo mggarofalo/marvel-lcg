@@ -29,7 +29,8 @@ internal static class AbilitySimultaneousAttackDamage
         if (recipients.Length == 0) return false;
         var result = targets.Count == 0 ? null : SimultaneousAttackDamage.Resolve(context.World, context.World.Facts,
             new(attacker, context.Source, targets, amount, context.Trigger, "Attack")
-            { Retaliate = false, Amounts = damage.Distributed ? Shares(entries, targets, amount) : null },
+            { Retaliate = false, Amounts = damage.Distributed ? Shares(entries, targets, amount) : null,
+                Granted = AbilityActivityGrants.Of(occurrence) },
             context.Events);
         state.Attacked.AddRange(targets);
         (state.Damage ??= new(context.Occurrence)).Add(

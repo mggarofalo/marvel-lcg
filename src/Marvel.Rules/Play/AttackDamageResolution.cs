@@ -171,7 +171,7 @@ internal sealed class AttackDamageResolution
         if (!pierced)
         {
             pierced = true;
-            if (!spillOnly && AttackKeywords.Has(world, request.Attacker, request.Source, Keywords.Piercing, request.Basic))
+            if (!spillOnly && AttackKeywords.Has(world, request.Attacker, request.Source, Keywords.Piercing, request.Basic, request.Granted))
                 DamageAttacks.DiscardPiercedTough(world, request.Target, request.Source, request.Amount, request.Trigger, events);
         }
         replacement ??= DamagePlacement.Replace(world,

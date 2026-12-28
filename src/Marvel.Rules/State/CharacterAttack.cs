@@ -37,7 +37,6 @@ namespace Marvel.Rules.State;
 /// <param name="Amount">Fixed card-ability damage, or -1 for the attack statistic.</param>
 /// <param name="Source">The damage-source card, or -1 when it is the attacker.</param>
 /// <param name="MoveFrom">A card damage is moved from, or -1 for ordinary damage.</param>
-/// <param name="Overkill">Whether this attack temporarily has overkill.</param>
 /// <param name="Trigger">Event-stream provenance for the card ability.</param>
 /// <param name="Continuation">Opaque interpreter work resumed when the power resolves.</param>
 /// <param name="Origin">The containing occurrence whose response may own this nested power.</param>
@@ -53,7 +52,6 @@ public sealed record CharacterAttack(
     long Amount = -1,
     int Source = -1,
     int MoveFrom = -1,
-    bool Overkill = false,
     string Trigger = "Attack",
     CardPowerContinuation? Continuation = null,
     Occurrence? Origin = null,

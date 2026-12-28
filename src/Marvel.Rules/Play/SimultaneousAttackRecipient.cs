@@ -30,7 +30,7 @@ internal sealed class SimultaneousAttackRecipient(AttackDamageRequest request, D
         if (!pierced)
         {
             pierced = true;
-            if (AttackKeywords.Has(world, request.Attacker, request.Source, Keywords.Piercing, request.Basic))
+            if (AttackKeywords.Has(world, request.Attacker, request.Source, Keywords.Piercing, request.Basic, request.Granted))
                 DamageAttacks.DiscardPiercedTough(world, request.Target, request.Source, request.Amount, request.Trigger, events);
         }
         replacement ??= DamagePlacement.Replace(world,

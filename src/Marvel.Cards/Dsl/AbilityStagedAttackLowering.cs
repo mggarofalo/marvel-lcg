@@ -21,7 +21,7 @@ internal static class AbilityStagedAttackLowering
         Effects: [AbilityEffect.AttackDamage
         {
             Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen },
-            Amount: AbilityNumber.Constant, SimultaneousPlacement: false, Overkill: false,
+            Amount: AbilityNumber.Constant, SimultaneousPlacement: false,
         }, AbilityEffect.AttackAnotherEnemy { AnyEnemy: false }],
     };
 
@@ -31,7 +31,7 @@ internal static class AbilityStagedAttackLowering
         {
             Cards: AbilityCardSelection.Filtered { Filter: { Kinds: [CardKind.Minion], ReadsResolver: false,
                 ReadsTraits: false, Title: null, Except: null } },
-            Amount: AbilityNumber.Constant { Value: > 0 }, SimultaneousPlacement: true, Overkill: false,
+            Amount: AbilityNumber.Constant { Value: > 0 }, SimultaneousPlacement: true,
         }, AbilityEffect.AttackAnotherEnemy { AnyEnemy: true }],
     };
 

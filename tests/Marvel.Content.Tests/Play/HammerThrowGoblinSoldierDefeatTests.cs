@@ -71,9 +71,10 @@ public sealed class HammerThrowGoblinSoldierDefeatTests
         var book = JsonNode.Parse(File.ReadAllText(RepositoryPaths.Dataset("abilities", "abilities.json")))!;
         var sequence = book["cards"]!.AsArray().Single(row => row!["card"]!.GetValue<string>() == "06005")!
             ["abilities"]![0]!["effect"]!["chooseCard"]!["effect"]!["attack"]!["effect"]!["seq"]!.AsArray();
-        var damage = sequence[0]!.DeepClone();
-        sequence[0] = JsonNode.Parse("""{"draw":{"player":"you","count":1}}""");
-        sequence.Insert(1, new JsonObject
+        // The row's effect leads with what the attack gains; its damage is the second step.
+        var damage = sequence[1]!.DeepClone();
+        sequence[1] = JsonNode.Parse("""{"draw":{"player":"you","count":1}}""");
+        sequence.Insert(2, new JsonObject
         {
             ["if"] = new JsonObject
             {

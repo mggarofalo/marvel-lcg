@@ -1,5 +1,6 @@
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Timing;
+using Marvel.Tests;
 using Xunit;
 
 namespace Marvel.Content.Tests.Cards;
@@ -128,17 +129,63 @@ public sealed class AbilityEffectLoweringTests
     }
 
     [Fact]
-    public void OrdinaryAndAttackDamageRetainDifferentOperations()
+    [Rule("rr:attack-player-ability-type.2.1")]
+    public void DamageInAnAttacksEffectIsThatAttacksDamage()
     {
+        // "An ability labeled as an attack is considered a single attack, even if that attack
+        // deals multiple instances of damage."
         var damage = Assert.IsType<AbilityEffect.Damage>(Lower(
             """{"dealDamage":{"cards":"chosen","amount":3}}"""));
-        var attack = Assert.IsType<AbilityEffect.AttackDamage>(Lower(
-            """{"dealAttackDamage":{"cards":"chosen","amount":3,"overkill":1}}"""));
+        var power = Assert.IsType<AbilityEffect.Power>(Lower(
+            """{"attack":{"target":"chosen","effect":{"dealDamage":{"cards":"chosen","amount":3}}}}"""));
+        var attack = Assert.IsType<AbilityEffect.AttackDamage>(power.Effect);
 
         Assert.False(damage.AttackVerb);
-        Assert.True(attack.Overkill);
+        Assert.Empty(power.Grants);
         Assert.Equal(damage.Cards, attack.Cards);
         Assert.Equal(damage.Amount, attack.Amount);
+    }
+
+    [Fact]
+    [Rule("rr:overkill.1")]
+    [Rule("rr:piercing.1")]
+    public void WhatAnAttackGainsLeavesItsEffectAndStaysWhereTestsAreRead()
+    {
+        // "If this attack defeats a minion..." and "Before this attack deals damage...": the
+        // attack carries its keywords from its start, each under the test its text states.
+        var power = Assert.IsType<AbilityEffect.Power>(Lower(
+            """{"attack":{"target":"chosen","effect":{"seq":[{"grant":{"keyword":"piercing","during":"attack"}},{"if":{"test":{"paidWithResource":"R"},"then":{"grant":{"keyword":"overkill","during":"attack"}}}},{"dealDamage":{"cards":"chosen","amount":3}}]}}}"""));
+
+        Assert.IsType<AbilityEffect.AttackDamage>(power.Effect);
+        Assert.Equal(new AbilityActivityEffect.Grant(AbilityPowerKind.Attack, "piercing"), power.Grants[0]);
+        var conditional = Assert.IsType<AbilityEffect.Conditional>(power.Grants[1]);
+        Assert.Equal(new AbilityActivityEffect.Grant(AbilityPowerKind.Attack, "overkill"), conditional.Then);
+        Assert.Null(conditional.Else);
+        // The payment a lifted test reads is still found by what walks the program.
+        Assert.Equal(['R'], Marvel.Cards.Run.AbilityEffectStructure.PaidResourceQueries(power));
+    }
+
+    [Fact]
+    [Rule("rr:attack-player-ability-type.5")]
+    public void DamageWrittenToYouInAnAttacksEffectStaysOrdinaryDamage()
+    {
+        // The attacker "is considered to have attacked each of those enemies": an attack's
+        // damage is dealt to enemies, and the word you names none.
+        var power = Assert.IsType<AbilityEffect.Power>(Lower(
+            """{"attack":{"target":"chosen","effect":{"seq":[{"dealDamage":{"cards":"chosen","amount":3}},{"dealDamage":{"cards":"you","amount":1,"ignoresTough":1}}]}}}"""));
+        var steps = Assert.IsType<AbilityEffect.Sequence>(power.Effect).Effects;
+
+        Assert.IsType<AbilityEffect.AttackDamage>(steps[0]);
+        Assert.True(Assert.IsType<AbilityEffect.Damage>(steps[1]).IgnoresTough);
+    }
+
+    [Fact]
+    public void DamageInAThwartsEffectStaysOrdinaryDamage()
+    {
+        var power = Assert.IsType<AbilityEffect.Power>(Lower(
+            """{"thwart":{"target":"chosen","effect":{"seq":[{"removeThreat":{"scheme":"chosen","amount":1}},{"dealDamage":{"cards":"theVillain","amount":3}}]}}}"""));
+
+        Assert.IsType<AbilityEffect.Damage>(Assert.IsType<AbilityEffect.Sequence>(power.Effect).Effects[1]);
     }
 
     [Fact]
@@ -173,7 +220,8 @@ public sealed class AbilityEffectLoweringTests
     [InlineData("{\"if\":{\"test\":{\"finalStep\":\"true\"},\"then\":{\"ready\":\"you\"},\"else\":{\"unknown\":1}}}", "if/else/unknown")]
     [InlineData("{\"draw\":{\"player\":\"you\",\"count\":1,\"ignoreDeck\":1}}", "draw/ignoreDeck")]
     [InlineData("{\"draw\":{\"player\":\"you\",\"count\":-1}}", "nonnegative engine-sized count")]
-    [InlineData("{\"dealAttackDamage\":{\"cards\":\"you\",\"amount\":1,\"overkill\":0}}", "expected the marker 1")]
+    [InlineData("{\"dealAttackDamage\":{\"cards\":\"you\",\"amount\":1,\"simultaneous\":0}}", "expected the marker 1")]
+    [InlineData("{\"dealAttackDamage\":{\"cards\":\"you\",\"amount\":1,\"overkill\":1}}", "dealAttackDamage/overkill")]
     [InlineData("{\"giveStatus\":{\"card\":\"you\",\"status\":\"togh\"}}", "supported status")]
     [InlineData("{\"changeForm\":{\"player\":\"you\",\"to\":\"bird\"}}", "supported form")]
     [InlineData("{\"placeAccelerationToken\":4}", "expected the marker 1")]
@@ -183,6 +231,21 @@ public sealed class AbilityEffectLoweringTests
     [InlineData("{\"grant\":{\"card\":\"you\",\"keyword\":\"attack\",\"trait\":\"AERIAL\"}}", "exactly one")]
     [InlineData("{\"grant\":{\"card\":\"you\",\"trait\":\"AERIAL\",\"amount\":1}}", "no numeric amount")]
     [InlineData("{\"grantUntil\":{\"card\":\"you\",\"keyword\":\"attack\",\"until\":\"Eventually\"}}", "supported timing point")]
+    [InlineData("{\"grant\":{\"keyword\":\"overkill\",\"during\":\"defense\"}}", "is not an activity a grant lasts during")]
+    [InlineData("{\"grant\":{\"keyword\":\"overkill\",\"during\":\"thwart\"}}", "a grant during a thwart is not implemented")]
+    [InlineData("{\"grant\":{\"card\":\"you\",\"keyword\":\"overkill\",\"during\":\"attack\"}}", "a grant to a card during an activity is not implemented")]
+    [InlineData("{\"grant\":{\"keyword\":\"overkill\",\"amount\":1,\"during\":\"attack\"}}", "takes one keyword and nothing else")]
+    [InlineData("{\"grant\":{\"trait\":\"AERIAL\",\"during\":\"attack\"}}", "takes one keyword and nothing else")]
+    [InlineData("{\"grant\":{\"keyword\":\"attack\",\"during\":\"attack\"}}", "is not a keyword an attack gains")]
+    [InlineData("{\"grant\":{\"keyword\":\"stalwart\",\"during\":\"attack\"}}", "is not a keyword an attack gains")]
+    [InlineData("{\"grantUntil\":{\"card\":\"you\",\"keyword\":\"overkill\",\"until\":\"EndOfTurn\",\"during\":\"attack\"}}", "grantUntil/during")]
+    [InlineData("{\"attack\":{\"target\":\"chosen\",\"effect\":{\"seq\":[{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":1}},{\"grant\":{\"keyword\":\"overkill\",\"during\":\"attack\"}}]}}}", "must lead its effect")]
+    [InlineData("{\"attack\":{\"target\":\"chosen\",\"effect\":{\"seq\":[{\"if\":{\"test\":{\"finalStep\":\"true\"},\"then\":{\"grant\":{\"keyword\":\"overkill\",\"during\":\"attack\"}},\"else\":{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":1}}}},{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":1}}]}}}", "must lead its effect")]
+    [InlineData("{\"attack\":{\"target\":\"chosen\",\"effect\":{\"seq\":[{\"grant\":{\"keyword\":\"overkill\",\"during\":\"attack\"}},{\"choose\":{\"options\":[{\"grant\":{\"keyword\":\"overkill\",\"during\":\"attack\"}},{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":1}}]}}]}}}", "must lead its effect")]
+    [InlineData("{\"attack\":{\"target\":\"chosen\",\"effect\":{\"grant\":{\"keyword\":\"overkill\",\"during\":\"attack\"}}}}", "must do something besides what the attack gains")]
+    [InlineData("{\"attack\":{\"target\":\"chosen\",\"effect\":{\"seq\":[{\"grant\":{\"keyword\":\"overkill\",\"during\":\"attack\"}},{\"if\":{\"test\":{\"finalStep\":\"true\"},\"then\":{\"grant\":{\"keyword\":\"overkill\",\"during\":\"attack\"}}}}]}}}", "must do something besides what the attack gains")]
+    [InlineData("{\"attack\":{\"target\":\"chosen\",\"effect\":{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":1,\"maximum\":1}}}}", "dealDamage/maximum")]
+    [InlineData("{\"attack\":{\"target\":\"chosen\",\"effect\":{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":1,\"ignoresTough\":1}}}}", "dealDamage/ignoresTough")]
     [InlineData("{\"preventDamageWhile\":{\"card\":\"chosen\",\"condition\":{\"finalStep\":\"true\"}}}", "expected 'this'")]
     [InlineData("{\"delayUntil\":{\"condition\":\"WhenRoundEnds\",\"within\":\"EndOfAttack\",\"effect\":{\"discard\":\"this\"}}}", "does not implement a separate timing bound")]
     public void InvalidEffectPropertiesFailBeforeChoosingAPath(string json, string expected)

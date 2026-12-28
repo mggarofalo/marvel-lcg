@@ -30,9 +30,7 @@ internal static class AbilityEffectLowering
             "returnInvocation" => AbilityInvocationLowering.Return(argument, child),
             "attackAnotherEnemy" => AbilityStagedAttackLowering.Lower(argument, child),
             "attackAnyEnemy" => AbilityStagedAttackLowering.Lower(argument, child, anyEnemy: true),
-            "boostBasicUse" => argument is AbilityValue.Word { Value: "overkill" }
-                ? new AbilityEffect.BoostBasicUse(0, Overkill: true)
-                : argument is AbilityValue.Word { Value: "exhaustedAllyPower" }
+            "boostBasicUse" => argument is AbilityValue.Word { Value: "exhaustedAllyPower" }
                 ? new AbilityEffect.BoostBasicUse(0, MatchingAlly: true)
                 : argument is AbilityValue.Map
                 ? new AbilityEffect.BoostBasicUse(0) { Variable = BoostIconNumber(argument, child) }
@@ -69,7 +67,7 @@ internal static class AbilityEffectLowering
             "declareDefender" => FieldCardInstruction(argument, child, "card", AbilityCardInstruction.DeclareDefender),
             "heal" => HealEffect(argument, child),
             "setHitPoints" => AbilityHitPointLowering.Lower(argument, child),
-            "dealDamage" => DamageEffect(argument, child),
+            "dealDamage" => AbilityDamageLowering.Placed(argument, child),
             "dealAttackDamage" => AttackDamageEffect(argument, child),
             "moveDamage" or "moveAttackDamage" => MoveDamageEffect(argument, child, node.Kind == "moveAttackDamage"),
             "indirectDamage" => IndirectEffect(argument, child),

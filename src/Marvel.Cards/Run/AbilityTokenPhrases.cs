@@ -20,7 +20,7 @@ internal static class AbilityTokenPhrases
 
     internal static string AttackDamage(AbilityEffect.AttackDamage damage) =>
         $"deal {Quantity(damage.Amount, "attack damage")} to {Of(damage.Cards)}"
-        + (damage.Distributed ? ", divided as you choose" : "") + (damage.Overkill ? ", with overkill" : "");
+        + (damage.Distributed ? ", divided as you choose" : "");
 
     internal static string IndirectDamage(AbilityEffect.IndirectDamage damage) =>
         $"assign {Quantity(damage.Amount, "indirect damage")} among {Of(damage.Among)}";

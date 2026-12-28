@@ -58,13 +58,15 @@ public sealed class ActionAbilityTypedDamageCompiledThreatExceptionOverridesOnly
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void AttackDamageKeepsItsCompiledOverkillFlag(bool overkill)
+    public void AttackDamageKeepsItsCompiledOverkillGrant(bool overkill)
     {
         // "If this attack defeats a minion, deal the damage beyond its hit
-        // points to the villain." The compiled flag decides whether this
+        // points to the villain." The compiled grant decides whether this
         // synthetic attack has the keyword, not a later edit to its input.
-        string marker = overkill ? ",\"overkill\":1" : string.Empty;
-        var(runner, fields) = MutableEffectRunner("dealAttackDamage", $$"""{"cards":{"select": {"kind": "minion", "engagedWith": "you" } },"amount":5{{marker}}}""", false);
+        static string Attack(bool gains) => "{\"target\":{\"titled\":\"Shocker\"},\"effect\":{\"seq\":["
+            + (gains ? "{\"grant\":{\"keyword\":\"overkill\",\"during\":\"attack\"}}," : string.Empty)
+            + "{\"dealDamage\":{\"cards\":{\"titled\":\"Shocker\"},\"amount\":5}}]}}";
+        var(runner, fields) = MutableEffectRunner("attack", Attack(overkill), false);
         Card? source = null;
         Card? minion = null;
         var(game, world) = Playing(board =>
@@ -75,10 +77,7 @@ public sealed class ActionAbilityTypedDamageCompiledThreatExceptionOverridesOnly
         long excess = 5 - Damage.Health(world, CardCatalogData, minion!);
         Assert.True(excess > 0);
         var action = Assert.Single(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
-        if (overkill)
-            fields.Remove("overkill");
-        else
-            fields["overkill"] = new AbilityValue.Number(1);
+        fields["effect"] = MutableEffectRunner("attack", Attack(!overkill), false).Fields["effect"];
         game.Resolve(Decision.Take(action.Id));
         Assert.Equal(DeckType.EncounterDiscardPile, minion!.Area.Type);
         Assert.Equal(overkill ? excess : 0, world.TheCardIn(DeckType.VillainArea)!.Damage);

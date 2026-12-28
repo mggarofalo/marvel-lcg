@@ -6,9 +6,12 @@ namespace Marvel.Rules.Play;
 /// <summary>Explains known damage consequences without committing damage or predicting optional choices.</summary>
 internal sealed class DamageConsequencePreview(World world, ICardFacts facts, Card source, Card target, bool basic = false)
 {
+    /// <summary>The keywords the previewed attack itself gains.</summary>
+    internal IReadOnlySet<string> Granted { get; init; } = AttackGrants.None;
+
     internal string Describe(
         Card attacker, long amount,
-        bool isAttack, bool grantsOverkill)
+        bool isAttack)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(facts);
@@ -29,7 +32,7 @@ internal sealed class DamageConsequencePreview(World world, ICardFacts facts, Ca
         (health, taken) = ProjectDefeat(maximum, current, health, taken, notes);
 
         if (CarriesOverkill(
-            attacker, taken, current, isAttack, grantsOverkill))
+            attacker, taken, current, isAttack))
         {
             notes.Add($"Overkill carries {taken!.Value - current} excess damage");
         }
@@ -124,9 +127,9 @@ internal sealed class DamageConsequencePreview(World world, ICardFacts facts, Ca
 
     private bool CarriesOverkill(
         Card attacker, long? taken,
-        long current, bool isAttack, bool granted) =>
+        long current, bool isAttack) =>
         isAttack && EffectiveCards.Kind(target, facts) is CardKind.Minion or CardKind.Ally
-        && (granted || AttackKeywords.Has(world, attacker, source, Keywords.Overkill, basic))
+        && AttackKeywords.Has(world, attacker, source, Keywords.Overkill, basic, Granted)
         && taken is { } damage && damage > current;
 
     private string? RetaliateNote(
@@ -136,7 +139,7 @@ internal sealed class DamageConsequencePreview(World world, ICardFacts facts, Ca
             ? StateFields.Modified(world, target, "retaliate", facts, world.Players) : 0;
         if (retaliate <= 0 || taken >= current) return null;
         if (taken is null) return $"Retaliate {retaliate} applies if the target remains in play";
-        return AttackKeywords.Has(world, attacker, source, Keywords.Ranged, basic)
+        return AttackKeywords.Has(world, attacker, source, Keywords.Ranged, basic, Granted)
             ? $"Ranged ignores Retaliate {retaliate}"
             : $"Retaliate {retaliate} will hit {EffectiveCards.Title(attacker, facts)}";
     }
@@ -151,7 +154,7 @@ internal sealed class DamageConsequencePreview(World world, ICardFacts facts, Ca
     private long? ProjectPrevention(Card attacker, bool isAttack, long? taken, List<string> notes)
     {
         bool piercing = isAttack
-            && AttackKeywords.Has(world, attacker, source, Keywords.Piercing, basic);
+            && AttackKeywords.Has(world, attacker, source, Keywords.Piercing, basic, Granted);
         bool tough = Statuses.Has(world, target, Statuses.Tough);
         if (taken is { } dealt)
         {

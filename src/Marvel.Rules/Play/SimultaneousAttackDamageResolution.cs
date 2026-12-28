@@ -26,7 +26,7 @@ internal sealed class SimultaneousAttackDamageResolution
             new(request.Attacker, request.Source, target, request.AmountFor(index), request.Trigger, request.Verb, request.Retaliate)
             {
                 Basic = request.Basic,
-                GrantedOverkill = request.GrantedOverkill,
+                Granted = request.Granted,
                 BasicRecipient = request.Basic ? Attacked.Capture(target, facts) : null,
             },
             new DamageRequest(request.Source, target, request.AmountFor(index), request.Trigger, request.Verb,
