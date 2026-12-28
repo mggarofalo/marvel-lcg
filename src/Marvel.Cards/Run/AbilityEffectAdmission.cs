@@ -111,6 +111,7 @@ internal sealed record AbilityEffectAdmission(
         // rr:target.1 includes "you"; rr:target.3.5 excludes a target
         // that "cannot perform" the requested game function.
         AbilityEffect.ChangeForm => Leaf(FormChange, Unconstrained, Writes.Nothing),
+        AbilityEffect.Flip => Leaf(AbilityFlips.Target, Unconstrained, AbilityFlips.Writes),
         AbilityEffect.ReplaceStatus => Leaf(StatusReplacement, Unconstrained, Writes.StatusCards),
         AbilityEffect.RemoveStatuses => Leaf(StatusRemoval, Unconstrained, Writes.StatusCards),
         AbilityEffect.GiveStatus => Leaf(CardAction, Unconstrained, Writes.StatusCards),

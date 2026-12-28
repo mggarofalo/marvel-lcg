@@ -21,7 +21,7 @@ internal static class AbilityCompletionSupport
                 $"'{source}' has no completed-result semantics for '{effect.OperationName()}' of a deck top, random cards or cards outside play");
         if (effect.OperationName() is "resolveInvocation" or "cancelOccurrence" or "replaceReady" or "cancelBoostAbility" or "cancelBoostIcons"
             or "increaseBoostCount" or "decreaseBoostCount" or "countDiscardedInstead" or "draw" or "heal" or "setHitPoints" or "removeThreat" or "dealDamage" or "placeThreat"
-            or "moveCard" or "moveThreat" or "exhaust" or "ready" or "moveActiveCounter" or "discard" or "changeForm" or "declareDefender" or "giveStatus" or "replaceStatus" or "removeStatuses"
+            or "moveCard" or "moveThreat" or "exhaust" or "ready" or "moveActiveCounter" or "discard" or "changeForm" or "flip" or "declareDefender" or "giveStatus" or "replaceStatus" or "removeStatuses"
             or "placeCounters" or "removeCounters" or "moveCounters") return;
         throw new RulesNotImplementedException(
             $"'{source}' has no completed-result semantics for '{effect.OperationName()}'");

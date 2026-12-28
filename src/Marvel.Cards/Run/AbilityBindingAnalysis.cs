@@ -71,7 +71,6 @@ internal static class AbilityBindingAnalysis
             || select.Filter.CorrespondingTo is { } paired && BindingCanChange(paired),
         AbilityCardSelection.WithTrait trait => BindingCanChange(trait.Cards),
         AbilityCardSelection.WithStatus status => BindingCanChange(status.Cards),
-        AbilityCardSelection.FaceDown trait => BindingCanChange(trait.Cards),
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Any(BindingCanChange),
         AbilityCardSelection.Union union => union.Members.Any(BindingCanChange),
         AbilityCardSelection.Last trait => BindingCanChange(trait.Cards),

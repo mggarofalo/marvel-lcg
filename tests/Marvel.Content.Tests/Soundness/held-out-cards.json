@@ -486,10 +486,8 @@
      "code": "21002",
      "name": "Gamma",
      "type": "Upgrade",
-     "missing": [
-      "M4"
-     ],
-     "note": "The enemies pool is select over villains and minions.",
+     "missing": [],
+     "note": "The enemies pool is select over villains and minions. 'After you change to this form' is the form change whose subject is this card.",
      "row": {
       "cards": [
        {
@@ -513,7 +511,7 @@
           "trigger": {
            "event": "WhenFormChanged",
            "timing": "Response",
-           "player": "you",
+           "subject": "this",
            "form": "hero"
           },
           "effect": {
@@ -1713,16 +1711,39 @@
      "name": "Juggernaut Exposed",
      "type": "Attachment",
      "missing": [
-      "M3",
-      "M4"
+      "M3"
      ],
-     "note": "",
+     "note": "The Forced Response places the counter, then flips this card. The additional damage from cards with a printed mental resource has no word.",
      "row": {
       "cards": [
        {
         "card": "40122b",
         "name": "Juggernaut Exposed",
-        "abilities": []
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenSchemeEnds",
+           "timing": "ForcedResponse",
+           "subject": "attachedTo"
+          },
+          "effect": {
+           "seq": [
+            {
+             "placeCounters": {
+              "card": "attachedTo",
+              "counter": "momentum",
+              "count": 1
+             }
+            },
+            {
+             "flip": {
+              "card": "this"
+             }
+            }
+           ]
+          }
+         }
+        ]
        }
       ]
      }
@@ -2083,16 +2104,42 @@
      "code": "21001a",
      "name": "Spectrum",
      "type": "Hero",
-     "missing": [
-      "M4"
-     ],
-     "note": "",
+     "missing": [],
+     "note": "The arrow's flip is the effect: choose a facedown energy form upgrade, flip it faceup. That flip is the form change the upgrade answers.",
      "row": {
       "cards": [
        {
         "card": "21001a",
         "name": "Spectrum",
-        "abilities": []
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenFormChanged",
+           "timing": "ForcedResponse",
+           "subject": "this"
+          },
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "select": {
+              "kind": "upgrade",
+              "form": "energy",
+              "faceUp": "false",
+              "controller": "you"
+             }
+            },
+            "effect": {
+             "flip": {
+              "card": "chosen",
+              "to": {
+               "faceUp": "true"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
        }
       ]
      }
@@ -2380,10 +2427,9 @@
      "name": "Spiral",
      "type": "Villain",
      "missing": [
-      "M20",
-      "M4"
+      "M20"
      ],
-     "note": "",
+     "note": "The flip exists; 'if at least 3 per hero teleport counters are here' is a state-triggered constant, which has no word.",
      "row": {
       "cards": [
        {
@@ -4192,10 +4238,9 @@
      "name": "Hypnotic Gaze",
      "type": "Attachment",
      "missing": [
-      "M20",
-      "M4"
+      "M20"
      ],
-     "note": "grant you trait DEFIANT is kernel; 'if 5+ charm counters, remove them and flip' is a state-triggered constant plus a flip.",
+     "note": "grant you trait DEFIANT is kernel and the flip exists; 'if 5+ charm counters, remove them and flip' is a state-triggered constant, which has no word.",
      "row": {
       "cards": [
        {
@@ -4547,10 +4592,9 @@
      "name": "Shadowcat",
      "type": "Hero",
      "missing": [
-      "M1",
-      "M4"
+      "M1"
      ],
-     "note": "Phased mass form is a form-keyword state; ignoring guard and patrol has no word (ignoresCrisis exists).",
+     "note": "Phased mass form is inForm naming the form by type and title; ignoring guard and patrol has no word (ignoresCrisis exists).",
      "row": {
       "cards": [
        {
@@ -4565,16 +4609,64 @@
      "code": "41001a",
      "name": "Psylocke",
      "type": "Hero",
-     "missing": [
-      "M4"
-     ],
-     "note": "WhenHeroBasicUseInitiated interrupt exists; flipping a PSI-ENERGY upgrade has no word.",
+     "missing": [],
+     "note": "Flip 1 PSI-ENERGY upgrade is chooseCard over the upgrades with the trait, then flip. A basic defense is the hero-defense interrupt with heroBasicDefended, a legacy condition.",
      "row": {
       "cards": [
        {
         "card": "41001a",
         "name": "Psylocke",
-        "abilities": []
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenHeroBasicUseInitiated",
+           "timing": "Interrupt",
+           "player": "you"
+          },
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "select": {
+              "kind": "upgrade",
+              "trait": "PSI-ENERGY",
+              "controller": "you"
+             }
+            },
+            "effect": {
+             "flip": {
+              "card": "chosen"
+             }
+            }
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenHeroDefends",
+           "timing": "Interrupt",
+           "player": "you"
+          },
+          "when": {
+           "heroBasicDefended": "you"
+          },
+          "effect": {
+           "chooseCard": {
+            "from": {
+             "select": {
+              "kind": "upgrade",
+              "trait": "PSI-ENERGY",
+              "controller": "you"
+             }
+            },
+            "effect": {
+             "flip": {
+              "card": "chosen"
+             }
+            }
+           }
+          }
+         }
+        ]
        }
       ]
      }

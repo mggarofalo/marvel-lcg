@@ -54,8 +54,6 @@ public abstract record AbilityCardSelection
     }
     /// <summary>Selected cards currently afflicted by a named status.</summary>
     public sealed record WithStatus(AbilityCardSelection Cards, string Status) : AbilityCardSelection;
-    /// <summary>Selected cards whose physical face is down.</summary>
-    public sealed record FaceDown(AbilityCardSelection Cards) : AbilityCardSelection;
     /// <summary>The first nonempty ordered selection.</summary>
     public sealed record FirstAvailable(ImmutableArray<AbilityCardSelection> Options) : AbilityCardSelection;
     /// <summary>Every card that one of several selections selects.</summary>
@@ -73,7 +71,7 @@ public abstract record AbilityCardSelection
     public sealed record WithMatchingPlayerArea(AbilityCardSelection Cards, DeckType Area,
         CardKind? Kind, string? Trait) : AbilityCardSelection;
     /// <summary>Cards defeated with an assignment in this occurrence, still the same copy.</summary>
-    public sealed record DefeatedWithProfile(string Profile, bool RequiresFaceDown) : AbilityCardSelection;
+    public sealed record DefeatedWithProfile(string Profile, bool? FaceUp) : AbilityCardSelection;
     /// <summary>The exact defeated controlled ally, still that incarnation in your discard.</summary>
     public sealed record DefeatedAllyInYourDiscardPile : AbilityCardSelection;
     /// <summary>Selected cards in ascending stable object-id order.</summary>

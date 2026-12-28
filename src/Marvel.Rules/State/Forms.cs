@@ -175,8 +175,8 @@ public static class Forms
     /// <remarks>
     /// <c>rr:form-change-form.6.2</c> makes this a form change for triggered
     /// effects but excludes it from the identity's once-per-turn flip limit.
-    /// Accordingly this schedules <see cref="Steps.FormChanged"/> and never
-    /// writes <see cref="Seat.FormChangedInRound"/>.
+    /// The card turns at once through <see cref="CardFlip.Turn"/>; an ability's
+    /// flip is <see cref="CardFlipOperation"/>, which turns it inside the window.
     /// </remarks>
     public static void ChangeAdditional(
         World world, Seat seat, ICardFacts facts, Card formCard,
@@ -196,20 +196,7 @@ public static class Forms
                 $"card {formCard.ObjectId} does not grant '{seat.Name}' an additional form");
         }
 
-        if (formCard.FaceUp == faceUp)
-        {
-            return;
-        }
-
-        if (faceUp)
-        {
-            formCard.TurnFaceUp();
-        }
-        else
-        {
-            formCard.TurnFaceDown();
-        }
-
+        if (!CardFlip.Turn(world, facts, formCard, new CardTurn.Facing(faceUp), trigger, events)) return;
         events.Add(new Events.CardsFlipped([formCard.ObjectId], faceUp)
         {
             Trigger = trigger,

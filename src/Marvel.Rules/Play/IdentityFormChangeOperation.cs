@@ -8,15 +8,12 @@ namespace Marvel.Rules.Play;
 /// <remarks>The operation payload is an engine choice; rr:interrupt.3 puts the flip after interrupts.</remarks>
 public sealed record IdentityFormChangeOperation(
     int Identity, int Incarnation, string Destination, string Trigger, EffectCompletion Completion,
-    bool Voluntary = false) : AgendaOperation
+    bool Voluntary = false) : FlipOperation(Completion)
 {
     /// <inheritdoc/>
     public override string What => Steps.FormChanged;
 
-    /// <inheritdoc/>
-    private protected override AgendaProcedureKind ProcedureOwner => AgendaProcedureKind.Lifecycle;
-
-    internal Prompt? Apply(World world, PhaseStep step, List<GameEvent> events)
+    internal override Prompt? Apply(World world, PhaseStep step, List<GameEvent> events)
     {
         var seat = world.Seats[step.Seat];
         var identity = seat.IdentityCard;
@@ -33,7 +30,8 @@ public sealed record IdentityFormChangeOperation(
             Completion.Complete(0, 0);
             return null;
         }
-        string from = Forms.Change(seat, world.Facts, Destination);
+        string from = identity.FaceId;
+        CardFlip.Turn(world, world.Facts, identity, new CardTurn.Side(Destination), Trigger, events);
         Completion.Complete(0, 1);
         if (Voluntary)
         {

@@ -47,7 +47,7 @@ internal static class AbilityCardFilterChanges
     // Whether nothing but a face's kind, title, set and classification decides membership.
     private static bool DecidedByPrintAlone(AbilityCardFilter filter) =>
         !filter.ReadsResolver && !filter.ReadsChosenPlayer && !filter.ReadsTraits
-            && filter.Except is null && !filter.ReadsPlayArea && !filter.ReadsRelation && filter.Form is null;
+            && filter.Except is null && !filter.ReadsPlayArea && !filter.ReadsRelation && filter.Form is null && filter.FaceUp is null;
 
     /// <summary>Whether a player's change of form can change membership (rr:form-change-form).</summary>
     internal static bool ReadsForm(AbilityCardFilter filter) =>

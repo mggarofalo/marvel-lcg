@@ -64,10 +64,21 @@ overrides the general cleanup for a flip that changes card type in
 
 ## Additional and three-sided forms
 
-The rules layer can identify an additional keyword-form card and can flip one
-through `Forms.ChangeAdditional`. A card ability must still supply the printed
-condition that permits the change. No isolated expansion card is admitted to
-the executable catalog merely because this general operation exists.
+`CardFlip.Turn` is the one operation that changes the side a card shows or the
+way it lies, and it decides what the card keeps: everything for an identity
+(`rr:form-change-form.2`), everything for a side of the same card type
+(`rr:flip.2.1`), nothing it holds for a side of a different card type
+(`rr:flip.2.2`), and everything for a card turned facedown or faceup where it
+lies, which is our choice. The identity's change, the scenario's own flips and
+`Forms.ChangeAdditional` all turn the card through it.
+
+A flip a card ability instructs is `CardFlipOperation`: one agenda step per
+card, with the turn between the interrupt and the response window. A flip after
+which a player's forms differ is a form change and is named `WhenFormChanged`
+(`rr:form-change-form.6.2`); any other flip is named `WhenCardFlipped`. Neither
+writes `Seat.FormChangedInRound`. The `flip` effect of the card DSL schedules
+it; see [card-dsl.md](card-dsl.md#flip). No isolated expansion card is admitted
+to the executable catalog merely because this general operation exists.
 
 `Forms.Destinations` lists the other identity faces. For an identity with more
 than two faces, the voluntary turn offers one explicit destination per offer.

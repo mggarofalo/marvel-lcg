@@ -99,8 +99,8 @@ public sealed class ComposableCardSelectionTests
         var second = world.CreateCard("01089", world.Seats[0].Deck);
         Engage(world);
         Engage(world);
-        var selected = new AbilityCardSelection.InObjectIdOrder(new AbilityCardSelection.FaceDown(
-            new AbilityCardSelection.WithTrait(new AbilityCardSelection.Filtered(new([CardKind.Minion])), "DRONE")));
+        var selected = new AbilityCardSelection.InObjectIdOrder(
+            new AbilityCardSelection.Filtered(new([CardKind.Minion]) { Trait = "DRONE", FaceUp = false }));
         Assert.Equal([second, first], first.Area.Cards);
         Assert.Equal([first, second], Evaluate(world, source).Every(selected));
         Assert.Equal([first, second], Evaluate(world, source).Every(selected));

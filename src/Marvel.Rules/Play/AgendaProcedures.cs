@@ -78,8 +78,8 @@ public static class AgendaProcedures
             AgendaProcedureKind.Readying => CardReadying.Apply(world, step, events),
             AgendaProcedureKind.BoostCount => BoostIconCounting.Apply(step),
             AgendaProcedureKind.Lifecycle when step.Operation is PlayerAllyEntryOperation => PlayerAllyEntry.Apply(world, step, events),
-            AgendaProcedureKind.Lifecycle => step.Operation is IdentityFormChangeOperation form
-                ? form.Apply(world, step, events) : null,
+            AgendaProcedureKind.Lifecycle => step.Operation is FlipOperation flip
+                ? flip.Apply(world, step, events) : null,
             _ => throw new RulesNotImplementedException(
                 $"the agenda has no procedure for '{step.What}'"),
         };

@@ -225,7 +225,7 @@ internal static class AbilityPaymentFacts
         // The named queries and the older selection words read what each was written to read.
         AbilityCardSelection.Query or AbilityCardSelection.StatusCardsOn or AbilityCardSelection.Titled
             or AbilityCardSelection.EnemiesWithTrait or AbilityCardSelection.WithTrait or AbilityCardSelection.WithStatus
-            or AbilityCardSelection.FaceDown or AbilityCardSelection.FirstAvailable or AbilityCardSelection.Last
+            or AbilityCardSelection.FirstAvailable or AbilityCardSelection.Last
             or AbilityCardSelection.InPlayerArea or AbilityCardSelection.WithMatchingPlayerArea
             or AbilityCardSelection.DefeatedWithProfile or AbilityCardSelection.DefeatedAllyInYourDiscardPile
             or AbilityCardSelection.InObjectIdOrder or AbilityCardSelection.WithoutAnotherCopyAttached

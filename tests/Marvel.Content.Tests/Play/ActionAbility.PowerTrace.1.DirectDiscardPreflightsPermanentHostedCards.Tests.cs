@@ -68,7 +68,7 @@ public sealed class ActionAbilityPowerTraceDirectDiscardPreflightsPermanentHoste
                   "keyword": "health", "amount": 1, "until": "EndOfRound"
                 } },
                 { "dealDamage": {
-                  "cards": {"faceDown": {"withTrait": {"cards": {"select": {"kind": "minion"}}, "trait": "DRONE"}}}, "amount": 1
+                  "cards": {"select": {"kind": "minion", "trait": "DRONE", "faceUp": "false"}}, "amount": 1
                 } },
                 { "moveDamage": {
                   "from": {"withTrait": {"cards": {"select": {"kind": "minion", "engagedWith": "you"}}, "trait": "DRONE"}},

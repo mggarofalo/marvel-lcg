@@ -123,12 +123,11 @@ internal sealed class AbilitySelectorEvaluation(
         AbilityCardSelection.WithTrait or AbilityCardSelection.WithStatus => FilterEvery(selector),
         AbilityCardSelection.InObjectIdOrder ordered => [.. Every(ordered.Cards).OrderBy(card => card.ObjectId)],
         AbilityCardSelection.DefeatedWithProfile defeated => [.. context.Occurrence.Defeats
-            .Where(fact => fact.ProfileId == defeated.Profile && (!defeated.RequiresFaceDown || fact.WasFaceDown))
+            .Where(fact => fact.ProfileId == defeated.Profile && (defeated.FaceUp is not { } faceUp || fact.WasFaceDown != faceUp))
             .Select(fact => (Fact: fact, Card: context.World.Cards[fact.Card]))
             .Where(pair => pair.Card.Incarnation == pair.Fact.Incarnation
                 && !DeckTypes.IsInPlay(pair.Card.Area.Type) && pair.Card.Area.Type != DeckType.RemovedArea)
             .Select(pair => pair.Card)],
-        AbilityCardSelection.FaceDown filtered => [.. Every(filtered.Cards).Where(card => !card.FaceUp)],
         AbilityCardSelection.Last last => LastCard(Every(last.Cards)) is { } lastCard ? [lastCard] : [],
         AbilityCardSelection.InPlayerArea area => PlayerAreaCards(area.Area, Player(area.Player)),
         AbilityCardSelection.WithMatchingPlayerArea filtered => MatchingPlayerArea(filtered),

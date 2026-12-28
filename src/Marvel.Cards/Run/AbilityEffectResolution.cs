@@ -42,6 +42,7 @@ internal static class AbilityEffectResolution
         AbilityEffect.Conditional => TakenBranch,
         AbilityEffect.ForEach => Repeated,
         AbilityEffect.ChangeForm => FormChange,
+        AbilityEffect.Flip => AbilityFlips.Resolution,
         AbilityEffect.ReplaceStatus or AbilityEffect.RemoveStatuses => Statuses,
         AbilityEffect.MoveCard or AbilityEffect.PutIntoPlay { AllyUnderYourControl: true } => Cards,
         AbilityCounterEffect.PlaceCounters or AbilityCounterEffect.RemoveCounters or AbilityCounterEffect.MoveCounters => Counters,

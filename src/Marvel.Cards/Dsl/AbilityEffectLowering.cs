@@ -79,6 +79,7 @@ internal static class AbilityEffectLowering
             "giveStatus" => AbilityStatusLowering.Given(argument, child),
             "removeStatuses" => AbilityStatusRemovalLowering.Lower(argument, child),
             "changeForm" => AbilityFormChangeLowering.Lower(argument, child),
+            "flip" => AbilityFlipLowering.Lower(argument, child),
             "draw" => AbilityDrawLowering.Draw(argument, child),
             "allowPlayBeneath" => AbilityStoragePermissionLowering.Lower(argument, child),
             "allowPlayFromDiscard" => AbilityStoragePermissionLowering.LowerDiscard(argument, child),

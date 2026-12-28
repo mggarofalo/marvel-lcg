@@ -58,6 +58,7 @@ internal static class AbilityOperationNames
         AbilityEffect.GiveStatus => "giveStatus",
         AbilityEffect.RemoveStatuses => "removeStatuses",
         AbilityEffect.ChangeForm => "changeForm",
+        AbilityEffect.Flip => "flip",
         AbilityEffect.Draw => "draw",
         AbilityEffect.PlaceThreat => "placeThreat",
         AbilityEffect.RemoveThreat => "removeThreat",

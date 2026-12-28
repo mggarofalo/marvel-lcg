@@ -219,7 +219,6 @@ internal static class AbilityPlayerBindingAnalysis
             || select.Filter.CorrespondingTo is { } paired && Contains(paired),
         AbilityCardSelection.WithTrait trait => Contains(trait.Cards),
         AbilityCardSelection.WithStatus status => Contains(status.Cards),
-        AbilityCardSelection.FaceDown trait => Contains(trait.Cards),
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Any(Contains),
         AbilityCardSelection.Union union => union.Members.Any(Contains),
         AbilityCardSelection.Last trait => Contains(trait.Cards),

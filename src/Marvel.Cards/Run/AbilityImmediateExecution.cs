@@ -20,6 +20,7 @@ internal static class AbilityImmediateExecution
             AbilityEffect.CardAction action => RunCardAction(action, context),
             AbilityEffect.ChangeForm or AbilityEffect.Generate =>
                 RunIdentityEffect(effect, context),
+            AbilityEffect.Flip flip => AbilityFlips.Run(flip, context),
             AbilityEffect.Draw or AbilityEffect.DrawToHandSize or AbilityEffect.GainSurge =>
                 RunPlayerEffect(effect, context),
             AbilityEffect.GrantTraitCharacters grant => AbilityTraitGroupExecution.Run(grant, context),
@@ -120,7 +121,7 @@ internal static class AbilityImmediateExecution
         }
         var change = (AbilityEffect.ChangeForm)effect;
         var completion = ChangeForm(change, context, context.Admission.Evaluator().Seat);
-        return new(true, false) { ProcedureScheduled = completion is not null, Completion = completion };
+        return new(true, false) { Deferred = true, ProcedureScheduled = completion is not null, Completion = completion };
     }
 
     private static AbilityImmediateResult RunPlayerEffect(

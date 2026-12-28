@@ -101,6 +101,7 @@ internal static class AbilityEffectPhrase
         AbilityEffect.BoostBasicUse => Rule<AbilityEffect.BoostBasicUse>(AbilityModifierPhrases.BoostBasicUse),
         AbilityEffect.ModifyPlayedEvent => Rule<AbilityEffect.ModifyPlayedEvent>(AbilityModifierPhrases.ModifyPlayedEvent),
         AbilityEffect.ChangeForm => Rule<AbilityEffect.ChangeForm>(AbilityModifierPhrases.ChangeForm),
+        AbilityEffect.Flip => Rule<AbilityEffect.Flip>(AbilityFlips.Phrase),
         AbilityEffect.ReplaceStatus => Rule<AbilityEffect.ReplaceStatus>(AbilityTokenPhrases.ReplaceStatus),
         AbilityEffect.RemoveStatuses => Rule<AbilityEffect.RemoveStatuses>(AbilityTokenPhrases.RemoveStatuses),
         AbilityEffect.GiveStatus => Rule<AbilityEffect.GiveStatus>(AbilityTokenPhrases.GiveStatus),

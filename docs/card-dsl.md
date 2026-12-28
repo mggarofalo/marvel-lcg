@@ -1757,6 +1757,18 @@ form upgrade":
 { "select": { "form": "suit", "owner": "you" } }
 ```
 
+The criterion `faceUp` of `select` keeps the cards in play lying one way:
+`"true"` the faceup ones, `"false"` the facedown ones; without it both are
+kept. A facedown card is still read by its face for the other criteria, which
+is ours, so `form` with `"faceUp": "false"` keeps the facedown cards whose face
+would grant the form, "a facedown energy form upgrade":
+
+```json
+{ "select": { "kind": "upgrade", "form": "energy", "faceUp": "false", "controller": "you" } }
+```
+
+A selection outside play does not take `faceUp`; that refusal is ours.
+
 A trigger's `form` field stays `hero` or `alter-ego`: rr:ability.13 names only
 those two before a bold timing word. A keyword form on a trigger is a `when`
 condition.
@@ -1771,6 +1783,69 @@ they lie, and refuses a projected step that moves a card granting one. It
 refuses a titled hero or alter-ego form once the identity may have turned,
 since rr:form-change-form says only that the identity is then in the other of
 the two.
+
+### Flip
+
+rr:flip: "When instructed to flip a card, turn that card upside down so that
+the face that was faceup is now facedown." A card stores two facts, the side
+that shows and whether it lies faceup, and `flip` changes one of them on every
+card it selects:
+
+```json
+{ "flip": { "card": "this" } }
+{ "flip": { "card": "chosen", "to": { "faceUp": "true" } } }
+{ "flip": { "card": { "select": { "form": "energy", "owner": "you" } }, "to": { "faceUp": "false" } } }
+```
+
+- **Without `to` the card is turned over.** A card of two sides shows the
+  other one. A card of one side has a card back, so it lies the other way up.
+  A card of three or more sides raises `RulesNotImplementedException`:
+  rr:flip.1 says such a card flips "any time the faceup side of the card
+  changes" and not which side it arrives at.
+- **With `to` it is turned faceup or facedown where it lies**, "flip that card
+  faceup". A card already lying that way is not flipped, and a double-sided
+  card is never turned facedown (rr:double-sided-card: "neither of its sides
+  has a card back").
+- **What the card keeps** is `CardFlip.Turn`'s to say, for every flip in the
+  engine: an identity keeps everything (rr:form-change-form.2); a side of the
+  same card type keeps "all attached cards, tucked cards, status cards, and
+  tokens" (rr:flip.2.1); a side of a different card type discards them
+  (rr:flip.2.2), and with them the damage on an ally or minion, which is
+  damage tokens (rr:damage.2). A card turned facedown or faceup where it lies
+  keeps everything, and every flipped card stays ready or exhausted and the
+  same copy; those two are ours.
+- **The flip is an occurrence.** Each card is flipped by its own step: the
+  interrupt window, then the turn, then the response window (rr:interrupt.3).
+  A flip after which a player's forms differ is a form change
+  (rr:form-change-form.6.2: it "does count as changing form for the purpose
+  of triggering card effects") and answers `WhenFormChanged` for that player;
+  it never spends the one voluntary change (rr:form-change-form.3). Every
+  flip, a change of form by flipping the identity included
+  (rr:form-change-form.1), answers `WhenCardFlipped`. The flipped card is the
+  `subject`, so a row on the side that then shows reads "after you change to
+  this form" as `{"event": "WhenFormChanged", "subject": "this"}` and "after
+  this card flips to this side" as `{"event": "WhenCardFlipped", "subject":
+  "this"}`. A card lying facedown has no active ability, so neither answers
+  for a card that was turned facedown.
+- **Which cards it flips.** Only cards in play. A card that cannot be turned
+  the way asked is not a valid target (rr:target.3), and the effect resolves
+  against the others (rr:target.4.1). An identity that cannot change form
+  cannot be flipped (rr:cannot.1). A card with a temporary identity, such as a
+  facedown Drone, raises. So does turning facedown a card that is not an
+  upgrade or a support: printed text turns a player's upgrades facedown where
+  they lie (21001b), and no rule says what a facedown character, scheme or
+  encounter card in play is.
+- **Nothing may follow it.** A flip changes the kind, title, traits and
+  abilities of its card and the forms of its player, and no projection follows
+  that. An ability in which any effect could resolve after a `flip` raises
+  `RulesNotImplementedException` before it is offered: a flip is the last step
+  of a `seq`, the continuation of a `then`, a branch of `if`, an option of
+  `choose` or the body of `chooseCard`, and never under `and`, a repeat or any
+  other frame. That limit is ours.
+
+`changeForm` stays the word for "change to hero form": it names the form, asks
+which of several faces is meant, and is refused by a card that says a player
+cannot change form. Its turn is the same `CardFlip.Turn`.
 
 ### Identity form destinations
 
@@ -1835,7 +1910,7 @@ Projected engagement retains membership, not movement chronology. An unordered
 `last` over engaged enemies after projected re-engagement raises
 `RulesNotImplementedException`; explicit object-id ordering remains supported.
 The global Drone relation authors this order; engaged relations retain area order.
-`faceDown` filters physical facing; it never assigns meaning to a concealed card.
+The `faceUp` criterion of `select` filters physical facing; it never assigns meaning to a concealed card.
 `last` selects the final card in the operand's existing order, retaining topmost
 public discard semantics. `inPlayerArea` takes `area` and `player`, and
 `withMatchingPlayerArea` filters identities by matching cards in their player's
@@ -1853,8 +1928,8 @@ printed abilities, resources, keywords or traits. Base values precede ordinary
 continuous modifiers. Ultron's profile is authored on 01140; selectors compose
 Minion, DRONE trait and facing as required by each card's printed text.
 
-`defeatedWithProfile` takes a declared `profile` and optional `faceDown`
-(`"true"` or `"false"`, default false). It selects the physical cards defeated
+`defeatedWithProfile` takes a declared `profile` and optional `faceUp`
+(`"true"` or `"false"`; absent, either facing). It selects the physical cards defeated
 with that assignment in the current occurrence, using captured incarnation and
 facing facts. It requires that each selected copy has left play and has not
 reentered. `moveCard` with `to: "ownerDiscardPile"` places every selected

@@ -38,7 +38,7 @@ internal static class AbilityProjection
     internal static bool SelectorMembershipCanChange(AbilityCardSelection selector) => selector switch
     {
         AbilityCardSelection.StatusCardsOn => true,
-        AbilityCardSelection.FirstAvailable or AbilityCardSelection.FaceDown or AbilityCardSelection.Last or AbilityCardSelection.WithMatchingPlayerArea => true,
+        AbilityCardSelection.FirstAvailable or AbilityCardSelection.Last or AbilityCardSelection.WithMatchingPlayerArea => true,
         AbilityCardSelection.InObjectIdOrder ordered => SelectorMembershipCanChange(ordered.Cards),
         AbilityCardSelection.Filtered select => AbilityCardFilterChanges.MembershipCanChange(select.Filter),
         AbilityCardSelection.InPlayerArea { Area: DeckType.EngagedEnemiesArea } => true,
@@ -66,7 +66,6 @@ internal static class AbilityProjection
             AbilityCardSelection.FirstAvailable fallback => fallback.Options.Any(option => PotentialVillainSelector(option, cast)),
             AbilityCardSelection.Last filtered => PotentialVillainSelector(filtered.Cards, cast),
 
-            AbilityCardSelection.FaceDown filtered => PotentialVillainSelector(filtered.Cards, cast),
 
             AbilityCardSelection.InObjectIdOrder filtered => PotentialVillainSelector(filtered.Cards, cast),
 

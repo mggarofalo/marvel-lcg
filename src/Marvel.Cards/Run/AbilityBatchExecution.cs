@@ -45,7 +45,7 @@ internal static class AbilityBatchExecution
     internal static void RequireStandaloneDestinations(IEnumerable<CompiledCardAbility> abilities)
     {
         foreach (var ability in abilities)
-            AbilityFormDestinationResolver.RequireStandalone(ability.Effect);
+            AbilityUnprojectedEffects.Require(ability.Effect);
     }
 
     private static void Schedule(AbilityResolutionExecution execution, AbilityResolutionState cast,
