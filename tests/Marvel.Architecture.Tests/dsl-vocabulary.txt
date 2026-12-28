@@ -172,6 +172,8 @@ kernel stunned value rr:status-cards.2 One of the three status card types; a val
 kernel confused value rr:status-cards.2 One of the three status card types; a value of the status slot of giveStatus.
 kernel tough value rr:status-cards.2 One of the three status card types; a value of the status slot of giveStatus.
 kernel alter-ego value rr:form-change-form One of the two forms a player can be in; a value of the destination slot of changeForm.
+kernel true value rr:flip One of the two ways a card lies, faceup; a value of the faceUp slot of flip and select, and the yes of any slot that asks yes or no.
+kernel false value rr:flip One of the two ways a card lies, facedown; a value of the faceUp slot of flip and select, and the no of any slot that asks yes or no.
 
 # Structure: the envelopes a row is built from, and the argument slots of sorts.
 structure abilities row A row's list of abilities.
@@ -406,7 +408,6 @@ legacy exhaustedAllyPower
 legacy exhaustTitled
 legacy experimentalWeapons
 legacy expert
-legacy false
 legacy fields
 legacy finalStep
 legacy first
@@ -626,7 +627,6 @@ legacy traits
 legacy treacheriesLookedAt
 legacy trigger.discardedEvent
 legacy trigger.subject
-legacy true
 legacy type
 legacy uncountedDiscarded
 legacy undefendedAttack

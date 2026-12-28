@@ -762,7 +762,10 @@ rule defines, standing in a slot a kernel word reads: `stunned`, `confused` and
 `tough` in the `status` slot of `giveStatus` (`rr:status-cards.2`: "The three
 status card types are"), and `alter-ego` in the `to` slot of `changeForm`
 (`rr:form-change-form`: "A player can be in either hero or alter-ego form").
-`hero` is the other form, and keeps its one line as a selector. A value is
+`hero` is the other form, and keeps its one line as a selector. `true` and
+`false` are the two ways a card lies in the `faceUp` slot of `flip` and
+`select` (`rr:flip`: "the face that was faceup is now facedown"); one reader
+takes them in every slot that asks yes or no. A value is
 kernel only when all three of these hold:
 
 - a rule defines the set and closes it;
