@@ -208,6 +208,7 @@ structure status effect The status slot of giveStatus.
 structure keyword effect The keyword slot of grant.
 structure where effect The entry-place slot of putIntoPlay.
 structure face effect The face slot of changeForm's destination.
+structure faceUp effect The slot saying which way a card lies: the destination of flip, the criterion of select keeping the faceup or the facedown cards in play (rr:flip), and how storeBeneath places and defeatedWithProfile found a card.
 structure value effect The value slot of defineBaseValue, and the measured slot of atLeast.
 structure field effect The printed-value slot of defineBaseValue.
 structure in effect The area slot of search, and of select when it reads areas outside play.
@@ -405,8 +406,6 @@ legacy exhaustedAllyPower
 legacy exhaustTitled
 legacy experimentalWeapons
 legacy expert
-legacy faceDown
-legacy faceUp
 legacy false
 legacy fields
 legacy finalStep

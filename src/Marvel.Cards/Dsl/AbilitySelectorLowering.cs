@@ -61,7 +61,6 @@ internal static class AbilitySelectorLowering
             "defeatedAllyInYourDiscardPile" => Text(node.Argument, child) == "you"
                 ? new AbilityCardSelection.DefeatedAllyInYourDiscardPile()
                 : throw child.Error("expected 'you'"),
-            "faceDown" => new AbilityCardSelection.FaceDown(SelectCards(node.Argument, child)),
             "firstAvailable" => FirstAvailable(node.Argument, child),
             "union" => Union(node.Argument, child),
             "last" => new AbilityCardSelection.Last(SelectCards(node.Argument, child)),
@@ -85,7 +84,6 @@ internal static class AbilitySelectorLowering
         AbilityCardSelection.WithTrait wrapper => [wrapper.Cards],
         AbilityCardSelection.WithStatus wrapper => [wrapper.Cards],
         AbilityCardSelection.InObjectIdOrder wrapper => [wrapper.Cards],
-        AbilityCardSelection.FaceDown wrapper => [wrapper.Cards],
         AbilityCardSelection.Last wrapper => [wrapper.Cards],
         AbilityCardSelection.WithMatchingPlayerArea wrapper => [wrapper.Cards],
         AbilityCardSelection.WithoutAnotherCopyAttached wrapper => [wrapper.Cards],
@@ -146,10 +144,10 @@ internal static class AbilitySelectorLowering
 
     private static AbilityCardSelection.DefeatedWithProfile DefeatedProfile(AbilityValue value, AbilityLocation location)
     {
-        var fields = Fields(value, location, "profile", "faceDown");
+        var fields = Fields(value, location, "profile", "faceUp");
         string profile = Text(Required(fields, "profile", location), location.Child("profile"));
         if (profile.Length == 0) throw location.Child("profile").Error("expected a profile id");
-        return new(profile, Boolean(fields, "faceDown", location));
+        return new(profile, fields.ContainsKey("faceUp") ? Boolean(fields, "faceUp", location) : null);
     }
 
     private static AbilityCardSelection.InPlayerArea PlayerArea(AbilityValue value, AbilityLocation location)

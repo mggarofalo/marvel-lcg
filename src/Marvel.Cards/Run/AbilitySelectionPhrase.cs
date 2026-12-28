@@ -28,7 +28,6 @@ internal static class AbilitySelectionPhrase
         AbilityCardSelection.WithTrait { Exclude: true } trait => $"{Of(trait.Cards)} without the {Trait(trait.Trait)} trait",
         AbilityCardSelection.WithTrait trait => $"{Of(trait.Cards)} with the {Trait(trait.Trait)} trait",
         AbilityCardSelection.WithStatus status => $"{Of(status.Cards)} that are {status.Status}",
-        AbilityCardSelection.FaceDown facedown => $"{Of(facedown.Cards)} that are facedown",
         AbilityCardSelection.FirstAvailable first => "the first available of " + string.Join(" or ", first.Options.Select(Of)),
         AbilityCardSelection.Union union => string.Join(" and ", union.Members.Select(Of)),
         AbilityCardSelection.Last last => $"the last of {Of(last.Cards)}",

@@ -99,7 +99,6 @@ internal static class AbilityRepeatedSelectorTrace
             AbilityCardSelection.FirstAvailable fallback => fallback.Options.Any(option => SelectorCanTrackVillain(option, current, cast)),
             AbilityCardSelection.Last last => SelectorCanTrackVillain(last.Cards, current, cast),
             AbilityCardSelection.InObjectIdOrder ordered => SelectorCanTrackVillain(ordered.Cards, current, cast),
-            AbilityCardSelection.FaceDown facedown => !current.FaceUp && SelectorCanTrackVillain(facedown.Cards, current, cast),
             AbilityCardSelection.WithoutAnotherCopyAttached other => SelectorCanTrackVillain(other.Cards, current, cast),
             AbilityCardSelection.Ranked ranked => SelectorCanTrackVillain(ranked.Cards, current, cast),
             _ => false,

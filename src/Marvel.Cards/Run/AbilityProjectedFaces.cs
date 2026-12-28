@@ -24,7 +24,7 @@ internal static class AbilityProjectedFaces
         return selected.Where(card => !turned.Contains(card.ObjectId))
             .Concat(AbilityCardFilters.Board(others, context.Query)
                 .Where(card => turned.Contains(card.ObjectId) && !state.Departed.Contains(card.ObjectId)
-                    && card.FaceUp && AbilityCardFilters.GrantsForm(filter, state.Faces[card.ObjectId], facts)
+                    && card.FaceUp && filter.FaceUp is not false && AbilityCardFilters.GrantsForm(filter, state.Faces[card.ObjectId], facts)
                     && AbilityCardFilters.Printed(filter, facts.Kind(state.Faces[card.ObjectId]), facts.Title(state.Faces[card.ObjectId]))));
     }
 }

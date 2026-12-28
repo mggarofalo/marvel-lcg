@@ -1757,6 +1757,18 @@ form upgrade":
 { "select": { "form": "suit", "owner": "you" } }
 ```
 
+The criterion `faceUp` of `select` keeps the cards in play lying one way:
+`"true"` the faceup ones, `"false"` the facedown ones; without it both are
+kept. A facedown card is still read by its face for the other criteria, which
+is ours, so `form` with `"faceUp": "false"` keeps the facedown cards whose face
+would grant the form, "a facedown energy form upgrade":
+
+```json
+{ "select": { "kind": "upgrade", "form": "energy", "faceUp": "false", "controller": "you" } }
+```
+
+A selection outside play does not take `faceUp`; that refusal is ours.
+
 A trigger's `form` field stays `hero` or `alter-ego`: rr:ability.13 names only
 those two before a bold timing word. A keyword form on a trigger is a `when`
 condition.
@@ -1898,7 +1910,7 @@ Projected engagement retains membership, not movement chronology. An unordered
 `last` over engaged enemies after projected re-engagement raises
 `RulesNotImplementedException`; explicit object-id ordering remains supported.
 The global Drone relation authors this order; engaged relations retain area order.
-`faceDown` filters physical facing; it never assigns meaning to a concealed card.
+The `faceUp` criterion of `select` filters physical facing; it never assigns meaning to a concealed card.
 `last` selects the final card in the operand's existing order, retaining topmost
 public discard semantics. `inPlayerArea` takes `area` and `player`, and
 `withMatchingPlayerArea` filters identities by matching cards in their player's
@@ -1916,8 +1928,8 @@ printed abilities, resources, keywords or traits. Base values precede ordinary
 continuous modifiers. Ultron's profile is authored on 01140; selectors compose
 Minion, DRONE trait and facing as required by each card's printed text.
 
-`defeatedWithProfile` takes a declared `profile` and optional `faceDown`
-(`"true"` or `"false"`, default false). It selects the physical cards defeated
+`defeatedWithProfile` takes a declared `profile` and optional `faceUp`
+(`"true"` or `"false"`; absent, either facing). It selects the physical cards defeated
 with that assignment in the current occurrence, using captured incarnation and
 facing facts. It requires that each selected copy has left play and has not
 reentered. `moveCard` with `to: "ownerDiscardPile"` places every selected

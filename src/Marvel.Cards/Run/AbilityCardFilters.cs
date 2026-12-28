@@ -166,7 +166,8 @@ internal static class AbilityCardFilters
     internal static bool Printed(AbilityCardFilter filter, Card card, World world) =>
         Printed(filter, EffectiveCards.Kind(card, world.Facts), EffectiveCards.Title(card, world.Facts))
         && PrintedOn(filter, card.FaceId, world.Facts)
-        && (filter.Form is null || card.FaceUp && GrantsForm(filter, card.FaceId, world.Facts));
+        && (filter.FaceUp is not { } faceUp || card.FaceUp == faceUp)
+        && (filter.Form is null || card.FaceUp == (filter.FaceUp ?? true) && GrantsForm(filter, card.FaceId, world.Facts));
 
     /// <summary>Whether a face meets the filter's set, nemesis-minion and classification criteria, which no effect changes.</summary>
     internal static bool PrintedOn(AbilityCardFilter filter, string face, ICardFacts facts) =>

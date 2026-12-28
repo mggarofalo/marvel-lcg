@@ -140,7 +140,6 @@ internal static class AbilitySubjectAreas
         AbilityCardSelection.Union union => union.Members.All(member => OutsidePlay(member, chosenOutsidePlay)),
         AbilityCardSelection.WithTrait filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay),
         AbilityCardSelection.WithStatus filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay),
-        AbilityCardSelection.FaceDown filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay),
         AbilityCardSelection.Last last => OutsidePlay(last.Cards, chosenOutsidePlay),
         AbilityCardSelection.InObjectIdOrder ordered => OutsidePlay(ordered.Cards, chosenOutsidePlay),
         AbilityCardSelection.WithoutAnotherCopyAttached filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay),

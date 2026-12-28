@@ -225,4 +225,57 @@ public sealed class FlipTests
             Gamma, DeckType.UpgradesArea, card => card.TurnFaceDown());
         Assert.Equal("Flip all cards titled Gamma faceup.", Action(game, source)!.Description);
     }
+
+    [Rule("rr:flip")]
+    [Theory]
+    // The criterion keeps the cards lying the way asked; without it both are kept.
+    [InlineData(""" "kind":"upgrade","title":"Gamma","faceUp":"true" """, true, true)]
+    [InlineData(""" "kind":"upgrade","title":"Gamma","faceUp":"true" """, false, false)]
+    [InlineData(""" "kind":"upgrade","title":"Gamma","faceUp":"false" """, false, true)]
+    [InlineData(""" "kind":"upgrade","title":"Gamma","faceUp":"false" """, true, false)]
+    [InlineData(""" "kind":"upgrade","title":"Gamma" """, false, true)]
+    // A form is granted by a faceup card; with faceUp false the criterion keeps the facedown cards whose face would grant it.
+    [InlineData(""" "form":"energy" """, true, true)]
+    [InlineData(""" "form":"energy" """, false, false)]
+    [InlineData(""" "form":"energy","faceUp":"false" """, false, true)]
+    [InlineData(""" "form":"energy","faceUp":"false" """, true, false)]
+    [InlineData(""" "form":"mass","faceUp":"false" """, false, false)]
+    public void TheFaceUpCriterionKeepsCardsLyingOneWay(string criteria, bool faceUp, bool selected)
+    {
+        var (game, _, source, _) = Playing(
+            Book("{\"if\":{\"test\":{\"exists\":{\"select\":{" + criteria + "}}},\"then\":{\"dealDamage\":{\"cards\":\"theVillain\",\"amount\":1}}}}"),
+            Gamma, DeckType.UpgradesArea, card => { if (!faceUp) card.TurnFaceDown(); });
+        Assert.Equal(selected, Action(game, source) is not null);
+    }
+
+    [Rule("rr:form-change-form.6.2")]
+    [Fact]
+    public void AFacedownFormUpgradeIsChosenAndFlippedFaceupAndItsResponseAnswers()
+    {
+        // 21001a: "choose a facedown energy form upgrade → flip that card faceup to change to that
+        // energy form", and 21002: "After you change to this form, deal 1 damage to an enemy."
+        string gamma = $$"""
+            , { "card": "{{Gamma}}", "abilities": [ {
+                "trigger": { "event": "WhenFormChanged", "timing": "ForcedResponse", "subject": "this" },
+                "effect": { "dealDamage": { "cards": "theVillain", "amount": 1 } }
+            } ] }
+            """;
+        var (game, world, source, card) = Playing(
+            Book("""{"chooseCard":{"from":{"select":{"kind":"upgrade","form":"energy","faceUp":"false","controller":"you"}},"effect":{"flip":{"card":"chosen","to":{"faceUp":"true"}}}}}""", gamma),
+            Gamma, DeckType.UpgradesArea, made => made.TurnFaceDown());
+        game.Resolve(Decision.Take(Action(game, source)!.Id));
+        if (!card.FaceUp)
+            game.Resolve(Decision.Take(Assert.Single(game.Pending!.Affordances, item => item.AnchorId == card.ObjectId).Id));
+        Assert.True(card.FaceUp);
+        Assert.Equal(1, world.TheCardIn(DeckType.VillainArea)!.Damage);
+    }
+
+    [Theory]
+    [InlineData("""{"select":{"in":"yourDiscardPile","faceUp":"true"}}""", "only of the cards in play")]
+    [InlineData("""{"select":{"kind":"upgrade","faceUp":"down"}}""", "expected 'true' or 'false'")]
+    public void AFaceUpCriterionTheLoaderCannotReadIsRefused(string selection, string message)
+    {
+        var error = Assert.ThrowsAny<Exception>(() => Book("{\"dealDamage\":{\"cards\":" + selection + ",\"amount\":1}}"));
+        Assert.Contains(message, error.Message, StringComparison.Ordinal);
+    }
 }

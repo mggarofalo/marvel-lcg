@@ -16,7 +16,6 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection.WithTrait filtered => SelectorReadsStatus(filtered.Cards),
         AbilityCardSelection.InObjectIdOrder ordered => SelectorReadsStatus(ordered.Cards),
         AbilityCardSelection.Last last => SelectorReadsStatus(last.Cards),
-        AbilityCardSelection.FaceDown filtered => SelectorReadsStatus(filtered.Cards),
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Any(option =>
             SelectorReadsStatus(option)),
         AbilityCardSelection.Union union => union.Members.Any(SelectorReadsStatus),
@@ -39,7 +38,6 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Any(option => CountSelectorFormsMayChange(option, cast, formsMayChange)),
         AbilityCardSelection.Union union => union.Members.Any(member => CountSelectorFormsMayChange(member, cast, formsMayChange)),
         AbilityCardSelection.Last filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),
-        AbilityCardSelection.FaceDown filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),
         AbilityCardSelection.InObjectIdOrder filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),
         AbilityCardSelection.WithMatchingPlayerArea filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),
         AbilityCardSelection.Ranked ranked => CountSelectorFormsMayChange(ranked.Cards, cast, formsMayChange),
@@ -58,7 +56,6 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection.FirstAvailable fallback => [.. fallback.Options.SelectMany(option => TraceCandidateCards(option, cast)).Distinct()],
         AbilityCardSelection.Union union => AbilityCardUnions.Of(union, member => TraceCandidateCards(member, cast)),
         AbilityCardSelection.Last filtered => TraceCandidateCards(filtered.Cards, cast),
-        AbilityCardSelection.FaceDown filtered => TraceCandidateCards(filtered.Cards, cast),
         AbilityCardSelection.InObjectIdOrder ordered => [.. TraceCandidateCards(ordered.Cards, cast).OrderBy(card => card.ObjectId)],
         AbilityCardSelection.WithMatchingPlayerArea filtered => TraceCandidateCards(filtered.Cards, cast),
         AbilityCardSelection.WithoutAnotherCopyAttached filtered => TraceCandidateCards(filtered.Cards, cast),
@@ -81,8 +78,6 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection.EnemiesWithTrait filtered => HasTrait(candidate, filtered.Trait, trace),
         AbilityCardSelection.WithTrait or AbilityCardSelection.WithStatus =>
             TraceFilterMatches(selector, candidate, trace),
-        AbilityCardSelection.FaceDown filtered => !candidate.FaceUp
-            && TraceSelectorMatches(filtered.Cards, candidate, trace),
         AbilityCardSelection.InObjectIdOrder ordered => TraceSelectorMatches(ordered.Cards, candidate, trace),
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Select(option => MatchingCandidates(option, trace).ToList()).FirstOrDefault(cards => cards.Count > 0)?.Contains(candidate) == true,
         AbilityCardSelection.Union union => union.Members.Any(member => TraceSelectorMatches(member, candidate, trace)),
@@ -204,7 +199,6 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection.Union union => union.Members.Any(UsesEngagedAreaOrder),
         AbilityCardSelection.WithTrait filtered => UsesEngagedAreaOrder(filtered.Cards),
         AbilityCardSelection.WithStatus filtered => UsesEngagedAreaOrder(filtered.Cards),
-        AbilityCardSelection.FaceDown filtered => UsesEngagedAreaOrder(filtered.Cards),
         AbilityCardSelection.WithMatchingPlayerArea filtered => UsesEngagedAreaOrder(filtered.Cards),
         AbilityCardSelection.WithoutAnotherCopyAttached filtered => UsesEngagedAreaOrder(filtered.Cards),
         AbilityCardSelection.Discardable filtered => UsesEngagedAreaOrder(filtered.Cards),
@@ -217,7 +211,6 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection.InObjectIdOrder => true,
         AbilityCardSelection.WithTrait filtered => UsesObjectIdOrder(filtered.Cards),
         AbilityCardSelection.WithStatus filtered => UsesObjectIdOrder(filtered.Cards),
-        AbilityCardSelection.FaceDown filtered => UsesObjectIdOrder(filtered.Cards),
         AbilityCardSelection.WithMatchingPlayerArea filtered => UsesObjectIdOrder(filtered.Cards),
         AbilityCardSelection.WithoutAnotherCopyAttached filtered => UsesObjectIdOrder(filtered.Cards),
         AbilityCardSelection.Discardable filtered => UsesObjectIdOrder(filtered.Cards),

@@ -57,14 +57,23 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// <summary>Keep only cards with this current title.</summary>
     public string? Title { get; init; }
 
-    /// <summary>Keep only faceup cards whose showing face grants a form of this type.</summary>
+    /// <summary>Keep only cards whose face grants a form of this type while it shows.</summary>
     /// <remarks>
     /// rr:form-change-form.6: "Cards with the '[type] form' keyword grant an identity unique
     /// forms"; an identity's own face gives hero or alter-ego form (rr:identity). The type is card
     /// data in lower case, as <see cref="AbilityFormName.Type"/> is. A facedown card shows no
-    /// face and grants nothing, so it is never kept.
+    /// face and grants nothing, so only faceup cards are kept unless <see cref="FaceUp"/> asks
+    /// for the facedown ones: "a facedown energy form upgrade" (21001a).
     /// </remarks>
     public string? Form { get; init; }
+
+    /// <summary>Keep only cards lying faceup, or only cards lying facedown; null keeps both.</summary>
+    /// <remarks>
+    /// rr:flip speaks of "the face that was faceup" and the face that "is now facedown"; which
+    /// way a card in play lies is open to every player. That a facedown card is still read by
+    /// its face for the filter's other criteria is ours.
+    /// </remarks>
+    public bool? FaceUp { get; init; }
 
     /// <summary>Keep only cards printed in this card set, as the card dataset names it.</summary>
     /// <remarks>
@@ -147,12 +156,12 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     private bool OnlyKindsYouControl => ControlledByYou && (this with { ControlledByYou = false }).OnlyKinds;
 
     // Whether the kinds are the filter's only criterion, over the cards in play.
-    private bool OnlyKinds => !OutOfPlay && !NemesisMinion && !ControlledByYou && !OwnedByYou && EngagedWith is null && !ReadsTraits && Title is null && Form is null && Set is null
+    private bool OnlyKinds => !OutOfPlay && !NemesisMinion && !ControlledByYou && !OwnedByYou && EngagedWith is null && !ReadsTraits && Title is null && Form is null && FaceUp is null && Set is null
         && Classes.IsEmpty && PlayArea is null && Except is null && NotCopyOf is null && AttachedTo is null && CorrespondingTo is null;
 
     /// <summary>Whether every card in the areas read is kept: no criterion but <see cref="Areas"/> is set.</summary>
     public bool KeepsEveryCard => Kinds.IsDefaultOrEmpty && !NemesisMinion && !ControlledByYou && !OwnedByYou && EngagedWith is null
-        && Trait is null && NotTrait is null && Title is null && Form is null && Set is null && Classes.IsDefaultOrEmpty
+        && Trait is null && NotTrait is null && Title is null && Form is null && FaceUp is null && Set is null && Classes.IsDefaultOrEmpty
         && PlayArea is null && Except is null && NotCopyOf is null && AttachedTo is null && CorrespondingTo is null;
 
     /// <summary>Whether the card another card is attached to decides membership.</summary>

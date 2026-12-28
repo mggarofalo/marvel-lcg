@@ -31,6 +31,11 @@ public sealed class FlipFamilyTests(ITestOutputHelper output)
     [InlineData("flip([form energy])", No, No, Ran, No)]
     [InlineData("flip([form energy],faceDown)", No, No, Ran, No)]
     [InlineData("flip([form energy],faceUp)", No, No, No, No)]
+    // The faceUp criterion keeps the facedown card whose face would grant the form.
+    [InlineData("flip([facedown energy])", No, No, No, Ran)]
+    [InlineData("flip([facedown energy],faceUp)", No, No, No, Ran)]
+    [InlineData("flip([facedown energy],faceDown)", No, No, No, No)]
+    [InlineData("chooseCard([facedown energy],flip(chosen))", No, No, No, Ran)]
     // Every card selected that can be flipped is.
     [InlineData("flip([your upgrades])", No, Ran, Ran, Ran)]
     [InlineData("flip([your upgrades],faceUp)", No, No, No, Ran)]

@@ -37,6 +37,7 @@ internal static class AbilityCardFilterPhrases
     {
         var words = new List<string>();
         if (Another(filter)) words.Add("other");
+        if (filter.FaceUp is { } faceUp) words.Add(faceUp ? "faceup" : "facedown");
         words.AddRange(Qualities(filter));
         words.Add(filter.Kinds.IsEmpty
             ? (OnCharacters(filter) ? "status " : "") + (plural ? "cards" : "card")

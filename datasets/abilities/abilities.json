@@ -565,8 +565,8 @@
         {
           "name": "Ultron Drones",
           "trigger": { "event": "WhenCardDefeated", "timing": "ForcedResponse" },
-          "when": { "exists": { "defeatedWithProfile": { "profile": "effective-drone", "faceDown": "true" } } },
-          "effect": { "moveCard": {"cards": { "defeatedWithProfile": { "profile": "effective-drone", "faceDown": "true" } }, "to": "ownerDiscardPile"} }
+          "when": { "exists": { "defeatedWithProfile": { "profile": "effective-drone", "faceUp": "false" } } },
+          "effect": { "moveCard": {"cards": { "defeatedWithProfile": { "profile": "effective-drone", "faceUp": "false" } }, "to": "ownerDiscardPile"} }
         }
       ]
     },
@@ -579,8 +579,8 @@
         {
           "trigger": { "timing": "Constant", "subject": "this" },
           "effect": { "seq": [
-            { "grantEach": { "cards": {"inObjectIdOrder": {"faceDown": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "DRONE"}}}}, "keyword": "attack", "amount": 1 } },
-            { "grantEach": { "cards": {"inObjectIdOrder": {"faceDown": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "DRONE"}}}}, "keyword": "health", "amount": 1 } }
+            { "grantEach": { "cards": {"inObjectIdOrder": {"select": {"kind": "minion", "trait": "DRONE", "faceUp": "false"}}}, "keyword": "attack", "amount": 1 } },
+            { "grantEach": { "cards": {"inObjectIdOrder": {"select": {"kind": "minion", "trait": "DRONE", "faceUp": "false"}}}, "keyword": "health", "amount": 1 } }
           ] }
         },
         {

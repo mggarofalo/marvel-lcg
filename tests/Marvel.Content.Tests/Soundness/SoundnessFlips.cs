@@ -30,12 +30,13 @@ internal static class SoundnessFlips
 
     private const string Damage = "{\"dealDamage\":{\"cards\":\"theVillain\",\"amount\":1}}";
 
-    /// <summary>The selections flipped: the two-sided card, the card with a back, both, and the mover.</summary>
+    /// <summary>The selections flipped: the two-sided card, the card with a back by title, while it grants its form and while it lies facedown, both cards, and the mover.</summary>
     internal static readonly (string Name, string Json)[] Selections =
     [
         ("[form mass]", "{\"select\":{\"form\":\"mass\"}}"),
         ("[titled Gamma]", "{\"select\":{\"kind\":\"upgrade\",\"title\":\"Gamma\"}}"),
         ("[form energy]", "{\"select\":{\"form\":\"energy\",\"owner\":\"you\"}}"),
+        ("[facedown energy]", "{\"select\":{\"kind\":\"upgrade\",\"form\":\"energy\",\"faceUp\":\"false\",\"controller\":\"you\"}}"),
         ("[your upgrades]", "{\"select\":{\"kind\":\"upgrade\",\"controller\":\"you\"}}"),
         ("this", "\"this\""),
     ];
