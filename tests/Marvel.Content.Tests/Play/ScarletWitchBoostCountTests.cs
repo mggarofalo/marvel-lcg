@@ -95,4 +95,42 @@ public sealed class ScarletWitchBoostCountTests
         // One boost icon: Luminous does not activate.
         Assert.Equal(0, world.Seats[0].IdentityCard.Damage);
     }
+
+    [Theory]
+    [InlineData(true, 3)]
+    [InlineData(false, 2)]
+    [Rule("rr:basic-power.1.1")]
+    public void TheCrestChangesTheCountScarletWitchTheAllyAddsToHerBasicAttack(bool crestUsed, int damage)
+    {
+        // Ruling 4e1ff06e6c235760: "The specific timing point in which you can trigger the
+        // Crest or Chaos Control is when you are using Gambit's THW or ATK, as this is when
+        // you're 'counting' the boost icons." 14002 counts the same way: "For each boost icon
+        // discarded this way, Scarlet Witch gets +1 to that power for this use." Her ATK is 1,
+        // Stampede prints one boost icon, and the Crest adds one for this count.
+        var runner = AuthoredCards.Runner();
+        var world = Board();
+        var villain = world.AreaOf(DeckType.VillainArea).Cards[0];
+        var crest = InPlay(world, Crest, DeckType.UpgradesArea);
+        var wanda = InPlay(world, "14002", DeckType.AlliesArea);
+        var top = Stack(world, OneBoost)[0];
+        int windows = 0;
+
+        AllyBasicPowers.AllyPower(world, world.Facts, wanda, villain, BasicPowers.AttackVerb, []);
+        Drive(world, runner, prompt =>
+        {
+            if (IsCount(world, prompt)) windows++;
+            if (OfferOn(prompt, wanda) is { } interrupt) return Decision.Take(interrupt.Id);
+            if (!crestUsed) return null;
+            if (IsCount(world, prompt) && OfferOn(prompt, crest) is { } exhaust) return Decision.Take(exhaust.Id);
+            if (prompt.Affordances.Count == 2 && prompt.Affordances.All(offer => offer.AnchorId == crest.ObjectId))
+                return Decision.Take(prompt.Affordances[0].Id);
+            return null;
+        });
+
+        // The count opened its interrupt window while the discard's icons were being counted.
+        Assert.True(windows > 0);
+        Assert.Equal(DeckType.EncounterDiscardPile, top.Area.Type);
+        Assert.Equal(!crestUsed, crest.Ready);
+        Assert.Equal(damage, villain.Damage);
+    }
 }
