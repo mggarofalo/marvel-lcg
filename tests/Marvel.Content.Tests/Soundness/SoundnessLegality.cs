@@ -15,8 +15,8 @@ namespace Marvel.Content.Tests.Soundness;
 /// enemy or scheme; on <c>guarded</c> each also runs after a step that defeats the guard,
 /// written with <c>seq</c> and with <c>then</c>. The crisis icon has no such step: taking it
 /// away defeats its side scheme, and <see cref="Defeat"/> raises for a defeat the probe causes
-/// outside an agenda occurrence. No card the Rhino deal holds has patrol, so no scene shows
-/// rr:patrol.1; that needs a scene dealt from another encounter set.
+/// outside an agenda occurrence. No card the Rhino deal holds has patrol, so no scene here shows
+/// rr:patrol.1; <see cref="SoundnessThwartIgnores"/> creates a patrol minion on the dealt board.
 /// <para>
 /// Beside the shared properties each cell is held to <c>legality</c>: while the guard stays
 /// engaged no attack damages the villain, and while the crisis icon stays in play no threat
