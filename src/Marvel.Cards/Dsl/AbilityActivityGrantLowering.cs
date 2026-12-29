@@ -36,10 +36,16 @@ internal static class AbilityActivityGrantLowering
     {
         // A map names every activity meeting its criteria; a word names the one in progress.
         if (during is AbilityValue.Map every) return AbilityActivityClassLowering.Lower(fields, every, location);
+        bool use = during is AbilityValue.Word { Value: AbilityActivityClassLowering.BasicPower };
+        // The use of a basic power is an attack or a thwart; only one known to be an attack gains a keyword or ignores.
+        if (use && !fields.ContainsKey(target))
+            throw location.Child("during").Error("a grant for the use of a basic power names the card that gets it");
         if (fields.ContainsKey("ignores")) return LowerIgnored(fields, during, location);
         if (!fields.ContainsKey(target)) return Lower(fields, during, location);
         AbilityModifierLowering.RequireOneSubject(fields, location);
-        return LowerCard(fields, AbilityEffectLowering.Selected(fields, target, location), during, location);
+        AbilityGrantPeriod period = use ? new AbilityGrantPeriod.BasicPower()
+            : new AbilityGrantPeriod.During(Activity(during, location.Child("during")));
+        return LowerCard(fields, AbilityEffectLowering.Selected(fields, target, location), period, location);
     }
 
     internal static AbilityActivityEffect.Grant Lower(
@@ -97,21 +103,38 @@ internal static class AbilityActivityGrantLowering
     /// rr:modifiers.6: "gets +N" modifies the character, and rr:lasting-effects names "until the
     /// end of this attack" as its duration. The same slot that makes the attack the subject when
     /// no card is named bounds a card's grant when one is; that spelling is our choice.
+    /// <para>
+    /// <c>"keyword": "basicPower"</c> is the statistic the answered use of a basic power is made
+    /// with: "+2 to that power for this use". rr:assault.3: "Abilities that increase a
+    /// character's 'basic power' can be used to increase that character's ATK when that character
+    /// thwarts a scheme with assault", so the word is not THW or ATK until the use is known
+    /// (<see cref="Marvel.Rules.Play.BasicUse.Statistic"/>). <c>"during": "basicPower"</c> is
+    /// that use, whichever activity it is. Reading the statistic once, when the grant is made,
+    /// is our choice.
+    /// </para>
     /// </remarks>
     internal static AbilityEffect LowerCard(IReadOnlyDictionary<string, AbilityValue> fields,
-        AbilityCardSelection cards, AbilityValue during, AbilityLocation location)
+        AbilityCardSelection cards, AbilityGrantPeriod period, AbilityLocation location)
     {
-        var period = new AbilityGrantPeriod.During(Activity(during, location.Child("during")));
         if (fields.TryGetValue("trait", out var trait))
             return fields.ContainsKey("amount") ? throw location.Error("a trait grant has no numeric amount")
                 : new AbilityEffect.GrantTrait(cards, Text(trait, location.Child("trait")), false, period);
-        string field = AbilityModifierLowering.Modifier(Required(fields, "keyword", location), location.Child("keyword"), keyword: true);
+        var named = Required(fields, "keyword", location);
+        string field = named is AbilityValue.Word { Value: AbilityActivityClassLowering.BasicPower }
+            ? BasicUse.InUse
+            : AbilityModifierLowering.Modifier(named, location.Child("keyword"), keyword: true);
+        // The statistic in use means nothing past the use; holding the two together is our choice.
+        if (field == BasicUse.InUse && period is not AbilityGrantPeriod.BasicPower)
+            throw location.Child("keyword").Error("the basic power in use is granted for that use: expected 'during' to be 'basicPower'");
         // An attack's keywords belong to the attack (rr:overkill.1, rr:piercing.1, rr:ranged.1).
         if (Keywords.Granted.Contains(field))
             throw location.Child("keyword").Error($"'{field}' is gained by the attack, not by a card: write the grant without 'card'");
         // The amount a lasting grant takes when none is written, as grantUntil does.
-        var amount = fields.TryGetValue("amount", out var number)
-            ? Number(number, location.Child("amount")) : new AbilityNumber.Constant(0);
+        var amount = !fields.TryGetValue("amount", out var number) ? new AbilityNumber.Constant(0)
+            // "that ally's matching power": what the cost that exhausted the ally captured.
+            : number is AbilityValue.Word { Value: AbilityBasicUseLowering.ExhaustedAllyPower }
+                ? new AbilityNumber.ResolutionValue(AbilityResolutionNumber.ExhaustedAllyPower)
+            : Number(number, location.Child("amount"));
         return new AbilityEffect.GrantField(cards, field, amount, false, period);
     }
 

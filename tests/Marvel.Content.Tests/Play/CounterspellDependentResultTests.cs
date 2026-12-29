@@ -108,16 +108,16 @@ public sealed class CounterspellDependentResultTests
         world.Agenda.Begin(world, world.Facts);
         var occurrence = world.Agenda.Occurrence!;
         Assert.False(AbilityOccurrenceCancellation.CanResolve(world, occurrence with { }));
-        Assert.False(AbilityOccurrenceCancellation.Cancel(world, occurrence with { }));
+        Assert.False(AbilityOccurrenceCancellation.Cancel(world, occurrence with { }, []));
         Assert.False(receipt.Cancelled);
-        Assert.True(AbilityOccurrenceCancellation.Cancel(world, occurrence));
+        Assert.True(AbilityOccurrenceCancellation.Cancel(world, occurrence, []));
         Assert.True(receipt.Cancelled);
-        Assert.False(AbilityOccurrenceCancellation.Cancel(world, occurrence));
+        Assert.False(AbilityOccurrenceCancellation.Cancel(world, occurrence, []));
         World.MoveToTop(source, world.Seats[1].Hand);
         World.MoveToTop(source, world.AreaOf(DeckType.RevealingArea, cardOwner: 1));
         world.Agenda.NowEventPlayInitiated(1, source.ObjectId, 1);
         Assert.False(AbilityOccurrenceCancellation.CanResolve(world, occurrence));
-        Assert.False(AbilityOccurrenceCancellation.Cancel(world, occurrence));
+        Assert.False(AbilityOccurrenceCancellation.Cancel(world, occurrence, []));
     }
 
     [Fact]

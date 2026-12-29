@@ -1,7 +1,7 @@
 # One basic attack's overkill — MARVEL-845
 
-This isolated engine prerequisite extends `BasicUse`, the exact occurrence receipt
-already used by Skilled Strike and Mean Swing. No ability-book row, setup entry,
+This isolated engine prerequisite rests on the basic attack's own occurrence,
+which Skilled Strike and Mean Swing also answer. No ability-book row, setup entry,
 starter, or public Hulk admission is added. Test definitions using `10003` are
 synthetic prerequisite programs, including additional choices, cancellation and
 nested attacks that do not claim to be printed Hulk Smash behavior.
@@ -12,17 +12,18 @@ overkill if paid using only physical resources. Current authority is RR 1.8:
 declared paid type decisive. No Hulk Smash-specific entry is present in the
 vendored FAQ or rulings. Historical excess damage answers do not replace RR 1.8.
 
-The engine-chosen DSL spelling `{"boostBasicUse":"overkill"}` grants only the
-current basic attack's keyword. Existing positive integer and `exhaustedAllyPower`
-forms retain their meaning. Keyword form is admitted only for a hero basic-attack
-interrupt. Unknown words, objects, booleans and nonpositive scalar amounts fail
-lowering. The runtime rejects a thwart receipt independently.
+The +10 is `{"grant": {"card": "you", "keyword": "attack", "amount": 10,
+"during": "attack"}}`: the hero's ATK until that attack ends (`rr:modifiers.6`).
+The keyword is `{"grant": {"keyword": "overkill", "during": "attack"}}`, held by
+the attack and never by a character. An amount that is not a number fails
+lowering.
 
-The keyword lives beside the occurrence's bonus, never on a character or lasting
-effect. Basic resolution snapshots it onto `AttackDamageRequest`; the existing
-damage policy and continuation preserve it through damage replacement and defeat.
-A canceled attack or nested card attack cannot transfer it to a subsequent basic
-attack. Existing activated/conditional `attackScope` admission remains closed.
+Basic resolution reads the attack's keywords onto `AttackDamageRequest`; the
+existing damage policy and continuation preserve them through damage replacement
+and defeat. A cancelled attack ends what lasted for it, and neither it nor a
+nested card attack can transfer anything to a subsequent basic attack. A keyword
+for a class of attacks is stated by an unconditional constant (see
+`docs/card-dsl.md`).
 
 The synthetic payment branch composes existing `paidWithResource` conditions;
 settled payment survives an intervening choice. The description states the +10,

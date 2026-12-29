@@ -124,7 +124,7 @@ public sealed class ThorTeamworkCardTests
             Assert.Equal(random.Words, world.Random.Generator.GetState().Words);
             Assert.Equal(random.Index, world.Random.Generator.GetState().Index);
             Assert.Equal(pending, world.Agenda.Outstanding.ToArray());
-            Assert.Equal(0, world.Agenda.Occurrence!.BasicUse!.Bonus);
+            Assert.DoesNotContain(world.Effects.Registered, effect => effect.Affects == world.Agenda.Occurrence!.BasicUse!.Actor && effect.Kind is "attack" or "thwart");
         }
         Sequence.Answer(world, world.Facts, runner, prompt, new(offer.Id, [allies[1].ObjectId]), []);
         Sequence.Finish(world, world.Facts, runner, []);

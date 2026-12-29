@@ -9,13 +9,6 @@ namespace Marvel.Cards.Run;
 /// <remarks>The wording is ours; a modifier is named by what it changes and for how long.</remarks>
 internal static class AbilityModifierPhrases
 {
-    internal static string BoostBasicUse(AbilityEffect.BoostBasicUse boost) => boost switch
-    {
-        { MatchingAlly: true } =>
-            "add the exhausted ally's matching modified power to this basic use only, with no ally consequential damage",
-        { Variable: { } variable } => $"add {Amount(variable)} to this basic use only",
-        _ => $"add {boost.Amount} to this basic use only",
-    };
 
     internal static string ModifyPlayedEvent(AbilityEffect.ModifyPlayedEvent modify) =>
         $"increase each {EventQuantity(modify.Kind)} instance of this event by {modify.Amount} until this play finishes";
@@ -82,6 +75,11 @@ internal static class AbilityModifierPhrases
     internal static string GrantField(AbilityEffect.GrantField grant) => grant.Class is { } every ? Class(grant, every)
         : grant.Field == PrintedText.Blanked
         ? $"blank the printed text box of {Of(grant.Cards)}{Lasting(grant.Lasts)}"
+        // "+2 to that power for this use": the statistic the answered basic power is made with.
+        : grant.Field == Marvel.Rules.Play.BasicUse.InUse
+        ? grant.Amount is AbilityNumber.Constant
+            ? $"give {Of(grant.Cards)} {Signed(grant.Amount)} to the basic power in use{Lasting(grant.Lasts)}"
+            : $"add {Amount(grant.Amount)} to the basic power {Of(grant.Cards)} is using{Lasting(grant.Lasts)}"
         : $"give {Of(grant.Cards)} {Signed(grant.Amount)} {Stat(grant.Field)}{Lasting(grant.Lasts)}";
 
     // "each basic attack by this card gains piercing", "each attack by your identity made with an
@@ -147,6 +145,7 @@ internal static class AbilityModifierPhrases
         null => "",
         AbilityGrantPeriod.Until until => " " + Until(until.TimingPoint),
         AbilityGrantPeriod.During during => " for " + AbilityLastingDuration.Name(during.Activity),
+        AbilityGrantPeriod.BasicPower => " for this use",
         _ => throw new InvalidOperationException("Unknown grant period"),
     };
 

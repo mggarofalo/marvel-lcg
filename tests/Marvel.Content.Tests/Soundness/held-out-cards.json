@@ -2661,9 +2661,9 @@
      "name": "Cannonball",
      "type": "Ally",
      "missing": [
-      "M1"
+      "X:would take consequential damage"
      ],
-     "note": "No trigger or modifier for consequential damage specifically; X = count of AERIAL cards in hand needs count+select in.",
+     "note": "Needs a point where an ally would take consequential damage (rr:consequential-damage.1, rr:attack-player-ability-type step 9) that an interrupt answers and reduces. That damage is its own later step, after the attack or thwart has ended, so it is no modifier scoped to an attack or a use (M1). X = count of AERIAL cards in hand is count over a select.",
      "row": {
       "cards": [
        {
@@ -3100,10 +3100,10 @@
      "name": "Rescue Operation",
      "type": "Upgrade",
      "missing": [
-      "M1",
+      "X:would take consequential damage",
       "X:campaign-pool removal"
      ],
-     "note": "No word prevents consequential damage from thwarting for a duration; removal from the campaign pool has no general word.",
+     "note": "Needs a point where an ally would take consequential damage from thwarting (rr:consequential-damage.1) that a lasting effect prevents until the end of the phase. That damage is its own later step, after the thwart has ended, so it is no modifier scoped to an attack or a use (M1). Removal from the campaign pool has no general word.",
      "row": {
       "cards": [
        {

@@ -128,7 +128,7 @@ public sealed class ThorCompositionIndependentTests : CoreCardTestBase
         var prompt = Sequence.Work(world, world.Facts, runner, [])!;
         var offer = Assert.Single(prompt.Affordances, a => a.AnchorId == swing.ObjectId);
         Assert.Equal(new[] { axe.ObjectId, hammer.ObjectId }.Order(), offer.Targets!.Legal.Order());
-        Assert.Contains("Current attack bonus: 0", prompt.Description);
+        Assert.Contains("Current ATK: 3.", prompt.Description);
         Assert.Equal(new[] { hero.ObjectId, villain.ObjectId }, prompt.ContextCardIds);
         Sequence.Answer(world, world.Facts, runner, prompt,
             accept ? new Decision(offer.Id, [hammer.ObjectId]) : Decision.Decline, []);

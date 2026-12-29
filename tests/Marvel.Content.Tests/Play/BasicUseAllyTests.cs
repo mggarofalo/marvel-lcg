@@ -11,7 +11,7 @@ namespace Marvel.Content.Tests.Play;
 public sealed class BasicUseAllyTests
 {
     // Synthetic runner for printed 06032; no product admission or ability-book change.
-    private static AbilityRunner Runner(string face = "06032", string effect = "{\"boostBasicUse\":\"exhaustedAllyPower\"}") =>
+    private static AbilityRunner Runner(string face = "06032", string effect = "{\"grant\":{\"card\":\"you\",\"keyword\":\"basicPower\",\"amount\":\"exhaustedAllyPower\",\"during\":\"basicPower\"}}") =>
         new(AbilityCatalog.Parse($$$"""
         {"cards":[{"card":"{{{face}}}","abilities":[{
           "trigger":{"event":"WhenBasicPowerInitiated","timing":"Interrupt","actor":"you","form":"hero","player":"you"},
@@ -132,7 +132,7 @@ public sealed class BasicUseAllyTests
             Assert.Equal(random.Words, world.Random.Generator.GetState().Words);
             Assert.Equal(random.Index, world.Random.Generator.GetState().Index);
             Assert.Equal(pending, world.Agenda.Outstanding.ToArray());
-            Assert.Equal(0, world.Agenda.Occurrence!.BasicUse!.Bonus);
+            Assert.DoesNotContain(world.Effects.Registered, effect => effect.Affects == world.Agenda.Occurrence!.BasicUse!.Actor && effect.Kind is "attack" or "thwart");
         }
         Sequence.Answer(world, world.Facts, runner, prompt, new(offer.Id, [allies[1].ObjectId]), []);
         Sequence.Finish(world, world.Facts, runner, []);

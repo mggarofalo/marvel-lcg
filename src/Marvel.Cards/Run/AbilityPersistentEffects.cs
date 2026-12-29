@@ -33,6 +33,9 @@ internal static class AbilityPersistentEffects
                 Amount: AbilityNumber.Constant amount, OverridesCannotFrom: null } }
             => new("RemoveThreat", "ChosenScheme", amount.Value),
         AbilityEffect.CardAction action when Target(action.Selection) is { } target => Action(action.Instruction, target),
+        // A grant for the use of a basic power has no statistic or end to name until that use is known.
+        AbilityEffect.GrantField { Lasts: AbilityGrantPeriod.BasicPower }
+            or AbilityEffect.GrantField { Field: Marvel.Rules.Play.BasicUse.InUse } => null,
         AbilityEffect.GrantField { EachCard: false, Amount: AbilityNumber.Constant amount } grant
             when Target(grant.Cards) is { } target => new("Grant", target, amount.Value, grant.Field, Until(grant.Lasts)),
         // The attack is the subject, and no card: rr:overkill.1, "this attack".

@@ -19,4 +19,8 @@ internal sealed class ContinuousEffectEntry(ContinuousEffect effect, CardSourceS
     public bool NextTurnStarted { get; set; }
 
     public int? Remaining { get; set; } = effect.Lasts?.Uses;
+
+    /// <summary>This registration holding another effect in its place, with what it has counted so far.</summary>
+    public ContinuousEffectEntry With(ContinuousEffect replacement) =>
+        new(replacement, Origin) { NextTurnStarted = NextTurnStarted, Remaining = Remaining };
 }

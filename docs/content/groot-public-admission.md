@@ -47,12 +47,12 @@ entries in `datasets/rulings/`.
   instruction of the chosen option rather than a separate cost step. That is
   an engine choice: no admitted card responds to spending a cost, so the order
   is not observable.
-- **Entangling Vines, Vine Spikes and Rocket Raccoon** interrupt one basic use.
-  The engine adds two views of the basic-use interrupt:
-  `WhenHeroBasicThwartInitiated` (hero thwart only) and
-  `WhenAllyBasicAttackInitiated` (ally attack only). The bonus belongs to that
-  use (rr:basic-power.1). Rocket's overkill applies only to his attack on a
-  minion.
+- **Entangling Vines, Vine Spikes and Rocket Raccoon** interrupt one attack or
+  thwart. Groot's two answer `WhenCharacterThwarts` and `WhenAttackInitiated`
+  with `source: "basicPower"`; Rocket Raccoon answers any attack he makes on a
+  minion. Each bonus is the character's THW or ATK until that thwart or attack
+  ends (rr:modifiers.6), so Entangling Vines adds nothing to a thwart of a
+  scheme with assault (rr:assault.1). Rocket's overkill is held by that attack.
 - **Lashing Vines** has three response triggers: after Groot's basic thwart,
   basic attack or defense. A stunned attack or confused thwart is not a use
   (ruling 983ae8870c226cd4). The three share no limit; the 2-counter cost
@@ -112,15 +112,14 @@ Every change is new vocabulary used only by Groot rows, except the following:
   (`AToughStatusCardLeavesNoDamageForAWouldTakeInterrupt`,
   `APiercingAttackDiscardsToughBeforeAWouldTakeInterruptIsOffered`,
   `WouldTakeAfterToughTests`).
-- **Basic-use bonus descriptions.** A bonus offered on a thwart-only interrupt
-  reads "Add 2 THW for this basic thwart only" (Entangling Vines); any other
-  fixed bonus keeps its ATK wording.
+- **Bonus descriptions.** A bonus for one activity is described as the grant it
+  is: "Give your identity +2 THW for this thwart" (Entangling Vines).
 - **Prevention spent against the remaining damage.** `preventDamageWithCounters`
   removes only as many counters as there is damage left to prevent.
-- **Basic-use interrupt views.** The two new step conditions fire on existing
-  basic-use occurrences and add no step or event. Only Groot rows listen to
-  them, so a game without those cards opens no new prompt. Overkill may now be
-  granted by an ally basic-attack interrupt as well as a hero one.
+- **Basic-power interrupts.** A basic attack's or thwart's occurrence carries
+  `WhenBasicPowerInitiated` beside its own initiation and adds no step or
+  event, so a game without cards that answer it opens no new prompt. Overkill
+  may be granted by an ally's attack interrupt as well as a hero's.
 - **Typed, turn-long cost reductions.** `reduceNextCardCost` accepts a trait or
   kind filter and `until: EndOfTurn` for a single player. The existing phase
   reduction is unchanged.

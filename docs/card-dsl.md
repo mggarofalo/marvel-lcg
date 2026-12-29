@@ -3285,16 +3285,44 @@ late recipient of an attack; `actor` says whose basic power. `source` is
 refused on a condition whose occurrence is never a character using a basic
 power, and with anything but `basicPower`: an occurrence holds no card its
 attack was made with.
-`boostBasicUse: 3` adds three to that occurrence's basic attack amount. The typed
-`BasicUse` retains the performer incarnation, matching field and accumulated
-bonus; it creates no general ATK effect and cannot affect another attack.
+"+3 ATK for this attack" is the character's statistic for that attack
+(`rr:modifiers.6`: an ability that causes a character to "get" a statistic
+"modifies the character's statistic while it is active"), written as a card
+grant lasting for the activity: `{"grant": {"card": "you", "keyword": "attack",
+"amount": 3, "during": "attack"}}`. Whatever reads that ATK while the attack is
+in progress reads it with the 3 (ruling `5e2188b043634dba`), and it is floored
+with the rest of the statistic (`rr:modifiers.4`). The typed `BasicUse` holds the
+performer's incarnation and which power is in use, and no number.
+
+"+2 to that power for this use" does not say which statistic: `{"grant": {"card":
+"you", "keyword": "basicPower", "amount": 2, "during": "basicPower"}}`. As
+`during`, `basicPower` is the use of a basic power the ability answers, an attack
+or a thwart, and ends when it does (ruling `cb11e1c1799d63a8`). As `keyword` it is
+the statistic that use is made with when the grant is made: ATK for an attack,
+THW for a thwart, and ATK for a thwart of a scheme with assault (`rr:assault.3`:
+"Abilities that increase a character's 'basic power' can be used to increase
+that character's ATK when that character thwarts a scheme with assault"). If an
+ability then has the thwart made with ATK (04139), what was added moves with it
+(ruling `9cfb9119e5c7f0d7`: it "boosts the stat currently being used to perform
+the associated action"); a named "+2 THW for that thwart" does not, and adds
+nothing to a thwart of a scheme with assault (`rr:assault.1`; ruling
+`ab18aeca6ae4f2e1`: "the additional THW wouldn't have any effect on her removed
+threat, because Assault uses her ATK"). The two are
+written together, and only by an ability that answers a use of a basic power:
+`WhenBasicPowerInitiated`, or an attack or thwart with `source: "basicPower"`.
+Any other row is refused when the book loads. Reading the statistic once and
+moving it on a substitution is an engine choice.
+
+A computed amount that comes to 0 makes no modifier; a written constant always
+does. A grant whose activity is over, or whose card is gone, when its step is
+reached does nothing (`rr:lasting-effects.6`).
 
 `exhaustChosen` accepts `from: {"select": {"kind": "upgrade", "attachedTo": {"inForm": {"player": "you", "form": "hero"}}, "controller": "you"}}` and an optional
 current `trait`. Candidates must be ready upgrades controlled by the resolving
 player and physically attached to that player's hero. Exact selected cards are
 validated before payment and the existing prepared payment binds their
 incarnations. `CostDescription` names attachment/exhaustion; the effect describes
-the one-attack bonus and the interrupt prompt exposes its accumulated amount.
+the one-attack bonus and the interrupt prompt states the statistic in use as it stands.
 Compound arrow sequences containing this relation raise before execution because
 their simultaneous-payment transaction is not represented. This prerequisite
 neither authors 06015 nor admits Thor or Teamwork.
@@ -3302,7 +3330,8 @@ neither authors 06015 nor admits Thor or Teamwork.
 `WhenBasicPowerInitiated` is a character using its basic attack or thwart power,
 carried by the same occurrence as the attack's or the thwart's own initiation
 (`rr:basic-power.1`); `actor` says which character. The name is an engine choice.
-The isolated `boostBasicUse: "exhaustedAllyPower"` effect requires a standalone
+The amount `"exhaustedAllyPower"` on such a grant ("add that ally's matching
+power to your hero's power for this use") requires a standalone
 `exhaustChosen` cost with `from: {"select": {"kind": "ally", "controller": "you"}}`, `count: 1`, and
 `matchingBasicPower: "true"`. It snapshots the selected physical ally's current
 modified matching ATK or THW after exhaustion, with no consequential damage.
@@ -3310,7 +3339,9 @@ The receipt retains incarnation and controller across suspension; a departed,
 reentered or foreign-controlled copy cannot contribute its captured power.
 An already paid continuation may finish while its bonus fizzles. The basic use's
 nominal attack/thwart selects the ally statistic even if the hero substitutes
-another statistic for its own power. The bonus belongs only to that occurrence.
+another statistic for its own power or thwarts a scheme with assault: no rule
+says what "matching" is then, and reading it as the power the card names is an
+engine choice. The amount is added to the hero's statistic in use.
 
 This engine-chosen bounded shape permits one matching application directly or
 inside sequential effects. Matching applications inside another power, branch,
@@ -3802,9 +3833,11 @@ interrupt, waits for it. The spelling is an engine choice.
 An ally using a basic power is the same `WhenBasicPowerInitiated`: the Scarlet
 Witch ally (14002) answers it with `actor: "this"`.
 
-`boostBasicUse` also accepts `{"measure": {"of": "discarded", "total": "boostIcons"}}`, read when
-the bonus applies, for "+1 to that power for this use" per boost icon on the
-card the same resolution discarded. A card with no boost icons adds nothing.
+Her grant's amount is `{"measure": {"of": "discarded", "total": "boostIcons"}}`,
+counted once when the grant is made (ruling `6962a015e8597900`: boost icons "are
+counted whenever a game step or card ability determines the exact number"), for
+"+1 to that power for this use" per boost icon on the card the same resolution
+discarded. A card with no boost icons adds nothing.
 
 `chooseHealRecipients: { from, amount, maximum }` chooses up to `maximum`
 different damaged characters and heals each `amount` (`rr:heal`,

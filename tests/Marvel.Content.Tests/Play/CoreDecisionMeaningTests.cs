@@ -39,6 +39,33 @@ public sealed class CoreDecisionMeaningTests
         Assert.True(ally!.Ready);
     }
 
+    [Rule("rr:assault.2")]
+    [Theory]
+    [InlineData(true, false, "0 consequential damage to this ally after resolving (before later effects)", null)]
+    [InlineData(true, true, "1 consequential damage to this ally after resolving (before later effects), 0 against a scheme with assault", null)]
+    [InlineData(false, true, "1 consequential damage", "assault")]
+    public void BlackCatThwartNamesTheIconsUnderAttackForASchemeWithAssault(bool mainAssault, bool other, string says, string? never)
+    {
+        // An ally thwarting a scheme with assault "takes the consequential damage listed under
+        // its ATK instead of its THW". Black Cat prints none under ATK and one under THW.
+        Card? ally = null;
+        var (game, _) = Playing(board =>
+        {
+            ally = PutBlackCatInPlay(board);
+            var main = board.TheCardIn(DeckType.MainSchemesArea)!;
+            main.PlaceTokens("k_threat", 3);
+            if (mainAssault) board.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
+                Kind: "assault", Amount: 1, Card: main.ObjectId, Affects: main.ObjectId));
+            if (other) board.CreateCard("01107", board.AreaOf(DeckType.SideSchemesArea)).PlaceTokens("k_threat", 3);
+        }, hero: true);
+        Affordance power = Assert.Single(game.Pending!.Affordances,
+            option => option.AnchorId == ally!.ObjectId && option.Verb == BasicPowers.ThwartVerb);
+
+        Assert.Equal(other ? 2 : 1, power.Targets!.Legal.Count);
+        Assert.Contains(says, power.Description);
+        if (never is not null) Assert.DoesNotContain(never, power.Description);
+    }
+
     [Rule("rr:stun-stunned.1")]
     [Rule("rr:confuse-confused.1")]
     [Theory]

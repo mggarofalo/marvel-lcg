@@ -29,7 +29,7 @@ internal sealed class BasicUseAllyReplayFactory(int player) : IDurableGameFactor
             {"cards":[{"card":"06032","abilities":[{
               "trigger":{"event":"WhenBasicPowerInitiated","timing":"Interrupt","actor":"you","form":"hero","player":"you"},
               "cost":{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1,"matchingBasicPower":"true"}},
-              "effect":{"seq":[{"choose":{"options":[{"draw":{"player":"you","count":1}},{"draw":{"player":"you","count":2}}]}},{"boostBasicUse":"exhaustedAllyPower"}]}
+              "effect":{"seq":[{"choose":{"options":[{"draw":{"player":"you","count":1}},{"draw":{"player":"you","count":2}}]}},{"grant":{"card":"you","keyword":"basicPower","amount":"exhaustedAllyPower","during":"basicPower"}}]}
             }]}]}
             """));
         var world = WorldSetup.DealWithoutCardAbilities(cards,

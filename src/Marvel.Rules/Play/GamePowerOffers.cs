@@ -42,7 +42,7 @@ internal static class GamePowerOffers
         {
             CostDescription = AdditionalAttackCost(game, character, verb),
             Description = PowerDescription(game, character, verb, power, ranged,
-                cancelledByStatus, cancellingStatus) + division,
+                Cancelling(cancelledByStatus, cancellingStatus), targets) + division,
             // Exactly one target: `rr:attack-player-ability-type.1` and
             // `rr:thwart.1` are each one enemy or one scheme. An ability that
             // hits several is a different thing (`.5`) and is not a basic power.
@@ -78,13 +78,15 @@ internal static class GamePowerOffers
             ? $"Discard {count} card(s) from your hand in addition to exhausting the attacker."
             : null;
 
+    private static string? Cancelling(bool cancelled, string status) => cancelled ? status : null;
+
     private static string PowerDescription(Game game, Card character, string verb,
-        long power, bool ranged, bool cancelled, string status) =>
+        long power, bool ranged, string? cancelling, IReadOnlyList<Card> targets) =>
         $"{game.facts.Title(character.FaceId)} · {verb} for {power}"
         + $" · Exhaust {game.facts.Title(character.FaceId)}"
-        + ConsequentialDescription(game, character, verb, cancelled)
+        + ConsequentialDescription(game, character, verb, cancelling is not null, targets)
         + (ranged && verb == BasicPowers.AttackVerb ? " · Ranged" : string.Empty)
-        + (cancelled ? $" · {status} cancels this attempt and is discarded" : string.Empty);
+        + (cancelling is not null ? $" · {cancelling} cancels this attempt and is discarded" : string.Empty);
 
     private static string PowerTargetDetail(Game game, Card character, Card target,
         string verb, long power, bool cancelled, string status)
@@ -114,13 +116,22 @@ internal static class GamePowerOffers
     // rr:consequential-damage.1: "Consequential damage is dealt to an ally after resolving abilities"
     // that are triggered by the ally attacking or thwarting.
     // Later windows can change the final amount, so the offered current value is conditional.
-    private static string ConsequentialDescription(Game game, Card character, string verb, bool cancelled)
+    private static string ConsequentialDescription(Game game, Card character, string verb, bool cancelled,
+        IReadOnlyList<Card> targets)
     {
         if (cancelled || EffectiveCards.Kind(character, game.facts) != CardKind.Ally) return string.Empty;
         bool attack = verb == BasicPowers.AttackVerb;
-        long damage = game.facts.ConsequentialDamage(character.FaceId, attack ? "ATK" : "THW")
-            + StateFields.Modified(game.world, character,
-                attack ? "attack_consequential_damage" : "thwart_consequential_damage", game.facts, game.world.Players);
-        return $" · {damage} consequential damage to this ally after resolving (before later effects)";
+        long added = StateFields.Modified(game.world, character,
+            attack ? "attack_consequential_damage" : "thwart_consequential_damage", game.facts, game.world.Players);
+        long damage = game.facts.ConsequentialDamage(character.FaceId, attack ? "ATK" : "THW") + added;
+        // rr:assault.2: an ally thwarting a scheme with assault "takes the consequential damage
+        // listed under its ATK instead of its THW". Which scheme is chosen after this is read,
+        // so the amount for such a scheme is said beside the other when the two differ.
+        long assaulted = game.facts.ConsequentialDamage(character.FaceId, "ATK") + added;
+        var assault = attack ? [] : targets.Where(target => BasicPowerStatus.Assaulted(game.world, game.facts, target)).ToList();
+        const string After = "consequential damage to this ally after resolving (before later effects)";
+        if (assault.Count == 0 || assaulted == damage) return $" · {damage} {After}";
+        return assault.Count == targets.Count ? $" · {assaulted} {After}"
+            : $" · {damage} {After}, {assaulted} against a scheme with assault";
     }
 }

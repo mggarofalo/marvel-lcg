@@ -12,7 +12,7 @@ namespace Marvel.Content.Tests.Play;
 public sealed class BasicUseAllyReviewTests
 {
     private const string Cost = """{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1,"matchingBasicPower":"true"}}""";
-    private const string Boost = """{"boostBasicUse":"exhaustedAllyPower"}""";
+    private const string Boost = """{"grant":{"card":"you","keyword":"basicPower","amount":"exhaustedAllyPower","during":"basicPower"}}""";
     private const string Draw = """{"draw":{"player":"you","count":1}}""";
     private const string Choice = """{"choose":{"options":[{"draw":{"player":"you","count":1}},{"draw":{"player":"you","count":2}}]}}""";
     private const string Attack = """{"attack":{"target":"theVillain","effect":{"dealAttackDamage":{"cards":"theVillain","amount":1}}}}""";
@@ -116,7 +116,7 @@ public sealed class BasicUseAllyReviewTests
             Assert.Equal(random.Words, probed.World.Random.Generator.GetState().Words);
             Assert.Equal(random.Index, probed.World.Random.Generator.GetState().Index);
             Assert.Equal(pending, probed.World.Agenda.Outstanding.ToArray());
-            Assert.Equal(0, occurrence.BasicUse!.Bonus);
+            Assert.DoesNotContain(probed.World.Effects.Registered, effect => effect.Affects == occurrence.BasicUse!.Actor && effect.Kind is "attack" or "thwart");
             Assert.Empty(occurrence.Resolutions);
         }
         var events = new List<GameEvent>();
@@ -150,7 +150,7 @@ public sealed class BasicUseAllyReviewTests
             new PendingAbility(source.ObjectId, AbilityType.Interrupt, 0), new(source.ObjectId, [ally.ObjectId])));
         Assert.Equal(before, world.Digest().Canonical());
         Assert.True(ally.Ready);
-        Assert.Equal(0, occurrence.BasicUse.Bonus);
+        Assert.DoesNotContain(world.Effects.Registered, effect => effect.Affects == occurrence.BasicUse!.Actor && effect.Kind is "attack" or "thwart");
     }
 
     [Theory]

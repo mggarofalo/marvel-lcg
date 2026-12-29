@@ -18,7 +18,6 @@ internal static class AbilityLeafTargetAvailability
         "cancelBoostIcons" => cast.Occurrence.BoostIcons is { Remaining: > 0 } icons && icons.IsCurrent(cast.World),
         "increaseBoostCount" or "decreaseBoostCount" or "countDiscardedInstead" =>
             AbilityBoostCountEffects.CanApply(node, cast.Occurrence, cast.World),
-        "boostBasicUse" => BasicUseAllyReceipt.CanApply((AbilityEffect.BoostBasicUse)node, cast.Context),
         "grantDuring" => AbilityActivityGrants.CanApply(cast.Context, (AbilityActivityEffect.Grant)node),
         "modifyPlayedEvent" => AbilityPlayedEventModifier.CanModify(EffectOf<AbilityEffect.ModifyPlayedEvent>(node, cast), cast.Context),
         _ when AbilityTakenCards.Takes(node) => AbilityTakenCardsAdmission.HasCards(node, cast),

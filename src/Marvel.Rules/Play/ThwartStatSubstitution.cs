@@ -37,6 +37,22 @@ public static class ThwartStatSubstitution
             Operation = operation with { Thwart = thwart with { UsesAttack = true } },
         }, stage, origin);
         MarkConsequential(agenda, at + 1, thwart);
+        Follow(world, Activity.OfPlayer(step.FrameId), thwart.Thwarter);
+    }
+
+    // What an ability added "to that power for this use" is added to the statistic the use is
+    // made with (ruling:9cfb9119e5c7f0d7; rr:assault.3 says the same of a scheme with assault),
+    // so it moves to ATK with the thwart. A named "+N THW for that thwart" stays on THW (rr:modifiers.6).
+    private static void Follow(World world, Activity thwart, int thwarter)
+    {
+        var entries = world.Effects.entries;
+        for (int index = 0; index < entries.Count; index++)
+        {
+            var effect = entries[index].Effect;
+            if (!effect.FollowsBasicPower || effect.Activity != thwart || effect.Affects != thwarter
+                || effect.Kind != "thwart") continue;
+            entries[index] = entries[index].With(effect with { Kind = "attack" });
+        }
     }
 
     private static void MarkConsequential(Agenda agenda, int start, CharacterThwart thwart)

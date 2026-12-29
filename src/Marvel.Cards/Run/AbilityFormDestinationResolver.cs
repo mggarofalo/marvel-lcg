@@ -25,14 +25,12 @@ internal static class AbilityFormDestinationResolver
                 "projecting a composed exact or other-hero form change is not implemented");
     }
 
-    // A fixed bonus to the current basic use, or a lasting constant grant to the same
-    // physical identity, reads nothing the face change can alter.
+    // A lasting constant grant to the same physical identity reads nothing the face change can alter.
     private static bool IsExactFaceThenUseBonus(AbilityEffect effect) =>
         effect is AbilityEffect.Sequence { Effects.Length: 2 } sequence
         && sequence.Effects[0] is AbilityEffect.ChangeForm
             { Player: AbilityPlayer.You, Destination: AbilityFormDestination.Face }
-        && sequence.Effects[1] is AbilityEffect.BoostBasicUse { MatchingAlly: false }
-            or AbilityEffect.GrantField { Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.You },
+        && sequence.Effects[1] is AbilityEffect.GrantField { Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.You },
                 Amount: AbilityNumber.Constant, EachCard: false, Lasts: not null, Class: null };
 
     private static bool ContainsExplicitDestination(AbilityEffect effect) =>

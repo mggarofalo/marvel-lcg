@@ -116,7 +116,7 @@ public static class BasicPowerDivision
         if (!basic || !Current(world, attack.Enemy, attack.TargetIncarnation)) return null;
         var performer = world.Cards[attack.Attacker];
         if (!Divides(world, facts, performer, AttackField)) return null;
-        long amount = StateFields.Modified(world, performer, "attack", facts, world.Players) + Bonus(world);
+        long amount = StateFields.Modified(world, performer, "attack", facts, world.Players);
         var candidates = BasicPowers.Attackable(world, facts, attack.Player, performer);
         return Divisible(amount, candidates)
             ? new(performer, attack.Player, true, attack.Enemy, candidates, checked((int)amount), null) : null;
@@ -130,7 +130,7 @@ public static class BasicPowerDivision
         if (!Divides(world, facts, performer, ThwartField)) return null;
         // rr:assault.1 fixes the statistic from the declared scheme for the whole use.
         string power = BasicPowerStatus.Assaulted(world, facts, world.Cards[thwart.Scheme]) ? "attack" : "thwart";
-        long amount = ThwartStatSubstitution.Modified(world, performer, power) + Bonus(world);
+        long amount = ThwartStatSubstitution.Modified(world, performer, power);
         var candidates = BasicPowers.Thwartable(world, facts, thwart.Player);
         var capacities = candidates.ToDictionary(card => card.ObjectId,
             card => checked((int)Math.Min(amount, card.Tokens.GetValueOrDefault("k_threat"))));
@@ -138,8 +138,6 @@ public static class BasicPowerDivision
         return Divisible(count, candidates)
             ? new(performer, thwart.Player, false, thwart.Scheme, candidates, checked((int)count), capacities) : null;
     }
-
-    private static long Bonus(World world) => world.Agenda.Occurrence?.BasicUse?.Bonus ?? 0;
 
     private static bool Divisible(long amount, IReadOnlyList<Card> candidates) => amount >= 1 && candidates.Count >= 2;
 

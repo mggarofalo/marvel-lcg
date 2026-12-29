@@ -30,11 +30,6 @@ internal static class AbilityEffectLowering
             "returnInvocation" => AbilityInvocationLowering.Return(argument, child),
             "attackAnotherEnemy" => AbilityStagedAttackLowering.Lower(argument, child),
             "attackAnyEnemy" => AbilityStagedAttackLowering.Lower(argument, child, anyEnemy: true),
-            "boostBasicUse" => argument is AbilityValue.Word { Value: "exhaustedAllyPower" }
-                ? new AbilityEffect.BoostBasicUse(0, MatchingAlly: true)
-                : argument is AbilityValue.Map
-                ? new AbilityEffect.BoostBasicUse(0) { Variable = BoostIconNumber(argument, child) }
-                : new AbilityEffect.BoostBasicUse(PositiveCount(argument, child)),
             "modifyPlayedEvent" => PlayedEventModifier(argument, child),
             "seq" => new AbilityEffect.Sequence(Effects(argument, child)),
             "seqEachTargeted" => new AbilityEffect.Sequence(Effects(argument, child)) { EverySentenceTargeted = true },
@@ -285,10 +280,4 @@ internal static class AbilityEffectLowering
         }
         return new(instruction);
     }
-
-    // The only variable basic-use bonus printed so far counts the boost icons the
-    // same resolution discarded.
-    private static AbilityNumber.Measure BoostIconNumber(AbilityValue value, AbilityLocation location) =>
-        Number(value, location) is AbilityNumber.Measure { Of: AbilityReceipt.Discarded, Field: AbilityReceiptField.BoostIcons } number
-            ? number : throw location.Error("a variable basic-use bonus must total the boost icons discarded this way");
 }

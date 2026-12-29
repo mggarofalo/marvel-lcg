@@ -26,6 +26,7 @@ internal static class SoundnessActivityGrants
 
     private const string Initiated = "WhenAttackInitiated";
     private const string Ends = "WhenAttackEnds";
+    private const string Used = "WhenBasicPowerInitiated";
 
     private static readonly (string Producer, string Event, AbilityType Timing)[] Windows =
     [
@@ -34,6 +35,9 @@ internal static class SoundnessActivityGrants
         (SoundnessProducers.AllyAttack, Ends, AbilityType.Response),
         (SoundnessProducers.VillainAttack, Ends, AbilityType.Response),
     ];
+
+    // rr:basic-power.1: an ally's basic attack is a use of a basic power; an enemy's attack is not.
+    private static readonly string[] Uses = [SoundnessProducers.AllyAttack, SoundnessProducers.VillainAttack];
 
     private static readonly Lazy<IReadOnlyList<SoundnessCell>> Probed = new(() =>
         [.. Programs().SelectMany(SoundnessWindowProbe.Run)]);
@@ -58,14 +62,29 @@ internal static class SoundnessActivityGrants
                     + ",{\"dealDamage\":{\"cards\":\"theVillain\",\"amount\":1}}]}}}", Depth: 2),
                 producer, SoundnessWindowBook.OnMover, condition, timing));
         }
+        foreach (string producer in Uses)
+        {
+            string name = $"{AbilityType.Interrupt}@{Used}/{producer}/{SoundnessWindowBook.OnMover}:";
+            programs.Add(new(new(name + "grant(trigger.actor,basicPower,basicPower)", InUse("trigger.actor"), Depth: 1),
+                producer, SoundnessWindowBook.OnMover, Used, AbilityType.Interrupt));
+            // The grant stands in an attack of the bearer's own and still names the use the ability answers.
+            programs.Add(new(new(name + "attack(theVillain,grant(trigger.actor,basicPower,basicPower);dealDamage)",
+                    "{\"attack\":{\"target\":\"theVillain\",\"effect\":{\"seq\":[" + InUse("trigger.actor")
+                    + ",{\"dealDamage\":{\"cards\":\"theVillain\",\"amount\":1}}]}}}", Depth: 2),
+                producer, SoundnessWindowBook.OnMover, Used, AbilityType.Interrupt));
+        }
         return programs;
     }
 
     /// <summary>Whether the engine must offer the program: its activity is in progress at its window.</summary>
     internal static bool PeriodOpen(SoundnessWindowProgram program) =>
-        Nested(program)
+        program.Event == Used ? program.Producer == SoundnessProducers.AllyAttack
+        : Nested(program)
         || (program.Event == Initiated
             && (program.Producer == SoundnessProducers.VillainAttack || !program.Program.Name.Contains(",activation)", StringComparison.Ordinal)));
+
+    /// <summary>Whether the program answers a use of a basic power and modifies the power in use.</summary>
+    internal static bool AnswersUse(SoundnessWindowProgram program) => program.Event == Used;
 
     /// <summary>Whether the program makes an attack of its own.</summary>
     internal static bool Nested(SoundnessWindowProgram program) =>
@@ -78,7 +97,9 @@ internal static class SoundnessActivityGrants
     /// nothing more, whichever attack it was made in.
     /// </remarks>
     internal static (long Villain, long Identity) Expected(SoundnessWindowProgram program) =>
-        Nested(program) || program.Producer == SoundnessProducers.AllyAttack ? (1, 0) : (0, 1);
+        // The use gets its 1 whether or not the grant stood in an attack made inside it, which deals its own 1.
+        program.Event == Used ? (Nested(program) ? 2 : 1, 0)
+        : Nested(program) || program.Producer == SoundnessProducers.AllyAttack ? (1, 0) : (0, 1);
 
     /// <summary>Plays the program taken and declined, and reads what taking it added and what it left registered.</summary>
     internal static (long Villain, long Identity, int Bound)? Added(SoundnessWindowProgram program)
@@ -94,6 +115,9 @@ internal static class SoundnessActivityGrants
     }
 
     private static long Damage(World world, DeckType area) => world.AreaOf(area).Cards[0].Damage;
+
+    private static string InUse(string card) =>
+        "{\"grant\":{\"card\":\"" + card + "\",\"keyword\":\"basicPower\",\"amount\":1,\"during\":\"basicPower\"}}";
 
     private static string Grant(string card, string activity) =>
         "{\"grant\":{\"card\":\"" + card + "\",\"keyword\":\"attack\",\"amount\":1,\"during\":\"" + activity + "\"}}";

@@ -43,9 +43,13 @@ public sealed class AbilityPhraseWordingTests
     [InlineData("04021", 1, "The next AVENGER ally any player plays costs 1 less, until the end of the player phase.")]
     // Blanking printed text is named as blanking, not as a field.
     [InlineData("05028", 1, "Blank the printed text box of this card until the end of the phase.")]
-    // A basic-use bonus is for that use only.
-    [InlineData("06015", 0, "Add 3 to this basic use only.")]
-    [InlineData("06032", 0, "Add the exhausted ally's matching modified power to this basic use only, with no ally consequential damage.")]
+    // What a basic power gets for one use is the character's statistic for that attack, thwart or use.
+    [InlineData("06015", 0, "Give your identity +3 ATK for this attack.")]
+    [InlineData("16008", 0, "Give your identity +2 THW for this thwart.")]
+    [InlineData("16019", 0, "Give this card +3 ATK for this attack; give this attack overkill.")]
+    [InlineData("13005", 0, "You change to the named face; give your identity +2 to the basic power in use for this use.")]
+    [InlineData("14002", 0, "Discard the top 1 card of the encounter deck; add the boost icons on the cards discarded this way to the basic power this card is using for this use.")]
+    [InlineData("06032", 0, "Add the exhausted ally's matching power to the basic power your identity is using for this use.")]
     [InlineData("04139", 1, "Use ATK instead of THW for this thwart, including ally consequential damage.")]
     // Choosing several recipients says they differ and that none may be chosen.
     [InlineData("10005", 0, "Choose up to 3 different recipients among all enemies and deal 3 damage to each; choosing none deals no damage." + Note)]
@@ -68,19 +72,6 @@ public sealed class AbilityPhraseWordingTests
             Sentence(new AbilityEffect.Conditional(test, new AbilityEffect.Sequence([discard, ready]), ready)));
         Assert.Equal("If there is the card that acted, discard this card; otherwise, ready your identity.",
             Sentence(new AbilityEffect.Conditional(test, discard, ready)));
-    }
-
-    [Theory]
-    [InlineData("16011", "WhenAttackInitiated", "Add 2 ATK for this basic attack only.")]
-    [InlineData("16008", "WhenCharacterThwarts", "Add 2 THW for this basic thwart only.")]
-    [InlineData("16019", "WhenAttackInitiated", "Add 3 ATK for this basic attack only; give this attack overkill.")]
-    [InlineData("16011", "WhenBasicPowerInitiated", null)]
-    public void ABasicUseBonusIsNamedByThePowerItsTriggerAnswers(string card, string trigger, string? expected)
-    {
-        var effect = AuthoredCards.Program.Abilities.Single(found => found.Card == card && found.Address.Ability == 0
-            && found.Address.Path == "effect").Effect;
-
-        Assert.Equal(expected, AbilityBasicUseDescription.Summary(effect, trigger));
     }
 
     private const string Note = " " + AbilityEffectPhrase.CanChange;

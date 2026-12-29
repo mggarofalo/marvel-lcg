@@ -7,7 +7,7 @@ namespace Marvel.Content.Tests.Cards;
 public sealed class BasicUseAllyLoweringTests
 {
     private const string Cost = """{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1,"matchingBasicPower":"true"}}""";
-    private const string Boost = """{"boostBasicUse":"exhaustedAllyPower"}""";
+    private const string Boost = """{"grant":{"card":"you","keyword":"basicPower","amount":"exhaustedAllyPower","during":"basicPower"}}""";
 
     private static AbilityBook Book(string effect, string? cost = Cost, string timing = "Interrupt") =>
         AbilityCatalog.Parse($$$"""

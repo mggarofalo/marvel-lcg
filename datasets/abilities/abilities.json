@@ -16259,7 +16259,7 @@
     {
       "card": "06015",
       "name": "Mean Swing",
-      "note": "Only the current hero basic attack receives +3. One ready controlled Weapon attached to that hero pays the arrow cost; the printed zero price requires no resource generation.",
+      "note": "The hero gets +3 ATK until the current basic attack ends (rr:modifiers.6). One ready controlled Weapon attached to that hero pays the arrow cost; the printed zero price requires no resource generation.",
       "abilities": [
         {
           "trigger": {
@@ -16277,7 +16277,7 @@
             }
           },
           "effect": {
-            "boostBasicUse": 3
+            "grant": {"card": "you", "keyword": "attack", "amount": 3, "during": "attack"}
           }
         }
       ]
@@ -16509,7 +16509,7 @@
     {
       "card": "06032",
       "name": "Teamwork",
-      "note": "Printed 06032. This hero basic attack or thwart interrupt exhausts one controlled ally, adds its current modified matching power for that use, and causes no ally attack, thwart, or consequential damage. The exact physical cost receipt and basic-use vocabulary are engine choices.",
+      "note": "Printed 06032. This hero basic attack or thwart interrupt exhausts one controlled ally, adds its modified matching power, as captured when it is exhausted, to the hero's statistic in use for that use (rr:modifiers.6; ruling 5e2188b043634dba), and causes no ally attack, thwart, or consequential damage. The ally's matching power is the one the hero's basic power names, THW for a thwart even of a scheme with assault: no rule says, and that reading, the cost receipt and the spelling are engine choices.",
       "abilities": [
         {
           "trigger": {
@@ -16527,7 +16527,7 @@
             }
           },
           "effect": {
-            "boostBasicUse": "exhaustedAllyPower"
+            "grant": {"card": "you", "keyword": "basicPower", "amount": "exhaustedAllyPower", "during": "basicPower"}
           }
         }
       ]
@@ -18243,7 +18243,7 @@
     {
       "card": "09037",
       "name": "Skilled Strike",
-      "note": "Printed Interrupt on your hero making a basic attack. The engine-owned basic-attack occurrence follows exhaustion and binds the modifier to that attack.",
+      "note": "Printed Interrupt on your hero making a basic attack. The hero's ATK is modified until that attack ends (rr:modifiers.6); the basic-attack occurrence follows exhaustion.",
       "abilities": [
         {
           "trigger": {
@@ -18252,7 +18252,7 @@
             "actor": "you"
           },
           "effect": {
-            "boostBasicUse": 2
+            "grant": {"card": "you", "keyword": "attack", "amount": 2, "during": "attack"}
           }
         }
       ]
@@ -19324,7 +19324,7 @@
     {
       "card": "10003",
       "name": "Hulk Smash",
-      "note": "Executable interpretation of joined datasets/cards/cards.json; nonpublic Hulk research. +10 and overkill belong to the exact basic attack. Nonempty physical-only payment follows the inference from ruling:5bbba476a198a90c on Unstoppable Force; rr:cost.4.1 excludes unused generation.",
+      "note": "Executable interpretation of joined datasets/cards/cards.json; nonpublic Hulk research. +10 is the hero's ATK until that basic attack ends (rr:modifiers.6) and the attack holds overkill (rr:overkill.1). Nonempty physical-only payment follows the inference from ruling:5bbba476a198a90c on Unstoppable Force; rr:cost.4.1 excludes unused generation.",
       "abilities": [
         {
           "trigger": {
@@ -19337,7 +19337,7 @@
           "effect": {
             "seq": [
               {
-                "boostBasicUse": 10
+                "grant": {"card": "you", "keyword": "attack", "amount": 10, "during": "attack"}
               },
               {
                 "if": {
@@ -21953,9 +21953,9 @@
     {
       "card": "13005",
       "name": "Rapid Growth",
-      "note": "Hero Interrupt when your hero uses a basic power: change to the Giant hero face and add 2 to that use. Ruling 6bff49b5ea66043b: using a basic power means exhausting to apply the stat to its action. Ruling 9cfb9119e5c7f0d7: the interrupt boosts the stat being used for that action. The change of form and the bonus are independent instructions; already being Giant leaves the bonus. A basic defense (DEF) uses the committed hero-defense interrupt and adds 2 DEF until that attack ends; a defense-labeled ability is not a basic power use.",
+      "note": "Hero Interrupt when your hero uses a basic power: change to the Giant hero face and get +2 to the statistic that use is made with, for that use (rr:modifiers.6). Ruling 6bff49b5ea66043b: using a basic power means exhausting to apply the stat to its action. Ruling 9cfb9119e5c7f0d7: the interrupt boosts the stat currently being used for that action; rr:assault.3 makes that ATK when thwarting a scheme with assault. The change of form and the bonus are independent instructions; already being Giant leaves the bonus. A basic defense (DEF) uses the committed hero-defense interrupt and adds 2 DEF until that attack ends; a defense-labeled ability is not a basic power use.",
       "abilities": [
-        {"trigger": { "event": "WhenBasicPowerInitiated", "timing": "Interrupt", "actor": "you", "player": "you", "form": "hero" }, "effect": {"seq": [{"changeForm": {"player": "you", "to": {"face": "13001c"}}}, {"boostBasicUse": 2}]}},
+        {"trigger": { "event": "WhenBasicPowerInitiated", "timing": "Interrupt", "actor": "you", "player": "you", "form": "hero" }, "effect": {"seq": [{"changeForm": {"player": "you", "to": {"face": "13001c"}}}, {"grant": {"card": "you", "keyword": "basicPower", "amount": 2, "during": "basicPower"}}]}},
         {"trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" }, "when": {"heroBasicDefended": "you"}, "effect": {"seq": [{"changeForm": {"player": "you", "to": {"face": "13001c"}}}, {"grant": { "card": "you", "keyword": "defense", "amount": 2, "during": "attack" }}]}}
       ]
     },
@@ -22819,9 +22819,9 @@
     {
       "card": "14002",
       "name": "Scarlet Witch",
-      "note": "Interrupt: when you use one of Scarlet Witch's basic powers (THW or ATK; an ally has no DEF), discard the top encounter card; she gets +1 to that power for this use per boost icon on it. The bonus belongs to the exact basic-use occurrence (rr:basic-power.1) and reads the printed boost icons of the card this resolution discarded; a card with none adds nothing. Her subtitle Wanda Maximoff is what Superpowered Siblings and Order and Chaos name (rr:subtitle).",
+      "note": "Interrupt: when you use one of Scarlet Witch's basic powers (THW or ATK; an ally has no DEF), discard the top encounter card; she gets +1 to that power for this use per boost icon on it. The bonus is to her statistic in use, for that use (rr:modifiers.6, rr:assault.3), and is the boost icons counted once on the card this resolution discarded (ruling 6962a015e8597900); a card with none adds nothing. Her subtitle Wanda Maximoff is what Superpowered Siblings and Order and Chaos name (rr:subtitle).",
       "abilities": [
-        {"trigger": {"event": "WhenBasicPowerInitiated", "timing": "Interrupt", "actor": "this"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 1}}, {"boostBasicUse": {"measure": {"of": "discarded", "total": "boostIcons"}}}]}}
+        {"trigger": {"event": "WhenBasicPowerInitiated", "timing": "Interrupt", "actor": "this"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 1}}, {"grant": {"card": "this", "keyword": "basicPower", "amount": {"measure": {"of": "discarded", "total": "boostIcons"}}, "during": "basicPower"}}]}}
       ]
     },
     {
@@ -22907,9 +22907,9 @@
     {
       "card": "16008",
       "name": "Entangling Vines",
-      "note": "Hero Interrupt: when Groot makes a basic thwart, remove 1 growth counter from him and exhaust Entangling Vines -> +2 THW for that thwart. The bonus belongs to that one basic-use occurrence (rr:basic-power.1). The trigger is a thwart made with his basic power (rr:thwart.1).",
+      "note": "Hero Interrupt: when Groot makes a basic thwart, remove 1 growth counter from him and exhaust Entangling Vines -> +2 THW for that thwart: his THW until the thwart ends (rr:modifiers.6), which adds nothing to a thwart of a scheme with assault, made with ATK (rr:assault.1; ruling ab18aeca6ae4f2e1). The trigger is a thwart made with his basic power (rr:thwart.1).",
       "abilities": [
-        {"trigger": {"event": "WhenCharacterThwarts", "source": "basicPower", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"boostBasicUse": 2}}
+        {"trigger": {"event": "WhenCharacterThwarts", "source": "basicPower", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"grant": {"card": "you", "keyword": "thwart", "amount": 2, "during": "thwart"}}}
       ]
     },
     {
@@ -22933,9 +22933,9 @@
     {
       "card": "16011",
       "name": "Vine Spikes",
-      "note": "Hero Interrupt: when Groot makes a basic attack, remove 1 growth counter from him and exhaust Vine Spikes -> +2 ATK for that attack, belonging to that basic-use occurrence (rr:basic-power.1).",
+      "note": "Hero Interrupt: when Groot makes a basic attack, remove 1 growth counter from him and exhaust Vine Spikes -> +2 ATK for that attack: his ATK until the attack ends (rr:modifiers.6).",
       "abilities": [
-        {"trigger": {"event": "WhenAttackInitiated", "source": "basicPower", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"boostBasicUse": 2}}
+        {"trigger": {"event": "WhenAttackInitiated", "source": "basicPower", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"grant": {"card": "you", "keyword": "attack", "amount": 2, "during": "attack"}}}
       ]
     },
     {
@@ -22974,9 +22974,9 @@
     {
       "card": "16019",
       "name": "Rocket Raccoon",
-      "note": "Play only if your identity has the [guardian] trait: a printed prerequisite read from card text. Interrupt: when Rocket Raccoon attacks a minion, +3 ATK for that attack and it gains overkill. The bonus and overkill belong to that basic attack (rr:basic-power.1); The trigger is an attack made with his basic power (rr:attack-player-ability-type.1). Ruling 3cd8971cc0a58466: only one card titled Rocket Raccoon can be in play for the group.",
+      "note": "Play only if your identity has the [guardian] trait: a printed prerequisite read from card text. Interrupt: when Rocket Raccoon attacks a minion, +3 ATK for that attack and it gains overkill. The ATK is his until the attack ends (rr:modifiers.6) and the attack holds the keyword (rr:overkill.1). The printed condition is any attack he makes on a minion, not only a basic one. Ruling 3cd8971cc0a58466: only one card titled Rocket Raccoon can be in play for the group.",
       "abilities": [
-        {"trigger": { "event": "WhenAttackInitiated", "source": "basicPower", "timing": "Interrupt", "actor": "this", "target": { "kind": "minion" } },  "effect": {"seq": [{"boostBasicUse": 3}, {"grant": {"keyword": "overkill", "during": "attack"}}]}}
+        {"trigger": { "event": "WhenAttackInitiated", "timing": "Interrupt", "actor": "this", "target": { "kind": "minion" } },  "effect": {"seq": [{"grant": {"card": "this", "keyword": "attack", "amount": 3, "during": "attack"}}, {"grant": {"keyword": "overkill", "during": "attack"}}]}}
       ]
     },
     {
@@ -23221,9 +23221,9 @@
       "card": "16046",
       "name": "Hand Cannon",
       "startingCounters": {"type": "charge", "count": 3, "uses": true},
-      "note": "Restricted. Uses (3 charge counters): the keyword discards Hand Cannon with its last counter (rr:uses-x-type). Hero Interrupt: when your hero makes a basic attack, exhaust Hand Cannon and remove 1 charge counter from it -> +2 ATK for that attack, which gains overkill. Both belong to that basic-use occurrence (rr:basic-power.1).",
+      "note": "Restricted. Uses (3 charge counters): the keyword discards Hand Cannon with its last counter (rr:uses-x-type). Hero Interrupt: when your hero makes a basic attack, exhaust Hand Cannon and remove 1 charge counter from it -> +2 ATK for that attack, which gains overkill. The ATK is the hero's until the attack ends (rr:modifiers.6) and the attack holds the keyword (rr:overkill.1).",
       "abilities": [
-        {"trigger": {"event": "WhenAttackInitiated", "source": "basicPower", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"seq": [{"boostBasicUse": 2}, {"grant": {"keyword": "overkill", "during": "attack"}}]}}
+        {"trigger": {"event": "WhenAttackInitiated", "source": "basicPower", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"seq": [{"grant": {"card": "you", "keyword": "attack", "amount": 2, "during": "attack"}}, {"grant": {"keyword": "overkill", "during": "attack"}}]}}
       ]
     },
     {

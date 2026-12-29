@@ -19,7 +19,7 @@ public sealed class BasicUseWeaponReviewTests
         """;
 
     // Synthetic programs isolate the prerequisite; they do not admit Thor.
-    private static AbilityRunner Runner(string effect = "{\"boostBasicUse\":3}", string extra = "") =>
+    private static AbilityRunner Runner(string effect = "{\"grant\":{\"card\":\"you\",\"keyword\":\"attack\",\"amount\":3,\"during\":\"attack\"}}", string extra = "") =>
         new(AbilityCatalog.Parse($$"""
         {"cards":[{"card":"06015","abilities":[{
           "trigger":{"event":"WhenAttackInitiated","source":"basicPower","timing":"Interrupt","actor":"you","form":"hero","player":"you"},
@@ -68,7 +68,7 @@ public sealed class BasicUseWeaponReviewTests
     public void NestedLabeledAttackDoesNotConsumeOrInheritTheOuterBasicBonus()
     {
         // "for a specified duration" here is the printed "for this attack".
-        var runner = Runner($$"""{"seq":[{"boostBasicUse":3},{{Attack}}]}""");
+        var runner = Runner($$"""{"seq":[{"grant":{"card":"you","keyword":"attack","amount":3,"during":"attack"} },{{Attack}}]}""");
         Card? weapon = null;
         var (_, world) = Playing(board =>
         {
@@ -119,7 +119,7 @@ public sealed class BasicUseWeaponReviewTests
         Assert.Equal(random.Words, world.Random.Generator.GetState().Words);
         Assert.Equal(random.Index, world.Random.Generator.GetState().Index);
         Assert.Equal(pending, world.Agenda.Outstanding.ToArray());
-        Assert.Equal(0, world.Agenda.Occurrence!.BasicUse!.Bonus);
+        Assert.DoesNotContain(world.Effects.Registered, effect => effect.Affects == world.Agenda.Occurrence!.BasicUse!.Actor && effect.Kind is "attack" or "thwart");
         Sequence.Answer(world, world.Facts, runner, prompt, new(offer.Id, [second!.ObjectId]), []);
         Sequence.Finish(world, world.Facts, runner, []);
         Assert.False(second.Ready);
@@ -149,10 +149,15 @@ public sealed class BasicUseWeaponReviewTests
             weapon = Weapon(board);
             resource = board.CreateCard("01088", board.Seats[0].Hand);
         }, hero: true, abilities: runner);
-        var hero = world.Seats[0].IdentityCard;
-        var occurrence = Occurrence.ForAttack(42, [Steps.AttackInitiated, BasicPowerTiming.Initiated],
-            world, world.Facts, hero.ObjectId, world.TheCardIn(DeckType.VillainArea)!.ObjectId, 0)
-            with { BasicUse = new(hero.ObjectId, hero.Incarnation) };
+        Occurrence occurrence;
+        if (path == "action") occurrence = new Occurrence(42, [Steps.TurnAction], Player: 0);
+        else
+        {
+            // "+3 ATK for this attack" needs its attack (rr:lasting-effects.6), so a real one is begun.
+            BasicPowerInitiation.BasicAttack(world, world.Facts, 0, world.TheCardIn(DeckType.VillainArea)!, []);
+            Assert.NotNull(Sequence.Work(world, world.Facts, runner, []));
+            occurrence = world.Agenda.Occurrence!;
+        }
         var ability = path == "action" ? Assert.Single(runner.Actions(world, 0))
             : Assert.Single(runner.Waiting(world, occurrence, WindowKind.Interrupt));
         string digest = world.Digest().Canonical();
@@ -182,6 +187,7 @@ public sealed class BasicUseWeaponReviewTests
         var probed = QueryFixture(runner);
         var control = QueryFixture(runner);
         string digest = probed.World.Digest().Canonical();
+        long baseline = StateFields.Modified(probed.World, probed.World.Seats[0].IdentityCard, "attack", probed.World.Facts, probed.World.Players);
         var random = probed.World.Random.Generator.GetState();
         var pending = probed.World.Agenda.Outstanding.ToArray();
         PendingAbility selected = default;
@@ -195,7 +201,7 @@ public sealed class BasicUseWeaponReviewTests
             Assert.Equal(random.Words, probed.World.Random.Generator.GetState().Words);
             Assert.Equal(random.Index, probed.World.Random.Generator.GetState().Index);
             Assert.Equal(pending, probed.World.Agenda.Outstanding.ToArray());
-            Assert.Equal(0, probed.Occurrence.BasicUse!.Bonus);
+            Assert.DoesNotContain(probed.World.Effects.Registered, effect => effect.Affects == probed.Occurrence.BasicUse!.Actor && effect.Kind is "attack" or "thwart");
             Assert.Empty(probed.Occurrence.Resolutions);
         }
         var unprobed = new PendingAbility(control.Source.ObjectId, AbilityType.Interrupt, 0);
@@ -205,8 +211,9 @@ public sealed class BasicUseWeaponReviewTests
             new(unprobed.Card, [control.Weapon.ObjectId]));
         Assert.Equal(control.World.Digest().Canonical(), probed.World.Digest().Canonical());
         Assert.Equal(control.World.Random.Generator.GetState().Words, probed.World.Random.Generator.GetState().Words);
-        Assert.Equal(control.Occurrence.BasicUse!.Bonus, probed.Occurrence.BasicUse!.Bonus);
-        Assert.Equal(3, probed.Occurrence.BasicUse.Bonus);
+        long attack = StateFields.Modified(probed.World, probed.World.Seats[0].IdentityCard, "attack", probed.World.Facts, probed.World.Players);
+        Assert.Equal(StateFields.Modified(control.World, control.World.Seats[0].IdentityCard, "attack", control.World.Facts, control.World.Players), attack);
+        Assert.Equal(baseline + 3, attack);
         Assert.False(probed.Weapon.Ready);
         Assert.Equal(DeckType.DiscardPile, probed.Source.Area.Type);
         Assert.Equal(controlResult.Events.Select(EventJson.Write), probedResult.Events.Select(EventJson.Write));
@@ -221,10 +228,9 @@ public sealed class BasicUseWeaponReviewTests
             source = board.CreateCard("06015", board.Seats[0].Hand);
             weapon = Weapon(board);
         }, hero: true, abilities: runner);
-        var hero = world.Seats[0].IdentityCard;
-        var occurrence = Occurrence.ForAttack(42, [Steps.AttackInitiated, BasicPowerTiming.Initiated], world,
-            world.Facts, hero.ObjectId, world.TheCardIn(DeckType.VillainArea)!.ObjectId, 0)
-            with { BasicUse = new(hero.ObjectId, hero.Incarnation) };
-        return (world, occurrence, source!, weapon!);
+        // "+3 ATK for this attack" needs its attack (rr:lasting-effects.6), so a real one is begun.
+        BasicPowerInitiation.BasicAttack(world, world.Facts, 0, world.TheCardIn(DeckType.VillainArea)!, []);
+        Assert.NotNull(Sequence.Work(world, world.Facts, runner, []));
+        return (world, world.Agenda.Occurrence!, source!, weapon!);
     }
 }

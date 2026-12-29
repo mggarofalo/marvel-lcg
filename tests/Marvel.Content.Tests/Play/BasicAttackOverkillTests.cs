@@ -122,12 +122,10 @@ public sealed class BasicAttackOverkillTests
     [InlineData("{\"keyword\":\"overkill\"}")]
     [InlineData("\"overkill\"")]
     [InlineData("\"Overkill\"")]
-    [InlineData("-1")]
-    [InlineData("0")]
     [InlineData("true")]
-    public void UnknownKeywordFormsAndNonpositiveAmountsAreRejected(string instruction)
+    public void AnAmountThatIsNotANumberIsRejected(string instruction)
     {
-        var text = """{"cards":[{"card":"10003","abilities":[{"trigger":{"event":"WhenAttackInitiated","source":"basicPower","timing":"Interrupt","subject":"this"},"effect":{"boostBasicUse":BODY}}]}]}"""
+        var text = """{"cards":[{"card":"10003","abilities":[{"trigger":{"event":"WhenAttackInitiated","source":"basicPower","timing":"Interrupt","subject":"this"},"effect":{"grant":{"card":"you","keyword":"attack","amount":BODY,"during":"attack"}}}]}]}"""
             .Replace("BODY", instruction, StringComparison.Ordinal);
         Assert.Throws<AbilityException>(() => new Marvel.Cards.Run.AbilityRunner(AbilityCatalog.Parse(text)));
     }

@@ -51,6 +51,15 @@ public sealed record ContinuousEffect(
     /// <summary>The class of activities this effect holds for; null when it holds whatever its card does.</summary>
     public ActivityClass? Class { get; init; }
 
+    /// <summary>Whether this modifies whichever statistic its activity, a use of a basic power, is made with.</summary>
+    /// <remarks>
+    /// "+2 to that power for this use": <see cref="Kind"/> is the statistic in use when the effect
+    /// was made, and the effect moves with the use if an ability then has it made with another
+    /// (<see cref="Play.ThwartStatSubstitution"/>). A named statistic, "+2 THW for that thwart",
+    /// does not follow (rr:modifiers.6).
+    /// </remarks>
+    public bool FollowsBasicPower { get; init; }
+
     /// <summary>The original in-play copy named by a delayed discard.</summary>
     public int? TargetIncarnation { get; init; }
 

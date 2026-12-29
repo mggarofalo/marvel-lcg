@@ -60,6 +60,7 @@ internal sealed class AbilityExpressionEvaluation(
         // rr:overkill.3: excess uses the same value as overkill, captured at defeat.
         AbilityResolutionNumber.AttackExcessDamage => context.Bindings.TriggeringAttack?.ExcessDamage ?? 0,
         AbilityResolutionNumber.AttackDamageDealt => context.Bindings.TriggeringAttack?.DamageDealt ?? 0,
+        AbilityResolutionNumber.ExhaustedAllyPower => BasicUseAllyReceipt.Read(context.Results, context.World, context.Occurrence),
         AbilityResolutionNumber.CompletedAttackDamageDealt =>
             context.Occurrence.CompletedEnemyAttack?.DamageDealt ?? 0,
         AbilityResolutionNumber.ActivationAttacksAgainstYou =>

@@ -22,7 +22,7 @@ internal static class AbilityOccurrenceCancellation
             && world.Facts.Kind(card.FaceId) == CardKind.Event;
     }
 
-    internal static bool Cancel(World world, Occurrence occurrence)
+    internal static bool Cancel(World world, Occurrence occurrence, List<Marvel.Rules.Events.GameEvent> events)
     {
         // rr:event.2: "Only the effects are canceled." The event's paid costs
         // and subsequent explicit discard belong to their existing procedures.
@@ -33,6 +33,7 @@ internal static class AbilityOccurrenceCancellation
         // replaces one of them. Cancelling all of them is not implemented.
         if (occurrence.Readying is not null)
             throw new RulesNotImplementedException("cancelling a whole would-ready occurrence is not implemented");
+        Activities.Cancelled(world, occurrence, events);
         world.Agenda.Cancel(occurrence);
         return true;
     }

@@ -14,7 +14,6 @@ internal static class AbilityImmediateExecution
         {
             AbilityPricingEffect.IncreaseNextEventCost increase => IncreaseEventCost(increase, context),
             AbilityEnemyDamageEffect.HealOnEnemyDamage heal => HealOnEnemyDamage(heal, context),
-            AbilityEffect.BoostBasicUse bonus => AbilityBasicUseBoost.Run(bonus, context),
             AbilityActivityEffect.Grant grant => AbilityActivityGrants.Run(grant, context),
             AbilityEffect.ModifyPlayedEvent modifier => AbilityPlayedEventModifier.Run(modifier, context),
             AbilityEffect.Fixed fixedEffect => RunFixed(fixedEffect, context),
@@ -73,7 +72,7 @@ internal static class AbilityImmediateExecution
                 return new(true, true);
             case AbilityFixedInstruction.CancelOccurrence:
                 return new(true, AbilityOccurrenceCancellation.Cancel(
-                    world, context.Admission.Query.Occurrence));
+                    world, context.Admission.Query.Occurrence, context.Events));
             case AbilityFixedInstruction.PlaceAccelerationToken:
                 EncounterDeck.PlaceAccelerationToken(world, context.Trigger, context.Events);
                 return new(true, false);
@@ -186,6 +185,7 @@ internal static class AbilityImmediateExecution
                     evaluator.Amount(reduction.Amount), reduction.Filter, reduction.Until);
                 return new(true, true);
             case AbilityEffect.GrantField { Lasts: { } until } field:
+                if (AbilityLastingDuration.Lapsed(context.Admission, field, evaluator.Amount)) return new(true, false);
                 GrantUntil(
                     field.Cards, field.Field, field.Amount, until, context,
                     context.Admission.Selectors().Find, evaluator.Amount);
@@ -258,12 +258,13 @@ internal static class AbilityImmediateExecution
             ending.Complete(context.Trigger, context.Events);
             return;
         }
+        (kind, bool follows) = BasicUse.Modified(world, context.Admission.Query.Occurrence, kind);
         var liveAmount = AbilityLastingAmount.Capture(amount, context.Admission);
         if (liveAmount is not null && kind is not ("attack" or "scheme" or "boost_const"))
             throw new RulesNotImplementedException($"live lasting field '{kind}' is not implemented");
         world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect, Kind: kind,
             Amount: liveAmount is null ? resolveAmount(amount) : 0, Card: context.Admission.Source.ObjectId,
-            Affects: target.ObjectId, Lasts: AbilityLastingDuration.For(context.Admission, target, until)) { LiveAmount = liveAmount });
+            Affects: target.ObjectId, Lasts: AbilityLastingDuration.For(context.Admission, target, until)) { LiveAmount = liveAmount, FollowsBasicPower = follows });
         if (string.Equals(kind, "stalwart", StringComparison.Ordinal))
             Statuses.RemoveAfflictionsIfStalwart(world, world.Facts, target, context.Trigger, context.Events);
     }

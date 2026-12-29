@@ -81,7 +81,7 @@ public sealed class BasicAttackOverkillContinuationTests
             Assert.Equal(random.Words, world.Random.Generator.GetState().Words);
             Assert.Equal(random.Index, world.Random.Generator.GetState().Index);
             Assert.Equal(work, world.Agenda.Outstanding.ToArray());
-            Assert.Equal(0, occurrence.BasicUse!.Bonus);
+            Assert.DoesNotContain(world.Effects.Registered, effect => effect.Affects == occurrence.BasicUse!.Actor && effect.Kind is "attack" or "thwart");
             Assert.Empty(occurrence.AttackGrants.Keywords);
         }
         foreach (var setup in new[] { probed, control })
@@ -154,8 +154,8 @@ public sealed class BasicAttackOverkillContinuationTests
         Assert.Equal(random.Words, world.Random.Generator.GetState().Words);
         Assert.Equal(random.Index, world.Random.Generator.GetState().Index);
         Assert.Equal(pending, world.Agenda.Outstanding.ToArray());
-        Assert.Equal(0, world.Agenda.Occurrence!.BasicUse!.Bonus);
-        Assert.Empty(world.Agenda.Occurrence.AttackGrants.Keywords);
+        Assert.DoesNotContain(world.Effects.Registered, effect => effect.Affects == world.Agenda.Occurrence!.BasicUse!.Actor && effect.Kind is "attack" or "thwart");
+        Assert.Empty(world.Agenda.Occurrence!.AttackGrants.Keywords);
         Assert.Equal(DeckType.HandsArea, source.Area.Type);
     }
 }
