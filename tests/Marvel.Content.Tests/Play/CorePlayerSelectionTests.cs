@@ -88,6 +88,92 @@ public sealed class CorePlayerSelectionTests
         Assert.True(DeckTypes.IsInPlay(aerial.Area.Type));
     }
 
+    [Rule("rr:traits")]
+    [Fact]
+    public void CrisisInterdictionWithoutTheAerialTraitThwartsOneChosenScheme()
+    {
+        // 01012: "Remove 2 threat from a scheme. Then, if you have the Aerial trait, remove 2
+        // threat from a different scheme." The row reads the trait; without it the thwart is
+        // of one scheme, chosen as any thwart's scheme is.
+        var world = Board("01010a");
+        var card = world.CreateCard("01012", world.Seats[0].Hand);
+        var payment = world.CreateCard("01044", world.Seats[0].Hand);
+        var (main, side) = TwoSchemes(world, 4, 3);
+        var runner = AuthoredCards.Runner();
+        world.Abilities = runner;
+
+        runner.ExecuteAction(world, new PlayerAction(new PendingAbility(card.ObjectId, AbilityType.Action, 0), [payment.ObjectId], []));
+        Answer(world, runner, prompt => Decision.Take(prompt.Affordances.Single(offer => offer.AnchorId == side.ObjectId).Id));
+
+        Assert.Equal(4, main.Tokens["k_threat"]);
+        Assert.Equal(1, side.Tokens["k_threat"]);
+    }
+
+    [Rule("rr:then.2")]
+    [Fact]
+    public void AerialCrisisInterdictionLeavesTheSecondSchemeWhenTheFirstRemovalFellShort()
+    {
+        // rr:then.2: "If the pre-'then' text of an effect does not fully resolve, the
+        // post-'then' text does not attempt to resolve." The first scheme holds 1 threat, so
+        // removing 2 from it does not fully resolve.
+        var world = Board("01010a");
+        world.CreateCard("01017", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), cardOwner: 0));
+        var card = world.CreateCard("01012", world.Seats[0].Hand);
+        var payment = world.CreateCard("01044", world.Seats[0].Hand);
+        var (main, side) = TwoSchemes(world, 4, 1);
+        var runner = AuthoredCards.Runner();
+        world.Abilities = runner;
+
+        runner.ExecuteAction(world, new PlayerAction(new PendingAbility(card.ObjectId, AbilityType.Action, 0), [payment.ObjectId], []));
+        Answer(world, runner, _ => Decision.Take(card.ObjectId, [side.ObjectId, main.ObjectId], []));
+
+        Assert.Equal(0, side.Tokens.GetValueOrDefault("k_threat"));
+        Assert.Equal(4, main.Tokens["k_threat"]);
+    }
+
+    [Theory]
+    [InlineData("01089", 2, 1)]
+    [InlineData("01012", 4, 1)]
+    [Rule("rr:choose-game-element.3.1")]
+    public void MultitaskingPaidWithAMentalResourceThwartsADifferentSchemeForAnyHero(string paidWith, int mainLeft, int sideLeft)
+    {
+        // 15013: "Remove 2 threat from a scheme. If you paid for this card using a mental
+        // resource, remove 2 threat from a different scheme." No trait is printed: Captain
+        // Marvel here has no Aerial card. rr:choose-game-element.3.1: "The same target cannot
+        // be chosen multiple times this way." Genius (01089) is mental; Crisis Interdiction (01012) as a resource is not.
+        var world = Board("01010a");
+        var card = world.CreateCard("15013", world.Seats[0].Hand);
+        var payment = world.CreateCard(paidWith, world.Seats[0].Hand);
+        var (main, side) = TwoSchemes(world, 4, 3);
+        var runner = AuthoredCards.Runner();
+        world.Abilities = runner;
+
+        runner.ExecuteAction(world, new PlayerAction(new PendingAbility(card.ObjectId, AbilityType.Action, 0), [payment.ObjectId], []));
+        Answer(world, runner, prompt => prompt.Affordances.Count == 1 && prompt.Affordances[0].Targets is { Min: 2 }
+            ? Decision.Take(card.ObjectId, [side.ObjectId, main.ObjectId], [])
+            : Decision.Take(prompt.Affordances.Single(offer => offer.AnchorId == side.ObjectId).Id));
+
+        Assert.Equal(mainLeft, main.Tokens["k_threat"]);
+        Assert.Equal(sideLeft, side.Tokens["k_threat"]);
+    }
+
+    private static (Card Main, Card Side) TwoSchemes(World world, int mainThreat, int sideThreat)
+    {
+        world.CreateCard("01045", world.Seats[0].Deck);
+        var main = world.CreateCard("01116a", world.AreaOf(DeckType.MainSchemesArea));
+        var side = world.CreateCard("01127", world.AreaOf(DeckType.SideSchemesArea));
+        main.PlaceTokens("k_threat", mainThreat);
+        side.PlaceTokens("k_threat", sideThreat);
+        return (main, side);
+    }
+
+    private static void Answer(World world, Marvel.Cards.Run.AbilityRunner runner, Func<Prompt, Decision> decision)
+    {
+        var prompt = Sequence.Work(world, Cards, runner, [])!;
+        Sequence.Answer(world, Cards, runner, prompt, decision(prompt), []);
+        Sequence.Finish(world, Cards, runner, []);
+    }
+
     [Rule("rr:appendix-ii-setup.step.16")]
     [Rule("rr:search.1")]
     [Rule("rr:search.3")]

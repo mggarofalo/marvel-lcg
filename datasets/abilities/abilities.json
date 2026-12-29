@@ -2595,11 +2595,15 @@
     {
       "card": "01012",
       "name": "Crisis Interdiction",
-      "note": "The hero action chooses its first scheme and, when Captain Marvel is AERIAL and a different scheme exists, a second different scheme in one ordered target request. It removes two threat from each chosen scheme, preserving which target is first and preventing the second from repeating it.",
+      "note": "Hero Action (thwart): Remove 2 threat from a scheme. Then, if you have the Aerial trait, remove 2 threat from a different scheme. The row reads the trait: with it the thwart names the first scheme and, when a different scheme exists, a second in one ordered target request, and the second is removed from only when the first removal resolved in full (rr:then.2); without it the thwart is of one chosen scheme. Choosing both schemes together, where the printed second sentence chooses after the first resolves, is what the row can say until a choice can stand inside a thwart's effect.",
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "effect": { "thwartDifferentSchemes": { "schemes": {"use": {"schemes": {}}}, "power": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": { "query": "powerTargets" }, "amount": 2 } } } } } }
+          "effect": { "if": {
+            "test": { "hasTrait": { "card": "you", "trait": "AERIAL" } },
+            "then": { "thwartDifferentSchemes": { "schemes": {"use": {"schemes": {}}}, "power": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": { "query": "powerTargets" }, "amount": 2 } } } } } },
+            "else": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": "chosen", "amount": 2 } } } } } }
+          } }
         }
       ]
     },
@@ -23517,7 +23521,7 @@
     {
       "card": "15013",
       "name": "Multitasking",
-      "note": "Hero Action (thwart): Remove 2 threat from a scheme. If you paid for this card using a mental resource, remove 2 threat from a different scheme. The paid branch is Crisis Interdiction's (01012) two-scheme thwart.",
+      "note": "Hero Action (thwart): Remove 2 threat from a scheme. If you paid for this card using a mental resource, remove 2 threat from a different scheme. The paid branch is the thwart of a scheme and a different scheme that Crisis Interdiction (01012) has under its trait. Two things that thwart does are not printed here and stay until a choice can stand inside a thwart's effect: both schemes are chosen together, and the second is removed from only when the first removal resolved in full, which is rr:then.2 for 01012's \"Then\" and no clause of this card.",
       "abilities": [
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"if": {"test": {"paidWithResource": "B"}, "then": {"thwartDifferentSchemes": {"schemes": {"use": {"schemes": {}}}, "power": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": {"query": "powerTargets"}, "amount": 2}}}}}}, "else": {"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}}}}}}
       ]
