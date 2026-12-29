@@ -49,7 +49,7 @@ public static class BasicPowers
 
 
 
-    /// <inheritdoc cref="BasicPowerResolution.Consequential"/>
+    /// <inheritdoc cref="BasicPowerResolution.Consequential(World, ICardFacts, Card, bool, string, List{GameEvent})"/>
     public static void Consequential(
         World world, ICardFacts facts, Card ally, bool byAttack, string verb,
         List<GameEvent> events) =>

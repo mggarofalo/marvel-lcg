@@ -814,8 +814,10 @@ packet. Public wire support is protocol 38 and rejects protocol 37 peers.
 
 ### Replay identity
 
-The current replay identity is `engine-replay-v49`. Every earlier replay
-identity is refused. Under v49 what a character gets for one attack, thwart or use of a basic
+The current replay identity is `engine-replay-v50`. Every earlier replay
+identity is refused. Under v50 an ally's basic-power offer states its consequential damage for each
+enemy or scheme where the amounts differ, naming the targets, so a v49 trace records an offer v50
+does not give. Under v49 what a character gets for one attack, thwart or use of a basic
 power is its statistic for that activity (rr:modifiers.6), registered as a lasting effect and
 ended with it, where v48 held a number on the use: the effect is floored with the statistic
 (rr:modifiers.4), a named THW bonus no longer adds to a thwart made with ATK (rr:assault.1),

@@ -48,6 +48,7 @@ public static class AttackKeywords
             || source != attacker && Keywords.Has(world, source, keyword, world.Facts)) return true;
         // A constant may give the keyword to a class of a character's attacks (ActivityClass),
         // judged here against this attack; such a grant never makes it a keyword of the character.
+        // An attack's target is not asked here: a keyword for a class stated by its target is refused when the book loads.
         return world.Effects.Active().Any(effect => effect.Kind == ScopedPrefix + keyword
             && effect.Class is { Kind: ActivityKind.Attack } attacks
             && effect.AppliesTo(world, attacker) && attacks.Admits(world, source, basic));

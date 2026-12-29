@@ -42,7 +42,7 @@ public sealed class CoreDecisionMeaningTests
     [Rule("rr:assault.2")]
     [Theory]
     [InlineData(true, false, "0 consequential damage to this ally after resolving (before later effects)", null)]
-    [InlineData(true, true, "1 consequential damage to this ally after resolving (before later effects), 0 against a scheme with assault", null)]
+    [InlineData(true, true, "0 consequential damage to this ally after resolving (before later effects), 1 against ", null)]
     [InlineData(false, true, "1 consequential damage", "assault")]
     public void BlackCatThwartNamesTheIconsUnderAttackForASchemeWithAssault(bool mainAssault, bool other, string says, string? never)
     {

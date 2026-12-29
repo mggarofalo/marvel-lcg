@@ -19,13 +19,17 @@ namespace Marvel.Cards.Dsl;
 /// <c>actor</c> is who makes the attack and takes what <c>card</c> takes. <c>source</c> is what
 /// it is made with: <c>basicPower</c> (rr:attack-player-ability-type.1), or the criteria of the
 /// card whose labelled ability the attack is (rr:attack-player-ability-type.2). Without
-/// <c>source</c> every attack by the actor is meant.
+/// <c>source</c> every attack by the actor is meant. <c>target</c> takes the criteria
+/// <c>source</c> takes, of the enemy or scheme.
 /// </para>
 /// <para>
 /// A class is stated by a constant ability with no condition, cost or limit of its own: it is
-/// re-read at every attack and is in force while its card is. Only a keyword for a class of
-/// attacks is built. A class of thwarts, what a class ignores, a statistic for a class and a
-/// criterion on the target are refused when the book loads, each by name.
+/// re-read at every attack and is in force while its card is. A class of attacks gains a
+/// keyword. A class of attacks or thwarts adds to the consequential damage its ally takes
+/// (rr:consequential-damage.1): <c>"keyword": "attack_consequential_damage", "amount": 1</c>,
+/// and such a class may state a <c>target</c>, the criteria of the enemy or scheme attacked or
+/// thwarted ("after he attacks the villain"). What a class ignores, any other statistic and a
+/// keyword for a class stated by its target are refused when the book loads, each by name.
 /// </para>
 /// </remarks>
 internal static class AbilityActivityClassLowering
@@ -42,32 +46,61 @@ internal static class AbilityActivityClassLowering
         var (name, stated) = during.Entries.Single();
         var kind = AbilityActivityGrantLowering.Activity(new AbilityValue.Word(name), at);
         at = at.Child(name);
-        string field = Keyword(fields, kind, at, location);
         var criteria = Fields(stated, at, "actor", "source", "target");
-        if (criteria.ContainsKey("target"))
-            throw at.Child("target").Error("a class of activities stated by its target is not implemented");
         if (!criteria.ContainsKey("actor"))
             throw at.Error("a class of activities says whose they are: expected 'actor'");
         var actor = AbilityEffectLowering.Selected(criteria, "actor", at);
         var source = criteria.TryGetValue("source", out var made) ? Source(made, at.Child("source")) : null;
-        return new(actor, field, new AbilityNumber.Constant(1), false, null) { Class = new(kind, source) };
+        var target = criteria.TryGetValue("target", out var aimed)
+            ? new AbilityCardTest(AbilityCardFilterLowering.Source(aimed, at.Child("target"))) : null;
+        Refuse(fields, location);
+        var (field, amount) = fields.ContainsKey("amount")
+            ? Statistic(fields, kind, source, location)
+            : (Keyword(fields, kind, target, at, location), new AbilityNumber.Constant(1));
+        return new(actor, field, amount, false, null) { Class = new(kind, source) { Target = target } };
     }
 
-    // The one thing a class is granted today: a keyword an attack gains. Each other form is refused by name.
-    private static string Keyword(IReadOnlyDictionary<string, AbilityValue> fields, ActivityKind kind,
-        AbilityLocation at, AbilityLocation location)
+    private static void Refuse(IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location)
     {
         if (fields.ContainsKey("ignores"))
             throw location.Error("what a class of activities ignores is not implemented");
-        if (fields.ContainsKey("card") || fields.ContainsKey("trait") || fields.ContainsKey("amount"))
-            throw location.Error("a class of activities gains a keyword and names no card: a statistic for a class is not implemented");
+        if (fields.ContainsKey("card") || fields.ContainsKey("trait"))
+            throw location.Error("a class of activities names no card: its 'actor' says whose they are");
+    }
+
+    // A keyword an attack gains. An attack's target is not asked where a keyword is read
+    // (an offer is made before one is chosen), so a keyword for a class stated by its target is refused.
+    private static string Keyword(IReadOnlyDictionary<string, AbilityValue> fields, ActivityKind kind,
+        AbilityCardTest? target, AbilityLocation at, AbilityLocation location)
+    {
         if (kind != ActivityKind.Attack)
             throw at.Error("only a class of attacks gains a keyword");
         if (fields.Count != 2 || !fields.TryGetValue("keyword", out var keyword))
             throw location.Error("a grant to a class of attacks takes one keyword and nothing else");
         string field = Text(keyword, location.Child("keyword"));
-        return Keywords.Granted.Contains(field) ? field
-            : throw location.Child("keyword").Error($"'{field}' is not a keyword an attack gains");
+        if (!Keywords.Granted.Contains(field))
+            throw location.Child("keyword").Error($"'{field}' is not a keyword an attack gains");
+        return target is null ? field
+            : throw at.Child("target").Error("a keyword for a class of attacks stated by its target is not implemented");
+    }
+
+    // The one statistic a class has: the consequential damage its ally takes after each such
+    // attack or thwart (rr:consequential-damage.1), read by the step that deals it. That step
+    // records whether a basic power was used and not which card a labelled ability was on, so
+    // the criteria of a source card are refused.
+    private static (string Field, AbilityNumber Amount) Statistic(IReadOnlyDictionary<string, AbilityValue> fields,
+        ActivityKind kind, ActivitySource? source, AbilityLocation location)
+    {
+        if (fields.Count != 3 || !fields.TryGetValue("keyword", out var keyword))
+            throw location.Error("a statistic for a class of activities takes one keyword and its amount");
+        string field = Text(keyword, location.Child("keyword"));
+        if (!Marvel.Rules.Play.ConsequentialDamageAmount.Reads(kind, field))
+            throw location.Child("keyword").Error($"'{field}' is not a statistic of this class of activities: "
+                + $"expected '{Marvel.Rules.Play.ConsequentialDamageAmount.Field(kind)}'");
+        if (source is ActivitySource.Meeting)
+            throw location.Error("consequential damage for a class of activities made with a card meeting criteria is not implemented");
+        return (field, Number(fields["amount"], location.Child("amount")) is AbilityNumber.Constant constant ? constant
+            : throw location.Child("amount").Error("a statistic for a class of activities is a written number"));
     }
 
     /// <summary>What an activity is made with: the word for a basic power, or the criteria of a card.</summary>

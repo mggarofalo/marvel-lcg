@@ -194,13 +194,9 @@ internal static class AttackProcedure
         bool attacked = string.Equals(
             step.What, Steps.AllyConsequentialDamage, StringComparison.Ordinal);
 
-        BasicPowerResolution.Consequential(
-            world,
-            facts,
-            ally,
-            byAttack: attacked || operation.UsesAttack
-                || operation.Character >= 0 && BasicPowerStatus.Assaulted(world, facts, world.Cards[operation.Character]),
-            attacked ? BasicPowers.AttackVerb : BasicPowers.ThwartVerb,
-            events);
+        var target = operation.Character >= 0 ? world.Cards[operation.Character] : null;
+        BasicPowerResolution.Consequential(world, facts, new ConsequentialDamageFacts(ally, attacked,
+            ByAttack: attacked || operation.UsesAttack || target is not null && BasicPowerStatus.Assaulted(world, facts, target),
+            operation.Basic, target), events);
     }
 }

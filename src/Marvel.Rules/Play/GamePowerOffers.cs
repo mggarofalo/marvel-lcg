@@ -121,17 +121,17 @@ internal static class GamePowerOffers
     {
         if (cancelled || EffectiveCards.Kind(character, game.facts) != CardKind.Ally) return string.Empty;
         bool attack = verb == BasicPowers.AttackVerb;
-        long added = StateFields.Modified(game.world, character,
-            attack ? "attack_consequential_damage" : "thwart_consequential_damage", game.facts, game.world.Players);
-        long damage = game.facts.ConsequentialDamage(character.FaceId, attack ? "ATK" : "THW") + added;
-        // rr:assault.2: an ally thwarting a scheme with assault "takes the consequential damage
-        // listed under its ATK instead of its THW". Which scheme is chosen after this is read,
-        // so the amount for such a scheme is said beside the other when the two differ.
-        long assaulted = game.facts.ConsequentialDamage(character.FaceId, "ATK") + added;
-        var assault = attack ? [] : targets.Where(target => BasicPowerStatus.Assaulted(game.world, game.facts, target)).ToList();
+        // Which enemy or scheme is chosen after this is read, and the amount can depend on it:
+        // rr:assault.2, an ally thwarting a scheme with assault "takes the consequential damage
+        // listed under its ATK instead of its THW", and a constant may add for a class of
+        // attacks stated by its target. Where the amounts differ each is said with its targets.
+        var amounts = targets.GroupBy(target => ConsequentialDamageAmount.Of(game.world, game.facts,
+                new ConsequentialDamageFacts(character, attack,
+                    attack || BasicPowerStatus.Assaulted(game.world, game.facts, target), Basic: true, target)))
+            .ToList();
         const string After = "consequential damage to this ally after resolving (before later effects)";
-        if (assault.Count == 0 || assaulted == damage) return $" · {damage} {After}";
-        return assault.Count == targets.Count ? $" · {assaulted} {After}"
-            : $" · {damage} {After}, {assaulted} against a scheme with assault";
+        if (amounts.Count == 0) return string.Empty;
+        return $" · {amounts[0].Key} {After}" + string.Concat(amounts.Skip(1).Select(amount =>
+            $", {amount.Key} against {string.Join(" or ", amount.Select(target => game.facts.Title(target.FaceId)).Distinct())}"));
     }
 }

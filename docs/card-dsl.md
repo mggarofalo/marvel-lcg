@@ -730,6 +730,23 @@ never in play. A basic attack is made with no card and meets no card criteria.
 Without `source` every attack by the actor is meant. Writing a class as a map
 under `during` is an engine choice.
 
+A class has one statistic: the consequential damage its ally takes after each
+such attack or thwart (`rr:consequential-damage.1`). "Gentle takes +1
+consequential damage after he attacks the villain" is `{"grant": {"keyword":
+"attack_consequential_damage", "amount": 1, "during": {"attack": {"actor":
+"this", "target": {"kind": "villain"}}}}}`. The keyword is the field of the
+class's own kind (`thwart_consequential_damage` for a class of thwarts) and the
+amount a written number. The ally's own field is not changed: the step that
+deals the damage adds what each class admitting that attack states, and an
+ally's basic-power offer reads the same amount for each enemy it could choose.
+`target` takes the criteria `source` takes, of the enemy or scheme attacked or
+thwarted, read of that card when the damage is dealt (an engine choice). A
+thwart made with ATK is still a thwart (ruling `e4ca350534760edd`). That step
+records whether a basic power was used and not which card a labelled ability
+was on, so a class statistic takes `source: "basicPower"` or none; card criteria
+there, a keyword for a class stated by its target, any other statistic and a
+computed amount are refused when the book loads.
+
 A class is stated only by a constant ability with no condition, cost or limit
 of its own; an `if` in its effect is read each time the class is. It is judged
 whenever an attack's keywords are read, against that attack: before the attack
