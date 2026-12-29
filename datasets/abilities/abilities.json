@@ -8285,11 +8285,8 @@
           "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "grant": {
-              "card": "you",
               "keyword": "ranged",
-              "attackScope": {
-                "sourceTrait": "ARROW"
-              }
+              "during": { "attack": { "actor": "you", "source": { "trait": "ARROW" } } }
             }
           }
         }
@@ -8341,9 +8338,8 @@
           "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "grant": {
-              "card": "this",
               "keyword": "piercing",
-              "attackScope": "basic"
+              "during": { "attack": { "actor": "this", "source": "basicPower" } }
             }
           }
         }
@@ -8358,9 +8354,8 @@
           "trigger": { "timing": "Constant", "subject": "this" },
           "effect": {
             "grant": {
-              "card": "this",
               "keyword": "ranged",
-              "attackScope": "basic"
+              "during": { "attack": { "actor": "this", "source": "basicPower" } }
             }
           }
         }
@@ -16268,7 +16263,7 @@
       "abilities": [
         {
           "trigger": {
-            "event": "WhenHeroBasicAttackInitiated",
+            "event": "WhenAttackInitiated", "source": "basicPower",
             "timing": "Interrupt",
             "actor": "you",
             "form": "hero",
@@ -16518,7 +16513,7 @@
       "abilities": [
         {
           "trigger": {
-            "event": "WhenHeroBasicUseInitiated",
+            "event": "WhenBasicPowerInitiated",
             "timing": "Interrupt",
             "actor": "you",
             "form": "hero",
@@ -18252,7 +18247,7 @@
       "abilities": [
         {
           "trigger": {
-            "event": "WhenHeroBasicAttackInitiated",
+            "event": "WhenAttackInitiated", "source": "basicPower",
             "timing": "Interrupt",
             "actor": "you"
           },
@@ -19334,7 +19329,7 @@
         {
           "trigger": {
             "timing": "Interrupt",
-            "event": "WhenHeroBasicAttackInitiated",
+            "event": "WhenAttackInitiated", "source": "basicPower",
             "actor": "you",
             "form": "hero",
             "player": "you"
@@ -21960,7 +21955,7 @@
       "name": "Rapid Growth",
       "note": "Hero Interrupt when your hero uses a basic power: change to the Giant hero face and add 2 to that use. Ruling 6bff49b5ea66043b: using a basic power means exhausting to apply the stat to its action. Ruling 9cfb9119e5c7f0d7: the interrupt boosts the stat being used for that action. The change of form and the bonus are independent instructions; already being Giant leaves the bonus. A basic defense (DEF) uses the committed hero-defense interrupt and adds 2 DEF until that attack ends; a defense-labeled ability is not a basic power use.",
       "abilities": [
-        {"trigger": { "event": "WhenHeroBasicUseInitiated", "timing": "Interrupt", "player": "you", "form": "hero" }, "effect": {"seq": [{"changeForm": {"player": "you", "to": {"face": "13001c"}}}, {"boostBasicUse": 2}]}},
+        {"trigger": { "event": "WhenBasicPowerInitiated", "timing": "Interrupt", "actor": "you", "player": "you", "form": "hero" }, "effect": {"seq": [{"changeForm": {"player": "you", "to": {"face": "13001c"}}}, {"boostBasicUse": 2}]}},
         {"trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" }, "when": {"heroBasicDefended": "you"}, "effect": {"seq": [{"changeForm": {"player": "you", "to": {"face": "13001c"}}}, {"grant": { "card": "you", "keyword": "defense", "amount": 2, "during": "attack" }}]}}
       ]
     },
@@ -21978,7 +21973,7 @@
       "note": "Giant hero form: you gain retaliate 1. Tiny hero form: your basic attacks gain piercing (pack:mc13:wasp-hero-pack#new-keyword-piercing; rr:piercing).",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"hasTrait": {"card": "you", "trait": "GIANT"}}, "then": {"grant": {"card": "you", "keyword": "retaliate", "amount": 1}}}}},
-        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"hasTrait": {"card": "you", "trait": "TINY"}}, "then": {"grant": {"card": "you", "keyword": "piercing", "attackScope": "basic"}}}}}
+        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"hasTrait": {"card": "you", "trait": "TINY"}}, "then": {"grant": {"keyword": "piercing", "during": {"attack": {"actor": "you", "source": "basicPower"}}}}}}}
       ]
     },
     {
@@ -22698,7 +22693,7 @@
       "name": "Brute Force",
       "note": "Your hero gets +1 ATK and your basic attacks gain piercing (rr:piercing). Forced Response: after you make a basic attack, discard Brute Force; a card ability attack is not a basic attack.",
       "abilities": [
-        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"seq": [{"grant": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "attack", "amount": 1}}, {"grant": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "piercing", "amount": 1, "attackScope": "basic"}}]}},
+        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"seq": [{"grant": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "attack", "amount": 1}}, {"grant": {"keyword": "piercing", "during": {"attack": {"actor": { "inForm": { "player": "you", "form": "hero" } }, "source": "basicPower"}}}}]}},
         {"trigger": {"event": "WhenBasicAttackEnds", "timing": "ForcedResponse", "actor": "you"}, "effect": {"discard": "this"}}
       ]
     },
@@ -22826,7 +22821,7 @@
       "name": "Scarlet Witch",
       "note": "Interrupt: when you use one of Scarlet Witch's basic powers (THW or ATK; an ally has no DEF), discard the top encounter card; she gets +1 to that power for this use per boost icon on it. The bonus belongs to the exact basic-use occurrence (rr:basic-power.1) and reads the printed boost icons of the card this resolution discarded; a card with none adds nothing. Her subtitle Wanda Maximoff is what Superpowered Siblings and Order and Chaos name (rr:subtitle).",
       "abilities": [
-        {"trigger": {"event": "WhenAllyBasicUseInitiated", "timing": "Interrupt", "actor": "this"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 1}}, {"boostBasicUse": {"measure": {"of": "discarded", "total": "boostIcons"}}}]}}
+        {"trigger": {"event": "WhenBasicPowerInitiated", "timing": "Interrupt", "actor": "this"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 1}}, {"boostBasicUse": {"measure": {"of": "discarded", "total": "boostIcons"}}}]}}
       ]
     },
     {
@@ -22912,9 +22907,9 @@
     {
       "card": "16008",
       "name": "Entangling Vines",
-      "note": "Hero Interrupt: when Groot makes a basic thwart, remove 1 growth counter from him and exhaust Entangling Vines -> +2 THW for that thwart. The bonus belongs to that one basic-use occurrence (rr:basic-power.1). WhenHeroBasicThwartInitiated is the hero-thwart-only view of the basic-use interrupt.",
+      "note": "Hero Interrupt: when Groot makes a basic thwart, remove 1 growth counter from him and exhaust Entangling Vines -> +2 THW for that thwart. The bonus belongs to that one basic-use occurrence (rr:basic-power.1). The trigger is a thwart made with his basic power (rr:thwart.1).",
       "abilities": [
-        {"trigger": {"event": "WhenHeroBasicThwartInitiated", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"boostBasicUse": 2}}
+        {"trigger": {"event": "WhenCharacterThwarts", "source": "basicPower", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"boostBasicUse": 2}}
       ]
     },
     {
@@ -22940,7 +22935,7 @@
       "name": "Vine Spikes",
       "note": "Hero Interrupt: when Groot makes a basic attack, remove 1 growth counter from him and exhaust Vine Spikes -> +2 ATK for that attack, belonging to that basic-use occurrence (rr:basic-power.1).",
       "abilities": [
-        {"trigger": {"event": "WhenHeroBasicAttackInitiated", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"boostBasicUse": 2}}
+        {"trigger": {"event": "WhenAttackInitiated", "source": "basicPower", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"boostBasicUse": 2}}
       ]
     },
     {
@@ -22979,9 +22974,9 @@
     {
       "card": "16019",
       "name": "Rocket Raccoon",
-      "note": "Play only if your identity has the [guardian] trait: a printed prerequisite read from card text. Interrupt: when Rocket Raccoon attacks a minion, +3 ATK for that attack and it gains overkill. The bonus and overkill belong to that basic attack (rr:basic-power.1); WhenAllyBasicAttackInitiated is the ally-attack-only view of the basic-use interrupt. Ruling 3cd8971cc0a58466: only one card titled Rocket Raccoon can be in play for the group.",
+      "note": "Play only if your identity has the [guardian] trait: a printed prerequisite read from card text. Interrupt: when Rocket Raccoon attacks a minion, +3 ATK for that attack and it gains overkill. The bonus and overkill belong to that basic attack (rr:basic-power.1); The trigger is an attack made with his basic power (rr:attack-player-ability-type.1). Ruling 3cd8971cc0a58466: only one card titled Rocket Raccoon can be in play for the group.",
       "abilities": [
-        {"trigger": { "event": "WhenAllyBasicAttackInitiated", "timing": "Interrupt", "actor": "this", "target": { "kind": "minion" } },  "effect": {"seq": [{"boostBasicUse": 3}, {"grant": {"keyword": "overkill", "during": "attack"}}]}}
+        {"trigger": { "event": "WhenAttackInitiated", "source": "basicPower", "timing": "Interrupt", "actor": "this", "target": { "kind": "minion" } },  "effect": {"seq": [{"boostBasicUse": 3}, {"grant": {"keyword": "overkill", "during": "attack"}}]}}
       ]
     },
     {
@@ -23228,7 +23223,7 @@
       "startingCounters": {"type": "charge", "count": 3, "uses": true},
       "note": "Restricted. Uses (3 charge counters): the keyword discards Hand Cannon with its last counter (rr:uses-x-type). Hero Interrupt: when your hero makes a basic attack, exhaust Hand Cannon and remove 1 charge counter from it -> +2 ATK for that attack, which gains overkill. Both belong to that basic-use occurrence (rr:basic-power.1).",
       "abilities": [
-        {"trigger": {"event": "WhenHeroBasicAttackInitiated", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"seq": [{"boostBasicUse": 2}, {"grant": {"keyword": "overkill", "during": "attack"}}]}}
+        {"trigger": {"event": "WhenAttackInitiated", "source": "basicPower", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"seq": [{"boostBasicUse": 2}, {"grant": {"keyword": "overkill", "during": "attack"}}]}}
       ]
     },
     {

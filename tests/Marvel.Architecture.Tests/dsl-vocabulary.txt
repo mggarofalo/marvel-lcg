@@ -129,7 +129,7 @@ kernel giveAdditionalBoost effect rr:boost-boost-icon An enemy is dealt an addit
 kernel attack effect rr:attack-player-ability-type A character makes an attack.
 kernel thwart effect rr:thwart A character makes a thwart attempt.
 kernel defense effect rr:defend-defense A character defends against an enemy attack.
-kernel grant effect rr:gains A card gains a characteristic for a stated duration, with during for the attack, thwart or activation in progress; with during and no card, the attack in progress gains a keyword (rr:overkill.1, rr:piercing.1, rr:ranged.1: "this attack") or the thwart in progress ignores what ignores names (rr:ignore).
+kernel grant effect rr:gains A card gains a characteristic for a stated duration, with during for the attack, thwart or activation in progress; with during and no card, the attack in progress gains a keyword (rr:overkill.1, rr:piercing.1, rr:ranged.1: "this attack") or the thwart in progress ignores what ignores names (rr:ignore); with during as a map of attack to criteria, every attack meeting them gains the keyword.
 kernel defineBaseValue effect rr:base-value A value is defined before modifiers apply.
 kernel playersWin effect rr:winning-the-game The players win the game.
 kernel withTrait selector rr:traits A selection is narrowed to cards with a trait.
@@ -173,6 +173,7 @@ kernel stunned value rr:status-cards.2 One of the three status card types; a val
 kernel confused value rr:status-cards.2 One of the three status card types; a value of the status slot of giveStatus.
 kernel tough value rr:status-cards.2 One of the three status card types; a value of the status slot of giveStatus.
 kernel alter-ego value rr:form-change-form One of the two forms a player can be in; a value of the destination slot of changeForm.
+kernel basicPower value rr:basic-power A character's basic power, as what an attack or thwart is made with: the value of the source slot that is not card criteria (rr:attack-player-ability-type.1 against .2), read by one path for a trigger and for a class of activities under grant.
 kernel true value rr:flip One of the two ways a card lies, faceup; a value of the faceUp slot of flip and select, and the yes of any slot that asks yes or no.
 kernel false value rr:flip One of the two ways a card lies, facedown; a value of the faceUp slot of flip and select, and the no of any slot that asks yes or no.
 
@@ -189,7 +190,7 @@ structure labels ability The labels an ability carries.
 structure event trigger The occurrence a trigger listens for.
 structure timing trigger The ability type of a trigger: Action, Response, Interrupt and the rest.
 structure subject trigger The game element a trigger's occurrence must be about.
-structure actor trigger The game element a trigger's occurrence must be performed by.
+structure actor trigger The game element a trigger's occurrence must be performed by; also the slot of a class of activities under during naming whose they are.
 structure target trigger The target a trigger's occurrence must have, and the target slot of attack and thwart.
 structure player trigger The player a trigger's occurrence concerns, and the player slot of draw, changeForm and the rest.
 structure form trigger The form a trigger's bold timing word requires of the player: Hero or Alter-Ego; also the form slot of inForm, and the criterion of select keeping the faceup cards whose face grants a form of that type (rr:form-change-form.6).
@@ -210,7 +211,8 @@ structure counter effect The counter-type slot of placeCounters, removeCounters 
 structure status effect The status slot of giveStatus.
 structure keyword effect The keyword slot of grant.
 structure ignores effect The slot of grant naming what the thwart in progress ignores, each a thing a rule of a thwart reads (rr:ignore: "treats that ability, icon, or cost as not being in effect or present while that ability is resolving").
-structure during effect The slot of grant and of delayUntil naming the activity in progress an effect lasts for: attack, thwart or activation (rr:lasting-effects: "until the end of this attack").
+structure during effect The slot of grant and of delayUntil naming the activity in progress an effect lasts for: attack, thwart or activation (rr:lasting-effects: "until the end of this attack"); on grant, a map of one activity to criteria names every activity of that kind meeting them.
+structure source trigger What a trigger's occurrence, or a class of activities under during, must be made with: the basic power, or for a class the criteria of the card whose labelled ability it is (rr:attack-player-ability-type.1 and .2, rr:thwart.1 and .2).
 structure where effect The entry-place slot of putIntoPlay.
 structure face effect The face slot of changeForm's destination.
 structure faceUp effect The slot saying which way a card lies: the destination of flip, the criterion of select keeping the faceup or the facedown cards in play (rr:flip), and how storeBeneath places and defeatedWithProfile found a card.
@@ -291,10 +293,8 @@ legacy attackDamageDealt
 legacy attackDamagedYou
 legacy attackEvent
 legacy attackExcessDamage
-legacy attackScope
 legacy automaticTarget
 legacy baseValues
-legacy basic
 legacy Basic
 legacy blankPrintedTextUntilEndOfPhase
 legacy blankTechPlayerCards
@@ -635,7 +635,6 @@ legacy wasDefeatedByDamage
 legacy WhenAttackExcessDamageWouldBeDealt
 legacy WhenDamageDealt
 legacy WhenDamageWouldBeDealt
-legacy WhenHeroBasicUseInitiated
 legacy WhenPreparationAbilityResolved
 legacy withMatchingPlayerArea
 legacy withoutAnotherCopyAttached

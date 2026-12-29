@@ -14,7 +14,7 @@ internal static class AbilityExcessDamageLowering
         bool direct = root is AbilityEffect.GrantField
         {
             Field: ExcessDamageThreat.Modifier, Lasts: null, EachCard: false,
-            Amount: AbilityNumber.Constant { Value: 1 }, AttackRestriction: null,
+            Amount: AbilityNumber.Constant { Value: 1 }, Class: null,
             Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.AttachedTo },
         };
         bool unconditional = ability.Trigger == new AbilityTrigger(null, AbilityType.Constant, AbilityTriggerRole.Of(AbilityTriggerReference.This))

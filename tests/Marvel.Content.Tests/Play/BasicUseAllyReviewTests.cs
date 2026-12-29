@@ -21,7 +21,7 @@ public sealed class BasicUseAllyReviewTests
     private static AbilityRunner Runner(string effect = Boost, string cost = Cost, string face = "06032", string extra = "") =>
         new(AbilityCatalog.Parse($$$"""
         {"cards":[{"card":"{{{face}}}","abilities":[{
-          "trigger":{"event":"WhenHeroBasicUseInitiated","timing":"Interrupt","actor":"you","form":"hero","player":"you"},
+          "trigger":{"event":"WhenBasicPowerInitiated","timing":"Interrupt","actor":"you","form":"hero","player":"you"},
           "cost":{{{cost}}},"effect":{{{effect}}}
         }]}{{{extra}}}]}
         """));
@@ -141,7 +141,7 @@ public sealed class BasicUseAllyReviewTests
         var runner = Runner();
         var (world, source, ally) = Fixture(runner);
         var hero = world.Seats[0].IdentityCard;
-        var occurrence = Occurrence.ForAttack(42, [BasicPowerTiming.HeroUseInitiated], world,
+        var occurrence = Occurrence.ForAttack(42, [Steps.AttackInitiated, BasicPowerTiming.Initiated], world,
             world.Facts, hero.ObjectId, world.TheCardIn(DeckType.VillainArea)!.ObjectId, 0)
             with { BasicUse = new(hero.ObjectId, hero.Incarnation) };
         string before = world.Digest().Canonical();

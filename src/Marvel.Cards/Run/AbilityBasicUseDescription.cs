@@ -1,5 +1,6 @@
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Play;
+using Marvel.Rules.Timing;
 
 namespace Marvel.Cards.Run;
 
@@ -15,11 +16,11 @@ internal static class AbilityBasicUseDescription
     internal static string? Summary(AbilityEffect effect, string? trigger) => effect switch
     {
         AbilityEffect.BoostBasicUse { MatchingAlly: false, Variable: null } bonus =>
-            trigger switch
+            // The condition answered says which power: one that may be either names none.
+            (trigger is null ? [] : ActivityInitiation.Begins(trigger)) switch
             {
-                BasicPowerTiming.HeroThwartInitiated => $"Add {bonus.Amount} THW for this basic thwart only.",
-                BasicPowerTiming.HeroAttackInitiated or BasicPowerTiming.AllyAttackInitiated =>
-                    $"Add {bonus.Amount} ATK for this basic attack only.",
+                [ActivityKind.Thwart] => $"Add {bonus.Amount} THW for this basic thwart only.",
+                [ActivityKind.Attack] => $"Add {bonus.Amount} ATK for this basic attack only.",
                 _ => null,
             },
         AbilityEffect.Sequence { Effects: [var first, .. var rest] } when Summary(first, trigger) is { } named

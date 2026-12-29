@@ -63,7 +63,7 @@ public sealed class ActivityLifetimeTests
     // same grant as an Action, which no thwart is in progress for.
     private const string ThwartBonus = """
         {"card":"01092","abilities":[{
-          "trigger":{"event":"WhenHeroBasicThwartInitiated","timing":"Interrupt","player":"you"},
+          "trigger":{"event":"WhenCharacterThwarts","source":"basicPower","timing":"Interrupt","player":"you"},
           "effect":{"grant":{"card":"you","keyword":"thwart","amount":2,"during":"thwart"}}
         }]},
         {"card":"01091","abilities":[{

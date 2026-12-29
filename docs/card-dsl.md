@@ -649,9 +649,11 @@ the existing unsupported-stage-constant boundary.
 Form-qualified `WhenRevealed` abilities retain their authored ordinals while only
 the revealing player's current form is offered and resolved.
 
-Constant keyword grants accept `attackScope: "basic"` for basic ATK only and
-`attackScope: {"sourceTrait": "ARROW"}` for attacks with a matching source trait.
-Scoped grants do not become unrestricted character keywords. Damage, retaliation
+A constant gives a keyword to a class of attacks with `during` as a map (see
+"What lasts for an attack, a thwart or an activation"): `{"attack": {"actor":
+"this", "source": "basicPower"}}` for a basic ATK only and `{"attack": {"actor":
+"you", "source": {"trait": "ARROW"}}}` for attacks made with a card of that trait.
+Such grants do not become unrestricted character keywords. Damage, retaliation
 and consequence previews share the engine's attacker/source/basic-power query.
 
 ### What lasts for an attack, a thwart or an activation
@@ -712,6 +714,36 @@ considered when determining if that ability or game function can affect a
 target", so a thwart whose target was valid when its ability was initiated is
 still made when paying turned its own test false: it ignores nothing, and
 whatever binds its target stops its removal.
+
+`during` as a map names a class of activities and not the one in progress:
+`{"grant": {"keyword": K, "during": {"attack": {"actor": X, "source": S}}}}`
+gives K to every attack X makes with S. "Black Knight's basic attack gains
+piercing" and "each of your Arrow attacks gain ranged" are sentences about
+attacks, so the subject is still the attack (`rr:piercing.1`, `rr:ranged.1`,
+`rr:overkill.1`) and no card reads as having the keyword. `actor` takes what
+`card` takes. `source` is what the attack is made with: `basicPower`
+(`rr:attack-player-ability-type.1`: "A hero or ally can use their basic attack
+power to attack an enemy"), or the criteria of the card whose labelled ability
+the attack is (`rr:attack-player-ability-type.2`): `kind`, `trait`, `notTrait`,
+`title`, `set`, `class`, read of that card wherever it is, since an event is
+never in play. A basic attack is made with no card and meets no card criteria.
+Without `source` every attack by the actor is meant. Writing a class as a map
+under `during` is an engine choice.
+
+A class is stated only by a constant ability with no condition, cost or limit
+of its own; an `if` in its effect is read each time the class is. It is judged
+whenever an attack's keywords are read, against that attack: before the attack
+exists, for an offer's preview, as while it resolves. A class of thwarts, what
+a class ignores, a statistic for a class and a criterion on the target are
+refused when the book loads, each by name.
+
+A keyword for the attack in progress (`during: "attack"`, no `card`) standing
+outside an attack's effect is refused when the book loads where its ability can
+never have an attack (`rr:lasting-effects.6`): on a constant or setup ability,
+and on one answering `WhenAttackEnds` or `WhenBasicAttackEnds`. The table of
+what each triggering condition says about its own activity is
+`ActivityInitiation`; it is an engine table, read off where each condition is
+produced. Any other placement is left to the board.
 
 Which activity is decided by where the grant stands, innermost first; the order
 is an engine choice:
@@ -3244,9 +3276,15 @@ Test-local Winter Soldier coverage does not admit Black Widow publicly.
 
 ## Basic-use interrupt prerequisite
 
-`WhenHeroBasicAttackInitiated` joins the existing attack occurrence only for a
-hero's printed basic attack, including permission to attack without exhausting.
-It excludes fixed card attacks, labeled attack continuations and ally attacks.
+A trigger's `source: "basicPower"` asks that its occurrence's attack or thwart
+be made with a basic power (`rr:attack-player-ability-type.1`, `rr:thwart.1`):
+`{"event": "WhenAttackInitiated", "source": "basicPower", "actor": "you"}` is
+"when your hero makes a basic attack", including permission to attack without
+exhausting. It excludes fixed card attacks, labeled attack continuations and a
+late recipient of an attack; `actor` says whose basic power. `source` is
+refused on a condition whose occurrence is never a character using a basic
+power, and with anything but `basicPower`: an occurrence holds no card its
+attack was made with.
 `boostBasicUse: 3` adds three to that occurrence's basic attack amount. The typed
 `BasicUse` retains the performer incarnation, matching field and accumulated
 bonus; it creates no general ATK effect and cannot affect another attack.
@@ -3261,7 +3299,9 @@ Compound arrow sequences containing this relation raise before execution because
 their simultaneous-payment transaction is not represented. This prerequisite
 neither authors 06015 nor admits Thor or Teamwork.
 
-`WhenHeroBasicUseInitiated` additionally names a hero's basic attack or thwart.
+`WhenBasicPowerInitiated` is a character using its basic attack or thwart power,
+carried by the same occurrence as the attack's or the thwart's own initiation
+(`rr:basic-power.1`); `actor` says which character. The name is an engine choice.
 The isolated `boostBasicUse: "exhaustedAllyPower"` effect requires a standalone
 `exhaustChosen` cost with `from: {"select": {"kind": "ally", "controller": "you"}}`, `count: 1`, and
 `matchingBasicPower: "true"`. It snapshots the selected physical ally's current
@@ -3759,9 +3799,8 @@ controller of that readied card. Friction Resistance (14009) answers
 scheduled as its own step only while such a response, or a would-ready
 interrupt, waits for it. The spelling is an engine choice.
 
-`WhenAllyBasicUseInitiated` is the ally counterpart of
-`WhenHeroBasicUseInitiated`: an ally is making one basic attack or thwart, before
-it resolves. The Scarlet Witch ally (14002) answers it with `actor: "this"`.
+An ally using a basic power is the same `WhenBasicPowerInitiated`: the Scarlet
+Witch ally (14002) answers it with `actor: "this"`.
 
 `boostBasicUse` also accepts `{"measure": {"of": "discarded", "total": "boostIcons"}}`, read when
 the bonus applies, for "+1 to that power for this use" per boost icon on the
@@ -3798,9 +3837,9 @@ recipient would take after pending prevention, uncapped by its remaining hit
 points (ruling `dc116cb456de74af`). Outside a damage window it raises.
 `startingHealth` reads an identity's printed hit points (`rr:hit-points.1`).
 
-`WhenHeroBasicThwartInitiated` is the hero-thwart-only view of the hero
-basic-use interrupt, and `WhenAllyBasicAttackInitiated` the ally-attack-only
-view of the ally basic-use interrupt.
+A basic thwart alone is `WhenCharacterThwarts` with `source: "basicPower"`, and
+a basic attack alone `WhenAttackInitiated` with it; `actor` tells a hero's from
+an ally's.
 
 `reduceNextCardCost` for one player accepts `trait`, `kind` and
 `until: "EndOfTurn"` ("this turn"). Without `until` a single player's reduction

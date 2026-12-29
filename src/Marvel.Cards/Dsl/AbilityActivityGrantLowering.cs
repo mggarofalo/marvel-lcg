@@ -34,6 +34,8 @@ internal static class AbilityActivityGrantLowering
     internal static AbilityEffect During(IReadOnlyDictionary<string, AbilityValue> fields, string target,
         AbilityValue during, AbilityLocation location)
     {
+        // A map names every activity meeting its criteria; a word names the one in progress.
+        if (during is AbilityValue.Map every) return AbilityActivityClassLowering.Lower(fields, every, location);
         if (fields.ContainsKey("ignores")) return LowerIgnored(fields, during, location);
         if (!fields.ContainsKey(target)) return Lower(fields, during, location);
         AbilityModifierLowering.RequireOneSubject(fields, location);
@@ -100,8 +102,6 @@ internal static class AbilityActivityGrantLowering
         AbilityCardSelection cards, AbilityValue during, AbilityLocation location)
     {
         var period = new AbilityGrantPeriod.During(Activity(during, location.Child("during")));
-        if (fields.ContainsKey("attackScope"))
-            throw location.Error("a grant to a card during an activity takes no attack scope");
         if (fields.TryGetValue("trait", out var trait))
             return fields.ContainsKey("amount") ? throw location.Error("a trait grant has no numeric amount")
                 : new AbilityEffect.GrantTrait(cards, Text(trait, location.Child("trait")), false, period);

@@ -33,23 +33,18 @@ public sealed class BasicUse(int actor, int incarnation, string field = "attack"
         thwart.Amount < 0 && thwart.Source < 0 && thwart.Continuation is null
             ? new(thwart.Thwarter, world.Cards[thwart.Thwarter].Incarnation, "thwart") : null;
 
+    // A basic attack or thwart is also a use of a basic power (rr:basic-power.1), so its
+    // occurrence carries that condition beside its own. Heroes and allies have these powers.
     internal static IReadOnlyList<string> ThwartConditions(World world, ICardFacts facts,
         CharacterThwart thwart, IReadOnlyList<string> ordinary) =>
-        ForThwart(world, thwart) is null ? ordinary
-            : EffectiveCards.Kind(world.Cards[thwart.Thwarter], facts) switch
-            {
-                CardKind.Hero => [.. ordinary, BasicPowerTiming.HeroThwartInitiated, BasicPowerTiming.HeroUseInitiated],
-                CardKind.Ally => [.. ordinary, BasicPowerTiming.AllyUseInitiated],
-                _ => ordinary,
-            };
+        ForThwart(world, thwart) is not null && Uses(world, facts, thwart.Thwarter)
+            ? [.. ordinary, BasicPowerTiming.Initiated] : ordinary;
 
     internal static IReadOnlyList<string> AttackConditions(World world, ICardFacts facts,
         CharacterAttack attack, IReadOnlyList<string> ordinary) =>
-        ForAttack(world, facts, attack) is null ? ordinary
-            : EffectiveCards.Kind(world.Cards[attack.Attacker], facts) switch
-            {
-                CardKind.Hero => [.. ordinary, BasicPowerTiming.HeroAttackInitiated, BasicPowerTiming.HeroUseInitiated],
-                CardKind.Ally => [.. ordinary, BasicPowerTiming.AllyAttackInitiated, BasicPowerTiming.AllyUseInitiated],
-                _ => ordinary,
-            };
+        ForAttack(world, facts, attack) is not null && Uses(world, facts, attack.Attacker)
+            ? [.. ordinary, BasicPowerTiming.Initiated] : ordinary;
+
+    private static bool Uses(World world, ICardFacts facts, int character) =>
+        EffectiveCards.Kind(world.Cards[character], facts) is CardKind.Hero or CardKind.Ally;
 }

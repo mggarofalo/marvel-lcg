@@ -130,11 +130,11 @@ internal sealed class AbilityConstantQueries
                 foreach (var target in ConstantTargets(grant.Cards, grant.EachCard, bindings, selectors))
                 {
                     found.Add(new ContinuousEffect(
-                        EffectSource.ConstantAbility, Kind: grant.AttackRestriction is null
+                        EffectSource.ConstantAbility, Kind: grant.Class is null
                             ? grant.Field : AttackKeywords.ScopedPrefix + grant.Field,
                         Amount: expressions.Amount(grant.Amount), Card: bindings.Source.ObjectId,
                         Affects: target.ObjectId, Lasts: Duration.WhileInPlay)
-                    { AttackRestriction = grant.AttackRestriction });
+                    { Class = grant.Class });
                 }
                 return true;
             case AbilityEffect.GrantTrait { Lasts: null } grant:

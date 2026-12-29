@@ -100,7 +100,7 @@ public static class StepConditions
         Conditions.Values.SelectMany(each => each).Concat(
                 // These depend on the concrete occurrence rather than solely
                 // on its scheduled step name.
-                [ResourceSpentWindow.Condition, PreparationAbilityResolvedOperation.Condition, BasicPowerTiming.HeroAttackInitiated, BasicPowerTiming.HeroThwartInitiated, BasicPowerTiming.HeroUseInitiated, BasicPowerTiming.AllyAttackInitiated, BasicPowerTiming.AllyUseInitiated, DamageDealt, ThreatPlaced, MinionEngagement.Engaged, VillainStepOneTiming.ThreatPlaced, SchemeEnds, BasicAttackEnds, BasicPowerTiming.ThwartEnds,
+                [ResourceSpentWindow.Condition, PreparationAbilityResolvedOperation.Condition, BasicPowerTiming.Initiated, DamageDealt, ThreatPlaced, MinionEngagement.Engaged, VillainStepOneTiming.ThreatPlaced, SchemeEnds, BasicAttackEnds, BasicPowerTiming.ThwartEnds,
                     CharacterPowerTiming.ThwartEnds, CharacterPowerTiming.HeroClearedScheme, BoostFaceupOperation.AttackFaceup, CardReadying.Readied,
                     ExcessDamageTiming.ExcessDamageDealt, ExcessDamageTiming.AttackExcessDamageWouldBeDealt,
                     AttackDealtDamageTiming.AttackDealtDamage]).ToFrozenSet(StringComparer.Ordinal);

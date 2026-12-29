@@ -12,7 +12,7 @@ public sealed class BasicUseAllyLoweringTests
     private static AbilityBook Book(string effect, string? cost = Cost, string timing = "Interrupt") =>
         AbilityCatalog.Parse($$$"""
         {"cards":[{"card":"06032","abilities":[{
-          "trigger":{"event":"WhenHeroBasicUseInitiated","timing":"{{{timing}}}","actor":"you","form":"hero","player":"you"},
+          "trigger":{"event":"WhenBasicPowerInitiated","timing":"{{{timing}}}","actor":"you","form":"hero","player":"you"},
           {{{(cost is null ? "" : $"\"cost\":{cost},")}}}"effect":{{{effect}}}
         }]}]}
         """);
@@ -63,6 +63,6 @@ public sealed class BasicUseAllyLoweringTests
     public void MatchingUseMustBeAnInterrupt()
     {
         var error = Assert.Throws<AbilityException>(() => AbilityLowering.Book(Book(Boost, timing: "Response")));
-        Assert.Contains("hero basic-use interrupt", error.Message);
+        Assert.Contains("basic-power interrupt", error.Message);
     }
 }

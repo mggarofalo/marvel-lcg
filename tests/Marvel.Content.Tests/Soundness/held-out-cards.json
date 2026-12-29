@@ -4602,8 +4602,9 @@
         "abilities": [
          {
           "trigger": {
-           "event": "WhenHeroBasicUseInitiated",
+           "event": "WhenBasicPowerInitiated",
            "timing": "Interrupt",
+           "actor": "you",
            "player": "you"
           },
           "effect": {

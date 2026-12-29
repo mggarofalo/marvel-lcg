@@ -22,7 +22,7 @@ public sealed class BasicUseWeaponReviewTests
     private static AbilityRunner Runner(string effect = "{\"boostBasicUse\":3}", string extra = "") =>
         new(AbilityCatalog.Parse($$"""
         {"cards":[{"card":"06015","abilities":[{
-          "trigger":{"event":"WhenHeroBasicAttackInitiated","timing":"Interrupt","actor":"you","form":"hero","player":"you"},
+          "trigger":{"event":"WhenAttackInitiated","source":"basicPower","timing":"Interrupt","actor":"you","form":"hero","player":"you"},
           "cost":{{Cost}},"effect":{{effect}}
         }]}{{extra}}]}
         """));
@@ -150,7 +150,7 @@ public sealed class BasicUseWeaponReviewTests
             resource = board.CreateCard("01088", board.Seats[0].Hand);
         }, hero: true, abilities: runner);
         var hero = world.Seats[0].IdentityCard;
-        var occurrence = Occurrence.ForAttack(42, [BasicPowerTiming.HeroAttackInitiated],
+        var occurrence = Occurrence.ForAttack(42, [Steps.AttackInitiated, BasicPowerTiming.Initiated],
             world, world.Facts, hero.ObjectId, world.TheCardIn(DeckType.VillainArea)!.ObjectId, 0)
             with { BasicUse = new(hero.ObjectId, hero.Incarnation) };
         var ability = path == "action" ? Assert.Single(runner.Actions(world, 0))
@@ -222,7 +222,7 @@ public sealed class BasicUseWeaponReviewTests
             weapon = Weapon(board);
         }, hero: true, abilities: runner);
         var hero = world.Seats[0].IdentityCard;
-        var occurrence = Occurrence.ForAttack(42, [BasicPowerTiming.HeroAttackInitiated], world,
+        var occurrence = Occurrence.ForAttack(42, [Steps.AttackInitiated, BasicPowerTiming.Initiated], world,
             world.Facts, hero.ObjectId, world.TheCardIn(DeckType.VillainArea)!.ObjectId, 0)
             with { BasicUse = new(hero.ObjectId, hero.Incarnation) };
         return (world, occurrence, source!, weapon!);
