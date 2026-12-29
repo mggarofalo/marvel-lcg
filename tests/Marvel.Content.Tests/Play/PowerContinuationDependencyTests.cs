@@ -102,7 +102,7 @@ public sealed class PowerContinuationDependencyTests : CoreCardTestBase
         var expression = new AbilityExpressionContext(query, ImmutableDictionary<string, long>.Empty,
             [], "", 0, false, null);
         var scope = new AbilityAdmission.AbilityAdmissionScope(new AbilityAdmissionContext(
-            AuthoredCards.Program, world.ResourceAbilities, expression, new(), null), []);
+            AuthoredCards.Program, world.ResourceAbilities, expression, new(), null));
         var draw = new AbilityEffect.Draw(new AbilityPlayerSelection.OnePlayer(AbilityPlayer.You), 1);
         var error = Assert.Throws<RulesNotImplementedException>(() =>
             AbilityPowerSuspension.SuspendsPowerEffect(draw, scope,

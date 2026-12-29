@@ -100,6 +100,7 @@ internal static class AbilityEffectPhrase
         AbilityEffect.AttackAnotherEnemy => Rule<AbilityEffect.AttackAnotherEnemy>(AbilityTokenPhrases.AttackAnotherEnemy),
         AbilityEffect.BoostBasicUse => Rule<AbilityEffect.BoostBasicUse>(AbilityModifierPhrases.BoostBasicUse),
         AbilityActivityEffect.Grant => Rule<AbilityActivityEffect.Grant>(AbilityActivityGrants.Phrase),
+        AbilityActivityEffect.Ignore => Rule<AbilityActivityEffect.Ignore>(AbilityIgnores.Phrase),
         AbilityEffect.ModifyPlayedEvent => Rule<AbilityEffect.ModifyPlayedEvent>(AbilityModifierPhrases.ModifyPlayedEvent),
         AbilityEffect.ChangeForm => Rule<AbilityEffect.ChangeForm>(AbilityModifierPhrases.ChangeForm),
         AbilityEffect.Flip => Rule<AbilityEffect.Flip>(AbilityFlips.Phrase),

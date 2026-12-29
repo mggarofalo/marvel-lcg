@@ -119,6 +119,6 @@ public sealed class WreckingOtherVillainSchemeTests
             PlayArea.Villains, groups[host].Villain.ObjectId));
         var context = initial.Context.WithQuery(initial.Context.Query with
             { Source = source, SourceIncarnation = source.Incarnation });
-        return (world, groups, new(context, []));
+        return (world, groups, new(context));
     }
 }

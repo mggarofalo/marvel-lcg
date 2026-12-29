@@ -142,17 +142,16 @@ public sealed class ActionAbilityProjectedStateDefeatedSideSchemeStopsItsProhibi
     public void ExplicitCrisisExceptionIsHonoredByInitiationResolutionAndThen()
     {
         // Crisis says a player card cannot remove threat from the main scheme.
-        // This exact instruction says it ignores crisis, so the explicit card
-        // exception wins and the fully resolved removal permits its `then`.
+        // This thwart says it ignores crisis, so the explicit card exception
+        // wins and the fully resolved removal permits its `then`.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
-            { "then": {
-              "effect": { "removeThreat": {
-                "scheme": "theMainScheme",
-                "amount": 1,
-                "ignoresCrisis": "true"
-              } },
-              "then": { "draw": { "player": "you", "count": 1 } }
-            } }
+            { "thwart": { "target": "theMainScheme", "effect": { "seq": [
+              { "grant": { "ignores": "crisis", "during": "thwart" } },
+              { "then": {
+                "effect": { "removeThreat": { "scheme": "theMainScheme", "amount": 1 } },
+                "then": { "draw": { "player": "you", "count": 1 } }
+              } }
+            ] } } }
             """);
         Card? source = null;
         var(game, world) = Playing(board =>

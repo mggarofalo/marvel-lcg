@@ -25,7 +25,7 @@ internal static class AbilityContinuationRestoration
         return new(receipts, memory.Results,
             state.Invocation.Source.Incarnation, chosen,
             state.Invocation.AbilityActor >= 0 ? At(state.Invocation.AbilityActor) : null,
-            memory.CrisisIgnoringThwarts, memory.SourceState)
+            memory.SourceState)
         { SourceWasPublicInPlay = memory.SourceWasPublicInPlay, Names = memory.Names };
     }
 }

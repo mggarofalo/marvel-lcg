@@ -46,4 +46,19 @@ public sealed record CardPowerInvocation(
     /// to a thwart, confused and patrol.
     /// </remarks>
     public bool Initiated { get; init; }
+
+    /// <summary>What the power ignores (<c>rr:ignore</c>), decided before it is scheduled; see <see cref="Play.Ignorable"/>.</summary>
+    public ImmutableSortedSet<string> Ignores { get; init; } = Play.Ignorable.None;
+
+    /// <summary>Everything the power's text can have it ignore, whatever its conditions answer now.</summary>
+    /// <remarks>
+    /// rr:initiating-abilities.step.2 judges targets before step 5 pays, and rr:target.3.3:
+    /// "the cost of an ability is not considered when determining if that ability or game
+    /// function can affect a target." So a target that was legal when the ability was initiated
+    /// is not refused later because paying made a condition of the power's own text false. The
+    /// check made as the power is scheduled reads this set; what the power actually ignores,
+    /// and so what it can remove, is <see cref="Ignores"/>. Using the widest reading for that
+    /// check is our choice.
+    /// </remarks>
+    public ImmutableSortedSet<string> MayIgnore { get; init; } = Play.Ignorable.None;
 }

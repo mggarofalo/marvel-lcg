@@ -18,8 +18,8 @@ public sealed class TargetReferenceAValidatedCrisisExceptionSurvivesAChoiceConti
     public void AValidatedCrisisExceptionSurvivesAChoiceContinuation()
     {
         // The target decision belongs to initiation. A preceding choice
-        // suspends and reconstructs the cast, so its continuation metadata
-        // carries the validated power address rather than rechecking Crisis
+        // suspends and reconstructs the cast; the thwart scheduled after it
+        // still reads what its own text ignores, so Crisis does not refuse it
         // after the chosen option has already changed the board.
         var runner = Runner("01006", """
             { "seq": [
@@ -29,11 +29,10 @@ public sealed class TargetReferenceAValidatedCrisisExceptionSurvivesAChoiceConti
               ] } },
               { "thwart": {
                 "target": "theMainScheme",
-                "effect": { "removeThreat": {
-                  "scheme": "theMainScheme",
-                  "amount": 1,
-                  "ignoresCrisis": "true"
-                } }
+                "effect": { "seq": [
+                  { "grant": { "ignores": "crisis", "during": "thwart" } },
+                  { "removeThreat": { "scheme": "theMainScheme", "amount": 1 } }
+                ] }
               } }
             ] }
             """);
@@ -57,19 +56,18 @@ public sealed class TargetReferenceAValidatedCrisisExceptionSurvivesAChoiceConti
     [Rule("rr:cannot.3")]
     [Rule("rr:crisis-icon.1")]
     [Fact]
-    public void StructurallyIdenticalThwartsKeepSeparateCrisisEvidence()
+    public void StructurallyIdenticalThwartsEachIgnoreCrisis()
     {
         // Both authored powers carry the same printed exception to Crisis.
-        // The second wrapper must retain evidence for its exact compiled
-        // location rather than losing it through structural record equality.
+        // Each removal is found in its own thwart by identity, so the second
+        // ignores Crisis as the first does though the two read alike.
         const string thwart = """
             { "thwart": {
               "target": "theMainScheme",
-              "effect": { "removeThreat": {
-                "scheme": "theMainScheme",
-                "amount": 1,
-                "ignoresCrisis": "true"
-              } }
+              "effect": { "seq": [
+                  { "grant": { "ignores": "crisis", "during": "thwart" } },
+                  { "removeThreat": { "scheme": "theMainScheme", "amount": 1 } }
+                ] }
             } }
             """;
         var runner = Runner("01006", $$"""
@@ -94,19 +92,18 @@ public sealed class TargetReferenceAValidatedCrisisExceptionSurvivesAChoiceConti
     public void AValidatedCrisisExceptionSurvivesAnActivationContinuation()
     {
         // Enemy activation suspends this sequence and resumes it in a fresh
-        // cast. The continuation carries the previously validated thwart
-        // address, so completing the activation cannot expose a late Crisis
+        // cast. The thwart scheduled afterwards reads what its own text
+        // ignores, so completing the activation cannot expose a late Crisis
         // refusal before the following power is scheduled.
         var runner = Runner("01006", """
             { "seq": [
               { "enemyAttacks": { "enemies": "theVillain" } },
               { "thwart": {
                 "target": "theMainScheme",
-                "effect": { "removeThreat": {
-                  "scheme": "theMainScheme",
-                  "amount": 1,
-                  "ignoresCrisis": "true"
-                } }
+                "effect": { "seq": [
+                  { "grant": { "ignores": "crisis", "during": "thwart" } },
+                  { "removeThreat": { "scheme": "theMainScheme", "amount": 1 } }
+                ] }
               } }
             ] }
             """);
@@ -145,11 +142,10 @@ public sealed class TargetReferenceAValidatedCrisisExceptionSurvivesAChoiceConti
                 "test": { "inForm": { "player": "you", "form": "hero" } },
                 "then": { "thwart": {
                   "target": "theMainScheme",
-                  "effect": { "removeThreat": {
-                    "scheme": "theMainScheme",
-                    "amount": 1,
-                    "ignoresCrisis": "true"
-                  } }
+                  "effect": { "seq": [
+                  { "grant": { "ignores": "crisis", "during": "thwart" } },
+                  { "removeThreat": { "scheme": "theMainScheme", "amount": 1 } }
+                ] }
                 } },
                 "else": { "thwart": {
                   "target": "theMainScheme",
@@ -188,11 +184,10 @@ public sealed class TargetReferenceAValidatedCrisisExceptionSurvivesAChoiceConti
                 "test": { "inForm": { "player": "you", "form": "hero" } },
                 "then": { "thwart": {
                   "target": "theMainScheme",
-                  "effect": { "removeThreat": {
-                    "scheme": "theMainScheme",
-                    "amount": 1,
-                    "ignoresCrisis": "true"
-                  } }
+                  "effect": { "seq": [
+                  { "grant": { "ignores": "crisis", "during": "thwart" } },
+                  { "removeThreat": { "scheme": "theMainScheme", "amount": 1 } }
+                ] }
                 } },
                 "else": { "thwart": {
                   "target": "theMainScheme",
@@ -236,11 +231,10 @@ public sealed class TargetReferenceAValidatedCrisisExceptionSurvivesAChoiceConti
                 "test": { "inForm": { "player": "you", "form": "hero" } },
                 "then": { "thwart": {
                   "target": "theMainScheme",
-                  "effect": { "removeThreat": {
-                    "scheme": "theMainScheme",
-                    "amount": 1,
-                    "ignoresCrisis": "true"
-                  } }
+                  "effect": { "seq": [
+                  { "grant": { "ignores": "crisis", "during": "thwart" } },
+                  { "removeThreat": { "scheme": "theMainScheme", "amount": 1 } }
+                ] }
                 } },
                 "else": { "thwart": {
                   "target": "theMainScheme",
@@ -285,11 +279,10 @@ public sealed class TargetReferenceAValidatedCrisisExceptionSurvivesAChoiceConti
                 "test": { "inForm": { "player": "you", "form": "hero" } },
                 "then": { "thwart": {
                   "target": "theMainScheme",
-                  "effect": { "removeThreat": {
-                    "scheme": "theMainScheme",
-                    "amount": 1,
-                    "ignoresCrisis": "true"
-                  } }
+                  "effect": { "seq": [
+                  { "grant": { "ignores": "crisis", "during": "thwart" } },
+                  { "removeThreat": { "scheme": "theMainScheme", "amount": 1 } }
+                ] }
                 } },
                 "else": { "thwart": {
                   "target": "theMainScheme",

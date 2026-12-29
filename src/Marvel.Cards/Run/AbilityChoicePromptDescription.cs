@@ -15,12 +15,11 @@ internal static class AbilityChoicePromptDescription
         AbilityContinuationFacts continuation)
     {
         if (choice is AbilityEffect.Search search) return AbilitySearchChoice.Describe(context, search);
-        var evidence = NewEvidence();
         bool cards = choice is AbilityEffect.ChooseCard;
         IEnumerable<Affordance> affordances = choice switch
         {
-            AbilityEffect.ChooseCard selecting => CardChoices(context, selecting, continuation, evidence),
-            AbilityEffect.Choose options => OptionChoices(context, options, continuation, evidence),
+            AbilityEffect.ChooseCard selecting => CardChoices(context, selecting, continuation),
+            AbilityEffect.Choose options => OptionChoices(context, options, continuation),
             _ => throw new InvalidOperationException($"'{context.SourceFace}' does not contain a generic choice"),
         };
         var offered = affordances.ToList();
@@ -44,7 +43,7 @@ internal static class AbilityChoicePromptDescription
             Effect = choice is AbilityEffect.ChooseCard chosen ? AbilityEffectFacts.Printed(chosen.Effect) : null,
             PublicKind = PublicDecisionKind.Choice,
         };
-        return new AbilityStructuralPrompt(prompt, Admission(evidence));
+        return new AbilityStructuralPrompt(prompt, AbilityAdmissionResult.Admitted);
     }
 
     private static string? DescribePrompt(AbilityStructuralContext context, AbilityEffect choice)
@@ -75,10 +74,9 @@ internal static class AbilityChoicePromptDescription
     };
 
     private static IEnumerable<Affordance> CardChoices(AbilityStructuralContext context,
-        AbilityEffect.ChooseCard chooseCard, AbilityContinuationFacts continuation,
-        HashSet<AbilityEffect> evidence)
+        AbilityEffect.ChooseCard chooseCard, AbilityContinuationFacts continuation)
     {
-        return LegalCards(context, chooseCard, continuation, evidence)
+        return LegalCards(context, chooseCard, continuation)
                 .Select(card => new Affordance(
                     card.ObjectId, AbilityStructuralExecution.ChooseVerb, card.ObjectId, card.Owner,
                     EffectiveCards.FaceId(card),
@@ -97,14 +95,13 @@ internal static class AbilityChoicePromptDescription
     }
 
     private static IEnumerable<Affordance> OptionChoices(AbilityStructuralContext context,
-        AbilityEffect.Choose options, AbilityContinuationFacts continuation,
-        HashSet<AbilityEffect> evidence)
+        AbilityEffect.Choose options, AbilityContinuationFacts continuation)
     {
             bool requiresChange = options.Options.Any(IsExplicitDecline);
             return options.Options
                 .Select((option, index) => (Option: option, Index: index))
                 .Where(candidate => OptionIsLegal(
-                    context, candidate.Option, continuation, requiresChange, evidence))
+                    context, candidate.Option, continuation, requiresChange))
                 .Select(candidate => (candidate.Option, candidate.Index,
                     Meaning: AbilityOptionDescription.From(context, candidate.Option, options)))
                 .Select(candidate => new Affordance(

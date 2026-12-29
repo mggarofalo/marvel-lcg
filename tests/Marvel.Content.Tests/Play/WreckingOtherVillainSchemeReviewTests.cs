@@ -20,7 +20,7 @@ public sealed class WreckingOtherVillainSchemeReviewTests
             PlayArea.Villains, groups[0].Villain.ObjectId));
         var context = initial.Context.WithQuery(initial.Context.Query with
             { Source = source, SourceIncarnation = source.Incarnation });
-        var scope = new AbilityAdmission.AbilityAdmissionScope(context, []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(context);
         var query = new AbilityCardSelection.Query(AbilityCardQuery.OtherVillainSideSchemes);
         var expected = groups.Skip(1).Select(group => group.Scheme).ToArray();
         var area = new AreaProjectionState(context);
@@ -49,7 +49,7 @@ public sealed class WreckingOtherVillainSchemeReviewTests
             PlayArea.Villains, groups[2].Villain.ObjectId));
         var context = initial.Context.WithQuery(initial.Context.Query with
             { Source = source, SourceIncarnation = source.Incarnation });
-        var scope = new AbilityAdmission.AbilityAdmissionScope(context, []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(context);
         var query = new AbilityCardSelection.Query(AbilityCardQuery.OtherVillainSideSchemes);
         foreach (var group in groups.AsEnumerable().Reverse())
             World.MoveToTop(group.Scheme, world.AreaOf(DeckType.SideSchemesArea));

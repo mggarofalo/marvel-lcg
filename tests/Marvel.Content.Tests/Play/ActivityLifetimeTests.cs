@@ -72,6 +72,49 @@ public sealed class ActivityLifetimeTests
         }]}
         """;
 
+    // Synthetic: after an ally you control attacks, deal 1 damage to the villain. (Max 1 per attack.)
+    private const string OncePerAttackAfterItEnds = """
+        {"card":"01092","abilities":[{
+          "trigger":{"event":"WhenAttackEnds","timing":"Response","actor":{"kind":"ally"},"player":"you"},
+          "maxPerAttack":1,
+          "effect":{"dealDamage":{"cards":"theVillain","amount":1}}
+        }]}
+        """;
+
+    [Fact]
+    [Rule("rr:lasting-effects.5")]
+    public void AUseCountedAgainstAnAttackThatHasEndedIsForgottenWithThePhase()
+    {
+        // "(Max 1 per attack.)" used in the window after the attack ends: the use is counted
+        // against that attack, which is over and can no longer end the record. Ending it with
+        // the phase is the engine's bound; rr:lasting-effects.5: "A lasting effect expires as
+        // soon as the timing point specified by its duration is reached."
+        var runner = Runner(OncePerAttackAfterItEnds);
+        var world = Board();
+        world.Abilities = runner;
+        var villain = world.TheCardIn(DeckType.VillainArea)!;
+        var ally = InPlay(world, Ally, DeckType.AlliesArea);
+        var after = InPlay(world, Bearer, DeckType.SupportsArea);
+        long attack = StateFields.Modified(world, ally, "attack", world.Facts, world.Players);
+        AllyBasicPowers.AllyPower(world, world.Facts, ally, villain, BasicPowers.AttackVerb, []);
+        int taken = 0;
+        Drive(world, runner, prompt =>
+        {
+            if (OfferOn(prompt, after) is not { } take) return null;
+            taken++;
+            return Decision.Take(take.Id);
+        });
+
+        // Offered once for that attack, and not again in the same window.
+        Assert.Equal(1, taken);
+        Assert.Equal(attack + 1, villain.Damage);
+        var record = Assert.Single(world.Effects.Registered);
+        Assert.Equal(TimingPoints.EndOfPhase, record.Lasts?.Until);
+
+        world.Effects.Expire(TimingPoints.EndOfPhase, []);
+        Assert.Empty(world.Effects.Registered);
+    }
+
     [Fact]
     [Rule("rr:lasting-effects.5")]
     [Rule("rr:delayed-effect.1")]

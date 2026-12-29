@@ -37,10 +37,10 @@ public sealed class DeferredDefeatProjectionReviewTests
         var expressions = new AbilityExpressionContext(query,
             ImmutableDictionary<string, long>.Empty.Add("excessDamageDealt", 2).Add("boostIconsLookedAt", 2), [], "", 0, false, null);
         var scope = new AbilityAdmission.AbilityAdmissionScope(new AbilityAdmissionContext(
-            AuthoredCards.Program, world.ResourceAbilities, expressions, new(), "thwart"), []);
+            AuthoredCards.Program, world.ResourceAbilities, expressions, new(), "thwart"));
         string before = Observe(world);
         var prefix = new AbilityEffect.RemoveThreat(new AbilityCardSelection.Titled("Hydra Patrol"),
-            new AbilityNumber.Constant(3), false, null);
+            new AbilityNumber.Constant(3), null);
         var projected = AbilityPowerTrace.PowerStateAfterKnown(prefix, scope, false, false,
             AbilityPowerStateFactory.Initial(scope));
         var state = Assert.IsType<RuleProjection<AbilityPowerState>.Known>(projected).Value;
@@ -48,7 +48,7 @@ public sealed class DeferredDefeatProjectionReviewTests
         Assert.Contains(patrol.ObjectId, state.Discarded);
         Assert.DoesNotContain(main.ObjectId, state.Discarded);
         var tail = new AbilityEffect.RemoveThreat(new AbilityCardSelection.Bound(AbilityCardBinding.Chosen),
-            new AbilityNumber.Result("excessDamageDealt"), false, null);
+            new AbilityNumber.Result("excessDamageDealt"), null);
         AbilityProjectedDefeatWindows.ValidateContinuation(tail, state, scope);
         // An amount counted from the board raises. So does a receipt no attack damage
         // records, unless the retained recipient has left play.
@@ -59,7 +59,7 @@ public sealed class DeferredDefeatProjectionReviewTests
         foreach (var amount in unsupportedAmounts)
         {
             var unsupported = new AbilityEffect.RemoveThreat(new AbilityCardSelection.Bound(AbilityCardBinding.Chosen),
-                amount, false, null);
+                amount, null);
             var failure = Assert.Throws<RulesNotImplementedException>(() =>
                 AbilityProjectedDefeatWindows.ValidateContinuation(unsupported, state, scope));
             Assert.Contains("unprojected defeat window", failure.Message);

@@ -17,12 +17,12 @@ internal static class AbilityChoiceAnalysis
 {
     internal static IEnumerable<AbilityEffect> ActiveChoices(
         AbilityEffect node, AbilityAdmissionContext context) =>
-        ActiveChoices(node, new AbilityAdmissionScope(context, []));
+        ActiveChoices(node, new AbilityAdmissionScope(context));
 
     internal static bool SuspendsInsideAnd(
         AbilityEffect node, AbilityAdmissionContext context,
         bool stateMayChange = false, bool bindingMayChange = false) =>
-        SuspendsInsideAnd(node, new AbilityAdmissionScope(context, []),
+        SuspendsInsideAnd(node, new AbilityAdmissionScope(context),
             stateMayChange, bindingMayChange);
 
     /// <summary>Every <c>choose</c> node in one effect tree.</summary>

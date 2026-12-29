@@ -1,4 +1,5 @@
 using static Marvel.Cards.Run.AbilityPowerSuspension;
+using System.Collections.Immutable;
 using Marvel.Rules.Events;
 using Marvel.Rules.Play;
 using Marvel.Rules.State;
@@ -24,7 +25,7 @@ internal static class AbilityPowerResolution
         };
         if (attack.SurgeGained) cast.GainedKeywords.Add("surge");
         if (attack.Enemy >= 0) cast.Choose(world.Cards[attack.Enemy]);
-        execution.ResolvePower(cast, continuation, occurrence);
+        execution.ResolvePower(cast, continuation, occurrence, Ignorable.None);
     }
 
     internal static void ResolveCardThwart(this AbilityResolutionExecution execution,
@@ -44,7 +45,7 @@ internal static class AbilityPowerResolution
         };
         if (thwart.SurgeGained) cast.GainedKeywords.Add("surge");
         if (thwart.Scheme >= 0) cast.Choose(world.Cards[thwart.Scheme]);
-        execution.ResolvePower(cast, continuation, occurrence);
+        execution.ResolvePower(cast, continuation, occurrence, thwart.Ignores);
     }
 
     private static AbilityPowerContinuation RequireContinuation(CardPowerContinuation? continuation, string power) =>
@@ -83,7 +84,8 @@ internal static class AbilityPowerResolution
     }
 
     private static void ResolvePower(
-        this AbilityResolutionExecution execution, AbilityResolutionState cast, AbilityPowerContinuation continuation, Occurrence occurrence)
+        this AbilityResolutionExecution execution, AbilityResolutionState cast, AbilityPowerContinuation continuation, Occurrence occurrence,
+        ImmutableSortedSet<string> ignores)
     {
         var world = cast.World;
         var source = cast.Source;
@@ -104,7 +106,8 @@ internal static class AbilityPowerResolution
             ? execution.EventModifierEffects(cast, "attackDamage")
             : [];
         cast.PowerExecution = new(restored, continuation, power, cast.PowerActor?.ObjectId,
-            cast.PowerAmount, [.. attackModifiers]) { ThwartActorUsingAttack = cast.ThwartActorUsingAttack, Occurrence = occurrence, WindowOwner = world.Agenda.Current };
+            cast.PowerAmount, [.. attackModifiers]) { ThwartActorUsingAttack = cast.ThwartActorUsingAttack, Occurrence = occurrence, WindowOwner = world.Agenda.Current,
+                Ignores = ignores };
         if (power == BasicPowers.AttackVerb)
         {
             if (Marvel.Cards.Dsl.AbilityStagedAttackLowering.IsBody(restored.Body))

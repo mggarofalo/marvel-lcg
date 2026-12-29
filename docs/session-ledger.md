@@ -814,8 +814,13 @@ packet. Public wire support is protocol 38 and rejects protocol 37 peers.
 
 ### Replay identity
 
-The current replay identity is `engine-replay-v46`. Every earlier replay
-identity is refused. Under v46 an effect that lasts for an attack, a thwart or an activation
+The current replay identity is `engine-replay-v47`. Every earlier replay
+identity is refused. Under v47 what a thwart ignores (rr:ignore) is a fact of that thwart,
+written in the thwart's own effect and read once when the thwart is scheduled: Crisis Averted
+(15012) is one thwart that ignores the crisis icon under its test where it was two removals,
+a suspended ability no longer saves which of its thwarts were judged to ignore the icon, and
+a thwart says what it ignores where it is offered, so a v46 trace records saved continuations
+and prompts v47 does not give. Under v46 an effect that lasts for an attack, a thwart or an activation
 is bound to that one activity and ends when it does (rr:lasting-effects.5), so an attack made
 inside another attack no longer ends the outer attack's effects or resolves its delayed
 effects, and an aborted attack or thwart (rr:consequential-damage.2.1) ends its own; an

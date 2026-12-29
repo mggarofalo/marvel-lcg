@@ -114,7 +114,7 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityEffect.GrantField grant => Contains(grant.Cards) || Contains(grant.Amount),
         AbilityEffect.DefineBaseValue definition => Contains(definition.Value),
         AbilityEffect.PreventDamageWhile prevention => Contains(prevention.Condition),
-        AbilityEffect.BoostBasicUse or AbilityActivityEffect.Grant or AbilityEffect.ModifyPlayedEvent => false,
+        AbilityEffect.BoostBasicUse or AbilityActivityEffect.Grant or AbilityActivityEffect.Ignore or AbilityEffect.ModifyPlayedEvent => false,
         _ => throw new InvalidOperationException("Unknown threat player-binding effect"),
     };
 
@@ -192,7 +192,7 @@ internal static class AbilityPlayerBindingAnalysis
             or AbilityEffect.DelayedStun
             or AbilityEffect.AttackAnotherEnemy or AbilityEffect.ChooseTopForHand or AbilityEffect.ChooseDiscardToShuffle
             or AbilityEffect.DiscardHandWithResource or AbilityEffect.DiscardHandOfKind
-            or AbilityEffect.RecoverDiscardedByResource or AbilityEffect.GrantTraitCharacters or AbilityEffect.ModifyPlayedEvent or AbilityEffect.BoostBasicUse or AbilityActivityEffect.Grant => false,
+            or AbilityEffect.RecoverDiscardedByResource or AbilityEffect.GrantTraitCharacters or AbilityEffect.ModifyPlayedEvent or AbilityEffect.BoostBasicUse or AbilityActivityEffect.Grant or AbilityActivityEffect.Ignore => false,
         _ => throw new InvalidOperationException(
             "Unknown compiled effect in player-binding analysis"),
     };

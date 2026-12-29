@@ -73,7 +73,7 @@ internal sealed class AbilityOfferQueries
         if (ability.Labels.Length > 0 && LabeledAbilities.WouldBeCancelled(
                 world, world.Facts, AbilityCardQueries.Resolver(context.Query), card, ability.Labels))
         {
-            return new AbilityAdmissionResult(true, []);
+            return AbilityAdmissionResult.Admitted;
         }
 
         return AbilityPaymentReceiptAdmission.Admit(ability, context, costSelection, reduction);

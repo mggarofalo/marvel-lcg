@@ -75,10 +75,6 @@ internal static class AbilityResolutionActions
             throw new RulesNotImplementedException(
                 $"'{card.FaceId}' cannot initiate this action in the current state");
         }
-        foreach (var thwart in admission.CrisisIgnoringThwarts)
-        {
-            cast.InitiationEvidence.ValidateCrisisIgnoringThwart(thwart);
-        }
         if (!CounterCostsPayable(world, card, ability.Player, found.Cost))
         {
             throw new RulesNotImplementedException(

@@ -58,19 +58,6 @@ internal static class AbilityContinuations
             finalPlayer && decoded.State.Cursor.HasContinuation);
     }
 
-    internal static ImmutableHashSet<int> CrisisIgnoringThwartOrdinals(
-        CompiledCardAbility ability, IReadOnlySet<AbilityEffect> validated,
-        IReadOnlySet<int> restored)
-    {
-        var nodes = AbilityAdmission.PowerEffects(
-            ability.Effect, BasicPowers.ThwartVerb).ToList();
-        return nodes.Select((node, ordinal) => (node, ordinal))
-            .Where(candidate => validated.Contains(candidate.node)
-                || restored.Contains(candidate.ordinal))
-            .Select(candidate => candidate.ordinal)
-            .ToImmutableHashSet();
-    }
-
     internal static PhaseStep Step(
         AbilityContinuationState capture, AbilityContinuationStage stage, int round, bool plan = false,
         int? index = null, IReadOnlyList<int>? activationIds = null) => new(

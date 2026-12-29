@@ -129,7 +129,7 @@ kernel giveAdditionalBoost effect rr:boost-boost-icon An enemy is dealt an addit
 kernel attack effect rr:attack-player-ability-type A character makes an attack.
 kernel thwart effect rr:thwart A character makes a thwart attempt.
 kernel defense effect rr:defend-defense A character defends against an enemy attack.
-kernel grant effect rr:gains A card gains a characteristic for a stated duration, with during for the attack, thwart or activation in progress; with during and no card, the attack in progress gains a keyword (rr:overkill.1, rr:piercing.1, rr:ranged.1: "this attack").
+kernel grant effect rr:gains A card gains a characteristic for a stated duration, with during for the attack, thwart or activation in progress; with during and no card, the attack in progress gains a keyword (rr:overkill.1, rr:piercing.1, rr:ranged.1: "this attack") or the thwart in progress ignores what ignores names (rr:ignore).
 kernel defineBaseValue effect rr:base-value A value is defined before modifiers apply.
 kernel playersWin effect rr:winning-the-game The players win the game.
 kernel withTrait selector rr:traits A selection is narrowed to cards with a trait.
@@ -209,6 +209,7 @@ structure scheme effect The scheme slot of placeThreat, removeThreat and createG
 structure counter effect The counter-type slot of placeCounters, removeCounters and moveCounters.
 structure status effect The status slot of giveStatus.
 structure keyword effect The keyword slot of grant.
+structure ignores effect The slot of grant naming what the thwart in progress ignores, each a thing a rule of a thwart reads (rr:ignore: "treats that ability, icon, or cost as not being in effect or present while that ability is resolving").
 structure during effect The slot of grant and of delayUntil naming the activity in progress an effect lasts for: attack, thwart or activation (rr:lasting-effects: "until the end of this attack").
 structure where effect The entry-place slot of putIntoPlay.
 structure face effect The face slot of changeForm's destination.
@@ -438,7 +439,6 @@ legacy HP
 legacy id
 legacy identitiesWithinPerPlayerLimit
 legacy identity
-legacy ignoresCrisis
 legacy ignoresTough
 legacy inAttackChain
 legacy incite

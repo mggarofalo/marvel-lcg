@@ -13,4 +13,22 @@ public abstract record AbilityActivityEffect : AbilityEffect
     /// and a grant answering a basic attack's initiation names that attack.
     /// </remarks>
     public sealed record Grant(Marvel.Rules.Timing.ActivityKind Activity, string Field) : AbilityActivityEffect;
+
+    /// <summary>The activity in progress ignores some things for as long as it lasts.</summary>
+    /// <remarks>
+    /// rr:ignore: "An ability that ignores some ability, icon, or cost treats that ability,
+    /// icon, or cost as not being in effect or present while that ability is resolving." The
+    /// subject is the one thwart, which carries this as <see cref="AbilityEffect.Power.Grants"/>
+    /// and holds the names (<see cref="Marvel.Rules.Play.Ignorable"/>) from the moment it is
+    /// scheduled.
+    /// </remarks>
+    public sealed record Ignore(Marvel.Rules.Timing.ActivityKind Activity,
+        System.Collections.Immutable.ImmutableSortedSet<string> Things) : AbilityActivityEffect
+    {
+        /// <summary>Two of these are equal when they name the same things for the same kind of activity.</summary>
+        public bool Equals(Ignore? other) => other is not null && Activity == other.Activity && Things.SetEquals(other.Things);
+
+        /// <inheritdoc/>
+        public override int GetHashCode() => HashCode.Combine(Activity, string.Join(',', Things));
+    }
 }

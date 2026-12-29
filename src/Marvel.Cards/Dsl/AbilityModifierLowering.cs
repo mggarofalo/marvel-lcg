@@ -36,6 +36,8 @@ internal static class AbilityModifierLowering
         var fields = GrantFields(value, location, target, each, lasting);
         if (fields.TryGetValue("during", out var during))
             return AbilityActivityGrantLowering.During(fields, target, during, location);
+        if (fields.ContainsKey("ignores"))
+            throw location.Error("a thing is ignored for as long as an activity lasts: 'ignores' needs 'during'");
         RequireOneSubject(fields, location);
         var cards = Selected(fields, target, location);
         string? until = lasting ? GrantTiming(Required(fields, "until", location), location.Child("until")) : null;
@@ -60,12 +62,12 @@ internal static class AbilityModifierLowering
             throw location.Error("expected exactly one of 'trait' and 'keyword'");
     }
 
-    // The slots of each grant word; only the plain grant can name an activity it lasts during.
+    // The slots of each grant word; only the plain grant can name an activity it lasts during, or what that activity ignores.
     private static IReadOnlyDictionary<string, AbilityValue> GrantFields(
         AbilityValue value, AbilityLocation location, string target, bool each, bool lasting) =>
         lasting ? Fields(value, location, target, "trait", "keyword", "amount", "until")
         : each ? Fields(value, location, target, "trait", "keyword", "amount", "attackScope")
-        : Fields(value, location, target, "trait", "keyword", "amount", "attackScope", "during");
+        : Fields(value, location, target, "trait", "keyword", "amount", "attackScope", "during", "ignores");
 
     private static string GrantTiming(AbilityValue value, AbilityLocation location) =>
         Text(value, location) == TimingPoints.EndOfNextPlayerTurn

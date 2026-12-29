@@ -47,7 +47,7 @@ public sealed class WreckerAttackConditionTests
     {
         var (world, groups, original) = WreckingProjectionFixture.Create();
         var source = groups[0].Villain;
-        var scope = new AbilityAdmission.AbilityAdmissionScope(original.Context.WithChosen(source), []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(original.Context.WithChosen(source));
         var condition = new AbilityCondition.IsEnemyAttacker(
             new AbilityCardSelection.Bound(AbilityCardBinding.Chosen));
         var attack = new EnemyAttack(source.ObjectId, 0, world.Seats[0].IdentityCard.ObjectId);

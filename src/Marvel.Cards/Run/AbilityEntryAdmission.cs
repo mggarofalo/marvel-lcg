@@ -5,36 +5,24 @@ using static Marvel.Cards.Run.AbilityTargetAdmission;
 
 namespace Marvel.Cards.Run;
 
-/// <summary>Creates immutable admission evidence at an effect entry boundary.</summary>
+/// <summary>Admits an effect at its entry boundary.</summary>
 internal static class AbilityEntryAdmission
 {
     internal static AbilityAdmissionResult Admit(
         AbilityEffect effect, AbilityAdmissionContext context)
     {
         AbilityHitPointAssignment.ValidateShape(effect);
-        var evidence = new HashSet<AbilityEffect>(ReferenceEqualityComparer.Instance);
         var scope = new AbilityAdmissionScope(
-            context.WithReachability(context.Reachability with { CheckingInitiation = true }),
-            evidence);
-        bool admissible = CanInitiate(effect, scope)
-            && Initiates(TargetLegalityOf(effect, scope));
-        return new AbilityAdmissionResult(
-            admissible,
-            ImmutableHashSet.CreateRange<AbilityEffect>(
-                ReferenceEqualityComparer.Instance, evidence));
+            context.WithReachability(context.Reachability with { CheckingInitiation = true }));
+        return new AbilityAdmissionResult(CanInitiate(effect, scope)
+            && Initiates(TargetLegalityOf(effect, scope)));
     }
 
     internal static AbilityAdmissionResult AdmitStructure(
         AbilityEffect effect, AbilityAdmissionContext context)
     {
         AbilityHitPointAssignment.ValidateShape(effect);
-        var evidence = new HashSet<AbilityEffect>(ReferenceEqualityComparer.Instance);
-        bool admissible = CanInitiate(
-            effect, new AbilityAdmissionScope(context, evidence));
-        return new AbilityAdmissionResult(
-            admissible,
-            ImmutableHashSet.CreateRange<AbilityEffect>(
-                ReferenceEqualityComparer.Instance, evidence));
+        return new AbilityAdmissionResult(CanInitiate(effect, new AbilityAdmissionScope(context)));
     }
 
 }

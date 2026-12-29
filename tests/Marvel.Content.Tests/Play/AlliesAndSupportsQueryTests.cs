@@ -88,7 +88,7 @@ public sealed class AlliesAndSupportsQueryTests : CoreCardTestBase
         var expressions = new AbilityExpressionContext(Query(world), ImmutableDictionary<string, long>.Empty, [], "", 1, false, null);
         var context = new AbilityAdmissionContext(AbilityLowering.Book(AbilityCatalog.Parse("{\"cards\":[]}")),
             world.ResourceAbilities, expressions, new(), null);
-        return new AbilitySelectorTraceContext(-1, new AbilityAdmission.AbilityAdmissionScope(context, []), [], [], [], []);
+        return new AbilitySelectorTraceContext(-1, new AbilityAdmission.AbilityAdmissionScope(context), [], [], [], []);
     }
 
     private static AbilityQueryContext Query(World world) => new(world, world.Seats[1].IdentityCard,

@@ -149,7 +149,7 @@ public sealed class AbilityPowerFormTransitionTests : CoreCardTestBase
             [], "", 0, false, null);
         var context = new AbilityAdmissionContext(AbilityLowering.Book(AbilityCatalog.Parse("{\"cards\":[]}")),
             world.ResourceAbilities, expression, new(), null);
-        var scope = new AbilityAdmission.AbilityAdmissionScope(context, []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(context);
         return (world, scope, AbilityPowerStateFactory.Initial(scope));
     }
 }

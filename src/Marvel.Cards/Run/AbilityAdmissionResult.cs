@@ -5,11 +5,9 @@ using Marvel.Rules.State;
 
 namespace Marvel.Cards.Run;
 
-// The only mutable product of admission is scoped evidence that a continuation
-// serializes by address. It is returned explicitly and never aliases AbilityResolutionState.
-internal sealed record AbilityAdmissionResult(
-    bool IsAdmissible,
-    ImmutableHashSet<AbilityEffect> CrisisIgnoringThwarts)
+// What admission answers. It is returned explicitly and never aliases AbilityResolutionState.
+internal sealed record AbilityAdmissionResult(bool IsAdmissible)
 {
-    internal static AbilityAdmissionResult Rejected => new(false, []);
+    internal static AbilityAdmissionResult Rejected => new(false);
+    internal static AbilityAdmissionResult Admitted => new(true);
 }

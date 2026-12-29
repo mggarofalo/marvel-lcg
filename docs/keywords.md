@@ -26,7 +26,7 @@ Core cards and scenario rules also use the following icon behavior:
 | Acceleration | add one threat during the villain phase's threat step |
 | Boost | add to the activating enemy's ATK or SCH |
 | Consequential damage | damage an ally after it attacks or thwarts |
-| Crisis | prevent player cards from removing threat from the main scheme |
+| Crisis | prevent player cards from removing threat from the main scheme, except for a thwart that ignores it (`rr:ignore`; see [card-dsl.md](card-dsl.md#what-lasts-for-an-attack-a-thwart-or-an-activation)) |
 | Hazard | deal one additional encounter card |
 | Per-player (`*`) | scale the printed value by the starting player count |
 

@@ -91,11 +91,11 @@ internal static class AbilitySearchChoice
             Effect = AbilityEffectFacts.Printed(search.Then),
             ExposesConcealedCandidates = search.For.ReadsHiddenArea,
             PublicKind = PublicDecisionKind.CardSearch,
-        }, Admission(NewEvidence()));
+        }, AbilityAdmissionResult.Admitted);
     }
 
     // The found card is chosen while then resolves; the binding before the search is back after it.
     private static RunChoice Take(AbilityEffect.Search search, Card found) =>
-        new(search.Then, new ChoiceFrame(null, found.ObjectId), found, BindsPlayerSelection: true, Admission(NewEvidence()))
+        new(search.Then, new ChoiceFrame(null, found.ObjectId), found, BindsPlayerSelection: true, AbilityAdmissionResult.Admitted)
         { RestoreOuterBinding = true };
 }

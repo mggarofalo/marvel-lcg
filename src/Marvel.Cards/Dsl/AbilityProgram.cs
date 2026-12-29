@@ -27,6 +27,7 @@ public sealed class AbilityProgram
         AbilityBaseDefinitions.Validate(abilities, effects);
         AbilityEnvironmentTraits.Validate(abilities, effects);
         AbilityConstantGrants.Validate(abilities, effects);
+        EnclosingThwarts = Run.AbilityIgnores.Index(abilities);
         byCard = abilities.GroupBy(ability => ability.Card, StringComparer.Ordinal)
             .ToImmutableDictionary(group => group.Key, group => group.ToImmutableArray(), StringComparer.Ordinal);
     }
@@ -68,6 +69,10 @@ public sealed class AbilityProgram
     public ImmutableDictionary<AbilityEffectAddress, AbilityEffect> Effects { get; }
     /// <summary>Temporary identities declared by authored constant definitions.</summary>
     public ImmutableDictionary<string, EffectiveCardProfile> Profiles { get; }
+
+    /// <summary>Each effect node standing in a thwart's effect, by identity, with that thwart.</summary>
+    /// <remarks>What a removal's thwart ignores is asked before the thwart is resolving (<see cref="Run.AbilityIgnores"/>).</remarks>
+    internal System.Collections.Frozen.FrozenDictionary<AbilityEffect, AbilityEffect.Power> EnclosingThwarts { get; }
 
     /// <summary>The abilities on one printed face, in authored order.</summary>
     public ImmutableArray<CompiledCardAbility> On(string card) => byCard.GetValueOrDefault(card, []);

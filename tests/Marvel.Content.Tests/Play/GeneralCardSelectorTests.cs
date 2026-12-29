@@ -220,7 +220,7 @@ public sealed class GeneralCardSelectorTests
         var expression = new AbilityExpressionContext(query,
             System.Collections.Immutable.ImmutableDictionary<string, long>.Empty, [], "", 0, false, null);
         var scope = new AbilityAdmission.AbilityAdmissionScope(
-            new AbilityAdmissionContext(AuthoredCards.Program, world.ResourceAbilities, expression, new(), null), []);
+            new AbilityAdmissionContext(AuthoredCards.Program, world.ResourceAbilities, expression, new(), null));
         var trace = new AbilitySelectorTraceContext(villain.ObjectId, scope, [], [], [], []);
         var chosen = Select(new AbilityCardFilter([CardKind.Minion]) { EngagedWith = AbilityPlayer.ChosenPlayer });
 

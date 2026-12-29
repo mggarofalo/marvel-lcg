@@ -683,6 +683,36 @@ a `card` beside one of them, and a thwart or an activation as the subject, are
 refused when the book loads. Writing the subject as the absence of `card` is an
 engine choice.
 
+`{"grant": {"ignores": X, "during": "thwart"}}` names no card either: the thwart
+ignores `X`. `rr:ignore`: "An ability that ignores some ability, icon, or cost
+treats that ability, icon, or cost as not being in effect or present while that
+ability is resolving." `X` is one name or a list of names, each something a rule
+of a thwart reads: `crisis` (`rr:crisis-icon.1`: "Player cards cannot remove
+threat from the main scheme") and `patrol` (`rr:patrol.1`: "The engaged player
+cannot thwart the main scheme"). The names are an engine catalog; no rule of an
+attack or an activation reads one, so only `thwart` can be written. Spelling it
+as a slot of `grant` is an engine choice.
+
+It stands only in the effect of a `thwart`, leading it, alone or under an `if`
+with no `else`, with something else following; anywhere else, in a thwart of
+several schemes, with a `card`, an unknown name, an empty list or a name twice,
+it is refused when the book loads. The thwart ignores those things for
+everything that is the thwart: whether it may be made against its target, and
+every removal its own effect makes. Another ability resolving in a window the
+thwart opens ignores nothing, and the thwart's end ends it.
+
+The test of an `if` is read wherever the thwart's target is judged, on the
+board as it then stands: when the ability is offered (for an event, under each
+payment that could be made, so "if you paid with a mental resource" asks for
+that resource while only it makes the target valid), and once more when the
+thwart is scheduled, after costs. What it reads then is what the thwart ignores
+until it ends; nothing reads the test again. Reading it then is an engine
+choice. `rr:target.3.3`: "The cost of an ability or game function is not
+considered when determining if that ability or game function can affect a
+target", so a thwart whose target was valid when its ability was initiated is
+still made when paying turned its own test false: it ignores nothing, and
+whatever binds its target stops its removal.
+
 Which activity is decided by where the grant stands, innermost first; the order
 is an engine choice:
 
@@ -2527,7 +2557,6 @@ discard them, and removes the host. Omit `removeHost` or use false when ordinary
 defeat should discard the host. `{"select": {"kind": "attachment", "attachedTo": "this"}}`
 selects encounter attachment cards only; upgrades and status cards are different types
 (ruling:81bce25b60d865d5).
-`ignoresCrisis` is a scoped thwart modifier: it permits that ability to remove main-scheme threat while a crisis side scheme is in play, without removing the crisis icon or changing other thwarts.
 `releaseBeneath` optionally takes `rescue: "true"` for CAPTIVE allies: the player credited with the triggering defeat becomes their physical owner, the campaign records that rescue when present, and they enter that player's hand before host removal. Ordinary release preserves each card's existing owner.
 
 The player relation `defeater` reads the triggering defeat's credited seat, including when a scenario-owned When Defeated ability has no resolving player. It refuses an uncredited defeat rather than choosing the first player.

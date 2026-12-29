@@ -113,13 +113,17 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
         Assert.False(world.Agenda.IsBusy);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void ThreatRemovalEligibilityKeepsItsCompiledCrisisException(bool choice)
+    [Fact]
+    public void ThreatRemovalEligibilityKeepsItsCompiledCrisisException()
     {
-        var(runner, fields) = MutableNumericRunner("removeThreat", """{"scheme":"theMainScheme","amount":1,"ignoresCrisis":"true"}""", choice);
-        fields["ignoresCrisis"] = new AbilityValue.Word("false");
+        // A labelled thwart is not an option a choice can offer, so this is asked of the thwart alone.
+        const bool choice = false;
+        // The compiled thwart holds what it ignores; the syntax map it was read from no longer decides.
+        static string Thwart(bool ignores) => "{\"target\":\"theMainScheme\",\"effect\":{\"seq\":["
+            + (ignores ? "{\"grant\":{\"ignores\":\"crisis\",\"during\":\"thwart\"}}," : string.Empty)
+            + "{\"removeThreat\":{\"scheme\":\"theMainScheme\",\"amount\":1}}]}}";
+        var(runner, fields) = MutableNumericRunner("thwart", Thwart(true), choice);
+        fields["effect"] = MutableNumericRunner("thwart", Thwart(false), choice).Fields["effect"];
         Card? source = null;
         var(game, world) = Playing(board =>
         {
@@ -132,12 +136,6 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
         long before = scheme.Tokens.GetValueOrDefault("k_threat");
         var action = Assert.Single(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
         game.Resolve(Decision.Take(action.Id));
-        if (choice)
-        {
-            Assert.Equal(2, game.Pending!.Affordances.Count);
-            game.Resolve(Decision.Take(0));
-        }
-
         Assert.Equal(before - 1, scheme.Tokens.GetValueOrDefault("k_threat"));
         Assert.True(MainScheme.Crisis(world, world.Facts));
         Assert.False(source!.Ready);

@@ -234,7 +234,7 @@ internal sealed record AbilityResolutionState(
     public AbilityExpressionContext ExpressionContext() => new(
         QueryContext(), Results.ToImmutableDictionary(StringComparer.Ordinal),
         [.. Discarded], Payment, PowerAmount, FinalStep, ProjectedPlayAreaPlayer)
-        { ThwartActorUsingAttack = ThwartActorUsingAttack };
+        { ThwartActorUsingAttack = ThwartActorUsingAttack, Ignored = PowerExecution?.Ignores ?? Marvel.Rules.Play.Ignorable.None };
 
     /// <summary>
     /// Which of the card's abilities is running, or null.

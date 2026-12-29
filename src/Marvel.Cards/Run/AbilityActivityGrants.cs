@@ -48,17 +48,21 @@ internal static class AbilityActivityGrants
     internal static string Phrase(AbilityActivityEffect.Grant grant) => $"give this attack {grant.Field}";
 
     /// <summary>What an attack's own effect gives it, after the attack is named: ", with overkill".</summary>
-    internal static string Suffix(AbilityEffect.Power power) => string.Concat(power.Grants.Select(Parts).Select(grant =>
+    internal static string Suffix(AbilityEffect.Power power) => string.Concat(Parts(power.Grants).Select(grant =>
         $", with {grant.Field}" + (grant.When is { } when ? $" if {AbilityConditionPhrase.Of(when)}" : "")));
 
     private static IEnumerable<string> Held(ImmutableArray<AbilityEffect> grants, Func<AbilityCondition, bool> test) =>
-        grants.Select(Parts).Where(grant => grant.When is null || test(grant.When)).Select(grant => grant.Field);
+        Parts(grants).Where(grant => grant.When is null || test(grant.When)).Select(grant => grant.Field);
 
-    // The two shapes the lowering lifts: a grant alone, or under an if with no else.
-    private static (string Field, AbilityCondition? When) Parts(AbilityEffect step) => step switch
+    // The two shapes the lowering lifts: a grant alone, or under an if with no else. What a
+    // power ignores is carried beside these and read by AbilityIgnores.
+    private static IEnumerable<(string Field, AbilityCondition? When)> Parts(ImmutableArray<AbilityEffect> grants)
     {
-        AbilityActivityEffect.Grant grant => (grant.Field, null),
-        AbilityEffect.Conditional { Then: AbilityActivityEffect.Grant grant, Else: null } conditional => (grant.Field, conditional.Test),
-        _ => throw new InvalidOperationException("an attack carries only grants, alone or under an if with no else"),
-    };
+        foreach (var step in grants)
+        {
+            if (step is AbilityActivityEffect.Grant grant) yield return (grant.Field, null);
+            else if (step is AbilityEffect.Conditional { Then: AbilityActivityEffect.Grant conditional, Else: null } when)
+                yield return (conditional.Field, when.Test);
+        }
+    }
 }

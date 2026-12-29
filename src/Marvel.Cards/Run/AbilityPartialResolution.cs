@@ -26,7 +26,7 @@ internal static class AbilityPartialResolution
 {
     internal static bool CanPartiallyResolve(
         AbilityEffect node, AbilityAdmissionContext context) =>
-        CanPartiallyResolve(node, new AbilityAdmissionScope(context, []));
+        CanPartiallyResolve(node, new AbilityAdmissionScope(context));
 
     /// <summary>Whether a player-card option can change the current state.</summary>
     internal static bool CanPartiallyResolve(AbilityEffect node, AbilityAdmissionScope cast)

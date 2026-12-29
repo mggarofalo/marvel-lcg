@@ -33,7 +33,7 @@ public sealed class GlobalSupportQueryReviewTests : CoreCardTestBase
         var expressions = new AbilityExpressionContext(Query(world), ImmutableDictionary<string, long>.Empty, [], "", 0, false, null);
         var context = new AbilityAdmissionContext(AbilityLowering.Book(AbilityCatalog.Parse("{\"cards\":[]}")),
             world.ResourceAbilities, expressions, new(), null);
-        var scope = new AbilityAdmission.AbilityAdmissionScope(context, []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(context);
         var trace = new AbilitySelectorTraceContext(-1, scope, [], [], [], []);
         Assert.Equal(changedInto.ObjectId, AbilityRepeatedSelectorTrace.TraceSelectorIncludesCard(supports, changedInto.ObjectId, trace));
         Assert.Null(AbilityRepeatedSelectorTrace.TraceSelectorIncludesCard(supports, changedAway.ObjectId, trace));

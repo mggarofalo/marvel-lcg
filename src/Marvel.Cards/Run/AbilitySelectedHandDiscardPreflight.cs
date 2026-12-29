@@ -12,7 +12,7 @@ internal static class AbilitySelectedHandDiscardPreflight
         if (!continuation.HasPath) return;
         var admission = context.Admission();
         var remaining = AbilityStructuralQueries.Remaining(
-            context, continuation, admission, null, AbilityStructuralQueries.NewEvidence());
+            context, continuation, admission, null);
         var sensitive = new HashSet<DeckType>();
         foreach (var step in remaining)
             AbilityAdmissionAreaDependencies.Collect(step, admission, sensitive);

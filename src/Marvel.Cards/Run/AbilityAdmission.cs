@@ -35,19 +35,19 @@ internal static class AbilityAdmission
 
     internal static bool TargetsAreValid(
         AbilityEffect effect, AbilityAdmissionContext context) =>
-        TargetLegalityOf(effect, new AbilityAdmissionScope(context, []))
+        TargetLegalityOf(effect, new AbilityAdmissionScope(context))
             != TargetLegality.Invalid;
 
     internal static bool IsOptionLegal(
         AbilityEffect option, AbilityAdmissionContext context)
     {
-        var scope = new AbilityAdmissionScope(context, []);
+        var scope = new AbilityAdmissionScope(context);
         return OptionIsLegal(option, scope);
     }
 
     internal static List<Card> LegalCardChoices(
         AbilityEffect choice, AbilityAdmissionContext context) =>
-        LegalCardChoices(choice, new AbilityAdmissionScope(context, []));
+        LegalCardChoices(choice, new AbilityAdmissionScope(context));
 
     internal static bool OptionIsLegal(
         AbilityEffect option, AbilityAdmissionScope scope)
@@ -96,38 +96,38 @@ internal static class AbilityAdmission
 
     internal static bool IsContinuationAdmissible(
         AbilityEffect effect, AbilityAdmissionContext context) =>
-        CanInitiateSequence(effect, new AbilityAdmissionScope(context, []))
-        && TargetLegalityOf(effect, new AbilityAdmissionScope(context, []))
+        CanInitiateSequence(effect, new AbilityAdmissionScope(context))
+        && TargetLegalityOf(effect, new AbilityAdmissionScope(context))
             != TargetLegality.Invalid;
 
     internal static BindingCandidateState BindingCandidates(
         AbilityEffect effect, AbilityAdmissionContext context,
         BindingCandidateState before) =>
-        BindingCandidatesAfter(effect, new AbilityAdmissionScope(context, []), before);
+        BindingCandidatesAfter(effect, new AbilityAdmissionScope(context), before);
 
     internal static long ForEachCount(AbilityEffect effect, AbilityAdmissionContext context) =>
         AbilityEffectAdmissionConstraints.ForEachCount(
-            effect, new AbilityAdmissionScope(context, []));
+            effect, new AbilityAdmissionScope(context));
     internal static bool CanDraw(AbilityEffect effect, AbilityAdmissionContext context) =>
         AbilityRepeatedStatusTrace.CanDraw(
-            effect, new AbilityAdmissionScope(context, []));
+            effect, new AbilityAdmissionScope(context));
     internal static bool LastingPeriodIsOpen(AbilityGrantPeriod period, AbilityAdmissionContext context) =>
         AbilityEffectAdmissionConstraints.LastingPeriodIsOpen(
-            period, new AbilityAdmissionScope(context, []));
+            period, new AbilityAdmissionScope(context));
     internal static void PreflightContinuationBoundaries(
         AbilityEffect effect, AbilityAdmissionContext context) =>
         AbilityBindingReachability.PreflightContinuationBoundaries(
-            effect, new AbilityAdmissionScope(context, []));
+            effect, new AbilityAdmissionScope(context));
     internal static bool PriorStepCanChange(
         AbilityCondition condition, AbilityAdmissionContext context) =>
         AbilityAdmissionMutation.PriorStepCanChange(
-            condition, new AbilityAdmissionScope(context, []));
+            condition, new AbilityAdmissionScope(context));
 
     internal static IEnumerable<AbilityEffect> PowerEffects(AbilityEffect effect, string power) =>
         PowerNodes(effect, power);
 
     internal sealed class AbilityAdmissionScope(
-        AbilityAdmissionContext context, HashSet<AbilityEffect> evidence)
+        AbilityAdmissionContext context)
     {
         internal AbilityAdmissionContext Context { get; private set; } = context;
         internal World World => Context.World;
@@ -144,11 +144,11 @@ internal static class AbilityAdmission
         internal AbilityAdmissionScope AfterBoostCancellation(AbilityEffect effect) =>
             effect is AbilityEffect.Fixed { Instruction: AbilityFixedInstruction.CancelBoostIcons }
                 ? new(Context with { Expressions = Context.Expressions with
-                    { Results = Context.Expressions.Results.SetItem("cancelledBoostIcons", Occurrence.BoostIcons?.Remaining ?? 0) } }, evidence)
+                    { Results = Context.Expressions.Results.SetItem("cancelledBoostIcons", Occurrence.BoostIcons?.Remaining ?? 0) } })
                 : this;
 
         internal AbilityAdmissionScope ForReachability(AbilityReachabilityContext reachability) =>
-            new(Context.WithReachability(reachability), evidence);
+            new(Context.WithReachability(reachability));
 
         internal void SetContinuation(bool value) =>
             Context = Context.WithContinuation(value);
@@ -176,7 +176,6 @@ internal static class AbilityAdmission
         internal void RestoreNames(AbilityNamedCards names) =>
             Context = Context.WithQuery(Context.Query with { Names = names });
         internal void RestorePlayer(int player) => Context = Context.WithPlayer(player);
-        internal void ValidateCrisisIgnoringThwart(AbilityEffect node) => evidence.Add(node);
 
         internal AbilityAdmissionScope ForConstant(Card source)
         {
@@ -190,7 +189,7 @@ internal static class AbilityAdmission
             return new AbilityAdmissionScope(
                 new AbilityAdmissionContext(
                     Context.Program, Context.ResourceAbilities,
-                    expressions, Reachability, Power), evidence);
+                    expressions, Reachability, Power));
         }
     }
 

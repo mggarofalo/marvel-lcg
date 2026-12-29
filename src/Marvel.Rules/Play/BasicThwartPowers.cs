@@ -81,7 +81,7 @@ public static class BasicThwartPowers
         ScheduleThwart(world, new CharacterThwart(
             thwarter.ObjectId, power.Target?.ObjectId ?? -1, power.Player, power.Amount,
             power.Source.ObjectId, power.Trigger, power.Continuation, power.Origin, power.SurgeGained,
-            imminentThreat, power.Target?.Incarnation ?? -1) { UsesThwartStat = power.UsesThwartStat }, nested);
+            imminentThreat, power.Target?.Incarnation ?? -1) { UsesThwartStat = power.UsesThwartStat, Ignores = power.Ignores }, nested);
         return true;
     }
 
@@ -92,9 +92,10 @@ public static class BasicThwartPowers
         // sentence can resolve as a thwart without any thwarted scheme.
         if (power.Target is null && (power.Continuation is null || automaticTarget))
             throw new RulesNotImplementedException("a scheme-less thwart requires an interpreter continuation");
+        // The widest reading of what the thwart's text ignores: see CardPowerInvocation.MayIgnore.
         if (power.Target is not null && !power.Initiated && (automaticTarget
-            ? !CanAutomaticallyThwart(world, facts, power.Player, power.Target)
-            : !Thwartable(world, facts, power.Player).Any(card => card.ObjectId == power.Target.ObjectId)))
+            ? !CanAutomaticallyThwart(world, facts, power.Player, power.Target, power.MayIgnore)
+            : !Thwartable(world, facts, power.Player, power.MayIgnore).Any(card => card.ObjectId == power.Target.ObjectId)))
         {
             throw new RulesNotImplementedException(
                 $"card {power.Target.ObjectId} is not a scheme {world.Seats[power.Player].Name} can thwart");
@@ -109,16 +110,24 @@ public static class BasicThwartPowers
     /// cannot thwart the main scheme at all, and therefore still applies.
     /// </remarks>
     public static bool CanAutomaticallyThwart(
-        World world, ICardFacts facts, int player, Card scheme)
+        World world, ICardFacts facts, int player, Card scheme) =>
+        CanAutomaticallyThwart(world, facts, player, scheme, Ignorable.None);
+
+    /// <summary>Whether a thwart that ignores some things may be made against an already-determined scheme.</summary>
+    /// <remarks>rr:ignore: a thwart that ignores the patrol keyword is not bound by rr:patrol.1.</remarks>
+    public static bool CanAutomaticallyThwart(
+        World world, ICardFacts facts, int player, Card scheme, IReadOnlySet<string> ignored)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(scheme);
+        ArgumentNullException.ThrowIfNull(ignored);
 
         bool isScheme = scheme.Area.Type is
             DeckType.MainSchemesArea or DeckType.SideSchemesArea;
         return isScheme
             && (scheme.Area.Type != DeckType.MainSchemesArea
+                || ignored.Contains(Ignorable.Patrol)
                 || !Patrolled(world, facts, player));
     }
 

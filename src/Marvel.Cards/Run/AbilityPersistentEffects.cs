@@ -30,7 +30,7 @@ internal static class AbilityPersistentEffects
             new("BlankPrintedText", "Source", Until: Marvel.Rules.Timing.TimingPoints.EndOfPhase),
         AbilityEffect.ChooseCard { From: AbilityCardSelection.Filtered,
             Effect: AbilityEffect.RemoveThreat { Schemes: AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen },
-                Amount: AbilityNumber.Constant amount, IgnoresCrisis: false, OverridesCannotFrom: null } }
+                Amount: AbilityNumber.Constant amount, OverridesCannotFrom: null } }
             => new("RemoveThreat", "ChosenScheme", amount.Value),
         AbilityEffect.CardAction action when Target(action.Selection) is { } target => Action(action.Instruction, target),
         AbilityEffect.GrantField { EachCard: false, Amount: AbilityNumber.Constant amount } grant

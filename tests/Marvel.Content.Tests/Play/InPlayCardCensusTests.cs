@@ -175,7 +175,7 @@ public sealed class InPlayCardCensusTests : CoreCardTestBase
         var live = Evaluate(world, source).Every(Selection);
         Assert.Contains(source, live);
         Assert.Equal(live.Where(card => card != source), AbilityProjectedStateQueries.ProjectedEvery(Selection, state, context));
-        var scope = new AbilityAdmission.AbilityAdmissionScope(context, []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(context);
         var trace = new AbilitySelectorTraceContext(-1, scope, [source.ObjectId], [], [], []);
         Assert.Equal(live.Where(card => card != source), AbilitySelectorTrace.MatchingCandidates(Selection, trace));
     }

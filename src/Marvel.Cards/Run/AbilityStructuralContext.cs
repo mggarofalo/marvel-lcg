@@ -25,8 +25,6 @@ internal sealed record AbilityStructuralContext(
     string? Power,
     Card? AbilityActor,
     bool HasPendingDependency,
-    ImmutableHashSet<AbilityEffect> CrisisIgnoringThwarts,
-    ImmutableHashSet<int> PersistedCrisisIgnoringThwarts,
     ImmutableArray<AbilityStructuralFrame> Frames)
 {
     internal bool IsMandatoryEncounter =>

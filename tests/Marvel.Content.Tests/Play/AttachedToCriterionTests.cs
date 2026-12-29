@@ -104,10 +104,10 @@ public sealed class AttachedToCriterionTests
         state.Hosts[attachment.ObjectId] = next.ObjectId;
         Assert.Equal([attachment], AbilityProjectedStateQueries.ProjectedEvery(selection, state, context));
 
-        var trace = new AbilitySelectorTraceContext(next.ObjectId, new AbilityAdmission.AbilityAdmissionScope(context, []), [villain.ObjectId], [], [], []);
+        var trace = new AbilitySelectorTraceContext(next.ObjectId, new AbilityAdmission.AbilityAdmissionScope(context), [villain.ObjectId], [], [], []);
         Assert.Equal(attachment.ObjectId, AbilityRepeatedSelectorTrace.TraceSelectorIncludesCard(selection, attachment.ObjectId, trace));
         // With no next stage the villain is gone, and nothing is attached to it.
-        var defeated = new AbilitySelectorTraceContext(-1, new AbilityAdmission.AbilityAdmissionScope(context, []), [villain.ObjectId], [], [], []);
+        var defeated = new AbilitySelectorTraceContext(-1, new AbilityAdmission.AbilityAdmissionScope(context), [villain.ObjectId], [], [], []);
         Assert.Null(AbilityRepeatedSelectorTrace.TraceSelectorIncludesCard(selection, attachment.ObjectId, defeated));
     }
 
@@ -119,7 +119,7 @@ public sealed class AttachedToCriterionTests
         var upgrade = world.CreateCard("01074", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), source.ObjectId));
         var other = world.CreateCard("01074", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), world.Seats[0].IdentityCard.ObjectId));
         var selection = AttachedTo(AbilityCardBinding.This);
-        var trace = new AbilitySelectorTraceContext(-1, new AbilityAdmission.AbilityAdmissionScope(context, []), [], [], [], []);
+        var trace = new AbilitySelectorTraceContext(-1, new AbilityAdmission.AbilityAdmissionScope(context), [], [], [], []);
 
         Assert.Equal(upgrade.ObjectId, AbilityRepeatedSelectorTrace.TraceSelectorIncludesCard(selection, upgrade.ObjectId, trace));
         Assert.Null(AbilityRepeatedSelectorTrace.TraceSelectorIncludesCard(selection, other.ObjectId, trace));
@@ -141,7 +141,7 @@ public sealed class AttachedToCriterionTests
         var upgrade = world.CreateCard("01074", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), source.ObjectId));
         var step = SoundnessBook.Program(prior).On(SoundnessBook.Mover).Single().Effect;
         var after = context.WithReachability(context.Reachability with { PriorSteps = [step] });
-        var trace = new AbilitySelectorTraceContext(-1, new AbilityAdmission.AbilityAdmissionScope(after, []), [], [], [], []);
+        var trace = new AbilitySelectorTraceContext(-1, new AbilityAdmission.AbilityAdmissionScope(after), [], [], [], []);
         var selection = AttachedTo(AbilityCardBinding.This);
 
         if (attaches)
@@ -215,7 +215,7 @@ public sealed class AttachedToCriterionTests
             Areas = [AbilitySearchArea.Beneath],
             AttachedTo = new AbilityCardSelection.Bound(AbilityCardBinding.This),
         });
-        var trace = new AbilitySelectorTraceContext(-1, new AbilityAdmission.AbilityAdmissionScope(after, []), [], [], [], []);
+        var trace = new AbilitySelectorTraceContext(-1, new AbilityAdmission.AbilityAdmissionScope(after), [], [], [], []);
 
         if (changes)
         {
