@@ -206,18 +206,22 @@ public static class BasicPowerResolution
         ArgumentNullException.ThrowIfNull(ally);
         ArgumentNullException.ThrowIfNull(events);
 
-        // The icons are those under the field used: rr:assault.2, an ally thwarting a scheme
-        // with assault "takes the consequential damage listed under its ATK instead of its THW".
-        // What an ability adds follows what the ally did, not the field it used:
-        // ruling:e4ca350534760edd, of an ally that takes more "after it attacks" thwarting such a
-        // scheme, "the +1 consequential damage only applies when the ally attacks, not thwarts".
-        bool attacked = string.Equals(verb, AttackVerb, StringComparison.Ordinal);
-        long consequential =
-            facts.ConsequentialDamage(ally.FaceId, byAttack ? "ATK" : "THW")
-            + StateFields.Modified(
-                world, ally,
-                attacked ? "attack_consequential_damage" : "thwart_consequential_damage",
-                facts, world.Players);
+        Consequential(world, facts,
+            new ConsequentialDamageFacts(ally, string.Equals(verb, AttackVerb, StringComparison.Ordinal), byAttack, Basic: false, Target: null),
+            events);
+    }
+
+    /// <summary>Deals an ally the consequential damage for what <paramref name="made"/> describes.</summary>
+    /// <param name="world">The board.</param>
+    /// <param name="facts">The printed card data.</param>
+    /// <param name="made">What the ally did.</param>
+    /// <param name="events">Where to record what happened.</param>
+    public static void Consequential(World world, ICardFacts facts, ConsequentialDamageFacts made, List<GameEvent> events)
+    {
+        ArgumentNullException.ThrowIfNull(events);
+        long consequential = ConsequentialDamageAmount.Of(world, facts, made);
+        string verb = made.Attacked ? AttackVerb : ThwartVerb;
+        var ally = made.Ally;
 
         DamagePlacement.Resolve(world, facts,
             new(ally, ally, consequential, verb, "Consequential_Damage"), events);

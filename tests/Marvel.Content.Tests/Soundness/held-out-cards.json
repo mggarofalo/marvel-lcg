@@ -114,16 +114,35 @@
      "code": "36016",
      "name": "Gentle",
      "type": "Ally",
-     "missing": [
-      "M1"
-     ],
-     "note": "no word adds to consequential damage; trial row is a placeholder and is not counted",
+     "missing": [],
+     "note": "A constant for the class of his attacks whose target is the villain: +1 to the consequential damage he takes after each (rr:consequential-damage.1), basic or not. The class names no card; its actor says whose attacks.",
      "row": {
       "cards": [
        {
         "card": "36016",
         "name": "Gentle",
-        "abilities": []
+        "abilities": [
+         {
+          "trigger": {
+           "timing": "Constant",
+           "subject": "this"
+          },
+          "effect": {
+           "grant": {
+            "keyword": "attack_consequential_damage",
+            "amount": 1,
+            "during": {
+             "attack": {
+              "actor": "this",
+              "target": {
+               "kind": "villain"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
        }
       ]
      }
@@ -465,7 +484,7 @@
      "missing": [
       "M1"
      ],
-     "note": "",
+     "note": "Needs a grant for a use of a basic power that its consequential damage reads after the use has ended (rr:consequential-damage.1, rr:attack-player-ability-type step 9): \"That ally does not take consequential damage for this use\". Also basicPower as the field of modified, for \"your hero's matching power\". The first sentence is otherwise the grant Teamwork (06032) has, with during basicPower.",
      "row": {
       "cards": [
        {
@@ -4577,7 +4596,7 @@
      "missing": [
       "M1"
      ],
-     "note": "Phased mass form is inForm naming the form by type and title. What a thwart ignores is granted to the thwart; her text has a character ignore guard and patrol in every attack and thwart she makes, which needs the grant to take a card as its subject and an attack to have something it can ignore.",
+     "note": "Phased mass form is inForm naming the form by type and title. Her text has a character ignore guard, patrol and crisis in everything the identity performs, so it is a grant to a card (ignores with card, no during) and no class of activities; guard is not yet something that can be ignored, and the crisis, patrol and guard checks do not ask the performer. Rulings c68f4ff13afbdcf9 and 9433efd9c4aeaada judge such icons by who performs.",
      "row": {
       "cards": [
        {

@@ -191,7 +191,7 @@ structure event trigger The occurrence a trigger listens for.
 structure timing trigger The ability type of a trigger: Action, Response, Interrupt and the rest.
 structure subject trigger The game element a trigger's occurrence must be about.
 structure actor trigger The game element a trigger's occurrence must be performed by; also the slot of a class of activities under during naming whose they are.
-structure target trigger The target a trigger's occurrence must have, and the target slot of attack and thwart.
+structure target trigger The target a trigger's occurrence must have, and the target slot of attack and thwart; also the slot of a class of activities under during giving the criteria of the enemy or scheme attacked or thwarted.
 structure player trigger The player a trigger's occurrence concerns, and the player slot of draw, changeForm and the rest.
 structure form trigger The form a trigger's bold timing word requires of the player: Hero or Alter-Ego; also the form slot of inForm, and the criterion of select keeping the faceup cards whose face grants a form of that type (rr:form-change-form.6).
 structure amount effect The quantity slot of dealDamage, heal, placeThreat, removeThreat and grant.

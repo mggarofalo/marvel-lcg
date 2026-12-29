@@ -94,7 +94,10 @@ internal static class AbilityModifierPhrases
                 $"each {activity} by {Of(grant.Cards)} made with {AbilityCardFilterPhrases.Indefinite(test.Filter)}",
             _ => $"each {activity} by {Of(grant.Cards)}",
         };
-        return $"{made} gains {grant.Field}";
+        if (every.Target is AbilityCardTest aimed) made += $" against {AbilityCardFilterPhrases.Indefinite(aimed.Filter)}";
+        return grant.Field == Marvel.Rules.Play.ConsequentialDamageAmount.Field(every.Kind)
+            ? $"{Of(grant.Cards)} takes {Signed(grant.Amount)} consequential damage after {made}"
+            : $"{made} gains {grant.Field}";
     }
 
     internal static string DefineBaseValue(AbilityEffect.DefineBaseValue define) =>

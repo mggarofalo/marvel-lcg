@@ -140,7 +140,7 @@ public static class BasicPowerInitiation
             new ConsequentialDamageOperation(
                 ConsequentialDamageKind.AllyConsequentialDamage,
                 Character: enemy.ObjectId
-            ) { PerformerIncarnation = character.Incarnation },
+            ) { PerformerIncarnation = character.Incarnation, Basic = true },
             world.Agenda.Current?.Round ?? 0,
             9,
             Index: player,
