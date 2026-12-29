@@ -814,8 +814,14 @@ packet. Public wire support is protocol 38 and rejects protocol 37 peers.
 
 ### Replay identity
 
-The current replay identity is `engine-replay-v48`. Every earlier replay
-identity is refused. Under v48 a character using a basic power is one triggering condition,
+The current replay identity is `engine-replay-v49`. Every earlier replay
+identity is refused. Under v49 what a character gets for one attack, thwart or use of a basic
+power is its statistic for that activity (rr:modifiers.6), registered as a lasting effect and
+ended with it, where v48 held a number on the use: the effect is floored with the statistic
+(rr:modifiers.4), a named THW bonus no longer adds to a thwart made with ATK (rr:assault.1),
+Rocket Raccoon (16019) answers any attack he makes on a minion, a cancelled attack or thwart
+ends what lasted for it, and the interrupt prompt states the statistic in use, so a v48 trace
+records effects, totals and prompts v49 does not give. Under v48 a character using a basic power is one triggering condition,
 `WhenBasicPowerInitiated`, on the occurrence that already carries the attack's or the thwart's
 own initiation, where v47 gave a hero and an ally conditions of their own for an attack, a thwart
 and either; an ability answering a basic attack or thwart names the general condition and what it

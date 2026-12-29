@@ -32,7 +32,7 @@ public sealed class ThorMeanSwingCardTests : CoreCardTestBase
             var offer = Assert.Single(prompt.Affordances, a => a.AnchorId == card.ObjectId);
             Assert.Contains("WEAPON upgrades attached to your hero", offer.CostDescription);
             Assert.Contains("3 ATK", offer.Description);
-            Assert.Contains("Current attack bonus: 0", prompt.Description);
+            Assert.Contains("Current ATK: ", prompt.Description);
             Assert.Equal(new[] { weapon.ObjectId }, offer.Targets!.Legal);
             if (ReferenceEquals(board, world) && invalidFirst)
             {

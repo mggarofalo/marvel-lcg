@@ -140,6 +140,7 @@ internal static class AbilityValuePhrase
         AbilityResolutionNumber.EntryEnergyExcess => "the energy resources spent beyond this card's cost",
         AbilityResolutionNumber.IncomingDamage => "the damage about to be taken",
         AbilityResolutionNumber.AttackDamageDealt => "the damage the attack dealt its target",
+        AbilityResolutionNumber.ExhaustedAllyPower => "the exhausted ally's matching power",
         _ => throw new InvalidOperationException($"resolution number '{kind}' has no phrase"),
     };
 }

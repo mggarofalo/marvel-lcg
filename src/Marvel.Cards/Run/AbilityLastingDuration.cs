@@ -15,8 +15,46 @@ internal static class AbilityLastingDuration
             Duration.UntilNextTurnEnds(context.World.Seats.Single(seat => seat.IdentityCard == target).Index),
         AbilityGrantPeriod.Until until => Duration.UntilEndOf(until.TimingPoint),
         AbilityGrantPeriod.During during => Duration.During(During(context, during.Activity)),
+        AbilityGrantPeriod.BasicPower => Duration.During(Activity(context, period)
+            ?? throw new RulesNotImplementedException(
+                $"'{context.Source.FaceId}' begins an effect lasting for a use of a basic power outside one")),
         _ => throw new InvalidOperationException("Unknown grant period"),
     };
+
+    /// <summary>The activity in progress that a period names, or null when there is none or the period names a point.</summary>
+    /// <remarks>
+    /// A use of a basic power is the attack or thwart its occurrence is (rr:basic-power.1), and
+    /// is no longer in progress once its performer has left play: that use is about to abort.
+    /// </remarks>
+    internal static Activity? Activity(AbilityAdmissionContext context, AbilityGrantPeriod period) => period switch
+    {
+        AbilityGrantPeriod.During during => Find(context, during.Activity),
+        // The use the ability answers, wherever the grant stands in its effect.
+        AbilityGrantPeriod.BasicPower => context.Query.Occurrence.BasicUse is { } use && use.IsCurrent(context.World)
+            ? Activities.For(context.World, context.Query.Occurrence, use.Kind) : null,
+        _ => null,
+    };
+
+    /// <summary>Whether a statistic granted for an activity changes nothing when its step is reached.</summary>
+    /// <remarks>
+    /// <para>
+    /// rr:lasting-effects.6: an effect lasting for a period "can only be initiated during that
+    /// time period", so once the activity is over or about to abort, or the card is gone, the
+    /// step does nothing. An earlier step of the same effect may have opened a window in which
+    /// that happened.
+    /// </para>
+    /// <para>
+    /// A computed amount that comes to zero changes no statistic (rr:resolve.1: "An effect is
+    /// resolved when it is applied to the game state"), so no modifier is made and the step
+    /// reports nothing done. That reading of a computed zero is ours; a written constant is
+    /// registered whatever it is.
+    /// </para>
+    /// </remarks>
+    internal static bool Lapsed(AbilityAdmissionContext context, AbilityEffect.GrantField grant, Func<AbilityNumber, long> amount) =>
+        grant.Lasts is AbilityGrantPeriod.During or AbilityGrantPeriod.BasicPower
+        && (Activity(context, grant.Lasts) is null || context.Selectors().Find(grant.Cards) is null
+            || grant.Amount is not AbilityNumber.Constant && AbilityLastingAmount.Capture(grant.Amount, context) is null
+                && amount(grant.Amount) == 0);
 
     /// <summary>The one attack, thwart or activation an effect begun by this ability lasts for.</summary>
     /// <remarks>rr:lasting-effects.6: it "can only be initiated during that time period".</remarks>

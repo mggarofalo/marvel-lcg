@@ -14,6 +14,7 @@ public sealed class ActivityGrantFamilyTests(ITestOutputHelper output)
     [Fact]
     [Rule("rr:lasting-effects.6")]
     [Rule("rr:activation")]
+    [Rule("rr:basic-power.1")]
     public void AProgramIsOfferedExactlyWhileItsActivityIsInProgress()
     {
         // "A lasting effect that expires at the end of a specified time period can only be
@@ -26,9 +27,12 @@ public sealed class ActivityGrantFamilyTests(ITestOutputHelper output)
         foreach (var program in programs)
         {
             var cell = Assert.Single(cells, cell => cell.Program.Name == program.Program.Name);
-            Assert.Equal(SoundnessActivityGrants.PeriodOpen(program) ? SoundnessOutcome.Ran : SoundnessOutcome.NotOffered, cell.Outcome);
+            // rr:basic-power.1: an enemy's attack is no use of a basic power, so that window never opens for it.
+            var closed = SoundnessActivityGrants.AnswersUse(program) ? SoundnessOutcome.WindowNotReached : SoundnessOutcome.NotOffered;
+            Assert.Equal(SoundnessActivityGrants.PeriodOpen(program) ? SoundnessOutcome.Ran : closed, cell.Outcome);
         }
         Assert.Contains(programs, program => !SoundnessActivityGrants.PeriodOpen(program));
+        Assert.Contains(programs, program => SoundnessActivityGrants.AnswersUse(program) && !SoundnessActivityGrants.PeriodOpen(program));
     }
 
     [Fact]
@@ -46,6 +50,6 @@ public sealed class ActivityGrantFamilyTests(ITestOutputHelper output)
             Assert.Equal((villain, identity, 0), added.Value);
             held++;
         }
-        Assert.Equal(7, held);
+        Assert.Equal(9, held);
     }
 }

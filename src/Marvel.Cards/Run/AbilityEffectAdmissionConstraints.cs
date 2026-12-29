@@ -105,7 +105,7 @@ internal static class AbilityEffectAdmissionConstraints
             AbilityGrantPeriod.Until { TimingPoint: TimingPoints.EndOfTurn } => cast.World.Agenda.PlayerTurnOpen,
             // rr:lasting-effects.6: "can only be initiated during that time
             // period": the attack, thwart or activation must be in progress.
-            AbilityGrantPeriod.During during => AbilityLastingDuration.Find(cast.Context, during.Activity) is not null,
+            AbilityGrantPeriod.During or AbilityGrantPeriod.BasicPower => AbilityLastingDuration.Activity(cast.Context, period) is not null,
             _ => true,
         };
 

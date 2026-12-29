@@ -18,7 +18,7 @@ public sealed class BasicUseWeaponTests
     private static AbilityRunner Abilities(string cost = Cost, string face = "06015") => new(AbilityCatalog.Parse($$"""
         {"cards":[{"card":"{{face}}","abilities":[{
           "trigger":{"event":"WhenAttackInitiated","source":"basicPower","timing":"Interrupt","actor":"you","form":"hero","player":"you"},
-          "cost":{{cost}},"effect":{"boostBasicUse":3}
+          "cost":{{cost}},"effect":{"grant":{"card":"you","keyword":"attack","amount":3,"during":"attack"} }
         }]}]}
         """));
 
@@ -52,7 +52,7 @@ public sealed class BasicUseWeaponTests
         Assert.Equal(weapons.Select(card => card.ObjectId), offer.Targets!.Legal);
         Assert.Contains("WEAPON upgrades attached to your hero", offer.CostDescription);
         Assert.Contains("3 ATK", offer.Description);
-        Assert.Contains("Current attack bonus: 0", prompt.Description);
+        Assert.Contains($"Current ATK: {power}.", prompt.Description);
         Assert.Equal(0, enemy.Damage);
         Sequence.Answer(world, world.Facts, runner, prompt,
             new Decision(offer.Id, [weapons[selection].ObjectId]), []);
@@ -122,7 +122,7 @@ public sealed class BasicUseWeaponTests
             Assert.Equal(random.Index, world.Random.Generator.GetState().Index);
             Assert.Equal(random.Words, world.Random.Generator.GetState().Words);
             Assert.Equal(pending, world.Agenda.Outstanding.ToArray());
-            Assert.Equal(0, occurrence.BasicUse!.Bonus);
+            Assert.DoesNotContain(world.Effects.Registered, effect => effect.Affects == occurrence.BasicUse!.Actor && effect.Kind is "attack" or "thwart");
             Assert.Empty(occurrence.Resolutions);
         }
         Sequence.Answer(world, world.Facts, runner, prompt, new(offer.Id, [weapon.ObjectId]), []);

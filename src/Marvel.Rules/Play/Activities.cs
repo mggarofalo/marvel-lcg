@@ -106,6 +106,20 @@ public static class Activities
         }
     }
 
+    /// <summary>A player's attack or thwart is cancelled before it resolves, so what lasted for it ends.</summary>
+    /// <remarks>
+    /// rr:lasting-effects.5: the period is over although the attack never ends as its rules
+    /// describe, so nothing waiting on that end resolves (<see cref="End"/> with no condition).
+    /// An occurrence that is no attack or thwart has no activity and nothing ends.
+    /// </remarks>
+    public static void Cancelled(World world, Occurrence occurrence, List<GameEvent> events)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(occurrence);
+        ArgumentNullException.ThrowIfNull(events);
+        EndOf(world, occurrence, ended: null, events);
+    }
+
     /// <summary>The live enemy activation is over; see <see cref="End"/>.</summary>
     internal static void EndActivation(World world, string? ended, List<GameEvent> events)
     {

@@ -47,7 +47,6 @@ internal static class AbilityOperationNames
         AbilityEffect.ResolveInvocation => "resolveInvocation",
         AbilityEffect.ReturnInvocation => "returnInvocation",
         AbilityEffect.AttackAnotherEnemy => "attackAnotherEnemy",
-        AbilityEffect.BoostBasicUse => "boostBasicUse",
         AbilityActivityEffect.Grant => "grantDuring",
         AbilityActivityEffect.Ignore => "ignoreDuring",
         AbilityEffect.ModifyPlayedEvent => "modifyPlayedEvent",

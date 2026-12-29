@@ -33,9 +33,6 @@ internal static class AbilityLeafAdmissions
     internal static TargetLegality InvocationDiscard(AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange) =>
         InvocationDiscardTargetLegality(cast);
 
-    internal static TargetLegality BasicUse(AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange) =>
-        BasicUseLegality((AbilityEffect.BoostBasicUse)node, cast);
-
     internal static TargetLegality ActivityGrant(AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange) =>
         ValidWhen(AbilityActivityGrants.CanApply(cast.Context, (AbilityActivityEffect.Grant)node));
 
@@ -105,9 +102,12 @@ internal static class AbilityLeafAdmissions
     // (for example, no activating enemy). When the target exists, the
     // lasting period itself is an initiation constraint.
     internal static bool CanInitiateLastingGrant(AbilityEffect node, AbilityAdmissionScope cast) =>
-        Find(GrantSelectionOf(node, cast), cast) is not null
+        // An amount a cost receipt supplies needs something that can pay that cost to any effect.
+        (node is not AbilityEffect.GrantField { Amount: AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.ExhaustedAllyPower } }
+            || BasicUseAllyReceipt.CanApply(cast.Context)) &&
+        (Find(GrantSelectionOf(node, cast), cast) is not null
             ? LastingPeriodIsOpen(node, cast)
             : !IsPlayerCard(cast)
                 && !cast.Reachability.PaymentMayMutate
-                && !cast.Reachability.PriorStepMayMutate;
+                && !cast.Reachability.PriorStepMayMutate);
 }

@@ -19,9 +19,6 @@ public abstract record AbilityEffect
     /// <summary>Return the captured physical Invocation after its Special completes.</summary>
     public sealed record ReturnInvocation : AbilityEffect;
 
-    /// <summary>Increase only the current basic use, optionally from its selected ally receipt or a resolution number (<paramref name="Variable"/>).</summary>
-    public sealed record BoostBasicUse(int Amount, bool MatchingAlly = false, AbilityNumber? Variable = null) : AbilityEffect;
-
     /// <summary>Select up to a bounded number of physical out-of-play cards to add to your hand.</summary>
     public sealed record ChooseCardsToHand(AbilityCardSelection From, int Maximum) : AbilityEffect;
 

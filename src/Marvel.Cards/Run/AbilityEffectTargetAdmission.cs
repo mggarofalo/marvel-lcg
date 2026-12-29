@@ -114,10 +114,6 @@ internal static class AbilityEffectTargetAdmission
             && AbilityProgramQueries.CanTakeDamage(cast.World, cast.Context.Program, to, cast.Source)
                 ? TargetLegality.Valid : TargetLegality.Invalid;
     }
-    internal static TargetLegality BasicUseLegality(
-        AbilityEffect.BoostBasicUse effect, AbilityAdmissionScope cast) =>
-        BasicUseAllyReceipt.CanApply(effect, cast.Context)
-            ? TargetLegality.Valid : TargetLegality.Invalid;
     internal static TargetLegality ThreatPreventionTargetLegality(
         AbilityEffect node, AbilityAdmissionScope cast) =>
         // rr:target.3: "if any part of that ability can affect that target".

@@ -98,7 +98,6 @@ internal static class AbilityEffectPhrase
         AbilityEffect.DiscardInvocation => Rule<AbilityEffect.DiscardInvocation>(AbilityModifierPhrases.DiscardInvocation),
         AbilityEffect.ReturnInvocation => Rule<AbilityEffect.ReturnInvocation>(AbilityModifierPhrases.ReturnInvocation),
         AbilityEffect.AttackAnotherEnemy => Rule<AbilityEffect.AttackAnotherEnemy>(AbilityTokenPhrases.AttackAnotherEnemy),
-        AbilityEffect.BoostBasicUse => Rule<AbilityEffect.BoostBasicUse>(AbilityModifierPhrases.BoostBasicUse),
         AbilityActivityEffect.Grant => Rule<AbilityActivityEffect.Grant>(AbilityActivityGrants.Phrase),
         AbilityActivityEffect.Ignore => Rule<AbilityActivityEffect.Ignore>(AbilityIgnores.Phrase),
         AbilityEffect.ModifyPlayedEvent => Rule<AbilityEffect.ModifyPlayedEvent>(AbilityModifierPhrases.ModifyPlayedEvent),

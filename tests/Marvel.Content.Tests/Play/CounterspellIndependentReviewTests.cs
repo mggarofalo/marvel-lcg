@@ -37,7 +37,7 @@ public sealed class CounterspellIndependentReviewTests
         var pending = world.Agenda.Outstanding.ToArray();
         Assert.Equal(admitted, AbilityOccurrenceCancellation.CanResolve(world, occurrence));
         Assert.Equal(admitted, AbilityOccurrenceCancellation.CanResolve(world, occurrence with { }));
-        Assert.False(AbilityOccurrenceCancellation.Cancel(world, occurrence));
+        Assert.False(AbilityOccurrenceCancellation.Cancel(world, occurrence, []));
         Assert.Equal(digest, world.Digest().Canonical());
         Assert.Equal(random.Index, world.Random.Generator.GetState().Index);
         Assert.Equal(random.Words, world.Random.Generator.GetState().Words);

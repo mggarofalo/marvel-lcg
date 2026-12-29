@@ -13,7 +13,7 @@ public sealed class QuicksilverLoweringTests
     [InlineData("""{"chooseHealRecipients":{"from":{"select":{"kind":["hero","alterEgo","ally"]} },"amount":1}}""", "maximum")]
     [InlineData("""{"chooseHealRecipients":{"from":{"select":{"kind":["hero","alterEgo","ally"]} },"amount":0,"maximum":2}}""", "amount")]
     [InlineData("""{"chooseStatusRecipients":{"from":{"select": {"kind": ["villain", "minion"]}},"status":"stunned","maximum":2,"count":2}}""", "either")]
-    [InlineData("""{"boostBasicUse":{"result":"energy"}}""", "boost icons discarded this way")]
+    [InlineData("""{"boostBasicUse":{"result":"energy"}}""", "boostBasicUse")]
     [InlineData("""{"seqEachTargeted":[{"draw":{"player":"you","count":1}}]}""", "choice option")]
     public void NewEffectsRefuseAnyOtherShape(string effect, string says)
     {

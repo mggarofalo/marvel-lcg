@@ -12,17 +12,27 @@ internal static class WindowPromptContext
         if (kind == WindowKind.Response) return Response(world, occurrence, prompt);
         if (kind != WindowKind.Interrupt) return prompt;
         if (occurrence.Is(HeroDefenseTiming.Defends)) return Defense(world, occurrence, prompt);
-        if (occurrence.BasicUse is { } use) return prompt with
-        {
-            DisplayQuestion = $"Basic {use.Field} — interrupt?",
-            Description = $"{world.Facts.Title(world.Cards[use.Actor].FaceId)} is making a basic {use.Field}. "
-                + $"Current {use.Field} bonus: {use.Bonus}. Resolve an interrupt or pass before the power resolves.",
-            ContextCardIds = [use.Actor, occurrence.Target],
-        };
+        if (occurrence.BasicUse is { } use) return BasicPower(world, occurrence, use, prompt);
         if (Imminent(world, occurrence, prompt) is { } imminent) return imminent;
         if (occurrence.BoostCount is { } count && occurrence.BoostIcons is null) return BoostCount(world, count, prompt);
         if (Revealed(world, occurrence, prompt) is { } revealed) return revealed;
         return prompt;
+    }
+
+    // What an interrupt here can change is the statistic the power is made with (rr:modifiers.6),
+    // so the prompt states it as it stands. The wording is ours.
+    private static Prompt BasicPower(World world, Occurrence occurrence, BasicUse use, Prompt prompt)
+    {
+        string statistic = use.Statistic(world, occurrence);
+        var actor = world.Cards[use.Actor];
+        long current = StateFields.Modified(world, actor, statistic, world.Facts, world.Players);
+        return prompt with
+        {
+            DisplayQuestion = $"Basic {use.Field} — interrupt?",
+            Description = $"{world.Facts.Title(actor.FaceId)} is making a basic {use.Field}. "
+                + $"Current {(statistic == "attack" ? "ATK" : "THW")}: {current}. Resolve an interrupt or pass before the power resolves.",
+            ContextCardIds = [use.Actor, occurrence.Target],
+        };
     }
 
     private static Prompt? Revealed(World world, Occurrence occurrence, Prompt prompt)

@@ -1,6 +1,7 @@
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Play;
 using Marvel.Rules.State;
+using Marvel.Rules.Timing;
 
 namespace Marvel.Cards.Run;
 
@@ -27,8 +28,11 @@ internal sealed record BasicUseAllyReceipt(int Card, int Incarnation, int Player
         results[Prefix + "amount"] = Amount;
     }
 
-    internal static long Read(IReadOnlyDictionary<string, long> results, World world, BasicUse use)
+    /// <summary>The captured power, or 0 once the performer or the ally is no longer the copy that paid.</summary>
+    internal static long Read(IReadOnlyDictionary<string, long> results, World world, Occurrence occurrence)
     {
+        if (occurrence.BasicUse is not { } use)
+            throw new RulesNotImplementedException("matching basic power requires a basic-use occurrence");
         if (!results.TryGetValue(Prefix + "card", out long id))
             throw new RulesNotImplementedException("matching basic power requires its selected ally cost receipt");
         var ally = world.Cards[checked((int)id)];
@@ -37,15 +41,14 @@ internal sealed record BasicUseAllyReceipt(int Card, int Incarnation, int Player
                 ? results[Prefix + "amount"] : 0;
     }
 
-    internal static bool CanApply(AbilityEffect.BoostBasicUse effect, AbilityAdmissionContext context)
+    /// <summary>Whether the matching power of an exhausted ally can still be added to the use the ability answers.</summary>
+    internal static bool CanApply(AbilityAdmissionContext context)
     {
         if (context.Query.Occurrence.BasicUse is not { } use) return false;
         // A committed payment may fizzle when its physical participant departs.
         // Keeping its continuation admissible lets earlier choices finish normally.
-        if (effect.MatchingAlly && context.Expressions.Results.ContainsKey(Prefix + "card")) return true;
-        if (!use.IsCurrent(context.World)) return false;
-        if (!effect.MatchingAlly) return true;
-        return MatchingAllyAvailable(context, use);
+        if (context.Expressions.Results.ContainsKey(Prefix + "card")) return true;
+        return use.IsCurrent(context.World) && MatchingAllyAvailable(context, use);
     }
 
     private static bool MatchingAllyAvailable(AbilityAdmissionContext context, BasicUse use)

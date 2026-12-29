@@ -169,8 +169,7 @@ public static class BasicPowerStatus
         // controller's identity. Retain that distinction in defeat attribution.
         Threat.Remove(
             world, facts, world.ThreatAbilities, new ThreatRemovalRequest(scheme,
-            checked(ThwartStatSubstitution.Modified(world, character, power)
-                + (world.Agenda.Occurrence?.BasicUse?.Bonus ?? 0)),
+            ThwartStatSubstitution.Modified(world, character, power),
             ThwartVerb, ThwartVerb, By: LabeledAbilities.IdentityPlayer(world, character))
             { ResponsiblePlayer = player, ByThwarting = true }, events);
     }

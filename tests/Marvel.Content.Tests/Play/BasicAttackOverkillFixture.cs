@@ -17,7 +17,7 @@ internal static class BasicAttackOverkillFixture
         new(AbilityCatalog.Parse($$"""
         {"cards":[{"card":"10003","abilities":[{
           "trigger":{"event":"WhenAttackInitiated","source":"basicPower","timing":"Interrupt","actor":"you","form":"hero","player":"you"},
-          "effect":{"seq":[{"boostBasicUse":10},
+          "effect":{"seq":[{"grant":{"card":"you","keyword":"attack","amount":10,"during":"attack"} },
             {{(suspend ? "{\"choose\":{\"options\":[{\"draw\":{\"player\":\"you\",\"count\":1}},{\"draw\":{\"player\":\"you\",\"count\":2}}]}}," : "")}}
             {{Conditional}}{{(after is null ? "" : "," + after)}}]}
         }]}{{extra}}]}
