@@ -16,7 +16,7 @@ public sealed class PowerContinuationDependencyTests : CoreCardTestBase
     {
         var runner = Runner("01006", "Action", """
             {"attack":{"target":"theVillain","effect":{"seq":[
-              {"dealAttackDamage":{"cards":{"titled":"Sandman"},"amount":4}},
+              {"dealDamage":{"cards":{"titled":"Sandman"},"amount":4}},
               {"draw":{"player":"you","count":1}}
             ]}}}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);
@@ -39,7 +39,7 @@ public sealed class PowerContinuationDependencyTests : CoreCardTestBase
     {
         var runner = Runner("01006", "Action", """
             {"attack":{"target":"theVillain","effect":{"seq":[
-              {"dealAttackDamage":{"cards":{"select": {"kind": ["villain", "minion"]}},"amount":100}},
+              {"dealDamage":{"cards":{"select": {"kind": ["villain", "minion"]}},"amount":100}},
               {"draw":{"player":"you","count":1}}
             ]}}}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);
@@ -63,8 +63,8 @@ public sealed class PowerContinuationDependencyTests : CoreCardTestBase
         // Synthetic contract: an inner fixed draw is independent, but the outer
         // continuation still needs the changed board. It must fail before costs.
         string damage = encounter
-            ? """{"dealAttackDamage":{"cards":{"titled":"Hydra Soldier"},"amount":4}}"""
-            : """{"dealAttackDamage":{"cards":"theVillain","amount":100}}""";
+            ? """{"dealDamage":{"cards":{"titled":"Hydra Soldier"},"amount":4}}"""
+            : """{"dealDamage":{"cards":"theVillain","amount":100}}""";
         string test = encounter
             ? """{"exists":{"select":{"in":"encounterDiscardPile"}}}"""
             : """{"exists":"theVillain"}""";

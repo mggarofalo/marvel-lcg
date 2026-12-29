@@ -236,7 +236,7 @@ internal static class AbilityStructuralExecution
             || selected.Distinct().Count() != selected.Count)
             return new Unsupported($"'{context.SourceFace}' requires {count} different scheme target(s)");
         var first = selected[0]!;
-        var admission = context.Admission().WithSelection(first).WithPowerTargets([first]);
+        var admission = context.Admission().WithSelection(first).WithPowerTargets(group.Thwart, [first]);
         bool full = AbilityResolutionAdmission.ResolutionOf(group.Thwart.Effect, admission)
             == AbilityAdmission.AdmissionResolution.Full;
         return new ThwartSelectionCommand(first.ObjectId,

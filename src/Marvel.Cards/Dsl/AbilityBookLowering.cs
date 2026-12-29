@@ -251,8 +251,8 @@ internal static class AbilityBookLowering
             case AbilityEffect.ThwartGroup group:
                 string groupKind = group.Selection switch
                 {
-                    AbilityThwartSelection.All => "thwartSchemes",
-                    AbilityThwartSelection.Distributed => "distributeThreat",
+                    // A thwart aimed at a selection: of each scheme, or dividing a total among them.
+                    AbilityThwartSelection.All or AbilityThwartSelection.Distributed => "thwart",
                     AbilityThwartSelection.Different => "thwartDifferentSchemes",
                     AbilityThwartSelection.LegalPractice => "legalPractice",
                     _ => throw new AbilityException("unknown compiled thwart selection"),

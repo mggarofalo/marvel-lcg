@@ -51,7 +51,7 @@ public sealed class SimultaneousPowerBoundaryTests : CoreCardTestBase
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"attack":{"target":"theVillain","effect":{"and":[
-              {"dealAttackDamage":{"cards":"chosen","amount":1}},
+              {"dealDamage":{"cards":"chosen","amount":1}},
               {"discardTop":{"from":"yourDeck","count":1}},
               {"draw":{"player":"you","count":1}}
             ]}}}
@@ -68,12 +68,12 @@ public sealed class SimultaneousPowerBoundaryTests : CoreCardTestBase
     }
     [Theory]
     [InlineData("{\"draw\":{\"player\":\"you\",\"count\":1}}")]
-    [InlineData("{\"dealAttackDamage\":{\"cards\":\"chosen\",\"amount\":1}}")]
+    [InlineData("{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":1}}")]
     public void UnsupportedDiscardContinuationRaisesBeforeCost(string continuation)
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"attack":{"target":"theVillain","effect":{"seq":[
-              {"and":[{"dealAttackDamage":{"cards":"chosen","amount":1}},
+              {"and":[{"dealDamage":{"cards":"chosen","amount":1}},
                 {"discardTop":{"from":"yourDeck","count":1}}]},
               {"if":{"test":{"exists":{"select":{"in":"encounterDiscardPile"}}},
                 "then":CONTINUATION}}

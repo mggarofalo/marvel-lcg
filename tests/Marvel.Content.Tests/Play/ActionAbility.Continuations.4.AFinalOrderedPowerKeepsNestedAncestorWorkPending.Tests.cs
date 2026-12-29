@@ -17,7 +17,7 @@ public sealed class ActionAbilityContinuationsAFinalOrderedPowerKeepsNestedAnces
     [Fact]
     public void AFinalOrderedPowerKeepsNestedAncestorWorkPending()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "inForm": { "player": "you", "form": "hero" } }, "then": { "seq": [ { "and": [ { "draw": { "player": "you", "count": 1 } }, { "attack": { "target": "theVillain", "effect": { "dealAttackDamage": { "cards": "theVillain", "amount": 1 } } } } ] }, { "draw": { "player": "you", "count": 1 } } ] } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "if": { "test": { "inForm": { "player": "you", "form": "hero" } }, "then": { "seq": [ { "and": [ { "draw": { "player": "you", "count": 1 } }, { "attack": { "target": "theVillain", "effect": { "dealDamage": { "cards": "theVillain", "amount": 1 } } } } ] }, { "draw": { "player": "you", "count": 1 } } ] } } }""");
         Card? source = null;
         var(game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, abilities: runner);
         int held = world.Seats[0].Hand.Cards.Count;

@@ -71,7 +71,7 @@ public sealed class BasicAttackOverkillTests
     public void NestedCardAttackDoesNotInheritOuterBonusOrOverkill()
     {
         // The "specified duration" is the original attack, not a nested card attack.
-        const string attack = """{"attack":{"target":{"titled":"Weapons Runner"},"effect":{"dealAttackDamage":{"cards":{"titled":"Weapons Runner"},"amount":4}}}}""";
+        const string attack = """{"attack":{"target":{"titled":"Weapons Runner"},"effect":{"dealDamage":{"cards":{"titled":"Weapons Runner"},"amount":4}}}}""";
         var runner = Runner(after: attack);
         var (world, source, physical, other, minion) = Board(runner);
         World.MoveToTop(minion, world.AreaOf(DeckType.EncounterDiscardPile));

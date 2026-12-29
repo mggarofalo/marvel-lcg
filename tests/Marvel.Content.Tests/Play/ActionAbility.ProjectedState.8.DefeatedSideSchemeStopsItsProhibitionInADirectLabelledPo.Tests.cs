@@ -39,7 +39,7 @@ public sealed class ActionAbilityProjectedStateDefeatedSideSchemeStopsItsProhibi
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -101,7 +101,7 @@ public sealed class ActionAbilityProjectedStateDefeatedSideSchemeStopsItsProhibi
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {

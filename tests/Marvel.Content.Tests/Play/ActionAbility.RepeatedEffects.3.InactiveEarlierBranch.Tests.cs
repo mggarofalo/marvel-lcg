@@ -36,7 +36,7 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                   "test": { "inForm": {
                     "player": "you", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -72,7 +72,7 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                   "test": { "inForm": {
                     "player": "you", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -103,7 +103,7 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                   "test": { "inForm": {
                     "player": "you", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -134,7 +134,7 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                   "test": { "inForm": {
                     "player": "you", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -171,7 +171,7 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -208,7 +208,7 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -246,7 +246,7 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                   "test": { "inForm": {
                     "player": "you", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {

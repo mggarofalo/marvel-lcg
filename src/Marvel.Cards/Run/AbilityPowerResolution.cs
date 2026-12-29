@@ -71,6 +71,13 @@ internal static class AbilityPowerResolution
         };
     }
 
+    private static void BindName(AbilityResolutionState cast, string? name, AbilityPowerContinuation continuation)
+    {
+        if (name is null) return;
+        bool recorded = !continuation.SelectedTargets.IsDefault || !continuation.Targets.IsDefaultOrEmpty;
+        cast.Name(name, !recorded && cast.Chosen is { } aimed ? [aimed] : cast.PowerTargets);
+    }
+
     private static IEnumerable<Card> CurrentTargets(World world, AbilityPowerContinuation continuation)
     {
         if (continuation.SelectedTargets.IsDefault)
@@ -102,6 +109,11 @@ internal static class AbilityPowerResolution
         cast.RestoreAbility(restored.Ordinal, restored.Frames.Add(new PowerFrame()), continuation.Capture.Invocation.Address.Face);
         execution.RestoreAlteredFromFrames(cast, restored.Frames);
         cast.TrackResolution(restored.Ordinal);
+        // rr:target: the power's targets are its targets "for the duration of that function's or
+        // ability's resolution", so its name is bound here and ends with the power. A power that
+        // recorded targets names those still in play as the copies aimed at (rr:leaves-play.1);
+        // one that recorded none was aimed at the chosen card.
+        BindName(cast, restored.Name, continuation);
         var attackModifiers = power == BasicPowers.AttackVerb
             ? execution.EventModifierEffects(cast, "attackDamage")
             : [];
@@ -154,6 +166,7 @@ internal static class AbilityPowerResolution
         cast.Power = null;
         cast.PowerActor = null;
         cast.PowerTargets = [];
+        if (state.Decoded.Name is { } name) cast.Unname(name);
         cast.PowerAmount = -1;
         execution.CompletePower(state.Decoded, cast);
     }

@@ -29,7 +29,7 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -111,7 +111,7 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -142,7 +142,7 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
                 { "moveDamage": {
                   "from": "theVillain", "to": "you", "amount": 1
                 } },
-                { "dealAttackDamage": {
+                { "dealDamage": {
                   "cards": "theVillain",
                   "amount": { "damageOn": "you" }
                 } }
@@ -181,7 +181,7 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -228,7 +228,7 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {

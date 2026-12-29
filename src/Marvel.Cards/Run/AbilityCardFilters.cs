@@ -218,7 +218,8 @@ internal static class AbilityCardFilters
     internal static HashSet<int> Excluded(AbilityCardFilter filter, AbilityQueryContext context) => filter.Except switch
     {
         AbilityCardSelection.Bound bound => AbilityCardQueries.Named(bound, context) is { } card ? [card.ObjectId] : [],
-        AbilityCardSelection.Named named => context.Names.Named(named.Name, context.World, context.Source) is { } card ? [card.ObjectId] : [],
+        AbilityCardSelection.Named named =>
+            [.. context.Names.Every(named, context.World, context.Source).Select(card => card.ObjectId)],
         AbilityCardSelection.Receipt receipt =>
             [.. context.Receipts.Current(receipt.Of, context.World, context.Source).Select(card => card.ObjectId)],
         _ => [],

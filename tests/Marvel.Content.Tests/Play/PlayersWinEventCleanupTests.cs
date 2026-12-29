@@ -42,7 +42,7 @@ public sealed class PlayersWinEventCleanupTests
     {
         // "If these conditions are met, the players win or lose accordingly."
         string body = win ? """{"playersWin":"game"}"""
-            : """{"dealAttackDamage":{"cards":"theVillain","amount":1}}""";
+            : """{"dealDamage":{"cards":"theVillain","amount":1}}""";
         var runner = Runner("01004", "Action", """
             {"seq":[{"attack":{"target":"theVillain","effect":BODY}},
               {"placeCounters":{"card":"you","counter":"observed","count":1}}]}

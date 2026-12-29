@@ -20,3 +20,12 @@ admission spent search(discardPile,putIntoPlay) # offered, and resolving it chan
 # holds, and not a row of the card DSL, so it is not fixed with the window families.
 execution dealt ForcedResponse@WhenAttackEnds/villainAttackDefended/identity:reveal(encounterTop) # InvalidOperationException: the continuation has unfinished child work:
 execution worn ForcedResponse@WhenAttackEnds/villainAttackDefended/identity:reveal(encounterTop) # InvalidOperationException: the continuation has unfinished child work:
+
+# The power-name family. A power aimed at a selection is projected before its targets are
+# chosen, so the area projection follows no damage or removal to them and declares no defeat.
+# These three divide a total that defeats the one legal target. The same holds for a counted
+# attack whose damage defeats a target; what it needs is a projection over every card the
+# power could be aimed at.
+areas crisis thwart(removeThreat(eased,total 2)) # changed EncounterDiscardPile,SideSchemesArea, which the query does not declare
+areas crisis thwart(removeThreat(eased,total 3)) # changed EncounterDiscardPile,SideSchemesArea, which the query does not declare
+areas guarded attack(dealDamage(stung,total 3)) # changed EngagedEnemiesArea,EncounterDiscardPile, which the query does not declare

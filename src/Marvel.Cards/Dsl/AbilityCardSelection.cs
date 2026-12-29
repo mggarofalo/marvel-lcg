@@ -17,13 +17,19 @@ public abstract record AbilityCardSelection
         /// <summary>The resolving player's identity, naming no card unless that player is in <paramref name="form"/>.</summary>
         public static Bound IdentityIn(AbilityFormName form) => new(AbilityCardBinding.IdentityInForm) { Form = form };
     }
-    /// <summary>The card a choice of this ability named <paramref name="Name"/>.</summary>
+    /// <summary>The card a choice of this ability named <paramref name="Name"/>, or the targets of a power it named so.</summary>
     /// <remarks>
     /// rr:choose-game-element: a player chooses a game element, and the rest of the ability acts on
-    /// it. The name is the row's own, written by <c>as</c> on the choice and read only inside that
-    /// choice's effect, so two choices of one ability are told apart. The form is ours.
+    /// it. rr:target: that element "becomes the target of that function or ability for the duration
+    /// of that function's or ability's resolution". The name is the row's own, written by
+    /// <c>as</c> on the choice or the power and read only inside its effect, so two choices of one
+    /// ability are told apart and a power's targets are read like any other choice. The form is ours.
     /// </remarks>
-    public sealed record Named(string Name) : AbilityCardSelection;
+    public sealed record Named(string Name) : AbilityCardSelection
+    {
+        /// <summary>Whether what bound the name can bind several cards: a power aimed at a selection (rr:target).</summary>
+        public bool Several { get; init; }
+    }
     /// <summary>The cards of a receipt that are still the cards this ability acted on.</summary>
     /// <remarks>
     /// Printed text reads them as "each card discarded this way". A discarded card lies outside

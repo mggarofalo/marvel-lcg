@@ -17,7 +17,7 @@ public sealed class AttackDamageRecipientTests
         // and neither card is damaged.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"attack":{"target":"theVillain","effect":{"seq":[
-              {"dealDamage":{"cards":{"select":{"kind":"ally"}},"amount":1}},
+              {"dealDamage":{"cards":{"select":{"kind":["ally","minion"]}},"amount":1}},
               {"dealDamage":{"cards":"theVillain","amount":1}}
             ]}}}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);

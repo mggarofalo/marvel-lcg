@@ -141,7 +141,7 @@ public sealed class PrintedTextBlankingReviewTests : CoreCardTestBase
         // The synthetic support action tests the shared projection path.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"attack":{"target":"theVillain","effect":{"seq":[
-              {"dealAttackDamage":{"cards":{"titled":"Hydra Soldier"},"amount":4}},
+              {"dealDamage":{"cards":{"titled":"Hydra Soldier"},"amount":4}},
               {"heal":{"card":"you","amount":1}}
             ]}}}
             """, cost: """{"exhaust":"this"}""", includeAuthored: includeAuthored);

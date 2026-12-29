@@ -153,7 +153,7 @@ internal static class ActionAbilitySupportFixtures6
                 "test": { "inForm": {
                   "player": "firstPlayer", "form": "hero"
                 } },
-                "then": { "dealAttackDamage": {
+                "then": { "dealDamage": {
                   "cards": "theVillain", "amount": 1
                 } },
                 "else": { "enemyAttacks": {

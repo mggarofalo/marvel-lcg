@@ -2278,7 +2278,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "cost": { "exhaust": "this" },
-          "effect": { "if": { "test": { "hasTrait": { "card": "you", "trait": "AERIAL" } }, "then": { "thwartSchemes": { "schemes": {"use": {"schemes": {}}}, "power": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": { "query": "powerTargets" }, "amount": 1 } } } } } }, "else": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } } } } } }
+          "effect": { "if": { "test": { "hasTrait": { "card": "you", "trait": "AERIAL" } }, "then": { "thwart": { "target": {"use": {"schemes": {}}}, "as": "swept", "effect": { "removeThreat": { "scheme": { "bound": "swept" }, "amount": 1 } } } }, "else": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } } } } } }
         }
       ]
     },
@@ -2601,7 +2601,7 @@
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "effect": { "if": {
             "test": { "hasTrait": { "card": "you", "trait": "AERIAL" } },
-            "then": { "thwartDifferentSchemes": { "schemes": {"use": {"schemes": {}}}, "power": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": { "query": "powerTargets" }, "amount": 2 } } } } } },
+            "then": { "thwartDifferentSchemes": { "schemes": {"use": {"schemes": {}}}, "power": { "thwart": { "target": "chosen", "as": "picked", "effect": { "removeThreat": { "scheme": { "bound": "picked" }, "amount": 2 } } } } } },
             "else": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": "chosen", "amount": 2 } } } } } }
           } }
         }
@@ -8262,9 +8262,10 @@
             "form": "hero"
           },
           "effect": {
-            "distributeThreat": {
-              "schemes": {"use": {"schemes": {}}},
-              "amount": 3
+            "thwart": {
+              "target": {"use": {"schemes": {}}},
+              "as": "eased",
+              "effect": { "removeThreat": { "scheme": { "bound": "eased" }, "total": 3 } }
             }
           }
         }
@@ -12199,7 +12200,8 @@
         "cost": { "seq": [{ "discardFromHand": { "min": 1 } }, { "returnTitledToHand": "Captain America's Shield" }] },
         "effect": { "attack": {
           "target": {"use": {"enemies": {}}}, "count": { "measure": { "of": "discarded" } },
-          "effect": { "dealAttackDamage": { "cards": { "query": "powerTargets" }, "amount": 4, "simultaneous": 1 } }
+          "as": "struck",
+          "effect": { "dealDamage": { "cards": { "bound": "struck" }, "amount": 4 } }
         } }
       }]
     },
@@ -21042,7 +21044,7 @@
         "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
         "when": { "hasTrait": { "card": "you", "trait": "GIANT" } },
         "effect": { "attack": { "effect": { "seq": [
-          { "dealAttackDamage": { "cards": {"use": {"minions": {}}}, "amount": 1, "simultaneous": 1 } },
+          { "dealDamage": { "cards": {"use": {"minions": {}}}, "amount": 1 } },
           { "attackAnyEnemy": { "amount": 8 } }
         ] } } }
       }]
@@ -21940,9 +21942,9 @@
     {
       "card": "13003",
       "name": "Giant Help",
-      "note": "Hero Action (thwart): in Giant hero form remove a total of 4 threat divided among schemes (pack:mc13:wasp-hero-pack#rules-clarifications: each scheme is thwarted); otherwise remove 3 threat from one scheme. Each reading is its own form-gated Action, so the form is read when the card is played; distributeThreat schedules its own thwart, as Inconspicuous (04038) does. Both readings carry the thwart label, so a hero who cannot thwart (rr:cannot) is offered neither.",
+      "note": "Hero Action (thwart): in Giant hero form remove a total of 4 threat divided among schemes (pack:mc13:wasp-hero-pack#rules-clarifications: each scheme is thwarted); otherwise remove 3 threat from one scheme. Each reading is its own form-gated Action, so the form is read when the card is played; The divided removal is one thwart of the schemes given a share, as Inconspicuous (04038) is. Both readings carry the thwart label, so a hero who cannot thwart (rr:cannot) is offered neither.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "when": {"hasTrait": {"card": "you", "trait": "GIANT"}}, "effect": {"distributeThreat": {"schemes": {"use": {"schemes": {}}}, "amount": 4}}},
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "when": {"hasTrait": {"card": "you", "trait": "GIANT"}}, "effect": {"thwart": {"target": {"use": {"schemes": {}}}, "as": "eased", "effect": {"removeThreat": {"scheme": {"bound": "eased"}, "total": 4}}}}},
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "when": {"not": {"hasTrait": {"card": "you", "trait": "GIANT"}}}, "effect": {"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": "chosen", "amount": 3}}}}}}}
       ]
     },
@@ -22161,7 +22163,7 @@
       "name": "Wasp Sting",
       "note": "Two Hero Actions (attack). Giant: deal a total of 4 damage divided among enemies; each enemy dealt damage is attacked (pack:mc13:wasp-hero-pack#rules-clarifications) and all shares are dealt simultaneously. The divided total is an engine-chosen attack shape. Tiny: deal 5 damage to an enemy. Each action is offered only in its printed form; ruling abf1048bf26e566f concerns a hero with neither form.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "when": {"hasTrait": {"card": "you", "trait": "GIANT"}}, "effect": {"attack": {"target": {"use": {"enemies": {}}}, "total": 4, "effect": {"dealAttackDamage": {"cards": {"query": "powerTargets"}, "amount": 1, "simultaneous": 1}}}}},
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "when": {"hasTrait": {"card": "you", "trait": "GIANT"}}, "effect": {"attack": {"target": {"use": {"enemies": {}}}, "as": "stung", "effect": {"dealDamage": {"cards": {"bound": "stung"}, "total": 4}}}}},
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "when": {"hasTrait": {"card": "you", "trait": "TINY"}}, "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"dealDamage": {"cards": "chosen", "amount": 5}}}}}}}
       ]
     },
@@ -23523,7 +23525,7 @@
       "name": "Multitasking",
       "note": "Hero Action (thwart): Remove 2 threat from a scheme. If you paid for this card using a mental resource, remove 2 threat from a different scheme. The paid branch is the thwart of a scheme and a different scheme that Crisis Interdiction (01012) has under its trait. Two things that thwart does are not printed here and stay until a choice can stand inside a thwart's effect: both schemes are chosen together, and the second is removed from only when the first removal resolved in full, which is rr:then.2 for 01012's \"Then\" and no clause of this card.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"if": {"test": {"paidWithResource": "B"}, "then": {"thwartDifferentSchemes": {"schemes": {"use": {"schemes": {}}}, "power": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": {"query": "powerTargets"}, "amount": 2}}}}}}, "else": {"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"if": {"test": {"paidWithResource": "B"}, "then": {"thwartDifferentSchemes": {"schemes": {"use": {"schemes": {}}}, "power": {"thwart": {"target": "chosen", "as": "picked", "effect": {"removeThreat": {"scheme": {"bound": "picked"}, "amount": 2}}}}}}, "else": {"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}}}}}}
       ]
     },
     {

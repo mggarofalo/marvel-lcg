@@ -20,8 +20,8 @@ public sealed class StageEntryContinuationTests : CoreCardTestBase
         // the card resolve." Klaw II finds The Immortal Klaw (+10 hit points).
         var runner = Runner("01006", "Action", """
             {"attack":{"target":"theVillain","effect":{"seq":[
-              {"dealAttackDamage":{"cards":"theVillain","amount":100}},
-              {"dealAttackDamage":{"cards":"theVillain","amount":18}},
+              {"dealDamage":{"cards":"theVillain","amount":100}},
+              {"dealDamage":{"cards":"theVillain","amount":18}},
               {"draw":{"player":"you","count":1}}
             ]}}}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);

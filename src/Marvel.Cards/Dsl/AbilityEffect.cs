@@ -101,7 +101,7 @@ public abstract record AbilityEffect
     {
         /// <summary>Whether every recipient receives damage before any recipient is defeated.</summary>
         public bool SimultaneousPlacement { get; init; }
-        /// <summary>Whether each allocated power-target entry is one share of a divided total.</summary>
+        /// <summary>Whether the power's allocation gives each recipient its share of a divided total.</summary>
         public bool Distributed { get; init; }
     }
     /// <summary>Move damage between cards, optionally as attack damage.</summary>
@@ -281,6 +281,8 @@ public abstract record AbilityEffect
         public AbilityNumber? TargetCount { get; init; }
         /// <summary>Whether <see cref="TargetCount"/> is a total divided among repeated attack targets.</summary>
         public bool Distributed { get; init; }
+        /// <summary>The name the power's targets have inside <see cref="Effect"/>; null when the row gives none.</summary>
+        public string? Name { get; init; }
         /// <summary>What this attack gains, or this thwart ignores, from its start: each alone or under the test its text states.</summary>
         public ImmutableArray<AbilityEffect> Grants { get; init; } = [];
     }

@@ -58,8 +58,16 @@ internal sealed record AbilityAdmissionContext(
     internal AbilityAdmissionContext WithAltered(Card? card) =>
         WithQuery(Query with { Altered = card });
 
-    internal AbilityAdmissionContext WithPowerTargets(IEnumerable<Card> targets) =>
-        WithQuery(Query with { PowerTargets = [.. targets] });
+    /// <summary>This context with <paramref name="power"/> aimed at <paramref name="targets"/>, under its name too when it has one.</summary>
+    internal AbilityAdmissionContext WithPowerTargets(AbilityEffect.Power power, IEnumerable<Card> targets)
+    {
+        Card[] aimed = [.. targets];
+        return WithQuery(Query with
+        {
+            PowerTargets = [.. aimed],
+            Names = power.Name is { } name ? Query.Names.With(name, aimed) : Query.Names,
+        });
+    }
 
     /// <summary>This context with a projected discard receipt of <paramref name="cards"/>, for measures and card positions alike.</summary>
     internal AbilityAdmissionContext WithDiscarded(IEnumerable<Card> cards)

@@ -25,7 +25,7 @@ internal sealed class IndependentAllyPowerFixture
         var rows = book["cards"]!.AsArray();
         rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == "01068"));
         string power = attack
-            ? """{"attack":{"target":"theVillain","effect":{"dealAttackDamage":{"cards":"chosen","amount":1}}}}"""
+            ? """{"attack":{"target":"theVillain","effect":{"dealDamage":{"cards":"chosen","amount":1}}}}"""
             : """{"thwart":{"target":"theMainScheme","effect":{"removeThreat":{"scheme":"chosen","amount":1}}}}""";
         // The follow-up choice makes the consequential/outer-continuation boundary observable.
         rows.Add(JsonNode.Parse($$$"""

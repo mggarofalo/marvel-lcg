@@ -255,7 +255,8 @@ internal static class AbilityAreaFlowProjection
                 var prior = projection.context;
                 try
                 {
-                    projection.context = projection.context.WithChosen(schemes[0]).WithPowerTargets(schemes);
+                    projection.context = projection.context.WithChosen(schemes[0])
+                        .WithPowerTargets(((AbilityEffect.ThwartGroup)effect).Thwart, schemes);
                     projected.AddRange(projection.Trace(
                         ((AbilityEffect.ThwartGroup)effect).Thwart, [state],
                         repetitions, baseMultiplier));

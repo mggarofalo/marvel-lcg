@@ -63,7 +63,6 @@ internal static class AbilityEffectLowering
             "heal" => HealEffect(argument, child),
             "setHitPoints" => AbilityHitPointLowering.Lower(argument, child),
             "dealDamage" => AbilityDamageLowering.Placed(argument, child),
-            "dealAttackDamage" => AttackDamageEffect(argument, child),
             "moveDamage" or "moveAttackDamage" => MoveDamageEffect(argument, child, node.Kind == "moveAttackDamage"),
             "indirectDamage" => IndirectEffect(argument, child),
             "replaceStatus" => AbilityStatusLowering.Replacement(argument, child),
@@ -163,8 +162,6 @@ internal static class AbilityEffectLowering
             "reduceNextCardCost" => ReduceCostEffect(argument, child),
             "attack" or "defense" or "thwart" => PowerEffect(argument, child, node.Kind switch
             { "attack" => AbilityPowerKind.Attack, "defense" => AbilityPowerKind.Defense, _ => AbilityPowerKind.Thwart }),
-            "distributeThreat" => DistributedThwart(argument, child),
-            "thwartSchemes" => GroupThwartEffect(argument, child, AbilityThwartSelection.All),
             "thwartDifferentSchemes" => GroupThwartEffect(argument, child, AbilityThwartSelection.Different),
             "legalPractice" => GroupThwartEffect(argument, child, AbilityThwartSelection.LegalPractice),
             "enemyAttacks" or "enemySchemes" => ActivationEffect(argument, child, node.Kind == "enemyAttacks"),
@@ -233,11 +230,13 @@ internal static class AbilityEffectLowering
 
     internal static AbilityEffect.RemoveThreat RemoveThreatEffect(AbilityValue value, AbilityLocation location)
     {
-        var fields = Fields(value, location, "scheme", "amount", "overridesCannotFrom", "maximum");
-        return new(Selected(fields, "scheme", location), Numeric(fields, "amount", location),
+        var fields = Fields(value, location, "scheme", "amount", "total", "overridesCannotFrom", "maximum");
+        long? total = AbilityPowerLowering.DividedTotal(fields, location.InThwart, location);
+        return new(Selected(fields, "scheme", location),
+            total is null ? Numeric(fields, "amount", location) : new AbilityNumber.Constant(total.Value),
             fields.TryGetValue("overridesCannotFrom", out var source) ? SelectCards(source, location.Child("overridesCannotFrom")) : null)
         { Maximum = fields.TryGetValue("maximum", out var maximum)
-            ? NonnegativeCount(maximum, location.Child("maximum")) : null };
+            ? NonnegativeCount(maximum, location.Child("maximum")) : null, Assigned = total is not null };
     }
 
     internal static AbilityEffect.PreventDamage PreventDamageEffect(AbilityValue value, AbilityLocation location) =>

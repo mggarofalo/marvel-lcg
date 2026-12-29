@@ -10,7 +10,7 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
 {
     private static readonly ImmutableArray<AbilityCardQuery> ScenarioQueries =
     [
-        AbilityCardQuery.PowerTargets, AbilityCardQuery.OtherEnvironments,
+        AbilityCardQuery.OtherEnvironments,
         AbilityCardQuery.Villain, AbilityCardQuery.MainScheme,
     ];
     private static readonly ImmutableArray<AbilityCardQuery> ControlledQueries =
@@ -58,7 +58,6 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
         AbilityCardQuery.OtherEnvironments => [.. cast.World.Cards.Where(card =>
             DeckTypes.IsInPlay(card.Area.Type) && card.ObjectId != cast.Occurrence.Subject
             && EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Environment)],
-        AbilityCardQuery.PowerTargets => cast.PowerTargets,
         // pack:mc03:new-rules.the-active-villain: a card reference to "the
         // villain" names the active villain; selecting an enemy remains plural.
         AbilityCardQuery.Villain => EncounterRouting.ReferencedVillain(cast.World, cast.Source) is { } villain ? [villain] : [],

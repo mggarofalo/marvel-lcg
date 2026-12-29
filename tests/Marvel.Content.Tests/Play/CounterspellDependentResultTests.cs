@@ -131,7 +131,7 @@ public sealed class CounterspellDependentResultTests
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
               "effect":{"if":{"test":{"inForm":{"player":"you","form":"hero"}},
                 "then":{"draw":{"player":"you","count":1}},
-                "else":{"attack":{"target":"chosen","effect":{"dealAttackDamage":{"cards":"chosen","amount":1}}}}}}
+                "else":{"attack":{"target":"chosen","effect":{"dealDamage":{"cards":"chosen","amount":1}}}}}}
             }]}
             """));
         world.Abilities = DoctorStrangeAbilityFixture.WithReplacements(rows);

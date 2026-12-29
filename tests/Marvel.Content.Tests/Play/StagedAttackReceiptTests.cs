@@ -18,7 +18,7 @@ public sealed class StagedAttackReceiptTests
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
           "effect":{"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{
             "attack":{"target":"chosen","effect":{"seq":[
-              {"dealAttackDamage":{"cards":"chosen","amount":3}},
+              {"dealDamage":{"cards":"chosen","amount":3}},
               {"attackAnotherEnemy":{"amount":3}}
             ]}}}}}
         }]}

@@ -26,8 +26,8 @@ public sealed class ReceiptMeasureCompositionTests
         // rr:choose-game-element.3.1: choose "as many as are available" up to
         // the specified number; rr:cost.1: the cost is paid before the effect.
         var runner = Runner("01006", "Action", """
-            {"attack":{"target":{ "select": { "kind": ["villain", "minion"] } },"count":{"measure":{"of":"exhausted"}},"effect":{
-              "dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":1,"simultaneous":1}}}}
+            {"attack":{"target":{ "select": { "kind": ["villain", "minion"] } },"count":{"measure":{"of":"exhausted"}},"as":"hit","effect":{
+              "dealDamage":{"cards":{"bound":"hit"},"amount":1}}}}
             """, cost: """{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":{"min":1}}}""",
             labels: """["attack"]""");
         Card? source = null;

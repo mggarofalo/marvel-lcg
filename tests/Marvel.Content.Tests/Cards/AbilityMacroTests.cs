@@ -188,7 +188,7 @@ public sealed class AbilityMacroTests
             program.ExpansionAt("01188", 0, "effect/if/then/chooseCard/from/discardable"));
         // rr:enemy: "An enemy is a minion or villain." Enemies is a macro over select as well.
         Assert.Equal(new AbilityExpansion("enemies", null), program.ExpansionAt("01056", 0, "effect/chooseCard/from"));
-        Assert.Equal(282, program.Expansions.Count);
+        Assert.Equal(283, program.Expansions.Count);
         Assert.Equal(new AbilityEffect.DrawToHandSize(AbilityPlayer.You, Printed: true),
             Assert.IsType<AbilityEffect.Sequence>(program.On("01025")[0].Effect).Effects[1]);
     }

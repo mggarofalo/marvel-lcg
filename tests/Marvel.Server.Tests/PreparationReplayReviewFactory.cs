@@ -31,7 +31,7 @@ internal sealed class PreparationReplayReviewFactory : IDurableGameFactory
               {"card":"08010","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},"cost":{"discard":"this"},
                 "effect":{"attack":{"target":{"titled":"Hydra Soldier"},"effect":{"seq":[
-                  {"dealAttackDamage":{"cards":"chosen","amount":2}},
+                  {"dealDamage":{"cards":"chosen","amount":2}},
                   {"if":{"test":{"isInPlay":"chosen"},
                     "then":{"giveStatus":{"card":"chosen","status":"stunned"}}}}
                 ]}}}

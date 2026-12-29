@@ -26,7 +26,7 @@ public sealed class AttachedDefeatProjectionReviewTests : CoreCardTestBase
                 "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
                 "cost":{"exhaust":"this"},
                 "effect":{"attack":{"target":{"titled":"Goblin Thrall"},"effect":{"seq":[
-                  {"dealAttackDamage":{"cards":{"titled":"Goblin Thrall"},"amount":100}},
+                  {"dealDamage":{"cards":{"titled":"Goblin Thrall"},"amount":100}},
                   {"draw":{"player":"you","count":1}}
                 ]}}}
               }]},

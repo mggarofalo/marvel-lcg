@@ -31,7 +31,7 @@ public sealed class ActionAbilityProjectedStateGuardAtInitiationWithholdsALaterA
               } },
               { "attack": {
                 "target": "theVillain",
-                "effect": { "dealAttackDamage": { "cards": "chosen", "amount": 1 } }
+                "effect": { "dealDamage": { "cards": "chosen", "amount": 1 } }
               } }
             ] }
             """, cost: """{ "exhaust": "this" }""");

@@ -29,7 +29,8 @@ internal static class AbilitySimultaneousAttackDamage
         if (recipients.Length == 0) return false;
         var result = targets.Count == 0 ? null : SimultaneousAttackDamage.Resolve(context.World, context.World.Facts,
             new(attacker, context.Source, targets, amount, context.Trigger, "Attack")
-            { Retaliate = false, Amounts = damage.Distributed ? Shares(entries, targets, amount) : null,
+            { Retaliate = false,
+                Amounts = damage.Distributed ? Shares(context.Expressions.Bindings.PowerTargets, targets, amount) : null,
                 Granted = AbilityActivityGrants.Of(occurrence) },
             context.Events);
         state.Attacked.AddRange(targets);
@@ -39,8 +40,10 @@ internal static class AbilitySimultaneousAttackDamage
         return result is { IsComplete: false };
     }
 
-    // Each allocated point is one unit of the authored 1 damage; instance modifiers
-    // already included in the per-recipient amount apply once to each recipient.
+    // The power holds the allocation: a target once for each point the player gave it. The
+    // divided instruction counts 1 for a point, and instance modifiers already included in the
+    // per-recipient amount apply once to each recipient (ruling 8c6b0c94a40eb7a4: simultaneous
+    // damage is "one instance" for a modifier).
     private static long[] Shares(IReadOnlyList<Card> entries, IReadOnlyList<Card> targets, long amount) =>
         [.. targets.Select(target => amount - 1 + entries.Count(entry => entry.ObjectId == target.ObjectId))];
 }

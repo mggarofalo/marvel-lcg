@@ -22,8 +22,8 @@ public sealed class AttackExcessIncarnationControlTests
             {"cards":[
               {"card":"01003","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "effect":{"attack":{"target":{"select": {"kind": "minion"}},"count":1,"effect":{
-                  "dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":5,"simultaneous":1}
+                "effect":{"attack":{"target":{"select": {"kind": "minion"}},"count":1,"as":"hit","effect":{
+                  "dealDamage":{"cards":{"bound":"hit"},"amount":5}
                 }}}
               }]},
               {"card":"01092","abilities":[{

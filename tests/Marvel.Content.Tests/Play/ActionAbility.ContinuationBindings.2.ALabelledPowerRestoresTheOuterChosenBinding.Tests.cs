@@ -29,7 +29,7 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
               { "attack": {
                 "target": "theVillain",
                 "effect": { "seq": [
-                  { "dealAttackDamage": {
+                  { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   { "draw": { "player": "chosenPlayer", "count": 1 } }
@@ -71,7 +71,7 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
               } } } },
               { "attack": {
                 "target": "chosen",
-                "effect": { "dealAttackDamage": {
+                "effect": { "dealDamage": {
                   "cards": "chosen", "amount": 1
                 } }
               } }
@@ -106,7 +106,7 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
               } } } },
               { "attack": {
                 "target": "chosen",
-                "effect": { "dealAttackDamage": {
+                "effect": { "dealDamage": {
                   "cards": "chosen", "amount": 1
                 } }
               } }
@@ -144,7 +144,7 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
                   } },
                   "else": { "attack": {
                     "target": "chosen",
-                    "effect": { "dealAttackDamage": {
+                    "effect": { "dealDamage": {
                       "cards": "chosen", "amount": 1
                     } }
                   } }

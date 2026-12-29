@@ -102,14 +102,14 @@ public sealed class CountedCardAttackTests
     }
 
     [Theory]
-    [InlineData(",\"simultaneous\":1", "")]
-    [InlineData("\"powerTargets\"", "\"uncountedDiscarded\"")]
+    [InlineData("\"dealDamage\":{\"cards\":{\"bound\":\"hit\"},\"amount\":1}", "\"seq\":[{\"dealDamage\":{\"cards\":{\"bound\":\"hit\"},\"amount\":1}},{\"draw\":{\"player\":\"you\",\"count\":1}}]")]
+    [InlineData("{\"bound\":\"hit\"}", "{\"query\":\"uncountedDiscarded\"}")]
     [InlineData("\"amount\":1", "\"amount\":{\"measure\":{\"of\":\"discarded\"}}")]
     public void CountedAttackRejectsUnsupportedBodyShapes(string original, string replacement)
     {
         var error = Assert.Throws<AbilityException>(() =>
             Runner("01004", "Action", Effect("2").Replace(original, replacement, StringComparison.Ordinal)));
-        Assert.Contains("counted attack requires", error.Message);
+        Assert.Contains("an attack aimed at a selection has one effect: constant damage to the cards named 'hit'", error.Message);
     }
 
     [Fact]
@@ -143,8 +143,8 @@ public sealed class CountedCardAttackTests
     }
 
     private static string Effect(string count) => """
-        {"attack":{"target":{ "select": { "kind": ["villain", "minion"] } },"count":COUNT,"effect":{
-          "dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":1,"simultaneous":1}
+        {"attack":{"target":{ "select": { "kind": ["villain", "minion"] } },"count":COUNT,"as":"hit","effect":{
+          "dealDamage":{"cards":{"bound":"hit"},"amount":1}
         }}}
         """.Replace("COUNT", count, StringComparison.Ordinal);
 }

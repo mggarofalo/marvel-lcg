@@ -75,7 +75,7 @@ public sealed class MsMarvelEmbiggenReviewTests
         // has the printed Attack trait. First Aid is a synthetic negative body.
         var runner = WithEvent(face, """
             {"attack":{"target":"theVillain","effect":
-              {"dealAttackDamage":{"cards":"theVillain","amount":1}}}}
+              {"dealDamage":{"cards":"theVillain","amount":1}}}}
             """);
         Card? card = null;
         Card? payment = null;

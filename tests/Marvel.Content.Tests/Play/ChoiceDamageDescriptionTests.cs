@@ -16,7 +16,7 @@ public sealed class ChoiceDamageDescriptionTests
         var runner = Runner("01005", "Action", """
             {"chooseCard":{"from":"theVillain","effect":
                 {"attack":{"target":"chosen","effect":
-                    {"dealAttackDamage":{"cards":"chosen","amount":2}}}}}}
+                    {"dealDamage":{"cards":"chosen","amount":2}}}}}}
             """);
         Card? source = null;
         var (_, world) = Playing(board =>

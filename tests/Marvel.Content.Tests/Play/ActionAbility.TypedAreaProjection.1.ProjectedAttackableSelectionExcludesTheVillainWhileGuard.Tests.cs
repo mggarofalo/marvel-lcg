@@ -85,7 +85,6 @@ public sealed class ActionAbilityTypedAreaProjectionProjectedAttackableSelection
 
     [Theory]
     [InlineData("dealDamage")]
-    [InlineData("dealAttackDamage")]
     public void AreaProjectionKeepsTheCompiledDamageAmount(string operation)
     {
         var(runner, fields) = MutableAreaSequenceRunner($$"""

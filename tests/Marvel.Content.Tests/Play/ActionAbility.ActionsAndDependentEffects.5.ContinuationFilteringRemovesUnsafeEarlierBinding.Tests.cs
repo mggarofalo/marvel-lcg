@@ -37,7 +37,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsContinuationFiltering
               ] } },
               { "attack": {
                 "target": "chosen",
-                "effect": { "dealAttackDamage": {
+                "effect": { "dealDamage": {
                   "cards": "chosen", "amount": 1
                 } }
               } }
@@ -76,7 +76,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsContinuationFiltering
               ] } },
               { "attack": {
                 "target": "chosen",
-                "effect": { "dealAttackDamage": {
+                "effect": { "dealDamage": {
                   "cards": "chosen", "amount": 1
                 } }
               } }
@@ -113,7 +113,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsContinuationFiltering
               } } } },
               { "attack": {
                 "target": "chosen",
-                "effect": { "dealAttackDamage": {
+                "effect": { "dealDamage": {
                   "cards": "chosen", "amount": 1
                 } }
               } }
@@ -213,7 +213,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsContinuationFiltering
               ] } },
               { "attack": {
                 "target": "chosen",
-                "effect": { "dealAttackDamage": {
+                "effect": { "dealDamage": {
                   "cards": "chosen", "amount": 1
                 } }
               } }

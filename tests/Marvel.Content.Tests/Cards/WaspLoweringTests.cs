@@ -7,25 +7,33 @@ namespace Marvel.Content.Tests.Cards;
 public sealed class WaspLoweringTests
 {
     [Theory]
-    [InlineData("""{"target":{ "select": { "kind": ["villain", "minion"] } },"total":0,"effect":{"dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":1,"simultaneous":1}}}""", "positive integer")]
-    [InlineData("""{"target":{ "select": { "kind": ["villain", "minion"] } },"total":4,"count":2,"effect":{"dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":1,"simultaneous":1}}}""", "target count")]
-    [InlineData("""{"target":{ "select": { "kind": ["villain", "minion"] } },"total":4,"effect":{"dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":2,"simultaneous":1}}}""", "1-damage")]
-    [InlineData("""{"target":{ "select": { "kind": ["villain", "minion"] } },"total":4,"effect":{"dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":1}}}""", "1-damage")]
-    [InlineData("""{"target":{ "select": { "kind": ["villain", "minion"] } },"total":4,"effect":{"dealAttackDamage":{"cards":"chosen","amount":1,"simultaneous":1}}}""", "1-damage")]
+    [InlineData("""{SEL,"as":"hit","effect":{"dealDamage":{"cards":{"bound":"hit"},"total":0}}}""", "positive integer")]
+    [InlineData("""{SEL,"count":2,"as":"hit","effect":{"dealDamage":{"cards":{"bound":"hit"},"total":4}}}""", "cannot also count its targets")]
+    [InlineData("""{SEL,"as":"hit","effect":{"dealDamage":{"cards":{"bound":"hit"},"total":4,"amount":2}}}""", "an amount for each card or a total to divide, not both")]
+    [InlineData("""{SEL,"as":"hit","effect":{"dealDamage":{"cards":{"bound":"hit"},"amount":1}}}""", "states how many it chooses with 'count', or divides a 'total'")]
+    [InlineData("""{SEL,"as":"hit","effect":{"seq":[{"dealDamage":{"cards":{"bound":"hit"},"total":4}},{"draw":{"player":"you","count":1}}]}}""", "has one effect")]
+    [InlineData("""{SEL,"effect":{"dealDamage":{"cards":"chosen","amount":1}}}""", "names its targets with 'as'")]
+    [InlineData("""{"target":"chosen","effect":{"dealDamage":{"cards":"chosen","total":4}}}""", "a total is divided by the one instruction of a power aimed at a selection")]
     public void ADividedAttackRefusesAnyOtherShape(string attack, string says)
     {
-        var failure = Assert.Throws<AbilityException>(() => AbilityLowering.Book(Action($$"""{"attack":{{attack}}}""")));
+        var failure = Assert.Throws<AbilityException>(() => AbilityLowering.Book(Action($$"""{"attack":{{attack.Replace("SEL", Selection)}}}""")));
         Assert.Contains(says, failure.Message, StringComparison.Ordinal);
     }
 
+    private const string Selection = "\"target\":{ \"select\": { \"kind\": [\"villain\", \"minion\"] } }";
+
     [Fact]
-    public void ADividedAttackLowersItsTotalAsRepeatedPowerTargets()
+    public void ADividedAttackHoldsItsTotalAndItsInstructionCountsOneForEachPoint()
     {
-        var program = AbilityLowering.Book(Action("""{"attack":{"target":{ "select": { "kind": ["villain", "minion"] } },"total":4,"effect":{"dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":1,"simultaneous":1}}}}"""));
+        var program = AbilityLowering.Book(Action("""{"attack":{"target":{ "select": { "kind": ["villain", "minion"] } },"as":"hit","effect":{"dealDamage":{"cards":{"bound":"hit"},"total":4}}}}"""));
         var power = Assert.IsType<AbilityEffect.Power>(Assert.Single(program.On("13006")).Effect);
         Assert.True(power.Distributed);
+        Assert.Equal("hit", power.Name);
         Assert.Equal(new AbilityNumber.Constant(4), power.TargetCount);
-        Assert.True(Assert.IsType<AbilityEffect.AttackDamage>(power.Effect).Distributed);
+        var damage = Assert.IsType<AbilityEffect.AttackDamage>(power.Effect);
+        Assert.True(damage.Distributed);
+        Assert.Equal(new AbilityNumber.Constant(1), damage.Amount);
+        Assert.Equal(new AbilityCardSelection.Named("hit") { Several = true }, damage.Cards);
     }
 
     [Theory]

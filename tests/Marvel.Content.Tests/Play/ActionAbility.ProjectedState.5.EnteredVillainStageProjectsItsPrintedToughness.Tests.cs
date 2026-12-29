@@ -61,7 +61,7 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
               } },
               { "attack": {
                 "target": "theVillain",
-                "effect": { "dealAttackDamage": { "cards": "chosen", "amount": 1 } }
+                "effect": { "dealDamage": { "cards": "chosen", "amount": 1 } }
               } }
             ] }
             """.Replace("TITLE", title, StringComparison.Ordinal));
@@ -120,13 +120,11 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
               { "removeThreat": {
                 "scheme": { "titled": "Kree Supremacy" }, "amount": 1
               } },
-              { "thwartSchemes": {
-                "schemes": { "select": { "kind": ["mainScheme", "sideScheme"] } },
-                "power": { "thwart": {
-                  "target": "chosen",
-                  "effect": { "discard": {
-                    "titled": "Hydra Mercenary"
-                  } }
+              { "thwart": {
+                "target": { "select": { "kind": ["mainScheme", "sideScheme"] } },
+                "as": "swept",
+                "effect": { "discard": {
+                  "titled": "Hydra Mercenary"
                 } }
               } },
               { "moveCard": {"card": { "select": {
@@ -154,7 +152,7 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
             { "seq": [
               { "attack": {
                 "target": { "titled": "Hydra Mercenary" },
-                "effect": { "dealAttackDamage": {
+                "effect": { "dealDamage": {
                   "cards": "chosen", "amount": 1
                 } }
               } },
@@ -187,13 +185,11 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
-              { "thwartSchemes": {
-                "schemes": { "select": { "kind": ["mainScheme", "sideScheme"] } },
-                "power": { "thwart": {
-                  "target": "chosen",
-                  "effect": { "removeThreat": {
-                    "scheme": { "query": "powerTargets" }, "amount": 1
-                  } }
+              { "thwart": {
+                "target": { "select": { "kind": ["mainScheme", "sideScheme"] } },
+                "as": "swept",
+                "effect": { "removeThreat": {
+                  "scheme": { "bound": "swept" }, "amount": 1
                 } }
               } },
               { "moveCard": {"card": { "select": {

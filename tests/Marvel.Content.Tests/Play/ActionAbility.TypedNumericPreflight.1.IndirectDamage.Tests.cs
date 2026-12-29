@@ -40,7 +40,6 @@ public sealed class ActionAbilityTypedNumericPreflightIndirectDamageTests
 
     [Theory]
     [InlineData("dealDamage")]
-    [InlineData("dealAttackDamage")]
     [InlineData("removeThreat")]
     public void ChoicePreviewUsesTheSameCompiledAmountAsResolution(string operation)
     {
@@ -113,8 +112,6 @@ public sealed class ActionAbilityTypedNumericPreflightIndirectDamageTests
     [InlineData("heal", true)]
     [InlineData("dealDamage", false)]
     [InlineData("dealDamage", true)]
-    [InlineData("dealAttackDamage", false)]
-    [InlineData("dealAttackDamage", true)]
     [InlineData("placeThreat", false)]
     [InlineData("placeThreat", true)]
     [InlineData("removeThreat", false)]
@@ -151,7 +148,7 @@ public sealed class ActionAbilityTypedNumericPreflightIndirectDamageTests
         }
 
         Assert.Equal(operation == "heal" ? 3 : 5, world.Seats[0].IdentityCard.Damage);
-        Assert.Equal(operation is "dealDamage" or "dealAttackDamage" ? 2 : 0, world.TheCardIn(DeckType.VillainArea)!.Damage);
+        Assert.Equal(operation is "dealDamage" or "dealDamage" ? 2 : 0, world.TheCardIn(DeckType.VillainArea)!.Damage);
         Assert.Equal(operation == "placeThreat" ? 5 : operation == "removeThreat" ? 1 : 3, world.TheCardIn(DeckType.MainSchemesArea)!.Tokens.GetValueOrDefault("k_threat"));
         Assert.False(source!.Ready);
         Assert.Equal(Question.TurnOption, game.Pending!.Asking);

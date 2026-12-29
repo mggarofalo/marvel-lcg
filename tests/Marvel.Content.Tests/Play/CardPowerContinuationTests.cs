@@ -24,11 +24,11 @@ public sealed class CardPowerContinuationTests
               { "discard": "this" },
               { "attack": {
                 "target": "theVillain",
-                "effect": { "dealAttackDamage": { "cards": "chosen", "amount": 1 } }
+                "effect": { "dealDamage": { "cards": "chosen", "amount": 1 } }
               } },
               { "attack": {
                 "target": "theVillain",
-                "effect": { "dealAttackDamage": { "cards": "chosen", "amount": 2 } }
+                "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } }
               } },
               { "thwart": {
                 "target": "theMainScheme",

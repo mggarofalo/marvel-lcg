@@ -22,7 +22,7 @@ public sealed class SimultaneousCardAttackTests
               {"card":"01004","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"attack":{"target":{"titled":"Hydra Soldier"},"effect":{
-                  "dealAttackDamage":{"cards":{"select": {"kind": "minion"}},"amount":4,"simultaneous":1}
+                  "dealDamage":{"cards":{"select": {"kind": "minion"}},"amount":4}
                 }}}
               }]},
               {"card":"01182","abilities":[{
@@ -77,7 +77,7 @@ public sealed class SimultaneousCardAttackTests
               {"card":"01004","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"attack":{"target":"theVillain","effect":{
-                  "dealAttackDamage":{"cards":{"select": {"kind": ["villain", "minion"]}},"amount":1,"simultaneous":1}
+                  "dealDamage":{"cards":{"select": {"kind": ["villain", "minion"]}},"amount":1}
                 }}}
               }]},
               {"card":"01007","abilities":[{
@@ -143,7 +143,7 @@ public sealed class SimultaneousCardAttackTests
               {"card":"01004","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"attack":{"target":"theVillain","effect":{
-                  "dealAttackDamage":{"cards":{"select": {"kind": ["villain", "minion"]}},"amount":1,"simultaneous":1}
+                  "dealDamage":{"cards":{"select": {"kind": ["villain", "minion"]}},"amount":1}
                 }}}
               }]},
               {"card":"01007","abilities":[{

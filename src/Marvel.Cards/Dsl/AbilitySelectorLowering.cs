@@ -47,7 +47,7 @@ internal static class AbilitySelectorLowering
         return Unwrapped(node.Kind switch
         {
             "inForm" => IdentityInForm(node.Argument, child),
-            "bound" => new AbilityCardSelection.Named(AbilityNameScopes.Name(node.Argument, child)),
+            "bound" => AbilityNameScopes.Read(node.Argument, child),
             "query" => new AbilityCardSelection.Query(Query(Text(node.Argument, child), child)),
             "select" => new AbilityCardSelection.Filtered(AbilityCardFilterLowering.Lower(node.Argument, child)),
             "statusCardsOn" => AbilityStatusSelectorLowering.StatusCardsOn(node.Argument, child),
@@ -138,7 +138,6 @@ internal static class AbilitySelectorLowering
         "identitiesWithinPerPlayerLimit" => AbilityCardQuery.IdentitiesWithinPerPlayerLimit,
         "uncountedDiscarded" => AbilityCardQuery.UncountedDiscarded,
         "invocationTop" => AbilityCardQuery.InvocationTop,
-        "powerTargets" => AbilityCardQuery.PowerTargets,
         _ => AbilityGameAreaQueryNames.Lower(name) ?? throw location.Error($"'{name}' is not a card query"),
     };
 

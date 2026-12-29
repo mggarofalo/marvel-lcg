@@ -16,14 +16,14 @@ namespace Marvel.Content.Tests.Play;
 public sealed class GiantStompCompositionTests
 {
     private const string Splash = """
-        {"dealAttackDamage":{"cards":{"select": {"kind": "minion"}},"amount":1,"simultaneous":1}}
+        {"dealDamage":{"cards":{"select": {"kind": "minion"}},"amount":1}}
         """;
     private const string LiveChoice = """
         {"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{
-          "dealAttackDamage":{"cards":"chosen","amount":8}}}}
+          "dealDamage":{"cards":"chosen","amount":8}}}}
         """;
     private const string FixedDamage = """
-        {"dealAttackDamage":{"cards":"theVillain","amount":8}}
+        {"dealDamage":{"cards":"theVillain","amount":8}}
         """;
 
     [Theory]
@@ -95,7 +95,7 @@ public sealed class GiantStompCompositionTests
         // A labelled ability is "a single attack" and retaliate occurs after
         // the character "is attacked". Both sentences affect the same minion.
         const string tail = """
-            {"dealAttackDamage":{"cards":{"titled":"Sandman"},"amount":8}}
+            {"dealDamage":{"cards":{"titled":"Sandman"},"amount":8}}
             """;
         var runner = Runner(tail);
         var world = Board(runner, 1);

@@ -146,7 +146,7 @@ public sealed class EventRestrictedResourceTests
                 "cost":{"exhaust":"this"},"effect":{"generate":"G"}}]},
               {"card":"05003","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action","form":"hero"},
-                "effect":{"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{"attack":{"target":"chosen","effect":{"dealAttackDamage":{"cards":"chosen","amount":4}}}}}}}]}
+                "effect":{"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{"attack":{"target":"chosen","effect":{"dealDamage":{"cards":"chosen","amount":4}}}}}}}]}
             ]}
             """));
         var facts = CardCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));

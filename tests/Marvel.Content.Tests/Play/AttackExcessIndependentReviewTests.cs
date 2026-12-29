@@ -72,7 +72,7 @@ public sealed class AttackExcessIndependentReviewTests
         // The first placement is nonlethal; only three from the second is excess.
         string body = LabelledPowerActivationFixture.Body.Replace(
             "{\"enemyAttacks\":{\"enemies\":\"chosen\"}}",
-            "{\"dealAttackDamage\":{\"cards\":\"chosen\",\"amount\":5}}", StringComparison.Ordinal);
+            "{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":5}}", StringComparison.Ordinal);
         var f = new LabelledPowerActivationFixture(villain: false, body: body, includeMoment: true);
         var hero = f.World.Seats[1].IdentityCard;
         hero.TakeDamage(4);

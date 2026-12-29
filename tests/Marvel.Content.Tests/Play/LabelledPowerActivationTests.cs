@@ -26,7 +26,7 @@ public sealed class LabelledPowerActivationTests : CoreCardTestBase
             {"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{
               "attack":{"target":"chosen","effect":{"seq":[
                 {"enemyAttacks":{"enemies":"chosen"}},
-                {"dealAttackDamage":{"cards":"chosen","amount":5}}
+                {"dealDamage":{"cards":"chosen","amount":5}}
               ]}}
             }}}
             """, includeAuthored: true);
