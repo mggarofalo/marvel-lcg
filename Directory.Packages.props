@@ -16,7 +16,7 @@
     <!-- Parses C# source for `tools/Marvel.Rules.Index`. The report reads
          attributes without requiring the test assemblies to compile, while
          leaving comments, strings and disabled source to the language parser. -->
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
 
     <!-- The Gherkin parser Reqnroll is built on. Referenced directly rather
          than through Reqnroll itself: the repository owns a typed transcript
