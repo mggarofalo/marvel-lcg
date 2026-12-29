@@ -55,7 +55,7 @@ internal static class AbilityActivityClassLowering
             ? new AbilityCardTest(AbilityCardFilterLowering.Source(aimed, at.Child("target"))) : null;
         Refuse(fields, location);
         var (field, amount) = fields.ContainsKey("amount")
-            ? Statistic(fields, kind, source, location)
+            ? Statistic(fields, kind, location)
             : (Keyword(fields, kind, target, at, location), new AbilityNumber.Constant(1));
         return new(actor, field, amount, false, null) { Class = new(kind, source) { Target = target } };
     }
@@ -86,10 +86,9 @@ internal static class AbilityActivityClassLowering
 
     // The one statistic a class has: the consequential damage its ally takes after each such
     // attack or thwart (rr:consequential-damage.1), read by the step that deals it. That step
-    // records whether a basic power was used and not which card a labelled ability was on, so
-    // the criteria of a source card are refused.
+    // records whether a basic power was used and, for a labelled ability, the card it is on.
     private static (string Field, AbilityNumber Amount) Statistic(IReadOnlyDictionary<string, AbilityValue> fields,
-        ActivityKind kind, ActivitySource? source, AbilityLocation location)
+        ActivityKind kind, AbilityLocation location)
     {
         if (fields.Count != 3 || !fields.TryGetValue("keyword", out var keyword))
             throw location.Error("a statistic for a class of activities takes one keyword and its amount");
@@ -97,8 +96,6 @@ internal static class AbilityActivityClassLowering
         if (!Marvel.Rules.Play.ConsequentialDamageAmount.Reads(kind, field))
             throw location.Child("keyword").Error($"'{field}' is not a statistic of this class of activities: "
                 + $"expected '{Marvel.Rules.Play.ConsequentialDamageAmount.Field(kind)}'");
-        if (source is ActivitySource.Meeting)
-            throw location.Error("consequential damage for a class of activities made with a card meeting criteria is not implemented");
         return (field, Number(fields["amount"], location.Child("amount")) is AbilityNumber.Constant constant ? constant
             : throw location.Child("amount").Error("a statistic for a class of activities is a written number"));
     }

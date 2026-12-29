@@ -742,9 +742,9 @@ ally's basic-power offer reads the same amount for each enemy it could choose.
 `target` takes the criteria `source` takes, of the enemy or scheme attacked or
 thwarted, read of that card when the damage is dealt (an engine choice). A
 thwart made with ATK is still a thwart (ruling `e4ca350534760edd`). That step
-records whether a basic power was used and not which card a labelled ability
-was on, so a class statistic takes `source: "basicPower"` or none; card criteria
-there, a keyword for a class stated by its target, any other statistic and a
+records whether a basic power was used and, for a labelled ability, the card it
+is on, so a class statistic takes `source: "basicPower"`, card criteria or
+none. A keyword for a class stated by its target, any other statistic and a
 computed amount are refused when the book loads.
 
 A class is stated only by a constant ability with no condition, cost or limit

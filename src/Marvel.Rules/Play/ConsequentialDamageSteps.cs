@@ -34,7 +34,7 @@ internal static class ConsequentialDamageSteps
         var target = operation.Character >= 0 ? world.Cards[operation.Character] : null;
         return new(world.Cards[step.Subject], attacked,
             ByAttack: attacked || operation.UsesAttack || target is not null && BasicPowerStatus.Assaulted(world, facts, target),
-            operation.Basic, target);
+            operation.Basic, target, operation.Source is { } source ? world.Cards[source] : null);
     }
 
     /// <summary>The index of the first step from <paramref name="start"/> for this ally, target and kind, or -1.</summary>
