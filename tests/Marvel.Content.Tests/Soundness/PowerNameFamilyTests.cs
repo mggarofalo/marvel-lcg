@@ -38,13 +38,12 @@ public sealed class PowerNameFamilyTests(ITestOutputHelper output)
             bool aimed = SoundnessPowerNames.Aimed(cell.Program, SoundnessScenes.Deal(cell.Scene, runner).World);
             Assert.Equal(aimed ? SoundnessOutcome.Ran : SoundnessOutcome.NotOffered, cell.Outcome);
         });
-        // Counted 1 to 3, divided attack and thwart of 2 and 3, each scheme, and a scheme and a different one.
-        Assert.Equal(9, programs.Count);
+        // Counted 1 to 3, divided attack and thwart of 2 and 3, and each scheme.
+        Assert.Equal(8, programs.Count);
         Assert.Contains(cells, cell => cell.Outcome == SoundnessOutcome.Ran && cell.Program.Name.StartsWith("attack(count", StringComparison.Ordinal));
         Assert.Contains(cells, cell => cell.Outcome == SoundnessOutcome.Ran && cell.Program.Name.StartsWith("attack(dealDamage", StringComparison.Ordinal));
         Assert.Contains(cells, cell => cell.Outcome == SoundnessOutcome.Ran && cell.Program.Name.StartsWith("thwart(removeThreat(eased", StringComparison.Ordinal));
         Assert.Contains(cells, cell => cell.Outcome == SoundnessOutcome.Ran && cell.Program.Name.StartsWith("thwart(removeThreat(swept", StringComparison.Ordinal));
-        Assert.Contains(cells, cell => cell.Outcome == SoundnessOutcome.Ran && cell.Program.Name.StartsWith("thwartDifferentSchemes", StringComparison.Ordinal));
         Assert.Contains(cells, cell => cell.Outcome == SoundnessOutcome.NotOffered);
     }
 }

@@ -28,8 +28,6 @@ internal static class AbilityEffectLowering
             "discardInvocation" => AbilityInvocationLowering.Discard(argument, child),
             "resolveInvocation" => AbilityInvocationLowering.Resolve(argument, child),
             "returnInvocation" => AbilityInvocationLowering.Return(argument, child),
-            "attackAnotherEnemy" => AbilityStagedAttackLowering.Lower(argument, child),
-            "attackAnyEnemy" => AbilityStagedAttackLowering.Lower(argument, child, anyEnemy: true),
             "modifyPlayedEvent" => PlayedEventModifier(argument, child),
             "seq" => new AbilityEffect.Sequence(Effects(argument, child)),
             "seqEachTargeted" => new AbilityEffect.Sequence(Effects(argument, child)) { EverySentenceTargeted = true },
@@ -162,7 +160,6 @@ internal static class AbilityEffectLowering
             "reduceNextCardCost" => ReduceCostEffect(argument, child),
             "attack" or "defense" or "thwart" => PowerEffect(argument, child, node.Kind switch
             { "attack" => AbilityPowerKind.Attack, "defense" => AbilityPowerKind.Defense, _ => AbilityPowerKind.Thwart }),
-            "thwartDifferentSchemes" => GroupThwartEffect(argument, child, AbilityThwartSelection.Different),
             "legalPractice" => GroupThwartEffect(argument, child, AbilityThwartSelection.LegalPractice),
             "enemyAttacks" or "enemySchemes" => ActivationEffect(argument, child, node.Kind == "enemyAttacks"),
             _ => throw child.Error($"'{node.Kind}' is not a supported effect operation"),

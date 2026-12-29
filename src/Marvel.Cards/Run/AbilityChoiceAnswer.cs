@@ -32,7 +32,7 @@ internal sealed class AbilityChoiceAnswer(
         if (SpecialOperations.Contains(operation)) return ApplySpecial(choice);
         if (operation is "payOrEffect" or "payOrExhaust")
             return ApplyPayment(choice);
-        if (operation is "distributeThreat" or "thwartDifferentSchemes" or "legalPractice")
+        if (operation is "distributeThreat" or "legalPractice")
             return ApplyThwartChoice(choice);
         return ApplyRemaining(choice, operation);
     }
@@ -196,14 +196,13 @@ internal sealed class AbilityChoiceAnswer(
     private List<Marvel.Rules.Events.GameEvent> ApplyThwartChoice(AbilityEffect choice) =>
         choice.OperationName() == "legalPractice"
             ? ApplyLegalPractice((AbilityEffect.ThwartGroup)choice)
-            : ApplyDifferentSchemes((AbilityEffect.ThwartGroup)choice);
+            : ApplyDividedSchemes((AbilityEffect.ThwartGroup)choice);
 
-    private List<Marvel.Rules.Events.GameEvent> ApplyDifferentSchemes(
+    private List<Marvel.Rules.Events.GameEvent> ApplyDividedSchemes(
         AbilityEffect.ThwartGroup choice)
     {
         var command = AnswerThwartChoice(choice);
         var selected = command.Resolving.Select(id => cast.World.Cards[id]).ToList();
-        // rr:then: only the first selected scheme belongs to the pre-then effect.
         cast.Choose(cast.World.Cards[command.Scheme]);
         execution.ApplyStructuralDecision(AbilityStructuralPowerExecution.Power(
             execution.StructuralContext(cast), choice.Thwart,
@@ -271,10 +270,7 @@ internal sealed class AbilityChoiceAnswer(
 
     private List<Marvel.Rules.Events.GameEvent> ApplyResumableEffectChoice(AbilityEffect choice)
     {
-        if (choice is AbilityEffect.AttackAnotherEnemy staged)
-            AbilityStagedAttack.Answer(execution, cast, staged, input);
-        else
-            execution.ApplyStructuralDecision(
+        execution.ApplyStructuralDecision(
                 AbilityStructuralFlowExecution.AnswerGenericChoice(
                     execution.StructuralContext(cast), choice,
                     execution.ContinuationFacts(cast.Source, persisted, cast.Tier), input), cast);

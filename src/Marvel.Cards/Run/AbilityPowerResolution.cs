@@ -122,11 +122,6 @@ internal static class AbilityPowerResolution
                 Ignores = ignores };
         if (power == BasicPowers.AttackVerb)
         {
-            if (Marvel.Cards.Dsl.AbilityStagedAttackLowering.IsBody(restored.Body))
-                cast.PowerExecution = cast.PowerExecution with
-                { FirstEnemyIncarnation = cast.Chosen!.Incarnation,
-                    ExcludedEnemyStages = AbilityStagedAttack.CaptureIdentity(world,
-                    cast.Chosen ?? throw new InvalidOperationException("A staged attack requires its first enemy.")) };
             var attacker = cast.PowerActor ?? world.Seats[player].IdentityCard;
             AbilityActivityGrants.Begin(restored.Grants, occurrence, condition => execution.Test(condition, cast));
             occurrence.Retaliation = new(attacker.ObjectId, attacker.Incarnation,

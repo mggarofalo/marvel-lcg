@@ -10,8 +10,6 @@ public enum AbilityThwartSelection
     All,
     /// <summary>Allocate a fixed total among selected schemes.</summary>
     Distributed,
-    /// <summary>Choose different schemes with the operation's Aerial allowance.</summary>
-    Different,
     /// <summary>Discard cards from hand to determine the thwart amount.</summary>
     LegalPractice,
 }

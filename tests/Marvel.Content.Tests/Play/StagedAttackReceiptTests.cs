@@ -16,10 +16,10 @@ public sealed class StagedAttackReceiptTests
     private const string Melee = """
         {"card":"05030","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
-          "effect":{"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{
+          "effect":{"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"as":"first","effect":{
             "attack":{"target":"chosen","effect":{"seq":[
               {"dealDamage":{"cards":"chosen","amount":3}},
-              {"attackAnotherEnemy":{"amount":3}}
+              {"chooseCard":{"from":{"select":{"kind":["villain","minion"],"except":{"bound":"first"}}},"effect":{"dealDamage":{"cards":"chosen","amount":3}}}}
             ]}}}}}
         }]}
         """;
@@ -66,7 +66,7 @@ public sealed class StagedAttackReceiptTests
         var hero = world.Seats[0].IdentityCard;
         Assert.Equal(0, hero.Tokens.GetValueOrDefault("c_whole"));
         Assert.Equal(0, hero.Tokens.GetValueOrDefault("c_recipient"));
-        Assert.Equal("Choose another enemy", game.Pending!.DisplayQuestion);
+        Assert.Equal("Melee: choose another enemy to attack", game.Pending!.DisplayQuestion);
         game.Resolve(Decision.Take(second!.ObjectId));
         Assert.Equal(Question.Order, game.Pending!.Asking);
         var occurrence = world.Agenda.Occurrence!;
@@ -137,7 +137,7 @@ public sealed class StagedAttackReceiptTests
         game.Resolve(Decision.Take(villain.ObjectId));
         Assert.Equal(accept ? 5 : 3, villain.Damage);
         Assert.Equal(!accept, upgrade.Ready);
-        Assert.Equal("Choose another enemy", game.Pending!.DisplayQuestion);
+        Assert.Equal("Melee: choose another enemy to attack", game.Pending!.DisplayQuestion);
         if (accept) Assert.Contains(world.Effects.Registered, effect => effect.Kind == "eventDamage");
         game.Resolve(Decision.Take(minion!.ObjectId));
         Assert.Equal(accept ? 5 : 3, minion.Damage);

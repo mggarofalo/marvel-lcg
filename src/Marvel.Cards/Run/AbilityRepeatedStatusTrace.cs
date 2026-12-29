@@ -224,7 +224,7 @@ internal static class AbilityRepeatedStatusTrace
             ],
             "afterActivation" => [EffectBody(node)],
             "payOrEffect" or "payOrExhaust" => [EffectFollowing(node)],
-            "thwartSchemes" or "distributeThreat" or "thwartDifferentSchemes" or "legalPractice" =>
+            "thwartSchemes" or "distributeThreat" or "legalPractice" =>
                 [((AbilityEffect.ThwartGroup)node).Thwart],
             _ => ResolutionChildren(node),
         };
@@ -243,7 +243,20 @@ internal static class AbilityRepeatedStatusTrace
         AbilityProgramQueries.CanRemoveThreat(
             cast.World, cast.Context.Program, scheme,
             OverriddenThreatRemovalSource(node, cast), cast.Context.Power == BasicPowers.ThwartVerb)
-        && !(IsPlayerCard(cast) && MainScheme.CrisisBinds(cast.World, cast.World.Facts, scheme, AbilityIgnores.At(node, cast)));
+        && !(IsPlayerCard(cast) && MainScheme.CrisisBinds(cast.World, cast.World.Facts, scheme, AbilityIgnores.At(node, cast)))
+        && ThwartReaches(node, cast, scheme);
+
+    // rr:thwart.2.1 makes a labelled thwart one thwart, so a scheme a later sentence of it reaches
+    // is thwarted and must be one the thwart may target then: rr:patrol.1, "The engaged player
+    // cannot thwart the main scheme". The scheme the thwart was initiated against passed that
+    // judgement when it was (ruling:ca713a04a3ff5491). That patrol binds a later scheme is ours:
+    // no ruling asks it.
+    private static bool ThwartReaches(AbilityEffect node, AbilityAdmissionScope cast, Card scheme) =>
+        cast.Context.Power != BasicPowers.ThwartVerb
+        || cast.World.Agenda.PlayerThwartOf(cast.Context.PowerOccurrence) is not { } thwart
+        || thwart.Scheme == scheme.ObjectId
+        || BasicPowers.Thwartable(cast.World, cast.World.Facts, Resolver(cast), AbilityIgnores.At(node, cast))
+            .Any(candidate => candidate.ObjectId == scheme.ObjectId);
 
     internal static int OverriddenThreatRemovalSource(AbilityEffect node, AbilityAdmissionScope cast) =>
         EffectOf<AbilityEffect.RemoveThreat>(node, cast).OverridesCannotFrom is { } source

@@ -150,7 +150,7 @@ public sealed class AreaDeclarationTests
     public static TheoryData<string> UnknowableWrites() =>
     [
         nameof(AbilityCardPlayEffect.PlayFromHand), nameof(AbilityEffect.ActivateEnemies),
-        nameof(AbilityEffect.AttackAnotherEnemy), nameof(AbilityEffect.GainSurge),
+        nameof(AbilityEffect.GainSurge),
         nameof(AbilityEffect.ReleaseBeneath), nameof(AbilityEffect.DiscardInvocation),
         nameof(AbilityEffect.ReturnInvocation), nameof(AbilityEffect.InitializeAuxiliaryDeck),
         .. new[]
@@ -203,7 +203,6 @@ public sealed class AreaDeclarationTests
         nameof(AbilityCardPlayEffect.PlayFromHand) => new AbilityCardPlayEffect.PlayFromHand(0, Optional: false),
         nameof(AbilityEffect.ActivateEnemies) => new AbilityEffect.ActivateEnemies(true,
             new AbilityCardSelection.Query(AbilityCardQuery.Villain), null, false, false, false),
-        nameof(AbilityEffect.AttackAnotherEnemy) => new AbilityEffect.AttackAnotherEnemy(1),
         nameof(AbilityEffect.GainSurge) => new AbilityEffect.GainSurge(1),
         nameof(AbilityEffect.ReleaseBeneath) => new AbilityEffect.ReleaseBeneath(RemoveHost: false),
         nameof(AbilityEffect.DiscardInvocation) => new AbilityEffect.DiscardInvocation(),

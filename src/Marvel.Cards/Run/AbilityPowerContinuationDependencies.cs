@@ -15,6 +15,11 @@ internal static class AbilityPowerContinuationDependencies
         {
             Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen },
         } => true,
+        // A card chosen inside a power's effect is chosen when its sentence is reached, on the
+        // board as it then stands (rr:ability.4), so nothing before it is projected for it. Load
+        // holds such a choice to the power's last act and to plain instructions
+        // (AbilityPowerChoiceLowering).
+        AbilityEffect.ChooseCard => true,
         AbilityEffect.Sequence sequence => sequence.Effects.All(IsIndependent),
         AbilityEffect.Conditional conditional => SupportedCondition(conditional.Test)
             && IsIndependent(conditional.Then) && IsIndependent(conditional.Else),

@@ -149,8 +149,6 @@ internal static class AbilityStructureAdmissions
         return group.Selection switch
         {
             AbilityThwartSelection.Distributed => AbilityThreatDistribution.HasTargets(group, cast),
-            AbilityThwartSelection.Different => AbilityThwartGroupAdmission.PerformerCanThwart(cast)
-                && AbilityThwartTargets.Among(Every(EffectOf<AbilityEffect.ThwartGroup>(node, cast).Schemes, cast), cast.World, cast.Player, cast.Source).Count > 0,
             AbilityThwartSelection.LegalPractice => AbilityThwartGroupAdmission.PerformerCanThwart(cast)
                 && cast.World.Seats[cast.Player].Hand.Cards.Any(card => card.ObjectId != cast.Source.ObjectId)
                 && AbilityThwartTargets.Among(Every(EffectOf<AbilityEffect.ThwartGroup>(node, cast).Schemes, cast), cast.World, cast.Player, cast.Source).Count > 0,

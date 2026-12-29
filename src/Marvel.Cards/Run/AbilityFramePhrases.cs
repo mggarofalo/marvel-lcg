@@ -163,7 +163,6 @@ internal static class AbilityFramePhrases
         AbilityThwartSelection.All => $"thwart {AbilitySelectionPhrase.Of(group.Schemes)}",
         AbilityThwartSelection.Distributed =>
             $"thwart, dividing {group.DistributionTotal} threat removal among {AbilitySelectionPhrase.Of(group.Schemes)}",
-        AbilityThwartSelection.Different => $"thwart different schemes among {AbilitySelectionPhrase.Of(group.Schemes)}",
         AbilityThwartSelection.LegalPractice =>
             $"discard cards from your hand to thwart {AbilitySelectionPhrase.Of(group.Schemes)}, 1 threat for each",
         _ => throw new InvalidOperationException($"thwart selection '{group.Selection}' has no phrase"),

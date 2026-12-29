@@ -54,8 +54,6 @@ internal static class SoundnessLegality
             + ",\"effect\":{\"removeThreat\":{\"scheme\":\"chosen\",\"amount\":1}}}}"),
         ("thwart([scheme])", "{\"thwart\":{\"target\":" + Schemes + ",\"as\":\"swept\","
             + "\"effect\":{\"removeThreat\":{\"scheme\":{\"bound\":\"swept\"},\"amount\":1}}}}"),
-        ("thwartDifferentSchemes([scheme])", "{\"thwartDifferentSchemes\":{\"schemes\":" + Schemes + ",\"power\":{\"thwart\":{\"target\":\"chosen\",\"as\":\"picked\","
-            + "\"effect\":{\"removeThreat\":{\"scheme\":{\"bound\":\"picked\"},\"amount\":1}}}}}}"),
     ];
 
     private static readonly Lazy<IReadOnlyList<SoundnessCell>> Probed = new(() =>

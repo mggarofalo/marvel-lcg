@@ -23,7 +23,7 @@ internal static class AbilityStructuralExecution
             or "forEach" or "eachTime" or "choose" or "chooseCard"
             or "resolveSpecials" or "payOrExhaust" or "payOrEffect"
             or "chooseTopForHand" or "peekTop" or "inspectEncounterTop" or "inspectDiscardOrderEncounterTop" or "discardHandCards" or "discardResourceIcons" or "chooseStatusRecipients" or "chooseHealRecipients" or "chooseCardsToHand" or "chooseDiscardToShuffle" or "exhaustAnyNumber"
-            or "distributeThreat" or "thwartDifferentSchemes" or "makeTheCall" or "legalPractice"
+            or "distributeThreat" or "makeTheCall" or "legalPractice"
             or "attack" or "defense" or "thwart" or "thwartSchemes"
             or "placeThreat" or "enemyAttacks" or "enemySchemes") && !AbilityScopedPlay.IsScopedPlay(effect);
 
@@ -64,7 +64,7 @@ internal static class AbilityStructuralExecution
             AbilityEffect.ChooseCardsToHand group => AskFor(context, group),
             AbilityEffect.ExhaustAnyNumber exhaust => AbilityAnyNumberExhaustion.Ask(context, exhaust),
             AbilityEffect.ChooseDiscardToShuffle discard => AskFor(context, discard),
-            AbilityEffect.ThwartGroup group when group.Selection is AbilityThwartSelection.Different or AbilityThwartSelection.Distributed =>
+            AbilityEffect.ThwartGroup group when group.Selection is AbilityThwartSelection.Distributed =>
                 AskFor(context, group),
             AbilityEffect.AfterActivation after => AfterActivation(context, after),
             AbilityEffect.ActivateEnemies activation => Activation(context, activation),
@@ -205,22 +205,15 @@ internal static class AbilityStructuralExecution
     {
         if (group.Selection == AbilityThwartSelection.Distributed) return AbilityThreatDistribution.Describe(context, group);
         var schemes = AbilityThwartTargets.Among(Every(group.Schemes, context), context.Expressions.World, context.Player, context.Expressions.Source);
-        int count = group.Selection == AbilityThwartSelection.Different ? DifferentSchemes(schemes) : 1;
-        if (group.Selection == AbilityThwartSelection.LegalPractice)
-        {
-            var hand = context.Expressions.World.Seats[context.Player].Hand.Cards
-                .Where(card => card.ObjectId != context.Expressions.Source.ObjectId).ToList();
-            return new Prompt(context.PromptOwner, Question.Element, TimingPriority.Untimed, Steps.TurnAction,
-                $"{context.SourceFace}: choose cards and a scheme", false,
-                schemes.Select(scheme =>
-                    new Affordance(scheme.ObjectId, ChooseVerb, scheme.ObjectId, World.Scenario,
-                        scheme.FaceId, new TargetRequest([.. hand.Select(card => card.ObjectId)], 1, Math.Min(5, hand.Count)))).ToList());
-        }
+        if (group.Selection != AbilityThwartSelection.LegalPractice)
+            throw new InvalidOperationException($"thwart selection '{group.Selection}' asks nothing");
+        var hand = context.Expressions.World.Seats[context.Player].Hand.Cards
+            .Where(card => card.ObjectId != context.Expressions.Source.ObjectId).ToList();
         return new Prompt(context.PromptOwner, Question.Element, TimingPriority.Untimed, Steps.TurnAction,
-            $"{context.SourceFace}: choose scheme{(count == 1 ? "" : "s")}", false,
-            [new Affordance(context.Expressions.Source.ObjectId, ChooseVerb,
-                context.Expressions.Source.ObjectId, context.Player, group.OperationName(),
-                new TargetRequest([.. schemes.Select(card => card.ObjectId)], count, count))]);
+            $"{context.SourceFace}: choose cards and a scheme", false,
+            schemes.Select(scheme =>
+                new Affordance(scheme.ObjectId, ChooseVerb, scheme.ObjectId, World.Scenario,
+                    scheme.FaceId, new TargetRequest([.. hand.Select(card => card.ObjectId)], 1, Math.Min(5, hand.Count)))).ToList());
     }
 
     internal static AbilityStructuralTransition AnswerThwartChoice(
@@ -230,24 +223,8 @@ internal static class AbilityStructuralExecution
         var schemes = AbilityThwartTargets.Among(Every(group.Schemes, context), context.Expressions.World, context.Player, context.Expressions.Source);
         if (group.Selection == AbilityThwartSelection.LegalPractice)
             return AnswerLegalPractice(context, schemes, answer);
-        int count = DifferentSchemes(schemes);
-        var selected = answer.Targets.Select(id => schemes.FirstOrDefault(card => card.ObjectId == id)).ToList();
-        if (answer.IsDecline || selected.Count != count || selected.Any(card => card is null)
-            || selected.Distinct().Count() != selected.Count)
-            return new Unsupported($"'{context.SourceFace}' requires {count} different scheme target(s)");
-        var first = selected[0]!;
-        var admission = context.Admission().WithSelection(first).WithPowerTargets(group.Thwart, [first]);
-        bool full = AbilityResolutionAdmission.ResolutionOf(group.Thwart.Effect, admission)
-            == AbilityAdmission.AdmissionResolution.Full;
-        return new ThwartSelectionCommand(first.ObjectId,
-            [.. (full ? selected.Select(card => card!.ObjectId) : [first.ObjectId])], [], -1);
+        throw new InvalidOperationException($"thwart selection '{group.Selection}' takes no answer");
     }
-
-    // rr:choose-game-element.3: "choose as many as are available, to a maximum of the specified
-    // number". A thwart of a scheme and then of a different scheme names two; with one legal
-    // scheme there is no different one. Whether the row's text reaches this thwart at all is the
-    // row's own condition.
-    private static int DifferentSchemes(IReadOnlyCollection<Card> schemes) => schemes.Count > 1 ? 2 : 1;
 
     private static AbilityStructuralTransition AnswerLegalPractice(
         AbilityStructuralContext context, IReadOnlyList<Card> schemes, Decision answer)

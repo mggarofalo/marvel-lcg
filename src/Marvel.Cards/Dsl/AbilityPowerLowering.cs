@@ -44,13 +44,13 @@ internal static class AbilityPowerLowering
         RefuseChosen(several, written, location);
         var lowered = LowerEffect(written, Inner(location, kind, name, several || group));
         var (grants, body) = AbilityActivityGrantLowering.Lift(lowered, kind, location.Child("effect"));
+        AbilityPowerChoiceLowering.Validate(body, kind, several, location.Child("effect"));
         if (several)
             return kind == AbilityPowerKind.Attack
                 ? SeveralEnemies(fields, declared!, body, name!, initiated, location) with { Grants = grants }
                 : EachScheme(declared!, body, name!, new(automatic, initiated, grants), location);
         RefuseTotal(fields, body, location);
-        var target = PowerTarget(fields, body, kind, automatic, location);
-        AbilityStagedAttackLowering.Validate(body, kind, target, null, location);
+        var target = PowerTarget(fields, (body, written), kind, automatic, location);
         return new AbilityEffect.Power(kind, target, body, automatic, initiated) { Grants = grants, Name = name };
     }
 
@@ -84,9 +84,8 @@ internal static class AbilityPowerLowering
             throw location.Child("target").Error("a power is aimed at one card or at a selection, not at another power's several targets");
         if (several && name is null)
             throw location.Child("target").Error("a power aimed at a selection names its targets with 'as'");
-        // One target is `chosen` for the length of the power. A name for it would differ from
-        // `chosen` only after a choice inside the power's effect, which is not implemented; the
-        // refusal is ours and goes when such a choice can be made.
+        // One target is `chosen` until a choice inside the power's effect answers; where the two
+        // must be told apart, the choice that picked the target gives the name. The refusal is ours.
         if (name is not null && !several && !group)
             throw location.Child("as").Error("a power aimed at one card reads it as 'chosen'; 'as' names the targets of a power aimed at a selection");
     }
@@ -180,12 +179,13 @@ internal static class AbilityPowerLowering
         : new[] { effect }.Concat(AbilityEffectStructure.AllEffectChildren(effect).SelectMany(Walk));
 
     private static AbilityCardSelection? PowerTarget(
-        IReadOnlyDictionary<string, AbilityValue> fields, AbilityEffect body,
+        IReadOnlyDictionary<string, AbilityValue> fields, (AbilityEffect Lowered, AbilityValue Written) effect,
         AbilityPowerKind kind, bool automatic, AbilityLocation location)
     {
+        var body = effect.Lowered;
         if (kind == AbilityPowerKind.Defense) return null;
-        if (kind == AbilityPowerKind.Attack && !fields.ContainsKey("target")
-            && AbilityStagedAttackLowering.IsSplashBody(body)) return null;
+        if (kind == AbilityPowerKind.Attack && !fields.ContainsKey("target") && !fields.ContainsKey("count")
+            && AbilityPowerChoiceLowering.Targetless(body, effect.Written, location.Child("effect"))) return null;
         if (kind != AbilityPowerKind.Thwart || fields.ContainsKey("target"))
             return Selected(fields, "target", location);
         if (automatic || body is not AbilityEffect.GiveStatus

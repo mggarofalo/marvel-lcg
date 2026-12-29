@@ -64,9 +64,9 @@ internal static class AbilityChoiceAnalysis
         };
 
     internal static bool IsChoice(AbilityEffect node) =>
-        node is AbilityEffect.Damage { Maximum: not null } or AbilityEffect.AttackAnotherEnemy or AbilityEffect.MoveThreat or AbilityEffect.Power { TargetCount: not null } or AbilityEffect.Search || node.OperationName() is "choose" or "chooseCard" or "indirectDamage"
+        node is AbilityEffect.Damage { Maximum: not null } or AbilityEffect.MoveThreat or AbilityEffect.Power { TargetCount: not null } or AbilityEffect.Search || node.OperationName() is "choose" or "chooseCard" or "indirectDamage"
             or "resolveSpecials" or "payOrExhaust" or "chooseTopForHand" or "peekTop" or "inspectEncounterTop" or "inspectDiscardOrderEncounterTop"
-            or "discardHandCards" or "discardResourceIcons" or "chooseStatusRecipients" or "chooseHealRecipients" or "chooseCardsToHand" or "chooseDiscardToShuffle" or "exhaustAnyNumber" or "distributeThreat" or "thwartDifferentSchemes" or "makeTheCall"
+            or "discardHandCards" or "discardResourceIcons" or "chooseStatusRecipients" or "chooseHealRecipients" or "chooseCardsToHand" or "chooseDiscardToShuffle" or "exhaustAnyNumber" or "distributeThreat" or "makeTheCall"
             or "legalPractice" or "payOrEffect" or "enemyAttacks" or "enemySchemes" || AbilityScopedPlay.IsScopedPlay(node);
 
     /// <summary>Choice nodes on the control-flow path that can execute now.</summary>

@@ -10,10 +10,10 @@ public sealed class GiantStompLiveIncarnationTests
 {
     [Rule("rr:leaves-play.1")]
     [Fact]
-    public void ReturningMinionCannotAnswerItsEarlierOffer()
+    public void AMinionThatReturnedIsTheNewCopyTheAnswerNames()
     {
         // A card that leaves play has "no memory of its previous state".
-        var runner = GiantStompCompositionTests.Runner("""{"attackAnyEnemy":{"amount":8}}""", targetless: true);
+        var runner = GiantStompCompositionTests.Runner(GiantStompCompositionTests.AnEnemy, targetless: true);
         var world = GiantStompCompositionTests.Board(runner, 1);
         var minion = world.Cards.Single(card => card.FaceId == "01102");
         var source = world.Seats[0].Hand.Cards.Single(card => card.FaceId == "12003");
@@ -32,15 +32,10 @@ public sealed class GiantStompLiveIncarnationTests
         World.MoveToTop(minion, world.AreaOf(DeckType.EncounterDiscardPile));
         World.MoveToTop(minion, area);
         Assert.NotEqual(incarnation, minion.Incarnation);
-        string before = world.Digest().Canonical();
-        var random = world.Random.Generator.GetState();
-        Assert.Throws<ArgumentException>(() => game.Resolve(Decision.Take(minion.ObjectId)));
-        Assert.Equal(before, world.Digest().Canonical());
-        Assert.Equal(random.Words, world.Random.Generator.GetState().Words);
-        Assert.Equal(random.Index, world.Random.Generator.GetState().Index);
-        Assert.Same(pending, game.Pending);
-        var villain = world.TheCardIn(DeckType.VillainArea)!;
-        game.Resolve(Decision.Take(villain.ObjectId));
-        Assert.Equal(8, villain.Damage);
+        // The copy now in play is an enemy the attack may target, and the answer is judged on the
+        // board as it stands: it takes the 8 as the new copy it is, with no damage carried over.
+        game.Resolve(Decision.Take(minion.ObjectId));
+        Assert.True(minion.Damage == 8 || minion.Area.Type == DeckType.EncounterDiscardPile);
+        Assert.Equal(0, world.TheCardIn(DeckType.VillainArea)!.Damage);
     }
 }

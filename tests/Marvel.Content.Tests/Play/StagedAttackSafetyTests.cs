@@ -13,10 +13,10 @@ namespace Marvel.Content.Tests.Play;
 public sealed class StagedAttackSafetyTests
 {
     internal const string Body = """
-        {"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{
+        {"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"as":"first","effect":{
           "attack":{"target":"chosen","effect":{"seq":[
             {"dealDamage":{"cards":"chosen","amount":3}},
-            {"attackAnotherEnemy":{"amount":3}}
+            {"chooseCard":{"from":{"select":{"kind":["villain","minion"],"except":{"bound":"first"}}},"effect":{"dealDamage":{"cards":"chosen","amount":3}}}}
           ]}}}}}
         """;
 
@@ -53,7 +53,7 @@ public sealed class StagedAttackSafetyTests
         }, hero: true, abilities: runner);
         Pay(game, world, source!);
         var events = game.Resolve(Decision.Take(first!.ObjectId)).Events.ToList();
-        Assert.Equal("Choose another enemy", game.Pending!.DisplayQuestion);
+        Assert.Equal("Melee: choose another enemy to attack", game.Pending!.DisplayQuestion);
         if (stale)
         {
             var area = second!.Area;
@@ -75,7 +75,6 @@ public sealed class StagedAttackSafetyTests
                 Assert.Throws<ArgumentException>(() => game.Resolve(Decision.Take(first.ObjectId)));
                 Assert.Throws<ArgumentException>(() => game.Resolve(Decision.Take(int.MaxValue)));
                 Assert.Throws<ArgumentException>(() => game.Resolve(new Decision(second!.ObjectId, [first.ObjectId], [])));
-                if (stale) Assert.Throws<ArgumentException>(() => game.Resolve(Decision.Take(second!.ObjectId)));
                 Assert.Equal(digest, world.Digest().Canonical());
                 Assert.Same(pending, game.Pending);
                 Assert.Equal(outstanding, world.Agenda.Outstanding);
@@ -130,7 +129,7 @@ public sealed class StagedAttackSafetyTests
         int incarnation = first!.Incarnation;
         Pay(game, world, source!);
         game.Resolve(Decision.Take(first.ObjectId));
-        Assert.Equal("Choose another enemy", game.Pending!.DisplayQuestion);
+        Assert.Equal("Melee: choose another enemy to attack", game.Pending!.DisplayQuestion);
         Assert.True(first.Incarnation > incarnation);
         Assert.Equal(0, first.Damage);
         Assert.Contains(game.Pending.Affordances, option => option.AnchorId == first.ObjectId);
@@ -209,24 +208,6 @@ public sealed class StagedAttackSafetyTests
     private static EncounterDeckGroup Group(World world, Card villain, string scheme, Card[] stages) =>
         new(villain, world.CreateCard(scheme, world.AreaOf(DeckType.SideSchemesArea)),
             world.CreateArea(DeckType.EncounterDeck), world.CreateArea(DeckType.EncounterDiscardPile), [], stages);
-
-    [Theory]
-    [InlineData("{\"attackAnotherEnemy\":{\"amount\":3}}")]
-    [InlineData("{\"seq\":[{\"ready\":\"you\"},{\"attackAnotherEnemy\":{\"amount\":3}}]}")]
-    [InlineData("{\"attack\":{\"target\":\"chosen\",\"effect\":{\"attackAnotherEnemy\":{\"amount\":3}}}}")]
-    [InlineData("{\"thwart\":{\"target\":\"chosen\",\"effect\":{\"seq\":[{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":3}},{\"attackAnotherEnemy\":{\"amount\":3}}]}}}")]
-    public void MisplacedInstructionIsRejectedBeforeGameplay(string body)
-    {
-        Assert.Contains("attackAnotherEnemy", Assert.Throws<AbilityException>(() => Runner(body)).Message, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void StagedAttackRequiresTheChosenFirstEnemyAsItsPowerTarget()
-    {
-        string body = Body.Replace("\"target\":\"chosen\"", "\"target\":\"theVillain\"", StringComparison.Ordinal);
-        Assert.Contains("attackAnotherEnemy", Assert.Throws<AbilityException>(() => Runner(body)).Message,
-            StringComparison.Ordinal);
-    }
 
     internal static Card Payable(World world)
     {

@@ -84,7 +84,7 @@ public sealed class StagedAttackIndependentTests
         Pay(game, world, source!);
         game.Resolve(Decision.Take(villain.ObjectId));
         Assert.Equal(5, villain.Damage);
-        Assert.Equal("Choose another enemy", game.Pending!.DisplayQuestion);
+        Assert.Equal("Melee: choose another enemy to attack", game.Pending!.DisplayQuestion);
         game.Resolve(Decision.Take(minion!.ObjectId));
         Assert.Equal(5, minion.Damage);
         Assert.Equal(finalVillainDamage, villain.Damage);

@@ -21,7 +21,7 @@ internal static class AbilityResolutionAdmissionAdapter
             cast.Source.FaceId, cast.AbilityFace,
             cast.Player, cast.Position, cast.HasContinuation, cast.Tier,
             cast.Power, cast.AbilityActor, cast.HasPendingDependency,
-            [.. cast.StructuralPath]);
+            [.. cast.StructuralPath]) { PowerOccurrence = cast.PowerExecution?.Occurrence };
 
     internal static bool CanInitiate(this AbilityResolutionExecution execution, CompiledCardAbility ability, AbilityResolutionState cast,
         IReadOnlyList<int>? exhausting = null)

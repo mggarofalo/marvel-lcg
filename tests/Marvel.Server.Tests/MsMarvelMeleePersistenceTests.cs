@@ -107,7 +107,7 @@ public sealed class MsMarvelMeleePersistenceTests : EngineHostTestBase
     private static void AssertSecondEnemy(Prompt prompt, int first, int villain)
     {
         Assert.Equal(Question.Element, prompt.Asking);
-        Assert.Equal("Choose another enemy", prompt.DisplayQuestion);
+        Assert.Equal("Melee: choose another enemy to attack", prompt.DisplayQuestion);
         Assert.DoesNotContain(prompt.Affordances, offer => offer.AnchorId == first);
         Assert.Single(prompt.Affordances, offer => offer.AnchorId == villain);
     }

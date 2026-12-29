@@ -9,7 +9,7 @@ namespace Marvel.Content.Tests.Play;
 
 public sealed class AntManGiantStompActualTests
 {
-    private const string Tail = """{"attackAnyEnemy":{"amount":8}}""";
+    private const string Tail = GiantStompCompositionTests.AnEnemy;
 
     [Theory]
     [InlineData("12001a", false)]

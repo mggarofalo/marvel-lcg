@@ -17,7 +17,7 @@ internal static class MeleeNativeAssertions
         Assert.Equal(guard.Id, Assert.Single(first.Prompt!.Affordances).AnchorId);
         Assert.Equal(guard.Id, mutations[1].Decision!.Affordance);
         var second = server.Responses.Single(response => response.Revision == 2 && response.Prompt is not null);
-        Assert.Equal("Choose another enemy", second.Prompt!.DisplayQuestion);
+        Assert.Equal("Melee: choose another enemy to attack", second.Prompt!.DisplayQuestion);
         Assert.Equal(villain.Id, Assert.Single(second.Prompt.Affordances).AnchorId);
         Assert.Equal(villain.Id, mutations[2].Decision!.Affordance);
         Assert.Contains(second.World!.Areas.Single(area => area.Zone == "EncounterDiscardPile").Cards, card => card.Id == guard.Id);

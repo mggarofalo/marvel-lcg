@@ -95,7 +95,7 @@ internal static class AbilityBookLowering
     {
         var location = new AbilityLocation(ability.Card, ordinal, "effect");
         var effect = LowerEffect(Syntax(ability.Effect), location);
-        AbilityStagedAttackLowering.ValidatePlacement(effect, location);
+        AbilityPowerChoiceLowering.ValidatePlacement(effect, location);
         var address = new AbilityEffectAddress(ability.Card, ordinal, "effect");
         // This ability's nodes are indexed apart first, so its validators read
         // them without scanning every earlier ability's nodes.
@@ -253,7 +253,6 @@ internal static class AbilityBookLowering
                 {
                     // A thwart aimed at a selection: of each scheme, or dividing a total among them.
                     AbilityThwartSelection.All or AbilityThwartSelection.Distributed => "thwart",
-                    AbilityThwartSelection.Different => "thwartDifferentSchemes",
                     AbilityThwartSelection.LegalPractice => "legalPractice",
                     _ => throw new AbilityException("unknown compiled thwart selection"),
                 };

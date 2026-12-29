@@ -48,7 +48,7 @@ internal static class AbilityEffectTargetAdmission
                     ? TargetLegality.Valid : TargetLegality.Invalid,
             "dealDamage" or "dealAttackDamage" =>
                 AbilityFutureReceiptAdmission.MayHavePositiveAmount(DamageAmountOf(node, cast), cast)
-                    ? CardsLegality(DamageTargets(DamageSelectionOf(node, cast), cast))
+                    ? CardsLegality(AttackReach(DamageTargets(DamageSelectionOf(node, cast), cast), cast))
                     : TargetLegality.Invalid,
             "indirectDamage" => (AbilityFutureReceiptAdmission.MayHavePositiveAmount(
                 EffectOf<AbilityEffect.IndirectDamage>(node, cast).Amount, cast)
@@ -93,6 +93,13 @@ internal static class AbilityEffectTargetAdmission
             return TargetLegality.Invalid;
         return AbilityRepeatedStatusTrace.CanDraw(draw, cast) ? TargetLegality.Valid : TargetLegality.Invalid;
     }
+
+    // Damage in an attack's effect is that attack's damage, and reaches only the enemies the
+    // attack may (AbilityAttackRecipients.Reaches).
+    private static IReadOnlyList<Card> AttackReach(IReadOnlyList<Card> targets, AbilityAdmissionScope cast) =>
+        cast.Context.Power != BasicPowers.AttackVerb ? targets
+            : [.. targets.Where(target => AbilityAttackRecipients.Reaches(
+                cast.World, cast.Context.Program, cast.Context.Query, cast.Context.PowerOccurrence, target, begun: false))];
 
     internal static TargetLegality RemoveThreatTargetLegality(
         AbilityEffect node, AbilityAdmissionScope cast) =>
