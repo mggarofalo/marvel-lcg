@@ -15,6 +15,9 @@ namespace Marvel.Content.Tests.Play;
 // these probes to a board without Guard; it is not a proposed production row.
 public sealed class GiantStompCompositionTests
 {
+    /// <summary>"Deal 8 damage to an enemy", as the shipped row writes it.</summary>
+    internal const string AnEnemy = """{"chooseCard":{"from":{"use":{"enemies":{} } },"effect":{"dealDamage":{"cards":"chosen","amount":8} } } }""";
+
     private const string Splash = """
         {"dealDamage":{"cards":{"select": {"kind": "minion"}},"amount":1}}
         """;
@@ -29,14 +32,12 @@ public sealed class GiantStompCompositionTests
     [Theory]
     [InlineData(0)]
     [InlineData(2)]
-    public void DeferredEnemyChoiceReachesPowerSuspensionRatherThanInvalidSelector(int minions)
+    public void AnEnemyChosenByALaterSentenceIsAdmittedAsTheFixedTargetControlIs(int minions)
     {
         var world = Board(Runner(LiveChoice), minions);
         var source = world.Seats[0].Hand.Cards.Single(card => card.FaceId == "12003");
         string before = world.Digest().Canonical();
-        var failure = Assert.Throws<RulesNotImplementedException>(() =>
-            ((AbilityRunner)world.Abilities).Actions(world, 0));
-        Assert.Contains("suspends inside a labelled power", failure.Message, StringComparison.Ordinal);
+        Assert.Contains(((AbilityRunner)world.Abilities).Actions(world, 0), action => action.Card == source.ObjectId);
         Assert.Equal(before, world.Digest().Canonical());
         Assert.Same(world.Seats[0].Hand, source.Area);
         Assert.Equal(0, world.TheCardIn(DeckType.VillainArea)!.Damage);
@@ -170,7 +171,7 @@ public sealed class GiantStompCompositionTests
         rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == "01093"));
         if (interrupt) rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == "01091"));
         string target = targetless ? "" : "\"target\":\"theVillain\",";
-        bool actual = targetless && tail == """{"attackAnyEnemy":{"amount":8}}""";
+        bool actual = targetless && tail == AnEnemy;
         if (!actual) rows.Remove(rows.Single(row => row!["card"]!.GetValue<string>() == "12003"));
         if (!actual) root["cards"]!.AsArray().Add(JsonNode.Parse($$$$"""
             {"card":"12003","abilities":[{

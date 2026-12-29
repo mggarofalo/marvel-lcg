@@ -170,7 +170,6 @@ public sealed class ActionAbilityTypedChoiceOperandsSimultaneousChoiceAdvertises
     }
 
     [Theory]
-    [InlineData("thwartDifferentSchemes")]
     [InlineData("legalPractice")]
     public void ThwartChoicesOfferAndValidateTheCompiledSchemes(string operation)
     {

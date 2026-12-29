@@ -87,8 +87,10 @@ internal static class AbilityEffectDescription
         _ => "card",
     };
 
+    // "another enemy" is one word in English, not "an other enemy".
     private static string Article(string noun) =>
-        noun.Length > 0 && "aeiou".Contains(char.ToLowerInvariant(noun[0]))
+        noun.StartsWith("other ", StringComparison.Ordinal) ? $"an{noun}"
+        : noun.Length > 0 && "aeiou".Contains(char.ToLowerInvariant(noun[0]))
             ? $"an {noun}"
             : $"a {noun}";
 

@@ -83,9 +83,7 @@ internal static class AbilityPowerSuspension
     }
 
     private static bool HasRetainedBody(AbilityEffect node) =>
-        AbilityStagedAttackLowering.IsBody(node) || AbilityStagedAttackLowering.IsSplashBody(node)
-            || node is AbilityEffect.AttackAnotherEnemy
-            || AbilityPowerActivationSupport.SupportsBody(node);
+        AbilityPowerActivationSupport.SupportsBody(node);
 
     private static bool HasIntrinsicSuspension(AbilityEffect node) =>
         (node.OperationName() == "and" && OrderedEffects(node).Skip(1).Any())

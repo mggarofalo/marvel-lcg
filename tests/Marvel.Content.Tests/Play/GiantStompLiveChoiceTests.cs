@@ -11,7 +11,7 @@ namespace Marvel.Content.Tests.Play;
 
 public sealed class GiantStompLiveChoiceTests
 {
-    private const string Tail = """{"attackAnyEnemy":{"amount":8}}""";
+    private const string Tail = GiantStompCompositionTests.AnEnemy;
 
     [Rule("rr:ability.4")]
     [Rule("rr:attack-player-ability-type.2.1")]

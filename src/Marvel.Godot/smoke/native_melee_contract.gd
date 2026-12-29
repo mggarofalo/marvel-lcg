@@ -27,8 +27,8 @@ static func _pay(smoke) -> bool:
 static func _second_choice(smoke, villain: int) -> bool:
     if not await smoke.ui.expect(func(): return smoke.witness.Revision() == 2 and Array(smoke.witness.OfferedAnchors()) == [villain],
         "Guard defeat removes the first target and unlocks Rhino for a separate second choice"): return false
-    if not await smoke.ui.expect(func(): return "Choose another enemy" in smoke._visible_text(smoke.main) and "Melee" in smoke._visible_text(smoke.main),
-        "second choice retains Melee source and Choose another enemy explanation"): return false
+    if not await smoke.ui.expect(func(): return "choose another enemy" in smoke._visible_text(smoke.main) and "Melee" in smoke._visible_text(smoke.main),
+        "second choice retains Melee source and choose another enemy explanation"): return false
     if not await smoke._wait_for_result_motion(): return false
     await _capture(smoke)
     if smoke.witness.Revision() != 2:

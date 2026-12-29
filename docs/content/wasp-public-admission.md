@@ -52,7 +52,7 @@ Each choice below is recorded in the row note or the code comment that owns it.
   otherwise remove 3 threat from one scheme. Both carry the thwart label, so a
   hero who cannot thwart, such as one engaged with Baron Zemo (03028), is
   offered neither (rr:cannot). Every thwart-group effect (`distributeThreat`,
-  `thwartSchemes`, `thwartDifferentSchemes`, `legalPractice`) is offered only
+  `thwartSchemes`, `legalPractice`) is offered only
   when its performer can thwart. That covers the unlabelled Inconspicuous
   (04038) and the Core thwart-group cards too. Resolving such an offer raises
   `cannot thwart`, so no saved session can hold one; withholding it changes no

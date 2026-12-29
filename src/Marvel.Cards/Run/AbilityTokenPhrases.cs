@@ -33,9 +33,6 @@ internal static class AbilityTokenPhrases
     internal static string SetHitPoints(AbilityEffect.SetHitPoints set) =>
         $"set the remaining hit points of {Of(set.Card)} to {set.Remaining}";
 
-    internal static string AttackAnotherEnemy(AbilityEffect.AttackAnotherEnemy attack) =>
-        $"deal {attack.Amount} damage to {(attack.AnyEnemy ? "another enemy" : "another enemy in this attack")}";
-
     internal static string PlaceThreat(AbilityEffect.PlaceThreat place) => $"place {Quantity(place.Amount, "threat")} on {Of(place.Schemes)}";
 
     internal static string RemoveThreat(AbilityEffect.RemoveThreat remove) =>

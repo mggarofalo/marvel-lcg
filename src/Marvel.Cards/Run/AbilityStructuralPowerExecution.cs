@@ -54,7 +54,8 @@ internal static class AbilityStructuralPowerExecution
         power.Target is not null || power.Kind switch
         {
             AbilityPowerKind.Thwart => false,
-            AbilityPowerKind.Attack => !AbilityStagedAttackLowering.IsSplashBody(power.Effect),
+            // An attack that names no enemy and counts none takes them from its damage sentences.
+            AbilityPowerKind.Attack => power.TargetCount is not null,
             _ => true,
         };
 

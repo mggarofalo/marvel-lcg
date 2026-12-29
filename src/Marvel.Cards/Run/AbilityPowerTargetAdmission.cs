@@ -33,9 +33,8 @@ internal static class AbilityPowerTargetAdmission
         var power = EffectOf<AbilityEffect.Power>(node, cast);
         if (AbilityIndependentAttack.CanAffectBoost(power, cast.Context)) return true;
         if (power.TargetCount is not null) return AbilityCountedAttackSelection.CanInitiate(power, cast);
-        if (power.Target is null && AbilityStagedAttackLowering.IsSplashBody(power.Effect))
-            return CanInitiateSplash(power, cast);
-        return CanTargetDeclaredAttack(node, power.Target!, cast);
+        if (power.Target is null) return CanInitiateTargetless(power, cast);
+        return CanTargetDeclaredAttack(node, power.Target, cast);
     }
 
     private static bool CanTargetDeclaredAttack(
@@ -77,14 +76,13 @@ internal static class AbilityPowerTargetAdmission
             || BasicThwartPowers.CanAutomaticallyThwart(cast.World, cast.World.Facts, Resolver(cast), target, ignored);
     }
 
-    private static bool CanInitiateSplash(AbilityEffect.Power power, AbilityAdmissionScope cast)
-    {
-        if (LabeledAbilities.WouldBeCancelled(cast.World, cast.World.Facts,
-            Resolver(cast), cast.Source, [BasicPowers.AttackVerb])) return true;
-        var splash = ((AbilityEffect.Sequence)power.Effect).Effects[0];
-        return TargetLegalityOf(splash, cast) == TargetLegality.Valid
-            || AbilityAttackTargets.Legal(cast.World, cast.Context.Program, Resolver(cast), cast.Source).Count > 0;
-    }
+    // An attack that names no enemy takes its enemies from its damage sentences. rr:target.2: it
+    // "can only be initiated if it has at least one valid target", which is some sentence of it
+    // having one (rr:target.3.4). rr:stun-stunned.5.1: a stunned character's attack is still made.
+    private static bool CanInitiateTargetless(AbilityEffect.Power power, AbilityAdmissionScope cast) =>
+        LabeledAbilities.WouldBeCancelled(cast.World, cast.World.Facts, Resolver(cast), cast.Source, [BasicPowers.AttackVerb])
+        // The effect is read as the attack's, so each enemy a sentence would damage is judged as its target.
+        || TargetLegalityOf(power.Effect, new AbilityAdmissionScope(cast.Context.WithPower(BasicPowers.AttackVerb))) == TargetLegality.Valid;
 
     private static bool AttackEffectHasValidTargets(
         AbilityEffect node, AbilityAdmissionScope cast, Card target)

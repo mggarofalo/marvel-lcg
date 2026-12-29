@@ -11,8 +11,7 @@ namespace Marvel.Content.Tests.Soundness;
 /// every scheme and has one instruction over the power's name: an attack counting 1, 2 or 3
 /// targets (rr:choose-game-element.3: "simultaneously choose as many as are available, to a
 /// maximum of the specified number"), an attack dividing a total of 2 or 3, a thwart of each
-/// scheme (rr:target.4), a thwart dividing a total of 2 or 3, and the thwart of a scheme and a
-/// different scheme with its power named. The scenes are the deal, <c>guarded</c>
+/// scheme (rr:target.4), and a thwart dividing a total of 2 or 3. The scenes are the deal, <c>guarded</c>
 /// (rr:guard.1), <c>crisis</c> (rr:crisis-icon.1) and <c>threatened</c>.
 /// <para>
 /// Beside the shared properties each cell that ran is held to <c>names</c>: what the board
@@ -58,9 +57,6 @@ internal static class SoundnessPowerNames
         programs.Add(new("thwart(removeThreat(swept,1))",
             "{\"thwart\":{\"target\":" + Schemes + ",\"as\":\"swept\","
             + "\"effect\":{\"removeThreat\":{\"scheme\":{\"bound\":\"swept\"},\"amount\":1}}}}", Depth: 1));
-        programs.Add(new("thwartDifferentSchemes(removeThreat(picked,1))",
-            "{\"thwartDifferentSchemes\":{\"schemes\":" + Schemes + ",\"power\":{\"thwart\":{\"target\":\"chosen\",\"as\":\"picked\","
-            + "\"effect\":{\"removeThreat\":{\"scheme\":{\"bound\":\"picked\"},\"amount\":1}}}}}}", Depth: 1));
         return programs;
     }
 
@@ -75,7 +71,7 @@ internal static class SoundnessPowerNames
             : Removable(world).Count > 0;
 
     // The schemes a thwart can be made against that hold threat (rr:thwart.1.1).
-    private static IReadOnlyList<Card> Removable(World world) =>
+    internal static IReadOnlyList<Card> Removable(World world) =>
         [.. BasicPowers.Thwartable(world, world.Facts, 0).Where(scheme => scheme.Tokens.GetValueOrDefault("k_threat") > 0)];
 
     // Runs the cell's program again from the deal and compares what every enemy and scheme lost.
@@ -138,8 +134,7 @@ internal static class SoundnessPowerNames
                 yield return $"{seen.Removed.Values.Sum()} threat left where {divided} is divided";
             yield break;
         }
-        int thwarted = seen.Name.StartsWith("thwartDifferentSchemes", StringComparison.Ordinal) ? Math.Min(2, removable.Count) : removable.Count;
-        if (seen.Removed.Count != thwarted || seen.Removed.Values.Any(amount => amount != 1))
-            yield return $"{seen.Removed.Count} schemes lost threat where {thwarted} are thwarted for 1 each";
+        if (seen.Removed.Count != removable.Count || seen.Removed.Values.Any(amount => amount != 1))
+            yield return $"{seen.Removed.Count} schemes lost threat where {removable.Count} are thwarted for 1 each";
     }
 }

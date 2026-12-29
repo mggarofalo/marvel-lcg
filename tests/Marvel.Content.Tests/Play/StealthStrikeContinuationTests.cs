@@ -147,20 +147,27 @@ public sealed class StealthStrikeContinuationTests
     }
 
     [Fact]
-    public void ArbitrarySchemeChoiceInsideLabelledAttackRemainsUnsupportedBeforePayment()
+    [Rule("rr:ability.4")]
+    public void ASchemeChosenInsideTheAttacksEffectIsChosenAfterTheDefeatAsOneChosenAfterTheAttackIs()
     {
+        // rr:ability.4: an ability's sentences resolve in order, so a card a later sentence of an
+        // attack acts on is chosen on the board the earlier ones left.
         var runner = Runner(inside: true);
         var world = ThorActualFixture.Board("06001a");
         world.Abilities = runner;
-        world.CreateCard("01167", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
-        world.TheCardIn(DeckType.MainSchemesArea)!.PlaceTokens("k_threat", 5);
-        world.CreateCard("08013", world.Seats[0].Hand);
-        world.CreateCard("01088", world.Seats[0].Hand);
-        world.CreateCard("01089", world.Seats[0].Hand);
-        string before = Snapshot(world);
-        var error = Assert.Throws<RulesNotImplementedException>(() => runner.Actions(world, 0).ToArray());
-        Assert.Contains("suspends inside a labelled power", error.Message);
-        Assert.Equal(before, Snapshot(world));
+        var enemy = world.CreateCard("01167", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
+        var scheme = world.TheCardIn(DeckType.MainSchemesArea)!;
+        scheme.PlaceTokens("k_threat", 5);
+        var (card, events) = Start(world, runner);
+        var target = Work(world, runner, events);
+        Sequence.Answer(world, world.Facts, runner, target, Decision.Take(enemy.ObjectId), events);
+        var followup = Work(world, runner, events);
+        Assert.Equal(DeckType.EncounterDiscardPile, enemy.Area.Type);
+        Sequence.Answer(world, world.Facts, runner, followup, Decision.Take(scheme.ObjectId), events);
+        Assert.Null(Sequence.Work(world, world.Facts, runner, events));
+        Assert.Equal(3, scheme.Tokens.GetValueOrDefault("k_threat"));
+        Assert.Equal(DeckType.DiscardPile, card.Area.Type);
+        Assert.False(world.Agenda.IsBusy);
     }
 
     private static (Card Card, List<GameEvent> Events) Start(World world, AbilityRunner runner)

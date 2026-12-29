@@ -44,12 +44,12 @@ public sealed class StagedAttackEdgeTests
         StagedAttackSafetyTests.Pay(game, world, source!);
         game.Resolve(Decision.Take(guard!.ObjectId));
         Assert.Equal(DeckType.EngagedEnemiesArea, guard.Area.Type);
-        Assert.NotEqual("Choose another enemy", game.Pending!.DisplayQuestion);
+        Assert.NotEqual("Melee: choose another enemy to attack", game.Pending!.DisplayQuestion);
         Assert.Equal(0, world.Seats[0].IdentityCard.Tokens.GetValueOrDefault("c_settled"));
         game.Resolve(Decision.Take(game.Pending.Affordances[0].Id));
         Assert.Equal(1, world.Seats[0].IdentityCard.Tokens["c_settled"]);
         Assert.Equal(DeckType.EncounterDiscardPile, guard.Area.Type);
-        Assert.Equal("Choose another enemy", game.Pending!.DisplayQuestion);
+        Assert.Equal("Melee: choose another enemy to attack", game.Pending!.DisplayQuestion);
         var villain = world.TheCardIn(DeckType.VillainArea)!;
         Assert.Equal(villain.ObjectId, Assert.Single(game.Pending.Affordances).AnchorId);
         game.Resolve(Decision.Take(villain.ObjectId));
@@ -159,7 +159,7 @@ public sealed class StagedAttackEdgeTests
         StagedAttackSafetyTests.Pay(game, world, source!);
         game.Resolve(Decision.Take(first.ObjectId));
         Assert.Equal(before, hero.Damage);
-        Assert.Equal("Choose another enemy", game.Pending!.DisplayQuestion);
+        Assert.Equal("Melee: choose another enemy to attack", game.Pending!.DisplayQuestion);
         game.Resolve(Decision.Take(minion!.ObjectId));
         while (game.Pending!.Asking == Question.Order)
             game.Resolve(Decision.Take(game.Pending.Affordances[0].Id));
@@ -193,7 +193,7 @@ public sealed class StagedAttackEdgeTests
         Assert.Equal(1, game.Pending!.Player);
         game.Resolve(Decision.Take(first!.ObjectId));
         Assert.Equal(1, game.Pending!.Player);
-        Assert.Equal("Choose another enemy", game.Pending.DisplayQuestion);
+        Assert.Equal("Melee: choose another enemy to attack", game.Pending.DisplayQuestion);
         Assert.Contains(source!.ObjectId, game.Pending.ContextCardIds!);
         game.Resolve(Decision.Take(second!.ObjectId));
         Assert.Equal(3, first.Damage);

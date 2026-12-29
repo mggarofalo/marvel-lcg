@@ -143,7 +143,7 @@ internal static class AbilityAdmissionMutation
         ulong state = before;
         bool childBindingMayChange = bindingMayChange
             || node.OperationName() is "chooseCard" or "thwartSchemes"
-                or "distributeThreat" or "thwartDifferentSchemes" or "legalPractice";
+                or "distributeThreat" or "legalPractice";
         foreach (var child in MutationChildren(node))
         {
             cast = cast.ForReachability(cast.Reachability with { PriorFormsMayChange = state });
@@ -259,7 +259,7 @@ internal static class AbilityAdmissionMutation
         AbilityEffect node, AbilityAdmissionScope cast, bool before)
     {
         if (node.OperationName() is "chooseCard" or "thwartSchemes"
-            or "distributeThreat" or "thwartDifferentSchemes" or "legalPractice")
+            or "distributeThreat" or "legalPractice")
         {
             return true;
         }

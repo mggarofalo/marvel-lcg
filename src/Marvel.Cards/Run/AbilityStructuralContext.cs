@@ -50,6 +50,9 @@ internal sealed record AbilityStructuralContext(
     internal bool ChoosesWithoutContinuation(AbilityEffect.ChooseCard choice) =>
         IsMandatoryEncounter || AbilityAdmission.IsDiscardReceiptChoice(choice.From);
 
+    /// <summary>The occurrence the attack or thwart whose effect is resolving was initiated with, or null outside one.</summary>
+    internal Occurrence? PowerOccurrence { get; init; }
+
     internal AbilityAdmissionContext Admission() => new(
-        Program, ResourceAbilities, Expressions, Reachability, Power, HasContinuation);
+        Program, ResourceAbilities, Expressions, Reachability, Power, HasContinuation) { PowerOccurrence = PowerOccurrence };
 }

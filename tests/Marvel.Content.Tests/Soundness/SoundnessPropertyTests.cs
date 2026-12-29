@@ -20,11 +20,11 @@ public sealed class SoundnessPropertyTests(ITestOutputHelper output)
     private static readonly Lazy<IReadOnlyList<SoundnessCell>> Windows = new(() =>
         [.. SoundnessWindowGrammar.Programs().SelectMany(SoundnessWindowProbe.Run)]);
 
-    // The generated cells, then every probed shipped row's, then the window cells, then the legality, form, flip, attack-grant, activity-grant, thwart-ignores, activity-class and power-name families'.
+    // The generated cells, then every probed shipped row's, then the window cells, then the legality, form, flip, attack-grant, activity-grant, thwart-ignores, activity-class, power-name and power-choice families'.
     private static readonly Lazy<IReadOnlyList<SoundnessCell>> Cells = new(() =>
         [.. Generated.Value, .. SoundnessShippedRows.Cells, .. Windows.Value, .. SoundnessLegality.Cells, .. SoundnessForms.Cells, .. SoundnessFlips.Cells,
             .. SoundnessAttackGrants.Cells, .. SoundnessActivityGrants.Cells, .. SoundnessThwartIgnores.Cells, .. SoundnessActivityClasses.Cells,
-            .. SoundnessPowerNames.Cells]);
+            .. SoundnessPowerNames.Cells, .. SoundnessPowerChoices.Cells]);
 
     private static string AllowlistPath => RepositoryPaths.Repository("tests", "Marvel.Content.Tests", "Soundness", "soundness-allowlist.txt");
 

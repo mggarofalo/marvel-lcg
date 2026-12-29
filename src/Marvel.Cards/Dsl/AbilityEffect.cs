@@ -25,9 +25,6 @@ public abstract record AbilityEffect
     /// <summary>Select one bounded distinct group before giving each character a status; a <paramref name="Count"/> chooses exactly that many as are available.</summary>
     public sealed record ChooseStatusRecipients(AbilityCardSelection From, string Status, int Maximum, AbilityNumber? Count = null) : AbilityEffect;
 
-    /// <summary>Select a distinct second enemy within the current attack, then deal constant damage.</summary>
-    public sealed record AttackAnotherEnemy(long Amount, bool AnyEnemy = false) : AbilityEffect;
-
     /// <summary>Return this host's stored cards to their owners, optionally removing the host.</summary>
     public sealed record ReleaseBeneath(bool RemoveHost, bool Rescue = false) : AbilityEffect
     {

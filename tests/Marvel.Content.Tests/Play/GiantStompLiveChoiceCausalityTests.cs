@@ -9,7 +9,7 @@ namespace Marvel.Content.Tests.Play;
 
 public sealed class GiantStompLiveChoiceCausalityTests
 {
-    private const string Tail = """{"attackAnyEnemy":{"amount":8}}""";
+    private const string Tail = GiantStompCompositionTests.AnEnemy;
 
     [Fact]
     public void LiveChoiceRetainsUninterruptedAttackDamageCausality()

@@ -22,7 +22,7 @@ internal static class AbilityAdmissionResolutionPreflight
 {
     private static readonly ImmutableArray<string> BindingChangingGuardOperations =
     [
-        "chooseCard", "thwartSchemes", "distributeThreat", "thwartDifferentSchemes", "legalPractice",
+        "chooseCard", "thwartSchemes", "distributeThreat", "legalPractice",
     ];
 
     private static readonly ImmutableArray<string> StateChangingGuardOperations =

@@ -288,8 +288,6 @@ legacy attachedThis
 legacy attachTo
 legacy attachToThis
 legacy Attack
-legacy attackAnotherEnemy
-legacy attackAnyEnemy
 legacy attackDamaged
 legacy attackDamageDealt
 legacy attackDamagedYou
@@ -608,7 +606,6 @@ legacy threatMoved
 legacy threatRemoval
 legacy threatRemovedByMove
 legacy Thwart
-legacy thwartDifferentSchemes
 legacy thwartEvent
 legacy titled
 legacy tokensOn

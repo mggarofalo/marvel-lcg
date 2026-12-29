@@ -48,8 +48,6 @@ internal static class AbilityResolutionChoices
         if (choice is AbilityEffect.ChooseCardsToHand group
             && AbilityGroupRetrieval.Answer(execution.StructuralContext(cast), group, input) is Unsupported rejected)
             throw new ArgumentException(rejected.Reason, nameof(input));
-        if (choice is AbilityEffect.AttackAnotherEnemy)
-            AbilityStagedAttack.ValidateAnswer(cast, execution.program, input);
         cast.TrackResolution(cast.AbilityOrdinal);
         cast.At(Math.Max(0, step.Index - 1));
         var events = new AbilityChoiceAnswer(execution, step.Seat, step.Index, input, step, cast).Apply(choice);
@@ -78,13 +76,12 @@ internal static class AbilityResolutionChoices
             return AbilityDamageRecipients.Describe(execution.StructuralContext(cast), damage);
         if (choice is AbilityEffect.ChooseStatusRecipients recipients) return AbilityStatusRecipients.Describe(execution.StructuralContext(cast), recipients);
         if (choice is AbilityRecipientEffect.ChooseHealRecipients healed) return AbilityHealRecipients.Describe(execution.StructuralContext(cast), healed);
-        if (choice is AbilityEffect.AttackAnotherEnemy staged) return AbilityStagedAttack.Describe(cast, staged, execution.program);
         var structural = execution.StructuralContext(cast);
         string operation = choice.OperationName();
         if (choice is AbilityEffect.MoveThreat move) return AbilityThreatMoveChoice.Describe(cast, move);
         if (SpecialChoiceOperations.Contains(operation))
             return AbilitySpecialChoiceDispatch.DescribeSpecialChoice(structural, choice);
-        if (operation is "distributeThreat" or "thwartDifferentSchemes" or "legalPractice")
+        if (operation is "distributeThreat" or "legalPractice")
             return AbilityStructuralExecution.DescribeThwartChoice(
                 structural, (AbilityEffect.ThwartGroup)choice);
         Prompt? prompt = operation switch

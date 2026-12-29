@@ -9,8 +9,8 @@ namespace Marvel.Cards.Run;
 /// <para>
 /// Every authored attack-damage recipient passes through here, whether the
 /// attack named it at initiation, declared it with several others, or reaches it
-/// afterwards ("deal 1 damage to each minion", or the later-chosen enemy of
-/// Giant Stomp's "an enemy" and Melee's "another enemy"). Ruling
+/// afterwards ("deal 1 damage to each minion", or an enemy a later sentence
+/// chooses: "an enemy", "another enemy"). Ruling
 /// 310af249be272877 treats each such recipient as attacked, as
 /// rr:attack-player-ability-type.5 does: the attacker "is considered to have
 /// attacked each of those enemies".
@@ -34,8 +34,25 @@ internal static class AbilityAttackRecipients
         if (targets.FirstOrDefault(target => !CardKinds.IsEnemy(EffectiveCards.Kind(target, context.World.Facts))) is { } other)
             throw new RulesNotImplementedException(
                 $"'{context.Source.FaceId}' deals an attack's damage to '{other.FaceId}', which is not an enemy; that is not implemented");
-        return [.. targets.Where(target => AttackPermissions.CanAttack(context.World, attacker, target))];
+        return [.. targets.Where(target => AttackPermissions.CanAttack(context.World, attacker, target)
+            && Reaches(context.World, context.Program, context.Expressions.Bindings, context.PowerOccurrence, target, begun: true))];
     }
+
+    /// <summary>Whether the attack <paramref name="power"/> began may deal its damage to <paramref name="target"/> now.</summary>
+    /// <remarks>
+    /// rr:attack-player-ability-type.2.1 makes every damage sentence of a labelled attack that
+    /// attack's damage, so an enemy a later sentence reaches is attacked and must be one the
+    /// attack may target then: rr:guard.1, "The engaged player cannot attack any villain", and
+    /// rr:target.4.1, an effect "does not resolve against any of those game elements that is not
+    /// a valid target". An enemy the attack was initiated against passed that judgement when it
+    /// was, and is not judged again (rulings 6fd4652a06512d03, ca713a04a3ff5491: what arrives
+    /// during the attack does not stop it). An attack that is asked about before it has begun
+    /// (<paramref name="begun"/> false) was initiated against nothing yet, so every enemy is judged.
+    /// </remarks>
+    internal static bool Reaches(World world, AbilityProgram program, AbilityQueryContext query,
+        Marvel.Rules.Timing.Occurrence? power, Card target, bool begun) =>
+        ((begun || world.Agenda.PlayerAttackOf(power) is not null) && !IsLate(world, power, target))
+        || AbilityAttackTargets.IsLegal(world, program, AbilityCardQueries.Resolver(query), query.Source, target);
 
     /// <summary>Whether the attack reaches <paramref name="target"/> after its initiation window.</summary>
     /// <remarks>
@@ -45,12 +62,15 @@ internal static class AbilityAttackRecipients
     /// declared alongside it. Authored attack damage is always dealt within a
     /// labelled attack; outside one there is no attack to announce a recipient in.
     /// </remarks>
-    internal static bool IsLate(AbilityDamageAndThreatContext context, Card target)
+    internal static bool IsLate(AbilityDamageAndThreatContext context, Card target) =>
+        IsLate(context.World, context.PowerOccurrence, target);
+
+    private static bool IsLate(World world, Marvel.Rules.Timing.Occurrence? power, Card target)
     {
-        if (context.World.Agenda.PlayerAttackOf(context.PowerOccurrence) is not { } attack) return false;
-        return !SameCharacter(context.World, attack.Enemy, target)
+        if (world.Agenda.PlayerAttackOf(power) is not { } attack) return false;
+        return !SameCharacter(world, attack.Enemy, target)
             && !(attack.Continuation is AbilityPowerContinuation { DeclaredRecipients: { IsDefault: false } declared }
-                && declared.Any(recipient => SameCharacter(context.World, recipient.Card, target)));
+                && declared.Any(recipient => SameCharacter(world, recipient.Card, target)));
     }
 
     // rr:villain-defeat.3.1: a villain's next stage "is considered the same
@@ -74,7 +94,7 @@ internal static class AbilityAttackRecipients
     /// </summary>
     /// <remarks>
     /// Simultaneous placement has no per-recipient announcement. Its only late
-    /// recipients are splash minions (<c>attackAnyEnemy</c>'s splash body), and
+    /// recipients are the minions of an attack that names no enemy, and
     /// every admitted "when attacked" attachment attaches to a villain, so no
     /// admitted card reaches this raise.
     /// </remarks>

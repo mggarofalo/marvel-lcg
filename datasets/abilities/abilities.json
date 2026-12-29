@@ -2595,15 +2595,11 @@
     {
       "card": "01012",
       "name": "Crisis Interdiction",
-      "note": "Hero Action (thwart): Remove 2 threat from a scheme. Then, if you have the Aerial trait, remove 2 threat from a different scheme. The row reads the trait: with it the thwart names the first scheme and, when a different scheme exists, a second in one ordered target request, and the second is removed from only when the first removal resolved in full (rr:then.2); without it the thwart is of one chosen scheme. Choosing both schemes together, where the printed second sentence chooses after the first resolves, is what the row can say until a choice can stand inside a thwart's effect.",
+      "note": "Hero Action (thwart): Remove 2 threat from a scheme. Then, if you have the Aerial trait, remove 2 threat from a different scheme. One thwart: the scheme it is initiated against loses 2, and only when that removal resolved in full (rr:then.2) does the trait let the player choose a different scheme, on the board the first removal left (rr:ability.4), which the same thwart removes 2 from.",
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "effect": { "if": {
-            "test": { "hasTrait": { "card": "you", "trait": "AERIAL" } },
-            "then": { "thwartDifferentSchemes": { "schemes": {"use": {"schemes": {}}}, "power": { "thwart": { "target": "chosen", "as": "picked", "effect": { "removeThreat": { "scheme": { "bound": "picked" }, "amount": 2 } } } } } },
-            "else": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "thwart": { "target": "chosen", "effect": { "removeThreat": { "scheme": "chosen", "amount": 2 } } } } } }
-          } }
+          "effect": {"chooseCard": {"from": {"use": {"schemes": {}}}, "as": "first", "effect": {"thwart": {"target": "chosen", "effect": {"then": {"effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}, "then": {"if": {"test": {"hasTrait": {"card": "you", "trait": "AERIAL"}}, "then": {"chooseCard": {"from": {"select": {"kind": ["mainScheme", "sideScheme"], "except": {"bound": "first"}}}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}}}}}}}}}
         }
       ]
     },
@@ -15568,6 +15564,7 @@
           "effect": {
             "chooseCard": {
               "from": {"use": {"enemies": {}}},
+              "as": "first",
               "effect": {
                 "attack": {
                   "target": "chosen",
@@ -15580,8 +15577,9 @@
                         }
                       },
                       {
-                        "attackAnotherEnemy": {
-                          "amount": 3
+                        "chooseCard": {
+                          "from": {"select": {"kind": ["villain", "minion"], "except": {"bound": "first"}}},
+                          "effect": {"dealDamage": {"cards": "chosen", "amount": 3}}
                         }
                       }
                     ]
@@ -21038,13 +21036,13 @@
 },
     {
       "card": "12003",
-      "note": "Giant hero action: one attack deals simultaneous damage to each minion, then selects a live enemy for eight damage.",
+      "note": "Play only if you are in Giant hero form. Hero Action (attack): Deal 1 damage to each minion. Deal 8 damage to an enemy. One attack that names no enemy: each minion takes 1 at once, then the enemy for the 8 is chosen on the board that leaves (rr:ability.4) among the enemies the attack may target then (rr:guard.1), and is a target of the same attack (rr:attack-player-ability-type.2.1).",
       "abilities": [{
         "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
         "when": { "hasTrait": { "card": "you", "trait": "GIANT" } },
         "effect": { "attack": { "effect": { "seq": [
           { "dealDamage": { "cards": {"use": {"minions": {}}}, "amount": 1 } },
-          { "attackAnyEnemy": { "amount": 8 } }
+          { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 8 } } } }
         ] } } }
       }]
     },
@@ -23522,9 +23520,9 @@
     {
       "card": "15013",
       "name": "Multitasking",
-      "note": "Hero Action (thwart): Remove 2 threat from a scheme. If you paid for this card using a mental resource, remove 2 threat from a different scheme. The paid branch is the thwart of a scheme and a different scheme that Crisis Interdiction (01012) has under its trait. Two things that thwart does are not printed here and stay until a choice can stand inside a thwart's effect: both schemes are chosen together, and the second is removed from only when the first removal resolved in full, which is rr:then.2 for 01012's \"Then\" and no clause of this card.",
+      "note": "Hero Action (thwart): Remove 2 threat from a scheme. If you paid for this card using a mental resource, remove 2 threat from a different scheme. One thwart: the scheme it is initiated against loses 2; a mental resource in the payment then lets the player choose a different scheme, on the board the first removal left (rr:ability.4), which the same thwart removes 2 from. No \"Then\" is printed, so the second removal does not wait on the first resolving in full.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"if": {"test": {"paidWithResource": "B"}, "then": {"thwartDifferentSchemes": {"schemes": {"use": {"schemes": {}}}, "power": {"thwart": {"target": "chosen", "as": "picked", "effect": {"removeThreat": {"scheme": {"bound": "picked"}, "amount": 2}}}}}}, "else": {"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"thwart": {"target": "chosen", "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"chooseCard": {"from": {"use": {"schemes": {}}}, "as": "first", "effect": {"thwart": {"target": "chosen", "effect": {"seq": [{"removeThreat": {"scheme": "chosen", "amount": 2}}, {"if": {"test": {"paidWithResource": "B"}, "then": {"chooseCard": {"from": {"select": {"kind": ["mainScheme", "sideScheme"], "except": {"bound": "first"}}}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}}}]}}}}}}
       ]
     },
     {

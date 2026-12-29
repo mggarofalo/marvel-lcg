@@ -58,9 +58,13 @@ public sealed class CorePlayerSelectionTests
 
     [Rule("rr:traits")]
     [Rule("rr:threat")]
+    [Rule("rr:ability.4")]
     [Fact]
-    public void AerialCrisisInterdictionRequiresTwoDifferentSchemes()
+    public void AerialCrisisInterdictionChoosesADifferentSchemeAfterTheFirstRemoval()
     {
+        // 01012: "Remove 2 threat from a scheme. Then, if you have the Aerial trait, remove 2
+        // threat from a different scheme." rr:ability.4: "resolve the ability one sentence at a
+        // time", so the different scheme is chosen once the first removal is done.
         var world = Board("01010a");
         var aerial = world.CreateCard(
             "01017", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), cardOwner: 0));
@@ -75,12 +79,14 @@ public sealed class CorePlayerSelectionTests
         world.Abilities = runner;
 
         runner.ExecuteAction(world, new PlayerAction(new PendingAbility(card.ObjectId, AbilityType.Action, 0), [payment.ObjectId], []));
-        var choice = Assert.Single(world.Agenda.Outstanding);
-        var prompt = runner.Choosing(world, choice)!;
-        Assert.Equal(2, Assert.Single(prompt.Affordances).Targets!.Min);
-        var answer = Sequence.Work(world, Cards, runner, [])!;
-        Sequence.Answer(world, Cards, runner, answer,
-            Decision.Take(card.ObjectId, [side.ObjectId, main.ObjectId], []), []);
+        var first = Sequence.Work(world, Cards, runner, [])!;
+        Assert.Equal([main.ObjectId, side.ObjectId], first.Affordances.Select(offer => offer.AnchorId).Order());
+        Sequence.Answer(world, Cards, runner, first, Decision.Take(first.Affordances.Single(offer => offer.AnchorId == side.ObjectId).Id), []);
+        var second = Sequence.Work(world, Cards, runner, [])!;
+        Assert.Equal(1, side.Tokens["k_threat"]);
+        Assert.Equal(4, main.Tokens["k_threat"]);
+        Assert.Equal(main.ObjectId, Assert.Single(second.Affordances).AnchorId);
+        Sequence.Answer(world, Cards, runner, second, Decision.Take(Assert.Single(second.Affordances).Id), []);
         Sequence.Finish(world, Cards, runner, []);
 
         Assert.Equal(2, main.Tokens["k_threat"]);
@@ -93,8 +99,7 @@ public sealed class CorePlayerSelectionTests
     public void CrisisInterdictionWithoutTheAerialTraitThwartsOneChosenScheme()
     {
         // 01012: "Remove 2 threat from a scheme. Then, if you have the Aerial trait, remove 2
-        // threat from a different scheme." The row reads the trait; without it the thwart is
-        // of one scheme, chosen as any thwart's scheme is.
+        // threat from a different scheme." Without the trait no different scheme is asked for.
         var world = Board("01010a");
         var card = world.CreateCard("01012", world.Seats[0].Hand);
         var payment = world.CreateCard("01044", world.Seats[0].Hand);
@@ -125,8 +130,9 @@ public sealed class CorePlayerSelectionTests
         world.Abilities = runner;
 
         runner.ExecuteAction(world, new PlayerAction(new PendingAbility(card.ObjectId, AbilityType.Action, 0), [payment.ObjectId], []));
-        Answer(world, runner, _ => Decision.Take(card.ObjectId, [side.ObjectId, main.ObjectId], []));
+        Answer(world, runner, prompt => Decision.Take(prompt.Affordances.Single(offer => offer.AnchorId == side.ObjectId).Id));
 
+        Assert.False(world.Agenda.IsBusy);
         Assert.Equal(0, side.Tokens.GetValueOrDefault("k_threat"));
         Assert.Equal(4, main.Tokens["k_threat"]);
     }
@@ -149,9 +155,14 @@ public sealed class CorePlayerSelectionTests
         world.Abilities = runner;
 
         runner.ExecuteAction(world, new PlayerAction(new PendingAbility(card.ObjectId, AbilityType.Action, 0), [payment.ObjectId], []));
-        Answer(world, runner, prompt => prompt.Affordances.Count == 1 && prompt.Affordances[0].Targets is { Min: 2 }
-            ? Decision.Take(card.ObjectId, [side.ObjectId, main.ObjectId], [])
-            : Decision.Take(prompt.Affordances.Single(offer => offer.AnchorId == side.ObjectId).Id));
+        var first = Sequence.Work(world, Cards, runner, [])!;
+        Sequence.Answer(world, Cards, runner, first, Decision.Take(first.Affordances.Single(offer => offer.AnchorId == side.ObjectId).Id), []);
+        // The different scheme is asked for only where a mental resource paid, and never the first again.
+        var second = Sequence.Work(world, Cards, runner, []);
+        Assert.Equal(mainLeft == 2, second is not null);
+        if (second is not null)
+            Sequence.Answer(world, Cards, runner, second, Decision.Take(Assert.Single(second.Affordances, offer => offer.AnchorId == main.ObjectId).Id), []);
+        Sequence.Finish(world, Cards, runner, []);
 
         Assert.Equal(mainLeft, main.Tokens["k_threat"]);
         Assert.Equal(sideLeft, side.Tokens["k_threat"]);

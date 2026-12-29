@@ -138,21 +138,32 @@ cancelled contribution cannot initiate this effect. The captured result is
 a direct dependent `then` predecessor; an unbound or unsupported projection
 raises before costs. These instruction/result spellings are engine choices.
 
-`attackAnotherEnemy: { "amount": <positive constant> }` is the second sentence
-of one attack whose first sentence deals constant damage to its chosen enemy.
-It waits for the first damage and defeat procedures, then offers another legal
-enemy. The first physical enemy remains excluded across villain stage changes;
-a departed and reentered minion is a new copy. Both sentences retain one attack
-context and consume a whole-attack modifier once. Arbitrary choice-inside-power
-shapes remain unsupported. This spelling is an engine choice for Melee.
+A `chooseCard` may stand inside the `effect` of an `attack` or a `thwart`, for a
+card a later sentence acts on: "Deal 3 damage to an enemy. Deal 3 damage to
+another enemy." (05030), "Deal 1 damage to each minion. Deal 8 damage to an
+enemy." (12003). The card is chosen when its sentence is reached, on the board
+the earlier sentences left (`rr:ability.4`), and it is a target of the same
+attack or thwart (`rr:attack-player-ability-type.2.1`, `rr:thwart.2.1`): only an
+enemy the attack may target then is offered (`rr:guard.1`), and only a scheme
+the thwart may (`rr:patrol.1`, `rr:crisis-icon.1`; that patrol binds a later
+scheme is an engine choice). The card the power was initiated against is not
+judged again (rulings `6fd4652a06512d03`, `ca713a04a3ff5491`). "Another" and
+"different" are `except` over a name the first choice gave with `as`; a name
+follows a villain to its next stage (`rr:villain-defeat.3.1`), and a minion
+that left play and returned is a new copy (`rr:leaves-play.1`). One attack
+context holds every sentence, so a whole-attack modifier is consumed once.
+These bounds are engine choices, refused by name when the book loads: the
+choice is the last thing its power does on every path (the last step of a
+`seq`, a branch of an `if`, or what follows `then`); it is made from a `select`
+of cards in play, with no `chooser`; its effect is plain instructions; and the
+power is aimed at one card or at none. A choice nested in another instruction
+of the effect (`forEach`, `choose`) is not this form and still raises where
+resolving it would suspend the power.
 
-`attackAnyEnemy: { "amount": <positive constant> }` is the second sentence
-of a targetless attack whose first sentence deals simultaneous constant attack
-damage to every minion. The second selection is made against the settled live
-board and may name a surviving first-sentence recipient. Both sentences share
-one attack and its response and retaliation facts. This engine-chosen spelling
-is restricted to that exact two-sentence shape; other targetless attack bodies
-and arbitrary suspended choices remain unsupported.
+An `attack` with no `target` takes its enemies from its damage sentences as
+each resolves. It is admitted when some sentence has a valid recipient the
+attack may target (`rr:target.2`, `rr:target.3.4`), its effect must deal attack
+damage, and it reads `chosen` only inside a choice of its own.
 
 `forEachDiscarded` uses the `eachTime` fields (`effect`, `when`, `then`) for an
 encounter-deck `discardTop`, but finishes that discard before traversing its own
@@ -866,7 +877,7 @@ recoverDiscardedByResource reduceNextCardCost remainingHealth removeCounters stu
 removeThreat removedFromGame replaceReady replaceStatus replaceThreatWithDamage requireAllyDefender revealed
 ownerDiscardPile ownerHand position resolveSpecials scheme schemes search
 seqEachTargeted shuffle shuffled sideSchemes soakDamage sourceKind sourceTrait spend star
-spendEnergyX spendX startingCounters startingHealth statusCards takeDamage then threatCause thwartDifferentSchemes
+spendEnergyX spendX startingCounters startingHealth statusCards takeDamage then threatCause
 theMainScheme theVillain titleInPlay titled tokensOn topOf
 uncountedDiscarded undefendedAttack union until upgradesAndSupportsYouControl
 upgradesYouControl wasDefeated withStatus withTrait withoutAnotherCopyAttached
@@ -1273,9 +1284,8 @@ The contract:
   threat from the main scheme"; and a thwart removes threat from "a scheme
   with at least one threat" (rr:thwart.1.1). `thwart` decides those for the
   scheme it would target, so a choice whose body thwarts offers only the
-  schemes that thwart may target, and a thwart aimed at a selection,
-  `thwartDifferentSchemes` and `legalPractice` narrow
-  their pool of schemes the same way. `canThwart` asks whether any scheme of
+  schemes that thwart may target, and a thwart aimed at a selection and
+  `legalPractice` narrow their pool of schemes the same way. `canThwart` asks whether any scheme of
   a selector passes. Threat removed without a thwart is not bound by patrol:
   `removeThreat` applies the crisis icon and the scheme's threat itself, as
   ruling `ca713a04a3ff5491` separates initiating a thwart from removing
@@ -2686,8 +2696,8 @@ the attack. The spelling is an engine choice.
 Every recipient of an attack's `dealDamage` is an attacked enemy (ruling 310af249be272877).
 A recipient the attacking character cannot attack, such as a Kang for the holder
 of Fear of Kang, is not dealt the damage (`rr:cannot`). A recipient the attack
-reaches only after its initiation window -- a later-chosen enemy such as
-`attackAnyEnemy`'s -- is announced by its own attack-initiated occurrence
+reaches only after its initiation window -- an enemy a later sentence
+chooses -- is announced by its own attack-initiated occurrence
 (`LateAttackRecipient`) before its damage, so "when [enemy] is attacked"
 interrupts answer it (`rr:interrupt.3`) and share the attack's per-attack
 maximums. Simultaneous placement has no such announcement; a splash recipient
@@ -2829,8 +2839,8 @@ reads them (`rr:target`: a chosen element "becomes the target of that function
 or ability for the duration of that function's or ability's resolution"). A
 power aimed at a selection must give the name; its effect may not read `chosen`,
 which names one card. A power aimed at one card reads it as `chosen` and takes
-no name: a name for it would differ from `chosen` only after a choice inside the
-power's effect, which is not implemented.
+no name; where a choice inside its effect must tell the two apart, the choice
+that picked the power's target gives the name.
 
 | `target` | With | Targets | Authority |
 |---|---|---|---|
@@ -2878,8 +2888,6 @@ power's effect, which is not implemented.
   `count` nor `total` is refused on an attack until a printed card needs it.
 - **A thwart of several schemes cannot say what it ignores.** Each scheme is
   judged by the selection, which reads no ignored set.
-- `thwartDifferentSchemes` keeps its own selection of a scheme and a different
-  scheme; its `power` may take `as`, and the name then holds both schemes.
 
 Retaliation remains the containing attack's aftermath. A second instruction
 over a set in one attack is not implemented and raises.

@@ -12,7 +12,7 @@ namespace Marvel.Content.Tests.Play;
 public sealed class AntManGiantStompBoundaryTests
 {
     [Fact]
-    public void GiantStompNestedTargetAfterAreaAttackRaisesBeforePayment()
+    public void AnEnemyChosenAfterAnAreaAttackOnANamedVillainIsOfferedWithoutChangingTheBoard()
     {
         var root = JsonNode.Parse(AuthoredCards.Text)!;
         var rows = root["cards"]!.AsArray();
@@ -43,14 +43,12 @@ public sealed class AntManGiantStompBoundaryTests
         var source = world.CreateCard("12003", world.Seats[0].Hand);
         world.CreateCard("12021", world.Seats[0].Hand);
         world.CreateCard("12023", world.Seats[0].Hand);
+        // The attack names the villain and a later sentence chooses an enemy: offering it reads the
+        // board and changes nothing (rr:ability.4 chooses the later enemy when its sentence is reached).
         string before = world.Digest().Canonical();
-        var failure = Assert.Throws<RulesNotImplementedException>(() => runner.Actions(world, 0));
-        Assert.Contains("suspends inside a labelled power", failure.Message, StringComparison.Ordinal);
+        Assert.Contains(runner.Actions(world, 0), action => action.Card == source.ObjectId);
         Assert.Equal(before, world.Digest().Canonical());
         Assert.Same(world.Seats[0].Hand, source.Area);
-        Discard.Card(world, source, "test", []);
-        var valid = world.CreateCard("01005", world.Seats[0].Hand);
-        Assert.Contains(runner.Actions(world, 0), action => action.Card == valid.ObjectId);
         Assert.Contains("12003", AuthoredCards.Book.Authored);
     }
 }

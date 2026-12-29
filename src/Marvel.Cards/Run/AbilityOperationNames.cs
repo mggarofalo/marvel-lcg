@@ -46,7 +46,6 @@ internal static class AbilityOperationNames
         AbilityEffect.DiscardInvocation => "discardInvocation",
         AbilityEffect.ResolveInvocation => "resolveInvocation",
         AbilityEffect.ReturnInvocation => "returnInvocation",
-        AbilityEffect.AttackAnotherEnemy => "attackAnotherEnemy",
         AbilityActivityEffect.Grant => "grantDuring",
         AbilityActivityEffect.Ignore => "ignoreDuring",
         AbilityEffect.ModifyPlayedEvent => "modifyPlayedEvent",
@@ -147,7 +146,6 @@ internal static class AbilityOperationNames
         {
             AbilityThwartSelection.All => "thwartSchemes",
             AbilityThwartSelection.Distributed => "distributeThreat",
-            AbilityThwartSelection.Different => "thwartDifferentSchemes",
             AbilityThwartSelection.LegalPractice => "legalPractice",
             _ => throw new InvalidOperationException("Unknown thwart selection"),
         },
