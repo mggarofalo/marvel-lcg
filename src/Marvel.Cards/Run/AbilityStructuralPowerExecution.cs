@@ -82,12 +82,9 @@ internal static class AbilityStructuralPowerExecution
         }
 
         var address = addresses[0];
-        bool automatic = power.AutomaticTarget
-            || context.CrisisIgnoringThwarts.Contains(power)
-            || context.PersistedCrisisIgnoringThwarts.Contains(address.Ordinal);
         return new SchedulePowerCommand(
             power, verb, target, [.. targets ?? (target is null ? [] : new[] { target })], amount,
-            address.Index, address.Ordinal, automatic);
+            address.Index, address.Ordinal);
     }
 
     private static AbilityAdmissionContext PowerAdmission(

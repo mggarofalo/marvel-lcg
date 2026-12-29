@@ -142,8 +142,8 @@ internal static class AbilityFramePhrases
             + Suffixes(damage) + AbilityActivityGrants.Suffix(power),
         AbilityEffect.RemoveThreat threat =>
             $"{Kind(power.Kind)} {AbilitySelectionPhrase.Of(threat.Schemes)} for {AbilityValuePhrase.Quantity(threat.Amount, "threat")}"
-            + (threat.Maximum is { } maximum ? $" (maximum {maximum})" : "") + (threat.IgnoresCrisis ? ", ignoring crisis" : ""),
-        _ => $"{Kind(power.Kind)}{AbilityActivityGrants.Suffix(power)}: {Clause(power.Effect)}",
+            + (threat.Maximum is { } maximum ? $" (maximum {maximum})" : "") + AbilityIgnores.Suffix(power),
+        _ => $"{Kind(power.Kind)}{AbilityActivityGrants.Suffix(power)}{AbilityIgnores.Suffix(power)}: {Clause(power.Effect)}",
     };
 
     // A counted set of targets is named before the damage each takes; a divided

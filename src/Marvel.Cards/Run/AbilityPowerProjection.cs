@@ -174,8 +174,7 @@ internal static class AbilityPowerProjection
         return new AbilityAdmissionScope(
             new AbilityAdmissionContext(
                 cast.Context.Program, cast.Context.ResourceAbilities,
-                expressions, cast.Reachability, cast.Power),
-            []);
+                expressions, cast.Reachability, cast.Power));
     }
 
 

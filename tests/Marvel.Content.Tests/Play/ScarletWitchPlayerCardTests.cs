@@ -128,6 +128,80 @@ public sealed class ScarletWitchPlayerCardTests
         Assert.Equal(DeckType.DiscardPile, crisis.Area.Type);
     }
 
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    [Rule("rr:ignore")]
+    [Rule("rr:crisis-icon.1")]
+    public void CrisisAvertedRemovesSixThreatWheneverItCanBePlayed(bool crisis, bool mental)
+    {
+        // 15012: "Remove 6 threat from the main scheme. If you paid for this card using a mental
+        // resource, this thwart ignores the crisis icon." rr:ignore: the icon is treated "as not
+        // being in effect or present while that ability is resolving."
+        var runner = AuthoredCards.Runner();
+        var world = Board();
+        var main = world.TheCardIn(DeckType.MainSchemesArea)!;
+        main.PlaceTokens("k_threat", 8);
+        if (crisis) world.CreateCard(SideScheme, world.AreaOf(DeckType.SideSchemesArea)).PlaceTokens("k_threat", 2);
+        var averted = world.CreateCard(CrisisAverted, world.Seats[0].Hand);
+        var paid = new[] { Energy, mental ? "01089" : "01090" }.Select(resource => world.CreateCard(resource, world.Seats[0].Hand)).ToList();
+        var action = Assert.Single(runner.Actions(world, 0), offer => offer.Card == averted.ObjectId);
+        runner.ExecuteAction(world, new PlayerAction(action, [.. paid.Select(card => card.ObjectId)], []));
+        Drive(world, runner, _ => null);
+        Assert.Equal(2, main.Tokens["k_threat"]);
+        Assert.Equal(DeckType.DiscardPile, averted.Area.Type);
+    }
+
+    [Fact]
+    [Rule("rr:crisis-icon.1")]
+    [Rule("rr:event.3")]
+    public void CrisisAvertedPaidWithoutAMentalResourceIsRefusedWhileACrisisIconBindsTheMainScheme()
+    {
+        // rr:event.3: "An event card cannot be played if it requires one or more targets and
+        // does not have at least one valid target." Without a mental resource the thwart does not
+        // ignore the icon, so that payment is refused and nothing is spent.
+        var runner = AuthoredCards.Runner();
+        var world = Board();
+        var main = world.TheCardIn(DeckType.MainSchemesArea)!;
+        main.PlaceTokens("k_threat", 8);
+        world.CreateCard(SideScheme, world.AreaOf(DeckType.SideSchemesArea)).PlaceTokens("k_threat", 2);
+        var averted = world.CreateCard(CrisisAverted, world.Seats[0].Hand);
+        var paid = new[] { Energy, "01090", "01089" }.Select(resource => world.CreateCard(resource, world.Seats[0].Hand)).ToList();
+        var action = Assert.Single(runner.Actions(world, 0), offer => offer.Card == averted.ObjectId);
+        Assert.ThrowsAny<Exception>(() => runner.ExecuteAction(world, new PlayerAction(action, [paid[0].ObjectId, paid[1].ObjectId], [])));
+        Assert.Equal(8, main.Tokens["k_threat"]);
+        Assert.Same(world.Seats[0].Hand, averted.Area);
+        Assert.All(paid, card => Assert.Same(world.Seats[0].Hand, card.Area));
+    }
+
+    [Fact]
+    [Rule("rr:ignore.1")]
+    [Rule("rr:crisis-icon.1")]
+    [Rule("rr:event.3")]
+    public void ChaosMagicDoesNotOfferCrisisAvertedWhileACrisisIconBindsTheMainScheme()
+    {
+        // rr:ignore.1: played "with zero resources paid for its cost", so no mental resource was
+        // paid and the thwart does not ignore the icon. rr:crisis-icon.1 then leaves the event's
+        // only target invalid, and rr:event.3: "An event card cannot be played if it requires
+        // one or more targets and does not have at least one valid target."
+        var runner = AuthoredCards.Runner();
+        var world = Board();
+        world.TheCardIn(DeckType.MainSchemesArea)!.PlaceTokens("k_threat", 8);
+        world.CreateCard(SideScheme, world.AreaOf(DeckType.SideSchemesArea)).PlaceTokens("k_threat", 2);
+        var chaos = world.CreateCard(ChaosMagic, world.Seats[0].Hand);
+        var averted = world.CreateCard(CrisisAverted, world.Seats[0].Hand);
+        // Hex Bolt is an event Chaos Magic can play here, so the choice is asked.
+        var bolt = world.CreateCard("15004", world.Seats[0].Hand);
+        var action = Assert.Single(runner.Actions(world, 0), offer => offer.Card == chaos.ObjectId);
+        runner.ExecuteAction(world, new PlayerAction(action, [], []));
+        var choice = Assert.IsType<Prompt>(Sequence.Work(world, world.Facts, runner, []));
+        Assert.Contains(choice.Affordances, option => option.AnchorId == bolt.ObjectId);
+        Assert.DoesNotContain(choice.Affordances, option => option.AnchorId == averted.ObjectId);
+        Assert.Same(world.Seats[0].Hand, averted.Area);
+        Assert.Equal(8, world.TheCardIn(DeckType.MainSchemesArea)!.Tokens["k_threat"]);
+    }
+
     [Fact]
     [Rule("rr:ignore.1")]
     [Rule("rr:cost.5")]

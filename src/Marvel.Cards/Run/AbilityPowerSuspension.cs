@@ -30,7 +30,7 @@ internal static class AbilityPowerSuspension
         AbilityEffect effect, AbilityAdmissionContext context,
         bool stateMayChange = false, bool bindingMayChange = false) =>
         SuspendsPowerEffect(
-            effect, new AbilityAdmissionScope(context, []),
+            effect, new AbilityAdmissionScope(context),
             stateMayChange, bindingMayChange);
 
     internal static bool SuspendsPowerEffect(

@@ -84,13 +84,16 @@ internal static class AbilityResolutionEffectChoices
             Continuation = AbilityContinuationScheduling.Power(capture, command, cast.World.Facts),
             SurgeGained = capture.Memory.SurgeGained,
             Origin = capture.Invocation.Occurrence,
+            // rr:ignore: what the thwart ignores is read once, here, on the board its costs left.
+            Ignores = AbilityIgnores.Held(command.Effect, condition => execution.Test(condition, cast)),
+            MayIgnore = AbilityIgnores.Held(command.Effect, _ => true),
         };
         bool scheduled = command.Verb == BasicPowers.AttackVerb
             ? BasicPowerInitiation.CardAttack(
                 cast.World, cast.World.Facts, power, cast.Events, nested: true)
             : BasicThwartPowers.CardThwart(
                 cast.World, cast.World.Facts, power, cast.Events, cast.Occurrence.Threat,
-                command.AutomaticThwartTarget, nested: true);
+                command.Effect.AutomaticTarget, nested: true);
         if (!scheduled)
         {
             return;
@@ -280,9 +283,6 @@ internal static class AbilityResolutionEffectChoices
         AbilityResolutionState cast, int ordinal, AbilityCardReference? chosen = null,
         IReadOnlyList<AbilityStructuralFrame>? frames = null)
     {
-        var ability = execution.AbilityAt(cast.Source, cast.Tier, ordinal, cast.AbilityFace);
-        var crisis = AbilityContinuations.CrisisIgnoringThwartOrdinals(
-            ability, cast.InitiationEvidence.ValidatedCrisisIgnoringThwarts, cast.InitiationEvidence.RestoredCrisisIgnoringThwarts);
         var selected = chosen ?? cast.CaptureCurrentSelection();
         var binding = selected is null ? null : new AbilityContinuationCardBinding(
             selected.Card.ObjectId, selected.Area, selected.Incarnation);
@@ -295,7 +295,7 @@ internal static class AbilityResolutionEffectChoices
             new AbilityCursor([.. frames ?? cast.StructuralPath], cast.Position, cast.Player,
                 cast.HasContinuation, cast.FinalStep, cast.FinalPlayer, cast.EachPlayerFrame),
             new AbilityMemory(cast.Results.ToImmutableDictionary(StringComparer.Ordinal),
-                new(cast.Discarded.Capture(), cast.Exhausted.Capture()), binding, crisis,
+                new(cast.Discarded.Capture(), cast.Exhausted.Capture()), binding,
                 cast.CaptureSourceState(), cast.GainedKeywords.Contains("surge"))
             { DamageDefeats = cast.DamageDefeats,
                 SourceWasPublicInPlay = cast.SourceWasPublicInPlay, Names = cast.CaptureNames() })

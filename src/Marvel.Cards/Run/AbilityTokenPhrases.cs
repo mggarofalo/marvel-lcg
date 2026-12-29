@@ -40,7 +40,7 @@ internal static class AbilityTokenPhrases
 
     internal static string RemoveThreat(AbilityEffect.RemoveThreat remove) =>
         $"remove {Quantity(remove.Amount, "threat")} from {Of(remove.Schemes)}"
-        + (remove.Maximum is { } maximum ? $" (maximum {maximum})" : "") + (remove.IgnoresCrisis ? ", ignoring crisis" : "");
+        + (remove.Maximum is { } maximum ? $" (maximum {maximum})" : "");
 
     internal static string MoveThreat(AbilityEffect.MoveThreat move) =>
         $"move {(move.All ? "all threat" : Quantity(move.Amount, "threat"))} from {Of(move.From)} to {Of(move.To)}";

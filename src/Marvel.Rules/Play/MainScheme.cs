@@ -97,6 +97,35 @@ public static class MainScheme
                 && StateFields.Modified(world, card, "crisis", facts, world.Players) > 0);
     }
 
+    /// <summary>Whether a crisis icon stops a player card removing threat from this scheme.</summary>
+    /// <remarks>
+    /// rr:crisis-icon.1: "Player cards cannot remove threat from the main scheme." Only the main
+    /// scheme is bound, and not for an ability that ignores the icon (rr:ignore,
+    /// <see cref="Ignorable.Crisis"/>). The caller says whether the remover is a player card:
+    /// rr:crisis-icon.2, "Abilities on encounter cards are not affected by the crisis icon."
+    /// </remarks>
+    /// <param name="world">The board.</param>
+    /// <param name="facts">The printed card data.</param>
+    /// <param name="scheme">The scheme threat would be removed from.</param>
+    /// <param name="ignored">What the removing ability ignores.</param>
+    public static bool CrisisBinds(World world, ICardFacts facts, Card scheme, IReadOnlySet<string> ignored)
+    {
+        ArgumentNullException.ThrowIfNull(scheme);
+        ArgumentNullException.ThrowIfNull(ignored);
+        return CrisisBinds(scheme, ignored, Crisis(world, facts, scheme));
+    }
+
+    /// <summary>The same rule on a board being projected, where the caller knows whether a crisis icon would be in play.</summary>
+    /// <param name="scheme">The scheme threat would be removed from.</param>
+    /// <param name="ignored">What the removing ability ignores.</param>
+    /// <param name="crisis">Whether a crisis icon that can affect the scheme is in play on that board.</param>
+    public static bool CrisisBinds(Card scheme, IReadOnlySet<string> ignored, bool crisis)
+    {
+        ArgumentNullException.ThrowIfNull(scheme);
+        ArgumentNullException.ThrowIfNull(ignored);
+        return crisis && scheme.Area.Type == DeckType.MainSchemesArea && !ignored.Contains(Ignorable.Crisis);
+    }
+
     /// <summary>
     /// How many boost icons every boost card gains — <c>rr:amplify-icon</c>.
     /// </summary>

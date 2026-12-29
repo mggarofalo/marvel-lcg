@@ -16,4 +16,7 @@ internal sealed record AbilityPowerExecutionState(
     internal ImmutableArray<int> Attacked { get; init; } = [];
     internal AbilityPowerAftermath? Aftermath { get; init; }
     internal int? ThwartActorUsingAttack { get; init; }
+
+    /// <summary>What this thwart ignores, as the scheduled thwart holds it.</summary>
+    internal ImmutableSortedSet<string> Ignores { get; init; } = Marvel.Rules.Play.Ignorable.None;
 }

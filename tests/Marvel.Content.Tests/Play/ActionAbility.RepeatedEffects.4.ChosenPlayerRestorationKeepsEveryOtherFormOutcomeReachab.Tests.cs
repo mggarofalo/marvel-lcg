@@ -41,10 +41,10 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
                 } },
                 "then": { "thwart": {
                   "target": "theMainScheme",
-                  "effect": { "removeThreat": {
-                    "scheme": "theMainScheme",
-                    "amount": 1, "ignoresCrisis": "true"
-                  } }
+                  "effect": { "seq": [
+                  { "grant": { "ignores": "crisis", "during": "thwart" } },
+                  { "removeThreat": { "scheme": "theMainScheme", "amount": 1 } }
+                ] }
                 } },
                 "else": { "thwart": {
                   "target": "theMainScheme",
@@ -93,10 +93,10 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
                 } },
                 "then": { "thwart": {
                   "target": "theMainScheme",
-                  "effect": { "removeThreat": {
-                    "scheme": "theMainScheme",
-                    "amount": 1, "ignoresCrisis": "true"
-                  } }
+                  "effect": { "seq": [
+                  { "grant": { "ignores": "crisis", "during": "thwart" } },
+                  { "removeThreat": { "scheme": "theMainScheme", "amount": 1 } }
+                ] }
                 } },
                 "else": { "thwart": {
                   "target": "theMainScheme",

@@ -16,9 +16,8 @@ internal static class AbilityStructuralQueries
         AbilityContinuationFacts continuation, Decision answer)
     {
         if (choice is AbilityEffect.Search search) return AbilitySearchChoice.Answer(context, search, answer);
-        var evidence = NewEvidence();
         if (choice is AbilityEffect.ChooseCard chooseCard)
-            return AnswerCardChoice(context, chooseCard, continuation, answer, evidence);
+            return AnswerCardChoice(context, chooseCard, continuation, answer);
         var options = (AbilityEffect.Choose)choice;
         if (answer.IsDecline || answer.Affordance < 0
             || answer.Affordance >= options.Options.Length)
@@ -31,7 +30,7 @@ internal static class AbilityStructuralQueries
         var selectedOption = options.Options[answer.Affordance];
         bool requiresChange = options.Options.Any(IsExplicitDecline);
         if (!OptionIsLegal(
-            context, selectedOption, continuation, requiresChange, evidence))
+            context, selectedOption, continuation, requiresChange))
         {
             return new Unsupported(
                 $"'{context.SourceFace}' cannot choose illegal option {answer.Affordance}");
@@ -39,22 +38,21 @@ internal static class AbilityStructuralQueries
 
         return new RunChoice(
             selectedOption, new ChoiceFrame(answer.Affordance, null), null,
-            BindsPlayerSelection: false, Admission(evidence));
+            BindsPlayerSelection: false, AbilityAdmissionResult.Admitted);
     }
 
     private static AbilityStructuralTransition AnswerCardChoice(
         AbilityStructuralContext context, AbilityEffect.ChooseCard choice,
-        AbilityContinuationFacts continuation, Decision answer,
-        HashSet<AbilityEffect> evidence)
+        AbilityContinuationFacts continuation, Decision answer)
     {
-        var selected = LegalCards(context, choice, continuation, evidence)
+        var selected = LegalCards(context, choice, continuation)
             .FirstOrDefault(card => card.ObjectId == answer.Affordance);
         if (selected is null)
             return new Unsupported(
                 $"'{context.SourceFace}' did not offer card {answer.Affordance} to choose");
         return new RunChoice(
             choice.Effect, new ChoiceFrame(null, selected.ObjectId), selected,
-            BindsPlayerSelection: true, Admission(evidence))
+            BindsPlayerSelection: true, AbilityAdmissionResult.Admitted)
         { RestoreOuterBinding = AbilityIndependentStatusChoice.IsRemovalChoice(choice), Name = choice.Name };
     }
 
@@ -66,8 +64,7 @@ internal static class AbilityStructuralQueries
     /// </remarks>
     internal static bool OptionIsLegal(
         AbilityStructuralContext context, AbilityEffect option,
-        AbilityContinuationFacts continuation, bool requireStateChange,
-        HashSet<AbilityEffect> evidence)
+        AbilityContinuationFacts continuation, bool requireStateChange)
     {
         var admission = context.Admission();
         bool local = LocallyLegal(option, admission, requireStateChange);
@@ -91,7 +88,7 @@ internal static class AbilityStructuralQueries
             FilteringContinuationOption = true,
         });
         return ContinuationCanResolve(
-            context, continuation, outcomes, after, pending, evidence);
+            context, continuation, outcomes, after, pending);
     }
 
     private static bool LocallyLegal(AbilityEffect option, AbilityAdmissionContext admission,
@@ -107,7 +104,7 @@ internal static class AbilityStructuralQueries
     /// </remarks>
     internal static List<Card> LegalCards(
         AbilityStructuralContext context, AbilityEffect.ChooseCard choice,
-        AbilityContinuationFacts continuation, HashSet<AbilityEffect> evidence)
+        AbilityContinuationFacts continuation)
     {
         var legal = AbilityAdmission.LegalCardChoices(choice, context.Admission());
         // Mandatory encounter text and a choice among this resolution's discards resolve as much as possible.
@@ -136,7 +133,7 @@ internal static class AbilityStructuralQueries
             });
             return ContinuationCanResolve(
                 context, localStatus ? AbilityIndependentStatusChoice.ContinuationWithoutIndependentHeal(choice, continuation) : continuation,
-                outcomes, after, pending, evidence);
+                outcomes, after, pending);
         }).ToList();
     }
 
@@ -144,8 +141,7 @@ internal static class AbilityStructuralQueries
         AbilityStructuralContext context, AbilityContinuationFacts continuation,
         BindingCandidateState outcomes,
         AbilityAdmissionContext admission,
-        AbilityAdmission.AdmissionResolution? pending,
-        HashSet<AbilityEffect> evidence)
+        AbilityAdmission.AdmissionResolution? pending)
     {
         bool CanResolve(Card? binding)
         {
@@ -156,7 +152,7 @@ internal static class AbilityStructuralQueries
                 PriorBindingMayBeEmpty = binding is null,
                 PriorBindingMayChange = false,
             }).WithSelection(binding);
-            var remaining = Remaining(context, continuation, selected, pending, evidence);
+            var remaining = Remaining(context, continuation, selected, pending);
             if (remaining.Count == 0)
                 return true;
 
@@ -172,7 +168,6 @@ internal static class AbilityStructuralQueries
 
             var sequence = new AbilityEffect.Sequence([.. remaining]);
             var admitted = AbilityEntryAdmission.AdmitStructure(sequence, selected);
-            AddEvidence(evidence, admitted);
             return admitted.IsAdmissible
                 && AbilityAdmission.TargetsAreValid(sequence, selected);
         }
@@ -184,8 +179,7 @@ internal static class AbilityStructuralQueries
     internal static List<AbilityEffect> Remaining(
         AbilityStructuralContext context, AbilityContinuationFacts continuation,
         AbilityAdmissionContext admission,
-        AbilityAdmission.AdmissionResolution? pending,
-        HashSet<AbilityEffect> evidence)
+        AbilityAdmission.AdmissionResolution? pending)
     {
         var remaining = new List<AbilityEffect>();
         for (int position = continuation.Frames.Length - 1; position >= 0; position--)
@@ -196,7 +190,7 @@ internal static class AbilityStructuralQueries
             if (frame is EachTimeContinuationFrame repeated
                 && repeated.Current + 1 < repeated.Count
                 && LaterEachTimePromptIsGuaranteed(
-                    context, repeated, admission, evidence))
+                    context, repeated, admission))
                 return remaining;
             AppendRemainingFrame(frame, remaining, pending);
         }
@@ -239,7 +233,7 @@ internal static class AbilityStructuralQueries
 
     private static bool LaterEachTimePromptIsGuaranteed(
         AbilityStructuralContext context, EachTimeContinuationFrame repeated,
-        AbilityAdmissionContext admission, HashSet<AbilityEffect> evidence)
+        AbilityAdmissionContext admission)
     {
         long count = repeated.Count - repeated.Current - 1;
         var future = repeated.Receipt.IsDefault
@@ -257,7 +251,6 @@ internal static class AbilityStructuralQueries
                 && AbilityChoiceAnalysis.ActiveChoices(repeated.Parent.Then, altered).Any())
             {
                 var admitted = AbilityEntryAdmission.Admit(repeated.Parent.Then, altered);
-                AddEvidence(evidence, admitted);
                 if (admitted.IsAdmissible)
                     return true;
             }
@@ -286,17 +279,6 @@ internal static class AbilityStructuralQueries
 
     private static AbilityExpressionEvaluation Evaluation(AbilityExpressionContext context) =>
         new(context, new AbilitySelectorEvaluation(context.Bindings));
-
-    internal static HashSet<AbilityEffect> NewEvidence() =>
-        new(ReferenceEqualityComparer.Instance);
-
-    private static void AddEvidence(
-        HashSet<AbilityEffect> evidence, AbilityAdmissionResult admitted) =>
-        evidence.UnionWith(admitted.CrisisIgnoringThwarts);
-
-    internal static AbilityAdmissionResult Admission(HashSet<AbilityEffect> evidence) =>
-        new(true, ImmutableHashSet.CreateRange<AbilityEffect>(
-            ReferenceEqualityComparer.Instance, evidence));
 
     private static AbilityStructuralOutcome Outcome(
         AbilityAdmission.AdmissionResolution outcome) =>

@@ -10,6 +10,11 @@ namespace Marvel.Cards.Dsl;
 /// <summary>Lowers a grant whose subject is the activity in progress, and places it on that activity.</summary>
 /// <remarks>
 /// <para>
+/// An activity is granted one of two things: an attack a keyword, or a thwart what it ignores
+/// (<see cref="LowerIgnored"/>). The paragraphs below describe the keyword; the second follows
+/// the same placement rule and is always carried by its thwart.
+/// </para>
+/// <para>
 /// <c>{"grant": {"keyword": K, "during": "attack"}}</c> names no card: the attack gains the
 /// keyword, as rr:overkill.1, rr:piercing.1 and rr:ranged.1 define it on "this attack". Writing
 /// the subject as the absence of <c>card</c> and the activity as the value of <c>during</c> is our
@@ -29,6 +34,7 @@ internal static class AbilityActivityGrantLowering
     internal static AbilityEffect During(IReadOnlyDictionary<string, AbilityValue> fields, string target,
         AbilityValue during, AbilityLocation location)
     {
+        if (fields.ContainsKey("ignores")) return LowerIgnored(fields, during, location);
         if (!fields.ContainsKey(target)) return Lower(fields, during, location);
         AbilityModifierLowering.RequireOneSubject(fields, location);
         return LowerCard(fields, AbilityEffectLowering.Selected(fields, target, location), during, location);
@@ -48,6 +54,40 @@ internal static class AbilityActivityGrantLowering
         if (!Keywords.Granted.Contains(field))
             throw location.Child("keyword").Error($"'{field}' is not a keyword an attack gains");
         return new(activity, field);
+    }
+
+    /// <summary>Lowers what the thwart in progress ignores.</summary>
+    /// <remarks>
+    /// <para>
+    /// <c>{"grant": {"ignores": X, "during": "thwart"}}</c>, X one name or a list of names.
+    /// rr:ignore: "An ability that ignores some ability, icon, or cost treats that ability, icon,
+    /// or cost as not being in effect or present while that ability is resolving." The ability is
+    /// the thwart, so the grant names no card and stands in that thwart's own effect, where
+    /// <see cref="Lift"/> requires it to lead. Spelling it as a slot of <c>grant</c> is our choice.
+    /// </para>
+    /// <para>
+    /// The names are those a rule of that kind of activity reads (<see cref="Ignorable.During"/>):
+    /// a name none reads would be ignored to no effect, so it is refused here. No rule of an
+    /// attack or an activation reads one, so only a thwart can be written.
+    /// </para>
+    /// </remarks>
+    internal static AbilityActivityEffect.Ignore LowerIgnored(
+        IReadOnlyDictionary<string, AbilityValue> fields, AbilityValue during, AbilityLocation location)
+    {
+        var activity = Activity(during, location.Child("during"));
+        if (fields.Count != 2)
+            throw location.Error("what an activity ignores is granted to the activity: 'ignores' and 'during' and nothing else");
+        var at = location.Child("ignores");
+        string[] names = fields["ignores"] is AbilityValue.List list
+            ? [.. list.Values.Select((value, index) => Text(value, at.Item(index)))] : [Text(fields["ignores"], at)];
+        if (names.Length == 0) throw at.Error("expected at least one thing to ignore");
+        var ignorable = Ignorable.During(activity);
+        foreach (string name in names)
+            if (!ignorable.Contains(name))
+                throw at.Error($"'{name}' is not something {AbilityLastingDuration.Name(activity)} can ignore");
+        if (names.Distinct(StringComparer.Ordinal).Count() != names.Length) throw at.Error("the same thing is ignored twice");
+        if (!location.InThwart) throw location.Error("what a thwart ignores must lead that thwart's effect");
+        return new(activity, ImmutableSortedSet.Create(StringComparer.Ordinal, names));
     }
 
     /// <summary>Lowers a grant to a card that lasts for the activity in progress.</summary>
@@ -84,35 +124,55 @@ internal static class AbilityActivityGrantLowering
         var other => throw location.Error($"'{other}' is not an activity an effect lasts during"),
     };
 
-    /// <summary>Takes the leading grants out of an attack's effect.</summary>
+    /// <summary>Takes out of an attack's or a thwart's effect what that attack gains or that thwart ignores.</summary>
     /// <remarks>
-    /// Applying them when the attack begins, wherever the sentence stands in the printed text, is
-    /// our choice: a keyword is a fact of the whole attack (rr:ranged.1, "This attack ignores the
-    /// retaliate keyword"), and the attack's consequences are previewed before its effect runs.
-    /// Each stays an effect node, so whatever reads the tests of a program reads these too.
+    /// Applying them when the activity begins, wherever the sentence stands in the printed text,
+    /// is our choice: a keyword is a fact of the whole attack (rr:ranged.1, "This attack ignores
+    /// the retaliate keyword"), what a thwart ignores decides whether it may be made against its
+    /// target at all (rr:patrol.1, rr:crisis-icon.1), and both are previewed before the effect
+    /// runs. Each stays an effect node, so whatever reads the tests of a program reads these too.
     /// </remarks>
     internal static (ImmutableArray<AbilityEffect> Grants, AbilityEffect Body) Lift(
-        AbilityEffect body, AbilityLocation location)
+        AbilityEffect body, AbilityPowerKind kind, AbilityLocation location)
     {
+        if (Of(kind) is not { } activity) return ([], body);
         ImmutableArray<AbilityEffect> steps = body is AbilityEffect.Sequence { EverySentenceTargeted: false } sequence
             ? sequence.Effects : [body];
-        var grants = steps.TakeWhile(Leading).ToImmutableArray();
+        var grants = steps.TakeWhile(step => Leading(step, activity)).ToImmutableArray();
         var rest = steps.Skip(grants.Length).ToImmutableArray();
+        // "an attack ... gains", "a thwart ... ignores": what each kind of activity carries.
+        var (a, verb) = activity == ActivityKind.Attack ? ("an attack", "the attack gains") : ("a thwart", "the thwart ignores");
         if (grants.Length > 0 && rest.Length == 0)
-            throw location.Error("an attack's effect must do something besides what the attack gains");
+            throw location.Error($"{a}'s effect must do something besides what {verb}");
         var remaining = grants.Length == 0 ? body
             : rest.Length == 1 ? rest[0] : new AbilityEffect.Sequence(rest);
-        if (Contains(remaining))
-            throw location.Error("what an attack gains must lead its effect, alone or under an if with no else");
+        if (Contains(remaining, activity))
+            throw location.Error($"what {a}{verb[verb.LastIndexOf(' ')..]} must lead its effect, alone or under an if with no else");
         return (grants, remaining);
     }
 
-    private static bool Leading(AbilityEffect step) => step is AbilityActivityEffect.Grant
-        or AbilityEffect.Conditional { Then: AbilityActivityEffect.Grant, Else: null };
+    /// <summary>Whether a step a power carries says what the power ignores, alone or under a test.</summary>
+    internal static bool Ignores(AbilityEffect step) =>
+        step is AbilityActivityEffect.Ignore or AbilityEffect.Conditional { Then: AbilityActivityEffect.Ignore };
 
-    // A grant an attack carries is in place; only one standing anywhere else is looked for.
-    private static bool Contains(AbilityEffect effect) => effect is AbilityActivityEffect.Grant
+    // The kind of activity a labelled power is; a defense is none (rr:defend-defense: it is a role in an enemy's attack).
+    private static ActivityKind? Of(AbilityPowerKind kind) => kind switch
+    {
+        AbilityPowerKind.Attack => ActivityKind.Attack,
+        AbilityPowerKind.Thwart => ActivityKind.Thwart,
+        _ => null,
+    };
+
+    private static bool Leading(AbilityEffect step, ActivityKind activity) => Names(step, activity)
+        || step is AbilityEffect.Conditional { Then: { } then, Else: null } && Names(then, activity);
+
+    private static bool Names(AbilityEffect step, ActivityKind activity) =>
+        step is AbilityActivityEffect.Grant grant && grant.Activity == activity
+        || step is AbilityActivityEffect.Ignore ignore && ignore.Activity == activity;
+
+    // What a power carries is in place; only one standing anywhere else in its effect is looked for.
+    private static bool Contains(AbilityEffect effect, ActivityKind activity) => Names(effect, activity)
         || AbilityEffectStructure.AllEffectChildren(effect)
             .Except(effect is AbilityEffect.Power power ? power.Grants : [], ReferenceEqualityComparer.Instance)
-            .Cast<AbilityEffect>().Any(Contains);
+            .Cast<AbilityEffect>().Any(child => Contains(child, activity));
 }

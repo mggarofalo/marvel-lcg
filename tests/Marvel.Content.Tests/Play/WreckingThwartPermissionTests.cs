@@ -86,7 +86,7 @@ public sealed class WreckingThwartPermissionTests
             """);
         var context = original.Context with { Program = AbilityLowering.Book(book),
             Power = thwart ? BasicPowers.ThwartVerb : null };
-        var scope = new AbilityAdmission.AbilityAdmissionScope(context, []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(context);
         var power = AbilityPowerStateFactory.Initial(scope);
         var area = new AreaProjectionState(context);
         if (departed)
@@ -95,7 +95,7 @@ public sealed class WreckingThwartPermissionTests
             area.Departed.Add(attachment.ObjectId);
         }
         var removal = new AbilityEffect.RemoveThreat(new AbilityCardSelection.Titled("Day of Reckoning"),
-            new AbilityNumber.Constant(3), false, null);
+            new AbilityNumber.Constant(3), null);
         var changed = AbilityPowerStateMutation.ApplyPowerLeafState(removal, scope, false, power);
         var projection = new AbilityAreaProjection([removal], null, new HashSet<DeckType>(), context, 1);
         var changedArea = Assert.Single(projection.Trace(removal, [area]));
@@ -116,7 +116,7 @@ public sealed class WreckingThwartPermissionTests
         var area = new AreaProjectionState(context);
         area.Hosts[attachment.ObjectId] = groups[1].Scheme.ObjectId;
         var removal = new AbilityEffect.RemoveThreat(new AbilityCardSelection.Filtered(new([CardKind.EncounterSideScheme])),
-            new AbilityNumber.Constant(3), false, null);
+            new AbilityNumber.Constant(3), null);
         var projection = new AbilityAreaProjection([removal], null, new HashSet<DeckType>(), context, 1);
         var changed = Assert.Single(projection.Trace(removal, [area]));
         Assert.Equal(2, changed.ThreatOf(groups[0].Scheme));

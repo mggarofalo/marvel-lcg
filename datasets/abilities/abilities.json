@@ -6171,11 +6171,10 @@
                 "thwart": {
                   "target": "chosen",
                   "effect": {
-                    "removeThreat": {
-                      "scheme": "chosen",
-                      "amount": 3,
-                      "ignoresCrisis": "true"
-                    }
+                    "seq": [
+                      {"grant": {"ignores": "crisis", "during": "thwart"}},
+                      {"removeThreat": {"scheme": "chosen", "amount": 3}}
+                    ]
                   }
                 }
               }
@@ -23517,7 +23516,7 @@
       "name": "Crisis Averted",
       "note": "Hero Action (thwart): Remove 6 threat from the main scheme. If you paid for this card using a mental resource, this thwart ignores the crisis icon. The committed payment decides; generated but unallocated excess does not qualify.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"thwart": {"target": "theMainScheme", "effect": {"if": {"test": {"paidWithResource": "B"}, "then": {"removeThreat": {"scheme": "theMainScheme", "amount": 6, "ignoresCrisis": "true"}}, "else": {"removeThreat": {"scheme": "theMainScheme", "amount": 6}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"thwart": {"target": "theMainScheme", "effect": {"seq": [{"if": {"test": {"paidWithResource": "B"}, "then": {"grant": {"ignores": "crisis", "during": "thwart"}}}}, {"removeThreat": {"scheme": "theMainScheme", "amount": 6}}]}}}}
       ]
     },
     {

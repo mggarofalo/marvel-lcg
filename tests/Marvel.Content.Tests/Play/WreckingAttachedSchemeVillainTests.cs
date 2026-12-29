@@ -20,7 +20,7 @@ public sealed class WreckingAttachedSchemeVillainTests
             DeckType.UpgradesArea, PlayArea.Villains, groups[groupIndex].Scheme.ObjectId));
         var context = initial.Context.WithQuery(initial.Context.Query with
             { Source = source, SourceIncarnation = source.Incarnation });
-        var scope = new AbilityAdmission.AbilityAdmissionScope(context, []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(context);
         var query = CorrespondingSelections.VillainOfAttachedScheme;
         var area = new AreaProjectionState(context);
         var power = AbilityPowerStateFactory.Initial(scope);

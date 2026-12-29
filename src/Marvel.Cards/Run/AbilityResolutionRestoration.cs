@@ -89,7 +89,6 @@ internal static class AbilityResolutionRestoration
         {
             cast.Results[name] = value;
         }
-        cast.InitiationEvidence.RestoreCrisisIgnoringThwarts(state.CrisisIgnoringThwarts);
         cast.RestoreSourceIncarnation(state.SourceIncarnation);
         cast.RestoreSourceState(state.SourceState);
         cast.RestoreSourcePublicState(state.SourceWasPublicInPlay);

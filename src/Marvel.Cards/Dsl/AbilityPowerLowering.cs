@@ -17,9 +17,8 @@ internal static class AbilityPowerLowering
         bool automatic = Marker(fields, "automaticTarget", location);
         bool initiated = Marker(fields, "initiated", location);
         var lowered = LowerEffect(Required(fields, "effect", location),
-            location.Child("effect") with { InAttack = kind == AbilityPowerKind.Attack });
-        var (grants, body) = kind == AbilityPowerKind.Attack
-            ? AbilityActivityGrantLowering.Lift(lowered, location.Child("effect")) : ([], lowered);
+            location.Child("effect") with { InAttack = kind == AbilityPowerKind.Attack, InThwart = kind == AbilityPowerKind.Thwart });
+        var (grants, body) = AbilityActivityGrantLowering.Lift(lowered, kind, location.Child("effect"));
         if (fields.ContainsKey("total")) return DistributedAttack(fields, body, location) with { Grants = grants };
         var count = AttackCount(fields, body, location);
         var target = PowerTarget(fields, body, kind, automatic, location);

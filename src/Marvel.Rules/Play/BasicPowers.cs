@@ -60,7 +60,7 @@ public static class BasicPowers
         World world, ICardFacts facts, int player, Card scheme, List<GameEvent> events) =>
         BasicThwartPowers.BasicThwart(world, facts, player, scheme, events);
 
-    /// <inheritdoc cref="BasicThwartPowers.CanAutomaticallyThwart"/>
+    /// <inheritdoc cref="BasicThwartPowers.CanAutomaticallyThwart(World, ICardFacts, int, Card)"/>
     public static bool CanAutomaticallyThwart(
         World world, ICardFacts facts, int player, Card scheme) =>
         BasicThwartPowers.CanAutomaticallyThwart(world, facts, player, scheme);
@@ -175,15 +175,29 @@ public static class BasicPowers
     /// <param name="world">The board.</param>
     /// <param name="facts">The printed card data.</param>
     /// <param name="player">Who is thwarting — <c>rr:patrol</c> is theirs.</param>
-    public static IReadOnlyList<Card> Thwartable(World world, ICardFacts facts, int player)
+    public static IReadOnlyList<Card> Thwartable(World world, ICardFacts facts, int player) =>
+        Thwartable(world, facts, player, Ignorable.None);
+
+    /// <summary>The schemes a thwart that ignores some things may target right now.</summary>
+    /// <remarks>
+    /// rr:ignore: the thwart "treats that ability, icon, or cost as not being in effect or
+    /// present while that ability is resolving". A rule below that the thwart ignores
+    /// (<see cref="Ignorable"/>) does not remove a scheme from its list; every other one does.
+    /// </remarks>
+    /// <param name="world">The board.</param>
+    /// <param name="facts">The printed card data.</param>
+    /// <param name="player">Who is thwarting — <c>rr:patrol</c> is theirs.</param>
+    /// <param name="ignored">What this thwart ignores.</param>
+    public static IReadOnlyList<Card> Thwartable(World world, ICardFacts facts, int player, IReadOnlySet<string> ignored)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(facts);
+        ArgumentNullException.ThrowIfNull(ignored);
 
         // `rr:patrol.1`, as a constant ability: "the engaged player cannot
         // thwart the main scheme." The main scheme only -- a side scheme is
         // still fair game, which is the difference from `rr:guard`.
-        bool patrolled = BasicPowerStatus.Patrolled(world, facts, player);
+        bool patrolled = !ignored.Contains(Ignorable.Patrol) && BasicPowerStatus.Patrolled(world, facts, player);
 
         // `rr:crisis-icon.1`, as a constant ability: "player cards cannot remove
         // threat from the main scheme." A hero's identity and an ally are both
@@ -208,7 +222,7 @@ public static class BasicPowers
 
             schemes.AddRange(area.Cards.Where(scheme =>
                 Places.CanAffect(world, player, scheme)
-                && !(area.Type == DeckType.MainSchemesArea && MainScheme.Crisis(world, facts, scheme))
+                && !MainScheme.CrisisBinds(world, facts, scheme, ignored)
                 && scheme.Tokens.GetValueOrDefault("k_threat") > 0
                 && world.ThreatAbilities.CanThwartScheme(world, scheme)));
         }

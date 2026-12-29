@@ -61,6 +61,15 @@ public sealed record CharacterThwart(
     /// <summary>Whether an interrupt substitutes ATK for this thwart's THW.</summary>
     public bool UsesAttack { get; init; }
 
+    /// <summary>What this thwart ignores — <c>rr:ignore</c>; see <see cref="Play.Ignorable"/>.</summary>
+    /// <remarks>
+    /// Fixed when the thwart is scheduled and never asked again: the set decides whether the
+    /// thwart's target is legal, so a later answer could not differ without the thwart having
+    /// been made against a target it may not have. Fixing it there is our choice; rr:ignore says
+    /// for how long a thing is ignored and not when a condition on ignoring it is read.
+    /// </remarks>
+    public System.Collections.Immutable.ImmutableSortedSet<string> Ignores { get; init; } = Play.Ignorable.None;
+
     /// <summary>Whether this power reads its acting character's THW statistic.</summary>
     public bool UsesThwartStat { get; init; } = true;
 }

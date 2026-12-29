@@ -109,9 +109,7 @@ internal static class AbilityPowerOutcomeTrace
             cast.World, cast.Context.Program, scheme,
             OverriddenThreatRemovalSource(node, cast), cast.Context.Power == BasicPowers.ThwartVerb,
             AbilityThreatPermissionProjection.From(cast.World, state))
-        && (IgnoresCrisis(node, cast)
-            || !(scheme.Area.Type == DeckType.MainSchemesArea
-                && IsPlayerCard(cast) && PowerCrisis(state, cast)));
+        && !(IsPlayerCard(cast) && MainScheme.CrisisBinds(scheme, AbilityIgnores.At(node, cast), PowerCrisis(state, cast)));
 
     private static HashSet<AdmissionResolution>? ReadinessOutcomes(
         AbilityEffect node, AbilityAdmissionScope cast, bool stateMayChange,

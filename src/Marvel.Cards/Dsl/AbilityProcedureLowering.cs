@@ -196,7 +196,7 @@ internal static class AbilityProcedureLowering
         var fields = Fields(value, location, "schemes", "amount");
         int total = checked((int)PositiveInteger(Required(fields, "amount", location), location.Child("amount")));
         var targets = new AbilityCardSelection.Query(AbilityCardQuery.PowerTargets);
-        var removal = new AbilityEffect.RemoveThreat(targets, new AbilityNumber.Constant(1), false, null)
+        var removal = new AbilityEffect.RemoveThreat(targets, new AbilityNumber.Constant(1), null)
             { Assigned = true };
         var power = new AbilityEffect.Power(AbilityPowerKind.Thwart,
             new AbilityCardSelection.Bound(AbilityCardBinding.Chosen), removal, false);
@@ -212,6 +212,9 @@ internal static class AbilityProcedureLowering
         {
             throw location.Child("power").Error("expected a thwart power");
         }
+        // Each scheme of a group is judged by the group's own selection, which reads no ignored set.
+        if (thwart.Grants.Any(AbilityActivityGrantLowering.Ignores))
+            throw location.Child("power").Error("a thwart of several schemes cannot say what it ignores");
         return new(selection, Selected(fields, "schemes", location), thwart);
     }
 

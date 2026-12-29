@@ -9,7 +9,7 @@ internal static class AbilityPublicInstructionDescription
 {
     internal static string? From(AbilityStructuralContext context, AbilityEffect effect, string? chosenTitle = null) => effect switch
     {
-        AbilityEffect.BoostBasicUse or AbilityActivityEffect.Grant => AbilityEffectPhrase.Sentence(effect),
+        AbilityEffect.BoostBasicUse or AbilityActivityEffect.Grant or AbilityActivityEffect.Ignore => AbilityEffectPhrase.Sentence(effect),
         AbilityEffect.ModifyPlayedEvent => AbilityEffectPhrase.Sentence(effect),
         AbilityEffect.Sequence sequence => Sequence(context, sequence, chosenTitle),
         AbilityEffect.Dependent { OnFull: true } dependent => Dependent(context, dependent, chosenTitle),

@@ -145,7 +145,7 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
         // card selected, so several cards are not a reason to raise; the counters on an identity
         // the trace removed read zero ("treat that variable as being equal to 0").
         var (context, _, identity) = Context();
-        var cast = new AbilityAdmission.AbilityAdmissionScope(context, []);
+        var cast = new AbilityAdmission.AbilityAdmissionScope(context);
         var villain = context.World.AreaOf(DeckType.VillainArea).Cards[0];
         var identities = Counters(Select(new AbilityCardFilter([CardKind.Hero, CardKind.AlterEgo])));
 

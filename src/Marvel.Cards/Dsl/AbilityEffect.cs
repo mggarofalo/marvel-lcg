@@ -133,8 +133,8 @@ public abstract record AbilityEffect
     public sealed record DrawToHandSize(AbilityPlayer Player, bool Printed) : AbilityEffect;
     /// <summary>Place threat on selected schemes.</summary>
     public sealed record PlaceThreat(AbilityCardSelection Schemes, AbilityNumber Amount) : AbilityEffect;
-    /// <summary>Remove threat, with only the explicitly authored exceptions.</summary>
-    public sealed record RemoveThreat(AbilityCardSelection Schemes, AbilityNumber Amount, bool IgnoresCrisis,
+    /// <summary>Remove threat, with only the explicitly authored exception.</summary>
+    public sealed record RemoveThreat(AbilityCardSelection Schemes, AbilityNumber Amount,
         AbilityCardSelection? OverridesCannotFrom) : AbilityEffect
     {
         /// <summary>Remove the quantity assigned to each power target.</summary>
@@ -284,7 +284,7 @@ public abstract record AbilityEffect
         public AbilityNumber? TargetCount { get; init; }
         /// <summary>Whether <see cref="TargetCount"/> is a total divided among repeated attack targets.</summary>
         public bool Distributed { get; init; }
-        /// <summary>What this attack gains from its start: each a grant, alone or under the test its text states.</summary>
+        /// <summary>What this attack gains, or this thwart ignores, from its start: each alone or under the test its text states.</summary>
         public ImmutableArray<AbilityEffect> Grants { get; init; } = [];
     }
     /// <summary>A rule-specific way to select schemes and run a thwart power.</summary>

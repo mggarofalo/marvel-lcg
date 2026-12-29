@@ -79,7 +79,7 @@ internal static class AbilityEffectResolution
             or AbilityEnemyDamageEffect.IncreaseExcessDamage or AbilityEffect.DealEncounterCard
             or AbilityEffect.DealEncounterCards or AbilityGameAreaEffect.CreateGameArea
             or AbilityEffect.DiscardInvocation or AbilityEffect.ReturnInvocation or AbilityEffect.AttackAnotherEnemy
-            or AbilityEffect.BoostBasicUse or AbilityActivityEffect.Grant or AbilityEffect.ModifyPlayedEvent or AbilityEffect.DrawToHandSize
+            or AbilityEffect.BoostBasicUse or AbilityActivityEffect.Grant or AbilityActivityEffect.Ignore or AbilityEffect.ModifyPlayedEvent or AbilityEffect.DrawToHandSize
             or AbilityEffect.GainSurge or AbilityRoundEffect.MarkThisRound or AbilityEffect.Generate
             or AbilityEffect.DoubleResourceFor or AbilityPricingEffect.ReduceSelfCostPerControlledTrait
             or AbilityPricingEffect.ReduceSelfCostPerEngagedMinion or AbilityPricingEffect.ReduceUpgradeCostOnThis

@@ -156,7 +156,7 @@ public sealed class PrintedAndPlayAreaCriteriaTests
         var expression = new AbilityExpressionContext(Context(world, source),
             System.Collections.Immutable.ImmutableDictionary<string, long>.Empty, [], "", 0, false, null);
         var scope = new AbilityAdmission.AbilityAdmissionScope(
-            new AbilityAdmissionContext(AuthoredCards.Program, world.ResourceAbilities, expression, new(), null), []);
+            new AbilityAdmissionContext(AuthoredCards.Program, world.ResourceAbilities, expression, new(), null));
         var yours = Select(new AbilityCardFilter([CardKind.Minion]) { PlayArea = AbilityCardPlayArea.You });
         var players = Select(new AbilityCardFilter([CardKind.Minion]) { PlayArea = AbilityCardPlayArea.APlayer });
         var villains = Select(new AbilityCardFilter([CardKind.Minion]) { PlayArea = AbilityCardPlayArea.Villain });

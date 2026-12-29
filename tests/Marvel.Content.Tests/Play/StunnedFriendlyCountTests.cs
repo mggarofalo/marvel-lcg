@@ -166,7 +166,7 @@ public sealed class StunnedFriendlyCountTests
         var scheme = world.CreateCard("02037", world.AreaOf(DeckType.SideSchemesArea));
         var ally = world.CreateCard("01002", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
         var admission = Admission(world, scheme);
-        var scope = new AbilityAdmission.AbilityAdmissionScope(admission, []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(admission);
         var selection = new AbilityCardSelection.WithStatus(
             new AbilityCardSelection.Filtered(new([CardKind.Hero, CardKind.AlterEgo, CardKind.Ally])), Statuses.Stunned);
         var state = AbilityPowerStateFactory.Initial(scope);
@@ -195,7 +195,7 @@ public sealed class StunnedFriendlyCountTests
         var world = Board();
         var scheme = world.CreateCard("02037", world.AreaOf(DeckType.SideSchemesArea));
         var ally = world.CreateCard("01002", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
-        var scope = new AbilityAdmission.AbilityAdmissionScope(Admission(world, scheme), []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(Admission(world, scheme));
         var selection = new AbilityCardSelection.WithStatus(
             new AbilityCardSelection.Filtered(new([CardKind.Hero, CardKind.AlterEgo, CardKind.Ally])), Statuses.Stunned);
         var statuses = new HashSet<(int Card, string Status)>();

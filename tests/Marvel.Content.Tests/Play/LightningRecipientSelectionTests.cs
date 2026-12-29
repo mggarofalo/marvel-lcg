@@ -67,7 +67,7 @@ public sealed class LightningRecipientSelectionTests : CoreCardTestBase
         state.EngagedWith[leaving.ObjectId] = 0;
         state.EngagedWith[arriving.ObjectId] = 1;
         Assert.Equal([next, arriving], AbilityProjectedStateQueries.ProjectedEvery(Selection, state, context));
-        var scope = new AbilityAdmission.AbilityAdmissionScope(context, []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(context);
         var trace = new AbilitySelectorTraceContext(next.ObjectId, scope, [first.ObjectId], [], [], state.EngagedWith);
         Assert.Throws<RulesNotImplementedException>(() => AbilitySelectorTrace.MatchingCandidates(Selection, trace));
         Assert.Equal([next, arriving], AbilitySelectorTrace.MatchingCandidates(new AbilityCardSelection.InObjectIdOrder(Selection), trace));
@@ -84,7 +84,7 @@ public sealed class LightningRecipientSelectionTests : CoreCardTestBase
         var random = probed.World.Random.Generator.GetState();
         long words = probed.World.Random.Generator.WordsConsumed;
         var pending = probed.World.Agenda.Outstanding.ToArray();
-        var scope = new AbilityAdmission.AbilityAdmissionScope(context, []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(context);
         var trace = new AbilitySelectorTraceContext(probed.World.TheCardIn(DeckType.VillainArea)!.ObjectId,
             scope, [], [], [], []);
         for (int repeat = 0; repeat < 3; repeat++)
@@ -137,7 +137,7 @@ public sealed class LightningRecipientSelectionTests : CoreCardTestBase
         Assert.Equal([newer, older], area.Cards);
         Assert.Equal(expected, context.Selectors().Every(Selection));
         Assert.Equal(expected, AbilityProjectedStateQueries.ProjectedEvery(Selection, new(context), context));
-        var scope = new AbilityAdmission.AbilityAdmissionScope(context, []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(context);
         var trace = new AbilitySelectorTraceContext(villain.ObjectId, scope, [], [], [], []);
         Assert.Equal(expected, AbilitySelectorTrace.MatchingCandidates(Selection, trace));
     }

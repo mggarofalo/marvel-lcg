@@ -25,7 +25,7 @@ public sealed class LightningTopologyOrderTests : CoreCardTestBase
         var second = Group(world, "07017", "07018", "07019");
         world.BindEncounterTopology(new EncounterTopology(world, [first, second], first.Villain));
         var context = Context(world, 0);
-        var scope = new AbilityAdmission.AbilityAdmissionScope(context, []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(context);
         var state = AbilityPowerStateFactory.Initial(scope);
         if (promote)
             state = AbilityPowerEncounterProjection.Advance(state, first.Villain, first.Stages[1], scope);

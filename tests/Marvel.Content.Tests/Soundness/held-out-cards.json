@@ -363,10 +363,8 @@
      "code": "42006",
      "name": "Natural Flight",
      "type": "Event",
-     "missing": [
-      "M1"
-     ],
-     "note": "",
+     "missing": [],
+     "note": "If you are Angel is exists over the hero you control with that title; the thwart ignores crisis and patrol under it.",
      "row": {
       "cards": [
        {
@@ -390,10 +388,20 @@
              "thwart": {
               "target": "chosen",
               "effect": {
-               "removeThreat": {
-                "scheme": "chosen",
-                "amount": 4
-               }
+               "seq": [
+                {
+                 "if": {
+                  "test": { "exists": { "select": { "kind": "hero", "title": "Angel", "controller": "you" } } },
+                  "then": { "grant": { "ignores": ["crisis", "patrol"], "during": "thwart" } }
+                 }
+                },
+                {
+                 "removeThreat": {
+                  "scheme": "chosen",
+                  "amount": 4
+                 }
+                }
+               ]
               }
              }
             }
@@ -4569,7 +4577,7 @@
      "missing": [
       "M1"
      ],
-     "note": "Phased mass form is inForm naming the form by type and title; ignoring guard and patrol has no word (ignoresCrisis exists).",
+     "note": "Phased mass form is inForm naming the form by type and title. What a thwart ignores is granted to the thwart; her text has a character ignore guard and patrol in every attack and thwart she makes, which needs the grant to take a card as its subject and an attack to have something it can ignore.",
      "row": {
       "cards": [
        {

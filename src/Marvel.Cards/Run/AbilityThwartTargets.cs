@@ -8,7 +8,7 @@ namespace Marvel.Cards.Run;
 /// A card selector names schemes by what they are; whether one may be thwarted is decided here,
 /// for the thwart that would target it. rr:patrol.1: "The engaged player cannot thwart the main
 /// scheme." rr:crisis-icon.1: "Player cards cannot remove threat from the main scheme."
-/// rr:thwart.1.1 asks for "a scheme with at least one threat". <see cref="BasicPowers.Thwartable"/>
+/// rr:thwart.1.1 asks for "a scheme with at least one threat". <see cref="BasicPowers.Thwartable(World, Marvel.Rules.State.ICardFacts, int, IReadOnlySet{string})"/>
 /// holds those three for a basic thwart and for a card's. A choice keeps only the candidates its
 /// thwart may target, and a thwart that takes a pool of schemes narrows the pool here, so no
 /// selector repeats the rule. Threat removed without a thwart is not bound by patrol:

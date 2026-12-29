@@ -65,7 +65,7 @@ internal static class AbilityThreatExecution
         long requested = AbilityEventModifiers.ThreatRemovalAmount(removal,
             context.World, context.Source, Amount(removal.Amount, context), multiplier);
         return RemoveFromSchemes(removal, context, state,
-            schemes.Where(scheme => !BlockedByCrisis(removal, context, scheme)).ToArray(), requested);
+            schemes.Where(scheme => !BlockedByCrisis(context, scheme)).ToArray(), requested);
     }
 
     private static AbilityStructuralOutcome RemoveFromSchemes(AbilityEffect.RemoveThreat removal,
@@ -101,9 +101,8 @@ internal static class AbilityThreatExecution
         state.Suspension = AbilityDamageAndThreatSuspension.Procedure;
     }
 
-    private static bool BlockedByCrisis(AbilityEffect.RemoveThreat removal,
-        AbilityDamageAndThreatContext context, Card scheme) =>
-        !removal.IgnoresCrisis && scheme.Area.Type == DeckType.MainSchemesArea
-        && AbilityCardQueries.IsPlayerCard(context.World.Facts, context.Source)
-        && MainScheme.Crisis(context.World, context.World.Facts, scheme);
+    // rr:crisis-icon.1, unless the thwart whose effect this is ignores the icon (rr:ignore).
+    private static bool BlockedByCrisis(AbilityDamageAndThreatContext context, Card scheme) =>
+        AbilityCardQueries.IsPlayerCard(context.World.Facts, context.Source)
+        && MainScheme.CrisisBinds(context.World, context.World.Facts, scheme, context.Expressions.Ignored);
 }

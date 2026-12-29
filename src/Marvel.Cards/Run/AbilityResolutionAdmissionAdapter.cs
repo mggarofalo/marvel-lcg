@@ -5,8 +5,7 @@ namespace Marvel.Cards.Run;
 
 internal static class AbilityResolutionAdmissionAdapter
 {
-    // The interpreter translates its resolving frame into immutable admission
-    // facts, then applies only the evidence returned by the independent owner.
+    // The interpreter translates its resolving frame into immutable admission facts.
     internal static AbilityAdmissionContext AdmissionContext(this AbilityResolutionExecution execution, AbilityResolutionState cast) =>
         new(
             execution.program, execution.resourceAbilities,
@@ -22,7 +21,6 @@ internal static class AbilityResolutionAdmissionAdapter
             cast.Source.FaceId, cast.AbilityFace,
             cast.Player, cast.Position, cast.HasContinuation, cast.Tier,
             cast.Power, cast.AbilityActor, cast.HasPendingDependency,
-            cast.InitiationEvidence.ValidatedCrisisIgnoringThwarts, cast.InitiationEvidence.RestoredCrisisIgnoringThwarts,
             [.. cast.StructuralPath]);
 
     internal static bool CanInitiate(this AbilityResolutionExecution execution, CompiledCardAbility ability, AbilityResolutionState cast)
@@ -93,12 +91,6 @@ internal static class AbilityResolutionAdmissionAdapter
     internal static bool PriorStepCanChange(this AbilityResolutionExecution execution, AbilityCondition condition, AbilityResolutionState cast) =>
         AbilityAdmission.PriorStepCanChange(condition, execution.AdmissionContext(cast));
 
-    internal static bool ApplyAdmission(this AbilityResolutionExecution execution, AbilityAdmissionResult result, AbilityResolutionState cast)
-    {
-        foreach (var thwart in result.CrisisIgnoringThwarts)
-        {
-            cast.InitiationEvidence.ValidateCrisisIgnoringThwart(thwart);
-        }
-        return result.IsAdmissible;
-    }
+    internal static bool ApplyAdmission(this AbilityResolutionExecution execution, AbilityAdmissionResult result, AbilityResolutionState cast) =>
+        result.IsAdmissible;
 }

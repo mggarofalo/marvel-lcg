@@ -204,7 +204,7 @@ public sealed class WreckingPowerProjectionTests : CoreCardTestBase
     public void DifferentTitleSuccessorIsRediscoveredByQueryButDoesNotInheritChosenCharacter()
     {
         var (_, groups, original) = WreckingProjectionFixture.Create(firstSuccessor: "01113");
-        var scope = new AbilityAdmission.AbilityAdmissionScope(original.Context.WithChosen(groups[0].Villain), []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(original.Context.WithChosen(groups[0].Villain));
         var chosen = new AbilityCardSelection.Bound(AbilityCardBinding.Chosen);
         var enemies = AbilityCardFilters.Enemies;
         var power = Damage(AbilityPowerStateFactory.Initial(scope), groups[0].Villain, scope);
@@ -227,7 +227,7 @@ public sealed class WreckingPowerProjectionTests : CoreCardTestBase
         var (world, groups, original) = WreckingProjectionFixture.Create();
         var area = world.CreateArea(DeckType.VillainArea);
         World.MoveToTop(groups[2].Villain, area);
-        var scope = new AbilityAdmission.AbilityAdmissionScope(original.Context.WithChosen(groups[2].Villain), []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(original.Context.WithChosen(groups[2].Villain));
         var power = Damage(AbilityPowerStateFactory.Initial(scope), groups[2].Villain, scope);
         var enemies = AbilityCardFilters.Enemies;
         Assert.Equal(new[] { groups[0].Villain, groups[1].Villain, groups[3].Villain, groups[2].Stages[1] },

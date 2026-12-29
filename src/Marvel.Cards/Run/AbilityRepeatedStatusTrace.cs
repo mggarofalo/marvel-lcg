@@ -243,18 +243,12 @@ internal static class AbilityRepeatedStatusTrace
         AbilityProgramQueries.CanRemoveThreat(
             cast.World, cast.Context.Program, scheme,
             OverriddenThreatRemovalSource(node, cast), cast.Context.Power == BasicPowers.ThwartVerb)
-        && (IgnoresCrisis(node, cast)
-            || scheme.Area.Type != DeckType.MainSchemesArea
-            || !IsPlayerCard(cast)
-            || !MainScheme.Crisis(cast.World, cast.World.Facts, scheme));
+        && !(IsPlayerCard(cast) && MainScheme.CrisisBinds(cast.World, cast.World.Facts, scheme, AbilityIgnores.At(node, cast)));
 
     internal static int OverriddenThreatRemovalSource(AbilityEffect node, AbilityAdmissionScope cast) =>
         EffectOf<AbilityEffect.RemoveThreat>(node, cast).OverridesCannotFrom is { } source
             ? Find(source, cast)?.ObjectId ?? -1
             : -1;
-
-    internal static bool IgnoresCrisis(AbilityEffect node, AbilityAdmissionScope cast) =>
-        EffectOf<AbilityEffect.RemoveThreat>(node, cast).IgnoresCrisis;
 
     /// <summary>Whether at least one named player can draw a card.</summary>
     internal static bool CanDraw(AbilityEffect node, AbilityAdmissionScope cast) =>

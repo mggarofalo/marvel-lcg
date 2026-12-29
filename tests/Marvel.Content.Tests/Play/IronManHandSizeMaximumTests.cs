@@ -119,7 +119,7 @@ public sealed class IronManHandSizeMaximumTests : CoreCardTestBase
             world.ResourceAbilities, expression, new(), null);
         var projected = new AreaProjectionState(context);
         projected.Modifiers[(hero.ObjectId, "hand_size")] = -2;
-        var scope = new AbilityAdmission.AbilityAdmissionScope(context, []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(context);
         var modifiers = new Dictionary<(int Card, string Field), long> { [(hero.ObjectId, "hand_size")] = -2 };
         Assert.Equal(7, Modified(world, hero, "hand_size"));
         Assert.Equal(6, projected.ModifiedOf(context, hero, "hand_size"));
@@ -161,7 +161,7 @@ public sealed class IronManHandSizeMaximumTests : CoreCardTestBase
             world.ResourceAbilities, expression, new(), null);
         var projected = new AreaProjectionState(context);
         projected.Modifiers[(hero.ObjectId, field)] = projectedAmount;
-        var scope = new AbilityAdmission.AbilityAdmissionScope(context, []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(context);
         var modifiers = new Dictionary<(int Card, string Field), long> { [(hero.ObjectId, field)] = projectedAmount };
         long result = repeatedTrace
             ? AbilityRepeatedCharacteristicTrace.TraceModified(hero, field, scope, [], modifiers)

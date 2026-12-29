@@ -13,6 +13,9 @@ internal sealed record AbilityExpressionContext(
 {
     internal int? ThwartActorUsingAttack { get; init; }
 
+    /// <summary>What the labelled thwart whose effect is resolving ignores (rr:ignore), or nothing outside one.</summary>
+    internal System.Collections.Immutable.ImmutableSortedSet<string> Ignored { get; init; } = Marvel.Rules.Play.Ignorable.None;
+
     internal World World => Bindings.World;
     internal Card Source => Bindings.Source;
     internal Occurrence Occurrence => Bindings.Occurrence;

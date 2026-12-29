@@ -36,7 +36,7 @@ public sealed class InPlayConditionReviewTests
         // a card "is considered to be a new copy of the card" on reentry.
         var (world, _, original) = WreckingProjectionFixture.Create();
         var target = world.CreateCard("01101", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
-        var scope = new AbilityAdmission.AbilityAdmissionScope(original.Context.WithChosen(target), []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(original.Context.WithChosen(target));
         var chosen = new AbilityCardSelection.Bound(AbilityCardBinding.Chosen);
         var present = new AbilityCondition.IsInPlay(chosen);
         var hydra = new AbilityCondition.CardText(chosen, AbilityCardTextProperty.Trait, "HYDRA");
@@ -51,7 +51,7 @@ public sealed class InPlayConditionReviewTests
         World.MoveToTop(target, world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
         Assert.False(AbilityInitiationPrimitives.Test(present, scope));
         Assert.True(AbilityInitiationPrimitives.Test(present,
-            new AbilityAdmission.AbilityAdmissionScope(original.Context.WithChosen(target), [])));
+            new AbilityAdmission.AbilityAdmissionScope(original.Context.WithChosen(target))));
     }
 
     [Theory]
@@ -61,7 +61,7 @@ public sealed class InPlayConditionReviewTests
     {
         var (world, groups, original) = WreckingProjectionFixture.Create();
         var target = world.CreateCard("01101", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
-        var scope = new AbilityAdmission.AbilityAdmissionScope(original.Context.WithChosen(target), []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(original.Context.WithChosen(target));
         var condition = new AbilityCondition.IsInPlay(new AbilityCardSelection.Bound(AbilityCardBinding.Chosen));
         var trace = new VillainConditionTrace(groups[0].Villain, groups[0].Stages[1], scope,
             Changes(discard ? [target.ObjectId] : []), 0, 0);

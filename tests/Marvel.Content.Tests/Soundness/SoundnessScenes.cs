@@ -45,6 +45,9 @@ internal static class SoundnessScenes
             case "guarded" or "crisis":
                 SoundnessLegality.Arrange(name, scene);
                 break;
+            case "threatened" or "patrolled" or "beset":
+                SoundnessThwartIgnores.Arrange(name, scene);
+                break;
             case "heroic" or "formed" or "masked":
                 SoundnessForms.Arrange(name, scene);
                 break;

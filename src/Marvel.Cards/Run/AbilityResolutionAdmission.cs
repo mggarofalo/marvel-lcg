@@ -21,29 +21,29 @@ internal static class AbilityResolutionAdmission
 {
     internal static AdmissionResolution ResolutionOf(
         AbilityEffect node, AbilityAdmissionContext context) =>
-        ResolutionOf(node, new AbilityAdmissionScope(context, []));
+        ResolutionOf(node, new AbilityAdmissionScope(context));
 
     internal static void PreflightAnsweredOutcome(
         AbilityEffect node, AbilityAdmissionContext context) =>
-        PreflightAnsweredOutcome(node, new AbilityAdmissionScope(context, []));
+        PreflightAnsweredOutcome(node, new AbilityAdmissionScope(context));
 
     internal static void PreflightResolutionBranches(
         AbilityEffect node, AbilityAdmissionContext context,
         bool allBranches = false) =>
         AbilityAdmissionResolutionPreflight.PreflightResolutionBranches(
-            node, new AbilityAdmissionScope(context, []), allBranches);
+            node, new AbilityAdmissionScope(context), allBranches);
 
     internal static bool ContainsNode(
         AbilityEffect node, string kind, AbilityAdmissionContext context) =>
         AbilityAdmissionResolutionPreflight.ContainsNode(
-            node, kind, new AbilityAdmissionScope(context, []));
+            node, kind, new AbilityAdmissionScope(context));
 
     internal static bool HasNestedEachPlayer(
         AbilityEffect node, AbilityAdmissionContext context, bool inside = false,
         bool stateMayChange = false, bool bindingMayChange = false,
         AbilityEffect? repeatedEffect = null) =>
         AbilityAdmissionResolutionPreflight.HasNestedEachPlayer(
-            node, new AbilityAdmissionScope(context, []), inside,
+            node, new AbilityAdmissionScope(context), inside,
             stateMayChange, bindingMayChange, repeatedEffect);
 
 

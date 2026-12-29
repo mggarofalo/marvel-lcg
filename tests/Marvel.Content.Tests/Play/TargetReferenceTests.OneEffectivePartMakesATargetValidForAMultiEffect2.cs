@@ -171,16 +171,15 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
     public void ALabelledThwartHonorsItsExplicitCrisisException()
     {
         // Crisis normally says player cards cannot remove threat from the main
-        // scheme. This exact effect says it ignores Crisis, so the explicit
+        // scheme. This thwart says it ignores Crisis, so the explicit
         // exception wins and makes the declared thwart target valid.
         var runner = Runner("01006", """
             { "thwart": {
               "target": "theMainScheme",
-              "effect": { "removeThreat": {
-                "scheme": "theMainScheme",
-                "amount": 1,
-                "ignoresCrisis": "true"
-              } }
+              "effect": { "seq": [
+                  { "grant": { "ignores": "crisis", "during": "thwart" } },
+                  { "removeThreat": { "scheme": "theMainScheme", "amount": 1 } }
+                ] }
             } }
             """);
         Card? source = null;
@@ -202,15 +201,15 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
     public void ALabelledThwartBindsItsTargetBeforeCheckingACrisisException()
     {
         // The power target becomes `chosen` before the nested effect resolves.
-        // Offer-time legality uses that same binding, so the explicit Crisis
-        // exception is visible on both sides of the decision.
+        // Offer-time legality uses that same binding, so the removal from
+        // `chosen` is seen to ignore Crisis on both sides of the decision.
         var runner = Runner("01006", """
             { "thwart": {
               "target": "theMainScheme",
-              "effect": { "removeThreat": {
-                "scheme": "chosen", "amount": 1,
-                "ignoresCrisis": "true"
-              } }
+              "effect": { "seq": [
+                  { "grant": { "ignores": "crisis", "during": "thwart" } },
+                  { "removeThreat": { "scheme": "chosen", "amount": 1 } }
+                ] }
             } }
             """);
         Card? source = null;
@@ -230,22 +229,21 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
     [Rule("rr:crisis-icon.1")]
     [Rule("rr:then")]
     [Fact]
-    public void ALabelledThwartFindsACrisisExceptionInsideADependency()
+    public void WhatAThwartIgnoresCoversARemovalInsideADependency()
     {
-        // A `then` predecessor necessarily executes. Its explicit Crisis
-        // exception therefore makes the declared target valid before the
-        // dependent draw is considered.
+        // What the thwart ignores covers every removal its effect makes, so the
+        // removal a `then` depends on comes off the main scheme and the
+        // dependent draw follows.
         var runner = Runner("01006", """
             { "thwart": {
               "target": "theMainScheme",
-              "effect": { "then": {
-                "effect": { "removeThreat": {
-                  "scheme": "theMainScheme",
-                  "amount": 1,
-                  "ignoresCrisis": "true"
-                } },
-                "then": { "draw": { "player": "you", "count": 1 } }
-              } }
+              "effect": { "seq": [
+                { "grant": { "ignores": "crisis", "during": "thwart" } },
+                { "then": {
+                  "effect": { "removeThreat": { "scheme": "theMainScheme", "amount": 1 } },
+                  "then": { "draw": { "player": "you", "count": 1 } }
+                } }
+              ] }
             } }
             """);
         Card? source = null;
@@ -266,11 +264,11 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
     [Fact]
     public void APrePaymentCrisisExceptionSurvivesACostChangingItsBranch()
     {
-        // Target validity ignores the cost. Before payment the explicit
-        // Crisis exception makes the main scheme a valid thwart target; after
-        // discarding its source, the other branch draws instead. Scheduling
-        // preserves the established target mode rather than failing after the
-        // board has already mutated.
+        // Target validity ignores the cost. Before payment the thwart ignores
+        // Crisis, which makes the main scheme a valid thwart target; after
+        // discarding its source the test is false, so the thwart ignores
+        // nothing and the other branch draws. The target judged at initiation
+        // stands: scheduling does not refuse it for what paying changed.
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             { "cards": [ { "card": "01092", "abilities": [ {
               "trigger": {
@@ -279,15 +277,17 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
               "cost": { "discard": "this" },
               "effect": { "thwart": {
                 "target": "theMainScheme",
-                "effect": { "if": {
-                  "test": { "exists": { "select": { "title": "Helicarrier" } } },
-                  "then": { "removeThreat": {
-                    "scheme": "theMainScheme",
-                    "amount": 1,
-                    "ignoresCrisis": "true"
+                "effect": { "seq": [
+                  { "if": {
+                    "test": { "exists": { "select": { "title": "Helicarrier" } } },
+                    "then": { "grant": { "ignores": "crisis", "during": "thwart" } }
                   } },
-                  "else": { "draw": { "player": "you", "count": 1 } }
-                } }
+                  { "if": {
+                    "test": { "exists": { "select": { "title": "Helicarrier" } } },
+                    "then": { "removeThreat": { "scheme": "theMainScheme", "amount": 1 } },
+                    "else": { "draw": { "player": "you", "count": 1 } }
+                  } }
+                ] }
               } }
             } ] } ] }
             """));

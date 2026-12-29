@@ -72,7 +72,7 @@ public sealed class WreckingSingularTraceTests
     {
         var (world, groups, original) = WreckingProjectionFixture.Create(sameTitle ? null : "01113");
         var target = groups[0].Villain;
-        var scope = new AbilityAdmission.AbilityAdmissionScope(original.Context.WithChosen(target), []);
+        var scope = new AbilityAdmission.AbilityAdmissionScope(original.Context.WithChosen(target));
         var effect = new AbilityEffect.MoveDamage(
             AbilityCardSelection.Bound.IdentityIn(new("hero")),
             new AbilityCardSelection.Bound(AbilityCardBinding.Chosen), new AbilityNumber.Constant(1), false);

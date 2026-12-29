@@ -112,7 +112,7 @@ public sealed class HammerThrowHydraSoldierDefeatTests
         var expression = new AbilityExpressionContext(query, ImmutableDictionary<string, long>.Empty,
             [], "", 0, false, null);
         var cast = new AbilityAdmission.AbilityAdmissionScope(new AbilityAdmissionContext(
-            AuthoredCards.Program, game.World.ResourceAbilities, expression, new(), null), []);
+            AuthoredCards.Program, game.World.ResourceAbilities, expression, new(), null));
         var path = AbilityPowerStateFactory.Initial(cast) with
         {
             EncounterCardsChanged = encounterDeal,

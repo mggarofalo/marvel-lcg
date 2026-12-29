@@ -124,10 +124,7 @@ internal static class AbilityPowerStateMutation
             cast.World, cast.Context.Program, scheme,
             OverriddenThreatRemovalSource(node, cast), cast.Context.Power == BasicPowers.ThwartVerb,
             AbilityThreatPermissionProjection.From(cast.World, state))
-        && (IgnoresCrisis(node, cast)
-            || scheme.Area.Type != DeckType.MainSchemesArea
-            || !IsPlayerCard(cast)
-            || !PowerCrisis(state, cast));
+        && !(IsPlayerCard(cast) && MainScheme.CrisisBinds(scheme, AbilityIgnores.At(node, cast), PowerCrisis(state, cast)));
 
     private static AbilityPowerState DefeatSideScheme(
         AbilityPowerState state, Card scheme, AbilityAdmissionScope cast)

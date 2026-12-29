@@ -6,7 +6,7 @@ namespace Marvel.Cards.Run;
 /// <summary>Completed values and exact card bindings retained across a suspension.</summary>
 internal sealed record AbilityMemory(ImmutableDictionary<string, long> Results,
     AbilityReceipts Receipts, AbilityContinuationCardBinding? Chosen,
-    ImmutableHashSet<int> CrisisIgnoringThwarts, CardInstanceState SourceState,
+    CardInstanceState SourceState,
     bool SurgeGained)
 {
     internal System.Collections.Immutable.ImmutableArray<(int Card, int Incarnation)> DamageDefeats { get; init; } = [];
