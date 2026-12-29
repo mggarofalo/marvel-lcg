@@ -26,7 +26,7 @@ public sealed class ActionAbilityPowerTraceDirectDiscardPreflightsPermanentHoste
               "target": { "titled": "Hydra Mercenary" },
               "effect": { "seq": [
                 { "discard": { "titled": "Hydra Mercenary" } },
-                { "dealAttackDamage": {
+                { "dealDamage": {
                   "cards": "theVillain", "amount": 1
                 } }
               ] }
@@ -78,7 +78,7 @@ public sealed class ActionAbilityPowerTraceDirectDiscardPreflightsPermanentHoste
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -127,7 +127,7 @@ public sealed class ActionAbilityPowerTraceDirectDiscardPreflightsPermanentHoste
                       "cards": { "titled": "Hydra Mercenary" },
                       "amount": 100
                     } },
-                    { "dealAttackDamage": {
+                    { "dealDamage": {
                       "cards": "theVillain", "amount": 1
                     } }
                   ] }
@@ -170,7 +170,7 @@ public sealed class ActionAbilityPowerTraceDirectDiscardPreflightsPermanentHoste
                 { "dealDamage": {
                   "cards": {"select": {"kind": "minion", "engagedWith": "you"}}, "amount": 100
                 } },
-                { "dealAttackDamage": {
+                { "dealDamage": {
                   "cards": "theVillain", "amount": 1
                 } }
               ] }
@@ -208,7 +208,7 @@ public sealed class ActionAbilityPowerTraceDirectDiscardPreflightsPermanentHoste
                 { "dealDamage": {
                   "cards": {"select": {"kind": "minion", "engagedWith": "you"}}, "amount": 100
                 } },
-                { "dealAttackDamage": {
+                { "dealDamage": {
                   "cards": "theVillain", "amount": 1
                 } }
               ] }

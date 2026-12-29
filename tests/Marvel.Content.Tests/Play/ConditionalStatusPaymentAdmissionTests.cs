@@ -113,7 +113,7 @@ public sealed class ConditionalStatusPaymentAdmissionTests
         foreach (var row in rows.Where(row => row!["card"]!.GetValue<string>() == face).ToArray())
             rows.Remove(row);
         string give = $$$$$$"""{"giveStatus":{"card":"chosen","status":"{{{{{{status}}}}}}"}}""";
-        const string damage = """{"dealAttackDamage":{"cards":"chosen","amount":3}}""";
+        const string damage = """{"dealDamage":{"cards":"chosen","amount":3}}""";
         string Attack(string body) => $$$$$$"""{"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{"attack":{"target":"chosen","effect":{{{{{{body}}}}}}}}}}""";
         string Conditional(string yes, string? no = null) =>
             $$$$$$"""{"if":{"test":{"paidWithResource":"R"},"then":{{{{{{yes}}}}}},"else":{{{{{{no ?? "{}"}}}}}}}}""";

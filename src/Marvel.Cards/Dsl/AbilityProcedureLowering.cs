@@ -191,23 +191,11 @@ internal static class AbilityProcedureLowering
         return until ?? Marvel.Rules.Timing.TimingPoints.EndOfPlayerPhase;
     }
 
-    internal static AbilityEffect.ThwartGroup DistributedThwart(AbilityValue value, AbilityLocation location)
-    {
-        var fields = Fields(value, location, "schemes", "amount");
-        int total = checked((int)PositiveInteger(Required(fields, "amount", location), location.Child("amount")));
-        var targets = new AbilityCardSelection.Query(AbilityCardQuery.PowerTargets);
-        var removal = new AbilityEffect.RemoveThreat(targets, new AbilityNumber.Constant(1), null)
-            { Assigned = true };
-        var power = new AbilityEffect.Power(AbilityPowerKind.Thwart,
-            new AbilityCardSelection.Bound(AbilityCardBinding.Chosen), removal, false);
-        return new(AbilityThwartSelection.Distributed, Selected(fields, "schemes", location), power)
-            { DistributionTotal = total };
-    }
-
     internal static AbilityEffect.ThwartGroup GroupThwartEffect(AbilityValue value, AbilityLocation location, AbilityThwartSelection selection)
     {
         var fields = Fields(value, location, "schemes", "power");
-        var power = LowerEffect(Required(fields, "power", location), location.Child("power"));
+        // The power's name, when it has one, holds every scheme the group selects.
+        var power = LowerEffect(Required(fields, "power", location), location.Child("power") with { InSchemeGroup = true });
         if (power is not AbilityEffect.Power { Kind: AbilityPowerKind.Thwart } thwart)
         {
             throw location.Child("power").Error("expected a thwart power");

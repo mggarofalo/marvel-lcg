@@ -146,7 +146,7 @@ public sealed class TargetReferenceOneEffectivePartMakesATargetValidForAMultiEff
             { "attack": {
               "target": "theVillain",
               "effect": { "seq": [
-                { "dealAttackDamage": {
+                { "dealDamage": {
                   "cards": "theVillain", "amount": 1
                 } },
                 { "giveStatus": {

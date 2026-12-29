@@ -67,7 +67,7 @@ public sealed class StagedAttackIndependentTests
         // of that ability's attacks" is increased for each available use.
         string body = """
             {"seq":[BODY,{"attack":{"target":"theVillain","effect":{
-              "dealAttackDamage":{"cards":"theVillain","amount":1}}
+              "dealDamage":{"cards":"theVillain","amount":1}}
             }}]}
             """.Replace("BODY", StagedAttackSafetyTests.Body, StringComparison.Ordinal);
         Card? source = null;

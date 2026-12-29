@@ -149,7 +149,7 @@ public sealed class AllTiedUpProhibitionTests
         string departure = remove ? "{\"discard\":{\"titled\":\"All Tied Up\"}}," : "";
         string effect = $$$$$"""
             {"attack":{"target":"theVillain","effect":{"seq":[{{{{{departure}}}}}
-              {"dealAttackDamage":{"cards":"theVillain","amount":1}},
+              {"dealDamage":{"cards":"theVillain","amount":1}},
               {"then":{"effect":{{{{{operation}}}}},"then":{"choose":{"options":[
                 {"draw":{"player":"you","count":1}},{"heal":{"card":"you","amount":1}}]}}}}]}}}
             """;

@@ -205,9 +205,7 @@ internal static class AbilityStructuralExecution
     {
         if (group.Selection == AbilityThwartSelection.Distributed) return AbilityThreatDistribution.Describe(context, group);
         var schemes = AbilityThwartTargets.Among(Every(group.Schemes, context), context.Expressions.World, context.Player);
-        bool aerial = Traits.Has(context.Expressions.World, context.Expressions.World.Seats[context.Player].IdentityCard,
-            "AERIAL", context.Expressions.World.Facts);
-        int count = group.Selection == AbilityThwartSelection.Different && aerial && schemes.Count > 1 ? 2 : 1;
+        int count = group.Selection == AbilityThwartSelection.Different ? DifferentSchemes(schemes) : 1;
         if (group.Selection == AbilityThwartSelection.LegalPractice)
         {
             var hand = context.Expressions.World.Seats[context.Player].Hand.Cards
@@ -232,20 +230,24 @@ internal static class AbilityStructuralExecution
         var schemes = AbilityThwartTargets.Among(Every(group.Schemes, context), context.Expressions.World, context.Player);
         if (group.Selection == AbilityThwartSelection.LegalPractice)
             return AnswerLegalPractice(context, schemes, answer);
-        bool aerial = Traits.Has(context.Expressions.World, context.Expressions.World.Seats[context.Player].IdentityCard,
-            "AERIAL", context.Expressions.World.Facts);
-        int count = aerial && schemes.Count > 1 ? 2 : 1;
+        int count = DifferentSchemes(schemes);
         var selected = answer.Targets.Select(id => schemes.FirstOrDefault(card => card.ObjectId == id)).ToList();
         if (answer.IsDecline || selected.Count != count || selected.Any(card => card is null)
             || selected.Distinct().Count() != selected.Count)
             return new Unsupported($"'{context.SourceFace}' requires {count} different scheme target(s)");
         var first = selected[0]!;
-        var admission = context.Admission().WithSelection(first).WithPowerTargets([first]);
+        var admission = context.Admission().WithSelection(first).WithPowerTargets(group.Thwart, [first]);
         bool full = AbilityResolutionAdmission.ResolutionOf(group.Thwart.Effect, admission)
             == AbilityAdmission.AdmissionResolution.Full;
         return new ThwartSelectionCommand(first.ObjectId,
             [.. (full ? selected.Select(card => card!.ObjectId) : [first.ObjectId])], [], -1);
     }
+
+    // rr:choose-game-element.3: "choose as many as are available, to a maximum of the specified
+    // number". A thwart of a scheme and then of a different scheme names two; with one legal
+    // scheme there is no different one. Whether the row's text reaches this thwart at all is the
+    // row's own condition.
+    private static int DifferentSchemes(IReadOnlyCollection<Card> schemes) => schemes.Count > 1 ? 2 : 1;
 
     private static AbilityStructuralTransition AnswerLegalPractice(
         AbilityStructuralContext context, IReadOnlyList<Card> schemes, Decision answer)

@@ -158,7 +158,7 @@ public sealed class KangAttackRecipientTests : CoreCardTestBase
             { "seq": [
               { "dealDamage": { "cards": { "titled": "Hydra Mercenary" }, "amount": 5 } },
               { "chooseCard": { "from": { "select": { "kind": ["villain", "minion"] } }, "effect": { "attack": {
-                "target": "chosen", "effect": { "dealAttackDamage": { "cards": "chosen", "amount": 1 } } } } } }
+                "target": "chosen", "effect": { "dealDamage": { "cards": "chosen", "amount": 1 } } } } } }
             ] }
             """;
         var runner = ActionAbilitySupportFixtures.Runner("01016", "Action",

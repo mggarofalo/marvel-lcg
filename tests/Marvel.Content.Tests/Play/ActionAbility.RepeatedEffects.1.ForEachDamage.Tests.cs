@@ -241,7 +241,7 @@ public sealed class ActionAbilityRepeatedEffectsForEachDamageTests
               "target": "theVillain",
               "effect": { "forEach": {
                 "count": { "add": [ -1, { "damageOn": "you" } ] },
-                "effect": { "dealAttackDamage": {
+                "effect": { "dealDamage": {
                   "cards": "theVillain", "amount": 1
                 } }
               } }

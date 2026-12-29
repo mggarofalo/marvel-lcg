@@ -148,7 +148,7 @@ public sealed class ForEachTests
               "chooseCard": {
                 "from": { "select": { "kind": ["villain", "minion"] } },
                 "effect": { "attack": { "target": "chosen", "effect": {
-                  "dealAttackDamage": { "cards": "chosen", "amount": 3 }
+                  "dealDamage": { "cards": "chosen", "amount": 3 }
                 } } }
               }
             } } }

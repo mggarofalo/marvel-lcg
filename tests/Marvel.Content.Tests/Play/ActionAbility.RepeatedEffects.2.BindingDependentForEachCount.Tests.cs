@@ -93,12 +93,12 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
               "target": "theVillain",
               "effect": { "if": {
                 "test": { "inForm": { "player": "you", "form": "hero" } },
-                "then": { "dealAttackDamage": {
+                "then": { "dealDamage": {
                   "cards": "theVillain", "amount": 1
                 } },
                 "else": { "forEach": {
                   "count": { "add": [ -1, { "damageOn": "you" } ] },
-                  "effect": { "dealAttackDamage": {
+                  "effect": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } }
                 } }
@@ -127,7 +127,7 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
                   "test": { "inForm": {
                     "player": "you", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -235,7 +235,7 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
                   "test": { "inForm": {
                     "player": "you", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {

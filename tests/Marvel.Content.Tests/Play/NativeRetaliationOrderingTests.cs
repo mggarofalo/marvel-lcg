@@ -30,7 +30,7 @@ public sealed class NativeRetaliationOrderingTests
               {"card":"01007","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"seq":[
-                  {"attack":{"target":"theVillain","effect":{"dealAttackDamage":{"cards":"theVillain","amount":2}}}},
+                  {"attack":{"target":"theVillain","effect":{"dealDamage":{"cards":"theVillain","amount":2}}}},
                   {"placeCounters":{"card":"this","counter":"observed","count":1}}]}}]}]}
             """));
         var (game, world) = Playing(board =>

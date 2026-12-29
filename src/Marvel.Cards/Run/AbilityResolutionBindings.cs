@@ -53,6 +53,12 @@ internal sealed class AbilityResolutionBindings(World world, Card source)
     /// <summary>Records the card a named <c>chooseCard</c> was answered with.</summary>
     public void Name(string name, Card? card) => names = names.With(name, card);
 
+    /// <summary>Records the targets a named power resolves against.</summary>
+    public void Name(string name, IEnumerable<Card> cards) => names = names.With(name, cards);
+
+    /// <summary>Ends a name with the effect it was read in.</summary>
+    public void Unname(string name) => names = names.Without(name);
+
     public AbilityNamedCards CaptureNames() => names;
 
     public void RestoreNames(AbilityNamedCards restored) => names = restored;

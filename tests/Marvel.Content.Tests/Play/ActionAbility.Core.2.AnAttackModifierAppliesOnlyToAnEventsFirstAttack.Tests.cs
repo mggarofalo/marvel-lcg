@@ -12,39 +12,6 @@ using Xunit;
 namespace Marvel.Content.Tests.Play;
 public sealed class ActionAbilityCoreAnAttackModifierAppliesOnlyToAnEventsFirstAttackTests
 {
-    [Rule("rr:attack-player-ability-type.3")]
-    [Rule("rr:attack-player-ability-type.3.1")]
-    [Rule("rr:event.5.1")]
-    [Fact]
-    public void AnAttackModifierAppliesOnlyToAnEventsFirstAttack()
-    {
-        // Each listed damage instance is a separate attack. A modifier to one
-        // attack therefore increases only the first: it deals three and the
-        // second deals one.
-        var runner = Runner("01005", "Action", """
-            { "seq": [
-              { "dealAttackDamage": { "cards": "theVillain", "amount": 1 } },
-              { "dealAttackDamage": { "cards": "theVillain", "amount": 1 } }
-            ] }
-            """);
-        Card? played = null;
-        var payments = new List<Card>();
-        var(_, world) = Playing(board =>
-        {
-            played = board.CreateCard("01005", board.Seats[0].Hand);
-            for (int index = 0; index < 3; index++)
-            {
-                payments.Add(board.CreateCard("01087", board.Seats[0].Hand));
-            }
-        }, hero: true, abilities: runner);
-        world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect, "attackDamage", Amount: 2, Card: played!.ObjectId, Affects: played.ObjectId, Lasts: new Duration(Uses: 1)));
-        var action = Assert.Single(runner.Actions(world, 0), pending => pending.Card == played.ObjectId);
-        var resolution = runner.ExecuteAction(world, new PlayerAction(action, [..payments.Select(card => card.ObjectId)], []));
-        Sequence.Finish(world, world.Facts, runner, []);
-        Assert.True(resolution.IsComplete);
-        Assert.Equal(4, world.TheCardIn(DeckType.VillainArea)!.Damage);
-    }
-
     [Rule("rr:attack-player-ability-type.2.1")]
     [Rule("rr:attack-player-ability-type.3.1")]
     [Rule("rr:event.5.1")]
@@ -99,10 +66,10 @@ public sealed class ActionAbilityCoreAnAttackModifierAppliesOnlyToAnEventsFirstA
             { "attack": {
               "target": "theVillain",
               "effect": { "seq": [
-                { "dealAttackDamage": {
+                { "dealDamage": {
                   "cards": "theVillain", "amount": 1
                 } },
-                { "dealAttackDamage": {
+                { "dealDamage": {
                   "cards": "theVillain", "amount": 1
                 } }
               ] }

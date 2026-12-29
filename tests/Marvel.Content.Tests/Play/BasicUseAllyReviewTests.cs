@@ -15,7 +15,7 @@ public sealed class BasicUseAllyReviewTests
     private const string Boost = """{"grant":{"card":"you","keyword":"basicPower","amount":"exhaustedAllyPower","during":"basicPower"}}""";
     private const string Draw = """{"draw":{"player":"you","count":1}}""";
     private const string Choice = """{"choose":{"options":[{"draw":{"player":"you","count":1}},{"draw":{"player":"you","count":2}}]}}""";
-    private const string Attack = """{"attack":{"target":"theVillain","effect":{"dealAttackDamage":{"cards":"theVillain","amount":1}}}}""";
+    private const string Attack = """{"attack":{"target":"theVillain","effect":{"dealDamage":{"cards":"theVillain","amount":1}}}}""";
 
     // Synthetic receipt programs exercise engine contracts without product admission.
     private static AbilityRunner Runner(string effect = Boost, string cost = Cost, string face = "06032", string extra = "") =>

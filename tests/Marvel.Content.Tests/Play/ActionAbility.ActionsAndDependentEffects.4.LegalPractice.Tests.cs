@@ -226,7 +226,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsLegalPracticeTests
               } },
               { "attack": {
                 "target": "chosen",
-                "effect": { "dealAttackDamage": {
+                "effect": { "dealDamage": {
                   "cards": "chosen", "amount": 1
                 } }
               } }

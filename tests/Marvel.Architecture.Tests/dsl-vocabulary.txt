@@ -63,7 +63,7 @@ kernel not condition rr:otherwise.1.1 True when its condition is not true.
 kernel this binding rr:this A card's own reference to itself.
 kernel chosen binding rr:choose-game-element The card the latest choice of this resolution named.
 kernel chosenPlayer binding rr:choose-game-element The owner of the card the latest choice of this resolution named.
-kernel bound binding rr:choose-game-element The card the choice of this ability with that name named, read inside that choice's effect.
+kernel bound binding rr:choose-game-element The cards something of this ability named with that name, read inside the effect of what named them: the card a choice was answered with, or the targets a power was aimed at (rr:target).
 kernel discarded binding rr:non-numerical-variable The cards this ability has discarded this way, as costs or effects: a measure reads every one, a card position those still that copy.
 kernel exhausted binding rr:non-numerical-variable The cards this ability has exhausted this way, as its chosen cost or by an effect: a measure reads every one, a card position those still that copy in play.
 kernel trigger.actor binding rr:triggering-condition The participant that acted in the occurrence the ability is timed to, while it is still that copy in play.
@@ -191,7 +191,7 @@ structure event trigger The occurrence a trigger listens for.
 structure timing trigger The ability type of a trigger: Action, Response, Interrupt and the rest.
 structure subject trigger The game element a trigger's occurrence must be about.
 structure actor trigger The game element a trigger's occurrence must be performed by; also the slot of a class of activities under during naming whose they are.
-structure target trigger The target a trigger's occurrence must have, and the target slot of attack and thwart; also the slot of a class of activities under during giving the criteria of the enemy or scheme attacked or thwarted.
+structure target trigger The target a trigger's occurrence must have, and the target slot of attack and thwart, one card as a binding or several as a selection; also the slot of a class of activities under during giving the criteria of the enemy or scheme attacked or thwarted.
 structure player trigger The player a trigger's occurrence concerns, and the player slot of draw, changeForm and the rest.
 structure form trigger The form a trigger's bold timing word requires of the player: Hero or Alter-Ego; also the form slot of inForm, and the criterion of select keeping the faceup cards whose face grants a form of that type (rr:form-change-form.6).
 structure amount effect The quantity slot of dealDamage, heal, placeThreat, removeThreat and grant.
@@ -200,7 +200,7 @@ structure from effect The source slot of chooseCard and the card-moving effects.
 structure to effect The destination slot of moveCard, moveThreat, moveCounters, changeForm and flip.
 structure among effect The candidate slot of indirectDamage.
 structure chooser effect The slot of chooseCard naming who chooses.
-structure as effect The slot of chooseCard giving its answer a name that bound reads.
+structure as effect The slot of chooseCard giving its answer a name that bound reads, and of an attack or a thwart aimed at a selection giving its targets one.
 structure test effect The condition slot of if.
 structure else effect The slot of if that resolves when the test is false.
 structure options effect The option list of choose.
@@ -225,7 +225,7 @@ structure position effect The slot of moveCard saying where in a deck a card goe
 structure condition duration The occurrence slot of delayUntil.
 structure trait selector The trait slot of withTrait, select and grant.
 structure of amount The selection slot of measure.
-structure total amount The printed field measure totals.
+structure total amount The printed field measure totals; also the slot of dealDamage or removeThreat stating a total its player divides among the named targets of the attack or thwart it is the effect of.
 structure resource amount The resource-type slot of measure.
 structure macros macro A book's section of macro definitions.
 structure use macro A call site that expands a named macro in place.
@@ -335,7 +335,6 @@ legacy damaged
 legacy damagedHero
 legacy damageFromAttack
 legacy damageOn
-legacy dealAttackDamage
 legacy dealBoostCards
 legacy dealEncounterCard
 legacy dealEncounterCards
@@ -371,7 +370,6 @@ legacy discardResourceIcons
 legacy discardTop
 legacy discardUntil
 legacy discardUntilMinionEngaged
-legacy distributeThreat
 legacy divisor
 legacy doubleResourceFor
 legacy dynamic
@@ -515,7 +513,6 @@ legacy playIgnoringResourceCost
 legacy playSharedHeroTraitCard
 legacy power
 legacy powerAmount
-legacy powerTargets
 legacy preparationCard
 legacy preventAttackDamage
 legacy preventDamage
@@ -585,7 +582,6 @@ legacy schemes
 legacy schemesCleared
 legacy seqEachTargeted
 legacy sideSchemes
-legacy simultaneous
 legacy soakDamage
 legacy sourceKind
 legacy sourceTrait
@@ -614,7 +610,6 @@ legacy threatRemovedByMove
 legacy Thwart
 legacy thwartDifferentSchemes
 legacy thwartEvent
-legacy thwartSchemes
 legacy titled
 legacy tokensOn
 legacy traits

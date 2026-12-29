@@ -15,7 +15,7 @@ public sealed class StagedAttackSafetyTests
     internal const string Body = """
         {"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{
           "attack":{"target":"chosen","effect":{"seq":[
-            {"dealAttackDamage":{"cards":"chosen","amount":3}},
+            {"dealDamage":{"cards":"chosen","amount":3}},
             {"attackAnotherEnemy":{"amount":3}}
           ]}}}}}
         """;
@@ -214,7 +214,7 @@ public sealed class StagedAttackSafetyTests
     [InlineData("{\"attackAnotherEnemy\":{\"amount\":3}}")]
     [InlineData("{\"seq\":[{\"ready\":\"you\"},{\"attackAnotherEnemy\":{\"amount\":3}}]}")]
     [InlineData("{\"attack\":{\"target\":\"chosen\",\"effect\":{\"attackAnotherEnemy\":{\"amount\":3}}}}")]
-    [InlineData("{\"thwart\":{\"target\":\"chosen\",\"effect\":{\"seq\":[{\"dealAttackDamage\":{\"cards\":\"chosen\",\"amount\":3}},{\"attackAnotherEnemy\":{\"amount\":3}}]}}}")]
+    [InlineData("{\"thwart\":{\"target\":\"chosen\",\"effect\":{\"seq\":[{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":3}},{\"attackAnotherEnemy\":{\"amount\":3}}]}}}")]
     public void MisplacedInstructionIsRejectedBeforeGameplay(string body)
     {
         Assert.Contains("attackAnotherEnemy", Assert.Throws<AbilityException>(() => Runner(body)).Message, StringComparison.Ordinal);

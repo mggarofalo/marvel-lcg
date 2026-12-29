@@ -122,7 +122,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAForcedActionOnACardTha
     [Fact]
     public void ACancelledLimitedAttackStillUsesItsLimit()
     {
-        var runner = Runner("01017", "Action", """{ "chooseCard": { "from": { "select": { "kind": ["villain", "minion"] } }, "effect": { "attack": { "target": "chosen", "effect": { "dealAttackDamage": { "cards": "chosen", "amount": 1 } } } } } }""", limit: 1);
+        var runner = Runner("01017", "Action", """{ "chooseCard": { "from": { "select": { "kind": ["villain", "minion"] } }, "effect": { "attack": { "target": "chosen", "effect": { "dealDamage": { "cards": "chosen", "amount": 1 } } } } } }""", limit: 1);
         Card? source = null;
         var(game, world) = Playing(board =>
         {
@@ -200,7 +200,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAForcedActionOnACardTha
     [Fact]
     public void ACanceledUseStillCountsTowardACardMaximum()
     {
-        var runner = Runner("01017", "Action", """{ "attack": { "target": "theVillain", "effect": { "dealAttackDamage": { "cards": "theVillain", "amount": 1 } } } }""", maximum: "Round");
+        var runner = Runner("01017", "Action", """{ "attack": { "target": "theVillain", "effect": { "dealDamage": { "cards": "theVillain", "amount": 1 } } } }""", maximum: "Round");
         Card? first = null;
         Card? second = null;
         var(_, world) = Playing(board =>

@@ -165,7 +165,7 @@ public sealed class ResolutionStatusAResolvedEffectResolvesItsAbilityTests : Res
               "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
               "effect": { "attack": {
                 "target": "theVillain",
-                "effect": { "dealAttackDamage": {
+                "effect": { "dealDamage": {
                   "cards": "theVillain", "amount": 1
                 } }
               } }

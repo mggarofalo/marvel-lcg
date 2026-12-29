@@ -14,8 +14,8 @@ public sealed class LabelledPowerDefeatContinuationTests : CoreCardTestBase
     [InlineData(true)]
     public void SyntheticMultiDamagePowerRetainsModifierUntilDefeatAndFollowingDamageFinish(bool soldierFirst)
     {
-        string soldierDamage = """{"dealAttackDamage":{"cards":{"titled":"Hydra Soldier"},"amount":3}}""";
-        string villainDamage = """{"dealAttackDamage":{"cards":"theVillain","amount":1}}""";
+        string soldierDamage = """{"dealDamage":{"cards":{"titled":"Hydra Soldier"},"amount":3}}""";
+        string villainDamage = """{"dealDamage":{"cards":"theVillain","amount":1}}""";
         string sequence = soldierFirst ? soldierDamage + "," + villainDamage : villainDamage + "," + soldierDamage;
         var runner = Runner("04043", "Action", """
             {"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"effect":{"seq":[
@@ -59,7 +59,7 @@ public sealed class LabelledPowerDefeatContinuationTests : CoreCardTestBase
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             {"attack":{"target":"theVillain","effect":{"seq":[
-              {"dealAttackDamage":{"cards":{"titled":"Hydra Soldier"},"amount":4}},
+              {"dealDamage":{"cards":{"titled":"Hydra Soldier"},"amount":4}},
               {"if":{"test":{"exists":{"select":{"in":"encounterDiscardPile"}}},
                 "then":{"draw":{"player":"you","count":1}}}}
             ]}}}

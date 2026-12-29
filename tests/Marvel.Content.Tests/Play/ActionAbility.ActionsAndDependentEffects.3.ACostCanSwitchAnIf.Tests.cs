@@ -122,7 +122,7 @@ public sealed class ActionAbilityActionsAndDependentEffectsACostCanSwitchAnIfTes
         // The first player chooses the order of the independent effects. The
         // attack has its own agenda procedure, so the later draw must wait for
         // that procedure and then resume from the exact `and` branch.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "and": [ { "attack": { "target": "theVillain", "effect": { "dealAttackDamage": { "cards": "theVillain", "amount": 1 } } } }, { "draw": { "player": "you", "count": 1 } } ] }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "and": [ { "attack": { "target": "theVillain", "effect": { "dealDamage": { "cards": "theVillain", "amount": 1 } } } }, { "draw": { "player": "you", "count": 1 } } ] }""");
         Card? source = null;
         var(game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), hero: true, abilities: runner);
         var villain = world.TheCardIn(DeckType.VillainArea)!;

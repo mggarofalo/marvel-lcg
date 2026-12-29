@@ -24,7 +24,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationEnvelopeCannotHideAnUnd
             { "seq": [
               { "attack": {
                 "target": "theVillain",
-                "effect": { "dealAttackDamage": {
+                "effect": { "dealDamage": {
                   "cards": "theVillain", "amount": 1
                 } }
               } },

@@ -109,7 +109,7 @@ public sealed class HammerThrowRecoveryPreflightTests
         // Synthetic continuation challenges the same recovery boundary with a
         // later damage read. The original Hammer Throw body is tested above.
         var world = ThorActualFixture.Board("06001a");
-        var runner = Runner("""{"dealAttackDamage":{"cards":"theVillain","amount":1}}""");
+        var runner = Runner("""{"dealDamage":{"cards":"theVillain","amount":1}}""");
         world.Abilities = runner;
         var loki = world.CreateCard("06028", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
         var hammer = world.CreateCard("06009", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), cardOwner: 0));

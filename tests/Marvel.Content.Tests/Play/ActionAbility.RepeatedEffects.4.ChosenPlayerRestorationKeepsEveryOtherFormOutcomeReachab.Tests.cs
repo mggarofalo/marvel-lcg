@@ -134,7 +134,7 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -173,7 +173,7 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -207,7 +207,7 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -248,7 +248,7 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -277,7 +277,7 @@ public sealed class ActionAbilityRepeatedEffectsChosenPlayerRestorationKeepsEver
               "target": "theVillain",
               "effect": { "seq": [
                 { "giveStatus": { "card": "you", "status": "stunned" } },
-                { "dealAttackDamage": {
+                { "dealDamage": {
                   "cards": "theVillain", "amount": 1
                 } }
               ] }

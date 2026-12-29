@@ -36,7 +36,7 @@ internal sealed class StealthStrikeReplayReviewFactory : IDurableGameFactory
                 "trigger":{"event":"TurnAction","timing":"Action","player":"you","form":"hero"},
                 "labels":["attack"],
                 "effect":{"chooseCard":{"from":{"select": {"kind": ["villain", "minion"]}},"effect":{"seq":[
-                  {"attack":{"target":"chosen","effect":{"dealAttackDamage":{"cards":"chosen","amount":4}}}},
+                  {"attack":{"target":"chosen","effect":{"dealDamage":{"cards":"chosen","amount":4}}}},
                   {"if":{"test":{"wasDefeatedByDamage":"chosen"},"then":
                     {"chooseCard":{"from":{"select": {"kind": ["mainScheme", "sideScheme"]}},"effect":{"removeThreat":{"scheme":"chosen","amount":2}}}}}}
                 ]}}}

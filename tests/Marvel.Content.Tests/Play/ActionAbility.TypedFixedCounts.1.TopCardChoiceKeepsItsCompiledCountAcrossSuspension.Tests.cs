@@ -142,7 +142,7 @@ public sealed class ActionAbilityTypedFixedCountsTopCardChoiceKeepsItsCompiledCo
                 "otherwise":{"heal":{"card":"theVillain","amount":1}}}},
               {"moveDamage":{"from":"theVillain","to":"you","amount":1}},
               {"if":{"test":{"inForm":{"player":"firstPlayer","form":"hero"}},
-                "then":{"dealAttackDamage":{"cards":"theVillain","amount":1}},
+                "then":{"dealDamage":{"cards":"theVillain","amount":1}},
                 "else":{"enemyAttacks":{"enemies":"theVillain"}}}}
             ]}}}
             """, cost: """{"exhaust":"this"}""");

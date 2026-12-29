@@ -113,7 +113,7 @@ public sealed class OtherVillainAttackRestrictionTests
               "labels":["attack"],
               "cost":{"exhaust":"this"},
               "effect":{"attack":{"target":{"titled":"TITLE"},
-                "effect":{"dealAttackDamage":{"cards":{"titled":"TITLE"},"amount":1}}}}
+                "effect":{"dealDamage":{"cards":{"titled":"TITLE"},"amount":1}}}}
             }]}
             """.Replace("TITLE", title, StringComparison.Ordinal);
         var runner = new AbilityRunner(AbilityCatalog.Parse(Book[..^2] + action + "]}"));

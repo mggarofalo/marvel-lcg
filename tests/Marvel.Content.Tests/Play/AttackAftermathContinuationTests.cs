@@ -82,10 +82,10 @@ public sealed class AttackAftermathContinuationTests
         // rr:interrupt.3: "before that triggering condition resolves";
         // rr:ability.4: "resolve the ability one sentence at a time".
         // A synthetic distinct following effect observes completion of retaliation.
-        const string damage = """{"dealAttackDamage":{"cards":"theVillain","amount":1}}""";
+        const string damage = """{"dealDamage":{"cards":"theVillain","amount":1}}""";
         string body = repeatedDamage ? "{\"seq\":[" + damage + "," + damage + "]}" : damage;
         if (secondEnemy) body = "{\"seq\":[" + damage
-            + ", {\"dealAttackDamage\":{\"cards\":{\"titled\":\"Sandman\"},\"amount\":1}}]}";
+            + ", {\"dealDamage\":{\"cards\":{\"titled\":\"Sandman\"},\"amount\":1}}]}";
         return new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01004","abilities":[{

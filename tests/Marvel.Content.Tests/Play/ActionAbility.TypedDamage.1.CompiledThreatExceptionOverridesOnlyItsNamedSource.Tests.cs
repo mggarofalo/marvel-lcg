@@ -109,7 +109,6 @@ public sealed class ActionAbilityTypedDamageCompiledThreatExceptionOverridesOnly
     [Theory]
     [InlineData("dealDamage", false)]
     [InlineData("dealDamage", true)]
-    [InlineData("dealAttackDamage", false)]
     [InlineData("moveDamage", false)]
     [InlineData("moveAttackDamage", false)]
     [InlineData("placeThreat", false)]

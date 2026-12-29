@@ -218,6 +218,8 @@ internal sealed record AbilityResolutionState(
     public void Choose(Card? card) => Bindings.Choose(card);
     public void ChooseSelection(Card? card) => Bindings.ChooseSelection(card);
     public void Name(string name, Card? card) => Bindings.Name(name, card);
+    public void Name(string name, IEnumerable<Card> cards) => Bindings.Name(name, cards);
+    public void Unname(string name) => Bindings.Unname(name);
     public AbilityNamedCards CaptureNames() => Bindings.CaptureNames();
     public void RestoreNames(AbilityNamedCards names) => Bindings.RestoreNames(names);
     public AbilityCardReference? CaptureChosen() => Bindings.CaptureChosen();

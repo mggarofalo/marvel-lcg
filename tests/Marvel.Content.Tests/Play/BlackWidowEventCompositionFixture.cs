@@ -68,17 +68,17 @@ internal static class BlackWidowEventCompositionFixture
             "effect": { "seq": [
               { "chooseCard": { "from": { "select": { "kind": ["villain", "minion"] } }, "effect": {
                 "attack": { "target": "chosen", "effect": {
-                  "dealAttackDamage": { "cards": "chosen", "amount": 1 }
+                  "dealDamage": { "cards": "chosen", "amount": 1 }
                 } }
               } } },
               { "chooseCard": { "from": { "select": { "kind": ["villain", "minion"] } }, "effect": {
                 "attack": { "target": "chosen", "effect": {
-                  "dealAttackDamage": { "cards": "chosen", "amount": 2 }
+                  "dealDamage": { "cards": "chosen", "amount": 2 }
                 } }
               } } },
               { "chooseCard": { "from": { "select": { "kind": ["villain", "minion"] } }, "effect": {
                 "attack": { "target": "chosen", "effect": {
-                  "dealAttackDamage": { "cards": "chosen", "amount": 3 }
+                  "dealDamage": { "cards": "chosen", "amount": 3 }
                 } }
               } } }
             ] }

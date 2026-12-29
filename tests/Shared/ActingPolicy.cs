@@ -79,6 +79,19 @@ public sealed class ActingPolicy(int seed, int declineOneIn = 4)
                 .Select(index => wanted.Legal[index % wanted.Legal.Count])];
         }
 
+        // Any other division names one target per point within each target's offered limit:
+        // the legal targets are cycled, skipping one the request no longer admits.
+        if (wanted.AllowRepeated)
+        {
+            var division = new List<int>(wanted.Min);
+            for (int turn = 0; division.Count < wanted.Min && turn < wanted.Min * wanted.Legal.Count; turn++)
+            {
+                int next = wanted.Legal[turn % wanted.Legal.Count];
+                if (wanted.AllowsPartial([.. division, next])) division.Add(next);
+            }
+            return division;
+        }
+
         // `TargetRequest.IsGrouped` is a different reading of the same fields
         // rather than an extra constraint on them -- Explosive Arrow offers
         // whole groups and its flat range describes neither of them.

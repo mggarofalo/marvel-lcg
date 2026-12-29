@@ -22,26 +22,52 @@ internal static class AbilityDamageLowering
 
     /// <summary>Lowers <c>dealDamage</c> where it stands.</summary>
     /// <remarks>
+    /// <para>
     /// rr:attack-player-ability-type.2.1: an ability labeled as an attack "is considered a single
     /// attack, even if that attack deals multiple instances of damage", so dealDamage in an
     /// attack's effect is that attack's damage. rr:attack-player-ability-type.5 counts the
     /// attacker as having "attacked each of those enemies": the attack's damage is dealt to
-    /// enemies. Damage whose recipient is written as <c>you</c> can reach no enemy, and stays
-    /// ordinary damage the player takes; reading only that one word here is our choice, and
-    /// <see cref="Marvel.Cards.Run.AbilityAttackRecipients"/> raises for any other recipient
-    /// that turns out not to be an enemy. Bounded recipients and ignoring tough are not
-    /// implemented for attack damage, and the fields are refused there.
+    /// enemies.
+    /// </para>
+    /// <para>
+    /// Damage the resolving player's own identity takes there is not the attack's damage. Ruling
+    /// 1a4413236d2a28d8: "using Aggressive Energy to pay for Berserker Barrage will not increase
+    /// the damage Wolverine takes from its ability, just the damage he deals with it." It stays
+    /// ordinary damage, read from the lowered selection so every spelling of that identity is
+    /// classed alike. <see cref="Marvel.Cards.Run.AbilityAttackRecipients"/> raises for any other
+    /// recipient that turns out not to be an enemy, and a selection that can keep no enemy is
+    /// refused here. Bounded recipients and ignoring tough are not implemented for attack damage,
+    /// and the fields are refused there.
+    /// </para>
     /// </remarks>
     internal static AbilityEffect Placed(AbilityValue value, AbilityLocation location) =>
         location.InAttack && !(value is AbilityValue.Map map && map.Entries.TryGetValue("cards", out var cards)
-            && cards is AbilityValue.Word { Value: "you" })
+            && SelectCards(cards, location.Child("cards")) is AbilityCardSelection.Bound
+                { Binding: AbilityCardBinding.You or AbilityCardBinding.IdentityInForm })
             ? AttackDamageEffect(value, location) : DamageEffect(value, location);
 
+    /// <summary>Lowers the damage of an attack.</summary>
+    /// <remarks>
+    /// One instruction is one sentence, and one sentence that damages several cards places all of
+    /// it at once. No Rules Reference clause says so; rulings do. Ruling 4856d56ac3ed46f1: "You
+    /// cannot target the villain with Shield Toss if you are engaged with a Guard minion because
+    /// the damage is dealt simultaneously. Melee works different because it is split into two
+    /// effects that each deal 3 damage." Ruling 4272a331899c0afd: "single-sentence abilities have
+    /// their effects resolve simultaneously in MC, e.g. 'Deal 2 damage to each enemy.'" So the
+    /// placement is read from the kind of selection the instruction names
+    /// (<see cref="AbilitySelectionSorts.Several"/>), when the book loads: a selection that can
+    /// keep several cards is one placement even when it keeps one. Deciding by the kind and not
+    /// by a count taken during play is ours.
+    /// </remarks>
     internal static AbilityEffect.AttackDamage AttackDamageEffect(AbilityValue value, AbilityLocation location)
     {
-        var fields = Fields(value, location, "cards", "amount", "simultaneous");
-        return new(Selected(fields, "cards", location), Numeric(fields, "amount", location))
-        { SimultaneousPlacement = Marker(fields, "simultaneous", location) };
+        var fields = Fields(value, location, "cards", "amount", "total");
+        var cards = Selected(fields, "cards", location);
+        if (AbilitySelectionSorts.KeepsNoEnemy(cards))
+            throw location.Child("cards").Error("an attack's damage is dealt to enemies; this selection keeps none");
+        long? total = AbilityPowerLowering.DividedTotal(fields, attackOrThwart: true, location);
+        return new(cards, total is null ? Numeric(fields, "amount", location) : new AbilityNumber.Constant(total.Value))
+        { SimultaneousPlacement = AbilitySelectionSorts.Several(cards), Distributed = total is not null };
     }
 
     internal static AbilityEffect.MoveDamage MoveDamageEffect(AbilityValue value, AbilityLocation location, bool attack)

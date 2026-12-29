@@ -33,8 +33,8 @@ internal static class SoundnessLegality
 
     private const string Enemies = "{\"select\":{\"kind\":[\"villain\",\"minion\"]}}";
     private const string Schemes = "{\"select\":{\"kind\":[\"mainScheme\",\"sideScheme\"]}}";
-    private const string AttackChosen = "{\"attack\":{\"target\":\"chosen\",\"effect\":{\"dealAttackDamage\":{\"cards\":\"chosen\",\"amount\":1}}}}";
-    private const string AttackVillain = "{\"attack\":{\"target\":\"theVillain\",\"effect\":{\"dealAttackDamage\":{\"cards\":\"chosen\",\"amount\":1}}}}";
+    private const string AttackChosen = "{\"attack\":{\"target\":\"chosen\",\"effect\":{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":1}}}}";
+    private const string AttackVillain = "{\"attack\":{\"target\":\"theVillain\",\"effect\":{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":1}}}}";
     private const string ThwartChosen = "{\"thwart\":{\"target\":\"chosen\",\"effect\":{\"removeThreat\":{\"scheme\":\"chosen\",\"amount\":1}}}}";
 
     // A step that defeats the engaged guard.
@@ -52,10 +52,10 @@ internal static class SoundnessLegality
         ("chooseCard([scheme],thwart)", "{\"chooseCard\":{\"from\":" + Schemes + ",\"effect\":" + ThwartChosen + "}}"),
         ("chooseCard([scheme],removeThreat)", "{\"chooseCard\":{\"from\":" + Schemes
             + ",\"effect\":{\"removeThreat\":{\"scheme\":\"chosen\",\"amount\":1}}}}"),
-        ("thwartSchemes([scheme])", "{\"thwartSchemes\":{\"schemes\":" + Schemes + ",\"power\":{\"thwart\":{\"target\":\"chosen\","
-            + "\"effect\":{\"removeThreat\":{\"scheme\":{\"query\":\"powerTargets\"},\"amount\":1}}}}}}"),
-        ("thwartDifferentSchemes([scheme])", "{\"thwartDifferentSchemes\":{\"schemes\":" + Schemes + ",\"power\":{\"thwart\":{\"target\":\"chosen\","
-            + "\"effect\":{\"removeThreat\":{\"scheme\":{\"query\":\"powerTargets\"},\"amount\":1}}}}}}"),
+        ("thwart([scheme])", "{\"thwart\":{\"target\":" + Schemes + ",\"as\":\"swept\","
+            + "\"effect\":{\"removeThreat\":{\"scheme\":{\"bound\":\"swept\"},\"amount\":1}}}}"),
+        ("thwartDifferentSchemes([scheme])", "{\"thwartDifferentSchemes\":{\"schemes\":" + Schemes + ",\"power\":{\"thwart\":{\"target\":\"chosen\",\"as\":\"picked\","
+            + "\"effect\":{\"removeThreat\":{\"scheme\":{\"bound\":\"picked\"},\"amount\":1}}}}}}"),
     ];
 
     private static readonly Lazy<IReadOnlyList<SoundnessCell>> Probed = new(() =>

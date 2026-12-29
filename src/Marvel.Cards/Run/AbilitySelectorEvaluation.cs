@@ -19,7 +19,7 @@ internal sealed class AbilitySelectorEvaluation(
         RefuseTaken(selector);
         if (selector is AbilityCardSelection.FirstAvailable fallback) return FindFirstAvailable(fallback);
         if (selector is AbilityCardSelection.Bound bound) return AbilityCardQueries.Named(bound, context);
-        if (selector is AbilityCardSelection.Named named) return context.Names.Named(named.Name, context.World, context.Source);
+        if (selector is AbilityCardSelection.Named named) return context.Names.Named(named, context.World, context.Source);
         if (selector is AbilityCardSelection.Titled titled) return FindTitle(titled);
         if (selector is AbilityCardSelection.Query
             {
@@ -107,8 +107,9 @@ internal sealed class AbilitySelectorEvaluation(
     {
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Select(Every).FirstOrDefault(cards => cards.Count > 0) ?? [],
         AbilityCardSelection.Union union => AbilityCardUnions.Of(union, Every),
-        // A binding or a name is one card or none.
-        AbilityCardSelection.Bound or AbilityCardSelection.Named => Find(selector) is { } card ? [card] : [],
+        // A binding is one card or none; a name is the cards it was bound to that are still those copies.
+        AbilityCardSelection.Bound => Find(selector) is { } card ? [card] : [],
+        AbilityCardSelection.Named named => context.Names.Every(named, context.World, context.Source),
         AbilityCardSelection.Receipt receipt => context.Receipts.Current(receipt.Of, context.World, context.Source),
         AbilityCardSelection.StatusCardsOn statuses => StatusCardsOn(statuses),
         AbilityCardSelection.Query query => AbilityCardQueries.Cards(query.Kind, context),

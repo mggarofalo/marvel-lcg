@@ -91,7 +91,8 @@ internal static class AbilityStructuralPowerExecution
         AbilityStructuralContext context, AbilityEffect.Power power, Card? target, IReadOnlyList<Card>? targets)
     {
         var selected = target is null ? context.Admission() : context.Admission().WithSelection(target);
-        return power.TargetCount is null ? selected : selected.WithPowerTargets(targets ?? (target is null ? [] : new[] { target }));
+        return power.TargetCount is null && power.Name is null ? selected
+            : selected.WithPowerTargets(power, targets ?? (target is null ? [] : new[] { target }));
     }
 
     internal static AbilityStructuralTransition ThwartAll(

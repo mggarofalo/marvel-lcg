@@ -791,13 +791,30 @@ waits for the end of the attack it was made in.
 `dealDamage` in the effect of an `attack` is that attack's damage
 (`rr:attack-player-ability-type.2.1`: "An ability labeled as an attack is
 considered a single attack, even if that attack deals multiple instances of
-damage"). It takes `cards`, `amount` and `simultaneous`; `maximum` and
-`ignoresTough` are refused there. Damage whose `cards` is the word `you` can
-reach no enemy and stays ordinary damage the player takes; reading that one
-word is an engine choice. Any other recipient that is not an enemy raises
+damage"). It takes `cards` and `amount`, or `total` in place of `amount`
+(below, "A power aimed at a selection"); `maximum` and `ignoresTough` are
+refused there. Damage the resolving player's own identity takes there is not the
+attack's damage and stays ordinary damage (ruling 1a4413236d2a28d8: "using
+Aggressive Energy to pay for Berserker Barrage will not increase the damage
+Wolverine takes from its ability, just the damage he deals with it"); the
+lowering reads that from the lowered selection, `you` or the identity `inForm`.
+A `select` whose kinds include no villain and no minion is refused when the book
+loads, and any other recipient that turns out not to be an enemy raises
 `RulesNotImplementedException`: no rule says what an attack's damage to a card
-of another kind is. `dealAttackDamage` is the same instruction spelled outside
-an attack's effect, and on the three rows that use `simultaneous`.
+of another kind is.
+
+One instruction is one sentence, and a sentence that damages several cards
+places all of its damage before any recipient is defeated. No Rules Reference
+clause says so; rulings do (4856d56ac3ed46f1: "You cannot target the villain
+with Shield Toss if you are engaged with a Guard minion because the damage is
+dealt simultaneously. Melee works different because it is split into two effects
+that each deal 3 damage"; 4272a331899c0afd: "single-sentence abilities have their
+effects resolve simultaneously in MC, e.g. 'Deal 2 damage to each enemy.'"). The
+placement is read from the kind of selection the instruction names, when the
+book loads: a binding, a title, the last card of a selection and the queries for
+the one villain or main scheme name one card; every other selection is a set and
+one placement, even when it keeps one card. Deciding by the kind and not by a
+count during play is an engine choice. Steps of a `seq` are separate sentences.
 
 The implemented vocabulary covers these groups:
 
@@ -830,7 +847,7 @@ atLeast atRandom attachedThis attackDamageDealt attackDamaged
 automaticTarget canAutomaticThwart canLegalPractice canThwart
 canMakeTheCall cancelOccurrence cancelWhenRevealed changeForm countDiscardedInstead decreaseBoostCount
 choose chooseCard chooseDiscardToShuffle chooseTopForHand
-countersOn damageOn damagedHero dealAttackDamage dealDamage dealEncounterCards
+countersOn damageOn damagedHero dealDamage dealEncounterCards
 bottom deck defeatedByYou delayUntil discardClassFromHand discardEach discardFromHand
 discardHandOfKind discardHandWithResource discardResourceFromHand discardTop discardUntil discardable
 doubleResourceFor drawToPrintedHandSize dynamic
@@ -842,14 +859,14 @@ identitiesWithinPerPlayerLimit inForm increaseBoostCount indirectDamage initiate
 isYourIdentity keyword kind legalPractice mainScheme makeTheCall markThisRound markedThisRound maxBy measure minions
 minionsEngagedWithYou minionsInThisGameArea modified moveAttackDamage moveCard mul namedInPlay nemesisMinion obligationsInThisGameArea onto options overkill
 inspectEncounterTop paidWithResource payOrEffect payOrExhaust peekTop perPlayer placeAccelerationToken
-placeCounters placeThreat playFromHand playIgnoringResourceCost power powerAmount powerTargets cardsDiscarded
+placeCounters placeThreat playFromHand playIgnoringResourceCost power powerAmount cardsDiscarded
 preventDamage preventDamageFrom preventDamageWhile preventDamageWithCounters preventPlayerAttackDamage preventThreat
 preventThreatRemoval putIntoPlay
 recoverDiscardedByResource reduceNextCardCost remainingHealth removeCounters stunUndamagedDefendersAttacker
 removeThreat removedFromGame replaceReady replaceStatus replaceThreatWithDamage requireAllyDefender revealed
 ownerDiscardPile ownerHand position resolveSpecials scheme schemes search
 seqEachTargeted shuffle shuffled sideSchemes soakDamage sourceKind sourceTrait spend star
-spendEnergyX spendX startingCounters startingHealth statusCards takeDamage then threatCause thwartDifferentSchemes thwartSchemes
+spendEnergyX spendX startingCounters startingHealth statusCards takeDamage then threatCause thwartDifferentSchemes
 theMainScheme theVillain titleInPlay titled tokensOn topOf
 uncountedDiscarded undefendedAttack union until upgradesAndSupportsYouControl
 upgradesYouControl wasDefeated withStatus withTrait withoutAnotherCopyAttached
@@ -1256,9 +1273,9 @@ The contract:
   threat from the main scheme"; and a thwart removes threat from "a scheme
   with at least one threat" (rr:thwart.1.1). `thwart` decides those for the
   scheme it would target, so a choice whose body thwarts offers only the
-  schemes that thwart may target, and `thwartSchemes`,
-  `thwartDifferentSchemes`, `legalPractice` and a divided thwart narrow
-  their `schemes` pool the same way. `canThwart` asks whether any scheme of
+  schemes that thwart may target, and a thwart aimed at a selection,
+  `thwartDifferentSchemes` and `legalPractice` narrow
+  their pool of schemes the same way. `canThwart` asks whether any scheme of
   a selector passes. Threat removed without a thwart is not bound by patrol:
   `removeThreat` applies the crisis icon and the scheme's threat itself, as
   ruling `ca713a04a3ff5491` separates initiating a thwart from removing
@@ -1740,8 +1757,9 @@ answer.
 No rule names a chosen element afterwards (`rr:choose-game-element` only has
 the player choose it), so every part of this is ours:
 
-- **A name holds one card.** A choice's answer is the only thing a name is
-  bound to. An occurrence's participants keep their reserved words
+- **A choice's name holds one card.** A choice's answer, and the targets of a
+  power aimed at a selection ("A power aimed at a selection", below), are the
+  only things a name is bound to; a power's name holds its several targets. An occurrence's participants keep their reserved words
   (`trigger.actor`, `trigger.target`, and `trigger.player` for its player), a
   number stays a `result`, and a player is read from a card as `chosenPlayer`
   reads one. Those kinds are bound at other times, by the occurrence or by a
@@ -2665,7 +2683,7 @@ damage the same attack deals to other enemies is unaffected (ruling
 310af249be272877). The prevention survives its source leaving play and ends with
 the attack. The spelling is an engine choice.
 
-Every `dealAttackDamage` recipient is an attacked enemy (ruling 310af249be272877).
+Every recipient of an attack's `dealDamage` is an attacked enemy (ruling 310af249be272877).
 A recipient the attacking character cannot attack, such as a Kang for the holder
 of Fear of Kang, is not dealt the damage (`rr:cannot`). A recipient the attack
 reaches only after its initiation window -- a later-chosen enemy such as
@@ -2690,7 +2708,7 @@ A `chosen` ally retains its new entry provenance for a later instruction; if it
 leaves during entry responses, that instruction cannot affect a returned copy.
 
 `WhenPlayerTurnEnds` is the active player's end-of-turn occurrence, before advancing to the next player. Its player binding identifies that player. `inPlayerArea` accepts `identity` for the identity occupying the selected player's play area and `obligations` for the obligations in it (rr:obligation.5 places a revealed obligation there); encounter constants can select `engagedPlayer` without assuming player ownership.
-`distributeThreat` takes `schemes` and a positive integer `amount`. It allocates a total threat removal through the engine repeated-target contract, caps each scheme at its removable threat, applies event modifiers to the total once, and schedules one thwart with one removal instance per assigned scheme. Its ordered assignments remain in the existing power continuation for deterministic replay.
+A `thwart` aimed at a selection whose one instruction is `removeThreat` with `total` allocates a total threat removal through the engine repeated-target contract, caps each scheme at its removable threat, applies event modifiers to the total once, and schedules one thwart with one removal instance per assigned scheme. Its ordered assignments remain in the existing power continuation for deterministic replay.
 
 
 `firstAvailable` selects the first nonempty option in an ordered list of two to eight public title, villain, or main-scheme selectors. It preserves every candidate from that option and never consults later options when the preferred host exists. Attachment placement uses the same selection for reveal and put-into-play entry.
@@ -2802,29 +2820,69 @@ forms use the same continuation frames and skip eliminated players.
 
 `attackDamagedYou: "you"` checks whether the completed enemy attack caused the attacked identity to take damage, including overkill, independently of damage to an ally defender.
 
-`dealAttackDamage` accepts `simultaneous: 1` inside a labelled attack. It snapshots
-its distinct recipients, places all damage before settling any recipient defeat,
-and publishes incarnation-bound attacked/damaged facts on that attack's response
-window. Retaliation remains the containing attack's aftermath. Ordinary attack
-damage retains its default path. Multiple simultaneous damage nodes in one power
-are explicitly unsupported; this marker does not supply multi-target selection,
-Guard admission or discard-cost cardinality by itself.
+#### A power aimed at a selection
 
-An `attack` may specify `count` (a constant or a receipt's card count, `measure` without `total` or `count`) alongside its
-target selector. This bounded form requires one `dealAttackDamage` body with constant `amount`,
-`simultaneous: 1`, and `cards: { "query": "powerTargets" }`. It presents one
-engine-owned selection of distinct, jointly legal enemies. Under
-`rr:choose-game-element.3`, selection uses the lesser of the requested count and
-the number of available legal targets. `{"measure": {"of": "discarded"}}` can supply the count from
-the physical cost receipt, and `{"measure": {"of": "exhausted"}}` from an exhaustion cost. The
-ordinary attack form remains a single declared target.
+A power's `target` is one card, written as a binding, or a selection. A
+selection gives the power several targets, and `"as": <name>` on the `attack` or
+`thwart` names them for the power's own `effect`, where `{"bound": <name>}`
+reads them (`rr:target`: a chosen element "becomes the target of that function
+or ability for the duration of that function's or ability's resolution"). A
+power aimed at a selection must give the name; its effect may not read `chosen`,
+which names one card. A power aimed at one card reads it as `chosen` and takes
+no name: a name for it would differ from `chosen` only after a choice inside the
+power's effect, which is not implemented.
 
-An `attack` may instead specify a positive constant `total` with no `count`. Its
-body must be one `dealAttackDamage` of `amount: 1`, `simultaneous: 1` over
-`powerTargets`. The player divides the total among legal
-enemies, repeating a target once per point; each enemy given a share is dealt
-that many points as one simultaneous placement and is attacked. The spelling is
-an engine choice.
+| `target` | With | Targets | Authority |
+|---|---|---|---|
+| a binding | nothing | that card | `rr:attack-player-ability-type.2`, `rr:thwart.2` |
+| a selection, on `attack` | `count` | up to that many distinct legal enemies, chosen together | `rr:choose-game-element.3`, `.3.1` |
+| a selection, on `thwart` | nothing | every scheme selected that the thwart can be made against | `rr:target.4` |
+| a selection | the effect's one instruction states `total` | the cards the player gives a share of the total | engine choice |
+
+```json
+{ "attack": { "target": { "use": { "enemies": {} } }, "count": { "measure": { "of": "discarded" } }, "as": "struck",
+    "effect": { "dealDamage": { "cards": { "bound": "struck" }, "amount": 4 } } } }
+{ "attack": { "target": { "use": { "enemies": {} } }, "as": "stung",
+    "effect": { "dealDamage": { "cards": { "bound": "stung" }, "total": 4 } } } }
+{ "thwart": { "target": { "use": { "schemes": {} } }, "as": "swept",
+    "effect": { "removeThreat": { "scheme": { "bound": "swept" }, "amount": 1 } } } }
+{ "thwart": { "target": { "use": { "schemes": {} } }, "as": "eased",
+    "effect": { "removeThreat": { "scheme": { "bound": "eased" }, "total": 3 } } } }
+```
+
+- **The name is a set.** It holds each target once, in the order chosen, and
+  `bound` reads all of them, as `discarded` and `exhausted` read a receipt. A
+  name read where one card is needed (a power's own `target`) is refused when
+  the book loads when it can hold several.
+- **Scope and lifetime.** The name is read only in the power's own `effect`,
+  is bound when the power begins to resolve against its targets, and ends with
+  the power. When an ability is offered, before the power is aimed, the name
+  names no cards.
+- **Identity.** As any name: a target that has left play, or is a later copy,
+  is no longer named (`rr:leaves-play.1`); a villain's next stage is followed
+  (`rr:villain-defeat.3.1`).
+- **Counted attack.** `count` is a constant or a receipt's card count
+  (`measure` without `total` or `count`); the effect is one `dealDamage` of a
+  constant `amount` over the name. Under `rr:choose-game-element.3` the
+  selection takes the lesser of the count and the legal targets available.
+- **Divided.** `total` on the instruction, in place of `amount`, is a positive
+  constant. The player divides it among legal targets, naming a target once per
+  point; each target given a share is dealt, or has removed, that many points in
+  one simultaneous placement, and is attacked or thwarted. The power holds the
+  allocation and no row reads a share. An instance modifier applies once to
+  each recipient, not once to each point (ruling 8c6b0c94a40eb7a4: simultaneous
+  damage is "one instance"). No rule names dividing outside
+  `rr:indirect-damage`, so the form is an engine choice.
+- **A thwart of each scheme** takes any effect; an attack aimed at a selection
+  takes one damage instruction over its name, and a selection with neither
+  `count` nor `total` is refused on an attack until a printed card needs it.
+- **A thwart of several schemes cannot say what it ignores.** Each scheme is
+  judged by the selection, which reads no ignored set.
+- `thwartDifferentSchemes` keeps its own selection of a scheme and a different
+  scheme; its `power` may take `as`, and the name then holds both schemes.
+
+Retaliation remains the containing attack's aftermath. A second instruction
+over a set in one attack is not implemented and raises.
 
 Counted targets retain incarnation bindings and public attack facts through
 interrupts. Damage resolves only against the original copies still in play;
@@ -3511,7 +3569,7 @@ Target Acquired uses this operation after the flip and before the star resolves
 ## Independent boost cancellation in an attack
 
 The closed `attack` body `then(cancelBoostIcons(trigger),
-dealAttackDamage(chosen, cancelledBoostIcons))` with the automatic villain query
+dealDamage(chosen, cancelledBoostIcons))` with the automatic villain query
 can resolve its cancellation sentence when the villain is not a valid attack
 target. Current RR 1.8 `rr:target.3`, `.3.8`, `rr:guard.1`, and
 `rr:labeled-ability.2` agree with ruling `0fc2a7cc9197e127` (October 2024).
@@ -3693,7 +3751,7 @@ Retaliate. Labelled powers with this additional choice remain unsupported.
 The motivating printed authority is `datasets/cards/cards.json`, `10005`:
 “Choose up to 3 different enemies. Deal 3 damage to each of them.” The existing
 `chooseCard` binds a single recipient; `chooseStatusRecipients` only gives
-statuses; counted `attack` admits only simultaneous `dealAttackDamage`. None
+statuses; counted `attack` admits only its one damage instruction over its named targets. None
 expresses a bounded chosen group for ordinary damage. `dealDamage` already
 resolves plural selections through `SimultaneousDirectDamage`; `maximum` adds
 the missing selection boundary without adding a second damage procedure.
@@ -3714,7 +3772,7 @@ Direct unbounded instructions retain their existing public damage previews.
 ### Enemy activation within a labeled attack
 
 A labeled power body may contain the bounded sequence
-`enemyAttacks(enemies: chosen)` followed by fixed `dealAttackDamage(cards: chosen)`.
+`enemyAttacks(enemies: chosen)` followed by fixed `dealDamage(cards: chosen)`.
 The ordinary enemy activation procedure owns defense, boosts and timing windows;
 the existing power continuation retains the original attack occurrence, performer,
 modifier lifetime and exact chosen incarnation. Following damage is independent

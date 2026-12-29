@@ -70,7 +70,7 @@ public sealed class ActionAbilityProjectedStateSkippedPermanentDiscardTests
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -114,7 +114,7 @@ public sealed class ActionAbilityProjectedStateSkippedPermanentDiscardTests
                 { "dealDamage": {
                   "cards": { "titled": "Hydra Mercenary" }, "amount": 3
                 } },
-                { "dealAttackDamage": {
+                { "dealDamage": {
                   "cards": "theVillain", "amount": 1
                 } }
               ] }
@@ -158,7 +158,7 @@ public sealed class ActionAbilityProjectedStateSkippedPermanentDiscardTests
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -211,7 +211,7 @@ public sealed class ActionAbilityProjectedStateSkippedPermanentDiscardTests
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {

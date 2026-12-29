@@ -82,7 +82,7 @@ public sealed class ActionAbilityDomainProjectionProjectedEliminationRetainsTheM
               ]}},
               {"dealDamage":{"cards":"you","amount":2}},
               {"attack":{"target":"theVillain",
-                "effect":{"dealAttackDamage":{"cards":"theVillain","amount":1}}}}
+                "effect":{"dealDamage":{"cards":"theVillain","amount":1}}}}
             ]}
             """, cost: """{"discard":"this"}""");
         Card? source = null;

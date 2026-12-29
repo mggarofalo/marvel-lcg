@@ -15,8 +15,8 @@ public sealed class HitPointAssignmentAdmissionTests
         var runner = ActionAbilitySupportFixtures.Runner(AuthoredCards.AuntMay, "Action", """
             {"attack":{"target":"theVillain","effect":{"seq":[
               {"setHitPoints":{"card":"theVillain","amount":1}},
-              {"dealAttackDamage":{"cards":"theVillain","amount":1}},
-              {"dealAttackDamage":{"cards":"theVillain","amount":{"remainingHealth":"theVillain"}}}
+              {"dealDamage":{"cards":"theVillain","amount":1}},
+              {"dealDamage":{"cards":"theVillain","amount":{"remainingHealth":"theVillain"}}}
             ]}}}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);
         Card? source = null;

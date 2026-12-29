@@ -35,8 +35,8 @@ public sealed class CountedAttackIncarnationTests
             {"cards":[
               {"card":"01003","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "effect":{"attack":{"target":POOL,"count":2,"effect":{
-                  "dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":1,"simultaneous":1}
+                "effect":{"attack":{"target":POOL,"count":2,"as":"hit","effect":{
+                  "dealDamage":{"cards":{"bound":"hit"},"amount":1}
                 }}}
               }]},
               {"card":"01092","abilities":[{

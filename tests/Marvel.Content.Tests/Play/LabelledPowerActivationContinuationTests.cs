@@ -16,7 +16,7 @@ public sealed class LabelledPowerActivationContinuationTests
         // One attack retains one recipient while both damage instructions contribute.
         string body = LabelledPowerActivationFixture.Body.Replace(
             "{\"enemyAttacks\":{\"enemies\":\"chosen\"}}",
-            "{\"dealAttackDamage\":{\"cards\":\"chosen\",\"amount\":5}}", StringComparison.Ordinal);
+            "{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":5}}", StringComparison.Ordinal);
         var f = new LabelledPowerActivationFixture(body: body);
         f.Start();
         Assert.Equal(10, f.Enemy.Damage);

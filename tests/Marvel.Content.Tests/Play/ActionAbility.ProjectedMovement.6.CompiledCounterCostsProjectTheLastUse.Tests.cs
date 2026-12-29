@@ -141,7 +141,7 @@ public sealed class ActionAbilityProjectedMovementCompiledCounterCostsProjectThe
             { "seq": [
               { "attack": {
                 "target": { "titled": "Hydra Mercenary" },
-                "effect": { "dealAttackDamage": {
+                "effect": { "dealDamage": {
                   "cards": "chosen", "amount": 1
                 } }
               } },

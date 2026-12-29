@@ -25,6 +25,18 @@ public sealed record AbilityLocation(string Card, int Ability, string Path)
     /// </remarks>
     public bool InThwart { get; init; }
 
+    /// <summary>The names in scope here that a power with several targets gave them.</summary>
+    /// <remarks>
+    /// rr:target: a chosen element "becomes the target of that function or ability for the duration
+    /// of that function's or ability's resolution". How many cards a name can hold is known from
+    /// what bound it: a choice binds one card, a power aimed at a selection binds several. Keeping
+    /// that with the place a name is read is ours.
+    /// </remarks>
+    public System.Collections.Immutable.ImmutableHashSet<string> SeveralNames { get; init; } = [];
+
+    /// <summary>Whether this place is the power of a thwart of several schemes, whose name holds them all.</summary>
+    public bool InSchemeGroup { get; init; }
+
     /// <summary>The location of a named child.</summary>
     public AbilityLocation Child(string name) => this with { Path = Path + "/" + name };
 

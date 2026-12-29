@@ -39,7 +39,7 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -86,7 +86,7 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
                 { "dealDamage": {
                   "cards": { "titled": "Goblin Soldier" }, "amount": 100
                 } },
-                { "dealAttackDamage": {
+                { "dealDamage": {
                   "cards": "theVillain", "amount": 1
                 } }
               ] }
@@ -125,7 +125,7 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
                 { "moveDamage": { "from": "theVillain", "to": { "select": { "kind": "minion", "engagedWith": "you" } }, "amount": 1 } },
                   {"moveDamage":{"from":"theVillain","to":{"titled":"Spider-Man"},"amount":1}},
                   {"if":{"test":{"inForm":{"player":"firstPlayer","form":"hero"}},
-                    "then":{"dealAttackDamage":{"cards":"theVillain","amount":1}},
+                    "then":{"dealDamage":{"cards":"theVillain","amount":1}},
                     "else":{"enemyAttacks":{"enemies":"theVillain"}}}}
                 ]}}}
               }]},
@@ -203,7 +203,7 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {

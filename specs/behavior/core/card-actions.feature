@@ -1493,10 +1493,8 @@ Feature: Core card actions
     When seat 1 initiates card 01012 copy 0's action paying with these cards
       | card  | copy |
       | 01088 | 0    |
-    Then seat 1 is asked to choose 1 cards for the pending action
-    When seat 1 chooses these cards for the pending action
-      | card   | copy |
-      | 01097b | 0    |
+    Then card 01097b copy 0 is offered by the pending action
+    When seat 1 chooses card 01097b copy 0 for the pending action
     Then card 01097b copy 0 has 0 threat counters
     And card 01107 copy 0 has 2 threat counters
 

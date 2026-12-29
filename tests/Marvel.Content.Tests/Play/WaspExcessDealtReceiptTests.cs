@@ -24,8 +24,8 @@ public sealed class WaspExcessDealtReceiptTests : CoreCardTestBase
         cards.Add(JsonNode.Parse("""
             {"card":"13006","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
               "labels":["attack"],"effect":{"seq":[
-                {"attack":{"target":{ "select": { "kind": ["villain", "minion"] } },"total":4,
-                  "effect":{"dealAttackDamage":{"cards":{"query":"powerTargets"},"amount":1,"simultaneous":1}}}},
+                {"attack":{"target":{ "select": { "kind": ["villain", "minion"] } },"as":"hit",
+                  "effect":{"dealDamage":{"cards":{"bound":"hit"},"total":4}}}},
                 {"removeThreat":{"scheme":"theMainScheme","amount":{"result":"excessDamageDealt"}}}]}}]}
             """));
         var runner = new AbilityRunner(AbilityCatalog.Parse(root.ToJsonString()));

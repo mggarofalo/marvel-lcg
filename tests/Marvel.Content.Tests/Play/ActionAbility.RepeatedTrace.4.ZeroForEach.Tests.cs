@@ -117,7 +117,7 @@ public sealed class ActionAbilityRepeatedTraceZeroForEachTests
                   "from": { "select": {"kind": "minion"} },
                   "effect": { "discard": "chosen" }
                 } } } },
-                { "dealAttackDamage": {
+                { "dealDamage": {
                   "cards": "theVillain", "amount": 1
                 } }
               ] }

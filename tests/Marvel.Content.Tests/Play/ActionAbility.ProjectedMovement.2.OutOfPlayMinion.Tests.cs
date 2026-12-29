@@ -33,7 +33,7 @@ public sealed class ActionAbilityProjectedMovementOutOfPlayMinionTests
                   "test": { "inForm": {
                     "player": "firstPlayer", "form": "hero"
                   } },
-                  "then": { "dealAttackDamage": {
+                  "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
                   "else": { "enemyAttacks": {
@@ -114,7 +114,7 @@ public sealed class ActionAbilityProjectedMovementOutOfPlayMinionTests
             { "attack": {
               "target": "theVillain",
               "effect": { "seq": [
-                { "dealAttackDamage": { "cards": "theVillain", "amount": 1 } },
+                { "dealDamage": { "cards": "theVillain", "amount": 1 } },
                 { "enemyAttacks": { "enemies": "theVillain" } }
               ] }
             } }

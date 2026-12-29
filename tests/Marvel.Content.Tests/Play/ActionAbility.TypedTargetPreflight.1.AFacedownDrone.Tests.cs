@@ -47,8 +47,6 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
     [InlineData("heal", true)]
     [InlineData("dealDamage", false)]
     [InlineData("dealDamage", true)]
-    [InlineData("dealAttackDamage", false)]
-    [InlineData("dealAttackDamage", true)]
     [InlineData("placeThreat", false)]
     [InlineData("placeThreat", true)]
     [InlineData("removeThreat", false)]
@@ -64,7 +62,7 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
         string arguments = operation switch
         {
             "heal" => """{"card":"you","amount":1}""",
-            "dealDamage" or "dealAttackDamage" => """{"cards":"theVillain","amount":1}""",
+            "dealDamage" or "dealDamage" => """{"cards":"theVillain","amount":1}""",
             "placeThreat" or "removeThreat" => """{"scheme":"theMainScheme","amount":1}""",
             "giveStatus" => """{"card":"you","status":"stunned"}""",
             "grantUntil" => """{"card":"you","keyword":"health","amount":1,"until":"EndOfRound"}""",
@@ -72,7 +70,7 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
         };
         string field = operation switch
         {
-            "dealDamage" or "dealAttackDamage" => "cards",
+            "dealDamage" or "dealDamage" => "cards",
             "placeThreat" or "removeThreat" => "scheme",
             _ => "card",
         };
@@ -101,7 +99,7 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
         }
 
         Assert.Equal(operation == "heal" ? 1 : 2, identity.Damage);
-        Assert.Equal(operation is "dealDamage" or "dealAttackDamage" ? 1 : 0, world.TheCardIn(DeckType.VillainArea)!.Damage);
+        Assert.Equal(operation is "dealDamage" or "dealDamage" ? 1 : 0, world.TheCardIn(DeckType.VillainArea)!.Damage);
         Assert.Equal(beforeThreat + (operation == "placeThreat" ? 1 : operation == "removeThreat" ? -1 : 0), scheme.Tokens.GetValueOrDefault("k_threat"));
         Assert.Equal(operation == "giveStatus" ? 1 : 0, Statuses.Count(world, identity, Statuses.Stunned));
         Assert.Equal(beforeHealth + (operation == "grantUntil" ? 1 : 0), Damage.Health(world, world.Facts, identity));
@@ -237,7 +235,7 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
                 {"{{{{{{operation}}}}}}":{{{{{{arguments}}}}}}},
                 {"moveDamage":{"from":"theVillain","to":"you","amount":1}},
                 {"if":{"test":{"inForm":{"player":"firstPlayer","form":"hero"}},
-                  "then":{"dealAttackDamage":{"cards":"theVillain","amount":1}},
+                  "then":{"dealDamage":{"cards":"theVillain","amount":1}},
                   "else":{"enemyAttacks":{"enemies":"theVillain"}}}}
               ]}}}
             }]}]}

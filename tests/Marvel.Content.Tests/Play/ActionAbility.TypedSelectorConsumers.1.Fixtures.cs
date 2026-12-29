@@ -42,7 +42,7 @@ internal static class ActionAbilityTypedSelectorConsumersFixtures
     internal static (string Target, string Body, string? Cards) PowerCase(string operation, bool choice)
     {
         string target = choice ? "\"chosen\"" : operation == "attack" ? """{"titled":"Shocker"}""" : "\"theMainScheme\"";
-        string body = operation == "attack" ? """{"dealAttackDamage":{"cards":"chosen","amount":1}}""" : """{"removeThreat":{"scheme":"chosen","amount":1}}""";
+        string body = operation == "attack" ? """{"dealDamage":{"cards":"chosen","amount":1}}""" : """{"removeThreat":{"scheme":"chosen","amount":1}}""";
         string? cards = choice ? operation == "attack" ? "minions" : "schemes" : null;
         return (target, body, cards);
     }

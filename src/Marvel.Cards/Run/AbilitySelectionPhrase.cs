@@ -18,6 +18,7 @@ internal static class AbilitySelectionPhrase
     {
         AbilityCardSelection.Bound { Form: { } form } => AbilityFormNames.Identity(form),
         AbilityCardSelection.Bound bound => Binding(bound.Binding),
+        AbilityCardSelection.Named { Several: true } named => Names(named.Name),
         AbilityCardSelection.Named named => Name(named.Name),
         AbilityCardSelection.Receipt receipt => $"the cards {AbilityReceipts.Word(receipt.Of)} this way",
         AbilityCardSelection.Query query => AbilityQueryPhrase.Of(query.Kind),
@@ -111,6 +112,9 @@ internal static class AbilitySelectionPhrase
     /// <summary>A card a row's own name names, worded with the name as the row writes it.</summary>
     /// <remarks>The choice that binds the name says it too, so the two read as one. The wording is ours.</remarks>
     internal static string Name(string name) => $"the card chosen as “{name}”";
+
+    /// <summary>The targets a power's own name names, worded with the name as the row writes it. The wording is ours.</summary>
+    internal static string Names(string name) => $"the cards chosen as “{name}”";
 
     /// <summary>A card a binding names: "this card", "your identity".</summary>
     internal static string Binding(AbilityCardBinding binding) => binding switch

@@ -21,7 +21,7 @@ public sealed class ActionAbilityDamageContinuationsDirectAttackDamageResumesIts
               "from": {"select":{"kind":"minion"}},
               "effect": { "attack": {
                 "target": "chosen",
-                "effect": { "dealAttackDamage": {
+                "effect": { "dealDamage": {
                   "cards": "chosen", "amount": 1
                 } }
               } }

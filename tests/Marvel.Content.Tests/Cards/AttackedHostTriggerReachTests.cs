@@ -20,7 +20,7 @@ namespace Marvel.Content.Tests.Cards;
 /// </remarks>
 public sealed class AttackedHostTriggerReachTests
 {
-    private static readonly string[] SimultaneousSelectors = ["""{"query":"powerTargets"}""", """{"use":{"minions":{}}}"""];
+    private static readonly string[] SimultaneousSelectors = ["""{"bound":"struck"}""", """{"bound":"stung"}""", """{"use":{"minions":{}}}"""];
 
     [Fact]
     [Rule("rr:attack-player-ability-type.5")]
@@ -50,13 +50,17 @@ public sealed class AttackedHostTriggerReachTests
     [Rule("rr:attack-player-ability-type.5")]
     public void SimultaneousAttackDamageReachesOnlyDeclaredRecipientsOrMinions()
     {
+        // One instruction over a selection that can keep several cards is one simultaneous
+        // placement; a binding names one card and is written as a word.
         var selectors = Rows().SelectMany(row => Nodes(row))
-            .Where(node => node.ValueKind == JsonValueKind.Object && node.TryGetProperty("dealAttackDamage", out var damage)
-                && damage.TryGetProperty("simultaneous", out _))
-            .Select(node => JsonSerializer.Serialize(node.GetProperty("dealAttackDamage").GetProperty("cards")))
+            .Where(node => node.ValueKind == JsonValueKind.Object && node.TryGetProperty("attack", out _))
+            .SelectMany(node => Nodes(node.GetProperty("attack")))
+            .Where(node => node.ValueKind == JsonValueKind.Object && node.TryGetProperty("dealDamage", out var damage)
+                && damage.GetProperty("cards").ValueKind == JsonValueKind.Object)
+            .Select(node => JsonSerializer.Serialize(node.GetProperty("dealDamage").GetProperty("cards")))
             .Distinct().Order().ToArray();
 
-        Assert.All(selectors, selector => Assert.Contains(selector, SimultaneousSelectors));
+        Assert.Equal(SimultaneousSelectors.Order(), selectors);
     }
 
     private static bool AnswersHostAttack(JsonElement ability) =>
