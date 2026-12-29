@@ -85,11 +85,11 @@ public sealed class BasicAttackOverkillTests
     }
 
     [Theory]
-    [InlineData("WhenHeroBasicUseInitiated", "Interrupt", "attack", true)]
-    [InlineData("WhenHeroBasicUseInitiated", "Interrupt", "thwart", false)]
-    [InlineData("WhenHeroBasicThwartInitiated", "Interrupt", "thwart", false)]
-    [InlineData("WhenHeroBasicAttackInitiated", "Interrupt", "attack", true)]
-    [InlineData("WhenActionTriggered", "Action", null, false)]
+    [InlineData("\"WhenBasicPowerInitiated\"", "Interrupt", "attack", true)]
+    [InlineData("\"WhenBasicPowerInitiated\"", "Interrupt", "thwart", false)]
+    [InlineData("\"WhenCharacterThwarts\",\"source\":\"basicPower\"", "Interrupt", "thwart", false)]
+    [InlineData("\"WhenAttackInitiated\",\"source\":\"basicPower\"", "Interrupt", "attack", true)]
+    [InlineData("\"WhenActionTriggered\"", "Action", null, false)]
     [Rule("rr:lasting-effects.6")]
     [Rule("rr:overkill.1")]
     public void AKeywordOnlyInstructionIsOfferedExactlyWhileAnAttackIsInProgress(string occurrence, string timing, string? power, bool offered)
@@ -97,7 +97,7 @@ public sealed class BasicAttackOverkillTests
         // rr:lasting-effects.6: an effect lasting for a period "can only be initiated during
         // that time period". Synthetic row on a board that is not a played scenario.
         string trigger = timing == "Action" ? "\"subject\":\"this\"" : "\"player\":\"you\"";
-        var text = """{"cards":[{"card":"01092","abilities":[{"trigger":{"event":"EVENT","timing":"TIMING",ROLE},"effect":{"grant":{"keyword":"overkill","during":"attack"}}}]}]}"""
+        var text = """{"cards":[{"card":"01092","abilities":[{"trigger":{"event":EVENT,"timing":"TIMING",ROLE},"effect":{"grant":{"keyword":"overkill","during":"attack"}}}]}]}"""
             .Replace("EVENT", occurrence, StringComparison.Ordinal).Replace("TIMING", timing, StringComparison.Ordinal)
             .Replace("ROLE", trigger, StringComparison.Ordinal);
         var runner = new Marvel.Cards.Run.AbilityRunner(AbilityCatalog.Parse(text));
@@ -127,7 +127,7 @@ public sealed class BasicAttackOverkillTests
     [InlineData("true")]
     public void UnknownKeywordFormsAndNonpositiveAmountsAreRejected(string instruction)
     {
-        var text = """{"cards":[{"card":"10003","abilities":[{"trigger":{"event":"WhenHeroBasicAttackInitiated","timing":"Interrupt","subject":"this"},"effect":{"boostBasicUse":BODY}}]}]}"""
+        var text = """{"cards":[{"card":"10003","abilities":[{"trigger":{"event":"WhenAttackInitiated","source":"basicPower","timing":"Interrupt","subject":"this"},"effect":{"boostBasicUse":BODY}}]}]}"""
             .Replace("BODY", instruction, StringComparison.Ordinal);
         Assert.Throws<AbilityException>(() => new Marvel.Cards.Run.AbilityRunner(AbilityCatalog.Parse(text)));
     }

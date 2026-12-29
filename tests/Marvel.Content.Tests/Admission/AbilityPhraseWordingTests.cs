@@ -71,10 +71,10 @@ public sealed class AbilityPhraseWordingTests
     }
 
     [Theory]
-    [InlineData("16011", "WhenHeroBasicAttackInitiated", "Add 2 ATK for this basic attack only.")]
-    [InlineData("16008", "WhenHeroBasicThwartInitiated", "Add 2 THW for this basic thwart only.")]
-    [InlineData("16019", "WhenAllyBasicAttackInitiated", "Add 3 ATK for this basic attack only; give this attack overkill.")]
-    [InlineData("16011", "WhenHeroBasicUseInitiated", null)]
+    [InlineData("16011", "WhenAttackInitiated", "Add 2 ATK for this basic attack only.")]
+    [InlineData("16008", "WhenCharacterThwarts", "Add 2 THW for this basic thwart only.")]
+    [InlineData("16019", "WhenAttackInitiated", "Add 3 ATK for this basic attack only; give this attack overkill.")]
+    [InlineData("16011", "WhenBasicPowerInitiated", null)]
     public void ABasicUseBonusIsNamedByThePowerItsTriggerAnswers(string card, string trigger, string? expected)
     {
         var effect = AuthoredCards.Program.Abilities.Single(found => found.Card == card && found.Address.Ability == 0

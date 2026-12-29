@@ -51,9 +51,7 @@ internal static class AbilityModifierLowering
         ValidateNextTurnGrant(until, field, cards, amount, each, location);
         ValidateHandSizeMaximum(field, cards, amount, lasting, each, location);
         ValidateAllyLimitExclusion(field, cards, amount, lasting, each, location);
-        var attackRestriction = AbilityAttackKeywordLowering.Restriction(fields, location, cards, field, each);
-        return new AbilityEffect.GrantField(cards, field, amount, each, until is null ? null : new AbilityGrantPeriod.Until(until))
-        { AttackRestriction = attackRestriction };
+        return new AbilityEffect.GrantField(cards, field, amount, each, until is null ? null : new AbilityGrantPeriod.Until(until));
     }
 
     internal static void RequireOneSubject(IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location)
@@ -66,8 +64,8 @@ internal static class AbilityModifierLowering
     private static IReadOnlyDictionary<string, AbilityValue> GrantFields(
         AbilityValue value, AbilityLocation location, string target, bool each, bool lasting) =>
         lasting ? Fields(value, location, target, "trait", "keyword", "amount", "until")
-        : each ? Fields(value, location, target, "trait", "keyword", "amount", "attackScope")
-        : Fields(value, location, target, "trait", "keyword", "amount", "attackScope", "during", "ignores");
+        : each ? Fields(value, location, target, "trait", "keyword", "amount")
+        : Fields(value, location, target, "trait", "keyword", "amount", "during", "ignores");
 
     private static string GrantTiming(AbilityValue value, AbilityLocation location) =>
         Text(value, location) == TimingPoints.EndOfNextPlayerTurn
@@ -107,8 +105,8 @@ internal static class AbilityModifierLowering
     {
         if (until == TimingPoints.EndOfNextPlayerTurn)
             throw location.Error("next-turn duration does not support trait grants");
-        if (fields.ContainsKey("amount") || fields.ContainsKey("attackScope"))
-            throw location.Error("a trait grant has no numeric amount or attack scope");
+        if (fields.ContainsKey("amount"))
+            throw location.Error("a trait grant has no numeric amount");
         return new(cards, Text(trait, location.Child("trait")), each, until is null ? null : new AbilityGrantPeriod.Until(until));
     }
 

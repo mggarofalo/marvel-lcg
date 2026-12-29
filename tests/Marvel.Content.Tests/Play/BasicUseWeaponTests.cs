@@ -17,7 +17,7 @@ public sealed class BasicUseWeaponTests
     // Printed 06015 is the authority; this isolated runner does not admit the Thor product.
     private static AbilityRunner Abilities(string cost = Cost, string face = "06015") => new(AbilityCatalog.Parse($$"""
         {"cards":[{"card":"{{face}}","abilities":[{
-          "trigger":{"event":"WhenHeroBasicAttackInitiated","timing":"Interrupt","actor":"you","form":"hero","player":"you"},
+          "trigger":{"event":"WhenAttackInitiated","source":"basicPower","timing":"Interrupt","actor":"you","form":"hero","player":"you"},
           "cost":{{cost}},"effect":{"boostBasicUse":3}
         }]}]}
         """));

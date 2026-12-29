@@ -18,9 +18,10 @@ internal static class AbilityBasicUseLowering
             throw location.Error("matching basic power requires its standalone selected ally cost and effect");
         if (matching && (matches != 1 || !SequentialMatch(effect)))
             throw location.Error("matching ally power supports one sequential application only");
-        if (matching && (ability.Trigger.Event != BasicPowerTiming.HeroUseInitiated
+        // The matching power is the one in use, attack or thwart, so the ability answers a use of either.
+        if (matching && (ability.Trigger.Event is not { } answered || ActivityInitiation.Begins(answered).Count != 2
             || ability.Trigger.Timing != AbilityType.Interrupt))
-            throw location.Error("matching ally power requires the hero basic-use interrupt");
+            throw location.Error("matching ally power requires the basic-power interrupt");
     }
 
     private static int MatchingCount(AbilityEffect effect) =>

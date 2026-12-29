@@ -38,8 +38,23 @@ internal static class AbilityTriggerReader
             Form(trigger, card), Also(trigger, card), Whose(trigger, card))
         {
             Would = would,
+            Source = Source(trigger, card, condition),
             Damage = Damage(trigger, card, condition, type),
         };
+    }
+
+    // What the occurrence's attack or thwart is made with. A trigger can ask only for the basic
+    // power, and only of a condition whose occurrence can be one (ActivityInitiation).
+    private static ActivitySource.BasicPower? Source(JsonElement trigger, string card, string? condition)
+    {
+        if (!trigger.TryGetProperty("source", out var value)) return null;
+        var location = new AbilityLocation(card, 0, "trigger").Child("source");
+        if (value.ValueKind != JsonValueKind.String)
+            throw location.Error("a trigger asks only whether its attack or thwart is made with a basic power: the occurrence holds no card it was made with");
+        var source = AbilityActivityClassLowering.BasicPowerSource(value.GetString()!, location);
+        if (condition is null || !ActivityInitiation.MayBeBasicPower(condition))
+            throw location.Error($"'{condition}' is never a character using a basic power");
+        return source;
     }
 
     private static DamageTriggerCondition Damage(

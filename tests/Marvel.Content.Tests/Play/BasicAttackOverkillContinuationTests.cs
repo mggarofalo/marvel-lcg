@@ -98,8 +98,8 @@ public sealed class BasicAttackOverkillContinuationTests
     }
 
     [Theory]
-    [InlineData(BasicPowerTiming.HeroThwartInitiated)]
-    [InlineData(BasicPowerTiming.HeroUseInitiated)]
+    [InlineData("\"WhenCharacterThwarts\",\"source\":\"basicPower\"")]
+    [InlineData("\"WhenBasicPowerInitiated\"")]
     [Rule("rr:overkill.1")]
     [Rule("rr:lasting-effects.6")]
     public void NonAttackBasicUseCannotReceiveTheKeyword(string trigger)
@@ -109,7 +109,7 @@ public sealed class BasicAttackOverkillContinuationTests
         // and the thwart resolves as it would without the card.
         string book = """
             {"cards":[{"card":"01092","abilities":[{
-              "trigger":{"event":"EVENT","timing":"Interrupt","actor":"you","player":"you"},
+              "trigger":{"event":EVENT,"timing":"Interrupt","actor":"you","player":"you"},
               "effect":{"grant":{"keyword":"overkill","during":"attack"}}
             }]}]}
             """.Replace("EVENT", trigger, StringComparison.Ordinal);

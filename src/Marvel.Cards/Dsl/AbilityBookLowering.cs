@@ -108,7 +108,8 @@ internal static class AbilityBookLowering
         AbilityAllyCostLowering.Validate(ability, effect, location, nodes);
         AbilityBasicUseLowering.Validate(ability, effect, location);
         ValidateTargetedSentences(nodes, location);
-        AbilityAttackKeywordLowering.Validate(ability, ordinal, own, location);
+        AbilityActivityClassLowering.Validate(ability, ordinal, own, location);
+        AbilityActivityPlacement.Validate(ability, effect, location);
         AbilityExcessDamageLowering.Validate(ability, effect, location, nodes);
         var compiledCost = ability.Cost is { } syntaxCost
             ? LowerCost(Syntax(syntaxCost), location with { Path = "cost" }) : null;

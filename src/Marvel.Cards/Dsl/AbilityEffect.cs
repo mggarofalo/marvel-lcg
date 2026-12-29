@@ -177,8 +177,8 @@ public abstract record AbilityEffect
     /// <summary>Grant a supported modifier: continuously, or for the period <paramref name="Lasts"/> names.</summary>
     public sealed record GrantField(AbilityCardSelection Cards, string Field, AbilityNumber Amount, bool EachCard, AbilityGrantPeriod? Lasts) : AbilityEffect
     {
-        /// <summary>The printed attack class receiving this keyword, if restricted.</summary>
-        public Marvel.Rules.Timing.AttackKeywordRestriction? AttackRestriction { get; init; }
+        /// <summary>The class of the cards' activities that gains this keyword; null when the cards themselves are granted the field.</summary>
+        public Marvel.Rules.Timing.ActivityClass? Class { get; init; }
     }
     /// <summary>Define the source's own basic-power base before modifiers.</summary>
     public sealed record DefineBaseValue(string Field, AbilityNumber Value) : AbilityEffect;

@@ -16,7 +16,7 @@ internal static class BasicAttackOverkillFixture
     internal static AbilityRunner Runner(bool suspend = false, string? after = null, string extra = "") =>
         new(AbilityCatalog.Parse($$"""
         {"cards":[{"card":"10003","abilities":[{
-          "trigger":{"event":"WhenHeroBasicAttackInitiated","timing":"Interrupt","actor":"you","form":"hero","player":"you"},
+          "trigger":{"event":"WhenAttackInitiated","source":"basicPower","timing":"Interrupt","actor":"you","form":"hero","player":"you"},
           "effect":{"seq":[{"boostBasicUse":10},
             {{(suspend ? "{\"choose\":{\"options\":[{\"draw\":{\"player\":\"you\",\"count\":1}},{\"draw\":{\"player\":\"you\",\"count\":2}}]}}," : "")}}
             {{Conditional}}{{(after is null ? "" : "," + after)}}]}

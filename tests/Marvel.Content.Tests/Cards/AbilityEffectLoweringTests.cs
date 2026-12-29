@@ -255,7 +255,7 @@ public sealed class AbilityEffectLoweringTests
     [InlineData("{\"grant\":{\"keyword\":\"overkill\",\"during\":\"activation\"}}", "only an attack gains a keyword")]
     [InlineData("{\"grant\":{\"card\":\"you\",\"keyword\":\"overkill\",\"during\":\"attack\"}}", "is gained by the attack, not by a card")]
     [InlineData("{\"grant\":{\"card\":\"you\",\"keyword\":\"attack\",\"amount\":1,\"during\":\"defense\"}}", "is not an activity an effect lasts during")]
-    [InlineData("{\"grant\":{\"card\":\"you\",\"keyword\":\"attack\",\"amount\":1,\"during\":\"attack\",\"attackScope\":\"basic\"}}", "takes no attack scope")]
+    [InlineData("{\"grant\":{\"card\":\"you\",\"keyword\":\"attack\",\"amount\":1,\"during\":\"attack\",\"attackScope\":\"basic\"}}", "grant/attackScope")]
     [InlineData("{\"grant\":{\"card\":\"you\",\"trait\":\"AERIAL\",\"amount\":1,\"during\":\"attack\"}}", "no numeric amount")]
     [InlineData("{\"grant\":{\"card\":\"you\",\"keyword\":\"togh\",\"during\":\"thwart\"}}", "modifier implemented by the engine")]
     [InlineData("{\"grantUntil\":{\"card\":\"you\",\"keyword\":\"attack\",\"until\":\"EndOfAttack\"}}", "supported timing point")]

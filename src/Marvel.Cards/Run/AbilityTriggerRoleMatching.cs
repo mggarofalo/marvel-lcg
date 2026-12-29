@@ -27,10 +27,21 @@ internal static class AbilityTriggerRoleMatching
     // attacked card uses it in place of the occurrence's.
     private static bool Matches(World world, AbilityTrigger trigger, Card card, Occurrence occurrence,
         int? restricted, AbilityWindowAdmission.Candidate? instance) =>
-        Subject(world, trigger.Subject, card, occurrence, restricted, instance?.TriggeringDefeat)
+        MadeWith(trigger.Source, occurrence)
+        && Subject(world, trigger.Subject, card, occurrence, restricted, instance?.TriggeringDefeat)
         && Role(world, trigger.Actor, card, instance?.TriggeringActor ?? occurrence.ActorFacts, restricted, occurrence)
         && Target(world, trigger, card, occurrence, restricted, instance?.TriggeringAttack)
         && Player(world, trigger.Player, card, occurrence, restricted);
+
+    // rr:basic-power.1: an attack or thwart made with a basic power is the occurrence that
+    // carries the use of one. No occurrence holds a card it was made with, and the loader
+    // admits no other source on a trigger.
+    private static bool MadeWith(ActivitySource? source, Occurrence occurrence) => source switch
+    {
+        null => true,
+        ActivitySource.BasicPower => occurrence.Is(BasicPowerTiming.Initiated),
+        _ => throw new RulesNotImplementedException("a trigger asks what card its attack or thwart was made with"),
+    };
 
     private static bool Target(World world, AbilityTrigger trigger, Card card, Occurrence occurrence,
         int? restricted, Attacked? attack) =>

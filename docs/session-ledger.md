@@ -814,8 +814,14 @@ packet. Public wire support is protocol 38 and rejects protocol 37 peers.
 
 ### Replay identity
 
-The current replay identity is `engine-replay-v47`. Every earlier replay
-identity is refused. Under v47 what a thwart ignores (rr:ignore) is a fact of that thwart,
+The current replay identity is `engine-replay-v48`. Every earlier replay
+identity is refused. Under v48 a character using a basic power is one triggering condition,
+`WhenBasicPowerInitiated`, on the occurrence that already carries the attack's or the thwart's
+own initiation, where v47 gave a hero and an ally conditions of their own for an attack, a thwart
+and either; an ability answering a basic attack or thwart names the general condition and what it
+is made with. An Enraged ally (03031) that thwarts a scheme with assault no longer takes the
+additional consequential damage (ruling:e4ca350534760edd), so a v47 trace records conditions and
+damage v48 does not give. Under v47 what a thwart ignores (rr:ignore) is a fact of that thwart,
 written in the thwart's own effect and read once when the thwart is scheduled: Crisis Averted
 (15012) is one thwart that ignores the crisis icon under its test where it was two removals,
 a suspended ability no longer saves which of its thwarts were judged to ignore the icon, and

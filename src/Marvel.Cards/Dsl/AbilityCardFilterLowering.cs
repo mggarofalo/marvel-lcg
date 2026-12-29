@@ -53,6 +53,14 @@ internal static class AbilityCardFilterLowering
     internal static AbilityCardFilter Role(AbilityValue value, AbilityLocation location) =>
         Build(Fields(value, location, "kind", "controller", "owner", "trait", "notTrait", "title", "set", "class"), [], taken: false, location, role: true);
 
+    /// <summary>The filter a class of activities states for the card its activities are made with: criteria read of one card wherever it is.</summary>
+    /// <remarks>
+    /// The card is given by the activity, not searched for, and may be an event out of play, so only
+    /// what a card is printed as and its traits are asked: no area, no controller, no relation.
+    /// </remarks>
+    internal static AbilityCardFilter Source(AbilityValue value, AbilityLocation location) =>
+        Build(Fields(value, location, "kind", "trait", "notTrait", "title", "set", "class"), [], taken: false, location, role: true);
+
     private static AbilityCardFilter Build(
         IReadOnlyDictionary<string, AbilityValue> fields, ImmutableArray<AbilitySearchArea> areas, bool taken, AbilityLocation location,
         bool role = false)

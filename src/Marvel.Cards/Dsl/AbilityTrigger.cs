@@ -91,6 +91,14 @@ public sealed record AbilityTrigger(
     string? Also = null,
     string? Player = null)
 {
+    /// <summary>What the occurrence's attack or thwart must be made with, or null for anything.</summary>
+    /// <remarks>
+    /// "When your hero makes a basic attack": rr:attack-player-ability-type.1 against .2, and
+    /// rr:thwart.1 against .2, tell a basic power from a labelled ability. Only the basic power
+    /// can be asked for: an occurrence holds no card its attack was made with.
+    /// </remarks>
+    public Marvel.Rules.Timing.ActivitySource? Source { get; init; }
+
     /// <summary>Higher-priority forced interrupt to what would happen.</summary>
     public bool Would { get; init; }
 

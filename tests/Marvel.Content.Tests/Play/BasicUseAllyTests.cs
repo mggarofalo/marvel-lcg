@@ -14,7 +14,7 @@ public sealed class BasicUseAllyTests
     private static AbilityRunner Runner(string face = "06032", string effect = "{\"boostBasicUse\":\"exhaustedAllyPower\"}") =>
         new(AbilityCatalog.Parse($$$"""
         {"cards":[{"card":"{{{face}}}","abilities":[{
-          "trigger":{"event":"WhenHeroBasicUseInitiated","timing":"Interrupt","actor":"you","form":"hero","player":"you"},
+          "trigger":{"event":"WhenBasicPowerInitiated","timing":"Interrupt","actor":"you","form":"hero","player":"you"},
           "cost":{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1,"matchingBasicPower":"true"}},
           "effect":{{{effect}}}
         }]}]}

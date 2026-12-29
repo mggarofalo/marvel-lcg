@@ -26,7 +26,7 @@ public sealed class DslVocabularyGateTests
     /// structure ceiling only when a kernel word needs a new argument slot or a rule names a part of the
     /// envelope.
     /// </remarks>
-    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 396, Instructions: 36, Ours: 5, Structure: 69);
+    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 393, Instructions: 36, Ours: 5, Structure: 70);
 
     private static readonly (string Project, int Ceiling)[] CardCodeCeilings =
         [("Marvel.Rules", 125), ("Marvel.Cards", 0)];
@@ -51,7 +51,7 @@ public sealed class DslVocabularyGateTests
     private static readonly string[] ReviewedComparisons =
     [
         // Two card codes from the book, matched to each other.
-        "AbilityAttackKeywordLowering.cs: entry.Key.Card == ability.Card",
+        "AbilityActivityClassLowering.cs: entry.Key.Card == ability.Card",
         "AbilityBook.cs: string.Equals(ability.Card, card, StringComparison.Ordinal)",
         // The printed resources in the generated card data, matched to the row's own declaration.
         "AbilityJsonReader.cs: string.Equals( generated.Value, printedResources, StringComparison.Ordinal)",

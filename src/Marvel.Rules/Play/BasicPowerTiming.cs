@@ -1,18 +1,14 @@
 namespace Marvel.Rules.Play;
 
-/// <summary>Completion conditions specific to a printed basic power.</summary>
+/// <summary>Triggering conditions specific to a printed basic power.</summary>
 public static class BasicPowerTiming
 {
-    /// <summary>A hero is making a basic attack, before its damage resolves.</summary>
-    public const string HeroAttackInitiated = "WhenHeroBasicAttackInitiated";
-    /// <summary>A hero is making a basic thwart, before its threat removal resolves.</summary>
-    public const string HeroThwartInitiated = "WhenHeroBasicThwartInitiated";
-    /// <summary>A hero is making one basic attack or thwart.</summary>
-    public const string HeroUseInitiated = "WhenHeroBasicUseInitiated";
-    /// <summary>An ally is making a basic attack, before its damage resolves.</summary>
-    public const string AllyAttackInitiated = "WhenAllyBasicAttackInitiated";
-    /// <summary>An ally is making one basic attack or thwart.</summary>
-    public const string AllyUseInitiated = "WhenAllyBasicUseInitiated";
+    /// <summary>A character is using its basic attack or thwart power, before the damage or threat removal resolves.</summary>
+    /// <remarks>
+    /// "When you use one of your hero's basic powers": one condition for either power, carried by
+    /// the same occurrence that carries the attack's or the thwart's own initiation. The name is ours.
+    /// </remarks>
+    public const string Initiated = "WhenBasicPowerInitiated";
     /// <summary>A successful basic thwart has resolved.</summary>
     public const string ThwartEnds = "WhenBasicThwartEnds";
     /// <summary>A character has used its basic recovery power.</summary>

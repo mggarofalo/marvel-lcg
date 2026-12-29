@@ -46,13 +46,10 @@ public static class AttackKeywords
         if (granted?.Contains(keyword) == true) return true;
         if (Keywords.Has(world, attacker, keyword, world.Facts)
             || source != attacker && Keywords.Has(world, source, keyword, world.Facts)) return true;
+        // A constant may give the keyword to a class of a character's attacks (ActivityClass),
+        // judged here against this attack; such a grant never makes it a keyword of the character.
         return world.Effects.Active().Any(effect => effect.Kind == ScopedPrefix + keyword
-            && effect.AttackRestriction switch
-            {
-                AttackKeywordRestriction.Basic => basic && effect.AppliesTo(world, attacker),
-                AttackKeywordRestriction.SourceTrait trait => effect.AppliesTo(world, attacker)
-                    && Traits.Has(world, source, trait.Trait, world.Facts),
-                _ => false,
-            });
+            && effect.Class is { Kind: ActivityKind.Attack } attacks
+            && effect.AppliesTo(world, attacker) && attacks.Admits(world, source, basic));
     }
 }

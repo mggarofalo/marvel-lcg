@@ -79,9 +79,25 @@ internal static class AbilityModifierPhrases
     internal static string GrantTrait(AbilityEffect.GrantTrait grant) =>
         $"give {Of(grant.Cards)} the {Trait(grant.Trait)} trait{Lasting(grant.Lasts)}";
 
-    internal static string GrantField(AbilityEffect.GrantField grant) => grant.Field == PrintedText.Blanked
+    internal static string GrantField(AbilityEffect.GrantField grant) => grant.Class is { } every ? Class(grant, every)
+        : grant.Field == PrintedText.Blanked
         ? $"blank the printed text box of {Of(grant.Cards)}{Lasting(grant.Lasts)}"
         : $"give {Of(grant.Cards)} {Signed(grant.Amount)} {Stat(grant.Field)}{Lasting(grant.Lasts)}";
+
+    // "each basic attack by this card gains piercing", "each attack by your identity made with an
+    // ARROW card gains ranged": a class of activities, said from the record. The wording is ours.
+    private static string Class(AbilityEffect.GrantField grant, ActivityClass every)
+    {
+        string activity = every.Kind == ActivityKind.Thwart ? "thwart" : "attack";
+        string made = every.Source switch
+        {
+            ActivitySource.BasicPower => $"each basic {activity} by {Of(grant.Cards)}",
+            ActivitySource.Meeting { Test: AbilityCardTest test } =>
+                $"each {activity} by {Of(grant.Cards)} made with {AbilityCardFilterPhrases.Indefinite(test.Filter)}",
+            _ => $"each {activity} by {Of(grant.Cards)}",
+        };
+        return $"{made} gains {grant.Field}";
+    }
 
     internal static string DefineBaseValue(AbilityEffect.DefineBaseValue define) =>
         $"this card's base {define.Field} is {Amount(define.Value)}";

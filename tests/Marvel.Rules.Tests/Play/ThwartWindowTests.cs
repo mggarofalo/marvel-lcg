@@ -153,6 +153,37 @@ public sealed class ThwartWindowTests
         Assert.Equal(2, ally.Damage);
     }
 
+    [Rule("rr:assault.2")]
+    [Rule("rr:consequential-damage")]
+    [Theory]
+    [InlineData("attack_consequential_damage", 2)]
+    [InlineData("thwart_consequential_damage", 3)]
+    public void WhatAnAbilityAddsToConsequentialDamageFollowsWhatTheAllyDidNotTheFieldItUsed(string added, int damage)
+    {
+        // rr:assault.2: the ally "takes the consequential damage listed under its ATK instead of
+        // its THW after the thwart". It still thwarted: ruling:e4ca350534760edd, of an ally that
+        // "takes +1 consequential damage after it attacks" thwarting such a scheme, "the +1
+        // consequential damage only applies when the ally attacks, not thwarts. The ally will
+        // only take the consequential damage printed beneath its ATK value, plus any modifiers
+        // to consequential damage when specifically thwarting".
+        var printed = new Printed()
+            .With("ally", ("HP", "6"), ("ATK", "3"), ("THW", "2"), ("AtkIcons", "2"))
+            .With("sideScheme", ("Assault", "1"));
+        var world = Board(printed);
+        var side = world.CreateCard("sideScheme", world.AreaOf(DeckType.SideSchemesArea));
+        side.PlaceTokens("k_threat", 9);
+        var ally = world.CreateCard(
+            "ally", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
+        world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect, Kind: added, Amount: 1,
+            Card: ally.ObjectId, Affects: ally.ObjectId));
+
+        AllyBasicPowers.AllyPower(world, printed, ally, side, BasicPowers.ThwartVerb, []);
+        Agendas.Finish(world, printed);
+
+        Assert.Equal(6, side.Tokens["k_threat"]);
+        Assert.Equal(damage, ally.Damage);
+    }
+
     [Rule("rr:thwart.1")]
     [Fact]
     public void TheEventStreamStillSaysAThwartIsWhatHappened()
