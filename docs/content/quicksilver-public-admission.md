@@ -88,8 +88,8 @@ following:
   (`AncestralKnowledgeNeedsACardInTheDiscardPile`).
 - **Readied and ally basic-use windows.** The ready instruction raises a
   `WhenCardReadied` response window, and an ally's basic thwart or attack
-  raises `WhenAllyBasicUseInitiated`. Only Quicksilver rows listen to either,
-  so a game without them opens no new prompt.
+  carries `WhenBasicPowerInitiated`, as a hero's does. A game with no row
+  listening to either opens no new prompt.
 - **Printed X costs.** A printed X reads as 0 outside its card's own play. An
   event costing X needs `spendX` in its ability. Any other card kind costing X
   raises rather than being priced free. A cost reduction lowers the amount

@@ -154,12 +154,13 @@ choosing the narrow eligibility repair.
 
 Actual rows `09037` Skilled Strike and `06015` Mean Swing,
 `BasicUseWeaponTests.cs` / `BasicUseWeaponReviewTests.cs`, and
-`src/Marvel.Cards/Run/AbilityImmediateExecution.cs` prove the existing
-`WhenHeroBasicAttackInitiated` / `boostBasicUse` occurrence-bound bonus.
+`src/Marvel.Cards/Run/AbilityImmediateExecution.cs` prove the bonus for one
+basic attack: a card grant lasting `during: "attack"`, answering
+`WhenAttackInitiated` with `source: "basicPower"`.
 `ScopedAttackKeywordTests.cs` and `src/Marvel.Rules/Play/AttackKeywords.cs`
-prove constant basic/source-scoped keyword grants. However,
-`src/Marvel.Cards/Dsl/AbilityAttackKeywordLowering.cs` explicitly rejects
-`attackScope` on a conditional or activated grant. A permanent/basic-wide grant
+prove constant keyword grants to a class of attacks. However,
+`src/Marvel.Cards/Dsl/AbilityActivityClassLowering.cs` admits a class only on
+an unconditional, cost-free constant. A permanent/basic-wide grant
 or a round-duration effect does not implement Hulk Smash's **that attack**.
 
 Extend the exact basic-use receipt with a conditional overkill grant, retaining
