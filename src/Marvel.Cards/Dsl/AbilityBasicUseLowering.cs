@@ -13,38 +13,17 @@ namespace Marvel.Cards.Dsl;
 /// refused when the book loads.
 /// </para>
 /// <para>
-/// The matching power of an exhausted ally is captured by the cost that exhausts it and added
-/// once: a standalone selected-ally cost and one grant in sequence. That bound is ours.
+/// "that ally's matching power" is the <c>basicPower</c> field of <c>modified</c>, read of any
+/// card while the use is in progress (<see cref="BasicUse.Power"/>).
 /// </para>
 /// </remarks>
 internal static class AbilityBasicUseLowering
 {
-    /// <summary>The amount that is the matching power of the ally the cost exhausted.</summary>
-    internal const string ExhaustedAllyPower = "exhaustedAllyPower";
-
     internal static void Validate(CardAbility ability, AbilityEffect effect, AbilityLocation location)
     {
-        ValidateMatching(ability, effect, location);
         if (NamesUse(effect) && !AnswersUse(ability.Trigger))
             throw location.Error("'basicPower' names the basic power in use: the ability must answer a use of one "
                 + "(WhenBasicPowerInitiated, or an attack or thwart with source 'basicPower')");
-    }
-
-    private static void ValidateMatching(CardAbility ability, AbilityEffect effect, AbilityLocation location)
-    {
-        var cost = ability.Cost is { } syntax
-            ? AbilityCostLowering.LowerCost(AbilityBookLowering.Syntax(syntax), location.Child("cost")) : null;
-        int matches = MatchingCount(effect);
-        bool matching = matches != 0;
-        bool capture = cost is AbilityCost.ExhaustChosen { CaptureBasicUsePower: true };
-        if (matching != capture)
-            throw location.Error("matching basic power requires its standalone selected ally cost and effect");
-        if (matching && (matches != 1 || !SequentialMatch(effect)))
-            throw location.Error("matching ally power supports one sequential application only");
-        // The matching power is the one in use, attack or thwart, so the ability answers a use of either.
-        if (matching && (ability.Trigger.Event is not { } answered || ActivityInitiation.Begins(answered).Count != 2
-            || ability.Trigger.Timing != AbilityType.Interrupt))
-            throw location.Error("matching ally power requires the basic-power interrupt");
     }
 
     // Every occurrence the trigger admits carries a use of a basic power.
@@ -56,19 +35,28 @@ internal static class AbilityBasicUseLowering
         effect is AbilityEffect.GrantField { Lasts: AbilityGrantPeriod.BasicPower }
             or AbilityEffect.GrantTrait { Lasts: AbilityGrantPeriod.BasicPower }
             or AbilityEffect.GrantField { Field: BasicUse.InUse }
+        || AbilityEffectStructure.EffectNumbers(effect).Any(ReadsUse)
+        || AbilityEffectStructure.EffectConditions(effect).Any(ReadsUse)
         || AbilityEffectStructure.AllEffectChildren(effect).Any(NamesUse);
 
-    private static bool Matching(AbilityEffect effect) => effect is AbilityEffect.GrantField
-        { Amount: AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.ExhaustedAllyPower } };
-
-    private static int MatchingCount(AbilityEffect effect) =>
-        (Matching(effect) ? 1 : 0) + AbilityEffectStructure.AllEffectChildren(effect).Sum(MatchingCount);
-
-    private static bool SequentialMatch(AbilityEffect effect) => effect switch
+    // "that character's matching power": a number read from the use.
+    private static bool ReadsUse(AbilityNumber number) => number switch
     {
-        _ when Matching(effect) => true,
-        AbilityEffect.Sequence sequence => sequence.Effects.All(child =>
-            MatchingCount(child) == 0 || SequentialMatch(child)),
+        AbilityNumber.Modified modified => modified.Field == BasicUse.InUse,
+        AbilityNumber.Sum sum => sum.Operands.Any(ReadsUse),
+        AbilityNumber.Product product => product.Operands.Any(ReadsUse),
+        AbilityNumber.Minimum minimum => minimum.Operands.Any(ReadsUse),
+        AbilityNumber.FloorDivide divide => divide.Operands.Any(ReadsUse),
+        AbilityNumber.Conditional conditional => ReadsUse(conditional.Test) || ReadsUse(conditional.Then) || ReadsUse(conditional.Else),
+        _ => false,
+    };
+
+    private static bool ReadsUse(AbilityCondition condition) => condition switch
+    {
+        AbilityCondition.All all => all.Operands.Any(ReadsUse),
+        AbilityCondition.Any any => any.Operands.Any(ReadsUse),
+        AbilityCondition.Negated negated => ReadsUse(negated.Operand),
+        AbilityCondition.AtLeast comparison => ReadsUse(comparison.Value) || ReadsUse(comparison.Count),
         _ => false,
     };
 }

@@ -147,12 +147,12 @@ internal static class AbilityPowerTargetAdmission
 
     private static ImmutableSortedSet<string> IgnoredAgainst(AbilityEffect.Power power, AbilityAdmissionScope cast, Card scheme)
     {
-        if (power.Grants.IsEmpty) return Ignorable.None;
+        if (power.Grants.IsEmpty) return AbilityIgnores.Performed(cast.World, Resolver(cast), cast.Source, Ignorable.None);
         var prior = cast.CaptureChosen();
         try
         {
             cast.Choose(scheme);
-            return AbilityIgnores.Held(power, cast);
+            return AbilityIgnores.Performed(cast.World, Resolver(cast), cast.Source, AbilityIgnores.Held(power, cast));
         }
         finally
         {

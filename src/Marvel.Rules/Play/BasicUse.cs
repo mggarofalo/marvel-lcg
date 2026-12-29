@@ -66,6 +66,36 @@ public sealed class BasicUse(int actor, int incarnation, string field = BasicUse
             : throw new RulesNotImplementedException("the basic power in use was named outside a use of one");
     }
 
+    /// <summary>The power <see cref="InUse"/> names for a character, read in the use this occurrence carries.</summary>
+    /// <remarks>
+    /// For the character making the use it is the statistic the use is made with
+    /// (<see cref="Statistic"/>). For any other character it is its "matching power": the one the
+    /// basic power names, THW for a thwart even of a scheme with assault. rr:assault.1 binds only
+    /// "a character ... thwarting that scheme", so that second half is ours. rr:modifiers.4: "if a
+    /// value is below zero, it is treated as zero".
+    /// </remarks>
+    /// <param name="world">The board.</param>
+    /// <param name="occurrence">The occurrence that carries the use.</param>
+    /// <param name="character">Whose power.</param>
+    public static long Power(World world, Occurrence occurrence, Card character)
+    {
+        return Math.Max(0, StateFields.Modified(world, character, PowerField(world, occurrence, character), world.Facts, world.Players));
+    }
+
+    /// <summary>The statistic <see cref="Power"/> reads for a character: <c>attack</c> or <c>thwart</c>.</summary>
+    /// <param name="world">The board.</param>
+    /// <param name="occurrence">The occurrence that carries the use.</param>
+    /// <param name="character">Whose power.</param>
+    public static string PowerField(World world, Occurrence occurrence, Card character)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(occurrence);
+        ArgumentNullException.ThrowIfNull(character);
+        if (occurrence.BasicUse is not { } use)
+            throw new RulesNotImplementedException("the basic power in use was read outside a use of one");
+        return use.Actor == character.ObjectId ? use.Statistic(world, occurrence) : use.Field;
+    }
+
     internal static BasicUse? ForAttack(World world, ICardFacts facts, CharacterAttack attack) =>
         attack.Amount < 0 && attack.Source < 0 && attack.Continuation is null
             ? new(attack.Attacker, world.Cards[attack.Attacker].Incarnation) : null;

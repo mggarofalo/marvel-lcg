@@ -16515,7 +16515,7 @@
     {
       "card": "06032",
       "name": "Teamwork",
-      "note": "Printed 06032. This hero basic attack or thwart interrupt exhausts one controlled ally, adds its modified matching power, as captured when it is exhausted, to the hero's statistic in use for that use (rr:modifiers.6; ruling 5e2188b043634dba), and causes no ally attack, thwart, or consequential damage. The ally's matching power is the one the hero's basic power names, THW for a thwart even of a scheme with assault: no rule says, and that reading, the cost receipt and the spelling are engine choices.",
+      "note": "Hero Interrupt: When you use your basic thwart power (THW) or basic attack power (ATK), exhaust an ally you control → add that ally's matching power to your hero's power for this use. The ally's modified matching power, read when the grant is made, is added to the hero's statistic in use for that use (rr:modifiers.6; ruling 5e2188b043634dba); no ally attacks or thwarts, so none takes consequential damage. The matching power is the one the hero's basic power names, THW for a thwart even of a scheme with assault: no rule says, and that reading is an engine choice. An ally whose matching power is 0 adds nothing and is not offered as the cost (rr:target.3; ruling 5bbba476a198a90c holds abilities to changing the game state).",
       "abilities": [
         {
           "trigger": {
@@ -16528,12 +16528,11 @@
           "cost": {
             "exhaustChosen": {
               "from": {"select":{"kind":"ally","controller":"you"} },
-              "count": 1,
-              "matchingBasicPower": "true"
+              "count": 1
             }
           },
           "effect": {
-            "grant": {"card": "you", "keyword": "basicPower", "amount": "exhaustedAllyPower", "during": "basicPower"}
+            "grant": {"card": "you", "keyword": "basicPower", "amount": {"modified": {"card": "exhausted", "field": "basicPower"}}, "during": "basicPower"}
           }
         }
       ]

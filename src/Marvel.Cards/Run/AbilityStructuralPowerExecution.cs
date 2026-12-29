@@ -98,7 +98,7 @@ internal static class AbilityStructuralPowerExecution
     internal static AbilityStructuralTransition ThwartAll(
         AbilityStructuralContext context, AbilityEffect.ThwartGroup group)
     {
-        var schemes = AbilityThwartTargets.Among(Every(group.Schemes, context), context.Expressions.World, context.Player);
+        var schemes = AbilityThwartTargets.Among(Every(group.Schemes, context), context.Expressions.World, context.Player, context.Expressions.Source);
         return schemes.Count == 0
             ? new Complete(context.Frames)
             : Power(context, group.Thwart, schemes[0], schemes);

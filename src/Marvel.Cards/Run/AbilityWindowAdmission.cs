@@ -186,7 +186,9 @@ internal static class AbilityWindowAdmission
         {
             return true;
         }
-        return ability.Cost is AbilityCost.SpendX
+        // A cost that chooses what it exhausts is paid only with a selection under which the
+        // effect is admitted (rr:cost.6), as an action's is.
+        return ability.Cost is AbilityCost.SpendX or AbilityCost.ExhaustChosen
             ? AbilityPaymentReceiptAdmission.Admit(ability, context, null) is not null
             : AbilityEntryAdmission.Admit(ability.Effect, context).IsAdmissible;
     }

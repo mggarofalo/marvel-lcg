@@ -224,6 +224,6 @@ public static class BasicPowerResolution
         var ally = made.Ally;
 
         DamagePlacement.Resolve(world, facts,
-            new(ally, ally, consequential, verb, "Consequential_Damage"), events);
+            new(ally, ally, consequential, verb, "Consequential_Damage") { Consequential = true }, events);
     }
 }

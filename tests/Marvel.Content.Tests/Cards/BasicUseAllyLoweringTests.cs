@@ -4,65 +4,57 @@ using Xunit;
 
 namespace Marvel.Content.Tests.Cards;
 
+/// <summary>"Exhaust an ally you control → add that ally's matching power to your hero's power for this use", as general words.</summary>
 public sealed class BasicUseAllyLoweringTests
 {
-    private const string Cost = """{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1,"matchingBasicPower":"true"}}""";
-    private const string Boost = """{"grant":{"card":"you","keyword":"basicPower","amount":"exhaustedAllyPower","during":"basicPower"}}""";
+    private const string Cost = """{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1}}""";
+    private const string Boost = """{"grant":{"card":"you","keyword":"basicPower","amount":{"modified":{"card":"exhausted","field":"basicPower"}},"during":"basicPower"}}""";
+    private const string Use = """{"event":"WhenBasicPowerInitiated","timing":"Interrupt","actor":"you","form":"hero","player":"you"}""";
 
-    private static AbilityBook Book(string effect, string? cost = Cost, string timing = "Interrupt") =>
+    private static AbilityBook Book(string effect, string? cost = Cost, string trigger = Use) =>
         AbilityCatalog.Parse($$$"""
         {"cards":[{"card":"06032","abilities":[{
-          "trigger":{"event":"WhenBasicPowerInitiated","timing":"{{{timing}}}","actor":"you","form":"hero","player":"you"},
+          "trigger":{{{trigger}}},
           {{{(cost is null ? "" : $"\"cost\":{cost},")}}}"effect":{{{effect}}}
         }]}]}
         """);
 
-    [Theory]
-    [InlineData("seq")]
-    [InlineData("attack")]
-    [InlineData("choose")]
-    public void NestedMatchingBoostCannotEscapeItsRequiredReceipt(string wrapper)
-    {
-        string effect = wrapper switch
-        {
-            "seq" => $$$"""{"seq":[{{{Boost}}}]}""",
-            "attack" => $$$"""{"attack":{"target":"theVillain","effect":{{{Boost}}}}}""",
-            _ => $$$"""{"choose":{"options":[{{{Boost}}},{"draw":{"player":"you","count":1}}]}}""",
-        };
-        var error = Assert.Throws<AbilityException>(() => AbilityLowering.Book(Book(effect, cost: null)));
-        Assert.Contains("selected ally cost", error.Message);
-    }
-
-    [Theory]
-    [InlineData("power")]
-    [InlineData("twice")]
-    [InlineData("choice")]
-    public void ReceiptCannotProjectIntoAnotherPowerOrMultipleOrOptionalApplications(string shape)
-    {
-        string effect = shape switch
-        {
-            "power" => $$$"""{"attack":{"target":"theVillain","effect":{{{Boost}}}}}""",
-            "twice" => $$$"""{"seq":[{{{Boost}}},{{{Boost}}}]}""",
-            _ => $$$"""{"choose":{"options":[{{{Boost}}},{"draw":{"player":"you","count":1}}]}}""",
-        };
-        var error = Assert.Throws<AbilityException>(() => AbilityLowering.Book(Book(effect)));
-        Assert.Contains("one sequential application", error.Message);
-    }
-
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void CompoundMatchingCostsAreRejectedAtEveryDepth(bool nested)
-    {
-        string cost = $$$"""{"seq":[{{{Cost}}},{"exhaust":"you"}]}""";
-        if (nested) cost = $$$"""{"seq":[{{{cost}}}]}""";
-        Assert.Throws<RulesNotImplementedException>(() => AbilityLowering.Book(Book(Boost, cost)));
-    }
-
     [Fact]
-    public void MatchingUseMustBeAnInterrupt()
+    public void TheRowIsAChosenExhaustionAndAGrantOfTheExhaustedCardsMatchingPower()
     {
-        var error = Assert.Throws<AbilityException>(() => AbilityLowering.Book(Book(Boost, timing: "Response")));
-        Assert.Contains("basic-power interrupt", error.Message);
+        var program = AbilityLowering.Book(Book(Boost));
+        var ability = Assert.Single(program.Abilities);
+
+        var cost = Assert.IsType<AbilityCost.ExhaustChosen>(ability.Cost);
+        Assert.Equal(AbilityCardQuery.AlliesYouControl, cost.From);
+        var grant = Assert.IsType<AbilityEffect.GrantField>(ability.Effect);
+        Assert.Equal(BasicUse.InUse, grant.Field);
+        Assert.IsType<AbilityGrantPeriod.BasicPower>(grant.Lasts);
+        var amount = Assert.IsType<AbilityNumber.Modified>(grant.Amount);
+        Assert.Equal(BasicUse.InUse, amount.Field);
+        Assert.Equal(AbilityReceipt.Exhausted, Assert.IsType<AbilityCardSelection.Receipt>(amount.Card).Of);
+    }
+
+    [Theory]
+    [InlineData("""{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"}""")]
+    [InlineData("""{"event":"WhenAttackInitiated","timing":"Interrupt","actor":"you"}""")]
+    public void AMatchingPowerIsReadOnlyWhereTheAbilityAnswersAUseOfABasicPower(string trigger)
+    {
+        // "matching" means the power the basic power in use names (rr:basic-power.1), so there must be one.
+        string effect = """{"dealDamage":{"cards":"theVillain","amount":{"modified":{"card":"exhausted","field":"basicPower"}}}}""";
+
+        var error = Assert.Throws<AbilityException>(() => AbilityLowering.Book(Book(effect, trigger: trigger)));
+
+        Assert.Contains("the ability must answer a use of one", error.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("""{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1,"matchingBasicPower":"true"}}""", Boost, "matchingBasicPower")]
+    [InlineData(Cost, """{"grant":{"card":"you","keyword":"basicPower","amount":"exhaustedAllyPower","during":"basicPower"}}""", "expected a number")]
+    public void TheWordsThatSaidItOfOneCardAreNoLongerRead(string cost, string effect, string says)
+    {
+        var error = Assert.Throws<AbilityException>(() => AbilityLowering.Book(Book(effect, cost)));
+
+        Assert.Contains(says, error.Message, StringComparison.Ordinal);
     }
 }

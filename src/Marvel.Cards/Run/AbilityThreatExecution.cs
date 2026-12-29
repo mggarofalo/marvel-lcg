@@ -101,8 +101,9 @@ internal static class AbilityThreatExecution
         state.Suspension = AbilityDamageAndThreatSuspension.Procedure;
     }
 
-    // rr:crisis-icon.1, unless the thwart whose effect this is ignores the icon (rr:ignore).
+    // rr:crisis-icon.1, unless the thwart whose effect this is, or whoever performs the removal, ignores the icon (rr:ignore).
     private static bool BlockedByCrisis(AbilityDamageAndThreatContext context, Card scheme) =>
         AbilityCardQueries.IsPlayerCard(context.World.Facts, context.Source)
-        && MainScheme.CrisisBinds(context.World, context.World.Facts, scheme, context.Expressions.Ignored);
+        && MainScheme.CrisisBinds(context.World, context.World.Facts, scheme,
+            AbilityIgnores.Performed(context.World, context.Player, context.Source, context.Expressions.Ignored));
 }

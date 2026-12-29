@@ -186,17 +186,13 @@ internal static class AttackProcedure
         World world, ICardFacts facts, PhaseStep step, List<GameEvent> events)
     {
         var operation = step.Require<ConsequentialDamageOperation>();
+        // No damage is dealt, so none is prevented and nothing answers it (ConsequentialDamageWaiver).
+        if (operation.Waived) return;
         var ally = world.Cards[step.Subject];
         // rr:leaves-play.1: a departing card "is considered to be a new copy".
         // A labelled power cannot damage a different incarnation of its performer.
         if (operation.PerformerIncarnation is { } incarnation
             && (ally.Incarnation != incarnation || !DeckTypes.IsInPlay(ally.Area.Type))) return;
-        bool attacked = string.Equals(
-            step.What, Steps.AllyConsequentialDamage, StringComparison.Ordinal);
-
-        var target = operation.Character >= 0 ? world.Cards[operation.Character] : null;
-        BasicPowerResolution.Consequential(world, facts, new ConsequentialDamageFacts(ally, attacked,
-            ByAttack: attacked || operation.UsesAttack || target is not null && BasicPowerStatus.Assaulted(world, facts, target),
-            operation.Basic, target), events);
+        BasicPowerResolution.Consequential(world, facts, ConsequentialDamageSteps.Made(world, facts, step), events);
     }
 }

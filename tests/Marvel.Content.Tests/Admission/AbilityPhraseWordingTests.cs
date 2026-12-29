@@ -49,7 +49,7 @@ public sealed class AbilityPhraseWordingTests
     [InlineData("16019", 0, "Give this card +3 ATK for this attack; give this attack overkill.")]
     [InlineData("13005", 0, "You change to the named face; give your identity +2 to the basic power in use for this use.")]
     [InlineData("14002", 0, "Discard the top 1 card of the encounter deck; add the boost icons on the cards discarded this way to the basic power this card is using for this use.")]
-    [InlineData("06032", 0, "Add the exhausted ally's matching power to the basic power your identity is using for this use.")]
+    [InlineData("06032", 0, "Add the matching power of the cards exhausted this way to the basic power your identity is using for this use.")]
     [InlineData("04139", 1, "Use ATK instead of THW for this thwart, including ally consequential damage.")]
     // Choosing several recipients says they differ and that none may be chosen.
     [InlineData("10005", 0, "Choose up to 3 different recipients among all enemies and deal 3 damage to each; choosing none deals no damage." + Note)]

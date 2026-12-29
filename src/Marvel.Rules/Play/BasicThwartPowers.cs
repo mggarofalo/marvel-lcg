@@ -45,7 +45,7 @@ public static class BasicThwartPowers
 
         // `rr:thwart.1.1` and `rr:confuse-confused.5.1`, the same pair.
         if (!Statuses.Afflicted(world, facts, character, Statuses.Confused)
-            && !Thwartable(world, facts, player).Any(t => t.ObjectId == scheme.ObjectId))
+            && !Thwartable(world, facts, player, character).Any(t => t.ObjectId == scheme.ObjectId))
         {
             throw new RulesNotImplementedException(
                 $"card {scheme.ObjectId} is not a scheme {seat.Name} can thwart");
@@ -76,7 +76,7 @@ public static class BasicThwartPowers
             world, facts, power.Player, power.Source, [ThwartVerb], events);
         if (thwarter is null) return false;
 
-        RequireCardThwartTarget(world, facts, power, automaticTarget);
+        RequireCardThwartTarget(world, facts, power, thwarter, automaticTarget);
 
         ScheduleThwart(world, new CharacterThwart(
             thwarter.ObjectId, power.Target?.ObjectId ?? -1, power.Player, power.Amount,
@@ -86,16 +86,18 @@ public static class BasicThwartPowers
     }
 
     private static void RequireCardThwartTarget(
-        World world, ICardFacts facts, CardPowerInvocation power, bool automaticTarget)
+        World world, ICardFacts facts, CardPowerInvocation power, Card thwarter, bool automaticTarget)
     {
         // rr:labeled-ability.4 and ruling 0fc2a7cc9197e127: an independent
         // sentence can resolve as a thwart without any thwarted scheme.
         if (power.Target is null && (power.Continuation is null || automaticTarget))
             throw new RulesNotImplementedException("a scheme-less thwart requires an interpreter continuation");
-        // The widest reading of what the thwart's text ignores: see CardPowerInvocation.MayIgnore.
+        // The widest reading of what the thwart's text ignores (see CardPowerInvocation.MayIgnore),
+        // with what its performer ignores.
+        var ignored = Ignorable.For(world, thwarter, power.MayIgnore);
         if (power.Target is not null && !power.Initiated && (automaticTarget
-            ? !CanAutomaticallyThwart(world, facts, power.Player, power.Target, power.MayIgnore)
-            : !Thwartable(world, facts, power.Player, power.MayIgnore).Any(card => card.ObjectId == power.Target.ObjectId)))
+            ? !CanAutomaticallyThwart(world, facts, power.Player, power.Target, ignored)
+            : !Thwartable(world, facts, power.Player, ignored).Any(card => card.ObjectId == power.Target.ObjectId)))
         {
             throw new RulesNotImplementedException(
                 $"card {power.Target.ObjectId} is not a scheme {world.Seats[power.Player].Name} can thwart");
@@ -109,12 +111,11 @@ public static class BasicThwartPowers
     /// from preventing imminent threat. Patrol instead says the engaged player
     /// cannot thwart the main scheme at all, and therefore still applies.
     /// </remarks>
-    public static bool CanAutomaticallyThwart(
-        World world, ICardFacts facts, int player, Card scheme) =>
-        CanAutomaticallyThwart(world, facts, player, scheme, Ignorable.None);
-
-    /// <summary>Whether a thwart that ignores some things may be made against an already-determined scheme.</summary>
-    /// <remarks>rr:ignore: a thwart that ignores the patrol keyword is not bound by rr:patrol.1.</remarks>
+    /// <param name="world">The board.</param>
+    /// <param name="facts">The printed card data.</param>
+    /// <param name="player">Who is thwarting.</param>
+    /// <param name="scheme">The scheme already determined.</param>
+    /// <param name="ignored">What the thwart ignores (<see cref="Ignorable.For"/>): rr:ignore, a thwart that ignores the patrol keyword is not bound by rr:patrol.1.</param>
     public static bool CanAutomaticallyThwart(
         World world, ICardFacts facts, int player, Card scheme, IReadOnlySet<string> ignored)
     {

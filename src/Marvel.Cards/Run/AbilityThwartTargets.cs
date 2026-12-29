@@ -16,10 +16,10 @@ namespace Marvel.Cards.Run;
 /// </remarks>
 internal static class AbilityThwartTargets
 {
-    /// <summary>The schemes of a pool that <paramref name="player"/>'s thwart may target, in the pool's order.</summary>
-    internal static IReadOnlyList<Card> Among(IEnumerable<Card> pool, World world, int player)
+    /// <summary>The schemes of a pool that a thwart <paramref name="source"/>'s ability makes for <paramref name="player"/> may target, in the pool's order.</summary>
+    internal static IReadOnlyList<Card> Among(IEnumerable<Card> pool, World world, int player, Card source)
     {
-        var legal = BasicPowers.Thwartable(world, world.Facts, player).Select(card => card.ObjectId).ToHashSet();
+        var legal = Legal(world, player, source);
         return [.. pool.Where(card => legal.Contains(card.ObjectId))];
     }
 
@@ -30,11 +30,16 @@ internal static class AbilityThwartTargets
     /// the main scheme.
     /// </remarks>
     internal static IReadOnlyList<Card> Projected(
-        IEnumerable<Card> pool, AreaProjectionState state, World world, int player)
+        IEnumerable<Card> pool, AreaProjectionState state, World world, int player, Card source)
     {
-        var legal = BasicPowers.Thwartable(world, world.Facts, player).Select(card => card.ObjectId).ToHashSet();
+        var legal = Legal(world, player, source);
         return [.. pool.Where(card => legal.Contains(card.ObjectId)
             || state.Entered.Contains(card.ObjectId)
                 && EffectiveCards.Kind(card, world.Facts) == CardKind.EncounterSideScheme)];
     }
+
+    /// <summary>The schemes a thwart <paramref name="source"/>'s ability makes may target, less what its performer ignores.</summary>
+    internal static HashSet<int> Legal(World world, int player, Card source) =>
+        [.. BasicPowers.Thwartable(world, world.Facts, player,
+            AbilityIgnores.Performed(world, player, source, Ignorable.None)).Select(card => card.ObjectId)];
 }

@@ -30,8 +30,10 @@ public sealed class ExhaustionReceiptMembershipReviewTests
         }, abilities: runner);
         var offer = Assert.Single(game.Pending!.Affordances, action => action.AnchorId == source!.ObjectId);
         string before = world.Digest().Canonical();
-        var rejected = Assert.Throws<RulesNotImplementedException>(() => game.Resolve(new Decision(offer.Id, [hurt!.ObjectId])));
-        Assert.Contains("cannot initiate this action", rejected.Message);
+        // The cost is offered only with a card under which the effect is admitted (rr:cost.6),
+        // and an answer naming the other is refused before anything is paid.
+        Assert.Equal([healthy!.ObjectId], offer.Targets!.Legal);
+        Assert.Throws<ArgumentException>(() => game.Resolve(new Decision(offer.Id, [hurt!.ObjectId])));
         Assert.Equal(before, world.Digest().Canonical());
         game.Resolve(new Decision(offer.Id, [healthy!.ObjectId]));
         Assert.Equal(0, hurt!.Damage);

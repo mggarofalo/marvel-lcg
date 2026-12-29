@@ -148,7 +148,7 @@ internal static class GamePrompts
                     BasicPowers.Attackable(game.world, game.facts, seat.Index, ally));
             if (BasicPowers.CanUsePower(game.facts, ally, "THW"))
                 game.Offer(options, ally, BasicPowers.ThwartVerb,
-                    BasicPowers.Thwartable(game.world, game.facts, seat.Index));
+                    BasicPowers.Thwartable(game.world, game.facts, seat.Index, ally));
         }
     }
 
@@ -185,7 +185,7 @@ internal static class GamePrompts
         if (BasicPowers.CanUsePower(game.facts, seat.IdentityCard, "THW")
             && ThwartPermissions.CanThwart(game.world, seat.IdentityCard))
             game.Offer(options, seat.IdentityCard, BasicPowers.ThwartVerb,
-                BasicPowers.Thwartable(game.world, game.facts, seat.Index));
+                BasicPowers.Thwartable(game.world, game.facts, seat.Index, seat.IdentityCard));
     }
 
     /// <summary>

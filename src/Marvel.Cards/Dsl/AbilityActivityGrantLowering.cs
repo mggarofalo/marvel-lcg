@@ -98,6 +98,41 @@ internal static class AbilityActivityGrantLowering
         return new(activity, ImmutableSortedSet.Create(StringComparer.Ordinal, names));
     }
 
+    /// <summary>Lowers what a card ignores in everything it performs.</summary>
+    /// <remarks>
+    /// <para>
+    /// <c>{"grant": {"card": C, "ignores": X}}</c>, X one name or a list of names, with no
+    /// <c>during</c>: the card ignores each name whoever it attacks, thwarts or removes threat
+    /// from (rr:ignore; "Shadowcat ignores the guard and patrol keywords, and any crisis icons in
+    /// play"). It is a grant with no duration, so it belongs to a constant ability
+    /// (<see cref="AbilityConstantGrants"/>), under whatever test its text states. With
+    /// <c>during</c> the same slot says what one thwart ignores (<see cref="LowerIgnored"/>).
+    /// </para>
+    /// <para>
+    /// Each name is one grant of the kind <see cref="Ignorable.Granted"/> gives it, which the
+    /// judges of the rules read through <see cref="Ignorable.For"/>. A name no judge asks a
+    /// performer for (<see cref="Ignorable.ByCard"/>) is refused. The spelling is ours.
+    /// </para>
+    /// </remarks>
+    internal static AbilityEffect LowerCardIgnores(
+        IReadOnlyDictionary<string, AbilityValue> fields, string target, AbilityLocation location)
+    {
+        if (fields.Count != 2 || !fields.ContainsKey(target))
+            throw location.Error($"what a card ignores is granted to one card: '{target}' and 'ignores' and nothing else, or 'ignores' and 'during' for a thwart");
+        if (target != "card") throw location.Error("what a card ignores is granted to one card");
+        var at = location.Child("ignores");
+        string[] names = fields["ignores"] is AbilityValue.List list
+            ? [.. list.Values.Select((value, index) => Text(value, at.Item(index)))] : [Text(fields["ignores"], at)];
+        if (names.Length == 0) throw at.Error("expected at least one thing to ignore");
+        foreach (string name in names)
+            if (!Ignorable.ByCard.Contains(name)) throw at.Error($"'{name}' is not something a card can ignore");
+        if (names.Distinct(StringComparer.Ordinal).Count() != names.Length) throw at.Error("the same thing is ignored twice");
+        var cards = AbilityEffectLowering.Selected(fields, target, location);
+        ImmutableArray<AbilityEffect> grants = [.. names.Order(StringComparer.Ordinal).Select(name =>
+            (AbilityEffect)new AbilityEffect.GrantField(cards, Ignorable.Granted(name), new AbilityNumber.Constant(1), false, null))];
+        return grants.Length == 1 ? grants[0] : new AbilityEffect.Sequence(grants);
+    }
+
     /// <summary>Lowers a grant to a card that lasts for the activity in progress.</summary>
     /// <remarks>
     /// rr:modifiers.6: "gets +N" modifies the character, and rr:lasting-effects names "until the
@@ -122,7 +157,10 @@ internal static class AbilityActivityGrantLowering
         var named = Required(fields, "keyword", location);
         string field = named is AbilityValue.Word { Value: AbilityActivityClassLowering.BasicPower }
             ? BasicUse.InUse
-            : AbilityModifierLowering.Modifier(named, location.Child("keyword"), keyword: true);
+            : AbilityModifierLowering.Modifier(named, location.Child("keyword"), keyword: true, use: period is AbilityGrantPeriod.BasicPower);
+        // rr:consequential-damage.2's "does not take consequential damage" is a step that does not happen, not an amount.
+        if (field == ConsequentialDamageWaiver.Field && fields.ContainsKey("amount"))
+            throw location.Child("amount").Error($"'{field}' has no amount");
         // The statistic in use means nothing past the use; holding the two together is our choice.
         if (field == BasicUse.InUse && period is not AbilityGrantPeriod.BasicPower)
             throw location.Child("keyword").Error("the basic power in use is granted for that use: expected 'during' to be 'basicPower'");
@@ -131,9 +169,6 @@ internal static class AbilityActivityGrantLowering
             throw location.Child("keyword").Error($"'{field}' is gained by the attack, not by a card: write the grant without 'card'");
         // The amount a lasting grant takes when none is written, as grantUntil does.
         var amount = !fields.TryGetValue("amount", out var number) ? new AbilityNumber.Constant(0)
-            // "that ally's matching power": what the cost that exhausted the ally captured.
-            : number is AbilityValue.Word { Value: AbilityBasicUseLowering.ExhaustedAllyPower }
-                ? new AbilityNumber.ResolutionValue(AbilityResolutionNumber.ExhaustedAllyPower)
             : Number(number, location.Child("amount"));
         return new AbilityEffect.GrantField(cards, field, amount, false, period);
     }

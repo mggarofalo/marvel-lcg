@@ -186,6 +186,21 @@ internal sealed class AbilityOfferQueries
             if (CardPlayOrigin.CanPlayEvent(world, card, player)) yield return card;
     }
 
+    /// <summary>The cards one chosen exhaustion may be paid with: those under which the effect is admitted.</summary>
+    /// <remarks>
+    /// rr:cost.6 and rr:target.2: a cost is paid only for an ability that can be initiated, so a
+    /// card whose exhaustion would leave the effect nothing to do is not offered. The same
+    /// admission judges the answer (<see cref="AbilityExhaustionReceiptAdmission"/>). Each card
+    /// is described by what the effect reads of it (<see cref="AbilityReceiptDetails"/>).
+    /// </remarks>
+    internal TargetRequest AdmittedExhaustion(
+        World world, Card card, CompiledCardAbility ability, int player, TargetRequest targets)
+    {
+        var context = TurnAction(world, card, player, world.Windows.Current?.Occurrence, ability.Cost);
+        int[] legal = [.. targets.Legal.Where(id => AbilityPaymentReceiptAdmission.Admit(ability, context, [id]) is not null)];
+        return targets with { Legal = legal, Details = AbilityReceiptDetails.Exhausting(ability.Effect, context, legal) };
+    }
+
     private AbilityAdmissionContext TurnAction(
         World world, Card card, int player, Occurrence? occurrence = null, AbilityCost? cost = null)
     {

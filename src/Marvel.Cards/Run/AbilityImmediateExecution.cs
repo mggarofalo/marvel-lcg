@@ -186,12 +186,12 @@ internal static class AbilityImmediateExecution
                 return new(true, true);
             case AbilityEffect.GrantField { Lasts: { } until } field:
                 if (AbilityLastingDuration.Lapsed(context.Admission, field, evaluator.Amount)) return new(true, false);
-                GrantUntil(
+                AbilityLastingGrant.Apply(
                     field.Cards, field.Field, field.Amount, until, context,
                     context.Admission.Selectors().Find, evaluator.Amount);
                 return new(true, true);
             case AbilityEffect.GrantTrait { Lasts: { } until } trait:
-                GrantUntil(
+                AbilityLastingGrant.Apply(
                     trait.Cards, Traits.Granted + trait.Trait,
                     new AbilityNumber.Constant(1), until, context,
                     context.Admission.Selectors().Find, evaluator.Amount);
@@ -239,34 +239,6 @@ internal static class AbilityImmediateExecution
         int hand = seat.Hand.Cards.Count - (context.Admission.Source.Area == seat.Hand
             && world.Facts.Kind(context.Admission.Source.FaceId) == CardKind.Event ? 1 : 0);
         Draw.Cards(world, player, (int)Math.Max(0, size - hand), context.Trigger, context.Events);
-    }
-
-    private static void GrantUntil(AbilityCardSelection selection, string kind, AbilityNumber amount, AbilityGrantPeriod until,
-        AbilityImmediateContext context, Func<AbilityCardSelection, Card?> find, Func<AbilityNumber, long> resolveAmount)
-    {
-        World world = context.Admission.World;
-        var target = find(selection) ?? throw new RulesNotImplementedException(
-            $"'{context.Admission.Source.FaceId}' would grant to a card that is not there");
-        if (!AbilityAdmission.LastingPeriodIsOpen(until, context.Admission))
-            throw new RulesNotImplementedException(
-                $"'{context.Admission.Source.FaceId}' begins a lasting effect outside its named period");
-        if (kind == PrintedText.Blanked)
-        {
-            var ending = world.Effects.PreflightConstantsEnding(target, includeHostedCards: false);
-            using var departure = ending.Begin();
-            world.Effects.Register(PrintedText.UntilEndOfPhase(world, context.Admission.Source, target));
-            ending.Complete(context.Trigger, context.Events);
-            return;
-        }
-        (kind, bool follows) = BasicUse.Modified(world, context.Admission.Query.Occurrence, kind);
-        var liveAmount = AbilityLastingAmount.Capture(amount, context.Admission);
-        if (liveAmount is not null && kind is not ("attack" or "scheme" or "boost_const"))
-            throw new RulesNotImplementedException($"live lasting field '{kind}' is not implemented");
-        world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect, Kind: kind,
-            Amount: liveAmount is null ? resolveAmount(amount) : 0, Card: context.Admission.Source.ObjectId,
-            Affects: target.ObjectId, Lasts: AbilityLastingDuration.For(context.Admission, target, until)) { LiveAmount = liveAmount, FollowsBasicPower = follows });
-        if (string.Equals(kind, "stalwart", StringComparison.Ordinal))
-            Statuses.RemoveAfflictionsIfStalwart(world, world.Facts, target, context.Trigger, context.Events);
     }
 
     private static void AdvanceMainScheme(AbilityImmediateContext context)

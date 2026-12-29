@@ -90,7 +90,7 @@ internal static class AbilityWindowResolution
                 $"'{card.FaceId}' cannot initiate this ability while its printed condition is false");
         EnsureAvailable(execution, world, card, found, occurrence);
         if (!CanPayAbility(execution, world, card, found, resolving)
-            || !CanInitiateAbility(execution, card, found, resolving, cast))
+            || !CanInitiateAbility(execution, card, found, resolving, cast, answer))
             return invocation => invocation.Finish(events);
 
         // `rr:initiating-abilities` keeps the steps apart, and step 5 pays
@@ -171,9 +171,10 @@ internal static class AbilityWindowResolution
 
     private static bool CanInitiateAbility(
         AbilityResolutionExecution execution, Card card,
-        CompiledCardAbility ability, int resolving, AbilityResolutionState cast)
+        CompiledCardAbility ability, int resolving, AbilityResolutionState cast, Decision answer)
     {
-        if (resolving < 0 || execution.CanInitiate(ability, cast)) return true;
+        if (resolving < 0 || execution.CanInitiate(ability, cast,
+            ability.Cost is AbilityCost.ExhaustChosen ? answer.Targets : null)) return true;
         // A mandatory ability with no target is reached but does nothing.
         if (AbilityTypes.IsMandatory(ability.Trigger.Timing)) return false;
         throw new RulesNotImplementedException(

@@ -20,7 +20,8 @@ internal static class AbilityAttackTargets
     /// <see cref="Permits"/> for the character that performs <paramref name="source"/>'s attack.
     /// </summary>
     internal static IReadOnlyList<Card> For(World world, int player, Card source) =>
-        [.. BasicPowers.Attackable(world, world.Facts, player).Where(card => Permits(world, player, source, card))];
+        [.. BasicPowers.Attackable(world, world.Facts, player, AbilityIgnores.Performed(world, player, source, Ignorable.None))
+            .Where(card => Permits(world, player, source, card))];
 
     /// <summary>The enemies <paramref name="source"/>'s attack may target and damage, as the board holds them.</summary>
     /// <remarks>
@@ -54,8 +55,10 @@ internal static class AbilityAttackTargets
         if (!CardKinds.IsVillain(EffectiveCards.Kind(enemy, world.Facts))) return true;
         var restricting = enemies.Where(card => CardKinds.IsVillain(EffectiveCards.Kind(card, world.Facts))
             && state.ModifiedOf(context, card, VillainAttackRestrictions.OtherVillains) > 0);
-        return !enemies.Any(card => GuardsAgainst(card, player, state, context))
-            && VillainAttackRestrictions.Allows(enemy, restricting);
+        // rr:ignore: guard is not in effect for an attack whose performer ignores it.
+        bool guarded = !AbilityIgnores.Performed(world, player, context.Source, Ignorable.None).Contains(Ignorable.Guard)
+            && enemies.Any(card => GuardsAgainst(card, player, state, context));
+        return !guarded && VillainAttackRestrictions.Allows(enemy, restricting);
     }
 
     // A minion the projection leaves engaged with the player, or one it has not moved.

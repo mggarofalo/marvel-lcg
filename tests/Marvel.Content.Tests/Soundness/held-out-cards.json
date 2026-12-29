@@ -481,16 +481,52 @@
      "code": "58020",
      "name": "Unified Strike",
      "type": "Event",
-     "missing": [
-      "M1"
-     ],
-     "note": "Needs a grant for a use of a basic power that its consequential damage reads after the use has ended (rr:consequential-damage.1, rr:attack-player-ability-type step 9): \"That ally does not take consequential damage for this use\". Also basicPower as the field of modified, for \"your hero's matching power\". The first sentence is otherwise the grant Teamwork (06032) has, with during basicPower.",
+     "missing": [],
+     "note": "An interrupt to an ally's use of a basic power. The first sentence is a grant of basicPower for that use whose amount is modified reading basicPower of your hero: the hero's matching power, the one the ally's basic power names (rr:assault.1 binds only the character thwarting; the reading for another character is ours). The second is a grant of takes_no_consequential_damage for that use, written onto the consequential-damage step the use has queued: rr:consequential-damage.2 words a use with none as \"the ally does not take consequential damage\", and no damage is dealt, so a Tough status card is kept (ours).",
      "row": {
       "cards": [
        {
         "card": "58020",
         "name": "Unified Strike",
-        "abilities": []
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenBasicPowerInitiated",
+           "timing": "Interrupt",
+           "actor": {
+            "kind": "ally"
+           },
+           "form": "hero"
+          },
+          "cost": {
+           "exhaust": "you"
+          },
+          "effect": {
+           "seq": [
+            {
+             "grant": {
+              "card": "trigger.actor",
+              "keyword": "basicPower",
+              "amount": {
+               "modified": {
+                "card": "you",
+                "field": "basicPower"
+               }
+              },
+              "during": "basicPower"
+             }
+            },
+            {
+             "grant": {
+              "card": "trigger.actor",
+              "keyword": "takes_no_consequential_damage",
+              "during": "basicPower"
+             }
+            }
+           ]
+          }
+         }
+        ]
        }
       ]
      }
@@ -2679,16 +2715,36 @@
      "code": "42020",
      "name": "Cannonball",
      "type": "Ally",
-     "missing": [
-      "X:would take consequential damage"
-     ],
-     "note": "Needs a point where an ally would take consequential damage (rr:consequential-damage.1, rr:attack-player-ability-type step 9) that an interrupt answers and reduces. That damage is its own later step, after the attack or thwart has ended, so it is no modifier scoped to an attack or a use (M1). X = count of AERIAL cards in hand is count over a select.",
+     "missing": [],
+     "note": "An interrupt to the damage-taken condition of the consequential damage he would take (rr:consequential-damage.1; rr:damage step 1), which is the ordinary would-be-dealt occurrence carrying one more condition. preventDamage reduces what he takes (rr:prevent.1) by the count of AERIAL cards in your hand; a count of 0 reduces nothing. A Tough status card prevents the damage first (ruling 67496593f4b1ff67), so the interrupt is not offered then.",
      "row": {
       "cards": [
        {
         "card": "42020",
         "name": "Cannonball",
-        "abilities": []
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenConsequentialDamageWouldBeDealt",
+           "timing": "Interrupt",
+           "damage": "taken",
+           "target": "this"
+          },
+          "effect": {
+           "preventDamage": {
+            "card": "trigger.target",
+            "amount": {
+             "count": {
+              "select": {
+               "in": "yourHand",
+               "trait": "AERIAL"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
        }
       ]
      }
@@ -3119,10 +3175,10 @@
      "name": "Rescue Operation",
      "type": "Upgrade",
      "missing": [
-      "X:would take consequential damage",
+      "X:lasting prevention for a class of activities",
       "X:campaign-pool removal"
      ],
-     "note": "Needs a point where an ally would take consequential damage from thwarting (rr:consequential-damage.1) that a lasting effect prevents until the end of the phase. That damage is its own later step, after the thwart has ended, so it is no modifier scoped to an attack or a use (M1). Removal from the campaign pool has no general word.",
+     "note": "The point where an ally would take consequential damage exists (the WhenConsequentialDamageWouldBeDealt condition Cannonball, 42020, answers), but this card is no interrupt: it needs a lasting effect, until the end of the phase, that prevents that damage for each ally and for the class of its thwarts (rr:lasting-effects.2, .4), which a class of activities with a period cannot yet say. Whether \"prevent all\" spends a Tough status card is undecided. Removal from the campaign pool has no general word.",
      "row": {
       "cards": [
        {
@@ -4593,16 +4649,42 @@
      "code": "32030a",
      "name": "Shadowcat",
      "type": "Hero",
-     "missing": [
-      "M1"
-     ],
-     "note": "Phased mass form is inForm naming the form by type and title. Her text has a character ignore guard, patrol and crisis in everything the identity performs, so it is a grant to a card (ignores with card, no during) and no class of activities; guard is not yet something that can be ignored, and the crisis, patrol and guard checks do not ask the performer. Rulings c68f4ff13afbdcf9 and 9433efd9c4aeaada judge such icons by who performs.",
+     "missing": [],
+     "note": "Phased mass form is inForm naming the form by type and title. Her text has a character ignore guard, patrol and crisis in everything the identity performs, so it is a grant to a card (ignores with card, no during) under that test, and no class of activities. Every judge of rr:guard.1, rr:patrol.1 and rr:crisis-icon.1 asks what the performer ignores; rulings c68f4ff13afbdcf9 and 9433efd9c4aeaada judge such icons by who performs, so her allies and supports are still bound (rr:you-your.15, .18) and her unlabelled threat removal is not.",
      "row": {
       "cards": [
        {
         "card": "32030a",
         "name": "Shadowcat",
-        "abilities": []
+        "abilities": [
+         {
+          "trigger": {
+           "timing": "Constant",
+           "subject": "this"
+          },
+          "effect": {
+           "if": {
+            "test": {
+             "inForm": {
+              "player": "you",
+              "form": "mass",
+              "title": "Phased"
+             }
+            },
+            "then": {
+             "grant": {
+              "card": "this",
+              "ignores": [
+               "guard",
+               "patrol",
+               "crisis"
+              ]
+             }
+            }
+           }
+          }
+         }
+        ]
        }
       ]
      }

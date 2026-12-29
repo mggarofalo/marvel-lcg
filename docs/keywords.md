@@ -11,7 +11,7 @@ The Core product boundary exercises these keyword families directly:
 
 | Keyword | Engine behavior |
 |---|---|
-| Guard | the engaged player cannot attack a villain while that minion is in play |
+| Guard | the engaged player cannot attack a villain while that minion is in play, except with a character a card has ignore guard (`rr:ignore`) |
 | Overkill | excess attack damage crosses from a defeated minion to the villain, or from a defeated ally to its controller's identity |
 | Retaliate X | after an eligible character is attacked, it deals X damage to the attacker |
 | Surge | When Revealed, deal the resolving player another facedown encounter card |
@@ -26,7 +26,7 @@ Core cards and scenario rules also use the following icon behavior:
 | Acceleration | add one threat during the villain phase's threat step |
 | Boost | add to the activating enemy's ATK or SCH |
 | Consequential damage | damage an ally after it attacks or thwarts |
-| Crisis | prevent player cards from removing threat from the main scheme, except for a thwart that ignores it (`rr:ignore`; see [card-dsl.md](card-dsl.md#what-lasts-for-an-attack-a-thwart-or-an-activation)) |
+| Crisis | prevent player cards from removing threat from the main scheme, except for a thwart that ignores it or a character a card has ignore it (`rr:ignore`; see [card-dsl.md](card-dsl.md#what-lasts-for-an-attack-a-thwart-or-an-activation)) |
 | Hazard | deal one additional encounter card |
 | Per-player (`*`) | scale the printed value by the starting player count |
 

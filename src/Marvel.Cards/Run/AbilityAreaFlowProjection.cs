@@ -246,7 +246,7 @@ internal static class AbilityAreaFlowProjection
             {
                 var schemes = AbilityThwartTargets.Projected(
                     ProjectedEvery(instruction.Schemes, state, projection.context), state,
-                    projection.context.World, AbilityRuntimeQueries.Resolver(projection.context));
+                    projection.context.World, AbilityRuntimeQueries.Resolver(projection.context), projection.context.Source);
                 if (schemes.Count == 0)
                 {
                     projected.Add(state);

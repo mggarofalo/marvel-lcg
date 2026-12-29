@@ -98,13 +98,26 @@ internal static class AbilityLeafAdmissions
     internal static TargetLegality EncounterTop(AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange) =>
         ValidWhen(EncounterRouting.Deck(cast.World).Cards.Count > 0);
 
+    // rr:target.3: "A target is valid ... if any part of that ability can affect that target", and
+    // ruling:5bbba476a198a90c holds abilities, unlike character powers, to changing the game
+    // state. A grant for an activity that adds a character's statistic adds nothing when that
+    // statistic reads 0 on this board, so it cannot be initiated; a chosen cost is admitted only
+    // with a selection under which it can (AbilityExhaustionReceiptAdmission). A character not yet
+    // known, as one a cost has still to exhaust, may yet read above 0.
+    private static bool AddsSomething(AbilityEffect node, AbilityAdmissionScope cast) =>
+        // Taking no consequential damage for a use changes something only where that use would deal some.
+        EffectOf<AbilityEffect>(node, cast) is AbilityEffect.GrantField { Field: ConsequentialDamageWaiver.Field } waived
+            ? Find(waived.Cards, cast) is not { } spared || ConsequentialDamageWaiver.Changes(cast.World, cast.Context.Query.Occurrence, spared)
+        : EffectOf<AbilityEffect>(node, cast) is not AbilityEffect.GrantField
+            { Lasts: AbilityGrantPeriod.During or AbilityGrantPeriod.BasicPower, Amount: AbilityNumber.Modified statistic }
+        || Find(statistic.Card, cast) is null
+        || cast.Context.Evaluator().Amount(statistic) > 0;
+
     // A missing dynamic target gets the resolver's specific exception
     // (for example, no activating enemy). When the target exists, the
     // lasting period itself is an initiation constraint.
     internal static bool CanInitiateLastingGrant(AbilityEffect node, AbilityAdmissionScope cast) =>
-        // An amount a cost receipt supplies needs something that can pay that cost to any effect.
-        (node is not AbilityEffect.GrantField { Amount: AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.ExhaustedAllyPower } }
-            || BasicUseAllyReceipt.CanApply(cast.Context)) &&
+        AddsSomething(node, cast) &&
         (Find(GrantSelectionOf(node, cast), cast) is not null
             ? LastingPeriodIsOpen(node, cast)
             : !IsPlayerCard(cast)

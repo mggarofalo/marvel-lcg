@@ -150,13 +150,13 @@ internal static class AbilityStructureAdmissions
         {
             AbilityThwartSelection.Distributed => AbilityThreatDistribution.HasTargets(group, cast),
             AbilityThwartSelection.Different => AbilityThwartGroupAdmission.PerformerCanThwart(cast)
-                && AbilityThwartTargets.Among(Every(EffectOf<AbilityEffect.ThwartGroup>(node, cast).Schemes, cast), cast.World, cast.Player).Count > 0,
+                && AbilityThwartTargets.Among(Every(EffectOf<AbilityEffect.ThwartGroup>(node, cast).Schemes, cast), cast.World, cast.Player, cast.Source).Count > 0,
             AbilityThwartSelection.LegalPractice => AbilityThwartGroupAdmission.PerformerCanThwart(cast)
                 && cast.World.Seats[cast.Player].Hand.Cards.Any(card => card.ObjectId != cast.Source.ObjectId)
-                && AbilityThwartTargets.Among(Every(EffectOf<AbilityEffect.ThwartGroup>(node, cast).Schemes, cast), cast.World, cast.Player).Count > 0,
+                && AbilityThwartTargets.Among(Every(EffectOf<AbilityEffect.ThwartGroup>(node, cast).Schemes, cast), cast.World, cast.Player, cast.Source).Count > 0,
             AbilityThwartSelection.All => AbilityThwartGroupAdmission.PerformerCanThwart(cast)
                 && !SuspendsInsidePower(group.Thwart.Effect, cast)
-                && AbilityThwartTargets.Among(Every(EffectOf<AbilityEffect.ThwartGroup>(node, cast).Schemes, cast), cast.World, cast.Player).Count > 0,
+                && AbilityThwartTargets.Among(Every(EffectOf<AbilityEffect.ThwartGroup>(node, cast).Schemes, cast), cast.World, cast.Player, cast.Source).Count > 0,
         };
     }
 #pragma warning restore CS8524

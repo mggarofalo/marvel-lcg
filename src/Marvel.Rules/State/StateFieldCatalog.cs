@@ -216,6 +216,7 @@ public static class StateFieldCatalog
         PrintedFrom.ContainsKey(field)
         || field is "cannot_be_stunned" or "cannot_be_confused" or "cannot_be_tough"
         || field is  "health" or "ally_limit" or "attack_consequential_damage"
+        or Play.ConsequentialDamageWaiver.Field
         or Marvel.Rules.Play.VillainAttackRestrictions.OtherVillains
         or Play.BasicAttackCosts.DiscardField or Play.BasicAttackCosts.ResourceField or Play.ThwartPermissions.ProhibitedField
         or Play.ReadinessPermissions.ProhibitedField or Play.FormChangePermissions.ProhibitedField
