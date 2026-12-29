@@ -54,8 +54,7 @@ public static class DamagePlacement
     {
         ArgumentNullException.ThrowIfNull(request);
         var excessDealer = ExcessDamageTiming.WouldDealExcess(world, request);
-        var occurrence = new Occurrence(0, excessDealer is null ? [Steps.DamageWouldBeDealt]
-                : [Steps.DamageWouldBeDealt, ExcessDamageTiming.AttackExcessDamageWouldBeDealt],
+        var occurrence = new Occurrence(0, DamageConditions.WouldBeDealt(request, excess: excessDealer is not null),
             Subject: request.Target.ObjectId, Player: request.Target.Owner, Target: request.Target.ObjectId,
             Actor: request.Source.ObjectId,
             ActorFacts: OccurrenceCard.Capture(request.Source, world.Facts),

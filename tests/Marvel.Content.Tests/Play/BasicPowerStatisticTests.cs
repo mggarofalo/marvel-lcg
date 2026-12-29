@@ -208,7 +208,6 @@ public sealed class BasicPowerStatisticTests
     [InlineData(InUse, """{"event":"WhenActionTriggered","timing":"Action","subject":"this"}""", "must answer a use of one")]
     [InlineData("""{"grant":{"card":"you","keyword":"basicPower","amount":2,"during":"attack"}}""", Use, "expected 'during' to be 'basicPower'")]
     [InlineData("""{"grant":{"keyword":"overkill","during":"basicPower"}}""", Use, "names the card that gets it")]
-    [InlineData("""{"grant":{"card":"you","keyword":"attack","amount":"exhaustedAllyPower","during":"attack"}}""", Use, "selected ally cost")]
     [InlineData("""{"grant":{"card":"you","keyword":"attack","amount":"someOtherWord","during":"attack"}}""", Use, "expected a number")]
     [InlineData("""{"boostBasicUse":2}""", Use, "boostBasicUse")]
     public void ARowThatCannotHaveItsUseIsRefusedWhenTheBookLoads(string effect, string trigger, string says)

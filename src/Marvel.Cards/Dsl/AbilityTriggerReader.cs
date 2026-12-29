@@ -61,7 +61,7 @@ internal static class AbilityTriggerReader
         JsonElement trigger, string card, string? condition, AbilityType type)
     {
         if (!trigger.TryGetProperty("damage", out var value)) return DamageTriggerCondition.Dealt;
-        if (condition != Steps.DamageWouldBeDealt || !AbilityTypes.IsInterrupt(type))
+        if (condition is not (Steps.DamageWouldBeDealt or DamageConditions.ConsequentialDamageWouldBeDealt) || !AbilityTypes.IsInterrupt(type))
             throw new AbilityException($"'{card}' qualifies damage outside a damage interrupt");
         return value.ValueKind == JsonValueKind.String ? value.GetString() switch
         {

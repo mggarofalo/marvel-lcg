@@ -13,6 +13,12 @@ public sealed record ConsequentialDamageOperation(ConsequentialDamageKind Kind,
     /// <summary>Whether the ally used its basic power (rr:basic-power.1) and not a labelled ability.</summary>
     public bool Basic { get; init; }
 
+    /// <summary>Whether an ability said the ally takes no consequential damage for this use (<see cref="ConsequentialDamageWaiver"/>).</summary>
+    public bool Waived { get; init; }
+
+    /// <summary>The card whose labelled ability the ally attacked or thwarted with; null for a basic power, which is made with no card.</summary>
+    public int? Source { get; init; }
+
     /// <summary>The exact performer copy when captured by the initiating power.</summary>
     public int? PerformerIncarnation { get; init; }
 

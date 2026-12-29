@@ -60,11 +60,6 @@ public static class BasicPowers
         World world, ICardFacts facts, int player, Card scheme, List<GameEvent> events) =>
         BasicThwartPowers.BasicThwart(world, facts, player, scheme, events);
 
-    /// <inheritdoc cref="BasicThwartPowers.CanAutomaticallyThwart(World, ICardFacts, int, Card)"/>
-    public static bool CanAutomaticallyThwart(
-        World world, ICardFacts facts, int player, Card scheme) =>
-        BasicThwartPowers.CanAutomaticallyThwart(world, facts, player, scheme);
-
     /// <inheritdoc cref="BasicThwartPowers.UsesAttack"/>
     public static bool UsesAttack(World world, ICardFacts facts, Card scheme) =>
         BasicThwartPowers.UsesAttack(world, facts, scheme);
@@ -128,16 +123,29 @@ public static class BasicPowers
     /// <param name="world">The board.</param>
     /// <param name="facts">The printed card data.</param>
     /// <param name="player">Who is attacking.</param>
-    public static IReadOnlyList<Card> Attackable(World world, ICardFacts facts, int player)
+    public static IReadOnlyList<Card> Attackable(World world, ICardFacts facts, int player) =>
+        Attackable(world, facts, player, Ignorable.None);
+
+    /// <summary>The enemies an attack that ignores some things may target right now.</summary>
+    /// <remarks>
+    /// rr:ignore: what is ignored is treated "as not being in effect or present". An attack whose
+    /// performer ignores the guard keyword (<see cref="Ignorable.Guard"/>) is not bound by rr:guard.1.
+    /// </remarks>
+    /// <param name="world">The board.</param>
+    /// <param name="facts">The printed card data.</param>
+    /// <param name="player">Who is attacking.</param>
+    /// <param name="ignored">What this attack ignores (<see cref="Ignorable.For"/>).</param>
+    public static IReadOnlyList<Card> Attackable(World world, ICardFacts facts, int player, IReadOnlySet<string> ignored)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(facts);
+        ArgumentNullException.ThrowIfNull(ignored);
 
         // pack:mc11:game-areas: "Players cannot attack or defend enemies in other
         // game areas." An ordinary game has one game area, so nothing is removed.
         var enemies = BasicPowerStatus.Enemies(world, facts)
             .Where(enemy => Places.CanAffect(world, player, enemy)).ToList();
-        bool guarded = enemies.Any(enemy =>
+        bool guarded = !ignored.Contains(Ignorable.Guard) && enemies.Any(enemy =>
             EffectiveCards.Kind(enemy, facts) == CardKind.Minion
             && BasicPowerStatus.Engaged(world, enemy) == player
             && StateFields.Modified(world, enemy, "guard", facts, world.Players) > 0);
@@ -154,14 +162,16 @@ public static class BasicPowers
     /// <remarks>
     /// <see cref="Attackable(World, ICardFacts, int)"/> narrowed by the
     /// prohibitions that bind a single character rather than its player
-    /// (<see cref="AttackPermissions"/>).
+    /// (<see cref="AttackPermissions"/>), and widened by what that character ignores
+    /// (<see cref="Ignorable.By"/>).
     /// </remarks>
     /// <param name="world">The board.</param>
     /// <param name="facts">The printed card data.</param>
     /// <param name="player">Whose character is attacking.</param>
     /// <param name="attacker">The character performing the attack.</param>
     public static IReadOnlyList<Card> Attackable(World world, ICardFacts facts, int player, Card attacker) =>
-        [.. Attackable(world, facts, player).Where(enemy => AttackPermissions.CanAttack(world, attacker, enemy))];
+        [.. Attackable(world, facts, player, Ignorable.By(world, attacker))
+            .Where(enemy => AttackPermissions.CanAttack(world, attacker, enemy))];
 
     /// <summary>
     /// The schemes this player's character may thwart right now.
@@ -177,6 +187,14 @@ public static class BasicPowers
     /// <param name="player">Who is thwarting — <c>rr:patrol</c> is theirs.</param>
     public static IReadOnlyList<Card> Thwartable(World world, ICardFacts facts, int player) =>
         Thwartable(world, facts, player, Ignorable.None);
+
+    /// <summary>The schemes a thwart by <paramref name="performer"/> may target right now.</summary>
+    /// <param name="world">The board.</param>
+    /// <param name="facts">The printed card data.</param>
+    /// <param name="player">Who is thwarting — <c>rr:patrol</c> is theirs.</param>
+    /// <param name="performer">The character thwarting; what it ignores is not in effect for its thwart (<see cref="Ignorable.By"/>).</param>
+    public static IReadOnlyList<Card> Thwartable(World world, ICardFacts facts, int player, Card performer) =>
+        Thwartable(world, facts, player, Ignorable.By(world, performer));
 
     /// <summary>The schemes a thwart that ignores some things may target right now.</summary>
     /// <remarks>

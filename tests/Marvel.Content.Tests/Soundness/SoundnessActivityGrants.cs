@@ -67,6 +67,10 @@ internal static class SoundnessActivityGrants
             string name = $"{AbilityType.Interrupt}@{Used}/{producer}/{SoundnessWindowBook.OnMover}:";
             programs.Add(new(new(name + "grant(trigger.actor,basicPower,basicPower)", InUse("trigger.actor"), Depth: 1),
                 producer, SoundnessWindowBook.OnMover, Used, AbilityType.Interrupt));
+            // "add its matching power": the amount is the user's own power in use, read when the grant is made.
+            programs.Add(new(new(name + "grant(trigger.actor,basicPower,modified(trigger.actor,basicPower),basicPower)",
+                    "{\"grant\":{\"card\":\"trigger.actor\",\"keyword\":\"basicPower\",\"amount\":{\"modified\":{\"card\":\"trigger.actor\",\"field\":\"basicPower\"}},\"during\":\"basicPower\"}}", Depth: 1),
+                producer, SoundnessWindowBook.OnMover, Used, AbilityType.Interrupt));
             // The grant stands in an attack of the bearer's own and still names the use the ability answers.
             programs.Add(new(new(name + "attack(theVillain,grant(trigger.actor,basicPower,basicPower);dealDamage)",
                     "{\"attack\":{\"target\":\"theVillain\",\"effect\":{\"seq\":[" + InUse("trigger.actor")
@@ -98,6 +102,7 @@ internal static class SoundnessActivityGrants
     /// </remarks>
     internal static (long Villain, long Identity) Expected(SoundnessWindowProgram program) =>
         // The use gets its 1 whether or not the grant stood in an attack made inside it, which deals its own 1.
+        // The mover's printed ATK is 1, so its own matching power adds what a written 1 does.
         program.Event == Used ? (Nested(program) ? 2 : 1, 0)
         : Nested(program) || program.Producer == SoundnessProducers.AllyAttack ? (1, 0) : (0, 1);
 

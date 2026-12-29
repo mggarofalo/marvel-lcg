@@ -152,7 +152,6 @@ public sealed class ClassConsequentialDamageTests
     [InlineData("""{"grant":{"keyword":"thwart_consequential_damage","amount":1,"during":{"attack":{"actor":"this"}}}}""", "expected 'attack_consequential_damage'")]
     [InlineData("""{"grant":{"keyword":"attack","amount":1,"during":{"attack":{"actor":"this"}}}}""", "is not a statistic of this class of activities")]
     [InlineData("""{"grant":{"keyword":"attack_consequential_damage","amount":{"count":{"select":{"kind":"ally"}}},"during":{"attack":{"actor":"this"}}}}""", "a written number")]
-    [InlineData("""{"grant":{"keyword":"attack_consequential_damage","amount":1,"during":{"attack":{"actor":"this","source":{"trait":"ARROW"}}}}}""", "made with a card meeting criteria is not implemented")]
     [InlineData("""{"grant":{"card":"this","keyword":"attack_consequential_damage","amount":1,"during":{"attack":{"actor":"this"}}}}""", "names no card")]
     [InlineData("""{"grant":{"keyword":"piercing","during":{"attack":{"actor":"this","target":{"kind":"villain"}}}}}""", "a keyword for a class of attacks stated by its target is not implemented")]
     public void ARowTheStepCannotReadIsRefusedWhenTheBookLoads(string effect, string says)
@@ -160,6 +159,52 @@ public sealed class ClassConsequentialDamageTests
         var failure = Assert.Throws<AbilityException>(() => Runner(effect));
 
         Assert.Contains(says, failure.Message, StringComparison.Ordinal);
+    }
+
+    private const string WithAvenger = """{"grant":{"keyword":"attack_consequential_damage","amount":1,"during":{"attack":{"actor":"this","source":{"trait":"AVENGER"}}}}}""";
+
+    [Theory]
+    [InlineData("AVENGER", 1)]
+    [InlineData("ARROW", 0)]
+    [Rule("rr:consequential-damage.1")]
+    public void AClassStatedByTheCardAnAttackIsMadeWithIsJudgedAgainstTheLabelledAbilitysCard(string trait, int added)
+    {
+        // "Consequential damage is dealt to an ally after resolving abilities that are triggered
+        // by the ally attacking". A labelled attack is made with the card its ability is on;
+        // rr:attack-player-ability-type.1: a basic power is made with none, so it meets no criteria.
+        var (_, world, ally, villain, _, printed) = Board(WithAvenger.Replace("AVENGER", trait, StringComparison.Ordinal));
+        var labelled = new ConsequentialDamageFacts(ally, Attacked: true, ByAttack: true, Basic: false, villain, Source: ally);
+
+        Assert.Equal(printed + added, ConsequentialDamageAmount.Of(world, world.Facts, labelled));
+        Assert.Equal(printed, ConsequentialDamageAmount.Of(world, world.Facts, labelled with { Basic = true, Source = null }));
+        Assert.Throws<RulesNotImplementedException>(() =>
+            ConsequentialDamageAmount.Of(world, world.Facts, labelled with { Source = null }));
+    }
+
+    [Fact]
+    [Rule("rr:consequential-damage.1")]
+    public void ALabelledAttacksConsequentialStepDealsWhatItsCardsClassAdds()
+    {
+        var runner = new AbilityRunner(AbilityCatalog.Parse($$$"""
+            {"cards":[{"card":"{{{Holder}}}","abilities":[
+              {"trigger":{"timing":"Constant","subject":"this"},"effect":{{{WithAvenger}}}},
+              {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
+               "effect":{"attack":{"target":"theVillain","effect":{"dealDamage":{"cards":"theVillain","amount":1} } } } }]}]}
+            """));
+        Card? ally = null;
+        var (game, world) = Playing(board =>
+            ally = board.CreateCard(Holder, board.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0)),
+            hero: true, abilities: runner);
+        long printed = world.Facts.ConsequentialDamage(ally!.FaceId, "ATK");
+        Affordance action = Assert.Single(game.Pending!.Affordances,
+            option => option.AnchorId == ally.ObjectId && option.Verb == Game.ActionVerb);
+
+        game.Resolve(new Decision(action.Id, []));
+        while (game.Pending is { } prompt && prompt.Affordances.All(option => option.Verb != Game.ActionVerb && option.Verb != BasicPowers.AttackVerb))
+            game.Resolve(new Decision(prompt.Affordances[0].Id, []));
+
+        Assert.Equal(1, world.TheCardIn(DeckType.VillainArea)!.Damage);
+        Assert.Equal(printed + 1, ally.Damage);
     }
 
     [Fact]

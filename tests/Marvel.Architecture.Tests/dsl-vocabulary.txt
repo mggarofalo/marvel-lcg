@@ -129,7 +129,7 @@ kernel giveAdditionalBoost effect rr:boost-boost-icon An enemy is dealt an addit
 kernel attack effect rr:attack-player-ability-type A character makes an attack.
 kernel thwart effect rr:thwart A character makes a thwart attempt.
 kernel defense effect rr:defend-defense A character defends against an enemy attack.
-kernel grant effect rr:gains A card gains a characteristic for a stated duration, with during for the attack, thwart or activation in progress; with during and no card, the attack in progress gains a keyword (rr:overkill.1, rr:piercing.1, rr:ranged.1: "this attack") or the thwart in progress ignores what ignores names (rr:ignore); with during as a map of attack to criteria, every attack meeting them gains the keyword.
+kernel grant effect rr:gains A card gains a characteristic for a stated duration, with during for the attack, thwart or activation in progress; with during and no card, the attack in progress gains a keyword (rr:overkill.1, rr:piercing.1, rr:ranged.1: "this attack") or the thwart in progress ignores what ignores names (rr:ignore); with ignores and a card and no during, that card ignores what is named in everything it performs, for as long as the ability applies; with during as a map of attack to criteria, every attack meeting them gains the keyword.
 kernel defineBaseValue effect rr:base-value A value is defined before modifiers apply.
 kernel playersWin effect rr:winning-the-game The players win the game.
 kernel withTrait selector rr:traits A selection is narrowed to cards with a trait.
@@ -169,11 +169,13 @@ kernel WhenRevealed trigger rr:when-revealed-abilities A When Revealed ability r
 kernel Response trigger rr:response A Response ability may be triggered after its triggering condition resolves.
 kernel ForcedResponse trigger rr:forced.1 A Forced Response ability must resolve after its triggering condition does.
 kernel Special trigger rr:special A Special ability resolves only when another card ability instructs it.
+kernel WhenConsequentialDamageWouldBeDealt trigger rr:consequential-damage.1 Consequential damage is about to be dealt to an ally after it attacks or thwarts: the would-be-dealt condition of that damage, which an interrupt may qualify with damage as any other.
 kernel stunned value rr:status-cards.2 One of the three status card types; a value of the status slot of giveStatus.
 kernel confused value rr:status-cards.2 One of the three status card types; a value of the status slot of giveStatus.
 kernel tough value rr:status-cards.2 One of the three status card types; a value of the status slot of giveStatus.
 kernel alter-ego value rr:form-change-form One of the two forms a player can be in; a value of the destination slot of changeForm.
-kernel basicPower value rr:basic-power A character's basic power, as what an attack or thwart is made with: the value of the source slot that is not card criteria (rr:attack-player-ability-type.1 against .2), read by one path for a trigger and for a class of activities under grant; as the keyword of a grant, the statistic the answered use is made with (rr:assault.3: an increase to a character's "basic power" is to its ATK when it thwarts a scheme with assault), and as during, that use itself, whichever of attack or thwart it is.
+kernel basicPower value rr:basic-power A character's basic power, as what an attack or thwart is made with: the value of the source slot that is not card criteria (rr:attack-player-ability-type.1 against .2), read by one path for a trigger and for a class of activities under grant; as the keyword of a grant, the statistic the answered use is made with (rr:assault.3: an increase to a character's "basic power" is to its ATK when it thwarts a scheme with assault), as the field of modified, the matching power of the card named, which for the character using the power is that statistic and for another is the one the basic power names; and as during, that use itself, whichever of attack or thwart it is.
+kernel takes_no_consequential_damage value rr:consequential-damage.2 An ally that used its basic power "does not take consequential damage" for that use: as the keyword of a grant whose during is basicPower, a mark on the consequential damage the answered use has queued.
 kernel true value rr:flip One of the two ways a card lies, faceup; a value of the faceUp slot of flip and select, and the yes of any slot that asks yes or no.
 kernel false value rr:flip One of the two ways a card lies, facedown; a value of the faceUp slot of flip and select, and the no of any slot that asks yes or no.
 
@@ -210,7 +212,7 @@ structure scheme effect The scheme slot of placeThreat, removeThreat and createG
 structure counter effect The counter-type slot of placeCounters, removeCounters and moveCounters.
 structure status effect The status slot of giveStatus.
 structure keyword effect The keyword slot of grant.
-structure ignores effect The slot of grant naming what the thwart in progress ignores, each a thing a rule of a thwart reads (rr:ignore: "treats that ability, icon, or cost as not being in effect or present while that ability is resolving").
+structure ignores effect The slot of grant naming what the thwart in progress, or with card the character performing, ignores, each a thing a rule of an attack or thwart reads (rr:ignore: "treats that ability, icon, or cost as not being in effect or present while that ability is resolving").
 structure during effect The slot of grant and of delayUntil naming the activity in progress an effect lasts for: attack, thwart or activation (rr:lasting-effects: "until the end of this attack"); on grant, basicPower names the use of a basic power the ability answers, and a map of one activity to criteria names every activity of that kind meeting them.
 structure source trigger What a trigger's occurrence, or a class of activities under during, must be made with: the basic power, or for a class the criteria of the card whose labelled ability it is (rr:attack-player-ability-type.1 and .2, rr:thwart.1 and .2).
 structure where effect The entry-place slot of putIntoPlay.
@@ -401,7 +403,6 @@ legacy excessDamageAsThreat
 legacy excessDamageDealt
 legacy exhaustAnyNumber
 legacy exhaustChosen
-legacy exhaustedAllyPower
 legacy exhaustTitled
 legacy experimentalWeapons
 legacy expert
@@ -471,7 +472,6 @@ legacy makeTheCall
 legacy mark
 legacy markedThisRound
 legacy markThisRound
-legacy matchingBasicPower
 legacy max
 legacy maximum
 legacy maxPerActivation

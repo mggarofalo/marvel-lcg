@@ -36,8 +36,7 @@ internal static class AbilityModifierLowering
         var fields = GrantFields(value, location, target, each, lasting);
         if (fields.TryGetValue("during", out var during))
             return AbilityActivityGrantLowering.During(fields, target, during, location);
-        if (fields.ContainsKey("ignores"))
-            throw location.Error("a thing is ignored for as long as an activity lasts: 'ignores' needs 'during'");
+        if (fields.ContainsKey("ignores")) return AbilityActivityGrantLowering.LowerCardIgnores(fields, target, location);
         RequireOneSubject(fields, location);
         var cards = Selected(fields, target, location);
         string? until = lasting ? GrantTiming(Required(fields, "until", location), location.Child("until")) : null;
@@ -124,9 +123,17 @@ internal static class AbilityModifierLowering
             Numeric(fields, "amount", location), TimingPoint(Required(fields, "until", location), location.Child("until")));
     }
 
-    internal static string Modifier(AbilityValue value, AbilityLocation location, bool keyword)
+    /// <summary>The engine's name for a modifier a grant gives.</summary>
+    /// <param name="value">The authored name.</param>
+    /// <param name="location">Where it stands.</param>
+    /// <param name="keyword">Whether the names only a grant's keyword slot takes are admitted.</param>
+    /// <param name="use">Whether the grant lasts for the use of a basic power its ability answers.</param>
+    internal static string Modifier(AbilityValue value, AbilityLocation location, bool keyword, bool use = false)
     {
         string name = Text(value, location);
+        // Written onto the step that one use has queued, so it means nothing for any other period.
+        if (name == ConsequentialDamageWaiver.Field && !use)
+            throw location.Error($"'{name}' is granted for one use of a basic power: expected 'during' to be 'basicPower'");
         return StateFieldCatalog.IsModifiable(name) || keyword && (Keywords.Granted.Contains(name)
             || name == ExcessDamageThreat.Modifier || name == RevealRepetitions.Modifier
             || name == "hand_size_maximum" || name == AllyLimitExclusion.Modifier)

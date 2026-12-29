@@ -75,6 +75,12 @@ internal static class AbilityModifierPhrases
     internal static string GrantField(AbilityEffect.GrantField grant) => grant.Class is { } every ? Class(grant, every)
         : grant.Field == PrintedText.Blanked
         ? $"blank the printed text box of {Of(grant.Cards)}{Lasting(grant.Lasts)}"
+        // "Shadowcat ignores the guard keyword": a name the card ignores in everything it performs.
+        : Marvel.Rules.Play.Ignorable.NameOf(grant.Field) is { } ignored
+        ? $"{Of(grant.Cards)} ignores {ignored}"
+        // "That ally does not take consequential damage for this use."
+        : grant.Field == Marvel.Rules.Play.ConsequentialDamageWaiver.Field
+        ? $"{Of(grant.Cards)} takes no consequential damage{Lasting(grant.Lasts)}"
         // "+2 to that power for this use": the statistic the answered basic power is made with.
         : grant.Field == Marvel.Rules.Play.BasicUse.InUse
         ? grant.Amount is AbilityNumber.Constant

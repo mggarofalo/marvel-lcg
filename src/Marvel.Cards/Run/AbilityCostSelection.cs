@@ -36,15 +36,9 @@ internal static class AbilityCostSelection
 
     private static TargetRequest ExhaustRequest(World world, int player, AbilityCost.ExhaustChosen exhaust)
     {
-        var cards = Choices(world, player, exhaust).Where(card => card.Ready
-            && (!exhaust.CaptureBasicUsePower || world.Agenda.Occurrence?.BasicUse is { } use
-                && use.IsCurrent(world) && BasicUseAllyReceipt.Power(world, card, use) > 0)).ToList();
+        var cards = Choices(world, player, exhaust).Where(card => card.Ready).ToList();
         var range = Range(exhaust.Range, cards.Count);
-        return new TargetRequest([.. cards.Select(card => card.ObjectId)], range.Min, range.Max)
-        { Details = exhaust.CaptureBasicUsePower && world.Agenda.Occurrence?.BasicUse is { } current
-            ? cards.ToDictionary(card => card.ObjectId, card =>
-                $"Exhaust {world.Facts.Title(card.FaceId)}; add its current {BasicUseAllyReceipt.Power(world, card, current)} {(current.Field == "attack" ? "ATK" : "THW")} to this basic {current.Field} only; no consequential damage")
-            : null };
+        return new TargetRequest([.. cards.Select(card => card.ObjectId)], range.Min, range.Max);
     }
 
     internal static IReadOnlyList<Card> DiscardCandidates(World world, int player,

@@ -131,7 +131,7 @@ public static class BasicPowerDivision
         // rr:assault.1 fixes the statistic from the declared scheme for the whole use.
         string power = BasicPowerStatus.Assaulted(world, facts, world.Cards[thwart.Scheme]) ? "attack" : "thwart";
         long amount = ThwartStatSubstitution.Modified(world, performer, power);
-        var candidates = BasicPowers.Thwartable(world, facts, thwart.Player);
+        var candidates = BasicPowers.Thwartable(world, facts, thwart.Player, performer);
         var capacities = candidates.ToDictionary(card => card.ObjectId,
             card => checked((int)Math.Min(amount, card.Tokens.GetValueOrDefault("k_threat"))));
         long count = Math.Min(amount, capacities.Values.Sum(value => (long)value));

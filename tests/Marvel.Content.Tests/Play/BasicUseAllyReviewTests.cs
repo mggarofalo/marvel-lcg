@@ -2,6 +2,7 @@ using Marvel.Cards.Dsl;
 using Marvel.Cards.Run;
 using Marvel.Rules.Events;
 using Marvel.Rules.Play;
+using Marvel.Rules.Prompts;
 using Marvel.Rules.State;
 using Marvel.Rules.Timing;
 using Marvel.Tests;
@@ -11,8 +12,8 @@ namespace Marvel.Content.Tests.Play;
 
 public sealed class BasicUseAllyReviewTests
 {
-    private const string Cost = """{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1,"matchingBasicPower":"true"}}""";
-    private const string Boost = """{"grant":{"card":"you","keyword":"basicPower","amount":"exhaustedAllyPower","during":"basicPower"}}""";
+    private const string Cost = """{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1}}""";
+    private const string Boost = """{"grant":{"card":"you","keyword":"basicPower","amount":{"modified":{"card":"exhausted","field":"basicPower"}},"during":"basicPower"}}""";
     private const string Draw = """{"draw":{"player":"you","count":1}}""";
     private const string Choice = """{"choose":{"options":[{"draw":{"player":"you","count":1}},{"draw":{"player":"you","count":2}}]}}""";
     private const string Attack = """{"attack":{"target":"theVillain","effect":{"dealDamage":{"cards":"theVillain","amount":1}}}}""";
@@ -42,12 +43,18 @@ public sealed class BasicUseAllyReviewTests
         world.TheCardIn(DeckType.VillainArea)!, []);
 
     [Theory]
-    [InlineData("current", 1)]
+    [InlineData("current", 6)]
     [InlineData("departed", 0)]
     [InlineData("reentered", 0)]
-    [InlineData("foreign", 0)]
-    public void SuspendedReceiptBindsTheSelectedCopyAndItsPaidPower(string state, int expected)
+    [InlineData("foreign", 6)]
+    [Rule("rr:leaves-play.1")]
+    public void ASuspendedEffectReadsTheExhaustedCopysPowerWhenTheGrantIsMade(string state, int expected)
     {
+        // "add that ally's matching power": the effect reads the ally when it resolves, so a
+        // modifier it gained after paying counts (ruling:5e2188b043634dba reads the modified
+        // power). rr:leaves-play.1: a card that left play "is considered to be a new copy", so
+        // the exhausted ally is no longer there to read. "That ally" is the card exhausted,
+        // whoever controls it by then.
         var runner = Runner($$$"""{"seq":[{{{Choice}}},{{{Boost}}}]}""");
         var (world, source, ally) = Fixture(runner);
         // A second identical ally must never replace the selected physical receipt.
@@ -156,35 +163,31 @@ public sealed class BasicUseAllyReviewTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void ResourceCompositionIsRefusedBeforeCostMutation(bool adjustedPrice)
+    [Rule("rr:cost.5")]
+    public void TheChosenExhaustionIsPaidTogetherWithTheCardsResourceCost(bool priced)
     {
-        string face = adjustedPrice ? "01005" : "06032";
+        // rr:cost.5: multiple costs "must be paid simultaneously". The chosen exhaustion is an
+        // ordinary cost, so it composes with the resource cost of the card that carries it.
+        string face = priced ? "01005" : "06032";
         var runner = Runner(face: face);
         var (world, source, ally) = Fixture(runner, face);
         var resource = world.CreateCard("01088", world.Seats[0].Hand);
-        if (adjustedPrice) world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
-            Kind: CardPlay.CardCostReduction, Amount: 1, Card: source.ObjectId,
+        if (priced) world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
+            Kind: CardPlay.CardCostReduction, Amount: 2, Card: source.ObjectId,
             Affects: world.Seats[0].IdentityCard.ObjectId));
+        long attack = StateFields.Modified(world, world.Seats[0].IdentityCard, "attack", world.Facts, world.Players)
+            + StateFields.Modified(world, ally, "attack", world.Facts, world.Players);
         Begin(world);
-        if (adjustedPrice)
-        {
-            string digest = world.Digest().Canonical();
-            var error = Assert.Throws<RulesNotImplementedException>(() => Sequence.Work(world, world.Facts, runner, []));
-            Assert.Contains("positive event price", error.Message);
-            Assert.Equal(digest, world.Digest().Canonical());
-        }
-        else
-        {
-            var prompt = Sequence.Work(world, world.Facts, runner, [])!;
-            string digest = world.Digest().Canonical();
-            var error = Assert.Throws<RulesNotImplementedException>(() => Sequence.Answer(world, world.Facts, runner,
-                prompt, new(Assert.Single(prompt.Affordances).Id, [ally.ObjectId], [resource.ObjectId]), []));
-            Assert.Contains("resource generation requires simultaneous payment", error.Message);
-            Assert.Equal(digest, world.Digest().Canonical());
-        }
-        Assert.True(ally.Ready);
-        Assert.Equal(DeckType.HandsArea, source.Area.Type);
-        Assert.Equal(DeckType.HandsArea, resource.Area.Type);
+        var prompt = Sequence.Work(world, world.Facts, runner, [])!;
+        var offer = Assert.Single(prompt.Affordances);
+        int[] paying = priced ? [resource.ObjectId] : [];
+        Sequence.Answer(world, world.Facts, runner, prompt, new(offer.Id, [ally.ObjectId], paying,
+            Allocations: priced ? ResourcePayment.Allocate(offer.CostOptions[0], paying) : null), []);
+        Sequence.Finish(world, world.Facts, runner, []);
+        Assert.False(ally.Ready);
+        Assert.Equal(DeckType.DiscardPile, source.Area.Type);
+        Assert.Equal(priced ? DeckType.DiscardPile : DeckType.HandsArea, resource.Area.Type);
+        Assert.Equal(attack, world.TheCardIn(DeckType.VillainArea)!.Damage);
     }
 
     [Fact]

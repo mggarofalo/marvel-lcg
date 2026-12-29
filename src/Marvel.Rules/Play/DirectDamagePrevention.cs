@@ -15,7 +15,7 @@ public sealed class DirectDamagePrevention
         target = request.Target;
         incarnation = target.Incarnation;
         this.placement = placement;
-        Occurrence = new(world.Agenda.nextPlayerActionOccurrence, [Steps.DamageWouldBeDealt],
+        Occurrence = new(world.Agenda.nextPlayerActionOccurrence, DamageConditions.WouldBeDealt(request, excess: false),
             Subject: target.ObjectId, Player: target.Owner, Actor: request.Source.ObjectId,
             Target: target.ObjectId, ActorFacts: OccurrenceCard.Capture(request.Source, world.Facts),
             TargetFacts: OccurrenceCard.Capture(target, world.Facts))

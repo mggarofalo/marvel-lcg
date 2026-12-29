@@ -57,21 +57,14 @@ public static class ThwartStatSubstitution
 
     private static void MarkConsequential(Agenda agenda, int start, CharacterThwart thwart)
     {
-        // Consequential damage follows this power and its responses. The first
-        // matching queued step belongs to this power, not a later use of the ally.
-        for (int index = start; index < agenda.items.Count; index++)
+        int at = ConsequentialDamageSteps.Find(agenda, start, thwart.Thwarter, thwart.Scheme,
+            ConsequentialDamageKind.AllyThwartConsequentialDamage);
+        if (at < 0) return;
+        var (step, stage, occurrence) = agenda.items[at];
+        agenda.items[at] = (step with
         {
-            var (step, stage, occurrence) = agenda.items[index];
-            if (step.Subject != thwart.Thwarter
-                || step.Operation is not ConsequentialDamageOperation
-                { Kind: ConsequentialDamageKind.AllyThwartConsequentialDamage } damage
-                || damage.Character != thwart.Scheme) continue;
-            agenda.items[index] = (step with
-            {
-                Operation = damage with { UsesAttack = true },
-            }, stage, occurrence);
-            return;
-        }
+            Operation = step.Require<ConsequentialDamageOperation>() with { UsesAttack = true },
+        }, stage, occurrence);
     }
 
     /// <summary>Read the acting character's statistic within the current thwart.</summary>

@@ -45,7 +45,6 @@ internal static class AbilityResolutionPayment
 
     internal static void ApplyPayment(this AbilityResolutionExecution execution, AbilityPaymentResult result, AbilityResolutionState cast)
     {
-        result.BasicUseAlly?.Store(cast.Results);
         cast.Discarded.AddRange(result.Discarded);
         cast.Exhausted.AddRange(result.Exhausted.Select(id => cast.World.Cards[id]));
         if (result.Healed is { } healed) cast.Results["healed"] = healed;

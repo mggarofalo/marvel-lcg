@@ -23,7 +23,8 @@ internal static class AbilityResolutionAdmissionAdapter
             cast.Power, cast.AbilityActor, cast.HasPendingDependency,
             [.. cast.StructuralPath]);
 
-    internal static bool CanInitiate(this AbilityResolutionExecution execution, CompiledCardAbility ability, AbilityResolutionState cast)
+    internal static bool CanInitiate(this AbilityResolutionExecution execution, CompiledCardAbility ability, AbilityResolutionState cast,
+        IReadOnlyList<int>? exhausting = null)
     {
         var context = execution.AdmissionContext(cast).WithReachability(
             cast.Reachability with { CheckingInitiation = true, PaymentPending = ability.Cost is not null });
@@ -41,8 +42,10 @@ internal static class AbilityResolutionAdmissionAdapter
             return true;
         }
 
-        var admission = ability.Cost is AbilityCost.SpendX
-            ? AbilityPaymentReceiptAdmission.Admit(ability, context, null)
+        // A cost that chooses what it exhausts is paid only with a selection under which the
+        // effect is admitted (rr:cost.6): the one answered, or any when none has been.
+        var admission = ability.Cost is AbilityCost.SpendX ? AbilityPaymentReceiptAdmission.Admit(ability, context, null)
+            : ability.Cost is AbilityCost.ExhaustChosen ? AbilityPaymentReceiptAdmission.Admit(ability, context, exhausting)
             : AbilityEntryAdmission.Admit(ability.Effect, context);
         return admission is not null && execution.ApplyAdmission(admission, cast);
     }

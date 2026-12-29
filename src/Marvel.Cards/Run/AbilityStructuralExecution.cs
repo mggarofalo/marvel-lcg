@@ -204,7 +204,7 @@ internal static class AbilityStructuralExecution
     internal static Prompt DescribeThwartChoice(AbilityStructuralContext context, AbilityEffect.ThwartGroup group)
     {
         if (group.Selection == AbilityThwartSelection.Distributed) return AbilityThreatDistribution.Describe(context, group);
-        var schemes = AbilityThwartTargets.Among(Every(group.Schemes, context), context.Expressions.World, context.Player);
+        var schemes = AbilityThwartTargets.Among(Every(group.Schemes, context), context.Expressions.World, context.Player, context.Expressions.Source);
         int count = group.Selection == AbilityThwartSelection.Different ? DifferentSchemes(schemes) : 1;
         if (group.Selection == AbilityThwartSelection.LegalPractice)
         {
@@ -227,7 +227,7 @@ internal static class AbilityStructuralExecution
         AbilityStructuralContext context, AbilityEffect.ThwartGroup group, Decision answer)
     {
         if (group.Selection == AbilityThwartSelection.Distributed) return AbilityThreatDistribution.Answer(context, group, answer);
-        var schemes = AbilityThwartTargets.Among(Every(group.Schemes, context), context.Expressions.World, context.Player);
+        var schemes = AbilityThwartTargets.Among(Every(group.Schemes, context), context.Expressions.World, context.Player, context.Expressions.Source);
         if (group.Selection == AbilityThwartSelection.LegalPractice)
             return AnswerLegalPractice(context, schemes, answer);
         int count = DifferentSchemes(schemes);

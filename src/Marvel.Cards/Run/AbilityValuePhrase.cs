@@ -31,6 +31,7 @@ internal static class AbilityValuePhrase
         AbilityNumber.CardValue value => $"the {Property(value.Property)} on {AbilitySelectionPhrase.Of(value.Card)}",
         AbilityNumber.Counters counters =>
             $"the number of {counters.Counter} counters on {AbilitySelectionPhrase.Of(counters.Card)}",
+        AbilityNumber.Modified { Field: Marvel.Rules.Play.BasicUse.InUse } modified => $"the matching power of {AbilitySelectionPhrase.Of(modified.Card)}",
         AbilityNumber.Modified modified => $"the {modified.Field} of {AbilitySelectionPhrase.Of(modified.Card)}",
         AbilityNumber.Count count => $"the number of {AbilitySelectionPhrase.Of(count.Cards)}",
         AbilityNumber.SumPrintedCost cost => $"the total printed cost of {AbilitySelectionPhrase.Of(cost.Cards)}",
@@ -140,7 +141,6 @@ internal static class AbilityValuePhrase
         AbilityResolutionNumber.EntryEnergyExcess => "the energy resources spent beyond this card's cost",
         AbilityResolutionNumber.IncomingDamage => "the damage about to be taken",
         AbilityResolutionNumber.AttackDamageDealt => "the damage the attack dealt its target",
-        AbilityResolutionNumber.ExhaustedAllyPower => "the exhausted ally's matching power",
         _ => throw new InvalidOperationException($"resolution number '{kind}' has no phrase"),
     };
 }

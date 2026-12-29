@@ -50,6 +50,6 @@ public sealed class ActivityGrantFamilyTests(ITestOutputHelper output)
             Assert.Equal((villain, identity, 0), added.Value);
             held++;
         }
-        Assert.Equal(9, held);
+        Assert.Equal(10, held);
     }
 }

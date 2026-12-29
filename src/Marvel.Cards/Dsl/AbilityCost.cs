@@ -66,8 +66,6 @@ public abstract record AbilityCost
     {
         /// <summary>Required current trait of the character paying this cost.</summary>
         public string? Trait { get; init; }
-        /// <summary>Capture the selected ally's matching modified power for one basic use.</summary>
-        public bool CaptureBasicUsePower { get; init; }
     }
     /// <summary>Choose one trait-filtered physical card in your discard pile before payment.</summary>
     public sealed record ChooseFromDiscard(string Trait) : AbilityCost;

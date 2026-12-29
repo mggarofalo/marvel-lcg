@@ -28,6 +28,11 @@ namespace Marvel.Cards.Run;
 /// Only the thwart's own effect reads the set: another ability resolving in a window the thwart
 /// opens is not "that ability".
 /// </para>
+/// <para>
+/// A card may also ignore something in everything it performs (<see cref="Ignorable.By"/>). That
+/// is a constant fact of the performer, read on the board whenever a rule is judged and never
+/// held by the thwart; <see cref="Performed"/> joins the two for every judge in this assembly.
+/// </para>
 /// </remarks>
 internal static class AbilityIgnores
 {
@@ -40,6 +45,12 @@ internal static class AbilityIgnores
         return held;
     }
 
+    /// <summary>What is ignored in something <paramref name="source"/>'s ability performs for <paramref name="player"/>: what the activity ignores and what its performer does.</summary>
+    /// <remarks>A source no player resolves has no performer, so only the activity's own set answers.</remarks>
+    internal static ImmutableSortedSet<string> Performed(Marvel.Rules.State.World world, int player, Marvel.Rules.State.Card source, IReadOnlySet<string> activity) =>
+        Ignorable.For(world, player < 0 || player >= world.Players ? null
+            : LabeledAbilities.Performer(world, world.Facts, player, source), activity);
+
     /// <summary>What a thwart's own effect has it ignore on the board an admission stands on.</summary>
     internal static ImmutableSortedSet<string> Held(AbilityEffect.Power power, AbilityAdmissionScope cast) =>
         power.Grants.IsEmpty ? Ignorable.None : Held(power, condition => AbilityInitiationPrimitives.Test(condition, cast));
@@ -48,13 +59,13 @@ internal static class AbilityIgnores
     /// <remarks>
     /// While a thwart's effect resolves, that thwart's held set answers. Before then the node is
     /// found in the effect of the thwart that would run it, and that thwart's tests are read on
-    /// this board. A node no thwart's effect holds ignores nothing.
+    /// this board. A node no thwart's effect holds ignores only what its performer does.
     /// </remarks>
     internal static ImmutableSortedSet<string> At(AbilityEffect node, AbilityAdmissionScope cast)
     {
-        if (cast.Context.PowerOccurrence is not null) return cast.Context.Expressions.Ignored;
-        return cast.Context.Program.EnclosingThwarts.TryGetValue(node, out var power)
-            ? Held(power, cast) : Ignorable.None;
+        var activity = cast.Context.PowerOccurrence is not null ? cast.Context.Expressions.Ignored
+            : cast.Context.Program.EnclosingThwarts.TryGetValue(node, out var power) ? Held(power, cast) : Ignorable.None;
+        return Performed(cast.World, AbilityInitiationPrimitives.Resolver(cast), cast.Source, activity);
     }
 
     /// <summary>", ignoring crisis and patrol if a mental resource was spent": what a thwart ignores, after the thwart is named. The wording is ours.</summary>

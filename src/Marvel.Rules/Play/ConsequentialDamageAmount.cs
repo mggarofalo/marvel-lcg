@@ -45,8 +45,8 @@ public static class ConsequentialDamageAmount
                 .Where(effect => effect.Kind == AttackKeywords.ScopedPrefix + field
                     && effect.Class is { } every && every.Kind == kind
                     && effect.AppliesTo(world, made.Ally)
-                    // A basic power is made with the character itself; a labelled ability's card is not recorded here.
-                    && every.Admits(world, made.Basic ? made.Ally : null, made.Basic, made.Target))
+                    // A basic power is made with the character itself, a labelled ability with its card.
+                    && every.Admits(world, made.Basic ? made.Ally : made.Source, made.Basic, made.Target))
                 .Sum(effect => effect.Amount);
     }
 }

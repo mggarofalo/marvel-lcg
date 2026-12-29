@@ -11,11 +11,11 @@ namespace Marvel.Content.Tests.Play;
 public sealed class BasicUseAllyTests
 {
     // Synthetic runner for printed 06032; no product admission or ability-book change.
-    private static AbilityRunner Runner(string face = "06032", string effect = "{\"grant\":{\"card\":\"you\",\"keyword\":\"basicPower\",\"amount\":\"exhaustedAllyPower\",\"during\":\"basicPower\"}}") =>
+    private static AbilityRunner Runner(string face = "06032", string effect = "{\"grant\":{\"card\":\"you\",\"keyword\":\"basicPower\",\"amount\":{\"modified\":{\"card\":\"exhausted\",\"field\":\"basicPower\"}},\"during\":\"basicPower\"}}") =>
         new(AbilityCatalog.Parse($$$"""
         {"cards":[{"card":"{{{face}}}","abilities":[{
           "trigger":{"event":"WhenBasicPowerInitiated","timing":"Interrupt","actor":"you","form":"hero","player":"you"},
-          "cost":{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1,"matchingBasicPower":"true"}},
+          "cost":{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1}},
           "effect":{{{effect}}}
         }]}]}
         """));
@@ -104,6 +104,32 @@ public sealed class BasicUseAllyTests
         Begin(world, false);
         Assert.Null(Sequence.Work(world, world.Facts, runner, []));
         Assert.Equal(DeckType.HandsArea, source!.Area.Type);
+    }
+
+    [Fact]
+    [Rule("rr:target.3")]
+    public void AnAllyThatWouldAddNothingIsNotOfferedOrAcceptedBesideOneThatWould()
+    {
+        // rr:target.3: "A target is valid ... if any part of that ability can affect that target".
+        // ruling:5bbba476a198a90c: "The game state rule only applies to abilities and not to
+        // character powers." Refusing the one ally while another could pay is the engine's general
+        // rule for a chosen cost: it is paid only with a selection under which the effect is admitted.
+        var runner = Runner();
+        Card[] allies = [];
+        var (_, world) = Playing(board =>
+        {
+            board.CreateCard("06032", board.Seats[0].Hand);
+            allies = [Ally(board), Ally(board)];
+            Modify(board, allies[0], "attack", -9);
+        }, hero: true, abilities: runner);
+        Begin(world, false);
+        var prompt = Sequence.Work(world, world.Facts, runner, [])!;
+        var offer = Assert.Single(prompt.Affordances);
+
+        Assert.Equal([allies[1].ObjectId], offer.Targets!.Legal);
+        Assert.Throws<RulesNotImplementedException>(() =>
+            Sequence.Answer(world, world.Facts, runner, prompt, new(offer.Id, [allies[0].ObjectId]), []));
+        Assert.True(allies[0].Ready);
     }
 
     [Fact]

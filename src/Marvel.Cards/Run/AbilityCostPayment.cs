@@ -29,7 +29,6 @@ internal sealed class AbilityCostPayment
     private DamageCostReceipt? damagePayment;
     private readonly List<DamageCostReceipt> damageCosts = [];
     private bool settled;
-    private BasicUseAllyReceipt? basicUseAlly;
     private AbilityMinionEntryCost? minionEntry;
     internal bool HasMinionEntryCost => minionEntry is not null;
     internal bool Unpaid => damageUnpaid || minionEntry is { IsComplete: true, Paid: false };
@@ -95,7 +94,7 @@ internal sealed class AbilityCostPayment
             DamageCostSettlement.Settle(world, owner, damageCosts, events);
         }
         outcome.Suspended |= damageCosts.Any(damage => !damage.IsComplete);
-        return new(outcome.Healed, outcome.Energy, outcome.Suspended) { Discarded = [.. outcome.Discarded], Exhausted = [.. outcome.Exhausted], BasicUseAlly = basicUseAlly };
+        return new(outcome.Healed, outcome.Energy, outcome.Suspended) { Discarded = [.. outcome.Discarded], Exhausted = [.. outcome.Exhausted] };
     }
 
     private bool CommitImmediate(
@@ -128,8 +127,6 @@ internal sealed class AbilityCostPayment
                 var selected = exhaust.Cards.Select(card => card.RequireCurrent()).ToArray();
                 foreach (var card in selected) AbilityPhysicalPayment.RequireReady(card);
                 foreach (var card in selected) AbilityCardOperations.Exhaust(card, trigger, events);
-                if (exhaust.CaptureBasicUsePower)
-                    basicUseAlly = BasicUseAllyReceipt.Capture(world, selected.Single(), player);
                 outcome.Exhausted.AddRange(selected.Select(card => card.ObjectId));
                 return true;
             case TakeDamage damage:

@@ -131,8 +131,7 @@ internal static class AbilityCostLowering
         if (builder.Any(cost => cost is AbilityCost.DiscardUntilMinionEngaged))
             throw new RulesNotImplementedException(
                 "discardUntilMinionEngaged in a compound arrow cost requires simultaneous payment");
-        if (builder.Any(cost => cost is AbilityCost.ExhaustChosen
-                { From: AbilityCardQuery.UpgradesOnYourHero } or AbilityCost.ExhaustChosen { CaptureBasicUsePower: true }))
+        if (builder.Any(cost => cost is AbilityCost.ExhaustChosen { From: AbilityCardQuery.UpgradesOnYourHero }))
             throw new RulesNotImplementedException(
                 "attached-upgrade exhaustion in a compound arrow cost requires simultaneous payment");
         return new(builder.MoveToImmutable());
@@ -197,7 +196,7 @@ internal static class AbilityCostLowering
 
     internal static AbilityCost.ExhaustChosen ExhaustChosenCost(AbilityValue value, AbilityLocation location)
     {
-        var fields = Fields(value, location, "from", "count", "trait", "matchingBasicPower");
+        var fields = Fields(value, location, "from", "count", "trait");
         var from = SelectCards(Required(fields, "from", location), location.Child("from"));
         // A chosen exhaust cost is paid among one of four groups, each written through the
         // general selector and kept by name: the resolving player's characters or allies, the
@@ -222,14 +221,7 @@ internal static class AbilityCostLowering
         AbilityCostRange range = fields.TryGetValue("count", out var count)
             ? CountRange(count, location.Child("count"))
             : new AbilityCostRange.Exact(1);
-        bool capture = fields.TryGetValue("matchingBasicPower", out var marker);
-        if (capture)
-        {
-            FixedWord(marker!, location.Child("matchingBasicPower"), "true");
-            if (query.Kind != AbilityCardQuery.AlliesYouControl || range is not AbilityCostRange.Exact { Count: 1 })
-                throw location.Error("matching basic power requires exactly one controlled ally");
-        }
-        return new(query.Kind, range) { Trait = OptionalText(fields, "trait", location), CaptureBasicUsePower = capture };
+        return new(query.Kind, range) { Trait = OptionalText(fields, "trait", location) };
     }
 
     // A chosen cost names how many cards it selects: a positive integer

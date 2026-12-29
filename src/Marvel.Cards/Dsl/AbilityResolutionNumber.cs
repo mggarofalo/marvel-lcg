@@ -23,6 +23,4 @@ public enum AbilityResolutionNumber
     IncomingDamage,
     /// <summary>The damage the triggering attack dealt its bound recipient, whether or not it was taken.</summary>
     AttackDamageDealt,
-    /// <summary>The matching power of the ally a basic-power interrupt exhausted as its cost, as captured at payment.</summary>
-    ExhaustedAllyPower,
 }

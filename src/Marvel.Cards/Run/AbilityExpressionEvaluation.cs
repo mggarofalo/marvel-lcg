@@ -45,8 +45,9 @@ internal sealed class AbilityExpressionEvaluation(
         _ => throw new InvalidOperationException("Unknown compiled numeric expression"),
     };
 
-    private long Modified(Card holder, string field) =>
-        StateFields.Modified(context.World, holder,
+    private long Modified(Card holder, string field) => field == BasicUse.InUse
+        ? BasicUse.Power(context.World, context.Occurrence, holder)
+        : StateFields.Modified(context.World, holder,
             field == "thwart" && context.ThwartActorUsingAttack == holder.ObjectId ? "attack" : field,
             context.World.Facts, context.World.Players);
 
@@ -60,7 +61,6 @@ internal sealed class AbilityExpressionEvaluation(
         // rr:overkill.3: excess uses the same value as overkill, captured at defeat.
         AbilityResolutionNumber.AttackExcessDamage => context.Bindings.TriggeringAttack?.ExcessDamage ?? 0,
         AbilityResolutionNumber.AttackDamageDealt => context.Bindings.TriggeringAttack?.DamageDealt ?? 0,
-        AbilityResolutionNumber.ExhaustedAllyPower => BasicUseAllyReceipt.Read(context.Results, context.World, context.Occurrence),
         AbilityResolutionNumber.CompletedAttackDamageDealt =>
             context.Occurrence.CompletedEnemyAttack?.DamageDealt ?? 0,
         AbilityResolutionNumber.ActivationAttacksAgainstYou =>
@@ -92,12 +92,13 @@ internal sealed class AbilityExpressionEvaluation(
         AbilityCondition.CausedThreat threat => context.Occurrence.Threat?.Cause == threat.Cause,
         AbilityCondition.Exists exists => selectors.Every(exists.Cards).Count > 0,
         AbilityCondition.CanThwart thwart =>
-            AbilityThwartTargets.Among(selectors.Every(thwart.Schemes), context.World, context.Player).Count > 0,
+            AbilityThwartTargets.Among(selectors.Every(thwart.Schemes), context.World, context.Player, context.Source).Count > 0,
         AbilityCondition.LegalPractice practice => context.World.Seats[context.Player].Hand.Cards
             .Any(card => card.ObjectId != context.Source.ObjectId)
-            && AbilityThwartTargets.Among(selectors.Every(practice.Schemes), context.World, context.Player).Count > 0,
+            && AbilityThwartTargets.Among(selectors.Every(practice.Schemes), context.World, context.Player, context.Source).Count > 0,
         AbilityCondition.AutomaticThwart thwart => selectors.Find(thwart.Scheme) is { } scheme
-            && BasicThwartPowers.CanAutomaticallyThwart(context.World, context.World.Facts, context.Player, scheme),
+            && BasicThwartPowers.CanAutomaticallyThwart(context.World, context.World.Facts, context.Player, scheme,
+                AbilityIgnores.Performed(context.World, context.Player, context.Source, Ignorable.None)),
         AbilityCondition.MarkedThisRound mark => RoundMarks.Has(context.World, mark.Mark),
         // rr:identity.4: only an identity's faceup side is in play. rr:subtitle: a
         // subtitle is an alias the character uses, so a name matches either one,

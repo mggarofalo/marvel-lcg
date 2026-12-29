@@ -14,7 +14,7 @@ internal static class AbilityThreatDistribution
         && Eligible(group, cast.Context.Query).Count > 0 && Total(group, cast.World, cast.Source) > 0;
 
     private static IReadOnlyList<Card> Eligible(AbilityEffect.ThwartGroup group, AbilityQueryContext query) =>
-        AbilityThwartTargets.Among(new AbilitySelectorEvaluation(query).Every(group.Schemes), query.World, query.Player);
+        AbilityThwartTargets.Among(new AbilitySelectorEvaluation(query).Every(group.Schemes), query.World, query.Player, query.Source);
 
     private static long Total(AbilityEffect.ThwartGroup group, World world, Card source) =>
         Math.Max(0, AbilityAmounts.SaturatingSum(group.DistributionTotal,
@@ -54,8 +54,7 @@ internal static class AbilityThreatDistribution
     {
         // Printed total allocation is one thwart, with one removal instance per scheme.
         // Stable object-id order is an engine event-stream choice for simultaneous shares.
-        var legal = BasicPowers.Thwartable(context.World, context.World.Facts, context.Player)
-            .Select(card => card.ObjectId).ToHashSet();
+        var legal = AbilityThwartTargets.Legal(context.World, context.Player, context.Source);
         var targets = context.Expressions.Bindings.PowerTargets;
         var groups = targets.GroupBy(card => card.ObjectId).OrderBy(group => group.Key)
             .Where(group => legal.Contains(group.Key)).ToArray();

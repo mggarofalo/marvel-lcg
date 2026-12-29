@@ -65,7 +65,6 @@ public sealed class ThwartIgnoredTests : BasicPowerTestBase
         // rr:patrol.1 forbids the thwart, not only the choice of its target.
         var (world, printed, main) = Bound(crisis: false, patrol: true);
         Assert.Equal(allowed, BasicThwartPowers.CanAutomaticallyThwart(world, printed, 0, main, Set(ignored)));
-        Assert.False(BasicThwartPowers.CanAutomaticallyThwart(world, printed, 0, main));
     }
 
     [Rule("rr:crisis-icon.1")]

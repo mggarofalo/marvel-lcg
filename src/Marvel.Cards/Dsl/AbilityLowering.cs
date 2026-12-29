@@ -155,7 +155,8 @@ public static class AbilityLowering
     {
         var fields = Fields(value, location, "card", "field");
         string field = Text(Required(fields, "field", location), location.Child("field"));
-        if (!StateFieldCatalog.IsModifiable(field))
+        // "that power", of any character, while a basic power is in use (BasicUse.Power); no state field.
+        if (field != BasicUse.InUse && (!StateFieldCatalog.IsModifiable(field) || field == ConsequentialDamageWaiver.Field))
         {
             throw location.Child("field").Error($"'{field}' is not an engine-owned modifiable field");
         }

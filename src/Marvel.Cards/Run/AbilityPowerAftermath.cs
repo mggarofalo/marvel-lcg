@@ -18,7 +18,7 @@ internal sealed class AbilityPowerAftermath(AbilityResolutionState initial, stri
         // window before continuing the containing ability's following effects.
         // rr:event: "then place the event card in its owner's discard pile."
         // Structural selection wrappers do not leave another effect to resolve.
-        var consequential = Consequential(state);
+        var consequential = Consequential(state, cast.Source);
         if (consequential is null && state.Decoded.Frames.All(frame => frame is ChoiceFrame or ChoiceOtherwiseFrame
             or ConditionalFrame or DefenseFrame
             || frame is SequenceFrame sequence && sequence.Next >= sequence.Count)) return true;
@@ -37,7 +37,7 @@ internal sealed class AbilityPowerAftermath(AbilityResolutionState initial, stri
         return false;
     }
 
-    private static PhaseStep? Consequential(AbilityPowerExecutionState state)
+    private static PhaseStep? Consequential(AbilityPowerExecutionState state, Card source)
     {
         // rr:ally.3: "After an ally is used to attack or thwart, deal consequential damage".
         // rr:consequential-damage.1: this is "after resolving abilities that are triggered
@@ -49,7 +49,7 @@ internal sealed class AbilityPowerAftermath(AbilityResolutionState initial, stri
             ? ConsequentialDamageKind.AllyConsequentialDamage
             : ConsequentialDamageKind.AllyThwartConsequentialDamage,
             state.Occurrence.Target)
-            { PerformerIncarnation = actor.Incarnation, UsesAttack = state.ThwartActorUsingAttack is not null },
+            { Source = source.ObjectId, PerformerIncarnation = actor.Incarnation, UsesAttack = state.ThwartActorUsingAttack is not null },
             state.WindowOwner!.Value.Round, 9, Subject: actor.Card, Seat: actor.Controller);
     }
 }

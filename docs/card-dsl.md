@@ -742,9 +742,9 @@ ally's basic-power offer reads the same amount for each enemy it could choose.
 `target` takes the criteria `source` takes, of the enemy or scheme attacked or
 thwarted, read of that card when the damage is dealt (an engine choice). A
 thwart made with ATK is still a thwart (ruling `e4ca350534760edd`). That step
-records whether a basic power was used and not which card a labelled ability
-was on, so a class statistic takes `source: "basicPower"` or none; card criteria
-there, a keyword for a class stated by its target, any other statistic and a
+records whether a basic power was used and, for a labelled ability, the card it
+is on, so a class statistic takes `source: "basicPower"`, card criteria or
+none. A keyword for a class stated by its target, any other statistic and a
 computed amount are refused when the book loads.
 
 A class is stated only by a constant ability with no condition, cost or limit
@@ -3405,18 +3405,41 @@ neither authors 06015 nor admits Thor or Teamwork.
 `WhenBasicPowerInitiated` is a character using its basic attack or thwart power,
 carried by the same occurrence as the attack's or the thwart's own initiation
 (`rr:basic-power.1`); `actor` says which character. The name is an engine choice.
-The amount `"exhaustedAllyPower"` on such a grant ("add that ally's matching
-power to your hero's power for this use") requires a standalone
-`exhaustChosen` cost with `from: {"select": {"kind": "ally", "controller": "you"}}`, `count: 1`, and
-`matchingBasicPower: "true"`. It snapshots the selected physical ally's current
-modified matching ATK or THW after exhaustion, with no consequential damage.
-The receipt retains incarnation and controller across suspension; a departed,
-reentered or foreign-controlled copy cannot contribute its captured power.
-An already paid continuation may finish while its bonus fizzles. The basic use's
-nominal attack/thwart selects the ally statistic even if the hero substitutes
-another statistic for its own power or thwarts a scheme with assault: no rule
-says what "matching" is then, and reading it as the power the card names is an
-engine choice. The amount is added to the hero's statistic in use.
+`{"modified": {"card": X, "field": "basicPower"}}` is the matching power of X in
+that use ("add that ally's matching power to your hero's power for this use"):
+the modified statistic the use is made with for the character using the power,
+and the one the basic power names, ATK or THW, for any other card, never below 0
+(`rr:modifiers.4`). The basic use's nominal attack or thwart selects another
+card's statistic even if the user substitutes another statistic for its own
+power or thwarts a scheme with assault: no rule says what "matching" is then,
+and reading it as the power the card names is an engine choice. It is read when
+the effect resolves, so `"card": "exhausted"` reads the ally a chosen cost
+exhausted as it stands then; one that left play is a new copy
+(`rr:leaves-play.1`) and reads nothing.
+
+A grant for an attack, thwart or use whose amount is a card's `modified`
+statistic adds nothing when that statistic is 0, so it cannot be initiated then
+(`rr:target.3`; ruling `5bbba476a198a90c`). A single chosen exhaustion is
+offered, and accepted, only for a card under which the effect is admitted, and
+each candidate's prompt line says what the effect reads of it.
+
+`{"grant": {"card": X, "keyword": "takes_no_consequential_damage", "during":
+"basicPower"}}` marks the consequential-damage step the answered use queued
+(`rr:consequential-damage.2`: "the ally does not take consequential damage"): X,
+when it is the character using the power, is dealt none for that use. It takes
+no `amount`, is refused under any other `during`, and writes nothing a digest
+reads. No damage is dealt, so a Tough status card stays; that reading is ours.
+
+`WhenConsequentialDamageWouldBeDealt` is `WhenDamageWouldBeDealt` for the
+consequential damage of an attack or thwart (`rr:consequential-damage.1`), an
+`Interrupt` with `damage: "taken"`. The same occurrence carries both conditions,
+so an interrupt to any damage answers it too. The name is an engine choice.
+
+`{"grant": {"card": X, "ignores": ["guard", "patrol", "crisis"]}}` with no
+`during` has X ignore what is named in every attack and thwart it performs and
+every ability it resolves, for as long as the ability applies (`rr:ignore`).
+One function, `Ignorable.By`, is what each judge of `rr:guard.1`, `rr:patrol.1`
+and `rr:crisis-icon.1` asks of the performer.
 
 This engine-chosen bounded shape permits one matching application directly or
 inside sequential effects. Matching applications inside another power, branch,

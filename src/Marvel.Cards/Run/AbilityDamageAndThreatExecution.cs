@@ -279,6 +279,9 @@ internal static class AbilityDamageAndThreatExecution
     {
         long amount = Amount(prevention.Amount, context);
         if (prevention.Payment is { } payment && !SpendCounters(payment, ref amount, context)) return;
+        // rr:prevent.1: "reduce the amount of damage the target takes"; an amount that comes to
+        // nothing reduces nothing. "All" is written by leaving the amount out.
+        if (amount <= 0) return;
         if (context.Occurrence.DirectDamage is { } direct)
         {
             direct.Prevent(context.World, amount);

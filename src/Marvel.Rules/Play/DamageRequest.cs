@@ -16,6 +16,8 @@ public sealed record DamageRequest(
     internal bool PreventAllDamage { get; init; }
     /// <summary>Damage an attack-wide prevention removed at step 1: dealt, but never taken.</summary>
     internal long PreventedAtStepOne { get; init; }
+    /// <summary>Whether this is the consequential damage an ally takes for attacking or thwarting (rr:consequential-damage).</summary>
+    public bool Consequential { get; init; }
     /// <summary>Explicit attack damage provenance; never inferred from an enclosing activation.</summary>
     public bool FromAttack { get; init; }
 }
