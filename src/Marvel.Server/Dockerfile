@@ -1,7 +1,7 @@
 # Multi-platform manifest digests pin the exact Microsoft inputs. The output
 # remains a framework-dependent net8.0 application even though the repository
 # builds with its exact .NET 10 SDK.
-FROM mcr.microsoft.com/dotnet/sdk:10.0.400@sha256:e1ffd2a92ae84c1291bc1b6887501f8af98e6331e7af6d4c8d37168c5e87a64c AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 AS build
 WORKDIR /source
 COPY global.json Directory.Build.props Directory.Build.targets Directory.Packages.props ./
 COPY src/ src/
@@ -21,7 +21,7 @@ RUN dotnet publish src/Marvel.Server.Host/Marvel.Server.Host.csproj \
     -p:MarvelVersionMinor="$MARVEL_VERSION_MINOR" \
     -p:MarvelVersionPatch="$MARVEL_VERSION_PATCH"
 
-FROM mcr.microsoft.com/dotnet/runtime:8.0.30-bookworm-slim@sha256:9d94ecf60a21c6e7a784cf0761fbd4a8391646617a0ff2f39621443d580cc2c3
+FROM mcr.microsoft.com/dotnet/runtime:8.0.34-bookworm-slim@sha256:21b0f8ba67bef2f121781d17a8e21956aeaa2d8da8e4b5db0da1ea8f91e2b6a1
 ARG MARVEL_PRODUCT_VERSION=0.1.0-dev.0
 ARG MARVEL_COMMIT=local
 LABEL org.opencontainers.image.title="Marvel Champions server" \
