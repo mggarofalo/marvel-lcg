@@ -1,4 +1,16 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>mggarofalo/renovate-config", "github>mggarofalo/renovate-config:automerge"]
+  "extends": ["github>mggarofalo/renovate-config", "github>mggarofalo/renovate-config:automerge"],
+  "packageRules": [
+    {
+      "description": "The Godot .NET SDK must match the Godot engine that CI and the release workflow download (4.7.1), and 4.8 needs .NET 10. Upgrade the engine by hand, then the SDK with it.",
+      "matchPackageNames": ["Godot.NET.Sdk", "GodotSharp", "GodotSharpEditor"],
+      "enabled": false
+    },
+    {
+      "description": "Lizard 1.26 counts GDScript complexity differently: 178 functions exceed the limit of 10 that pass under 1.24.0. Held until those are refactored or the GDScript limit is reviewed.",
+      "matchPackageNames": ["lizard"],
+      "enabled": false
+    }
+  ]
 }
