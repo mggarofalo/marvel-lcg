@@ -168,11 +168,10 @@
      "name": "Flying Inhuman",
      "type": "Ally",
      "missing": [
-      "M2",
       "M4",
       "M5"
      ],
-     "note": "The schemes pool is select over the scheme kinds.",
+     "note": "The schemes pool is select over the scheme kinds; 'another scheme' leaves out the thwarted one with except.",
      "row": {
       "cards": [
        {
@@ -204,7 +203,8 @@
               "kind": [
                "mainScheme",
                "sideScheme"
-              ]
+              ],
+              "except": "trigger.target"
              }
             },
             "effect": {
@@ -438,9 +438,9 @@
      "type": "Event",
      "missing": [
       "M11",
-      "M2"
+      "X:two cost cards chosen under different criteria"
      ],
-     "note": "",
+     "note": "The two exhausted characters are two choices before the arrow, the second leaving out the first; no cost chooses a card by criteria.",
      "row": {
       "cards": [
        {
@@ -457,13 +457,9 @@
           "effect": {
            "chooseCard": {
             "from": {
-             "withoutTrait": {
-              "cards": {
-               "select": {
-                "kind": "minion"
-               }
-              },
-              "trait": "ELITE"
+             "select": {
+              "kind": "minion",
+              "notTrait": "ELITE"
              }
             },
             "effect": {
@@ -707,17 +703,46 @@
      "code": "52010",
      "name": "Outwit",
      "type": "Upgrade",
-     "missing": [
-      "M1",
-      "M2"
-     ],
+     "missing": [],
      "note": "",
      "row": {
       "cards": [
        {
         "card": "52010",
         "name": "Outwit",
-        "abilities": []
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCharacterThwarts",
+           "source": "basicPower",
+           "timing": "Interrupt",
+           "actor": "you",
+           "form": "hero",
+           "player": "you"
+          },
+          "cost": {
+           "exhaust": "this"
+          },
+          "effect": {
+           "grant": {
+            "card": "you",
+            "keyword": "thwart",
+            "during": "thwart",
+            "amount": {
+             "count": {
+              "select": {
+               "in": "beneath",
+               "attachedTo": "you",
+               "same": {
+                "set": "trigger.target"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
        }
       ]
      }
@@ -2312,9 +2337,9 @@
      "name": "Maria Hill",
      "type": "Hero",
      "missing": [
-      "M2"
+      "X:move an all-purpose counter of any type, retyped where it lands"
      ],
-     "note": "",
+     "note": "The two supports are two named choices, the second leaving out the first with except.",
      "row": {
       "cards": [
        {
@@ -2324,8 +2349,7 @@
          {
           "trigger": {
            "timing": "Constant",
-           "subject": "this",
-           "subject": {"kind":"event","trait":"AERIAL"}
+           "subject": "this"
           },
           "effect": {
            "grantEach": {
@@ -2340,33 +2364,43 @@
           }
          },
          {
+          "name": "Reassignment",
           "trigger": {
            "event": "WhenActionTriggered",
            "timing": "Action",
-           "subject": "this",
-           "form": "hero"
+           "subject": "this"
           },
           "limitPerRound": 1,
           "effect": {
            "chooseCard": {
             "from": {
-             "withTrait": {
-              "cards": {
-               "inObjectIdOrder": {
-                "select": {
-                 "kind": "support"
-                }
-               }
-              },
+             "select": {
+              "kind": "support",
               "trait": "S.H.I.E.L.D"
              }
             },
+            "as": "giver",
             "effect": {
-             "moveCounters": {
-              "from": "chosen",
-              "to": "chosen",
-              "counter": "any",
-              "count": 1
+             "chooseCard": {
+              "from": {
+               "select": {
+                "kind": "support",
+                "trait": "S.H.I.E.L.D",
+                "except": {
+                 "bound": "giver"
+                }
+               }
+              },
+              "effect": {
+               "moveCounters": {
+                "from": {
+                 "bound": "giver"
+                },
+                "to": "chosen",
+                "counter": "allPurpose",
+                "count": 1
+               }
+              }
              }
             }
            }
@@ -3908,10 +3942,9 @@
      "type": "Treachery",
      "missing": [
       "M19",
-      "M2",
       "M3"
      ],
-     "note": "Lowest/highest activation-order villain, and total SCH/ATK of all other villains (sum printed values excluding a bound card).",
+     "note": "Lowest/highest activation-order villain, and total SCH/ATK of all other villains: the acting villain must be named by the activation (M19) and left out with except; the total is M3's.",
      "row": {
       "cards": [
        {

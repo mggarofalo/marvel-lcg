@@ -12,7 +12,10 @@ internal static class AbilityCardCopies
 {
     /// <summary>Whether two cards are copies of one card: their printed titles and subtitles are equal.</summary>
     /// <remarks>It is reflexive: a card is a copy of itself, and "another copy" is said with <c>except</c>.</remarks>
-    internal static bool IsCopy(ICardFacts facts, Card one, Card other) =>
-        string.Equals(facts.Title(one.FaceId), facts.Title(other.FaceId), StringComparison.Ordinal)
-        && string.Equals(facts.Subtitle(one.FaceId), facts.Subtitle(other.FaceId), StringComparison.Ordinal);
+    internal static bool IsCopy(ICardFacts facts, Card one, Card other) => IsCopy(facts, one.FaceId, other.FaceId);
+
+    /// <summary>Whether two faces print the same title and subtitle.</summary>
+    internal static bool IsCopy(ICardFacts facts, string face, string other) =>
+        string.Equals(facts.Title(face), facts.Title(other), StringComparison.Ordinal)
+        && string.Equals(facts.Subtitle(face), facts.Subtitle(other), StringComparison.Ordinal);
 }

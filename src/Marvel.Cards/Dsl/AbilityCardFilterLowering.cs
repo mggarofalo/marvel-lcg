@@ -25,11 +25,12 @@ internal static class AbilityCardFilterLowering
     /// read once, by that action, so no check reads a hidden card before it (rr:search). Any
     /// position reads an open area, whose cards are public (rr:discard-pile.2).
     /// </param>
-    internal static AbilityCardFilter Lower(AbilityValue value, AbilityLocation location, bool taken = false)
+    /// <param name="reference">Whether the filter is itself the reference of a relation, which states no selection in a relation of its own.</param>
+    internal static AbilityCardFilter Lower(AbilityValue value, AbilityLocation location, bool taken = false, bool reference = false)
     {
-        var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "form", "faceUp", "set", "class", "playArea", "except", "attachedTo", "correspondingTo");
+        var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "form", "faceUp", "set", "class", "playArea", "except", "attachedTo", "correspondingTo", "same", "notSame");
         var areas = fields.TryGetValue("in", out var place) ? Areas(place, location.Child("in"), beneath: true) : [];
-        return Build(fields, areas, taken, location);
+        return Build(fields, areas, taken, location, reference: reference);
     }
 
     /// <summary>The filter a <c>search</c> states: its own <c>in</c>, and the criteria of its <c>for</c>.</summary>
@@ -40,7 +41,7 @@ internal static class AbilityCardFilterLowering
     /// </remarks>
     internal static AbilityCardFilter Searched(
         AbilityValue areas, AbilityLocation areasLocation, AbilityValue criteria, AbilityLocation location) =>
-        Build(Fields(criteria, location, "kind", "owner", "trait", "notTrait", "title", "set", "class", "except", "notCopyOf"),
+        Build(Fields(criteria, location, "kind", "owner", "trait", "notTrait", "title", "set", "class", "except", "same", "notSame"),
             Areas(areas, areasLocation), taken: true, location);
 
     /// <summary>The filter a trigger states for one role of its occurrence: the criteria alone, with no areas.</summary>
@@ -63,7 +64,7 @@ internal static class AbilityCardFilterLowering
 
     private static AbilityCardFilter Build(
         IReadOnlyDictionary<string, AbilityValue> fields, ImmutableArray<AbilitySearchArea> areas, bool taken, AbilityLocation location,
-        bool role = false)
+        bool role = false, bool reference = false)
     {
         RefuseAreas(fields, areas, taken, location);
         var kinds = fields.TryGetValue("kind", out var kind) ? Kinds(kind, areas, location.Child("kind"), role) : [];
@@ -86,7 +87,7 @@ internal static class AbilityCardFilterLowering
             Except = fields.TryGetValue("except", out var except) ? Excepted(except, location.Child("except")) : null,
             AttachedTo = fields.TryGetValue("attachedTo", out var host) ? Reference(host, location.Child("attachedTo")) : null,
             CorrespondingTo = Corresponding(fields, kinds, location),
-            Relations = Relations(fields, location),
+            Relations = AbilityCardRelationLowering.Lower(fields, location, reference),
         };
     }
 
@@ -125,13 +126,6 @@ internal static class AbilityCardFilterLowering
             ? Reference(value, location.Child("correspondingTo"))
             : throw location.Child("correspondingTo").Error("only a villain and a side scheme correspond; expected kind 'villain' or 'sideScheme'");
     }
-
-    // rr:copy: "A second copy of a card is any other card that shares the same title and subtitle
-    // (if any)"; notCopyOf leaves out every copy of a card its binding names ("a different").
-    private static ImmutableArray<AbilityCardRelation> Relations(IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location) =>
-        fields.TryGetValue("notCopyOf", out var value)
-            ? [new(AbilityCardRelationKind.NotSameCopy, new AbilityCardSelection.Bound(Binding(value, location.Child("notCopyOf"))))]
-            : [];
 
     // rr:ownership-and-control.8: "you control" refers "only to cards in play"; rr:engage: only a
     // minion in play engages a player.
@@ -295,9 +289,4 @@ internal static class AbilityCardFilterLowering
             and (AbilityCardSelection.Bound or AbilityCardSelection.Named or AbilityCardSelection.Receipt)
             ? reference
             : throw location.Error("expected a card binding, a bound name or a receipt");
-
-    private static AbilityCardBinding Binding(AbilityValue value, AbilityLocation location) =>
-        value is AbilityValue.Word && SelectCards(value, location) is AbilityCardSelection.Bound bound
-            ? bound.Binding
-            : throw location.Error("expected a card binding");
 }

@@ -139,7 +139,8 @@ internal static class AbilityCardFilterAreas
         Places.CanAffect(context.World, context.Source, card)
         && !AbilityCardFilters.Excluded(filter, context).Contains(card.ObjectId) && AbilityCardFilters.Printed(filter, card, context.World)
         && (!filter.OwnedByYou || card.Owner == AbilityCardQueries.Resolver(context))
-        && AbilityCardFilters.HasTraits(filter, card, context.World);
+        && AbilityCardFilters.HasTraits(filter, card, context.World)
+        && AbilityCardRelations.Live(filter, context)(card);
 
     // A player's own area is the resolving player's; an encounter area names no player.
     internal static int Player(AbilityCardFilter filter, AbilitySearchArea area, AbilityQueryContext context) =>

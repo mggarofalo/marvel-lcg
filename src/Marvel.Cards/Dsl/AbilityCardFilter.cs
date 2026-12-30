@@ -170,8 +170,8 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// <summary>Whether the card a scenario pairs with another decides membership.</summary>
     public bool ReadsCorrespondence => CorrespondingTo is not null;
 
-    /// <summary>Whether a relation to one referenced card decides membership: attached to it, or corresponding to it.</summary>
-    public bool ReadsRelation => ReadsAttachment || ReadsCorrespondence;
+    /// <summary>Whether a relation to referenced cards decides membership: attached to one, corresponding to one, or one of <see cref="Relations"/>.</summary>
+    public bool ReadsRelation => ReadsAttachment || ReadsCorrespondence || !Relations.IsDefaultOrEmpty;
 
     /// <summary>Whether a card's control decides membership.</summary>
     public bool ReadsControl => ControlledByYou;

@@ -19,12 +19,12 @@ internal static class AbilityLastingAmount
             AbilityNumber.Modified { Field: BasicUse.InUse } => null,
             // The engine's live relation is this filter exactly: every upgrade the player controls.
             AbilityNumber.Count { Cards: AbilityCardSelection.Filtered { Filter: { Kinds: [CardKind.Upgrade],
-                ControlledByYou: true, OwnedByYou: false, Trait: null, NotTrait: null, Title: null, Except: null } } } =>
+                ControlledByYou: true, OwnedByYou: false, Trait: null, NotTrait: null, Title: null, Except: null, Relations: [] } } } =>
                 new ContinuousAmount.ControlledUpgrades(AbilityCardQueries.Resolver(context.Query)),
             AbilityNumber.Count { Cards: AbilityCardSelection.WithTrait
                 { Cards: AbilityCardSelection.Filtered { Filter: { Kinds: [CardKind.Minion],
                     EngagedWith: AbilityPlayer.You, ControlledByYou: false, OwnedByYou: false, Trait: null, NotTrait: null,
-                    Title: null, Except: null } }, Exclude: false } trait } =>
+                    Title: null, Except: null, Relations: [] } }, Exclude: false } trait } =>
                 new ContinuousAmount.EngagedMinionsWithTrait(
                     AbilityCardQueries.Resolver(context.Query), trait.Trait),
             AbilityNumber.Count { Cards: AbilityCardSelection.InPlayerArea

@@ -60,6 +60,7 @@ internal static class AbilityCardFilters
         int you = filter.ReadsResolver ? AbilityCardQueries.Resolver(context) : -1;
         int engaged = EngagedPlayer(filter, context);
         var except = Excluded(filter, context);
+        var related = AbilityCardRelations.Live(filter, context);
         return AbilityCardOrder.InPlay(context.World, AreasInPlay(filter, context)
             .SelectMany(area => area.Cards)
             .Where(card => Places.CanAffect(context.World, context.Source, card))
@@ -68,7 +69,8 @@ internal static class AbilityCardFilters
                 && (!filter.ControlledByYou || CardControl.ControllerOf(context.World, card) == you)
                 && (!filter.OwnedByYou || card.Owner == you)
                 && InPlace(filter, card, engaged, context)
-                && !AbilityCardOrder.IsEliminatedIdentity(context.World, card)));
+                && !AbilityCardOrder.IsEliminatedIdentity(context.World, card))
+            .Where(related));
     }
 
     // The areas in play the filter reads: every one, or those a named host carries. A reference
@@ -103,6 +105,9 @@ internal static class AbilityCardFilters
         if ((filter.ReadsControl || filter.ReadsPlayArea) && entered.Count > 0)
             throw new RulesNotImplementedException(
                 $"'{context.Source.FaceId}' selects by control or play area a card a projected step puts into play");
+        // The projection answers the relations itself, from the cards its references name on it.
+        var related = AbilityCardRelations.Projected(filter, state, context);
+        filter = filter with { Relations = [] };
         var unengaged = filter with { EngagedWith = null, PlayArea = null, AttachedTo = null, CorrespondingTo = null };
         int engaged = EngagedPlayer(filter, context.Query);
         var inPlay = AbilityProjectedFaces.Turned(filter, state, context,
@@ -113,7 +118,8 @@ internal static class AbilityCardFilters
         return [.. ProjectedCorresponding(filter, state, context, ProjectedAttached(filter, state, context, inPlay))
             .Where(card => AbilityCardFilterPlayAreas.Keeps(
                 filter, AbilityCardFilterPlayAreas.Projected(card, state, context.World), context.Query))
-            .Where(card => ProjectedTraits(filter, card, state, context))];
+            .Where(card => ProjectedTraits(filter, card, state, context))
+            .Where(related)];
     }
 
     private static List<Card> ProjectedOutsidePlay(
@@ -121,8 +127,9 @@ internal static class AbilityCardFilters
     {
         AbilityCardFilterAreas.RequireBeneathUnchanged(filter, context);
         // The cards beneath a host that a projected step took out of play are no longer beneath it.
-        return filter.ReadsAttachment && ProjectedHost(filter, state, context) is null
-            ? [] : AbilityOpenAreaProjection.Cards(filter, state, context.Query);
+        if (filter.ReadsAttachment && ProjectedHost(filter, state, context) is null) return [];
+        var related = AbilityCardRelations.Projected(filter, state, context);
+        return [.. AbilityOpenAreaProjection.Cards(filter with { Relations = [] }, state, context.Query).Where(related)];
     }
 
     // The cards the projection holds attached to the host the filter names, where it names one.

@@ -1242,6 +1242,8 @@ every card in play.
 | `except` | it is not the card a binding names (`this`, `chosen`, `trigger.target`, …): "another"; or it is none of the cards a receipt (`discarded`, `exhausted`) still names | ours |
 | `attachedTo` | it is attached to the one card a reference names (`this`, `theVillain`, an identity `inForm`, …). In play, a card stored beneath another and a boost card are not attached; with `in: "beneath"` it names the card the stored cards are beneath | rr:attach-to.1, rr:in-play-and-out-of-play.10 |
 | `correspondingTo` | it is the card a scenario pairs with the one card a reference names: the side scheme of a villain, or the living villain of a side scheme. In play only, and only with `kind: "villain"` or `kind: "sideScheme"` alone | pack:mc03:additional-setup |
+| `same` | for each key it holds, it shares that printed characteristic with at least one card the key's reference names: `{"set": <reference>}`, `{"copy": <reference>}`, or both ("Relations to referenced cards") | rr:encounter-set, rr:identity-specific-card.2, rr:copy; comparing two cards is ours |
+| `notSame` | for each key it holds, it shares that printed characteristic with no card the key's reference names: "a different" | as `same` |
 
 The contract:
 
@@ -1312,11 +1314,44 @@ The contract:
   what it measures over every card selected ("Amounts and comparison").
 - **Closed.** No arithmetic, no joins and no predicates of its own. The only
   relations it reads between two game elements are `except`, `engagedWith`,
-  `attachedTo` and `correspondingTo`.
+  `attachedTo`, `correspondingTo`, and the membership tests `same` and
+  `notSame` make against cards named before the candidate is read.
+- **Relations to referenced cards.** `same` and `notSame` compare a candidate
+  with the cards a reference names, on one printed characteristic per key.
+  `set` is the set a card is printed in, as the `set` criterion reads it; a
+  card printed in no set is in none, so it shares a set with no card, which is
+  ours. `copy` is rr:copy's: "any other card that shares the same title and
+  subtitle (if any)", read from what is printed; a card is a copy of itself, so
+  "another copy" adds `except`. A reference is a card binding (`this`,
+  `chosen`, `trigger.target`, …), `{"bound": name}`, a receipt (`exhausted`,
+  `discarded`), `theVillain`, `theMainScheme`, or one `{"select": {…}}`. It
+  names none, one or several cards, and a relation holds when it holds with at
+  least one of them: with no card named, `same` keeps nothing and `notSame`
+  keeps every card. `revealed` names here every card the resolution has
+  revealed. Every reference is evaluated once, before any candidate and without
+  sight of it, and a candidate is then tested for membership, so a relation
+  adds no join. A `select` used as a reference states no `select` in a relation
+  of its own, and reads play, `in: "beneath"` or a discard pile; both limits
+  are ours. A referenced card lying facedown in play or beneath a card raises
+  `RulesNotImplementedException`: no rule says its set or title is known to
+  compare (rr:in-play-and-out-of-play.10), while a candidate is read by its
+  face as every criterion reads it. A trigger role and an activity's `source`
+  take no relation. `AbilityCardRelations` is the one reader of a relation's
+  kind.
+
+  ```json
+  { "count": { "select": { "in": "beneath", "attachedTo": "you", "same": { "set": "trigger.target" } } } }
+  { "search": { "in": ["encounterDeck", "encounterDiscardPile"], "for": { "kind": "obligation", "notSame": { "copy": "revealed" } }, "then": { "reveal": "chosen" } } }
+  ```
 - **Refused at load.** An unknown field or kind, an empty kind list, a kind
   named twice, and `except`, `attachedTo` or `correspondingTo` naming anything
   but a card binding (`attachedTo` and `correspondingTo` also take `theVillain`
-  and `theMainScheme`). `correspondingTo` loads only with `kind: "villain"` or
+  and `theMainScheme`); `except`, `attachedTo` and `correspondingTo` take no
+  `select`. An empty `same` or `notSame`, a key of either other than `set` or
+  `copy`, and a reference that is a wrapper, a ranked selection, a named query,
+  `union`, `topOf` or `atRandom`; a `select` reference that states a `select`
+  in a relation of its own, or that names a hand, the status cards or a
+  set-aside area. `correspondingTo` loads only with `kind: "villain"` or
   `kind: "sideScheme"` alone, the two kinds a scenario pairs. A trait both
   required and excluded loads, and selects nothing. `engagedWith` loads only
   with `kind: "minion"` alone: only a minion engages a player (rr:engage), and
@@ -1331,7 +1366,16 @@ The contract:
   does record whom a minion engages, and `engagedWith` reads that. It records
   the host a projected step gives a card, and `attachedTo` reads that; a host
   that left play has nothing attached (rr:attach-to.1). `correspondingTo` reads
-  the projection's active villain, stages and hosts.
+  the projection's active villain, stages and hosts. `same` and `notSame` ask
+  the projection which cards their reference names, which is what the board
+  those steps leave would name: a `select` reference is the projection's own
+  selection; a referenced card a projected step took out of play is named no
+  longer, unless its binding follows it there as `this` and `chosen` do
+  (`this` until a projected step puts the source into play again as a new
+  copy, rr:leaves-play.1); and the set, title and subtitle are those of the
+  face the projection holds. `revealed` as a reference raises
+  `RulesNotImplementedException` once an earlier step may have revealed a card
+  the projection does not hold.
 - **Traces.** A trace over repeated or ordered steps follows a filter on
   control, engagement or traits, which can change while an ability resolves,
   and one that can keep a villain, whose stage a traced defeat can replace by
@@ -1345,7 +1389,10 @@ The contract:
   stage a projected or traced defeat reveals (rr:villain-defeat.3.2), so
   `attachedTo: "theVillain"` reads them there.
   `correspondingTo` reads the trace's villain and stages, and raises without
-  traced stages rather than read the board's.
+  traced stages rather than read the board's. `same` and `notSame` read what
+  is printed once; a `select` reference is asked of the trace card by card, and
+  any other reference names the board's cards less those the trace discarded,
+  `this` and `chosen` excepted as on a projection.
 - **Corresponding cards.** pack:mc03:additional-setup places "each side scheme
   directly above its corresponding villain". The pairs are fixed at setup, and a
   villain's later stage keeps its side scheme (rr:villain-defeat.3.1). A
@@ -1485,7 +1532,7 @@ The contract:
   `beneath` beside another area; the kinds `hero`, `alterEgo`, `villain` and
   `mainScheme` with `in`; an area named twice; `playArea` with `in`
   (rr:play-area.1 puts a hand, deck and discard pile in their player's play area, so it
-  would say nothing there); `notCopyOf` outside a search's `for`. A take of one card
+  would say nothing there). A take of one card
   (`moveCard` with `card`, or `reveal`) that would search a deck: rr:search.1
   gives the player the choice among what a search finds, which a take does not
   ask and a `search` does. A `reveal` of a player's area, which holds no encounter card
@@ -1534,7 +1581,7 @@ it finds several cards.
 |---|---|
 | `in` | the areas searched, as `select` names them: one or a list |
 | `top` | only that many cards from the top of the one deck `in` names |
-| `for` | the criteria: `kind`, `owner`, `trait`, `notTrait`, `title`, `set`, `class`, `except`, and `notCopyOf`: it is not a copy (rr:copy: same title and subtitle) of a card a binding names, where `revealed` names every card the resolution has revealed |
+| `for` | the criteria: `kind`, `owner`, `trait`, `notTrait`, `title`, `set`, `class`, `except`, and the relations `same` and `notSame`: `notSame: {"copy": "revealed"}` is not a copy (rr:copy: same title and subtitle) of any card the resolution has revealed |
 | `then` | what is done with the card found, which it names `chosen` |
 
 The contract:
@@ -3073,7 +3120,7 @@ An encounter option whose only effect is that discard is therefore not offered t
 a player with an empty hand: the player must choose an option they can fully
 resolve (ruling 304a4798e0b453b4, `rr:choose-option.1`).
 
-A search's `notCopyOf: "revealed"` leaves out every copy of a card the resolving
+A search's `notSame: {"copy": "revealed"}` leaves out every copy of a card the resolving
 invocation has already revealed, across all its `eachPlayer` frames (rr:copy).
 The invocation records each card its `reveal` instruction schedules. Lowering
 admits the binding only in the effect of an ability that also reveals a card,
@@ -4287,7 +4334,7 @@ revealed last, once its reveal has resolved, so Combat Ready "reveal[s] that car
 then resolve[s] its Special ability" as a `discardUntil` with `then: "reveal"`
 followed by `{"resolveSpecials": {"cards": "revealed"}}`. An ability may name
 it only in an effect that reveals a card, and never in a cost or a `when`; the
-same holds where a search's `notCopyOf` names it.
+same holds where a relation of a search or a `select` names it.
 
 The `attachedThis` card binding names this physical card once the same effect has
 attached it with `attachCards` of `this`: attaching makes the card a new object
