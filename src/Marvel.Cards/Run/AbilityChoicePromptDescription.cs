@@ -119,8 +119,8 @@ internal static class AbilityChoicePromptDescription
                             candidate.Meaning.Description,
                         }.Where(value => !string.IsNullOrWhiteSpace(value)).Distinct()))
                 {
-                    DisplayLabel = candidate.Meaning.Label,
-                    CommitLabel = candidate.Meaning.Label,
+                    DisplayLabel = candidate.Option is AbilityEffect.Spend ? AbilitySpendOption.Label : candidate.Meaning.Label,
+                    CommitLabel = candidate.Option is AbilityEffect.Spend ? AbilitySpendOption.Label : candidate.Meaning.Label,
                     Costs = candidate.Option is AbilityEffect.Spend price ? [AbilitySpendOption.Cost(context, price)] : null,
                 });
     }

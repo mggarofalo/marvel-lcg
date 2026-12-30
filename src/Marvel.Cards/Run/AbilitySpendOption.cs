@@ -28,6 +28,9 @@ namespace Marvel.Cards.Run;
 /// </remarks>
 internal static class AbilitySpendOption
 {
+    /// <summary>What the option is called; a client draws the resources from the offered cost. The wording is ours.</summary>
+    internal const string Label = "Spend resources";
+
     /// <summary>Whether the whole price can be paid.</summary>
     internal static bool CanSpend(AbilityEffect node, AbilityAdmissionScope cast) =>
         Pays(Generated(cast.World, cast.Player, cast.Context.ResourceAbilities, cast.Source), (AbilityEffect.Spend)node);
