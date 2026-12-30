@@ -199,6 +199,41 @@ public sealed class AbilityEffectLoweringTests
     }
 
     [Fact]
+    [Rule("rr:cost.12")]
+    public void DamageACardSaysIsTakenIsMarkedTaken()
+    {
+        // rr:cost.12 tells taking damage from dealing it (rr:cost.11); ruling e4fb5b0b155bb23f
+        // applies the difference to an option of an effect.
+        var taken = Assert.IsType<AbilityEffect.Damage>(Lower("""{"takeDamage":{"cards":"you","amount":2}}"""));
+        var dealt = Assert.IsType<AbilityEffect.Damage>(Lower("""{"dealDamage":{"cards":"you","amount":2}}"""));
+
+        Assert.True(taken.Taken);
+        Assert.False(dealt.Taken);
+        Assert.Equal(dealt, taken with { Taken = false });
+    }
+
+    [Theory]
+    [InlineData("attack")]
+    [InlineData("ignoresTough")]
+    [InlineData("maximum")]
+    public void TakenDamageNamesWhoTakesItAndHowMuchAndNothingElse(string slot)
+    {
+        var failure = Assert.Throws<AbilityException>(() => Lower(
+            "{\"takeDamage\":{\"cards\":\"you\",\"amount\":2,\"" + slot + "\":1}}"));
+
+        Assert.Contains($"unknown argument '{slot}'", failure.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TakenDamageInAnAttacksEffectIsNotTheAttacksDamage()
+    {
+        var power = Assert.IsType<AbilityEffect.Power>(Lower(
+            """{"attack":{"target":"chosen","effect":{"seq":[{"dealDamage":{"cards":"chosen","amount":3}},{"takeDamage":{"cards":"you","amount":1}}]}}}"""));
+
+        Assert.True(Assert.IsType<AbilityEffect.Damage>(Assert.IsType<AbilityEffect.Sequence>(power.Effect).Effects[1]).Taken);
+    }
+
+    [Fact]
     public void DamageInAThwartsEffectStaysOrdinaryDamage()
     {
         var power = Assert.IsType<AbilityEffect.Power>(Lower(

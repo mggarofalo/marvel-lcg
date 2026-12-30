@@ -1061,14 +1061,14 @@
     {
       "card": "01110",
       "name": "Hydra Bomber",
-      "note": "When Revealed: Choose to either take 2 damage or place 1 threat on the main scheme. rr:choose-game-element.1 asks the player resolving the ability, which for a revealed encounter card is the player it was dealt to. rr:you-your.2 makes 'take 2 damage' damage to that player's identity. Neither option needs a target beyond one that is always there, so rr:choose-option.1 -- an encounter card cannot offer an option with no valid target -- never bites here.",
+      "note": "When Revealed: Choose to either take 2 damage or place 1 threat on the main scheme. rr:choose-game-element.1 asks the player resolving the ability, which for a revealed encounter card is the player it was dealt to. rr:you-your.2 makes 'take 2 damage' damage to that player's identity. The damage is taken, not dealt: ruling e4fb5b0b155bb23f says a player with a tough status card cannot take it and must place the threat, so that option is offered only where all of the damage can be taken (rr:choose-option.1, rr:cost.12).",
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": {
             "choose": {
               "options": [
-                { "dealDamage": { "cards": "you", "amount": 2 } },
+                { "takeDamage": { "cards": "you", "amount": 2 } },
                 { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } }
               ]
             }
@@ -5029,7 +5029,7 @@
     {
       "card": "04066",
       "name": "Hydra Bomber",
-      "note": "When Revealed: Choose to either take 2 damage or place 1 threat on the main scheme.",
+      "note": "When Revealed: Choose to either take 2 damage or place 1 threat on the main scheme. Ruling e4fb5b0b155bb23f: a player with a tough status card cannot take the damage and must place the threat.",
       "abilities": [
         {
           "trigger": {
@@ -5041,7 +5041,7 @@
             "choose": {
               "options": [
                 {
-                  "dealDamage": {
+                  "takeDamage": {
                     "cards": "you",
                     "amount": 2
                   }
@@ -7546,7 +7546,7 @@
                           }
                         },
                         {
-                          "dealDamage": {
+                          "takeDamage": {
                             "cards": "you",
                             "amount": 1
                           }
@@ -14520,7 +14520,7 @@
                   ],
                   "options": [
                     {
-                      "dealDamage": {
+                      "takeDamage": {
                         "cards": "you",
                         "amount": 3
                       }

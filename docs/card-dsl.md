@@ -2476,6 +2476,28 @@ with a count above the four types. `printed` takes no other slot; under it a
 wild resource is not another type (`rr:printed.1.1`). Two `spend` parts under
 one `and` add up to one price. The spellings are ours.
 
+### Damage a card says is taken
+
+`{"takeDamage": {"cards": "you", "amount": 2}}` is damage the card says is
+taken. `rr:cost.12`: "If taking damage is a cost, that cost is not considered
+paid unless all of that damage was taken", against `rr:cost.11`, where damage
+dealt as a cost is paid "even if some or all of that damage is prevented". The
+word stands before the arrow and after it. It takes who takes the damage and
+how much, and no other slot.
+
+After the arrow it places damage exactly as `dealDamage` does. What differs is
+what admission and resolution answer. Ruling e4fb5b0b155bb23f: "if you are
+Tough, you cannot 'take damage' as an option on Hydra Bomber, so you must place
+1 threat on the main scheme." So taken damage has no valid target, and resolves
+not at all, when a card it names has a tough status card or cannot take damage;
+otherwise it resolves in full. As an option of `choose` it is then not offered;
+before `then` or `otherwise` it counts as not resolved. `rr:choose-option.1`
+limits an encounter card's options only by valid targets, so this rests on the
+ruling and not on a clause. That every card named must be able to take the
+damage, and that hit points remaining are not asked, as the cost does not ask
+them, is ours. A row writes `takeDamage` where the card prints "take" and
+`dealDamage` where it prints "deal".
+
 ### Proving a rewrite changes nothing
 
 A rewrite of ability rows or of lowering that should change no behaviour must

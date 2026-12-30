@@ -13,10 +13,16 @@ namespace Marvel.Cards.Run;
 internal static class AbilityTokenPhrases
 {
     internal static string Damage(AbilityEffect.Damage damage) =>
-        (damage.Maximum is { } maximum
+        damage.Taken ? Taken(damage) : (damage.Maximum is { } maximum
             ? $"choose up to {maximum} different recipients among {Of(damage.Cards)} and deal {Quantity(damage.Amount, "damage")} to each; choosing none deals no damage"
             : $"deal {Quantity(damage.Amount, "damage")} to {Of(damage.Cards)}")
         + (damage.IgnoresTough ? ", ignoring tough" : "");
+
+    // A card prints "take N damage" of the player resolving it; any other card is named.
+    private static string Taken(AbilityEffect.Damage damage) =>
+        damage.Cards is AbilityCardSelection.Bound { Binding: AbilityCardBinding.You }
+            ? $"take {Quantity(damage.Amount, "damage")}"
+            : $"{Of(damage.Cards)} takes {Quantity(damage.Amount, "damage")}";
 
     internal static string AttackDamage(AbilityEffect.AttackDamage damage) =>
         $"deal {Quantity(damage.Amount, "attack damage")} to {Of(damage.Cards)}"

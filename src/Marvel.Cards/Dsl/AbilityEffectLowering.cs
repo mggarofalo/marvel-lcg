@@ -61,6 +61,7 @@ internal static class AbilityEffectLowering
             "heal" => HealEffect(argument, child),
             "setHitPoints" => AbilityHitPointLowering.Lower(argument, child),
             "dealDamage" => AbilityDamageLowering.Placed(argument, child),
+            "takeDamage" => AbilityDamageLowering.TakenEffect(argument, child),
             "moveDamage" or "moveAttackDamage" => MoveDamageEffect(argument, child, node.Kind == "moveAttackDamage"),
             "indirectDamage" => IndirectEffect(argument, child),
             "replaceStatus" => AbilityStatusLowering.Replacement(argument, child),

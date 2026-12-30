@@ -80,6 +80,7 @@ kernel union selector ours Every card that one of several selections selects, me
 kernel minBy selector rr:dash-value A selection's cards with the lowest value of a stated measure, every tie kept ("the ally with the lowest SCH").
 kernel maxBy selector pack:mc03:new-rules A selection's cards with the highest value of a stated measure, every tie kept ("the villain whose side scheme has the most threat").
 kernel dealDamage effect rr:damage Damage reduces a character's hit points.
+kernel takeDamage effect rr:cost.12 Damage a card says is taken: before the arrow it is paid only if all of it is taken; after it, it can be chosen and resolves only where all of it can be taken (ruling e4fb5b0b155bb23f).
 kernel indirectDamage effect rr:indirect-damage Indirect damage is assigned by the damaged player among characters they control.
 kernel heal effect rr:heal Healing removes damage a character has sustained.
 kernel setHitPoints effect rr:hit-points A character's remaining hit points are set to a stated value.
@@ -599,7 +600,6 @@ legacy storeBeneath
 legacy stunUndamagedDefendersAttacker
 legacy sumPrintedCost
 legacy supports
-legacy takeDamage
 legacy taken
 legacy threat
 legacy threatCause

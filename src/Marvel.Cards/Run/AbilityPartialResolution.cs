@@ -75,6 +75,7 @@ internal static class AbilityPartialResolution
                     Amount(EffectOf<AbilityEffect.IndirectDamage>(node, cast).Amount, cast)) > 0,
             "dealDamage" when node is AbilityEffect.Damage { Maximum: not null } group =>
                 AbilityDamageRecipients.Candidates(group, cast.Context).Count > 0,
+            "dealDamage" when node is AbilityEffect.Damage { Taken: true } taken => AbilityTakenDamage.CanBeTaken(taken, cast),
             "dealDamage" => HasPartialResolutionTargets(node, cast)
                 && Amount(EffectOf<AbilityEffect.Damage>(node, cast).Amount, cast) > 0,
             "dealAttackDamage" => HasPartialResolutionTargets(node, cast)
