@@ -42,12 +42,12 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
             {"cards":[
               {"card":"01006","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "cost":{"spend":"Y"},
+                "cost":{"spend":"energy"},
                 "effect":{"placeCounters":{"card":"you","counter":"test","count":1}}
               }]},
               {"card":"01091","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"this"},
-                "effect":{"generate":"Y"}
+                "effect":{"generate":"energy"}
               }]}
             ]}
             """));
@@ -91,7 +91,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
         // captures it, and its explicit resource port runs during Commit before
         // the captured selection is exhausted.
         var(program, runner) = PaymentRunner(AuthoredCards.AuntMay, """{"placeCounters":{"card":"you","counter":"test","count":1}}""", cost: """
-                {"seq":[{"spend":"Y"},{"exhaustChosen":{
+                {"and":[{"spend":"energy"},{"exhaustChosen":{
                   "from":{"select":{"kind":"ally","controller":"you"} },"count":1}}]}
                 """);
         var(world, source) = OrderedPaymentBoard(runner);
@@ -121,7 +121,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
         // AbilityCostPayment is the explicit preparation/commit boundary: the
         // resource callback reenters the source during Commit, after its original
         // incarnation was captured at initiation.
-        var(program, runner) = PaymentRunner(AuthoredCards.AuntMay, """{"placeCounters":{"card":"you","counter":"test","count":1}}""", cost: """{"seq":[{"spend":"Y"},{"exhaust":"this"}]}""");
+        var(program, runner) = PaymentRunner(AuthoredCards.AuntMay, """{"placeCounters":{"card":"you","counter":"test","count":1}}""", cost: """{"and":[{"spend":"energy"},{"exhaust":"this"}]}""");
         var(world, source) = OrderedPaymentBoard(runner);
         var generator = InPlay(world, "01091");
         var area = source.Area;
@@ -152,7 +152,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
         // discard this card." Ordinary starting counters have no such rule.
         // Engine choice: a component caller may supply a different interpreter
         // from the world's rules-only default; its authored pool still owns this cost.
-        string effect = timing == "Resource" ? """{"generate":"Y"}""" : """{"placeCounters":{"card":"you","counter":"test","count":1}}""";
+        string effect = timing == "Resource" ? """{"generate":"energy"}""" : """{"placeCounters":{"card":"you","counter":"test","count":1}}""";
         var runner = new AbilityRunner(AbilityCatalog.Parse($$$"""
             {"cards":[{"card":"01006",
               "startingCounters":{"type":"test","count":1,"uses":{{{(uses ? "true" : "false")}}}},
@@ -191,7 +191,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
         // producing two icons is used once for the two components.
         // AbilityCostPayment.Prepare combines the initiated sequence; Commit
         // invokes the explicit resource port once before the prepared exhaust.
-        var(program, runner) = PaymentRunner(AuthoredCards.AuntMay, """{"placeCounters":{"card":"you","counter":"test","count":1}}""", cost: """{"seq":[{"exhaust":"this"},{"spend":"Y"},{"spend":"Y"}]}""");
+        var(program, runner) = PaymentRunner(AuthoredCards.AuntMay, """{"placeCounters":{"card":"you","counter":"test","count":1}}""", cost: """{"and":[{"exhaust":"this"},{"spend":"energy"},{"spend":"energy"}]}""");
         var(world, source) = OrderedPaymentBoard(runner);
         var generator = InPlay(world, "01091");
         var probe = new PaymentResourceProbe(generator, "YY", () => Assert.True(source.Ready));
@@ -211,7 +211,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
         // "Pay the cost(s)" before resolving the effect. The engine orders
         // these non-resource components as authored and returns actual healing.
         var runner = Runner(AuthoredCards.AuntMay, "Action", """{"placeCounters":{"card":"this","counter":"test","count":{"result":"healed"}}}""", cost: """
-                {"seq":[{"dealDamage":{"cards":"you","amount":2}},
+                {"and":[{"dealDamage":{"cards":"you","amount":2}},
                   {"heal":{"card":"you","amount":2}}]}
                 """);
         var(world, source) = OrderedPaymentBoard(runner);
@@ -232,7 +232,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
         // The initiated event is prepared at both explicit boundaries. Its
         // AbilityEventPayment commits the resource callback first, then the
         // AbilityCostPayment commits the live damage component.
-        var(program, runner) = PaymentRunner(AuthoredCards.Backflip, """{"placeCounters":{"card":"you","counter":"test","count":1}}""", cost: """{"seq":[{"spend":"Y"},{"dealDamage":{"cards":"you","amount":1}}]}""");
+        var(program, runner) = PaymentRunner(AuthoredCards.Backflip, """{"placeCounters":{"card":"you","counter":"test","count":1}}""", cost: """{"and":[{"spend":"energy"},{"dealDamage":{"cards":"you","amount":1}}]}""");
         var(world, _) = OrderedPaymentBoard(runner);
         var source = world.CreateCard(AuthoredCards.Backflip, world.Seats[0].Hand);
         var generator = InPlay(world, "01091");
@@ -274,7 +274,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
         // AbilityCostPayment.Prepare captures the initiated X declaration;
         // its explicit resource callback mutates the caller dictionary during
         // Commit, which must still return the prepared paid energy.
-        var(program, runner) = PaymentRunner(AuthoredCards.AuntMay, """{"placeCounters":{"card":"this","counter":"test","count":{"result":"energy"}}}""", cost: """{"spendEnergyX":"Y"}""");
+        var(program, runner) = PaymentRunner(AuthoredCards.AuntMay, """{"placeCounters":{"card":"this","counter":"test","count":{"result":"energy"}}}""", cost: """{"spendEnergyX":"energy"}""");
         var(world, source) = OrderedPaymentBoard(runner);
         var generator = InPlay(world, "01091");
         var values = new Dictionary<string, long>(StringComparer.Ordinal)

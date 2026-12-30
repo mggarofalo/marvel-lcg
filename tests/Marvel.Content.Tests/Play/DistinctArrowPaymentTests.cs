@@ -118,7 +118,7 @@ public sealed class DistinctArrowPaymentTests
             {"cards":[
               {"card":"05002","abilities":[{
                 "trigger":{"event":"WhenCardDefeated","timing":"Interrupt","subject":"this"},
-                "cost":{"spendDistinct":2},
+                "cost":{"spend":{"count": 2, "distinct": 1}},
                 "effect":{"seq":[
                   {"dealDamage":{"cards":{"select": {"kind": ["villain", "minion"]}},"amount":2}},
                   {"moveCard":{"cards":"this","to":"ownerHand"}}
@@ -127,7 +127,7 @@ public sealed class DistinctArrowPaymentTests
               {"card":"01030","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
                 {{{generatorCost}}}
-                "effect":{"generate":"{{{generated}}}"}
+                "effect":{"generate":{{{Marvel.Content.Tests.Cards.ResourceSpelling.Json(generated)}}}}
               }]},
               {"card":"01092","abilities":[{
                 "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},

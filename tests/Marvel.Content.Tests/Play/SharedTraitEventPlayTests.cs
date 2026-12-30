@@ -141,9 +141,9 @@ public sealed class SharedTraitEventPlayTests
                 {"trigger":{"event":"WhenActionTriggered","timing":"Action"},
                  "cost":{"exhaust":"this"},"effect":{"playSharedHeroTraitCard":"game"}},
                 {"trigger":{"event":"WhenActionTriggered","timing":"Resource"},
-                 "cost":{"exhaust":"this"},"effect":{"generate":"YY"}}]},
+                 "cost":{"exhaust":"this"},"effect":{"generate":["energy", "energy"]}}]},
               {"card":"01030","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Resource"},
-                "cost":{"exhaust":"this"},"effect":{"generate":"YY"}}]},
+                "cost":{"exhaust":"this"},"effect":{"generate":["energy", "energy"]}}]},
               {"card":"01005","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"draw":{"player":"you","count":1}}}]}]}
             """));

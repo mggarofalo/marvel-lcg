@@ -105,7 +105,7 @@ public static class AbilityLowering
         if (value is AbilityValue.Word) return FixedNumber(value, location, "this", AbilityResolutionNumber.EntryResourceExcess);
         var fields = Fields(value, location, "card", "resource");
         FixedWord(Required(fields, "card", location), location.Child("card"), "this");
-        return Resource(Required(fields, "resource", location), location.Child("resource")) == 'Y'
+        return Resource(Required(fields, "resource", location), location.Child("resource")) == Resources.Energy
             ? new AbilityNumber.ResolutionValue(AbilityResolutionNumber.EntryEnergyExcess)
             : throw location.Child("resource").Error("only energy overpayment is supported");
     }
@@ -187,12 +187,8 @@ public static class AbilityLowering
         }
     }
 
-    internal static char Resource(AbilityValue value, AbilityLocation location)
-    {
-        string text = Text(value, location);
-        return text.Length == 1 && text[0] is Resources.Mental or Resources.Energy or Resources.Physical or Resources.Wild
-            ? text[0] : throw location.Error("expected one supported resource symbol");
-    }
+    internal static char Resource(AbilityValue value, AbilityLocation location) =>
+        AbilityResourceLowering.ResourceType(value, location);
 
     // Engine choice: a whole-hand discard by kind admits only the kind a card needs.
     internal static CardKind HandCardKind(AbilityValue value, AbilityLocation location) =>

@@ -71,7 +71,7 @@ public sealed class EntryPaymentProvenanceTests
                 "effect":{"placeCounters":{"card":"this","counter":"test","count":1}}}]},
               {"card":"12006","abilities":[{
                 "trigger":{"event":"WhenResourceCardSpent","timing":"Response","subject":"this","player":"you"},
-                "cost":{"spend":{"generic":1}},"effect":{"placeCounters":{"card":"you","counter":"nested","count":1}}}]}
+                "cost":{"spend":{"count":1}},"effect":{"placeCounters":{"card":"you","counter":"nested","count":1}}}]}
             ]}
             """));
         var world = ThorActualFixture.Board("06001a");
@@ -239,7 +239,7 @@ public sealed class EntryPaymentProvenanceTests
           [{{{{{Observer}}}}},
            {"card":"01030","abilities":[{
              "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
-             "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"YY"}}]},
+             "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":["energy", "energy"]}}]},
            {"card":"01092","abilities":[{
              "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
              "effect":{"draw":{"player":"you","count":1}}}]},

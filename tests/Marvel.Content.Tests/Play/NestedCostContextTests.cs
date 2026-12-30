@@ -9,24 +9,22 @@ using Xunit;
 
 namespace Marvel.Content.Tests.Play;
 
-/// <summary>Synthetic sequence shapes share one resource, counter and damage context.</summary>
+/// <summary>The parts of one synthetic cost share one resource, counter and damage context.</summary>
 public sealed class NestedCostContextTests : CoreCardTestBase
 {
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
+    [InlineData(false)]
+    [InlineData(true)]
     [Rule("rr:cost.5")]
     [Rule("rr:initiating-abilities.step.5")]
-    public void SiblingComponentsCannotReuseOneResourceOrCounter(bool nested, bool counters)
+    public void SiblingComponentsCannotReuseOneResourceOrCounter(bool counters)
     {
         // Costs "must be paid simultaneously"; inability to pay must "abort
         // this process without paying any costs". Grouping cannot multiply a pool.
         string component = counters
             ? """{"removeCounters":{"card":"this","counter":"test","count":1}}"""
-            : """{"spend":{"generic":1}}""";
-        var runner = RunnerWithCost(Sequence(nested, component, component));
+            : """{"spend":{"count":1}}""";
+        var runner = RunnerWithCost(Parts(component, component));
         var world = Hero("01001a");
         world.Abilities = runner;
         var source = world.CreateCard("01006",
@@ -57,12 +55,10 @@ public sealed class NestedCostContextTests : CoreCardTestBase
         else Assert.All(paying, id => Assert.Equal(DeckType.DiscardPile, world.Cards[id].Area.Type));
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void DirectDamageCanSupplyTheFullHealingCost(bool nested)
+    [Fact]
+    public void DirectDamageCanSupplyTheFullHealingCost()
     {
-        var runner = RunnerWithCost(Sequence(nested,
+        var runner = RunnerWithCost(Parts(
             """{"dealDamage":{"cards":"you","amount":1}}""",
             """{"heal":{"card":"you","amount":2}}"""));
         var world = Hero("01001a");
@@ -80,9 +76,8 @@ public sealed class NestedCostContextTests : CoreCardTestBase
         Assert.Single(world.Seats[0].Hand.Cards);
     }
 
-    private static string Sequence(bool nested, params string[] components) =>
-        "{\"seq\":[" + string.Join(",", components.Select(component =>
-            nested ? "{\"seq\":[" + component + "]}" : component)) + "]}";
+    private static string Parts(params string[] components) =>
+        "{\"and\":[" + string.Join(",", components) + "]}";
 
     private static AbilityRunner RunnerWithCost(string cost) => new(AbilityCatalog.Parse($$$"""
         {"cards":[{"card":"01006","abilities":[{

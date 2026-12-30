@@ -17,7 +17,7 @@ public sealed class ResourceInvocationIsolationTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
-              "cost":{"exhaust":"this"},"effect":{"generate":"Y"}
+              "cost":{"exhaust":"this"},"effect":{"generate":"energy"}
             }]}]}
             """));
         var (world, source) = FixedCountBoard(runner);

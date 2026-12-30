@@ -232,7 +232,7 @@ public sealed class AbilityLoweringTests
         var failure = Assert.Throws<AbilityException>(() => AbilityLowering.Condition(syntax, Location));
 
         Assert.Contains("effect/amount/and/1/paidWithResource", failure.Message, StringComparison.Ordinal);
-        Assert.Contains("one supported resource symbol", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("expected a resource type", failure.Message, StringComparison.Ordinal);
     }
 
     [Fact]

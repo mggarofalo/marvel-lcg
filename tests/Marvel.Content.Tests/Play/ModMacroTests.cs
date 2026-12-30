@@ -33,7 +33,7 @@ public sealed class ModMacroTests : TargetReferenceTestBase
               "cost": { "exhaust": "this" },
               "effect": { "use": { "studyAndDraw": { "count": 2 } } } },
             { "name": "Pay", "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
-              "cost": { "seq": [ { "exhaust": "this" }, { "use": { "spendAny": { "count": 1 } } } ] },
+              "cost": { "and": [ { "exhaust": "this" }, { "use": { "spendAny": { "count": 1 } } } ] },
               "effect": { "gainSurge": 1 } } ] } ]
         }
         """;

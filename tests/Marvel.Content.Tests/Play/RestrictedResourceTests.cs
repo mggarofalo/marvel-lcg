@@ -55,7 +55,7 @@ public sealed class RestrictedResourceTests
 
     [Theory]
     [InlineData("spend")]
-    [InlineData("spendPrinted")]
+    [InlineData("printed")]
     [Rule("rr:resource-ability.1")]
     public void FinessePaysAspectAbilityCostAndExhaustsExactlyOnce(string cost)
     {

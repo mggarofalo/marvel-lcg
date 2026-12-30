@@ -192,7 +192,7 @@ public sealed class HealingCounterDependencyTests : CoreCardTestBase
         string json = """
             {"cards":[{"card":"FACE",POOL"abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "anyPlayer":true,"cost":{"seq":[COST]},"effect":{"draw":{"player":"you","count":1}}}OTHER]}]}
+              "anyPlayer":true,"cost":{"and":[COST]},"effect":{"draw":{"player":"you","count":1}}}OTHER]}]}
             """.Replace("FACE", face, StringComparison.Ordinal)
             .Replace("POOL", pool, StringComparison.Ordinal)
             .Replace("COST", cost, StringComparison.Ordinal)

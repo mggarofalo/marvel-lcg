@@ -27,7 +27,7 @@ internal static class SoundnessCosts
         ("takeDamage(you)", "{\"takeDamage\":{\"cards\":\"you\",\"amount\":1}}"),
         ("placeThreatOnMainScheme", "{\"placeThreatOnMainScheme\":1}"),
         ("discardTop(yourDeck)", "{\"discardTop\":{\"from\":\"yourDeck\",\"count\":1}}"),
-        ("seq(exhaust(this),exhaust(you))", "{\"seq\":[{\"exhaust\":\"this\"},{\"exhaust\":\"you\"}]}"),
+        ("and(exhaust(this),exhaust(you))", "{\"and\":[{\"exhaust\":\"this\"},{\"exhaust\":\"you\"}]}"),
     ];
 
     /// <summary>Each cost before a step that always applies, each conditional with one branch, one with two, and a repeat of none.</summary>

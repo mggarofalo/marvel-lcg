@@ -93,11 +93,11 @@ public sealed class PhysicalPrintedPriceTests
 
     internal static (World World, AbilityRunner Runner, Card Event) Board(bool arrow = false)
     {
-        string cost = arrow ? "\"cost\":{\"spend\":\"B\"}," : "";
+        string cost = arrow ? "\"cost\":{\"spend\":\"mental\"}," : "";
         var runner = new AbilityRunner(AbilityCatalog.Parse($$$$"""
             {"cards":[{"card":"10014","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-              "printedCostResource":"R",{{{{cost}}}}
+              "printedCostResource":"physical",{{{{cost}}}}
               "effect":{"placeCounters":{"card":"you","counter":"test","count":1}}}]}]}
             """));
         var facts = CardCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));

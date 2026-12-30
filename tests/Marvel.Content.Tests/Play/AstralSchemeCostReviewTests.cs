@@ -99,7 +99,7 @@ public sealed class AstralSchemeCostReviewTests
           }]},
           {"card":"01030","abilities":[{
             "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
-            "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"GG"}
+            "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":["wild", "wild"]}
           }]},
           {"card":"01092","abilities":[{
             "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},

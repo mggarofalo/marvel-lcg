@@ -52,7 +52,7 @@ public sealed class IndependentHealingProjectionReviewTests : CoreCardTestBase
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01066","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "cost":{"seq":[{"removeCounters":{"card":"this","counter":"test","count":1}},
+              "cost":{"and":[{"removeCounters":{"card":"this","counter":"test","count":1}},
                 {"dealDamage":{"cards":"this","amount":2}},{"heal":{"card":"this","amount":2}}]},
               "effect":{"draw":{"player":"you","count":1}}
             },{"trigger":{"timing":"Constant","subject":"this"},

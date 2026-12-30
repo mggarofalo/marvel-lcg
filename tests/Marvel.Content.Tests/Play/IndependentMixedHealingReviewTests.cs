@@ -89,7 +89,7 @@ public sealed class IndependentMixedHealingReviewTests : CoreCardTestBase
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01066","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "cost":{"seq":[{"dealDamage":{"cards":"this","amount":2}},
+              "cost":{"and":[{"dealDamage":{"cards":"this","amount":2}},
                 {"dealDamage":{"cards":"this","amount":2}},
                 {"heal":{"card":"this","amount":HEALING}}]},
               "effect":{"draw":{"player":"you","count":1}}
@@ -112,7 +112,7 @@ public sealed class IndependentMixedHealingReviewTests : CoreCardTestBase
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "cost":{"seq":[{"dealDamage":{"cards":"you","amount":2}},
+              "cost":{"and":[{"dealDamage":{"cards":"you","amount":2}},
                 {"dealDamage":{"cards":"you","amount":2}},
                 {"heal":{"card":"you","amount":2}}]},
               "effect":{"placeCounters":{"card":"this","counter":"test","count":{"result":"healed"}}}

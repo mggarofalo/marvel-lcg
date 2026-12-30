@@ -80,9 +80,10 @@ public sealed class CounterFutureResultReviewTests : CoreCardTestBase
     public void EarlierCostDamageIsProjectedBeforeTheHeal(bool removeDamage, bool offered)
     {
         // A payable cost can add damage before the heal; a later cost can remove it again.
-        string later = removeDamage ? ",{\"heal\":{\"card\":\"you\",\"amount\":2}}" : "";
-        string rows = "{\"cards\":[{\"card\":\"01006\",\"abilities\":[{\"trigger\":{\"event\":\"WhenActionTriggered\",\"timing\":\"Action\",\"subject\":\"this\"},\"cost\":{\"seq\":[{\"dealDamage\":{\"cards\":\"you\",\"amount\":2}}" + later
-            + "]},\"effect\":{\"seq\":[{\"heal\":{\"card\":\"you\",\"amount\":2}},{\"placeCounters\":{\"card\":\"this\",\"counter\":\"test\",\"count\":{\"result\":\"healed\"}}}]}}]}]}";
+        const string damage = "{\"dealDamage\":{\"cards\":\"you\",\"amount\":2}}";
+        string cost = removeDamage ? "{\"and\":[" + damage + ",{\"heal\":{\"card\":\"you\",\"amount\":2}}]}" : damage;
+        string rows = "{\"cards\":[{\"card\":\"01006\",\"abilities\":[{\"trigger\":{\"event\":\"WhenActionTriggered\",\"timing\":\"Action\",\"subject\":\"this\"},\"cost\":" + cost
+            + ",\"effect\":{\"seq\":[{\"heal\":{\"card\":\"you\",\"amount\":2}},{\"placeCounters\":{\"card\":\"this\",\"counter\":\"test\",\"count\":{\"result\":\"healed\"}}}]}}]}]}";
         var runner = new AbilityRunner(AbilityCatalog.Parse(rows));
         var world = Hero("01001a");
         world.Abilities = runner;

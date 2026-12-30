@@ -103,7 +103,7 @@ public sealed class AstralSchemeCostTests
     }
 
     [Theory]
-    [InlineData("{\"seq\":[{\"chooseScheme\":\"chosen\"},{\"exhaust\":\"you\"}]}", "{\"thwart\":{\"target\":\"chosen\",\"effect\":{\"removeThreat\":{\"scheme\":\"chosen\",\"amount\":3}}}}")]
+    [InlineData("{\"and\":[{\"chooseScheme\":\"chosen\"},{\"exhaust\":\"you\"}]}", "{\"thwart\":{\"target\":\"chosen\",\"effect\":{\"removeThreat\":{\"scheme\":\"chosen\",\"amount\":3}}}}")]
     [InlineData("{\"chooseScheme\":\"chosen\"}", "{\"draw\":{\"player\":\"you\",\"count\":1}}")]
     [InlineData("{\"chooseScheme\":\"chosen\"}", "{\"thwart\":{\"target\":\"chosen\",\"effect\":{\"discard\":\"chosen\"}}}")]
     public void UnsupportedCostCompositionsAreRefusedDuringLowering(string cost, string effect)

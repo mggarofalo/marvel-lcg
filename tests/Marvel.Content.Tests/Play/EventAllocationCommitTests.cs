@@ -21,7 +21,7 @@ public sealed class EventAllocationCommitTests
     {
         // rr:cost.5.1: the player "chooses how to divide" resources between costs.
         var (program, runner) = PaymentRunner(AuthoredCards.Backflip,
-            """{"draw":{"player":"you","count":1}}""", """{"spend":"Y"}""");
+            """{"draw":{"player":"you","count":1}}""", """{"spend":"energy"}""");
         var (world, _) = OrderedPaymentBoard(runner);
         var seat = world.Seats[0];
         var card = world.CreateCard(AuthoredCards.Backflip, seat.Hand);
@@ -58,7 +58,7 @@ public sealed class EventAllocationCommitTests
     {
         // The zero printed price and declared energy arrow price are simultaneous costs.
         var (program, runner) = PaymentRunner(AuthoredCards.Backflip,
-            """{"draw":{"player":"you","count":1}}""", """{"spendEnergyX":"Y"}""");
+            """{"draw":{"player":"you","count":1}}""", """{"spendEnergyX":"energy"}""");
         var (world, _) = OrderedPaymentBoard(runner);
         var card = world.CreateCard(AuthoredCards.Backflip, world.Seats[0].Hand);
         var generator = InPlay(world, "01091");

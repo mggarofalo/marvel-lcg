@@ -27,7 +27,7 @@ public sealed class DamageCostReplacementContinuationTests
             {"cards":[
               {"card":"01006","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "cost":{"seq":[{"{{{{kind}}}}":{"cards":"you","amount":1}},{"exhaust":"this"}]},
+                "cost":{"and":[{"{{{{kind}}}}":{"cards":"you","amount":1}},{"exhaust":"this"}]},
                 "effect":{"placeCounters":{"card":"this","counter":"test","count":1}}
               }]},
               {"card":"01092","abilities":[{
@@ -93,7 +93,7 @@ public sealed class DamageCostReplacementContinuationTests
             {"cards":[
               {"card":"01030","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "cost":{"seq":[{"exhaust":"this"},{"{{{{kind}}}}":{"cards":"this","amount":2}}]},
+                "cost":{"and":[{"exhaust":"this"},{"{{{{kind}}}}":{"cards":"this","amount":2}}]},
                 "effect":{"draw":{"player":"you","count":2}}
               }]},
               {"card":"01092","abilities":[
@@ -148,7 +148,7 @@ public sealed class DamageCostReplacementContinuationTests
             {"cards":[
               {"card":"01030","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "cost":{"seq":[
+                "cost":{"and":[
                   {"takeDamage":{"cards":"this","amount":1}},
                   {"takeDamage":{"cards":"this","amount":1}},
                   {"exhaust":"this"}

@@ -12,20 +12,17 @@ namespace Marvel.Content.Tests.Play;
 public sealed class IndependentHealingCostStateReviewTests : CoreCardTestBase
 {
     [Theory]
-    [InlineData("test", false)]
-    [InlineData("test", true)]
-    [InlineData("allPurpose", false)]
-    [InlineData("allPurpose", true)]
+    [InlineData("test")]
+    [InlineData("allPurpose")]
     [Rule("rr:cost.12")]
-    public void TakingPrecedesTheAuthoredCounterRemovalEvenInsideNestedCosts(string counter, bool nested)
+    public void TakingPrecedesTheAuthoredCounterRemoval(string counter)
     {
         // Taking is unpaid "unless all of that damage was taken". Engine choice:
-        // taking precedes other physical costs, regardless of authored nesting.
+        // taking precedes other physical costs, whatever order the parts are written in.
         string cost = """
             {"removeCounters":{"card":"this","counter":"COUNTER","count":1}},
             {"heal":{"card":"this","amount":2}},{"takeDamage":{"cards":"this","amount":2}}
             """.Replace("COUNTER", counter, StringComparison.Ordinal);
-        if (nested) cost = "{\"seq\":[" + cost + "]}";
         const string protection = """
             ,{"trigger":{"timing":"Constant","subject":"this"},
               "effect":{"preventDamageWhile":{"card":"this","condition":{
@@ -78,7 +75,7 @@ public sealed class IndependentHealingCostStateReviewTests : CoreCardTestBase
         string json = """
             {"cards":[{"card":"01066",POOL"abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "cost":{"seq":[COST]},"effect":{"draw":{"player":"you","count":1}}}OTHER]}]}
+              "cost":{"and":[COST]},"effect":{"draw":{"player":"you","count":1}}}OTHER]}]}
             """.Replace("POOL", pool, StringComparison.Ordinal)
             .Replace("COST", cost, StringComparison.Ordinal).Replace("OTHER", other, StringComparison.Ordinal);
         var runner = new AbilityRunner(AbilityCatalog.Parse(json));

@@ -1171,7 +1171,7 @@ beside it as a mod would be, has a `macros` section:
   "spendAny": {
     "params": { "count": "amount" },
     "caption": "Spend {count} resource(s) of any type",
-    "body": { "spend": { "generic": { "$": "count" } } }
+    "body": { "spend": { "count": { "$": "count" } } }
   }
 }
 ```
@@ -2267,9 +2267,8 @@ encounter exhaustion still resets the deck and adds acceleration. The current
 Defender clarifications are pinned in `datasets/rules-graph.json` as
 `ruling:6e301a347a5392fb` and `ruling:a1f4982cfebcd768`.
 
-This cost is admitted only as a standalone arrow cost. Any `seq` containing it,
-including nested or single-component sequences, raises `RulesNotImplementedException`
-during lowering before payment. Entry responses cannot expose partially paid
+This cost is admitted only as a standalone arrow cost. Any `and` containing it
+raises `RulesNotImplementedException` during lowering before payment. Entry responses cannot expose partially paid
 compound costs under `rr:cost.5`; simultaneous compound payment remains unsupported.
 
 
@@ -2435,6 +2434,48 @@ Use this order:
 Do not author from an old implementation or a live card website. Printed text
 comes from `datasets/cards/`, and rules come from the vendored authorities.
 
+### The parts of a cost and spending resources
+
+The text before the arrow is one part, or two or more parts joined by `and`:
+`"cost": {"and": [{"spend": "energy"}, {"heal": {"card": "you", "amount": 1}}]}`.
+`rr:cost.5`: "If multiple costs for a single card or ability require payment,
+those costs must be paid simultaneously", which is what `and` says (`rr:and`).
+`seq` is refused before the arrow, because its sentences resolve each fully
+before the next (`rr:then`) and a payment does not: taken damage is prepared
+first, every `spend` is merged into one price, and defeats are settled after
+all parts. A cost that prints "then" is still paid together; writing it `and`
+is ours. The parts are one flat list, so `and` does not nest there. That is
+ours too.
+
+A resource type is written by the name `rr:resource.2` gives it: `energy`,
+`mental`, `physical` or `wild`. Every slot that takes a type takes the name:
+`spend`, `generate`, `printedResources`, `paidWithResource`, the `resource`
+slot of `measure`, `chooseDiscardToShuffle` and `entryResourceExcess`, the
+`resources` slot of `payOrEffect`, `payOrExhaust` and `discardResourceIcons`,
+`discardResourceFromHand`, `discardHandWithResource`,
+`recoverDiscardedByResource`, `spendEnergyX` and `printedCostResource`. Where a
+slot takes several resources it takes a list of two or more names, one name for
+each resource, and one resource is written as the bare name. The letters `Y`,
+`B`, `R` and `G` are the engine's wire format (`Marvel.Rules.Play.Resources`)
+and are not a book spelling. That the book writes the rule's names is ours.
+
+`spend` (`rr:cost.3`: "To pay a resource cost, a player spends resources that
+they generate") has one spelling for each price:
+
+```json
+{ "spend": "energy" }                                // one energy resource (rr:resource.4)
+{ "spend": ["energy", "mental", "physical"] }        // one of each named type
+{ "spend": ["physical", "physical"] }                // two physical resources
+{ "spend": { "count": 2 } }                          // 2 resources of any type (rr:resource.3)
+{ "spend": { "count": 2, "distinct": 1 } }           // 2 resources, each declared a different type
+{ "spend": { "printed": ["energy", "mental"] } }     // those types, printed resources only (rr:printed.1)
+```
+
+`count` is a positive integer. `distinct` is the marker `1` and is refused
+with a count above the four types. `printed` takes no other slot; under it a
+wild resource is not another type (`rr:printed.1.1`). Two `spend` parts under
+one `and` add up to one price. The spellings are ours.
+
 ### Proving a rewrite changes nothing
 
 A rewrite of ability rows or of lowering that should change no behaviour must
@@ -2579,7 +2620,7 @@ is a Gauntlet-specific clarification. The restriction never supplies the
 card context of an enclosing action to an unrelated nested ability payment.
 
 Discard receipts are read with a measure (below): `"total": "printedResources"` and `"count": "printedResources"` read printed resource icons, including wild as its own type, without payment multipliers. `"total": "boostIcons"` counts numeric boost icons and excludes boost stars. Empty receipts yield zero. `"total": "cost"` sums the printed resource costs of the physical cards discarded in this resolution, with undefined X equal to zero. `"count": "type"` counts distinct printed card types in that same receipt. Random hand discards retain the same physical receipt as top-deck discards.
-Arrow costs support `spend: {"generic": N}` for a positive number of resources without a required type (the book's `spendAny` macro writes it), and `moveCard: {"card": "this", "to": "ownerHand"}` for returning the source from play to its owner; a `moveCard` cost may name no other card or destination. Event payment combines generic arrow costs with its printed price without charging twice. Returning a source discards attachments and ends its continuous effects before the post-arrow effect.
+Arrow costs support `spend: {"count": N}` for a positive number of resources without a required type (the book's `spendAny` macro writes it), and `moveCard: {"card": "this", "to": "ownerHand"}` for returning the source from play to its owner; a `moveCard` cost may name no other card or destination. Event payment combines generic arrow costs with its printed price without charging twice. Returning a source discards attachments and ends its continuous effects before the post-arrow effect.
 ### Environment trait copying
 
 `{"gainEnvironmentTraits":"this"}` is an unconditional, cost-free Constant
@@ -2613,7 +2654,7 @@ mathematical floor division. Stall Tactics uses complete pairs of delay counters
 `discardResourceIcons: <number expression>` asks the resolving player to discard
 a minimal hand-card group containing that many printed icons, or all available
 eligible icons when fewer exist. Zero skips the choice. The object form
-`{ "count": <number expression>, "resources": "BR" }` restricts eligible icons
+`{ "count": <number expression>, "resources": ["mental", "physical"] }` restricts eligible icons
 to mental or physical; resource letters use the existing `B`, `Y`, `R`, `G`
 encoding. Omitted `resources` permits any type. This effect does not generate
 resources or permit resource abilities. Wild remains its own printed type
@@ -2736,8 +2777,8 @@ constant source remains in play. `putIntoPlay` accepts
 `where: "engagedWithFirstPlayer"` for explicit first-player engagement.
 `chooseDiscardToShuffle` defaults to at least one card and distinct titles;
 `min: 0, differentTitles: "false"` represents an optional selection permitting
-multiple physical cards with the same title. `resource: "B"` (or `"R"`, `"Y"`,
-`"G"`) restricts the selection to cards whose printed icons include that
+multiple physical cards with the same title. `resource: "mental"` (or `"physical"`,
+`"energy"`, `"wild"`) restricts the selection to cards whose printed icons include that
 resource; outside payment a wild icon is only a wild resource (`rr:wild-resource.3`).
 `{ "exhaustAnyNumber": { "from": <selector> } }` asks the resolving player to
 choose any number, including none, of the selected ready in-play cards and
@@ -3076,7 +3117,7 @@ reachable branch does not offer an unaffected candidate.
 (rr:you-your.8) without a choice and records them in the `discarded` receipt, so
 "if no events are discarded this way" reads `{"measure": {"of": "discarded"}}`. Only `event` is admitted.
 
-The arrow cost `discardResourceFromHand: "R"` asks for exactly one hand card
+The arrow cost `discardResourceFromHand: "physical"` asks for exactly one hand card
 printing that resource. A wild icon does not qualify (rr:wild-resource.3;
 ruling:437680ffd6d92fb8). The condition `heroBasicDefended: "you"` is true when
 the resolver's identity made a basic defense against the completed attack. It
@@ -3243,7 +3284,7 @@ for later sentences, as other discards do.
 
 ### Distinct resource arrow costs
 
-Arrow costs also support `spendDistinct: N` for one through four resources whose
+Arrow costs also support `spend: {"count": N, "distinct": 1}` for one through four resources whose
 paid declarations must all have different types. This is an engine spelling for
 the printed constraint, not a list of alternative fixed-type actions. Each wild
 icon declares its own type (`rr:wild-resource.1`, `.1.1`). Pricing retains the
@@ -3313,7 +3354,7 @@ information. A projection and a trace follow the selection as they follow any
 
 ### Variable energy arrow cost with a printed event price
 
-An event whose sole arrow cost is `spendEnergyX: "Y"` uses one payment with
+An event whose sole arrow cost is `spendEnergyX: "energy"` uses one payment with
 separate components for its adjusted printed price and X energy. The displayed
 sum (for example `1+X`) is an engine spelling; the component contracts own
 allocation. The player defines positive X and assigns each used physical icon
@@ -3557,7 +3598,7 @@ Other power suspension and conditional admission shapes retain their existing ga
 
 `{"entryResourceExcess":"this"}` reads resources generated beyond those paid
 for the bound source card's completed entry cost (`rr:cost.4.1`). Its spelling
-is an engine choice. `{"entryResourceExcess":{"card":"this","resource":"Y"}}`
+is an engine choice. `{"entryResourceExcess":{"card":"this","resource":"energy"}}`
 counts only overpaid icons usable as energy: printed energy plus overpaid wild
 icons, which the engine counts as declared energy (`rr:wild-resource.1`). Other
 typed overpayments are refused. The payer and physical card incarnation must match the
@@ -3753,7 +3794,7 @@ lifecycle. The destination spelling and exact-set validation are engine choices.
 
 ### Adjusted printed-price resource restriction
 
-An action ability may declare `"printedCostResource": "R"`. This bounded
+An action ability may declare `"printedCostResource": "physical"`. This bounded
 interpretation represents Crushing Blow's physical-only spending restriction:
 every resource **spent toward the adjusted printed event price** must be physical.
 Wild resources can be declared physical. Unused generated icons are overpayment,

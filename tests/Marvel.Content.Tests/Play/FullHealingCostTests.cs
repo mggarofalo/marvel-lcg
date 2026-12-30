@@ -21,7 +21,7 @@ public sealed class FullHealingCostTests
             "attack":{"target":"chosen","effect":{"dealDamage":{"cards":"chosen","amount":2}}}}}}
         }]},{"card":"01091","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"this"},
-          "cost":{"dealDamage":{"cards":"you","amount":1}},"effect":{"generate":"YY"}
+          "cost":{"dealDamage":{"cards":"you","amount":1}},"effect":{"generate":["energy", "energy"]}
         }]}]}
         """;
 
@@ -125,7 +125,7 @@ public sealed class FullHealingCostTests
         // Multiple costs "must be paid simultaneously"; this is a synthetic ability.
         string book = Book.Replace("\"card\":\"09016\"", "\"card\":\"01006\"", StringComparison.Ordinal)
             .Replace("\"cost\":{\"heal\":{\"card\":\"you\",\"amount\":2}}",
-                "\"cost\":{\"seq\":[{\"spend\":\"Y\"},{\"heal\":{\"card\":\"you\",\"amount\":2}}]}", StringComparison.Ordinal);
+                "\"cost\":{\"and\":[{\"spend\":\"energy\"},{\"heal\":{\"card\":\"you\",\"amount\":2}}]}", StringComparison.Ordinal);
         var runner = new AbilityRunner(AbilityCatalog.Parse(book));
         Card? source = null;
         Card? generator = null;

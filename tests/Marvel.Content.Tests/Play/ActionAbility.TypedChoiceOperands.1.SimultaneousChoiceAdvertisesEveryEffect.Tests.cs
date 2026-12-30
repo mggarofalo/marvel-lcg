@@ -69,7 +69,7 @@ public sealed class ActionAbilityTypedChoiceOperandsSimultaneousChoiceAdvertises
     [InlineData("payOrExhaust", true)]
     public void PaymentChoicesOfferAndRequireTheCompiledResources(string operation, bool editBeforeAction)
     {
-        var(runner, fields) = MutableEffectRunner(operation, """{"resources":"BB","otherwise":{"exhaust":"you"}}""", false);
+        var(runner, fields) = MutableEffectRunner(operation, """{"resources":["mental", "mental"],"otherwise":{"exhaust":"you"}}""", false);
         var(world, source) = FixedCountBoard(runner);
         var hand = world.Seats[0].Hand;
         var genius = world.CreateCard("01089", hand);

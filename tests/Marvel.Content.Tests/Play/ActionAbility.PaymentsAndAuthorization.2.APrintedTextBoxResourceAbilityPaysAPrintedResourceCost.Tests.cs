@@ -21,7 +21,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAPrintedTextBoxResource
         // the icon for the resource that card generates is printed in its text
         // box.” Peter Parker's Scientist icon is marked from printed card data
         // and appears beside printed hand icons in this narrower generator menu.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "spendPrinted": "B" }""", includeAuthored: true);
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "spend": {"printed": "mental"} }""", includeAuthored: true);
         Card? source = null;
         var(game, world) = Playing(board =>
         {
@@ -41,7 +41,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAPrintedTextBoxResource
     [Fact]
     public void APrintedWildCannotSubstituteForAPrintedPhysicalCost()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "spendPrinted": "R" }""", includeAuthored: true);
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "spend": {"printed": "physical"} }""", includeAuthored: true);
         Card? source = null;
         Card? wild = null;
         var(_, world) = Playing(board =>
@@ -64,7 +64,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAPrintedTextBoxResource
     [Fact]
     public void SimultaneousPrintedResourceCostsShareOneExactPayment()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "seq": [ { "spendPrinted": "B" }, { "spendPrinted": "Y" } ] }""", includeAuthored: true);
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "and": [ { "spend": {"printed": "mental"} }, { "spend": {"printed": "energy"} } ] }""", includeAuthored: true);
         Card? source = null;
         Card? energy = null;
         var(_, world) = Playing(board =>
@@ -170,7 +170,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAPrintedTextBoxResource
     {
         // The resource half is invalid, so the exhaust half is not paid first.
         // The forged action is rejected with the source still ready.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "seq": [ { "exhaust": "this" }, { "spend": "B" } ] }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "and": [ { "exhaust": "this" }, { "spend": "mental" } ] }""");
         Card? source = null;
         var(_, world) = Playing(board =>
         {

@@ -73,7 +73,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationEnvelopeCannotHideAnUnd
     public void AnIllegalForcedActionDoesNotPreventPhaseCompletion(bool targetless)
     {
         string effect = targetless ? """{ "chooseCard": { "from": { "select": {"kind": "minion"} }, "effect": { "draw": { "player": "you", "count": 1 } } } }""" : """{ "draw": { "player": "you", "count": 1 } }""";
-        string? cost = targetless ? null : """{ "spend": "BBBBBBBBBBBB" }""";
+        string? cost = targetless ? null : """{ "spend": ["mental", "mental", "mental", "mental", "mental", "mental", "mental", "mental", "mental", "mental", "mental", "mental"] }""";
         var runner = Runner(AuthoredCards.AuntMay, "ForcedAction", effect, cost: cost);
         Card? source = null;
         var(game, _) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner);

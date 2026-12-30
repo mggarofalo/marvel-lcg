@@ -173,7 +173,7 @@ public sealed class AbilityEffectLoweringTests
         // "If this attack defeats a minion..." and "Before this attack deals damage...": the
         // attack carries its keywords from its start, each under the test its text states.
         var power = Assert.IsType<AbilityEffect.Power>(Lower(
-            """{"attack":{"target":"chosen","effect":{"seq":[{"grant":{"keyword":"piercing","during":"attack"}},{"if":{"test":{"paidWithResource":"R"},"then":{"grant":{"keyword":"overkill","during":"attack"}}}},{"dealDamage":{"cards":"chosen","amount":3}}]}}}"""));
+            """{"attack":{"target":"chosen","effect":{"seq":[{"grant":{"keyword":"piercing","during":"attack"}},{"if":{"test":{"paidWithResource":"physical"},"then":{"grant":{"keyword":"overkill","during":"attack"}}}},{"dealDamage":{"cards":"chosen","amount":3}}]}}}"""));
 
         Assert.IsType<AbilityEffect.AttackDamage>(power.Effect);
         Assert.Equal(new AbilityActivityEffect.Grant(ActivityKind.Attack, "piercing"), power.Grants[0]);
@@ -246,7 +246,7 @@ public sealed class AbilityEffectLoweringTests
     [InlineData("{\"giveStatus\":{\"card\":\"you\",\"status\":\"togh\"}}", "supported status")]
     [InlineData("{\"changeForm\":{\"player\":\"you\",\"to\":\"bird\"}}", "supported form")]
     [InlineData("{\"placeAccelerationToken\":4}", "expected the marker 1")]
-    [InlineData("{\"payOrExhaust\":{\"resources\":\"B\",\"otherwise\":{\"ready\":\"you\"}}}", "requires an exhaust alternative")]
+    [InlineData("{\"payOrExhaust\":{\"resources\":\"mental\",\"otherwise\":{\"ready\":\"you\"}}}", "requires an exhaust alternative")]
     [InlineData("{\"removeThreat\":{\"scheme\":\"this\",\"amount\":1,\"ignoresCrisis\":\"true\"}}", "removeThreat/ignoresCrisis")]
     [InlineData("{\"grant\":{\"card\":\"you\",\"keyword\":\"togh\"}}", "modifier implemented by the engine")]
     [InlineData("{\"grant\":{\"card\":\"you\",\"keyword\":\"attack\",\"trait\":\"AERIAL\"}}", "exactly one")]

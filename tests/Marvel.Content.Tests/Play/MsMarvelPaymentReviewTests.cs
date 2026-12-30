@@ -30,7 +30,7 @@ public sealed class MsMarvelPaymentReviewTests
     }
 
     private static string Conditional(string then, string otherwise) =>
-        """{"if":{"test":{"paidWithResource":"Y"},"then":THEN,"else":ELSE}}"""
+        """{"if":{"test":{"paidWithResource":"energy"},"then":THEN,"else":ELSE}}"""
             .Replace("THEN", then, StringComparison.Ordinal)
             .Replace("ELSE", otherwise, StringComparison.Ordinal);
 

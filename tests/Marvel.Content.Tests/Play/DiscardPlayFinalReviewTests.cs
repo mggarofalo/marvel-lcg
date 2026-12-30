@@ -28,7 +28,7 @@ public sealed class DiscardPlayFinalReviewTests
               "effect":{"allowPlayFromDiscard":"this"}
             }]},{"card":"01063","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
-              "cost":{"exhaust":"this"},"effect":{"generate":"G"}
+              "cost":{"exhaust":"this"},"effect":{"generate":"wild"}
             }]}]}
             """));
         Card ally = null!;

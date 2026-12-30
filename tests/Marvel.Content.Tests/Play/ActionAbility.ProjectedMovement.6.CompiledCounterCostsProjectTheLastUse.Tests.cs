@@ -25,7 +25,7 @@ public sealed class ActionAbilityProjectedMovementCompiledCounterCostsProjectThe
               "startingCounters": { "type": "medical", "count": 3, "uses": true },
               "abilities": [{
                 "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
-                "cost": { "seq": [
+                "cost": { "and": [
                   { "removeCounters": { "card": "this", "counter": "medical", "count": 1 } },
                   { "removeCounters": { "card": "this", "counter": "medical", "count": 1 } }
                 ] },

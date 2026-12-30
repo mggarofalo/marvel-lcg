@@ -14,7 +14,7 @@ public sealed class ResourceDiscardCountAnalysisTests
     public void PaidResourceCountRequiresDeclarationAndResolvesItsDeclaredBranch(string paidAs, int expected)
     {
         var runner = Runner("01004", "Action", """
-            {"discardResourceIcons":{"if":{"test":{"paidWithResource":"B"},"then":1,"else":2}}}
+            {"discardResourceIcons":{"if":{"test":{"paidWithResource":"mental"},"then":1,"else":2}}}
             """);
         var (_, world) = Playing(_ => { }, hero: true, abilities: new NoCardAbilities());
         world.Abilities = runner;

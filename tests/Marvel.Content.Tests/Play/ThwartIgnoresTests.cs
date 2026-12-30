@@ -225,7 +225,7 @@ public sealed class ThwartIgnoresTests : TargetReferenceTestBase
     {
         // The wording is ours: the player is told what the thwart ignores, and under what test.
         var program = AbilityLowering.Book(AbilityCatalog.Parse("{\"cards\":[" + Action(Source, Thwart(Ignoring("crisis+patrol"))) + ","
-            + Action(Other, Thwart("{\"if\":{\"test\":{\"paidWithResource\":\"B\"},\"then\":" + Ignoring("crisis").TrimEnd(',') + "}},")) + "]}"));
+            + Action(Other, Thwart("{\"if\":{\"test\":{\"paidWithResource\":\"mental\"},\"then\":" + Ignoring("crisis").TrimEnd(',') + "}},")) + "]}"));
         string bare = AbilityFramePhrases.Power((AbilityEffect.Power)program.Abilities.Single(ability => ability.Card == Source).Effect);
         string conditional = AbilityFramePhrases.Power((AbilityEffect.Power)program.Abilities.Single(ability => ability.Card == Other).Effect);
         Assert.Contains(", ignoring crisis and patrol", bare, StringComparison.Ordinal);

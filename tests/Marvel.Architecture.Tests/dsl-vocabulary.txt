@@ -40,7 +40,7 @@
 
 # Kernel
 kernel seq effect rr:then Sentences of one effect resolve in order, each fully before the next.
-kernel and effect rr:and Effects joined by "and" resolve simultaneously.
+kernel and effect rr:and Effects joined by "and" resolve simultaneously; before the arrow, the parts of a cost, which rr:cost.5 says are paid simultaneously.
 kernel then effect rr:then The text after "then" resolves only once the text before it is fully resolved.
 kernel otherwise effect rr:otherwise An "otherwise" effect resolves only when the preceding effect did not.
 kernel choose effect rr:choose-option A player chooses one of several printed options.
@@ -54,7 +54,7 @@ kernel if effect rr:otherwise.1.1 An effect with a condition resolves only when 
 kernel canThwart condition rr:target A thwart has at least one scheme it may target, which rr:target.2 asks before it is initiated.
 kernel exists condition ours True when a selector selects at least one card; no rule names a test for existence.
 kernel inForm condition rr:form-change-form A player is in a form: hero, alter-ego, or one a "[type] form" keyword grants (rr:form-change-form.6), named by its type and, with title, by the face granting it; where a card is read, that player's identity only while they are in it (rr:form-change-form.4 and .5).
-kernel count amount rr:for-each An amount that is the number of cards a selector selects; also the number slot of forEach, draw, placeCounters, removeCounters, measure and atLeast.
+kernel count amount rr:for-each An amount that is the number of cards a selector selects; also the number slot of forEach, draw, placeCounters, removeCounters, measure and atLeast, and of spend, where it is a number of resources of any type (rr:resource.3).
 kernel countersOn amount rr:all-purpose-counter An amount that is the number of counters of one type on a card, or on every card a selector selects.
 kernel perPlayer amount rr:per-player-icon A printed value multiplied by the number of players who started the scenario.
 kernel add amount ours The sum of amounts; no rule names arithmetic on two values.
@@ -122,6 +122,11 @@ kernel draw effect rr:draw-drawing-cards A player draws cards from the top of th
 kernel drawToHandSize effect rr:hand-size A player draws up to their hand size.
 kernel discard effect rr:discard A card moves to its owner's discard pile.
 kernel generate effect rr:generate A card generates resources toward a cost.
+kernel spend effect rr:cost.3 A player spends resources they generate to pay a resource cost: one of each named type (rr:resource.4), or a number of any type (rr:resource.3).
+kernel energy value rr:resource.2 One of the four resource types; a value of every slot that takes a resource type.
+kernel mental value rr:resource.2 One of the four resource types; a value of every slot that takes a resource type.
+kernel physical value rr:resource.2 One of the four resource types; a value of every slot that takes a resource type.
+kernel wild value rr:resource.2 One of the four resource types, usable as its own type or any other; a value of every slot that takes a resource type.
 kernel changeForm effect rr:form-change-form A player's identity flips between hero and alter-ego form.
 kernel flip effect rr:flip A card is turned over, or turned faceup or facedown where it lies; the flip is an occurrence, and a form change when a player's forms then differ.
 kernel gainSurge effect rr:surge A card gains the surge keyword's effect.
@@ -229,6 +234,8 @@ structure trait selector The trait slot of withTrait, select and grant.
 structure of amount The selection slot of measure.
 structure total amount The printed field measure totals; also the slot of dealDamage or removeThreat stating a total its player divides among the named targets of the attack or thwart it is the effect of.
 structure resource amount The resource-type slot of measure.
+structure distinct effect The slot of spend asking that each resource paid be declared a different type (rr:wild-resource.1.1); that marker is ours.
+structure printed effect The slot of spend naming types that only printed resources pay (rr:printed.1). The legacy spendX, drawToHandSize and generateTopDiscard read the word too, and mark their rows.
 structure macros macro A book's section of macro definitions.
 structure use macro A call site that expands a named macro in place.
 structure params macro A macro's declared parameters and their sorts.
@@ -386,7 +393,6 @@ legacy enemy
 legacy enemyAttacks
 legacy enemyScheme
 legacy enemySchemes
-legacy energy
 legacy engagedEnemies
 legacy engagedHero
 legacy engagedPlayer
@@ -523,7 +529,6 @@ legacy preventSideSchemeDeparture
 legacy preventThreat
 legacy preventThreatRemoval
 legacy preventThwarting
-legacy printed
 legacy printedCostPlayed
 legacy printedCostResource
 legacy printedDestination
@@ -537,7 +542,6 @@ legacy putIntoPlayFirstPlayer
 legacy putKangNemesesIntoPlay
 legacy quantity
 legacy query
-legacy R
 legacy randomCount
 legacy ready_prohibited
 legacy readyUndamagedDefender
@@ -583,10 +587,7 @@ legacy sideSchemes
 legacy soakDamage
 legacy sourceKind
 legacy sourceTrait
-legacy spend
-legacy spendDistinct
 legacy spendEnergyX
-legacy spendPrinted
 legacy spendX
 legacy splitKangStageTwo
 legacy startingCounters
@@ -632,7 +633,6 @@ legacy withoutAnotherCopyAttached
 legacy withoutTrait
 legacy withStatus
 legacy would
-legacy Y
 legacy yourPlayArea
 
 # AbilityFixedInstruction members

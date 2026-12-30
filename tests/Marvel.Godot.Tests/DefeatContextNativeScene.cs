@@ -20,7 +20,7 @@ internal static class DefeatContextNativeScene
             {"cards":[{"card":"01006","abilities":[{
               "name":"Observe imminent defeat",
               "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
-              "cost":{"spend":"Y"},"effect":{"placeAccelerationToken":1}}]}]}
+              "cost":{"spend":"energy"},"effect":{"placeAccelerationToken":1}}]}]}
             """));
         var scene = CanonicalCoreScene.Deal(new CoreSceneRequest(
             "synthetic-native:defeat-context", "rhino", ["spider_man"], 855), setup, cards, setupAbilities);

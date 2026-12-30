@@ -14,13 +14,19 @@ internal sealed record RestrictedResourceFixture(World World, AbilityRunner Runn
     {
         string face = restriction == "arrowEvent" ? "04010" : "04033";
         string form = restriction == "aspectCard" ? ",\"form\":\"hero\"" : "";
-        string actionCost = cost.Length == 0 ? "" : $"\"cost\":{{\"{cost}\":\"G\"}},";
+        string actionCost = cost switch
+        {
+            "" => "",
+            "spend" => "\"cost\":{\"spend\":\"wild\"},",
+            "printed" => "\"cost\":{\"spend\":{\"printed\":\"wild\"}},",
+            _ => throw new ArgumentOutOfRangeException(nameof(cost), cost, "spend or printed"),
+        };
         var runner = new AbilityRunner(AbilityCatalog.Parse($$$$"""
             {"cards":[
               {"card":"{{{{face}}}}","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Resource"{{{{form}}}}},
-                "resourceRestriction":"{{{{restriction}}}}","printedResources":"G",
-                "cost":{"exhaust":"this"},"effect":{"generate":"G"}}]},
+                "resourceRestriction":"{{{{restriction}}}}","printedResources":"wild",
+                "cost":{"exhaust":"this"},"effect":{"generate":"wild"}}]},
               {"card":"01055","abilities":[{"trigger":{"timing":"Constant","subject":"this"},
                 "effect":{"doubleResourceFor":"Aggression"}}]},
               {"card":"{{{{actionFace}}}}","abilities":[{

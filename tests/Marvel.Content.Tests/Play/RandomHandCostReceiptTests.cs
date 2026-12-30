@@ -42,8 +42,8 @@ public sealed class RandomHandCostReceiptTests
     }
 
     [Theory]
-    [InlineData("{\"seq\":[{\"discard\":{\"atRandom\":{\"player\":\"you\",\"count\":1}}},{\"discard\":{\"atRandom\":{\"player\":\"you\",\"count\":1}}}]}")]
-    [InlineData("{\"seq\":[{\"spend\":\"B\"},{\"discard\":{\"atRandom\":{\"player\":\"you\",\"count\":1}}}]}")]
+    [InlineData("{\"and\":[{\"discard\":{\"atRandom\":{\"player\":\"you\",\"count\":1}}},{\"discard\":{\"atRandom\":{\"player\":\"you\",\"count\":1}}}]}")]
+    [InlineData("{\"and\":[{\"spend\":\"mental\"},{\"discard\":{\"atRandom\":{\"player\":\"you\",\"count\":1}}}]}")]
     public void UnsupportedCombinedCommitmentsRefuseBeforeMutation(string cost)
     {
         var runner = Runner(cost, """{"discard":"this"}""");

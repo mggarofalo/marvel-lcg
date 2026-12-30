@@ -81,7 +81,7 @@ public sealed class WindowIntentTests : ChoosingCardsTestBase
     public void DrawRecipientNamesCharacterAndCostlyChoiceKeepsExplicitPayment(bool costly)
     {
         var (world, _, source, occurrence, _) = Bird(false);
-        var runner = Synthetic("Response", costly ? "\"cost\":{\"spend\":\"G\"}," : "", """
+        var runner = Synthetic("Response", costly ? "\"cost\":{\"spend\":\"wild\"}," : "", """
             {"chooseCard":{"from":{"select":{"kind":["hero","alterEgo"]} },"effect":{"draw":{"player":"chosenPlayer","count":1}}}}
             """);
         world.Abilities = runner;

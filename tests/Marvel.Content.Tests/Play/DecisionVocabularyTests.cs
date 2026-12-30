@@ -92,7 +92,7 @@ public sealed class DecisionVocabularyTests
             { "removeThreat": {
                 "scheme": "theMainScheme",
                 "amount": { "if": {
-                    "test": { "paidWithResource": "B" },
+                    "test": { "paidWithResource": "mental" },
                     "then": 3,
                     "else": 3
                 } }

@@ -22,7 +22,7 @@ public sealed class CardPlayPaymentContinuationTests
               {"card":"01030","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
                 "cost":{"dealDamage":{"cards":"this","amount":2}},
-                "effect":{"generate":"Y"}
+                "effect":{"generate":"energy"}
               }]},
               {"card":"01092","abilities":[{
                 "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},

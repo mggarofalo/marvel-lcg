@@ -62,9 +62,9 @@ public sealed class AttackEventResourceTests
     }
 
     [Theory]
-    [InlineData("Action", "\"R\"")]
-    [InlineData("Resource", "\"R\"")]
-    [InlineData("Action", "\"G\"")]
+    [InlineData("Action", "\"physical\"")]
+    [InlineData("Resource", "\"physical\"")]
+    [InlineData("Action", "\"wild\"")]
     [InlineData("Action", "null")]
     [InlineData("Action", "1")]
     public void PrintedPriceRestrictionAdmissionIsStrict(string timing, string resource)
@@ -72,9 +72,9 @@ public sealed class AttackEventResourceTests
         string json = $$$$"""
             {"cards":[{"card":"10002","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"{{{{timing}}}}"},
-              "printedCostResource":{{{{resource}}}},"effect":{"generate":"R"}}]}]}
+              "printedCostResource":{{{{resource}}}},"effect":{"generate":"physical"}}]}]}
             """;
-        if (timing == "Action" && resource == "\"R\"")
+        if (timing == "Action" && resource == "\"physical\"")
             Assert.Equal('R', Assert.Single(AbilityLowering.Book(AbilityCatalog.Parse(json)).Abilities).PrintedCostResource);
         else
             Assert.Throws<AbilityException>(() => AbilityLowering.Book(AbilityCatalog.Parse(json)));

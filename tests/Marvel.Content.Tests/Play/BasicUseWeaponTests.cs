@@ -218,6 +218,6 @@ public sealed class BasicUseWeaponTests
     [Fact]
     public void CompoundAttachedUpgradeCostFailsBeforeExecution() =>
         Assert.Throws<RulesNotImplementedException>(() => Abilities("""
-            {"seq":[{"exhaust":"you"},{"exhaustChosen":{"from":{"select":{"kind":"upgrade","attachedTo":{"inForm":{"player":"you","form":"hero"}},"controller":"you"}},"trait":"WEAPON"}}]}
+            {"and":[{"exhaust":"you"},{"exhaustChosen":{"from":{"select":{"kind":"upgrade","attachedTo":{"inForm":{"player":"you","form":"hero"}},"controller":"you"}},"trait":"WEAPON"}}]}
             """));
 }

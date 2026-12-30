@@ -97,7 +97,7 @@ public sealed class FutureDiscardIndirectDamageAdmissionTests
         // after the cost arrow icon can be resolved"; rr:target.3.3: "The cost of an ability
         // ... is not considered when determining if that ability ... can affect a target."
         // A deck discard in any step of a combined cost supplies the receipt the effect reads.
-        var runner = Response(Damage, $$"""{"seq":[{"exhaust":"this"},{{Discard}}]}""");
+        var runner = Response(Damage, $$"""{"and":[{"exhaust":"this"},{{Discard}}]}""");
         var (world, source, occurrence) = Board(runner, face);
         string digest = world.Digest().Canonical();
         long words = world.Random.Generator.WordsConsumed;
@@ -124,8 +124,9 @@ public sealed class FutureDiscardIndirectDamageAdmissionTests
         // "... can only be initiated if it has at least one valid target." Neither cost
         // discards a card, so the effect has no receipt and deals no damage. A deck discard
         // cost always names a positive count, which the cost grammar enforces.
-        string second = shape == "exhaust" ? "" : """,{"dealEncounterCard":"you"}""";
-        var runner = Response(Damage, $$"""{"seq":[{"exhaust":"this"}{{second}}]}""");
+        string cost = shape == "exhaust" ? """{"exhaust":"this"}"""
+            : """{"and":[{"exhaust":"this"},{"dealEncounterCard":"you"}]}""";
+        var runner = Response(Damage, cost);
         var (world, source, occurrence) = Board(runner, "02041");
         string digest = world.Digest().Canonical();
         long words = world.Random.Generator.WordsConsumed;

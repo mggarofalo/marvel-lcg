@@ -224,11 +224,11 @@ public sealed class SpentResourceResponseTests
             foreach (var row in JsonNode.Parse("""
               [{"card":"01006","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "cost":{"seq":[{"spend":"YY"},{"exhaust":"this"}]},
+                "cost":{"and":[{"spend":["energy", "energy"]},{"exhaust":"this"}]},
                 "effect":{"placeCounters":{"card":"this","counter":"test","count":1}}}]},
                {"card":"01030","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
-                "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"Y"}}]},
+                "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"energy"}}]},
                {"card":"01092","abilities":[{
                 "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
                 "effect":{"draw":{"player":"you","count":1}}}]}]
@@ -241,7 +241,7 @@ public sealed class SpentResourceResponseTests
             rows.Add(JsonNode.Parse("""
               {"card":"01006","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "effect":{"seq":[{"payOrExhaust":{"resources":"Y","otherwise":{"exhaust":"this"}}},
+                "effect":{"seq":[{"payOrExhaust":{"resources":"energy","otherwise":{"exhaust":"this"}}},
                   {"placeCounters":{"card":"this","counter":"test","count":1}}]}}]}
               """));
         }

@@ -142,8 +142,8 @@ public sealed class EventRestrictedResourceTests
             {"cards":[
               {"card":"05009","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Resource","form":"hero"},
-                "resourceRestriction":"event","printedResources":"G",
-                "cost":{"exhaust":"this"},"effect":{"generate":"G"}}]},
+                "resourceRestriction":"event","printedResources":"wild",
+                "cost":{"exhaust":"this"},"effect":{"generate":"wild"}}]},
               {"card":"05003","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action","form":"hero"},
                 "effect":{"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{"attack":{"target":"chosen","effect":{"dealDamage":{"cards":"chosen","amount":4}}}}}}}]}

@@ -27,7 +27,7 @@ public sealed class ActionAbilityProjectedMovementCompiledCostsProjectCombinedDa
               "in": "encounterDiscardPile", "title": "Armored Rhino Suit"
             } }, "to": "removedFromGame"} }
             """, cost: $$$"""
-            { "seq": [
+            { "and": [
               { "exhaust": "this" },
               {{{healing}}}
               { "dealDamage": { "cards": "this", "amount": 1 } },

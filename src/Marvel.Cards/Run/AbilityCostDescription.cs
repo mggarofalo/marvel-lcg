@@ -22,7 +22,7 @@ internal static class AbilityCostDescription
         if (cost is AbilityCost.Sequence sequence)
         {
             string[] parts = [.. sequence.Costs.Select((step, index) => Summary(world, source, player, step, caption,
-                    $"{path}/seq/{index.ToString(CultureInfo.InvariantCulture)}"))
+                    $"{path}/and/{index.ToString(CultureInfo.InvariantCulture)}"))
                 .Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part!)];
             return parts.Length == 0 ? null : string.Join("; ", parts);
         }

@@ -30,7 +30,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAnAttachmentsYouTrigger
     [Fact]
     public void RestrictedResourceAbilitiesBelongOnlyToTheirPermittedPlayer()
     {
-        var obligationRunner = Runner(AuthoredCards.EvictionNotice, "Resource", """{ "generate": "Y" }""");
+        var obligationRunner = Runner(AuthoredCards.EvictionNotice, "Resource", """{ "generate": "energy" }""");
         Card? obligation = null;
         var(_, obligationWorld) = Playing(board => obligation = board.CreateCard(AuthoredCards.EvictionNotice, board.AreaOf(DeckType.ObligationsArea, PlayArea.Of(0))), heroes: ["spider_man", "captain_marvel"], abilities: obligationRunner);
         Assert.Contains(obligationRunner.ResourceAbilities(obligationWorld, 0), source => source.Effect == obligation!.ObjectId);
@@ -43,7 +43,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAnAttachmentsYouTrigger
                 { "cards": [ { "card": "{{AuthoredCards.Charge}}", "abilities": [ {
                     "trigger": { "event": "WhenActionTriggered", "timing": "Resource" },
                     "when": { "exists": {"select":{"kind":"ally","controller":"you"} } },
-                    "effect": { "generate": "B" }
+                    "effect": { "generate": "mental" }
                 } ] } ] }
                 """));
         Card? attachment = null;

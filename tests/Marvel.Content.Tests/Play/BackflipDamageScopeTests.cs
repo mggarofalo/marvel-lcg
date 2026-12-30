@@ -119,7 +119,7 @@ public sealed class BackflipDamageScopeTests
         var row = book["cards"]!.AsArray().Single(r => r!["card"]!.GetValue<string>() == "01008")!;
         row["abilities"] = JsonNode.Parse(cost ? """
             [{"trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","target":{"controller":"you"}},
-              "cost":{"seq":[{"discard":"this"},{"takeDamage":{"cards":"you","amount":1}}]},
+              "cost":{"and":[{"discard":"this"},{"takeDamage":{"cards":"you","amount":1}}]},
               "effect":{"draw":{"player":"you","count":1}}}]
             """ : """
             [{"trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","target":{"controller":"you"}},

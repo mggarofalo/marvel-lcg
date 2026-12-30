@@ -102,24 +102,32 @@ internal static class AbilityJsonReader
     private static string PrintedResources(
         JsonElement element, string card, AbilityType type, AbilityNode effect)
     {
-        string printedResources = Text(element, "printedResources") ?? string.Empty;
-        if (printedResources.Any(resource => !Resources.Types.Contains(resource)))
-        {
-            throw new AbilityException(
-                $"'{card}' declares an unknown printed text-box resource");
-        }
-        if (printedResources.Length > 0
-            && (type != AbilityType.Resource
-                || effect.Kind != "generate"
-                || effect.Argument is not AbilityValue.Word generated
-                || !string.Equals(
-                    generated.Value, printedResources, StringComparison.Ordinal)))
+        if (!element.TryGetProperty("printedResources", out var declared)) return string.Empty;
+        // The declaration and the generate it must match are both resource types by name.
+        string printedResources = ResourceTypes(Value(declared, card), card)
+            ?? throw new AbilityException($"'{card}' declares an unknown printed text-box resource");
+        if (type != AbilityType.Resource
+            || effect.Kind != "generate"
+            || !string.Equals(
+                ResourceTypes(effect.Argument, card), printedResources, StringComparison.Ordinal))
         {
             throw new AbilityException(
                 $"'{card}' may declare printed text-box resources only on a matching "
                 + "fixed resource ability");
         }
         return printedResources;
+    }
+
+    private static string? ResourceTypes(AbilityValue value, string card)
+    {
+        try
+        {
+            return AbilityResourceLowering.ResourceTypes(value, new AbilityLocation(card, 0, "printedResources"));
+        }
+        catch (AbilityException)
+        {
+            return null;
+        }
     }
 
     internal static AbilityMaximum? Maximum(JsonElement ability, string card)

@@ -111,7 +111,7 @@ public sealed class MixedHealingCostTests : CoreCardTestBase
     public void SelectedGeneratorAndDirectDamageSupplyTheirCombinedHealingCost()
     {
         var (world, runner, source) = Board([
-            """{"spend":"Y"}""", """{"dealDamage":{"cards":"you","amount":1}}""",
+            """{"spend":"energy"}""", """{"dealDamage":{"cards":"you","amount":1}}""",
             """{"heal":{"card":"you","amount":2}}"""]);
         var generator = world.CreateCard("01091", world.AreaOf(DeckType.SupportsArea, PlayArea.Of(0), cardOwner: 0));
         var hand = world.CreateCard("01088", world.Seats[0].Hand);
@@ -132,11 +132,11 @@ public sealed class MixedHealingCostTests : CoreCardTestBase
         var runner = new AbilityRunner(AbilityCatalog.Parse($$$$"""
             {"cards":[{"card":"01006","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "cost":{"seq":[{{{{string.Join(",", steps)}}}}]},
+              "cost":{"and":[{{{{string.Join(",", steps)}}}}]},
               "effect":{"placeCounters":{"card":"this","counter":"test","count":{"result":"healed"}}}
             }]},{"card":"01091","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"this"},
-              "cost":{"dealDamage":{"cards":"you","amount":1}},"effect":{"generate":"Y"}
+              "cost":{"dealDamage":{"cards":"you","amount":1}},"effect":{"generate":"energy"}
             }]}]}
             """));
         var world = Hero("01001a");

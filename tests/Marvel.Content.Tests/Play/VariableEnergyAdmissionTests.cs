@@ -154,7 +154,7 @@ public sealed class VariableEnergyAdmissionTests
     [InlineData(true, 1, false)]
     public void DeclaredResourceBranchMustShareTheFeasibleCombinedReceipt(bool wild, int discount, bool offered)
     {
-        string effect = """{"if":{"test":{"paidWithResource":"R"},"then":DAMAGE,"else":{"dealDamage":{"cards":"theVillain","amount":0}}}}"""
+        string effect = """{"if":{"test":{"paidWithResource":"physical"},"then":DAMAGE,"else":{"dealDamage":{"cards":"theVillain","amount":0}}}}"""
             .Replace("DAMAGE", Damage, StringComparison.Ordinal);
         var (world, runner, source) = Prepare(effect, "01088", discount);
         world.CreateCard(wild ? "01055" : "01089", world.Seats[0].Hand);
@@ -202,7 +202,7 @@ public sealed class VariableEnergyAdmissionTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"06006","abilities":[{
               "trigger":{"event":"EnergyProbe","timing":"TIMING"},
-              "cost":{"spendEnergyX":"Y"},"effect":EFFECT}]}]}
+              "cost":{"spendEnergyX":"energy"},"effect":EFFECT}]}]}
             """.Replace("TIMING", timing.ToString(), StringComparison.Ordinal).Replace("EFFECT", effect, StringComparison.Ordinal)));
         var resource = Assert.Single(world.Seats[0].Hand.Cards, card => card != source);
         var pending = new PendingAbility(source.ObjectId, timing, 0);
@@ -237,10 +237,10 @@ public sealed class VariableEnergyAdmissionTests
     private static AbilityRunner Runner(string effect) => new(AbilityCatalog.Parse("""
         {"cards":[{"card":"06006","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-          "cost":{"spendEnergyX":"Y"},"effect":EFFECT}]},
+          "cost":{"spendEnergyX":"energy"},"effect":EFFECT}]},
           {"card":"01030","abilities":[{
             "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
-            "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"YY"}}]},
+            "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":["energy", "energy"]}}]},
           {"card":"01092","abilities":[{
             "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
             "effect":{"draw":{"player":"you","count":1}}}]}]}

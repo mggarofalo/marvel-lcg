@@ -49,7 +49,7 @@ public sealed class ActionAbilityCoreARedundantSourceRemainsAdvertisedTests
         const string requiredEvent = "27016"; // one of two wilds must be physical.
         Card? card = null;
         Card? doubleWild = null;
-        var runner = Runner(requiredEvent, "Action", """{ "if": { "test": { "paidWithResource": "G" }, "then": { "draw": { "player": "you", "count": 1 } } } }""");
+        var runner = Runner(requiredEvent, "Action", """{ "if": { "test": { "paidWithResource": "wild" }, "then": { "draw": { "player": "you", "count": 1 } } } }""");
         var(_, world) = Playing(board =>
         {
             Hand(board, Physicals, 0);
@@ -79,7 +79,7 @@ public sealed class ActionAbilityCoreARedundantSourceRemainsAdvertisedTests
         // Two energy costs on one ability are paid simultaneously. A single
         // card generating two energy icons supplies one to each cost and is
         // discarded once.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "seq": [ { "spend": "Y" }, { "spend": "Y" } ] }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "and": [ { "spend": "energy" }, { "spend": "energy" } ] }""");
         Card? source = null;
         Card? doubleEnergy = null;
         var(game, world) = Playing(board =>
@@ -108,7 +108,7 @@ public sealed class ActionAbilityCoreARedundantSourceRemainsAdvertisedTests
         // double resource between them. One command therefore assigns one icon
         // to each component while naming the generator only once.
         const string eventCard = "01004";
-        var runner = Runner(eventCard, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "spend": "Y" }""");
+        var runner = Runner(eventCard, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "spend": "energy" }""");
         Card? card = null;
         Card? doubleEnergy = null;
         var(game, _) = Playing(board =>
@@ -132,7 +132,7 @@ public sealed class ActionAbilityCoreARedundantSourceRemainsAdvertisedTests
     public void ACombinedEventCostWithoutAnAllocationChangesNoState()
     {
         const string eventCard = "01004";
-        var runner = Runner(eventCard, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "spend": "Y" }""");
+        var runner = Runner(eventCard, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "spend": "energy" }""");
         Card? card = null;
         Card? doubleEnergy = null;
         var(_, world) = Playing(board =>
@@ -152,7 +152,7 @@ public sealed class ActionAbilityCoreARedundantSourceRemainsAdvertisedTests
     public void AnInvalidCombinedEventAllocationChangesNoState()
     {
         const string eventCard = "01004";
-        var runner = Runner(eventCard, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "spend": "Y" }""");
+        var runner = Runner(eventCard, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "spend": "energy" }""");
         Card? card = null;
         Card? doubleEnergy = null;
         var(_, world) = Playing(board =>

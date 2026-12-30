@@ -11,17 +11,15 @@ namespace Marvel.Content.Tests.Play;
 /// <summary>Synthetic grouping controls for ordinary payable costs and exact resource answers.</summary>
 public sealed class IndependentNestedCostReviewTests : CoreCardTestBase
 {
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Fact]
     [Rule("rr:cost.5")]
     [Rule("rr:initiating-abilities.step.5")]
-    public void AvailableResourcesDoNotValidateAnInsufficientSelectedPayment(bool nested)
+    public void AvailableResourcesDoNotValidateAnInsufficientSelectedPayment()
     {
         // Costs "must be paid simultaneously"; inability to pay must "abort
         // this process without paying any costs". The full pool is available.
-        var (world, runner, source) = Board(nested,
-            """{"spend":{"generic":1}}""", """{"spend":{"generic":1}}""");
+        var (world, runner, source) = Board(
+            """{"spend":{"count":1}}""", """{"spend":{"count":1}}""");
         var first = world.CreateCard("01091", world.Seats[0].Hand);
         var second = world.CreateCard("01091", world.Seats[0].Hand);
         var offer = Assert.Single(runner.Actions(world, 0), action => action.Card == source.ObjectId);
@@ -36,18 +34,16 @@ public sealed class IndependentNestedCostReviewTests : CoreCardTestBase
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
+    [InlineData(false)]
+    [InlineData(true)]
     [Rule("rr:cost.5")]
-    public void AlreadyPayableDamageAndHealingNeedNoFutureDamageProjection(bool nested, bool healFirst)
+    public void AlreadyPayableDamageAndHealingNeedNoFutureDamageProjection(bool healFirst)
     {
         // Multiple costs "must be paid simultaneously". Two existing damage
         // already pays the healing component, independent of generator projection.
         const string damage = """{"dealDamage":{"cards":"you","amount":1}}""";
         const string heal = """{"heal":{"card":"you","amount":2}}""";
-        var (world, runner, source) = Board(nested, healFirst ? heal : damage, healFirst ? damage : heal);
+        var (world, runner, source) = Board(healFirst ? heal : damage, healFirst ? damage : heal);
         world.Seats[0].IdentityCard.TakeDamage(2);
         string before = Snapshot(world);
         var offer = Assert.Single(runner.Actions(world, 0), action => action.Card == source.ObjectId);
@@ -58,10 +54,9 @@ public sealed class IndependentNestedCostReviewTests : CoreCardTestBase
         Assert.Empty(world.Agenda.Outstanding);
     }
 
-    private static (World World, AbilityRunner Runner, Card Source) Board(bool nested, params string[] components)
+    private static (World World, AbilityRunner Runner, Card Source) Board(params string[] components)
     {
-        string cost = "{\"seq\":[" + string.Join(",", components.Select(component =>
-            nested ? "{\"seq\":[" + component + "]}" : component)) + "]}";
+        string cost = "{\"and\":[" + string.Join(",", components) + "]}";
         var runner = new AbilityRunner(AbilityCatalog.Parse($$$"""
             {"cards":[{"card":"01006","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},

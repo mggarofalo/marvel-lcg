@@ -13,16 +13,13 @@ namespace Marvel.Content.Tests.Play;
 public sealed class CompoundDamageCostPreventionReviewTests
 {
     [Theory]
-    [InlineData(-1, false)]
-    [InlineData(0, false)]
-    [InlineData(1, false)]
-    [InlineData(-1, true)]
-    [InlineData(0, true)]
-    [InlineData(1, true)]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(1)]
     [Rule("rr:cost.5")]
     [Rule("rr:cost.12")]
     [Rule("rr:initiating-abilities.1")]
-    public void FailedCompoundTakingRetainsActualAttemptsWithoutPayingSiblings(int preventAt, bool nested)
+    public void FailedCompoundTakingRetainsActualAttemptsWithoutPayingSiblings(int preventAt)
     {
         // Synthetic cost composition: costs "must be paid simultaneously" and
         // taking is unpaid "unless all of that damage was taken". Interrupts
@@ -33,16 +30,11 @@ public sealed class CompoundDamageCostPreventionReviewTests
         var row = book["cards"]!.AsArray().Single(r => r!["card"]!.GetValue<string>() == "01027")!;
         row["abilities"] = JsonNode.Parse("""
             [{"trigger":{"event":"WhenActionTriggered","timing":"Action"},
-              "cost":{"seq":[{"exhaust":"this"},{"spend":"Y"},
+              "cost":{"and":[{"exhaust":"this"},{"spend":"energy"},
                 {"takeDamage":{"cards":"you","amount":1}},
                 {"takeDamage":{"cards":"you","amount":1}}]},
               "effect":{"draw":{"player":"you","count":1}}}]
             """);
-        if (nested)
-        {
-            var costs = row["abilities"]![0]!["cost"]!["seq"]!.AsArray();
-            costs[3] = new JsonObject { ["seq"] = new JsonArray(costs[3]!.DeepClone()) };
-        }
         var runner = new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString()));
         Card? rage = null, barrier = null, payment = null;
         var (game, world) = Playing(board =>

@@ -21,7 +21,7 @@ public sealed class PrintedTextBlankingLifecycleTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"05028","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "cost":{"spend":"B"},"effect":{"blankPrintedTextUntilEndOfPhase":"this"}
+              "cost":{"spend":"mental"},"effect":{"blankPrintedTextUntilEndOfPhase":"this"}
             }]}]}
             """));
         var (_, world) = Playing(_ => { }, hero: true, abilities: runner);
@@ -117,7 +117,7 @@ public sealed class PrintedTextBlankingLifecycleTests
         string json = $$$"""
             {"cards":[{"card":"{{{card}}}","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"{{{timing}}}","subject":"this"},
-              "cost":{"spend":"B"},"effect":{{{effect}}}
+              "cost":{"spend":"mental"},"effect":{{{effect}}}
             }]}]}
             """;
         Assert.Throws<AbilityException>(() => new AbilityRunner(AbilityCatalog.Parse(json)));

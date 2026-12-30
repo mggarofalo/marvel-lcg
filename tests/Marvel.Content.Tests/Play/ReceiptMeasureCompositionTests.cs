@@ -87,7 +87,7 @@ public sealed class ReceiptMeasureCompositionTests
         "Choose an enemy in play: deal damage equal to 1 plus the number of different card types among the cards discarded this way to the chosen enemy." + Note)]
     [InlineData("""{"chooseCard":{"from":{"select": {"kind": ["villain", "minion"]}},"effect":{"dealDamage":{"cards":"chosen","amount":{"measure":{"of":"discarded","total":"cost"}}}}}}""",
         "Choose an enemy in play: deal damage equal to the printed costs of the cards discarded this way to the chosen enemy." + Note)]
-    [InlineData("""{"chooseCard":{"from":{"select": {"kind": ["mainScheme", "sideScheme"]}},"effect":{"removeThreat":{"scheme":"chosen","amount":{"measure":{"of":"discarded","total":"printedResources","resource":"Y"}}}}}}""",
+    [InlineData("""{"chooseCard":{"from":{"select": {"kind": ["mainScheme", "sideScheme"]}},"effect":{"removeThreat":{"scheme":"chosen","amount":{"measure":{"of":"discarded","total":"printedResources","resource":"energy"}}}}}}""",
         "Choose a scheme in play: remove threat equal to the printed energy resources on the cards discarded this way from the chosen scheme." + Note)]
     public void AnyAmountTakingInstructionPhrasesAMeasureFromItsParts(string effect, string description)
     {

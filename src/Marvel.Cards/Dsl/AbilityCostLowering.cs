@@ -6,6 +6,7 @@ using static Marvel.Cards.Dsl.AbilityEffectLowering;
 using static Marvel.Cards.Dsl.AbilityModifierLowering;
 using static Marvel.Cards.Dsl.AbilityProcedureLowering;
 using static Marvel.Cards.Dsl.AbilitySelectorLowering;
+using static Marvel.Cards.Dsl.AbilityResourceLowering;
 using System.Collections.Immutable;
 using Marvel.Rules.Play;
 
@@ -25,7 +26,8 @@ internal static class AbilityCostLowering
         {
             "chooseScheme" => SchemeCost(argument, child),
             "invocationTop" => InvocationCost(argument, child),
-            "seq" => CostSequence(argument, child),
+            "and" => CostParts(argument, child),
+            "seq" => throw child.Error(SequencedCost),
             "exhaust" => new AbilityCost.Exhaust(CostCard(argument, child)),
             "exhaustTitled" => new AbilityCost.ExhaustTitled(NamedCostTitle(argument, child)),
             "discard" => DiscardCost(argument, child),
@@ -37,9 +39,7 @@ internal static class AbilityCostLowering
             "consumeCampaignCard" => new AbilityCost.ConsumeCampaignCard(CostCard(argument, child)),
             "removeCounters" => RemoveCounterCost(argument, child),
             "spend" => SpendCost(argument, child),
-            "spendDistinct" => DistinctCost(argument, child),
             "placeThreatOnMainScheme" => new AbilityCost.PlaceMainSchemeThreat(PositiveCount(argument, child)),
-            "spendPrinted" => new AbilityCost.Spend(ResourceString(argument, child), PrintedOnly: true),
             "spendEnergyX" => EnergyCost(argument, child),
             "spendX" => PrintedXCost(argument, child),
             "discardFromHand" => new AbilityCost.DiscardFromHand(CountRange(argument, child)),
@@ -68,22 +68,25 @@ internal static class AbilityCostLowering
         return new();
     }
 
-    // A word names the resource symbols to spend; {"generic": N} spends N
-    // resources of any type. The object form is the engine's spelling.
+    // rr:cost.3: "To pay a resource cost, a player spends resources that they generate".
+    // A name or a list of names spends one resource of each named type (rr:resource.4);
+    // {"count": N} spends N resources of any type (rr:resource.3); "distinct" asks that each be
+    // declared a different type; {"printed": types} takes printed resources only (rr:printed.1).
+    // The spellings, and that each price has one of them, are ours.
     private static AbilityCost.Spend SpendCost(AbilityValue value, AbilityLocation location)
     {
-        if (value is AbilityValue.Word) return new(ResourceString(value, location), PrintedOnly: false);
-        var fields = Fields(value, location, "generic");
-        return new("", PrintedOnly: false)
-            { Generic = PositiveCount(Required(fields, "generic", location), location.Child("generic")) };
-    }
-
-    private static AbilityCost.Spend DistinctCost(AbilityValue value, AbilityLocation location)
-    {
-        int amount = PositiveCount(value, location);
-        if (amount > Resources.Types.Length)
+        if (value is not AbilityValue.Map) return new(ResourceTypes(value, location), PrintedOnly: false);
+        var fields = Fields(value, location, "count", "distinct", "printed");
+        if (fields.TryGetValue("printed", out var printed))
+        {
+            return fields.Count == 1 ? new(ResourceTypes(printed, location.Child("printed")), PrintedOnly: true)
+                : throw location.Error("a printed-resource price names its types and takes no other slot");
+        }
+        int amount = PositiveCount(Required(fields, "count", location), location.Child("count"));
+        bool distinct = Marker(fields, "distinct", location);
+        if (distinct && amount > Resources.Types.Length)
             throw location.Error("distinct resource count exceeds the resource types");
-        return new("", PrintedOnly: false) { Generic = amount, DistinctTypes = true };
+        return new("", PrintedOnly: false) { Generic = amount, DistinctTypes = distinct };
     }
 
     private static string NamedCostTitle(AbilityValue value, AbilityLocation location)
@@ -114,20 +117,28 @@ internal static class AbilityCostLowering
         return new();
     }
 
-    internal static AbilityCost.Sequence CostSequence(AbilityValue value, AbilityLocation location)
+    // rr:cost.5: "If multiple costs for a single card or ability require payment, those costs
+    // must be paid simultaneously", so the parts before the arrow are joined by "and" (rr:and)
+    // and never by "seq", whose sentences resolve "each fully before the next" (rr:then). A cost
+    // that prints "then" is still paid together; writing it "and" is ours.
+    private const string SequencedCost =
+        "'seq' cannot stand before the arrow: the parts of a cost are paid together, joined by 'and'";
+
+    // Our choice: the parts are one flat list of two or more, so a cost has one spelling.
+    internal static AbilityCost.Sequence CostParts(AbilityValue value, AbilityLocation location)
     {
-        if (value is not AbilityValue.List list)
+        if (value is not AbilityValue.List { Values.Count: >= 2 } list)
         {
-            throw location.Error("expected a list of costs");
+            throw location.Error("expected a list of two or more cost parts");
         }
         var builder = ImmutableArray.CreateBuilder<AbilityCost>(list.Values.Count);
         for (int index = 0; index < list.Values.Count; index++)
         {
-            builder.Add(LowerCost(list.Values[index], location.Item(index)));
+            var part = LowerCost(list.Values[index], location.Item(index));
+            builder.Add(part is not AbilityCost.Sequence ? part
+                : throw location.Item(index).Error("cost parts are one flat list: 'and' does not nest before the arrow"));
         }
-        // rr:cost.5: multiple costs "must be paid simultaneously."
         // Entry responses suspend payment, so this cost is admitted only standalone.
-        // Recursive lowering applies the same refusal to every nested sequence.
         if (builder.Any(cost => cost is AbilityCost.DiscardUntilMinionEngaged))
             throw new RulesNotImplementedException(
                 "discardUntilMinionEngaged in a compound arrow cost requires simultaneous payment");
@@ -182,7 +193,7 @@ internal static class AbilityCostLowering
 
     internal static AbilityCost.SpendX EnergyCost(AbilityValue value, AbilityLocation location)
     {
-        FixedWord(value, location, "Y");
+        if (Resource(value, location) != Resources.Energy) throw location.Error("expected 'energy'");
         return new();
     }
 
@@ -265,13 +276,5 @@ internal static class AbilityCostLowering
     {
         long number = PositiveInteger(value, location);
         return number <= int.MaxValue ? (int)number : throw location.Error("selection count exceeds the engine range");
-    }
-
-    internal static string ResourceString(AbilityValue value, AbilityLocation location)
-    {
-        string text = Text(value, location);
-        return text.Length > 0 && text.All(symbol =>
-            symbol is Resources.Mental or Resources.Energy or Resources.Physical or Resources.Wild)
-            ? text : throw location.Error("expected one or more supported resource symbols");
     }
 }
