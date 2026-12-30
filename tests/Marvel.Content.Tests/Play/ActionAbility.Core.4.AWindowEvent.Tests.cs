@@ -17,7 +17,7 @@ public sealed class ActionAbilityCoreAWindowEventTests
     {
         Card? card = null;
         Card? energy = null;
-        var runner = Runner(AuthoredCards.Backflip, "Interrupt", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "spend": "Y" }""", eventName: "WhenDamageWouldBeDealt");
+        var runner = Runner(AuthoredCards.Backflip, "Interrupt", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "spend": "energy" }""", eventName: "WhenDamageWouldBeDealt");
         var(_, world) = Playing(board =>
         {
             Hand(board, AuthoredCards.Backflip, 0);
@@ -170,7 +170,7 @@ public sealed class ActionAbilityCoreAWindowEventTests
         const string requiredEvent = "27016"; // cost 2, requirement physical.
         Card? card = null;
         Card? doubleWild = null;
-        var runner = Runner(requiredEvent, "Action", """{ "if": { "test": { "paidWithResource": "R" }, "then": { "draw": { "player": "you", "count": 1 } } } }""");
+        var runner = Runner(requiredEvent, "Action", """{ "if": { "test": { "paidWithResource": "physical" }, "then": { "draw": { "player": "you", "count": 1 } } } }""");
         var(_, world) = Playing(board =>
         {
             Hand(board, Physicals, 0);
@@ -194,7 +194,7 @@ public sealed class ActionAbilityCoreAWindowEventTests
         // The damage applies however the event is paid for. ruling:342e7b62e13a6806: "you cannot
         // trigger an ability that has no effect", so the energy branch alone could not be paid
         // for without energy.
-        var runner = Runner(requiredEvent, "Action", """{ "seq": [ { "dealDamage": { "cards": "theVillain", "amount": 1 } }, { "if": { "test": { "paidWithResource": "Y" }, "then": { "draw": { "player": "you", "count": 1 } } } } ] }""");
+        var runner = Runner(requiredEvent, "Action", """{ "seq": [ { "dealDamage": { "cards": "theVillain", "amount": 1 } }, { "if": { "test": { "paidWithResource": "energy" }, "then": { "draw": { "player": "you", "count": 1 } } } } ] }""");
         var(_, world) = Playing(board =>
         {
             Hand(board, Physicals, 0);

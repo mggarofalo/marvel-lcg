@@ -67,7 +67,7 @@ public sealed class PowerAbilityExecutionTests
           {"card":"01072","abilities":[{"trigger":{"timing":"Constant","subject":"this"},
             "effect":{"doubleResourceFor":"Leadership"}}]},
           {"card":"OWNER","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action"},
-            "cost":{"spend":"COST"},"effect":{"draw":{"player":"you","count":1}}}]}
+            "cost":{"spend":COST},"effect":{"draw":{"player":"you","count":1}}}]}
         ]}
-        """.Replace("OWNER", owner, StringComparison.Ordinal).Replace("COST", cost, StringComparison.Ordinal)));
+        """.Replace("OWNER", owner, StringComparison.Ordinal).Replace("COST", Marvel.Content.Tests.Cards.ResourceSpelling.Json(cost), StringComparison.Ordinal)));
 }

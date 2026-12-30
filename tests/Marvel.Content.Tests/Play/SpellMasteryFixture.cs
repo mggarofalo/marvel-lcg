@@ -21,7 +21,7 @@ internal static class SpellMasteryFixture
         replacements.Add(System.Text.Json.Nodes.JsonNode.Parse("""
             {"card":"01030","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
-              "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"YY"}}]}
+              "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":["energy", "energy"]}}]}
             """));
         replacements.Add(System.Text.Json.Nodes.JsonNode.Parse("""
             {"card":"01092","abilities":[{

@@ -152,7 +152,7 @@ public sealed class ActionAbilityTypedMovementMovementKeepsCompiledTargetTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "discardTop": { "from": "yourDeck", "count": 1 } },
-              { "discardHandWithResource": "Y" },
+              { "discardHandWithResource": "energy" },
               { "if": { "test": { "atLeast": {
                 "value": { "measure": { "of": "discarded" } }, "count": 1
               } }, "then": { "placeCounters": {

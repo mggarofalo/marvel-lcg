@@ -20,8 +20,8 @@ public sealed class IndependentDistinctArrowReviewTests
     {
         // If a cost cannot be paid, "abort the process without paying any costs."
         string costs = reverse
-            ? """{"seq":[{"exhaust":"this"},{"spend":"Y"},{"spendDistinct":2}]}"""
-            : """{"seq":[{"exhaust":"this"},{"spendDistinct":2},{"spend":"Y"}]}""";
+            ? """{"and":[{"exhaust":"this"},{"spend":"energy"},{"spend":{"count": 2, "distinct": 1}}]}"""
+            : """{"and":[{"exhaust":"this"},{"spend":{"count": 2, "distinct": 1}},{"spend":"energy"}]}""";
         var runner = Runner("01006", "Action", """{"draw":{"player":"you","count":1}}""", cost: costs);
         Card? source = null;
         var (_, world) = Playing(board => source = InPlay(board, "01006"), abilities: runner);
@@ -57,7 +57,7 @@ public sealed class IndependentDistinctArrowReviewTests
         var book = AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-              "cost":{"spendDistinct":4},"effect":{"draw":{"player":"you","count":1}}
+              "cost":{"spend":{"count": 4, "distinct": 1}},"effect":{"draw":{"player":"you","count":1}}
             }]}]}
             """);
         var program = AbilityLowering.Book(book);
@@ -86,7 +86,7 @@ public sealed class IndependentDistinctArrowReviewTests
     [InlineData(true)]
     public void EventDistinctArrowCombinationRaisesBeforeAnyPayment(bool sequence)
     {
-        string cost = sequence ? """{"seq":[{"spend":{"generic":1}},{"spendDistinct":2}]}""" : """{"spendDistinct":2}""";
+        string cost = sequence ? """{"and":[{"spend":{"count":1}},{"spend":{"count": 2, "distinct": 1}}]}""" : """{"spend":{"count": 2, "distinct": 1}}""";
         var runner = Runner("01005", "Action", """{"draw":{"player":"you","count":1}}""", cost: cost);
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = world.CreateCard("01005", world.Seats[0].Hand);
@@ -99,7 +99,7 @@ public sealed class IndependentDistinctArrowReviewTests
         Assert.Equal(before, world.Digest().Canonical());
         Assert.Equal(words, world.Random.Generator.WordsConsumed);
         Assert.Equal(DeckType.HandsArea, source.Area.Type);
-        var control = Runner("01005", "Action", """{"draw":{"player":"you","count":1}}""", cost: """{"spend":{"generic":2}}""");
+        var control = Runner("01005", "Action", """{"draw":{"player":"you","count":1}}""", cost: """{"spend":{"count":2}}""");
         Assert.Contains(control.Actions(world, 0), offer => offer.Card == source.ObjectId);
     }
 }

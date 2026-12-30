@@ -73,7 +73,7 @@ public sealed class ConstrainedResourceDiscardTests
         // "When resources are not being generated for a cost, a wild resource
         // does not have any characteristic other than 'wild resource.'"
         var runner = Runner("02047", """
-            {"seq":[{"discardResourceIcons":{"count":1,"resources":"BR"}},
+            {"seq":[{"discardResourceIcons":{"count":1,"resources":["mental", "physical"]}},
               {"choose":{"options":[{"exhaust":"this"},{"exhaust":"you"}]}}]}
             """);
         var world = Board(runner);
@@ -140,7 +140,7 @@ public sealed class ConstrainedResourceDiscardTests
     [Theory]
     [InlineData("-1")]
     [InlineData("{\"count\":1,\"resources\":\"BP\"}")]
-    [InlineData("{\"count\":1,\"resources\":\"BB\"}")]
+    [InlineData("{\"count\":1,\"resources\":[\"mental\", \"mental\"]}")]
     [InlineData("{\"count\":1,\"resources\":\"\"}")]
     [InlineData("{\"count\":1,\"extra\":true}")]
     public void InvalidCountsOrResourceFiltersFailAdmission(string argument)

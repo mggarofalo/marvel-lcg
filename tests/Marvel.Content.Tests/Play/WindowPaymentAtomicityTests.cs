@@ -23,7 +23,7 @@ public sealed class WindowPaymentAtomicityTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01007","abilities":[{
               "trigger":{"event":"WhenCardDefeated","timing":"Response"},
-              "cost":{"seq":[{"exhaust":"this"},{"spendDistinct":2}]},
+              "cost":{"and":[{"exhaust":"this"},{"spend":{"count": 2, "distinct": 1}}]},
               "effect":{"placeCounters":{"card":"you","counter":"test","count":1}}
             }]}]}
             """));

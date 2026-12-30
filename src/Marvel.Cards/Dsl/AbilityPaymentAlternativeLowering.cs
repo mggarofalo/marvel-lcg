@@ -19,7 +19,7 @@ internal static class AbilityPaymentAlternativeLowering
             throw location.Child("otherwise").Error("payOrExhaust requires an exhaust alternative");
         }
         string resources = fields.TryGetValue("resources", out var required)
-            ? ResourceString(required, location.Child("resources")) : string.Empty;
+            ? AbilityResourceLowering.ResourceTypes(required, location.Child("resources")) : string.Empty;
         int generic = fields.TryGetValue("generic", out var count)
             ? PositiveCount(count, location.Child("generic")) : 0;
         if (resources.Length == 0 && generic == 0)

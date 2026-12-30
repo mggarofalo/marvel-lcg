@@ -127,7 +127,7 @@ public sealed class SharedTraitPermanentPlayTests
               {"card":"01006","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "cost":{"exhaust":"this"},"effect":{"seq":[{"playSharedHeroTraitCard":"game"},{"draw":{"player":"you","count":1}}]}}]},
               {"card":"01030","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Resource"},
-                "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"Y"}}]},
+                "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"energy"}}]},
               {"card":"01092","abilities":[{"trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
                 "effect":{"draw":{"player":"you","count":1}}}]}
             ]}

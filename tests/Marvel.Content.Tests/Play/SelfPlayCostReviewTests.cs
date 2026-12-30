@@ -101,7 +101,7 @@ public sealed class SelfPlayCostReviewTests
               "trigger":{"timing":"Constant","subject":"this"},"effect":{"reduceSelfCostPerEngagedMinion":1}
             }]},{"card":"01030","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
-              "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"Y"}
+              "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"energy"}
             }]},{"card":"01092","abilities":[{
               "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
               "effect":{"draw":{"player":"you","count":1}}

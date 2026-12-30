@@ -15,14 +15,14 @@ public sealed class AllyEntryPaymentTests
         {"cards":[
           {"card":"06012","abilities":[{
             "trigger":{"event":"WhenCardEntersPlay","timing":"Response","subject":"this"},
-            "effect":{"if":{"test":{"paidWithResource":"Y"},
+            "effect":{"if":{"test":{"paidWithResource":"energy"},
               "then":{"placeCounters":{"card":"this","counter":"test","count":3}},
               "else":{"placeCounters":{"card":"this","counter":"test","count":2}}}}
           }]},
           {"card":"06016","abilities":[{"trigger":{"timing":"Constant","subject":"this"},"effect":{"doubleResourceFor":"Aggression"}}]},
           {"card":"01030","abilities":[{
             "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
-            "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"YY"}
+            "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":["energy", "energy"]}
           }]},
           {"card":"01092","abilities":[{
             "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
@@ -163,7 +163,7 @@ public sealed class AllyEntryPaymentTests
         string priceFace, string responseFace, int expected)
     {
         var rows = Rows.Replace(
-            "\"effect\":{\"if\"", "\"cost\":{\"spend\":{\"generic\":1}},\"effect\":{\"if\"");
+            "\"effect\":{\"if\"", "\"cost\":{\"spend\":{\"count\":1}},\"effect\":{\"if\"");
         var runner = new AbilityRunner(AbilityCatalog.Parse(rows));
         var world = ThorActualFixture.Board("06001a");
         world.Abilities = runner;

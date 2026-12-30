@@ -61,8 +61,8 @@ public sealed class DiscardPlayPaymentCommitReviewTests
               "effect":{"allowPlayFromDiscard":"this"}
             }]},{"card":"01030","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
-              "cost":{"seq":[{"exhaust":"this"},{"dealDamage":{"cards":"this","amount":1}}]},
-              "effect":{"generate":"G"}
+              "cost":{"and":[{"exhaust":"this"},{"dealDamage":{"cards":"this","amount":1}}]},
+              "effect":{"generate":"wild"}
             }]}]}
             """));
         Card ally = null!;

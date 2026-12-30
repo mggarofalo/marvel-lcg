@@ -30,8 +30,8 @@ internal sealed class AllyPaymentReplayReviewFactory(string responseFace) : IDur
             {"cards":[
               {"card":"06012","abilities":[{
                 "trigger":{"event":"WhenCardEntersPlay","timing":"Response","subject":"this"},
-                "cost":{"spend":{"generic":1}},
-                "effect":{"if":{"test":{"paidWithResource":"Y"},
+                "cost":{"spend":{"count":1}},
+                "effect":{"if":{"test":{"paidWithResource":"energy"},
                   "then":{"placeCounters":{"card":"this","counter":"test","count":3}},
                   "else":{"placeCounters":{"card":"this","counter":"test","count":2}}}}
               }]},

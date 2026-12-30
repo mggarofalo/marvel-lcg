@@ -217,7 +217,7 @@ public sealed class ActionAbilityCoreACardSpecificChoiceSuspendsInsideTheActionO
     {
         const string alliance = "25036";
         Card? card = null;
-        var runner = Runner(alliance, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "spend": "Y" }""");
+        var runner = Runner(alliance, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "spend": "energy" }""");
         var(game, world) = Playing(board =>
         {
             Hand(board, Physicals, 4);

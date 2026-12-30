@@ -62,7 +62,7 @@ public sealed class SharedTraitEventReviewTests
               {"card":"01005","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"placeCounters":{"card":"you","counter":"child","count":1}}}]},
               {"card":"01030","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Resource"},
-                "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"YY"}}]},
+                "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":["energy", "energy"]}}]},
               {"card":"01092","abilities":[{"trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
                 "effect":{"draw":{"player":"you","count":1}}}]}]}
             """));
@@ -178,7 +178,7 @@ public sealed class SharedTraitEventReviewTests
             {"cards":[{"card":"01006","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "cost":{"exhaust":"this"},"effect":{"playSharedHeroTraitCard":"game"}}]},
               {"card":"01005","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Action"},
-              "cost":{"spend":{"generic":1}},"effect":{"draw":{"player":"you","count":1}}}]}]}
+              "cost":{"spend":{"count":1}},"effect":{"draw":{"player":"you","count":1}}}]}]}
             """));
         Card? source = null;
         var (game, world) = Playing(board => {

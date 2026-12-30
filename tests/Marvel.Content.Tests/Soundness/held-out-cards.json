@@ -685,9 +685,9 @@
            "form": "hero"
           },
           "cost": {
-           "seq": [
+           "and": [
             {
-             "spend": "R"
+             "spend": "physical"
             },
             {
              "exhaust": "this"
@@ -956,7 +956,7 @@
            "timing": "Interrupt"
           },
           "cost": {
-           "seq": [
+           "and": [
             {
              "exhaust": "this"
             },
@@ -1837,7 +1837,7 @@
      "name": "The Hood's Mantle",
      "type": "Attachment",
      "missing": [],
-     "note": "'spend energy physical' is a typed two-resource cost; spend string 'YR' assumed",
+     "note": "'spend energy physical' is a typed two-resource cost; spelt as the two named types",
      "row": {
       "cards": [
        {
@@ -1852,7 +1852,7 @@
            "target": "attachedTo"
           },
           "cost": {
-           "spend": "YR"
+           "spend": ["energy", "physical"]
           },
           "effect": {
            "discard": "this"
@@ -1921,7 +1921,7 @@
            "form": "hero"
           },
           "cost": {
-           "spend": "YBR"
+           "spend": ["energy", "mental", "physical"]
           },
           "effect": {
            "discard": "this"
@@ -2005,7 +2005,7 @@
           },
           "effect": {
            "payOrEffect": {
-            "resources": "R",
+            "resources": "physical",
             "otherwise": {
              "discard": {
               "atRandom": {
@@ -3154,7 +3154,7 @@
           "limitPerRound": 1,
           "cost": {
            "spend": {
-            "generic": 1
+            "count": 1
            }
           },
           "effect": {
@@ -3224,7 +3224,7 @@
            "form": "hero"
           },
           "cost": {
-           "seq": [
+           "and": [
             {
              "exhaust": "this"
             },
@@ -4170,7 +4170,7 @@
            "target": "attachedTo"
           },
           "cost": {
-           "spend": "BR"
+           "spend": ["mental", "physical"]
           },
           "effect": {
            "discard": "this"
@@ -4778,7 +4778,7 @@
           "limitPerPhase": 1,
           "cost": {
            "spend": {
-            "generic": 1
+            "count": 1
            }
           },
           "effect": {

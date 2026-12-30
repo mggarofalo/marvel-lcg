@@ -12,7 +12,7 @@ public sealed class GenericResourceCostTests
     public void EventPriceIncludesPrintedAndUnrestrictedArrowCosts(int generic)
     {
         var runner = Runner("01005", "Action", """{"draw":{"player":"you","count":1}}""",
-            cost: $$$"""{"spend":{"generic":{{{generic}}}}}""");
+            cost: $$$"""{"spend":{"count":{{{generic}}}}}""");
         var (_, world) = Playing(_ => { }, abilities: runner);
         foreach (var card in world.Seats[0].Hand.Cards.ToArray()) Discard.Card(world, card, "test", []);
         var source = world.CreateCard("01005", world.Seats[0].Hand);

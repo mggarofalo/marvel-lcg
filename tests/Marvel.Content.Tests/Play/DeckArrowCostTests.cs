@@ -11,7 +11,7 @@ public sealed class DeckArrowCostTests
     public void CombinedDiscardCostsCannotReuseTheSameAvailableCards()
     {
         var runner = Runner("01006", "Action", """{"ready":"you"}""",
-            cost: """{"seq":[{"discardTop":{"from":"yourDeck","count":5}},{"discardTop":{"from":"yourDeck","count":1}}]}""");
+            cost: """{"and":[{"discardTop":{"from":"yourDeck","count":5}},{"discardTop":{"from":"yourDeck","count":1}}]}""");
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = InPlay(world, "01006");
         world.Seats[0].IdentityCard.Exhaust();
@@ -30,7 +30,7 @@ public sealed class DeckArrowCostTests
     {
         // Text before the arrow "must be paid and/or resolved in full".
         var runner = Runner("01006", "Action", """{"ready":"you"}""",
-            cost: """{"seq":[{"spend":"R"},{"discardTop":{"from":"yourDeck","count":5}}]}""");
+            cost: """{"and":[{"spend":"physical"},{"discardTop":{"from":"yourDeck","count":5}}]}""");
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = InPlay(world, "01006");
         world.Seats[0].IdentityCard.Exhaust();

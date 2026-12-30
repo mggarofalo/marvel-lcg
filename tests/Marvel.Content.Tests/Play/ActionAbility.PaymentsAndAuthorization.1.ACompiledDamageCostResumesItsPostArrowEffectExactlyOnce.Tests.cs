@@ -26,7 +26,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationACompiledDamageCostResu
             {"cards":[
               {"card":"01030","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "cost":{"seq":[{"exhaust":"this"},{"{{{damageCost}}}":{"cards":"this","amount":2}}]},
+                "cost":{"and":[{"exhaust":"this"},{"{{{damageCost}}}":{"cards":"this","amount":2}}]},
                 "effect":{"draw":{"player":"you","count":1}}
               }]},
               {"card":"01092","abilities":[{
@@ -68,7 +68,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationACompiledDamageCostResu
             {"cards":[
               {"card":"01030","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "cost":{"seq":[{"exhaust":"this"},{"dealDamage":{"cards":"this","amount":2}}]},
+                "cost":{"and":[{"exhaust":"this"},{"dealDamage":{"cards":"this","amount":2}}]},
                 "effect":{"seq":[
                   {"choose":{"options":[
                     {"draw":{"player":"you","count":1}},

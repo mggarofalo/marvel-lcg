@@ -62,7 +62,7 @@ public sealed class AbilityProgram
     /// <summary>The macro an ability's effect, cost or a part of them came from, or null.</summary>
     /// <param name="card">The printed face.</param>
     /// <param name="ability">The ability's ordinal on that face.</param>
-    /// <param name="path">The position in the expanded ability, such as <c>cost/seq/1</c>.</param>
+    /// <param name="path">The position in the expanded ability, such as <c>cost/and/1</c>.</param>
     public AbilityExpansion? ExpansionAt(string card, int ability, string path) =>
         Expansions.GetValueOrDefault(new AbilityLocation(card, ability, path));
     /// <summary>Every effect and its stable structural address.</summary>

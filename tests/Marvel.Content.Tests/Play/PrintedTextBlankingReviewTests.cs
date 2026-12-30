@@ -25,7 +25,7 @@ public sealed class PrintedTextBlankingReviewTests : CoreCardTestBase
               {"trigger":{"timing":"Constant","subject":"this"},
                "effect":{"grant":{"card":{"titled":"Black Cat"},"keyword":"health","amount":2}}},
               {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-               "cost":{"spend":"B"},"effect":{"blankPrintedTextUntilEndOfPhase":"this"}}
+               "cost":{"spend":"mental"},"effect":{"blankPrintedTextUntilEndOfPhase":"this"}}
             ]}]}
             """));
         var world = Hero("01001a");
@@ -116,7 +116,7 @@ public sealed class PrintedTextBlankingReviewTests : CoreCardTestBase
               {"trigger":{"timing":"Constant","subject":"this"},
                "effect":{"grant":{"card":{"titled":"Black Cat"},"keyword":"health","amount":2}}},
               {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-               "cost":{"spend":"B"},"effect":{"blankPrintedTextUntilEndOfPhase":"this"}}
+               "cost":{"spend":"mental"},"effect":{"blankPrintedTextUntilEndOfPhase":"this"}}
             ]}]}
             """));
         Card? source = null, ally = null, payment = null;

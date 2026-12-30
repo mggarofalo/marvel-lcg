@@ -78,7 +78,7 @@ public sealed class SpentResourceNestedReviewTests
           {"cards":[
             {"card":"12006","abilities":[{
               "trigger":{"event":"WhenResourceCardSpent","timing":"Response","subject":"this","player":"you"},
-              "cost":{"spend":"Y"},"effect":{"placeCounters":{"card":"you","counter":"outer","count":1}}}]},
+              "cost":{"spend":"energy"},"effect":{"placeCounters":{"card":"you","counter":"outer","count":1}}}]},
             {"card":"01088","abilities":[{
               "trigger":{"event":"WhenResourceCardSpent","timing":"Response","subject":"this","player":"you"},
               "effect":{"placeCounters":{"card":"you","counter":"inner","count":1}}}]}]}

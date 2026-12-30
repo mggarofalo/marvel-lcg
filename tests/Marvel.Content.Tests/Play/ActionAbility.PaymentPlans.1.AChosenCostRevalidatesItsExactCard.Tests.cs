@@ -24,7 +24,7 @@ public sealed class ActionAbilityPaymentPlansAChosenCostRevalidatesItsExactCardT
         // with one ready ally does not authorize a different supplied card.
         // An exhausted card "cannot exhaust again until it is readied".
         var runner = Runner(AuthoredCards.AuntMay, "Action", """{"draw":{"player":"you","count":1}}""", cost: """
-                {"seq":[{"exhaust":"this"},{"exhaustChosen":{
+                {"and":[{"exhaust":"this"},{"exhaustChosen":{
                   "from":{"select":{"kind":"ally","controller":"you"} },"count":1}}]}
                 """);
         Card? source = null;
@@ -77,7 +77,7 @@ public sealed class ActionAbilityPaymentPlansAChosenCostRevalidatesItsExactCardT
         // Determine "the player's ability to pay them": multiple resource
         // components are one simultaneous payment, not independently affordable
         // alternatives. Two energy icons cannot pay the physical component.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{"draw":{"player":"you","count":1}}""", cost: """{"seq":[{"spend":"R"},{"spend":"Y"}]}""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{"draw":{"player":"you","count":1}}""", cost: """{"and":[{"spend":"physical"},{"spend":"energy"}]}""");
         Card? source = null;
         Card? energy = null;
         var(_, world) = Playing(board =>
@@ -117,7 +117,7 @@ public sealed class ActionAbilityPaymentPlansAChosenCostRevalidatesItsExactCardT
         // "Abort this process without paying any costs." The printed zero
         // cost and the arrow's energy cost are distinct allocation components;
         // assigning the energy to the zero cost cannot exhaust the identity.
-        var runner = Runner(AuthoredCards.Backflip, "Action", """{"draw":{"player":"you","count":1}}""", cost: """{"seq":[{"spend":"Y"},{"exhaust":"you"}]}""");
+        var runner = Runner(AuthoredCards.Backflip, "Action", """{"draw":{"player":"you","count":1}}""", cost: """{"and":[{"spend":"energy"},{"exhaust":"you"}]}""");
         Card? source = null;
         Card? generator = null;
         var(_, world) = Playing(board =>
@@ -172,7 +172,7 @@ public sealed class ActionAbilityPaymentPlansAChosenCostRevalidatesItsExactCardT
         // taken." A failed taking component cannot spend the other costs.
         string operation = mustTakeAll ? "takeDamage" : "dealDamage";
         var runner = Runner(AuthoredCards.AuntMay, "Action", """{"draw":{"player":"you","count":1}}""", cost: $$$"""
-                {"seq":[{"exhaust":"this"},{"spend":"Y"},
+                {"and":[{"exhaust":"this"},{"spend":"energy"},
                   {"{{{operation}}}":{"cards":"you","amount":2}}]}
                 """);
         Card? source = null;

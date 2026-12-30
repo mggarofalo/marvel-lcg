@@ -116,7 +116,7 @@ internal static class AbilityEffectLowering
             "preventSideSchemeDeparture" => FixedEffect(argument, child, "this", AbilityFixedInstruction.PreventSideSchemeDeparture),
             "requireAllyDefender" => FixedEffect(argument, child, "engagedPlayer", AbilityFixedInstruction.RequireAllyDefender),
             "requireAttackedPlayerAllyDefender" => FixedEffect(argument, child, "attack", AbilityFixedInstruction.RequireAttackedPlayerAllyDefender),
-            "generate" => new AbilityEffect.Generate(ResourceString(argument, child)),
+            "generate" => new AbilityEffect.Generate(AbilityResourceLowering.ResourceTypes(argument, child)),
             "doubleResourceFor" => new AbilityEffect.DoubleResourceFor(Text(argument, child)),
             "reduceUpgradeCostOnThis" => new AbilityPricingEffect.ReduceUpgradeCostOnThis(PositiveInteger(argument, child)),
             "reduceSelfCostPerEngagedMinion" => new AbilityPricingEffect.ReduceSelfCostPerEngagedMinion(PositiveInteger(argument, child)),

@@ -29,7 +29,7 @@ public sealed class EventDiscardPaymentContinuationTests
               {"card":"01030","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
                 "cost":{"dealDamage":{"cards":"this","amount":2}},
-                "effect":{"generate":"YY"}
+                "effect":{"generate":["energy", "energy"]}
               }]},
               {"card":"01092","abilities":[{
                 "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},

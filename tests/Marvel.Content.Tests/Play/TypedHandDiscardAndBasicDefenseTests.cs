@@ -25,7 +25,7 @@ public sealed class TypedHandDiscardAndBasicDefenseTests : CoreCardTestBase
           "when":{"heroBasicDefended":"you"},
           "effect":{"dealDamage":{"cards":"you","amount":1}}},
          {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-          "cost":{"discardResourceFromHand":"R"},
+          "cost":{"discardResourceFromHand":"physical"},
           "effect":{"discard":"this"}}]
         """;
 

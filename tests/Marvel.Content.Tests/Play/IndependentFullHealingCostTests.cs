@@ -10,21 +10,19 @@ namespace Marvel.Content.Tests.Play;
 
 public sealed class IndependentFullHealingCostTests : CoreCardTestBase
 {
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [Fact]
     [Rule("rr:cost.5")]
     [Rule("rr:initiating-abilities.step.5")]
-    public void SeparateHealingComponentsShareOneDamagePool(bool nested)
+    public void SeparateHealingComponentsShareOneDamagePool()
     {
         // Costs "must be paid simultaneously"; if they cannot, "abort this
         // process without paying any costs". These are synthetic DSL bodies.
         const string heal = """{"heal":{"card":"you","amount":1}}""";
-        string component = nested ? "{\"seq\":[" + heal + "]}" : heal;
+        const string component = heal;
         string book = $$$"""
             {"cards":[{"card":"01006","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "cost":{"seq":[{{{component}}},{{{component}}}]},
+              "cost":{"and":[{{{component}}},{{{component}}}]},
               "effect":{"draw":{"player":"you","count":1}}
             }]}]}
             """;

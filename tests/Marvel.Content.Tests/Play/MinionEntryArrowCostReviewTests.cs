@@ -67,20 +67,17 @@ public sealed class MinionEntryArrowCostReviewTests : CoreCardTestBase
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    [InlineData(true, true)]
+    [InlineData(false)]
+    [InlineData(true)]
     [Rule("rr:cost.5")]
-    public void CompoundEntryCostsRefuseBeforePayment(bool entryFirst, bool nested)
+    public void CompoundEntryCostsRefuseBeforePayment(bool entryFirst)
     {
         // "If multiple costs ... require payment, those costs must be paid simultaneously."
         // The bounded engine refuses composition rather than exposing an unpaid component.
         var world = Board();
         string entry = """{"discardUntilMinionEngaged":"you"}""";
         string exhaust = """{"exhaust":"you"}""";
-        if (nested) entry = "{\"seq\":[" + entry + "]}";
-        string cost = "{\"seq\":[" + (entryFirst ? entry + "," + exhaust : exhaust + "," + entry) + "]}";
+        string cost = "{\"and\":[" + (entryFirst ? entry + "," + exhaust : exhaust + "," + entry) + "]}";
         world.CreateCard("06003", world.Seats[0].Hand);
         world.CreateCard("01101", world.AreaOf(DeckType.EncounterDeck));
         string before = world.Digest().Canonical();

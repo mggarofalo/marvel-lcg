@@ -9,8 +9,8 @@ namespace Marvel.Content.Tests.Play;
 public sealed class OrdinaryArrowPriceCompatibilityReviewTests
 {
     [Theory]
-    [InlineData("{\"spend\":\"Y\"}")]
-    [InlineData("{\"spend\":{\"generic\":2}}")]
+    [InlineData("{\"spend\":\"energy\"}")]
+    [InlineData("{\"spend\":{\"count\":2}}")]
     public void OrdinarySingleArrowCostRetainsImplicitComponent(string cost)
     {
         var runner = Runner("01006", "Action", """{"draw":{"player":"you","count":1}}""", cost: cost);
@@ -22,14 +22,14 @@ public sealed class OrdinaryArrowPriceCompatibilityReviewTests
         // CostOptionRecord.From persists Components as null or an explicit list;
         // JournalReplay requires that exact value when matching saved prompts.
         Assert.Null(price.Components);
-        Assert.Equal(cost.Contains("generic", StringComparison.Ordinal) ? [""] : ["Y"], price.Rule);
+        Assert.Equal(cost.Contains("count", StringComparison.Ordinal) ? [""] : ["Y"], price.Rule);
     }
 
     [Fact]
     public void CombinedEventGenericArrowRetainsItsEmptyStringRequirement()
     {
         var runner = Runner("01005", "Action", """{"draw":{"player":"you","count":1}}""",
-            cost: """{"spend":{"generic":2}}""");
+            cost: """{"spend":{"count":2}}""");
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = world.CreateCard("01005", world.Seats[0].Hand);
         foreach (string face in new[] { "01088", "01089", "01090" })
@@ -44,10 +44,10 @@ public sealed class OrdinaryArrowPriceCompatibilityReviewTests
     }
 
     [Theory]
-    [InlineData("{\"seq\":[{\"spend\":{\"generic\":1}},{\"spend\":\"Y\"}]}", "", "Y")]
-    [InlineData("{\"seq\":[{\"spend\":\"Y\"},{\"spend\":{\"generic\":1}}]}", "Y", "")]
-    [InlineData("{\"seq\":[{\"spend\":{\"generic\":1}},{\"spend\":{\"generic\":1}}]}", "", "")]
-    [InlineData("{\"seq\":[{\"spend\":\"Y\"},{\"spend\":\"B\"}]}", "Y", "B")]
+    [InlineData("{\"and\":[{\"spend\":{\"count\":1}},{\"spend\":\"energy\"}]}", "", "Y")]
+    [InlineData("{\"and\":[{\"spend\":\"energy\"},{\"spend\":{\"count\":1}}]}", "Y", "")]
+    [InlineData("{\"and\":[{\"spend\":{\"count\":1}},{\"spend\":{\"count\":1}}]}", "", "")]
+    [InlineData("{\"and\":[{\"spend\":\"energy\"},{\"spend\":\"mental\"}]}", "Y", "B")]
     public void SimultaneousOrdinaryArrowRetainsGenericComponentRequirement(string cost, string first, string second)
     {
         var runner = Runner("01006", "Action", """{"draw":{"player":"you","count":1}}""",
@@ -64,12 +64,12 @@ public sealed class OrdinaryArrowPriceCompatibilityReviewTests
     }
 
     [Theory]
-    [InlineData("{\"spend\":{\"generic\":2}}", "")]
-    [InlineData("{\"spend\":\"YB\"}", "YB")]
-    [InlineData("{\"seq\":[{\"spend\":{\"generic\":1}},{\"spend\":\"Y\"}]}", "Y")]
-    [InlineData("{\"seq\":[{\"spend\":\"Y\"},{\"spend\":{\"generic\":1}}]}", "Y")]
-    [InlineData("{\"seq\":[{\"spend\":{\"generic\":1}},{\"spend\":{\"generic\":1}}]}", "")]
-    [InlineData("{\"seq\":[{\"spend\":\"Y\"},{\"spend\":\"B\"}]}", "YB")]
+    [InlineData("{\"spend\":{\"count\":2}}", "")]
+    [InlineData("{\"spend\":[\"energy\", \"mental\"]}", "YB")]
+    [InlineData("{\"and\":[{\"spend\":{\"count\":1}},{\"spend\":\"energy\"}]}", "Y")]
+    [InlineData("{\"and\":[{\"spend\":\"energy\"},{\"spend\":{\"count\":1}}]}", "Y")]
+    [InlineData("{\"and\":[{\"spend\":{\"count\":1}},{\"spend\":{\"count\":1}}]}", "")]
+    [InlineData("{\"and\":[{\"spend\":\"energy\"},{\"spend\":\"mental\"}]}", "YB")]
     public void CombinedEventWithOrdinarySequenceRetainsOneAggregateArrowComponent(string cost, string requirement)
     {
         var runner = Runner("01005", "Action", """{"draw":{"player":"you","count":1}}""",
@@ -90,16 +90,16 @@ public sealed class OrdinaryArrowPriceCompatibilityReviewTests
     }
 
     [Theory]
-    [InlineData("{\"spend\":{\"generic\":2}}")]
-    [InlineData("{\"spend\":\"YB\"}")]
-    [InlineData("{\"seq\":[{\"spend\":{\"generic\":1}},{\"spend\":\"Y\"}]}")]
-    [InlineData("{\"seq\":[{\"spend\":\"Y\"},{\"spend\":{\"generic\":1}}]}")]
-    [InlineData("{\"seq\":[{\"spend\":{\"generic\":1}},{\"spend\":{\"generic\":1}}]}")]
-    [InlineData("{\"seq\":[{\"spend\":\"Y\"},{\"spend\":\"B\"}]}")]
+    [InlineData("{\"spend\":{\"count\":2}}")]
+    [InlineData("{\"spend\":[\"energy\", \"mental\"]}")]
+    [InlineData("{\"and\":[{\"spend\":{\"count\":1}},{\"spend\":\"energy\"}]}")]
+    [InlineData("{\"and\":[{\"spend\":\"energy\"},{\"spend\":{\"count\":1}}]}")]
+    [InlineData("{\"and\":[{\"spend\":{\"count\":1}},{\"spend\":{\"count\":1}}]}")]
+    [InlineData("{\"and\":[{\"spend\":\"energy\"},{\"spend\":\"mental\"}]}")]
     public void CombinedEventWithOrdinarySequenceAcceptsItsAdvertisedAllocation(string cost)
     {
         var runner = Runner("01005", "Action", """
-            {"if":{"test":{"paidWithResource":"Y"},
+            {"if":{"test":{"paidWithResource":"energy"},
                 "then":{"draw":{"player":"you","count":1}}}}
             """, cost: cost);
         var (_, world) = Playing(_ => { }, abilities: runner);

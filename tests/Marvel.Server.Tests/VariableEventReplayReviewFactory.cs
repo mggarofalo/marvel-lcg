@@ -30,6 +30,16 @@ internal sealed class VariableEventReplayReviewFactory : IDurableGameFactory
     internal int Source { get; private set; }
     internal int Generator { get; private set; }
 
+    // A row names resource types as rr:resource.2 does; the engine's letters are its wire format.
+    private static string Names(string letters)
+    {
+        string[] names = [.. letters.Select(letter => letter switch
+        {
+            'Y' => "\"energy\"", 'B' => "\"mental\"", 'R' => "\"physical\"", _ => "\"wild\"",
+        })];
+        return names.Length == 1 ? names[0] : "[" + string.Join(",", names) + "]";
+    }
+
     public OpenedGame Create(GameSpecification specification)
     {
         var cards = CardCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));
@@ -38,12 +48,12 @@ internal sealed class VariableEventReplayReviewFactory : IDurableGameFactory
             {"cards":[
               {"card":"06006","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "cost":{"spendEnergyX":"Y"},
+                "cost":{"spendEnergyX":"energy"},
                 "effect":EFFECT
               }]},
               {"card":"01030","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
-                "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"GENERATED"}
+                "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":GENERATED}
               }]},
               {"card":"01092","abilities":[{
                 "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},
@@ -51,7 +61,7 @@ internal sealed class VariableEventReplayReviewFactory : IDurableGameFactory
               }]}
             ]}
             """.Replace("EFFECT", effect, StringComparison.Ordinal)
-                .Replace("GENERATED", generated, StringComparison.Ordinal)));
+                .Replace("GENERATED", Names(generated), StringComparison.Ordinal)));
         var world = WorldSetup.DealWithoutCardAbilities(cards,
             Blueprints.From(Dealer.DealOrder(setup, "rhino", ["spider_man"]), cards),
             [setup.Hero("spider_man").Name], specification.Seed);

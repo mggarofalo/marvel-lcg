@@ -178,7 +178,7 @@ public sealed class ActionAbilityContinuationsEnteredCardActivatingVillainGrantR
     [Fact]
     public void PayOrExhaustContinuesTheContainingSequence()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "seq": [ { "payOrExhaust": { "resources": "YBR", "otherwise": { "exhaust": "this" } } }, { "draw": { "player": "you", "count": 1 } } ] }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "seq": [ { "payOrExhaust": { "resources": ["energy", "mental", "physical"], "otherwise": { "exhaust": "this" } } }, { "draw": { "player": "you", "count": 1 } } ] }""");
         Card? source = null;
         var(game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner);
         int held = world.Seats[0].Hand.Cards.Count;

@@ -19,10 +19,10 @@
     "minionsEngagedWithYou": {"note": "Every minion engaged with the resolving player (rr:engage).", "body": {"select": {"kind": "minion", "engagedWith": "you"}}},
     "enemiesEngagedWithChosenPlayer": {"note": "Every minion engaged with the player the latest choice named (rr:engage); the villain engages no one.", "body": {"select": {"kind": "minion", "engagedWith": "chosenPlayer"}}},
     "spendAny": {
-      "note": "Spend N resources of any type: the generic resource cost the kernel spells {\"spend\": {\"generic\": N}}.",
+      "note": "Spend N resources of any type: the generic resource cost the kernel spells {\"spend\": {\"count\": N}}.",
       "params": { "count": "amount" },
       "caption": "Spend {count} resource(s) of any type",
-      "body": { "spend": { "generic": { "$": "count" } } }
+      "body": { "spend": { "count": { "$": "count" } } }
     },
     "drawToPrintedHandSize": {
       "note": "Draw up to the player's printed hand size, which rr:printed says excludes modifiers.",
@@ -52,8 +52,8 @@
           "name": "Scientist",
           "trigger": { "event": "WhenActionTriggered", "timing": "Resource", "subject": "this" },
           "limitPerRound": 1,
-          "printedResources": "B",
-          "effect": { "generate": "B" }
+          "printedResources": "mental",
+          "effect": { "generate": "mental" }
         }
       ]
     },
@@ -66,7 +66,7 @@
           "trigger": { "event": "WhenCardPlayed", "timing": "ForcedResponse", "subject": "this" },
           "effect": { "seq": [
             { "discardTop": { "from": "yourDeck", "count": 2 } },
-            { "recoverDiscardedByResource": "B" }
+            { "recoverDiscardedByResource": "mental" }
           ] }
         }
       ]
@@ -135,9 +135,9 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Resource", "subject": "this", "form": "hero" },
-          "cost": { "seq": [ { "exhaust": "this" }, { "removeCounters": { "card": "this", "counter": "web", "count": 1 } } ] },
-          "printedResources": "G",
-          "effect": { "generate": "G" }
+          "cost": { "and": [ { "exhaust": "this" }, { "removeCounters": { "card": "this", "counter": "web", "count": 1 } } ] },
+          "printedResources": "wild",
+          "effect": { "generate": "wild" }
         }
       ]
     },
@@ -171,8 +171,8 @@
           "name": "Rechannel",
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
           "limitPerRound": 1,
-          "cost": { "seq": [
-            { "spend": "Y" },
+          "cost": { "and": [
+            { "spend": "energy" },
             { "heal": { "card": "you", "amount": 1 } }
           ] },
           "effect": { "draw": { "player": "you", "count": 1 } }
@@ -238,7 +238,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "cost": { "seq": [
+          "cost": { "and": [
             { "exhaust": "this" },
             { "takeDamage": { "cards": "you", "amount": 1 } }
           ] },
@@ -253,7 +253,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
-          "cost": { "seq": [
+          "cost": { "and": [
             { "exhaust": "this" },
             { "dealDamage": { "cards": "this", "amount": 2 } }
           ] },
@@ -269,9 +269,9 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "player": "trigger.player" },
           "when": {"revealedFromEncounterDeck": "trigger"},
-          "cost": { "seq": [
+          "cost": { "and": [
             { "exhaust": "this" },
-            { "spend": "B" }
+            { "spend": "mental" }
           ] },
           "effect": { "seq": [
             { "cancelWhenRevealed": "trigger.subject" },
@@ -293,9 +293,9 @@
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "cost": { "seq": [
+          "cost": { "and": [
             { "exhaust": "you" },
-            { "spend": "BB" }
+            { "spend": ["mental", "mental"] }
           ] },
           "effect": { "discard": "this" }
         }
@@ -359,9 +359,9 @@
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "cost": { "seq": [
+          "cost": { "and": [
             { "exhaust": "you" },
-            { "spend": "RR" }
+            { "spend": ["physical", "physical"] }
           ] },
           "effect": { "discard": "this" }
         }
@@ -379,9 +379,9 @@
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "cost": { "seq": [
+          "cost": { "and": [
             { "exhaust": "you" },
-            { "spend": "YY" }
+            { "spend": ["energy", "energy"] }
           ] },
           "effect": { "discard": "this" }
         }
@@ -573,7 +573,7 @@
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "cost": { "spend": "YBR" },
+          "cost": { "spend": ["energy", "mental", "physical"] },
           "effect": { "discard": "this" }
         }
       ]
@@ -800,7 +800,7 @@
                 { "dealDamage": { "cards": "chosen", "amount": 5 } },
                 {
                   "if": {
-                    "test": { "paidWithResource": "Y" },
+                    "test": { "paidWithResource": "energy" },
                     "then": { "draw": { "player": "you", "count": 1 } }
                   }
                 }
@@ -823,7 +823,7 @@
             "effect": { "attack": { "target": "chosen", "effect":
               {
               "seq": [
-                { "if": { "test": { "paidWithResource": "R" }, "then": { "grant": { "keyword": "overkill", "during": "attack" } } } },
+                { "if": { "test": { "paidWithResource": "physical" }, "then": { "grant": { "keyword": "overkill", "during": "attack" } } } },
                 { "dealDamage": { "cards": "chosen", "amount": 5 } }
               ]
             } } }
@@ -845,7 +845,7 @@
                 "scheme": "chosen",
                 "amount": {
                   "if": {
-                    "test": { "paidWithResource": "B" },
+                    "test": { "paidWithResource": "mental" },
                     "then": 4,
                     "else": 3
                   }
@@ -1312,7 +1312,7 @@
             "subject": "this",
             "form": "hero"
           },
-          "cost": { "spend": "RRR" },
+          "cost": { "spend": ["physical", "physical", "physical"] },
           "effect": { "discard": "this" }
         }
       ]
@@ -1626,7 +1626,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "alter-ego" },
-          "cost": { "seq": [ { "exhaust": "this" }, { "spend": "B" } ] },
+          "cost": { "and": [ { "exhaust": "this" }, { "spend": "mental" } ] },
           "effect": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "removeThreat": { "scheme": "chosen", "amount": 2 } } } }
         }
       ]
@@ -1653,7 +1653,7 @@
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "cost": { "seq": [ { "exhaust": "this" }, { "spend": "B" } ] },
+          "cost": { "and": [ { "exhaust": "this" }, { "spend": "mental" } ] },
           "effect": { "grantUntil": { "card": "you", "trait": "AERIAL", "until": "EndOfPlayerPhase" } }
         }
       ]
@@ -1689,7 +1689,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
-          "cost": { "seq": [ { "exhaust": "this" }, { "removeCounters": { "card": "this", "counter": "attack", "count": 1 } } ] },
+          "cost": { "and": [ { "exhaust": "this" }, { "removeCounters": { "card": "this", "counter": "attack", "count": 1 } } ] },
           "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } } } }
         }
       ]
@@ -1714,7 +1714,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
-          "cost": { "seq": [ { "exhaust": "this" }, { "removeCounters": { "card": "this", "counter": "snoop", "count": 1 } } ] },
+          "cost": { "and": [ { "exhaust": "this" }, { "removeCounters": { "card": "this", "counter": "snoop", "count": 1 } } ] },
           "effect": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } }
         }
       ]
@@ -1738,7 +1738,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
-          "cost": { "spend": "Y" },
+          "cost": { "spend": "energy" },
           "limitPerRound": 1,
           "effect": { "choose": { "options": [ { "grantUntil": { "card": "this", "keyword": "thwart", "amount": 2, "until": "EndOfPlayerPhase" } }, { "grantUntil": { "card": "this", "keyword": "attack", "amount": 2, "until": "EndOfPlayerPhase" } } ] } }
         }
@@ -1775,7 +1775,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
-          "cost": { "seq": [ { "exhaust": "this" }, { "removeCounters": { "card": "this", "counter": "medical", "count": 1 } } ] },
+          "cost": { "and": [ { "exhaust": "this" }, { "removeCounters": { "card": "this", "counter": "medical", "count": 1 } } ] },
           "effect": { "chooseCard": { "from": {"select":{"kind":["hero","alterEgo","ally"]} }, "effect": { "heal": { "card": "chosen", "amount": 2 } } } }
         }
       ]
@@ -1826,7 +1826,7 @@
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "cost": { "spend": "YBR" },
+          "cost": { "spend": ["energy", "mental", "physical"] },
           "effect": { "discard": "this" }
         }
       ]
@@ -1881,7 +1881,7 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "payOrExhaust": {
-            "resources": "YBR",
+            "resources": ["energy", "mental", "physical"],
             "otherwise": { "exhaust": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} } }
           } }
         },
@@ -2079,7 +2079,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
-          "cost": { "seq": [ { "exhaust": "this" }, { "discardFromHand": 1 } ] },
+          "cost": { "and": [ { "exhaust": "this" }, { "discardFromHand": 1 } ] },
           "effect": { "if": { "test": { "isTitle": { "card": "you", "title": "Carol Danvers" } }, "then": { "draw": { "player": "you", "count": 2 } }, "else": { "draw": { "player": "you", "count": 1 } } } }
         }
       ]
@@ -2128,7 +2128,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "seq": [ { "discardTop": { "from": "yourDeck", "count": 5 } }, { "dealDamage": { "cards": "chosen", "amount": { "add": [ 1, { "mul": [ 2, { "measure": { "of": "discarded", "total": "printedResources", "resource": "Y" } } ] } ] } } } ] } } } } }
+          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "seq": [ { "discardTop": { "from": "yourDeck", "count": 5 } }, { "dealDamage": { "cards": "chosen", "amount": { "add": [ 1, { "mul": [ 2, { "measure": { "of": "discarded", "total": "printedResources", "resource": "energy" } } ] } ] } } } ] } } } } }
         }
       ]
     },
@@ -2265,7 +2265,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "cost": { "seq": [ { "spend": "R" }, { "discard": "this" } ] },
+          "cost": { "and": [ { "spend": "physical" }, { "discard": "this" } ] },
           "effect": { "ready": "you" }
         }
       ]
@@ -2469,7 +2469,7 @@
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "cost": { "spend": "YBR" },
+          "cost": { "spend": ["energy", "mental", "physical"] },
           "effect": { "discard": "this" }
         }
       ]
@@ -2646,7 +2646,7 @@
         {
           "name": "Channel Energy",
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
-          "cost": { "spendEnergyX": "Y" },
+          "cost": { "spendEnergyX": "energy" },
           "effect": { "placeCounters": { "card": "this", "counter": "energy", "count": { "result": "energy" } } }
         },
         {
@@ -2814,9 +2814,9 @@
           "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "this" },
           "effect": { "seq": [
             { "discardTop": { "from": "yourDeck", "count": 1 } },
-            { "if": { "test": { "or": [ { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "R" } }, "count": 1 } }, { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 } } ] }, "then": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } } } } } },
-            { "if": { "test": { "or": [ { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "Y" } }, "count": 1 } }, { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 } } ] }, "then": { "dealDamage": { "cards": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} }, "amount": 1 } } } },
-            { "if": { "test": { "or": [ { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "B" } }, "count": 1 } }, { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 } } ] }, "then": { "discard": "this" } } }
+            { "if": { "test": { "or": [ { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "physical" } }, "count": 1 } }, { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "wild" } }, "count": 1 } } ] }, "then": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } } } } } },
+            { "if": { "test": { "or": [ { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "energy" } }, "count": 1 } }, { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "wild" } }, "count": 1 } } ] }, "then": { "dealDamage": { "cards": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} }, "amount": 1 } } } },
+            { "if": { "test": { "or": [ { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "mental" } }, "count": 1 } }, { "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "wild" } }, "count": 1 } } ] }, "then": { "discard": "this" } } }
           ] }
         }
       ]
@@ -3011,7 +3011,7 @@
           },
           "effect": {
             "payOrEffect": {
-              "resources": "Y",
+              "resources": "energy",
               "otherwise": {
                 "engageTopAsMinion": {
                   "player": "you",
@@ -3055,7 +3055,7 @@
           },
           "effect": {
             "payOrEffect": {
-              "resources": "B",
+              "resources": "mental",
               "otherwise": {
                 "engageTopAsMinion": {
                   "player": "you",
@@ -3099,7 +3099,7 @@
           },
           "effect": {
             "payOrEffect": {
-              "resources": "R",
+              "resources": "physical",
               "otherwise": {
                 "engageTopAsMinion": {
                   "player": "you",
@@ -3152,7 +3152,7 @@
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "eachPlayer": { "effect": { "seq": [
             { "discardTop": { "from": "yourDeck", "player": "you", "count": 5 } },
-            { "dealDamage": { "cards": "you", "amount": { "measure": { "of": "discarded", "total": "printedResources", "resource": "Y" } } } }
+            { "dealDamage": { "cards": "you", "amount": { "measure": { "of": "discarded", "total": "printedResources", "resource": "energy" } } } }
           ] } } }
         }
       ]
@@ -3165,7 +3165,7 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "seq": [
-            { "discardHandWithResource": "Y" },
+            { "discardHandWithResource": "energy" },
             { "if": { "test": { "not": { "atLeast": { "value": { "measure": { "of": "discarded" } }, "count": 1 } } }, "then": { "gainSurge": 1 } } }
           ] }
         }
@@ -3516,7 +3516,7 @@
             "subject": "this"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "this"
               },
@@ -4014,13 +4014,13 @@
             "form": "hero"
           },
           "effect": {
-            "generate": "G"
+            "generate": "wild"
           },
           "cost": {
             "exhaust": "this"
           },
           "resourceRestriction": "aspectCard",
-          "printedResources": "G"
+          "printedResources": "wild"
         }
       ]
     },
@@ -4566,7 +4566,7 @@
             "event": "WhenActionTriggered"
           },
           "effect": {
-            "generate": "G"
+            "generate": "wild"
           },
           "resourceRestriction": "arrowEvent",
           "cost": {
@@ -4600,7 +4600,7 @@
             }
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "this"
               },
@@ -4956,7 +4956,7 @@
             }
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "removeCounters": {
                   "card": "this",
@@ -5284,7 +5284,7 @@
             "discard": "this"
           },
           "cost": {
-            "spend": "YR"
+            "spend": ["energy", "physical"]
           }
         }
       ],
@@ -5319,7 +5319,7 @@
             "discard": "this"
           },
           "cost": {
-            "spend": "YB"
+            "spend": ["energy", "mental"]
           }
         }
       ],
@@ -5364,7 +5364,7 @@
             "discard": "this"
           },
           "cost": {
-            "spend": "BR"
+            "spend": ["mental", "physical"]
           }
         }
       ],
@@ -5386,7 +5386,7 @@
             "discard": "this"
           },
           "cost": {
-            "spend": "YBR"
+            "spend": ["energy", "mental", "physical"]
           }
         }
       ],
@@ -6005,7 +6005,7 @@
         {
           "trigger": { "event": "WhenAttackInitiated", "timing": "Interrupt", "actor": "theVillain", "player": "you" },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "use": { "spendAny": { "count": 1 } }
               },
@@ -6620,7 +6620,7 @@
             "form": "hero"
           },
           "cost": {
-            "spend": "R"
+            "spend": "physical"
           },
           "effect": {
             "moveCard": {
@@ -7079,7 +7079,7 @@
             "eachPlayer": {
               "effect": {
                 "payOrEffect": {
-                  "resources": "Y",
+                  "resources": "energy",
                   "otherwise": {
                     "indirectDamage": {
                       "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
@@ -7579,7 +7579,7 @@
             }
           },
           "cost": {
-            "spend": "G"
+            "spend": "wild"
           }
         }
       ]
@@ -7607,7 +7607,7 @@
             }
           },
           "cost": {
-            "spend": "Y"
+            "spend": "energy"
           }
         }
       ]
@@ -7635,7 +7635,7 @@
             }
           },
           "cost": {
-            "spend": "B"
+            "spend": "mental"
           }
         }
       ]
@@ -7663,7 +7663,7 @@
             }
           },
           "cost": {
-            "spend": "R"
+            "spend": "physical"
           }
         }
       ]
@@ -7757,12 +7757,12 @@
             "discard": "this"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "you"
               },
               {
-                "spend": "BR"
+                "spend": ["mental", "physical"]
               }
             ]
           }
@@ -7801,12 +7801,12 @@
             "discard": "this"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "you"
               },
               {
-                "spend": "BR"
+                "spend": ["mental", "physical"]
               }
             ]
           }
@@ -8029,12 +8029,12 @@
             "subject": "this"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "you"
               },
               {
-                "spend": "B"
+                "spend": "mental"
               }
             ]
           },
@@ -8066,7 +8066,7 @@
             "subject": "this"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "discardTop": {
                   "from": "yourDeck",
@@ -8074,7 +8074,7 @@
                 }
               },
               {
-                "spend": "R"
+                "spend": "physical"
               }
             ]
           },
@@ -8107,12 +8107,12 @@
             "subject": "this"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "dealEncounterCard": "you"
               },
               {
-                "spend": "Y"
+                "spend": "energy"
               }
             ]
           },
@@ -8188,7 +8188,7 @@
             "subject": "this"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "takeDamage": {
                   "cards": "you",
@@ -8196,7 +8196,7 @@
                 }
               },
               {
-                "spend": "G"
+                "spend": "wild"
               }
             ]
           },
@@ -8423,12 +8423,12 @@
             "discard": "this"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "you"
               },
               {
-                "spend": "G"
+                "spend": "wild"
               }
             ]
           }
@@ -8662,7 +8662,7 @@
             "discard": "this"
           },
           "cost": {
-            "spend": "BR"
+            "spend": ["mental", "physical"]
           }
         }
       ],
@@ -8694,7 +8694,7 @@
             "discard": "this"
           },
           "cost": {
-            "spend": "BR"
+            "spend": ["mental", "physical"]
           }
         }
       ],
@@ -9160,7 +9160,7 @@
             "discard": "this"
           },
           "cost": {
-            "spend": "YBR"
+            "spend": ["energy", "mental", "physical"]
           }
         },
         {
@@ -9209,7 +9209,7 @@
             "discard": "this"
           },
           "cost": {
-            "spend": "YBR"
+            "spend": ["energy", "mental", "physical"]
           }
         }
       ],
@@ -9681,7 +9681,7 @@
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "cost": { "spend": "RR" },
+          "cost": { "spend": ["physical", "physical"] },
           "effect": { "discard": "this" }
         }
       ]
@@ -10391,7 +10391,7 @@
         },
         {
           "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": "attachedTo", "player": "trigger.player" },
-          "cost": { "spend": "RR" },
+          "cost": { "spend": ["physical", "physical"] },
           "effect": { "discard": "this" }
         }
       ]
@@ -11019,7 +11019,7 @@
             "form": "hero"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "you"
               },
@@ -11078,7 +11078,7 @@
             "form": "hero"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "you"
               },
@@ -11499,7 +11499,7 @@
             "form": "hero"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "you"
               },
@@ -11760,9 +11760,9 @@
           "cost": {
             "exhaust": "this"
           },
-          "printedResources": "R",
+          "printedResources": "physical",
           "effect": {
-            "generate": "R"
+            "generate": "physical"
           }
         }
       ]
@@ -11968,7 +11968,7 @@
             "form": "hero"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "this"
               },
@@ -11981,9 +11981,9 @@
               }
             ]
           },
-          "printedResources": "B",
+          "printedResources": "mental",
           "effect": {
-            "generate": "B"
+            "generate": "mental"
           }
         }
       ]
@@ -12017,7 +12017,7 @@
                       {
                         "if": {
                           "test": {
-                            "paidWithResource": "R"
+                            "paidWithResource": "physical"
                           },
                           "then": {
                             "giveStatus": {
@@ -12193,7 +12193,7 @@
       "abilities": [{
         "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
         "labels": ["attack"],
-        "cost": { "seq": [{ "discardFromHand": { "min": 1 } }, { "returnTitledToHand": "Captain America's Shield" }] },
+        "cost": { "and": [{ "discardFromHand": { "min": 1 } }, { "returnTitledToHand": "Captain America's Shield" }] },
         "effect": { "attack": {
           "target": {"use": {"enemies": {}}}, "count": { "measure": { "of": "discarded" } },
           "as": "struck",
@@ -12603,7 +12603,7 @@
             "form": "hero"
           },
           "cost": {
-            "spend": "YY"
+            "spend": ["energy", "energy"]
           },
           "effect": {
             "discard": "this"
@@ -12643,7 +12643,7 @@
             "form": "hero"
           },
           "cost": {
-            "spend": "RR"
+            "spend": ["physical", "physical"]
           },
           "effect": {
             "discard": "this"
@@ -12831,7 +12831,7 @@
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
-          "cost": { "spend": "BR" },
+          "cost": { "spend": ["mental", "physical"] },
           "effect": { "discard": "this" }
         }
       ]
@@ -13741,7 +13741,7 @@
               "order": "playerOrder",
               "effect": {
                 "payOrEffect": {
-                  "resources": "BR",
+                  "resources": ["mental", "physical"],
                   "otherwise": {
                     "placeThreat": {
                       "scheme": "this",
@@ -13773,7 +13773,7 @@
           "effect": {
             "discardResourceIcons": {
               "count": 1,
-              "resources": "BR"
+              "resources": ["mental", "physical"]
             }
           }
         }
@@ -13798,7 +13798,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "form": "alter-ego" },
           "cost": {
-            "spend": "B"
+            "spend": "mental"
           },
           "effect": {
             "discard": "this"
@@ -14043,7 +14043,7 @@
             "form": "hero"
           },
           "cost": {
-            "spend": "YY"
+            "spend": ["energy", "energy"]
           },
           "effect": {
             "discard": "this"
@@ -14088,7 +14088,7 @@
             "form": "hero"
           },
           "cost": {
-            "spend": "BB"
+            "spend": ["mental", "mental"]
           },
           "effect": {
             "discard": "this"
@@ -14131,7 +14131,7 @@
             "form": "hero"
           },
           "cost": {
-            "spend": "RR"
+            "spend": ["physical", "physical"]
           },
           "effect": {
             "discard": "this"
@@ -14785,9 +14785,9 @@
       "abilities": [{
         "trigger": { "event": "WhenActionTriggered", "timing": "Resource", "subject": "this", "form": "hero" },
         "resourceRestriction": "event",
-        "printedResources": "G",
+        "printedResources": "wild",
         "cost": { "exhaust": "this" },
-        "effect": { "generate": "G" }
+        "effect": { "generate": "wild" }
       }]
     },
     {
@@ -15025,7 +15025,7 @@
             "form": "hero"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "this"
               },
@@ -15038,9 +15038,9 @@
               }
             ]
           },
-          "printedResources": "Y",
+          "printedResources": "energy",
           "effect": {
-            "generate": "Y"
+            "generate": "energy"
           }
         }
       ]
@@ -15075,7 +15075,7 @@
             }
           },
           "cost": {
-            "spendDistinct": 2
+            "spend": {"count": 2, "distinct": 1}
           }
         }
       ]
@@ -15235,7 +15235,7 @@
           "effect": {
             "if": {
               "test": {
-                "paidWithResource": "R"
+                "paidWithResource": "physical"
               },
               "then": {
                 "chooseCard": {
@@ -15299,7 +15299,7 @@
           "effect": {
             "if": {
               "test": {
-                "paidWithResource": "R"
+                "paidWithResource": "physical"
               },
               "then": {
                 "chooseCard": {
@@ -15483,7 +15483,7 @@
         {
           "trigger": { "event": "WhenAttackInitiated", "timing": "Interrupt", "actor": { "kind": [ "villain", "minion" ] }, "player": "you" },
           "cost": {
-            "spend": "Y"
+            "spend": "energy"
           },
           "effect": {
             "dealDamage": {
@@ -15669,7 +15669,7 @@
             "form": "hero"
           },
           "cost": {
-            "spend": "B"
+            "spend": "mental"
           },
           "effect": {
             "blankPrintedTextUntilEndOfPhase": "this"
@@ -15821,9 +15821,9 @@
           "cost": {
             "exhaust": "this"
           },
-          "printedResources": "Y",
+          "printedResources": "energy",
           "effect": {
-            "generate": "Y"
+            "generate": "energy"
           }
         }
       ]
@@ -16138,7 +16138,7 @@
               "effect": {
                 "if": {
                   "test": {
-                    "paidWithResource": "B"
+                    "paidWithResource": "mental"
                   },
                   "then": {
                     "heal": {
@@ -16177,7 +16177,7 @@
             "form": "hero"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "this"
               },
@@ -16190,9 +16190,9 @@
               }
             ]
           },
-          "printedResources": "R",
+          "printedResources": "physical",
           "effect": {
-            "generate": "R"
+            "generate": "physical"
           }
         }
       ]
@@ -16298,7 +16298,7 @@
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "form": "alter-ego" },
-          "cost": { "seq": [ { "exhaust": "this" }, { "removeCounters": { "card": "this", "counter": "glory", "count": 3 } } ] },
+          "cost": { "and": [ { "exhaust": "this" }, { "removeCounters": { "card": "this", "counter": "glory", "count": 3 } } ] },
           "effect": { "draw": { "player": "you", "count": 3 } }
         }
       ]
@@ -16311,7 +16311,7 @@
       "abilities": [ {
         "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": { "kind": "minion" }, "form": "hero" },
         "when": { "wasDefeated": "trigger.target" },
-        "cost": { "seq": [ { "takeDamage": { "cards": "you", "amount": 1 } }, { "discard": "this" } ] },
+        "cost": { "and": [ { "takeDamage": { "cards": "you", "amount": 1 } }, { "discard": "this" } ] },
         "effect": { "ready": "you" }
       } ]
     },
@@ -16321,7 +16321,7 @@
       "note": "Basic and labelled hero attacks qualify. This response deals nonattack damage to any enemy, with physical or wild payment, and therefore does not trigger itself.",
       "abilities": [ {
         "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "you", "target": { "kind": [ "villain", "minion" ] }, "form": "hero" },
-        "cost": { "spend": "R" },
+        "cost": { "spend": "physical" },
         "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 2 } } } }
       } ]
     },
@@ -16361,7 +16361,7 @@
               "effect": {
                 "if": {
                   "test": {
-                    "paidWithResource": "Y"
+                    "paidWithResource": "energy"
                   },
                   "then": {
                     "dealDamage": {
@@ -16546,7 +16546,7 @@
             "form": "hero"
           },
           "cost": {
-            "spendEnergyX": "Y"
+            "spendEnergyX": "energy"
           },
           "effect": {
             "if": {
@@ -16749,7 +16749,7 @@
             "subject": "this"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "this"
               },
@@ -16972,7 +16972,7 @@
             "form": "alter-ego"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "this"
               },
@@ -16995,12 +16995,12 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Resource" },
           "resourceRestriction": "preparationCard",
-          "printedResources": "G",
+          "printedResources": "wild",
           "cost": {
             "exhaust": "this"
           },
           "effect": {
-            "generate": "G"
+            "generate": "wild"
           }
         }
       ]
@@ -17106,9 +17106,9 @@
             "exhaust": "this"
           },
           "effect": {
-            "generate": "G"
+            "generate": "wild"
           },
-          "printedResources": "G"
+          "printedResources": "wild"
         }
       ]
     },
@@ -17811,7 +17811,7 @@
             "subject": "this"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "this"
               },
@@ -17934,9 +17934,9 @@
           "cost": {
             "exhaust": "this"
           },
-          "printedResources": "G",
+          "printedResources": "wild",
           "effect": {
-            "generate": "G"
+            "generate": "wild"
           }
         }
       ]
@@ -17985,7 +17985,7 @@
             "form": "hero"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "this"
               },
@@ -18569,7 +18569,7 @@
             "subject": "this"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "this"
               },
@@ -18721,10 +18721,10 @@
                           "test": {
                             "or": [
                               {
-                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "R" } }, "count": 1 }
+                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "physical" } }, "count": 1 }
                               },
                               {
-                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 }
+                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "wild" } }, "count": 1 }
                               }
                             ]
                           },
@@ -18741,10 +18741,10 @@
                           "test": {
                             "or": [
                               {
-                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "Y" } }, "count": 1 }
+                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "energy" } }, "count": 1 }
                               },
                               {
-                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 }
+                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "wild" } }, "count": 1 }
                               }
                             ]
                           },
@@ -18761,10 +18761,10 @@
                           "test": {
                             "or": [
                               {
-                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "B" } }, "count": 1 }
+                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "mental" } }, "count": 1 }
                               },
                               {
-                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 }
+                                "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "wild" } }, "count": 1 }
                               }
                             ]
                           },
@@ -18985,10 +18985,10 @@
                   "test": {
                     "or": [
                       {
-                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "R" } }, "count": 1 }
+                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "physical" } }, "count": 1 }
                       },
                       {
-                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 }
+                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "wild" } }, "count": 1 }
                       }
                     ]
                   },
@@ -19005,10 +19005,10 @@
                   "test": {
                     "or": [
                       {
-                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "Y" } }, "count": 1 }
+                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "energy" } }, "count": 1 }
                       },
                       {
-                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 }
+                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "wild" } }, "count": 1 }
                       }
                     ]
                   },
@@ -19025,10 +19025,10 @@
                   "test": {
                     "or": [
                       {
-                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "B" } }, "count": 1 }
+                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "mental" } }, "count": 1 }
                       },
                       {
-                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "G" } }, "count": 1 }
+                        "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "wild" } }, "count": 1 }
                       }
                     ]
                   },
@@ -19205,21 +19205,21 @@
                       "test": {
                         "and": [
                           {
-                            "paidWithResource": "R"
+                            "paidWithResource": "physical"
                           },
                           {
                             "not": {
-                              "paidWithResource": "B"
+                              "paidWithResource": "mental"
                             }
                           },
                           {
                             "not": {
-                              "paidWithResource": "Y"
+                              "paidWithResource": "energy"
                             }
                           },
                           {
                             "not": {
-                              "paidWithResource": "G"
+                              "paidWithResource": "wild"
                             }
                           }
                         ]
@@ -19320,7 +19320,7 @@
               }
             }
           },
-          "printedCostResource": "R"
+          "printedCostResource": "physical"
         }
       ]
     },
@@ -19347,21 +19347,21 @@
                   "test": {
                     "and": [
                       {
-                        "paidWithResource": "R"
+                        "paidWithResource": "physical"
                       },
                       {
                         "not": {
-                          "paidWithResource": "B"
+                          "paidWithResource": "mental"
                         }
                       },
                       {
                         "not": {
-                          "paidWithResource": "Y"
+                          "paidWithResource": "energy"
                         }
                       },
                       {
                         "not": {
-                          "paidWithResource": "G"
+                          "paidWithResource": "wild"
                         }
                       }
                     ]
@@ -19400,21 +19400,21 @@
                   "test": {
                     "and": [
                       {
-                        "paidWithResource": "R"
+                        "paidWithResource": "physical"
                       },
                       {
                         "not": {
-                          "paidWithResource": "B"
+                          "paidWithResource": "mental"
                         }
                       },
                       {
                         "not": {
-                          "paidWithResource": "Y"
+                          "paidWithResource": "energy"
                         }
                       },
                       {
                         "not": {
-                          "paidWithResource": "G"
+                          "paidWithResource": "wild"
                         }
                       }
                     ]
@@ -19479,7 +19479,7 @@
             "exhaust": "this"
           },
           "effect": {
-            "generate": "B"
+            "generate": "mental"
           }
         }
       ]
@@ -19660,21 +19660,21 @@
                           "test": {
                             "and": [
                               {
-                                "paidWithResource": "R"
+                                "paidWithResource": "physical"
                               },
                               {
                                 "not": {
-                                  "paidWithResource": "B"
+                                  "paidWithResource": "mental"
                                 }
                               },
                               {
                                 "not": {
-                                  "paidWithResource": "Y"
+                                  "paidWithResource": "energy"
                                 }
                               },
                               {
                                 "not": {
-                                  "paidWithResource": "G"
+                                  "paidWithResource": "wild"
                                 }
                               }
                             ]
@@ -19769,7 +19769,7 @@
           },
           "resourceRestriction": "attackEvent",
           "effect": {
-            "generate": "R"
+            "generate": "physical"
           }
         }
       ],
@@ -19902,7 +19902,7 @@
             "discard": "this"
           },
           "effect": {
-            "generate": "G"
+            "generate": "wild"
           }
         }
       ]
@@ -19989,7 +19989,7 @@
               {
                 "if": {
                   "test": {
-                    "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "R" } }, "count": 1 }
+                    "atLeast": { "value": { "measure": { "of": "discarded", "total": "printedResources", "resource": "physical" } }, "count": 1 }
                   },
                   "then": {
                     "dealDamage": {
@@ -20147,7 +20147,7 @@
             "subject": "this"
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "this"
               },
@@ -20785,12 +20785,12 @@
             }
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "this"
               },
               {
-                "spend": "RR"
+                "spend": ["physical", "physical"]
               }
             ]
           },
@@ -20820,12 +20820,12 @@
             }
           },
           "cost": {
-            "seq": [
+            "and": [
               {
                 "exhaust": "this"
               },
               {
-                "spend": "YY"
+                "spend": ["energy", "energy"]
               }
             ]
           },
@@ -20924,7 +20924,7 @@
               "effect": {
                 "if": {
                   "test": {
-                    "paidWithResource": "B"
+                    "paidWithResource": "mental"
                   },
                   "then": {
                     "removeThreat": {
@@ -21664,7 +21664,7 @@
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "alter-ego" },
-          "cost": { "discardResourceFromHand": "R" },
+          "cost": { "discardResourceFromHand": "physical" },
           "effect": { "discard": "this" }
         }
       ]
@@ -21739,7 +21739,7 @@
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "alter-ego" },
-          "cost": { "discardResourceFromHand": "B" },
+          "cost": { "discardResourceFromHand": "mental" },
           "effect": { "discard": "this" }
         }
       ]
@@ -21777,7 +21777,7 @@
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "alter-ego" },
-          "cost": { "discardResourceFromHand": "Y" },
+          "cost": { "discardResourceFromHand": "energy" },
           "effect": { "discard": "this" }
         }
       ]
@@ -22002,7 +22002,7 @@
       "name": "Thor",
       "note": "Response after you play Thor (Jane Foster) from hand: deal 2 damage to the villain, or 3 when the card's paid price included a physical resource. Ruling 448f32c9a40357d3: putting her into play is not playing her from hand. The damage is not an attack.",
       "abilities": [
-        {"trigger": {"event": "WhenCardPlayed", "timing": "Response", "subject": "this"}, "effect": {"if": {"test": {"paidWithResource": "R"}, "then": {"dealDamage": {"cards": "theVillain", "amount": 3}}, "else": {"dealDamage": {"cards": "theVillain", "amount": 2}}}}}
+        {"trigger": {"event": "WhenCardPlayed", "timing": "Response", "subject": "this"}, "effect": {"if": {"test": {"paidWithResource": "physical"}, "then": {"dealDamage": {"cards": "theVillain", "amount": 3}}, "else": {"dealDamage": {"cards": "theVillain", "amount": 2}}}}}
       ]
     },
     {
@@ -22010,7 +22010,7 @@
       "name": "Surprise Attack",
       "note": "Hero Response (attack) after you change form: deal 3 damage to an enemy, or 4 when the event's paid price included a physical resource. Ruling 0c42b72128ba00a5: the response window follows the form change itself.",
       "abilities": [
-        {"trigger": { "event": "WhenFormChanged", "timing": "Response", "player": "you", "form": "hero" }, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"if": {"test": {"paidWithResource": "R"}, "then": {"dealDamage": {"cards": "chosen", "amount": 4}}, "else": {"dealDamage": {"cards": "chosen", "amount": 3}}}}}}}}}
+        {"trigger": { "event": "WhenFormChanged", "timing": "Response", "player": "you", "form": "hero" }, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"if": {"test": {"paidWithResource": "physical"}, "then": {"dealDamage": {"cards": "chosen", "amount": 4}}, "else": {"dealDamage": {"cards": "chosen", "amount": 3}}}}}}}}}
       ]
     },
     {
@@ -22093,7 +22093,7 @@
       "name": "Quincarrier",
       "note": "Reprint of 08023. The catalog enforces the current identity Avenger trait when played.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Resource", "subject": "this"}, "cost": {"exhaust": "this"}, "effect": {"generate": "G"}, "printedResources": "G"}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Resource", "subject": "this"}, "cost": {"exhaust": "this"}, "effect": {"generate": "wild"}, "printedResources": "wild"}
       ]
     },
     {
@@ -22101,7 +22101,7 @@
       "name": "Red Dreams",
       "note": "Obligation: you may flip to alter-ego form, then choose: exhaust Nadia Van Dyne to remove Red Dreams from the game, or discard each hand card with a printed mental resource, take 1 damage and discard this obligation. rr:then: removal requires the exhaustion.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Nadia Van Dyne and remove Red Dreams from the game", "Discard each card with a printed mental resource from your hand, take 1 damage and discard Red Dreams"], "options": [{"then": {"effect": {"exhaust": { "inForm": { "player": "you", "form": "alter-ego" } }}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"discardHandWithResource": "B"}, {"dealDamage": {"cards": "you", "amount": 1}}, {"discard": "this"}]}]}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"choose": {"descriptions": ["Change to alter-ego form", "Remain in your current form"], "options": [{"changeForm": {"player": "you", "to": "alter-ego"}}, {"seq": []}]}}, {"choose": {"descriptions": ["Exhaust Nadia Van Dyne and remove Red Dreams from the game", "Discard each card with a printed mental resource from your hand, take 1 damage and discard Red Dreams"], "options": [{"then": {"effect": {"exhaust": { "inForm": { "player": "you", "form": "alter-ego" } }}, "then": {"moveCard": {"card": "this", "to": "removedFromGame"}}}}, {"seq": [{"discardHandWithResource": "mental"}, {"dealDamage": {"cards": "you", "amount": 1}}, {"discard": "this"}]}]}}]}}
       ]
     },
     {
@@ -22109,7 +22109,7 @@
       "name": "Beetle",
       "note": "Guard is read from the printed keyword line. Forced Interrupt when Beetle is defeated: the defeating player chooses to spend a physical resource or shuffle Beetle into the encounter deck (ruling 30744014e3139d48).",
       "abilities": [
-        {"trigger": {"event": "WhenCardDefeated", "timing": "ForcedInterrupt", "subject": "this"}, "effect": {"eachPlayer": {"player": "defeater", "effect": {"payOrEffect": {"resources": "R", "otherwise": {"moveCard": {"cards": "this", "to": "encounterDeck", "position": "shuffled"}}}}}}}
+        {"trigger": {"event": "WhenCardDefeated", "timing": "ForcedInterrupt", "subject": "this"}, "effect": {"eachPlayer": {"player": "defeater", "effect": {"payOrEffect": {"resources": "physical", "otherwise": {"moveCard": {"cards": "this", "to": "encounterDeck", "position": "shuffled"}}}}}}}
       ]
     },
     {
@@ -22169,7 +22169,7 @@
       "name": "Nadia Van Dyne",
       "note": "G.I.R.L. -- Action: shuffle up to 2 cards with a printed mental resource from your discard pile into your deck, limit once per round. A printed wild icon is not a mental resource (rr:wild-resource.3). 'Up to' in an effect permits fewer cards; repeated titles are allowed because the printed text does not require different cards.",
       "abilities": [
-        {"name": "G.I.R.L.", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "limitPerRound": 1, "effect": {"chooseDiscardToShuffle": {"max": 2, "min": 0, "differentTitles": "false", "resource": "B"}}}
+        {"name": "G.I.R.L.", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "limitPerRound": 1, "effect": {"chooseDiscardToShuffle": {"max": 2, "min": 0, "differentTitles": "false", "resource": "mental"}}}
       ]
     },
     {
@@ -22178,7 +22178,7 @@
       "note": "Wasp (Janet Van Dyne) gets +1 hit point per pym counter. Interrupt on entry: place one pym counter (maximum 3) per energy resource overpaid for her cost. rr:cost.4.1: overpaid resources were not paid for the cost. Ruling 5e6ac90dc4187eef: The Power of cards do not double resources for this overpayment.",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "this", "keyword": "health", "amount": {"countersOn": {"card": "this", "counter": "pym"}}}}},
-        {"trigger": {"event": "WhenCardEntersPlay", "timing": "Interrupt", "subject": "this"}, "effect": {"placeCounters": {"card": "this", "counter": "pym", "count": {"min": [3, {"entryResourceExcess": {"card": "this", "resource": "Y"}}]}}}}
+        {"trigger": {"event": "WhenCardEntersPlay", "timing": "Interrupt", "subject": "this"}, "effect": {"placeCounters": {"card": "this", "counter": "pym", "count": {"min": [3, {"entryResourceExcess": {"card": "this", "resource": "energy"}}]}}}}
       ]
     },
     {
@@ -22622,7 +22622,7 @@
       "name": "Warlock",
       "note": "Action: spend a mental resource to heal up to 2 damage from Warlock. Healing must change the game, so the action needs damage on him (rr:heal).",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "cost": {"spend": "B"}, "effect": {"heal": {"card": "this", "amount": 2}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "cost": {"spend": "mental"}, "effect": {"heal": {"card": "this", "amount": 2}}}
       ]
     },
     {
@@ -22688,7 +22688,7 @@
       "note": "Incite 1 is engine-owned. When Revealed: choose and discard 2 cards from your hand, then exhaust your identity; both resolve as far as possible. Boost (star): choose to either spend two physical resources or exhaust your identity; the payment option is offered only when payable.",
       "abilities": [
         {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"discardHandCards": 2}, {"exhaust": "you"}]}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"payOrEffect": {"resources": "RR", "otherwise": {"exhaust": "you"}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"payOrEffect": {"resources": ["physical", "physical"], "otherwise": {"exhaust": "you"}}}}
       ]
     },
     {
@@ -22763,7 +22763,7 @@
       "name": "Side Step",
       "note": "Hero Interrupt (defense): when you would take any amount of damage, prevent 3 of that damage. If you paid for this card using an energy resource, deal 1 damage to that enemy: the enemy dealing the damage, so the sentence has no target when the damage source is not a minion or villain. A defense-labelled ability need not come from an attack (rr:defend-defense.4.8).",
       "abilities": [
-        {"trigger": {"event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "you", "form": "hero"}, "labels": ["defense"],  "effect": {"seq": [{"preventDamage": {"card": "trigger.target", "amount": 3}}, {"if": {"test": {"and": [{"paidWithResource": "Y"}, {"or": [{"isKind": {"card": "trigger.actor", "kind": "minion"}}, {"isKind": {"card": "trigger.actor", "kind": "villain"}}]}]}, "then": {"dealDamage": {"cards": "trigger.actor", "amount": 1}}}}]}}
+        {"trigger": {"event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "you", "form": "hero"}, "labels": ["defense"],  "effect": {"seq": [{"preventDamage": {"card": "trigger.target", "amount": 3}}, {"if": {"test": {"and": [{"paidWithResource": "energy"}, {"or": [{"isKind": {"card": "trigger.actor", "kind": "minion"}}, {"isKind": {"card": "trigger.actor", "kind": "villain"}}]}]}, "then": {"dealDamage": {"cards": "trigger.actor", "amount": 1}}}}]}}
       ]
     },
     {
@@ -22772,7 +22772,7 @@
       "note": "Play under any player's control; max 1 per player (card play). Resource: exhaust Nerves of Steel to generate an energy resource for a Defense event, the event's Defense trait as Martial Prowess reads Attack (rr:resource-ability.1.1).",
       "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Resource", "subject": "this"}, "cost": {"exhaust": "this"}, "resourceRestriction": "defenseEvent", "effect": {"generate": "Y"}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Resource", "subject": "this"}, "cost": {"exhaust": "this"}, "resourceRestriction": "defenseEvent", "effect": {"generate": "energy"}}
       ]
     },
     {
@@ -22781,7 +22781,7 @@
       "note": "Play under any player's control; max 1 per player (card play). Resource: exhaust Sense of Justice to generate a mental resource for a Thwart event, the event's Thwart trait (rr:resource-ability.1.1).",
       "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Resource", "subject": "this"}, "cost": {"exhaust": "this"}, "resourceRestriction": "thwartEvent", "effect": {"generate": "B"}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Resource", "subject": "this"}, "cost": {"exhaust": "this"}, "resourceRestriction": "thwartEvent", "effect": {"generate": "mental"}}
       ]
     },
     {
@@ -22816,7 +22816,7 @@
       "note": "Hero Response: after you ready Quicksilver, ready this card. The readied condition belongs to the ready's own occurrence (rr:triggering-condition.2); the response answers your hero among the cards that instruction readied and needs this upgrade exhausted (rr:ready.1). Resource: exhaust this card to generate a physical resource; ruling 47cf0084407ee2a4 counts it as a printed physical resource.",
       "abilities": [
         {"trigger": { "event": "WhenCardReadied", "timing": "Response", "form": "hero", "target": { "kind": "hero" }, "player": "you" }, "effect": {"ready": "this"}},
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Resource", "subject": "this"}, "cost": {"exhaust": "this"}, "effect": {"generate": "R"}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Resource", "subject": "this"}, "cost": {"exhaust": "this"}, "effect": {"generate": "physical"}}
       ]
     },
     {
@@ -22912,7 +22912,7 @@
       "name": "Entangling Vines",
       "note": "Hero Interrupt: when Groot makes a basic thwart, remove 1 growth counter from him and exhaust Entangling Vines -> +2 THW for that thwart: his THW until the thwart ends (rr:modifiers.6), which adds nothing to a thwart of a scheme with assault, made with ATK (rr:assault.1; ruling ab18aeca6ae4f2e1). The trigger is a thwart made with his basic power (rr:thwart.1).",
       "abilities": [
-        {"trigger": {"event": "WhenCharacterThwarts", "source": "basicPower", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"grant": {"card": "you", "keyword": "thwart", "amount": 2, "during": "thwart"}}}
+        {"trigger": {"event": "WhenCharacterThwarts", "source": "basicPower", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"and": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"grant": {"card": "you", "keyword": "thwart", "amount": 2, "during": "thwart"}}}
       ]
     },
     {
@@ -22920,9 +22920,9 @@
       "name": "Lashing Vines",
       "note": "Hero Response: after Groot uses a basic power, remove 2 growth counters from him and exhaust Lashing Vines -> ready Groot. A Hero response needs hero form, which excludes the alter-ego's recovery, so the basic powers are THW, ATK and DEF. rr:defend-defense.7.2: an ability triggering after a basic power used to defend triggers after that attack resolves. A stunned attack or confused thwart is not a use (ruling 983ae8870c226cd4). Three triggers share no limit; the costs bound repetition.",
       "abilities": [
-        {"trigger": {"event": "WhenBasicThwartEnds", "timing": "Response", "actor": "you", "form": "hero"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 2}}, {"exhaust": "this"}]}, "effect": {"ready": "you"}},
-        {"trigger": {"event": "WhenBasicAttackEnds", "timing": "Response", "actor": "you", "form": "hero"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 2}}, {"exhaust": "this"}]}, "effect": {"ready": "you"}},
-        {"trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" }, "form": "hero" }, "when": {"heroBasicDefended": "you"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 2}}, {"exhaust": "this"}]}, "effect": {"ready": "you"}}
+        {"trigger": {"event": "WhenBasicThwartEnds", "timing": "Response", "actor": "you", "form": "hero"}, "cost": {"and": [{"removeCounters": {"card": "you", "counter": "growth", "count": 2}}, {"exhaust": "this"}]}, "effect": {"ready": "you"}},
+        {"trigger": {"event": "WhenBasicAttackEnds", "timing": "Response", "actor": "you", "form": "hero"}, "cost": {"and": [{"removeCounters": {"card": "you", "counter": "growth", "count": 2}}, {"exhaust": "this"}]}, "effect": {"ready": "you"}},
+        {"trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" }, "form": "hero" }, "when": {"heroBasicDefended": "you"}, "cost": {"and": [{"removeCounters": {"card": "you", "counter": "growth", "count": 2}}, {"exhaust": "this"}]}, "effect": {"ready": "you"}}
       ]
     },
     {
@@ -22930,7 +22930,7 @@
       "name": "Vine Shield",
       "note": "Hero Interrupt: when Groot defends against an attack, remove 1 growth counter from him and exhaust Vine Shield -> +3 DEF for that attack. Any defense counts, as for Desperate Defense; the bonus lasts until the attack ends.",
       "abilities": [
-        {"trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" }, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"grant": { "card": "you", "keyword": "defense", "amount": 3, "during": "attack" }}}
+        {"trigger": { "event": "WhenHeroDefends", "timing": "Interrupt", "player": "you", "form": "hero" }, "cost": {"and": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"grant": { "card": "you", "keyword": "defense", "amount": 3, "during": "attack" }}}
       ]
     },
     {
@@ -22938,7 +22938,7 @@
       "name": "Vine Spikes",
       "note": "Hero Interrupt: when Groot makes a basic attack, remove 1 growth counter from him and exhaust Vine Spikes -> +2 ATK for that attack: his ATK until the attack ends (rr:modifiers.6).",
       "abilities": [
-        {"trigger": {"event": "WhenAttackInitiated", "source": "basicPower", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"seq": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"grant": {"card": "you", "keyword": "attack", "amount": 2, "during": "attack"}}}
+        {"trigger": {"event": "WhenAttackInitiated", "source": "basicPower", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"and": [{"removeCounters": {"card": "you", "counter": "growth", "count": 1}}, {"exhaust": "this"}]}, "effect": {"grant": {"card": "you", "keyword": "attack", "amount": 2, "during": "attack"}}}
       ]
     },
     {
@@ -23143,7 +23143,7 @@
       "startingCounters": {"type": "charge", "count": 2, "uses": false},
       "note": "Restricted. Enters play with 2 charge counters (not Uses; ruling c0c1782ca297d006). Hero Action (attack): exhaust Particle Cannon and remove 1 charge counter from it -> deal 4 damage to an enemy; this attack gains overkill and ranged. Both keywords are gained by this attack itself (rr:overkill.1, rr:ranged.1).",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"grant": {"keyword": "ranged", "during": "attack"}}, {"grant": {"keyword": "overkill", "during": "attack"}}, {"dealDamage": {"cards": "chosen", "amount": 4}}]}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "cost": {"and": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"grant": {"keyword": "ranged", "during": "attack"}}, {"grant": {"keyword": "overkill", "during": "attack"}}, {"dealDamage": {"cards": "chosen", "amount": 4}}]}}}}}}
       ]
     },
     {
@@ -23152,7 +23152,7 @@
       "startingCounters": {"type": "charge", "count": 2, "uses": false},
       "note": "Restricted. Enters play with 2 charge counters (not Uses; ruling c0c1782ca297d006). Hero Action: exhaust Rocket Launcher and remove 1 charge counter from it -> choose a player; deal 2 damage to the villain and each minion engaged with that player. Not an attack. The player is chosen through their identity and the villain is dealt damage first, as for Explosive Arrow (04006).",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"select":{"kind":["hero","alterEgo"]} }, "effect": {"seq": [{"dealDamage": {"cards": "theVillain", "amount": 2}}, {"dealDamage": {"cards": {"use": {"enemiesEngagedWithChosenPlayer": {}}}, "amount": 2}}]}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"and": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"select":{"kind":["hero","alterEgo"]} }, "effect": {"seq": [{"dealDamage": {"cards": "theVillain", "amount": 2}}, {"dealDamage": {"cards": {"use": {"enemiesEngagedWithChosenPlayer": {}}}, "amount": 2}}]}}}}
       ]
     },
     {
@@ -23161,7 +23161,7 @@
       "startingCounters": {"type": "charge", "count": 3, "uses": false},
       "note": "Restricted. Enters play with 3 charge counters (not Uses; ruling c0c1782ca297d006). Hero Action (attack): exhaust Rocket's Pistol and remove 1 charge counter from it -> deal 2 damage to an enemy.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "cost": {"and": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}}}}
       ]
     },
     {
@@ -23209,7 +23209,7 @@
       "name": "Relentless Assault",
       "note": "Reprint of 01053.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"minions": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"if": {"test": {"paidWithResource": "R"}, "then": {"grant": {"keyword": "overkill", "during": "attack"}}}}, {"dealDamage": {"cards": "chosen", "amount": 5}}]}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"minions": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"if": {"test": {"paidWithResource": "physical"}, "then": {"grant": {"keyword": "overkill", "during": "attack"}}}}, {"dealDamage": {"cards": "chosen", "amount": 5}}]}}}}}}
       ]
     },
     {
@@ -23226,7 +23226,7 @@
       "startingCounters": {"type": "charge", "count": 3, "uses": true},
       "note": "Restricted. Uses (3 charge counters): the keyword discards Hand Cannon with its last counter (rr:uses-x-type). Hero Interrupt: when your hero makes a basic attack, exhaust Hand Cannon and remove 1 charge counter from it -> +2 ATK for that attack, which gains overkill. The ATK is the hero's until the attack ends (rr:modifiers.6) and the attack holds the keyword (rr:overkill.1).",
       "abilities": [
-        {"trigger": {"event": "WhenAttackInitiated", "source": "basicPower", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"seq": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"seq": [{"grant": {"card": "you", "keyword": "attack", "amount": 2, "during": "attack"}}, {"grant": {"keyword": "overkill", "during": "attack"}}]}}
+        {"trigger": {"event": "WhenAttackInitiated", "source": "basicPower", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"and": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"seq": [{"grant": {"card": "you", "keyword": "attack", "amount": 2, "during": "attack"}}, {"grant": {"keyword": "overkill", "during": "attack"}}]}}
       ]
     },
     {
@@ -23268,7 +23268,7 @@
       "name": "Booster Boots",
       "note": "Play only if your identity has the [guardian] trait; max 1 per player (catalog-owned). Hero Interrupt: when you would take any amount of damage from an attack, exhaust Booster Boots and discard the top card of your deck -> prevent 1 of that damage. The window is Backflip's (01003): your identity taking damage from an attack after pending prevention (rr:damage step 3). Prevention leaves the damage dealt unchanged (rr:prevent.1.1).",
       "abilities": [
-        {"trigger": {"event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "you", "form": "hero"}, "when": { "damageFromAttack": "trigger" }, "cost": {"seq": [{"exhaust": "this"}, {"discardTop": {"from": "yourDeck", "count": 1}}]}, "effect": {"preventDamage": {"card": "trigger.target", "amount": 1}}}
+        {"trigger": {"event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "you", "form": "hero"}, "when": { "damageFromAttack": "trigger" }, "cost": {"and": [{"exhaust": "this"}, {"discardTop": {"from": "yourDeck", "count": 1}}]}, "effect": {"preventDamage": {"card": "trigger.target", "amount": 1}}}
       ]
     },
     {
@@ -23297,7 +23297,7 @@
       "attachTo": {"firstAvailable": [{"titled": "Blackjack O'Hare"}, "theVillain"]},
       "note": "Attach to Blackjack O'Hare if able, otherwise to the villain (rr:attach-to). The printed ATK +2 is read from the attachment's attributes. Hero Action: spend [mental][mental][mental] resources -> discard this card, as for Laser Rifle (04072).",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": "BBB"}, "effect": {"discard": "this"}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": ["mental", "mental", "mental"]}, "effect": {"discard": "this"}}
       ]
     },
     {
@@ -23514,7 +23514,7 @@
       "name": "Crisis Averted",
       "note": "Hero Action (thwart): Remove 6 threat from the main scheme. If you paid for this card using a mental resource, this thwart ignores the crisis icon. The committed payment decides; generated but unallocated excess does not qualify.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"thwart": {"target": "theMainScheme", "effect": {"seq": [{"if": {"test": {"paidWithResource": "B"}, "then": {"grant": {"ignores": "crisis", "during": "thwart"}}}}, {"removeThreat": {"scheme": "theMainScheme", "amount": 6}}]}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"thwart": {"target": "theMainScheme", "effect": {"seq": [{"if": {"test": {"paidWithResource": "mental"}, "then": {"grant": {"ignores": "crisis", "during": "thwart"}}}}, {"removeThreat": {"scheme": "theMainScheme", "amount": 6}}]}}}}
       ]
     },
     {
@@ -23522,7 +23522,7 @@
       "name": "Multitasking",
       "note": "Hero Action (thwart): Remove 2 threat from a scheme. If you paid for this card using a mental resource, remove 2 threat from a different scheme. One thwart: the scheme it is initiated against loses 2; a mental resource in the payment then lets the player choose a different scheme, on the board the first removal left (rr:ability.4), which the same thwart removes 2 from. No \"Then\" is printed, so the second removal does not wait on the first resolving in full.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"chooseCard": {"from": {"use": {"schemes": {}}}, "as": "first", "effect": {"thwart": {"target": "chosen", "effect": {"seq": [{"removeThreat": {"scheme": "chosen", "amount": 2}}, {"if": {"test": {"paidWithResource": "B"}, "then": {"chooseCard": {"from": {"select": {"kind": ["mainScheme", "sideScheme"], "except": {"bound": "first"}}}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}}}]}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"chooseCard": {"from": {"use": {"schemes": {}}}, "as": "first", "effect": {"thwart": {"target": "chosen", "effect": {"seq": [{"removeThreat": {"scheme": "chosen", "amount": 2}}, {"if": {"test": {"paidWithResource": "mental"}, "then": {"chooseCard": {"from": {"select": {"kind": ["mainScheme", "sideScheme"], "except": {"bound": "first"}}}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}}}]}}}}}}
       ]
     },
     {
@@ -23631,7 +23631,7 @@
       "note": "Attach to Drang. The printed ATK modifier is read from the attachment (rr:attachment.1). Drang gains stalwart: he cannot be stunned or confused (rr:stalwart). Hero Action: spend [mental][physical][physical] resources -> discard this card, as for Program Transmitter (01141).",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "stalwart", "amount": 1}}},
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": "BRR"}, "effect": {"discard": "this"}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": ["mental", "physical", "physical"]}, "effect": {"discard": "this"}}
       ]
     },
     {
@@ -23745,8 +23745,8 @@
       "note": "Unique is a printed keyword. Forced Interrupt: when the villain phase begins, place 1 evasion counter here. Shoot the Thrusters! -- First Player Action: exhaust the Milano and spend up to 2 resources of any type -> remove 1 evasion counter from here for each resource spent this way. Only the first player can trigger it (isFirstPlayer), and the exhausted Milano cannot also generate a resource (rr:exhausted.1). Engine choice: the action is authored once for each number of resources, 1 and 2, as Kree Combat Armor (16131) is authored once per resource type; spending none would only exhaust the Milano. Each is offered only while there are as many evasion counters here as resources it spends: the effect then removes every counter it names, and spending 2 to remove 1 does no more than the 1-resource action does.",
       "abilities": [
         {"trigger": { "event": "WhenVillainPhaseBegins", "timing": "ForcedInterrupt" }, "effect": {"placeCounters": {"card": "this", "counter": "evasion", "count": 1}}},
-        {"name": "Shoot the Thrusters!", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"and": [{"isFirstPlayer": "you"}, {"atLeast": {"value": {"countersOn": {"card": "this", "counter": "evasion"}}, "count": 1}}]}, "cost": {"seq": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 1 } }}]}, "effect": {"removeCounters": {"card": "this", "counter": "evasion", "count": 1}}},
-        {"name": "Shoot the Thrusters!", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"and": [{"isFirstPlayer": "you"}, {"atLeast": {"value": {"countersOn": {"card": "this", "counter": "evasion"}}, "count": 2}}]}, "cost": {"seq": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"removeCounters": {"card": "this", "counter": "evasion", "count": 2}}}
+        {"name": "Shoot the Thrusters!", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"and": [{"isFirstPlayer": "you"}, {"atLeast": {"value": {"countersOn": {"card": "this", "counter": "evasion"}}, "count": 1}}]}, "cost": {"and": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 1 } }}]}, "effect": {"removeCounters": {"card": "this", "counter": "evasion", "count": 1}}},
+        {"name": "Shoot the Thrusters!", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"and": [{"isFirstPlayer": "you"}, {"atLeast": {"value": {"countersOn": {"card": "this", "counter": "evasion"}}, "count": 2}}]}, "cost": {"and": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"removeCounters": {"card": "this", "counter": "evasion", "count": 2}}}
       ]
     },
     {
@@ -23904,7 +23904,7 @@
       "name": "Kree Command Ship",
       "note": "First Player Interrupt: when a treachery card is revealed from the encounter deck, exhaust the Milano and spend 1 resource of any type -> cancel that card's When Revealed effects. Any player may trigger an optional ability on an encounter card (rr:ability.8), so it is offered to each player (anyPlayer) and only the first player can trigger it (isFirstPlayer), for a treachery any player reveals; the cost exhausts the Milano, so the Milano cannot also generate the resource (rr:exhausted.1). Canceling the When Revealed effects leaves the treachery revealed and discarded (rr:cancel.4) and also cancels its surge, which is a When Revealed ability (ruling 4e44bf466c0d8971). While another player resolves a peril treachery, the first player cannot trigger it (rr:peril.1). The hazard icon is a printed value the engine reads.",
       "abilities": [
-        {"name": "First Player Interrupt", "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "subject": { "kind": "treachery" } }, "anyPlayer": true, "when": { "and": [ { "isFirstPlayer": "you" }, { "revealedFromEncounterDeck": "trigger" } ] }, "cost": {"seq": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 1 } }}]}, "effect": {"cancelWhenRevealed": "trigger.subject"}}
+        {"name": "First Player Interrupt", "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "subject": { "kind": "treachery" } }, "anyPlayer": true, "when": { "and": [ { "isFirstPlayer": "you" }, { "revealedFromEncounterDeck": "trigger" } ] }, "cost": {"and": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 1 } }}]}, "effect": {"cancelWhenRevealed": "trigger.subject"}}
       ]
     },
     {
@@ -23914,7 +23914,7 @@
       "note": "Attach to Ronan the Accuser. The printed ATK and SCH modifiers are read from the attachment (rr:attachment.1). Ronan gains stalwart: he cannot be stunned or confused (rr:stalwart). Hero Action: take 2 damage and deal yourself 1 facedown encounter card -> shuffle Universal Weapon into the encounter deck, as for Ball and Chain (04084). Both are costs before the arrow, so a player who cannot take the damage cannot initiate it, as for Focused Rage (01027). Boost: attach Universal Weapon to Ronan the Accuser, as for Red Skull's Luger (04132); it stays in play rather than being discarded with the other boost cards. Attached to Ronan, it follows his next stage (rr:villain-defeat.3.1).",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "stalwart", "amount": 1}}},
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"seq": [{"takeDamage": {"cards": "you", "amount": 2}}, {"dealEncounterCard": "you"}]}, "effect": {"moveCard": {"cards": "this", "to": "encounterDeck", "position": "shuffled"}}},
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"and": [{"takeDamage": {"cards": "you", "amount": 2}}, {"dealEncounterCard": "you"}]}, "effect": {"moveCard": {"cards": "this", "to": "encounterDeck", "position": "shuffled"}}},
         {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"attachTo": {"titled": "Ronan the Accuser"}}}
       ]
     },
@@ -24030,7 +24030,7 @@
       "controlledBy": "firstPlayer",
       "note": "Permanent. Setup. The first player controls the Milano. Piloting -- Resource: exhaust the Milano -> generate a [wild] resource for any player. Setup and Permanent are printed keywords the engine reads (rr:setup-keyword.1, rr:permanent). controlledBy puts the Milano in the first player's play area at setup, and it moves with the first player token: ruling 027e5dbfef0d5861 has 'the first player controls the Milano' follow the first player. It is an encounter card, so the scenario owns it (rr:ownership-and-control). 'For any player' lets its resource pay any player's cost; engine choice: the paying player's payment offers it, as an alliance payment offers another player's sources. While another player resolves a peril card it cannot pay for them (rr:peril.1).",
       "abilities": [
-        {"name": "Piloting", "trigger": {"event": "WhenActionTriggered", "timing": "Resource", "subject": "this"}, "cost": {"exhaust": "this"}, "effect": {"generate": "G"}, "printedResources": "G"}
+        {"name": "Piloting", "trigger": {"event": "WhenActionTriggered", "timing": "Resource", "subject": "this"}, "cost": {"exhaust": "this"}, "effect": {"generate": "wild"}, "printedResources": "wild"}
       ]
     },
     {
@@ -24039,7 +24039,7 @@
       "note": "Environment. Surge is a printed keyword. Forced Interrupt: when the villain phase ends, deal 1 damage to each player, which is each player's identity. First Player Action: exhaust the Milano and spend 2 resources of any type -> discard this card. Only the first player can trigger it (isFirstPlayer), and the Milano is a cost they pay with a card they control (rr:cost.7). The exhausted Milano cannot also generate one of the two resources (rr:exhausted.1, rr:exhausted.2). An encounter card's ability is not performed by the identity (ruling 965ad06e4059d294).",
       "abilities": [
         {"trigger": { "event": "WhenVillainPhaseEnds", "timing": "ForcedInterrupt" }, "effect": {"eachPlayer": {"effect": {"dealDamage": {"cards": "you", "amount": 1}}}}},
-        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"seq": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"discard": "this"}}
+        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"and": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"discard": "this"}}
       ]
     },
     {
@@ -24055,7 +24055,7 @@
       "name": "Blind Side",
       "note": "Peril. When Revealed: choose one -- exhaust the Milano; spend [physical][physical] resources; stun the first player. The revealing player chooses and resolves the card alone (rr:peril.1): other players cannot trigger abilities, and the first player's Milano cannot pay for another player (ruling 1a4413236d2a28d8). Ruling 65d0813b02e75e59: the revealing player may exhaust the Milano even if they do not control it. An option needs a valid target (rr:choose-option.1), so an exhausted Milano cannot be chosen (rr:exhausted.1). The spend option is offered first and only when the revealing player can pay it, as for Sonic Boom (01123); declining it leaves the other two options.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"payOrEffect": {"resources": "RR", "otherwise": {"choose": {"descriptions": ["Exhaust the Milano", "Stun the first player"], "options": [{"exhaust": {"titled": "Milano"}}, {"giveStatus": {"card": {"inPlayerArea": {"area": "identity", "player": "firstPlayer"}}, "status": "stunned"}}]}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"payOrEffect": {"resources": ["physical", "physical"], "otherwise": {"choose": {"descriptions": ["Exhaust the Milano", "Stun the first player"], "options": [{"exhaust": {"titled": "Milano"}}, {"giveStatus": {"card": {"inPlayerArea": {"area": "identity", "player": "firstPlayer"}}, "status": "stunned"}}]}}}}}
       ]
     },
     {
@@ -24063,7 +24063,7 @@
       "name": "Hull Breach",
       "note": "Peril. When Revealed: choose one -- exhaust the Milano; spend [mental][mental] resources; deal 3 damage to the first player. The revealing player chooses and resolves the card alone (rr:peril.1): other players cannot trigger abilities, and the first player's Milano cannot pay for another player (ruling 1a4413236d2a28d8). Ruling 65d0813b02e75e59: the revealing player may exhaust the Milano even if they do not control it. An option needs a valid target (rr:choose-option.1), so an exhausted Milano cannot be chosen (rr:exhausted.1). The spend option is offered first and only when the revealing player can pay it, as for Sonic Boom (01123); declining it leaves the other two options.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"payOrEffect": {"resources": "BB", "otherwise": {"choose": {"descriptions": ["Exhaust the Milano", "Deal 3 damage to the first player"], "options": [{"exhaust": {"titled": "Milano"}}, {"dealDamage": {"cards": {"inPlayerArea": {"area": "identity", "player": "firstPlayer"}}, "amount": 3}}]}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"payOrEffect": {"resources": ["mental", "mental"], "otherwise": {"choose": {"descriptions": ["Exhaust the Milano", "Deal 3 damage to the first player"], "options": [{"exhaust": {"titled": "Milano"}}, {"dealDamage": {"cards": {"inPlayerArea": {"area": "identity", "player": "firstPlayer"}}, "amount": 3}}]}}}}}
       ]
     },
     {
@@ -24071,7 +24071,7 @@
       "name": "Power Siphon",
       "note": "Peril. When Revealed: choose one -- exhaust the Milano; spend [energy][energy] resources; discard 1 card at random from the first player's hand. The revealing player chooses and resolves the card alone (rr:peril.1): other players cannot trigger abilities, and the first player's Milano cannot pay for another player (ruling 1a4413236d2a28d8). Ruling 65d0813b02e75e59: the revealing player may exhaust the Milano even if they do not control it. An option needs a valid target (rr:choose-option.1), so an exhausted Milano cannot be chosen (rr:exhausted.1). The spend option is offered first and only when the revealing player can pay it, as for Sonic Boom (01123); declining it leaves the other two options.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"payOrEffect": {"resources": "YY", "otherwise": {"choose": {"descriptions": ["Exhaust the Milano", "Discard 1 card at random from the first player's hand"], "options": [{"exhaust": {"titled": "Milano"}}, {"discard": { "atRandom": {"player": "firstPlayer", "count": 1} }}]}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"payOrEffect": {"resources": ["energy", "energy"], "otherwise": {"choose": {"descriptions": ["Exhaust the Milano", "Discard 1 card at random from the first player's hand"], "options": [{"exhaust": {"titled": "Milano"}}, {"discard": { "atRandom": {"player": "firstPlayer", "count": 1} }}]}}}}}
       ]
     },
     {
@@ -24099,7 +24099,7 @@
       "attachTo": {"minBy": {"of": {"select": {"kind": ["villain", "minion"]}}, "by": "attack"}},
       "note": "Attach to the enemy with the lowest ATK. The printed ATK+3 is read from the attachment (rr:attachment.1), so the ranking reads each enemy's current ATK before the cloak attaches (rr:attach-to.3). Enemies tied for the lowest ATK are the first player's choice (rr:first-player.1). Hero Action: spend three physical resources to discard this card; a wild resource may be declared physical (rr:wild-resource.1). Unique is a printed keyword the engine reads. MarvelCDB has no FAQ entry for this card.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": "RRR"}, "effect": {"discard": "this"}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": ["physical", "physical", "physical"]}, "effect": {"discard": "this"}}
       ]
     },
     {
@@ -24109,7 +24109,7 @@
       "note": "Attach to the revealing player's identity. Attached character gets -1 THW, -1 ATK and -1 DEF; an alter-ego has none of those values, so the modifiers are ignored there (rr:attachment.1.2). Hero Action: take 1 damage and spend two mental resources to discard this card. 'Any player can do this' is rules text and overrides rr:attachment.2.1 (rulings fc47a4c917f820fc and 01adfa3a8a285689), so any player in hero form may use it. Our reading: the player who uses the action pays its costs, so that player's identity takes the 1 damage, as costs are paid by the player initiating the ability (rr:cost); an encounter card's Hero Action damage before the arrow is such a cost and cannot be prevented (ruling 00217fa2dcbc0f88, answer 5). Unique is a printed keyword the engine reads.",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"seq": [{"grant": {"card": "attachedTo", "keyword": "thwart", "amount": -1}}, {"grant": {"card": "attachedTo", "keyword": "attack", "amount": -1}}, {"grant": {"card": "attachedTo", "keyword": "defense", "amount": -1}}]}},
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "anyPlayer": true, "cost": {"seq": [{"takeDamage": {"cards": "you", "amount": 1}}, {"spend": "BB"}]}, "effect": {"discard": "this"}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "anyPlayer": true, "cost": {"and": [{"takeDamage": {"cards": "you", "amount": 1}}, {"spend": ["mental", "mental"]}]}, "effect": {"discard": "this"}}
       ]
     },
     {
@@ -24118,7 +24118,7 @@
       "attachTo": {"maxBy": {"of": {"select": {"kind": ["villain", "minion"]}}, "by": "scheme"}},
       "note": "Attach to the enemy with the highest SCH, read when the blazer would attach (rr:attach-to.3); enemies tied for the highest SCH are the first player's choice (rr:first-player.1). Amplify is a printed icon the engine reads (rr:amplify-icon). Hero Action: place 2 threat on the main scheme and spend 2 resources of any type to discard this card. Placing the threat is part of the cost, paid before the effect (rr:cost); a cost is not prevented by an effect that prevents threat (ruling 00217fa2dcbc0f88 treats the analogous Hero Action damage as an unpreventable cost). Unique is a printed keyword the engine reads.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"seq": [{"placeThreatOnMainScheme": 2}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"discard": "this"}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"and": [{"placeThreatOnMainScheme": 2}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"discard": "this"}}
       ]
     },
     {
@@ -24128,7 +24128,7 @@
       "note": "Attach to the revealing player's identity. Forced Interrupt: when that player's turn begins, place 1 poison counter here, then that player takes 1 damage for each poison counter here. 'Your' is the attached identity's controller (rr:attachment.2). Hero Action: spend 3 resources of different types to discard this card. 'Any player can do this' is rules text and overrides rr:attachment.2.1 (ruling fc47a4c917f820fc). Unique is a printed keyword the engine reads.",
       "abilities": [
         {"trigger": { "event": "WhenPlayerTurnBegins", "timing": "ForcedInterrupt", "player": "you" }, "effect": {"seq": [{"placeCounters": {"card": "this", "counter": "poison", "count": 1}}, {"dealDamage": {"cards": "attachedTo", "amount": {"countersOn": {"card": "this", "counter": "poison"}}}}]}},
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "anyPlayer": true, "cost": {"spendDistinct": 3}, "effect": {"discard": "this"}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "anyPlayer": true, "cost": {"spend": {"count": 3, "distinct": 1}}, "effect": {"discard": "this"}}
       ]
     },
     {
@@ -24137,7 +24137,7 @@
       "attachTo": {"minBy": {"of": {"select": {"kind": ["villain", "minion"]}}, "by": "scheme"}},
       "note": "Attach to the enemy with the lowest SCH, read when the stone would attach (rr:attach-to.3); enemies tied for the lowest SCH are the first player's choice (rr:first-player.1). Hazard is a printed icon the engine reads (rr:hazard-icon). Hero Action: spend three energy resources to discard this card; a wild resource may be declared energy (rr:wild-resource.1). Unique is a printed keyword the engine reads.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": "YYY"}, "effect": {"discard": "this"}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": ["energy", "energy", "energy"]}, "effect": {"discard": "this"}}
       ]
     },
     {
@@ -24179,9 +24179,9 @@
       "note": "Attach to the enemy with the highest ATK, read when the armor would attach (rr:attach-to.3); enemies tied for the highest ATK are the first player's choice (rr:first-player.1). The attached enemy takes 1 less damage from each attack, applied once per attack after tough (ruling d7dcff2da6228c89) as for Vibration Resistance (14027); the damage dealt is unchanged (ruling 05670207b5acc4d9). Hero Action: spend 3 resources of the same type to discard this card. Our encoding: one action per type, physical, mental or energy. A wild resource may be declared any type (rr:wild-resource.1), so three resources declared wild can always be declared one of those types instead and no payment is lost.",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "attack_damage_reduction", "amount": 1}}},
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": "RRR"}, "effect": {"discard": "this"}},
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": "BBB"}, "effect": {"discard": "this"}},
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": "YYY"}, "effect": {"discard": "this"}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": ["physical", "physical", "physical"]}, "effect": {"discard": "this"}},
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": ["mental", "mental", "mental"]}, "effect": {"discard": "this"}},
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": ["energy", "energy", "energy"]}, "effect": {"discard": "this"}}
       ]
     },
     {

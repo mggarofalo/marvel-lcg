@@ -115,8 +115,8 @@ public sealed class CoreSelectionResourceTests
               {"trigger":{"timing":"Action","event":"WhenActionTriggered"},
                "effect":{"draw":{"player":"you","count":1}}},
               {"name":"Stored energy","trigger":{"timing":"Resource","event":"WhenActionTriggered","form":"alter-ego","subject":"this"},
-               "limitPerRound":1,"anyPlayer":true,"cost":{"exhaust":"this"},"printedResources":"GG",
-               "effect":{"generate":"GG"}}
+               "limitPerRound":1,"anyPlayer":true,"cost":{"exhaust":"this"},"printedResources":["wild", "wild"],
+               "effect":{"generate":["wild", "wild"]}}
             ]}]}
             """);
         var abilities = parsed.Abilities.ToList();

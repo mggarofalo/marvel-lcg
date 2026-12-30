@@ -88,7 +88,7 @@ public sealed class IndirectDamageWithNoBombScareInPlayItSurgesInsteadTests : In
                 { "discardTop": { "from": "yourDeck", "count": 1 } },
                 { "indirectDamage": {
                     "among": {"select":{"kind":["hero","alterEgo","ally"]} },
-                    "amount": { "measure": {"of": "discarded", "total": "printedResources", "resource": "Y"} }
+                    "amount": { "measure": {"of": "discarded", "total": "printedResources", "resource": "energy"} }
                 } }
               ] }
             } ] } ] }

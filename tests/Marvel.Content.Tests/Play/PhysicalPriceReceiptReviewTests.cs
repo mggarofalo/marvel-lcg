@@ -12,8 +12,8 @@ namespace Marvel.Content.Tests.Play;
 public sealed class PhysicalPriceReceiptReviewTests
 {
     [Theory]
-    [InlineData("G", false)]
-    [InlineData("R", true)]
+    [InlineData("wild", false)]
+    [InlineData("physical", true)]
     [Rule("rr:wild-resource.1")]
     public void PreflightCannotUseOneWildAsBothPhysicalPriceAndWildReceipt(string type, bool offered)
     {
@@ -23,7 +23,7 @@ public sealed class PhysicalPriceReceiptReviewTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"10014","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-              "printedCostResource":"R",
+              "printedCostResource":"physical",
               "effect":{"if":{"test":{"paidWithResource":"TYPE"},
                 "then":{"placeCounters":{"card":"you","counter":"test","count":1}},
                 "else":{"removeThreat":{"scheme":"theMainScheme","amount":1}}}}}]}]}

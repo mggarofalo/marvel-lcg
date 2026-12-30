@@ -91,7 +91,7 @@ public sealed class WreckingRandomCostTests
         ? AuthoredCards.Runner() : new(AbilityCatalog.Parse($$$$"""
         {"cards":[{"card":"{{{{face}}}}","attachTo":{"titled":"{{{{title}}}}"},"abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
-          "cost":{"seq":[{"exhaust":"you"},{"discard":{"atRandom":{"player":"you","count":1}}}]},
+          "cost":{"and":[{"exhaust":"you"},{"discard":{"atRandom":{"player":"you","count":1}}}]},
           "effect":{"discard":"this"}
         }]}]}
         """));

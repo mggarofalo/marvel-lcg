@@ -59,7 +59,7 @@ public sealed class CounterFutureResultTests : CoreCardTestBase
     }
     private static (World World, AbilityRunner Runner, Card Source) Board(string count, bool cost)
     {
-        string payment = cost ? "\"cost\":{\"seq\":[{\"dealDamage\":{\"cards\":\"you\",\"amount\":2}},{\"heal\":{\"card\":\"you\",\"amount\":2}}]}," : "";
+        string payment = cost ? "\"cost\":{\"and\":[{\"dealDamage\":{\"cards\":\"you\",\"amount\":2}},{\"heal\":{\"card\":\"you\",\"amount\":2}}]}," : "";
         string rows = "{\"cards\":[{\"card\":\"01006\",\"abilities\":[{\"trigger\":{\"event\":\"WhenActionTriggered\",\"timing\":\"Action\",\"subject\":\"this\"}," + payment
             + "\"effect\":{\"placeCounters\":{\"card\":\"this\",\"counter\":\"test\",\"count\":" + count + "}}}]}]}";
         var runner = new AbilityRunner(AbilityCatalog.Parse(rows));

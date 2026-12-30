@@ -20,7 +20,7 @@ public sealed class DiscardedPrintedNumberTests
     // 01121 prints a boost star and no boost icon; 01100 and 01101 print icons only.
     [InlineData("""{"measure":{"of":"discarded","total":"star"}}""", "encounterDeck", "01100,01101,01121", 1)]
     // Wild (01055) is its own resource, so it does not match energy.
-    [InlineData("""{"measure":{"of":"discarded","total":"printedResources","resource":"Y"}}""", "yourDeck", "01088,01088,01089,01055", 4)]
+    [InlineData("""{"measure":{"of":"discarded","total":"printedResources","resource":"energy"}}""", "yourDeck", "01088,01088,01089,01055", 4)]
     [InlineData("""{"measure":{"of":"discarded","total":"traits","trait":"AVENGER"}}""", "yourDeck", "01002,01020,01020", 2)]
     [InlineData("""{"measure":{"of":"discarded","count":"type"}}""", "yourDeck", "01002,01088,01089", 2)]
     [InlineData("""{"measure":{"of":"discarded","total":"cost"}}""", "yourDeck", "01002,01020", 5)]

@@ -23,12 +23,12 @@ public sealed class HealingPaymentCommitmentTests
             {"cards":[
               {"card":"01006","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "cost":{"seq":[{"spend":"Y"},{"heal":{"card":"you","amount":1}}]},
+                "cost":{"and":[{"spend":"energy"},{"heal":{"card":"you","amount":1}}]},
                 "effect":{"draw":{"player":"you","count":1}}
               }]},
               {"card":"01030","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
-                "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"Y"}
+                "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":"energy"}
               }]},
               {"card":"01092","abilities":[{
                 "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt"},

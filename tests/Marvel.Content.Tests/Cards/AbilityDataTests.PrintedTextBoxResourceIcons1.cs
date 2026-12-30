@@ -76,8 +76,8 @@ public sealed class AbilityDataPrintedTextBoxResourceIconsTests : AbilityDataTes
             { "cards": [ { "card": "01001b", "abilities": [ {
               "trigger": { "event": "WhenActionTriggered", "timing": "Resource",
                            "subject": "this" },
-              "printedResources": "B",
-              "effect": { "generate": "Y" }
+              "printedResources": "mental",
+              "effect": { "generate": "energy" }
             } ] } ] }
             """));
         Assert.Contains("matching fixed resource ability", refused.Message, StringComparison.Ordinal);

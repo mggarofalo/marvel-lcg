@@ -47,8 +47,8 @@ public sealed class SharedTraitPermanentLegalityTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[
               {"trigger":{"event":"WhenActionTriggered","timing":"Action"},"cost":{"exhaust":"this"},"effect":{"playSharedHeroTraitCard":"game"}},
-              {"trigger":{"event":"WhenActionTriggered","timing":"Resource"},"cost":{"exhaust":"this"},"effect":{"generate":"Y"}}]},
-              {"card":"01030","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Resource"},"cost":{"exhaust":"this"},"effect":{"generate":"Y"}}]}]}
+              {"trigger":{"event":"WhenActionTriggered","timing":"Resource"},"cost":{"exhaust":"this"},"effect":{"generate":"energy"}}]},
+              {"card":"01030","abilities":[{"trigger":{"event":"WhenActionTriggered","timing":"Resource"},"cost":{"exhaust":"this"},"effect":{"generate":"energy"}}]}]}
             """));
         Card? source = null;
         var (game, world) = Playing(board => {
@@ -117,7 +117,7 @@ public sealed class SharedTraitPermanentLegalityTests
 
     [Theory]
     [InlineData("Action", "{}", "{\"playSharedHeroTraitCard\":\"game\"}")]
-    [InlineData("Action", "{\"seq\":[{\"exhaust\":\"this\"},{\"spend\":\"Y\"}]}", "{\"playSharedHeroTraitCard\":\"game\"}")]
+    [InlineData("Action", "{\"and\":[{\"exhaust\":\"this\"},{\"spend\":\"energy\"}]}", "{\"playSharedHeroTraitCard\":\"game\"}")]
     [InlineData("Resource", "{\"exhaust\":\"this\"}", "{\"playSharedHeroTraitCard\":\"game\"}")]
     [InlineData("Action", "{\"exhaust\":\"this\"}", "{\"seq\":[{\"draw\":{\"player\":\"you\",\"count\":1}},{\"playSharedHeroTraitCard\":\"game\"}]}")]
     public void UnsupportedSourceShapesFailLowering(string timing, string cost, string effect)

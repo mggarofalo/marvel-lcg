@@ -1,5 +1,4 @@
 using static Marvel.Cards.Dsl.AbilityLowering;
-using Marvel.Rules.Play;
 
 namespace Marvel.Cards.Dsl;
 
@@ -14,10 +13,9 @@ internal static class AbilityResourceIconDiscardLowering
                 throw location.Error("expected count and optional resources");
             if (map.Entry("resources") is { } types)
             {
-                resources = Text(types, location.Child("resources"));
-                if (resources.Length == 0 || resources.Distinct().Count() != resources.Length
-                    || resources.Any(type => !Resources.Types.Contains(type)))
-                    throw location.Error("expected distinct supported resource symbols");
+                resources = AbilityResourceLowering.ResourceTypes(types, location.Child("resources"));
+                if (resources.Distinct().Count() != resources.Length)
+                    throw location.Error("expected distinct resource types");
             }
             value = count;
         }

@@ -23,7 +23,7 @@ public sealed class LightningPaymentCompositionTests : CoreCardTestBase
             {"cards":[{"card":"06006","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "when":{"inForm":{"player":"you","form":"hero"}},
-              "cost":{"spendEnergyX":"Y"},
+              "cost":{"spendEnergyX":"energy"},
               "effect":{"if":{"test":{"hasTrait":{"card":"you","trait":"AERIAL"}},
                 "then":{"dealDamage":{"cards":{"union":["theVillain",{"select":{"kind":"minion","engagedWith":"you"}}]},"amount":{"result":"energy"},"ignoresTough":1}},
                 "else":{"dealDamage":{"cards":{"union":["theVillain",{"select":{"kind":"minion","engagedWith":"you"}}]},"amount":{"result":"energy"}}}}}

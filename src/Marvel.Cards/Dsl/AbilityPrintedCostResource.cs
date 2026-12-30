@@ -10,8 +10,9 @@ internal static class AbilityPrintedCostResource
     internal static char? Read(JsonElement element)
     {
         if (!element.TryGetProperty("printedCostResource", out var value)) return null;
-        if (value.ValueKind != JsonValueKind.String || value.GetString() != "R")
-            throw new AbilityException("printedCostResource supports only physical (R)");
+        if (value.ValueKind != JsonValueKind.String
+            || AbilityResourceLowering.Named(value.GetString()!) != Resources.Physical)
+            throw new AbilityException("printedCostResource supports only physical");
         return Resources.Physical;
     }
 

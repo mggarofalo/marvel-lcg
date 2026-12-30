@@ -75,7 +75,7 @@ public sealed class EvolvingHealingCostProtectionTests : CoreCardTestBase
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01066","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "cost":{"seq":[{"dealDamage":{"cards":"you","amount":2}},
+              "cost":{"and":[{"dealDamage":{"cards":"you","amount":2}},
                 {"dealDamage":{"cards":"this","amount":2}},{"heal":{"card":"this","amount":1}}]},
               "effect":{"draw":{"player":"you","count":1}}
             },{"trigger":{"timing":"Constant","subject":"this"},
@@ -112,14 +112,14 @@ public sealed class EvolvingHealingCostProtectionTests : CoreCardTestBase
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01066","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "cost":{"seq":[{"spend":"Y"},{"dealDamage":{"cards":"this","amount":2}},
+              "cost":{"and":[{"spend":"energy"},{"dealDamage":{"cards":"this","amount":2}},
                 {"heal":{"card":"this","amount":2}}]},"effect":{"draw":{"player":"you","count":1}}
             },{"trigger":{"timing":"Constant","subject":"this"},
               "effect":{"preventDamageWhile":{"card":"this","condition":{
                 "atLeast":{"value":{"damageOn":"you"},"count":1}}}}}]},
             {"card":"01091","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"this"},
-              "cost":{"dealDamage":{"cards":"you","amount":1}},"effect":{"generate":"Y"}}]}]}
+              "cost":{"dealDamage":{"cards":"you","amount":1}},"effect":{"generate":"energy"}}]}]}
             """));
         var world = Hero("01001a");
         world.Abilities = runner;
@@ -149,14 +149,14 @@ public sealed class EvolvingHealingCostProtectionTests : CoreCardTestBase
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01066","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "cost":{"seq":[{"spend":"YY"},{"heal":{"card":"this","amount":2}}]},
+              "cost":{"and":[{"spend":["energy", "energy"]},{"heal":{"card":"this","amount":2}}]},
               "effect":{"draw":{"player":"you","count":1}}}]},
             {"card":"01091","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"this"},
-              "cost":{"exhaust":"this"},"effect":{"generate":"Y"}}]},
+              "cost":{"exhaust":"this"},"effect":{"generate":"energy"}}]},
             {"card":"01006","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"this"},
-              "cost":{"exhaust":"this"},"effect":{"generate":"Y"}}]}]}
+              "cost":{"exhaust":"this"},"effect":{"generate":"energy"}}]}]}
             """));
         var world = Hero("01001a");
         world.Abilities = runner;
@@ -186,7 +186,7 @@ public sealed class EvolvingHealingCostProtectionTests : CoreCardTestBase
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01066","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "cost":{"seq":[STEPS,{"heal":{"card":"this","amount":3}}]},
+              "cost":{"and":[STEPS,{"heal":{"card":"this","amount":3}}]},
               "effect":{"draw":{"player":"you","count":1}}
             },EXTRA]}]}
             """.Replace("STEPS", steps, StringComparison.Ordinal).Replace("EXTRA", extra, StringComparison.Ordinal)));

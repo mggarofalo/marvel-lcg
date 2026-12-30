@@ -138,7 +138,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationOnlyTheHostControllerMa
                 { "cards": [ { "card": "16123", "attachTo": "you", "abilities": [ {
                     "trigger": { "event": "WhenActionTriggered", "timing": "Action",  "form": "hero" },
                     "anyPlayer": true,
-                    "cost": { "spend": "BB" },
+                    "cost": { "spend": ["mental", "mental"] },
                     "effect": { "discard": "this" }
                 } ] } ] }
                 """));
@@ -193,7 +193,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationOnlyTheHostControllerMa
     [Fact]
     public void AnyPlayerWindowAbilitiesAreEvaluatedForEachPlayer()
     {
-        var runner = Runner("44050", "Response", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "spend": "B" }""", eventName: Steps.DamageDealt, anyPlayer: true);
+        var runner = Runner("44050", "Response", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "spend": "mental" }""", eventName: Steps.DamageDealt, anyPlayer: true);
         Card? support = null;
         Card[] payment = [];
         var(_, world) = Playing(board =>

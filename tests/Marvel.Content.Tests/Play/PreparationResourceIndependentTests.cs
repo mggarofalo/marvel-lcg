@@ -14,8 +14,8 @@ public sealed class PreparationResourceIndependentTests
     [Theory]
     [InlineData(false, "spend")]
     [InlineData(true, "spend")]
-    [InlineData(false, "spendPrinted")]
-    [InlineData(true, "spendPrinted")]
+    [InlineData(false, "printed")]
+    [InlineData(true, "printed")]
     [Rule("rr:resource-ability.1.1")]
     public void FullSyntheticPreparationAbilityPaysInEitherFormAndExcludesSameCostOtherAbility(bool hero, string cost)
     {
@@ -69,14 +69,15 @@ public sealed class PreparationResourceIndependentTests
     private static (World World, AbilityRunner Runner, Card First, Card Second, Card Preparation, Card Unrelated)
         AbilityBoard(bool hero, string cost)
     {
+        string price = cost == "printed" ? """{"spend":{"printed":"wild"}}""" : """{"spend":"wild"}""";
         var local = AbilityCatalog.Parse($$$$"""
             {"cards":[
               {"card":"08008","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "cost":{"{{{{cost}}}}":"G"},"effect":{"draw":{"player":"you","count":1}}}]},
+                "cost":{{{{price}}}},"effect":{"draw":{"player":"you","count":1}}}]},
               {"card":"01064","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "cost":{"{{{{cost}}}}":"G"},"effect":{"draw":{"player":"you","count":1}}}]}
+                "cost":{{{{price}}}},"effect":{"draw":{"player":"you","count":1}}}]}
             ]}
             """);
         var runner = new AbilityRunner(local with

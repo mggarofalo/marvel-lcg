@@ -22,7 +22,7 @@ public sealed class PaidAbilityAdmissionTests
     [Rule("rr:target.3.3")]
     [InlineData("exhaust(this)->if(exists[minion],dealDamage)")]
     [InlineData("exhaust(you)->if(atLeast(count[minion],1),dealDamage)")]
-    [InlineData("seq(exhaust(this),exhaust(you))->if(not(exists[ally]),dealDamage)")]
+    [InlineData("and(exhaust(this),exhaust(you))->if(not(exists[ally]),dealDamage)")]
     [InlineData("exhaust(this)->forEach(0,dealDamage)")]
     [InlineData("placeThreatOnMainScheme->if(namedInPlay(Vulture),dealDamage)")]
     public void AnEffectKnownToDoNothingIsNotOfferedWhateverItsCost(string name) =>

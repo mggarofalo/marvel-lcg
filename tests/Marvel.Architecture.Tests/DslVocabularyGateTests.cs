@@ -26,7 +26,7 @@ public sealed class DslVocabularyGateTests
     /// structure ceiling only when a kernel word needs a new argument slot or a rule names a part of the
     /// envelope.
     /// </remarks>
-    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 382, Instructions: 36, Ours: 5, Structure: 70);
+    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 375, Instructions: 36, Ours: 5, Structure: 72);
 
     private static readonly (string Project, int Ceiling)[] CardCodeCeilings =
         [("Marvel.Rules", 125), ("Marvel.Cards", 0)];
@@ -53,8 +53,8 @@ public sealed class DslVocabularyGateTests
         // Two card codes from the book, matched to each other.
         "AbilityActivityClassLowering.cs: entry.Key.Card == ability.Card",
         "AbilityBook.cs: string.Equals(ability.Card, card, StringComparison.Ordinal)",
-        // The printed resources in the generated card data, matched to the row's own declaration.
-        "AbilityJsonReader.cs: string.Equals( generated.Value, printedResources, StringComparison.Ordinal)",
+        // The resource types a resource ability generates, matched to the row's own declaration; each is read by name first.
+        "AbilityJsonReader.cs: string.Equals( ResourceTypes(effect.Argument, card), printedResources, StringComparison.Ordinal)",
         // Two locations in the expanded book: whether a failure lies inside a macro's use site.
         "AbilityMacroExpansion.cs: path.StartsWith(site, StringComparison.Ordinal)",
         // Expect's callers pass the expected word as a constant, which the inventory reads at the call.

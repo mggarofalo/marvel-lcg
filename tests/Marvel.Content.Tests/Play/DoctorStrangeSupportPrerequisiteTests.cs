@@ -69,7 +69,7 @@ public sealed class DoctorStrangeSupportPrerequisiteTests
         var error = Assert.ThrowsAny<Exception>(() => Runner("""
             {"card":"09019","startingCounters":{"type":"medical","count":3,"uses":true},"abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "cost":{"seq":[{"exhaust":"this"},{"removeCounters":{"card":"this","counter":"medical","count":1}}]},
+              "cost":{"and":[{"exhaust":"this"},{"removeCounters":{"card":"this","counter":"medical","count":1}}]},
               "effect":{"chooseCard":{"from":{"select":{"kind":"hero"} },"effect":{"and":[
                 {"heal":{"card":"chosen","amount":1}},
                 {"chooseStatusOn":{"card":"chosen","count":1,"effect":{"discard":"chosen"}}}

@@ -68,17 +68,15 @@ public sealed class DamageCostPreventionTests
     }
 
     [Theory]
-    [InlineData("takeDamage", 1, true, false)]
-    [InlineData("takeDamage", 2, true, false)]
-    [InlineData("takeDamage", 2, false, false)]
-    [InlineData("dealDamage", 1, true, false)]
-    [InlineData("dealDamage", 2, true, false)]
-    [InlineData("takeDamage", 2, true, true)]
-    [InlineData("takeDamage", 2, false, true)]
+    [InlineData("takeDamage", 1, true)]
+    [InlineData("takeDamage", 2, true)]
+    [InlineData("takeDamage", 2, false)]
+    [InlineData("dealDamage", 1, true)]
+    [InlineData("dealDamage", 2, true)]
     [Rule("rr:cost.11")]
     [Rule("rr:cost.12")]
     [Rule("rr:cost.5")]
-    public void PreventionDistinguishesFullAndPartialTakingFromDealing(string kind, int amount, bool prevent, bool nested)
+    public void PreventionDistinguishesFullAndPartialTakingFromDealing(string kind, int amount, bool prevent)
     {
         // Dealing is paid "even if some or all of that damage is prevented";
         // taking is paid only when "all of that damage was taken". Sibling costs
@@ -87,14 +85,9 @@ public sealed class DamageCostPreventionTests
         var row = book["cards"]!.AsArray().Single(r => r!["card"]!.GetValue<string>() == "01027")!;
         row["abilities"] = JsonNode.Parse($$$$"""
             [{"trigger":{"event":"WhenActionTriggered","timing":"Action"},
-              "cost":{"seq":[{"exhaust":"this"},{"spend":"Y"},{"{{{{kind}}}}":{"cards":"you","amount":{{{{amount}}}}}}]},
+              "cost":{"and":[{"exhaust":"this"},{"spend":"energy"},{"{{{{kind}}}}":{"cards":"you","amount":{{{{amount}}}}}}]},
               "effect":{"placeCounters":{"card":"this","counter":"test","count":1}}}]
             """);
-        if (nested)
-        {
-            var costs = row["abilities"]![0]!["cost"]!["seq"]!.AsArray();
-            costs[2] = new JsonObject { ["seq"] = new JsonArray(costs[2]!.DeepClone()) };
-        }
         var runner = new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString()));
         Card? source = null, barrier = null, payment = null;
         var (game, world) = Playing(board =>
