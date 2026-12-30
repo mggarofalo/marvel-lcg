@@ -63,23 +63,21 @@ public sealed class ActionAbilityTypedChoiceOperandsSimultaneousChoiceAdvertises
     }
 
     [Theory]
-    [InlineData("payOrEffect", false)]
-    [InlineData("payOrEffect", true)]
-    [InlineData("payOrExhaust", false)]
-    [InlineData("payOrExhaust", true)]
-    public void PaymentChoicesOfferAndRequireTheCompiledResources(string operation, bool editBeforeAction)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PaymentChoicesOfferAndRequireTheCompiledResources(bool editBeforeAction)
     {
-        var(runner, fields) = MutableEffectRunner(operation, """{"resources":["mental", "mental"],"otherwise":{"exhaust":"you"}}""", false);
+        var(runner, fields) = MutableEffectRunner("choose", """{"options":[{"spend":["mental", "mental"]},{"exhaust":"you"}]}""", false);
         var(world, source) = FixedCountBoard(runner);
         var hand = world.Seats[0].Hand;
         var genius = world.CreateCard("01089", hand);
         var energy = world.CreateCard("01088", hand);
         world.CreateCard("01005", world.Seats[0].Deck);
         if (editBeforeAction)
-            fields["resources"] = new AbilityValue.Word("YYY");
+            fields["options"] = new AbilityValue.Number(0);
         runner.ExecuteAction(world, new PlayerAction(new PendingAbility(source.ObjectId, AbilityType.Action, 0), [], []));
         var choice = Assert.Single(world.Agenda.Outstanding);
-        fields["resources"] = new AbilityValue.Word("YYY");
+        fields["options"] = new AbilityValue.Number(0);
         var prompt = runner.Choosing(world, choice)!;
         Assert.Equal([0, 1], prompt.Affordances.Select(option => option.Id));
         var payment = Assert.Single(prompt.Affordances[0].Costs!);
@@ -87,7 +85,7 @@ public sealed class ActionAbilityTypedChoiceOperandsSimultaneousChoiceAdvertises
         Assert.Equal(["BB"], payment.Rule);
         // Changing the syntax cannot substitute energy for the compiled
         // mental-resource requirement, even after the question was offered.
-        fields["resources"] = new AbilityValue.Word("YY");
+        fields["options"] = new AbilityValue.Number(1);
         Assert.Throws<ArgumentException>(() => runner.Chose(world, choice,
             new Decision(0, [], [energy.ObjectId], Allocations: [new(energy.ObjectId, 0, "YY")])));
         Assert.Equal([genius, energy], hand.Cards);

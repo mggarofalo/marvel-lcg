@@ -22,7 +22,7 @@ public sealed class ChoiceResourcePaymentContinuationTests
               {"card":"01006","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
                 "effect":{"seq":[
-                  {"payOrExhaust":{"resources":"energy","otherwise":{"exhaust":"this"}}},
+                  {"choose":{"options":[{"spend":"energy"},{"exhaust":"this"}]}},
                   {"placeCounters":{"card":"this","counter":"test","count":1}}
                 ]}
               }]},
@@ -68,5 +68,43 @@ public sealed class ChoiceResourcePaymentContinuationTests
         Assert.Equal(1, source.Tokens["c_test"]);
         Assert.True(source.Ready);
         Assert.False(world.Agenda.IsBusy);
+    }
+
+    [Theory]
+    [Rule("rr:choose-option.2.1")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void APlayerCardNeverOffersASpendThatCannotBePaidInFull(bool ready)
+    {
+        // "When a player card requires a player to choose an option, they cannot choose an option
+        // that cannot be at least partially resolved. This includes options that: Have a cost the
+        // player cannot pay." No opening hand generates thirty resources, so only the other option stands; with that one
+        // gone as well, the ability cannot be initiated.
+        var runner = new AbilityRunner(AbilityCatalog.Parse("""
+            {"cards":[
+              {"card":"01006","abilities":[{
+                "trigger":{"event":"WhenActionTriggered","timing":"Action"},
+                "effect":{"choose":{"options":[{"spend":{"count":30}},{"exhaust":"this"}]}}
+              }]}
+            ]}
+            """));
+        Card? source = null;
+        var (game, world) = Playing(board =>
+        {
+            source = InPlay(board, "01006");
+            if (!ready) source.Exhaust();
+        }, abilities: runner);
+
+        var actions = game.Pending!.Affordances
+            .Where(option => option.Verb == Game.ActionVerb && option.AnchorId == source!.ObjectId).ToList();
+        if (!ready)
+        {
+            Assert.Empty(actions);
+            return;
+        }
+        game.Resolve(Decision.Take(Assert.Single(actions).Id));
+
+        Assert.Equal(["exhaust"], game.Pending!.Affordances.Select(option => option.Label));
+        Assert.NotEmpty(world.Seats[0].Hand.Cards);
     }
 }

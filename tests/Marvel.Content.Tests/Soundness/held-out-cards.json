@@ -1989,7 +1989,7 @@
      "name": "Back Alley Burglary",
      "type": "SideScheme",
      "missing": [],
-     "note": "payOrEffect shape guessed",
+     "note": "Written from printed text: a choice to spend or to discard at random.",
      "row": {
       "cards": [
        {
@@ -2003,19 +2003,7 @@
            "target": "this",
            "actor": "you"
           },
-          "effect": {
-           "payOrEffect": {
-            "resources": "physical",
-            "otherwise": {
-             "discard": {
-              "atRandom": {
-               "player": "you",
-               "count": 1
-              }
-             }
-            }
-           }
-          }
+          "effect": {"choose": {"options": [{"spend": "physical"}, {"discard": {"atRandom": {"player": "you", "count": 1}}}]}}
          }
         ]
        }

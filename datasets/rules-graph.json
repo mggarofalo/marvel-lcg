@@ -2,6 +2,13 @@
   "note": "Hand-authored relationships over vendored sources. The one-way rule reference graph says an exception names the rule it overrides or extends; a base rule names nothing. A rules modification likewise names the base record whose meaning it changes, while its text and provenance remain in the vendored Hall of Heroes index. Generated indexes under datasets/rules-reference/ and datasets/rules-packs/ are rebuilt from PDFs on every harvest and deliberately carry no relationship fields, so authored relationships live here and only here. Each relationship records why, because a plausible-but-wrong relationship is the failure mode this corpus exists to eliminate. Reverse lookup is computed at query time by tools/Marvel.Rules.Index and never stored. See docs/rules-provenance.md.",
   "version": 2,
   "modifications": {
+    "ruling:304a4798e0b453b4": {
+      "base": "rr:choose-option.1",
+      "supersedes_hash": "sha256:234c8a6e5e2a7648ae5ba8d827494beda43b4574bdf7e60734aa39a57aee8644",
+      "ruling_hash": "sha256:bb5187d7cf855759c8b7096b8b09c43add104837beec00ff304d37ac02228b57",
+      "absorbed_in": null,
+      "why": "Choose (Option) clause 1 only bars an encounter card's option that has no valid target. This ruling adds an order among the options that remain: the player must choose the option they can fully resolve, and if there is none, the one they can most fully resolve. The engine applies that order to a choice holding an option to spend resources; a general ranking of other options is not built."
+    },
     "ruling:121d5b7b5dcec377": {
       "base": "rr:reveal.1",
       "supersedes_hash": "sha256:5282b33dc7863472de025b93a538b6183ec42fe8c54814c606637b4117930208",

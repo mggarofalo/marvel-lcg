@@ -168,7 +168,7 @@ internal sealed record AbilityEffectAdmission(
         AbilityEffect.DiscardHandWithResource => Leaf(NoTarget, Unconstrained, Writes.HandMatchesDiscarded),
         AbilityEffect.DiscardHandOfKind => Leaf(NoTarget, Unconstrained, Writes.HandMatchesDiscarded),
         AbilityEffect.RecoverDiscardedByResource => Leaf(NoTarget, Unconstrained, Writes.DiscardRecovered),
-        AbilityEffect.PayOrEffect => Leaf(NoTarget, Unconstrained, Writes.PaidOrResolved),
+        AbilityEffect.Spend => Leaf(NoTarget, AbilitySpendOption.CanSpend, Writes.HandDiscard),
 
         AbilityEffect.CardAction action => Leaf(CardActionTarget(action.Instruction), Unconstrained, CardActionAreas(action.Instruction)),
         AbilityEffect.Fixed instruction => Leaf(FixedTarget(instruction.Instruction), FixedInitiation(instruction.Instruction), FixedAreas(instruction.Instruction)),

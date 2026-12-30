@@ -83,7 +83,6 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityEffect.ForEach repeated => Contains(repeated.Count) || Contains(repeated.Effect),
         AbilityEffect.ChooseCard choose => Contains(choose.From) || Contains(choose.Effect),
         AbilityEffect.AfterActivation after => Contains(after.Effect),
-        AbilityEffect.PayOrEffect payment => Contains(payment.Otherwise),
         _ => throw new InvalidOperationException("Unknown wrapped player-binding effect"),
     };
 

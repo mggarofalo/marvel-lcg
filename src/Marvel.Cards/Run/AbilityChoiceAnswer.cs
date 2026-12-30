@@ -30,8 +30,9 @@ internal sealed class AbilityChoiceAnswer(
         if (operation is "and" or "enemyAttacks" or "enemySchemes")
             return ApplyStructural(choice);
         if (SpecialOperations.Contains(operation)) return ApplySpecial(choice);
-        if (operation is "payOrEffect" or "payOrExhaust")
-            return ApplyPayment(choice);
+        if (choice is AbilityEffect.Choose options && input.Affordance >= 0 && input.Affordance < options.Options.Length
+            && options.Options[input.Affordance] is AbilityEffect.Spend)
+            return ApplySpend(options);
         if (operation is "distributeThreat" or "legalPractice")
             return ApplyThwartChoice(choice);
         return ApplyRemaining(choice, operation);
@@ -117,38 +118,21 @@ internal sealed class AbilityChoiceAnswer(
         return Continue();
     }
 
-    private List<Marvel.Rules.Events.GameEvent> ApplyPayment(AbilityEffect choice)
+    // The choice and the payment are one decision: the answer names the option and what pays it.
+    private List<Marvel.Rules.Events.GameEvent> ApplySpend(AbilityEffect.Choose choice)
     {
-        var answer = AbilityStructuralExecution.AnswerPaymentChoice(
-            execution.StructuralContext(cast), (AbilityEffect.PayOrEffect)choice, input);
-        ThrowIfUnsupported(answer);
-        if (((PayOrCommand)answer).Pay)
+        var price = AbilitySpendOption.Price(execution.StructuralContext(cast), choice, input.Affordance)
+            ?? throw new RulesNotImplementedException($"'{cast.Source.FaceId}' cannot pay the offered resources");
+        var owner = cast.World.Agenda.Current;
+        var occurrence = cast.World.Agenda.Occurrence;
+        var payment = AbilityResourcePayment.Spend(cast.World, execution.resourceAbilities,
+            new(cast.Source, player, input.Spent, AbilitySpendOption.Amount(price), price.Resources), cast.Events);
+        var plan = new AbilityChoicePayment(payment);
+        if (!payment.IsComplete || !plan.Commit(execution, cast))
         {
-            var requirement = (AbilityEffect.PayOrEffect)choice;
-            var owner = cast.World.Agenda.Current;
-            var occurrence = cast.World.Agenda.Occurrence;
-            var payment = AbilityResourcePayment.Spend(cast.World, execution.resourceAbilities,
-                new(cast.Source, player, input.Spent, requirement.Amount, requirement.Resources), cast.Events);
-            var plan = new AbilityChoicePayment(payment);
-            if (!payment.IsComplete || !plan.Commit(execution, cast))
-            {
-                cast.PendingPayment = plan;
-                execution.SuspendAfterProcedure(choice, cast, owner, occurrence);
-                return cast.Events;
-            }
-        }
-        else if (input.Affordance == 1)
-        {
-            execution.RunChild(
-                EffectFollowing(choice), new ChoiceOtherwiseFrame(), cast);
-            if (cast.Suspended) return cast.Events;
-        }
-        else
-        {
-            string reason = choice.OperationName() == "payOrExhaust"
-                ? $"'{cast.Source.FaceId}' offers spend or exhaust, not option {input.Affordance}"
-                : $"'{cast.Source.FaceId}' did not offer option {input.Affordance}";
-            throw new RulesNotImplementedException(reason);
+            cast.PendingPayment = plan;
+            execution.SuspendAfterProcedure(choice, cast, owner, occurrence);
+            return cast.Events;
         }
         return Continue();
     }

@@ -182,8 +182,8 @@ public sealed class GoblinGimmicksEngineTests : CoreCardTestBase
     public void GenericPaymentRequiresAPositiveInteger(string value) =>
         Assert.Throws<AbilityException>(() => new AbilityRunner(
             AbilityCatalog.Parse("{\"cards\":[{\"card\":\"02035\",\"abilities\":[{" +
-                "\"trigger\":{\"timing\":\"WhenRevealed\",\"subject\":\"this\"},\"effect\":{\"payOrEffect\":{\"generic\":" +
-                value + ",\"otherwise\":{\"gainSurge\":1}}}}]}]}")));
+                "\"trigger\":{\"timing\":\"WhenRevealed\",\"subject\":\"this\"},\"effect\":{\"choose\":{\"options\":[{\"spend\":{\"count\":" +
+                value + "}},{\"gainSurge\":1}]}}}]}]}")));
 
     private static void Finish(World world, AbilityRunner runner, int defender = -1)
     {

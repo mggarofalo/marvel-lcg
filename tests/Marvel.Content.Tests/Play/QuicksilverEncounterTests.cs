@@ -140,7 +140,7 @@ public sealed class QuicksilverEncounterTests : CoreCardTestBase
             pay && prompt.Affordances.FirstOrDefault(a => a.Label == "spend") is { } spend
                 ? Decision.Take(spend.Id, [], [strength.ObjectId], new Dictionary<string, long>(),
                     ResourcePayment.Allocate(Assert.Single(spend.CostOptions), [strength.ObjectId])!)
-            : prompt.Affordances.FirstOrDefault(a => a.Label == "effect") is { } exhaust
+            : prompt.Affordances.FirstOrDefault(a => a.Label == "exhaust") is { } exhaust
                 ? Decision.Take(exhaust.Id) : null);
 
         Assert.Equal(pay, identity.Ready);

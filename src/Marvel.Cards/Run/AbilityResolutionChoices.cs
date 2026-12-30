@@ -98,9 +98,6 @@ internal static class AbilityResolutionChoices
             "enemyAttacks" or "enemySchemes" =>
                 AbilityActivationOrderChoice.DescribeActivationOrder(
                     structural, (AbilityEffect.ActivateEnemies)choice),
-            "payOrEffect" or "payOrExhaust" =>
-                AbilityPaymentChoiceDescription.Describe(
-                    structural, (AbilityEffect.PayOrEffect)choice),
             "makeTheCall" => AbilityStructuralExecution.DescribeMakeTheCall(structural),
             _ when AbilityScopedPlay.IsScopedPlay(choice) => AbilityScopedPlay.Describe(structural, choice),
             _ => null,

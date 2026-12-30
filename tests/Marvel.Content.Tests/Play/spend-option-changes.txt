@@ -1,0 +1,23 @@
+# Cells of spend-option-baseline.txt that end elsewhere now, each with the authority that says so.
+# Line: <card> <hand> <board> => <outcome digests> => <authority>.
+# 01123 Sonic Boom, every character exhausted and part of the price payable: ruling 83a89ecd98c0099b,
+#   "you must do as much as you can, which typically means discarding one or two different resource icons".
+# 14028 Earthquake, identity exhausted and one physical payable: ruling 304a4798e0b453b4, a player
+#   "must choose what they can most fully resolve".
+# 14028 Earthquake, identity exhausted and the price payable: rr:choose-option.1 leaves only the spend,
+#   an exhausted identity cannot exhaust (rr:exhausted.1).
+01123 e exhausted => 8FEAFFFA7256 => ruling:83a89ecd98c0099b
+01123 ee exhausted => 6A11F8EBD568,6F565CDB6E84,AD67332495B1 => ruling:83a89ecd98c0099b
+01123 ew exhausted => EF6F5C4E5C4C => ruling:83a89ecd98c0099b
+01123 m exhausted => 0095CC42DBDA => ruling:83a89ecd98c0099b
+01123 mm exhausted => 787FBACFAF23,846176866758,9C6AD24455CA => ruling:83a89ecd98c0099b
+01123 mp exhausted => 76924CA17D2C => ruling:83a89ecd98c0099b
+01123 p exhausted => 73B3E4C3EF51 => ruling:83a89ecd98c0099b
+01123 pp exhausted => 069B5BA48AEA,5AFF7833A54B,705168462F53 => ruling:83a89ecd98c0099b
+01123 w exhausted => 54F536E385CD => ruling:83a89ecd98c0099b
+14028 emp exhausted => 206FE3985916,3776D3E5576E,4B4D3D873DE2,FEEECDC66697 => ruling:304a4798e0b453b4
+14028 ew exhausted => 8C202F4700AE,AC75019DEBE5 => ruling:304a4798e0b453b4
+14028 mp exhausted => 66A43E4518B3,7DB66972E070 => ruling:304a4798e0b453b4
+14028 p exhausted => 332E86477330 => ruling:304a4798e0b453b4
+14028 pp exhausted => 83E9E78895A1 => rr:choose-option.1
+14028 w exhausted => E66C2F0891DD => ruling:304a4798e0b453b4

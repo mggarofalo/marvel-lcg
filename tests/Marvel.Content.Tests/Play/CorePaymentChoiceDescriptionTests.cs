@@ -38,9 +38,9 @@ public sealed class CorePaymentChoiceDescriptionTests
         Assert.Equal([boost.ObjectId], prompt.ContextCardIds);
         Assert.Equal("Android Efficiency: choose an option", prompt.DisplayQuestion);
         Affordance spend = Assert.Single(prompt.Affordances, offer => offer.Label == "spend");
-        Assert.Equal("Spend resources", spend.DisplayLabel);
+        Assert.Equal($"Spend 1 {Name(resource)} resource", spend.DisplayLabel);
         Assert.Equal([resource], Assert.Single(spend.CostOptions).Rule);
-        Affordance drone = Assert.Single(prompt.Affordances, offer => offer.Label == "effect");
+        Affordance drone = Assert.Single(prompt.Affordances, offer => offer.Label == "engageTopAsMinion");
         Assert.Equal("Engage 1 Drone", drone.DisplayLabel);
         Assert.Equal(drone.DisplayLabel, drone.CommitLabel);
         Assert.Contains("facedown", drone.Description);
@@ -53,4 +53,6 @@ public sealed class CorePaymentChoiceDescriptionTests
         Assert.Contains("Ability choice", nested.Description);
         Assert.DoesNotContain("ChooseOption", nested.Description);
     }
+
+    private static string Name(string resource) => resource switch { "Y" => "energy", "B" => "mental", _ => "physical" };
 }

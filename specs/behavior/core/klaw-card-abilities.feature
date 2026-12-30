@@ -296,6 +296,30 @@ Feature: Core Klaw card abilities
     Then option 1 is offered by the pending decision
     And option 2 is not offered by the pending decision
 
+  @behavior:rr:choose-option.1:most-fully-resolved
+  @covers:behavior:faq:01123:published-clarification-1
+  @rr:choose-option.1 @faq:01123 @card:01123
+  Scenario: Sonic Boom spends what it can when neither option can be fulfilled
+    # Every character is exhausted and the hand generates only mental
+    # resources, so neither option can be fulfilled. As much as can be done is
+    # to spend the one mental resource of the price.
+    Given a canonical Core scene is dealt
+      | campaign | heroes     | seed |
+      | klaw     | spider_man | 984  |
+    And seat 1 shows identity face 01001a
+    And card 01001a copy 0 is exhausted
+    And seat 1's hand contains exactly these cards
+      | card  | copy |
+      | 01089 | 0    |
+    When card 01123 copy 0 is revealed to seat 1
+    Then option 1 is offered by the pending decision
+    And option 2 is not offered by the pending decision
+    When seat 1 chooses option 1 paying with these cards for the pending encounter-card decision
+      | card  | copy |
+      | 01089 | 0    |
+    Then card 01089 copy 0 is in seat 1's discard pile
+    And card 01001a copy 0 is exhausted
+
   @behavior:card:01124:klaw-heals-4-damage
   @covers:behavior:card:01124:if-no-damage-was-healed-way-card-condition-not-met
   @card:01124

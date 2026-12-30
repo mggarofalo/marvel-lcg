@@ -869,7 +869,7 @@ chooseHealRecipients grantCharactersControlledBy grantEach grantUntil hasStatus 
 identitiesWithinPerPlayerLimit inForm increaseBoostCount indirectDamage initiated isEnemyAttacker isFirstPlayer isKind isTitle
 isYourIdentity keyword kind legalPractice mainScheme makeTheCall markThisRound markedThisRound maxBy measure minions
 minionsEngagedWithYou minionsInThisGameArea modified moveAttackDamage moveCard mul namedInPlay nemesisMinion obligationsInThisGameArea onto options overkill
-inspectEncounterTop payOrEffect payOrExhaust peekTop perPlayer placeAccelerationToken
+inspectEncounterTop peekTop perPlayer placeAccelerationToken
 placeCounters placeThreat playFromHand playIgnoringResourceCost power powerAmount cardsDiscarded
 preventDamage preventDamageFrom preventDamageWhile preventDamageWithCounters preventPlayerAttackDamage preventThreat
 preventThreatRemoval putIntoPlay
@@ -2450,8 +2450,8 @@ ours too.
 A resource type is written by the name `rr:resource.2` gives it: `energy`,
 `mental`, `physical` or `wild`. Every slot that takes a type takes the name:
 `spend`, `generate`, `printedResources`, the `resource` slot of `measure`,
-of a chosen-number `spend` and of `chooseDiscardToShuffle`, the
-`resources` slot of `payOrEffect`, `payOrExhaust` and `discardResourceIcons`,
+of a chosen-number `spend`, of `chooseDiscardToShuffle` and of
+`discardResourceIcons`,
 `discardResourceFromHand`, `discardHandWithResource`,
 `recoverDiscardedByResource` and `printedCostResource`. Where a
 slot takes several resources it takes a list of two or more names, one name for
@@ -2510,6 +2510,44 @@ What the engine keeps decides what a row may read, and each limit is ours:
 - **Overpaid resources are kept for a card entering play.** `overpaid` is
   admitted only on the card's own `WhenCardEntersPlay` ability, and one ability
   reads one overpaid type, since one overpaid wild would count toward each.
+
+### Spending as an option of a choice
+
+A card that prints "Choose: Either spend ... or ..." is a `choose` whose
+options include `{ "spend": ... }`, in printed order:
+
+```json
+{ "choose": { "options": [
+  { "spend": ["energy", "mental", "physical"] },
+  { "exhaust": { "select": { "kind": ["hero", "alterEgo", "ally"], "controller": "you" } } } ] } }
+```
+
+The option takes the price a cost takes: a type, a list of types, or
+`{ "count": N }` for resources of any type. A price of printed resources, of
+distinct types or of a chosen number is refused as an option, and `spend` as a
+step of an effect is refused: it stands before the arrow or in `choose`. Both
+refusals are ours. The answer that takes the option also names what pays it, so
+there is one payment procedure for a cost and for an option.
+
+The option is legal when the whole price can be paid. For a player card that is
+`rr:choose-option.2.1`: an option cannot be chosen when it would "Have a cost
+the player cannot pay." For an encounter card it is ruling 83a89ecd98c0099b:
+"you must choose an option that you can fulfill."
+
+When no option of an encounter card's choice is legal, a `spend` of which some
+resource can be paid is offered at the largest part of its price that can be
+paid. Ruling 304a4798e0b453b4: a player "must choose the option they can fully
+resolve; if there isn't one, they must choose what they can most fully resolve".
+Ruling 83a89ecd98c0099b, on Sonic Boom: "If you cannot fulfill either option,
+then you must do as much as you can, which typically means discarding one or
+two different resource icons from your hand." So Sonic Boom with every
+character exhausted and only a mental and a physical resource to spend asks for
+those two. Three things here are ours: only a `spend` is offered in part, and
+other options are not ranked by how fully they resolve; among several largest
+parts of a price the one keeping the earlier written types is charged; and a
+choice of which nothing at all can be done is not asked. A price of both named
+types and a number raises `RulesNotImplementedException` when part of it would
+be charged, since no printed option has one.
 
 ### Damage a card says is taken
 
@@ -2711,9 +2749,8 @@ mathematical floor division. Stall Tactics uses complete pairs of delay counters
 `discardResourceIcons: <number expression>` asks the resolving player to discard
 a minimal hand-card group containing that many printed icons, or all available
 eligible icons when fewer exist. Zero skips the choice. The object form
-`{ "count": <number expression>, "resources": ["mental", "physical"] }` restricts eligible icons
-to mental or physical; resource letters use the existing `B`, `Y`, `R`, `G`
-encoding. Omitted `resources` permits any type. This effect does not generate
+`{ "count": <number expression>, "resource": ["mental", "physical"] }` restricts eligible icons
+to mental or physical. Omitted `resource` permits any type. This effect does not generate
 resources or permit resource abilities. Wild remains its own printed type
 (`rr:wild-resource.3`) and does not satisfy a mental or physical restriction.
 The `cardsYouControl` macro selects the in-play cards the resolving player controls,

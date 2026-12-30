@@ -10,7 +10,7 @@ public sealed class CoreCardFaceTranscriptKlawCardAbilityBranchesHavePinnedOutco
     public void KlawCardAbilityBranchesHavePinnedOutcomes()
     {
         var results = CoreTranscriptCorpus.All.Where(candidate => candidate.Scenario.StartsWith("specs/behavior/core/klaw-card-abilities.feature::", StringComparison.Ordinal)).ToDictionary(result => result.Obligation, StringComparer.Ordinal);
-        Assert.Equal(33, results.Count);
+        Assert.Equal(34, results.Count);
         // Klaw II reveals The Immortal Klaw, including during expert setup.
         // The side scheme's threat, +10 hit points and search shuffle are retained.
         Assert.Equal("9295a6b46e11368801c12e1246482e53ec7021aa67378d2cd85ea0e2a74f3d42", results["behavior:card:01114:search-encounter-deck-and-discard-pile-for"].Digest);
@@ -27,6 +27,8 @@ public sealed class CoreCardFaceTranscriptKlawCardAbilityBranchesHavePinnedOutco
         Assert.Equal("add3bc3d82485e0bf4957fb77707864eecebf3663903fbcc9eb6671e3fb64a86", results["behavior:card:01122:if-attack-deals-damage-place-1-threat-condition-not-met"].Digest);
         Assert.Equal("fd4f094e512023c89095138cf039a4ceefa7465a8951382f151e35b68d487e39", results["behavior:card:01123:either-spend-energy-mental-physical-resources-or-choice-1"].Digest);
         Assert.Equal("40ae2a8607bbc759cbf62714f0fcb94ae1b9cbef73bf4fe4fb5390ace8b21418", results["behavior:card:01123:either-spend-energy-mental-physical-resources-or-choice-2"].Digest);
+        // With every character exhausted and one mental resource, that resource is what is spent.
+        Assert.Equal("29ed61dddde5207e3ceed93e3a65afb3fa81534edaed89b8dbfbb325f95241a5", results["behavior:rr:choose-option.1:most-fully-resolved"].Digest);
         Assert.Equal("cd45a525fa4fa1783365528571fe3bb2bd44db3b18c3ab17b09a6581656de48a", results["behavior:card:01124:klaw-heals-4-damage"].Digest);
         Assert.Equal("58bcf4ebe8ea782fa84e0173abd6c797e98bce20a4cf4872c38c2824d66f7fa6", results["behavior:card:01124:if-no-damage-was-healed-way-card-condition-met"].Digest);
         Assert.Equal("aa537ce644769bbf8428090be1f15eb69586411a438893f2e60788a8e96f8097", results["behavior:card:01124:take-2-damage"].Digest);

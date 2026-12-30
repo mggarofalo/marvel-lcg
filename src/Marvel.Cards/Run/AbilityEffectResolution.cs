@@ -62,13 +62,13 @@ internal static class AbilityEffectResolution
         AbilityEffect.Fixed instruction => Fixed(instruction.Instruction),
         AbilityEffect.ThwartGroup { Selection: AbilityThwartSelection.All } => Undecided,
 
-        AbilityEffect.Choose or AbilityEffect.ChooseCard or AbilityEffect.IndirectDamage or AbilityEffect.PayOrEffect
+        AbilityEffect.Choose or AbilityEffect.ChooseCard or AbilityEffect.IndirectDamage
             or AbilityEffect.ChooseTopForHand or AbilityEffect.InspectEncounterTop
             or AbilityEffect.InspectDiscardOrderEncounterTop or AbilityEffect.DiscardHandCards
             or AbilityEffect.DiscardResourceIcons or AbilityEffect.ChooseStatusRecipients
             or AbilityRecipientEffect.ChooseHealRecipients or AbilityEffect.ChooseCardsToHand
             or AbilityEffect.ChooseDiscardToShuffle or AbilityEffect.ExhaustAnyNumber or AbilityEffect.ThwartGroup
-            or AbilityCardPlayEffect.PlayFromHand => Suspends,
+            or AbilityCardPlayEffect.PlayFromHand or AbilityEffect.Spend => Suspends,
 
         // A group of damage with a maximum, an activation, a window or a lasting effect: no rule
         // or ruling says what resolving one of these in full is.

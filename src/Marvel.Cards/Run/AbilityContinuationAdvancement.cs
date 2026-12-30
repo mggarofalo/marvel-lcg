@@ -88,7 +88,7 @@ internal static class AbilityContinuationAdvancement
             EachTimeFrame repeated when parent is AbilityEffect.EachTime node =>
                 AbilityStructuralFlowExecution.NextEachTime(
                     structural, node, repeated, observation),
-            ConditionalFrame or ChoiceFrame or ChoiceOtherwiseFrame
+            ConditionalFrame or ChoiceFrame
                 or DefenseFrame or EachPlayerFrame => new Complete(prefix, Outcome: observation.Outcome),
             _ => new Rejected(
                 $"ability continuation frame '{frame.GetType().Name}' does not match its authored parent"),

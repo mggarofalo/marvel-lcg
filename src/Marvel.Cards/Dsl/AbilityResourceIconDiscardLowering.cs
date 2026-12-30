@@ -9,11 +9,11 @@ internal static class AbilityResourceIconDiscardLowering
         string resources = "";
         if (value is AbilityValue.Map map && map.Entry("count") is { } count)
         {
-            if (map.Entries.Keys.Any(key => key is not ("count" or "resources")))
-                throw location.Error("expected count and optional resources");
-            if (map.Entry("resources") is { } types)
+            if (map.Entries.Keys.Any(key => key is not ("count" or "resource")))
+                throw location.Error("expected count and optional resource");
+            if (map.Entry("resource") is { } types)
             {
-                resources = AbilityResourceLowering.ResourceTypes(types, location.Child("resources"));
+                resources = AbilityResourceLowering.ResourceTypes(types, location.Child("resource"));
                 if (resources.Distinct().Count() != resources.Length)
                     throw location.Error("expected distinct resource types");
             }

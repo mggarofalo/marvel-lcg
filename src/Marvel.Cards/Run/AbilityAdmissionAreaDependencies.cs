@@ -24,7 +24,6 @@ internal static class AbilityAdmissionAreaDependencies
         typeof(AbilityEffect.EachPlayer), typeof(AbilityEffect.ForEach),
         typeof(AbilityEffect.ChooseCard), typeof(AbilityEffect.AfterActivation),
         typeof(AbilityEffect.Power), typeof(AbilityEffect.ThwartGroup),
-        typeof(AbilityEffect.PayOrEffect),
     ];
 
     private static readonly ImmutableArray<Type> SelectionDependencyTypes =
@@ -148,9 +147,6 @@ internal static class AbilityAdmissionAreaDependencies
                 break;
             case AbilityEffect.ThwartGroup group:
                 Collect(group.Thwart, context, areas);
-                break;
-            case AbilityEffect.PayOrEffect payment:
-                Collect(payment.Otherwise, context, areas);
                 break;
             default:
                 throw new InvalidOperationException("Unknown wrapped area container");

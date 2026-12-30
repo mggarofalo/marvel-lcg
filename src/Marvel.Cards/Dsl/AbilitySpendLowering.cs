@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Rules.Play;
 using static Marvel.Cards.Dsl.AbilityLowering;
 using static Marvel.Cards.Dsl.AbilityResourceLowering;
@@ -36,6 +37,34 @@ internal static class AbilitySpendLowering
             throw location.Error("distinct resource count exceeds the resource types");
         return new AbilityCost.Spend("", PrintedOnly: false) { Generic = amount, DistinctTypes = distinct };
     }
+
+    /// <summary>The refusal of <c>spend</c> as a step of an effect.</summary>
+    internal const string NotAStep = "'spend' stands before the arrow or as an option of 'choose'";
+
+    /// <summary>The options of a choice, one of which may be to spend resources.</summary>
+    /// <remarks>
+    /// rr:choose-option.2.1 counts among a choice's options those that "Have a cost the player
+    /// cannot pay." A wild resource stands for any type there (ruling 437680ffd6d92fb8: "For a
+    /// wild resource to be treated a different type of resource, it must be "spent.""). An option
+    /// names its types or a count; that the other prices are refused here is ours.
+    /// </remarks>
+    internal static ImmutableArray<AbilityEffect> Options(AbilityValue value, AbilityLocation location)
+    {
+        if (value is not AbilityValue.List list) throw location.Error("expected a list of effects");
+        var options = ImmutableArray.CreateBuilder<AbilityEffect>(list.Values.Count);
+        for (int index = 0; index < list.Values.Count; index++)
+        {
+            var at = location.Item(index);
+            options.Add(list.Values[index] is AbilityValue.Map { Entries.Count: 1 } node && node.Entry("spend") is { } price
+                ? Option(price, at.Child("spend")) : AbilityEffectLowering.LowerEffect(list.Values[index], at));
+        }
+        return options.MoveToImmutable();
+    }
+
+    private static AbilityEffect.Spend Option(AbilityValue price, AbilityLocation location) =>
+        Lower(price, location) is AbilityCost.Spend { PrintedOnly: false, DistinctTypes: false } spend
+            ? new(spend.Resources, spend.Generic)
+            : throw location.Error("a spend option names its types or a count of any type");
 
     private static AbilityCost.SpendX Chosen(
         IReadOnlyDictionary<string, AbilityValue> fields, bool distinct, AbilityLocation location)
