@@ -28,7 +28,7 @@ internal static class AbilityCardFilterLowering
     /// <param name="reference">Whether the filter is itself the reference of a relation, which states no selection in a relation of its own.</param>
     internal static AbilityCardFilter Lower(AbilityValue value, AbilityLocation location, bool taken = false, bool reference = false)
     {
-        var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "form", "faceUp", "set", "class", "playArea", "except", "attachedTo", "correspondingTo", "same", "notSame");
+        var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "form", "faceUp", "set", "class", "playArea", "except", "attachedTo", "correspondingTo", "same", "notSame", "notHosts");
         var areas = fields.TryGetValue("in", out var place) ? Areas(place, location.Child("in"), beneath: true) : [];
         return Build(fields, areas, taken, location, reference: reference);
     }
@@ -144,6 +144,9 @@ internal static class AbilityCardFilterLowering
         // The pairs are of cards in play: a side scheme "above its corresponding villain".
         if (fields.ContainsKey("correspondingTo"))
             throw location.Child("correspondingTo").Error("only cards in play correspond; a card outside play is selected by its area");
+        // rr:attach-to.1: an attached card is in play, and so is what it is attached to.
+        if (fields.ContainsKey("notHosts"))
+            throw location.Child("notHosts").Error("notHosts keeps cards in play; no card is attached to a card outside play");
         RefuseAttachment(fields, location);
     }
 

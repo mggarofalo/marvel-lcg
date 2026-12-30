@@ -82,8 +82,6 @@ public abstract record AbilityCardSelection
     public sealed record DefeatedAllyInYourDiscardPile : AbilityCardSelection;
     /// <summary>Selected cards in ascending stable object-id order.</summary>
     public sealed record InObjectIdOrder(AbilityCardSelection Cards) : AbilityCardSelection;
-    /// <summary>Cards without another attached copy of the source.</summary>
-    public sealed record WithoutAnotherCopyAttached(AbilityCardSelection Cards) : AbilityCardSelection;
     /// <summary>Selected cards removable by the effect.</summary>
     public sealed record Discardable(AbilityCardSelection Cards) : AbilityCardSelection;
     /// <summary>All selected cards tied at the requested rank extreme.</summary>

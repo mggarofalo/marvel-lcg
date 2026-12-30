@@ -43,7 +43,6 @@ internal sealed class AbilityRemovalReach(AbilityQueryContext context, AbilitySe
         AbilityCardSelection.Last last => ExplicitlySelectsOutOfPlayCard(last.Cards, target),
         AbilityCardSelection.InPlayerArea area => !DeckTypes.IsInPlay(area.Area)
             && selectors.Every(area).Any(card => card == target),
-        AbilityCardSelection.WithoutAnotherCopyAttached unoccupied => ExplicitlySelectsOutOfPlayCard(unoccupied.Cards, target),
         AbilityCardSelection.Discardable discardable => ExplicitlySelectsOutOfPlayCard(discardable.Cards, target),
         AbilityCardSelection.Ranked ranked => ExplicitlySelectsOutOfPlayCard(ranked.Cards, target),
         // A deck top, random hand cards and a selection outside play name their area; only its cards are ever taken.

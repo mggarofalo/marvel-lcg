@@ -102,7 +102,6 @@ public sealed class ActionAbilityTypedChoiceOperandsSimultaneousChoiceAdvertises
     [InlineData("yourDiscardPile", "plain")]
     [InlineData("encounterDiscardPile", "plain")]
     [InlineData("yourDiscardPile", "discardable")]
-    [InlineData("yourDiscardPile", "withoutAnotherCopyAttached")]
     [InlineData("yourDiscardPile", "minBy")]
     [InlineData("yourDiscardPile", "maxBy")]
     [InlineData("yourDiscardPile", "withTrait")]

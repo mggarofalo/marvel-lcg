@@ -1,3 +1,4 @@
+using Marvel.Cards.Dsl;
 using Marvel.Cards.Run;
 using Marvel.Rules.State;
 using Marvel.Tests;
@@ -35,11 +36,23 @@ public sealed class WreckingAttachmentProjectionTests
         Assert.Equal(digest, world.Digest().Canonical());
         var copy = world.CreateCard(face, own.Deck);
         var copyScope = scope.ForConstant(copy);
-        Assert.True(AbilityRepeatedStatusTrace.AnotherCopyAttachedInTrace(successor, copyScope, []));
-        Assert.False(AbilityRepeatedStatusTrace.AnotherCopyAttachedInTrace(
-            successor, copyScope, [attachment.ObjectId]));
+        // A villain with no other copy of the source attached, as a trace reads it once the
+        // stage the board holds is defeated: the next stage carries the copy until it is discarded.
+        var anotherCopy = new AbilityCardSelection.Filtered(new AbilityCardFilter([])
+        {
+            Except = new AbilityCardSelection.Bound(AbilityCardBinding.This),
+            Relations = [new(AbilityCardRelationKind.SameCopy, new AbilityCardSelection.Bound(AbilityCardBinding.This))],
+        });
+        var unoccupied = new AbilityCardFilter([CardKind.EncounterVillain])
+        {
+            Relations = [new(AbilityCardRelationKind.NotHosts, anotherCopy)],
+        };
+        AbilitySelectorTraceContext After(Card stage, params int[] discarded) =>
+            new(stage.ObjectId, copyScope, [own.Villain.ObjectId, .. discarded], [], [], []);
+        Assert.False(AbilityCardFilterTraces.TraceMatches(unoccupied, successor, After(successor)));
+        Assert.True(AbilityCardFilterTraces.TraceMatches(unoccupied, successor, After(successor, attachment.ObjectId)));
         Assert.All(groups.Where(group => group != own), other =>
-            Assert.False(AbilityRepeatedStatusTrace.AnotherCopyAttachedInTrace(other.Stages[1], copyScope, [])));
+            Assert.True(AbilityCardFilterTraces.TraceMatches(unoccupied, other.Stages[1], After(other.Stages[1]))));
     }
 
     [Fact]

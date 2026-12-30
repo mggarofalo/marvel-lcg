@@ -20,7 +20,6 @@ internal static class AbilityEncounterCandidateOrder
         AbilityCardSelection.Last filter => ReadInPairOrder(filter.Cards),
         AbilityCardSelection.InObjectIdOrder filter => ReadInPairOrder(filter.Cards),
         AbilityCardSelection.WithMatchingPlayerArea filter => ReadInPairOrder(filter.Cards),
-        AbilityCardSelection.WithoutAnotherCopyAttached filter => ReadInPairOrder(filter.Cards),
         AbilityCardSelection.Discardable filter => ReadInPairOrder(filter.Cards),
         _ => false,
     };
@@ -57,7 +56,6 @@ internal static class AbilityEncounterCandidateOrder
         AbilityCardSelection.WithStatus filter => UnionRead(filter.Cards, trace),
         AbilityCardSelection.Last filter => UnionRead(filter.Cards, trace),
         AbilityCardSelection.WithMatchingPlayerArea filter => UnionRead(filter.Cards, trace),
-        AbilityCardSelection.WithoutAnotherCopyAttached filter => UnionRead(filter.Cards, trace),
         AbilityCardSelection.Discardable filter => UnionRead(filter.Cards, trace),
         AbilityCardSelection.Ranked filter => UnionRead(filter.Cards, trace),
         AbilityCardSelection.FirstAvailable fallback => UnionRead(fallback.Options.FirstOrDefault(

@@ -30,7 +30,7 @@ internal static class AbilitySelectionAreaReads
                 areas.Add(filtered.Area); break;
             case AbilityCardSelection.WithTrait or AbilityCardSelection.WithStatus
                 or AbilityCardSelection.Last or AbilityCardSelection.InObjectIdOrder
-                or AbilityCardSelection.WithoutAnotherCopyAttached or AbilityCardSelection.Discardable
+                or AbilityCardSelection.Discardable
                 or AbilityCardSelection.Ranked:
             case AbilityCardSelection.StatusCardsOn or AbilityCardSelection.DefeatedWithProfile or AbilityCardSelection.Bound
                 or AbilityCardSelection.Named
@@ -85,7 +85,6 @@ internal static class AbilitySelectionAreaReads
         AbilityCardSelection.WithStatus filtered => filtered.Cards,
         AbilityCardSelection.Last filtered => filtered.Cards,
         AbilityCardSelection.InObjectIdOrder ordered => ordered.Cards,
-        AbilityCardSelection.WithoutAnotherCopyAttached filtered => filtered.Cards,
         AbilityCardSelection.Discardable filtered => filtered.Cards,
         AbilityCardSelection.Ranked ranked => ranked.Cards,
         AbilityCardSelection.TopOf { Deck: AbilityDeck.VillainDeckOf villain } => villain.Villain,

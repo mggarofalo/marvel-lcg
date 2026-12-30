@@ -145,7 +145,7 @@
       "card": "01009",
       "name": "Webbed Up",
       "note": "Hero form only. Attach to an enemy. Max 1 per enemy. Forced Interrupt: When attached enemy would attack, discard Webbed Up instead. Then, stun that enemy. Webbed Up replaces the current attack occurrence; its new stunned status remains to replace the following attack, as faq:01009 requires.",
-      "attachTo": { "withoutAnotherCopyAttached": {"select": {"kind": ["villain", "minion"]}} },
+      "attachTo": {"select": {"kind": ["villain", "minion"], "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}},
       "abilities": [
         {
           "trigger": {
@@ -1500,7 +1500,7 @@
       "note": "Surge. Attach to the minion with the highest printed hit points and without another Biomechanical Upgrades attached. Forced Interrupt: When attached minion would be defeated, heal all damage from it instead, then discard this card. The surge is a printed keyword the reveal rule reads. The attachment selector uses printed HP rather than modified HP; the official ruling in datasets/marvelcdb-faq/faq.json says base stats on a facedown Ultron drone count as printed and '+ stats' do not. rr:first-player.1 gives a tied highest target to the first player, which the engine refuses until attachment selection can ask. rr:damage.step.6 places this interrupt after damage is placed and before defeat, so healing all damage invalidates the imminent defeat under rr:would.1. The final discard then removes this copy from play under rr:attach-to.1.",
       "attachTo": {
         "maxBy": {
-          "of": { "withoutAnotherCopyAttached": {"select": {"kind": "minion"}} },
+          "of": {"select": {"kind": "minion", "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}},
           "by": "printedHealth"
         }
       },
@@ -1748,7 +1748,7 @@
       "card": "01074",
       "name": "Inspired",
       "note": "Attach to an ally. The attached ally gets +1 THW and +1 ATK while this upgrade remains attached.",
-      "attachTo": { "withoutAnotherCopyAttached": {"select": {"kind": "ally"}} },
+      "attachTo": {"select": {"kind": "ally", "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}},
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -4642,14 +4642,7 @@
           }
         }
       ],
-      "attachTo": {
-        "withoutAnotherCopyAttached": {
-          "withTrait": {
-            "cards": {"select": {"kind": "ally"}},
-            "trait": "AVENGER"
-          }
-        }
-      }
+      "attachTo": {"select": {"kind": "ally", "trait": "AVENGER", "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}}
     },
     {
       "card": "04016",
@@ -5681,9 +5674,7 @@
       ],
       "attachTo": {
         "maxBy": {
-          "of": {
-            "withoutAnotherCopyAttached": {"select": {"kind": "minion"}}
-          },
+          "of": {"select": {"kind": "minion", "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}},
           "by": "remainingHealth"
         }
       }
@@ -5739,9 +5730,7 @@
       ],
       "attachTo": {
         "maxBy": {
-          "of": {
-            "withoutAnotherCopyAttached": {"select": {"kind": "minion"}}
-          },
+          "of": {"select": {"kind": "minion", "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}},
           "by": "remainingHealth"
         }
       }
@@ -5790,9 +5779,7 @@
       ],
       "attachTo": {
         "maxBy": {
-          "of": {
-            "withoutAnotherCopyAttached": {"select": {"kind": "minion"}}
-          },
+          "of": {"select": {"kind": "minion", "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}},
           "by": "remainingHealth"
         }
       }
@@ -10246,9 +10233,7 @@
       "card": "03031",
       "name": "Enraged",
       "note": "Attach to an ally. Max 1 per ally. Attached ally gets +2 ATK and takes +1 consequential damage after it attacks. The consequential modifier applies only to the attack field, not thwarting or nonbasic damage abilities.",
-      "attachTo": {
-        "withoutAnotherCopyAttached": {"select": {"kind": "ally"}}
-      },
+      "attachTo": {"select": {"kind": "ally", "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}},
       "abilities": [
         {
           "trigger": {
@@ -12091,7 +12076,7 @@
       "card": "03025",
       "name": "Honorary Avenger",
       "note": "The printed play prerequisite requires the acting identity's current Avenger trait. Attach to a friendly character, max one per character; attached character gets +1 hit point and gains Avenger.",
-      "attachTo": { "withoutAnotherCopyAttached": {"select":{"kind":["hero","alterEgo","ally"]} } },
+      "attachTo": {"select": {"kind": ["hero", "alterEgo", "ally"], "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}},
       "abilities": [{
         "trigger": { "timing": "Constant", "subject": "this" },
         "effect": { "seq": [
@@ -12116,7 +12101,7 @@
       "card": "03032",
       "name": "Followed",
       "note": "Attach to a side scheme, max one per scheme. Optional Interrupt when that scheme is defeated deals four nonattack damage to a chosen enemy before the scheme and attachment leave play.",
-      "attachTo": { "withoutAnotherCopyAttached": {"select": {"kind": "sideScheme"}} },
+      "attachTo": {"select": {"kind": "sideScheme", "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}},
       "abilities": [{
         "trigger": { "event": "WhenCardDefeated", "timing": "Interrupt", "subject": "attachedTo" },
         "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "dealDamage": { "cards": "chosen", "amount": 4 } } } }
@@ -12503,9 +12488,7 @@
       "note": "Printed 02033: attach to the enemy with the highest printed hit points and without another Goblin Glider attached; if unable, gain surge. Rank the eligible enemies by printedHealth, not remaining or modified health (rr:attach-to). Printed ATK+1 is read by StateFields under rr:attachment.1. Hero Action spends two energy resources to discard this card. Selector and resource-code spellings are engine choices. The queried MarvelCDB FAQ has no entry for this face.",
       "attachTo": {
         "maxBy": {
-          "of": {
-            "withoutAnotherCopyAttached": {"select": {"kind": ["villain", "minion"]}}
-          },
+          "of": {"select": {"kind": ["villain", "minion"], "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}},
           "by": "printedHealth"
         }
       },
@@ -12520,9 +12503,7 @@
             "if": {
               "test": {
                 "not": {
-                  "exists": {
-                    "withoutAnotherCopyAttached": {"use": {"enemies": {}}}
-                  }
+                  "exists": {"select": {"kind": ["villain", "minion"], "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}}
                 }
               },
               "then": {
@@ -13924,9 +13905,7 @@
       "note": "Printed 02019: attach to the enemy with the highest printed hit points and without another Goblin Glider attached; if unable, gain surge. Rank the eligible enemies by printedHealth, not remaining or modified health (rr:attach-to). Printed ATK+1 is read by StateFields under rr:attachment.1. Hero Action spends two energy resources to discard this card. Selector and resource-code spellings are engine choices. The queried MarvelCDB FAQ has no entry for this face. Printed text and numeric attributes match reprint 02033.",
       "attachTo": {
         "maxBy": {
-          "of": {
-            "withoutAnotherCopyAttached": {"select": {"kind": ["villain", "minion"]}}
-          },
+          "of": {"select": {"kind": ["villain", "minion"], "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}},
           "by": "printedHealth"
         }
       },
@@ -13941,9 +13920,7 @@
             "if": {
               "test": {
                 "not": {
-                  "exists": {
-                    "withoutAnotherCopyAttached": {"use": {"enemies": {}}}
-                  }
+                  "exists": {"select": {"kind": ["villain", "minion"], "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}}
                 }
               },
               "then": {
@@ -20393,7 +20370,7 @@
       "card": "12018",
       "name": "Reinforced Suit",
       "note": "Attach to an ally, maximum one per ally. The attached ally gets +2 hit points.",
-      "attachTo": { "withoutAnotherCopyAttached": {"select": {"kind": "ally"}} },
+      "attachTo": {"select": {"kind": "ally", "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}},
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -20444,7 +20421,7 @@
       "card": "12017",
       "name": "Power Gloves",
       "note": "Attach to an Avenger ally, maximum one per ally. After that exact ally attacks or thwarts, its controller may deal 1 damage to an enemy. Trigger and selector spellings are engine choices.",
-      "attachTo": { "withoutAnotherCopyAttached": { "withTrait": { "cards": {"select": {"kind": "ally"}}, "trait": "AVENGER" } } },
+      "attachTo": {"select": {"kind": "ally", "trait": "AVENGER", "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}},
       "abilities": [
         {
           "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": "attachedTo" },

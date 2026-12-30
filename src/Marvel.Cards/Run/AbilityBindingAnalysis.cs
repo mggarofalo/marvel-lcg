@@ -78,7 +78,6 @@ internal static class AbilityBindingAnalysis
         AbilityCardSelection.Last trait => BindingCanChange(trait.Cards),
         AbilityCardSelection.InObjectIdOrder trait => BindingCanChange(trait.Cards),
         AbilityCardSelection.WithMatchingPlayerArea trait => BindingCanChange(trait.Cards),
-        AbilityCardSelection.WithoutAnotherCopyAttached other => BindingCanChange(other.Cards),
         AbilityCardSelection.Discardable discardable => BindingCanChange(discardable.Cards),
         AbilityCardSelection.Ranked ranked => BindingCanChange(ranked.Cards),
         AbilityCardSelection.TopOf { Deck: AbilityDeck.VillainDeckOf villain } => BindingCanChange(villain.Villain),

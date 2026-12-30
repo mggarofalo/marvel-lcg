@@ -228,7 +228,7 @@ internal static class AbilityPaymentFacts
             or AbilityCardSelection.FirstAvailable or AbilityCardSelection.Last
             or AbilityCardSelection.InPlayerArea or AbilityCardSelection.WithMatchingPlayerArea
             or AbilityCardSelection.DefeatedWithProfile or AbilityCardSelection.DefeatedAllyInYourDiscardPile
-            or AbilityCardSelection.InObjectIdOrder or AbilityCardSelection.WithoutAnotherCopyAttached
+            or AbilityCardSelection.InObjectIdOrder
             or AbilityCardSelection.Discardable or AbilityCardSelection.Ranked or AbilityCardSelection.TopOf
             or AbilityCardSelection.AtRandom => AbilityFacts.Everything,
         _ => throw new InvalidOperationException("Unknown compiled selector in payment facts"),

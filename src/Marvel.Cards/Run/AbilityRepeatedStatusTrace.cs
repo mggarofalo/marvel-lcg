@@ -99,25 +99,6 @@ internal static class AbilityRepeatedStatusTrace
         && TraceModified(
             card, "vulnerable", cast, discarded, modifiers) > 0;
 
-    internal static bool AnotherCopyAttachedInTrace(
-        Card current, AbilityAdmissionScope cast, HashSet<int> discarded)
-    {
-        int boardVillain = AbilityProjectedAttachmentHosts.BoardVillain(current, cast);
-        string sourceTitle = cast.World.Facts.Title(cast.Source.FaceId);
-        bool carried = boardVillain >= 0 && string.Equals(
-            cast.World.Facts.Title(cast.World.Cards[boardVillain].FaceId),
-            cast.World.Facts.Title(current.FaceId), StringComparison.Ordinal);
-        return cast.World.Areas
-            .Where(area => area.Host == current.ObjectId
-                || carried && area.Host == boardVillain)
-            .SelectMany(area => area.Cards)
-            .Any(attached => attached.ObjectId != cast.Source.ObjectId
-                && !discarded.Contains(attached.ObjectId)
-                && string.Equals(
-                    cast.World.Facts.Title(attached.FaceId), sourceTitle,
-                    StringComparison.Ordinal));
-    }
-
     internal static bool TraceRankedCandidatesInclude(
         List<Card> candidates, Card candidate, AbilityCardSelection.Ranked ranked,
         AbilitySelectorTraceContext trace)

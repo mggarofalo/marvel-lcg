@@ -15,7 +15,6 @@ internal static class AbilityPlayerSelectorRelations
         AbilityCardSelection.Last filtered => RequiresChosenPlayer(filtered.Cards),
         AbilityCardSelection.InObjectIdOrder filtered => RequiresChosenPlayer(filtered.Cards),
         AbilityCardSelection.WithMatchingPlayerArea filtered => RequiresChosenPlayer(filtered.Cards),
-        AbilityCardSelection.WithoutAnotherCopyAttached filtered => RequiresChosenPlayer(filtered.Cards),
         AbilityCardSelection.Discardable filtered => RequiresChosenPlayer(filtered.Cards),
         AbilityCardSelection.Ranked ranked => RequiresChosenPlayer(ranked.Cards),
         _ => false,
@@ -34,7 +33,6 @@ internal static class AbilityPlayerSelectorRelations
         AbilityCardSelection.InObjectIdOrder trait => RebindsToEachPlayer(trait.Cards),
         AbilityCardSelection.WithMatchingPlayerArea trait => RebindsToEachPlayer(trait.Cards),
         AbilityCardSelection.Ranked ranked => RebindsToEachPlayer(ranked.Cards),
-        AbilityCardSelection.WithoutAnotherCopyAttached other => RebindsToEachPlayer(other.Cards),
         _ => false,
     };
 

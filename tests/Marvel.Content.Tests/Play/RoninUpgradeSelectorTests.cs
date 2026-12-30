@@ -82,7 +82,7 @@ public sealed class RoninUpgradeSelectorTests
                 {"grant":{"card":"this","keyword":"thwart","amount":1}},
                 {"grant":{"card":"this","keyword":"attack","amount":1}}
               ]}}}
-            }]},{"card":"01074","attachTo":{"withoutAnotherCopyAttached":{"select": {"kind": "ally"}}},"abilities":[{
+            }]},{"card":"01074","attachTo":{"select":{"kind":"ally","notHosts":{"select":{"same":{"copy":"this"},"except":"this"}}}},"abilities":[{
               "trigger":{"timing":"Constant","subject":"this"},
               "effect":{"seq":[
                 {"grant":{"card":"attachedTo","keyword":"thwart","amount":1}},

@@ -22,4 +22,12 @@ public enum AbilityCardRelationKind
 
     /// <summary>Keep a card that is a copy of none of the referenced cards.</summary>
     NotSameCopy,
+
+    /// <summary>Keep a card in play that none of the referenced cards is attached to.</summary>
+    /// <remarks>
+    /// rr:attach-to: an attached card is "placed beneath and slightly overlapped by" the game
+    /// element it is attached to. rr:tuck.1: tucked cards "are not considered attached", so a card
+    /// stored beneath another never counts.
+    /// </remarks>
+    NotHosts,
 }

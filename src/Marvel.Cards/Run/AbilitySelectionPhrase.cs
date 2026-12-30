@@ -39,7 +39,6 @@ internal static class AbilitySelectionPhrase
         AbilityCardSelection.DefeatedWithProfile => "the defeated card",
         AbilityCardSelection.DefeatedAllyInYourDiscardPile => "a defeated ally in your discard pile",
         AbilityCardSelection.InObjectIdOrder ordered => Of(ordered.Cards),
-        AbilityCardSelection.WithoutAnotherCopyAttached cards => $"{Of(cards.Cards)} without another copy attached",
         AbilityCardSelection.Discardable cards => $"{Of(cards.Cards)} that can be discarded",
         AbilityCardSelection.Ranked { OnCorresponding: true } ranked => "each " + RankedOnCorresponding(
             ranked, ranked.Cards is AbilityCardSelection.Filtered among ? AbilityCardFilterPhrases.Singular(among.Filter) : "card"),

@@ -42,11 +42,23 @@ internal static class AbilityCardFilterTraces
     private static bool TraceAttached(AbilityCardFilter filter, Card candidate, AbilitySelectorTraceContext trace)
     {
         if (!filter.ReadsAttachment) return true;
+        RequireHostsKnown(trace);
+        return AbilityCardFilterReferences.Traced(filter.AttachedTo!, trace) is { } host && TraceAttachedTo(candidate, host, trace);
+    }
+
+    /// <summary>Raises once an earlier step may have attached a card: the board then no longer says what is attached.</summary>
+    internal static void RequireHostsKnown(AbilitySelectorTraceContext trace)
+    {
         if (trace.Cast.Reachability.PriorSteps.Any(MayAttach))
             throw new RulesNotImplementedException(
                 $"'{trace.Cast.Source.FaceId}' selects attached cards in a trace after a step that may attach one");
-        return AbilityCardFilterReferences.Traced(filter.AttachedTo!, trace) is { } host && TraceInPlay(host, trace)
-            && (candidate.Area.Host == host.ObjectId || candidate.Area.Host == CarriedFrom(host, trace.Cast));
+    }
+
+    /// <summary>Whether the trace holds one card attached to another, read from the board's hosts.</summary>
+    internal static bool TraceAttachedTo(Card attached, Card host, AbilitySelectorTraceContext trace)
+    {
+        return TraceInPlay(host, trace) && DeckTypes.IsInPlay(attached.Area.Type) && !trace.Discarded.Contains(attached.ObjectId)
+            && (attached.Area.Host == host.ObjectId || attached.Area.Host == CarriedFrom(host, trace.Cast));
     }
 
     // rr:villain-defeat.3.2: attachments "carry over to the new stage", which rr:villain-defeat.3.1

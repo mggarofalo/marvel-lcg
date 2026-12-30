@@ -43,7 +43,7 @@ internal static class AbilityProjection
         AbilityCardSelection.Filtered select => AbilityCardFilterChanges.MembershipCanChange(select.Filter),
         AbilityCardSelection.InPlayerArea { Area: DeckType.EngagedEnemiesArea } => true,
         AbilityCardSelection.WithTrait or AbilityCardSelection.WithStatus or AbilityCardSelection.EnemiesWithTrait
-            or AbilityCardSelection.Ranked or AbilityCardSelection.WithoutAnotherCopyAttached => true,
+            or AbilityCardSelection.Ranked => true,
         AbilityCardSelection.Union union => union.Members.Any(SelectorMembershipCanChange),
         AbilityCardSelection.Query query => query.Kind is AbilityCardQuery.OtherVillainSideSchemes,
         _ => false,
@@ -70,8 +70,7 @@ internal static class AbilityProjection
             AbilityCardSelection.InObjectIdOrder filtered => PotentialVillainSelector(filtered.Cards, cast),
 
             AbilityCardSelection.WithMatchingPlayerArea filtered => PotentialVillainSelector(filtered.Cards, cast),
-            AbilityCardSelection.WithoutAnotherCopyAttached filtered => PotentialVillainSelector(filtered.Cards, cast),
-            AbilityCardSelection.Ranked ranked => PotentialVillainSelector(ranked.Cards, cast),
+                AbilityCardSelection.Ranked ranked => PotentialVillainSelector(ranked.Cards, cast),
             _ => false,
         };
     }

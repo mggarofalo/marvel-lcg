@@ -880,7 +880,7 @@ seqEachTargeted shuffle shuffled sideSchemes soakDamage sourceKind sourceTrait s
 spendX startingCounters startingHealth statusCards takeDamage then threatCause
 theMainScheme theVillain titleInPlay titled tokensOn topOf
 uncountedDiscarded undefendedAttack union until upgradesAndSupportsYouControl
-upgradesYouControl wasDefeated withStatus withTrait withoutAnotherCopyAttached
+upgradesYouControl wasDefeated withStatus withTrait
 yourNemesisSetAside
 ```
 
@@ -1244,6 +1244,7 @@ every card in play.
 | `correspondingTo` | it is the card a scenario pairs with the one card a reference names: the side scheme of a villain, or the living villain of a side scheme. In play only, and only with `kind: "villain"` or `kind: "sideScheme"` alone | pack:mc03:additional-setup |
 | `same` | for each key it holds, it shares that printed characteristic with at least one card the key's reference names: `{"set": <reference>}`, `{"copy": <reference>}`, or both ("Relations to referenced cards") | rr:encounter-set, rr:identity-specific-card.2, rr:copy; comparing two cards is ours |
 | `notSame` | for each key it holds, it shares that printed characteristic with no card the key's reference names: "a different" | as `same` |
+| `notHosts` | no card its reference names is attached to it (rr:attach-to); it takes a reference as a key of `same` does: `"notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}` is "without another copy of this card attached" | cards in play |
 
 The contract:
 
@@ -1314,8 +1315,8 @@ The contract:
   what it measures over every card selected ("Amounts and comparison").
 - **Closed.** No arithmetic, no joins and no predicates of its own. The only
   relations it reads between two game elements are `except`, `engagedWith`,
-  `attachedTo`, `correspondingTo`, and the membership tests `same` and
-  `notSame` make against cards named before the candidate is read.
+  `attachedTo`, `correspondingTo`, and the tests `same`, `notSame` and
+  `notHosts` make against cards named before the candidate is read.
 - **Relations to referenced cards.** `same` and `notSame` compare a candidate
   with the cards a reference names, on one printed characteristic per key.
   `set` is the set a card is printed in, as the `set` criterion reads it; a
@@ -1339,9 +1340,18 @@ The contract:
   take no relation. `AbilityCardRelations` is the one reader of a relation's
   kind.
 
+  `notHosts` takes the same references and keeps a card in play that none of
+  the referenced cards is attached to. rr:attach-to: an attached card is
+  "placed beneath and slightly overlapped by" the game element it is attached
+  to; a card stored beneath another is "not considered attached" (rr:tuck.1)
+  and never counts. With no card named it keeps every card. It reads where a
+  referenced card is, not what is printed on it, so a facedown referenced card
+  is read like any other.
+
   ```json
   { "count": { "select": { "in": "beneath", "attachedTo": "you", "same": { "set": "trigger.target" } } } }
   { "search": { "in": ["encounterDeck", "encounterDiscardPile"], "for": { "kind": "obligation", "notSame": { "copy": "revealed" } }, "then": { "reveal": "chosen" } } }
+  { "maxBy": { "of": { "select": { "kind": "minion", "notHosts": { "select": { "same": { "copy": "this" }, "except": "this" } } } }, "by": "printedHealth" } }
   ```
 - **Refused at load.** An unknown field or kind, an empty kind list, a kind
   named twice, and `except`, `attachedTo` or `correspondingTo` naming anything
@@ -1351,7 +1361,9 @@ The contract:
   `copy`, and a reference that is a wrapper, a ranked selection, a named query,
   `union`, `topOf` or `atRandom`; a `select` reference that states a `select`
   in a relation of its own, or that names a hand, the status cards or a
-  set-aside area. `correspondingTo` loads only with `kind: "villain"` or
+  set-aside area. `notHosts` with `in`, in a search's `for`, or over a `select`
+  reference that states `in`: only a card in play is attached to another
+  (rr:attach-to.1). `correspondingTo` loads only with `kind: "villain"` or
   `kind: "sideScheme"` alone, the two kinds a scenario pairs. A trait both
   required and excluded loads, and selects nothing. `engagedWith` loads only
   with `kind: "minion"` alone: only a minion engages a player (rr:engage), and
@@ -1373,7 +1385,10 @@ The contract:
   longer, unless its binding follows it there as `this` and `chosen` do
   (`this` until a projected step puts the source into play again as a new
   copy, rr:leaves-play.1); and the set, title and subtitle are those of the
-  face the projection holds. `revealed` as a reference raises
+  face the projection holds. `notHosts` reads the host the projection holds
+  for each referenced card, as `attachedTo` does, and raises
+  `RulesNotImplementedException` for a referenced card a projected step put
+  into play, whose host the projection does not record. `revealed` as a reference raises
   `RulesNotImplementedException` once an earlier step may have revealed a card
   the projection does not hold.
 - **Traces.** A trace over repeated or ordered steps follows a filter on
@@ -1392,7 +1407,9 @@ The contract:
   traced stages rather than read the board's. `same` and `notSame` read what
   is printed once; a `select` reference is asked of the trace card by card, and
   any other reference names the board's cards less those the trace discarded,
-  `this` and `chosen` excepted as on a projection.
+  `this` and `chosen` excepted as on a projection. `notHosts` reads the board's
+  hosts as `attachedTo` does, with the same raise after a step that may attach
+  a card and the same carry to a villain's next stage.
 - **Corresponding cards.** pack:mc03:additional-setup places "each side scheme
   directly above its corresponding villain". The pairs are fixed at setup, and a
   villain's later stage keeps its side scheme (rr:villain-defeat.3.1). A

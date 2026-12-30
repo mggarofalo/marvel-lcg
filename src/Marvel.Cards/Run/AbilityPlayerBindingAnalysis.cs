@@ -225,7 +225,6 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityCardSelection.Last trait => Contains(trait.Cards),
         AbilityCardSelection.InObjectIdOrder trait => Contains(trait.Cards),
         AbilityCardSelection.WithMatchingPlayerArea trait => Contains(trait.Cards),
-        AbilityCardSelection.WithoutAnotherCopyAttached unoccupied => Contains(unoccupied.Cards),
         AbilityCardSelection.Discardable discardable => Contains(discardable.Cards),
         AbilityCardSelection.Ranked ranked => Contains(ranked.Cards),
         AbilityCardSelection.TopOf top => top.Deck switch
