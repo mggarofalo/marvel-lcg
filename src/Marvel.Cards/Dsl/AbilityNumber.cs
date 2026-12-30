@@ -51,6 +51,9 @@ public abstract record AbilityNumber
     /// <param name="Matching">When set, only values equal to this one are read.</param>
     public sealed record Measure(
         AbilityReceipt Of, AbilityReceiptField Field, AbilityMeasureReading Reading, string? Matching) : AbilityNumber;
+    /// <summary>The number of resources in one part of a payment, of one type when a type is named.</summary>
+    /// <remarks>A payment holds resources, not cards; each counts as the type its payer declared (rr:wild-resource.1).</remarks>
+    public sealed record Payment(AbilityPaymentPart Part, char? Resource) : AbilityNumber;
     /// <summary>A numeric value supplied directly by the resolution.</summary>
     public sealed record ResolutionValue(AbilityResolutionNumber Kind) : AbilityNumber;
 }

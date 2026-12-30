@@ -99,7 +99,7 @@ public sealed class OrdinaryArrowPriceCompatibilityReviewTests
     public void CombinedEventWithOrdinarySequenceAcceptsItsAdvertisedAllocation(string cost)
     {
         var runner = Runner("01005", "Action", """
-            {"if":{"test":{"paidWithResource":"energy"},
+            {"if":{"test":{"atLeast":{"value":{"measure":{"of":"paid","resource":"energy"}},"count":1}},
                 "then":{"draw":{"player":"you","count":1}}}}
             """, cost: cost);
         var (_, world) = Playing(_ => { }, abilities: runner);

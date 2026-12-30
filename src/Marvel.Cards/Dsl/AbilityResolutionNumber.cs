@@ -15,10 +15,6 @@ public enum AbilityResolutionNumber
     ReceivedAttackDamage,
     /// <summary>Settled excess for the bound attack-end recipient.</summary>
     AttackExcessDamage,
-    /// <summary>Resources generated beyond the exact source card's entry cost.</summary>
-    EntryResourceExcess,
-    /// <summary>Energy resources, including overpaid wild resources, generated beyond the source card's entry cost.</summary>
-    EntryEnergyExcess,
     /// <summary>The damage the interrupted damage window's recipient would take after pending prevention.</summary>
     IncomingDamage,
     /// <summary>The damage the triggering attack dealt its bound recipient, whether or not it was taken.</summary>

@@ -21,7 +21,7 @@ internal sealed class VariableEventReplayReviewFactory : IDurableGameFactory
     internal VariableEventReplayReviewFactory(string? effect = null, string generated = "YYY")
     {
         this.effect = effect
-            ?? """{"placeCounters":{"card":"you","counter":"test","count":{"result":"energy"}}}""";
+            ?? """{"placeCounters":{"card":"you","counter":"test","count":{"measure":{"of":"paid"}}}}""";
         this.generated = generated;
     }
 
@@ -48,7 +48,7 @@ internal sealed class VariableEventReplayReviewFactory : IDurableGameFactory
             {"cards":[
               {"card":"06006","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "cost":{"spendEnergyX":"energy"},
+                "cost":{"spend":{"count":"anyNumber","resource":"energy"}},
                 "effect":EFFECT
               }]},
               {"card":"01030","abilities":[{

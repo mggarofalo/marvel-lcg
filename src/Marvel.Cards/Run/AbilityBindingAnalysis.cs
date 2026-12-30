@@ -30,7 +30,7 @@ internal static class AbilityBindingAnalysis
         AbilityCondition.WasDefeated defeated => BindingCanChange(defeated.Card),
         AbilityCondition.DefendedBy defender => BindingCanChange(defender.Card),
         AbilityCondition.IsYourIdentity identity => BindingCanChange(identity.Card),
-        AbilityCondition.Flag or AbilityCondition.PaidWithResource
+        AbilityCondition.Flag
             or AbilityCondition.CausedThreat or AbilityCondition.NamedInPlay or AbilityCondition.ActivationIs
             or AbilityCondition.MarkedThisRound => false,
         _ => throw new InvalidOperationException("Unknown compiled condition in binding analysis"),
@@ -50,7 +50,8 @@ internal static class AbilityBindingAnalysis
         AbilityNumber.Conditional conditional => BindingCanChange(conditional.Test)
             || BindingCanChange(conditional.Then) || BindingCanChange(conditional.Else),
         AbilityNumber.ResolutionValue value => value.Kind == AbilityResolutionNumber.PowerAmount,
-        AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result or AbilityNumber.Measure => false,
+        AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result or AbilityNumber.Measure
+            or AbilityNumber.Payment => false,
         _ => throw new InvalidOperationException("Unknown compiled number in binding analysis"),
     };
 
@@ -120,7 +121,7 @@ internal static class AbilityBindingAnalysis
         AbilityNumber.Minimum minimum => minimum.Operands.Any(AmountMayChange),
         AbilityNumber.Result or AbilityNumber.CardValue or AbilityNumber.Counters
             or AbilityNumber.Modified or AbilityNumber.Count or AbilityNumber.SumPrintedCost or AbilityNumber.Conditional
-            or AbilityNumber.Measure or AbilityNumber.ResolutionValue => true,
+            or AbilityNumber.Measure or AbilityNumber.Payment or AbilityNumber.ResolutionValue => true,
         _ => throw new InvalidOperationException("Unknown compiled number in mutation analysis"),
     };
 
@@ -135,7 +136,7 @@ internal static class AbilityBindingAnalysis
             || ContainsPowerAmount(conditional.Then) || ContainsPowerAmount(conditional.Else),
         AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result
             or AbilityNumber.CardValue or AbilityNumber.Counters or AbilityNumber.Modified
-            or AbilityNumber.Count or AbilityNumber.SumPrintedCost or AbilityNumber.Measure => false,
+            or AbilityNumber.Count or AbilityNumber.SumPrintedCost or AbilityNumber.Measure or AbilityNumber.Payment => false,
         _ => throw new InvalidOperationException("Unknown compiled number in power-binding analysis"),
     };
 
@@ -146,7 +147,7 @@ internal static class AbilityBindingAnalysis
         AbilityCondition.Negated negated => ContainsPowerAmount(negated.Operand),
         AbilityCondition.AtLeast comparison => ContainsPowerAmount(comparison.Value)
             || ContainsPowerAmount(comparison.Count),
-        AbilityCondition.Flag or AbilityCondition.PaidWithResource
+        AbilityCondition.Flag
             or AbilityCondition.CausedThreat or AbilityCondition.Exists or AbilityCondition.CanThwart or AbilityCondition.LegalPractice
             or AbilityCondition.AutomaticThwart or AbilityCondition.NamedInPlay or AbilityCondition.InForm
             or AbilityCondition.ActivationIs or AbilityCondition.CardText or AbilityCondition.IsKind

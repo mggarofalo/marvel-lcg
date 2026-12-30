@@ -131,7 +131,7 @@ public sealed class ShrinkReviewProbeTests
     public void UncertainLaterConditionalIsRejectedBeforeEventCosts()
     {
         var runner = Runner("05004", """
-            {"if":{"test":{"paidWithResource":"energy"},"then":{"seq":[{"draw":{"player":"you","count":1}},{"if":{"test":{"inForm":{"player":"you","form":"hero"}},"then":{"removeThreat":{"scheme":"theMainScheme","amount":2}},"else":{"draw":{"player":"you","count":1}}}}]},"else":{"draw":{"player":"you","count":1}}}}
+            {"if":{"test":{"atLeast":{"value":{"measure":{"of":"paid","resource":"energy"}},"count":1}},"then":{"seq":[{"draw":{"player":"you","count":1}},{"if":{"test":{"inForm":{"player":"you","form":"hero"}},"then":{"removeThreat":{"scheme":"theMainScheme","amount":2}},"else":{"draw":{"player":"you","count":1}}}}]},"else":{"draw":{"player":"you","count":1}}}}
             """, """{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"}""");
         var (_, world) = Playing(_ => { }, hero: true, abilities: runner);
         var upgrade = world.CreateCard("05011", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), cardOwner: 0));

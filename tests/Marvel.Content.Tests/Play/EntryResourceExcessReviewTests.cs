@@ -27,7 +27,7 @@ public sealed class EntryResourceExcessReviewTests
             {"card":"06012","abilities":[{
               "trigger":{"event":"WhenCardEntersPlay","timing":"Interrupt","subject":"this"},
               "effect":{"placeCounters":{"card":"this","counter":"excess",
-                "count":{"min":[4,{"entryResourceExcess":"this"}]}}}}]}
+                "count":{"min":[4,{"measure":{"of":"overpaid"}}]}}}}]}
             """));
         var runner = new AbilityRunner(AbilityCatalog.Parse(root.ToJsonString()));
         Card? source = null;

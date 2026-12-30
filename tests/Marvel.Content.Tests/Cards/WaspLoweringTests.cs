@@ -59,12 +59,12 @@ public sealed class WaspLoweringTests
     }
 
     [Theory]
-    [InlineData("""{"card":"this","resource":"mental"}""", "only energy")]
-    [InlineData("""{"card":"you","resource":"energy"}""", "this")]
-    public void ATypedOverpaymentAdmitsOnlyThisCardsEnergy(string excess, string says)
+    [InlineData("""{"of":"overpaid","resource":"gold"}""", "expected a resource type")]
+    [InlineData("""{"of":"overpaid","card":"you"}""", "card")]
+    public void ATypedOverpaymentNamesAResourceTypeAndNoCard(string excess, string says)
     {
         var failure = Assert.Throws<AbilityException>(() => AbilityLowering.Book(Action(
-            """{"placeCounters":{"card":"this","counter":"pym","count":{"entryResourceExcess":""" + excess + """}}}""")));
+            """{"placeCounters":{"card":"this","counter":"pym","count":{"measure":""" + excess + """}}}""")));
         Assert.Contains(says, failure.Message, StringComparison.Ordinal);
     }
 

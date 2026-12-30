@@ -115,19 +115,19 @@ public sealed class VariableEventPaymentReviewTests
     public void VariableEnergyCannotHideAnUnsupportedCompoundEntryCost(bool entryFirst)
     {
         const string entry = "{\"discardUntilMinionEngaged\":\"you\"}";
-        const string energy = "{\"spendEnergyX\":\"energy\"}";
+        const string energy = "{\"spend\":{\"count\":\"anyNumber\",\"resource\":\"energy\"}}";
         string cost = "{\"and\":[" + (entryFirst ? entry + "," + energy : energy + "," + entry) + "]}";
         var failure = Assert.Throws<RulesNotImplementedException>(() => Synthetic("Action", "WhenActionTriggered", cost));
         Assert.Contains("simultaneous payment", failure.Message, StringComparison.Ordinal);
         Assert.Contains("discardUntilMinionEngaged", failure.Message, StringComparison.Ordinal);
     }
 
-    private static AbilityRunner Synthetic(string timing, string trigger, string cost = "{\"spendEnergyX\":\"energy\"}") =>
+    private static AbilityRunner Synthetic(string timing, string trigger, string cost = "{\"spend\":{\"count\":\"anyNumber\",\"resource\":\"energy\"}}") =>
         new(AbilityCatalog.Parse("""
             {"cards":[{"card":"06006","abilities":[{
               "trigger":{"event":"TRIGGER","timing":"TIMING"},
               "cost":COST,
-              "effect":{"placeCounters":{"card":"you","counter":"test","count":{"result":"energy"}}}
+              "effect":{"placeCounters":{"card":"you","counter":"test","count":{"measure":{"of":"paid"}}}}
             }]}]}
             """.Replace("TRIGGER", trigger, StringComparison.Ordinal)
                 .Replace("TIMING", timing, StringComparison.Ordinal).Replace("COST", cost, StringComparison.Ordinal)));

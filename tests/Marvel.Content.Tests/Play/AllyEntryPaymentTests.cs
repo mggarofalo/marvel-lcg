@@ -15,7 +15,7 @@ public sealed class AllyEntryPaymentTests
         {"cards":[
           {"card":"06012","abilities":[{
             "trigger":{"event":"WhenCardEntersPlay","timing":"Response","subject":"this"},
-            "effect":{"if":{"test":{"paidWithResource":"energy"},
+            "effect":{"if":{"test":{"atLeast":{"value":{"measure":{"of":"paid","resource":"energy"}},"count":1}},
               "then":{"placeCounters":{"card":"this","counter":"test","count":3}},
               "else":{"placeCounters":{"card":"this","counter":"test","count":2}}}}
           }]},
@@ -219,13 +219,14 @@ public sealed class AllyEntryPaymentTests
         var ally = world.CreateCard("06012", area);
         var other = world.CreateCard("01041", area);
         var receipt = new PlayedCardPayment(ally.ObjectId, ally.Incarnation, 1, "YYR");
-        Assert.True(receipt.Includes(ally, 1, Resources.Energy));
-        Assert.False(receipt.Includes(ally, 0, Resources.Energy));
-        Assert.False(receipt.Includes(other, 1, Resources.Energy));
-        Assert.False(receipt.Includes(ally, 1, Resources.Mental));
+        Assert.Equal(2, receipt.Count(ally, 1, Resources.Energy));
+        Assert.Equal(1, receipt.Count(ally, 1, Resources.Physical));
+        Assert.Equal(0, receipt.Count(ally, 0, Resources.Energy));
+        Assert.Equal(0, receipt.Count(other, 1, Resources.Energy));
+        Assert.Equal(0, receipt.Count(ally, 1, Resources.Mental));
         Discard.Card(world, ally, "fixture", []);
         World.MoveToTop(ally, area);
-        Assert.False(receipt.Includes(ally, 1, Resources.Energy));
+        Assert.Equal(0, receipt.Count(ally, 1, Resources.Energy));
     }
 
     private static void Respond(World world, AbilityRunner runner, Card ally)

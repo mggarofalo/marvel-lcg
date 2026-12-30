@@ -38,7 +38,7 @@ internal static class AbilityConditionalStability
 
     private static bool OnlyReadsPayment(AbilityCondition condition) => condition switch
     {
-        AbilityCondition.PaidWithResource => true,
+        _ when AbilityPaidResourceQuery.Type(condition) is not null => true,
         AbilityCondition.All all => all.Operands.All(OnlyReadsPayment),
         AbilityCondition.Any any => any.Operands.All(OnlyReadsPayment),
         AbilityCondition.Negated negated => OnlyReadsPayment(negated.Operand),

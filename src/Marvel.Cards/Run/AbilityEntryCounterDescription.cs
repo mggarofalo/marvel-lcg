@@ -19,9 +19,7 @@ internal static class AbilityEntryCounterDescription
             || EntryOccurrence(world, source, player) is not { } occurrence) return null;
         long cap = Cap(placement);
         var cast = new AbilityResolutionState(world, source, occurrence, player, []);
-        long amount = Math.Min(cap, Energy(placement)
-            ? AbilityEntryResourceQuery.EnergyExcess(cast.ExpressionContext())
-            : AbilityEntryResourceQuery.Excess(cast.ExpressionContext()));
+        long amount = Math.Min(cap, AbilityEntryResourceQuery.Overpaid(cast.ExpressionContext(), Type(placement)));
         string title = EffectiveCards.Title(source, world.Facts);
         string suffix = amount == 1 ? "counter" : "counters";
         return $"Place {amount} {placement.Counter} {suffix} on {title} "
@@ -72,11 +70,11 @@ internal static class AbilityEntryCounterDescription
         return counters.Counter == counter;
     }
 
-    private static bool Energy(AbilityCounterEffect.PlaceCounters placement) =>
-        ((AbilityNumber.Minimum)placement.Count).Operands[1] is AbilityNumber.ResolutionValue
-            { Kind: AbilityResolutionNumber.EntryEnergyExcess };
+    private static char? Type(AbilityCounterEffect.PlaceCounters placement) =>
+        ((AbilityNumber.Payment)((AbilityNumber.Minimum)placement.Count).Operands[1]).Resource;
 
-    private static string Kind(AbilityCounterEffect.PlaceCounters placement) => Energy(placement) ? "energy " : string.Empty;
+    private static string Kind(AbilityCounterEffect.PlaceCounters placement) =>
+        Type(placement) is { } type ? AbilityValuePhrase.Resource(type) + " " : string.Empty;
 
     private static long Cap(AbilityCounterEffect.PlaceCounters placement) =>
         ((AbilityNumber.Constant)((AbilityNumber.Minimum)placement.Count).Operands[0]).Value;
@@ -90,8 +88,6 @@ internal static class AbilityEntryCounterDescription
             Count: AbilityNumber.Minimum { Operands.Length: 2 } minimum,
         } placement) return null;
         if (minimum.Operands[0] is not AbilityNumber.Constant { Value: > 0 }) return null;
-        return minimum.Operands[1] is AbilityNumber.ResolutionValue
-            { Kind: AbilityResolutionNumber.EntryResourceExcess or AbilityResolutionNumber.EntryEnergyExcess }
-            ? placement : null;
+        return minimum.Operands[1] is AbilityNumber.Payment { Part: AbilityPaymentPart.Overpaid } ? placement : null;
     }
 }

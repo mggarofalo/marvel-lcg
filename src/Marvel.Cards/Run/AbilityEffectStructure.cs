@@ -92,7 +92,6 @@ internal static class AbilityEffectStructure
 
     internal static IEnumerable<char> PaidResourceQueries(AbilityCondition condition) => condition switch
     {
-        AbilityCondition.PaidWithResource resource => [resource.Resource],
         AbilityCondition.All all => all.Operands.SelectMany(PaidResourceQueries),
         AbilityCondition.Any any => any.Operands.SelectMany(PaidResourceQueries),
         AbilityCondition.Negated negated => PaidResourceQueries(negated.Operand),
@@ -102,6 +101,7 @@ internal static class AbilityEffectStructure
 
     internal static IEnumerable<char> PaidResourceQueries(AbilityNumber number) => number switch
     {
+        AbilityNumber.Payment { Part: AbilityPaymentPart.Paid, Resource: { } resource } => [resource],
         AbilityNumber.Conditional conditional => PaidResourceQueries(conditional.Test)
             .Concat(PaidResourceQueries(conditional.Then)).Concat(PaidResourceQueries(conditional.Else)),
         AbilityNumber.Sum sum => sum.Operands.SelectMany(PaidResourceQueries),
@@ -127,13 +127,13 @@ internal static class AbilityEffectStructure
     {
         if (number is AbilityNumber.Conditional
             {
-                Test: AbilityCondition.PaidWithResource paid,
+                Test: var test,
                 Then: AbilityNumber.Constant then,
                 Else: AbilityNumber.Constant otherwise,
             }
-            && then.Value > otherwise.Value)
+            && AbilityPaidResourceQuery.Type(test) is { } paid && then.Value > otherwise.Value)
         {
-            yield return paid.Resource;
+            yield return paid;
         }
 
         IEnumerable<AbilityNumber> children = number switch

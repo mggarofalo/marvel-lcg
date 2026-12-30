@@ -173,7 +173,7 @@ public sealed class AbilityEffectLoweringTests
         // "If this attack defeats a minion..." and "Before this attack deals damage...": the
         // attack carries its keywords from its start, each under the test its text states.
         var power = Assert.IsType<AbilityEffect.Power>(Lower(
-            """{"attack":{"target":"chosen","effect":{"seq":[{"grant":{"keyword":"piercing","during":"attack"}},{"if":{"test":{"paidWithResource":"physical"},"then":{"grant":{"keyword":"overkill","during":"attack"}}}},{"dealDamage":{"cards":"chosen","amount":3}}]}}}"""));
+            """{"attack":{"target":"chosen","effect":{"seq":[{"grant":{"keyword":"piercing","during":"attack"}},{"if":{"test":{"atLeast":{"value":{"measure":{"of":"paid","resource":"physical"}},"count":1}},"then":{"grant":{"keyword":"overkill","during":"attack"}}}},{"dealDamage":{"cards":"chosen","amount":3}}]}}}"""));
 
         Assert.IsType<AbilityEffect.AttackDamage>(power.Effect);
         Assert.Equal(new AbilityActivityEffect.Grant(ActivityKind.Attack, "piercing"), power.Grants[0]);

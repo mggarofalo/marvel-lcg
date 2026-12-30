@@ -19,8 +19,8 @@ public sealed class VariableEnergyAdmissionReplayTests
     {
         // "Abort this process without paying any costs." Save/replay are repository choices.
         const string effect = """
-            {"if":{"test":{"paidWithResource":"physical"},"then":{
-              "dealDamage":{"cards":"theVillain","amount":{"add":[{"result":"energy"},-1]}}},
+            {"if":{"test":{"atLeast":{"value":{"measure":{"of":"paid","resource":"physical"}},"count":1}},"then":{
+              "dealDamage":{"cards":"theVillain","amount":{"add":[{"measure":{"of":"paid"}},-1]}}},
               "else":{"dealDamage":{"cards":"theVillain","amount":0}}}}
             """;
         var factory = new VariableEventReplayReviewFactory(effect, "YYYR");

@@ -42,7 +42,7 @@ public abstract record AbilityCost
         /// <summary>Total icons required, including unrestricted resources.</summary>
         public int Amount => checked(Resources.Length + Generic);
     }
-    /// <summary>Define a positive X and pay X resources: energy (<c>spendEnergyX</c>) or any type (a printed card cost of X, <c>spendX</c>).</summary>
+    /// <summary>Define a positive X and pay X resources: of one named type (a <c>spend</c> of <c>anyNumber</c>) or any type (a printed card cost of X, <c>spendX</c>).</summary>
     public sealed record SpendX : AbilityCost
     {
         /// <summary>The type each of the X resources must be, or null when any type pays.</summary>

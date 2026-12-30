@@ -171,7 +171,10 @@ public sealed class AbilityCostLoweringTests
     [InlineData("{\"spend\":{\"count\": 5, \"distinct\": 1}}", "exceeds the resource types")]
     [InlineData("{\"spend\":\"Q\"}", "expected a resource type")]
     [InlineData("{\"discardResourceFromHand\":\"Q\"}", "expected a resource type")]
-    [InlineData("{\"spendEnergyX\":\"mental\"}", "expected 'energy'")]
+    [InlineData("{\"spend\":{\"count\":\"anyNumber\"}}", "names one type with 'resource'")]
+    [InlineData("{\"spend\":{\"count\":\"anyNumber\",\"resource\":\"energy\",\"distinct\":1}}", "a chosen number of resources is of one type")]
+    [InlineData("{\"spend\":{\"count\":2,\"resource\":\"energy\"}}", "written as a list of that type")]
+    [InlineData("{\"spend\":{\"count\":\"anyNumber\",\"resource\":\"gold\"}}", "expected a resource type")]
     [InlineData("{\"draw\":{\"player\":\"you\",\"count\":1}}", "not a cost operation")]
     public void InvalidCostsAreRejectedBeforePayment(string json, string expected)
     {

@@ -16,8 +16,6 @@ public abstract record AbilityCondition
     public sealed record Negated(AbilityCondition Operand) : AbilityCondition;
     /// <summary>A question with no variable argument.</summary>
     public sealed record Flag(AbilityConditionFact Kind) : AbilityCondition;
-    /// <summary>The payment included a resource of this kind.</summary>
-    public sealed record PaidWithResource(char Resource) : AbilityCondition;
     /// <summary>The interrupted threat has this cause.</summary>
     public sealed record CausedThreat(ThreatCause Cause) : AbilityCondition;
     /// <summary>The selection contains at least one card.</summary>

@@ -93,7 +93,8 @@ internal static class AbilityProjectedConditions
             Tracked(value.Card, context) is { } card && InPlay(card, state) ? state.DamageOf(card) : null,
         AbilityNumber.Count or AbilityNumber.CardValue or AbilityNumber.Counters or AbilityNumber.Modified
             or AbilityNumber.SumPrintedCost or AbilityNumber.Product or AbilityNumber.Minimum or AbilityNumber.FloorDivide
-            or AbilityNumber.Conditional or AbilityNumber.Result or AbilityNumber.Measure or AbilityNumber.ResolutionValue => null,
+            or AbilityNumber.Conditional or AbilityNumber.Result or AbilityNumber.Measure or AbilityNumber.Payment
+            or AbilityNumber.ResolutionValue => null,
         _ => throw new InvalidOperationException("Unknown compiled number in a projected amount"),
     };
 

@@ -16,7 +16,7 @@ internal static class AbilityConditionPhrase
         AbilityCondition.Any any => string.Join(" or ", any.Operands.Select(Of)),
         AbilityCondition.Negated negated => $"it is not the case that {Of(negated.Operand)}",
         AbilityCondition.Flag flag => Fact(flag.Kind),
-        AbilityCondition.PaidWithResource paid => $"{Article(AbilityValuePhrase.Resource(paid.Resource))} resource was spent",
+        _ when AbilityPaidResourceQuery.Type(condition) is { } paid => $"{Article(AbilityValuePhrase.Resource(paid))} resource was spent",
         AbilityCondition.CausedThreat caused => $"the threat was placed by {Cause(caused.Cause)}",
         AbilityCondition.Exists exists => $"there is {AbilitySelectionPhrase.Candidate(exists.Cards)}",
         AbilityCondition.CanThwart thwart => $"you can thwart {AbilitySelectionPhrase.Candidate(thwart.Schemes)}",
