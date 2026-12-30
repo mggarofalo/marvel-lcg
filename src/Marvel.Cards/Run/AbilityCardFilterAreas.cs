@@ -102,11 +102,12 @@ internal static class AbilityCardFilterAreas
     {
         var except = AbilityCardFilters.Excluded(filter, context);
         int you = filter.OwnedByYou ? AbilityCardQueries.Resolver(context) : -1;
+        var related = AbilityCardRelations.Live(filter, context);
         return areas.SelectMany(area => AreaCards(filter, area, context).TakeLast(top ?? int.MaxValue))
             .Where(card => Places.CanAffect(context.World, context.Source, card))
             .Where(card => !except.Contains(card.ObjectId) && AbilityCardFilters.Printed(filter, card, context.World)
                 && (!filter.OwnedByYou || card.Owner == you))
-            .Where(card => !AbilityCardCopies.IsCopyOfNamed(filter.NotCopyOf, card, context));
+            .Where(related);
     }
 
     // The cards beneath a card are those of the host the filter names, in stored order

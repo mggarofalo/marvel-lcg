@@ -14,10 +14,11 @@ namespace Marvel.Cards.Dsl;
 /// them is hidden (<see cref="IsHidden"/>), only the action that takes the cards reads it.
 /// An empty criterion places no constraint. The filter has no arithmetic,
 /// no joins and no predicates of its own; the only relations it reads between two game elements are
-/// <see cref="Except"/>, which leaves one bound card out, <see cref="NotCopyOf"/>, which leaves out
-/// the copies of bound cards, <see cref="EngagedWith"/>, which keeps minions engaged with one
-/// bound player, <see cref="AttachedTo"/>, which keeps the cards attached to one referenced card, and
-/// <see cref="CorrespondingTo"/>, which keeps the card a scenario pairs with one referenced card.
+/// <see cref="Except"/>, which leaves one bound card out, <see cref="EngagedWith"/>, which keeps
+/// minions engaged with one bound player, <see cref="AttachedTo"/>, which keeps the cards attached
+/// to one referenced card, <see cref="CorrespondingTo"/>, which keeps the card a scenario pairs
+/// with one referenced card, and the closed list of <see cref="Relations"/>, each a membership
+/// test against cards named before the candidate is read.
 /// </remarks>
 /// <param name="Kinds">
 /// The card kinds kept; empty keeps every kind. <see cref="CardKind.EncounterVillain"/> keeps every
@@ -112,9 +113,8 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// <summary>Leave out the card this binding or name names, when it names one (“another”), or the cards a receipt still names.</summary>
     public AbilityCardSelection? Except { get; init; }
 
-    /// <summary>Leave out every copy of a card this binding names (“a different”).</summary>
-    /// <remarks>rr:copy: "A second copy of a card is any other card that shares the same title and subtitle (if any)".</remarks>
-    public AbilityCardBinding? NotCopyOf { get; init; }
+    /// <summary>The relations every kept card meets, each against the cards its reference names; empty asks none.</summary>
+    public ImmutableArray<AbilityCardRelation> Relations { get; init; } = [];
 
     /// <summary>Whether the filter reads areas outside play instead of the cards in play.</summary>
     public bool OutOfPlay => !Areas.IsEmpty;
@@ -157,12 +157,12 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
 
     // Whether the kinds are the filter's only criterion, over the cards in play.
     private bool OnlyKinds => !OutOfPlay && !NemesisMinion && !ControlledByYou && !OwnedByYou && EngagedWith is null && !ReadsTraits && Title is null && Form is null && FaceUp is null && Set is null
-        && Classes.IsEmpty && PlayArea is null && Except is null && NotCopyOf is null && AttachedTo is null && CorrespondingTo is null;
+        && Classes.IsEmpty && PlayArea is null && Except is null && Relations.IsDefaultOrEmpty && AttachedTo is null && CorrespondingTo is null;
 
     /// <summary>Whether every card in the areas read is kept: no criterion but <see cref="Areas"/> is set.</summary>
     public bool KeepsEveryCard => Kinds.IsDefaultOrEmpty && !NemesisMinion && !ControlledByYou && !OwnedByYou && EngagedWith is null
         && Trait is null && NotTrait is null && Title is null && Form is null && FaceUp is null && Set is null && Classes.IsDefaultOrEmpty
-        && PlayArea is null && Except is null && NotCopyOf is null && AttachedTo is null && CorrespondingTo is null;
+        && PlayArea is null && Except is null && Relations.IsDefaultOrEmpty && AttachedTo is null && CorrespondingTo is null;
 
     /// <summary>Whether the card another card is attached to decides membership.</summary>
     public bool ReadsAttachment => AttachedTo is not null;

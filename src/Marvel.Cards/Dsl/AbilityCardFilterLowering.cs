@@ -86,7 +86,7 @@ internal static class AbilityCardFilterLowering
             Except = fields.TryGetValue("except", out var except) ? Excepted(except, location.Child("except")) : null,
             AttachedTo = fields.TryGetValue("attachedTo", out var host) ? Reference(host, location.Child("attachedTo")) : null,
             CorrespondingTo = Corresponding(fields, kinds, location),
-            NotCopyOf = Bound(fields, "notCopyOf", location),
+            Relations = Relations(fields, location),
         };
     }
 
@@ -126,8 +126,12 @@ internal static class AbilityCardFilterLowering
             : throw location.Child("correspondingTo").Error("only a villain and a side scheme correspond; expected kind 'villain' or 'sideScheme'");
     }
 
-    private static AbilityCardBinding? Bound(IReadOnlyDictionary<string, AbilityValue> fields, string key, AbilityLocation location) =>
-        fields.TryGetValue(key, out var value) ? Binding(value, location.Child(key)) : null;
+    // rr:copy: "A second copy of a card is any other card that shares the same title and subtitle
+    // (if any)"; notCopyOf leaves out every copy of a card its binding names ("a different").
+    private static ImmutableArray<AbilityCardRelation> Relations(IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location) =>
+        fields.TryGetValue("notCopyOf", out var value)
+            ? [new(AbilityCardRelationKind.NotSameCopy, new AbilityCardSelection.Bound(Binding(value, location.Child("notCopyOf"))))]
+            : [];
 
     // rr:ownership-and-control.8: "you control" refers "only to cards in play"; rr:engage: only a
     // minion in play engages a player.

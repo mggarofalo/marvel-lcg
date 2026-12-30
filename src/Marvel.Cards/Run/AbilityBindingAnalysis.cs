@@ -69,7 +69,8 @@ internal static class AbilityBindingAnalysis
         AbilityCardSelection.Filtered select => select.Filter.ReadsChosenPlayer
             || select.Filter.Except is { } except && BindingCanChange(except)
             || select.Filter.AttachedTo is { } host && BindingCanChange(host)
-            || select.Filter.CorrespondingTo is { } paired && BindingCanChange(paired),
+            || select.Filter.CorrespondingTo is { } paired && BindingCanChange(paired)
+            || select.Filter.Relations.Any(relation => BindingCanChange(relation.Reference)),
         AbilityCardSelection.WithTrait trait => BindingCanChange(trait.Cards),
         AbilityCardSelection.WithStatus status => BindingCanChange(status.Cards),
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Any(BindingCanChange),
