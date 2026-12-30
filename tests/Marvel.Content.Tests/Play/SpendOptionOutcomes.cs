@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Marvel.Content.Tests.Play;
 
-/// <summary>Every board a shipped spend-or choice can end on, for one hand and one board.</summary>
+/// <summary>Every board a shipped choice with a spend option can end on, for one hand and one board.</summary>
 /// <remarks>
 /// The row's own effect is run from a When Revealed trigger on the same card, and every offered
 /// answer is followed: each option, and for a spend each set of hand cards the engine accepts.
@@ -150,7 +150,7 @@ internal sealed class SpendOptionOutcomes : ChoosingCardsTestBase
     private static string Hash(string canonical) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical)))[..12];
 
-    // The shipped book cut down to this row, whose spend-or effect is its one When Revealed
+    // The shipped book cut down to this row, whose choice is its one When Revealed
     // ability; what the book defines beside its rows (profiles, macros) stays.
     private static string Book(string card)
     {
@@ -177,5 +177,5 @@ internal sealed class SpendOptionOutcomes : ChoosingCardsTestBase
     }
 
     private static bool Spends(string effect) =>
-        effect.Contains("\"payOr", StringComparison.Ordinal) || effect.Contains("\"spend\"", StringComparison.Ordinal);
+        effect.Contains("\"spend\"", StringComparison.Ordinal);
 }

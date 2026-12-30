@@ -3,12 +3,12 @@ using Xunit;
 
 namespace Marvel.Content.Tests.Play;
 
-/// <summary>Holds the shipped spend-or choices to the outcomes recorded before spend became an option of choose.</summary>
+/// <summary>Holds each shipped choice with a spend option to a recorded table of outcomes.</summary>
 /// <remarks>
-/// <c>spend-option-baseline.txt</c> holds, for each row, hand and board, every board the choice
-/// could end on under <c>payOrEffect</c> and <c>payOrExhaust</c>. <c>spend-option-changes.txt</c>
-/// names each cell that differs now, with the rule or ruling that says the earlier outcome was
-/// wrong. Every other cell must match the baseline.
+/// <c>spend-option-baseline.txt</c> is a recorded table: for each row, hand and board, the
+/// boards the choice can end on. <c>spend-option-changes.txt</c> names each cell where a rule or
+/// ruling requires other outcomes than the table records, with that authority. Every other cell
+/// must match the table. That the table is the reference is ours.
 /// </remarks>
 public sealed class SpendOptionDifferentialTests
 {

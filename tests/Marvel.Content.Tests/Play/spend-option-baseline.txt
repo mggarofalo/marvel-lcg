@@ -1,5 +1,5 @@
-# Every board each shipped spend-or choice could end on under payOrEffect and payOrExhaust, recorded
-# from that engine. Line: <card> <hand> <board> => <outcome digests>. See SpendOptionDifferentialTests.
+# The recorded table: every board each shipped choice with a spend option can end on.
+# Line: <card> <hand> <board> => <outcome digests>. See SpendOptionDifferentialTests.
 01123 e exhausted => 763848779DAB
 01123 e ready => 8474BB7ED5A0
 01123 ee exhausted => 80EBD9B4B9ED

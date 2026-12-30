@@ -1,4 +1,4 @@
-# Cells of spend-option-baseline.txt that end elsewhere now, each with the authority that says so.
+# Cells where a rule or ruling requires other outcomes than spend-option-baseline.txt records, each with that authority.
 # Line: <card> <hand> <board> => <outcome digests> => <authority>.
 # 01123 Sonic Boom, every character exhausted and part of the price payable: ruling 83a89ecd98c0099b,
 #   "you must do as much as you can, which typically means discarding one or two different resource icons".
