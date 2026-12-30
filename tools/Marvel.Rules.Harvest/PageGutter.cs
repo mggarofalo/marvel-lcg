@@ -16,8 +16,8 @@ internal static class PageGutter
         var covered = new bool[(int)Math.Ceiling(page.Width) + 1];
         foreach (var letter in page.Letters)
         {
-            int left = (int)Math.Floor(letter.GlyphRectangle.Left);
-            int right = (int)Math.Ceiling(letter.GlyphRectangle.Right);
+            int left = (int)Math.Floor(letter.BoundingBox.Left);
+            int right = (int)Math.Ceiling(letter.BoundingBox.Right);
             for (int x = Math.Max(0, left); x <= Math.Min(covered.Length - 1, right); x++)
             {
                 covered[x] = true;
