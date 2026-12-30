@@ -162,12 +162,12 @@ public static class Pages
 
     private static Dictionary<double, List<Letter>> Letters(
         Page page, double from, double to) => page.Letters
-        .Where(letter => InColumn(letter.GlyphRectangle.Left, from, to))
+        .Where(letter => InColumn(letter.BoundingBox.Left, from, to))
         .Where(letter => Inside(letter.StartBaseLine.Y) && Upright(letter))
         .GroupBy(letter => Math.Round(letter.StartBaseLine.Y, 0))
         .ToDictionary(
             group => group.Key,
-            group => group.OrderBy(letter => letter.GlyphRectangle.Left).ToList());
+            group => group.OrderBy(letter => letter.BoundingBox.Left).ToList());
 
     private static bool InColumn(double left, double from, double to) =>
         left >= from && left < to;
@@ -194,12 +194,12 @@ public static class Pages
         var first = marks.GetValueOrDefault(group.Key) ?? ordered[0].Letters[0];
         var glyphs = raw.GetValueOrDefault(group.Key) ?? [];
         bool titled = glyphs.Count > 0 && Titling(glyphs);
-        if (titled && glyphs.Max(letter => letter.GlyphRectangle.Height) >= 8)
+        if (titled && glyphs.Max(letter => letter.BoundingBox.Height) >= 8)
             runs = [new Run(Struck(Spaced(glyphs)), true, false)];
         return new Line(
-            runs, first.GlyphRectangle.Left,
+            runs, first.BoundingBox.Left,
             ordered.SelectMany(word => word.Letters)
-                .Max(letter => letter.GlyphRectangle.Height), Starts.More)
+                .Max(letter => letter.BoundingBox.Height), Starts.More)
         {
             Marker = MarkerOf(first),
             Titled = titled,
@@ -339,8 +339,8 @@ public static class Pages
         {
             string glyph = Glyph(glyphs[at]);
             if (at > 0
-                && glyphs[at].GlyphRectangle.Left - glyphs[at - 1].GlyphRectangle.Right
-                   > glyphs[at].GlyphRectangle.Height * Share
+                && glyphs[at].BoundingBox.Left - glyphs[at - 1].BoundingBox.Right
+                   > glyphs[at].BoundingBox.Height * Share
                 && !(glyph.Length > 0 && Closing.Contains(glyph[0]))
                 && !Opening.Contains(built.Length > 0 ? built[^1] : ' '))
             {

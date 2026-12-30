@@ -24,8 +24,8 @@ public static class Pages
             return Lines(letters);
         }
 
-        return Lines(letters.Where(letter => letter.GlyphRectangle.Left < split).ToList())
-            .Concat(Lines(letters.Where(letter => letter.GlyphRectangle.Left >= split).ToList()))
+        return Lines(letters.Where(letter => letter.BoundingBox.Left < split).ToList())
+            .Concat(Lines(letters.Where(letter => letter.BoundingBox.Left >= split).ToList()))
             .ToList();
     }
 
@@ -59,8 +59,8 @@ public static class Pages
         var covered = new bool[high - low];
         foreach (Letter letter in letters.Where(letter => !string.IsNullOrWhiteSpace(letter.Value)))
         {
-            int start = Math.Max(low, (int)letter.GlyphRectangle.Left);
-            int stop = Math.Min(high, (int)letter.GlyphRectangle.Right + 1);
+            int start = Math.Max(low, (int)letter.BoundingBox.Left);
+            int stop = Math.Min(high, (int)letter.BoundingBox.Right + 1);
             for (int x = start; x < stop; x++)
             {
                 covered[x - low] = true;
@@ -123,7 +123,7 @@ public static class Pages
     private static PackLine? Line(List<Letter> row)
     {
         row.Sort((left, right) =>
-            left.GlyphRectangle.Left.CompareTo(right.GlyphRectangle.Left));
+            left.BoundingBox.Left.CompareTo(right.BoundingBox.Left));
         Letter marker = row.FirstOrDefault(letter =>
             !string.IsNullOrWhiteSpace(letter.Value)) ?? row[0];
         var spans = Spans(row);
