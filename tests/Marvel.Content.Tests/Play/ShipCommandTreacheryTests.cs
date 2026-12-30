@@ -26,8 +26,7 @@ public sealed class ShipCommandTreacheryTests : CoreCardTestBase
 
         var asked = ShipCommandBoards.Choose(world, "Exhaust the Milano");
 
-        Assert.Equal(["effect"], asked[0].Affordances.Select(a => a.Label));
-        Assert.Equal(2, asked[1].Affordances.Count);
+        Assert.Equal(["Exhaust the Milano", "Stun the first player"], Assert.Single(asked).Affordances.Select(a => a.Description));
         Assert.False(milano.Ready);
         Assert.False(Statuses.Has(world, world.Seats[0].IdentityCard, Statuses.Stunned));
         Assert.Equal(DeckType.EncounterDiscardPile, card.Area.Type);

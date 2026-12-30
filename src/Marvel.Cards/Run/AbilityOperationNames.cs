@@ -131,7 +131,7 @@ internal static class AbilityOperationNames
         AbilityEffect.MoveThreat => "moveThreat",
         AbilityEffect.MoveDamage move => move.Attack ? "moveAttackDamage" : "moveDamage",
         AbilityEffect.DrawToHandSize => "drawToHandSize",
-        AbilityEffect.PayOrEffect payment => payment.ExhaustOnly ? "payOrExhaust" : "payOrEffect",
+        AbilityEffect.Spend => "spend",
         AbilityEffect.GrantTrait grant => grant.Lasts is not null ? "grantUntil" : grant.EachCard ? "grantEach" : "grant",
         AbilityEffect.GrantField grant => grant.Lasts is not null ? "grantUntil" : grant.EachCard ? "grantEach" : "grant",
         AbilityEffect.ActivateEnemies activation => activation.Attack ? "enemyAttacks" : "enemySchemes",

@@ -101,6 +101,8 @@ internal static class AbilityPartialResolution
         AbilityEffect node, AbilityAdmissionScope cast) => node.OperationName() switch
         {
             _ when AbilityScopedPlay.IsScopedPlay(node) => AbilityScopedPlay.CanInitiate(cast.Context, node),
+            // rr:choose-option.2.1: a player may not choose "a cost the player cannot pay".
+            "spend" => AbilitySpendOption.CanSpend(node, cast),
             "inspectDiscardOrderEncounterTop" => EncounterRouting.Deck(cast.World).Cards.Count > 0,
             "cancelOccurrence" or "replaceReady" => TriggerChangeResolves(node, cast),
             "cancelBoostAbility" => cast.Occurrence.BoostAbility is { } boost && boost.CanCancel(cast.World),

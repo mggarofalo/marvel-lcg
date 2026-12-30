@@ -223,7 +223,6 @@ internal static class AbilityRepeatedStatusTrace
                 EffectFollowing(node),
             ],
             "afterActivation" => [EffectBody(node)],
-            "payOrEffect" or "payOrExhaust" => [EffectFollowing(node)],
             "thwartSchemes" or "distributeThreat" or "legalPractice" =>
                 [((AbilityEffect.ThwartGroup)node).Thwart],
             _ => ResolutionChildren(node),

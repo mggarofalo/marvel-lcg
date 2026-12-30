@@ -1880,10 +1880,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "payOrExhaust": {
-            "resources": ["energy", "mental", "physical"],
-            "otherwise": { "exhaust": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} } }
-          } }
+          "effect": {"choose": {"options": [{"spend": ["energy", "mental", "physical"]}, {"exhaust": {"select": {"kind": ["hero", "alterEgo", "ally"], "controller": "you"}}}]}}
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
@@ -3009,18 +3006,7 @@
             "timing": "Boost",
             "subject": "this"
           },
-          "effect": {
-            "payOrEffect": {
-              "resources": "energy",
-              "otherwise": {
-                "engageTopAsMinion": {
-                  "player": "you",
-                  "count": 1,
-                  "profile": "effective-drone"
-                }
-              }
-            }
-          }
+          "effect": {"choose": {"options": [{"spend": "energy"}, {"engageTopAsMinion": {"player": "you", "count": 1, "profile": "effective-drone"}}]}}
         }
       ]
     },
@@ -3053,18 +3039,7 @@
             "timing": "Boost",
             "subject": "this"
           },
-          "effect": {
-            "payOrEffect": {
-              "resources": "mental",
-              "otherwise": {
-                "engageTopAsMinion": {
-                  "player": "you",
-                  "count": 1,
-                  "profile": "effective-drone"
-                }
-              }
-            }
-          }
+          "effect": {"choose": {"options": [{"spend": "mental"}, {"engageTopAsMinion": {"player": "you", "count": 1, "profile": "effective-drone"}}]}}
         }
       ]
     },
@@ -3097,18 +3072,7 @@
             "timing": "Boost",
             "subject": "this"
           },
-          "effect": {
-            "payOrEffect": {
-              "resources": "physical",
-              "otherwise": {
-                "engageTopAsMinion": {
-                  "player": "you",
-                  "count": 1,
-                  "profile": "effective-drone"
-                }
-              }
-            }
-          }
+          "effect": {"choose": {"options": [{"spend": "physical"}, {"engageTopAsMinion": {"player": "you", "count": 1, "profile": "effective-drone"}}]}}
         }
       ]
     },
@@ -7077,33 +7041,7 @@
           },
           "effect": {
             "eachPlayer": {
-              "effect": {
-                "payOrEffect": {
-                  "resources": "energy",
-                  "otherwise": {
-                    "indirectDamage": {
-                      "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
-                      "amount": {
-                        "if": {
-                          "test": {
-                            "atLeast": {
-                              "value": {
-                                "countersOn": {
-                                  "card": "theMainScheme",
-                                  "counter": "delay"
-                                }
-                              },
-                              "count": 5
-                            }
-                          },
-                          "then": 3,
-                          "else": 2
-                        }
-                      }
-                    }
-                  }
-                }
-              }
+              "effect": {"choose": {"options": [{"spend": "energy"}, {"indirectDamage": {"among": {"select": {"kind": ["hero", "alterEgo", "ally"], "controller": "you"}}, "amount": {"if": {"test": {"atLeast": {"value": {"countersOn": {"card": "theMainScheme", "counter": "delay"}}, "count": 5}}, "then": 3, "else": 2}}}}]}}
             }
           }
         }
@@ -12661,16 +12599,7 @@
             "event": "WhenCardRevealed",
             "subject": "this"
           },
-          "effect": {
-            "payOrEffect": {
-              "generic": 2,
-              "otherwise": {
-                "giveAdditionalBoost": {
-                  "enemy": "theVillain"
-                }
-              }
-            }
-          }
+          "effect": {"choose": {"options": [{"spend": {"count": 2}}, {"giveAdditionalBoost": {"enemy": "theVillain"}}]}}
         },
         {
           "trigger": {
@@ -13737,17 +13666,7 @@
           "effect": {
             "eachPlayer": {
               "order": "playerOrder",
-              "effect": {
-                "payOrEffect": {
-                  "resources": ["mental", "physical"],
-                  "otherwise": {
-                    "placeThreat": {
-                      "scheme": "this",
-                      "amount": 2
-                    }
-                  }
-                }
-              }
+              "effect": {"choose": {"options": [{"spend": ["mental", "physical"]}, {"placeThreat": {"scheme": "this", "amount": 2}}]}}
             }
           }
         }
@@ -13771,7 +13690,7 @@
           "effect": {
             "discardResourceIcons": {
               "count": 1,
-              "resources": ["mental", "physical"]
+              "resource": ["mental", "physical"]
             }
           }
         }
@@ -22061,7 +21980,7 @@
       "name": "Beetle",
       "note": "Guard is read from the printed keyword line. Forced Interrupt when Beetle is defeated: the defeating player chooses to spend a physical resource or shuffle Beetle into the encounter deck (ruling 30744014e3139d48).",
       "abilities": [
-        {"trigger": {"event": "WhenCardDefeated", "timing": "ForcedInterrupt", "subject": "this"}, "effect": {"eachPlayer": {"player": "defeater", "effect": {"payOrEffect": {"resources": "physical", "otherwise": {"moveCard": {"cards": "this", "to": "encounterDeck", "position": "shuffled"}}}}}}}
+        {"trigger": {"event": "WhenCardDefeated", "timing": "ForcedInterrupt", "subject": "this"}, "effect": {"eachPlayer": {"player": "defeater", "effect": {"choose": {"options": [{"spend": "physical"}, {"moveCard": {"cards": "this", "to": "encounterDeck", "position": "shuffled"}}]}}}}}
       ]
     },
     {
@@ -22640,7 +22559,7 @@
       "note": "Incite 1 is engine-owned. When Revealed: choose and discard 2 cards from your hand, then exhaust your identity; both resolve as far as possible. Boost (star): choose to either spend two physical resources or exhaust your identity; the payment option is offered only when payable.",
       "abilities": [
         {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"discardHandCards": 2}, {"exhaust": "you"}]}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"payOrEffect": {"resources": ["physical", "physical"], "otherwise": {"exhaust": "you"}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"choose": {"options": [{"spend": ["physical", "physical"]}, {"exhaust": "you"}]}}}
       ]
     },
     {
@@ -24005,25 +23924,25 @@
     {
       "card": "16145",
       "name": "Blind Side",
-      "note": "Peril. When Revealed: choose one -- exhaust the Milano; spend [physical][physical] resources; stun the first player. The revealing player chooses and resolves the card alone (rr:peril.1): other players cannot trigger abilities, and the first player's Milano cannot pay for another player (ruling 1a4413236d2a28d8). Ruling 65d0813b02e75e59: the revealing player may exhaust the Milano even if they do not control it. An option needs a valid target (rr:choose-option.1), so an exhausted Milano cannot be chosen (rr:exhausted.1). The spend option is offered first and only when the revealing player can pay it, as for Sonic Boom (01123); declining it leaves the other two options.",
+      "note": "Peril. When Revealed: choose one -- exhaust the Milano; spend [physical][physical] resources; stun the first player. The revealing player chooses and resolves the card alone (rr:peril.1): other players cannot trigger abilities, and the first player's Milano cannot pay for another player (ruling 1a4413236d2a28d8). Ruling 65d0813b02e75e59: the revealing player may exhaust the Milano even if they do not control it. An option needs a valid target (rr:choose-option.1), so an exhausted Milano cannot be chosen (rr:exhausted.1). The spend option is offered only when the revealing player can pay it in full, as for Sonic Boom (01123).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"payOrEffect": {"resources": ["physical", "physical"], "otherwise": {"choose": {"descriptions": ["Exhaust the Milano", "Stun the first player"], "options": [{"exhaust": {"titled": "Milano"}}, {"giveStatus": {"card": {"inPlayerArea": {"area": "identity", "player": "firstPlayer"}}, "status": "stunned"}}]}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"choose": {"descriptions": ["Exhaust the Milano", "Spend 2 physical resources", "Stun the first player"], "options": [{"exhaust": {"titled": "Milano"}}, {"spend": ["physical", "physical"]}, {"giveStatus": {"card": {"inPlayerArea": {"area": "identity", "player": "firstPlayer"}}, "status": "stunned"}}]}}}
       ]
     },
     {
       "card": "16146",
       "name": "Hull Breach",
-      "note": "Peril. When Revealed: choose one -- exhaust the Milano; spend [mental][mental] resources; deal 3 damage to the first player. The revealing player chooses and resolves the card alone (rr:peril.1): other players cannot trigger abilities, and the first player's Milano cannot pay for another player (ruling 1a4413236d2a28d8). Ruling 65d0813b02e75e59: the revealing player may exhaust the Milano even if they do not control it. An option needs a valid target (rr:choose-option.1), so an exhausted Milano cannot be chosen (rr:exhausted.1). The spend option is offered first and only when the revealing player can pay it, as for Sonic Boom (01123); declining it leaves the other two options.",
+      "note": "Peril. When Revealed: choose one -- exhaust the Milano; spend [mental][mental] resources; deal 3 damage to the first player. The revealing player chooses and resolves the card alone (rr:peril.1): other players cannot trigger abilities, and the first player's Milano cannot pay for another player (ruling 1a4413236d2a28d8). Ruling 65d0813b02e75e59: the revealing player may exhaust the Milano even if they do not control it. An option needs a valid target (rr:choose-option.1), so an exhausted Milano cannot be chosen (rr:exhausted.1). The spend option is offered only when the revealing player can pay it in full, as for Sonic Boom (01123).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"payOrEffect": {"resources": ["mental", "mental"], "otherwise": {"choose": {"descriptions": ["Exhaust the Milano", "Deal 3 damage to the first player"], "options": [{"exhaust": {"titled": "Milano"}}, {"dealDamage": {"cards": {"inPlayerArea": {"area": "identity", "player": "firstPlayer"}}, "amount": 3}}]}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"choose": {"descriptions": ["Exhaust the Milano", "Spend 2 mental resources", "Deal 3 damage to the first player"], "options": [{"exhaust": {"titled": "Milano"}}, {"spend": ["mental", "mental"]}, {"dealDamage": {"cards": {"inPlayerArea": {"area": "identity", "player": "firstPlayer"}}, "amount": 3}}]}}}
       ]
     },
     {
       "card": "16147",
       "name": "Power Siphon",
-      "note": "Peril. When Revealed: choose one -- exhaust the Milano; spend [energy][energy] resources; discard 1 card at random from the first player's hand. The revealing player chooses and resolves the card alone (rr:peril.1): other players cannot trigger abilities, and the first player's Milano cannot pay for another player (ruling 1a4413236d2a28d8). Ruling 65d0813b02e75e59: the revealing player may exhaust the Milano even if they do not control it. An option needs a valid target (rr:choose-option.1), so an exhausted Milano cannot be chosen (rr:exhausted.1). The spend option is offered first and only when the revealing player can pay it, as for Sonic Boom (01123); declining it leaves the other two options.",
+      "note": "Peril. When Revealed: choose one -- exhaust the Milano; spend [energy][energy] resources; discard 1 card at random from the first player's hand. The revealing player chooses and resolves the card alone (rr:peril.1): other players cannot trigger abilities, and the first player's Milano cannot pay for another player (ruling 1a4413236d2a28d8). Ruling 65d0813b02e75e59: the revealing player may exhaust the Milano even if they do not control it. An option needs a valid target (rr:choose-option.1), so an exhausted Milano cannot be chosen (rr:exhausted.1). The spend option is offered only when the revealing player can pay it in full, as for Sonic Boom (01123).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"payOrEffect": {"resources": ["energy", "energy"], "otherwise": {"choose": {"descriptions": ["Exhaust the Milano", "Discard 1 card at random from the first player's hand"], "options": [{"exhaust": {"titled": "Milano"}}, {"discard": { "atRandom": {"player": "firstPlayer", "count": 1} }}]}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"choose": {"descriptions": ["Exhaust the Milano", "Spend 2 energy resources", "Discard 1 card at random from the first player's hand"], "options": [{"exhaust": {"titled": "Milano"}}, {"spend": ["energy", "energy"]}, {"discard": {"atRandom": {"player": "firstPlayer", "count": 1}}}]}}}
       ]
     },
     {

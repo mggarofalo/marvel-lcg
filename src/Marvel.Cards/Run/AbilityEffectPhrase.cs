@@ -152,7 +152,7 @@ internal static class AbilityEffectPhrase
         AbilityEffect.DiscardHandWithResource => Rule<AbilityEffect.DiscardHandWithResource>(AbilityCardPhrases.DiscardHandWithResource),
         AbilityEffect.DiscardHandOfKind => Rule<AbilityEffect.DiscardHandOfKind>(AbilityCardPhrases.DiscardHandOfKind),
         AbilityEffect.RecoverDiscardedByResource => Rule<AbilityEffect.RecoverDiscardedByResource>(AbilityCardPhrases.RecoverDiscardedByResource),
-        AbilityEffect.PayOrEffect => Rule<AbilityEffect.PayOrEffect>(AbilityFramePhrases.PayOrEffect),
+        AbilityEffect.Spend => Rule<AbilityEffect.Spend>(AbilityFramePhrases.Spend),
         AbilityEffect.CardAction => Rule<AbilityEffect.CardAction>(AbilityCardPhrases.CardAction),
         AbilityEffect.Fixed => Rule<AbilityEffect.Fixed>(AbilityInstructionPhrases.Fixed),
         _ => throw new RulesNotImplementedException(

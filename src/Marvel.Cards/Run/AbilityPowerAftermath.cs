@@ -19,7 +19,7 @@ internal sealed class AbilityPowerAftermath(AbilityResolutionState initial, stri
         // rr:event: "then place the event card in its owner's discard pile."
         // Structural selection wrappers do not leave another effect to resolve.
         var consequential = Consequential(state, cast.Source);
-        if (consequential is null && state.Decoded.Frames.All(frame => frame is ChoiceFrame or ChoiceOtherwiseFrame
+        if (consequential is null && state.Decoded.Frames.All(frame => frame is ChoiceFrame
             or ConditionalFrame or DefenseFrame
             || frame is SequenceFrame sequence && sequence.Next >= sequence.Count)) return true;
         var owner = state.WindowOwner

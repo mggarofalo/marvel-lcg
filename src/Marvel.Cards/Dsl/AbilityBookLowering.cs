@@ -259,9 +259,6 @@ internal static class AbilityBookLowering
                 };
                 child(group.Thwart, groupKind + "/power");
                 break;
-            case AbilityEffect.PayOrEffect alternative:
-                child(alternative.Otherwise, (alternative.ExhaustOnly ? "payOrExhaust" : "payOrEffect") + "/otherwise");
-                break;
         }
     }
 }

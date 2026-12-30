@@ -21,7 +21,7 @@ internal static class AbilityStructuralExecution
         effect.OperationName() is not (
             "seq" or "and" or "then" or "otherwise" or "eachPlayer" or "if"
             or "forEach" or "eachTime" or "choose" or "chooseCard"
-            or "resolveSpecials" or "payOrExhaust" or "payOrEffect"
+            or "resolveSpecials" or "spend"
             or "chooseTopForHand" or "peekTop" or "inspectEncounterTop" or "inspectDiscardOrderEncounterTop" or "discardHandCards" or "discardResourceIcons" or "chooseStatusRecipients" or "chooseHealRecipients" or "chooseCardsToHand" or "chooseDiscardToShuffle" or "exhaustAnyNumber"
             or "distributeThreat" or "makeTheCall" or "legalPractice"
             or "attack" or "defense" or "thwart" or "thwartSchemes"
@@ -49,9 +49,6 @@ internal static class AbilityStructuralExecution
             AbilityEffect.EachPlayer each => EachPlayer(context, each),
             AbilityEffect.CardAction { Instruction: AbilityCardInstruction.ResolveSpecials } specials =>
                 AbilitySpecialSequence.Start(context, specials),
-            AbilityEffect.PayOrEffect payment =>
-                AbilityPaymentChoiceDescription.Describe(context, payment).Affordances.Count == 0
-                    ? new Complete(context.Frames) : AskFor(context, payment),
             AbilityEffect.ChooseTopForHand top => ChooseTopForHand(context, top),
             AbilityEffect.DiscardHandCards discard => AbilitySelectedHandDiscard.Count(context, discard) > 0
                 ? AskFor(context, discard) : new Complete(context.Frames),
@@ -135,23 +132,6 @@ internal static class AbilityStructuralExecution
         AbilityStructuralContext context, AbilityEffect choice,
         AbilityContinuationFacts continuation) =>
         AbilityChoicePromptDescription.DescribeChoice(context, choice, continuation);
-
-    internal static AbilityStructuralTransition AnswerPaymentChoice(
-        AbilityStructuralContext context, AbilityEffect.PayOrEffect payment, Decision answer)
-    {
-        if (answer.IsDecline || answer.Affordance is < 0 or > 1)
-            return new Unsupported($"'{context.SourceFace}' did not offer option {answer.Affordance}");
-        if (answer.Affordance == 1)
-            return new PayOrCommand(false);
-
-        var sources = CardPayment.Generators(context.Expressions.World,
-            context.Expressions.World.Facts, context.Expressions.World.Seats[context.Player],
-            context.ResourceAbilities, abilitySource: context.Expressions.Source);
-        return Resources.Pays(string.Concat(sources.SelectMany(source => source.Generates)),
-            payment.Amount, payment.Resources)
-            ? new PayOrCommand(true)
-            : new Unsupported($"'{context.SourceFace}' cannot pay the offered resources");
-    }
 
     private static long IndirectAmount(AbilityStructuralContext context, AbilityEffect.IndirectDamage damage) =>
         AbilityEventModifiers.DamageAmount(context.Expressions.World,

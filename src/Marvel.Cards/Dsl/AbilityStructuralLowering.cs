@@ -70,7 +70,7 @@ internal static class AbilityStructuralLowering
     internal static AbilityEffect.Choose ChooseEffect(AbilityValue value, AbilityLocation location)
     {
         var fields = Fields(value, location, "options", "descriptions");
-        var options = Effects(Required(fields, "options", location), location.Child("options"));
+        var options = AbilitySpendLowering.Options(Required(fields, "options", location), location.Child("options"));
         if (options.Length < 2)
         {
             throw location.Child("options").Error("expected at least two choice options");

@@ -125,7 +125,7 @@ kernel draw effect rr:draw-drawing-cards A player draws cards from the top of th
 kernel drawToHandSize effect rr:hand-size A player draws up to their hand size.
 kernel discard effect rr:discard A card moves to its owner's discard pile.
 kernel generate effect rr:generate A card generates resources toward a cost.
-kernel spend effect rr:cost.3 A player spends resources they generate to pay a resource cost: one of each named type (rr:resource.4), or a number of any type (rr:resource.3).
+kernel spend effect rr:cost.3 A player spends resources they generate to pay a resource cost: one of each named type (rr:resource.4), or a number of any type (rr:resource.3). It stands before the arrow, or as an option of choose (rr:choose-option.2.1).
 kernel energy value rr:resource.2 One of the four resource types; a value of every slot that takes a resource type.
 kernel mental value rr:resource.2 One of the four resource types; a value of every slot that takes a resource type.
 kernel physical value rr:resource.2 One of the four resource types; a value of every slot that takes a resource type.
@@ -238,7 +238,7 @@ structure condition duration The occurrence slot of delayUntil.
 structure trait selector The trait slot of withTrait, select and grant.
 structure of amount The selection slot of measure.
 structure total amount The printed field measure totals; also the slot of dealDamage or removeThreat stating a total its player divides among the named targets of the attack or thwart it is the effect of.
-structure resource amount The resource-type slot of measure, and of a spend of a chosen number.
+structure resource amount The resource-type slot of measure, of a spend of a chosen number, and of discardResourceIcons.
 structure distinct effect The slot of spend asking that each resource paid be declared a different type (rr:wild-resource.1.1); that marker is ours.
 structure printed effect The slot of spend naming types that only printed resources pay (rr:printed.1). The legacy spendX, drawToHandSize and generateTopDiscard read the word too, and mark their rows.
 structure macros macro A book's section of macro definitions.
@@ -426,7 +426,6 @@ legacy found
 legacy gainEnvironmentTraits
 legacy game
 legacy generateTopDiscard
-legacy generic
 legacy grantCharactersControlledBy
 legacy grantCharactersWithTrait
 legacy grantEach
@@ -509,8 +508,6 @@ legacy other-hero
 legacy otherVillainSideSchemes
 legacy overridesCannotFrom
 legacy ownerDeck
-legacy payOrEffect
-legacy payOrExhaust
 legacy peekTop
 legacy placeAccelerationToken
 legacy placeThreatOnMainScheme
@@ -571,7 +568,6 @@ legacy rescue
 legacy resolveInvocation
 legacy resolveSpecials
 legacy resourceRestriction
-legacy resources
 legacy resourceTypes
 legacy rest
 legacy result

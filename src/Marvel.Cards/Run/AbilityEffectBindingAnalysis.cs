@@ -32,7 +32,6 @@ internal static class AbilityEffectBindingAnalysis
     [
         typeof(AbilityEffect.EachPlayer), typeof(AbilityEffect.ForEach),
         typeof(AbilityEffect.ChooseCard), typeof(AbilityEffect.AfterActivation),
-        typeof(AbilityEffect.PayOrEffect),
     ];
     private static readonly ImmutableArray<Type> BasicCardTypes =
     [
@@ -51,7 +50,7 @@ internal static class AbilityEffectBindingAnalysis
     ];
     private static readonly ImmutableArray<Type> PlayerTypes =
     [
-        typeof(AbilityEffect.ChangeForm), typeof(AbilityEffect.Draw),
+        typeof(AbilityEffect.ChangeForm), typeof(AbilityEffect.Draw), typeof(AbilityEffect.Spend),
         typeof(AbilityEffect.DrawToHandSize),
         typeof(AbilityEffect.GrantControlledCharacters),
         typeof(AbilityEffect.DealEncounterCards), typeof(AbilityEffect.EngageTopAsMinion),
@@ -125,7 +124,6 @@ internal static class AbilityEffectBindingAnalysis
             BindingCanChange(repeated.Count) || BindingCanChange(repeated.Effect),
         AbilityEffect.ChooseCard choose => BindingCanChange(choose.From) || BindingCanChange(choose.Effect),
         AbilityEffect.AfterActivation after => BindingCanChange(after.Effect),
-        AbilityEffect.PayOrEffect payment => BindingCanChange(payment.Otherwise),
         _ => throw new InvalidOperationException("Unknown wrapped binding effect"),
     };
 

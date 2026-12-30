@@ -814,7 +814,7 @@ packet. Public wire support is protocol 38 and rejects protocol 37 peers.
 
 ### Replay identity
 
-The current replay identity is `engine-replay-v54`. Every earlier replay
+The current replay identity is `engine-replay-v55`. Every earlier replay
 identity is refused. Under v51 15013 Multitasking paid with a mental resource thwarts a
 different scheme for any hero, and 01012 Crisis Interdiction without the AERIAL trait asks for its
 one scheme as a card choice, so a v50 trace records answers v51 does not ask for. Under v50 an ally's basic-power offer states its consequential damage for each

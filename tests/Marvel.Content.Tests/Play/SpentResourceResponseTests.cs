@@ -241,7 +241,7 @@ public sealed class SpentResourceResponseTests
             rows.Add(JsonNode.Parse("""
               {"card":"01006","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "effect":{"seq":[{"payOrExhaust":{"resources":"energy","otherwise":{"exhaust":"this"}}},
+                "effect":{"seq":[{"choose":{"options":[{"spend":"energy"},{"exhaust":"this"}]}},
                   {"placeCounters":{"card":"this","counter":"test","count":1}}]}}]}
               """));
         }

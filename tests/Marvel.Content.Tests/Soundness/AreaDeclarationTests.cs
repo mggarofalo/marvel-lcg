@@ -137,8 +137,9 @@ public sealed class AreaDeclarationTests
     [InlineData("{\"discardHandWithResource\":\"energy\"}", DeckType.HandsArea, DeckType.DiscardPile)]
     [InlineData("{\"chooseDiscardToShuffle\":{\"max\":3}}", DeckType.DiscardPile, DeckType.PlayerDeck)]
     [InlineData("{\"chooseTopForHand\":{\"count\":3}}", DeckType.PlayerDeck, DeckType.DiscardPile)]
-    [InlineData("{\"payOrEffect\":{\"resources\":\"physical\",\"otherwise\":{\"moveCard\":{\"cards\":\"this\","
-        + "\"to\":\"encounterDeck\",\"position\":\"shuffled\"}}}}", DeckType.AlliesArea, DeckType.EncounterDeck)]
+    [InlineData("{\"choose\":{\"options\":[{\"spend\":\"physical\"},{\"moveCard\":{\"cards\":\"this\","
+        + "\"to\":\"encounterDeck\",\"position\":\"shuffled\"}}]}}", DeckType.AlliesArea, DeckType.EncounterDeck)]
+    [InlineData("{\"choose\":{\"options\":[{\"spend\":\"physical\"},{\"draw\":{\"player\":\"you\",\"count\":1}}]}}", DeckType.HandsArea, DeckType.DiscardPile)]
     public void AnEffectThatMovesCardsDeclaresWhereFromAndWhereTo(string effect, DeckType from, DeckType to)
     {
         var declared = Declared("dealt", effect);

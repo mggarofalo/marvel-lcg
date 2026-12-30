@@ -73,7 +73,7 @@ public sealed class ConstrainedResourceDiscardTests
         // "When resources are not being generated for a cost, a wild resource
         // does not have any characteristic other than 'wild resource.'"
         var runner = Runner("02047", """
-            {"seq":[{"discardResourceIcons":{"count":1,"resources":["mental", "physical"]}},
+            {"seq":[{"discardResourceIcons":{"count":1,"resource":["mental", "physical"]}},
               {"choose":{"options":[{"exhaust":"this"},{"exhaust":"you"}]}}]}
             """);
         var world = Board(runner);

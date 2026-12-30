@@ -26,7 +26,8 @@ internal static class AbilityStructuralFlowExecution
     {
         if (choice.Options.Length < 2)
             return new Rejected($"'{context.SourceFace}' offers a choice of one, which is not a choice");
-        if (choice.Options.Any(option => AbilityAdmission.IsOptionLegal(option, context.Admission())))
+        if (choice.Options.Any(option => AbilityAdmission.IsOptionLegal(option, context.Admission()))
+            || AbilitySpendOption.Fallback(context, choice).Count > 0)
             return AskFor(context, choice);
 
         bool mandatoryEncounter = !AbilityCardQueries.IsPlayerCard(

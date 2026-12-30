@@ -129,7 +129,7 @@ internal static class AbilityEffectLowering
             "storeBeneath" => AbilityBeneathLowering.Store(argument, child),
             "initializeAuxiliaryDeck" => AbilityAuxiliaryDeckLowering.Initialize(argument, child),
             "shuffle" => new AbilityEffect.Shuffle(SearchArea(argument, child)),
-            "payOrEffect" or "payOrExhaust" => AbilityPaymentAlternativeLowering.PayAlternative(argument, child, node.Kind == "payOrExhaust"),
+            "spend" => throw child.Error(AbilitySpendLowering.NotAStep),
             "blankPrintedTextUntilEndOfPhase" => AbilityPrintedTextLowering.Lower(argument, child),
             "grant" or "grantEach" or "grantUntil" => GrantEffect(argument, child, node.Kind == "grantEach", node.Kind == "grantUntil"),
             "grantCharactersWithTrait" => AbilityTraitGroupLowering.Lower(argument, child),

@@ -98,10 +98,14 @@ internal static class AbilityChoicePromptDescription
         AbilityEffect.Choose options, AbilityContinuationFacts continuation)
     {
             bool requiresChange = options.Options.Any(IsExplicitDecline);
-            return options.Options
+            var legal = options.Options
                 .Select((option, index) => (Option: option, Index: index))
                 .Where(candidate => OptionIsLegal(
-                    context, candidate.Option, continuation, requiresChange))
+                    context, candidate.Option, continuation, requiresChange)).ToList();
+            // No legal option: an encounter card's spend is offered at the part of its price that can be paid.
+            if (legal.Count == 0)
+                legal = [.. AbilitySpendOption.Fallback(context, options).Select(part => (Option: (AbilityEffect)part.Price, Index: part.Option))];
+            return legal
                 .Select(candidate => (candidate.Option, candidate.Index,
                     Meaning: AbilityOptionDescription.From(context, candidate.Option, options)))
                 .Select(candidate => new Affordance(
@@ -115,8 +119,9 @@ internal static class AbilityChoicePromptDescription
                             candidate.Meaning.Description,
                         }.Where(value => !string.IsNullOrWhiteSpace(value)).Distinct()))
                 {
-                    DisplayLabel = candidate.Meaning.Label,
-                    CommitLabel = candidate.Meaning.Label,
+                    DisplayLabel = candidate.Option is AbilityEffect.Spend ? AbilitySpendOption.Label : candidate.Meaning.Label,
+                    CommitLabel = candidate.Option is AbilityEffect.Spend ? AbilitySpendOption.Label : candidate.Meaning.Label,
+                    Costs = candidate.Option is AbilityEffect.Spend price ? [AbilitySpendOption.Cost(context, price)] : null,
                 });
     }
 

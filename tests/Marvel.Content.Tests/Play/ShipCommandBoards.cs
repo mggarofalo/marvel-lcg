@@ -93,8 +93,6 @@ internal static class ShipCommandBoards
                 return Decision.Take(chosen.Id);
             if (prompt.Asking == Question.Order)
                 return new Decision(prompt.Affordances[0].Id, prompt.Affordances[0].Targets!.Legal);
-            if (prompt.Affordances.FirstOrDefault(a => a.Label == "effect") is { } resolve)
-                return Decision.Take(resolve.Id);
             return !prompt.Cancellable && prompt.Affordances.Count == 1 ? Decision.Take(prompt.Affordances[0].Id) : null;
         });
         return asked;

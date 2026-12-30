@@ -133,10 +133,6 @@ internal static class AbilityAreaWrites
     internal static bool Attached(AbilityEffect node, AbilityAreaMutationQuery query) =>
         query.CardsMove(((AbilityEffect.AttachCards)node).Cards, DeckType.UpgradesArea);
 
-    /// <summary>Paying discards resources from hand; not paying resolves the alternative.</summary>
-    internal static bool PaidOrResolved(AbilityEffect node, AbilityAreaMutationQuery query) =>
-        HandDiscard(node, query) || query.MayChange(((AbilityEffect.PayOrEffect)node).Otherwise);
-
     /// <summary>The source leaves its area to attach to a host.</summary>
     internal static bool AttachedSource(AbilityEffect node, AbilityAreaMutationQuery query) =>
         query.Includes(query.Context.Source.Area.Type, DeckType.UpgradesArea);

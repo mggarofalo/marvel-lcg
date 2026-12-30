@@ -168,16 +168,16 @@ internal static class AbilityFramePhrases
         _ => throw new InvalidOperationException($"thwart selection '{group.Selection}' has no phrase"),
     };
 
-    internal static string PayOrEffect(AbilityEffect.PayOrEffect pay) =>
-        $"{(pay.ExhaustOnly ? "exhaust a card to " : "")}pay {Resources(pay)} or {Clause(pay.Otherwise)}";
+    internal static string Spend(AbilityEffect.Spend spend) => $"spend {Resources(spend)}";
 
     // A child that says nothing leaves no joining word behind.
     private static string Join(string separator, IEnumerable<AbilityEffect> effects) =>
         string.Join(separator, effects.Select(Clause).Where(clause => clause.Length > 0));
 
-    private static string Resources(AbilityEffect.PayOrEffect pay)
+    private static string Resources(AbilityEffect.Spend pay)
     {
-        var parts = pay.Resources.Select(symbol => AbilityValuePhrase.Resource(symbol) + " resource").ToList();
+        var parts = pay.Resources.Distinct().Select(symbol => AbilityValuePhrase.Count(
+            pay.Resources.Count(type => type == symbol), AbilityValuePhrase.Resource(symbol) + " resource")).ToList();
         if (pay.Generic > 0) parts.Add(AbilityValuePhrase.Count(pay.Generic, "resource"));
         return parts.Count == 0 ? "nothing" : string.Join(" and ", parts);
     }

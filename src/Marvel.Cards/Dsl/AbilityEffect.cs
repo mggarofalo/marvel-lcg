@@ -160,14 +160,8 @@ public abstract record AbilityEffect
     public sealed record DoubleResourceFor(string Classification) : AbilityEffect;
     /// <summary>Shuffle an engine-supported search area.</summary>
     public sealed record Shuffle(AbilitySearchArea Area) : AbilityEffect;
-    /// <summary>Pay resources or resolve the alternative effect.</summary>
-    public sealed record PayOrEffect(string Resources, AbilityEffect Otherwise, bool ExhaustOnly) : AbilityEffect
-    {
-        /// <summary>Additional resources with no required type.</summary>
-        public int Generic { get; init; }
-        /// <summary>Total resources required, including unrestricted resources.</summary>
-        public int Amount => checked(Resources.Length + Generic);
-    }
+    /// <summary>Spend one resource of each named type and a number of any type, as an option of a choice (rr:cost.3).</summary>
+    public sealed record Spend(string Resources, int Generic) : AbilityEffect;
     /// <summary>Grant a live trait: continuously, or for the period <paramref name="Lasts"/> names.</summary>
     public sealed record GrantTrait(AbilityCardSelection Cards, string Trait, bool EachCard, AbilityGrantPeriod? Lasts) : AbilityEffect;
     /// <summary>Grant a supported modifier: continuously, or for the period <paramref name="Lasts"/> names.</summary>

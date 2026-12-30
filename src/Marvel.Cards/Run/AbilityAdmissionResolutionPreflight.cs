@@ -27,7 +27,7 @@ internal static class AbilityAdmissionResolutionPreflight
 
     private static readonly ImmutableArray<string> StateChangingGuardOperations =
     [
-        "afterActivation", "delayUntil", "defense", "payOrEffect", "payOrExhaust",
+        "afterActivation", "delayUntil", "defense",
     ];
 
     internal static void PreflightResolutionBranches(

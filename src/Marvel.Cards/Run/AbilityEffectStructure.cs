@@ -19,7 +19,6 @@ internal static class AbilityEffectStructure
         AbilityEffect.ChooseCard choose => [choose.Effect],
         AbilityEffect.Search search => [search.Then],
         AbilityEffect.AfterActivation after => [after.Effect],
-        AbilityEffect.PayOrEffect payment => [payment.Otherwise],
         AbilityEffect.Power power => [.. power.Grants, power.Effect],
         AbilityEffect.ThwartGroup group => [group.Thwart],
         _ => [],
@@ -179,7 +178,6 @@ internal static class AbilityEffectStructure
     {
         AbilityEffect.Dependent dependent => dependent.Continuation,
         AbilityEffect.EachTime each => each.Then,
-        AbilityEffect.PayOrEffect payment => payment.Otherwise,
         _ => throw new InvalidOperationException("Expected an effect with a continuation"),
     };
 
