@@ -26,7 +26,7 @@ public sealed class DslVocabularyGateTests
     /// structure ceiling only when a kernel word needs a new argument slot or a rule names a part of the
     /// envelope.
     /// </remarks>
-    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 375, Instructions: 36, Ours: 5, Structure: 72);
+    private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 374, Instructions: 36, Ours: 5, Structure: 72);
 
     private static readonly (string Project, int Ceiling)[] CardCodeCeilings =
         [("Marvel.Rules", 125), ("Marvel.Cards", 0)];

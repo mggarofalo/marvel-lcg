@@ -26,6 +26,8 @@ public sealed class AbilityPhraseWordingTests
     // A power that deals or removes its own amount reads as the power done to its target for that amount.
     [InlineData("01005", 0, "Choose an enemy that can be attacked: attack the chosen enemy for 8 damage." + Note)]
     [InlineData("01060", 0, "Choose a scheme that can be thwarted: thwart the chosen scheme for 4 threat if a mental resource was spent, otherwise 3." + Note)]
+    // Damage a card says is taken reads as taken (ruling e4fb5b0b155bb23f tells the two apart).
+    [InlineData("01110", 0, "Choose one: take 2 damage; or place 1 threat on the main scheme." + Note)]
     // A statistic is named as printed, with its own amount.
     [InlineData("01070", 0, "Choose a player: each character the chosen player controls gets +1 THW and +1 ATK until the end of the player phase.")]
     // A search, the card it finds named "it", and the shuffle that follows whatever it finds.

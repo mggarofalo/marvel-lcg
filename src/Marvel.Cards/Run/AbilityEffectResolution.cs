@@ -53,6 +53,7 @@ internal static class AbilityEffectResolution
         AbilityEffect.RemoveThreat => ResolutionOfThreat,
         AbilityEffect.MoveThreat => ThreatMoved,
         AbilityEffect.PlaceThreat => ThreatPlaced,
+        AbilityEffect.Damage { Taken: true } => AbilityTakenDamage.Resolution,
         // ruling:e4fb5b0b155bb23f tells dealing damage from taking it: damage is dealt to a
         // character that can be dealt it, whether or not a tough status card then prevents it.
         AbilityEffect.Damage { Maximum: null } => WholeWhereItApplies,

@@ -81,6 +81,7 @@ internal sealed record AbilityEffectAdmission(
 
         AbilityEffect.Heal => Leaf(DamageAndThreat, Unconstrained, Writes.Nothing),
         AbilityEffect.SetHitPoints => Leaf(DamageAndThreat, Unconstrained, Writes.Nothing),
+        AbilityEffect.Damage { Taken: true } => Leaf(AbilityTakenDamage.TargetLegalityOf, Unconstrained, Writes.Damaged),
         AbilityEffect.Damage => Leaf(DamageAndThreat, Unconstrained, Writes.Damaged),
         AbilityEffect.AttackDamage => Leaf(DamageAndThreat, Unconstrained, Writes.Damaged),
         AbilityEffect.IndirectDamage => Leaf(DamageAndThreat, Unconstrained, Writes.IndirectlyDamaged),

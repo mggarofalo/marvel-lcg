@@ -20,6 +20,20 @@ internal static class AbilityDamageLowering
         { IgnoresTough = Marker(fields, "ignoresTough", location), Maximum = maximum };
     }
 
+    /// <summary>Lowers <c>takeDamage</c> standing after the arrow.</summary>
+    /// <remarks>
+    /// A card that prints "take N damage" names who takes it, and the damage is not the damage of
+    /// an attack, so the word takes a selection and an amount and nothing else. Once it resolves
+    /// it places damage as <c>dealDamage</c> does (rr:damage); what differs is whether it can be
+    /// chosen and how completely it resolves, which the runtime tables answer from
+    /// <see cref="AbilityEffect.Damage.Taken"/>.
+    /// </remarks>
+    internal static AbilityEffect.Damage TakenEffect(AbilityValue value, AbilityLocation location)
+    {
+        var fields = Fields(value, location, "cards", "amount");
+        return new(Selected(fields, "cards", location), Numeric(fields, "amount", location), AttackVerb: false) { Taken = true };
+    }
+
     /// <summary>Lowers <c>dealDamage</c> where it stands.</summary>
     /// <remarks>
     /// <para>

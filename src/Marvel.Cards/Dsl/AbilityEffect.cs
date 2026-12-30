@@ -92,6 +92,8 @@ public abstract record AbilityEffect
         public bool IgnoresTough { get; init; }
         /// <summary>Select up to this many distinct recipients before ordinary damage.</summary>
         public int? Maximum { get; init; }
+        /// <summary>Taken, not dealt (rr:cost.12; ruling e4fb5b0b155bb23f): applies only where all of it can be taken.</summary>
+        public bool Taken { get; init; }
     }
     /// <summary>Deal attack damage with its attack-specific rule handling.</summary>
     public sealed record AttackDamage(AbilityCardSelection Cards, AbilityNumber Amount) : AbilityEffect

@@ -34,6 +34,23 @@ public sealed class DependentResolutionTests
         Assert.All(cells, cell => Assert.Empty(cell.Failures));
     }
 
+    // Damage a card says is taken resolves in full where all of it can be taken, and no scene
+    // gives the identity a tough status card, so the text after "then" is admitted on each; and
+    // as an option beside placing threat it is sound on each.
+    [Theory]
+    [Rule("rr:then.1")]
+    [InlineData("then(takeDamage(you);placeCounters(you))",
+        "{\"then\":{\"effect\":{\"takeDamage\":{\"cards\":\"you\",\"amount\":1}},\"then\":" + Mark + "}}")]
+    [InlineData("choose(takeDamage(you),placeThreat(mainScheme))",
+        "{\"choose\":{\"options\":[{\"takeDamage\":{\"cards\":\"you\",\"amount\":1}},{\"placeThreat\":{\"scheme\":\"theMainScheme\",\"amount\":1}}]}}")]
+    public void DamageThatCanBeTakenResolvesInFull(string name, string effect)
+    {
+        var cells = Run(name, effect);
+
+        Assert.All(cells, cell => Assert.Equal(SoundnessOutcome.Ran, cell.Outcome));
+        Assert.All(cells, cell => Assert.Empty(cell.Failures));
+    }
+
     // Shuffling a deck has no measure of how completely it resolved, so the engine raises
     // before it offers rather than guess.
     [Fact]
