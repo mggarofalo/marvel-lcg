@@ -274,7 +274,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
         // AbilityCostPayment.Prepare captures the initiated X declaration;
         // its explicit resource callback mutates the caller dictionary during
         // Commit, which must still return the prepared paid energy.
-        var(program, runner) = PaymentRunner(AuthoredCards.AuntMay, """{"placeCounters":{"card":"this","counter":"test","count":{"result":"energy"}}}""", cost: """{"spendEnergyX":"energy"}""");
+        var(program, runner) = PaymentRunner(AuthoredCards.AuntMay, """{"placeCounters":{"card":"this","counter":"test","count":{"measure":{"of":"paid"}}}}""", cost: """{"spend":{"count":"anyNumber","resource":"energy"}}""");
         var(world, source) = OrderedPaymentBoard(runner);
         var generator = InPlay(world, "01091");
         var values = new Dictionary<string, long>(StringComparer.Ordinal)

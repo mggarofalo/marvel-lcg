@@ -157,7 +157,6 @@ internal static class AbilityPaymentFacts
         // No cost changes a form, a round's marks, the difficulty or who is first player.
         AbilityCondition.InForm or AbilityCondition.MarkedThisRound => AbilityFacts.None,
         AbilityCondition.Flag { Kind: AbilityConditionFact.InExpertMode or AbilityConditionFact.IsFirstPlayer } => AbilityFacts.None,
-        AbilityCondition.PaidWithResource => AbilityFacts.Payment,
         AbilityCondition.Exists exists => Read(exists.Cards),
         AbilityCondition.AtLeast comparison => Read(comparison.Value) | Read(comparison.Count),
         AbilityCondition.NamedInPlay => AbilityFacts.Play,
@@ -192,8 +191,9 @@ internal static class AbilityPaymentFacts
         AbilityNumber.CardValue { Property: AbilityCardNumberProperty.Damage } value => AbilityFacts.Damage | Read(value.Card),
         AbilityNumber.CardValue { Property: AbilityCardNumberProperty.RemainingHealth } value => Derived | Read(value.Card),
         AbilityNumber.CardValue { Property: AbilityCardNumberProperty.StartingHealth } value => Read(value.Card),
+        AbilityNumber.Payment { Part: AbilityPaymentPart.Paid } => AbilityFacts.Payment,
         // What this resolution counted, measured or was given.
-        AbilityNumber.CardValue or AbilityNumber.Result or AbilityNumber.Measure or AbilityNumber.ResolutionValue => AbilityFacts.Everything,
+        AbilityNumber.CardValue or AbilityNumber.Result or AbilityNumber.Measure or AbilityNumber.Payment or AbilityNumber.ResolutionValue => AbilityFacts.Everything,
         _ => throw new InvalidOperationException("Unknown compiled number in payment facts"),
     };
 

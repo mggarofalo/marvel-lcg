@@ -226,12 +226,19 @@ public sealed class AbilityLoweringTests
     {
         var syntax = Node("and", new AbilityValue.List([
             Node("or", new AbilityValue.List([])),
-            Node("paidWithResource", new AbilityValue.Word("YY")),
+            Node("atLeast", new AbilityValue.Map(new Dictionary<string, AbilityValue>
+            {
+                ["value"] = Node("measure", new AbilityValue.Map(new Dictionary<string, AbilityValue>
+                {
+                    ["of"] = new AbilityValue.Word("paid"), ["resource"] = new AbilityValue.Word("YY"),
+                })),
+                ["count"] = new AbilityValue.Number(1),
+            })),
         ]));
 
         var failure = Assert.Throws<AbilityException>(() => AbilityLowering.Condition(syntax, Location));
 
-        Assert.Contains("effect/amount/and/1/paidWithResource", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("effect/amount/and/1/atLeast/value/measure/resource", failure.Message, StringComparison.Ordinal);
         Assert.Contains("expected a resource type", failure.Message, StringComparison.Ordinal);
     }
 

@@ -869,7 +869,7 @@ chooseHealRecipients grantCharactersControlledBy grantEach grantUntil hasStatus 
 identitiesWithinPerPlayerLimit inForm increaseBoostCount indirectDamage initiated isEnemyAttacker isFirstPlayer isKind isTitle
 isYourIdentity keyword kind legalPractice mainScheme makeTheCall markThisRound markedThisRound maxBy measure minions
 minionsEngagedWithYou minionsInThisGameArea modified moveAttackDamage moveCard mul namedInPlay nemesisMinion obligationsInThisGameArea onto options overkill
-inspectEncounterTop paidWithResource payOrEffect payOrExhaust peekTop perPlayer placeAccelerationToken
+inspectEncounterTop payOrEffect payOrExhaust peekTop perPlayer placeAccelerationToken
 placeCounters placeThreat playFromHand playIgnoringResourceCost power powerAmount cardsDiscarded
 preventDamage preventDamageFrom preventDamageWhile preventDamageWithCounters preventPlayerAttackDamage preventThreat
 preventThreatRemoval putIntoPlay
@@ -877,7 +877,7 @@ recoverDiscardedByResource reduceNextCardCost remainingHealth removeCounters stu
 removeThreat removedFromGame replaceReady replaceStatus replaceThreatWithDamage requireAllyDefender revealed
 ownerDiscardPile ownerHand position resolveSpecials scheme schemes search
 seqEachTargeted shuffle shuffled sideSchemes soakDamage sourceKind sourceTrait spend star
-spendEnergyX spendX startingCounters startingHealth statusCards takeDamage then threatCause
+spendX startingCounters startingHealth statusCards takeDamage then threatCause
 theMainScheme theVillain titleInPlay titled tokensOn topOf
 uncountedDiscarded undefendedAttack union until upgradesAndSupportsYouControl
 upgradesYouControl wasDefeated withStatus withTrait withoutAnotherCopyAttached
@@ -2449,11 +2449,11 @@ ours too.
 
 A resource type is written by the name `rr:resource.2` gives it: `energy`,
 `mental`, `physical` or `wild`. Every slot that takes a type takes the name:
-`spend`, `generate`, `printedResources`, `paidWithResource`, the `resource`
-slot of `measure`, `chooseDiscardToShuffle` and `entryResourceExcess`, the
+`spend`, `generate`, `printedResources`, the `resource` slot of `measure`,
+of a chosen-number `spend` and of `chooseDiscardToShuffle`, the
 `resources` slot of `payOrEffect`, `payOrExhaust` and `discardResourceIcons`,
 `discardResourceFromHand`, `discardHandWithResource`,
-`recoverDiscardedByResource`, `spendEnergyX` and `printedCostResource`. Where a
+`recoverDiscardedByResource` and `printedCostResource`. Where a
 slot takes several resources it takes a list of two or more names, one name for
 each resource, and one resource is written as the bare name. The letters `Y`,
 `B`, `R` and `G` are the engine's wire format (`Marvel.Rules.Play.Resources`)
@@ -2475,6 +2475,41 @@ they generate") has one spelling for each price:
 with a count above the four types. `printed` takes no other slot; under it a
 wild resource is not another type (`rr:printed.1.1`). Two `spend` parts under
 one `and` add up to one price. The spellings are ours.
+
+### A chosen number, and reading a payment afterwards
+
+`{"spend": {"count": "anyNumber", "resource": "energy"}}` is "spend X energy
+resources": the payer chooses the number (`rr:cost.9`), at least one, of the one
+type `resource` names. That it is at least one and names one type is ours.
+`resource` is refused with an integer `count`: three energy is written
+`["energy", "energy", "energy"]`.
+
+A row reads a payment with `measure` over one of two receipts. `paid`
+(`rr:cost.3.1`): "Resources generated to pay for an ability on a card are
+considered to have been paid for that card". `overpaid` (`rr:cost.4.1`): they
+"are considered to have been overpaid for that cost and were not paid for that
+cost". A payment holds resources, not cards, so the measure takes `resource`
+alone, and neither word stands in a card position.
+
+```json
+{ "atLeast": { "value": { "measure": { "of": "paid", "resource": "energy" } }, "count": 1 } }
+{ "measure": { "of": "paid" } }
+{ "measure": { "of": "overpaid" } }
+{ "measure": { "of": "overpaid", "resource": "energy" } }
+```
+
+What the engine keeps decides what a row may read, and each limit is ours:
+
+- **A type that was paid is a yes-or-no question.** It is written as `atLeast`
+  with `count` 1 and refused at load anywhere else. A wild resource the payer
+  does not declare is declared by a search that compares only whether a type
+  was paid (`rr:wild-resource.1`), so a count of a type could be a guess. Each
+  resource counts as the type its payer declared.
+- **The number paid is the chosen number.** `paid` without `resource` is
+  admitted only when the ability's cost is a chosen number, and reads that X.
+- **Overpaid resources are kept for a card entering play.** `overpaid` is
+  admitted only on the card's own `WhenCardEntersPlay` ability, and one ability
+  reads one overpaid type, since one overpaid wild would count toward each.
 
 ### Damage a card says is taken
 
@@ -3376,13 +3411,13 @@ information. A projection and a trace follow the selection as they follow any
 
 ### Variable energy arrow cost with a printed event price
 
-An event whose sole arrow cost is `spendEnergyX: "energy"` uses one payment with
+An event whose sole arrow cost is `{"spend": {"count": "anyNumber", "resource": "energy"}}` uses one payment with
 separate components for its adjusted printed price and X energy. The displayed
 sum (for example `1+X`) is an engine spelling; the component contracts own
 allocation. The player defines positive X and assigns each used physical icon
 once. Wild declarations, overgeneration and suspended resource abilities use the
 ordinary payment pipeline. Printed-price reductions affect only that component;
-the committed `result: "energy"` remains the chosen X.
+the committed number paid, read with `{"measure": {"of": "paid"}}`, remains the chosen X.
 
 Action admission evaluates feasible future positive X receipts against the same
 adjusted combined price and typed allocation bounds as payment. Effect admission
@@ -3528,7 +3563,7 @@ assert untouched source, generator, Weapon, digest, RNG and pending work.
 
 ### Original card price at entry
 
-For an entry response on the card that was played, `paidWithResource` reads the
+For an entry response on the card that was played, a measure of `paid` reads the
 original card-play price, excluding excess generated icons. It does not read the
 response ability's own resource cost. The receipt belongs to the played/entry
 occurrence and identifies the physical card, its entered incarnation and the
@@ -3618,14 +3653,15 @@ Other power suspension and conditional admission shapes retain their existing ga
 
 ### Entry resource excess
 
-`{"entryResourceExcess":"this"}` reads resources generated beyond those paid
-for the bound source card's completed entry cost (`rr:cost.4.1`). Its spelling
-is an engine choice. `{"entryResourceExcess":{"card":"this","resource":"energy"}}`
-counts only overpaid icons usable as energy: printed energy plus overpaid wild
-icons, which the engine counts as declared energy (`rr:wild-resource.1`). Other
-typed overpayments are refused. The payer and physical card incarnation must match the
-entry receipt; an unpaid entry, unrelated source or reentered copy reads zero.
-The expression composes with numeric operators such as `min` for a printed cap.
+`{"measure": {"of": "overpaid"}}` reads resources generated beyond those paid
+for the bound source card's completed entry cost (`rr:cost.4.1`).
+`{"measure": {"of": "overpaid", "resource": "energy"}}` counts only overpaid
+icons usable as that type: its printed icons plus overpaid wild icons, which the
+engine counts as declared that type (`rr:wild-resource.1`); that count is ours.
+The payer and physical card incarnation must match the entry receipt; an unpaid
+entry, unrelated source or reentered copy reads zero. The expression composes
+with numeric operators such as `min` for a printed cap.
+
 ### Player attack excess damage
 
 `{"attackExcessDamage":"trigger.target"}` reads the settled excess on the
@@ -4019,8 +4055,8 @@ available (`rr:choose-game-element.3`). Speed Cyclone (14006) stuns X enemies.
 
 `spendX: "printed"` is the cost of a card whose printed cost is X: the player
 defines a positive X and pays X resources of any type
-(`rr:non-numerical-variable.1`), recorded as the `energy` result as for
-`spendEnergyX`. A printed X reads as 0 everywhere else (`rr:non-numerical-variable`,
+(`rr:non-numerical-variable.1`), read back with `{"measure": {"of": "paid"}}` as
+for a `spend` of `anyNumber`. A printed X reads as 0 everywhere else (`rr:non-numerical-variable`,
 ruling `5636cf3904ac9370`). A cost reduction lowers the amount paid for X,
 never below 0, and leaves X unchanged; the offered component reads `X-1` for a
 reduction of 1. An event costing X whose ability lacks this cost, and any other

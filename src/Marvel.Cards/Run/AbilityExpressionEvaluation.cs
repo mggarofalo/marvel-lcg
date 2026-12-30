@@ -41,6 +41,7 @@ internal sealed class AbilityExpressionEvaluation(
             selectors.Every(sum.Cards).Select(card => context.World.Facts.PrintedValue(card.FaceId, "Cost", context.World.Players))),
         AbilityNumber.Conditional conditional => Amount(Test(conditional.Test) ? conditional.Then : conditional.Else),
         AbilityNumber.Measure measure => AbilityMeasureEvaluation.Amount(context, measure),
+        AbilityNumber.Payment payment => AbilityPaymentMeasure.Amount(context, payment),
         AbilityNumber.ResolutionValue value => ResolutionAmount(value.Kind),
         _ => throw new InvalidOperationException("Unknown compiled numeric expression"),
     };
@@ -54,8 +55,6 @@ internal sealed class AbilityExpressionEvaluation(
     private long ResolutionAmount(AbilityResolutionNumber kind) => kind switch
     {
         AbilityResolutionNumber.PowerAmount => context.PowerAmount,
-        AbilityResolutionNumber.EntryResourceExcess => AbilityEntryResourceQuery.Excess(context),
-        AbilityResolutionNumber.EntryEnergyExcess => AbilityEntryResourceQuery.EnergyExcess(context),
         AbilityResolutionNumber.ReceivedAttackDamage => ReceivedAttackDamageQuery.Amount(context),
         AbilityResolutionNumber.IncomingDamage => DamageWindowEligibility.RemainingDamage(context.World, context.Occurrence),
         // rr:overkill.3: excess uses the same value as overkill, captured at defeat.
@@ -88,7 +87,6 @@ internal sealed class AbilityExpressionEvaluation(
         AbilityCondition.Any any => any.Operands.Any(operand => Test(operand)),
         AbilityCondition.Negated negated => !Test(negated.Operand),
         AbilityCondition.Flag flag => TestFact(flag.Kind),
-        AbilityCondition.PaidWithResource resource => AbilityPaidResourceQuery.Includes(context, resource.Resource),
         AbilityCondition.CausedThreat threat => context.Occurrence.Threat?.Cause == threat.Cause,
         AbilityCondition.Exists exists => selectors.Every(exists.Cards).Count > 0,
         AbilityCondition.CanThwart thwart =>

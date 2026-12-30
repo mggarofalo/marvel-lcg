@@ -125,7 +125,8 @@ public sealed class PowerContinuationDependencyTests : CoreCardTestBase
             world.ResourceAbilities, expression, new(), null);
         var draw = new AbilityEffect.Draw(new AbilityPlayerSelection.OnePlayer(AbilityPlayer.You), 1);
         var choice = new AbilityEffect.Choose([draw, draw], ["first", "second"]);
-        var conditional = new AbilityEffect.Conditional(new AbilityCondition.PaidWithResource('Y'),
+        var conditional = new AbilityEffect.Conditional(new AbilityCondition.AtLeast(
+                new AbilityNumber.Payment(AbilityPaymentPart.Paid, 'Y'), new AbilityNumber.Constant(1)),
             choiceFirst ? choice : draw, choiceFirst ? draw : choice);
         Assert.True(AbilityPowerSuspension.SuspendsPowerEffect(conditional, context, stateMayChange: true));
     }

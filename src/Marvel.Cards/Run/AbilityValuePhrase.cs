@@ -39,6 +39,9 @@ internal static class AbilityValuePhrase
             $"{Amount(conditional.Then)} if {AbilityConditionPhrase.Of(conditional.Test)}, otherwise {Amount(conditional.Else)}",
         AbilityNumber.Measure measure => AbilityAmountDescription.Total(measure)
             ?? throw new InvalidOperationException("every measure has a phrase"),
+        AbilityNumber.Payment { Part: AbilityPaymentPart.Overpaid } overpaid =>
+            $"the {(overpaid.Resource is { } type ? Resource(type) + " " : "")}resources spent beyond this card's cost",
+        AbilityNumber.Payment paid => $"the number of {(paid.Resource is { } type ? Resource(type) + " " : "")}resources spent",
         AbilityNumber.ResolutionValue value => Resolution(value.Kind),
         _ => throw new InvalidOperationException($"amount '{amount.GetType().Name}' has no phrase"),
     };
@@ -137,8 +140,6 @@ internal static class AbilityValuePhrase
         AbilityResolutionNumber.CompletedAttackDamageDealt => "the damage the attack dealt",
         AbilityResolutionNumber.ReceivedAttackDamage => "the damage your identity took from the attack",
         AbilityResolutionNumber.AttackExcessDamage => "the attack's excess damage",
-        AbilityResolutionNumber.EntryResourceExcess => "the resources spent beyond this card's cost",
-        AbilityResolutionNumber.EntryEnergyExcess => "the energy resources spent beyond this card's cost",
         AbilityResolutionNumber.IncomingDamage => "the damage about to be taken",
         AbilityResolutionNumber.AttackDamageDealt => "the damage the attack dealt its target",
         _ => throw new InvalidOperationException($"resolution number '{kind}' has no phrase"),

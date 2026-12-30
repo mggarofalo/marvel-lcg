@@ -114,6 +114,7 @@ internal static class AbilityBookLowering
         var compiledCost = ability.Cost is { } syntaxCost
             ? LowerCost(Syntax(syntaxCost), location with { Path = "cost" }) : null;
         AbilityDiscardChoiceLowering.Validate(ability, compiledCost, effect, location);
+        AbilityPaymentMeasureLowering.Validate(ability, compiledCost, location, nodes);
         AbilitySchemeChoiceLowering.Validate(ability, compiledCost, effect, location);
         AbilityScopedPlayLowering.Validate(ability, compiledCost, effect, location, nodes);
         AbilityRevealMemoryLowering.Validate(ability, location, nodes);

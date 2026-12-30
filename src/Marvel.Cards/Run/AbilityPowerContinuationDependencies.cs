@@ -28,10 +28,10 @@ internal static class AbilityPowerContinuationDependencies
 
     private static bool SupportedCondition(AbilityCondition condition) => condition switch
     {
-        // Inspect both branches without evaluating payment here. PaidWith can
+        // Inspect both branches without evaluating payment here. A paid type can
         // fall back to a live paid-resource effect; neither its truth nor a
         // later draw's cards are needed to prove these branches cannot suspend.
-        AbilityCondition.PaidWithResource => true,
+        _ when AbilityPaidResourceQuery.Type(condition) is not null => true,
         // A retained recipient may depart or reenter during damage settlement.
         // Its incarnation-bound presence is decided live, after that work ends.
         AbilityCondition.IsInPlay

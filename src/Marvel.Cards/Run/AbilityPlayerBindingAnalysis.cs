@@ -258,7 +258,7 @@ internal static class AbilityPlayerBindingAnalysis
             || Contains(conditional.Then) || Contains(conditional.Else),
         AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.ActivationAttacksAgainstYou } => true,
         AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result
-            or AbilityNumber.Measure or AbilityNumber.ResolutionValue => false,
+            or AbilityNumber.Measure or AbilityNumber.Payment or AbilityNumber.ResolutionValue => false,
         _ => throw new InvalidOperationException(
             "Unknown compiled number in player-binding analysis"),
     };
@@ -286,8 +286,7 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityCondition.WasDefeated defeated => Contains(defeated.Card),
         AbilityCondition.DefendedBy defender => Contains(defender.Card),
         AbilityCondition.IsYourIdentity => true,
-        AbilityCondition.PaidWithResource
-            or AbilityCondition.CausedThreat or AbilityCondition.NamedInPlay
+        AbilityCondition.CausedThreat or AbilityCondition.NamedInPlay
             or AbilityCondition.ActivationIs or AbilityCondition.MarkedThisRound => false,
         _ => throw new InvalidOperationException(
             "Unknown compiled condition in player-binding analysis"),

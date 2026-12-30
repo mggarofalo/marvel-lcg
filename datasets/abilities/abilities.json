@@ -800,7 +800,7 @@
                 { "dealDamage": { "cards": "chosen", "amount": 5 } },
                 {
                   "if": {
-                    "test": { "paidWithResource": "energy" },
+                    "test": {"atLeast":{"value":{"measure":{"of":"paid","resource":"energy"}},"count":1}},
                     "then": { "draw": { "player": "you", "count": 1 } }
                   }
                 }
@@ -823,7 +823,7 @@
             "effect": { "attack": { "target": "chosen", "effect":
               {
               "seq": [
-                { "if": { "test": { "paidWithResource": "physical" }, "then": { "grant": { "keyword": "overkill", "during": "attack" } } } },
+                { "if": { "test": {"atLeast":{"value":{"measure":{"of":"paid","resource":"physical"}},"count":1}}, "then": { "grant": { "keyword": "overkill", "during": "attack" } } } },
                 { "dealDamage": { "cards": "chosen", "amount": 5 } }
               ]
             } } }
@@ -845,7 +845,7 @@
                 "scheme": "chosen",
                 "amount": {
                   "if": {
-                    "test": { "paidWithResource": "mental" },
+                    "test": {"atLeast":{"value":{"measure":{"of":"paid","resource":"mental"}},"count":1}},
                     "then": 4,
                     "else": 3
                   }
@@ -2646,8 +2646,8 @@
         {
           "name": "Channel Energy",
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
-          "cost": { "spendEnergyX": "energy" },
-          "effect": { "placeCounters": { "card": "this", "counter": "energy", "count": { "result": "energy" } } }
+          "cost": { "spend": {"count": "anyNumber", "resource": "energy"} },
+          "effect": { "placeCounters": { "card": "this", "counter": "energy", "count": {"measure":{"of":"paid"}} } }
         },
         {
           "name": "Release Energy",
@@ -12016,9 +12016,7 @@
                       },
                       {
                         "if": {
-                          "test": {
-                            "paidWithResource": "physical"
-                          },
+                          "test": {"atLeast":{"value":{"measure":{"of":"paid","resource":"physical"}},"count":1}},
                           "then": {
                             "giveStatus": {
                               "card": "chosen",
@@ -15234,9 +15232,7 @@
           },
           "effect": {
             "if": {
-              "test": {
-                "paidWithResource": "physical"
-              },
+              "test": {"atLeast":{"value":{"measure":{"of":"paid","resource":"physical"}},"count":1}},
               "then": {
                 "chooseCard": {
                   "from": {"use": {"enemies": {}}},
@@ -15298,9 +15294,7 @@
           },
           "effect": {
             "if": {
-              "test": {
-                "paidWithResource": "physical"
-              },
+              "test": {"atLeast":{"value":{"measure":{"of":"paid","resource":"physical"}},"count":1}},
               "then": {
                 "chooseCard": {
                   "from": {"use": {"enemies": {}}},
@@ -16137,9 +16131,7 @@
               "from": {"select":{"kind":["hero","alterEgo"]} },
               "effect": {
                 "if": {
-                  "test": {
-                    "paidWithResource": "mental"
-                  },
+                  "test": {"atLeast":{"value":{"measure":{"of":"paid","resource":"mental"}},"count":1}},
                   "then": {
                     "heal": {
                       "card": "chosen",
@@ -16360,9 +16352,7 @@
               "from": {"use": {"minions": {}}},
               "effect": {
                 "if": {
-                  "test": {
-                    "paidWithResource": "energy"
-                  },
+                  "test": {"atLeast":{"value":{"measure":{"of":"paid","resource":"energy"}},"count":1}},
                   "then": {
                     "dealDamage": {
                       "cards": "chosen",
@@ -16546,7 +16536,7 @@
             "form": "hero"
           },
           "cost": {
-            "spendEnergyX": "energy"
+            "spend": {"count": "anyNumber", "resource": "energy"}
           },
           "effect": {
             "if": {
@@ -16559,18 +16549,14 @@
               "then": {
                 "dealDamage": {
                   "cards": {"union": ["theVillain", {"select": {"kind": "minion", "engagedWith": "you"}}]},
-                  "amount": {
-                    "result": "energy"
-                  },
+                  "amount": {"measure":{"of":"paid"}},
                   "ignoresTough": 1
                 }
               },
               "else": {
                 "dealDamage": {
                   "cards": {"union": ["theVillain", {"select": {"kind": "minion", "engagedWith": "you"}}]},
-                  "amount": {
-                    "result": "energy"
-                  }
+                  "amount": {"measure":{"of":"paid"}}
                 }
               }
             }
@@ -19204,23 +19190,15 @@
                     "if": {
                       "test": {
                         "and": [
+                          {"atLeast":{"value":{"measure":{"of":"paid","resource":"physical"}},"count":1}},
                           {
-                            "paidWithResource": "physical"
+                            "not": {"atLeast":{"value":{"measure":{"of":"paid","resource":"mental"}},"count":1}}
                           },
                           {
-                            "not": {
-                              "paidWithResource": "mental"
-                            }
+                            "not": {"atLeast":{"value":{"measure":{"of":"paid","resource":"energy"}},"count":1}}
                           },
                           {
-                            "not": {
-                              "paidWithResource": "energy"
-                            }
-                          },
-                          {
-                            "not": {
-                              "paidWithResource": "wild"
-                            }
+                            "not": {"atLeast":{"value":{"measure":{"of":"paid","resource":"wild"}},"count":1}}
                           }
                         ]
                       },
@@ -19346,23 +19324,15 @@
                 "if": {
                   "test": {
                     "and": [
+                      {"atLeast":{"value":{"measure":{"of":"paid","resource":"physical"}},"count":1}},
                       {
-                        "paidWithResource": "physical"
+                        "not": {"atLeast":{"value":{"measure":{"of":"paid","resource":"mental"}},"count":1}}
                       },
                       {
-                        "not": {
-                          "paidWithResource": "mental"
-                        }
+                        "not": {"atLeast":{"value":{"measure":{"of":"paid","resource":"energy"}},"count":1}}
                       },
                       {
-                        "not": {
-                          "paidWithResource": "energy"
-                        }
-                      },
-                      {
-                        "not": {
-                          "paidWithResource": "wild"
-                        }
+                        "not": {"atLeast":{"value":{"measure":{"of":"paid","resource":"wild"}},"count":1}}
                       }
                     ]
                   },
@@ -19399,23 +19369,15 @@
                 "if": {
                   "test": {
                     "and": [
+                      {"atLeast":{"value":{"measure":{"of":"paid","resource":"physical"}},"count":1}},
                       {
-                        "paidWithResource": "physical"
+                        "not": {"atLeast":{"value":{"measure":{"of":"paid","resource":"mental"}},"count":1}}
                       },
                       {
-                        "not": {
-                          "paidWithResource": "mental"
-                        }
+                        "not": {"atLeast":{"value":{"measure":{"of":"paid","resource":"energy"}},"count":1}}
                       },
                       {
-                        "not": {
-                          "paidWithResource": "energy"
-                        }
-                      },
-                      {
-                        "not": {
-                          "paidWithResource": "wild"
-                        }
+                        "not": {"atLeast":{"value":{"measure":{"of":"paid","resource":"wild"}},"count":1}}
                       }
                     ]
                   },
@@ -19659,23 +19621,15 @@
                         "if": {
                           "test": {
                             "and": [
+                              {"atLeast":{"value":{"measure":{"of":"paid","resource":"physical"}},"count":1}},
                               {
-                                "paidWithResource": "physical"
+                                "not": {"atLeast":{"value":{"measure":{"of":"paid","resource":"mental"}},"count":1}}
                               },
                               {
-                                "not": {
-                                  "paidWithResource": "mental"
-                                }
+                                "not": {"atLeast":{"value":{"measure":{"of":"paid","resource":"energy"}},"count":1}}
                               },
                               {
-                                "not": {
-                                  "paidWithResource": "energy"
-                                }
-                              },
-                              {
-                                "not": {
-                                  "paidWithResource": "wild"
-                                }
+                                "not": {"atLeast":{"value":{"measure":{"of":"paid","resource":"wild"}},"count":1}}
                               }
                             ]
                           },
@@ -20923,9 +20877,7 @@
               "target": "chosen",
               "effect": {
                 "if": {
-                  "test": {
-                    "paidWithResource": "mental"
-                  },
+                  "test": {"atLeast":{"value":{"measure":{"of":"paid","resource":"mental"}},"count":1}},
                   "then": {
                     "removeThreat": {
                       "scheme": "chosen",
@@ -21425,7 +21377,7 @@
         },
         {
           "trigger": { "event": "WhenCardEntersPlay", "timing": "Interrupt", "subject": "this" },
-          "effect": { "placeCounters": { "card": "this", "counter": "pym", "count": { "min": [ 4, { "entryResourceExcess": "this" } ] } } }
+          "effect": { "placeCounters": { "card": "this", "counter": "pym", "count": { "min": [ 4, {"measure":{"of":"overpaid"}} ] } } }
         }
       ]
     },
@@ -22002,7 +21954,7 @@
       "name": "Thor",
       "note": "Response after you play Thor (Jane Foster) from hand: deal 2 damage to the villain, or 3 when the card's paid price included a physical resource. Ruling 448f32c9a40357d3: putting her into play is not playing her from hand. The damage is not an attack.",
       "abilities": [
-        {"trigger": {"event": "WhenCardPlayed", "timing": "Response", "subject": "this"}, "effect": {"if": {"test": {"paidWithResource": "physical"}, "then": {"dealDamage": {"cards": "theVillain", "amount": 3}}, "else": {"dealDamage": {"cards": "theVillain", "amount": 2}}}}}
+        {"trigger": {"event": "WhenCardPlayed", "timing": "Response", "subject": "this"}, "effect": {"if": {"test": {"atLeast":{"value":{"measure":{"of":"paid","resource":"physical"}},"count":1}}, "then": {"dealDamage": {"cards": "theVillain", "amount": 3}}, "else": {"dealDamage": {"cards": "theVillain", "amount": 2}}}}}
       ]
     },
     {
@@ -22010,7 +21962,7 @@
       "name": "Surprise Attack",
       "note": "Hero Response (attack) after you change form: deal 3 damage to an enemy, or 4 when the event's paid price included a physical resource. Ruling 0c42b72128ba00a5: the response window follows the form change itself.",
       "abilities": [
-        {"trigger": { "event": "WhenFormChanged", "timing": "Response", "player": "you", "form": "hero" }, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"if": {"test": {"paidWithResource": "physical"}, "then": {"dealDamage": {"cards": "chosen", "amount": 4}}, "else": {"dealDamage": {"cards": "chosen", "amount": 3}}}}}}}}}
+        {"trigger": { "event": "WhenFormChanged", "timing": "Response", "player": "you", "form": "hero" }, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"if": {"test": {"atLeast":{"value":{"measure":{"of":"paid","resource":"physical"}},"count":1}}, "then": {"dealDamage": {"cards": "chosen", "amount": 4}}, "else": {"dealDamage": {"cards": "chosen", "amount": 3}}}}}}}}}
       ]
     },
     {
@@ -22178,7 +22130,7 @@
       "note": "Wasp (Janet Van Dyne) gets +1 hit point per pym counter. Interrupt on entry: place one pym counter (maximum 3) per energy resource overpaid for her cost. rr:cost.4.1: overpaid resources were not paid for the cost. Ruling 5e6ac90dc4187eef: The Power of cards do not double resources for this overpayment.",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "this", "keyword": "health", "amount": {"countersOn": {"card": "this", "counter": "pym"}}}}},
-        {"trigger": {"event": "WhenCardEntersPlay", "timing": "Interrupt", "subject": "this"}, "effect": {"placeCounters": {"card": "this", "counter": "pym", "count": {"min": [3, {"entryResourceExcess": {"card": "this", "resource": "energy"}}]}}}}
+        {"trigger": {"event": "WhenCardEntersPlay", "timing": "Interrupt", "subject": "this"}, "effect": {"placeCounters": {"card": "this", "counter": "pym", "count": {"min": [3, {"measure":{"of":"overpaid","resource":"energy"}}]}}}}
       ]
     },
     {
@@ -22763,7 +22715,7 @@
       "name": "Side Step",
       "note": "Hero Interrupt (defense): when you would take any amount of damage, prevent 3 of that damage. If you paid for this card using an energy resource, deal 1 damage to that enemy: the enemy dealing the damage, so the sentence has no target when the damage source is not a minion or villain. A defense-labelled ability need not come from an attack (rr:defend-defense.4.8).",
       "abilities": [
-        {"trigger": {"event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "you", "form": "hero"}, "labels": ["defense"],  "effect": {"seq": [{"preventDamage": {"card": "trigger.target", "amount": 3}}, {"if": {"test": {"and": [{"paidWithResource": "energy"}, {"or": [{"isKind": {"card": "trigger.actor", "kind": "minion"}}, {"isKind": {"card": "trigger.actor", "kind": "villain"}}]}]}, "then": {"dealDamage": {"cards": "trigger.actor", "amount": 1}}}}]}}
+        {"trigger": {"event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "you", "form": "hero"}, "labels": ["defense"],  "effect": {"seq": [{"preventDamage": {"card": "trigger.target", "amount": 3}}, {"if": {"test": {"and": [{"atLeast":{"value":{"measure":{"of":"paid","resource":"energy"}},"count":1}}, {"or": [{"isKind": {"card": "trigger.actor", "kind": "minion"}}, {"isKind": {"card": "trigger.actor", "kind": "villain"}}]}]}, "then": {"dealDamage": {"cards": "trigger.actor", "amount": 1}}}}]}}
       ]
     },
     {
@@ -22840,7 +22792,7 @@
       "name": "Speed Cyclone",
       "note": "Printed cost X: the player defines a positive X and pays X resources of any type (rr:non-numerical-variable.1); X is recorded in the energy result, the receipt every variable X cost writes. Hero Action: stun X different enemies, as many as can be stunned when fewer are available (rr:choose-game-element.3). A cost reduction lowers the amount paid for X without changing X; ruling 5636cf3904ac9370 reads its cost in hand as 0 for other abilities.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spendX": "printed"}, "effect": {"chooseStatusRecipients": {"from": {"use": {"enemies": {}}}, "status": "stunned", "count": {"result": "energy"}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spendX": "printed"}, "effect": {"chooseStatusRecipients": {"from": {"use": {"enemies": {}}}, "status": "stunned", "count": {"measure":{"of":"paid"}}}}}
       ]
     },
     {
@@ -23209,7 +23161,7 @@
       "name": "Relentless Assault",
       "note": "Reprint of 01053.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"minions": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"if": {"test": {"paidWithResource": "physical"}, "then": {"grant": {"keyword": "overkill", "during": "attack"}}}}, {"dealDamage": {"cards": "chosen", "amount": 5}}]}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"chooseCard": {"from": {"use": {"minions": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"if": {"test": {"atLeast":{"value":{"measure":{"of":"paid","resource":"physical"}},"count":1}}, "then": {"grant": {"keyword": "overkill", "during": "attack"}}}}, {"dealDamage": {"cards": "chosen", "amount": 5}}]}}}}}}
       ]
     },
     {
@@ -23514,7 +23466,7 @@
       "name": "Crisis Averted",
       "note": "Hero Action (thwart): Remove 6 threat from the main scheme. If you paid for this card using a mental resource, this thwart ignores the crisis icon. The committed payment decides; generated but unallocated excess does not qualify.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"thwart": {"target": "theMainScheme", "effect": {"seq": [{"if": {"test": {"paidWithResource": "mental"}, "then": {"grant": {"ignores": "crisis", "during": "thwart"}}}}, {"removeThreat": {"scheme": "theMainScheme", "amount": 6}}]}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"thwart": {"target": "theMainScheme", "effect": {"seq": [{"if": {"test": {"atLeast":{"value":{"measure":{"of":"paid","resource":"mental"}},"count":1}}, "then": {"grant": {"ignores": "crisis", "during": "thwart"}}}}, {"removeThreat": {"scheme": "theMainScheme", "amount": 6}}]}}}}
       ]
     },
     {
@@ -23522,7 +23474,7 @@
       "name": "Multitasking",
       "note": "Hero Action (thwart): Remove 2 threat from a scheme. If you paid for this card using a mental resource, remove 2 threat from a different scheme. One thwart: the scheme it is initiated against loses 2; a mental resource in the payment then lets the player choose a different scheme, on the board the first removal left (rr:ability.4), which the same thwart removes 2 from. No \"Then\" is printed, so the second removal does not wait on the first resolving in full.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"chooseCard": {"from": {"use": {"schemes": {}}}, "as": "first", "effect": {"thwart": {"target": "chosen", "effect": {"seq": [{"removeThreat": {"scheme": "chosen", "amount": 2}}, {"if": {"test": {"paidWithResource": "mental"}, "then": {"chooseCard": {"from": {"select": {"kind": ["mainScheme", "sideScheme"], "except": {"bound": "first"}}}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}}}]}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"chooseCard": {"from": {"use": {"schemes": {}}}, "as": "first", "effect": {"thwart": {"target": "chosen", "effect": {"seq": [{"removeThreat": {"scheme": "chosen", "amount": 2}}, {"if": {"test": {"atLeast":{"value":{"measure":{"of":"paid","resource":"mental"}},"count":1}}, "then": {"chooseCard": {"from": {"select": {"kind": ["mainScheme", "sideScheme"], "except": {"bound": "first"}}}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}}}]}}}}}}
       ]
     },
     {

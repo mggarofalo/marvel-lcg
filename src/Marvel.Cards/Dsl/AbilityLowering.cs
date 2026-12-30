@@ -72,11 +72,10 @@ public static class AbilityLowering
             "countersOn" => Counters(argument, child),
             "modified" => Modified(argument, child),
             "count" => new AbilityNumber.Count(SelectCards(argument, child)),
-            "measure" => AbilityMeasureLowering.Lower(argument, child),
+            "measure" => AbilityPaymentMeasureLowering.Part(argument) is { } part
+                ? AbilityPaymentMeasureLowering.Lower(argument, part, child) : AbilityMeasureLowering.Lower(argument, child),
             "sumPrintedCost" => new AbilityNumber.SumPrintedCost(SelectCards(argument, child)),
             "if" => ConditionalNumber(argument, child),
-            // Engine choice: this expression reads the current source's entry receipt.
-            "entryResourceExcess" => EntryExcess(argument, child),
             "receivedAttackDamage" => FixedNumber(argument, child, "game", AbilityResolutionNumber.ReceivedAttackDamage),
             // Engine choice: this spelling names the bound attack-end recipient.
             "attackExcessDamage" => FixedNumber(argument, child, "trigger.target", AbilityResolutionNumber.AttackExcessDamage),
@@ -97,17 +96,6 @@ public static class AbilityLowering
     {
         long printed = Integer(value, location);
         return printed >= 0 ? new(printed) : throw location.Error("a per-player value is not negative");
-    }
-
-    // Engine choice: the object form names a typed overpayment; only energy is admitted.
-    private static AbilityNumber.ResolutionValue EntryExcess(AbilityValue value, AbilityLocation location)
-    {
-        if (value is AbilityValue.Word) return FixedNumber(value, location, "this", AbilityResolutionNumber.EntryResourceExcess);
-        var fields = Fields(value, location, "card", "resource");
-        FixedWord(Required(fields, "card", location), location.Child("card"), "this");
-        return Resource(Required(fields, "resource", location), location.Child("resource")) == Resources.Energy
-            ? new AbilityNumber.ResolutionValue(AbilityResolutionNumber.EntryEnergyExcess)
-            : throw location.Child("resource").Error("only energy overpayment is supported");
     }
 
     internal static ImmutableArray<AbilityNumber> Operands(
@@ -198,7 +186,7 @@ public static class AbilityLowering
     internal static string ResultName(AbilityValue value, AbilityLocation location)
     {
         string name = Text(value, location);
-        return name is "healed" or "found" or "energy" or "resourceTypes" or "schemesCleared"
+        return name is "healed" or "found" or "resourceTypes" or "schemesCleared"
             or "threatMoved" or "threatRemovedByMove" or "destinationForcedResponseTriggered"
             or "treacheriesLookedAt" or "boostIconsLookedAt" or "activationDamage" or "activationDamagePlaced" or "activationDamageToYou" or "activationThreat" or "activationMade" or "activationDefeatedCharacters" or "activationUndefended" or "cancelledBoostIcons" or "excessDamageDealt" or "printedCostPlayed"
             ? name : throw location.Error($"'{name}' is not an authored resolution result");

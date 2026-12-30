@@ -154,8 +154,8 @@ public sealed class VariableEventPaymentTests
         {"cards":[
           {"card":"06006","abilities":[{
             "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-            "cost":{"spendEnergyX":"energy"},
-            "effect":{"placeCounters":{"card":"you","counter":"test","count":{"result":"energy"}}}
+            "cost":{"spend":{"count":"anyNumber","resource":"energy"}},
+            "effect":{"placeCounters":{"card":"you","counter":"test","count":{"measure":{"of":"paid"}}}}
           }]},
           {"card":"01030","abilities":[{
             "trigger":{"event":"WhenActionTriggered","timing":"Resource"},

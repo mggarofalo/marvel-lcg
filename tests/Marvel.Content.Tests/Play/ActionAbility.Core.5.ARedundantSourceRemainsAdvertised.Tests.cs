@@ -49,7 +49,7 @@ public sealed class ActionAbilityCoreARedundantSourceRemainsAdvertisedTests
         const string requiredEvent = "27016"; // one of two wilds must be physical.
         Card? card = null;
         Card? doubleWild = null;
-        var runner = Runner(requiredEvent, "Action", """{ "if": { "test": { "paidWithResource": "wild" }, "then": { "draw": { "player": "you", "count": 1 } } } }""");
+        var runner = Runner(requiredEvent, "Action", """{ "if": { "test": {"atLeast":{"value":{"measure":{"of":"paid","resource":"wild"}},"count":1}}, "then": { "draw": { "player": "you", "count": 1 } } } }""");
         var(_, world) = Playing(board =>
         {
             Hand(board, Physicals, 0);

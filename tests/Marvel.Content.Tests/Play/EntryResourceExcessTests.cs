@@ -20,7 +20,7 @@ public sealed class EntryResourceExcessTests
         {"cards":[{"card":"06012","abilities":[{
           "trigger":{"event":"WhenCardEntersPlay","timing":"Response","subject":"this"},
           "effect":{"placeCounters":{"card":"this","counter":"excess",
-            "count":{"min":[4,{"entryResourceExcess":"this"}]}}}
+            "count":{"min":[4,{"measure":{"of":"overpaid"}}]}}}
         }]}]}
         """;
 
@@ -88,9 +88,9 @@ public sealed class EntryResourceExcessTests
         var random = world.Random.Generator.GetState();
         long consumed = world.Random.Generator.WordsConsumed;
         var pending = world.Agenda.Outstanding.ToArray();
-        Assert.Equal(1, AbilityEntryResourceQuery.Excess(context));
-        Assert.Equal(0, AbilityEntryResourceQuery.Excess(Context(world, ally, occurrence, 0)));
-        Assert.Equal(0, AbilityEntryResourceQuery.Excess(Context(world, other, occurrence, 1)));
+        Assert.Equal(1, AbilityEntryResourceQuery.Overpaid(context, null));
+        Assert.Equal(0, AbilityEntryResourceQuery.Overpaid(Context(world, ally, occurrence, 0), null));
+        Assert.Equal(0, AbilityEntryResourceQuery.Overpaid(Context(world, other, occurrence, 1), null));
         Assert.Equal(digest, world.Digest().Canonical());
         Assert.Equal(random.Index, world.Random.Generator.GetState().Index);
         Assert.Equal(random.Words, world.Random.Generator.GetState().Words);
@@ -98,11 +98,11 @@ public sealed class EntryResourceExcessTests
         Assert.Equal(pending, world.Agenda.Outstanding);
         var area = world.AreaOf(DeckType.AlliesArea, PlayArea.Of(1), cardOwner: 1);
         World.MoveToTop(ally, area);
-        Assert.Equal(0, AbilityEntryResourceQuery.Excess(context));
-        Assert.Equal(1, AbilityEntryResourceQuery.Excess(Context(world, ally, occurrence, 1)));
+        Assert.Equal(0, AbilityEntryResourceQuery.Overpaid(context, null));
+        Assert.Equal(1, AbilityEntryResourceQuery.Overpaid(Context(world, ally, occurrence, 1), null));
         Discard.Card(world, ally, "fixture", []);
         World.MoveToTop(ally, area);
-        Assert.Equal(0, AbilityEntryResourceQuery.Excess(Context(world, ally, occurrence, 1)));
+        Assert.Equal(0, AbilityEntryResourceQuery.Overpaid(Context(world, ally, occurrence, 1), null));
     }
 
     [Theory]
@@ -136,14 +136,14 @@ public sealed class EntryResourceExcessTests
     }
 
     [Theory]
-    [InlineData("\"you\"")]
-    [InlineData("\"game\"")]
-    [InlineData("1")]
-    public void EntryExpressionRejectsArgumentsThatDoNotNameItsOwnSource(string argument)
+    [InlineData("\"total\":\"cost\"")]
+    [InlineData("\"count\":\"traits\"")]
+    [InlineData("\"trait\":\"AVENGER\"")]
+    public void AMeasureOverAPaymentReadsNoCardField(string slot)
     {
-        // The fixed source is an engine language choice, not a printed rule.
-        string invalid = Rows.Replace("\"entryResourceExcess\":\"this\"",
-            "\"entryResourceExcess\":" + argument, StringComparison.Ordinal);
+        // A payment holds resources, not cards. That it takes 'resource' alone is ours.
+        string invalid = Rows.Replace("\"of\":\"overpaid\"", "\"of\":\"overpaid\"," + slot, StringComparison.Ordinal);
+        Assert.NotEqual(Rows, invalid);
         Assert.Throws<AbilityException>(() => new AbilityRunner(AbilityCatalog.Parse(invalid)));
     }
 

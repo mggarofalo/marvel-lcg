@@ -12,7 +12,7 @@ namespace Marvel.Content.Tests.Play;
 /// <summary>Synthetic variable-payment effects; no expansion ability is admitted.</summary>
 public sealed class VariableEnergyAdmissionTests
 {
-    private const string Damage = """{"dealDamage":{"cards":"theVillain","amount":{"result":"energy"}}}""";
+    private const string Damage = """{"dealDamage":{"cards":"theVillain","amount":{"measure":{"of":"paid"}}}}""";
     private const string Control = """{"placeCounters":{"card":"you","counter":"test","count":1}}""";
 
     [Theory]
@@ -24,8 +24,8 @@ public sealed class VariableEnergyAdmissionTests
     public void FutureEnergyAdmitsDamageWithoutChangingTheWorld(bool aerial, int discount, int x)
     {
         // "A target is valid ... if any part of that ability can affect that target."
-        string marked = Damage.Replace("\"amount\":{\"result\":\"energy\"}",
-            "\"amount\":{\"result\":\"energy\"},\"ignoresTough\":1", StringComparison.Ordinal);
+        string marked = Damage.Replace("\"amount\":{\"measure\":{\"of\":\"paid\"}}",
+            "\"amount\":{\"measure\":{\"of\":\"paid\"}},\"ignoresTough\":1", StringComparison.Ordinal);
         string effect = """{"if":{"test":{"hasTrait":{"card":"you","trait":"AERIAL"}},"then":THEN,"else":ELSE}}"""
             .Replace("THEN", marked, StringComparison.Ordinal).Replace("ELSE", Damage, StringComparison.Ordinal);
         var (world, runner, source) = Prepare(effect, "01014", discount);
@@ -100,8 +100,8 @@ public sealed class VariableEnergyAdmissionTests
     public void AFeasiblePaymentCannotMakeZeroDamageSignificant()
     {
         // "A target is valid ... if any part of that ability can affect that target."
-        var (world, runner, source) = Prepare(Damage.Replace("{\"result\":\"energy\"}",
-            "{\"add\":[{\"result\":\"energy\"},-2]}", StringComparison.Ordinal), "01014");
+        var (world, runner, source) = Prepare(Damage.Replace("{\"measure\":{\"of\":\"paid\"}}",
+            "{\"add\":[{\"measure\":{\"of\":\"paid\"}},-2]}", StringComparison.Ordinal), "01014");
         Assert.Single(Runner(Control).Actions(world, 0), action => action.Card == source.ObjectId);
         Assert.DoesNotContain(runner.Actions(world, 0), action => action.Card == source.ObjectId);
     }
@@ -125,8 +125,8 @@ public sealed class VariableEnergyAdmissionTests
     public void InsignificantChosenXRejectsAtomicallyAndCanBeRetried()
     {
         // "Abort this process without paying any costs."
-        var (world, runner, source) = Prepare(Damage.Replace("{\"result\":\"energy\"}",
-            "{\"add\":[{\"result\":\"energy\"},-1]}", StringComparison.Ordinal), "01014");
+        var (world, runner, source) = Prepare(Damage.Replace("{\"measure\":{\"of\":\"paid\"}}",
+            "{\"add\":[{\"measure\":{\"of\":\"paid\"}},-1]}", StringComparison.Ordinal), "01014");
         var action = Assert.Single(runner.Actions(world, 0), offer => offer.Card == source.ObjectId);
         var price = Assert.Single(runner.Describe(world, action).CostOptions);
         int[] paying = [.. world.Seats[0].Hand.Cards.Where(card => card != source).Select(card => card.ObjectId)];
@@ -154,7 +154,7 @@ public sealed class VariableEnergyAdmissionTests
     [InlineData(true, 1, false)]
     public void DeclaredResourceBranchMustShareTheFeasibleCombinedReceipt(bool wild, int discount, bool offered)
     {
-        string effect = """{"if":{"test":{"paidWithResource":"physical"},"then":DAMAGE,"else":{"dealDamage":{"cards":"theVillain","amount":0}}}}"""
+        string effect = """{"if":{"test":{"atLeast":{"value":{"measure":{"of":"paid","resource":"physical"}},"count":1}},"then":DAMAGE,"else":{"dealDamage":{"cards":"theVillain","amount":0}}}}"""
             .Replace("DAMAGE", Damage, StringComparison.Ordinal);
         var (world, runner, source) = Prepare(effect, "01088", discount);
         world.CreateCard(wild ? "01055" : "01089", world.Seats[0].Hand);
@@ -196,13 +196,13 @@ public sealed class VariableEnergyAdmissionTests
     [InlineData(AbilityType.Response)]
     public void WindowPaymentChecksTheChosenEnergyBeforeCommitting(AbilityType timing)
     {
-        string effect = Damage.Replace("{\"result\":\"energy\"}",
-            "{\"add\":[{\"result\":\"energy\"},-1]}", StringComparison.Ordinal);
+        string effect = Damage.Replace("{\"measure\":{\"of\":\"paid\"}}",
+            "{\"add\":[{\"measure\":{\"of\":\"paid\"}},-1]}", StringComparison.Ordinal);
         var (world, _, source) = Prepare(effect, "01014");
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"06006","abilities":[{
               "trigger":{"event":"EnergyProbe","timing":"TIMING"},
-              "cost":{"spendEnergyX":"energy"},"effect":EFFECT}]}]}
+              "cost":{"spend":{"count":"anyNumber","resource":"energy"}},"effect":EFFECT}]}]}
             """.Replace("TIMING", timing.ToString(), StringComparison.Ordinal).Replace("EFFECT", effect, StringComparison.Ordinal)));
         var resource = Assert.Single(world.Seats[0].Hand.Cards, card => card != source);
         var pending = new PendingAbility(source.ObjectId, timing, 0);
@@ -237,7 +237,7 @@ public sealed class VariableEnergyAdmissionTests
     private static AbilityRunner Runner(string effect) => new(AbilityCatalog.Parse("""
         {"cards":[{"card":"06006","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-          "cost":{"spendEnergyX":"energy"},"effect":EFFECT}]},
+          "cost":{"spend":{"count":"anyNumber","resource":"energy"}},"effect":EFFECT}]},
           {"card":"01030","abilities":[{
             "trigger":{"event":"WhenActionTriggered","timing":"Resource"},
             "cost":{"dealDamage":{"cards":"this","amount":2}},"effect":{"generate":["energy", "energy"]}}]},

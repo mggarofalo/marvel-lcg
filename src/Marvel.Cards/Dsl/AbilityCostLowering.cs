@@ -38,9 +38,8 @@ internal static class AbilityCostLowering
             "dealEncounterCard" => EncounterCardCost(argument, child),
             "consumeCampaignCard" => new AbilityCost.ConsumeCampaignCard(CostCard(argument, child)),
             "removeCounters" => RemoveCounterCost(argument, child),
-            "spend" => SpendCost(argument, child),
+            "spend" => AbilitySpendLowering.Lower(argument, child),
             "placeThreatOnMainScheme" => new AbilityCost.PlaceMainSchemeThreat(PositiveCount(argument, child)),
-            "spendEnergyX" => EnergyCost(argument, child),
             "spendX" => PrintedXCost(argument, child),
             "discardFromHand" => new AbilityCost.DiscardFromHand(CountRange(argument, child)),
             "discardResourceFromHand" => new AbilityCost.DiscardFromHand(new AbilityCostRange.Exact(1))
@@ -73,22 +72,6 @@ internal static class AbilityCostLowering
     // {"count": N} spends N resources of any type (rr:resource.3); "distinct" asks that each be
     // declared a different type; {"printed": types} takes printed resources only (rr:printed.1).
     // The spellings, and that each price has one of them, are ours.
-    private static AbilityCost.Spend SpendCost(AbilityValue value, AbilityLocation location)
-    {
-        if (value is not AbilityValue.Map) return new(ResourceTypes(value, location), PrintedOnly: false);
-        var fields = Fields(value, location, "count", "distinct", "printed");
-        if (fields.TryGetValue("printed", out var printed))
-        {
-            return fields.Count == 1 ? new(ResourceTypes(printed, location.Child("printed")), PrintedOnly: true)
-                : throw location.Error("a printed-resource price names its types and takes no other slot");
-        }
-        int amount = PositiveCount(Required(fields, "count", location), location.Child("count"));
-        bool distinct = Marker(fields, "distinct", location);
-        if (distinct && amount > Resources.Types.Length)
-            throw location.Error("distinct resource count exceeds the resource types");
-        return new("", PrintedOnly: false) { Generic = amount, DistinctTypes = distinct };
-    }
-
     private static string NamedCostTitle(AbilityValue value, AbilityLocation location)
     {
         string title = Text(value, location);
@@ -189,12 +172,6 @@ internal static class AbilityCostLowering
         }
         return new(CostCard(Required(fields, "card", location), location.Child("card")), counter,
             PositiveInteger(Required(fields, "count", location), location.Child("count")));
-    }
-
-    internal static AbilityCost.SpendX EnergyCost(AbilityValue value, AbilityLocation location)
-    {
-        if (Resource(value, location) != Resources.Energy) throw location.Error("expected 'energy'");
-        return new();
     }
 
     // A printed card cost of X: the player defines X and pays X resources of any type

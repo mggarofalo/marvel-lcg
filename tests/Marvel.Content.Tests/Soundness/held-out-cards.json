@@ -3016,7 +3016,7 @@
      "missing": [
       "X:paid-with-N-distinct-types"
      ],
-     "note": "No condition for 'paid using 2 different resource types' (paidWithResource tests one type).",
+     "note": "No condition for 'paid using 2 different resource types' (a measure of paid reads one type).",
      "row": {
       "cards": [
        {

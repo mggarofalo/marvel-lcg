@@ -41,7 +41,6 @@ internal static class AbilityConditionLowering
             "heroBasicDefended" => Flag(argument, child, "you", AbilityConditionFact.HeroBasicDefended),
             "undefendedAttack" => Flag(argument, child, "you", AbilityConditionFact.UndefendedAttack),
             "defeatedBy" => Flag(argument, child, "consequentialDamage", AbilityConditionFact.DefeatedByConsequentialDamage),
-            "paidWithResource" => new AbilityCondition.PaidWithResource(Resource(argument, child)),
             "threatCause" => new AbilityCondition.CausedThreat(Text(argument, child) switch
             {
                 "villainPhase" => ThreatCause.VillainPhase,
@@ -123,6 +122,8 @@ internal static class AbilityConditionLowering
     internal static AbilityCondition.AtLeast AtLeast(AbilityValue value, AbilityLocation location)
     {
         var fields = Fields(value, location, "value", "count");
+        if (AbilityPaymentMeasureLowering.PaidType(Required(fields, "value", location), Required(fields, "count", location), location)
+            is { } paid) return paid;
         return new(Number(Required(fields, "value", location), location.Child("value")),
             Number(Required(fields, "count", location), location.Child("count")));
     }

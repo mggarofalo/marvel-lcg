@@ -23,10 +23,10 @@ public sealed class LightningPaymentCompositionTests : CoreCardTestBase
             {"cards":[{"card":"06006","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "when":{"inForm":{"player":"you","form":"hero"}},
-              "cost":{"spendEnergyX":"energy"},
+              "cost":{"spend":{"count":"anyNumber","resource":"energy"}},
               "effect":{"if":{"test":{"hasTrait":{"card":"you","trait":"AERIAL"}},
-                "then":{"dealDamage":{"cards":{"union":["theVillain",{"select":{"kind":"minion","engagedWith":"you"}}]},"amount":{"result":"energy"},"ignoresTough":1}},
-                "else":{"dealDamage":{"cards":{"union":["theVillain",{"select":{"kind":"minion","engagedWith":"you"}}]},"amount":{"result":"energy"}}}}}
+                "then":{"dealDamage":{"cards":{"union":["theVillain",{"select":{"kind":"minion","engagedWith":"you"}}]},"amount":{"measure":{"of":"paid"}},"ignoresTough":1}},
+                "else":{"dealDamage":{"cards":{"union":["theVillain",{"select":{"kind":"minion","engagedWith":"you"}}]},"amount":{"measure":{"of":"paid"}}}}}}
             }]}]}
             """));
         var world = ThorActualFixture.Board("06001a", 2);

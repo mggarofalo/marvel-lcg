@@ -238,8 +238,9 @@ internal sealed class AbilityEventPayment
 
         foreach (char resource in paid.Distinct())
             world.Effects.Register(new ContinuousEffect(
-                EffectSource.LastingEffect, Kind: "paid:" + resource,
-                Card: card.ObjectId, Affects: card.ObjectId, Lasts: new Duration(Uses: 1)));
+                EffectSource.LastingEffect, Kind: AbilityPaidResourceQuery.MarkerPrefix + resource,
+                Card: card.ObjectId, Affects: card.ObjectId, Lasts: new Duration(Uses: 1),
+                Amount: paid.Count(icon => icon == resource)));
         NextEventCost.Reserve(world, card, adjusted);
         CardPayment.UseCostModifiers(world, adjusted);
         // rr:initiating-abilities.step.6: the event is played after its costs are paid.

@@ -65,7 +65,7 @@ public sealed class ScopedEventPaymentTests
     [Fact]
     public void VariableEnergyArrowStillRequiresARealEnergyAfterReduction()
     {
-        var (program, runner) = PaymentRunner("01005", """{"draw":{"player":"you","count":1}}""", """{"spendEnergyX":"energy"}""");
+        var (program, runner) = PaymentRunner("01005", """{"draw":{"player":"you","count":1}}""", """{"spend":{"count":"anyNumber","resource":"energy"}}""");
         var (world, _) = OrderedPaymentBoard(runner);
         var seat = world.Seats[0];
         var card = world.CreateCard("01005", seat.Hand);

@@ -24,7 +24,7 @@ public sealed class PhysicalPriceReceiptReviewTests
             {"cards":[{"card":"10014","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action"},
               "printedCostResource":"physical",
-              "effect":{"if":{"test":{"paidWithResource":"TYPE"},
+              "effect":{"if":{"test":{"atLeast":{"value":{"measure":{"of":"paid","resource":"TYPE"}},"count":1}},
                 "then":{"placeCounters":{"card":"you","counter":"test","count":1}},
                 "else":{"removeThreat":{"scheme":"theMainScheme","amount":1}}}}}]}]}
             """.Replace("TYPE", type, StringComparison.Ordinal)));

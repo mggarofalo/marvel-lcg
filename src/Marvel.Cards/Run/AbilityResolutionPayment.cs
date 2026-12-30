@@ -39,7 +39,7 @@ internal static class AbilityResolutionPayment
     {
         foreach (var payment in world.Effects.Active().Where(effect =>
             effect.Card == card.ObjectId
-            && effect.Kind.StartsWith("paid:", StringComparison.Ordinal)).ToList())
+            && effect.Kind.StartsWith(AbilityPaidResourceQuery.MarkerPrefix, StringComparison.Ordinal)).ToList())
             world.Effects.Use(payment);
     }
 
