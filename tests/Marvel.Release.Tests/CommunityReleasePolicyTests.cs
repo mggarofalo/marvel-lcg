@@ -141,7 +141,9 @@ public sealed class CommunityReleasePolicyTests
         Assert.Contains("release-candidate-server-evidence", workflow, StringComparison.Ordinal);
         Assert.Contains("release-candidate-record", workflow, StringComparison.Ordinal);
         Assert.Contains("MarvelChampions-*-acceptance.json", workflow, StringComparison.Ordinal);
-        Assert.Contains("cosign-release: v3.1.3", workflow, StringComparison.Ordinal);
+        // The exact version belongs to the workflow alone, so that a cosign
+        // update is one edit. This only requires that one is pinned.
+        Assert.Matches(@"cosign-release: v\d+\.\d+\.\d+\n", workflow);
         Assert.Contains("cosign sign --yes --bundle \"$bundle\" \"$reference\"", workflow,
             StringComparison.Ordinal);
         Assert.DoesNotContain("cosign verify \\\n            --bundle", workflow,
