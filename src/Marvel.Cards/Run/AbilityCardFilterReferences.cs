@@ -1,10 +1,12 @@
 using Marvel.Cards.Dsl;
+using Marvel.Rules.Play;
 using Marvel.Rules.State;
 
 namespace Marvel.Cards.Run;
 
-/// <summary>The one card a filter's reference names, on the live board, on a projection and in a trace.</summary>
+/// <summary>The cards a filter's reference names, on the live board, on a projection and in a trace.</summary>
 /// <remarks>
+/// A relation's reference names none, one or several cards (<see cref="Every"/>).
 /// <see cref="AbilityCardFilter.AttachedTo"/> and <see cref="AbilityCardFilter.CorrespondingTo"/> each
 /// name one card: a binding, or the villain or main scheme a card's text means. A projection and a
 /// trace hold their own answer for the villain, whose stage a step can replace, and for the card the
@@ -14,6 +16,18 @@ internal static class AbilityCardFilterReferences
 {
     internal static Card? Live(AbilityCardSelection reference, AbilityQueryContext context) =>
         new AbilitySelectorEvaluation(context).Find(reference);
+
+    /// <summary>Every card the reference of a relation names on the live board.</summary>
+    /// <remarks>
+    /// <see cref="AbilityCardBinding.Revealed"/> names here every card the resolution has revealed,
+    /// so "a different" card differs from each of them; that reading of the binding is ours.
+    /// </remarks>
+    internal static IReadOnlyList<Card> Every(AbilityCardSelection reference, AbilityQueryContext context) =>
+        reference is AbilityCardSelection.Bound { Binding: AbilityCardBinding.Revealed }
+            ? [.. (context.RevealedThisResolution ?? throw new RulesNotImplementedException(
+                    $"'{context.Source.FaceId}' names the revealed cards outside an ability invocation"))
+                .Select(id => context.World.Cards[id])]
+            : new AbilitySelectorEvaluation(context).Every(reference);
 
     internal static Card? Projected(AbilityCardSelection reference, AreaProjectionState state, AbilityAdmissionContext context)
     {

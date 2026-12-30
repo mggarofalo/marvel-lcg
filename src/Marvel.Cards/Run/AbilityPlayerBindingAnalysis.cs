@@ -216,7 +216,8 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityCardSelection.Filtered select => select.Filter.ReadsResolver
             || select.Filter.Except is { } except && Contains(except)
             || select.Filter.AttachedTo is { } host && Contains(host)
-            || select.Filter.CorrespondingTo is { } paired && Contains(paired),
+            || select.Filter.CorrespondingTo is { } paired && Contains(paired)
+            || select.Filter.Relations.Any(relation => Contains(relation.Reference)),
         AbilityCardSelection.WithTrait trait => Contains(trait.Cards),
         AbilityCardSelection.WithStatus status => Contains(status.Cards),
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Any(Contains),

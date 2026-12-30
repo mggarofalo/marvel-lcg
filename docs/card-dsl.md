@@ -1378,7 +1378,11 @@ The contract:
 `AbilityCardFilters` is the owner of these semantics for the cards in play,
 live and projected; `AbilityCardFilterAreas` reads the areas outside play with
 its criteria and `AbilityCardFilterTraces` answers for a trace. Every analysis
-asks one of the three. `AbilityCardFilterPhrases` words a description from the criteria: "an
+asks one of the three. A relation that compares a candidate with the cards a
+reference names is held as one entry of the filter's list of relations:
+`AbilityCardFilterReferences` says which cards a reference names, before any
+candidate is read, and `AbilityCardRelations` is the one place a relation's
+kind is tested. `AbilityCardFilterPhrases` words a description from the criteria: "an
 upgrade you control", "another ally", "all upgrades or supports you control".
 That wording is ours.
 

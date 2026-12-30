@@ -218,7 +218,7 @@ internal static class AbilityPaymentFacts
             // Which cards a scenario pairs is fixed at setup; the reference adds what names one of them.
             | (select.Filter.CorrespondingTo is { } paired ? Read(paired) : AbilityFacts.None)
             // A printed set or classification is no fact of the board; a play area is where a card in play lies.
-            | (select.Filter.NotCopyOf is { } copied ? Read(copied) : AbilityFacts.None),
+            | select.Filter.Relations.Aggregate(AbilityFacts.None, (facts, relation) => facts | Read(relation.Reference)),
         AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme } => AbilityFacts.Play,
         // A union reads what its members read.
         AbilityCardSelection.Union union => union.Members.Aggregate(AbilityFacts.None, (facts, member) => facts | Read(member)),

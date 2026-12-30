@@ -83,7 +83,7 @@ internal static class AbilityCardFilterPhrases
     {
         if (filter.Title is { } title) yield return $"titled {title}";
         if (filter.Set is { } set) yield return $"from the {SetName(set)} set";
-        if (filter.NotCopyOf is not null) yield return "that is not a copy of a card already named";
+        foreach (var relation in filter.Relations) yield return Relation(relation);
     }
 
     private static string? Qualifier(AbilityCardFilter filter) => filter switch
@@ -151,6 +151,14 @@ internal static class AbilityCardFilterPhrases
     private static string Classes(IReadOnlyCollection<string> classes) =>
         classes.Count > 1 && classes.All(CardClassification.IsAspect)
             ? "aspect" : string.Join(" or ", classes.Select(name => CardClassification.Describe(name).ToLowerInvariant()));
+
+    // What a relation asks, after the noun. The wording is ours.
+#pragma warning disable CS8524 // a closed enum: a new member is a CS8509 build error
+    private static string Relation(AbilityCardRelation relation) => relation.Kind switch
+    {
+        AbilityCardRelationKind.NotSameCopy => "that is not a copy of a card already named",
+    };
+#pragma warning restore CS8524
 
     private static string SetName(string set) =>
         System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(set.Replace('_', ' '));

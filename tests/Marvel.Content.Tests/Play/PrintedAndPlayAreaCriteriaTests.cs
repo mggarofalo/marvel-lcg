@@ -197,7 +197,7 @@ public sealed class PrintedAndPlayAreaCriteriaTests
         Assert.True(filter.ReadsPlayArea);
         Assert.False(filter.ReadsResolver);
         Assert.True((filter with { PlayArea = AbilityCardPlayArea.You }).ReadsResolver);
-        Assert.Null(filter.NotCopyOf);
+        Assert.Empty(filter.Relations);
     }
 
     private static AbilityCardSelection.Filtered Select(AbilityCardFilter filter) => new(filter);

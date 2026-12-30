@@ -136,7 +136,7 @@ internal sealed class AbilitySelectorEvaluation(
             .Where(candidate => !context.World.Areas.Where(area => area.Host == candidate.ObjectId)
                 .SelectMany(area => area.Cards)
                 .Any(attached => attached.ObjectId != context.Source.ObjectId
-                    && string.Equals(context.World.Facts.Title(attached.FaceId), context.World.Facts.Title(context.Source.FaceId), StringComparison.Ordinal)))],
+                    && AbilityCardCopies.IsCopy(context.World.Facts, attached, context.Source)))],
         AbilityCardSelection.Discardable discardable => [.. Every(discardable.Cards).Where(card => Rules.Play.Discard.CanDiscardFromPlay(card, context.World.Facts) && CanRemove(discardable.Cards, card))],
         AbilityCardSelection.Ranked ranked => Ranked(ranked),
         AbilityCardSelection.TopOf or AbilityCardSelection.AtRandom => RefuseTaken(selector),
