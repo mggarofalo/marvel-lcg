@@ -39,7 +39,7 @@ internal static class AbilityScopedEvent
         foreach (var ability in AbilityProgramQueries.ActiveOn(world, program, card))
         {
             if (ability.Trigger.Timing != AbilityType.Action) continue;
-            if (AbilityPaymentRules.Payable(world, card, player, ability.Cost, program, resources)
+            if (AbilityPaymentRules.Payable(world, card, player, ability, program, resources)
                 && queries.ActionAdmission(world, card, ability, player, null, costSelection, reduction) is not null)
                 yield return (ability, ordinal);
             ordinal++;

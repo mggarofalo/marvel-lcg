@@ -2602,6 +2602,19 @@ uses keep their own lowering: `spend`, `spendX`, the deck and campaign procedure
 (`dealEncounterCard`, `discardUntilMinionEngaged`, `invocationTop`,
 `consumeCampaignCard`) and the chosen costs described below.
 
+Each compiled ability keeps the effect record of every part of its cost
+(`CompiledCardAbility.CostParts`; null for a word only a cost uses). The test
+assemblies `Marvel.Content.Tests` and `Marvel.Acceptance.Tests` set the
+`Marvel.Cards.CostDifferential` switch, and with it on
+`AbilityCostDifferential` asks, each time the engine asks whether a cost can be
+paid, whether each part's record can be initiated and resolves in full
+(`AbilityCostContract`), and raises on a difference. It leaves three kinds of
+difference alone, which its remarks name: a side that raises
+`RulesNotImplementedException` has not answered; a `heal` part, which the
+payment judges on the board that paying leaves; and a card in another game area,
+which is asked about but never offered. The instrument and the switch name are
+ours. No game path reads either.
+
 A resource type is written by the name `rr:resource.2` gives it: `energy`,
 `mental`, `physical` or `wild`. Every slot that takes a type takes the name:
 `spend`, `generate`, `printedResources`, the `resource` slot of `measure`,

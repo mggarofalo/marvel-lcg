@@ -129,7 +129,7 @@ internal static class AbilityWindowAdmission
     {
         var (card, ability, controller, _) = candidate;
         return AbilityExhaustionCostAvailability.CanPay(world, card, controller, ability.Cost, projection)
-            && AbilityPaymentRules.Payable(world, card, controller, ability.Cost, program, resources)
+            && AbilityPaymentRules.Payable(world, card, controller, ability, program, resources)
             && AbilityPaymentRules.EventPayable(world, card, controller, ability, resources);
     }
 

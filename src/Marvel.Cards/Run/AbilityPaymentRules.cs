@@ -36,6 +36,15 @@ internal static class AbilityPaymentRules
             : ExpandedCostPayable(world, card, player, cost, program, resourceAbilities);
     }
 
+    /// <summary>Whether an ability's cost can be paid, with each part's answer offered to <see cref="AbilityCostDifferential"/>.</summary>
+    internal static bool Payable(
+        World world, Card card, int player, CompiledCardAbility ability,
+        AbilityProgram program, IResourceCardAbilities resourceAbilities)
+    {
+        AbilityCostDifferential.Observe(world, card, player, ability, program, resourceAbilities);
+        return Payable(world, card, player, ability.Cost, program, resourceAbilities);
+    }
+
     private static bool ExpandedCostPayable(
         World world, Card card, int player, AbilityCost? cost,
         AbilityProgram program, IResourceCardAbilities resourceAbilities) =>

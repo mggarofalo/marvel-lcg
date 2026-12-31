@@ -160,9 +160,7 @@ internal static class AbilityWindowResolution
                     $"'{card.FaceId}' has a mandatory ability whose "
                     + $"'{ability.Cost.OperationName()}' cost requires a player decision");
             }
-            return Payable(
-                world, card, resolving, ability.Cost,
-                execution.program, execution.resourceAbilities);
+            return Payable(world, card, resolving, ability, execution.program, execution.resourceAbilities);
         }
         if (CounterCostsPayable(world, card, resolving, ability.Cost)) return true;
         throw new RulesNotImplementedException(
