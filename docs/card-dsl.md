@@ -1711,7 +1711,7 @@ trigger envelope, beside `timing`, and one check reads either value.
 ### Amounts and comparison
 
 An amount is a number an effect or a comparison reads. Beside a printed
-integer, `count` and `if`, four more kernel words build one, and `not` turns a
+integer, `count` and `if`, seven more kernel words build one, and `not` turns a
 condition around:
 
 ```json
@@ -1720,6 +1720,8 @@ condition around:
 { "placeCounters": { "card": "this", "counter": "charge", "count": { "perPlayer": 3 } } }
 { "if": { "test": { "not": { "atLeast": { "value": { "count": { "select": { "kind": "environment" } } }, "count": 1 } } },
           "then": { "gainSurge": 1 } } }
+{ "dealDamage": { "cards": "chosen", "amount": { "min": [10, { "mul": [2, { "countersOn": { "card": "this", "counter": "energy" } }] }] } } }
+{ "draw": { "player": "you", "count": { "floorDiv": { "value": { "count": { "select": { "in": "yourHand" } } }, "divisor": 2 } } } }
 ```
 
 | Word | Sort | Means | Rule |
@@ -1727,6 +1729,9 @@ condition around:
 | `countersOn` | amount | how many counters of the named type are on `card` | rr:all-purpose-counter |
 | `perPlayer` | amount | the printed value times the players who started the scenario | rr:per-player-icon |
 | `add` | amount | the sum of its operands; no operand is 0 | ours |
+| `min` | amount | the least of its operands, of which there is at least one | rr:max-maximum.6 |
+| `mul` | amount | one amount taken a written number of times; with no operand it is 1 | rr:for-each |
+| `floorDiv` | amount | `value` divided by the written positive `divisor`, rounded down | ours |
 | `atLeast` | condition | `value` is `count` or more | ours |
 | `not` | condition | its condition does not hold | rr:otherwise.1.1 |
 
@@ -1735,6 +1740,14 @@ different counter types". rr:per-player-icon: the icon "next to a value
 multiplies that value by the number of players who **started** the scenario".
 rr:otherwise.1.1 names "a condition that is not true". No rule names a sum or
 a comparison of two values, so `add` and `atLeast` are ours.
+rr:max-maximum.6: "The parenthetical "(to a maximum of [value])" within an
+ability imposes a maximum on that ability", which is every printed use of
+`min`. rr:for-each: "an effect is repeated based on the number of a countable
+game element", which a card prints as "N for each" and `mul` writes; that a
+factor may be negative, so that `add` can subtract, is ours. No rule names a
+division. Cards print "for every 2" and "half, rounded down", and
+rr:modifiers.5 rounds up only "after all modifiers have been applied", so
+`floorDiv` is ours.
 
 The contract:
 
@@ -1749,15 +1762,20 @@ The contract:
   area holds (rr:search).
 - **Refused at load.** A negative `perPlayer` value: no printed value beside
   the icon is below zero. An operand of `add` that is not an amount, and a
-  `value` or `count` of `atLeast` that is not one.
+  `value` or `count` of `atLeast` that is not one. A `min` of no operand. A
+  `mul` with more than one operand that is not a written integer: a product
+  of two amounts read from the board is no "N for each". A `divisor` that is
+  not a written positive integer.
 - **Arithmetic is total.** An amount is a finite tree, so evaluating it ends.
   A sum beyond the engine's range stays at the greatest or least value instead
-  of wrapping, and so does a per-player product. That is ours. A sum may be
+  of wrapping, and so do a product and a per-player value. Only the result is
+  held there, so the order of the operands never changes it. A division rounds
+  toward the lesser number, below zero as above it. That is ours. A sum may be
   below zero; the effect that reads it decides what a negative amount does.
 - **One evaluator.** `AbilityExpressionEvaluation` computes every amount and
   tests every condition, over the selector evaluation of the board it is
   asked about. A trace that follows a villain to its next stage adds the
-  operands it traced with the same bounded sum. A
+  operands it traced with the same bounded sum and product. A
   comparison after a step that can change what it reads is not answered
   ahead of time: admission holds that either branch may resolve, and the test
   is read when it resolves.
@@ -1771,8 +1789,7 @@ The contract:
 `atLeast` keeps the slot names `value` and `count`; `count` is the number slot
 of several kernel words as well as the amount word.
 
-Not yet in this form: the other arithmetic words (`mul`, `min`, `floorDiv`),
-the threat, damage and statistics of a card (`tokensOn`, `damageOn`,
+Not yet in this form: the threat, damage and statistics of a card (`tokensOn`, `damageOn`,
 `modified` and the rest), the conditions `and` and `or`, and the conditions
 that test one bound card (`hasTrait`, `isKind`). Each stays legacy until it
 reads the selector the same way. A filter on a trigger's subject, actor or

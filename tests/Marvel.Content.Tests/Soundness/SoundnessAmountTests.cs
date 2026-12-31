@@ -19,14 +19,15 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
 
     [Fact]
     [Rule("rr:search")]
-    public void AnAmountOverAHiddenAreaOrANegativePerPlayerValueIsRefusedAtLoadAndEveryOtherIsDecided()
+    public void AnAmountOverAHiddenAreaOrOneNoCardPrintsIsRefusedAtLoadAndEveryOtherIsDecided()
     {
         // rr:search: "the player is permitted to look at each of the cards in the searched area",
         // so only a search looks through a deck, and an amount may not say what one holds.
         // Every other amount is read from public cards, so the engine answers and never raises.
         foreach (var cell in Cells.Value.Where(cell => cell.Outcome == SoundnessOutcome.RaisedBeforeOffer))
             output.WriteLine($"{cell.Scene} {cell.Program.Name}");
-        string[] refused = ["{deckAlly}", "{encounterMinion}", "perPlayer(-1)"];
+        string[] refused = ["{deckAlly}", "{encounterMinion}", "perPlayer(-1)",
+            "mul(count([every]),count([every]))", "min()", "floorDiv(3,0)"];
 
         Assert.All(Cells.Value, cell => Assert.Equal(
             refused.Any(name => cell.Program.Name.Contains(name, StringComparison.Ordinal)),
@@ -119,6 +120,62 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
         Assert.Equal(total, evaluator.Amount(Sum([.. operands.AsEnumerable().Reverse()])));
     }
 
+    [Theory]
+    [InlineData(long.MaxValue, new[] { long.MaxValue, 2L })]
+    [InlineData(long.MinValue, new[] { long.MaxValue, -2L })]
+    [InlineData(long.MinValue, new[] { long.MaxValue, 2L, -1L })]
+    [InlineData(long.MaxValue, new[] { long.MinValue, -1L })]
+    [InlineData(long.MaxValue, new[] { long.MaxValue, long.MaxValue, long.MaxValue })]
+    [InlineData(0L, new[] { long.MaxValue, long.MaxValue, 0L })]
+    [InlineData(long.MinValue, new[] { long.MinValue, 1L })]
+    [InlineData(-long.MaxValue, new[] { long.MaxValue, -1L })]
+    [InlineData(-6L, new[] { 2L, -3L })]
+    [InlineData(1L, new long[0])]
+    public void AProductIsItsExactValueAndOnlyThatValueIsHeldAtABound(long product, long[] operands)
+    {
+        // Our choice, as for a sum: a product beyond the engine's range stays at the bound instead
+        // of wrapping, and a partial product is not held, so the order of the operands changes nothing.
+        var (context, _, _) = Context();
+        var evaluator = context.Evaluator();
+        var villain = context.World.AreaOf(DeckType.VillainArea).Cards[0];
+        var cast = new AbilityAdmission.AbilityAdmissionScope(context);
+
+        Assert.Equal(product, evaluator.Amount(Product(operands)));
+        Assert.Equal(product, evaluator.Amount(Product([.. operands.AsEnumerable().Reverse()])));
+        if (operands.Length == 0) return;
+        Assert.True(AbilityProjection.TryTraceCountAmount(Product(operands), villain, cast, Changes([]), 0, out long traced));
+        Assert.Equal(product, traced);
+    }
+
+    [Theory]
+    [InlineData(-2L, -3L, 2L)]
+    [InlineData(-1L, -1L, 2L)]
+    [InlineData(1L, 3L, 2L)]
+    [InlineData(0L, 1L, 2L)]
+    [InlineData(-3L, -3L, 1L)]
+    public void ADivisionRoundsTowardTheLesserNumberBelowZeroAsAboveIt(long quotient, long value, long divisor)
+    {
+        // Our choice: cards print "rounded down"; rr:modifiers.5 rounds up, and only for modifiers.
+        var (evaluator, _, _) = Dealt();
+        var division = new AbilityNumber.FloorDivide([new AbilityNumber.Sum([new AbilityNumber.Constant(value)]), new AbilityNumber.Constant(divisor)]);
+
+        Assert.Equal(quotient, evaluator.Amount(division));
+    }
+
+    [Fact]
+    [Rule("rr:max-maximum.6")]
+    public void AMinimumIsTheLeastOfItsAmounts()
+    {
+        // rr:max-maximum.6: "(to a maximum of [value])" imposes a maximum on the ability.
+        var (evaluator, mover, _) = Dealt();
+        mover.PlaceTokens("c_soundness", 7);
+        AbilityNumber counters = Counters(new AbilityCardSelection.Bound(AbilityCardBinding.This));
+
+        Assert.Equal(5, evaluator.Amount(new AbilityNumber.Minimum([new AbilityNumber.Constant(5), counters])));
+        Assert.Equal(7, evaluator.Amount(new AbilityNumber.Minimum([new AbilityNumber.Constant(9), counters])));
+        Assert.Equal(-1, evaluator.Amount(new AbilityNumber.Minimum([counters, new AbilityNumber.Constant(-1)])));
+    }
+
     [Fact]
     [Rule("rr:choose-game-element.1")]
     public void ASelectorInAOneCardSlotIsItsOnlyCardAndIsNotDecidedWhenSeveralMatch()
@@ -165,6 +222,9 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
         new Dictionary<int, HashSet<string>>(), new HashSet<(int Card, string Status)>(), new Dictionary<int, int>());
 
     private static AbilityNumber.Sum Sum(params long[] operands) =>
+        new([.. operands.Select(operand => (AbilityNumber)new AbilityNumber.Constant(operand))]);
+
+    private static AbilityNumber.Product Product(params long[] operands) =>
         new([.. operands.Select(operand => (AbilityNumber)new AbilityNumber.Constant(operand))]);
 
     private static AbilityNumber.Counters Counters(AbilityCardSelection card) => new(card, "soundness");

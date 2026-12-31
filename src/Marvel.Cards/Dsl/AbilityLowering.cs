@@ -61,7 +61,7 @@ public static class AbilityLowering
             "perPlayer" => PerPlayer(argument, child),
             "result" => new AbilityNumber.Result(ResultName(argument, child)),
             "add" => new AbilityNumber.Sum(Operands(argument, child, nonempty: false)),
-            "mul" => new AbilityNumber.Product(Operands(argument, child, nonempty: false)),
+            "mul" => Product(argument, child),
             "floorDiv" => AbilityFloorDivision.Lower(argument, child),
             "min" => new AbilityNumber.Minimum(Operands(argument, child, nonempty: true)),
             "tokensOn" => CardNumber(argument, child, AbilityCardNumberProperty.Threat),
@@ -96,6 +96,17 @@ public static class AbilityLowering
     {
         long printed = Integer(value, location);
         return printed >= 0 ? new(printed) : throw location.Error("a per-player value is not negative");
+    }
+
+    // rr:for-each: "an effect is repeated based on the number of a countable game element", which a
+    // card prints as "N for each". So a product is one amount taken a written number of times: at
+    // most one operand is anything but a written integer. That a factor may be negative is ours.
+    private static AbilityNumber.Product Product(AbilityValue value, AbilityLocation location)
+    {
+        var operands = Operands(value, location, nonempty: false);
+        return operands.Count(operand => operand is not AbilityNumber.Constant) <= 1
+            ? new(operands)
+            : throw location.Error("a product multiplies one amount by written integers; at most one operand is an amount that is read");
     }
 
     internal static ImmutableArray<AbilityNumber> Operands(

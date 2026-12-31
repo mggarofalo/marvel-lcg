@@ -59,6 +59,9 @@ kernel countersOn amount rr:all-purpose-counter An amount that is the number of 
 kernel perPlayer amount rr:per-player-icon A printed value multiplied by the number of players who started the scenario.
 kernel add amount ours The sum of amounts; no rule names arithmetic on two values.
 kernel atLeast condition ours True when one amount is another or more; no rule names a comparison.
+kernel min amount rr:max-maximum.6 The least of its amounts, as "(to a maximum of [value])" imposes a maximum on an ability. The legacy exhaustChosen, discardFromHand and chooseDiscardToShuffle read the word too, as the lower bound of a range, and mark their rows.
+kernel mul amount rr:for-each One amount taken a written number of times, as "N for each" repeats an effect by a count; a negative factor is ours.
+kernel floorDiv amount ours An amount divided by a written positive number and rounded down, printed as "for every 2" and "half, rounded down"; no rule names a division, and rr:modifiers.5 rounds up only for modifiers.
 kernel not condition rr:otherwise.1.1 True when its condition is not true.
 kernel this binding rr:this A card's own reference to itself.
 kernel chosen binding rr:choose-game-element The card the latest choice of this resolution named.
@@ -238,6 +241,7 @@ structure position effect The slot of moveCard saying where in a deck a card goe
 structure condition duration The occurrence slot of delayUntil.
 structure trait selector The trait slot of withTrait, select and grant.
 structure of amount The selection slot of measure.
+structure divisor amount The written positive number floorDiv divides by.
 structure total amount The printed field measure totals; also the slot of dealDamage or removeThreat stating a total its player divides among the named targets of the attack or thwart it is the effect of.
 structure resource amount The resource-type slot of measure, of a spend of a chosen number, and of discardResourceIcons.
 structure distinct effect The slot of spend asking that each resource paid be declared a different type (rr:wild-resource.1.1); that marker is ours.
@@ -384,7 +388,6 @@ legacy discardResourceIcons
 legacy discardTop
 legacy discardUntil
 legacy discardUntilMinionEngaged
-legacy divisor
 legacy doubleResourceFor
 legacy dynamic
 legacy each
@@ -421,7 +424,6 @@ legacy finalStep
 legacy first
 legacy firstAvailable
 legacy firstPlayer
-legacy floorDiv
 legacy forEachDiscarded
 legacy form_change_prohibited
 legacy found
@@ -489,7 +491,6 @@ legacy maxPerGame
 legacy maxPerInstance
 legacy maxPerPhase
 legacy maxPerRound
-legacy min
 legacy minionsInThisGameArea
 legacy modified
 legacy modifier
@@ -497,7 +498,6 @@ legacy modifyPlayedEvent
 legacy moveActiveCounter
 legacy moveAttackDamage
 legacy moveDamage
-legacy mul
 legacy namedInPlay
 legacy next
 legacy nothing

@@ -6,7 +6,9 @@ namespace Marvel.Content.Tests.Soundness;
 /// or several cards, and selections outside play, which the loader must refuse where they name a
 /// deck. Each amount stands as the count of an effect and under <c>atLeast</c> as the test of
 /// <c>if</c>, plain and under <c>not</c>. <c>add</c> and <c>perPlayer</c> are written with no
-/// operand, a negative one and a sum below zero. Each comparison is also read after a step that
+/// operand, a negative one and a sum below zero; <c>mul</c>, <c>min</c> and <c>floorDiv</c> with
+/// no operand, a negative one, a product beyond the engine's range, two read amounts and a
+/// divisor of zero. Each comparison is also read after a step that
 /// places the counter it counts, joined by <c>seq</c> or <c>and</c>, or that takes its holder out
 /// of play, joined by <c>then</c> as well, so admission must answer it on the board that step
 /// leaves. A conditional alone is written with one branch and with two, so one whose test is
@@ -47,6 +49,17 @@ internal static class SoundnessAmountGrammar
         ("perPlayer(-1)", "{\"perPlayer\":-1}"),
         ("add(9223372036854775807,1)", "{\"add\":[9223372036854775807,1]}"),
         ("add(count([every]),-1)", "{\"add\":[{\"count\":{\"select\":{}}},-1]}"),
+        ("mul()", "{\"mul\":[]}"),
+        ("mul(2,3)", "{\"mul\":[2,3]}"),
+        ("mul(-1,count([every]))", "{\"mul\":[-1,{\"count\":{\"select\":{}}}]}"),
+        ("mul(9223372036854775807,2)", "{\"mul\":[9223372036854775807,2]}"),
+        ("mul(count([every]),count([every]))", "{\"mul\":[{\"count\":{\"select\":{}}},{\"count\":{\"select\":{}}}]}"),
+        ("min()", "{\"min\":[]}"),
+        ("min(2,count([every]))", "{\"min\":[2,{\"count\":{\"select\":{}}}]}"),
+        ("min(0,perPlayer(1))", "{\"min\":[0,{\"perPlayer\":1}]}"),
+        ("floorDiv(count([every]),2)", "{\"floorDiv\":{\"value\":{\"count\":{\"select\":{}}},\"divisor\":2}}"),
+        ("floorDiv(add(1,-4),2)", "{\"floorDiv\":{\"value\":{\"add\":[1,-4]},\"divisor\":2}}"),
+        ("floorDiv(3,0)", "{\"floorDiv\":{\"value\":3,\"divisor\":0}}"),
     ];
 
     /// <summary>Every amount in an amount position and under a comparison, alone and after a step.</summary>
