@@ -17,6 +17,21 @@ public sealed class PrintedCharacteristicNotationTests
 
     [Fact]
     [Rule("rr:hit-points")]
+    public void RemainingHitPointsOfAnUnboundedDialRaiseOnEveryBoard()
+    {
+        // What is left of hit points that have no number is no number either.
+        var (_, groups, scope) = WreckingProjectionFixture.Create(firstVillain: Hela);
+        var hela = groups[0].Villain;
+        var remaining = new AbilityStatistic.Quantity(AbilityCardQuantity.RemainingHealth);
+
+        Assert.Throws<RulesNotImplementedException>(() => AbilityStatisticReading.Live(scope.Context.Query, remaining, hela));
+        Assert.Throws<RulesNotImplementedException>(() =>
+            AbilityStatisticReading.Projected(new AreaProjectionState(scope.Context), scope.Context, remaining, hela));
+        Assert.Throws<RulesNotImplementedException>(() => AbilityStatisticReading.Traced(Trace(scope), remaining, hela));
+    }
+
+    [Fact]
+    [Rule("rr:hit-points")]
     public void UnboundedPrintedHitPointsRaiseOnEveryBoard()
     {
         // Hela prints HP as unbounded. Zero would be a plausible wrong number: "the highest printed

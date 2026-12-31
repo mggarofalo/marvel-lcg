@@ -31,7 +31,7 @@ internal static class AbilityStatisticReading
         AbilityStatistic.Quantity { Kind: AbilityCardQuantity.Threat } => context.Quantities(card).Tokens.GetValueOrDefault(Threat),
         AbilityStatistic.Quantity { Kind: AbilityCardQuantity.Damage } => context.Quantities(card).Damage,
         AbilityStatistic.Quantity { Kind: AbilityCardQuantity.RemainingHealth } => Math.Max(0,
-            DamagePlacement.Health(context.World, context.World.Facts, card) - context.Quantities(card).Damage),
+            Current(context, card, AbilityPrintedCharacteristics.Health) - context.Quantities(card).Damage),
         AbilityStatistic.Characteristic { Base: true } printed =>
             AbilityPrintedCharacteristics.Base(context.World, card, printed.Field, card.FaceId),
         AbilityStatistic.Characteristic { Field: BasicUse.InUse } => BasicUse.Power(context.World, context.Occurrence, card),
@@ -49,8 +49,8 @@ internal static class AbilityStatisticReading
         {
             AbilityStatistic.Quantity { Kind: AbilityCardQuantity.Threat } => state.ThreatOf(card),
             AbilityStatistic.Quantity { Kind: AbilityCardQuantity.Damage } => state.DamageOf(card),
-            AbilityStatistic.Quantity { Kind: AbilityCardQuantity.RemainingHealth } =>
-                Math.Max(0, state.HealthOf(context, card) - state.DamageOf(card)),
+            AbilityStatistic.Quantity { Kind: AbilityCardQuantity.RemainingHealth } => Math.Max(0,
+                ProjectedCurrent(state, context, card, AbilityPrintedCharacteristics.Health) - state.DamageOf(card)),
             AbilityStatistic.Characteristic { Base: true } printed =>
                 AbilityPrintedCharacteristics.Base(context.World, card, printed.Field, state.FaceOf(card)),
             AbilityStatistic.Characteristic { Field: BasicUse.InUse or "thwart" } => throw Unread(statistic, "on a projected board"),
@@ -66,7 +66,8 @@ internal static class AbilityStatisticReading
         long Modified(string field) =>
             AbilityRepeatedCharacteristicTrace.TraceModified(card, field, trace.Cast, trace.Discarded, trace.Modifiers);
         long Health() => AbilityAmounts.SaturatingSum(
-            EffectiveCards.BaseValue(card, world.Facts, "HP", world.Players), [Modified(AbilityPrintedCharacteristics.Health)]);
+            AbilityPrintedCharacteristics.Base(world, card, AbilityPrintedCharacteristics.Health, card.FaceId),
+            [Modified(AbilityPrintedCharacteristics.Health)]);
         switch (statistic)
         {
             case AbilityStatistic.Quantity { Kind: AbilityCardQuantity.Threat }:

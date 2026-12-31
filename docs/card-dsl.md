@@ -3180,7 +3180,8 @@ projected board ranks by SCH with the modifiers it holds, and a live query
 asked at a projected payment step reads threat and damage from the tokens that
 step leaves. A board that cannot answer a statistic raises
 `RulesNotImplementedException`. So does a printed value the card data does not
-give as a number: hit points printed as unbounded, and a stage printed as a
+give as a number: hit points printed as unbounded, and what remains of them,
+and a stage printed as a
 letter and a numeral (ruling c76378de0cc4c207: "A1 of Hela is her Stage 1"),
 which the card data holds whole. A stage printed as a letter alone has no
 stage number (the same ruling) and reads 0, as a dash and an undefined X do
