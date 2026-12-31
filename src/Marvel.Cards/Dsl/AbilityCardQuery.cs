@@ -22,9 +22,6 @@ public enum AbilityCardQuery
     IdentitiesWithinPerPlayerLimit,
     /// <summary>Encounter cards this resolution discarded and has not yet counted.</summary>
     UncountedDiscarded,
-    /// <summary>Out-of-play cards explicitly stored beneath this source.</summary>
-    /// <summary>Every hero and every ally in play, as a chosen exhaust cost reads them.</summary>
-    HeroesAndAllies,
     /// <summary>The resolving player's identity and allies, as a chosen exhaust cost reads them.</summary>
     CharactersYouControl,
     /// <summary>The resolving player's allies, as a chosen exhaust cost reads them.</summary>

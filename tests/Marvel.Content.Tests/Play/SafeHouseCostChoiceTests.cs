@@ -15,7 +15,7 @@ public sealed class SafeHouseCostChoiceTests : ChoosingCardsTestBase
     internal const string Json = """
         {"cards":[{"card":"08005","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"alter-ego"},
-          "cost":{"and":[{"exhaust":"this"},{"chooseFromDiscard":"PREPARATION"}]},
+          "cost":{"and":[{"exhaust":"this"},{"chooseCard":{"from":{"select":{"in":"yourDiscardPile","trait":"PREPARATION"}}}}]},
           "effect":{"moveCard":{"card":"chosen","to":"yourHand"}}
         }]}]}
         """;

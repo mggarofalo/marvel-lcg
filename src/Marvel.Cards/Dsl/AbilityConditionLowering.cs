@@ -166,14 +166,6 @@ internal static class AbilityConditionLowering
         return AbilityCardSelection.Bound.IdentityIn(FormName(fields, location));
     }
 
-    /// <summary>A printed classification, as the card dataset spells it.</summary>
-    internal static string CardClassName(AbilityValue value, AbilityLocation location)
-    {
-        string text = Text(value, location);
-        return text is "Aggression" or "Justice" or "Leadership" or "Protection" or "Basic" or "Hero" or "'Pool"
-            ? text : throw location.Error($"'{text}' is not a card class");
-    }
-
     internal static AbilityCondition.CardText CardText(
         AbilityValue value, AbilityLocation location, string name, AbilityCardTextProperty property)
     {

@@ -123,7 +123,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAnAttachmentsYouTrigger
     [Fact]
     public void APlayersForcedActionAsksThatPlayerToChooseItsPayment()
     {
-        var runner = Runner(AuthoredCards.EvictionNotice, "ForcedAction", """{ "discard": "this" }""", cost: """{ "discardFromHand": 1 }""");
+        var runner = Runner(AuthoredCards.EvictionNotice, "ForcedAction", """{ "discard": "this" }""", cost: """{ "chooseCard":{"from":{"select":{"in":"yourHand"}},"effect":{"discard":"chosen"}} }""");
         Card? source = null;
         var(game, world) = Playing(board => source = board.CreateCard(AuthoredCards.EvictionNotice, board.AreaOf(DeckType.ObligationsArea, PlayArea.Of(1))), heroes: ["spider_man", "captain_marvel"], abilities: runner);
         game.Resolve(Decision.Decline);

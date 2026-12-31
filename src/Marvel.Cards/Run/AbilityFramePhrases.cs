@@ -68,6 +68,21 @@ internal static class AbilityFramePhrases
         + $"{(choice.Name is { } name ? $" as “{name}”" : "")}: "
         + Named(Clause(choice.Effect), AbilitySelectionPhrase.Noun(choice.From));
 
+    // "choose 2 of cards in your hand: discard it", "choose any number of allies you control:
+    // exhaust it", "choose 1 of schemes". The wording is ours.
+    internal static string ChooseCards(AbilityCostEffect.ChooseCards choice)
+    {
+        string among = AbilitySelectionPhrase.Of(choice.From);
+        string chosen = choice.Count switch
+        {
+            AbilityCostRange.Exact exact => $"{exact.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)} of {among}",
+            AbilityCostRange.UpTo upTo => $"up to {upTo.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)} of {among}",
+            AbilityCostRange.Any => $"any number of {among}",
+            _ => throw new InvalidOperationException("Unknown compiled cost range"),
+        };
+        return choice.Effect is null ? $"choose {chosen}" : $"choose {chosen}: {Clause(choice.Effect)}";
+    }
+
     // A choice whose effect attacks or thwarts the chosen card says so of its candidates: the
     // power decides which of them it may target (rr:attack-player-ability-type.4, rr:thwart.1.1),
     // and the choice keeps only those its effect can affect (rr:target.3). The wording is ours.

@@ -72,7 +72,7 @@ public sealed class CountedCardAttackTests
         // its costs are paid. Resource cards paying the event are not discards
         // made to pay its separate printed hand-discard cost.
         var runner = Runner("01004", "Action", Effect("""{"measure":{"of":"discarded"}}"""),
-            cost: """{"discardFromHand":{"min":1}}""", labels: """["attack"]""");
+            cost: """{"chooseCard":{"from":{"select":{"in":"yourHand"}},"count":"anyNumber","effect":{"discard":"chosen"}}}""", labels: """["attack"]""");
         Card? source = null;
         Card? minion = null;
         Card[] held = [];

@@ -94,13 +94,6 @@ internal static class AbilityCostSelection
             && CardControl.ControllerOf(world, card) == player
             && EffectiveCards.Kind(card, world.Facts) == CardKind.Upgrade
             && Forms.In(world, world.Seats[player], world.Facts, Forms.Hero))],
-        AbilityCardQuery.HeroesAndAllies =>
-        [
-            .. world.PlayerOrder
-                .Where(seat => Forms.In(world, world.Seats[seat], world.Facts, Forms.Hero))
-                .Select(seat => world.Seats[seat].IdentityCard),
-            .. world.Areas.Where(area => area.Type == DeckType.AlliesArea).SelectMany(area => area.Cards),
-        ],
         AbilityCardQuery.CharactersYouControl =>
         [
             world.Seats[player].IdentityCard,

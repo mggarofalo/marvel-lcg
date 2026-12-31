@@ -76,9 +76,9 @@ public sealed class DiscardCountAdmissionTests
 
     private static string Cost(string range) => range switch
     {
-        "any" => """{"discardFromHand":{"min":1}}""",
-        "upTo" => """{"discardFromHand":{"min":1,"max":2}}""",
-        "exact" => """{"discardFromHand":2}""",
+        "any" => """{"chooseCard":{"from":{"select":{"in":"yourHand"}},"count":"anyNumber","effect":{"discard":"chosen"}}}""",
+        "upTo" => """{"chooseCard":{"from":{"select":{"in":"yourHand"}},"count":{"upTo":2},"effect":{"discard":"chosen"}}}""",
+        "exact" => """{"chooseCard":{"from":{"select":{"in":"yourHand"}},"count":2,"effect":{"discard":"chosen"}}}""",
         _ => throw new ArgumentException("Unknown fixture range", nameof(range)),
     };
 

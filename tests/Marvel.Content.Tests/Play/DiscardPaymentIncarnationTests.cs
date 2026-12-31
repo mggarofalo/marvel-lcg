@@ -20,7 +20,7 @@ public sealed class DiscardPaymentIncarnationTests
         // "If ... the cost(s) cannot be paid, abort this process without paying any costs."
         // Synthetic preparation makes an intervening departure observable at commitment.
         var (program, runner) = PaymentRunner(AuthoredCards.AuntMay,
-            """{"draw":{"player":"you","count":1}}""", cost: """{"discardFromHand":2}""");
+            """{"draw":{"player":"you","count":1}}""", cost: """{"chooseCard":{"from":{"select":{"in":"yourHand"}},"count":2,"effect":{"discard":"chosen"}}}""");
         var (world, source) = OrderedPaymentBoard(runner);
         var hand = world.Seats[0].Hand;
         var first = world.CreateCard("01088", hand);

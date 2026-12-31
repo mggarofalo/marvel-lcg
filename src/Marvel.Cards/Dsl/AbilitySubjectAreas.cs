@@ -57,6 +57,7 @@ internal static class AbilitySubjectAreas
         // rr:choose-game-element: the choice names its own candidates; what is then done with
         // the chosen card is the body's record to answer.
         AbilityEffect.ChooseCard choice => [new(choice.From, In.AnyArea)],
+        AbilityCostEffect.ChooseCards choice => [new(choice.From, In.AnyArea)],
         AbilityEffect.ChooseCardsToHand retrieval => [new(retrieval.From, In.AnyArea)],
         // rr:deal-deal-an-encounter-card: the card is dealt from where the ability names.
         AbilityEffect.DealEncounterCard deal => [new(deal.Card, In.AnyArea)],

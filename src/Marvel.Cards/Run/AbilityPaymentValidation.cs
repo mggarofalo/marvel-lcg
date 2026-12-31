@@ -122,7 +122,7 @@ internal sealed class AbilityPaymentValidation(
         if (step is not AbilityCost.ChooseFromDiscard choice) return false;
         if (paying.Count != 0 || chosen.Count != 1
             || !AbilityCostSelection.DiscardCandidates(world, player, choice).Any(card => card.ObjectId == chosen[0]))
-            throw new RulesNotImplementedException("chooseFromDiscard requires one current own-discard card and no resource payment");
+            throw new RulesNotImplementedException("a discard-pile card chosen before the arrow is one current own-discard card, with no resource payment");
         return true;
     }
 

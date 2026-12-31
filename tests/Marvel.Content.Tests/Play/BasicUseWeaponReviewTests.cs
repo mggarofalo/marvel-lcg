@@ -12,7 +12,7 @@ namespace Marvel.Content.Tests.Play;
 public sealed class BasicUseWeaponReviewTests
 {
     private const string Cost = """
-        {"exhaustChosen":{"from":{"select":{"kind":"upgrade","attachedTo":{"inForm":{"player":"you","form":"hero"}},"controller":"you"}},"trait":"WEAPON","count":1}}
+        {"chooseCard":{"from":{"select":{"kind":"upgrade","attachedTo":{"inForm":{"player":"you","form":"hero"}},"controller":"you","trait":"WEAPON"}},"effect":{"exhaust":"chosen"}}}
         """;
     private const string Attack = """
         {"attack":{"target":"theVillain","effect":{"dealDamage":{"cards":"theVillain","amount":1}}}}

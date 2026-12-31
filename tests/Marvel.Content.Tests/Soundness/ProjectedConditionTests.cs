@@ -95,7 +95,7 @@ public sealed class ProjectedConditionTests
         [
             areas with { Kinds = [CardKind.Ally] }, areas with { NemesisMinion = true }, areas with { ControlledByYou = true }, areas with { OwnedByYou = true },
             areas with { EngagedWith = AbilityPlayer.You }, areas with { Trait = "AERIAL" }, areas with { NotTrait = "AERIAL" },
-            areas with { Title = "Black Cat" }, areas with { Form = "mass" }, areas with { FaceUp = false }, areas with { Set = "rhino" }, areas with { Classes = ["Justice"] },
+            areas with { Title = "Black Cat" }, areas with { Form = "mass" }, areas with { FaceUp = false }, areas with { Set = "rhino" }, areas with { Classes = ["Justice"] }, areas with { Resource = 'Y' },
             areas with { PlayArea = default(AbilityCardPlayArea) }, areas with { Except = new AbilityCardSelection.Bound(AbilityCardBinding.This) },
             areas with { Relations = [new(AbilityCardRelationKind.NotSameCopy, new AbilityCardSelection.Bound(AbilityCardBinding.This))] },
             areas with { AttachedTo = new AbilityCardSelection.Bound(AbilityCardBinding.This) },

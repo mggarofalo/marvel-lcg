@@ -128,11 +128,14 @@ public sealed class ActionAbilityPaymentsAndAuthorizationACompiledDamageCostResu
                     ["kind"] = new AbilityValue.Word("ally"), ["controller"] = new AbilityValue.Word("you"),
                 }),
             }),
-            ["count"] = new AbilityValue.Number(1),
+            ["effect"] = new AbilityValue.Map(new Dictionary<string, AbilityValue>(StringComparer.Ordinal)
+            {
+                ["exhaust"] = new AbilityValue.Word("chosen"),
+            }),
         };
         var ability = parsed.Abilities[0] with
         {
-            Cost = new AbilityNode("exhaustChosen", new AbilityValue.Map(fields)),
+            Cost = new AbilityNode("chooseCard", new AbilityValue.Map(fields)),
         };
         var runner = new Marvel.Cards.Run.AbilityRunner(new AbilityBook([ability], parsed.Authored));
         Card? source = null;

@@ -2076,7 +2076,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
-          "cost": { "and": [ { "exhaust": "this" }, { "discardFromHand": 1 } ] },
+          "cost": { "and": [ { "exhaust": "this" }, { "chooseCard": {"from": {"select": {"in": "yourHand"}}, "effect": {"discard": "chosen"}} } ] },
           "effect": { "if": { "test": { "isTitle": { "card": "you", "title": "Carol Danvers" } }, "then": { "draw": { "player": "you", "count": 2 } }, "else": { "draw": { "player": "you", "count": 1 } } } }
         }
       ]
@@ -4569,7 +4569,7 @@
                 "exhaust": "this"
               },
               {
-                "discardFromHand": 1
+                "chooseCard": {"from": {"select": {"in": "yourHand"}}, "effect": {"discard": "chosen"}}
               }
             ]
           }
@@ -7273,11 +7273,7 @@
             "subject": "this"
           },
           "cost": {
-            "exhaustChosen": {
-              "from": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
-              "trait": "AVENGER",
-              "count": 1
-            }
+            "chooseCard": {"from": {"select": {"kind": ["hero", "alterEgo", "ally"], "controller": "you", "trait": "AVENGER"}}, "effect": {"exhaust": "chosen"}}
           },
           "effect": {
             "chooseCard": {
@@ -11459,7 +11455,7 @@
             "subject": "this"
           },
           "cost": {
-            "discardFromHand": 1
+            "chooseCard": {"from": {"select": {"in": "yourHand"}}, "effect": {"discard": "chosen"}}
           },
           "limitPerRound": 1,
           "effect": {
@@ -12056,7 +12052,7 @@
       "note": "Action: Exhaust any number of allies you control as the cost, then draw one card per physical ally in that committed exhaustion receipt.",
       "abilities": [{
         "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
-        "cost": { "exhaustChosen": { "from": {"select":{"kind":"ally","controller":"you"} }, "count": { "min": 1 } } },
+        "cost": { "chooseCard": {"from": {"select": {"kind": "ally", "controller": "you"}}, "count": "anyNumber", "effect": {"exhaust": "chosen"}} },
         "effect": { "forEach": { "count": { "measure": { "of": "exhausted" } }, "effect": { "draw": { "player": "you", "count": 1 } } } }
       }]
     },
@@ -12102,7 +12098,7 @@
       "abilities": [{
         "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
         "labels": ["attack"],
-        "cost": { "and": [{ "discardFromHand": { "min": 1 } }, { "moveCard": {"card": {"select": {"title": "Captain America's Shield", "controller": "you"}}, "to": "ownerHand"} }] },
+        "cost": { "and": [{ "chooseCard": {"from": {"select": {"in": "yourHand"}}, "count": "anyNumber", "effect": {"discard": "chosen"}} }, { "moveCard": {"card": {"select": {"title": "Captain America's Shield", "controller": "you"}}, "to": "ownerHand"} }] },
         "effect": { "attack": {
           "target": {"use": {"enemies": {}}}, "count": { "measure": { "of": "discarded" } },
           "as": "struck",
@@ -16134,11 +16130,7 @@
             "player": "you"
           },
           "cost": {
-            "exhaustChosen": {
-              "from": { "select": { "kind": "upgrade", "attachedTo": { "inForm": { "player": "you", "form": "hero" } }, "controller": "you" } },
-              "trait": "WEAPON",
-              "count": 1
-            }
+            "chooseCard": {"from": {"select": {"kind": "upgrade", "attachedTo": {"inForm": {"player": "you", "form": "hero"}}, "controller": "you", "trait": "WEAPON"}}, "effect": {"exhaust": "chosen"}}
           },
           "effect": {
             "grant": {"card": "you", "keyword": "attack", "amount": 3, "during": "attack"}
@@ -16382,10 +16374,7 @@
             "player": "you"
           },
           "cost": {
-            "exhaustChosen": {
-              "from": {"select":{"kind":"ally","controller":"you"} },
-              "count": 1
-            }
+            "chooseCard": {"from": {"select": {"kind": "ally", "controller": "you"}}, "effect": {"exhaust": "chosen"}}
           },
           "effect": {
             "grant": {"card": "you", "keyword": "basicPower", "amount": {"measure": {"of": "exhausted", "total": "basicPower"}}, "during": "basicPower"}
@@ -16831,7 +16820,7 @@
                 "exhaust": "this"
               },
               {
-                "chooseFromDiscard": "PREPARATION"
+                "chooseCard": {"from": {"select": {"in": "yourDiscardPile", "trait": "PREPARATION"}}}
               }
             ]
           },
@@ -18496,7 +18485,7 @@
             "thwart"
           ],
           "cost": {
-            "chooseScheme": "chosen"
+            "chooseCard": {"from": {"use": {"schemes": {}}}}
           },
           "effect": {
             "thwart": {
@@ -21472,7 +21461,7 @@
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "alter-ego" },
-          "cost": { "discardResourceFromHand": "physical" },
+          "cost": { "chooseCard": {"from": {"select": {"in": "yourHand", "resource": "physical"}}, "effect": {"discard": "chosen"}} },
           "effect": { "discard": "this" }
         }
       ]
@@ -21547,7 +21536,7 @@
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "alter-ego" },
-          "cost": { "discardResourceFromHand": "mental" },
+          "cost": { "chooseCard": {"from": {"select": {"in": "yourHand", "resource": "mental"}}, "effect": {"discard": "chosen"}} },
           "effect": { "discard": "this" }
         }
       ]
@@ -21563,7 +21552,7 @@
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "alter-ego" },
-          "cost": { "discardClassFromHand": "Hero" },
+          "cost": { "chooseCard": {"from": {"select": {"in": "yourHand", "class": "Hero"}}, "effect": {"discard": "chosen"}} },
           "effect": { "discard": "this" }
         }
       ]
@@ -21585,7 +21574,7 @@
         },
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "alter-ego" },
-          "cost": { "discardResourceFromHand": "energy" },
+          "cost": { "chooseCard": {"from": {"select": {"in": "yourHand", "resource": "energy"}}, "effect": {"discard": "chosen"}} },
           "effect": { "discard": "this" }
         }
       ]
@@ -22555,7 +22544,7 @@
       "name": "Pietro Maximoff",
       "note": "Superpowered Siblings -- Action: discard 2 cards from your hand as the cost, then draw 2 cards, or 3 if Wanda Maximoff is in play (limit once per round). namedInPlay reads a faceup in-play card's title or subtitle: the Scarlet Witch ally 14002 has the subtitle Wanda Maximoff (rr:subtitle), and only an identity's faceup side is in play (rr:identity.4). Engine choice, following rr:team-up.2's reading of a named character.",
       "abilities": [
-        {"name": "Superpowered Siblings", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "cost": {"discardFromHand": 2}, "limitPerRound": 1, "effect": {"if": {"test": {"namedInPlay": "Wanda Maximoff"}, "then": {"draw": {"player": "you", "count": 3}}, "else": {"draw": {"player": "you", "count": 2}}}}}
+        {"name": "Superpowered Siblings", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "cost": {"chooseCard": {"from": {"select": {"in": "yourHand"}}, "count": 2, "effect": {"discard": "chosen"}}}, "limitPerRound": 1, "effect": {"if": {"test": {"namedInPlay": "Wanda Maximoff"}, "then": {"draw": {"player": "you", "count": 3}}, "else": {"draw": {"player": "you", "count": 2}}}}}
       ]
     },
     {
@@ -23231,7 +23220,7 @@
       "name": "Wanda Maximoff",
       "note": "Superpowered Siblings -- Action: Discard 2 cards from your hand to draw 2 cards, or 3 if Pietro Maximoff is in play. (Limit once per round.) The discard is the cost. Engine choice: rr:team-up.2 counts a character as named when its title or subtitle matches, and ruling 82607e2d70cbf9dd applies that to subtitles; Quicksilver (15002) carries the subtitle Pietro Maximoff. A limit on an identity survives a form change (ruling e015aa6cd98e8ef2).",
       "abilities": [
-        {"name": "Superpowered Siblings", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "limitPerRound": 1, "cost": {"discardFromHand": 2}, "effect": {"if": {"test": {"namedInPlay": "Pietro Maximoff"}, "then": {"draw": {"player": "you", "count": 3}}, "else": {"draw": {"player": "you", "count": 2}}}}}
+        {"name": "Superpowered Siblings", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "limitPerRound": 1, "cost": {"chooseCard": {"from": {"select": {"in": "yourHand"}}, "count": 2, "effect": {"discard": "chosen"}}}, "effect": {"if": {"test": {"namedInPlay": "Pietro Maximoff"}, "then": {"draw": {"player": "you", "count": 3}}, "else": {"draw": {"player": "you", "count": 2}}}}}
       ]
     },
     {

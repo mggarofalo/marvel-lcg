@@ -25,8 +25,7 @@ public sealed class SelectedPaymentIncarnationTests
             {"cards":[
               {"card":"01006","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "cost":{"and":[{"spend":"energy"},{"exhaustChosen":{
-                  "from":{"select":{"kind":"ally","controller":"you"} },"count":1}}]},
+                "cost":{"and":[{"spend":"energy"},{"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"}},"effect":{"exhaust":"chosen"}}}]},
                 "effect":{"draw":{"player":"you","count":1}}
               }]},
               {"card":"01030","abilities":[{

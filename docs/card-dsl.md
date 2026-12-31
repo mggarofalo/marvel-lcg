@@ -889,8 +889,8 @@ automaticTarget canAutomaticThwart canLegalPractice canThwart
 canMakeTheCall cancelOccurrence cancelWhenRevealed changeForm countDiscardedInstead decreaseBoostCount
 choose chooseCard chooseDiscardToShuffle chooseTopForHand
 countersOn damagedHero dealDamage dealEncounterCards
-bottom deck defeatedByYou delayUntil discardClassFromHand discardFromHand
-discardHandOfKind discardHandWithResource discardResourceFromHand discardTop discardUntil discardable
+bottom deck defeatedByYou delayUntil
+discardHandOfKind discardHandWithResource discardTop discardUntil discardable
 doubleResourceFor drawToPrintedHandSize dynamic
 eachPlayer else encounterDeck encounterDiscardPile enemies incomingDamage
 enemiesEngagedWithChosenPlayer enemiesWithTrait enemyAttacks enemySchemes exists
@@ -2607,7 +2607,7 @@ A resource type is written by the name `rr:resource.2` gives it: `energy`,
 `spend`, `generate`, `printedResources`, the `resource` slot of `measure`,
 of a chosen-number `spend`, of `chooseDiscardToShuffle` and of
 `discardResourceIcons`,
-`discardResourceFromHand`, `discardHandWithResource`,
+the `resource` criterion of `select`, `discardHandWithResource`,
 `recoverDiscardedByResource` and `printedCostResource`. Where a
 slot takes several resources it takes a list of two or more names, one name for
 each resource, and one resource is written as the bare name. The letters `Y`,
@@ -2935,13 +2935,12 @@ area" this way. Its spelling is an engine choice.
 
 ### Trait-qualified Avengers costs
 
-`exhaustChosen` accepts an optional `trait`, matched against the selected ready
+A chosen exhaust cost's `select` may name a `trait`, matched against the selected ready
 character's current traits as well as its declared control relation. Both the
 offer and payment validation use the same restriction. Its `from` names one of
-four groups and the cost keeps which: the resolving player's characters
+three groups and the cost keeps which: the resolving player's characters
 (`select` of `hero`, `alterEgo` and `ally` with `"controller": "you"`), their
-allies (`"kind": "ally"` with `"controller": "you"`), every hero and ally
-(`{"select":{"kind":["hero","ally"]} }`), or the upgrades they control on their hero
+allies (`"kind": "ally"` with `"controller": "you"`), or the upgrades they control on their hero
 (`{"select": {"kind": "upgrade", "attachedTo": {"inForm": {"player": "you", "form": "hero"}}, "controller": "you"}}`).
 Any other selection is refused at load. That closed set is ours.
 A `select` with `"except": "exhausted"` leaves out the cards this ability
@@ -3126,7 +3125,7 @@ current board each time it is asked.
 - `"discarded"`: the physical cards this ability discarded, as costs or effects,
   in resolution order. Event resource payments are not part of it.
 - `"exhausted"`: the physical cards this ability exhausted, each once: those
-  committed by its `exhaustChosen` cost, and those an `exhaust` or
+  committed by a `chooseCard` cost that exhausts, and those an `exhaust` or
   `exhaustAnyNumber` effect turned from ready to exhausted. It does not count
   resource generators, automatic source exhaustion, or cards that were already
   exhausted. Its cards are read in object-id order.
@@ -3173,12 +3172,47 @@ different card types among the cards discarded this way".
 
 ### Chosen-cost ranges
 
-A chosen cost names how many cards it selects in one form: a positive integer
-for exactly that many, `{"min": 1}` for any number, or `{"min": 1, "max": N}`
-for up to N. `exhaustChosen` takes it as `count`; `discardFromHand` takes it as
-its value, as in `{"discardFromHand": {"min": 1}}` (`rr:cost.9`: such a cost "requires a minimum of one such game
-element"). `exhaustChosen` without `count` selects exactly one. Action admission
-checks legal physical cost selections without exhausting cards; a provided
+A choice made while paying is `chooseCard` before the arrow
+(`rr:choose-game-element`):
+
+```json
+{ "chooseCard": { "from": <select>, "count": <how many>, "effect": <one paid part on "chosen"> } }
+```
+
+`count` is a positive integer for exactly that many (one when absent),
+`{"upTo": N}` for up to N (`rr:choose-game-element.3`: "to a maximum of the
+specified number") or `"anyNumber"` (`rr:choose-game-element.4`). `rr:cost.9`:
+such a cost "requires a minimum of one such game element", so the last two ask
+for at least one. `effect` is `{"exhaust": "chosen"}` or `{"discard": "chosen"}`,
+paid once with each chosen card; without it the cost only chooses
+(`rr:cost.7.1`) and the one card is `chosen` for the effect after the arrow. A
+cost choice takes no `as` and no `chooser`, and the effect reads several chosen
+cards through the `exhausted` and `discarded` receipts.
+
+A payment asks one question of one closed group, so `from` is one of these
+selects and any other is refused when the book loads. The set is ours.
+
+| Paid part | `from` |
+|---|---|
+| `exhaust` | `{"kind": ["hero", "alterEgo", "ally"], "controller": "you"}`, `{"kind": "ally", "controller": "you"}`, or `{"kind": "upgrade", "attachedTo": {"inForm": {"player": "you", "form": "hero"}}, "controller": "you"}`, each with an optional `trait` |
+| `discard` | `{"in": "yourHand"}`, with at most one `resource` or one `class` |
+| none | `{"kind": ["mainScheme", "sideScheme"]}`, or `{"in": "yourDiscardPile", "trait": T}` |
+
+`rr:cost.7`: "that player must pay costs with cards and/or game elements they
+control", so every exhaust group is the payer's own. `rr:cost.7.1` lets a cost
+that says "choose" choose a card the payer does not control, but ruling
+`0335dff47c3c01b5`: "if the cost required the chosen target to exhaust as well,
+the player would have to control that target". `rr:cost.8`: a card outside play
+comes from the payer's own areas. The hand choice leaves out the source card.
+Two choices in one cost raise `RulesNotImplementedException`: one payment
+decision carries one list of chosen cards.
+
+The `resource` criterion of `select` keeps cards that print a resource of that
+type (`rr:resource.1`). A wild icon is not another type there
+(`rr:wild-resource.3`; ruling `437680ffd6d92fb8`), so `"resource": "wild"` alone
+keeps a card that prints only a wild icon.
+
+Action admission checks legal physical cost selections without exhausting cards; a provided
 selection is validated against the exact ready candidates and selection range.
 A zero-card payment that produces no effect cannot initiate Strength in Numbers.
 
@@ -3281,8 +3315,8 @@ and unrelated status kinds remain. Unsupported projected compositions raise befo
 execution rather than infer future status membership.
 
 
-`discardClassFromHand: "Hero"` asks for exactly one hand card printing that
-classification, as `discardResourceFromHand` does for a resource; `Hero` is the
+A hand choice whose select says `"class": "Hero"` asks for a hand card printing that
+classification, as `resource` does for a resource; `Hero` is the
 hero-specific class (rr:identity-specific-card). Offers, selection requests,
 validation and event availability all use the filtered hand. Its spelling is an
 engine choice.
@@ -3466,7 +3500,7 @@ reachable branch does not offer an unaffected candidate.
 (rr:you-your.8) without a choice and records them in the `discarded` receipt, so
 "if no events are discarded this way" reads `{"measure": {"of": "discarded"}}`. Only `event` is admitted.
 
-The arrow cost `discardResourceFromHand: "physical"` asks for exactly one hand card
+A hand choice whose select says `"resource": "physical"` asks for a hand card
 printing that resource. A wild icon does not qualify (rr:wild-resource.3;
 ruling:437680ffd6d92fb8). The condition `heroBasicDefended: "you"` is true when
 the resolver's identity made a basic defense against the completed attack. It
@@ -3666,7 +3700,7 @@ resumes the ordinary ability continuation once. Its spelling and movement order
 ### Committed effect exhaustion
 
 An `exhaust` effect adds each card it turns from ready to exhausted to the
-`exhausted` receipt that `measure` reads, beside the cards an `exhaustChosen`
+`exhausted` receipt that `measure` reads, beside the cards a chosen exhaust
 cost committed. A card that was already exhausted is not added, and later
 readying does not remove one. That an effect and a cost share the receipt is
 ours.
@@ -3790,7 +3824,7 @@ A computed amount that comes to 0 makes no modifier; a written constant always
 does. A grant whose activity is over, or whose card is gone, when its step is
 reached does nothing (`rr:lasting-effects.6`).
 
-`exhaustChosen` accepts `from: {"select": {"kind": "upgrade", "attachedTo": {"inForm": {"player": "you", "form": "hero"}}, "controller": "you"}}` and an optional
+A chosen exhaust cost accepts `from: {"select": {"kind": "upgrade", "attachedTo": {"inForm": {"player": "you", "form": "hero"}}, "controller": "you"}}` and an optional
 current `trait`. Candidates must be ready upgrades controlled by the resolving
 player and physically attached to that player's hero. Exact selected cards are
 validated before payment and the existing prepared payment binds their
@@ -3917,7 +3951,7 @@ evidence against the eventual admitted candidate.
 
 ### Choosing a discard card before the arrow
 
-The bounded cost `{"seq":[{"exhaust":"this"},{"chooseFromDiscard":"PREPARATION"}]}`
+The bounded cost `{"and":[{"exhaust":"this"},{"chooseCard":{"from":{"select":{"in":"yourDiscardPile","trait":"PREPARATION"}}}}]}`
 requires one explicit own-discard card in the activation's target request before
 any exhaustion is paid. Its only admitted effect is `{"moveCard":{"card":"chosen","to":"yourHand"}}` in
 an unlabelled Action. This models the cost-side choice printed on Safe House #29
@@ -4087,7 +4121,7 @@ rules govern its in-play lifetime and printed-text activity.
 
 ### Scheme choice before the arrow
 
-`cost: {"chooseScheme":"chosen"}` commits one current in-play main or side
+`cost: {"chooseCard":{"from":{"use":{"schemes":{}}}}}` commits one current in-play main or side
 scheme before any printed resource payment or labelled effect cancellation.
 The bounded shape is a standalone cost on an Action with only the `thwart`
 label and an outer `thwart` power targeting `chosen`. Compound costs and other

@@ -94,7 +94,7 @@ public sealed class AstralSchemeCostReviewTests
         [
           {"card":"09003","abilities":[{
             "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
-            "labels":["thwart"],"cost":{"chooseScheme":"chosen"},
+            "labels":["thwart"],"cost":{"chooseCard":{"from":{"select":{"kind":["mainScheme","sideScheme"]}}}},
             "effect":{"thwart":{"target":"chosen","effect":{"removeThreat":{"scheme":"chosen","amount":3}}}}
           }]},
           {"card":"01030","abilities":[{

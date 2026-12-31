@@ -68,6 +68,7 @@ internal static class AbilityEffectPhrase
         AbilityEffect.EachTime => Rule<AbilityEffect.EachTime>(AbilityFramePhrases.EachTime),
         AbilityEffect.Choose => Rule<AbilityEffect.Choose>(AbilityFramePhrases.Choose),
         AbilityEffect.ChooseCard => Rule<AbilityEffect.ChooseCard>(AbilityFramePhrases.ChooseCard),
+        AbilityCostEffect.ChooseCards => Rule<AbilityCostEffect.ChooseCards>(AbilityFramePhrases.ChooseCards),
         AbilityEffect.AfterActivation => Rule<AbilityEffect.AfterActivation>(AbilityFramePhrases.AfterActivation),
         AbilityEffect.DelayedDiscard => Rule<AbilityEffect.DelayedDiscard>(AbilityCardPhrases.DelayedDiscard),
         AbilityEffect.DelayedStun => Rule<AbilityEffect.DelayedStun>(AbilityTokenPhrases.DelayedStun),

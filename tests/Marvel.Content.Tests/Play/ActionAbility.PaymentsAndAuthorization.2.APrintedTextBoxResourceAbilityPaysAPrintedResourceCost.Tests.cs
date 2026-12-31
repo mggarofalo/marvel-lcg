@@ -96,7 +96,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAPrintedTextBoxResource
         // are in their own out-of-play areas." The prompt therefore offers
         // only the payer's hand, and forging another player's card is rejected
         // before either card moves.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "discardFromHand": 1 }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """{ "chooseCard":{"from":{"select":{"in":"yourHand"}},"effect":{"discard":"chosen"}} }""");
         Card? source = null;
         Card? otherPlayersCard = null;
         var(_, world) = Playing(board =>
@@ -112,38 +112,42 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAPrintedTextBoxResource
         Assert.Equal(DeckType.SupportsArea, source!.Area.Type);
     }
 
-    [Rule("rr:cost.7.1")]
-    [Rule("rr:cost.7.2")]
+    [Rule("rr:cost.7")]
     [Fact]
-    public void AChosenFriendlyCostCanUseAnotherPlayersCard()
+    public void AChosenExhaustCostOffersOnlyCardsThePayerControls()
     {
-        // A cost that "uses the word 'choose'" or targets a "friendly" card
-        // may choose cards the payer does not control.
+        // rr:cost.7: "that player must pay costs with cards and/or game elements they control."
+        // rr:cost.7.1 lets a cost that says "choose" choose a card the payer does not control,
+        // but ruling 0335dff47c3c01b5: "if the cost required the chosen target to exhaust as
+        // well, the player would have to control that target, since they can't exhaust a card
+        // they don't control." Ruling ef8ee7944f1486ab: "the player can only exhaust X-Men
+        // allies that they control for Team Strike."
         var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "draw": { "player": "you", "count": 1 } }""", cost: """
-            { "exhaustChosen": {
-              "from": {"select":{"kind":["hero","ally"]} },
-              "count": 1
-            } }
+            { "chooseCard":{"from":{"select":{"kind":"ally","controller":"you"}},"effect":{"exhaust":"chosen"}} }
             """);
         Card? source = null;
+        Card? own = null;
         Card? friendly = null;
         var(_, world) = Playing(board =>
         {
             source = InPlay(board, AuthoredCards.AuntMay);
+            own = board.CreateCard(AuthoredCards.BlackCat, board.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
             friendly = board.CreateCard(AuthoredCards.BlackCat, board.AreaOf(DeckType.AlliesArea, PlayArea.Of(1), cardOwner: 1));
         }, heroes: ["spider_man", "captain_marvel"], abilities: runner);
         var ability = Assert.Single(runner.Actions(world, 0), pending => pending.Card == source!.ObjectId);
         var targets = Assert.IsType<TargetRequest>(runner.Describe(world, ability).Targets);
-        Assert.Contains(friendly!.ObjectId, targets.Legal);
-        Assert.DoesNotContain(world.Seats[1].IdentityCard.ObjectId, targets.Legal);
-        runner.ExecuteAction(world, new PlayerAction(ability, [], [friendly.ObjectId]));
-        Assert.False(friendly.Ready);
+        Assert.Equal([own!.ObjectId], targets.Legal);
+        Assert.Throws<RulesNotImplementedException>(
+            () => runner.ExecuteAction(world, new PlayerAction(ability, [], [friendly!.ObjectId])));
+        Assert.True(friendly!.Ready);
+        runner.ExecuteAction(world, new PlayerAction(ability, [], [own.ObjectId]));
+        Assert.False(own.Ready);
     }
 
     [Rule("rr:cost.9")]
     [Theory]
-    [InlineData("{ \"discardFromHand\": { \"min\": 1, \"max\": 3 } }")]
-    [InlineData("{ \"discardFromHand\": { \"min\": 1 } }")]
+    [InlineData("{ \"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourHand\"}},\"count\":{\"upTo\":3},\"effect\":{\"discard\":\"chosen\"}} }")]
+    [InlineData("{ \"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourHand\"}},\"count\":\"anyNumber\",\"effect\":{\"discard\":\"chosen\"}} }")]
     public void UpToAndAnyNumberCostsRequireAtLeastOne(string cost)
     {
         // A cost requiring "any number" or "up to" a number "requires a

@@ -181,7 +181,7 @@ internal static class AbilityCardFilters
     internal static bool PrintedOn(AbilityCardFilter filter, string face, World world, Card? card = null) =>
         (filter.Set is null || string.Equals(world.Facts.EncounterSet(face), filter.Set, StringComparison.Ordinal))
         && (!filter.NemesisMinion || world.Facts.IsNemesisMinion(face))
-        && (filter.Classes.IsEmpty || filter.Classes.Any(kept => CardClassification.Is(world.Facts, face, kept)))
+        && AbilityCardPrintedCriteria.ClassAndResource(filter, face, world.Facts)
         && (filter.Value is not { } value || AbilityStatisticReading.PrintedOn(world, value, face, card) >= value.AtLeast);
 
     /// <summary>Whether a showing face grants the form the filter asks for: an identity face its own, another face its keyword's.</summary>

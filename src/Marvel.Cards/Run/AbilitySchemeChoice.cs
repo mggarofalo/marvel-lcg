@@ -16,7 +16,7 @@ internal static class AbilitySchemeChoice
     internal static void Validate(World world, Card source, int player, IReadOnlyList<int> chosen)
     {
         if (chosen.Count != 1 || !Candidates(world, source, player).Any(card => card.ObjectId == chosen[0]))
-            throw new RulesNotImplementedException("chooseScheme requires one current in-play scheme");
+            throw new RulesNotImplementedException("a scheme chosen before the arrow is one current in-play scheme");
     }
 
     internal static AbilityAdmissionResult? Admit(CompiledCardAbility ability,

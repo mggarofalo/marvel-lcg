@@ -103,15 +103,15 @@ public sealed class AstralSchemeCostTests
     }
 
     [Theory]
-    [InlineData("{\"and\":[{\"chooseScheme\":\"chosen\"},{\"exhaust\":\"you\"}]}", "{\"thwart\":{\"target\":\"chosen\",\"effect\":{\"removeThreat\":{\"scheme\":\"chosen\",\"amount\":3}}}}")]
-    [InlineData("{\"chooseScheme\":\"chosen\"}", "{\"draw\":{\"player\":\"you\",\"count\":1}}")]
-    [InlineData("{\"chooseScheme\":\"chosen\"}", "{\"thwart\":{\"target\":\"chosen\",\"effect\":{\"discard\":\"chosen\"}}}")]
+    [InlineData("{\"and\":[{\"chooseCard\":{\"from\":{\"select\":{\"kind\":[\"mainScheme\",\"sideScheme\"]}}}},{\"exhaust\":\"you\"}]}", "{\"thwart\":{\"target\":\"chosen\",\"effect\":{\"removeThreat\":{\"scheme\":\"chosen\",\"amount\":3}}}}")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"kind\":[\"mainScheme\",\"sideScheme\"]}}}}", "{\"draw\":{\"player\":\"you\",\"count\":1}}")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"kind\":[\"mainScheme\",\"sideScheme\"]}}}}", "{\"thwart\":{\"target\":\"chosen\",\"effect\":{\"discard\":\"chosen\"}}}")]
     public void UnsupportedCostCompositionsAreRefusedDuringLowering(string cost, string effect)
     {
-        Assert.Contains("chooseScheme", Assert.Throws<AbilityException>(() => Runner(cost, effect)).Message);
+        Assert.Contains("a scheme chosen before the arrow", Assert.Throws<AbilityException>(() => Runner(cost, effect)).Message);
     }
 
-    internal static AbilityRunner Runner(string cost = "{\"chooseScheme\":\"chosen\"}",
+    internal static AbilityRunner Runner(string cost = "{\"chooseCard\":{\"from\":{\"select\":{\"kind\":[\"mainScheme\",\"sideScheme\"]}}}}",
         string effect = "{\"thwart\":{\"target\":\"chosen\",\"effect\":{\"removeThreat\":{\"scheme\":\"chosen\",\"amount\":3}}}}") =>
         DoctorStrangeAbilityFixture.WithReplacements(JsonNode.Parse($$"""
             [{"card":"09003","abilities":[{

@@ -15,7 +15,7 @@ namespace Marvel.Content.Tests.Play;
 public sealed class ReceiptCardNameTests
 {
     private const string AllyCost = """
-        {"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"}},"count":{"min":1}}}
+        {"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"}},"count":"anyNumber","effect":{"exhaust":"chosen"}}}
         """;
 
     [Fact]

@@ -28,7 +28,7 @@ public sealed class ReceiptMeasureCompositionTests
         var runner = Runner("01006", "Action", """
             {"attack":{"target":{ "select": { "kind": ["villain", "minion"] } },"count":{"measure":{"of":"exhausted"}},"as":"hit","effect":{
               "dealDamage":{"cards":{"bound":"hit"},"amount":1}}}}
-            """, cost: """{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":{"min":1}}}""",
+            """, cost: """{"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"}},"count":"anyNumber","effect":{"exhaust":"chosen"}}}""",
             labels: """["attack"]""");
         Card? source = null;
         Card[] allies = [];
@@ -61,7 +61,7 @@ public sealed class ReceiptMeasureCompositionTests
         var runner = Runner("01006", "Action", """
             {"chooseCard":{"from":{"select": {"kind": ["villain", "minion"]}},"effect":{"dealDamage":{"cards":"chosen",
               "amount":{"measure":{"of":"exhausted","total":"printedResources"}}}}}}
-            """, cost: """{"exhaustChosen":{"from":{"select":{"kind":["hero","ally"]} },"count":{"min":1}}}""");
+            """, cost: """{"chooseCard":{"from":{"select":{"kind":["hero","alterEgo","ally"],"controller":"you"}},"count":"anyNumber","effect":{"exhaust":"chosen"}}}""");
         Card? source = null;
         Card? ally = null;
         var (game, world) = Playing(board =>
@@ -92,7 +92,7 @@ public sealed class ReceiptMeasureCompositionTests
     public void AnyAmountTakingInstructionPhrasesAMeasureFromItsParts(string effect, string description)
     {
         // The consumer asks for the amount's phrase; no consumer names the field.
-        var runner = Runner("01006", "Action", effect, cost: """{"discardFromHand":1}""");
+        var runner = Runner("01006", "Action", effect, cost: """{"chooseCard":{"from":{"select":{"in":"yourHand"}},"effect":{"discard":"chosen"}}}""");
         Card? source = null;
         var (game, _) = Playing(board =>
         {
@@ -112,7 +112,7 @@ public sealed class ReceiptMeasureCompositionTests
         var runner = Runner("01006", "Action", """
             {"forEach":{"count":{"measure":{"of":"exhausted","total":"printedResources"}},
               "effect":{"draw":{"player":"you","count":1}}}}
-            """, cost: """{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":{"min":1}}}""");
+            """, cost: """{"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"}},"count":"anyNumber","effect":{"exhaust":"chosen"}}}""");
         var (_, world) = Playing(board => InPlay(board, "01006"), abilities: new NoCardAbilities());
         world.Abilities = runner;
         world.CreateCard("01002", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
@@ -127,7 +127,7 @@ public sealed class ReceiptMeasureCompositionTests
         // reader of the discarded cards' printed icons cannot be admitted yet.
         var runner = Runner("01006", "Action", """
             {"dealDamage":{"cards":"theVillain","amount":{"measure":{"of":"discarded","total":"printedResources"}}}}
-            """, cost: """{"discardFromHand":{"min":1}}""");
+            """, cost: """{"chooseCard":{"from":{"select":{"in":"yourHand"}},"count":"anyNumber","effect":{"discard":"chosen"}}}""");
         var (_, world) = Playing(board => InPlay(board, "01006"), abilities: new NoCardAbilities());
         world.Abilities = runner;
         world.CreateCard("01088", world.Seats[0].Hand);

@@ -23,6 +23,8 @@ public sealed class PrintedAndPlayAreaCriteriaTests
     [InlineData("{\"select\":{\"class\":[]}}", "select/class")]
     [InlineData("{\"select\":{\"class\":[\"Hero\",\"Hero\"]}}", "select/class")]
     [InlineData("{\"select\":{\"class\":\"\"}}", "select/class")]
+    [InlineData("{\"select\":{\"resource\":\"Q\"}}", "select/resource")]
+    [InlineData("{\"select\":{\"resource\":[\"energy\",\"mental\"]}}", "select/resource")]
     [InlineData("{\"select\":{\"playArea\":\"nobody\"}}", "select/playArea")]
     [InlineData("{\"select\":{\"playArea\":[\"you\",\"villain\"]}}", "select/playArea")]
     [InlineData("{\"select\":{\"in\":\"yourDiscardPile\",\"playArea\":\"you\"}}", "select/playArea")]
@@ -56,6 +58,32 @@ public sealed class PrintedAndPlayAreaCriteriaTests
             .Every(Select(new AbilityCardFilter([CardKind.Ally]) { Classes = ["Basic", "Hero"] })).OrderBy(card => card.ObjectId)]);
         Assert.DoesNotContain(minion, Evaluate(world, source).Every(Select(new AbilityCardFilter([]) { Classes = ["Hero", "Basic"] })));
         Assert.Contains(daggers, Evaluate(world, source).Every(Select(new AbilityCardFilter([]) { Classes = ["Hero"] })));
+    }
+
+    [Rule("rr:resource.1")]
+    [Rule("rr:wild-resource.3")]
+    [Fact]
+    public void ResourceKeepsCardsThatPrintThatType()
+    {
+        // rr:wild-resource.3: outside a cost being paid "a wild resource does not have any
+        // characteristic other than 'wild resource'", so a card that prints a wild icon is
+        // kept by wild alone (ruling 437680ffd6d92fb8: "it must be "spent."").
+        var (world, source) = Board();
+        var allies = world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0);
+        var energy = world.CreateCard("01002", allies);
+        var wild = world.CreateCard("01011", allies);
+        var physical = world.CreateCard("01041", allies);
+        var held = world.CreateCard("01050", world.Seats[0].Hand);
+
+        AbilityCardSelection.Filtered Allies(char resource) => Select(new AbilityCardFilter([CardKind.Ally]) { Resource = resource });
+        Assert.Equal([energy], Evaluate(world, source).Every(Allies(Resources.Energy)));
+        Assert.Equal([wild], Evaluate(world, source).Every(Allies(Resources.Wild)));
+        Assert.Equal([physical], Evaluate(world, source).Every(Allies(Resources.Physical)));
+        Assert.Empty(Evaluate(world, source).Every(Allies(Resources.Mental)));
+        Assert.Equal([held], Evaluate(world, source).Every(Select(
+            new AbilityCardFilter([]) { Areas = [AbilitySearchArea.YourHand], Resource = Resources.Energy })));
+        Assert.Equal(Resources.Mental, Assert.IsType<AbilityCardSelection.Filtered>(AbilityLowering.Cards(
+            Selector("{\"select\":{\"kind\":\"ally\",\"resource\":\"mental\"}}"), Location)).Filter.Resource);
     }
 
     [Rule("rr:classifications.2")]

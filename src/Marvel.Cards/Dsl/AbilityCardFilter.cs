@@ -92,6 +92,16 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// </remarks>
     public ImmutableArray<string> Classes { get; init; } = [];
 
+    /// <summary>Keep only cards that print a resource of this type; null keeps every card.</summary>
+    /// <remarks>
+    /// rr:resource.1: a card's resources are the icons it prints. rr:wild-resource.3: outside a
+    /// cost being paid a wild icon is not another type (ruling 437680ffd6d92fb8: "For a wild
+    /// resource to be treated a different type of resource, it must be "spent.""), so a card that
+    /// prints only a wild icon is kept by <c>wild</c> alone. The letter is the engine's
+    /// (<c>Marvel.Rules.Play.Resources</c>).
+    /// </remarks>
+    public char? Resource { get; init; }
+
     /// <summary>The printed value the cards kept must reach; null places no constraint.</summary>
     public AbilityCardValueCriterion? Value { get; init; }
 
@@ -146,8 +156,8 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// <summary>Whether the filter keeps every identity in play, in either form, and nothing else: a choice among them is a choice of player.</summary>
     public bool SelectsIdentities => OnlyKinds && Kinds.Length == 2 && Kinds.Contains(CardKind.Hero) && Kinds.Contains(CardKind.AlterEgo);
 
-    /// <summary>Whether the filter keeps every hero and every ally in play and nothing else.</summary>
-    public bool SelectsHeroesAndAllies => OnlyKinds && Kinds.Length == 2 && Kinds.Contains(CardKind.Hero) && Kinds.Contains(CardKind.Ally);
+    /// <summary>Whether the filter keeps every scheme in play, main and side, and nothing else (rr:scheme-card-type).</summary>
+    public bool SelectsSchemes => OnlyKinds && Kinds.Length == 2 && Kinds.Contains(CardKind.MainScheme) && Kinds.Contains(CardKind.EncounterSideScheme);
 
     /// <summary>Whether the filter keeps every identity in hero form and nothing else (rr:form-change-form.5).</summary>
     public bool SelectsHeroes => OnlyKinds && Kinds is [CardKind.Hero];
@@ -165,11 +175,11 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
 
     // Whether the kinds are the filter's only criterion, over the cards in play.
     private bool OnlyKinds => !OutOfPlay && !NemesisMinion && !ControlledByYou && !OwnedByYou && EngagedWith is null && !ReadsTraits && Title is null && Form is null && FaceUp is null && Set is null
-        && Classes.IsEmpty && Value is null && PlayArea is null && Except is null && Relations.IsDefaultOrEmpty && AttachedTo is null && CorrespondingTo is null;
+        && Classes.IsEmpty && Resource is null && Value is null && PlayArea is null && Except is null && Relations.IsDefaultOrEmpty && AttachedTo is null && CorrespondingTo is null;
 
     /// <summary>Whether every card in the areas read is kept: no criterion but <see cref="Areas"/> is set.</summary>
     public bool KeepsEveryCard => Kinds.IsDefaultOrEmpty && !NemesisMinion && !ControlledByYou && !OwnedByYou && EngagedWith is null
-        && Trait is null && NotTrait is null && Title is null && Form is null && FaceUp is null && Set is null && Classes.IsDefaultOrEmpty && Value is null
+        && Trait is null && NotTrait is null && Title is null && Form is null && FaceUp is null && Set is null && Classes.IsDefaultOrEmpty && Resource is null && Value is null
         && PlayArea is null && Except is null && Relations.IsDefaultOrEmpty && AttachedTo is null && CorrespondingTo is null;
 
     /// <summary>Whether the card another card is attached to decides membership.</summary>

@@ -24,7 +24,6 @@ internal static class AbilityCostLowering
         var argument = node.Argument;
         return node.Kind switch
         {
-            "chooseScheme" => SchemeCost(argument, child),
             "invocationTop" => InvocationCost(argument, child),
             "and" => CostParts(argument, child),
             "seq" => throw child.Error(SequencedCost),
@@ -33,22 +32,10 @@ internal static class AbilityCostLowering
             "consumeCampaignCard" => new AbilityCost.ConsumeCampaignCard(CostCard(argument, child)),
             "spend" => AbilitySpendLowering.Lower(argument, child),
             "spendX" => PrintedXCost(argument, child),
-            "discardFromHand" => new AbilityCost.DiscardFromHand(CountRange(argument, child)),
-            "discardResourceFromHand" => new AbilityCost.DiscardFromHand(new AbilityCostRange.Exact(1))
-                { Filter = new AbilityHandFilter.PrintedResource(Resource(argument, child)) },
-            "discardClassFromHand" => new AbilityCost.DiscardFromHand(new AbilityCostRange.Exact(1))
-                { Filter = new AbilityHandFilter.PrintedClass(CardClassName(argument, child)) },
-            "exhaustChosen" => ExhaustChosenCost(argument, child),
-            "chooseFromDiscard" => new AbilityCost.ChooseFromDiscard(NamedCostTitle(argument, child)),
+            "chooseCard" => AbilityCostAdapter.Paid(node.Kind, AbilityCostChoiceLowering.Lower(argument, child), child),
             // Every other word is an effect's, lowered as one and held to what a payment performs.
             _ => AbilityCostAdapter.Paid(node.Kind, AbilityEffectLowering.LowerEffect(value, location), child),
         };
-    }
-
-    private static AbilityCost.ChooseScheme SchemeCost(AbilityValue value, AbilityLocation location)
-    {
-        FixedWord(value, location, "chosen");
-        return new();
     }
 
     private static AbilityCost.InvocationTop InvocationCost(AbilityValue value, AbilityLocation location)
@@ -106,6 +93,10 @@ internal static class AbilityCostLowering
         if (builder.Any(cost => cost is AbilityCost.DiscardUntilMinionEngaged))
             throw new RulesNotImplementedException(
                 "discardUntilMinionEngaged in a compound arrow cost requires simultaneous payment");
+        // One payment decision carries one list of chosen cards, so it answers one choice.
+        if (builder.Count(cost => cost is AbilityCost.ExhaustChosen or AbilityCost.DiscardFromHand
+                or AbilityCost.ChooseFromDiscard or AbilityCost.ChooseScheme) > 1)
+            throw new RulesNotImplementedException("two choices in one cost require a payment decision that answers each");
         if (builder.Any(cost => cost is AbilityCost.ExhaustChosen { From: AbilityCardQuery.UpgradesOnYourHero }))
             throw new RulesNotImplementedException(
                 "attached-upgrade exhaustion in a compound arrow cost requires simultaneous payment");
@@ -126,53 +117,6 @@ internal static class AbilityCostLowering
     {
         FixedWord(value, location, "printed");
         return new() { Resource = null };
-    }
-
-    internal static AbilityCost.ExhaustChosen ExhaustChosenCost(AbilityValue value, AbilityLocation location)
-    {
-        var fields = Fields(value, location, "from", "count", "trait");
-        var from = SelectCards(Required(fields, "from", location), location.Child("from"));
-        // A chosen exhaust cost is paid among one of four groups, each written through the
-        // general selector and kept by name: the resolving player's characters or allies, the
-        // upgrades they control on their hero, or every hero and ally. That closed set is ours.
-        from = from switch
-        {
-            AbilityCardSelection.Filtered { Filter.SelectsCharactersYouControl: true } =>
-                new AbilityCardSelection.Query(AbilityCardQuery.CharactersYouControl),
-            AbilityCardSelection.Filtered { Filter.SelectsAlliesYouControl: true } =>
-                new AbilityCardSelection.Query(AbilityCardQuery.AlliesYouControl),
-            AbilityCardSelection.Filtered { Filter.SelectsHeroesAndAllies: true } =>
-                new AbilityCardSelection.Query(AbilityCardQuery.HeroesAndAllies),
-            AbilityCardSelection.Filtered { Filter.SelectsUpgradesOnYourHero: true } =>
-                new AbilityCardSelection.Query(AbilityCardQuery.UpgradesOnYourHero),
-            _ => from,
-        };
-        if (from is not AbilityCardSelection.Query
-            { Kind: AbilityCardQuery.HeroesAndAllies or AbilityCardQuery.CharactersYouControl or AbilityCardQuery.AlliesYouControl or AbilityCardQuery.UpgradesOnYourHero } query)
-        {
-            throw location.Child("from").Error("expected a supported exhaust-cost relation");
-        }
-        AbilityCostRange range = fields.TryGetValue("count", out var count)
-            ? CountRange(count, location.Child("count"))
-            : new AbilityCostRange.Exact(1);
-        return new(query.Kind, range) { Trait = OptionalText(fields, "trait", location) };
-    }
-
-    // A chosen cost names how many cards it selects: a positive integer
-    // exactly, {"min": 1} for any number, or {"min": 1, "max": N} for up to N.
-    // rr:cost.9: a cost requiring "any number" or "up to" some number of game
-    // elements "requires a minimum of one such game element", so min is 1.
-    // The spelling is the engine's choice.
-    internal static AbilityCostRange CountRange(AbilityValue value, AbilityLocation location)
-    {
-        if (value is AbilityValue.Number) return new AbilityCostRange.Exact(PositiveCount(value, location));
-        var fields = Fields(value, location, "min", "max");
-        var min = Required(fields, "min", location);
-        if (min is not AbilityValue.Number { Value: 1 })
-            throw location.Child("min").Error("a chosen cost selects at least one card");
-        return fields.TryGetValue("max", out var max)
-            ? new AbilityCostRange.UpTo(PositiveCount(max, location.Child("max")))
-            : new AbilityCostRange.Any();
     }
 
     internal static long PositiveInteger(AbilityValue value, AbilityLocation location)
