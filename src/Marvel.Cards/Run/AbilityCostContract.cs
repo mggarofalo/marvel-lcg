@@ -63,14 +63,8 @@ internal static class AbilityCostContract
             && ResolutionOf(part, scope) == AdmissionResolution.Full;
     }
 
-    // The card being played or used is not one of the cards its own cost chooses among; the
-    // engine chooses that, as the payment does.
-    private static bool Chosen(AbilityCostEffect.ChooseCards choice, AbilityAdmissionContext context)
-    {
-        var candidates = Every(choice.From, new AbilityAdmissionScope(context))
-            .Where(card => card != context.Query.Source).ToArray();
-        int payable = choice.Effect is { } paid
-            ? candidates.Count(card => ResolvesInFull(paid, context.WithSelection(card))) : candidates.Length;
-        return payable >= AbilityCostSelection.Range(choice.Count, int.MaxValue).Min;
-    }
+    // rr:cost.9: a choice of "any number" or "up to" a number is of at least one.
+    private static bool Chosen(AbilityCostEffect.ChooseCards choice, AbilityAdmissionContext context) =>
+        AbilityCostSelection.Candidates(context.World, context.Query.Source, context.Query.Player, choice).Count
+            >= AbilityCostSelection.Range(choice.Count, int.MaxValue).Min;
 }

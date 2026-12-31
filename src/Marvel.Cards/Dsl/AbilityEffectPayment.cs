@@ -40,7 +40,7 @@ internal static class AbilityEffectPayment
         // rr:cost.11: damage dealt as a cost is paid even if prevented; rr:cost.12: damage taken
         // as a cost is paid only if all of it is taken. rr:cost.3: resources are spent.
         AbilityEffect.MoveCard or AbilityCounterEffect.RemoveCounters or AbilityEffect.Heal or AbilityEffect.Damage
-            or AbilityEffect.PlaceThreat or AbilityEffect.DiscardTop or AbilityEffect.Spend or AbilityCostEffect.ChooseCards
+            or AbilityEffect.PlaceThreat or AbilityEffect.DiscardTop or AbilityEffect.Spend or AbilityCostEffect
             => AbilityPaymentPosition.Paid,
 
         AbilityEffect.Sequence or AbilityEffect.Simultaneous or AbilityEffect.Conditional or AbilityEffect.Dependent

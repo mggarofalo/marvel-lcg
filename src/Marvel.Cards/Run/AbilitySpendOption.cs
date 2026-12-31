@@ -33,7 +33,10 @@ internal static class AbilitySpendOption
 
     /// <summary>Whether the whole price can be paid.</summary>
     internal static bool CanSpend(AbilityEffect node, AbilityAdmissionScope cast) =>
-        Pays(Generated(cast.World, cast.Player, cast.Context.ResourceAbilities, cast.Source), (AbilityEffect.Spend)node);
+        node is AbilityEffect.Spend { PrintedOnly: false, DistinctTypes: false } spend
+            ? Pays(Generated(cast.World, cast.Player, cast.Context.ResourceAbilities, cast.Source), spend)
+            : throw new RulesNotImplementedException(
+                $"'{cast.Source.FaceId}' offers a price of printed or different resource types as an option; such a price is paid only before the arrow");
 
     /// <summary>The price charged for a spend option now, or null when the option is not offered.</summary>
     /// <remarks>The whole price when the option is legal; a part of it only as <see cref="Fallback"/> says.</remarks>

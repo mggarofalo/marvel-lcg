@@ -1,6 +1,10 @@
 namespace Marvel.Cards.Dsl;
 
 /// <summary>Effect records that stand only before the arrow.</summary>
+/// <remarks>
+/// rr:cost-arrow-icon: the text before the arrow is the cost. These are the words a printed cost
+/// uses that no effect after the arrow does; that each stands only there is ours.
+/// </remarks>
 public abstract record AbilityCostEffect : AbilityEffect
 {
     private AbilityCostEffect() { }
@@ -14,4 +18,31 @@ public abstract record AbilityCostEffect : AbilityEffect
     /// choice inside an effect is not implemented, which is ours.
     /// </remarks>
     public sealed record ChooseCards(AbilityCardSelection From, AbilityCostRange Count, AbilityEffect? Effect) : AbilityCostEffect;
+
+    /// <summary>Pay the resources the top card of your Invocation deck shows, and bind that card.</summary>
+    public sealed record InvocationTop : AbilityCostEffect;
+
+    /// <summary>Discard from the encounter deck until a minion is discarded, and put it into play engaged with you.</summary>
+    /// <remarks>Its entry opens responses, so the payment suspends; it is paid only as a whole cost.</remarks>
+    public sealed record DiscardUntilMinionEngaged : AbilityCostEffect;
+
+    /// <summary>Deal yourself one facedown encounter card.</summary>
+    public sealed record DealEncounterToYou : AbilityCostEffect;
+
+    /// <summary>Discard a campaign reward and remove its saved instance from the campaign.</summary>
+    public sealed record ConsumeCampaignCard(AbilityCardSelection Card) : AbilityCostEffect;
+
+    /// <summary>Spend a number of resources the payer chooses, at least one.</summary>
+    /// <remarks>
+    /// rr:cost.9: a cost of X is chosen by the payer, "a minimum of one". With a
+    /// <paramref name="Resource"/> each is of that type (a <c>spend</c> of <c>anyNumber</c>);
+    /// with none any type pays (a printed card cost of X, <c>spendX</c>).
+    /// </remarks>
+    public sealed record SpendChosen(char? Resource) : AbilityCostEffect
+    {
+        /// <summary>Whether a generated icon can count toward the chosen number.</summary>
+        public bool Counts(char icon) => Resource is not { } resource || icon == resource || icon == Rules.Play.Resources.Wild;
+        /// <summary>The icons a chosen number of this cost requires by type.</summary>
+        public string Required(long x) => Resource is { } resource ? new string(resource, checked((int)x)) : string.Empty;
+    }
 }

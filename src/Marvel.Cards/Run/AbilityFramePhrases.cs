@@ -193,8 +193,9 @@ internal static class AbilityFramePhrases
     {
         var parts = pay.Resources.Distinct().Select(symbol => AbilityValuePhrase.Count(
             pay.Resources.Count(type => type == symbol), AbilityValuePhrase.Resource(symbol) + " resource")).ToList();
-        if (pay.Generic > 0) parts.Add(AbilityValuePhrase.Count(pay.Generic, "resource"));
-        return parts.Count == 0 ? "nothing" : string.Join(" and ", parts);
+        if (pay.Generic > 0) parts.Add(AbilityValuePhrase.Count(pay.Generic, pay.DistinctTypes ? "resource of different types" : "resource"));
+        string price = parts.Count == 0 ? "nothing" : string.Join(" and ", parts);
+        return pay.PrintedOnly ? $"{price}, printed resources only" : price;
     }
 
     private static string Kind(AbilityPowerKind kind) => kind switch
