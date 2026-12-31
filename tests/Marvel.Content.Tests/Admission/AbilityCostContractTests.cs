@@ -4,6 +4,7 @@ using Marvel.Content.Tests.Cards;
 using static Marvel.Content.Tests.Play.ActionAbilityOrderedPaymentFixtures;
 using static Marvel.Content.Tests.Play.ActionAbilityTypedFixedCountsFixtures;
 using Marvel.Rules.Play;
+using Marvel.Rules.State;
 using Marvel.Tests;
 using Xunit;
 
@@ -95,6 +96,28 @@ public sealed class AbilityCostContractTests
 
         Assert.Throws<RulesNotImplementedException>(
             () => AbilityPaymentRules.Payable(world, source, -1, Assert.Single(program.Abilities), program, runner));
+    }
+
+    // A random discard is counted among the other cards of the hand; an event that pays one is
+    // not implemented, and says so when it is offered rather than when it is paid.
+    [Fact]
+    public void ARandomDiscardIsCountedInTheHandAndAnEventPayingOneRaises()
+    {
+        const string cost = """{"discard":{"atRandom":{"player":"you","count":1}}}""";
+        var (program, runner) = PaymentRunner(AuthoredCards.AuntMay, """{"draw":{"player":"you","count":1}}""", cost);
+        var (world, source) = FixedCountBoard(runner);
+        var ability = Assert.Single(program.Abilities);
+
+        Assert.False(AbilityPaymentRules.Payable(world, source, 0, ability, program, runner));
+        world.CreateCard("01088", world.Seats[0].Hand);
+        Assert.True(AbilityPaymentRules.Payable(world, source, 0, ability, program, runner));
+
+        var (events, eventRunner) = PaymentRunner(AuthoredCards.Backflip, """{"draw":{"player":"you","count":1}}""", cost);
+        var (table, _) = FixedCountBoard(eventRunner);
+        var played = table.CreateCard(AuthoredCards.Backflip, table.Seats[0].Hand);
+        var printed = Assert.Single(events.Abilities);
+        Assert.Throws<RulesNotImplementedException>(
+            () => { _ = AbilityPaymentRules.Payable(table, played, 0, printed, events, eventRunner); });
     }
 
     // Every shipped cost is read by each reader of the payment without reaching an arm it lacks.

@@ -95,6 +95,8 @@ internal static class AbilityPaymentRules
             AbilityCostEffect.ChooseCards choice => AbilityCostSelection.Candidates(world, card, player, choice).Count
                 >= AbilityCostSelection.Range(choice.Count, int.MaxValue).Min,
 
+            _ when AbilityCostShape.RandomDiscards(part) is { } count => AbilityRandomHandCost.CanPay(world, card, player, count),
+
             _ => AbilityCostContract.Payable(part, AbilityCostContract.Context(world, card, player, asked.Program, asked.Resources)),
         };
     }
