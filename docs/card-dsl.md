@@ -3252,8 +3252,10 @@ Refused at load: a statistic that gives no one number (`printedResources`,
 anything but a characteristic, and a ranking by a characteristic whose
 `select` writes a kind that has none. Ruling `e42804287abaeed1`: "Since
 Alter-Egos do not have an ATK value, they are not valid targets", so the row
-leaves that kind out, and it is never ranked as zero. Which kinds have a
-characteristic is the engine field catalog's answer, and asking it is ours. A
+leaves that kind out. Which kinds have a characteristic is the engine field
+catalog's answer, and asking it is ours. The refusal reads the kinds a
+`select` writes; a selection that writes none is not refused, and a card
+without the value reads 0 there (rr:dash-value.3). A
 kind is not asked about a value read `on` its corresponding card. A live
 ranking by `thwart` raises `RulesNotImplementedException`: a selection cannot
 say whether the thwart is made with ATK. Threat reads the projected scheme state during

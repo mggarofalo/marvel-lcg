@@ -41,7 +41,7 @@ public sealed class RankingLoweringTests
     public void ARankingByACharacteristicNamesOnlyKindsThatHaveIt(string kinds, string by)
     {
         // Ruling e42804287abaeed1: "Since Alter-Egos do not have an ATK value, they are not valid
-        // targets", so the row leaves such a kind out and it is never ranked as zero.
+        // targets", so a row that writes its kinds leaves such a kind out.
         var failure = Assert.Throws<AbilityException>(() => Lower(
             "{\"maxBy\":{\"of\":{\"select\":{\"kind\":" + kinds + "}},\"by\":\"" + by + "\"}}"));
         Assert.Contains("to rank by", failure.Message, StringComparison.Ordinal);
