@@ -28,7 +28,7 @@ internal static class AbilityCardFilterLowering
     /// <param name="reference">Whether the filter is itself the reference of a relation, which states no selection in a relation of its own.</param>
     internal static AbilityCardFilter Lower(AbilityValue value, AbilityLocation location, bool taken = false, bool reference = false)
     {
-        var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "form", "faceUp", "set", "class", "playArea", "except", "attachedTo", "correspondingTo", "same", "notSame", "notHosts");
+        var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "form", "faceUp", "set", "class", "playArea", "except", "attachedTo", "correspondingTo", "same", "notSame", "notHosts", "value");
         var areas = fields.TryGetValue("in", out var place) ? Areas(place, location.Child("in"), beneath: true) : [];
         return Build(fields, areas, taken, location, reference: reference);
     }
@@ -41,7 +41,7 @@ internal static class AbilityCardFilterLowering
     /// </remarks>
     internal static AbilityCardFilter Searched(
         AbilityValue areas, AbilityLocation areasLocation, AbilityValue criteria, AbilityLocation location) =>
-        Build(Fields(criteria, location, "kind", "owner", "trait", "notTrait", "title", "set", "class", "except", "same", "notSame"),
+        Build(Fields(criteria, location, "kind", "owner", "trait", "notTrait", "title", "set", "class", "except", "same", "notSame", "value"),
             Areas(areas, areasLocation), taken: true, location);
 
     /// <summary>The filter a trigger states for one role of its occurrence: the criteria alone, with no areas.</summary>
@@ -52,7 +52,7 @@ internal static class AbilityCardFilterLowering
     /// can still be what was played or revealed, so a role names both kinds.
     /// </remarks>
     internal static AbilityCardFilter Role(AbilityValue value, AbilityLocation location) =>
-        Build(Fields(value, location, "kind", "controller", "owner", "trait", "notTrait", "title", "set", "class"), [], taken: false, location, role: true);
+        Build(Fields(value, location, "kind", "controller", "owner", "trait", "notTrait", "title", "set", "class", "value"), [], taken: false, location, role: true);
 
     /// <summary>The filter a class of activities states for the card its activities are made with: criteria read of one card wherever it is.</summary>
     /// <remarks>
@@ -60,7 +60,7 @@ internal static class AbilityCardFilterLowering
     /// what a card is printed as and its traits are asked: no area, no controller, no relation.
     /// </remarks>
     internal static AbilityCardFilter Source(AbilityValue value, AbilityLocation location) =>
-        Build(Fields(value, location, "kind", "trait", "notTrait", "title", "set", "class"), [], taken: false, location, role: true);
+        Build(Fields(value, location, "kind", "trait", "notTrait", "title", "set", "class", "value"), [], taken: false, location, role: true);
 
     private static AbilityCardFilter Build(
         IReadOnlyDictionary<string, AbilityValue> fields, ImmutableArray<AbilitySearchArea> areas, bool taken, AbilityLocation location,
@@ -83,6 +83,7 @@ internal static class AbilityCardFilterLowering
             FaceUp = AbilityCardFaceCriteria.Facing(fields, areas, location),
             Set = Named(fields, "set", location),
             Classes = fields.TryGetValue("class", out var classes) ? Classes(classes, location.Child("class")) : [],
+            Value = fields.TryGetValue("value", out var printed) ? AbilityCardValueLowering.Lower(printed, location.Child("value")) : null,
             PlayArea = fields.TryGetValue("playArea", out var playArea) ? PlayArea(playArea, location.Child("playArea")) : null,
             Except = fields.TryGetValue("except", out var except) ? Excepted(except, location.Child("except")) : null,
             AttachedTo = fields.TryGetValue("attachedTo", out var host) ? Reference(host, location.Child("attachedTo")) : null,

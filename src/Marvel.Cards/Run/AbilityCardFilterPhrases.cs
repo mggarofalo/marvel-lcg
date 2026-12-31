@@ -78,11 +78,25 @@ internal static class AbilityCardFilterPhrases
 
     private static bool OnCharacters(AbilityCardFilter filter) => filter.Areas is [AbilitySearchArea.StatusCards];
 
+    // "with at least 6 printed hit points", "with at least 1 printed energy resource", "with a printed cost of at least 2".
+    private static string Value(AbilityCardValueCriterion value)
+    {
+        string least = value.AtLeast.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return value.Field switch
+        {
+            AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.Cost } => $"with a printed cost of at least {least}",
+            AbilityStatistic.Printed => $"with at least {least} printed {(value.Matching is { } type ? AbilityValuePhrase.Resource(type[0]) + " " : "")}resource{(value.AtLeast == 1 ? "" : "s")}",
+            AbilityStatistic.Characteristic field => $"with at least {least} printed {AbilityValuePhrase.Stat(field.Field)}",
+            _ => throw new InvalidOperationException("Unknown compiled value criterion"),
+        };
+    }
+
     // What the card prints or is a copy of, after its noun: "titled Mjolnir", "from the Rocket set".
     private static IEnumerable<string> Printed(AbilityCardFilter filter)
     {
         if (filter.Title is { } title) yield return $"titled {title}";
         if (filter.Set is { } set) yield return $"from the {SetName(set)} set";
+        if (filter.Value is { } value) yield return Value(value);
         foreach (var relation in filter.Relations) yield return Relation(relation);
     }
 

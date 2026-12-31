@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Run;
 using static Marvel.Cards.Dsl.AbilityLowering;
 using static Marvel.Cards.Dsl.AbilitySelectorLowering;
@@ -9,6 +10,7 @@ namespace Marvel.Cards.Dsl;
 /// rr:non-numerical-variable: a card ability defines X. A measure names the cards that define
 /// it and what it reads of each. Without <c>total</c> or <c>count</c> it is the number of
 /// cards; <c>total</c> adds up one statistic; <c>count</c> is the number of different values of
+/// one; <c>mostCommon</c> is the size of the largest group of cards that share a value of
 /// one. <c>resource</c> and <c>trait</c> keep only the values equal to theirs, and
 /// <c>printed</c> reads a characteristic's base value. The spellings are the engine's choice.
 /// </remarks>
@@ -16,13 +18,12 @@ internal static class AbilityMeasureLowering
 {
     internal static AbilityNumber.Measure Lower(AbilityValue value, AbilityLocation location)
     {
-        var fields = Fields(value, location, "of", "total", "count", "resource", "trait", "printed");
+        var fields = Fields(value, location, "of", "total", "count", "mostCommon", "resource", "trait", "printed");
         var cards = SelectCards(Required(fields, "of", location), location.Child("of"));
-        bool totals = fields.TryGetValue("total", out var total);
-        bool counts = fields.TryGetValue("count", out var count);
-        if (totals && counts)
-            throw location.Error("a measure totals a field or counts its different values, not both");
-        if (!totals && !counts)
+        var readings = Readings.Where(reading => fields.ContainsKey(reading.Slot)).ToList();
+        if (readings.Count > 1)
+            throw location.Error("a measure reads its statistic one way: total, count or mostCommon");
+        if (readings.Count == 0)
         {
             Unmatched(fields, AbilityStatistics.Cards, location);
             if (fields.ContainsKey("printed"))
@@ -30,13 +31,20 @@ internal static class AbilityMeasureLowering
             return new(cards, AbilityStatistics.Cards, AbilityMeasureReading.Total, null);
         }
 
-        var reading = totals ? AbilityMeasureReading.Total : AbilityMeasureReading.Distinct;
-        var readingLocation = location.Child(totals ? "total" : "count");
-        var field = Field(totals ? total! : count!, AbilityStatisticLowering.Printed(fields, location), readingLocation);
+        var (slot, reading) = readings[0];
+        var readingLocation = location.Child(slot);
+        var field = Field(fields[slot], AbilityStatisticLowering.Printed(fields, location), readingLocation);
         Admit(field, reading, readingLocation);
         AdmitCards(cards, field, readingLocation);
         return new(cards, field, reading, Matching(fields, field, location));
     }
+
+    private static readonly ImmutableArray<(string Slot, AbilityMeasureReading Reading)> Readings =
+    [
+        ("total", AbilityMeasureReading.Total),
+        ("count", AbilityMeasureReading.Distinct),
+        ("mostCommon", AbilityMeasureReading.MostCommon),
+    ];
 
     private static void Admit(AbilityStatistic field, AbilityMeasureReading reading, AbilityLocation location)
     {
@@ -44,7 +52,10 @@ internal static class AbilityMeasureLowering
             throw location.Error("a card type has no amount to total");
         if (reading == AbilityMeasureReading.Distinct && field is not AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.PrintedResources
                 or AbilityPrintedStatistic.CardType or AbilityPrintedStatistic.Traits })
-            throw location.Error("this field has no values to tell apart");
+            throw location.Error("this field has no values to tell apart");        // One card may print two equal icons, so "cards" and "icons" differ there, and no printed
+        // text says which the largest group would count.
+        if (reading == AbilityMeasureReading.MostCommon && field is not AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.CardType or AbilityPrintedStatistic.Traits })
+            throw location.Error("only a card type or a trait has a most common value among cards");
     }
 
     // rr:in-play-and-out-of-play.4: "Card abilities only interact with ... cards that are in

@@ -52,6 +52,7 @@ internal static class AbilityAmountDescription
         return measure switch
         {
             { Reading: AbilityMeasureReading.Distinct } => $"the number of different {Noun(measure)} among {cards}",
+            { Reading: AbilityMeasureReading.MostCommon } => $"the number of cards that share the most common of the {Noun(measure)} among {cards}",
             { Field: AbilityStatistic.Cards, Receipt: not null } => $"the number of {cards[4..]}",
             { Field: AbilityStatistic.Cards } => $"the number of {cards}",
             { Field: AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.Cost }, Receipt: null } => $"the total printed cost of {cards}",

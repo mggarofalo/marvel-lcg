@@ -30,7 +30,7 @@ internal static class AbilityTriggerRoleFilters
         // is not read from the copy. Rather than guess, raise when nothing was captured of it.
         var known = OccurrenceRoleCapture.Of(world, participant) ?? throw new RulesNotImplementedException(
             $"'{source.FaceId}' filters a participant that left play before its title and traits were captured");
-        return Captured(filter, known) && AbilityCardFilters.PrintedOn(filter, known.FaceId, world.Facts);
+        return Captured(filter, known) && AbilityCardFilters.PrintedOn(filter, known.FaceId, world);
     }
 
     private static bool Answerable(AbilityCardFilter filter) =>
@@ -44,7 +44,7 @@ internal static class AbilityTriggerRoleFilters
         && (!filter.OwnedByYou || participant.Owner == (restricted ?? AbilityCardQueries.ControllerOf(world, source)));
 
     private static bool ReadsCharacteristics(AbilityCardFilter filter) =>
-        filter.Title is not null || filter.ReadsTraits || filter.Set is not null || !filter.Classes.IsEmpty;
+        filter.Title is not null || filter.ReadsTraits || filter.Set is not null || !filter.Classes.IsEmpty || filter.Value is not null;
 
     private static bool Captured(AbilityCardFilter filter, OccurrenceCharacteristics known) =>
         (filter.Title is null || string.Equals(known.Title, filter.Title, StringComparison.Ordinal))

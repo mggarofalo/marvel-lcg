@@ -7,7 +7,7 @@ namespace Marvel.Cards.Run;
 /// <remarks>
 /// rr:form-change-form: an identity that changes form turns to its other face, and its kind and
 /// title are then that face's. A projection records the face and leaves the card as it lies, so a
-/// filter on kind, title or form is asked of the projected face. The filter's other criteria do not
+/// filter on kind, title, form or a printed value is asked of the projected face. The filter's other criteria do not
 /// change with a face.
 /// </remarks>
 internal static class AbilityProjectedFaces
@@ -17,14 +17,21 @@ internal static class AbilityProjectedFaces
         AbilityCardFilter filter, AreaProjectionState state, AbilityAdmissionContext context, IEnumerable<Card> selected)
     {
         var turned = state.Faces.Keys.Where(id => state.Faces[id] != context.World.Cards[id].FaceId).ToHashSet();
-        if (turned.Count == 0 || (filter.Kinds.IsEmpty && filter.Title is null && filter.Form is null)) return selected;
-        var facts = context.World.Facts;
+        if (turned.Count == 0 || !ReadsFace(filter)) return selected;
         // The criteria a face does not decide: control, ownership, the excluded card and reach.
-        var others = filter with { Kinds = [], Title = null, Form = null, EngagedWith = null };
+        var others = filter with { Kinds = [], Title = null, Form = null, EngagedWith = null, Value = null };
         return selected.Where(card => !turned.Contains(card.ObjectId))
             .Concat(AbilityCardFilters.Board(others, context.Query)
                 .Where(card => turned.Contains(card.ObjectId) && !state.Departed.Contains(card.ObjectId)
-                    && card.FaceUp && filter.FaceUp is not false && AbilityCardFilters.GrantsForm(filter, state.Faces[card.ObjectId], facts)
-                    && AbilityCardFilters.Printed(filter, facts.Kind(state.Faces[card.ObjectId]), facts.Title(state.Faces[card.ObjectId]))));
+                    && card.FaceUp && filter.FaceUp is not false && Meets(filter, state.Faces[card.ObjectId], context.World)));
     }
+
+    private static bool ReadsFace(AbilityCardFilter filter) =>
+        !filter.Kinds.IsEmpty || filter.Title is not null || filter.Form is not null || filter.Value is not null;
+
+    // The criteria the projected face decides: the form it grants, its kind and title, and a value it prints.
+    private static bool Meets(AbilityCardFilter filter, string face, World world) =>
+        AbilityCardFilters.GrantsForm(filter, face, world.Facts)
+        && AbilityCardFilters.Printed(filter, world.Facts.Kind(face), world.Facts.Title(face))
+        && AbilityCardFilters.PrintedOn(new AbilityCardFilter([]) { Value = filter.Value }, face, world);
 }

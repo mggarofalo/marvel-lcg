@@ -1884,10 +1884,9 @@
      "name": "Haywire",
      "type": "Attachment",
      "missing": [
-      "M17",
-      "M3"
+      "M17"
      ],
-     "note": "",
+     "note": "M3 is met: the cards the cost may discard are {\"select\": {\"controller\": \"you\", \"value\": {\"by\": \"printedResources\", \"resource\": \"energy\", \"atLeast\": 1}}}; a wild icon does not match (rr:wild-resource.3). The choice inside the cost is M17.",
      "row": {
       "cards": [
        {
@@ -1916,9 +1915,9 @@
      "name": "Juggernaut Exposed",
      "type": "Attachment",
      "missing": [
-      "M3"
+      "X:damage taken from a class of sources"
      ],
-     "note": "The Forced Response places the counter, then flips this card. The additional damage from cards with a printed mental resource has no word.",
+     "note": "The Forced Response places the counter, then flips this card. The cards the first sentence names are a class's source criteria, {\"value\": {\"by\": \"printedResources\", \"resource\": \"mental\", \"atLeast\": 1}}; what has no word is 1 additional damage taken from each such card (ruling cc2ae6249da41556), a modifier of damage taken from a class of sources.",
      "row": {
       "cards": [
        {
@@ -2693,16 +2692,69 @@
      "code": "40165",
      "name": "Stryfe",
      "type": "Villain",
-     "missing": [
-      "M3"
-     ],
-     "note": "",
+     "missing": [],
+     "note": "X is the size of the largest group of cards of one type in your hand (ruling 650f96ee0ca7dda4), read again each time the constant is asked. Legacy: isEnemyAttacker. Not settled: whose hand yourHand names in an encounter card's constant (rr:you-your.7 says the attacked player).",
      "row": {
       "cards": [
        {
         "card": "40165",
         "name": "Stryfe",
-        "abilities": []
+        "abilities": [
+         {
+          "trigger": {
+           "timing": "Constant",
+           "subject": "this"
+          },
+          "effect": {
+           "if": {
+            "test": {
+             "isEnemyAttacker": "this"
+            },
+            "then": {
+             "grant": {
+              "card": "this",
+              "keyword": "attack",
+              "amount": {
+               "measure": {
+                "of": {
+                 "select": {
+                  "in": "yourHand"
+                 }
+                },
+                "mostCommon": "type"
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenAttackEnds",
+           "timing": "ForcedResponse",
+           "actor": {
+            "controller": "you"
+           },
+           "target": "this"
+          },
+          "effect": {
+           "dealDamage": {
+            "cards": "you",
+            "amount": {
+             "measure": {
+              "of": {
+               "select": {
+                "in": "yourHand"
+               }
+              },
+              "mostCommon": "type"
+             }
+            }
+           }
+          }
+         }
+        ]
        }
       ]
      }
@@ -4555,16 +4607,67 @@
      "name": "Defeat the Hydra",
      "type": "Attachment",
      "missing": [
-      "M3",
-      "X:damage only from a named source"
+      "X:damage only from a named source",
+      "X:find over play areas"
      ],
-     "note": "Find a non-Elite minion with at least 6 printed HP (printed-value filter); 'cannot take damage except from Hercules's attacks' has no word.",
+     "note": "Find a non-Elite minion with at least 6 printed HP: the printed-value criterion in a search's for. rr:find also looks through play areas and rr:find.3 engages a minion already in play, which search does not read. 'Cannot take damage except from Hercules's attacks' has no word.",
      "row": {
       "cards": [
        {
         "card": "59002",
         "name": "Defeat the Hydra",
-        "abilities": []
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardRevealed",
+           "timing": "WhenRevealed",
+           "subject": "this"
+          },
+          "effect": {
+           "search": {
+            "in": [
+             "encounterDeck",
+             "encounterDiscardPile"
+            ],
+            "for": {
+             "kind": "minion",
+             "notTrait": "ELITE",
+             "value": {
+              "by": "health",
+              "printed": "true",
+              "atLeast": 6
+             }
+            },
+            "then": {
+             "seq": [
+              {
+               "reveal": "chosen"
+              },
+              {
+               "heal": {
+                "card": "chosen",
+                "amount": {
+                 "measure": {
+                  "of": "chosen",
+                  "total": "damage"
+                 }
+                }
+               }
+              },
+              {
+               "moveCard": {
+                "card": "this",
+                "to": {
+                 "attachedTo": "chosen"
+                }
+               }
+              }
+             ]
+            }
+           }
+          }
+         }
+        ]
        }
       ]
      }

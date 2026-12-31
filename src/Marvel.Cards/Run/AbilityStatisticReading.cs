@@ -105,6 +105,20 @@ internal static class AbilityStatisticReading
         _ => throw new InvalidOperationException("This statistic is a number and has no values to tell apart"),
     };
 
+    /// <summary>The printed value a filter's criterion compares, read of one face.</summary>
+    /// <remarks>
+    /// A wild icon is its own value and does not match another type (rr:wild-resource.3). The
+    /// card, where there is one, gives a temporary profile's defined value in place of the face's.
+    /// </remarks>
+    internal static long PrintedOn(World world, AbilityCardValueCriterion criterion, string faceId, Card? card) => criterion.Field switch
+    {
+        AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.Cost } => Cost(world, faceId),
+        AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.PrintedResources } => Resources.GeneratedBy(faceId, world.Facts)
+            .LongCount(icon => criterion.Matching is null || icon.ToString() == criterion.Matching),
+        AbilityStatistic.Characteristic { Base: true } printed => AbilityPrintedCharacteristics.Base(world, card, printed.Field, faceId),
+        _ => throw Unread(criterion.Field, "a filter"),
+    };
+
     private static long Cost(World world, string faceId) => world.Facts.PrintedValue(faceId, "Cost", world.Players);
 
     private static long Current(AbilityQueryContext context, Card card, string field)

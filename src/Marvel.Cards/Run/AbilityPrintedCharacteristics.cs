@@ -21,10 +21,13 @@ internal static class AbilityPrintedCharacteristics
         field == Health || StateFieldCatalog.FilledFrom.ContainsKey(field);
 
     /// <summary>The base value of <paramref name="field"/> on <paramref name="faceId"/>, a face of the card.</summary>
-    internal static long Base(World world, Card card, string field, string faceId)
+    /// <remarks>With no card the face alone is read: what a captured occurrence or a projected face prints.</remarks>
+    internal static long Base(World world, Card? card, string field, string faceId)
     {
         RequireReadable(world, card, field, faceId);
-        return EffectiveCards.BaseValue(card, world.Facts, Attribute(field), world.Players, faceId);
+        return card is null
+            ? world.Facts.PrintedValue(faceId, Attribute(field), world.Players)
+            : EffectiveCards.BaseValue(card, world.Facts, Attribute(field), world.Players, faceId);
     }
 
     /// <summary>Raises when the face prints a value for the field that the card data does not give as a number.</summary>
@@ -36,9 +39,9 @@ internal static class AbilityPrintedCharacteristics
     /// a number the card data does not separate. Hit points printed as unbounded are no number.
     /// Reading either as zero would be a plausible wrong value, so the read raises.
     /// </remarks>
-    internal static void RequireReadable(World world, Card card, string field, string faceId)
+    internal static void RequireReadable(World world, Card? card, string field, string faceId)
     {
-        if (!Prints(field) || EffectiveCards.HasProfile(card)) return;
+        if (!Prints(field) || card is not null && EffectiveCards.HasProfile(card)) return;
         string attribute = Attribute(field);
         if (!world.Facts.Attributes(faceId).TryGetValue(attribute, out string? printed) || Reads(attribute, printed)) return;
         throw new RulesNotImplementedException(

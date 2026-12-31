@@ -239,7 +239,7 @@ structure source trigger What a trigger's occurrence, or a class of activities u
 structure where effect The entry-place slot of putIntoPlay.
 structure face effect The face slot of changeForm's destination.
 structure faceUp effect The slot saying which way a card lies: the destination of flip, the criterion of select keeping the faceup or the facedown cards in play (rr:flip), and how storeBeneath places and defeatedWithProfile found a card.
-structure value effect The value slot of defineBaseValue, and the measured slot of atLeast.
+structure value effect The value slot of defineBaseValue, and the measured slot of atLeast. Also the criterion of select, search and a trigger role keeping the cards whose printed value of one statistic reaches a written number (rr:printed); atLeast is that number, and by, printed and resource name the statistic.
 structure field effect The printed-value slot of defineBaseValue.
 structure in effect The area slot of search, and of select when it reads areas outside play.
 structure top effect The slot of search that reads only a deck's top cards.
@@ -250,6 +250,7 @@ structure trait selector The trait slot of withTrait, select and grant.
 structure of amount The slot of measure naming the cards it reads: a selection or a receipt word.
 structure divisor amount The written positive number floorDiv divides by.
 structure total amount The statistic measure totals; also the slot of dealDamage or removeThreat stating a total its player divides among the named targets of the attack or thwart it is the effect of.
+structure mostCommon amount The slot of measure reading the size of the largest group of cards that share one value of a statistic; counting the largest group is ours (ruling 650f96ee0ca7dda4 shows the computation).
 structure resource amount The resource-type slot of measure, of a spend of a chosen number, and of discardResourceIcons.
 structure distinct effect The slot of spend asking that each resource paid be declared a different type (rr:wild-resource.1.1); that marker is ours.
 structure printed effect The slot of spend naming types that only printed resources pay (rr:printed.1), and the slot of measure reading a characteristic's base value in place of its current one (rr:base-value). The legacy spendX, drawToHandSize and generateTopDiscard read the word too, and mark their rows.
