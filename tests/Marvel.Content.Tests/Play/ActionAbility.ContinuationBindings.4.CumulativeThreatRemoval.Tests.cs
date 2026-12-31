@@ -153,7 +153,7 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
     [InlineData("{\"select\":{\"kind\":[\"hero\",\"alterEgo\",\"ally\"],\"controller\":\"you\"} }")]
     [InlineData("{ \"withTrait\": { \"cards\": {\"inForm\":{\"player\":\"you\",\"form\":\"hero\"}}, \"trait\": \"AVENGER\" } }")]
     [InlineData("{ \"withTrait\": { \"cards\": {\"select\":{\"kind\":[\"hero\",\"alterEgo\",\"ally\"],\"controller\":\"you\"} }, \"trait\": \"AVENGER\" } }")]
-    [InlineData("{ \"maxBy\": { \"of\": {\"select\":{\"kind\":[\"hero\",\"alterEgo\",\"ally\"],\"controller\":\"you\"} }, \"by\": \"attack\" } }")]
+    [InlineData("{ \"maxBy\": { \"of\": {\"select\":{\"kind\":[\"hero\",\"ally\"],\"controller\":\"you\"} }, \"by\": \"attack\" } }")]
     public void PlayerRelativeDamageTargetsApplyOnlyInTheirPlayersFrame(string targets)
     {
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$"""

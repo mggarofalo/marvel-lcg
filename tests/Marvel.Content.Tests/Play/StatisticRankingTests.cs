@@ -3,6 +3,7 @@ using Marvel.Cards.Dsl;
 using Marvel.Cards.Run;
 using Marvel.Rules.Play;
 using Marvel.Rules.State;
+using Marvel.Rules.Timing;
 using Marvel.Tests;
 using Xunit;
 
@@ -69,6 +70,42 @@ public sealed class StatisticRankingTests
 
         Assert.Same(groups[expected].Scheme, Assert.Single(new AbilitySelectorEvaluation(query).Every(selection)));
         Assert.Equal(1, groups[0].Scheme.Tokens["k_threat"]);
+    }
+
+    [Fact]
+    [Rule("rr:base-value")]
+    public void ARankingByPrintedHitPointsIgnoresAModifierThatTheCurrentValueTakes()
+    {
+        // rr:base-value: a base value is "a defined value before modifiers are applied". A villain
+        // that does not print the most hit points is given far more than any prints.
+        var (world, groups, scope) = WreckingProjectionFixture.Create();
+        var villains = new AbilityCardSelection.Filtered(new AbilityCardFilter([CardKind.EncounterVillain]));
+        var printed = new AbilityCardSelection.Ranked(villains, AbilityStatistics.PrintedHealth, Maximum: true);
+        var current = new AbilityCardSelection.Ranked(villains, AbilityStatistics.Current("health"), Maximum: true);
+        var most = AbilityRuntimeQueries.Every(printed, scope.Context);
+        var raised = groups.Select(group => group.Villain).First(villain => !most.Contains(villain));
+        world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect, "health", 100, Affects: raised.ObjectId));
+
+        Assert.Equal(most, AbilityRuntimeQueries.Every(printed, scope.Context));
+        Assert.Same(raised, Assert.Single(AbilityRuntimeQueries.Every(current, scope.Context)));
+    }
+
+    [Fact]
+    [Rule("rr:sustained-damage")]
+    public void ARankingByDamageKeepsEveryTiedCard()
+    {
+        // Ruling d2f7dc61103dead6: with several cards tied for the most, the choice among them is
+        // made by a player, so the selection must hold each of them.
+        var (_, groups, scope) = WreckingProjectionFixture.Create();
+        groups[0].Villain.TakeDamage(1);
+        groups[1].Villain.TakeDamage(3);
+        groups[2].Villain.TakeDamage(3);
+        var villains = new AbilityCardSelection.Filtered(new AbilityCardFilter([CardKind.EncounterVillain]));
+
+        Assert.Equal([groups[1].Villain, groups[2].Villain],
+            AbilityRuntimeQueries.Every(new AbilityCardSelection.Ranked(villains, AbilityStatistics.Damage, Maximum: true), scope.Context));
+        Assert.Same(groups[3].Villain, Assert.Single(
+            AbilityRuntimeQueries.Every(new AbilityCardSelection.Ranked(villains, AbilityStatistics.Damage, Maximum: false), scope.Context)));
     }
 
     private static bool Traced(

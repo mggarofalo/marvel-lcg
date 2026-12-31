@@ -1501,7 +1501,7 @@
       "attachTo": {
         "maxBy": {
           "of": {"select": {"kind": "minion", "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}},
-          "by": "printedHealth"
+          "by": "health", "printed": "true"
         }
       },
       "abilities": [
@@ -2001,7 +2001,7 @@
       "card": "01163",
       "name": "Genetically Enhanced",
       "note": "Attach to a minion with the highest printed hit points. If none is in play, gain surge. The attached minion gets +3 hit points while this attachment remains.",
-      "attachTo": { "maxBy": { "of": {"select": {"kind": "minion"}}, "by": "printedHealth" } },
+      "attachTo": { "maxBy": { "of": {"select": {"kind": "minion"}}, "by": "health", "printed": "true" } },
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
@@ -12479,7 +12479,7 @@
       "attachTo": {
         "maxBy": {
           "of": {"select": {"kind": ["villain", "minion"], "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}},
-          "by": "printedHealth"
+          "by": "health", "printed": "true"
         }
       },
       "abilities": [
@@ -13893,7 +13893,7 @@
       "attachTo": {
         "maxBy": {
           "of": {"select": {"kind": ["villain", "minion"], "notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}}},
-          "by": "printedHealth"
+          "by": "health", "printed": "true"
         }
       },
       "abilities": [

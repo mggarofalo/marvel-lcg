@@ -196,21 +196,26 @@ internal static class AbilitySelectorLowering
     internal static AbilityCardSelection.Ranked Ranked(
         AbilityValue value, AbilityLocation location, bool maximum)
     {
-        var fields = Fields(value, location, "of", "by", "on");
+        var fields = Fields(value, location, "of", "by", "on", "printed");
         string by = Text(Required(fields, "by", location), location.Child("by"));
-        var rank = by switch
-        {
-            "cost" => AbilityStatistics.Cost,
-            "attack" or "scheme" => AbilityStatistics.Current(by),
-            "printedHealth" => AbilityStatistics.PrintedHealth,
-            "remainingHealth" => AbilityStatistics.RemainingHealth,
-            "threat" => AbilityStatistics.Threat,
-            _ => throw location.Child("by").Error($"'{by}' is not a card ranking"),
-        };
-        return new(SelectCards(Required(fields, "of", location), location.Child("of")), rank, maximum)
-        {
-            OnCorresponding = fields.TryGetValue("on", out var on) && OnCorresponding(on, location.Child("on")),
-        };
+        var rank = AbilityStatisticLowering.Named(by, AbilityStatisticLowering.Printed(fields, location), location.Child("by"));
+        if (rank is null || !AbilityStatisticLowering.Ranks(rank))
+            throw location.Child("by").Error($"'{by}' is not a card ranking");
+        var cards = SelectCards(Required(fields, "of", location), location.Child("of"));
+        bool onCorresponding = fields.TryGetValue("on", out var on) && OnCorresponding(on, location.Child("on"));
+        if (!onCorresponding) RankedKindsHave(cards, rank, location);
+        return new(cards, rank, maximum) { OnCorresponding = onCorresponding };
+    }
+
+    // Ruling e42804287abaeed1: "Since Alter-Egos do not have an ATK value, they are not valid
+    // targets" for the character with the highest ATK. So a ranking by a characteristic names
+    // only kinds that have it; a kind that has none is left out by the row, not ranked as zero.
+    // Asking the engine's field catalog is ours.
+    private static void RankedKindsHave(AbilityCardSelection cards, AbilityStatistic rank, AbilityLocation location)
+    {
+        if (cards is not AbilityCardSelection.Filtered { Filter.Kinds: var kinds } || rank is not AbilityStatistic.Characteristic field) return;
+        foreach (var kind in kinds.Where(kind => !StateFieldCatalog.Registers(kind, field.Field)))
+            throw location.Child("of").Error($"a {kind} has no {field.Field} to rank by; leave that kind out");
     }
 
     // The value is read on the card itself unless the row says on its corresponding card.

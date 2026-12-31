@@ -106,7 +106,7 @@ public sealed class SelectedAllyActivationTests : ChoosingCardsTestBase
         {"cards":[{"card":"10028","abilities":[{
           "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
           "effect":{"chooseCard":{"chooser":"firstPlayer",
-            "from":{"maxBy":{"of":{"select":{"kind":["hero","alterEgo","ally"]} },"by":"attack"}},
+            "from":{"maxBy":{"of":{"select":{"kind":["hero", "ally"]} },"by":"attack"}},
             "effect":{"enemyAttacks":{"enemies":ENEMIES,"against":"chosen"}}}}
         }]}]}
         """.Replace("ENEMIES", enemies, StringComparison.Ordinal)));

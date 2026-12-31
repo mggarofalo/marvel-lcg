@@ -32,18 +32,10 @@ internal static class AbilityMeasureLowering
 
         var reading = totals ? AbilityMeasureReading.Total : AbilityMeasureReading.Distinct;
         var readingLocation = location.Child(totals ? "total" : "count");
-        var field = Field(totals ? total! : count!, Printed(fields, location), readingLocation);
+        var field = Field(totals ? total! : count!, AbilityStatisticLowering.Printed(fields, location), readingLocation);
         Admit(field, reading, readingLocation);
         AdmitCards(cards, field, readingLocation);
         return new(cards, field, reading, Matching(fields, field, location));
-    }
-
-    // The yes of draw's slot of the same name; a no is not written (one spelling).
-    private static bool Printed(IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location)
-    {
-        if (!fields.TryGetValue("printed", out var printed)) return false;
-        FixedWord(printed, location.Child("printed"), "true");
-        return true;
     }
 
     private static void Admit(AbilityStatistic field, AbilityMeasureReading reading, AbilityLocation location)

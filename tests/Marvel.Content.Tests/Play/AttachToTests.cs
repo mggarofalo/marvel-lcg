@@ -195,7 +195,7 @@ public sealed class AttachToTests
     [InlineData("""{"select":{"kind":"ally","notHosts":{"select":{"same":{"copy":"this"},"except":"this"}}}}""", "blackcat")]
     [InlineData("""{"maxBy":{"of":{"select": {"kind": "ally"}},"by":"cost"}}""", "hawkeye")]
     [InlineData("""{"minBy":{"of":{"select": {"kind": "ally"}},"by":"cost"}}""", "blackcat")]
-    [InlineData("""{"maxBy":{"of":{"select": {"kind": "ally"}},"by":"printedHealth"}}""", "hawkeye")]
+    [InlineData("""{"maxBy":{"of":{"select": {"kind": "ally"}},"by":"health", "printed":"true"}}""", "hawkeye")]
     [InlineData("""{"maxBy":{"of":{"select": {"kind": "ally"}},"by":"attack"}}""", "hawkeye")]
     [InlineData("""{"maxBy":{"of":{"select": {"kind": "ally"}},"by":"cost"}}""", "ties")]
     [InlineData("""{"select":{"in":"encounterDiscardPile","kind":"ally","title":"Hawkeye","trait":"AVENGER"}}""", "discarded")]
