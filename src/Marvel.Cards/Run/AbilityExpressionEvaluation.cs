@@ -35,22 +35,16 @@ internal sealed class AbilityExpressionEvaluation(
         AbilityNumber.Counters counters => AbilityAmounts.SaturatingTotal(selectors.Measured(counters.Card)
             .Select(holder => CounterCount(context.Bindings.Quantities(holder), counters.Counter))),
         AbilityNumber.Modified modified => selectors.Find(modified.Card) is { } holder
-            ? Modified(holder, modified.Field) : 0,
+            ? AbilityStatisticReading.Live(context, new AbilityStatistic.Characteristic(modified.Field, Base: false), holder) : 0,
         AbilityNumber.Count count => selectors.Every(count.Cards).Count,
         AbilityNumber.SumPrintedCost sum => AbilityAmounts.SaturatingSum(0,
-            selectors.Every(sum.Cards).Select(card => context.World.Facts.PrintedValue(card.FaceId, "Cost", context.World.Players))),
+            selectors.Every(sum.Cards).Select(card => AbilityStatisticReading.Live(context, AbilityStatistics.Cost, card))),
         AbilityNumber.Conditional conditional => Amount(Test(conditional.Test) ? conditional.Then : conditional.Else),
         AbilityNumber.Measure measure => AbilityMeasureEvaluation.Amount(context, measure),
         AbilityNumber.Payment payment => AbilityPaymentMeasure.Amount(context, payment),
         AbilityNumber.ResolutionValue value => ResolutionAmount(value.Kind),
         _ => throw new InvalidOperationException("Unknown compiled numeric expression"),
     };
-
-    private long Modified(Card holder, string field) => field == BasicUse.InUse
-        ? BasicUse.Power(context.World, context.Occurrence, holder)
-        : StateFields.Modified(context.World, holder,
-            field == "thwart" && context.ThwartActorUsingAttack == holder.ObjectId ? "attack" : field,
-            context.World.Facts, context.World.Players);
 
     private long ResolutionAmount(AbilityResolutionNumber kind) => kind switch
     {
@@ -70,15 +64,8 @@ internal sealed class AbilityExpressionEvaluation(
     private long CardNumber(AbilityNumber.CardValue value)
     {
         if (selectors.Find(value.Card) is not { } card) return 0;
-        return value.Property switch
-        {
-            AbilityCardNumberProperty.Threat => context.Bindings.Quantities(card).Tokens.GetValueOrDefault("k_threat"),
-            AbilityCardNumberProperty.Damage => context.Bindings.Quantities(card).Damage,
-            AbilityCardNumberProperty.RemainingHealth => Math.Max(0, DamagePlacement.Health(context.World, context.World.Facts, card) - context.Bindings.Quantities(card).Damage),
-            AbilityCardNumberProperty.StartingHealth => StartingHealth(card),
-            AbilityCardNumberProperty.BoostIcons => AbilityBoostCounting.Counted(context.World, context.Results, card),
-            _ => throw new InvalidOperationException("Unknown compiled card number"),
-        };
+        if (value.Property == AbilityCardNumberProperty.StartingHealth) RequireIdentity(card);
+        return AbilityStatisticReading.Live(context, AbilityStatistics.Of(value.Property), card);
     }
 
     internal bool Test(AbilityCondition condition) => condition switch
@@ -241,7 +228,7 @@ internal sealed class AbilityExpressionEvaluation(
         ? context.Source.Area.PlayArea.Player
         : throw new RulesNotImplementedException($"'{context.Source.FaceId}' asks for its engaged player outside a player's engaged area");
 
-    private long StartingHealth(Card identity)
+    private void RequireIdentity(Card identity)
     {
         if (EffectiveCards.Kind(identity, context.World.Facts)
             is not (CardKind.Hero or CardKind.AlterEgo))
@@ -250,9 +237,6 @@ internal sealed class AbilityExpressionEvaluation(
                 $"'{context.Source.FaceId}' asks for starting hit points of "
                 + $"non-identity card {identity.ObjectId}");
         }
-
-        return EffectiveCards.BaseValue(
-            identity, context.World.Facts, "HP", context.World.Players);
     }
 
     // rr:all-purpose-counter.1-.2: read every typed pool for all-purpose counters.

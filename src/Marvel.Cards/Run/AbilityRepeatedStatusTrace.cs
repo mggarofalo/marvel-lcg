@@ -103,27 +103,10 @@ internal static class AbilityRepeatedStatusTrace
         List<Card> candidates, Card candidate, AbilityCardSelection.Ranked ranked,
         AbilitySelectorTraceContext trace)
     {
-        var cast = trace.Cast;
-        var discarded = trace.Discarded;
-        var modifiers = trace.Modifiers;
         Card Read(Card among) => ranked.OnCorresponding
             ? AbilityCardFilterCorrespondence.Required(among, AbilityCardFilterCorrespondence.Traced(among, trace)) : among;
-        long Rank(Card among) => Read(among) is var card ? ranked.By switch
-        {
-            AbilityCardRank.Threat => (trace.SchemeThreat
-                ?? throw new RulesNotImplementedException("threat ranking requires projected scheme threat"))
-                .GetValueOrDefault(card.ObjectId, card.Tokens.GetValueOrDefault("k_threat")),
-            AbilityCardRank.Cost => cast.World.Facts.PrintedValue(
-                card.FaceId, "Cost", cast.World.Players),
-            AbilityCardRank.Attack => TraceModified(
-                card, "attack", cast, discarded, modifiers),
-            AbilityCardRank.PrintedHealth => EffectiveCards.BaseValue(
-                card, cast.World.Facts, "HP", cast.World.Players),
-            AbilityCardRank.RemainingHealth => Math.Max(0, EffectiveCards.BaseValue(
-                card, cast.World.Facts, "HP", cast.World.Players)
-                + TraceModified(card, "health", cast, discarded, modifiers) - card.Damage),
-            _ => throw new InvalidOperationException("Unknown compiled rank in a projected selector"),
-        } : 0;
+        var statistic = AbilityStatistics.Of(ranked.By);
+        long Rank(Card among) => AbilityStatisticReading.Traced(trace, statistic, Read(among));
         long extreme = ranked.Maximum ? candidates.Max(Rank) : candidates.Min(Rank);
         return Rank(candidate) == extreme;
     }

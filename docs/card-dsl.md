@@ -3167,9 +3167,26 @@ prompt is offered for this cost.
 ### Ranked selection pools
 
 `minBy` and `maxBy` rank every card in their explicit `of` selector and retain
-all ties. Supported `by` values include `cost`, `attack`, `printedHealth`,
+all ties. Supported `by` values are `cost`, `attack`, `scheme`, `printedHealth`,
 `remainingHealth`, and `threat`. Threat reads the projected scheme state during
-admission. `on: "corresponding"` reads the value on the card a scenario pairs
+admission.
+
+**One reader.** A ranking, a card value (`tokensOn`, `damageOn`, `modified` and
+the rest) and a measure's field each read a statistic of a card, and
+`AbilityStatisticReading` is the one place that reads it: on the live board, on
+a board projected through earlier steps and on a traced one. So a value means
+the same wherever it is written, and each board answers from its own state: a
+projected board ranks by SCH with the modifiers it holds, and a live query
+asked at a projected payment step reads threat and damage from the tokens that
+step leaves. A board that cannot answer a statistic raises
+`RulesNotImplementedException`. So does a printed value the card data does not
+give as a number: hit points printed as unbounded, and what remains of them,
+and a stage printed as a
+letter and a numeral (ruling c76378de0cc4c207: "A1 of Hela is her Stage 1"),
+which the card data holds whole. A stage printed as a letter alone has no
+stage number (the same ruling) and reads 0, as a dash and an undefined X do
+(rr:dash-value.3, rr:non-numerical-variable). That one reader answers all of
+them is ours. `on: "corresponding"` reads the value on the card a scenario pairs
 with each ranked card (see `correspondingTo`) instead of on the card itself; a
 ranked card with no corresponding card in play raises, and the cards are
 yielded in the order the pairs were set up, which is ours. Ranking alone does not imply removal; a removal effect ranks an
