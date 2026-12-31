@@ -151,7 +151,7 @@ internal static class AbilityWindowAdmission
 
     private static AbilityAdmissionContext Context(
         AbilityProgram program, World world, Card card, Occurrence occurrence,
-        int player, AbilityCost? cost, IResourceCardAbilities resourceAbilities)
+        int player, ImmutableArray<AbilityEffect> cost, IResourceCardAbilities resourceAbilities)
     {
         var query = new AbilityQueryContext(
             world, card, occurrence, player, card.Incarnation,
@@ -163,9 +163,9 @@ internal static class AbilityWindowAdmission
             program, resourceAbilities, expressions,
             new AbilityReachabilityContext
             {
-                PaymentMayMutate = cost is not null
+                PaymentMayMutate = !cost.IsEmpty
                     || EffectiveCards.Kind(card, world.Facts) == CardKind.Event,
-                PaymentPending = cost is not null,
+                PaymentPending = !cost.IsEmpty,
                 PaymentCost = cost,
             },
             Power: null);
@@ -188,7 +188,7 @@ internal static class AbilityWindowAdmission
         }
         // A cost that chooses what it exhausts is paid only with a selection under which the
         // effect is admitted (rr:cost.6), as an action's is.
-        return ability.Cost is AbilityCost.SpendX or AbilityCost.ExhaustChosen
+        return ability.Cost is [AbilityCostEffect.SpendChosen or AbilityCostEffect.ChooseCards { Exhausts: true }]
             ? AbilityPaymentReceiptAdmission.Admit(ability, context, null) is not null
             : AbilityEntryAdmission.Admit(ability.Effect, context).IsAdmissible;
     }

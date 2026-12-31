@@ -25,8 +25,9 @@ public sealed class BasicUseAllyLoweringTests
         var program = AbilityLowering.Book(Book(Boost));
         var ability = Assert.Single(program.Abilities);
 
-        var cost = Assert.IsType<AbilityCost.ExhaustChosen>(ability.Cost);
-        Assert.Equal(AbilityCardQuery.AlliesYouControl, cost.From);
+        var cost = Assert.IsType<AbilityCostEffect.ChooseCards>(Assert.Single(ability.Cost));
+        Assert.True(cost.Exhausts);
+        Assert.True(cost.Filter.SelectsAlliesYouControl);
         var grant = Assert.IsType<AbilityEffect.GrantField>(ability.Effect);
         Assert.Equal(BasicUse.InUse, grant.Field);
         Assert.IsType<AbilityGrantPeriod.BasicPower>(grant.Lasts);

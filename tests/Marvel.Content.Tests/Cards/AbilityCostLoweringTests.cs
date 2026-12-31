@@ -10,37 +10,51 @@ public sealed class AbilityCostLoweringTests
     [Fact]
     public void DiscardAndEngageLowersAsOneArrowCost()
     {
-        Assert.IsType<AbilityCost.DiscardUntilMinionEngaged>(Lower("""{"discardUntilMinionEngaged":"you"}"""));
+        Assert.IsType<AbilityCostEffect.DiscardUntilMinionEngaged>(Part("""{"discardUntilMinionEngaged":"you"}"""));
         Assert.Throws<AbilityException>(() => Lower("""{"discardUntilMinionEngaged":"firstPlayer"}"""));
     }
 
     [Fact]
     public void NamedReturnRetainsItsPrintedTitle()
     {
-        Assert.Equal(new AbilityCost.ReturnTitledToHand("Captain America's Shield"),
-            Lower("""{"moveCard":{"card":{"select":{"title":"Captain America's Shield","controller":"you"}},"to":"ownerHand"}}"""));
+        var move = Assert.IsType<AbilityEffect.MoveCard>(
+            Part("""{"moveCard":{"card":{"select":{"title":"Captain America's Shield","controller":"you"}},"to":"ownerHand"}}"""));
+        Assert.Equal("Captain America's Shield", AbilityCostShape.Title(move.Cards));
     }
 
-    // The text before the arrow is lowered as an effect and held to what a payment performs.
+    // The text before the arrow is lowered as an effect and held to what a payment performs:
+    // a fixed card (this, you or a titled card you control) and a fixed positive amount.
     [Fact]
-    public void ACostWordLowersToTheRecordItsPaymentPerforms()
+    public void ACostWordLowersToTheEffectRecordItsPaymentReads()
     {
-        Assert.Equal(new AbilityCost.ExhaustTitled("Helicarrier"),
-            Lower("""{"exhaust":{"select":{"title":"Helicarrier","controller":"you"}}}"""));
-        Assert.Equal(new AbilityCost.Exhaust(AbilityCostCard.Identity), Lower("""{"exhaust":"you"}"""));
-        Assert.Equal(new AbilityCost.Discard(AbilityCostCard.Source), Lower("""{"discard":{"card":"this"}}"""));
-        Assert.Equal(new AbilityCost.ReturnSourceToHand(), Lower("""{"moveCard":{"card":"this","to":"ownerHand"}}"""));
-        Assert.Equal(new AbilityCost.PlaceMainSchemeThreat(2), Lower("""{"placeThreat":{"scheme":"theMainScheme","amount":2}}"""));
-        Assert.Equal(new AbilityCost.RemoveCounters(AbilityCostCard.Source, "web", 1),
-            Lower("""{"removeCounters":{"card":"this","counter":"web","count":1}}"""));
-        Assert.Equal(new AbilityCost.Heal(AbilityCostCard.Identity, 2), Lower("""{"heal":{"card":"you","amount":2}}"""));
-        Assert.Equal(new AbilityCost.Damage(AbilityCostCard.Source, 2, MustTakeAll: false),
-            Lower("""{"dealDamage":{"cards":"this","amount":2}}"""));
-        Assert.Equal(new AbilityCost.Damage(AbilityCostCard.Identity, 1, MustTakeAll: true),
-            Lower("""{"takeDamage":{"cards":"you","amount":1}}"""));
-        Assert.Equal(new AbilityCost.DiscardTop(AbilitySearchArea.EncounterDeck, 1),
-            Lower("""{"discardTop":{"from":"encounterDeck","count":1}}"""));
-        Assert.Equal(new AbilityCost.RandomDiscardFromHand(1), Lower("""{"discard":{"atRandom":{"player":"you","count":1}}}"""));
+        var titled = Part("""{"exhaust":{"select":{"title":"Helicarrier","controller":"you"}}}""");
+        Assert.Equal(AbilityCardInstruction.Exhaust, Assert.IsType<AbilityEffect.CardAction>(titled).Instruction);
+        Assert.Equal("Helicarrier", AbilityCostShape.Title(AbilityCostShape.Card(titled)!));
+        var exhaust = Part("""{"exhaust":"you"}""");
+        Assert.Equal(AbilityCardInstruction.Exhaust, Assert.IsType<AbilityEffect.CardAction>(exhaust).Instruction);
+        Assert.True(AbilityCostShape.IsYou(AbilityCostShape.Card(exhaust)));
+        Assert.False(AbilityCostShape.ExhaustsThis(exhaust));
+        Assert.True(AbilityCostShape.ExhaustsThis(Part("""{"exhaust":"this"}""")));
+        Assert.True(AbilityCostShape.DiscardsThis(Part("""{"discard":{"card":"this"}}""")));
+        var returned = Assert.IsType<AbilityEffect.MoveCard>(Part("""{"moveCard":{"card":"this","to":"ownerHand"}}"""));
+        Assert.Equal(new AbilityCardSelection.Bound(AbilityCardBinding.This), returned.Cards);
+        Assert.Equal(2, AbilityCostShape.Amount(Assert.IsType<AbilityEffect.PlaceThreat>(
+            Part("""{"placeThreat":{"scheme":"theMainScheme","amount":2}}""")).Amount));
+        var counters = Assert.IsType<AbilityCounterEffect.RemoveCounters>(Part("""{"removeCounters":{"card":"this","counter":"web","count":1}}"""));
+        Assert.Equal((new AbilityCardSelection.Bound(AbilityCardBinding.This), "web", 1L), ((AbilityCardSelection.Bound)counters.Card, counters.Counter, counters.Count));
+        var heal = Assert.IsType<AbilityEffect.Heal>(Part("""{"heal":{"card":"you","amount":2}}"""));
+        Assert.True(AbilityCostShape.IsYou(heal.Card));
+        Assert.Equal(2, AbilityCostShape.Amount(heal.Amount));
+        var dealt = Assert.IsType<AbilityEffect.Damage>(Part("""{"dealDamage":{"cards":"this","amount":2}}"""));
+        Assert.Equal((false, 2L), (dealt.Taken, AbilityCostShape.Amount(dealt.Amount)));
+        Assert.False(AbilityCostShape.IsYou(dealt.Cards));
+        var taken = Assert.IsType<AbilityEffect.Damage>(Part("""{"takeDamage":{"cards":"you","amount":1}}"""));
+        Assert.Equal((true, 1L), (taken.Taken, AbilityCostShape.Amount(taken.Amount)));
+        Assert.True(AbilityCostShape.IsYou(taken.Cards));
+        var top = Assert.IsType<AbilityEffect.DiscardTop>(Part("""{"discardTop":{"from":"encounterDeck","count":1}}"""));
+        Assert.Equal((AbilitySearchArea.EncounterDeck, 1), (top.From, AbilityCostShape.Count(top.Count)));
+        Assert.Equal(1, AbilityCostShape.RandomDiscards(Part("""{"discard":{"atRandom":{"player":"you","count":1}}}""")));
+        Assert.Null(AbilityCostShape.RandomDiscards(exhaust));
     }
 
     [Fact]
@@ -53,7 +67,7 @@ public sealed class AbilityCostLoweringTests
             // Macros expand before lowering, as the book lowering does.
             var ability = AbilityMacroExpansion.Expand(authored, 0, AuthoredCards.Book.Macros).Ability;
             var cost = ability.Cost!;
-            Assert.IsAssignableFrom<AbilityCost>(AbilityLowering.Cost(
+            Assert.NotEmpty(AbilityLowering.Cost(
                 Node(cost), new AbilityLocation(ability.Card, 0, "cost")));
         }
     }
@@ -61,22 +75,22 @@ public sealed class AbilityCostLoweringTests
     [Fact]
     public void CombinedCostRetainsOrderAndDistinctDamagePaymentSemantics()
     {
-        var cost = Assert.IsType<AbilityCost.Sequence>(Lower(
-            """{"and":[{"exhaust":"this"},{"dealDamage":{"cards":"you","amount":2}},{"takeDamage":{"cards":"you","amount":1}}]}"""));
+        var cost = Lower(
+            """{"and":[{"exhaust":"this"},{"dealDamage":{"cards":"you","amount":2}},{"takeDamage":{"cards":"you","amount":1}}]}""");
 
-        Assert.Collection(cost.Costs,
-            first => Assert.Equal(new AbilityCost.Exhaust(AbilityCostCard.Source), first),
-            second => Assert.Equal(new AbilityCost.Damage(AbilityCostCard.Identity, 2, false), second),
-            third => Assert.Equal(new AbilityCost.Damage(AbilityCostCard.Identity, 1, true), third));
+        Assert.Collection(cost,
+            first => Assert.True(AbilityCostShape.ExhaustsThis(first)),
+            second => Assert.Equal((false, 2L), (Assert.IsType<AbilityEffect.Damage>(second).Taken, AbilityCostShape.Amount(((AbilityEffect.Damage)second).Amount))),
+            third => Assert.Equal((true, 1L), (Assert.IsType<AbilityEffect.Damage>(third).Taken, AbilityCostShape.Amount(((AbilityEffect.Damage)third).Amount))));
     }
 
     [Fact]
     public void PrintedAndGeneratedResourceCostsStayDistinct()
     {
-        Assert.Equal(new AbilityCost.Spend("BYR", PrintedOnly: false),
-            Lower("""{"spend":["mental","energy","physical"]}"""));
-        Assert.Equal(new AbilityCost.Spend("BYR", PrintedOnly: true),
-            Lower("""{"spend":{"printed":["mental","energy","physical"]}}"""));
+        Assert.Equal(new AbilityEffect.Spend("BYR", 0),
+            Part("""{"spend":["mental","energy","physical"]}"""));
+        Assert.Equal(new AbilityEffect.Spend("BYR", 0, PrintedOnly: true),
+            Part("""{"spend":{"printed":["mental","energy","physical"]}}"""));
     }
 
     // rr:resource.2: "There are four types of resources in the game: energy, mental, and
@@ -88,16 +102,16 @@ public sealed class AbilityCostLoweringTests
     [InlineData("wild", "G")]
     public void AResourceTypeIsWrittenByTheNameTheRulesGiveIt(string name, string letter)
     {
-        Assert.Equal(new AbilityCost.Spend(letter, PrintedOnly: false), Lower($$"""{"spend":"{{name}}"}"""));
-        Assert.Equal(new AbilityCost.Spend(letter + letter, PrintedOnly: false),
-            Lower($$"""{"spend":["{{name}}","{{name}}"]}"""));
+        Assert.Equal(new AbilityEffect.Spend(letter, 0), Part($$"""{"spend":"{{name}}"}"""));
+        Assert.Equal(new AbilityEffect.Spend(letter + letter, 0),
+            Part($$"""{"spend":["{{name}}","{{name}}"]}"""));
     }
 
     // rr:resource.3: "any type (or mix of types) of resources can be used to pay this cost".
     [Fact]
     public void ACountSpendsThatManyResourcesOfAnyType()
     {
-        var spend = Assert.IsType<AbilityCost.Spend>(Lower("""{"spend":{"count":2}}"""));
+        var spend = Assert.IsType<AbilityEffect.Spend>(Part("""{"spend":{"count":2}}"""));
         Assert.Equal("", spend.Resources);
         Assert.Equal(2, spend.Generic);
         Assert.False(spend.DistinctTypes);
@@ -140,45 +154,49 @@ public sealed class AbilityCostLoweringTests
     [Fact]
     public void FourDistinctResourcesAreTheMost()
     {
-        Assert.Equal(4, Assert.IsType<AbilityCost.Spend>(Lower("""{"spend":{"count":4,"distinct":1}}""")).Amount);
+        Assert.Equal(new AbilityEffect.Spend("", 4, DistinctTypes: true), Part("""{"spend":{"count":4,"distinct":1}}"""));
     }
 
     [Fact]
     public void DistinctResourcesRetainTheirTypedConstraint()
     {
-        var spend = Assert.IsType<AbilityCost.Spend>(Lower("""{"spend":{"count": 2, "distinct": 1}}"""));
-        Assert.Equal(2, spend.Amount);
+        var spend = Assert.IsType<AbilityEffect.Spend>(Part("""{"spend":{"count": 2, "distinct": 1}}"""));
+        Assert.Equal(2, spend.Generic);
         Assert.True(spend.DistinctTypes);
     }
 
     [Fact]
     public void CostSelectionHasOneCheckedRange()
     {
-        Assert.Equal(new AbilityCost.ExhaustChosen(AbilityCardQuery.AlliesYouControl,
-            new AbilityCostRange.UpTo(2)), Lower(
-            """{"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"}},"count":{"upTo":2},"effect":{"exhaust":"chosen"}}}"""));
-        Assert.Equal(new AbilityCost.ExhaustChosen(AbilityCardQuery.CharactersYouControl, new AbilityCostRange.Exact(1)) { Trait = "AVENGER" },
-            Lower("""{"chooseCard":{"from":{"select":{"kind":["hero","alterEgo","ally"],"controller":"you","trait":"AVENGER"}},"effect":{"exhaust":"chosen"}}}"""));
-        Assert.Equal(new AbilityCost.DiscardFromHand(new AbilityCostRange.Exact(2)),
-            Lower("""{"chooseCard":{"from":{"select":{"in":"yourHand"}},"count":2,"effect":{"discard":"chosen"}}}"""));
-        Assert.Equal(new AbilityCost.DiscardFromHand(new AbilityCostRange.Any()),
-            Lower("""{"chooseCard":{"from":{"select":{"in":"yourHand"}},"count":"anyNumber","effect":{"discard":"chosen"}}}"""));
-        Assert.Equal(new AbilityCost.ChooseScheme(), Lower("""{"chooseCard":{"from":{"select":{"kind":["mainScheme","sideScheme"]}}}}"""));
-        Assert.Equal(new AbilityCost.ChooseFromDiscard("PREPARATION"),
-            Lower("""{"chooseCard":{"from":{"select":{"in":"yourDiscardPile","trait":"PREPARATION"}}}}"""));
+        var allies = Choice("""{"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"}},"count":{"upTo":2},"effect":{"exhaust":"chosen"}}}""");
+        Assert.Equal((true, new AbilityCostRange.UpTo(2)), (allies.Exhausts, allies.Count));
+        Assert.True(allies.Filter.SelectsAlliesYouControl);
+        var avengers = Choice("""{"chooseCard":{"from":{"select":{"kind":["hero","alterEgo","ally"],"controller":"you","trait":"AVENGER"}},"effect":{"exhaust":"chosen"}}}""");
+        Assert.Equal((true, new AbilityCostRange.Exact(1), "AVENGER"), (avengers.Exhausts, avengers.Count, avengers.Filter.Trait));
+        Assert.True((avengers.Filter with { Trait = null }).SelectsCharactersYouControl);
+        var two = Choice("""{"chooseCard":{"from":{"select":{"in":"yourHand"}},"count":2,"effect":{"discard":"chosen"}}}""");
+        Assert.Equal((true, new AbilityCostRange.Exact(2)), (two.Discards, two.Count));
+        var any = Choice("""{"chooseCard":{"from":{"select":{"in":"yourHand"}},"count":"anyNumber","effect":{"discard":"chosen"}}}""");
+        Assert.Equal((true, new AbilityCostRange.Any()), (any.Discards, any.Count));
+        var scheme = Choice("""{"chooseCard":{"from":{"select":{"kind":["mainScheme","sideScheme"]}}}}""");
+        Assert.True(scheme.ChoosesScheme);
+        Assert.False(scheme.ChoosesFromDiscard);
+        var discarded = Choice("""{"chooseCard":{"from":{"select":{"in":"yourDiscardPile","trait":"PREPARATION"}}}}""");
+        Assert.True(discarded.ChoosesFromDiscard);
+        Assert.Equal("PREPARATION", discarded.Filter.Trait);
     }
 
     [Fact]
     public void ATypedHandDiscardIsOneCardPrintingThatResource()
     {
-        var discard = Assert.IsType<AbilityCost.DiscardFromHand>(Lower(
-            """{"chooseCard":{"from":{"select":{"in":"yourHand","resource":"physical"}},"effect":{"discard":"chosen"}}}"""));
-        Assert.Equal(new AbilityCostRange.Exact(1), discard.Range);
-        Assert.Equal(new AbilityHandFilter.PrintedResource('R'), discard.Filter);
-        Assert.Null(Assert.IsType<AbilityCost.DiscardFromHand>(Lower(
-            """{"chooseCard":{"from":{"select":{"in":"yourHand"}},"effect":{"discard":"chosen"}}}""")).Filter);
-        Assert.Equal(new AbilityHandFilter.PrintedClass("Hero"), Assert.IsType<AbilityCost.DiscardFromHand>(Lower(
-            """{"chooseCard":{"from":{"select":{"in":"yourHand","class":"Hero"}},"effect":{"discard":"chosen"}}}""")).Filter);
+        var discard = Choice(
+            """{"chooseCard":{"from":{"select":{"in":"yourHand","resource":"physical"}},"effect":{"discard":"chosen"}}}""");
+        Assert.Equal(new AbilityCostRange.Exact(1), discard.Count);
+        Assert.Equal('R', discard.Filter.Resource);
+        Assert.Null(Choice(
+            """{"chooseCard":{"from":{"select":{"in":"yourHand"}},"effect":{"discard":"chosen"}}}""").Filter.Resource);
+        Assert.Equal(["Hero"], Choice(
+            """{"chooseCard":{"from":{"select":{"in":"yourHand","class":"Hero"}},"effect":{"discard":"chosen"}}}""").Filter.Classes);
     }
 
     [Theory]
@@ -264,7 +282,11 @@ public sealed class AbilityCostLoweringTests
         Assert.Contains("cost/and/1/chooseCard/count", failure.Message, StringComparison.Ordinal);
     }
 
-    private static AbilityCost Lower(string json)
+    private static AbilityEffect Part(string json) => Assert.Single(Lower(json));
+
+    private static AbilityCostEffect.ChooseCards Choice(string json) => Assert.IsType<AbilityCostEffect.ChooseCards>(Part(json));
+
+    private static System.Collections.Immutable.ImmutableArray<AbilityEffect> Lower(string json)
     {
         var cost = AbilityCatalog.Parse($$$"""
             {"cards":[{"card":"01005","abilities":[{

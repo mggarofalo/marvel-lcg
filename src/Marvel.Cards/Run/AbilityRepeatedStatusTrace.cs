@@ -248,7 +248,7 @@ internal static class AbilityRepeatedStatusTrace
         var searched = SearchAreaTypes(node, cast);
         return cast.Reachability.CheckingInitiation
             && (cast.Reachability.PriorSteps.Any(step => MayChangeAnyArea(step, searched, cast))
-                || cast.Reachability.PaymentCost is { } cost && CostMayChangeAnyArea(cost, searched, cast));
+                || cast.Reachability.PaymentCost is { IsEmpty: false } cost && CostMayChangeAnyArea(cost, searched, cast));
     }
 
 }

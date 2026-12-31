@@ -44,7 +44,7 @@ internal static class AbilityProjectedRecoveryWindow
             WindowKind.Interrupt, cast.Context.ResourceAbilities)
             .Where(candidate => !state.Discarded.Contains(candidate.Card.ObjectId)).ToArray();
         return candidates.Length > 0 && candidates.All(candidate => candidate.Ability.Trigger.Timing == AbilityType.ForcedInterrupt
-            && candidate.Ability.When is null && candidate.Ability.Cost is null
+            && candidate.Ability.When is null && candidate.Ability.Cost.IsEmpty
             && (candidate.Card == subject && IsSelfRecovery(candidate.Ability.Effect)
                 || IsAttachedRecovery(candidate, subject, cast)));
     }

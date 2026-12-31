@@ -2597,33 +2597,40 @@ book loads: "'draw' cannot stand before the arrow". A payment commits every
 part in one decision (`rr:initiating-abilities.step.5`), so before the arrow a
 record takes only the shapes a payment can bind before anything changes: the
 card is `this`, `you` or a titled card you control, and an amount is a positive
-integer. Which records pay, and in which shapes, is ours. Words that only a cost
-uses keep their own lowering: `spend`, `spendX`, the deck and campaign procedures
+integer. Which records pay, and in which shapes, is ours; `AbilityCostShape`
+refuses every other shape when the book loads. Words that only a cost uses keep
+their own lowering: `spend`, `spendX`, the deck and campaign procedures
 (`dealEncounterCard`, `discardUntilMinionEngaged`, `invocationTop`,
 `consumeCampaignCard`) and the chosen costs described below. Each has an effect
 record of its own (`AbilityCostEffect`, and `AbilityEffect.Spend` for a price),
 with an arm in every effect table that says it is performed only while paying.
 
-Each compiled ability keeps the effect record of every part of its cost
-(`CompiledCardAbility.CostParts`). The test
-assemblies `Marvel.Content.Tests` and `Marvel.Acceptance.Tests` set the
-`Marvel.Cards.CostDifferential` switch, and with it on
-`AbilityCostDifferential` asks, each time the engine asks whether a cost can be
-paid, whether each part's record can be initiated and resolves in full
-(`AbilityCostContract`), and raises on a difference. A price and a word only a
-cost uses are procedures of the payment and are not asked. For a choice made
-while paying it also holds the cards the payment asks among to the cards the
-choice's `select` holds, in order, less the card being played or used and, for
-an exhaust, less the exhausted ones (`rr:exhausted.2`). A `heal` part is asked on
-each board the payment projects: the damage an earlier part or a damaging
-resource ability deals is there to heal, and the effect record reads damage
-from that board. It leaves two kinds of difference alone, which its remarks
-name: a side that raises `RulesNotImplementedException` has not answered, which
-today is every deck-top discard (`discardTop` has no resolution answer); and a
-card in another game area, which is asked about but never offered. A random
-discard from hand resolves in full when the hand holds that many other cards;
-reading only the count is ours. The instrument and the switch name are
-ours. No game path reads either.
+A compiled ability's cost is the effect record of each part, in the order
+written (`CompiledCardAbility.Cost`; empty for an ability without one), and the
+payment reads those records and nothing else. A part can be paid when its
+record can be initiated and resolves in full (`rr:cost-arrow-icon`,
+`rr:cost.10`): `AbilityCostContract` asks the record's own arms in
+`AbilityEffectAdmission` and `AbilityEffectResolution`. A `heal` part is asked
+that on each board the payment projects: the damage an earlier part or a
+damaging resource ability deals is there to heal, and the effect record reads
+damage from that board. Four things are the payment's own and stay outside the
+effect tables, which is ours:
+
+- a price (`spend`) is allocated once across every generator of the whole
+  payment (`rr:cost.4`);
+- a choice made while paying is counted among the cards its `select` holds, in
+  the order the board holds them, less the card being played or used and, for
+  an exhaust, less the exhausted ones (`rr:exhausted.2`); a cost that names a
+  card by its title names exactly one, and choosing among two is not what it
+  asks;
+- a deck-top discard is paid when the deck holds that many cards
+  (`AbilityDeckCosts.CanDiscard`): the tables do not say what resolving one in
+  full is;
+- the deck and campaign procedures answer by their own procedure, and a random
+  discard from hand resolves in full when the hand holds that many other cards.
+
+No effect arm asks whether it is being paid. The descriptions a player reads
+for a cost are `AbilityCostDescription`'s, written from the same records.
 
 A resource type is written by the name `rr:resource.2` gives it: `energy`,
 `mental`, `physical` or `wild`. Every slot that takes a type takes the name:

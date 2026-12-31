@@ -36,7 +36,7 @@ internal static class AbilityProjectedDefeatWindows
         // Facedown encounter dealing cannot alter the character/status projection. Its pile changes remain unknown.
         return candidates.Length > 0 && candidates.All(candidate => candidate.Card == subject
             && candidate.Ability.Trigger.Timing == AbilityType.WhenDefeated
-            && candidate.Ability.When is null && candidate.Ability.Cost is null
+            && candidate.Ability.When is null && candidate.Ability.Cost.IsEmpty
             && candidate.Ability.Effect is AbilityEffect.DealEncounterCards);
     }
 
@@ -51,7 +51,7 @@ internal static class AbilityProjectedDefeatWindows
         // 'Forced Interrupt: When this card is defeated...'", so the dying card's own
         // forced interrupt on its defeat joins the same window.
         return candidates.Length > 0 && candidates.All(candidate =>
-            candidate.Ability.When is null && candidate.Ability.Cost is null
+            candidate.Ability.When is null && candidate.Ability.Cost.IsEmpty
             && (candidate.Card == subject && candidate.Ability.Trigger.Timing
                     is AbilityType.WhenDefeated or AbilityType.ForcedInterrupt
                 || candidate.Card.Area.Host == subject.ObjectId

@@ -200,8 +200,9 @@ internal sealed class AbilityOfferQueries
     }
 
     private AbilityAdmissionContext TurnAction(
-        World world, Card card, int player, Occurrence? occurrence = null, AbilityCost? cost = null)
+        World world, Card card, int player, Occurrence? occurrence = null, ImmutableArray<AbilityEffect> cost = default)
     {
+        if (cost.IsDefault) cost = [];
         occurrence ??= new Occurrence(
             0, [Steps.TurnAction], Subject: card.ObjectId, Player: player);
         var query = new AbilityQueryContext(
@@ -213,8 +214,8 @@ internal sealed class AbilityOfferQueries
                 -1, false, null),
             new AbilityReachabilityContext
             {
-                PaymentMayMutate = cost is not null || EffectiveCards.Kind(card, world.Facts) == CardKind.Event,
-                PaymentPending = cost is not null,
+                PaymentMayMutate = !cost.IsEmpty || EffectiveCards.Kind(card, world.Facts) == CardKind.Event,
+                PaymentPending = !cost.IsEmpty,
                 PaymentCost = cost,
             },
             Power: null);

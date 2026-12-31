@@ -1,5 +1,6 @@
 using static Marvel.Cards.Run.AbilityEffectStructure;
 using static Marvel.Cards.Run.AbilityCostSelection;
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Events;
 using Marvel.Rules.Play;
@@ -23,56 +24,59 @@ internal static class AbilityPaymentRules
     /// cannot pay a cost of exhausting itself: <c>rr:exhausted.2</c>.
     /// </remarks>
     internal static bool Payable(
-        World world, Card card, int player, AbilityCost? cost,
-        AbilityProgram program, IResourceCardAbilities resourceAbilities, AbilityCost? completeCost = null)
+        World world, Card card, int player, ImmutableArray<AbilityEffect> cost,
+        AbilityProgram program, IResourceCardAbilities resourceAbilities)
     {
         if (AbilityInvocationPayment.Contains(cost)
             && AbilityInvocationPayment.Top(world, player) is null)
             return false;
         cost = AbilityInvocationPayment.Expand(world, player, cost);
-        return cost is AbilityCost.Heal healing
-            ? new AbilityHealingCostAvailability(world, card, player, program, resourceAbilities)
-                .CanPay(healing, completeCost: completeCost ?? cost)
-            : ExpandedCostPayable(world, card, player, cost, program, resourceAbilities);
+        return cost switch
+        {
+            [] => true,
+            [var only] => Payable(world, card, player, only, new(program, resourceAbilities, cost)),
+            // rr:cost.5: multiple costs "must be paid simultaneously".
+            _ => AbilitySequenceCostAvailability.CanPay(world, card, player, cost, program, resourceAbilities),
+        };
     }
 
-    /// <summary>Whether an ability's cost can be paid, with each part's answer offered to <see cref="AbilityCostDifferential"/>.</summary>
+    /// <summary>Whether an ability's cost can be paid.</summary>
     internal static bool Payable(
         World world, Card card, int player, CompiledCardAbility ability,
-        AbilityProgram program, IResourceCardAbilities resourceAbilities)
-    {
-        AbilityCostDifferential.Observe(world, card, player, ability, program, resourceAbilities);
-        return Payable(world, card, player, ability.Cost, program, resourceAbilities);
-    }
-
-    private static bool ExpandedCostPayable(
-        World world, Card card, int player, AbilityCost? cost,
         AbilityProgram program, IResourceCardAbilities resourceAbilities) =>
-        cost switch
-        {
-            null => true,
-            AbilityCost.ReturnSourceToHand => AbilityPhysicalPayment.CanReturnToHand(world, card),
-            AbilityCost.ReturnTitledToHand named => NamedAbilityCost.Target(world, player, named.Title) is { } returning
-                && AbilityPhysicalPayment.CanReturnToHand(world, returning),
-            AbilityCost.DiscardTop discard => AbilityDeckCosts.CanDiscard(world, player, discard),
-            AbilityCost.PlaceMainSchemeThreat => AbilityThreatCost.Scheme(world, card) is not null,
-            // Hidden deck identities cannot establish whether this uncertain cost succeeds.
-            AbilityCost.DiscardUntilMinionEngaged or AbilityCost.DealEncounterToYou => player >= 0 && AbilityDeckCosts.EncounterAvailable(world) > 0,
-            AbilityCost.Sequence sequence => AbilitySequenceCostAvailability.CanPay(
-                world, card, player, sequence, program, resourceAbilities),
-            AbilityCost.ExhaustTitled or AbilityCost.Exhaust =>
-                AbilityExhaustionCostAvailability.CanPay(world, card, player, cost),
-            AbilityCost.ConsumeCampaignCard consume => CostTarget(world, card, player, consume.Card) is { } reward
-                && AbilityPhysicalPayment.CanConsumeCampaign(world, card, reward),
-            AbilityCost.Discard discard => CostTarget(world, card, player, discard.Card) is not null,
-            AbilityCost.RemoveCounters removal => CostTarget(world, card, player, removal.Card) is { } counterCard
-                && CounterKeyForRemoval(
-                    counterCard, removal.Counter, removal.Count) is not null,
+        Payable(world, card, player, ability.Cost, program, resourceAbilities);
 
-            // Every other cost is somebody's, and an ability offered to every
-            // seat at once has not said whose. `AbilityTrigger.Player` is where
+    /// <summary>The program and resources a part is asked with, and the whole cost it is a part of.</summary>
+    internal readonly record struct Asked(
+        AbilityProgram Program, IResourceCardAbilities Resources, ImmutableArray<AbilityEffect> Complete);
+
+    /// <summary>Whether one part of a cost can be paid.</summary>
+    /// <remarks>
+    /// rr:cost-arrow-icon and rr:cost.10: a cost is paid in full or not at all, so a part can be
+    /// paid exactly when its effect record can be initiated and resolves in full, which
+    /// <see cref="AbilityCostContract"/> asks of the record's own arms. A heal is asked that on
+    /// each board the payment projects. The arms before the last are the payment's own
+    /// procedures: a price is allocated across every generator, a choice is counted among its
+    /// candidates, and the deck and campaign words have no answer in the effect tables.
+    /// </remarks>
+    internal static bool Payable(World world, Card card, int player, AbilityEffect part, Asked asked)
+    {
+        if (part is AbilityCostEffect.InvocationTop && AbilityInvocationPayment.Top(world, player) is null) return false;
+        part = AbilityInvocationPayment.Expand(world, player, part);
+        return part switch
+        {
+            AbilityEffect.Heal healing => new AbilityHealingCostAvailability(world, card, player, asked.Program, asked.Resources)
+                .CanPay(healing, completeCost: asked.Complete),
+            AbilityEffect.DiscardTop discard => AbilityDeckCosts.CanDiscard(world, player, discard),
+            // Hidden deck identities cannot establish whether this uncertain cost succeeds.
+            AbilityCostEffect.DiscardUntilMinionEngaged or AbilityCostEffect.DealEncounterToYou => player >= 0 && AbilityDeckCosts.EncounterAvailable(world) > 0,
+            AbilityCostEffect.ConsumeCampaignCard consume => CostTarget(world, card, player, consume.Card) is { } reward
+                && AbilityPhysicalPayment.CanConsumeCampaign(world, card, reward),
+
+            // A price, a card from a hand and damage are somebody's, and an ability offered to
+            // every seat at once has not said whose. `AbilityTrigger.Player` is where
             // a card that means one seat says so.
-            _ when player < 0 => throw new RulesNotImplementedException(
+            _ when player < 0 && IsSomebodys(part) => throw new RulesNotImplementedException(
                 $"'{card.FaceId}' has a cost and is offered to every player, "
                 + "so there is no hand to price it against"),
 
@@ -80,38 +84,24 @@ internal static class AbilityPaymentRules
             // an approximation: `rr:cost.4` permits generating beyond the cost,
             // so if everything together cannot pay then no choice among them
             // can, and if it can then spending it all is a payment.
-            AbilityCost.Spend spend => ResourcePayable(world, card, player, spend, resourceAbilities),
-            AbilityCost.SpendX variable => Resources.Pays(
+            AbilityEffect.Spend spend => ResourcePayable(world, card, player, spend, asked.Resources),
+            AbilityCostEffect.SpendChosen variable => Resources.Pays(
                 string.Concat(CardPayment.Generators(
-                        world, world.Facts, world.Seats[player], resourceAbilities, abilitySource: card)
+                        world, world.Facts, world.Seats[player], asked.Resources, abilitySource: card)
                     .SelectMany(source => source.Generates)),
                 1,
                 variable.Required(1)),
+            // rr:cost.9: a choice of "any number" or "up to" a number is of at least one.
+            AbilityCostEffect.ChooseCards choice => AbilityCostSelection.Candidates(world, card, player, choice).Count
+                >= AbilityCostSelection.Range(choice.Count, int.MaxValue).Min,
 
-            // "Discard **a card** from your hand" -- `rr:cost.3` spends
-            // resources by discarding cards, and this is the other thing a
-            // discard can be: the card is the cost and what it would have
-            // generated is not read at all. So the question is a count and not
-            // a sum, and a card with no printed `RES` pays it.
-            AbilityCost.RandomDiscardFromHand random => AbilityRandomHandCost.CanPay(world, card, player, random),
-            AbilityCost.ChooseScheme => AbilitySchemeChoice.Candidates(world, card, player).Count > 0,
-            AbilityCost.ChooseFromDiscard choice => AbilityCostSelection.DiscardCandidates(world, player, choice).Count > 0,
-            AbilityCost.DiscardFromHand discard => AbilityCostSelection.HandCandidates(world, card, player, discard).Count
-                >= AbilityCostSelection.Range(discard.Range, int.MaxValue).Min,
-            AbilityCost.ExhaustChosen => AbilityExhaustionCostAvailability.CanPay(world, card, player, cost),
-
-            AbilityCost.Damage damage => CostTarget(
-                    world, card, player, damage.Card) is { } takingTarget
-                && AbilityProgramQueries.CanTakeDamage(
-                    world, program, takingTarget, card)
-                // `rr:cost.12`: "that cost is not considered paid unless all
-                // of that damage was taken." Tough necessarily prevents the
-                // next instance, so this cost cannot be paid at initiation.
-                && (!damage.MustTakeAll || !Statuses.Has(world, takingTarget, Statuses.Tough)),
-
-            _ => throw new RulesNotImplementedException(
-                $"'{card.FaceId}' has an unknown compiled cost"),
+            _ => AbilityCostContract.Payable(part, AbilityCostContract.Context(world, card, player, asked.Program, asked.Resources)),
         };
+    }
+
+    private static bool IsSomebodys(AbilityEffect part) =>
+        part is AbilityEffect.Spend or AbilityCostEffect.SpendChosen or AbilityCostEffect.ChooseCards or AbilityEffect.Damage
+        || AbilityCostShape.RandomDiscards(part) is not null;
 
     /// <summary>Whether a mandatory cost can be paid without asking a player.</summary>
     /// <remarks>
@@ -121,33 +111,27 @@ internal static class AbilityPaymentRules
     /// variable-card costs do, so they remain explicitly unimplemented until
     /// the timing window can carry that mandatory payment prompt.
     /// </remarks>
-    internal static bool MandatoryCostIsAutomatic(AbilityCost cost) => cost switch
+    internal static bool MandatoryCostIsAutomatic(ImmutableArray<AbilityEffect> cost) => cost.All(part => part switch
     {
-        AbilityCost.DiscardUntilMinionEngaged or AbilityCost.DiscardTop or AbilityCost.DealEncounterToYou => true,
-        AbilityCost.Sequence sequence => sequence.Costs.All(MandatoryCostIsAutomatic),
-        AbilityCost.ReturnSourceToHand or AbilityCost.ReturnTitledToHand or AbilityCost.ConsumeCampaignCard
-            or AbilityCost.Discard or AbilityCost.Exhaust or AbilityCost.ExhaustTitled or AbilityCost.RemoveCounters => true,
+        AbilityCostEffect.DiscardUntilMinionEngaged or AbilityEffect.DiscardTop or AbilityCostEffect.DealEncounterToYou => true,
+        AbilityEffect.MoveCard or AbilityCostEffect.ConsumeCampaignCard or AbilityCounterEffect.RemoveCounters => true,
+        AbilityEffect.CardAction => AbilityCostShape.RandomDiscards(part) is null,
         _ => false,
-    };
+    });
 
     private static bool ResourcePayable(World world, Card card, int player,
-        AbilityCost.Spend spend, IResourceCardAbilities resourceAbilities)
+        AbilityEffect.Spend spend, IResourceCardAbilities resourceAbilities)
     {
-        var price = AbilityPaymentPricing.Price(world, card, player, spend, resourceAbilities)!;
+        var price = AbilityPaymentPricing.Price(world, card, player, [spend], resourceAbilities)!;
         return ResourcePayment.Allocate(price, price.Generators.Select(source => source.Effect).ToArray()) is not null;
     }
 
     internal static bool CounterCostsPayable(
-        World world, Card card, int player, AbilityCost? cost)
+        World world, Card card, int player, ImmutableArray<AbilityEffect> cost)
     {
-        if (cost is null)
-        {
-            return true;
-        }
-
         var counterCosts = new Dictionary<(int Card, string Type), long>();
         var counterCards = new Dictionary<int, Card>();
-        foreach (var removal in CounterCostSteps(cost))
+        foreach (var removal in cost.OfType<AbilityCounterEffect.RemoveCounters>())
         {
             if (CostTarget(world, card, player, removal.Card) is not { } target)
             {
@@ -176,30 +160,17 @@ internal static class AbilityPaymentRules
         return true;
     }
 
-    internal static IEnumerable<AbilityCost.RemoveCounters> CounterCostSteps(AbilityCost cost)
+    /// <summary>The fixed card a part acts on, or null when the payer has none.</summary>
+    /// <remarks>
+    /// rr:cost.7: "that player must pay costs with cards and/or game elements they control." A
+    /// part acts on the card whose ability this is, on the payer's identity, or on the one card
+    /// of a title the payer controls; the load refuses any other.
+    /// </remarks>
+    internal static Card? CostTarget(World world, Card source, int player, AbilityCardSelection value) => value switch
     {
-        if (cost is AbilityCost.RemoveCounters removal)
-        {
-            yield return removal;
-            yield break;
-        }
-        if (cost is not AbilityCost.Sequence sequence)
-        {
-            yield break;
-        }
-        foreach (var step in sequence.Costs)
-        {
-            foreach (var counterCost in CounterCostSteps(step))
-            {
-                yield return counterCost;
-            }
-        }
-    }
-
-    internal static Card? CostTarget(World world, Card source, int player, AbilityCostCard value) => value switch
-    {
-        AbilityCostCard.Source => source,
-        AbilityCostCard.Identity => player >= 0 ? world.Seats[player].IdentityCard : null,
+        AbilityCardSelection.Bound { Binding: AbilityCardBinding.This } => source,
+        AbilityCardSelection.Bound { Binding: AbilityCardBinding.You } => player >= 0 ? world.Seats[player].IdentityCard : null,
+        _ when AbilityCostShape.Title(value) is { } title => NamedAbilityCost.Target(world, player, title),
         _ => throw new InvalidOperationException("Unknown compiled cost card"),
     };
 
@@ -220,7 +191,7 @@ internal static class AbilityPaymentRules
             return false;
         }
 
-        if (ability.Cost is AbilityCost.SpendX)
+        if (ability.Cost is [AbilityCostEffect.SpendChosen])
         {
             var price = AbilityPaymentPricing.CombinedPrice(world, card, player, ability, resourceAbilities)!;
             var sources = price.Generators.Where(source => discarded is null || !discarded.Contains(source.Effect))
@@ -245,40 +216,27 @@ internal static class AbilityPaymentRules
             AbilityCostSelection.HandCandidates(world, card, player, ability.Cost), generators, cost, required, discardCount);
     }
 
-    internal static bool EventPaysResources(World world, Card card, AbilityCost? cost) =>
+    internal static bool EventPaysResources(World world, Card card, ImmutableArray<AbilityEffect> cost) =>
         EffectiveCards.Kind(card, world.Facts) == CardKind.Event
-        && (AbilityInvocationPayment.Contains(cost) || cost is AbilityCost.SpendX
+        && (AbilityInvocationPayment.Contains(cost) || cost is [AbilityCostEffect.SpendChosen]
             || ResourceRequirement(cost, card).Length + GenericResourceAmount(cost) > 0);
 
-    internal static int GenericResourceAmount(AbilityCost? cost) => cost switch
-    {
-        AbilityCost.Spend spend => spend.Generic,
-        AbilityCost.Sequence sequence => sequence.Costs.Sum(GenericResourceAmount),
-        _ => 0,
-    };
+    internal static int GenericResourceAmount(ImmutableArray<AbilityEffect> cost) =>
+        cost.OfType<AbilityEffect.Spend>().Sum(spend => spend.Generic);
 
-    internal static string ResourceRequirement(AbilityCost? cost, Card card) => cost switch
+    internal static string ResourceRequirement(ImmutableArray<AbilityEffect> cost, Card card) => cost switch
     {
-        null => string.Empty,
-        AbilityCost.Spend { DistinctTypes: true } => throw new RulesNotImplementedException(
-            "event printed costs combined with a distinct-type arrow cost are not implemented"),
-        AbilityCost.Spend { PrintedOnly: false } spend => spend.Resources,
-        AbilityCost.Spend { PrintedOnly: true } => throw new RulesNotImplementedException(
-            $"event '{card.FaceId}' combines its printed card cost with a printed-resource "
-            + "arrow cost, whose allocation is not implemented"),
-        AbilityCost.Sequence sequence => string.Concat(sequence.Costs
-            .Select(step => step switch
-            {
-                AbilityCost.Spend { DistinctTypes: true } => throw new RulesNotImplementedException(
-                    "event printed costs combined with a distinct-type arrow cost are not implemented"),
-                AbilityCost.Spend { PrintedOnly: false } spend => spend.Resources,
-                AbilityCost.Spend { PrintedOnly: true } => throw new RulesNotImplementedException(
-                    $"event '{card.FaceId}' combines its printed card cost with a "
-                    + "printed-resource arrow cost, whose allocation is not implemented"),
-                _ => string.Empty,
-            })),
-        AbilityCost.SpendX => throw new RulesNotImplementedException(
+        [AbilityCostEffect.SpendChosen] => throw new RulesNotImplementedException(
             $"event '{card.FaceId}' combines a printed cost with a variable X cost"),
-        _ => string.Empty,
+        _ => string.Concat(cost.Select(step => step switch
+        {
+            AbilityEffect.Spend { DistinctTypes: true } => throw new RulesNotImplementedException(
+                "event printed costs combined with a distinct-type arrow cost are not implemented"),
+            AbilityEffect.Spend { PrintedOnly: false } spend => spend.Resources,
+            AbilityEffect.Spend { PrintedOnly: true } => throw new RulesNotImplementedException(
+                $"event '{card.FaceId}' combines its printed card cost with a printed-resource "
+                + "arrow cost, whose allocation is not implemented"),
+            _ => string.Empty,
+        })),
     };
 }

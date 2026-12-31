@@ -56,7 +56,7 @@ public sealed class WreckingActiveCounterProjectionTests
             world.Agenda.Outstanding.ToArray());
 
         var changed = AbilityPowerStateMutation.ApplyPowerLeafState(effect, scope, false, power);
-        var projection = new AbilityAreaProjection([effect], null, new HashSet<DeckType>(), scope.Context, 1);
+        var projection = new AbilityAreaProjection([effect], [], new HashSet<DeckType>(), scope.Context, 1);
         var changedArea = Assert.Single(projection.Trace(effect, [area]));
         var transfers = AbilityRepeatedDamageAnalysis.DamageTransfers(effect, scope);
         var changedRepeated = new DamageTraceMutation(repeated, target, scope).Apply(transfers);
@@ -76,7 +76,7 @@ public sealed class WreckingActiveCounterProjectionTests
             changedRepeated.Discarded, changedRepeated.Traits, changedRepeated.Modifiers, changedRepeated.Engagement)
         { EncounterStages = changedRepeated.EncounterStages };
         Assert.Same(groups[0].Scheme, AbilitySingularTraceSelection.Find(scheme, trace));
-        Assert.True(new AbilityAreaProjection([effect], null,
+        Assert.True(new AbilityAreaProjection([effect], [],
             new HashSet<DeckType> { DeckType.VillainArea }, scope.Context, 1).MayChange());
         Assert.Equal(before.Item1, world.Digest().Canonical());
         Assert.Equal(before.Item2, world.Random.Generator.WordsConsumed);

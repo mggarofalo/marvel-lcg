@@ -25,9 +25,10 @@ public sealed class KangObligationLoweringTests
     public void AClassedHandDiscardLowersExactlyOneCardOfThatClass()
     {
         var program = AbilityLowering.Book(Action("""{"chooseCard":{"from":{"select":{"in":"yourHand","class":"Hero"}},"effect":{"discard":"chosen"}}}"""));
-        var discard = Assert.IsType<AbilityCost.DiscardFromHand>(Assert.Single(program.On("11019")).Cost);
-        Assert.Equal(new AbilityCostRange.Exact(1), discard.Range);
-        Assert.Equal(new AbilityHandFilter.PrintedClass("Hero"), discard.Filter);
+        var discard = Assert.IsType<AbilityCostEffect.ChooseCards>(Assert.Single(Assert.Single(program.On("11019")).Cost));
+        Assert.True(discard.Discards);
+        Assert.Equal(new AbilityCostRange.Exact(1), discard.Count);
+        Assert.Equal(["Hero"], discard.Filter.Classes);
     }
 
     [Theory]
@@ -55,7 +56,7 @@ public sealed class KangObligationLoweringTests
         var world = new World(CardCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json"))), 1);
         world.CreateSeat("p0").IdentityCard = world.CreateCard("01001a,01001b", world.Seats[0].Hero);
         var card = world.CreateCard(face, world.AreaOf(DeckType.ObligationsArea, PlayArea.Of(0)));
-        var ability = Assert.Single(AuthoredCards.Program.On(face), ability => ability.Cost is not null);
+        var ability = Assert.Single(AuthoredCards.Program.On(face), ability => !ability.Cost.IsEmpty);
         Assert.Equal(described, AbilityCostDescription.Summary(world, card, 0, ability, AuthoredCards.Program));
     }
 

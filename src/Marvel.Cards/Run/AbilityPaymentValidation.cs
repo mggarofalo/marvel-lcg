@@ -2,6 +2,7 @@ using static Marvel.Cards.Run.AbilityPaymentRules;
 using static Marvel.Cards.Run.AbilityPaymentPricing;
 using static Marvel.Cards.Run.AbilityCostSelection;
 using static Marvel.Cards.Run.AbilityEffectStructure;
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Play;
 using Marvel.Rules.Prompts;
@@ -15,33 +16,32 @@ internal sealed class AbilityPaymentValidation(
     ScopedCardCostReduction? scoped = null)
 {
     internal void Validate(
-        AbilityCost? cost, IReadOnlyList<int> paying, IReadOnlyList<int> chosen,
-        IReadOnlyDictionary<string, long>? values, AbilityCost? completeCost = null,
+        ImmutableArray<AbilityEffect> steps, IReadOnlyList<int> paying, IReadOnlyList<int> chosen,
+        IReadOnlyDictionary<string, long>? values, ImmutableArray<AbilityEffect> completeCost = default,
         IReadOnlyList<ResourceAllocation>? allocations = null)
     {
-        if (cost is null)
+        if (steps.IsEmpty)
         {
             return;
         }
 
-        IReadOnlyList<AbilityCost> steps = AbilityCostOrder.Flatten(cost).ToArray();
         ValidateCombinedCosts(steps, paying, chosen);
-        var spends = steps.OfType<AbilityCost.Spend>().ToList();
+        var spends = steps.OfType<AbilityEffect.Spend>().ToList();
         ValidateResourceSpend(
             spends, paying, chosen, allocations ?? []);
 
         foreach (var step in steps.Where(
-                     step => step is not AbilityCost.Spend))
+                     step => step is not AbilityEffect.Spend))
         {
             ValidateNonResourceCost(
-                step, paying, chosen, values, completeCost ?? cost, allocations ?? []);
+                step, paying, chosen, values, completeCost.IsDefaultOrEmpty ? steps : completeCost, allocations ?? []);
         }
     }
 
     private void ValidateCombinedCosts(
-        IReadOnlyList<AbilityCost> steps, IReadOnlyList<int> paying, IReadOnlyList<int> chosen)
+        ImmutableArray<AbilityEffect> steps, IReadOnlyList<int> paying, IReadOnlyList<int> chosen)
     {
-        if (steps.Any(step => step is AbilityCost.DiscardFromHand) && paying.Intersect(chosen).Any())
+        if (steps.Any(step => step is AbilityCostEffect.ChooseCards { Discards: true }) && paying.Intersect(chosen).Any())
             throw new RulesNotImplementedException(
                 $"'{source.FaceId}' cannot discard the same hand card for resources and an arrow cost");
         if (!AbilityRandomHandCost.CanPayTogether(world, source, player, steps))
@@ -49,7 +49,7 @@ internal sealed class AbilityPaymentValidation(
         if (!AbilityDeckCosts.CanPayTogether(world, player, steps))
             throw new RulesNotImplementedException("the combined deck costs cannot be paid in full");
         if (EffectiveCards.Kind(source, world.Facts) == CardKind.Event
-            && steps.Any(step => step is AbilityCost.Damage { MustTakeAll: true }))
+            && steps.Any(AbilityCostOrder.IsTaking))
         {
             // Playing an event pays its printed resource price through
             // AbilityEventPayment. Rolling that payment back after damage prevention is a
@@ -62,7 +62,7 @@ internal sealed class AbilityPaymentValidation(
     }
 
     private void ValidateResourceSpend(
-        List<AbilityCost.Spend> spends, IReadOnlyList<int> paying, IReadOnlyList<int> chosen,
+        List<AbilityEffect.Spend> spends, IReadOnlyList<int> paying, IReadOnlyList<int> chosen,
         IReadOnlyList<ResourceAllocation> allocations)
     {
         if (spends.Count == 0) return;
@@ -84,49 +84,39 @@ internal sealed class AbilityPaymentValidation(
             .Select(generator => ResourcePayment.GeneratedBy(generator, allocations)));
         string required = string.Concat(spends.Select(step => step.Resources));
         bool pays = printed
-            ? Resources.PaysPrinted(generated, spends.Sum(step => step.Amount), required)
-            : Resources.Pays(generated, spends.Sum(step => step.Amount), required);
+            ? Resources.PaysPrinted(generated, spends.Sum(AbilitySpendOption.Amount), required)
+            : Resources.Pays(generated, spends.Sum(AbilitySpendOption.Amount), required);
         if (!pays)
             throw new RulesNotImplementedException(
                 $"'{source.FaceId}' has simultaneous resource costs requiring '{required}' and the payment generates '{generated}'");
     }
 
     private void ValidateNonResourceCost(
-        AbilityCost step, IReadOnlyList<int> paying, IReadOnlyList<int> chosen,
-        IReadOnlyDictionary<string, long>? values, AbilityCost? completeCost,
+        AbilityEffect step, IReadOnlyList<int> paying, IReadOnlyList<int> chosen,
+        IReadOnlyDictionary<string, long>? values, ImmutableArray<AbilityEffect> completeCost,
         IReadOnlyList<ResourceAllocation> allocations)
     {
-        if (ValidateChoiceCost(step, paying, chosen)) return;
-        if (step is AbilityCost.Heal heal)
-        {
+        if (step is AbilityCostEffect.ChooseCards choice)
+            ValidateChoice(choice, paying, chosen);
+        else if (step is AbilityEffect.Heal heal)
             ValidateHealing(heal, paying, completeCost);
-            return;
-        }
-        if (step is AbilityCost.SpendX)
-            ValidateEnergySpend(step, paying, values, allocations);
-        else if (step is AbilityCost.DiscardFromHand discard)
-            ValidateHandDiscard(discard, chosen);
-        else if (step is AbilityCost.ExhaustChosen exhaust)
-            ValidateChosenExhaust(exhaust, chosen);
-        else if (!Payable(world, source, player, step, program, resourceAbilities))
+        else if (step is AbilityCostEffect.SpendChosen variable)
+            ValidateEnergySpend(variable, paying, values, allocations);
+        else if (!Payable(world, source, player, step, new(program, resourceAbilities, [step])))
             throw new RulesNotImplementedException($"'{source.FaceId}' cannot pay its compiled cost");
     }
 
-    private bool ValidateChoiceCost(AbilityCost step, IReadOnlyList<int> paying, IReadOnlyList<int> chosen)
+    private void ValidateChoice(AbilityCostEffect.ChooseCards choice, IReadOnlyList<int> paying, IReadOnlyList<int> chosen)
     {
-        if (step is AbilityCost.ChooseScheme)
-        {
-            AbilitySchemeChoice.Validate(world, source, player, chosen);
-            return true;
-        }
-        if (step is not AbilityCost.ChooseFromDiscard choice) return false;
-        if (paying.Count != 0 || chosen.Count != 1
-            || !AbilityCostSelection.DiscardCandidates(world, player, choice).Any(card => card.ObjectId == chosen[0]))
+        if (choice.Exhausts) ValidateChosenExhaust(choice, chosen);
+        else if (choice.Discards) ValidateHandDiscard(choice, chosen);
+        else if (choice.ChoosesScheme) AbilitySchemeChoice.Validate(world, source, player, chosen);
+        else if (paying.Count != 0 || chosen.Count != 1
+            || !AbilityCostSelection.Candidates(world, source, player, choice).Any(card => card.ObjectId == chosen[0]))
             throw new RulesNotImplementedException("a discard-pile card chosen before the arrow is one current own-discard card, with no resource payment");
-        return true;
     }
 
-    private void ValidateHealing(AbilityCost.Heal heal, IReadOnlyList<int> paying, AbilityCost? completeCost)
+    private void ValidateHealing(AbilityEffect.Heal heal, IReadOnlyList<int> paying, ImmutableArray<AbilityEffect> completeCost)
     {
         if (!new AbilityHealingCostAvailability(world, source, player, program, resourceAbilities)
                 .CanPay(heal, paying, completeCost))
@@ -134,11 +124,11 @@ internal sealed class AbilityPaymentValidation(
     }
 
     private void ValidateEnergySpend(
-        AbilityCost step, IReadOnlyList<int> paying, IReadOnlyDictionary<string, long>? values,
+        AbilityCostEffect.SpendChosen step, IReadOnlyList<int> paying, IReadOnlyDictionary<string, long>? values,
         IReadOnlyList<ResourceAllocation> allocations)
     {
         long x = DefinedVariable(values, "X", source);
-        var request = Price(world, source, player, step, resourceAbilities)!
+        var request = Price(world, source, player, [step], resourceAbilities)!
             .VariableRequests.Single(variable => variable.Name == "X");
         // rr:non-numerical-variable.1: a reduction lowers the amount paid, not X.
         long reduction = CardPayment.CostOf(world, world.Facts, world.Seats[player], source, null, scoped).VariableReduction;
@@ -153,16 +143,16 @@ internal sealed class AbilityPaymentValidation(
             throw new RulesNotImplementedException($"'{source.FaceId}' names an invalid generator for X");
         string generated = string.Concat(generators.Where(generator => paying.Contains(generator.Effect))
             .Select(generator => ResourcePayment.GeneratedBy(generator, allocations)));
-        if (!Resources.Pays(generated, paid, ((AbilityCost.SpendX)step).Required(paid)))
+        if (!Resources.Pays(generated, paid, step.Required(paid)))
             throw new RulesNotImplementedException(
                 $"'{source.FaceId}' defines X as {x}, but the payment generates '{generated}'");
     }
 
     private void ValidateHandDiscard(
-        AbilityCost.DiscardFromHand discard, IReadOnlyList<int> chosen)
+        AbilityCostEffect.ChooseCards discard, IReadOnlyList<int> chosen)
     {
-        var candidates = AbilityCostSelection.HandCandidates(world, source, player, discard);
-        var (minimum, maximum) = AbilityCostSelection.Range(discard.Range, candidates.Count);
+        var candidates = AbilityCostSelection.Candidates(world, source, player, discard);
+        var (minimum, maximum) = AbilityCostSelection.Range(discard.Count, candidates.Count);
         if (chosen.Count < minimum || chosen.Count > maximum
             || chosen.Distinct().Count() != chosen.Count)
         {
@@ -177,11 +167,10 @@ internal sealed class AbilityPaymentValidation(
     }
 
     private void ValidateChosenExhaust(
-        AbilityCost.ExhaustChosen exhaust, IReadOnlyList<int> chosen)
+        AbilityCostEffect.ChooseCards exhaust, IReadOnlyList<int> chosen)
     {
-        var legal = AbilityCostSelection.Choices(world, player, exhaust)
-            .Where(card => card.Ready).Select(card => card.ObjectId).ToHashSet();
-        var range = AbilityCostSelection.Range(exhaust.Range, legal.Count);
+        var legal = AbilityCostSelection.Candidates(world, source, player, exhaust).Select(card => card.ObjectId).ToHashSet();
+        var range = AbilityCostSelection.Range(exhaust.Count, legal.Count);
         if (chosen.Count < range.Min || chosen.Count > range.Max
             || chosen.Distinct().Count() != chosen.Count
             || chosen.Any(id => !legal.Contains(id)))

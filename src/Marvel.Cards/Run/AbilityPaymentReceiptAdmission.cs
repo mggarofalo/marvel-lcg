@@ -11,7 +11,7 @@ internal static class AbilityPaymentReceiptAdmission
     internal static AbilityAdmissionResult? Admit(CompiledCardAbility ability,
         AbilityAdmissionContext context, IReadOnlyList<int>? selected, ScopedCardCostReduction? reduction = null)
     {
-        if (ability.Cost is AbilityCost.SpendX)
+        if (ability.Cost is [AbilityCostEffect.SpendChosen])
             return AdmitEnergy(ability, context, selected, reduction);
         if (!Applies(ability, context))
             return AbilityDiscardReceiptAdmission.Admit(ability, context, selected);
@@ -69,7 +69,7 @@ internal static class AbilityPaymentReceiptAdmission
     }
 
     private static bool DeclarationsCanBeRefused(CompiledCardAbility ability, AbilityAdmissionContext context) =>
-        ability.Cost is not AbilityCost.SpendX && Applies(ability, context)
+        ability.Cost is not [AbilityCostEffect.SpendChosen] && Applies(ability, context)
         && AbilityDiscardReceiptAdmission.Admit(ability, context, null) is null;
 
     private static Func<string, bool> SignatureAdmission(CompiledCardAbility ability, AbilityAdmissionContext context)
@@ -160,7 +160,7 @@ internal static class AbilityPaymentReceiptAdmission
             { Results = context.Expressions.Results.SetItem("energy", energy) } };
 
     private static bool Applies(CompiledCardAbility ability, AbilityAdmissionContext context) =>
-        ability.Cost is null && EffectiveCards.Kind(context.Source, context.World.Facts) == CardKind.Event
+        ability.Cost.IsEmpty && EffectiveCards.Kind(context.Source, context.World.Facts) == CardKind.Event
         && AbilityEffectStructure.PaidResourceQueries(ability.Effect).Any();
 
     private static AbilityAdmissionContext WithReceipt(AbilityAdmissionContext context, string receipt) =>

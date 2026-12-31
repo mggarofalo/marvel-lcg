@@ -14,67 +14,43 @@ namespace Marvel.Cards.Dsl;
 
 internal static class AbilityCostLowering
 {
-    /// <summary>Lowers an arrow cost and every component of a combined cost.</summary>
-    internal static AbilityCost LowerCost(AbilityValue value, AbilityLocation location)
+    /// <summary>The effect record of each part of a cost, in the order written.</summary>
+    internal static ImmutableArray<AbilityEffect> LowerCost(AbilityValue value, AbilityLocation location)
     {
         ArgumentNullException.ThrowIfNull(value);
         ArgumentNullException.ThrowIfNull(location);
         var node = Operation(value, location);
         var child = location.Child(node.Kind);
-        var argument = node.Argument;
         return node.Kind switch
         {
-            "invocationTop" => InvocationCost(argument, child),
-            "and" => CostParts(argument, child),
+            "and" => CostParts(node.Argument, child),
             "seq" => throw child.Error(SequencedCost),
-            "discardUntilMinionEngaged" => MinionEntryCost(argument, child),
-            "dealEncounterCard" => EncounterCardCost(argument, child),
-            "consumeCampaignCard" => new AbilityCost.ConsumeCampaignCard(CostCard(argument, child)),
-            "spend" => AbilitySpendLowering.Lower(argument, child),
-            "spendX" => PrintedXCost(argument, child),
-            "chooseCard" => AbilityCostAdapter.Paid(node.Kind, AbilityCostChoiceLowering.Lower(argument, child), child),
-            // Every other word is an effect's, lowered as one and held to what a payment performs.
-            _ => AbilityCostAdapter.Paid(node.Kind, AbilityEffectLowering.LowerEffect(value, location), child),
+            _ => [Part(value, location)],
         };
     }
 
-    /// <summary>The effect record of each part of a cost, in the order written.</summary>
-    internal static ImmutableArray<AbilityEffect> Parts(AbilityValue value, AbilityLocation location)
+    private static AbilityEffect Part(AbilityValue value, AbilityLocation location)
     {
         var node = Operation(value, location);
         var child = location.Child(node.Kind);
-        if (node.Kind != "and") return [Part(node.Kind, value, node.Argument, location, child)];
-        var list = (AbilityValue.List)node.Argument;
-        return [.. list.Values.Select((item, index) =>
+        var argument = node.Argument;
+        return node.Kind switch
         {
-            var part = Operation(item, child.Item(index));
-            return Part(part.Kind, item, part.Argument, child.Item(index), child.Item(index).Child(part.Kind));
-        })];
+            "and" => throw location.Error("cost parts are one flat list: 'and' does not nest before the arrow"),
+            "seq" => throw child.Error(SequencedCost),
+            "invocationTop" => InvocationCost(argument, child),
+            "discardUntilMinionEngaged" => MinionEntryCost(argument, child),
+            "dealEncounterCard" => EncounterCardCost(argument, child),
+            "consumeCampaignCard" => new AbilityCostEffect.ConsumeCampaignCard(CostCard(argument, child)),
+            "spend" => AbilitySpendLowering.Lower(argument, child),
+            "spendX" => PrintedXCost(argument, child),
+            "chooseCard" => AbilityCostShape.Paid(node.Kind, AbilityCostChoiceLowering.Lower(argument, child), child),
+            // Every other word is an effect's, lowered as one and held to what a payment performs.
+            _ => AbilityCostShape.Paid(node.Kind, AbilityEffectLowering.LowerEffect(value, location), child),
+        };
     }
 
-    private static AbilityEffect Part(string word, AbilityValue value, AbilityValue argument, AbilityLocation location, AbilityLocation child) =>
-        word switch
-        {
-            "invocationTop" or "discardUntilMinionEngaged" or "dealEncounterCard" or "consumeCampaignCard" or "spend" or "spendX" =>
-                OnlyACost(LowerCost(value, location)),
-            "chooseCard" => AbilityCostChoiceLowering.Lower(argument, child),
-            _ => AbilityEffectLowering.LowerEffect(value, location),
-        };
-
-    // The record of a word no effect after the arrow uses, and of a price.
-    private static AbilityEffect OnlyACost(AbilityCost cost) => cost switch
-    {
-        AbilityCost.InvocationTop => new AbilityCostEffect.InvocationTop(),
-        AbilityCost.DiscardUntilMinionEngaged => new AbilityCostEffect.DiscardUntilMinionEngaged(),
-        AbilityCost.DealEncounterToYou => new AbilityCostEffect.DealEncounterToYou(),
-        AbilityCost.ConsumeCampaignCard consume => new AbilityCostEffect.ConsumeCampaignCard(new AbilityCardSelection.Bound(
-            consume.Card == AbilityCostCard.Source ? AbilityCardBinding.This : AbilityCardBinding.You)),
-        AbilityCost.Spend spend => new AbilityEffect.Spend(spend.Resources, spend.Generic, spend.PrintedOnly, spend.DistinctTypes),
-        AbilityCost.SpendX chosen => new AbilityCostEffect.SpendChosen(chosen.Resource),
-        _ => throw new InvalidOperationException("a cost word without an effect record"),
-    };
-
-    private static AbilityCost.InvocationTop InvocationCost(AbilityValue value, AbilityLocation location)
+    private static AbilityCostEffect.InvocationTop InvocationCost(AbilityValue value, AbilityLocation location)
     {
         FixedWord(value, location, "you");
         return new();
@@ -92,13 +68,13 @@ internal static class AbilityCostLowering
             : throw location.Error("expected a nonempty printed title");
     }
 
-    private static AbilityCost.DiscardUntilMinionEngaged MinionEntryCost(AbilityValue value, AbilityLocation location)
+    private static AbilityCostEffect.DiscardUntilMinionEngaged MinionEntryCost(AbilityValue value, AbilityLocation location)
     {
         FixedWord(value, location, "you");
         return new();
     }
 
-    private static AbilityCost.DealEncounterToYou EncounterCardCost(AbilityValue value, AbilityLocation location)
+    private static AbilityCostEffect.DealEncounterToYou EncounterCardCost(AbilityValue value, AbilityLocation location)
     {
         FixedWord(value, location, "you");
         return new();
@@ -112,49 +88,43 @@ internal static class AbilityCostLowering
         "'seq' cannot stand before the arrow: the parts of a cost are paid together, joined by 'and'";
 
     // Our choice: the parts are one flat list of two or more, so a cost has one spelling.
-    internal static AbilityCost.Sequence CostParts(AbilityValue value, AbilityLocation location)
+    private static ImmutableArray<AbilityEffect> CostParts(AbilityValue value, AbilityLocation location)
     {
         if (value is not AbilityValue.List { Values.Count: >= 2 } list)
         {
             throw location.Error("expected a list of two or more cost parts");
         }
-        var builder = ImmutableArray.CreateBuilder<AbilityCost>(list.Values.Count);
+        var builder = ImmutableArray.CreateBuilder<AbilityEffect>(list.Values.Count);
         for (int index = 0; index < list.Values.Count; index++)
-        {
-            var part = LowerCost(list.Values[index], location.Item(index));
-            builder.Add(part is not AbilityCost.Sequence ? part
-                : throw location.Item(index).Error("cost parts are one flat list: 'and' does not nest before the arrow"));
-        }
+            builder.Add(Part(list.Values[index], location.Item(index)));
         // Entry responses suspend payment, so this cost is admitted only standalone.
-        if (builder.Any(cost => cost is AbilityCost.DiscardUntilMinionEngaged))
+        if (builder.Any(cost => cost is AbilityCostEffect.DiscardUntilMinionEngaged))
             throw new RulesNotImplementedException(
                 "discardUntilMinionEngaged in a compound arrow cost requires simultaneous payment");
         // One payment decision carries one list of chosen cards, so it answers one choice.
-        if (builder.Count(cost => cost is AbilityCost.ExhaustChosen or AbilityCost.DiscardFromHand
-                or AbilityCost.ChooseFromDiscard or AbilityCost.ChooseScheme) > 1)
+        if (builder.Count(cost => cost is AbilityCostEffect.ChooseCards) > 1)
             throw new RulesNotImplementedException("two choices in one cost require a payment decision that answers each");
-        if (builder.Any(cost => cost is AbilityCost.ExhaustChosen { From: AbilityCardQuery.UpgradesOnYourHero }))
+        if (builder.Any(cost => cost is AbilityCostEffect.ChooseCards { ExhaustsUpgradesOnYourHero: true }))
             throw new RulesNotImplementedException(
                 "attached-upgrade exhaustion in a compound arrow cost requires simultaneous payment");
-        return new(builder.MoveToImmutable());
+        return builder.MoveToImmutable();
     }
 
-    internal static AbilityCostCard CostCard(AbilityValue value, AbilityLocation location) =>
+    private static AbilityCardSelection.Bound CostCard(AbilityValue value, AbilityLocation location) =>
         Text(value, location) switch
         {
-            "this" => AbilityCostCard.Source,
-            "you" => AbilityCostCard.Identity,
+            "this" => new(AbilityCardBinding.This),
+            "you" => new(AbilityCardBinding.You),
             var name => throw location.Error($"'{name}' is not a card supported by this cost"),
         };
 
     // A printed card cost of X: the player defines X and pays X resources of any type
     // (rr:non-numerical-variable.1).
-    internal static AbilityCost.SpendX PrintedXCost(AbilityValue value, AbilityLocation location)
+    private static AbilityCostEffect.SpendChosen PrintedXCost(AbilityValue value, AbilityLocation location)
     {
         FixedWord(value, location, "printed");
-        return new() { Resource = null };
+        return new(Resource: null);
     }
-
     internal static long PositiveInteger(AbilityValue value, AbilityLocation location)
     {
         long number = Integer(value, location);

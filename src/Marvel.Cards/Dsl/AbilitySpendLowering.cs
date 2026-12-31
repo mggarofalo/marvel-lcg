@@ -18,13 +18,13 @@ internal static class AbilitySpendLowering
     /// <summary>The word for a number the payer chooses.</summary>
     internal const string AnyNumber = "anyNumber";
 
-    internal static AbilityCost Lower(AbilityValue value, AbilityLocation location)
+    internal static AbilityEffect Lower(AbilityValue value, AbilityLocation location)
     {
-        if (value is not AbilityValue.Map) return new AbilityCost.Spend(ResourceTypes(value, location), PrintedOnly: false);
+        if (value is not AbilityValue.Map) return new AbilityEffect.Spend(ResourceTypes(value, location), 0);
         var fields = Fields(value, location, "count", "distinct", "printed", "resource");
         if (fields.TryGetValue("printed", out var printed))
         {
-            return fields.Count == 1 ? new AbilityCost.Spend(ResourceTypes(printed, location.Child("printed")), PrintedOnly: true)
+            return fields.Count == 1 ? new AbilityEffect.Spend(ResourceTypes(printed, location.Child("printed")), 0, PrintedOnly: true)
                 : throw location.Error("a printed-resource price names its types and takes no other slot");
         }
         var count = Required(fields, "count", location);
@@ -35,7 +35,7 @@ internal static class AbilitySpendLowering
         int amount = AbilityCostLowering.PositiveCount(count, location.Child("count"));
         if (distinct && amount > Resources.Types.Length)
             throw location.Error("distinct resource count exceeds the resource types");
-        return new AbilityCost.Spend("", PrintedOnly: false) { Generic = amount, DistinctTypes = distinct };
+        return new AbilityEffect.Spend("", amount, DistinctTypes: distinct);
     }
 
     /// <summary>The refusal of <c>spend</c> as a step of an effect.</summary>
@@ -62,16 +62,16 @@ internal static class AbilitySpendLowering
     }
 
     private static AbilityEffect.Spend Option(AbilityValue price, AbilityLocation location) =>
-        Lower(price, location) is AbilityCost.Spend { PrintedOnly: false, DistinctTypes: false } spend
-            ? new(spend.Resources, spend.Generic)
+        Lower(price, location) is AbilityEffect.Spend { PrintedOnly: false, DistinctTypes: false } spend
+            ? spend
             : throw location.Error("a spend option names its types or a count of any type");
 
-    private static AbilityCost.SpendX Chosen(
+    private static AbilityCostEffect.SpendChosen Chosen(
         IReadOnlyDictionary<string, AbilityValue> fields, bool distinct, AbilityLocation location)
     {
         if (distinct) throw location.Child("distinct").Error("a chosen number of resources is of one type");
         if (!fields.TryGetValue("resource", out var resource))
             throw location.Error("a chosen number of resources names one type with 'resource'");
-        return new() { Resource = ResourceType(resource, location.Child("resource")) };
+        return new(ResourceType(resource, location.Child("resource")));
     }
 }

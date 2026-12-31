@@ -22,7 +22,7 @@ internal sealed class AbilityCostPreparation
     private readonly AbilityPaymentSelection selection;
     private Marvel.Rules.Prompts.CostOption? resourcePrice;
     private IReadOnlyList<ResourceAllocation> effectiveAllocations = [];
-    private AbilityCost? completeCost;
+    private ImmutableArray<AbilityEffect> completeCost = [];
     private readonly ImmutableArray<Step>.Builder ordered =
         ImmutableArray.CreateBuilder<Step>();
 
@@ -44,7 +44,7 @@ internal sealed class AbilityCostPreparation
         effectiveAllocations = selection.Allocations;
     }
 
-    internal AbilityCostPayment Build(AbilityCost? cost)
+    internal AbilityCostPayment Build(ImmutableArray<AbilityEffect> cost)
     {
         cost = AbilityInvocationPayment.Expand(world, player, cost);
         completeCost = cost;
@@ -56,7 +56,7 @@ internal sealed class AbilityCostPreparation
             world, source, player, resourceAbilities, paying, ordered.ToImmutable());
     }
 
-    private void PrepareResourcePrice(AbilityCost? cost, Marvel.Rules.Prompts.CostOption? price)
+    private void PrepareResourcePrice(ImmutableArray<AbilityEffect> cost, Marvel.Rules.Prompts.CostOption? price)
     {
         ValidateDiscardSourceCost(cost);
         if (!resourcesPaidByEvent && price is not null
@@ -67,11 +67,11 @@ internal sealed class AbilityCostPreparation
         resourcePrice = conditional || price?.ResourceCosts.Any(component => component.DistinctTypes) == true ? price : null;
     }
 
-    private void ValidateDiscardSourceCost(AbilityCost? cost)
+    private void ValidateDiscardSourceCost(ImmutableArray<AbilityEffect> cost)
     {
         // Engine choice: a standalone discard-source arrow cannot consume resource generators.
         // Events retain their separately validated printed-price payment.
-        if (cost is AbilityCost.Discard { Card: AbilityCostCard.Source } && paying.Length > 0
+        if (cost is [var only] && AbilityCostShape.DiscardsThis(only) && paying.Length > 0
             && EffectiveCards.Kind(source, world.Facts) != CardKind.Event)
             throw new RulesNotImplementedException("this ability has no resource cost to pay");
     }
@@ -89,32 +89,58 @@ internal sealed class AbilityCostPreparation
         return conditional;
     }
 
-    private BoundCard Bind(AbilityCostCard binding) => binding switch
+    // rr:cost.7: the card a part acts on is this card, the payer's identity, or the one card
+    // of a title the payer controls.
+    private BoundCard Bind(AbilityCardSelection card)
     {
-        AbilityCostCard.Source => new(source, incarnation),
-        AbilityCostCard.Identity when player >= 0 =>
-            new(world.Seats[player].IdentityCard, world.Seats[player].IdentityCard.Incarnation),
-        _ => throw new RulesNotImplementedException(
-            $"'{source.FaceId}' has no resolving player for its cost target"),
-    };
+        if (AbilityCostShape.Title(card) is { } title)
+        {
+            Card named = NamedAbilityCost.RequireTarget(world, player, title);
+            return new BoundCard(named, named.Incarnation);
+        }
+        var target = AbilityPaymentRules.CostTarget(world, source, player, card)
+            ?? throw new RulesNotImplementedException($"'{source.FaceId}' has no resolving player for its cost target");
+        return new(target, target == source ? incarnation : target.Incarnation);
+    }
 
-    private void PrepareSteps(AbilityCost? component)
+    private void PrepareSteps(ImmutableArray<AbilityEffect> cost)
     {
-        var validationAllocations = ValidationAllocations();
+        Validate(cost);
+        if (cost is [var only])
+        {
+            PrepareStep(only);
+            return;
+        }
+        // Engine choice: establish the taken-damage amount before other physical
+        // payment. rr:cost.12 requires that "all of that damage was taken."
+        // Defeat settlement waits until the combined costs have been committed.
+        foreach (var taking in cost.Where(AbilityCostOrder.IsTaking))
+            PrepareValidated(taking);
+        var spends = cost.OfType<AbilityEffect.Spend>().ToList();
+        if (!resourcesPaidByEvent && spends.Count > 0)
+            ordered.Add(new Spend(string.Concat(spends.Select(step => step.Resources)),
+                Generic: spends.Sum(step => step.Generic))
+                { Price = resourcePrice, Allocations = effectiveAllocations.ToImmutableArray() });
+        foreach (var remaining in cost.Where(step => step is not AbilityEffect.Spend && !AbilityCostOrder.IsTaking(step)))
+            PrepareValidated(remaining);
+    }
+
+    // rr:cost.5: the parts are paid together, and each is also held to the whole answer alone.
+    private void PrepareValidated(AbilityEffect part)
+    {
+        Validate([part]);
+        PrepareStep(part);
+    }
+
+    private void Validate(ImmutableArray<AbilityEffect> cost) =>
         new AbilityPaymentValidation(world, source, player, program, resourceAbilities, selection.Reduction)
-            .Validate(component, paying, selected, variables, completeCost, validationAllocations);
-        if (component is null or AbilityCost.ChooseFromDiscard or AbilityCost.ChooseScheme) return;
-        if (component is AbilityCost.Sequence sequence)
-        {
-            PrepareSequence(sequence);
-            return;
-        }
-        if (component is AbilityCost.Spend or AbilityCost.SpendX)
-        {
-            PrepareResource(component);
-            return;
-        }
-        PreparePhysical(component);
+            .Validate(cost, paying, selected, variables, completeCost, ValidationAllocations());
+
+    private void PrepareStep(AbilityEffect part)
+    {
+        if (part is AbilityCostEffect.ChooseCards { Effect: null }) return;
+        if (part is AbilityEffect.Spend or AbilityCostEffect.SpendChosen) PrepareResource(part);
+        else PreparePhysical(part);
     }
 
     private IReadOnlyList<ResourceAllocation> ValidationAllocations()
@@ -132,35 +158,16 @@ internal sealed class AbilityCostPreparation
         return validationAllocations;
     }
 
-    private void PrepareSequence(AbilityCost.Sequence sequence)
-    {
-        var components = AbilityCostOrder.Flatten(sequence).ToArray();
-        // Engine choice: establish the taken-damage amount before other physical
-        // payment. rr:cost.12 requires that "all of that damage was taken."
-        // Defeat settlement waits until the combined costs have been committed.
-        foreach (var taking in components.Where(AbilityCostOrder.IsTaking))
-            PrepareSteps(taking);
-        var spends = components.OfType<AbilityCost.Spend>().ToList();
-        if (!resourcesPaidByEvent && spends.Count > 0)
-            ordered.Add(new Spend(string.Concat(spends.Select(step => step.Resources)),
-                Generic: spends.Sum(step => step.Generic))
-                { Price = resourcePrice, Allocations = effectiveAllocations.ToImmutableArray() });
-        foreach (var remaining in components.Where(step =>
-                     step is not (AbilityCost.Spend
-                         or AbilityCost.Damage { MustTakeAll: true })))
-            PrepareSteps(remaining);
-    }
-
-    private void PrepareResource(AbilityCost component)
+    private void PrepareResource(AbilityEffect component)
     {
         if (resourcesPaidByEvent) return;
-        if (component is AbilityCost.Spend spend)
+        if (component is AbilityEffect.Spend spend)
         {
             ordered.Add(new Spend(spend.Resources, Generic: spend.Generic)
                 { Price = resourcePrice, Allocations = effectiveAllocations.ToImmutableArray() });
             return;
         }
-        var variable = (AbilityCost.SpendX)component;
+        var variable = (AbilityCostEffect.SpendChosen)component;
         long x = AbilityPaymentValidation.DefinedVariable(variables, "X", source);
         var resolvedPrice = resourcePrice is null ? null : resourcePrice with
         {
@@ -174,60 +181,55 @@ internal sealed class AbilityCostPreparation
             { Price = resolvedPrice, Allocations = effectiveAllocations.ToImmutableArray() });
     }
 
-    private void PrepareDamage(AbilityCost.Damage damage) =>
-        ordered.Add(damage.MustTakeAll
-            ? new TakeDamage(Bind(damage.Card), damage.Amount)
-            : new DealDamage(Bind(damage.Card), damage.Amount));
+    private void PrepareDamage(AbilityEffect.Damage damage) =>
+        ordered.Add(damage.Taken
+            ? new TakeDamage(Bind(damage.Cards), AbilityCostShape.Amount(damage.Amount))
+            : new DealDamage(Bind(damage.Cards), AbilityCostShape.Amount(damage.Amount)));
 
-    private bool PrepareHandDiscard(AbilityCost component)
+    private ImmutableArray<BoundCard> Selected() =>
+        [.. selected.Select(id => new BoundCard(world.Cards[id], world.Cards[id].Incarnation))];
+
+    private void PrepareCardAction(AbilityEffect.CardAction action)
     {
-        switch (component)
-        {
-            case AbilityCost.RandomDiscardFromHand random:
-                ordered.Add(new RandomDiscardHand(world.Seats[player].Hand,
-                    [.. AbilityCostSelection.HandCandidates(world, source, player)
-                        .Select(card => new BoundCard(card, card.Incarnation))], random.Count));
-                return true;
-            case AbilityCost.DiscardFromHand:
-                ordered.Add(new DiscardHand(world.Seats[player].Hand,
-                    [.. selected.Select(id => new BoundCard(world.Cards[id], world.Cards[id].Incarnation))]));
-                return true;
-            default: return false;
-        }
+        if (AbilityCostShape.RandomDiscards(action) is { } count)
+            ordered.Add(new RandomDiscardHand(world.Seats[player].Hand,
+                [.. AbilityCostSelection.HandCandidates(world, source, player)
+                    .Select(card => new BoundCard(card, card.Incarnation))], count));
+        else if (action.Instruction == AbilityCardInstruction.Exhaust) ordered.Add(new Exhaust(Bind(action.Selection)));
+        else ordered.Add(new DiscardBound(Bind(action.Selection)));
     }
 
-    private void PreparePhysical(AbilityCost component)
+    private void PreparePhysical(AbilityEffect component)
     {
-        if (PrepareHandDiscard(component)) return;
         switch (component)
         {
-            case AbilityCost.DiscardUntilMinionEngaged or AbilityCost.DiscardTop or AbilityCost.DealEncounterToYou
-                or AbilityCost.PlaceMainSchemeThreat:
+            case AbilityCostEffect.DiscardUntilMinionEngaged or AbilityEffect.DiscardTop or AbilityCostEffect.DealEncounterToYou
+                or AbilityEffect.PlaceThreat:
                 ordered.Add(new DeckCost(component));
                 break;
-            case AbilityCost.ExhaustChosen exhaustChosen:
-                ordered.Add(new ExhaustSelected(
-                    [.. selected.Select(id => new BoundCard(world.Cards[id], world.Cards[id].Incarnation))]));
+            case AbilityCostEffect.ChooseCards { Exhausts: true }:
+                ordered.Add(new ExhaustSelected(Selected()));
                 break;
-            case AbilityCost.ExhaustTitled named:
-                var target = NamedAbilityCost.RequireTarget(world, player, named.Title);
-                ordered.Add(new Exhaust(new BoundCard(target, target.Incarnation)));
+            case AbilityCostEffect.ChooseCards:
+                ordered.Add(new DiscardHand(world.Seats[player].Hand, Selected()));
                 break;
-            case AbilityCost.Exhaust exhaust:
-                ordered.Add(new Exhaust(Bind(exhaust.Card)));
+            case AbilityEffect.CardAction action:
+                PrepareCardAction(action);
                 break;
-            case AbilityCost.ConsumeCampaignCard or AbilityCost.Discard
-                or AbilityCost.ReturnSourceToHand or AbilityCost.ReturnTitledToHand:
-                ordered.Add(PrepareDeparture(component));
+            case AbilityCostEffect.ConsumeCampaignCard consume:
+                ordered.Add(new ConsumeCampaignBound(Bind(consume.Card)));
                 break;
-            case AbilityCost.RemoveCounters counters:
+            case AbilityEffect.MoveCard move:
+                ordered.Add(new ReturnBound(Bind(move.Cards)));
+                break;
+            case AbilityCounterEffect.RemoveCounters counters:
                 ordered.Add(new RemoveCounters(
                     Bind(counters.Card), counters.Counter, counters.Count));
                 break;
-            case AbilityCost.Heal heal:
-                ordered.Add(new Heal(Bind(heal.Card), heal.Amount));
+            case AbilityEffect.Heal heal:
+                ordered.Add(new Heal(Bind(heal.Card), AbilityCostShape.Amount(heal.Amount)));
                 break;
-            case AbilityCost.Damage damage:
+            case AbilityEffect.Damage damage:
                 PrepareDamage(damage);
                 break;
             default:
@@ -235,19 +237,4 @@ internal sealed class AbilityCostPreparation
                     "Unknown compiled cost in payment preparation");
         }
     }
-
-    private BoundCard BindNamed(string title)
-    {
-        Card target = NamedAbilityCost.RequireTarget(world, player, title);
-        return new BoundCard(target, target.Incarnation);
-    }
-
-    private Step PrepareDeparture(AbilityCost component) => component switch
-    {
-        AbilityCost.ConsumeCampaignCard consume => new ConsumeCampaignBound(Bind(consume.Card)),
-        AbilityCost.Discard discard => new DiscardBound(Bind(discard.Card)),
-        AbilityCost.ReturnSourceToHand => new ReturnBound(Bind(AbilityCostCard.Source)),
-        AbilityCost.ReturnTitledToHand named => new ReturnBound(BindNamed(named.Title)),
-        _ => throw new InvalidOperationException("Unknown departure cost"),
-    };
 }

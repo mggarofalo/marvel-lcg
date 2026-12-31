@@ -15,19 +15,14 @@ namespace Marvel.Cards.Run;
 /// rr:cost-arrow-icon and rr:cost.10: a cost is paid in full or not at all. So a paid part can
 /// be paid exactly when its effect record can be initiated and resolves in full: the record's
 /// arms in <see cref="AbilityEffectAdmission"/> and <see cref="AbilityEffectResolution"/> answer.
-/// A choice made while paying can be paid when enough of its candidates can each pay its
-/// part (rr:cost.9: at least one). This is computed beside
-/// <c>AbilityPaymentRules.Payable</c> and compared with it by
-/// <see cref="AbilityCostDifferential"/>; no game path reads it.
+/// One rule is the payment's own and stays outside those tables: a cost that names a card by
+/// its title names exactly one.
 /// </remarks>
 internal static class AbilityCostContract
 {
     /// <summary>Whether the part can be paid on the board as it stands.</summary>
-    internal static bool Payable(AbilityEffect part, AbilityAdmissionContext context) => part switch
-    {
-        AbilityCostEffect.ChooseCards choice => Chosen(choice, context),
-        _ => NamesOneCard(part, context) && ResolvesInFull(part, context),
-    };
+    internal static bool Payable(AbilityEffect part, AbilityAdmissionContext context) =>
+        NamesOneCard(part, context) && ResolvesInFull(part, context);
 
     // A cost that names a card by its title names one card: with two of them under the payer's
     // control the cost does not say which, and choosing is not what it asks. Ours, as the
@@ -62,9 +57,4 @@ internal static class AbilityCostContract
         return TargetLegalityOf(part, scope) != TargetLegality.Invalid && CanInitiate(part, scope)
             && ResolutionOf(part, scope) == AdmissionResolution.Full;
     }
-
-    // rr:cost.9: a choice of "any number" or "up to" a number is of at least one.
-    private static bool Chosen(AbilityCostEffect.ChooseCards choice, AbilityAdmissionContext context) =>
-        AbilityCostSelection.Candidates(context.World, context.Query.Source, context.Query.Player, choice).Count
-            >= AbilityCostSelection.Range(choice.Count, int.MaxValue).Min;
 }

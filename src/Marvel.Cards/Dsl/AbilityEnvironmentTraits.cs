@@ -11,7 +11,7 @@ internal static class AbilityEnvironmentTraits
         foreach (var ability in abilities)
         {
             if (!IsCopy(ability.Effect)) continue;
-            if (ability.Trigger.Timing != AbilityType.Constant || ability.Cost is not null
+            if (ability.Trigger.Timing != AbilityType.Constant || !ability.Cost.IsEmpty
                 || ability.When is not null || ability.Limit is not null || ability.Maximum is not null)
                 throw new AbilityException("gainEnvironmentTraits requires an unconditional, cost-free constant");
         }

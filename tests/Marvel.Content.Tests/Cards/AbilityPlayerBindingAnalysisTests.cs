@@ -13,8 +13,8 @@ public sealed class AbilityPlayerBindingAnalysisTests
     [Fact]
     public void AMainSchemeThreatCostNamesNoPlayer()
     {
-        Assert.False(AbilityPlayerBindingAnalysis.Contains(new AbilityCost.PlaceMainSchemeThreat(2)));
-        Assert.True(AbilityPlayerBindingAnalysis.Contains(new AbilityCost.Sequence(
-            [new AbilityCost.PlaceMainSchemeThreat(2), new AbilityCost.Exhaust(AbilityCostCard.Identity)])));
+        Assert.False(AbilityPlayerBindingAnalysis.Contains(CostJson.Lower("""{"placeThreat":{"scheme":"theMainScheme","amount":2}}""")));
+        Assert.True(AbilityPlayerBindingAnalysis.Contains(CostJson.Lower(
+            """{"and":[{"placeThreat":{"scheme":"theMainScheme","amount":2}},{"exhaust":"you"}]}""")));
     }
 }

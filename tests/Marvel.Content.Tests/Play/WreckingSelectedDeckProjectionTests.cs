@@ -16,7 +16,7 @@ public sealed class WreckingSelectedDeckProjectionTests
             new AbilityCardSelection.TopOf(new AbilityDeck.VillainDeckOf(new AbilityCardSelection.Query(AbilityCardQuery.Villain))));
         var power = AbilityPowerStateFactory.Initial(scope);
         var area = new AreaProjectionState(scope.Context);
-        var projection = new AbilityAreaProjection([effect], null,
+        var projection = new AbilityAreaProjection([effect], [],
             new HashSet<DeckType> { DeckType.VillainArea }, scope.Context, 1);
         var before = (world.Digest().Canonical(), world.Random.Generator.WordsConsumed,
             world.Agenda.Outstanding.ToArray());

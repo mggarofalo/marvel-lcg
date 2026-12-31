@@ -103,7 +103,7 @@ public sealed class HitPointAssignmentPrintedValueTests
         state.SetFace(hela, HelaNumbered);
 
         Assert.Equal(AbilityProjectionResolution.Full, AbilityHitPointAssignment.ProjectedOutcome(effect, state, scope.Context));
-        var projection = new AbilityAreaProjection([], null, new HashSet<DeckType>(), scope.Context, 1);
+        var projection = new AbilityAreaProjection([], [], new HashSet<DeckType>(), scope.Context, 1);
         var traced = Assert.Single(AbilityHitPointAssignment.Trace(projection, effect, [state])!);
 
         // Set to the 8 per player the first side prints, of the 8 per player it has: no damage is left.

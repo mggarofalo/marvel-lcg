@@ -27,7 +27,7 @@ internal static class AbilityResolutionAdmissionAdapter
         IReadOnlyList<int>? exhausting = null)
     {
         var context = execution.AdmissionContext(cast).WithReachability(
-            cast.Reachability with { CheckingInitiation = true, PaymentPending = ability.Cost is not null });
+            cast.Reachability with { CheckingInitiation = true, PaymentPending = !ability.Cost.IsEmpty });
         if (!AbilityInitiation.LabelsCanInitiate(ability, context))
         {
             return false;
@@ -44,8 +44,8 @@ internal static class AbilityResolutionAdmissionAdapter
 
         // A cost that chooses what it exhausts is paid only with a selection under which the
         // effect is admitted (rr:cost.6): the one answered, or any when none has been.
-        var admission = ability.Cost is AbilityCost.SpendX ? AbilityPaymentReceiptAdmission.Admit(ability, context, null)
-            : ability.Cost is AbilityCost.ExhaustChosen ? AbilityPaymentReceiptAdmission.Admit(ability, context, exhausting)
+        var admission = ability.Cost is [AbilityCostEffect.SpendChosen] ? AbilityPaymentReceiptAdmission.Admit(ability, context, null)
+            : ability.Cost is [AbilityCostEffect.ChooseCards { Exhausts: true }] ? AbilityPaymentReceiptAdmission.Admit(ability, context, exhausting)
             : AbilityEntryAdmission.Admit(ability.Effect, context);
         return admission is not null && execution.ApplyAdmission(admission, cast);
     }

@@ -129,7 +129,7 @@ internal static class AbilityWindowResolution
         };
         return cast.ForReachability(cast.Reachability with
         {
-            PaymentMayMutate = ability.Cost is not null
+            PaymentMayMutate = !ability.Cost.IsEmpty
                 || EffectiveCards.Kind(card, world.Facts) == CardKind.Event,
             PaymentCost = ability.Cost,
         });
@@ -152,13 +152,13 @@ internal static class AbilityWindowResolution
     {
         // Forced abilities pay their printed arrow cost, but the timing window
         // cannot choose a non-automatic payment on a player's behalf.
-        if (AbilityTypes.IsMandatory(ability.Trigger.Timing) && ability.Cost is not null)
+        if (AbilityTypes.IsMandatory(ability.Trigger.Timing) && !ability.Cost.IsEmpty)
         {
             if (!MandatoryCostIsAutomatic(ability.Cost))
             {
                 throw new RulesNotImplementedException(
                     $"'{card.FaceId}' has a mandatory ability whose "
-                    + $"'{ability.Cost.OperationName()}' cost requires a player decision");
+                    + $"'{(ability.Cost is [var only] ? only.OperationName() : "and")}' cost requires a player decision");
             }
             return Payable(world, card, resolving, ability, execution.program, execution.resourceAbilities);
         }
@@ -172,7 +172,7 @@ internal static class AbilityWindowResolution
         CompiledCardAbility ability, int resolving, AbilityResolutionState cast, Decision answer)
     {
         if (resolving < 0 || execution.CanInitiate(ability, cast,
-            ability.Cost is AbilityCost.ExhaustChosen ? answer.Targets : null)) return true;
+            ability.Cost is [AbilityCostEffect.ChooseCards { Exhausts: true }] ? answer.Targets : null)) return true;
         // A mandatory ability with no target is reached but does nothing.
         if (AbilityTypes.IsMandatory(ability.Trigger.Timing)) return false;
         throw new RulesNotImplementedException(

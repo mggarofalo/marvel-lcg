@@ -11,7 +11,7 @@ internal static class AbilitySchemeCostBinding
         if (bindings.ChosenBinding is not { } chosen) return false;
         if (chosen.Card.Area.Id == chosen.Area && chosen.Card.Incarnation == chosen.Incarnation)
             return false;
-        return program.On(face).Any(ability => ability.Cost is AbilityCost.ChooseScheme
+        return program.On(face).Any(ability => ability.Cost is [AbilityCostEffect.ChooseCards { ChoosesScheme: true }]
             && Contains(ability.Effect, node));
     }
 

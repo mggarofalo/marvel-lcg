@@ -203,8 +203,8 @@ public sealed class TakenCardsLoweringTests
     [Fact]
     public void ARandomDiscardCostLowersToTheRandomHandPayment()
     {
-        Assert.Equal(new AbilityCost.RandomDiscardFromHand(2),
-            Cost("""{"discard":{"atRandom":{"player":"you","count":2}}}"""));
+        Assert.Equal(2, AbilityCostShape.RandomDiscards(Assert.Single(
+            Cost("""{"discard":{"atRandom":{"player":"you","count":2}}}"""))));
     }
 
     [Theory]
@@ -219,7 +219,7 @@ public sealed class TakenCardsLoweringTests
         Assert.Contains("a random discard cost takes a fixed positive count from your hand", error.Message, StringComparison.Ordinal);
     }
 
-    private static AbilityCost Cost(string cost)
+    private static System.Collections.Immutable.ImmutableArray<AbilityEffect> Cost(string cost)
     {
         var parsed = AbilityCatalog.Parse($$$"""
             {"cards":[{"card":"01005","abilities":[{

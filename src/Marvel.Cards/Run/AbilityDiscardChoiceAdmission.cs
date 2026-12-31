@@ -6,9 +6,9 @@ namespace Marvel.Cards.Run;
 internal static class AbilityDiscardChoiceAdmission
 {
     internal static AbilityAdmissionResult? Admit(CompiledCardAbility ability,
-        AbilityAdmissionContext context, AbilityCost.ChooseFromDiscard choice, IReadOnlyList<int>? selected)
+        AbilityAdmissionContext context, AbilityCostEffect.ChooseCards choice, IReadOnlyList<int>? selected)
     {
-        var cards = AbilityCostSelection.DiscardCandidates(context.World, context.Query.Player, choice);
+        var cards = AbilityCostSelection.Candidates(context.World, context.Source, context.Query.Player, choice);
         if (selected is not null && (selected.Count != 1 || !cards.Any(card => card.ObjectId == selected[0])))
             return null;
         foreach (var card in cards.Where(card => selected is null || card.ObjectId == selected[0]))

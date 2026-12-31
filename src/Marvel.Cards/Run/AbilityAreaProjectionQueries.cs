@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using static Marvel.Cards.Run.AbilityEffectStructure;
 using static Marvel.Cards.Run.AbilityRuntimeQueries;
 using static Marvel.Cards.Run.AbilityProjectedStateQueries;
@@ -13,14 +14,14 @@ internal static class AbilityAreaProjectionQueries
     internal static bool EffectsMayChangeAnyArea(
         IReadOnlyList<AbilityEffect> effects, IReadOnlySet<DeckType> queried,
         AbilityAdmissionContext context, long baseMultiplier = 1)
-        => ProjectedAreaMayChange(effects, null, queried, context, baseMultiplier);
+        => ProjectedAreaMayChange(effects, [], queried, context, baseMultiplier);
 
     internal static bool CostMayChangeAnyArea(
-        AbilityCost cost, IReadOnlySet<DeckType> queried, AbilityAdmissionContext context)
+        ImmutableArray<AbilityEffect> cost, IReadOnlySet<DeckType> queried, AbilityAdmissionContext context)
         => ProjectedAreaMayChange([], cost, queried, context);
 
     private static bool ProjectedAreaMayChange(
-        IReadOnlyList<AbilityEffect> effects, AbilityCost? cost,
+        IReadOnlyList<AbilityEffect> effects, ImmutableArray<AbilityEffect> cost,
         IReadOnlySet<DeckType> queried, AbilityAdmissionContext context, long baseMultiplier = 1) =>
         new AbilityAreaProjection(effects, cost, queried, context, baseMultiplier).MayChange();
 

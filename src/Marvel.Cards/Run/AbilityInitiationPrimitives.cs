@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using static Marvel.Cards.Run.AbilityAdmission;
 using static Marvel.Cards.Run.AbilityChoiceAnalysis;
 using static Marvel.Cards.Run.AbilityPowerProjection;
@@ -244,7 +245,7 @@ internal static class AbilityInitiationPrimitives
         };
 
     internal static bool CostMayChangeAnyArea(
-        AbilityCost cost, IReadOnlySet<DeckType> areas, AbilityAdmissionScope scope) =>
+        ImmutableArray<AbilityEffect> cost, IReadOnlySet<DeckType> areas, AbilityAdmissionScope scope) =>
         AbilityRuntimeQueries.CostMayChangeAnyArea(cost, areas, scope.Context);
 
     internal static IReadOnlyList<Card> ActivationCandidates(

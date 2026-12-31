@@ -64,7 +64,7 @@ internal sealed class CardQueryEvaluator(AbilityQueryContext cast)
     private IReadOnlyList<Card> EvaluateControlled(AbilityCardQuery query) => query switch
     {
         // rr:play-area.1: cards in a player's play area are under their control.
-        AbilityCardQuery.UpgradesOnYourHero => AbilityCostSelection.Choices(cast.World, cast.Player, query),
+        AbilityCardQuery.UpgradesOnYourHero => AbilityCostSelection.UpgradesOnYourHero(cast.World, cast.Player),
         AbilityCardQuery.CharactersYouControl =>
             [cast.World.Seats[cast.Player].IdentityCard,
              .. InArea(cast.World, DeckType.AlliesArea, PlayArea.Of(cast.Player))],

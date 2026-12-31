@@ -92,7 +92,7 @@ public sealed class KangFilteredHandDiscardTests : CoreCardTestBase
         AlterEgo(world, 1);
         InHand(world, "01088", 1);
         program = Marvel.Content.Tests.Cards.AuthoredCards.Program;
-        var ability = Assert.Single(program.On(StolenMemories), candidate => candidate.Cost is not null);
+        var ability = Assert.Single(program.On(StolenMemories), candidate => !candidate.Cost.IsEmpty);
         return (world, f, memories, ability);
     }
 }

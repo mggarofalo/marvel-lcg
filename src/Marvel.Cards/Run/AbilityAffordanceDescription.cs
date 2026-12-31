@@ -70,9 +70,9 @@ internal static class AbilityAffordanceDescription
         World world, Card card, CompiledCardAbility ability, int player, ScopedCardCostReduction? reduction = null)
     {
         var targets = AbilityCostSelection.Ask(world, card, player, ability.Cost);
-        if (targets is not null && ability.Cost is AbilityCost.ExhaustChosen { Range: AbilityCostRange.Exact { Count: 1 } })
+        if (targets is not null && ability.Cost is [AbilityCostEffect.ChooseCards { Exhausts: true, Count: AbilityCostRange.Exact { Count: 1 } }])
             return queries.AdmittedExhaustion(world, card, ability, player, targets);
-        if (ability.Cost is not AbilityCost.ChooseScheme || targets is null) return targets;
+        if (ability.Cost is not [AbilityCostEffect.ChooseCards { ChoosesScheme: true }] || targets is null) return targets;
         // rr:target.2: initiation requires a valid target. Reuse the same
         // chosen-scheme admission as execution, including status cancellation.
         // Equivalent mutant: dropping the scoped reduction here changes nothing today,

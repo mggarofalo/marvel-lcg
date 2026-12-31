@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Play;
 using static Marvel.Cards.Run.AbilityAdmission;
@@ -28,12 +29,8 @@ internal static class AbilityFutureReceiptAdmission
 
     // An exhaustion cost's receipt is projected card by card (AbilityExhaustionReceiptAdmission),
     // so only a discard cost is pending here.
-    private static bool Produces(AbilityCost? cost, AbilityReceipt receipt) => cost switch
-    {
-        AbilityCost.DiscardTop { Count: > 0 } => receipt == AbilityReceipt.Discarded,
-        AbilityCost.Sequence sequence => sequence.Costs.Any(item => Produces(item, receipt)),
-        _ => false,
-    };
+    private static bool Produces(ImmutableArray<AbilityEffect> cost, AbilityReceipt receipt) =>
+        receipt == AbilityReceipt.Discarded && cost.Any(part => part is AbilityEffect.DiscardTop);
 
     private static bool HasFixedZeroBound(AbilityNumber number) => number switch
     {

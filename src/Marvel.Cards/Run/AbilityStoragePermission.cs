@@ -28,7 +28,7 @@ internal static class AbilityStoragePermission
         // Turn timing is owned by the ordinary Play offer, not an Action ability.
         return AbilityProgramQueries.On(program, card).Any(ability =>
             ability.Trigger == new AbilityTrigger(null, AbilityType.Constant, AbilityTriggerRole.Of(AbilityTriggerReference.This))
-            && ability is { When: null, Cost: null, Limit: null, Maximum: null, AnyPlayer: false }
+            && ability is { When: null, Cost.IsEmpty: true, Limit: null, Maximum: null, AnyPlayer: false }
             && ability.Effect is AbilityEffect.AllowPlayFromDiscard);
     }
 

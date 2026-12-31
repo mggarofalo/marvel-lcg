@@ -89,7 +89,7 @@ public sealed class PaymentMeasureTests
             """{"spend":{"count":"anyNumber","resource":"energy"}}""");
         var ability = Assert.Single(program.Abilities);
 
-        Assert.Equal(new AbilityCost.SpendX(), ability.Cost);
+        Assert.Equal(new AbilityCostEffect.SpendChosen('Y'), Assert.Single(ability.Cost));
         Assert.Equal(new AbilityNumber.Result("energy"), Assert.IsType<AbilityCounterEffect.PlaceCounters>(ability.Effect).Count);
     }
 

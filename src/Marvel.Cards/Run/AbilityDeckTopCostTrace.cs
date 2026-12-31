@@ -19,17 +19,18 @@ internal static class AbilityDeckTopCostTrace
 {
     /// <summary>Traces the cost and returns the facts it changes that the trace does not follow.</summary>
     internal static AbilityFacts Trace(
-        AbilityCost.DiscardTop top, AbilityAdmissionContext context, AreaProjectionState state, AbilityUnnamedArrivals unnamed)
+        AbilityEffect.DiscardTop top, AbilityAdmissionContext context, AreaProjectionState state, AbilityUnnamedArrivals unnamed)
     {
         int player = AbilityCardQueries.Resolver(context.Query);
         var world = context.World;
         int held = world.Seats[player].Deck.Cards.Count;
         // A cost that cannot be paid leaves nothing to know.
-        if (top.Count <= 0 || held < top.Count) return AbilityFacts.Everything;
+        int taken = AbilityCostShape.Count(top.Count);
+        if (held < taken) return AbilityFacts.Everything;
         var pile = world.AreaOf(DeckType.DiscardPile, PlayArea.Of(player), cardOwner: player);
-        if (held > top.Count)
+        if (held > taken)
         {
-            unnamed.Arrive((pile.Type, player), top.Count);
+            unnamed.Arrive((pile.Type, player), taken);
             return AbilityFacts.None;
         }
         Empty(pile, player, state, unnamed);

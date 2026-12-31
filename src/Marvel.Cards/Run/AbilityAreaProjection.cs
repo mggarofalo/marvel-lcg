@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using static Marvel.Cards.Run.AbilityProjectedDefeat;
 using static Marvel.Cards.Run.AbilityEffectStructure;
 using static Marvel.Cards.Run.AbilityRuntimeQueries;
@@ -12,7 +13,7 @@ namespace Marvel.Cards.Run;
 internal sealed class AbilityAreaProjection
 {
     internal readonly IReadOnlyList<AbilityEffect> effects;
-    internal readonly AbilityCost? cost;
+    internal readonly ImmutableArray<AbilityEffect> cost;
     internal readonly IReadOnlySet<DeckType> queried;
     internal AbilityAdmissionContext context;
     internal readonly long baseMultiplier;
@@ -23,7 +24,7 @@ internal sealed class AbilityAreaProjection
 
     internal AbilityAreaProjection(
         IReadOnlyList<AbilityEffect> effects,
-        AbilityCost? cost,
+        ImmutableArray<AbilityEffect> cost,
         IReadOnlySet<DeckType> queried,
         AbilityAdmissionContext context,
         long baseMultiplier)
@@ -283,7 +284,7 @@ internal sealed class AbilityAreaProjection
     {
         AbilityExhaustionResultProjection.Validate(effects, []);
         var initial = new AreaProjectionState(context);
-        if (cost is not null)
+        if (!cost.IsEmpty)
         {
             this.TraceCost(cost, initial);
             stepped = true;

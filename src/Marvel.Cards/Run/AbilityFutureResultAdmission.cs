@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Play;
 using static Marvel.Cards.Run.AbilityAdmission;
@@ -36,31 +37,24 @@ internal static class AbilityFutureResultAdmission
         _ => [],
     };
 
-    private static bool Produces(AbilityCost? cost, string name) => cost switch
-    {
-        AbilityCost.Sequence sequence => sequence.Costs.Any(item => Produces(item, name)),
-        AbilityCost.Heal { Amount: > 0 } when name == "healed" => true,
-        _ => false,
-    };
+    private static bool Produces(ImmutableArray<AbilityEffect> cost, string name) =>
+        name == "healed" && cost.Any(part => part is AbilityEffect.Heal);
 
     internal static bool HealCanProduce(AbilityEffect.Heal heal, AbilityAdmissionScope scope)
     {
         if (AbilityInitiationPrimitives.Amount(heal.Amount, scope) <= 0) return false;
         var target = AbilityInitiationPrimitives.Find(heal.Card, scope);
         if (target is null) return false;
-        if (scope.Reachability.PaymentCost is not { } cost || !HasHealthCost(cost, scope, target))
+        if (scope.Reachability.PaymentCost is not { IsEmpty: false } cost || !HasHealthCost(cost, scope, target))
             return scope.Context.Query.Quantities(target).Damage > 0;
         return new AbilityHealingCostProjection(scope.World, scope.Source, scope.Player,
             scope.Context.Program, scope.Context.ResourceAbilities, target).LeavesDamage(cost);
     }
 
-    private static bool HasHealthCost(AbilityCost cost, AbilityAdmissionScope scope, Marvel.Rules.State.Card target) => cost switch
-    {
-        AbilityCost.Sequence sequence => sequence.Costs.Any(item => HasHealthCost(item, scope, target)),
-        AbilityCost.Damage damage => AbilityPaymentRules.CostTarget(scope.World, scope.Source, scope.Player, damage.Card) == target,
-        AbilityCost.Heal heal => AbilityPaymentRules.CostTarget(scope.World, scope.Source, scope.Player, heal.Card) == target,
-        _ => false,
-    };
+    private static bool HasHealthCost(ImmutableArray<AbilityEffect> cost, AbilityAdmissionScope scope, Marvel.Rules.State.Card target) =>
+        cost.Any(part => part is AbilityEffect.Damage or AbilityEffect.Heal
+            && AbilityPaymentRules.CostTarget(scope.World, scope.Source, scope.Player, AbilityCostShape.Card(part)!) == target);
+
     private static bool Produces(AbilityEffect effect, string name, AbilityAdmissionScope scope) => effect switch
     {
         AbilityEffect.Sequence sequence => sequence.Effects.Any(item => Produces(item, name, scope)),

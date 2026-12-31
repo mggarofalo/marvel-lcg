@@ -23,7 +23,7 @@ public sealed class ResizeProjectionChoiceReviewTests : CoreCardTestBase
             [], "", 0, false, null);
         var context = new AbilityAdmissionContext(AbilityLowering.Book(AbilityCatalog.Parse("{\"cards\":[]}")),
             world.ResourceAbilities, expression, new() { PriorStepMayMutate = true, PriorFormsMayChange = 1 }, null);
-        var projection = new AbilityAreaProjection([], null, new HashSet<DeckType>(), context, 1);
+        var projection = new AbilityAreaProjection([], [], new HashSet<DeckType>(), context, 1);
         var choice = new AbilityEffect.Choose([
             new AbilityEffect.ChangeForm(AbilityPlayer.You, new AbilityFormDestination.Form(Forms.AlterEgo)),
             new AbilityEffect.Sequence([])], ["change", "stay"]);
@@ -47,7 +47,7 @@ public sealed class ResizeProjectionChoiceReviewTests : CoreCardTestBase
             [], "", 0, false, null);
         var context = new AbilityAdmissionContext(AbilityLowering.Book(AbilityCatalog.Parse("{\"cards\":[]}")),
             world.ResourceAbilities, expression, new(), null);
-        var projection = new AbilityAreaProjection([], null, new HashSet<DeckType>(), context, 1);
+        var projection = new AbilityAreaProjection([], [], new HashSet<DeckType>(), context, 1);
         var choice = new AbilityEffect.Choose([
             new AbilityEffect.ChangeForm(AbilityPlayer.You, new AbilityFormDestination.Form(Forms.AlterEgo)),
             new AbilityEffect.Sequence([])], ["change", "stay"]);
@@ -76,7 +76,7 @@ public sealed class ResizeProjectionChoiceReviewTests : CoreCardTestBase
             [], "", 0, false, null);
         var context = new AbilityAdmissionContext(AbilityLowering.Book(AbilityCatalog.Parse("{\"cards\":[]}")),
             world.ResourceAbilities, expression, new(), null);
-        var projection = new AbilityAreaProjection([], null, new HashSet<DeckType>(), context, 1);
+        var projection = new AbilityAreaProjection([], [], new HashSet<DeckType>(), context, 1);
         var self = new AbilityCardSelection.Bound(AbilityCardBinding.You);
         var choice = new AbilityEffect.Choose([
             new AbilityEffect.Sequence([
@@ -107,7 +107,7 @@ public sealed class ResizeProjectionChoiceReviewTests : CoreCardTestBase
             [], "", 0, false, null);
         var context = new AbilityAdmissionContext(AbilityLowering.Book(AbilityCatalog.Parse("{\"cards\":[]}")),
             world.ResourceAbilities, expression, new(), null);
-        var projection = new AbilityAreaProjection([], null, new HashSet<DeckType>(), context, 1);
+        var projection = new AbilityAreaProjection([], [], new HashSet<DeckType>(), context, 1);
         var choice = new AbilityEffect.ChooseCard(new AbilityCardSelection.Bound(AbilityCardBinding.You),
             new AbilityEffect.ChangeForm(AbilityPlayer.You, new AbilityFormDestination.Form(Forms.AlterEgo)));
 

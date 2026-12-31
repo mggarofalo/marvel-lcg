@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Rules.State;
 using Marvel.Rules.Play;
 
@@ -6,13 +7,13 @@ namespace Marvel.Cards.Dsl;
 /// <summary>Bounds scheme choice costs to a single labelled Action thwart.</summary>
 internal static class AbilitySchemeChoiceLowering
 {
-    internal static void Validate(CardAbility ability, AbilityCost? cost, AbilityEffect effect,
+    internal static void Validate(CardAbility ability, ImmutableArray<AbilityEffect> cost, AbilityEffect effect,
         AbilityLocation location)
     {
-        if (!Contains(cost)) return;
+        if (!cost.Any(part => part is AbilityCostEffect.ChooseCards { ChoosesScheme: true })) return;
         // Engine choice: compound costs and different power envelopes need their
         // own commitment and continuation proof before they are admitted.
-        if (cost is not AbilityCost.ChooseScheme
+        if (cost.Length != 1
             || ability.Trigger.Timing != AbilityType.Action
             || ability.Labels is not { Count: 1 } || ability.Labels[0] != BasicPowers.ThwartVerb
             || effect is not AbilityEffect.Power { Kind: AbilityPowerKind.Thwart,
@@ -56,11 +57,4 @@ internal static class AbilitySchemeChoiceLowering
         {
             Count: 1, Result: "boostIconsLookedAt",
         };
-
-    private static bool Contains(AbilityCost? cost) => cost switch
-    {
-        AbilityCost.ChooseScheme => true,
-        AbilityCost.Sequence sequence => sequence.Costs.Any(Contains),
-        _ => false,
-    };
 }

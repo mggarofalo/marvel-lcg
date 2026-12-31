@@ -15,7 +15,7 @@ namespace Marvel.Cards.Dsl;
 /// Every concrete <see cref="AbilityEffect"/> record has one arm in <see cref="For"/>, as it
 /// has in <see cref="AbilitySubjectAreas.Of"/>, and <c>AbilityEffectPaymentTests</c> holds each
 /// record to it. The arm is chosen by the record alone; the shapes of a paid record that a
-/// payment performs are <see cref="AbilityCostAdapter"/>'s to admit.
+/// payment performs are <see cref="AbilityCostShape"/>'s to admit.
 /// </para>
 /// </remarks>
 internal static class AbilityEffectPayment

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.State;
 
@@ -33,7 +34,7 @@ internal static class AbilityResolutionQueries
 
     internal static bool CostMayChangeAnyArea(
         this AbilityResolutionExecution execution,
-        AbilityCost cost,
+        ImmutableArray<AbilityEffect> cost,
         IReadOnlySet<DeckType> queried,
         AbilityResolutionState cast) =>
         AbilityRuntimeQueries.CostMayChangeAnyArea(
