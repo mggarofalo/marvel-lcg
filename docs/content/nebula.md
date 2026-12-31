@@ -97,7 +97,7 @@ the event trace could differ. The words are documented in
   a revealing effect and refuses a read before it.
 - `attachedThis` names this physical card once the ability has attached it; the
   lowering requires an `attachCards` of `this` in the same effect.
-- `discardEach` discards every card a plural selection finds.
+- `discard` with `cards` discards every card a plural selection finds.
 - `attack_damage_maximum` is a modifiable field; damage placement applies the
   smallest maximum to an attack's damage after its reductions
   (`AttackDamageMaximum`).
@@ -122,12 +122,12 @@ digest, is identical on 09a59418 and this packet.
   through discovery, with exact replay, and the setup: `NebulaResearchGameTests`.
 - Every new decision has a mutant: 69 in all, over the engine words, the attack
   maximum and its preview, the When Revealed guard, the revealed and attached-card
-  validators, the top-card removal's target, `discardEach`'s option admission, and
+  validators, the top-card removal's target, the plural `discard`'s option admission, and
   each row's conditions and amounts (including "you" on the Techniques' Specials
   and Ruthless, "per hero" on the setup, the first player on Shoot the Thrusters!,
   the reveal interrupt's round mark and surge, and the boost's attach-then-Special
   order). 63 are killed; 6 are equivalent and documented where they live: the last
-  revealed card, `discardEach`'s two guards, Nebula (I)'s Technique condition, and
+  revealed card, the plural `discard`'s two guards, Nebula (I)'s Technique condition, and
   the Technique tests of the setup and of the reveal interrupt.
 - A scan of 3,040 complete research games (every admitted hero alone and in 19
   pairs, Standard and Expert, seeds 1–40) raises nothing: 2,380 end with every

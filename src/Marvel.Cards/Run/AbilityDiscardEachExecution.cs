@@ -11,7 +11,7 @@ internal static class AbilityDiscardEachExecution
     // place those cards in the appropriate discard pile in any order." Engine choice:
     // the selection's order. Equivalent mutants: every selection that reaches here names
     // attachments in play that may leave it, so the in-play and removal guards, which
-    // match discardEach's admission, exclude nothing today.
+    // match the plural discard's admission, exclude nothing today.
     internal static bool Run(AbilityCardSelection selection, AbilityCardStateContext context)
     {
         foreach (var target in Every(selection, context).ToArray())

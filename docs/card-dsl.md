@@ -859,7 +859,7 @@ automaticTarget canAutomaticThwart canLegalPractice canThwart
 canMakeTheCall cancelOccurrence cancelWhenRevealed changeForm countDiscardedInstead decreaseBoostCount
 choose chooseCard chooseDiscardToShuffle chooseTopForHand
 countersOn damageOn damagedHero dealDamage dealEncounterCards
-bottom deck defeatedByYou delayUntil discardClassFromHand discardEach discardFromHand
+bottom deck defeatedByYou delayUntil discardClassFromHand discardFromHand
 discardHandOfKind discardHandWithResource discardResourceFromHand discardTop discardUntil discardable
 doubleResourceFor drawToPrintedHandSize dynamic
 eachPlayer else encounterDeck encounterDiscardPile enemies incomingDamage
@@ -4360,8 +4360,10 @@ Nebula and resolve[s] its Special ability" as `attachCards` of `this` followed b
 `{"resolveSpecials": {"cards": "attachedThis"}}`. Lowering admits it only in an
 effect that attaches `this`, never in a cost or a `when`.
 
-`{"discardEach": <selector>}` discards every selected card in play, in the
-selection's order (`rr:discard.3`); `discard` names one card.
+`{"discard": {"cards": <selector>}}` discards every selected card in play, in
+the selection's order (`rr:discard.3`); any other `discard` names one card and
+raises when its selection finds several. A `delayUntil` discards one card and
+refuses `cards`.
 
 `resolveSpecials` may be followed by later sentences. They are admitted against
 the live board, as after any sentence that may change it, and resolve once the

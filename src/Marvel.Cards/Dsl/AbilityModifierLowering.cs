@@ -199,6 +199,10 @@ internal static class AbilityModifierLowering
         {
             throw location.Child("during").Error("a delayed discard does not implement a separate bound");
         }
-        return new AbilityEffect.DelayedDiscard(DiscardEffect(effect.Argument, location.Child("effect/discard")).Selection, condition);
+        var discard = DiscardEffect(effect.Argument, location.Child("effect/discard"));
+        // The delayed effect carries one card's selection; the choice to refuse several is ours.
+        if (discard.Instruction != AbilityCardInstruction.Discard)
+            throw location.Child("effect/discard/cards").Error("a delayed discard names one card");
+        return new AbilityEffect.DelayedDiscard(discard.Selection, condition);
     }
 }

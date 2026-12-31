@@ -34,8 +34,16 @@ internal static class AbilityCardActionTargetAdmission
                 && Find(discardTarget, cast) is { } discarded
                 && CanRemoveByEffect(discardTarget, cast, discarded)
                     ? TargetLegality.Valid : TargetLegality.Invalid,
+            "discardEach" => CardsLegality(Discardable(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast)),
             _ => throw new InvalidOperationException("Unknown card-action target operation"),
         };
+
+    // rr:target.3: "A target is valid ... if any part of that ability can affect that target."
+    // A discard of every selected card needs one in play that it can remove; rr:identity.3:
+    // "Identity cards cannot be discarded from play", nor can a main scheme.
+    private static IEnumerable<Card> Discardable(AbilityCardSelection selection, AbilityAdmissionScope cast) =>
+        Every(selection, cast).Where(card => DeckTypes.IsInPlay(card.Area.Type)
+            && Rules.Play.Discard.CanDiscardFromPlay(cast.World, card) && CanRemoveByEffect(selection, cast, card));
 
     private static TargetLegality DeclaredDefenderLegality(
         AbilityEffect node, AbilityAdmissionScope cast) =>
