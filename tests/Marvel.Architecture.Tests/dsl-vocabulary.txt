@@ -256,12 +256,14 @@ structure notTrait selector The slot of select keeping cards that lack a trait.
 structure title selector The title slot of select, and the slot of inForm naming the face that grants the form.
 structure except selector The slot of select leaving out one bound or named card.
 structure engagedWith selector The slot of select keeping minions engaged with a bound player.
-structure set selector The slot of select and search keeping cards printed in one card set (rr:encounter-set, rr:identity-specific-card.2). The legacy cardSet reads the word too, and marks its rows.
+structure set selector The slot of select and search keeping cards printed in one card set (rr:encounter-set, rr:identity-specific-card.2), and the slot of same and notSame naming the cards whose set is compared. The legacy cardSet reads the word too, and marks its rows.
 structure class selector The slot of select and search keeping cards of printed classifications (rr:classifications). The legacy cardClass and isNot read the word too, and mark their rows.
 structure playArea selector The slot of select keeping cards in one play area (rr:play-area.3).
 structure by selector The measure slot of minBy and maxBy.
 structure on selector The slot of minBy and maxBy naming the card the measure is read on: the card itself, or its corresponding card.
-structure notCopyOf selector The slot of search leaving out the copies of bound cards (rr:copy).
+structure same selector The slot of select and search keeping cards that share a printed characteristic, set or copy, with a card a reference names; comparing two cards is ours.
+structure notSame selector The slot of select and search leaving out the cards that share a printed characteristic, set or copy, with a card a reference names ("a different").
+structure copy selector The slot of same and notSame naming the cards whose printed title and subtitle are compared (rr:copy).
 
 # Legacy
 legacy activatedOrEngagedPlayer

@@ -44,7 +44,7 @@ internal sealed record AbilityThreatPermissionProjection(
         AbilityCondition.Exists { Cards: AbilityCardSelection.Filtered { Filter:
         {
             Title: { } title, PlayArea: AbilityCardPlayArea.Villain, Kinds.IsEmpty: true, Classes.IsEmpty: true,
-            Trait: null, NotTrait: null, Set: null, Except: null, EngagedWith: null,
+            Trait: null, NotTrait: null, Set: null, Except: null, EngagedWith: null, Relations: [],
             ControlledByYou: false, OwnedByYou: false,
         } } } => InVillainPlayArea(title),
         _ => throw new RulesNotImplementedException(

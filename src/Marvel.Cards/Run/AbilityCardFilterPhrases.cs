@@ -152,13 +152,20 @@ internal static class AbilityCardFilterPhrases
         classes.Count > 1 && classes.All(CardClassification.IsAspect)
             ? "aspect" : string.Join(" or ", classes.Select(name => CardClassification.Describe(name).ToLowerInvariant()));
 
-    // What a relation asks, after the noun. The wording is ours.
+    // What a relation asks, after the noun, stated from the record. The wording is ours.
 #pragma warning disable CS8524 // a closed enum: a new member is a CS8509 build error
     private static string Relation(AbilityCardRelation relation) => relation.Kind switch
     {
-        AbilityCardRelationKind.NotSameCopy => "that is not a copy of a card already named",
+        AbilityCardRelationKind.SameSet => $"from the same set as {Referenced(relation.Reference)}",
+        AbilityCardRelationKind.SameCopy => $"that is a copy of {Referenced(relation.Reference)}",
+        AbilityCardRelationKind.NotSameSet => $"not from the same set as {Referenced(relation.Reference)}",
+        AbilityCardRelationKind.NotSameCopy => $"that is not a copy of {Referenced(relation.Reference)}",
     };
 #pragma warning restore CS8524
+
+    // A relation reads every card the resolution has revealed, where a card position reads the last.
+    private static string Referenced(AbilityCardSelection reference) =>
+        reference is AbilityCardSelection.Bound { Binding: AbilityCardBinding.Revealed } ? "a card already named" : AbilitySelectionPhrase.Of(reference);
 
     private static string SetName(string set) =>
         System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(set.Replace('_', ' '));

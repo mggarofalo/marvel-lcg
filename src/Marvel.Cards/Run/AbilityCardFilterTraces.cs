@@ -25,7 +25,8 @@ internal static class AbilityCardFilterTraces
         && TracePlayers(filter, candidate, trace)
         && AbilityCardFilterPlayAreas.Keeps(filter, AbilityCardFilterPlayAreas.Traced(candidate, trace), trace.Cast.Context.Query)
         && TraceAttached(filter, candidate, trace) && TraceCorresponds(filter, candidate, trace)
-        && TraceTraits(filter, candidate, trace);
+        && TraceTraits(filter, candidate, trace)
+        && AbilityCardRelations.Traced(filter, trace)(candidate);
 
     // A trace reads an open area outside play as the board holds it; what is beneath a card it
     // reads only while no earlier step can have changed that.

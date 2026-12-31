@@ -20,7 +20,7 @@ public sealed class SoundnessConditionTests(ITestOutputHelper output)
         foreach (var cell in Cells.Value.Where(cell => cell.Outcome == SoundnessOutcome.RaisedBeforeOffer))
             output.WriteLine($"{cell.Scene} {cell.Program.Name}");
         string[] hidden = ["{deckAlly}", "{deckOrDiscardUpgrade}", "{encounterMinion}", "{heroInDeck}"];
-        string[] malformed = ["[event]", "{controlledInHand}"];
+        string[] malformed = ["[event]", "{controlledInHand}", "[nestedReference]"];
 
         Assert.All(Cells.Value, cell => Assert.Equal(
             hidden.Concat(malformed).Any(name => cell.Program.Name.Contains(name, StringComparison.Ordinal)),

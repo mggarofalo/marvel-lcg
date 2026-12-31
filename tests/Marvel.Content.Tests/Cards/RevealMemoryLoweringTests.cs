@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Marvel.Content.Tests.Cards;
 
-// notCopyOf "revealed" reads what its own ability revealed, so the engine
+// notSame.copy "revealed" reads what its own ability revealed, so the engine
 // admits it only in an effect that reveals a card.
 public sealed class RevealMemoryLoweringTests
 {
@@ -34,7 +34,7 @@ public sealed class RevealMemoryLoweringTests
     }
 
     private static string Choose(string instruction) =>
-        """{"search":{"in":"encounterDeck","for":{"kind":"obligation","notCopyOf":"revealed"},"then":{"INSTRUCTION":"chosen"}}}"""
+        """{"search":{"in":"encounterDeck","for":{"kind":"obligation","notSame":{"copy":"revealed"}},"then":{"INSTRUCTION":"chosen"}}}"""
             .Replace("INSTRUCTION", instruction, StringComparison.Ordinal);
 
     private static string Card(string effect, string extra = "") =>

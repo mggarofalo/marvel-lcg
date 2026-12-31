@@ -60,7 +60,7 @@ internal static class SoundnessGrammar
 
     private static readonly string[] Combinators = ["seq", "and", "then", "otherwise"];
 
-    // Each criterion of select alone, some together, and two the loader must refuse.
+    // Each criterion of select alone, some together, and three the loader must refuse.
     internal static readonly (string Name, string Json)[] Filters =
     [
         ("every", "{}"),
@@ -80,6 +80,14 @@ internal static class SoundnessGrammar
         ("scheme", "{\"kind\":[\"mainScheme\",\"sideScheme\"]}"),
         ("engagedMinion", "{\"kind\":\"minion\",\"engagedWith\":\"you\"}"),
         ("event", "{\"kind\":\"event\"}"),
+        // The relations, over each shape of reference: a binding, the villain, a selection in
+        // play and one in a discard pile; then a reference inside a reference, refused.
+        ("sameSetAsThis", "{\"same\":{\"set\":\"this\"}}"),
+        ("allyNotCopyOfThis", "{\"kind\":\"ally\",\"notSame\":{\"copy\":\"this\"}}"),
+        ("minionOfVillainSet", "{\"kind\":\"minion\",\"same\":{\"set\":\"theVillain\"}}"),
+        ("copyOfYourAlly", "{\"same\":{\"copy\":{\"select\":{\"kind\":\"ally\",\"controller\":\"you\"}}}}"),
+        ("yoursNotOfDiscardedSet", "{\"controller\":\"you\",\"notSame\":{\"set\":{\"select\":{\"in\":\"yourDiscardPile\"}}}}"),
+        ("nestedReference", "{\"same\":{\"set\":{\"select\":{\"same\":{\"set\":{\"select\":{}}}}}}}"),
     ];
 
     // Each area outside play, hidden and open, alone and together, and two the loader must refuse.
@@ -94,10 +102,11 @@ internal static class SoundnessGrammar
         ("setAside", "{\"in\":\"scenarioSetAside\"}"),
         ("controlledInHand", "{\"in\":\"yourHand\",\"controller\":\"you\"}"),
         ("heroInDeck", "{\"in\":\"yourDeck\",\"kind\":\"hero\"}"),
+        ("encounterDiscardOfVillainSet", "{\"in\":\"encounterDiscardPile\",\"same\":{\"set\":\"theVillain\"}}"),
     ];
 
     // The areas and criteria of a search: each area alone, decks with open areas, a deck's top
-    // cards, and four the loader must refuse.
+    // cards, four the loader must refuse, and two with a relation.
     private static readonly (string Name, string Json)[] Searches =
     [
         ("deckAlly", "\"in\":\"yourDeck\",\"for\":{\"kind\":\"ally\"}"),
@@ -116,6 +125,8 @@ internal static class SoundnessGrammar
         ("discardTop", "\"in\":\"yourDiscardPile\",\"top\":2,\"for\":{}"),
         ("twoAreasTop", "\"in\":[\"yourDeck\",\"yourDiscardPile\"],\"top\":2,\"for\":{}"),
         ("criteriaWithArea", "\"in\":\"yourDeck\",\"for\":{\"in\":\"yourHand\"}"),
+        ("deckNotCopyOfThis", "\"in\":\"yourDeck\",\"for\":{\"notSame\":{\"copy\":\"this\"}}"),
+        ("deckOrDiscardSameSetAsThis", "\"in\":[\"yourDeck\",\"yourDiscardPile\"],\"for\":{\"same\":{\"set\":\"this\"}}"),
     ];
 
     // What a search does with the card it finds; the last holds a choice, which the loader refuses.

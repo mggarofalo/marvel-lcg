@@ -21681,7 +21681,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": {"eachPlayer": {"effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "obligation", "notCopyOf": "revealed"}, "then": {"reveal": "chosen"}}}}}
+          "effect": {"eachPlayer": {"effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "obligation", "notSame": {"copy": "revealed"}}, "then": {"reveal": "chosen"}}}}}
         }
       ]
     },
