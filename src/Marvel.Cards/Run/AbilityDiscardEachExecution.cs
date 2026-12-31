@@ -16,7 +16,10 @@ internal static class AbilityDiscardEachExecution
     {
         foreach (var target in Every(selection, context).ToArray())
         {
-            if (!DeckTypes.IsInPlay(target.Area.Type) || !CanRemove(selection, target, context)) continue;
+            // rr:identity.3: "Identity cards cannot be discarded from play", nor can a main
+            // scheme; such a card stays and is in no receipt.
+            if (!DeckTypes.IsInPlay(target.Area.Type) || !Rules.Play.Discard.CanDiscardFromPlay(context.World, target)
+                || !CanRemove(selection, target, context)) continue;
             Rules.Play.Discard.CardFromEffect(context.World, context.World.Facts, context.Source, target,
                 context.Trigger, context.Events);
             context.Result.Discarded.Add(target);
