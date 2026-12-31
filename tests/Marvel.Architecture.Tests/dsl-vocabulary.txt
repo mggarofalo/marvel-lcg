@@ -207,7 +207,7 @@ structure target trigger The target a trigger's occurrence must have, and the ta
 structure player trigger The player a trigger's occurrence concerns, and the player slot of draw, changeForm and the rest.
 structure form trigger The form a trigger's bold timing word requires of the player: Hero or Alter-Ego; also the form slot of inForm, and the criterion of select keeping the faceup cards whose face grants a form of that type (rr:form-change-form.6).
 structure amount effect The quantity slot of dealDamage, heal, placeThreat, removeThreat and grant.
-structure cards effect The card-selection slot of dealDamage, moveCard and withTrait.
+structure cards effect The card-selection slot of dealDamage, moveCard, withTrait and the discard of every selected card.
 structure from effect The source slot of chooseCard and the card-moving effects.
 structure to effect The destination slot of moveCard, moveThreat, moveCounters, changeForm and flip.
 structure among effect The candidate slot of indirectDamage.
@@ -372,7 +372,6 @@ legacy destinationForcedResponseTriggered
 legacy differentTitles
 legacy discardable
 legacy discardClassFromHand
-legacy discardEach
 legacy discardFromHand
 legacy discardHandCards
 legacy discardHandOfKind

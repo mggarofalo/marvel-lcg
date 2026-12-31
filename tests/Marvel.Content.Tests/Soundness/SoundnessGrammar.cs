@@ -143,7 +143,7 @@ internal static class SoundnessGrammar
 
     /// <summary>Every leaf, then the drawn programs of depth 2, then the selector, out-of-play, search, condition, conditional, subject, arrival, amount, repeat and cost families.</summary>
     internal static IReadOnlyList<SoundnessProgram> Programs() =>
-        [.. MovingAndTokenPrograms(), .. Selectors(), .. OutOfPlay(), .. SearchPrograms(), .. SoundnessConditionGrammar.Programs(),
+        [.. MovingAndTokenPrograms(), .. Selectors(), .. PluralDiscards(), .. OutOfPlay(), .. SearchPrograms(), .. SoundnessConditionGrammar.Programs(),
             .. SoundnessConditions.Programs(), .. SoundnessSubjects.Programs(), .. SoundnessArrivals.Programs(),
             .. SoundnessAmountGrammar.Programs(), .. SoundnessRepeats.Programs(), .. SoundnessCosts.Programs(),
             .. SoundnessNames.Programs()];
@@ -200,6 +200,27 @@ internal static class SoundnessGrammar
     }
 
     /// <summary>Every general selector in every card position, then two nested choices over each.</summary>
+    /// <summary><c>discard</c> of every card a selection finds in play, alone and before a later step.</summary>
+    internal static IReadOnlyList<SoundnessProgram> PluralDiscards()
+    {
+        (string Name, string Filter)[] selections =
+        [
+            ("allies", "{\"kind\":\"ally\"}"),
+            ("yourUpgrades", "{\"kind\":\"upgrade\",\"controller\":\"you\"}"),
+            ("minions", "{\"kind\":\"minion\"}"),
+            ("othersOfThisSet", "{\"same\":{\"set\":\"this\"},\"except\":\"this\"}"),
+        ];
+        var programs = new List<SoundnessProgram>();
+        foreach (var (name, filter) in selections)
+        {
+            string discard = "{\"discard\":{\"cards\":{\"select\":" + filter + "}}}";
+            programs.Add(Leaf($"discardCards([{name}])", discard));
+            programs.Add(new($"seq(discardCards([{name}]);draw(you))",
+                "{\"seq\":[" + discard + ",{\"draw\":{\"player\":\"you\",\"count\":1}}]}", Depth: 2));
+        }
+        return programs;
+    }
+
     internal static IReadOnlyList<SoundnessProgram> Selectors()
     {
         var programs = new List<SoundnessProgram>();

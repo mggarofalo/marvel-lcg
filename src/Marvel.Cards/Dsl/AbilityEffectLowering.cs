@@ -46,7 +46,6 @@ internal static class AbilityEffectLowering
             "moveActiveCounter" => CardInstruction(argument, child, AbilityCardInstruction.MoveActiveCounter),
             "discard" => DiscardEffect(argument, child),
             "moveCard" => AbilityMoveLowering.Lower(argument, child),
-            "discardEach" => new AbilityEffect.CardAction(AbilityCardInstruction.DiscardEach, SelectCards(argument, child)),
             "reveal" => new AbilityEffect.CardAction(AbilityCardInstruction.Reveal, AbilityTakenCardsLowering.Revealed(argument, child)),
             "attachCards" => AbilityAttachmentLowering.Attach(argument, child),
             "attachTo" => CardInstruction(argument, child, AbilityCardInstruction.AttachTo),
@@ -177,8 +176,14 @@ internal static class AbilityEffectLowering
         return new(instruction, Selected(fields, field, location));
     }
 
+    // rr:discard.3: "If multiple cards are discarded from a player's hand or from play by a
+    // singular effect, place those cards in the appropriate discard pile in any order." `cards`
+    // discards every selected card in play, in the selection's order, which is ours; any other
+    // form names one card.
     internal static AbilityEffect.CardAction DiscardEffect(AbilityValue value, AbilityLocation location) =>
-        AbilityTakenCardsLowering.Discarded(value, location) is { } taken
+        value is AbilityValue.Map plural && plural.Entries.ContainsKey("cards")
+            ? FieldCardInstruction(value, location, "cards", AbilityCardInstruction.DiscardEach)
+        : AbilityTakenCardsLowering.Discarded(value, location) is { } taken
             ? new(AbilityCardInstruction.Discard, taken)
         : value is AbilityValue.Map map && map.Entries.ContainsKey("card")
             ? FieldCardInstruction(value, location, "card", AbilityCardInstruction.Discard)

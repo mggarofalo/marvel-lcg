@@ -43,7 +43,7 @@ internal static class AbilityInstructionAdmissions
             AbilityCardInstruction.Reveal => AbilityLeafAdmissions.CardAction,
             AbilityCardInstruction.AttachTo => AbilityLeafAdmissions.CardAction,
             AbilityCardInstruction.DeclareDefender => AbilityLeafAdmissions.CardAction,
-            AbilityCardInstruction.DiscardEach => NoTarget,
+            AbilityCardInstruction.DiscardEach => AbilityLeafAdmissions.CardAction,
             AbilityCardInstruction.GiveAdditionalBoost => NoTarget,
             AbilityCardInstruction.SoakDamage => NoTarget,
             AbilityCardInstruction.ReplaceThreatWithDamage => NoTarget,
