@@ -66,7 +66,6 @@ internal static class AbilityConditionLowering
             "hasStatus" => CardText(argument, child, "status", AbilityCardTextProperty.Status),
             "hasTrait" => CardText(argument, child, "trait", AbilityCardTextProperty.Trait),
             "cardSet" => CardText(argument, child, "set", AbilityCardTextProperty.Set),
-            "cardClass" => CardText(argument, child, "class", AbilityCardTextProperty.Class),
             "isTitle" => CardText(argument, child, "title", AbilityCardTextProperty.Title),
             "isKind" => IsKind(argument, child),
             "isInPlay" => new AbilityCondition.IsInPlay(SelectCards(argument, child)),
@@ -179,9 +178,7 @@ internal static class AbilityConditionLowering
         AbilityValue value, AbilityLocation location, string name, AbilityCardTextProperty property)
     {
         var fields = Fields(value, location, "card", name);
-        string text = property == AbilityCardTextProperty.Class
-            ? CardClassName(Required(fields, name, location), location.Child(name))
-            : Text(Required(fields, name, location), location.Child(name));
+        string text = Text(Required(fields, name, location), location.Child(name));
         if (property == AbilityCardTextProperty.Status
             && text is not (Statuses.Tough or Statuses.Stunned or Statuses.Confused))
         {

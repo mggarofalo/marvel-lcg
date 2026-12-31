@@ -19,7 +19,6 @@ internal static class AbilityQueryPhrase
         AbilityCardQuery.HeroesAndAllies => "all heroes and allies",
         AbilityCardQuery.CharactersYouControl => "all characters you control",
         AbilityCardQuery.AlliesYouControl => "all allies you control",
-        AbilityCardQuery.OtherEnvironments => "all other environments",
         AbilityCardQuery.OtherVillainSideSchemes => "each other villain's side scheme",
         _ => throw new InvalidOperationException($"query '{query}' has no phrase"),
     };

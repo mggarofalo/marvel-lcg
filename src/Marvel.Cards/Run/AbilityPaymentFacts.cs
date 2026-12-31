@@ -165,7 +165,7 @@ internal static class AbilityPaymentFacts
         AbilityCondition.IsKind kind => Read(kind.Card),
         AbilityCondition.IsYourIdentity identity => Read(identity.Card),
         AbilityCondition.CardText { Property: AbilityCardTextProperty.Trait } text => AbilityFacts.Traits | Read(text.Card),
-        AbilityCondition.CardText { Property: AbilityCardTextProperty.Set or AbilityCardTextProperty.Title or AbilityCardTextProperty.Class } text =>
+        AbilityCondition.CardText { Property: AbilityCardTextProperty.Set or AbilityCardTextProperty.Title } text =>
             Read(text.Card),
         AbilityCondition.CardText { Property: AbilityCardTextProperty.Status } text => AbilityFacts.Statuses | Read(text.Card),
         // Each fact of the triggering occurrence or the attack under way.

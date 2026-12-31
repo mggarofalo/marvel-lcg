@@ -277,10 +277,6 @@ the attacked identity.
 positive `count` is multiplied by the number of players who started the scenario
 when the card enters play; later eliminations do not reduce that multiplier.
 
-`cardClass: { card, class }` tests the selected card's printed classification
-(`Aggression`, `Justice`, `Leadership`, `Protection`, `Basic`, `Hero`, or `'Pool`).
-Identity-specific cards retain their printed aspect classification for this test.
-
 The card DSL turns printed card text into inert JSON that the rules engine can
 execute. `Marvel.Cards` owns the parser and interpreter.
 
@@ -2900,8 +2896,7 @@ resources or permit resource abilities. Wild remains its own printed type
 (`rr:wild-resource.3`) and does not satisfy a mental or physical restriction.
 The `cardsYouControl` macro selects the in-play cards the resolving player controls,
 in object order; `discardable` filters
-identity/main-scheme and permanent restrictions. `otherEnvironments` selects live
-environments other than the triggering occurrence's subject.
+identity/main-scheme and permanent restrictions.
 
 `preventAttackDamage: "attack"` prevents all damage taken from the current enemy
 attack, including assigned indirect shares. It preserves damage dealt, Tough's

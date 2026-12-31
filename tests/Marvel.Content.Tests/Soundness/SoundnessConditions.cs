@@ -30,7 +30,6 @@ internal static class SoundnessConditions
         ("hasStatus(you,tough)", "{\"hasStatus\":{\"card\":\"you\",\"status\":\"tough\"}}"),
         ("hasTrait(you,AERIAL)", "{\"hasTrait\":{\"card\":\"you\",\"trait\":\"AERIAL\"}}"),
         ("cardSet(you,hawkeye)", "{\"cardSet\":{\"card\":\"you\",\"set\":\"hawkeye\"}}"),
-        ("cardClass(this,Justice)", "{\"cardClass\":{\"card\":\"this\",\"class\":\"Justice\"}}"),
         ("isTitle(this,Black Cat)", "{\"isTitle\":{\"card\":\"this\",\"title\":\"Black Cat\"}}"),
         ("isKind(this,minion)", "{\"isKind\":{\"card\":\"this\",\"kind\":\"minion\"}}"),
         ("isInPlay(this)", "{\"isInPlay\":\"this\"}"),

@@ -18,7 +18,7 @@ public sealed class CardClassConditionTests
         // Synthetic action distinguishes printed aspect from identity-set membership.
         var runner = Runner("01006", "Action", """
             {"placeCounters":{"card":"this","counter":"observed","count":
-              {"if":{"test":{"cardClass":{"card":{"select":{"in":"yourDiscardPile"}},"class":"CLASS"}},"then":2,"else":1}}}}
+              {"if":{"test":{"exists":{"select":{"in":"yourDiscardPile","class":"CLASS"}}},"then":2,"else":1}}}}
             """.Replace("CLASS", classification, StringComparison.Ordinal), cost: """{"exhaust":"this"}""");
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = InPlay(world, "01006");
