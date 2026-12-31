@@ -196,6 +196,10 @@ public static class StateFieldCatalog
     /// <summary>The default restricted-upgrade limit an identity registers.</summary>
     public const long RestrictedLimit = 2;
 
+    /// <summary>Whether a card of <paramref name="kind"/> registers <paramref name="field"/>, and so has that value at all.</summary>
+    public static bool Registers(CardKind kind, string field) =>
+        Registered.TryGetValue(kind, out var fields) && fields.Contains(field);
+
     /// <summary>Whether a name is a field the engine reads modifiers into.</summary>
     /// <remarks>
     /// <para>

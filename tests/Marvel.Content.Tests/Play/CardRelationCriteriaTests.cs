@@ -26,7 +26,7 @@ public sealed class CardRelationCriteriaTests
     [InlineData("{\"select\":{\"same\":{\"set\":\"rhino\"}}}", "select/same/set")]
     [InlineData("{\"select\":{\"same\":{\"set\":{\"union\":[\"this\",\"you\"]}}}}", "select/same/set")]
     [InlineData("{\"select\":{\"same\":{\"copy\":{\"query\":\"enemies\"}}}}", "select/same/copy")]
-    [InlineData("{\"select\":{\"same\":{\"copy\":{\"maxBy\":{\"of\":{\"select\":{}},\"by\":\"printedHealth\"}}}}}", "select/same/copy")]
+    [InlineData("{\"select\":{\"same\":{\"copy\":{\"maxBy\":{\"of\":{\"select\":{}},\"by\":\"health\",\"printed\":\"true\"}}}}}", "select/same/copy")]
     [InlineData("{\"select\":{\"notSame\":{\"copy\":{\"select\":{\"same\":{\"set\":{\"select\":{}}}}}}}}", "select/notSame/copy/select/same/set")]
     [InlineData("{\"select\":{\"same\":{\"set\":{\"select\":{\"in\":\"yourHand\"}}}}}", "select/same/set/select/in")]
     [InlineData("{\"select\":{\"same\":{\"set\":{\"select\":{\"in\":\"scenarioSetAside\"}}}}}", "select/same/set/select/in")]

@@ -135,7 +135,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
               "then": { "seq": [
                 { "dealDamage": {
                   "cards": { "maxBy": {
-                    "of": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} }, "by": "attack"
+                    "of": {"select":{"controller":"you"} }, "by": "attack"
                   } },
                   "amount": 1
                 } },
@@ -182,7 +182,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
                 } },
                 { "dealDamage": {
                   "cards": { "maxBy": {
-                    "of": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} }, "by": "attack"
+                    "of": {"select":{} }, "by": "attack"
                   } },
                   "amount": 1
                 } },

@@ -1351,7 +1351,7 @@ The contract:
   ```json
   { "count": { "select": { "in": "beneath", "attachedTo": "you", "same": { "set": "trigger.target" } } } }
   { "search": { "in": ["encounterDeck", "encounterDiscardPile"], "for": { "kind": "obligation", "notSame": { "copy": "revealed" } }, "then": { "reveal": "chosen" } } }
-  { "maxBy": { "of": { "select": { "kind": "minion", "notHosts": { "select": { "same": { "copy": "this" }, "except": "this" } } } }, "by": "printedHealth" } }
+  { "maxBy": { "of": { "select": { "kind": "minion", "notHosts": { "select": { "same": { "copy": "this" }, "except": "this" } } } }, "by": "health", "printed": "true" } }
   ```
 - **Refused at load.** An unknown field or kind, an empty kind list, a kind
   named twice, and `except`, `attachedTo` or `correspondingTo` naming anything
@@ -3243,8 +3243,20 @@ prompt is offered for this cost.
 ### Ranked selection pools
 
 `minBy` and `maxBy` rank every card in their explicit `of` selector and retain
-all ties. Supported `by` values are `cost`, `attack`, `scheme`, `printedHealth`,
-`remainingHealth`, and `threat`. Threat reads the projected scheme state during
+all ties. `by` names any statistic of "Measures" that gives a card one number:
+`cost`, `threat`, `damage`, `remainingHealth`, or a characteristic (`attack`,
+`scheme`, `health` and the rest), which `"printed": "true"` reads as its base
+value: "the highest printed hit points" is `"by": "health", "printed": "true"`.
+Refused at load: a statistic that gives no one number (`printedResources`,
+`type`, `traits`, `boostIcons`, `star`, `basicPower`), `printed` beside
+anything but a characteristic, and a ranking by a characteristic whose
+`select` writes a kind that has none. Ruling `e42804287abaeed1`: "Since
+Alter-Egos do not have an ATK value, they are not valid targets", so the row
+leaves that kind out, and it is never ranked as zero. Which kinds have a
+characteristic is the engine field catalog's answer, and asking it is ours. A
+kind is not asked about a value read `on` its corresponding card. A live
+ranking by `thwart` raises `RulesNotImplementedException`: a selection cannot
+say whether the thwart is made with ATK. Threat reads the projected scheme state during
 admission.
 
 **One reader.** A ranking and a measure each read a statistic of a card

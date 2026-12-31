@@ -38,6 +38,19 @@ internal static class AbilityStatisticLowering
         return statistic;
     }
 
+    /// <summary>Whether the row asks for the printed value: the yes of draw's slot of the same name. A no is not written (one spelling).</summary>
+    internal static bool Printed(IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location)
+    {
+        if (!fields.TryGetValue("printed", out var printed)) return false;
+        AbilityLowering.FixedWord(printed, location.Child("printed"), "true");
+        return true;
+    }
+
+    /// <summary>Whether cards are ranked by the statistic: one number of one card, which the power in use is not.</summary>
+    internal static bool Ranks(AbilityStatistic statistic) => statistic
+        is AbilityStatistic.Quantity or AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.Cost }
+        or AbilityStatistic.Characteristic { Field: not BasicUse.InUse };
+
     /// <summary>Whether the statistic is read of the board: a token, or a value modifiers change.</summary>
     internal static bool IsCurrent(AbilityStatistic statistic) =>
         statistic is AbilityStatistic.Quantity or AbilityStatistic.Characteristic { Base: false };
