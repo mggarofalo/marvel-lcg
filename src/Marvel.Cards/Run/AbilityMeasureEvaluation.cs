@@ -19,9 +19,19 @@ internal static class AbilityMeasureEvaluation
         var cards = Cards(context, selectors, measure);
         if (!AbilityStatistics.HasValues(measure.Field))
             return AbilityAmounts.SaturatingTotal(cards.Select(card => AbilityStatisticReading.Live(context, measure.Field, card)));
-        var values = cards.SelectMany(card => Values(context.World, measure, card));
-        return measure.Reading == AbilityMeasureReading.Distinct
-            ? values.Distinct(StringComparer.Ordinal).LongCount() : values.LongCount();
+        // A card is counted once for each different value it has, so a group is a number of cards.
+        var values = measure.Reading == AbilityMeasureReading.MostCommon
+            ? cards.SelectMany(card => Values(context.World, measure, card).Distinct(StringComparer.Ordinal))
+            : cards.SelectMany(card => Values(context.World, measure, card));
+        return measure.Reading switch
+        {
+            AbilityMeasureReading.Distinct => values.Distinct(StringComparer.Ordinal).LongCount(),
+            // Ruling 650f96ee0ca7dda4: "three events in her hand, which is the most common card type
+            // in her hand, so Stryfe has 3 ATK". Two values tied for the most give the same number.
+            AbilityMeasureReading.MostCommon => values.GroupBy(value => value, StringComparer.Ordinal)
+                .Select(group => group.LongCount()).DefaultIfEmpty(0).Max(),
+            _ => values.LongCount(),
+        };
     }
 
     // A projected cost receipt is held by the expression context, so the discarded cards are read there.

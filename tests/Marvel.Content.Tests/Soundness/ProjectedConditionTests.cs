@@ -100,6 +100,7 @@ public sealed class ProjectedConditionTests
             areas with { Relations = [new(AbilityCardRelationKind.NotSameCopy, new AbilityCardSelection.Bound(AbilityCardBinding.This))] },
             areas with { AttachedTo = new AbilityCardSelection.Bound(AbilityCardBinding.This) },
             areas with { CorrespondingTo = new AbilityCardSelection.Bound(AbilityCardBinding.This) },
+            areas with { Value = new AbilityCardValueCriterion(new AbilityStatistic.Printed(AbilityPrintedStatistic.Cost), null, 1) },
         ];
 
         Assert.True(areas.KeepsEveryCard);

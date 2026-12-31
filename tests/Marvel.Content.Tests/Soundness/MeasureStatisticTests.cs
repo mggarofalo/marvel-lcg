@@ -166,7 +166,7 @@ public sealed class MeasureStatisticTests
 
     private static AbilityNumber Lower(string amount) => MeasureSelectionLoweringTests.Lower(amount);
 
-    private static (AbilityAdmissionContext Context, Card Mover, Card Identity) Dealt()
+    internal static (AbilityAdmissionContext Context, Card Mover, Card Identity) Dealt()
     {
         var runner = AuthoredCards.Runner();
         var scene = SoundnessScenes.Deal("dealt", runner);

@@ -172,15 +172,17 @@ internal static class AbilityCardFilters
     /// <summary>Whether a card meets the filter's kind, title, set, classification and form criteria.</summary>
     internal static bool Printed(AbilityCardFilter filter, Card card, World world) =>
         Printed(filter, EffectiveCards.Kind(card, world.Facts), EffectiveCards.Title(card, world.Facts))
-        && PrintedOn(filter, card.FaceId, world.Facts)
+        && PrintedOn(filter, card.FaceId, world, card)
         && (filter.FaceUp is not { } faceUp || card.FaceUp == faceUp)
         && (filter.Form is null || card.FaceUp == (filter.FaceUp ?? true) && GrantsForm(filter, card.FaceId, world.Facts));
 
-    /// <summary>Whether a face meets the filter's set, nemesis-minion and classification criteria, which no effect changes.</summary>
-    internal static bool PrintedOn(AbilityCardFilter filter, string face, ICardFacts facts) =>
-        (filter.Set is null || string.Equals(facts.EncounterSet(face), filter.Set, StringComparison.Ordinal))
-        && (!filter.NemesisMinion || facts.IsNemesisMinion(face))
-        && (filter.Classes.IsEmpty || filter.Classes.Any(kept => CardClassification.Is(facts, face, kept)));
+    /// <summary>Whether a face meets the filter's set, nemesis-minion, classification and printed-value criteria, which no effect changes.</summary>
+    /// <remarks>Given the card showing the face, a printed value is the one a temporary profile defines for it.</remarks>
+    internal static bool PrintedOn(AbilityCardFilter filter, string face, World world, Card? card = null) =>
+        (filter.Set is null || string.Equals(world.Facts.EncounterSet(face), filter.Set, StringComparison.Ordinal))
+        && (!filter.NemesisMinion || world.Facts.IsNemesisMinion(face))
+        && (filter.Classes.IsEmpty || filter.Classes.Any(kept => CardClassification.Is(world.Facts, face, kept)))
+        && (filter.Value is not { } value || AbilityStatisticReading.PrintedOn(world, value, face, card) >= value.AtLeast);
 
     /// <summary>Whether a showing face grants the form the filter asks for: an identity face its own, another face its keyword's.</summary>
     internal static bool GrantsForm(AbilityCardFilter filter, string face, ICardFacts facts) =>

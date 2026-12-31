@@ -12,8 +12,9 @@ namespace Marvel.Cards.Dsl;
 /// <see cref="Areas"/> every criterion is a public characteristic of an in-play card, so evaluating
 /// the filter reads nothing hidden. With open areas it still reads nothing hidden; once one of
 /// them is hidden (<see cref="IsHidden"/>), only the action that takes the cards reads it.
-/// An empty criterion places no constraint. The filter has no arithmetic,
-/// no joins and no predicates of its own; the only relations it reads between two game elements are
+/// An empty criterion places no constraint. The filter has no arithmetic
+/// and no joins, and its one test of a value compares a printed value of the card with a written
+/// integer (<see cref="Value"/>); the only relations it reads between two game elements are
 /// <see cref="Except"/>, which leaves one bound card out, <see cref="EngagedWith"/>, which keeps
 /// minions engaged with one bound player, <see cref="AttachedTo"/>, which keeps the cards attached
 /// to one referenced card, <see cref="CorrespondingTo"/>, which keeps the card a scenario pairs
@@ -91,6 +92,9 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// </remarks>
     public ImmutableArray<string> Classes { get; init; } = [];
 
+    /// <summary>The printed value the cards kept must reach; null places no constraint.</summary>
+    public AbilityCardValueCriterion? Value { get; init; }
+
     /// <summary>Keep only cards in this play area (rr:play-area.3).</summary>
     public AbilityCardPlayArea? PlayArea { get; init; }
 
@@ -157,11 +161,11 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
 
     // Whether the kinds are the filter's only criterion, over the cards in play.
     private bool OnlyKinds => !OutOfPlay && !NemesisMinion && !ControlledByYou && !OwnedByYou && EngagedWith is null && !ReadsTraits && Title is null && Form is null && FaceUp is null && Set is null
-        && Classes.IsEmpty && PlayArea is null && Except is null && Relations.IsDefaultOrEmpty && AttachedTo is null && CorrespondingTo is null;
+        && Classes.IsEmpty && Value is null && PlayArea is null && Except is null && Relations.IsDefaultOrEmpty && AttachedTo is null && CorrespondingTo is null;
 
     /// <summary>Whether every card in the areas read is kept: no criterion but <see cref="Areas"/> is set.</summary>
     public bool KeepsEveryCard => Kinds.IsDefaultOrEmpty && !NemesisMinion && !ControlledByYou && !OwnedByYou && EngagedWith is null
-        && Trait is null && NotTrait is null && Title is null && Form is null && FaceUp is null && Set is null && Classes.IsDefaultOrEmpty
+        && Trait is null && NotTrait is null && Title is null && Form is null && FaceUp is null && Set is null && Classes.IsDefaultOrEmpty && Value is null
         && PlayArea is null && Except is null && Relations.IsDefaultOrEmpty && AttachedTo is null && CorrespondingTo is null;
 
     /// <summary>Whether the card another card is attached to decides membership.</summary>

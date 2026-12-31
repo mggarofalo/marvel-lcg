@@ -1245,6 +1245,7 @@ every card in play.
 | `same` | for each key it holds, it shares that printed characteristic with at least one card the key's reference names: `{"set": <reference>}`, `{"copy": <reference>}`, or both ("Relations to referenced cards") | rr:encounter-set, rr:identity-specific-card.2, rr:copy; comparing two cards is ours |
 | `notSame` | for each key it holds, it shares that printed characteristic with no card the key's reference names: "a different" | as `same` |
 | `notHosts` | no card its reference names is attached to it (rr:attach-to); it takes a reference as a key of `same` does: `"notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}` is "without another copy of this card attached" | cards in play |
+| `value` | it prints at least a written number of one statistic: `{"by": "health", "printed": "true", "atLeast": 6}`, `{"by": "cost", "atLeast": 2}`, `{"by": "printedResources", "resource": "energy", "atLeast": 1}` | rr:printed; the comparison is ours |
 
 The contract:
 
@@ -1313,7 +1314,19 @@ The contract:
   (rr:choose-game-element.1), which only `chooseCard` asks, so the engine
   raises `RulesNotImplementedException`. An amount is different: it totals
   what it measures over every card selected ("Amounts and comparison").
-- **Closed.** No arithmetic, no joins and no predicates of its own. The only
+- **Closed.** No arithmetic and no joins. Its one test of a value compares a
+  printed value of the card with a written integer (`value`). `by` is `cost`,
+  `printedResources` (with or without `resource`), or a characteristic with
+  `"printed": "true"`; `atLeast` is a written number, zero or more. A printed
+  value is a fact of the face (rr:printed: what is "physically printed on the
+  card"), so it reads the same in a deck, a hand, in play and of a card an
+  occurrence captured, and `value` is legal in `select`, in a search's `for`,
+  in a trigger role and in a class's `source`. A card with a temporary profile
+  is read by the values the profile defines. A wild icon is its own value and
+  does not match another type (rr:wild-resource.3). Refused at load: a
+  statistic of the board (`threat`, `damage`, `remainingHealth`, `basicPower`,
+  a characteristic without `printed`), `boostIcons`, `type` and `traits`
+  (`kind` and `trait` say those), and an `atLeast` that is an amount. The only
   relations it reads between two game elements are `except`, `engagedWith`,
   `attachedTo`, `correspondingTo`, and the tests `same`, `notSame` and
   `notHosts` make against cards named before the candidate is read.
@@ -2984,8 +2997,10 @@ The `supportsYouControl` macro selects the resolving player's controlled support
 ability defines from cards (`rr:non-numerical-variable`): one statistic, read
 of each card and added up. `of` names the cards: a selection, or one of the
 two receipt words for the cards an earlier part of the same ability acted on
-"this way". `"count": <statistic>` is the number of different values instead,
-and with neither the measure is the number of cards.
+"this way". `"count": <statistic>` is the number of different values instead;
+`"mostCommon": <statistic>` is the size of the largest group of cards that
+share one value; and with none of the three the measure is the number of
+cards.
 
 ```json
 { "dealDamage": { "cards": "trigger.actor", "amount": { "measure": { "of": "you", "total": "attack" } } } }
@@ -3003,8 +3018,8 @@ The statistics are one closed set:
 | `printedResources` | every printed resource icon, wild included and its own value, without generator multipliers; `"resource": R` keeps only icons of R | total, count | rr:resource |
 | `boostIcons` | the boost icons counted this resolution | total | rr:boost-boost-icon |
 | `star` | one when the card prints a star in its boost area | total | rr:star-icon |
-| `type` | the printed card type | count | rr:card-types |
-| `traits` | the card's traits; `"trait": T` keeps only T | total, count | rr:traits |
+| `type` | the printed card type | count, mostCommon | rr:card-types |
+| `traits` | the card's traits; `"trait": T` keeps only T | total, count, mostCommon | rr:traits |
 | `threat` | the threat on the card | total | rr:threat |
 | `damage` | the damage on the card | total | rr:sustained-damage |
 | `remainingHealth` | maximum hit points less damage, not below zero | total | rr:remaining-hit-points |
@@ -3029,7 +3044,10 @@ cards in play, and outside play the areas "Cards outside play" lists.
 
 **Refused at load:**
 
-- `total` of `type`; `count` of a statistic with no values to tell apart.
+- `total` of `type`; `count` of a statistic with no values to tell apart;
+  `mostCommon` of anything but `type` and `traits` (one card may print two
+  equal resource icons, so "cards" and "icons" would differ, and no printed
+  text says which a largest group counts); two readings in one measure.
 - `printed` beside anything but a characteristic a card prints a value for:
   `cost` and the other printed facts are printed already, and a token has no
   printed value. `"printed": "false"` is not written. One spelling each.
@@ -3043,6 +3061,13 @@ cards in play, and outside play the areas "Cards outside play" lists.
 - A total, over a `minBy` or `maxBy`, of the statistic it ranks by. Every tie
   is kept, so the total adds the tied cards and is not "the highest"; the
   extreme value as a number has no spelling until a printed card needs one.
+
+**The most common value.** Ruling `650f96ee0ca7dda4`: "three events in her
+hand, which is the most common card type in her hand, so Stryfe has 3 ATK".
+So `{"measure": {"of": {"select": {"in": "yourHand"}}, "mostCommon": "type"}}`
+is the number of cards in the largest group, not the number of types. A card
+is counted once in each group it belongs to; two values tied for the most
+give the same number; no card is 0. Counting the largest group is ours.
 
 **In a lasting grant** a measure over a receipt of recorded cards and a
 measure of `basicPower` are read once, when the grant is made. Any other

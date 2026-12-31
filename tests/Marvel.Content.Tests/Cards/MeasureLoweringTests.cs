@@ -27,7 +27,7 @@ public sealed class MeasureLoweringTests
     }
 
     [Theory]
-    [InlineData("""{"of":"discarded","total":"cost","count":"type"}""", "not both")]
+    [InlineData("""{"of":"discarded","total":"cost","count":"type"}""", "one way")]
     [InlineData("""{"of":"discarded","total":"type"}""", "no amount to total")]
     [InlineData("""{"of":"discarded","count":"cost"}""", "no values to tell apart")]
     [InlineData("""{"of":"discarded","count":"star"}""", "no values to tell apart")]

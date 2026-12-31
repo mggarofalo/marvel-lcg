@@ -41,7 +41,7 @@ internal static class AbilityCardFilterChanges
     internal static bool? KeepsNextVillain(AbilityCardFilter filter, Card next, World world) =>
         MaySelectVillain(filter) && DecidedByPrintAlone(filter)
             && AbilityCardFilters.Printed(filter, EffectiveCards.Kind(next, world.Facts), EffectiveCards.Title(next, world.Facts))
-            && AbilityCardFilters.PrintedOn(filter, next.FaceId, world.Facts)
+            && AbilityCardFilters.PrintedOn(filter, next.FaceId, world, next)
             ? true : null;
 
     // Whether nothing but a face's kind, title, set and classification decides membership.
