@@ -70,6 +70,7 @@ kernel paid binding rr:cost.3.1 The resources generated to pay are considered pa
 kernel overpaid binding rr:cost.4.1 The resources generated beyond a cost were overpaid and not paid for it: a measure reads how many, or how many of one type, for a card entering play.
 kernel trigger.actor binding rr:triggering-condition The participant that acted in the occurrence the ability is timed to, while it is still that copy in play.
 kernel trigger.target binding rr:triggering-condition The participant the occurrence the ability is timed to was aimed at, while it is still that copy in play.
+kernel trigger.subject binding rr:triggering-condition The card the occurrence the ability is timed to was about, while it is still that copy: one captured in play is named no longer once it has left play, one never in play is named where it lies.
 kernel trigger.player binding rr:triggering-condition The player of the occurrence the ability is timed to.
 kernel that binding rr:that A reference to the game element an earlier part of the ability named.
 kernel you binding rr:you-your The player resolving the ability.
@@ -377,7 +378,6 @@ legacy discardHandCards
 legacy discardHandOfKind
 legacy discardHandWithResource
 legacy discardInvocation
-legacy discardOtherEnvironments
 legacy discardPile
 legacy discardResourceFromHand
 legacy discardResourceIcons
@@ -612,7 +612,6 @@ legacy tokensOn
 legacy traits
 legacy treacheriesLookedAt
 legacy trigger.discardedEvent
-legacy trigger.subject
 legacy type
 legacy uncountedDiscarded
 legacy undefendedAttack
@@ -667,6 +666,5 @@ instruction RequireAttackedPlayerAllyDefender
 instruction GainEnvironmentTraits
 instruction BlankTechPlayerCards
 instruction PreventSideSchemeDeparture
-instruction DiscardOtherEnvironments
 instruction PeekAnyDeck
 instruction StunUndamagedDefendersAttacker

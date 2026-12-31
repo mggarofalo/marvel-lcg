@@ -36,10 +36,17 @@ public static class CardControl
     public static int ControllerOf(World world, Card card)
     {
         ArgumentNullException.ThrowIfNull(world);
+        return ControllerOf(world.Facts, card);
+    }
+
+    /// <summary>The card's current controller, read from where it lies and what is printed on it.</summary>
+    public static int ControllerOf(ICardFacts facts, Card card)
+    {
+        ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(card);
-        if (DeckTypes.IsInPlay(card.Area.Type) && !IsPlayerCard(world.Facts, card))
+        if (DeckTypes.IsInPlay(card.Area.Type) && !IsPlayerCard(facts, card))
             return World.Scenario;
-        return IsPlayerCard(world.Facts, card)
+        return IsPlayerCard(facts, card)
             && DeckTypes.IsInPlay(card.Area.Type)
             && card.Area.PlayArea.IsPlayers
                 ? card.Area.PlayArea.Player

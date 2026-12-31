@@ -36,9 +36,9 @@ internal static class AbilityCardQueries
         // is emphatic that an ally's attack is *not* performed by that player's
         // identity -- so Shocker stuns whichever character swung, and the
         // player standing behind it is untouched.
-        AbilityCardBinding.TriggerActor => TriggerActor(cast),
+        AbilityCardBinding.TriggerActor => AbilityTriggerParticipants.Actor(cast),
 
-        AbilityCardBinding.TriggerTarget => TriggerTarget(cast),
+        AbilityCardBinding.TriggerTarget => AbilityTriggerParticipants.Target(cast),
 
         // The card a `chooseCard` was answered with. Null while the ability is
         // still asking, which is why nothing before the answer can read it.
@@ -86,9 +86,7 @@ internal static class AbilityCardQueries
 
         AbilityCardBinding.You => cast.World.Seats[Resolver(cast)].IdentityCard,
         AbilityCardBinding.AttachedTo => cast.Source.Area.Host >= 0 ? cast.World.Cards[cast.Source.Area.Host] : null,
-        AbilityCardBinding.TriggerSubject => cast.Occurrence.Subject >= 0
-            ? cast.World.Cards[cast.Occurrence.Subject]
-            : null,
+        AbilityCardBinding.TriggerSubject => AbilityTriggerParticipants.Subject(cast),
         _ => Remembered(name, cast),
     };
 
@@ -100,25 +98,6 @@ internal static class AbilityCardQueries
         AbilityCardBinding.DefendingCharacter => CurrentDefender(cast.World),
         _ => AbilityResolutionMemoryCards.Named(name, cast),
     };
-
-    private static Card? TriggerActor(AbilityQueryContext cast)
-    {
-        if (cast.Occurrence.Actor < 0) return null;
-        var actor = cast.World.Cards[cast.Occurrence.Actor];
-        // rr:villain-defeat.3.1: a configured same-title successor is the same character.
-        if (cast.Occurrence.ActorFacts is { IsVillain: true } villain && !DeckTypes.IsInPlay(actor.Area.Type))
-            return VillainSuccessor(cast.World, cast.Occurrence, actor, villain);
-        // rr:leaves-play.1: a departed card is "a new copy of the card".
-        // Retained facts still identify what happened; effects cannot follow a new copy.
-        return cast.Occurrence.ActorFacts?.Incarnation is { } incarnation
-            && actor.Incarnation != incarnation || LeftPlay(cast.Occurrence.ActorFacts, actor) ? null : actor;
-    }
-
-    // A participant captured in play, or found gone when its attack's occurrence was made, that
-    // now lies outside play. A card's incarnation rises only when it enters play, so the copy a
-    // defeat leaves in a discard pile still carries the participant's.
-    private static bool LeftPlay(OccurrenceCard? participant, Card card) =>
-        participant is { InPlay: true } or { Departed: true } && !DeckTypes.IsInPlay(card.Area.Type);
 
     /// <summary>The in-play stage that succeeded a departed attacking villain, if any.</summary>
     internal static Card? VillainSuccessor(World world, Occurrence occurrence, Card actor, OccurrenceCard villain) =>
@@ -150,17 +129,6 @@ internal static class AbilityCardQueries
         var defender = world.Cards[attack.Defender];
         return DeckTypes.IsInPlay(defender.Area.Type) ? defender : null;
     }
-    private static Card? TriggerTarget(AbilityQueryContext cast)
-    {
-        int id = cast.TriggeringAttack?.Card ?? cast.Occurrence.Target;
-        if (id < 0) return null;
-        var target = cast.World.Cards[id];
-        // rr:leaves-play.1: the card a defeated target left in a discard pile is "a new copy".
-        return cast.TriggeringAttack is { } attack && attack.Incarnation != target.Incarnation
-            || LeftPlay(cast.TriggeringAttack is null ? cast.Occurrence.TargetFacts : null, target)
-            ? null : target;
-    }
-
     /// <summary>Cards a printed title reference denotes — <c>rr:referential-ability</c>.</summary>
     /// <remarks>
     /// The Rules Reference supplies the precedence; the set-name normalization

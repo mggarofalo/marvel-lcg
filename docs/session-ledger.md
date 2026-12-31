@@ -814,8 +814,11 @@ packet. Public wire support is protocol 38 and rejects protocol 37 peers.
 
 ### Replay identity
 
-The current replay identity is `engine-replay-v55`. Every earlier replay
-identity is refused. Under v51 15013 Multitasking paid with a mental resource thwarts a
+The current replay identity is `engine-replay-v56`. Every earlier replay
+identity is refused. Under v56 an occurrence records the player who controls a participant that
+is a player card but not a character, where v55 recorded the scenario, and 04079b None Shall Pass
+discards the other environments through the general `discard` of `cards`, which is not initiated
+with no other environment to discard; a v55 trace can record a window v56 does not open. Under v51 15013 Multitasking paid with a mental resource thwarts a
 different scheme for any hero, and 01012 Crisis Interdiction without the AERIAL trait asks for its
 one scheme as a card choice, so a v50 trace records answers v51 does not ask for. Under v50 an ally's basic-power offer states its consequential damage for each
 enemy or scheme where the amounts differ, naming the targets, so a v49 trace records an offer v50

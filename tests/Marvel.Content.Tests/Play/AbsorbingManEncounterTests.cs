@@ -84,7 +84,7 @@ public sealed class AbsorbingManEncounterTests
     }
     [Theory]
     [InlineData("{\"enemyAttacks\":{\"enemies\":\"theVillain\",\"modifier\":\"many\"}}")]
-    [InlineData("{\"discardOtherEnvironments\":\"you\"}")]
+    [InlineData("{\"discardOtherEnvironments\":\"game\"}")]
     public void MalformedEncounterInstructionsAreRejected(string effect)
     {
         Assert.Throws<AbilityException>(() => new AbilityRunner(AbilityCatalog.Parse(

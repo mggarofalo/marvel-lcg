@@ -137,10 +137,6 @@ internal static class AbilityAreaWrites
     internal static bool AttachedSource(AbilityEffect node, AbilityAreaMutationQuery query) =>
         query.Includes(query.Context.Source.Area.Type, DeckType.UpgradesArea);
 
-    /// <summary>Every other environment in play goes to the encounter discard pile.</summary>
-    internal static bool EnvironmentsDiscarded(AbilityEffect node, AbilityAreaMutationQuery query) =>
-        query.Includes(DeckType.EnvironmentArea, DeckType.EncounterDiscardPile);
-
     /// <summary>The searched areas, and what the search's then writes.</summary>
     internal static bool Searched(AbilityEffect node, AbilityAreaMutationQuery query) => query.SearchChange((AbilityEffect.Search)node);
 

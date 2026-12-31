@@ -200,7 +200,6 @@ internal static class AbilityOperationNames
             AbilityFixedInstruction.MakeTheCall => "makeTheCall",
             AbilityFixedInstruction.PlaySharedHeroTraitCard => "playSharedHeroTraitCard",
             AbilityFixedInstruction.PlayIgnoringResourceCost => "playIgnoringResourceCost",
-            AbilityFixedInstruction.DiscardOtherEnvironments => "discardOtherEnvironments",
             AbilityFixedInstruction.BlankTechPlayerCards => "blankTechPlayerCards",
             AbilityFixedInstruction.GainEnvironmentTraits => "gainEnvironmentTraits",
             AbilityFixedInstruction.PreventSideSchemeDeparture => "preventSideSchemeDeparture",

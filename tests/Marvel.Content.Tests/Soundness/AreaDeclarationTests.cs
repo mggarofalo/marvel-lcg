@@ -185,14 +185,6 @@ public sealed class AreaDeclarationTests
     }
 
     [Fact]
-    public void ReplacingAnEnvironmentDiscardsTheOthers()
-    {
-        var declared = DeclaredFor(new AbilityEffect.Fixed(AbilityFixedInstruction.DiscardOtherEnvironments));
-        Assert.Contains(DeckType.EnvironmentArea, declared);
-        Assert.Contains(DeckType.EncounterDiscardPile, declared);
-    }
-
-    [Fact]
     public void AFixedInstructionThatMovesNoCardDeclaresNothing()
     {
         // Prevention only takes changes away, so it may answer no area.
