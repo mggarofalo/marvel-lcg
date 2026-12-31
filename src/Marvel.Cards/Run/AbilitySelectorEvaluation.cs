@@ -234,8 +234,7 @@ internal sealed class AbilitySelectorEvaluation(
         if (among.Count == 0) return [];
         Card Read(Card ranked) => selection.OnCorresponding
             ? AbilityCardFilterCorrespondence.Required(ranked, AbilityCardFilterCorrespondence.Live(context.World, ranked)) : ranked;
-        var statistic = AbilityStatistics.Of(selection.By);
-        long Rank(Card ranked) => AbilityStatisticReading.Live(context, statistic, Read(ranked));
+        long Rank(Card ranked) => AbilityStatisticReading.Live(context, selection.By, Read(ranked));
         long extreme = selection.Maximum ? among.Max(Rank) : among.Min(Rank);
         return [.. among.Where(card => Rank(card) == extreme)];
     }

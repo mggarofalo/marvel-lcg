@@ -74,7 +74,7 @@ internal static class AbilityFutureReceiptAdmission
 
     private static bool Reads(AbilityNumber number, AbilityReceipt receipt) => number switch
     {
-        AbilityNumber.Measure measure => measure.Of == receipt,
+        AbilityNumber.Measure measure => measure.Recorded == receipt,
         AbilityNumber.Count { Cards: AbilityCardSelection.Receipt counted } => counted.Of == receipt,
         AbilityNumber.Sum sum => sum.Operands.Any(operand => Reads(operand, receipt)),
         AbilityNumber.Product product => product.Operands.Any(operand => Reads(operand, receipt)),

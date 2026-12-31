@@ -1,3 +1,4 @@
+using Marvel.Cards.Run;
 using static Marvel.Cards.Dsl.AbilityLowering;
 using static Marvel.Cards.Dsl.AbilitySelectorLowering;
 
@@ -25,8 +26,8 @@ internal static class AbilityMeasureLowering
             throw location.Error("a measure totals a field or counts its different values, not both");
         if (!totals && !counts)
         {
-            Unmatched(fields, AbilityReceiptField.Cards, location);
-            return new(receipt, AbilityReceiptField.Cards, AbilityMeasureReading.Total, null);
+            Unmatched(fields, AbilityStatistics.Cards, location);
+            return new(receipt, AbilityStatistics.Cards, AbilityMeasureReading.Total, null);
         }
 
         var reading = totals ? AbilityMeasureReading.Total : AbilityMeasureReading.Distinct;
@@ -36,17 +37,17 @@ internal static class AbilityMeasureLowering
         return new(receipt, field, reading, Matching(fields, field, location));
     }
 
-    private static void Admit(AbilityReceiptField field, AbilityMeasureReading reading, AbilityLocation location)
+    private static void Admit(AbilityStatistic field, AbilityMeasureReading reading, AbilityLocation location)
     {
-        if (reading == AbilityMeasureReading.Total && field == AbilityReceiptField.CardType)
+        if (reading == AbilityMeasureReading.Total && field is AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.CardType })
             throw location.Error("a card type has no amount to total");
-        if (reading == AbilityMeasureReading.Distinct && field is not (AbilityReceiptField.PrintedResources
-                or AbilityReceiptField.CardType or AbilityReceiptField.Traits))
+        if (reading == AbilityMeasureReading.Distinct && field is not AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.PrintedResources
+                or AbilityPrintedStatistic.CardType or AbilityPrintedStatistic.Traits })
             throw location.Error("this field has no values to tell apart");
     }
 
-    private static AbilityReceipt Receipt(AbilityValue value, AbilityLocation location) =>
-        Receipt(Text(value, location)) ?? throw location.Error($"'{Text(value, location)}' is not a receipt a measure can read");
+    private static AbilityCardSelection.Receipt Receipt(AbilityValue value, AbilityLocation location) =>
+        new(Receipt(Text(value, location)) ?? throw location.Error($"'{Text(value, location)}' is not a receipt a measure can read"));
 
     /// <summary>The receipt a reserved word names, if <paramref name="word"/> is one.</summary>
     /// <remarks>A measure and a card position read a receipt by the same word; the two spellings are ours.</remarks>
@@ -57,19 +58,19 @@ internal static class AbilityMeasureLowering
         _ => null,
     };
 
-    private static AbilityReceiptField Field(AbilityValue value, AbilityLocation location) => Text(value, location) switch
+    private static AbilityStatistic Field(AbilityValue value, AbilityLocation location) => Text(value, location) switch
     {
-        "printedResources" => AbilityReceiptField.PrintedResources,
-        "cost" => AbilityReceiptField.PrintedCost,
-        "boostIcons" => AbilityReceiptField.BoostIcons,
-        "type" => AbilityReceiptField.CardType,
-        "traits" => AbilityReceiptField.Traits,
-        "star" => AbilityReceiptField.StarIcon,
+        "printedResources" => new AbilityStatistic.Printed(AbilityPrintedStatistic.PrintedResources),
+        "cost" => AbilityStatistics.Cost,
+        "boostIcons" => AbilityStatistics.BoostIcons,
+        "type" => new AbilityStatistic.Printed(AbilityPrintedStatistic.CardType),
+        "traits" => new AbilityStatistic.Printed(AbilityPrintedStatistic.Traits),
+        "star" => new AbilityStatistic.Printed(AbilityPrintedStatistic.Star),
         var name => throw location.Error($"'{name}' is not a field a measure can read"),
     };
 
     private static string? Matching(
-        IReadOnlyDictionary<string, AbilityValue> fields, AbilityReceiptField field, AbilityLocation location)
+        IReadOnlyDictionary<string, AbilityValue> fields, AbilityStatistic field, AbilityLocation location)
     {
         Unmatched(fields, field, location);
         if (fields.TryGetValue("resource", out var resource))
@@ -78,11 +79,11 @@ internal static class AbilityMeasureLowering
     }
 
     private static void Unmatched(
-        IReadOnlyDictionary<string, AbilityValue> fields, AbilityReceiptField field, AbilityLocation location)
+        IReadOnlyDictionary<string, AbilityValue> fields, AbilityStatistic field, AbilityLocation location)
     {
-        if (fields.ContainsKey("resource") && field != AbilityReceiptField.PrintedResources)
+        if (fields.ContainsKey("resource") && field is not AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.PrintedResources })
             throw location.Child("resource").Error("only printed resources can be matched to a resource");
-        if (fields.ContainsKey("trait") && field != AbilityReceiptField.Traits)
+        if (fields.ContainsKey("trait") && field is not AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.Traits })
             throw location.Child("trait").Error("only traits can be matched to a trait");
     }
 }

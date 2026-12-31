@@ -128,7 +128,7 @@ internal static class AbilityPowerLowering
             throw location.Child("target").Error(
                 "an attack aimed at a selection states how many it chooses with 'count', or divides a 'total'");
         var count = Numeric(fields, "count", location);
-        if (count is not (AbilityNumber.Constant or AbilityNumber.Measure { Field: AbilityReceiptField.Cards }))
+        if (count is not (AbilityNumber.Constant or AbilityNumber.Measure { Field: AbilityStatistic.Cards, Receipt: not null }))
             throw location.Child("count").Error("a counted attack requires a constant or a receipt's card count");
         return new(AbilityPowerKind.Attack, declared, damage, false, initiated) { TargetCount = count, Name = name };
     }

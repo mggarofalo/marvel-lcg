@@ -29,18 +29,13 @@ internal sealed class AbilityExpressionEvaluation(
         AbilityNumber.Product product => AbilityAmounts.SaturatingProduct(product.Operands.Select(Amount)),
         AbilityNumber.FloorDivide division => IntegerQuotients.Floor(Amount(division.Operands[0]), Amount(division.Operands[1])),
         AbilityNumber.Minimum minimum => minimum.Operands.Min(operand => Amount(operand)),
-        AbilityNumber.CardValue value => CardNumber(value),
         // Our choice: the counters on several selected cards are their total, as count is their
         // number. rr:non-numerical-variable: a value nothing defines is "equal to 0", so no card is 0.
         AbilityNumber.Counters counters => AbilityAmounts.SaturatingTotal(selectors.Measured(counters.Card)
             .Select(holder => CounterCount(context.Bindings.Quantities(holder), counters.Counter))),
-        AbilityNumber.Modified modified => selectors.Find(modified.Card) is { } holder
-            ? AbilityStatisticReading.Live(context, new AbilityStatistic.Characteristic(modified.Field, Base: false), holder) : 0,
         AbilityNumber.Count count => selectors.Every(count.Cards).Count,
-        AbilityNumber.SumPrintedCost sum => AbilityAmounts.SaturatingSum(0,
-            selectors.Every(sum.Cards).Select(card => AbilityStatisticReading.Live(context, AbilityStatistics.Cost, card))),
         AbilityNumber.Conditional conditional => Amount(Test(conditional.Test) ? conditional.Then : conditional.Else),
-        AbilityNumber.Measure measure => AbilityMeasureEvaluation.Amount(context, measure),
+        AbilityNumber.Measure measure => AbilityMeasureEvaluation.Amount(context, selectors, measure),
         AbilityNumber.Payment payment => AbilityPaymentMeasure.Amount(context, payment),
         AbilityNumber.ResolutionValue value => ResolutionAmount(value.Kind),
         _ => throw new InvalidOperationException("Unknown compiled numeric expression"),
@@ -60,13 +55,6 @@ internal sealed class AbilityExpressionEvaluation(
             context.Results.GetValueOrDefault(AbilityActivationReceipts.PlayerKey(context.Player)),
         _ => throw new InvalidOperationException("Unknown compiled resolution number"),
     };
-
-    private long CardNumber(AbilityNumber.CardValue value)
-    {
-        if (selectors.Find(value.Card) is not { } card) return 0;
-        if (value.Property == AbilityCardNumberProperty.StartingHealth) RequireIdentity(card);
-        return AbilityStatisticReading.Live(context, AbilityStatistics.Of(value.Property), card);
-    }
 
     internal bool Test(AbilityCondition condition) => condition switch
     {
@@ -227,17 +215,6 @@ internal sealed class AbilityExpressionEvaluation(
     private int EngagedSeat() => context.Source.Area.PlayArea.Player >= 0
         ? context.Source.Area.PlayArea.Player
         : throw new RulesNotImplementedException($"'{context.Source.FaceId}' asks for its engaged player outside a player's engaged area");
-
-    private void RequireIdentity(Card identity)
-    {
-        if (EffectiveCards.Kind(identity, context.World.Facts)
-            is not (CardKind.Hero or CardKind.AlterEgo))
-        {
-            throw new RulesNotImplementedException(
-                $"'{context.Source.FaceId}' asks for starting hit points of "
-                + $"non-identity card {identity.ObjectId}");
-        }
-    }
 
     // rr:all-purpose-counter.1-.2: read every typed pool for all-purpose counters.
     internal static long CounterCount(Card card, string type) =>

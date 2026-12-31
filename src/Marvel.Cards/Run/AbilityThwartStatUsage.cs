@@ -19,7 +19,7 @@ internal static class AbilityThwartStatUsage
 
     private static IEnumerable<AbilityCardSelection> Reads(AbilityNumber number) => number switch
     {
-        AbilityNumber.Modified { Field: "thwart" } modified => [modified.Card],
+        AbilityNumber.Measure { Field: AbilityStatistic.Characteristic { Field: "thwart", Base: false } } modified => [modified.Of],
         AbilityNumber.Sum sum => sum.Operands.SelectMany(Reads),
         AbilityNumber.Product product => product.Operands.SelectMany(Reads),
         AbilityNumber.Minimum minimum => minimum.Operands.SelectMany(Reads),

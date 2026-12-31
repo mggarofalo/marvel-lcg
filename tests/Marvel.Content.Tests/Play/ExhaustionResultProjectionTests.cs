@@ -74,7 +74,7 @@ public sealed class ExhaustionResultProjectionTests
         var identity = new AbilityCardSelection.Filtered(new([CardKind.Hero, CardKind.AlterEgo]));
         AbilityEffect[] effects = [
             new AbilityEffect.CardAction(AbilityCardInstruction.Exhaust, identity),
-            new AbilityEffect.Heal(identity, receipt ? new AbilityNumber.Measure(AbilityReceipt.Exhausted, AbilityReceiptField.Cards, AbilityMeasureReading.Total, null)
+            new AbilityEffect.Heal(identity, receipt ? AbilityStatistics.Total(new AbilityCardSelection.Receipt(AbilityReceipt.Exhausted), AbilityStatistics.Cards)
                 : new AbilityNumber.Constant(1))];
         string before = world.Digest().Canonical();
         if (receipt)

@@ -24,20 +24,20 @@ internal static class AbilityReceiptDetails
             var card = world.Cards[id];
             var projected = context.WithQuery(context.Query with
             { Receipts = context.Query.Receipts.WithExhausted([card]) });
-            string field = read.Field == BasicUse.InUse
-                ? BasicUse.PowerField(world, context.Query.Occurrence, card) : read.Field;
-            return $"Exhaust {EffectiveCards.Title(card, world.Facts)}: {projected.Evaluator().Amount(read)} {AbilityValuePhrase.Stat(field)}";
+            string field = read.Field.Field == BasicUse.InUse
+                ? BasicUse.PowerField(world, context.Query.Occurrence, card) : read.Field.Field;
+            return $"Exhaust {EffectiveCards.Title(card, world.Facts)}: {projected.Evaluator().Amount(read.Amount)} {AbilityValuePhrase.Stat(field)}";
         });
     }
 
     // The first statistic the effect reads of the exhausted card, in the order its sentences stand.
-    private static AbilityNumber.Modified? Statistic(AbilityEffect effect) =>
+    private static (AbilityNumber.Measure Amount, AbilityStatistic.Characteristic Field)? Statistic(AbilityEffect effect) =>
         AbilityEffectStructure.EffectNumbers(effect).Select(Statistic).FirstOrDefault(found => found is not null)
         ?? AbilityEffectStructure.AllEffectChildren(effect).Select(Statistic).FirstOrDefault(found => found is not null);
 
-    private static AbilityNumber.Modified? Statistic(AbilityNumber number) => number switch
+    private static (AbilityNumber.Measure Amount, AbilityStatistic.Characteristic Field)? Statistic(AbilityNumber number) => number switch
     {
-        AbilityNumber.Modified { Card: AbilityCardSelection.Receipt { Of: AbilityReceipt.Exhausted } } modified => modified,
+        AbilityNumber.Measure { Receipt: AbilityReceipt.Exhausted, Field: AbilityStatistic.Characteristic { Base: false } field } measure => (measure, field),
         AbilityNumber.Sum sum => sum.Operands.Select(Statistic).FirstOrDefault(found => found is not null),
         AbilityNumber.Product product => product.Operands.Select(Statistic).FirstOrDefault(found => found is not null),
         AbilityNumber.Minimum minimum => minimum.Operands.Select(Statistic).FirstOrDefault(found => found is not null),

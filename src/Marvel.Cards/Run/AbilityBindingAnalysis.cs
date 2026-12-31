@@ -42,11 +42,9 @@ internal static class AbilityBindingAnalysis
         AbilityNumber.Product product => product.Operands.Any(BindingCanChange),
         AbilityNumber.FloorDivide division => division.Operands.Any(BindingCanChange),
         AbilityNumber.Minimum minimum => minimum.Operands.Any(BindingCanChange),
-        AbilityNumber.CardValue value => BindingCanChange(value.Card),
+        AbilityNumber.Measure { Recorded: null } measure => BindingCanChange(measure.Of),
         AbilityNumber.Counters counters => BindingCanChange(counters.Card),
-        AbilityNumber.Modified modified => BindingCanChange(modified.Card),
         AbilityNumber.Count count => BindingCanChange(count.Cards),
-        AbilityNumber.SumPrintedCost sum => BindingCanChange(sum.Cards),
         AbilityNumber.Conditional conditional => BindingCanChange(conditional.Test)
             || BindingCanChange(conditional.Then) || BindingCanChange(conditional.Else),
         AbilityNumber.ResolutionValue value => value.Kind == AbilityResolutionNumber.PowerAmount,
@@ -97,7 +95,7 @@ internal static class AbilityBindingAnalysis
 
     private static bool CountsExhausted(AbilityNumber number) => number switch
     {
-        AbilityNumber.Measure { Of: AbilityReceipt.Exhausted, Field: AbilityReceiptField.Cards } => true,
+        AbilityNumber.Measure { Recorded: AbilityReceipt.Exhausted, Field: AbilityStatistic.Cards } => true,
         AbilityNumber.Sum sum => sum.Operands.Any(CountsExhausted),
         AbilityNumber.Product product => product.Operands.Any(CountsExhausted),
         AbilityNumber.FloorDivide division => division.Operands.Any(CountsExhausted),
@@ -112,15 +110,15 @@ internal static class AbilityBindingAnalysis
     internal static bool AmountMayChange(AbilityNumber number) => number switch
     {
         // An accepted exhaustion cost's receipt survives state changes and continuations.
-        AbilityNumber.Measure { Of: AbilityReceipt.Exhausted, Field: AbilityReceiptField.Cards } => false,
+        AbilityNumber.Measure { Recorded: AbilityReceipt.Exhausted, Field: AbilityStatistic.Cards } => false,
         AbilityNumber.Constant or AbilityNumber.PerPlayer => false,
         AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.PowerAmount } => false,
         AbilityNumber.Sum sum => sum.Operands.Any(AmountMayChange),
         AbilityNumber.Product product => product.Operands.Any(AmountMayChange),
         AbilityNumber.FloorDivide division => division.Operands.Any(AmountMayChange),
         AbilityNumber.Minimum minimum => minimum.Operands.Any(AmountMayChange),
-        AbilityNumber.Result or AbilityNumber.CardValue or AbilityNumber.Counters
-            or AbilityNumber.Modified or AbilityNumber.Count or AbilityNumber.SumPrintedCost or AbilityNumber.Conditional
+        AbilityNumber.Result or AbilityNumber.Counters
+            or AbilityNumber.Count or AbilityNumber.Conditional
             or AbilityNumber.Measure or AbilityNumber.Payment or AbilityNumber.ResolutionValue => true,
         _ => throw new InvalidOperationException("Unknown compiled number in mutation analysis"),
     };
@@ -135,8 +133,8 @@ internal static class AbilityBindingAnalysis
         AbilityNumber.Conditional conditional => ContainsPowerAmount(conditional.Test)
             || ContainsPowerAmount(conditional.Then) || ContainsPowerAmount(conditional.Else),
         AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result
-            or AbilityNumber.CardValue or AbilityNumber.Counters or AbilityNumber.Modified
-            or AbilityNumber.Count or AbilityNumber.SumPrintedCost or AbilityNumber.Measure or AbilityNumber.Payment => false,
+            or AbilityNumber.Counters
+            or AbilityNumber.Count or AbilityNumber.Measure or AbilityNumber.Payment => false,
         _ => throw new InvalidOperationException("Unknown compiled number in power-binding analysis"),
     };
 

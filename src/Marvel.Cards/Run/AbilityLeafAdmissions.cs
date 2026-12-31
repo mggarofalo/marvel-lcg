@@ -109,8 +109,8 @@ internal static class AbilityLeafAdmissions
         EffectOf<AbilityEffect>(node, cast) is AbilityEffect.GrantField { Field: ConsequentialDamageWaiver.Field } waived
             ? Find(waived.Cards, cast) is not { } spared || ConsequentialDamageWaiver.Changes(cast.World, cast.Context.Query.Occurrence, spared)
         : EffectOf<AbilityEffect>(node, cast) is not AbilityEffect.GrantField
-            { Lasts: AbilityGrantPeriod.During or AbilityGrantPeriod.BasicPower, Amount: AbilityNumber.Modified statistic }
-        || Find(statistic.Card, cast) is null
+            { Lasts: AbilityGrantPeriod.During or AbilityGrantPeriod.BasicPower, Amount: AbilityNumber.Measure { Field: AbilityStatistic.Characteristic { Base: false } } statistic }
+        || Find(statistic.Of, cast) is null
         || cast.Context.Evaluator().Amount(statistic) > 0;
 
     // A missing dynamic target gets the resolver's specific exception

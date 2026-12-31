@@ -14,8 +14,8 @@ public sealed class BaseDefinitionLoweringTests
         var program = Compile(Constant.Replace("__EFFECT__", Definition, StringComparison.Ordinal));
         var definition = Assert.IsType<AbilityEffect.DefineBaseValue>(Assert.Single(program.Abilities).Effect);
         Assert.Equal("attack", definition.Field);
-        var value = Assert.IsType<AbilityNumber.CardValue>(definition.Value);
-        Assert.Equal(AbilityCardNumberProperty.RemainingHealth, value.Property);
+        var value = Assert.IsType<AbilityNumber.Measure>(definition.Value);
+        Assert.Equal(AbilityCardQuantity.RemainingHealth, value.Quantity);
     }
 
     [Theory]

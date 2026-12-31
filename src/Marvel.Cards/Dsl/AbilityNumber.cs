@@ -32,25 +32,33 @@ public abstract record AbilityNumber
     /// <summary>Integer division rounded down by a positive fixed divisor.</summary>
     public sealed record FloorDivide(ImmutableArray<AbilityNumber> Operands) : AbilityNumber;
 
-    /// <summary>A value read from a selected card.</summary>
-    public sealed record CardValue(AbilityCardSelection Card, AbilityCardNumberProperty Property) : AbilityNumber;
     /// <summary>A named counter pool on a selected card.</summary>
     public sealed record Counters(AbilityCardSelection Card, string Counter) : AbilityNumber;
-    /// <summary>A modified engine field on a selected card.</summary>
-    public sealed record Modified(AbilityCardSelection Card, string Field) : AbilityNumber;
     /// <summary>The number of selected cards.</summary>
     public sealed record Count(AbilityCardSelection Cards) : AbilityNumber;
-    /// <summary>The sum of selected cards' printed resource costs.</summary>
-    public sealed record SumPrintedCost(AbilityCardSelection Cards) : AbilityNumber;
     /// <summary>A conditional number with both branches validated.</summary>
     public sealed record Conditional(AbilityCondition Test, AbilityNumber Then, AbilityNumber Else) : AbilityNumber;
-    /// <summary>One field read from each card of a receipt, totalled or counted by distinct value.</summary>
-    /// <param name="Of">The receipt whose cards are read.</param>
+    /// <summary>One statistic read from each card of a selection or a receipt, totalled or counted by distinct value.</summary>
+    /// <param name="Of">The cards read: a selection, or a receipt of this resolution.</param>
     /// <param name="Field">What is read from each card.</param>
     /// <param name="Reading">How the values are combined.</param>
-    /// <param name="Matching">When set, only values equal to this one are read.</param>
+    /// <param name="Matching">The one value kept, where the row names a resource or a trait.</param>
     public sealed record Measure(
-        AbilityReceipt Of, AbilityReceiptField Field, AbilityMeasureReading Reading, string? Matching) : AbilityNumber;
+        AbilityCardSelection Of, AbilityStatistic Field, AbilityMeasureReading Reading, string? Matching) : AbilityNumber
+    {
+        /// <summary>The receipt whose cards are read, or null when a selection of the board is.</summary>
+        public AbilityReceipt? Receipt => Of is AbilityCardSelection.Receipt receipt ? receipt.Of : null;
+
+        /// <summary>
+        /// The receipt whose every recorded card is read, moved or not: a receipt read for the cards
+        /// themselves or for a fact they print. Any other statistic reads the receipt's cards that are
+        /// still the copies acted on, as a card position does. That split is ours.
+        /// </summary>
+        public AbilityReceipt? Recorded => Field is AbilityStatistic.Cards or AbilityStatistic.Printed ? Receipt : null;
+
+        /// <summary>The token quantity read, or null when the statistic is not one.</summary>
+        public AbilityCardQuantity? Quantity => Field is AbilityStatistic.Quantity quantity ? quantity.Kind : null;
+    }
     /// <summary>The number of resources in one part of a payment, of one type when a type is named.</summary>
     /// <remarks>A payment holds resources, not cards; each counts as the type its payer declared (rr:wild-resource.1).</remarks>
     public sealed record Payment(AbilityPaymentPart Part, char? Resource) : AbilityNumber;

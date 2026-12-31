@@ -3,29 +3,40 @@ using Marvel.Rules.State;
 
 namespace Marvel.Cards.Run;
 
-/// <summary>Reads a measure from the receipt its resolution has recorded so far.</summary>
+/// <summary>Reads a measure: one statistic over the cards of a selection or of a receipt.</summary>
+/// <remarks>
+/// Our choices. A general selector and a receipt name a set, and the measure reads every card of
+/// it; any other selection is one card or none. A receipt read for its cards or for a fact they
+/// print gives every card it recorded, moved or not; read for a token or a value modifiers change,
+/// it gives the cards that are still the copies acted on. rr:non-numerical-variable: a value
+/// nothing defines is "equal to 0", so no card is 0.
+/// </remarks>
 internal static class AbilityMeasureEvaluation
 {
-    internal static long Amount(AbilityExpressionContext context, AbilityNumber.Measure measure)
+    internal static long Amount(
+        AbilityExpressionContext context, AbilitySelectorEvaluation selectors, AbilityNumber.Measure measure)
     {
-        // A projected cost receipt is held by the expression context, so the discarded cards are read there.
-        var cards = measure.Of == AbilityReceipt.Discarded ? context.Discarded : context.Bindings.Receipts.Cards(measure.Of);
-        var statistic = AbilityStatistics.Of(measure.Field);
-        return (measure.Reading, measure.Field) switch
-        {
-            (AbilityMeasureReading.Total, AbilityReceiptField.PrintedCost or AbilityReceiptField.BoostIcons) =>
-                cards.Sum(card => AbilityStatisticReading.Live(context, statistic, card)),
-            (AbilityMeasureReading.Total, _) => cards.Sum(card => Values(context.World, measure, statistic, card).LongCount()),
-            (AbilityMeasureReading.Distinct, _) => cards.SelectMany(card => Values(context.World, measure, statistic, card))
-                .Distinct(StringComparer.Ordinal).LongCount(),
-            _ => throw new InvalidOperationException("Unknown compiled measure reading"),
-        };
+        var cards = Cards(context, selectors, measure);
+        if (!AbilityStatistics.HasValues(measure.Field))
+            return AbilityAmounts.SaturatingTotal(cards.Select(card => AbilityStatisticReading.Live(context, measure.Field, card)));
+        var values = cards.SelectMany(card => Values(context.World, measure, card));
+        return measure.Reading == AbilityMeasureReading.Distinct
+            ? values.Distinct(StringComparer.Ordinal).LongCount() : values.LongCount();
     }
 
-    // The values a field gives one card, kept when they equal the one the measure matches.
-    private static IEnumerable<string> Values(World world, AbilityNumber.Measure measure, AbilityStatistic statistic, Card card)
+    // A projected cost receipt is held by the expression context, so the discarded cards are read there.
+    private static IEnumerable<Card> Cards(
+        AbilityExpressionContext context, AbilitySelectorEvaluation selectors, AbilityNumber.Measure measure) => measure.Recorded switch
+        {
+            AbilityReceipt.Discarded => context.Discarded,
+            { } receipt => context.Bindings.Receipts.Cards(receipt),
+            null => selectors.Measured(measure.Of),
+        };
+
+    // The values a statistic gives one card, kept when they equal the one the measure matches.
+    private static IEnumerable<string> Values(World world, AbilityNumber.Measure measure, Card card)
     {
-        var values = AbilityStatisticReading.Values(world, statistic, card);
+        var values = AbilityStatisticReading.Values(world, measure.Field, card);
         return measure.Matching is { } matching
             ? values.Where(value => string.Equals(value, matching, StringComparison.Ordinal)) : values;
     }

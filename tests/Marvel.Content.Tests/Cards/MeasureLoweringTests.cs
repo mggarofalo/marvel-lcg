@@ -7,20 +7,21 @@ namespace Marvel.Content.Tests.Cards;
 public sealed class MeasureLoweringTests
 {
     [Theory]
-    [InlineData("""{"of":"discarded"}""", AbilityReceiptField.Cards, AbilityMeasureReading.Total, null)]
-    [InlineData("""{"of":"exhausted","total":"printedResources"}""", AbilityReceiptField.PrintedResources, AbilityMeasureReading.Total, null)]
-    [InlineData("""{"of":"discarded","total":"printedResources","resource":"energy"}""", AbilityReceiptField.PrintedResources, AbilityMeasureReading.Total, "Y")]
-    [InlineData("""{"of":"discarded","count":"printedResources"}""", AbilityReceiptField.PrintedResources, AbilityMeasureReading.Distinct, null)]
-    [InlineData("""{"of":"discarded","total":"cost"}""", AbilityReceiptField.PrintedCost, AbilityMeasureReading.Total, null)]
-    [InlineData("""{"of":"discarded","total":"boostIcons"}""", AbilityReceiptField.BoostIcons, AbilityMeasureReading.Total, null)]
-    [InlineData("""{"of":"discarded","count":"type"}""", AbilityReceiptField.CardType, AbilityMeasureReading.Distinct, null)]
-    [InlineData("""{"of":"discarded","total":"traits","trait":"THWART"}""", AbilityReceiptField.Traits, AbilityMeasureReading.Total, "THWART")]
-    [InlineData("""{"of":"discarded","total":"star"}""", AbilityReceiptField.StarIcon, AbilityMeasureReading.Total, null)]
+    [InlineData("""{"of":"discarded"}""", null, AbilityMeasureReading.Total, null)]
+    [InlineData("""{"of":"exhausted","total":"printedResources"}""", AbilityPrintedStatistic.PrintedResources, AbilityMeasureReading.Total, null)]
+    [InlineData("""{"of":"discarded","total":"printedResources","resource":"energy"}""", AbilityPrintedStatistic.PrintedResources, AbilityMeasureReading.Total, "Y")]
+    [InlineData("""{"of":"discarded","count":"printedResources"}""", AbilityPrintedStatistic.PrintedResources, AbilityMeasureReading.Distinct, null)]
+    [InlineData("""{"of":"discarded","total":"cost"}""", AbilityPrintedStatistic.Cost, AbilityMeasureReading.Total, null)]
+    [InlineData("""{"of":"discarded","total":"boostIcons"}""", AbilityPrintedStatistic.BoostIcons, AbilityMeasureReading.Total, null)]
+    [InlineData("""{"of":"discarded","count":"type"}""", AbilityPrintedStatistic.CardType, AbilityMeasureReading.Distinct, null)]
+    [InlineData("""{"of":"discarded","total":"traits","trait":"THWART"}""", AbilityPrintedStatistic.Traits, AbilityMeasureReading.Total, "THWART")]
+    [InlineData("""{"of":"discarded","total":"star"}""", AbilityPrintedStatistic.Star, AbilityMeasureReading.Total, null)]
     public void EachFieldLowersToItsTypedReading(
-        string measure, AbilityReceiptField field, AbilityMeasureReading reading, string? matching)
+        string measure, AbilityPrintedStatistic? field, AbilityMeasureReading reading, string? matching)
     {
         var lowered = Assert.IsType<AbilityNumber.Measure>(Lower(measure));
-        Assert.Equal(field, lowered.Field);
+        Assert.Equal(field is { } printed ? new AbilityStatistic.Printed(printed) : new AbilityStatistic.Cards(), lowered.Field);
+        Assert.NotNull(lowered.Recorded);
         Assert.Equal(reading, lowered.Reading);
         Assert.Equal(matching, lowered.Matching);
     }

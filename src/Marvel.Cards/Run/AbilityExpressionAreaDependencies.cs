@@ -74,11 +74,11 @@ internal static class AbilityExpressionAreaDependencies
                 CollectSingularAreaDependencies(conditional.Then, cast, areas);
                 CollectSingularAreaDependencies(conditional.Else, cast, areas);
                 break;
-            case AbilityNumber.SumPrintedCost sum:
-                CollectCardsInDependencies(sum.Cards, cast, areas);
+            case AbilityNumber.Measure { Recorded: null, Field: AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.Cost } } sum:
+                CollectCardsInDependencies(sum.Of, cast, areas);
                 break;
             case AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result
-                or AbilityNumber.CardValue or AbilityNumber.Counters or AbilityNumber.Modified
+                or AbilityNumber.Counters
                 or AbilityNumber.Count or AbilityNumber.Measure or AbilityNumber.Payment or AbilityNumber.ResolutionValue:
                 break;
             default: throw new InvalidOperationException("Unknown compiled number in area-dependency analysis");

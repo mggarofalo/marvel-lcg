@@ -105,8 +105,7 @@ internal static class AbilityRepeatedStatusTrace
     {
         Card Read(Card among) => ranked.OnCorresponding
             ? AbilityCardFilterCorrespondence.Required(among, AbilityCardFilterCorrespondence.Traced(among, trace)) : among;
-        var statistic = AbilityStatistics.Of(ranked.By);
-        long Rank(Card among) => AbilityStatisticReading.Traced(trace, statistic, Read(among));
+        long Rank(Card among) => AbilityStatisticReading.Traced(trace, ranked.By, Read(among));
         long extreme = ranked.Maximum ? candidates.Max(Rank) : candidates.Min(Rank);
         return Rank(candidate) == extreme;
     }

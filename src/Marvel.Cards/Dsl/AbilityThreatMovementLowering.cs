@@ -14,7 +14,7 @@ internal static class AbilityThreatMovementLowering
             all ? new AbilityNumber.Constant(0) : Numeric(fields, "amount", location)) { All = all };
     }
     private static AbilityCardSelection Endpoint(AbilityCardSelection selection, AbilityLocation location) =>
-        selection is AbilityCardSelection.Ranked { Cards: AbilityCardSelection.Filtered ranked, By: AbilityCardRank.Threat }
+        selection is AbilityCardSelection.Ranked { Cards: AbilityCardSelection.Filtered ranked, By: AbilityStatistic.Quantity { Kind: AbilityCardQuantity.Threat } }
                 && KeepsOnlySchemes(ranked.Filter)
             || selection is AbilityCardSelection.Filtered filtered && KeepsOnlySchemes(filtered.Filter)
             || selection is AbilityCardSelection.Bound or AbilityCardSelection.Titled

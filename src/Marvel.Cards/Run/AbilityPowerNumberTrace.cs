@@ -83,8 +83,8 @@ internal static class AbilityPowerNumberTrace
             amount = Amount(number, cast);
             return true;
         }
-        if (number is AbilityNumber.CardValue { Property: AbilityCardNumberProperty.Threat } value
-            && Find(value.Card, cast) is { } scheme)
+        if (number is AbilityNumber.Measure { Quantity: AbilityCardQuantity.Threat } value
+            && Find(value.Of, cast) is { } scheme)
         {
             amount = TraceThreat(schemeThreat, scheme);
             return true;
@@ -96,8 +96,8 @@ internal static class AbilityPowerNumberTrace
     internal static bool ReadsChangedThreat(
         AbilityNumber number, Dictionary<int, long> schemeThreat, AbilityAdmissionScope cast) => number switch
         {
-            AbilityNumber.CardValue { Property: AbilityCardNumberProperty.Threat } value =>
-                Find(value.Card, cast) is { } scheme && schemeThreat.ContainsKey(scheme.ObjectId),
+            AbilityNumber.Measure { Quantity: AbilityCardQuantity.Threat } value =>
+                Find(value.Of, cast) is { } scheme && schemeThreat.ContainsKey(scheme.ObjectId),
             AbilityNumber.Sum sum => sum.Operands.Any(value => ReadsChangedThreat(value, schemeThreat, cast)),
             AbilityNumber.FloorDivide division => division.Operands.Any(value => ReadsChangedThreat(value, schemeThreat, cast)),
             AbilityNumber.Minimum minimum => minimum.Operands.Any(value => ReadsChangedThreat(value, schemeThreat, cast)),

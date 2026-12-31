@@ -248,11 +248,9 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityNumber.Product product => product.Operands.Any(Contains),
         AbilityNumber.FloorDivide division => division.Operands.Any(Contains),
         AbilityNumber.Minimum minimum => minimum.Operands.Any(Contains),
-        AbilityNumber.CardValue value => Contains(value.Card),
+        AbilityNumber.Measure { Recorded: null } measure => Contains(measure.Of),
         AbilityNumber.Counters counters => Contains(counters.Card),
-        AbilityNumber.Modified modified => Contains(modified.Card),
         AbilityNumber.Count count => Contains(count.Cards),
-        AbilityNumber.SumPrintedCost sum => Contains(sum.Cards),
         AbilityNumber.Conditional conditional => Contains(conditional.Test)
             || Contains(conditional.Then) || Contains(conditional.Else),
         AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.ActivationAttacksAgainstYou } => true,

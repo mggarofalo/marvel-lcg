@@ -89,10 +89,9 @@ internal static class AbilityProjectedConditions
         AbilityNumber.Count { Cards: AbilityCardSelection.Filtered { Filter: var filter } } when Decides(filter, arrivalsFollowed) =>
             filter.OutOfPlay ? arrivalsFollowed!.Count(filter, state, context)
                 : AbilityCardFilters.Projected(filter, state, context).Count,
-        AbilityNumber.CardValue { Property: AbilityCardNumberProperty.Damage } value =>
-            Tracked(value.Card, context) is { } card && InPlay(card, state) ? state.DamageOf(card) : null,
-        AbilityNumber.Count or AbilityNumber.CardValue or AbilityNumber.Counters or AbilityNumber.Modified
-            or AbilityNumber.SumPrintedCost or AbilityNumber.Product or AbilityNumber.Minimum or AbilityNumber.FloorDivide
+        AbilityNumber.Measure { Quantity: AbilityCardQuantity.Damage } value =>
+            Tracked(value.Of, context) is { } card && InPlay(card, state) ? state.DamageOf(card) : null,
+        AbilityNumber.Count or AbilityNumber.Counters or AbilityNumber.Product or AbilityNumber.Minimum or AbilityNumber.FloorDivide
             or AbilityNumber.Conditional or AbilityNumber.Result or AbilityNumber.Measure or AbilityNumber.Payment
             or AbilityNumber.ResolutionValue => null,
         _ => throw new InvalidOperationException("Unknown compiled number in a projected amount"),

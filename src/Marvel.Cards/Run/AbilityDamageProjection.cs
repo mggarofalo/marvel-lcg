@@ -97,7 +97,7 @@ internal sealed class AbilityDamageProjection
     private static bool HealsAllDamage(AbilityEffect node) =>
         node is AbilityEffect.Heal
         {
-            Amount: AbilityNumber.CardValue { Property: AbilityCardNumberProperty.Damage },
+            Amount: AbilityNumber.Measure { Quantity: AbilityCardQuantity.Damage },
         }
         || AbilityRepeatedStatusTrace.MutationChildren(node).Any(HealsAllDamage);
 }

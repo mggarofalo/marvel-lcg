@@ -85,7 +85,7 @@ public abstract record AbilityCardSelection
     /// <summary>Selected cards removable by the effect.</summary>
     public sealed record Discardable(AbilityCardSelection Cards) : AbilityCardSelection;
     /// <summary>All selected cards tied at the requested rank extreme.</summary>
-    public sealed record Ranked(AbilityCardSelection Cards, AbilityCardRank By, bool Maximum) : AbilityCardSelection
+    public sealed record Ranked(AbilityCardSelection Cards, AbilityStatistic By, bool Maximum) : AbilityCardSelection
     {
         /// <summary>Rank each card by the value on the card that corresponds to it, not on the card itself.</summary>
         /// <remarks>

@@ -21,7 +21,7 @@ public sealed class ActionAbilityExpressionAdmissionAnEmptyFutureBindingStillAdm
               {"discard":{"titled":"Shocker"}},
               {"placeCounters":{"card":"this","counter":"test","count":{
                 "if":{"test":{"exists":"chosen"},"then":1,
-                  "else":{"damageOn":{"select":{"in":"encounterDiscardPile","title":"Shocker"}}}}
+                  "else":{"if":{"test":{"hasTrait":{"card":{"select":{"in":"encounterDiscardPile","title":"Shocker"}},"trait":"ELITE"}},"then":1,"else":2}}}
               }}}
             ]}
             """, cost: """{"exhaust":"this"}""");
@@ -113,7 +113,9 @@ public sealed class ActionAbilityExpressionAdmissionAnEmptyFutureBindingStillAdm
         // The engine refuses a singular read whose candidates can change
         // before resolution. An unvisited numeric branch requests no read
         // and therefore must not invoke that admission policy.
-        const string read = """{"damageOn":{"select":{"in":"encounterDiscardPile","title":"Shocker"}}}""";
+        // A measure over a select totals every card selected and names no single card, so the
+        // singular read here is a condition of one card inside the numeric branch.
+        const string read = """{"if":{"test":{"hasTrait":{"card":{"select":{"in":"encounterDiscardPile","title":"Shocker"}},"trait":"ELITE"}},"then":1,"else":2}}""";
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$$$$"""
             {"seq":[
               {"discard":{"titled":"Shocker"}},

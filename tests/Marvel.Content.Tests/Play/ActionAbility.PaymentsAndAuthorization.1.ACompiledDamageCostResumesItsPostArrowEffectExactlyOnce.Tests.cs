@@ -234,9 +234,9 @@ public sealed class ActionAbilityPaymentsAndAuthorizationACompiledDamageCostResu
         var runner = new Marvel.Cards.Run.AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-              "when":{"atLeast":{"value":{"damageOn":{"select":{
+              "when":{"not":{"hasTrait":{"card":{"select":{
                 "in":"encounterDiscardPile","title":"Hawkeye"
-              }}},"count":0}},
+              }},"trait":"NOBODY"}}},
               "cost":{"exhaust":"this"},
               "effect":{"draw":{"player":"you","count":1}}
             }]}]}
