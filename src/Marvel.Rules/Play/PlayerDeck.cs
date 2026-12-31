@@ -102,6 +102,11 @@ public static class PlayerDeck
                 && (trait is null || world.Facts.Traits(card.FaceId).Contains(trait, StringComparer.Ordinal)),
             trigger, events);
 
+    /// <summary>Discard until a card that <paramref name="matches"/> is discarded, each card tested once it is discarded.</summary>
+    public static Card? DiscardUntil(
+        World world, int player, Predicate<Card> matches, string trigger, List<GameEvent> events) =>
+        DiscardUntilMatching(world, player, matches ?? throw new ArgumentNullException(nameof(matches)), trigger, events);
+
     private static Card? DiscardUntilMatching(
         World world, int player, Predicate<Card> matches, string trigger, List<GameEvent> events)
     {

@@ -28,19 +28,38 @@ admit the Ant-Man product.
 
 `playersWin: "game"` ends the game with a player victory. The spelling is an engine choice; Kang III uses it in its When Defeated ability. The terminal result abandons remaining ability text and agenda work, including suspended continuations. A direct `playersWin` option in `choose` remains unsupported: partial-resolution admission raises before offering the prompt.
 
-Player-deck `discardUntil` uses either `set` for an identity-set match or `kind`
-with an optional `trait`; when both kind and trait are supplied, both must match.
-`from: "yourDeck"` and `then: "yourHand"` retrieve the exact discarded physical
-card for the resolving player (or explicitly named `player`), including when the
-match was shuffled by the immediate empty-deck reset. The instruction stops at
-the original deck boundary. These vocabulary spellings are engine choices.
-Mixing an identity set with kind or trait, or supplying trait without kind, is
-rejected. This mechanism does not admit additional production cards.
+`discardUntil` discards from the top of a deck until a card meeting `for` is
+discarded, then does `then` with that card (rr:encounter-deck.2: "until a card
+with specific criteria is discarded"; rr:player-deck.3 for a player's deck):
 
-Encounter-deck `discardUntil` can instead specify `set` and `then: "reveal"`.
-It matches the printed encounter set across card types and reveals the exact
-discarded card, including after an immediate reset. Set cannot be combined with
-kind or trait. This vocabulary is an engine choice; it admits no production card.
+```json
+{ "discardUntil": { "from": "encounterDeck", "for": { "kind": "minion", "trait": "TEMPORAL" }, "then": "reveal" } }
+{ "discardUntil": { "from": "yourDeck", "for": { "set": "ms_marvel" }, "then": "yourHand" } }
+{ "discardUntil": { "from": "encounterDeck", "player": "defeater", "then": "reveal",
+    "for": { "same": { "set": { "select": { "kind": "environment", "trait": "SETTING" } } } } } }
+```
+
+`for` is the general selector's filter with the criteria a card outside play
+can meet: `kind`, `trait`, `notTrait`, `title`, `set`, `class`, `same` and
+`notSame`. Every criterion stated must hold, as in a selection. Each card is
+read once it lies in a discard pile, where it is open information
+(rr:discard-pile.2). The references of `same` and `notSame` are read once,
+before the first discard, and a reference `select` that reads a discard pile
+is refused, because the discard itself changes that pile; both are ours. With
+no card named, `same` keeps nothing, so no card ends the discard: the deck is
+discarded to empty and the ability is fulfilled (rr:encounter-deck.2), the
+emptied encounter deck being reset with an acceleration token
+(rr:encounter-deck.1). `notSame` with no card named keeps every card, so the
+first card discarded ends it. A `for` with no criterion is refused.
+
+`from: "yourDeck"` takes `then: "yourHand"` and retrieves the exact discarded
+physical card for the resolving player (or the named `player`), including when
+the match was shuffled by the immediate empty-deck reset; the instruction
+stops at the original deck boundary. `from: "encounterDeck"` takes `then:
+"reveal"`, which reveals the exact discarded card of any kind, or an entry
+(`putIntoPlay`, `putIntoPlayFirstPlayer`, `putIntoPlayEngaged`,
+`attachToThis`), which needs a `kind` in `for`; `putIntoPlayEngaged` needs
+kind `minion` (rr:engage). The spellings are engine choices.
 
 `grant` with `keyword: "hand_size_maximum"`, a positive constant amount and
 `card: "you"` expresses a total hand-size maximum from the current face's
@@ -1047,7 +1066,9 @@ operand, a negative one and a sum beyond the engine's range, as the count of an
 effect and under `atLeast` and `not` as the test of `if`, alone and after a
 step that places the counter counted or takes its holder out of play. A repeat
 family puts counts that are zero on some scene under `forEach`, alone and beside
-a step that always applies. A names family names the answers of one choice, of
+a step that always applies. A discard-until family discards from a player's
+deck and from the encounter deck until a card meets a criterion of its own or
+a relation to a card named beforehand, alone and before a draw. A names family names the answers of one choice, of
 two nested choices read in both orders, and of a choice under `forEach`, puts a
 name in each position a reference takes, and takes a named card out of play
 before it is read; `NamedChoiceTests` holds each name to the card its own

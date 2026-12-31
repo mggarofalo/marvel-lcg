@@ -9,12 +9,10 @@ internal static class AbilityDiscardUntilExecution
     internal static AbilityDeckAndRevealResult Run(
         AbilityEffect.DiscardUntil effect, AbilityDeckAndRevealContext context)
     {
+        var ends = AbilityCardFilterAreas.EndsDiscard(effect.For, context.Expressions.Bindings);
         var found = effect.From == AbilitySearchArea.YourDeck
-            ? DiscardPlayerDeck(effect, context)
-            : effect.Set is { } set
-                ? EncounterDeck.DiscardUntil(context.World, context.World.Facts, set, context.Trigger, context.Events)
-                : EncounterDeck.DiscardUntil(context.World, context.World.Facts,
-                    effect.Kind!.Value, context.Trigger, context.Events, effect.Trait);
+            ? PlayerDeck.DiscardUntil(context.World, Seat(effect, context), ends, context.Trigger, context.Events)
+            : EncounterDeck.DiscardUntil(context.World, context.World.Facts, ends, context.Trigger, context.Events);
         if (found is null) return AbilityDeckAndRevealResult.Handled;
         switch (effect.Result)
         {
@@ -64,13 +62,4 @@ internal static class AbilityDiscardUntilExecution
     private static int Seat(AbilityEffect.DiscardUntil effect, AbilityDeckAndRevealContext context) =>
         new AbilityExpressionEvaluation(context.Expressions,
             new AbilitySelectorEvaluation(context.Expressions.Bindings)).Seat(effect.Player);
-
-    private static Marvel.Rules.State.Card? DiscardPlayerDeck(
-        AbilityEffect.DiscardUntil effect, AbilityDeckAndRevealContext context)
-    {
-        int player = Seat(effect, context);
-        return effect.Set is { } set
-            ? PlayerDeck.DiscardUntil(context.World, player, set, context.Trigger, context.Events)
-            : PlayerDeck.DiscardUntil(context.World, player, effect.Kind!.Value, context.Trigger, context.Events, effect.Trait);
-    }
 }

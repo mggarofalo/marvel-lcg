@@ -31,7 +31,7 @@ public sealed class EncounterPlayerAreaRelationTests : CoreCardTestBase
     // engaged with the player who defeated it.
     private const string EngagingScheme = """
         [{"trigger":{"event":"WhenCardDefeated","timing":"WhenDefeated","subject":"this"},
-          "effect":{"discardUntil":{"from":"encounterDeck","kind":"minion",
+          "effect":{"discardUntil":{"from":"encounterDeck","for":{"kind":"minion"},
             "then":"putIntoPlayEngaged","player":"defeater"}}}]
         """;
 
@@ -42,7 +42,7 @@ public sealed class EncounterPlayerAreaRelationTests : CoreCardTestBase
         var thrown = Assert.Throws<AbilityException>(() => AbilityLowering.Book(AbilityCatalog.Parse("""
             {"cards":[{"card":"01107","abilities":[{
               "trigger":{"event":"WhenCardDefeated","timing":"WhenDefeated","subject":"this"},
-              "effect":{"discardUntil":{"from":"encounterDeck","kind":"minion","then":"putIntoPlayEngaged"}}}]}]}
+              "effect":{"discardUntil":{"from":"encounterDeck","for":{"kind":"minion"},"then":"putIntoPlayEngaged"}}}]}]}
             """)));
         Assert.Contains("requires the engaged 'player'", thrown.Message, StringComparison.Ordinal);
     }
@@ -59,7 +59,7 @@ public sealed class EncounterPlayerAreaRelationTests : CoreCardTestBase
         var thrown = Assert.Throws<AbilityException>(() => AbilityLowering.Book(AbilityCatalog.Parse($$$$"""
             {"cards":[{"card":"01107","abilities":[{
               "trigger":{"event":"WhenCardDefeated","timing":"WhenDefeated","subject":"this"},
-              "effect":{"discardUntil":{"from":"encounterDeck","kind":"{{{{kind}}}}",
+              "effect":{"discardUntil":{"from":"encounterDeck","for":{"kind":"{{{{kind}}}}"},
                 "then":"putIntoPlayEngaged","player":"defeater"}}}]}]}
             """)));
         Assert.Contains("putIntoPlayEngaged requires kind 'minion'", thrown.Message, StringComparison.Ordinal);

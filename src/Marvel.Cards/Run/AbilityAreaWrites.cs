@@ -73,15 +73,21 @@ internal static class AbilityAreaWrites
     /// <summary>A bounded discard from a deck.</summary>
     /// <remarks>
     /// One from a player's deck can recover a card to hand or empty and reset that deck,
-    /// moving the discard pile and dealing an encounter card.
+    /// moving the discard pile and dealing an encounter card. One from the encounter deck that
+    /// puts its card into play or attaches it also changes the area that card enters, which is
+    /// the area of its kind (rr:enters-play).
     /// </remarks>
-    internal static bool DiscardedUntil(AbilityEffect node, AbilityAreaMutationQuery query) =>
-        node is AbilityEffect.DiscardUntil { From: AbilitySearchArea.YourDeck }
-            ? query.Includes(
-                DeckType.PlayerDeck, DeckType.DiscardPile, DeckType.HandsArea,
-                DeckType.EncounterDeck, DeckType.EncounterDiscardPile,
-                DeckType.RevealingArea, DeckType.DealtEncounterCardsDeck)
-            : EncounterDeck(node, query);
+    internal static bool DiscardedUntil(AbilityEffect node, AbilityAreaMutationQuery query) => node switch
+    {
+        AbilityEffect.DiscardUntil { From: AbilitySearchArea.YourDeck } => query.Includes(
+            DeckType.PlayerDeck, DeckType.DiscardPile, DeckType.HandsArea,
+            DeckType.EncounterDeck, DeckType.EncounterDiscardPile,
+            DeckType.RevealingArea, DeckType.DealtEncounterCardsDeck),
+        AbilityEffect.DiscardUntil { Result: AbilityDiscardUntilResult.Reveal } => EncounterDeck(node, query),
+        _ => EncounterDeck(node, query) || query.Includes(
+            DeckType.EngagedEnemiesArea, DeckType.SideSchemesArea, DeckType.EnvironmentArea,
+            DeckType.UpgradesArea, DeckType.ObligationsArea, DeckType.VillainArea),
+    };
 
     /// <summary>Engaging a player card can empty its deck and reset its discard pile.</summary>
     /// <remarks>That reset can also deal a card from the encounter deck.</remarks>

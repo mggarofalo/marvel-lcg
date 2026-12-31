@@ -1206,7 +1206,7 @@
             "if": {
               "test": { "exists": {"use": {"sideSchemes": {}}} },
               "then": { "placeThreat": { "scheme": {"use": {"sideSchemes": {}}}, "amount": 4 } },
-              "else": { "discardUntil": { "from": "encounterDeck", "kind": "sideScheme", "then": "reveal" } }
+              "else": { "discardUntil": { "from": "encounterDeck", "for": { "kind": "sideScheme" }, "then": "reveal" } }
             }
           }
         }
@@ -2330,7 +2330,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "discardUntil": { "from": "encounterDeck", "kind": "minion", "then": "putIntoPlayFirstPlayer" } }
+          "effect": { "discardUntil": { "from": "encounterDeck", "for": { "kind": "minion" }, "then": "putIntoPlayFirstPlayer" } }
         }
       ]
     },
@@ -2341,7 +2341,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "discardUntil": { "from": "encounterDeck", "kind": "minion", "then": "putIntoPlayFirstPlayer" } }
+          "effect": { "discardUntil": { "from": "encounterDeck", "for": { "kind": "minion" }, "then": "putIntoPlayFirstPlayer" } }
         }
       ]
     },
@@ -2352,7 +2352,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "discardUntil": { "from": "encounterDeck", "kind": "minion", "trait": "MASTERS_OF_EVIL", "then": "putIntoPlayFirstPlayer" } }
+          "effect": { "discardUntil": { "from": "encounterDeck", "for": { "kind": "minion", "trait": "MASTERS_OF_EVIL" }, "then": "putIntoPlayFirstPlayer" } }
         }
       ]
     },
@@ -5128,8 +5128,7 @@
           "effect": {
             "discardUntil": {
               "from": "encounterDeck",
-              "kind": "attachment",
-              "trait": "WEAPON",
+              "for": { "kind": "attachment", "trait": "WEAPON" },
               "then": "reveal"
             }
           }
@@ -5428,7 +5427,7 @@
                       {
                         "discardUntil": {
                           "from": "encounterDeck",
-                          "kind": "minion",
+                          "for": { "kind": "minion" },
                           "then": "putIntoPlayFirstPlayer"
                         }
                       },
@@ -5497,7 +5496,7 @@
                       {
                         "discardUntil": {
                           "from": "encounterDeck",
-                          "kind": "minion",
+                          "for": { "kind": "minion" },
                           "then": "putIntoPlayFirstPlayer"
                         }
                       },
@@ -5566,8 +5565,7 @@
           "effect": {
             "discardUntil": {
               "from": "encounterDeck",
-              "kind": "attachment",
-              "trait": "TECH",
+              "for": { "kind": "attachment", "trait": "TECH" },
               "then": "attachToThis"
             }
           }
@@ -5911,7 +5909,7 @@
           "effect": {
             "discardUntil": {
               "from": "encounterDeck",
-              "kind": "minion",
+              "for": { "kind": "minion" },
               "then": "reveal",
               "player": "firstPlayer"
             }
@@ -6328,7 +6326,7 @@
               {
                 "discardUntil": {
                   "from": "encounterDeck",
-                  "kind": "environment",
+                  "for": { "kind": "environment" },
                   "then": "putIntoPlay"
                 }
               },
@@ -14533,7 +14531,7 @@
           "effect": {
             "discardUntil": {
               "from": "yourDeck",
-              "set": "ms_marvel",
+              "for": { "set": "ms_marvel" },
               "then": "yourHand"
             }
           }
@@ -20384,7 +20382,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "effect": { "discardUntil": { "from": "yourDeck", "kind": "ally", "trait": "AVENGER", "then": "yourHand" } }
+          "effect": { "discardUntil": { "from": "yourDeck", "for": { "kind": "ally", "trait": "AVENGER" }, "then": "yourHand" } }
         }
       ]
     },
@@ -21143,7 +21141,7 @@
           "effect": {
             "discardUntil": {
               "from": "encounterDeck",
-              "set": "ant_nemesis",
+              "for": { "set": "ant_nemesis" },
               "then": "reveal"
             }
           }
@@ -21403,7 +21401,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "discardUntil": { "from": "encounterDeck", "kind": "minion", "trait": "TEMPORAL", "then": "reveal" } }
+          "effect": { "discardUntil": { "from": "encounterDeck", "for": { "kind": "minion", "trait": "TEMPORAL" }, "then": "reveal" } }
         }
       ]
     },
@@ -21439,7 +21437,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardDefeated", "timing": "WhenDefeated", "subject": "this" },
-          "effect": { "discardUntil": { "from": "encounterDeck", "kind": "minion", "then": "putIntoPlayEngaged", "player": "defeater" } }
+          "effect": { "discardUntil": { "from": "encounterDeck", "for": { "kind": "minion" }, "then": "putIntoPlayEngaged", "player": "defeater" } }
         }
       ]
     },
@@ -21486,7 +21484,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardDefeated", "timing": "WhenDefeated", "subject": "this" },
-          "effect": { "discardUntil": { "from": "encounterDeck", "kind": "minion", "then": "putIntoPlayEngaged", "player": "defeater" } }
+          "effect": { "discardUntil": { "from": "encounterDeck", "for": { "kind": "minion" }, "then": "putIntoPlayEngaged", "player": "defeater" } }
         }
       ]
     },
@@ -23115,7 +23113,7 @@
       "name": "Planetary Invasion",
       "note": "When Revealed: discard cards from the top of the encounter deck until you discard a minion; reveal that minion, then give it a tough status card. The revealing player reveals it. Ruling ef63f3668700ef73: the reveal resolves the minion's keywords, initiating a quickstrike attack, and the tough status card is given in the same sentence, before that attack's steps resolve. rr:encounter-deck.2 ends the discard, fulfilled, when the encounter deck empties first. revealStatus is the engine's spelling.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"discardUntil": {"from": "encounterDeck", "kind": "minion", "then": "reveal", "revealStatus": "tough"}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"discardUntil": {"from": "encounterDeck", "for": {"kind": "minion"}, "then": "reveal", "revealStatus": "tough"}}}
       ]
     },
     {
@@ -23619,7 +23617,7 @@
       "name": "Lethal Intent",
       "note": "Side scheme. Its starting threat per hero, hazard icon and boost icons are printed values the engine reads. When Revealed: discard cards from the top of the encounter deck until a Technique attachment is discarded, then reveal that card, as Raid the Armory (04069) reveals a Weapon attachment. The revealed attachment counts toward Nebula's first Technique revealed this round.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"discardUntil": {"from": "encounterDeck", "kind": "attachment", "trait": "TECHNIQUE", "then": "reveal"}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"discardUntil": {"from": "encounterDeck", "for": {"kind": "attachment", "trait": "TECHNIQUE"}, "then": "reveal"}}}
       ]
     },
     {
@@ -23636,7 +23634,7 @@
       "name": "Combat Ready",
       "note": "When Revealed: discard cards from the top of the encounter deck until a Technique attachment is discarded, reveal that card, then resolve its Special ability. 'Revealed' names the card this ability revealed, after its reveal has resolved and it is attached to Nebula; the resolving player resolves the Special (rr:special). The revealed attachment counts toward Nebula's first Technique revealed this round.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"discardUntil": {"from": "encounterDeck", "kind": "attachment", "trait": "TECHNIQUE", "then": "reveal"}}, {"resolveSpecials": {"cards": "revealed"}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"discardUntil": {"from": "encounterDeck", "for": {"kind": "attachment", "trait": "TECHNIQUE"}, "then": "reveal"}}, {"resolveSpecials": {"cards": "revealed"}}]}}
       ]
     },
     {
@@ -24074,7 +24072,7 @@
       "name": "Honor Among Thieves",
       "note": "When Revealed: discard cards from the top of the encounter deck until a Criminal minion is discarded; reveal that minion, then give it a tough status card and give the villain 1 facedown boost card. The minion is revealed first, including its quickstrike, then it is given the tough status card (ruling 37020901515c3f59); a sentence resolves fully before the quickstrike attack's steps, so the tough card is in place for that attack (ruling ef63f3668700ef73), as for Planetary Invasion (16057). Outside the villain's activation the facedown boost card stays with the villain until it next activates (rr:boost-boost-icon.6). rr:encounter-deck.2 ends the discard, fulfilled, when the encounter deck empties first; the villain is still given the boost card.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"discardUntil": {"from": "encounterDeck", "kind": "minion", "trait": "CRIMINAL", "then": "reveal", "revealStatus": "tough"}}, {"giveAdditionalBoost": {"enemy": "theVillain"}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"discardUntil": {"from": "encounterDeck", "for": {"kind": "minion", "trait": "CRIMINAL"}, "then": "reveal", "revealStatus": "tough"}}, {"giveAdditionalBoost": {"enemy": "theVillain"}}]}}
       ]
     }
   ]

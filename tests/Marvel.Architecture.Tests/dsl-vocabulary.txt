@@ -243,7 +243,7 @@ structure value effect The value slot of defineBaseValue, and the measured slot 
 structure field effect The printed-value slot of defineBaseValue.
 structure in effect The area slot of search, and of select when it reads areas outside play.
 structure top effect The slot of search that reads only a deck's top cards.
-structure for effect The criteria slot of search.
+structure for effect The criteria slot of search, and of the legacy discardUntil: the card that ends the discard.
 structure position effect The slot of moveCard saying where in a deck a card goes.
 structure condition duration The occurrence slot of delayUntil.
 structure trait selector The trait slot of withTrait, select and grant.

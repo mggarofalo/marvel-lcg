@@ -85,17 +85,39 @@ public sealed class EncounterDiscardInstructionTests
     }
 
     [Theory]
-    [InlineData("\"set\":\"ant_nemesis\",\"kind\":\"minion\",\"then\":\"reveal\"")]
-    [InlineData("\"set\":\"ant_nemesis\",\"trait\":\"CRIMINAL\",\"then\":\"reveal\"")]
-    [InlineData("\"set\":\"ant_nemesis\",\"then\":\"putIntoPlay\"")]
-    [InlineData("\"set\":\"\",\"then\":\"reveal\"")]
-    [InlineData("\"trait\":\"CRIMINAL\",\"then\":\"reveal\"")]
+    // Only a reveal takes a card of any kind; a card that enters play is named by its kind.
+    [InlineData("\"for\":{\"set\":\"ant_nemesis\"},\"then\":\"putIntoPlay\"")]
+    [InlineData("\"for\":{\"set\":\"\"},\"then\":\"reveal\"")]
+    // "Until a card with specific criteria is discarded": no criterion is no such discard.
+    [InlineData("\"for\":{},\"then\":\"reveal\"")]
+    [InlineData("\"then\":\"reveal\"")]
+    // The criteria are a card's own or a relation read before the first discard; no other slot of select is taken.
+    [InlineData("\"kind\":\"minion\",\"then\":\"reveal\"")]
+    [InlineData("\"for\":{\"kind\":\"minion\",\"controller\":\"you\"},\"then\":\"reveal\"")]
+    [InlineData("\"for\":{\"kind\":\"minion\",\"in\":\"encounterDiscardPile\"},\"then\":\"reveal\"")]
+    [InlineData("\"for\":{\"kind\":\"minion\",\"except\":\"this\"},\"then\":\"reveal\"")]
+    [InlineData("\"for\":{\"kind\":\"villain\"},\"then\":\"reveal\"")]
     public void RejectsUnsupportedMatchShapes(string fields)
     {
         Assert.Throws<AbilityException>(() => LowerFields(fields));
     }
 
-    private static AbilityEffect.DiscardUntil LowerSet() => LowerFields("\"set\":\"ant_nemesis\",\"then\":\"reveal\"");
+    [Theory]
+    [Rule("rr:encounter-deck.2")]
+    [InlineData("\"for\":{\"set\":\"ant_nemesis\",\"kind\":\"minion\"},\"then\":\"reveal\"", CardKind.Minion, null, "ant_nemesis")]
+    [InlineData("\"for\":{\"set\":\"ant_nemesis\",\"trait\":\"CRIMINAL\"},\"then\":\"reveal\"", null, "CRIMINAL", "ant_nemesis")]
+    [InlineData("\"for\":{\"trait\":\"CRIMINAL\"},\"then\":\"reveal\"", null, "CRIMINAL", null)]
+    public void TheCriteriaAreTheGeneralSelectorsAndEveryOneStatedMustHold(string fields, CardKind? kind, string? trait, string? set)
+    {
+        // "until a card with specific criteria is discarded": the criteria are one filter, so a
+        // set, a kind and a trait stand together as they do in a selection.
+        var criteria = LowerFields(fields).For;
+        Assert.Equal(kind is { } kept ? [kept] : [], criteria.Kinds.AsEnumerable());
+        Assert.Equal(trait, criteria.Trait);
+        Assert.Equal(set, criteria.Set);
+    }
+
+    private static AbilityEffect.DiscardUntil LowerSet() => LowerFields("\"for\":{\"set\":\"ant_nemesis\"},\"then\":\"reveal\"");
 
     private static AbilityEffect.DiscardUntil LowerFields(string fields)
     {
@@ -220,12 +242,12 @@ public sealed class EncounterDiscardInstructionTests
 
     private static AbilityEffect.DiscardUntil Lower(string kind, string instruction, string? trait = null, string? player = null)
     {
-        string qualifier = trait is null ? string.Empty : $",\"trait\":\"{trait}\"";
-        if (player is not null) qualifier += $",\"player\":\"{player}\"";
+        string criterion = trait is null ? string.Empty : $",\"trait\":\"{trait}\"";
+        string qualifier = player is null ? string.Empty : $",\"player\":\"{player}\"";
         var effect = AbilityCatalog.Parse($$$"""
             {"cards":[{"card":"04115","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
-              "effect":{"discardUntil":{"from":"encounterDeck","kind":"{{{kind}}}","then":"{{{instruction}}}"{{{qualifier}}}}}
+              "effect":{"discardUntil":{"from":"encounterDeck","for":{"kind":"{{{kind}}}"{{{criterion}}}},"then":"{{{instruction}}}"{{{qualifier}}}}}
             }]}]}
             """).Abilities[0].Effect;
         return Assert.IsType<AbilityEffect.DiscardUntil>(AbilityLowering.Effect(

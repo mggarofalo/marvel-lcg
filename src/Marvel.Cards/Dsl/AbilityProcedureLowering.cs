@@ -45,69 +45,6 @@ internal static class AbilityProcedureLowering
         return new(from, players, Numeric(fields, "count", location));
     }
 
-    internal static AbilityEffect.DiscardUntil DiscardUntilEffect(AbilityValue value, AbilityLocation location)
-    {
-        var fields = Fields(value, location, "from", "kind", "trait", "then", "player", "set", "revealStatus");
-        var from = SearchArea(Required(fields, "from", location), location.Child("from"));
-        if (from == AbilitySearchArea.YourDeck && fields.ContainsKey("revealStatus"))
-            throw location.Child("revealStatus").Error("revealStatus requires an encounter-deck reveal");
-        if (from == AbilitySearchArea.YourDeck)
-            return PlayerDiscardUntil(fields, location);
-        if (from != AbilitySearchArea.EncounterDeck)
-            throw location.Error("discardUntil requires an encounter or player deck");
-        return EncounterDiscardUntil(fields, location);
-    }
-
-    private static AbilityEffect.DiscardUntil EncounterDiscardUntil(
-        IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location)
-    {
-        bool set = fields.ContainsKey("set");
-        var result = EncounterDiscardResult(fields, location);
-        string? setName = AbilityEncounterDiscardLowering.Set(fields, location, result);
-        CardKind? kind = set ? null : ConditionCardKind(Required(fields, "kind", location), location.Child("kind"));
-        // rr:engage: "When a minion enters play in a player's play area, it engages
-        // that player." Only a minion engages, so any other kind is refused.
-        if (result == AbilityDiscardUntilResult.PutIntoPlayEngaged && kind != CardKind.Minion)
-            throw location.Child("kind").Error("putIntoPlayEngaged requires kind 'minion'");
-        return new(kind,
-            OptionalText(fields, "trait", location), result)
-        {
-            Set = setName, Player = fields.TryGetValue("player", out var player) ? AbilityLowering.Player(player, location.Child("player")) : AbilityPlayer.You,
-            RevealStatus = AbilityEncounterDiscardLowering.RevealStatus(fields, location, result),
-        };
-    }
-
-    private static AbilityDiscardUntilResult EncounterDiscardResult(
-        IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location) =>
-        Text(Required(fields, "then", location), location.Child("then")) switch
-        {
-            "reveal" => AbilityDiscardUntilResult.Reveal,
-            "putIntoPlayFirstPlayer" => AbilityDiscardUntilResult.PutIntoPlayFirstPlayer,
-            "attachToThis" => AbilityDiscardUntilResult.AttachToThis,
-            "putIntoPlay" => AbilityDiscardUntilResult.PutIntoPlay,
-            "putIntoPlayEngaged" when fields.ContainsKey("player") => AbilityDiscardUntilResult.PutIntoPlayEngaged,
-            "putIntoPlayEngaged" => throw location.Error("putIntoPlayEngaged requires the engaged 'player'"),
-            var name => throw location.Child("then").Error($"'{name}' is not a supported discard-until result"),
-        };
-
-    private static AbilityEffect.DiscardUntil PlayerDiscardUntil(
-        IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location)
-    {
-        bool identitySet = fields.ContainsKey("set");
-        if (identitySet && (fields.ContainsKey("kind") || fields.ContainsKey("trait")))
-            throw location.Error("player discardUntil requires either an identity set or a kind and optional trait");
-        // A player-deck match goes to the hand of the player who revealed it.
-        FixedWord(Required(fields, "then", location), location.Child("then"), "yourHand");
-        return new(identitySet ? null : ConditionCardKind(Required(fields, "kind", location), location.Child("kind")),
-            OptionalText(fields, "trait", location), AbilityDiscardUntilResult.AddToHand)
-        {
-            From = AbilitySearchArea.YourDeck,
-            Set = OptionalText(fields, "set", location),
-            Player = fields.TryGetValue("player", out var owner)
-                ? AbilityLowering.Player(owner, location.Child("player")) : AbilityPlayer.You,
-        };
-    }
-
     internal static AbilityEffect.PutIntoPlay PutIntoPlayEffect(AbilityValue value, AbilityLocation location)
     {
         var fields = Fields(value, location, "card", "where");

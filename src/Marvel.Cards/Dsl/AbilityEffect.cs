@@ -198,15 +198,18 @@ public abstract record AbilityEffect
     public sealed record DealEncounterCard(AbilityCardSelection Card, AbilityPlayer Player) : AbilityEffect;
     /// <summary>Discard cards from a supported deck or the named players' decks.</summary>
     public sealed record DiscardTop(AbilitySearchArea From, AbilityPlayerSelection? Players, AbilityNumber Count) : AbilityEffect;
-    /// <summary>Discard from a bounded deck until a printed match is found.</summary>
-    public sealed record DiscardUntil(CardKind? Kind, string? Trait, AbilityDiscardUntilResult Result) : AbilityEffect
+    /// <summary>Discard from the top of a deck until a card meeting <paramref name="For"/> is discarded, then do <paramref name="Result"/> with it.</summary>
+    /// <remarks>
+    /// rr:encounter-deck.2: "discard cards from the encounter deck until the discard condition is
+    /// met or the encounter deck is empty." The criteria are the general selector's, read of each
+    /// card once it lies in a discard pile, where it is open information (rr:discard-pile.2).
+    /// </remarks>
+    public sealed record DiscardUntil(AbilityCardFilter For, AbilityDiscardUntilResult Result) : AbilityEffect
     {
         /// <summary>The player explicitly instructed to reveal the match, or the resolving player.</summary>
         public AbilityPlayer Player { get; init; } = AbilityPlayer.You;
         /// <summary>The deck whose current contents bound the discard.</summary>
         public AbilitySearchArea From { get; init; } = AbilitySearchArea.EncounterDeck;
-        /// <summary>The printed set required for a deck match.</summary>
-        public string? Set { get; init; }
         /// <summary>A status card the same sentence gives the revealed match.</summary>
         public string? RevealStatus { get; init; }
     }

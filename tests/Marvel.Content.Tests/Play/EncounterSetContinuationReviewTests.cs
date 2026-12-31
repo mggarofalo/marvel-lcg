@@ -21,7 +21,7 @@ public sealed class EncounterSetContinuationReviewTests : CoreCardTestBase
         var deck = world.AreaOf(DeckType.EncounterDeck);
         var below = world.CreateCard("01121", deck);
         var match = world.CreateCard("12027", deck);
-        var runner = Runner("{\"discardUntil\":{\"from\":\"encounterDeck\",\"set\":\"ant_nemesis\",\"then\":\"reveal\"}}");
+        var runner = Runner("{\"discardUntil\":{\"from\":\"encounterDeck\",\"for\":{\"set\":\"ant_nemesis\"},\"then\":\"reveal\"}}");
 
         runner.ExecuteReveal(world, source, 1);
         Sequence.Finish(world, world.Facts, runner, []);
@@ -37,7 +37,7 @@ public sealed class EncounterSetContinuationReviewTests : CoreCardTestBase
         var world = Hero("01001a");
         var source = world.CreateCard("12029", world.AreaOf(DeckType.RevealingArea));
         world.CreateCard("12027", world.AreaOf(DeckType.EncounterDeck));
-        var runner = Runner("{\"then\":{\"effect\":{\"discardUntil\":{\"from\":\"encounterDeck\",\"set\":\"ant_nemesis\",\"then\":\"reveal\"}},\"then\":{\"giveStatus\":{\"card\":\"you\",\"status\":\"tough\"}}}}");
+        var runner = Runner("{\"then\":{\"effect\":{\"discardUntil\":{\"from\":\"encounterDeck\",\"for\":{\"set\":\"ant_nemesis\"},\"then\":\"reveal\"}},\"then\":{\"giveStatus\":{\"card\":\"you\",\"status\":\"tough\"}}}}");
         var before = (world.Digest().Canonical(), world.Random.Generator.WordsConsumed);
 
         Assert.Throws<RulesNotImplementedException>(() => runner.ExecuteReveal(world, source, 0));

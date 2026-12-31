@@ -142,6 +142,22 @@ internal static class AbilityCardFilterAreas
         && AbilityCardFilters.HasTraits(filter, card, context.World)
         && AbilityCardRelations.Live(filter, context)(card);
 
+    /// <summary>The test a <c>discardUntil</c> makes of each card it has just discarded: whether it ends the discard.</summary>
+    /// <remarks>
+    /// rr:discard-pile.2: a discard pile is open information, so the card is read where it now
+    /// lies. Every reference is read once, here, before the first discard; a discard moves no
+    /// card in play or beneath one, so reading again for each card would answer the same. An
+    /// empty reference keeps nothing under <c>same</c> and every card under <c>notSame</c>, as
+    /// in any selection; that reading and "once" are ours. The procedure names the deck, so the
+    /// card is the one discarded wherever the source is.
+    /// </remarks>
+    internal static Predicate<Card> EndsDiscard(AbilityCardFilter filter, AbilityQueryContext context)
+    {
+        var related = AbilityCardRelations.Live(filter, context);
+        return card => AbilityCardFilters.Printed(filter, card, context.World)
+            && AbilityCardFilters.HasTraits(filter, card, context.World) && related(card);
+    }
+
     // A player's own area is the resolving player's; an encounter area names no player.
     internal static int Player(AbilityCardFilter filter, AbilitySearchArea area, AbilityQueryContext context) =>
         area is AbilitySearchArea.YourHand or AbilitySearchArea.YourDeck or AbilitySearchArea.YourDiscardPile

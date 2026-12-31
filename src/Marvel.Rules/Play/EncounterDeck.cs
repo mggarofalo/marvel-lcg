@@ -165,6 +165,12 @@ public static class EncounterDeck
             card => StringComparer.Ordinal.Equals(facts.EncounterSet(card.FaceId), set), trigger, events);
     }
 
+    /// <summary>Discard until a card that <paramref name="matches"/> is found, each card tested once it is discarded.</summary>
+    /// <returns>The exact matching card, or null when the current deck ran out.</returns>
+    public static Card? DiscardUntil(
+        World world, ICardFacts facts, Predicate<Card> matches, string trigger, List<GameEvent> events) =>
+        DiscardUntilMatching(world, facts, matches ?? throw new ArgumentNullException(nameof(matches)), trigger, events);
+
     private static Card? DiscardUntilMatching(
         World world, ICardFacts facts, Predicate<Card> matches, string trigger, List<GameEvent> events)
     {
