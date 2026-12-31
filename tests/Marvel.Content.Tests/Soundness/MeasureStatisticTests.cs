@@ -79,6 +79,28 @@ public sealed class MeasureStatisticTests
         Assert.Equal(0, evaluator.Amount(Total(nobody, AbilityStatistics.Cost)));
     }
 
+    [Fact]
+    public void EverySelectionThatNamesASetIsTotalledAndAReferenceIsOneCard()
+    {
+        // The older sumPrintedCost totalled any selection. A union, a ranking and the older set
+        // words still name sets; a reference names one card. Black Cat costs 2 and the identity prints no cost.
+        var (context, mover, identity) = Dealt();
+        var evaluator = context.Evaluator();
+        mover.TakeDamage(1);
+        identity.TakeDamage(4);
+        var allies = new AbilityCardSelection.Filtered(new AbilityCardFilter([CardKind.Ally]));
+        var identities = new AbilityCardSelection.Filtered(new AbilityCardFilter([CardKind.Hero, CardKind.AlterEgo]));
+        var union = new AbilityCardSelection.Union([allies, identities]);
+        var ranked = new AbilityCardSelection.Ranked(union, AbilityStatistics.Damage, Maximum: true);
+        var area = new AbilityCardSelection.InPlayerArea(DeckType.AlliesArea, AbilityPlayer.You);
+
+        Assert.Equal(5, evaluator.Amount(Total(union, AbilityStatistics.Damage)));
+        Assert.Equal(2, evaluator.Amount(Total(union, AbilityStatistics.Cost)));
+        Assert.Equal(4, evaluator.Amount(Total(ranked, AbilityStatistics.Damage)));
+        Assert.Equal(context.Selectors().Every(area).Sum(card => card.Damage), evaluator.Amount(Total(area, AbilityStatistics.Damage)));
+        Assert.Equal(1, evaluator.Amount(Total(This, AbilityStatistics.Damage)));
+    }
+
     [Theory]
     [InlineData("""{"tokensOn":"this"}""", AbilityCardQuantity.Threat)]
     [InlineData("""{"damageOn":"this"}""", AbilityCardQuantity.Damage)]

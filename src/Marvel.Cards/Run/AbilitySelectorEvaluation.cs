@@ -37,13 +37,20 @@ internal sealed class AbilitySelectorEvaluation(
         return FindNamedPlace(selector);
     }
 
-    /// <summary>The cards an amount reads a value from: every card the general selector selects, or the one card a reference names.</summary>
+    /// <summary>The cards an amount reads a value from: the one card a reference names, or every card of a set.</summary>
     /// <remarks>
-    /// The general selector names a set, so an amount over it measures each card selected and
-    /// never asks which one; a binding or a named reference is one card or none. That split is ours.
+    /// A binding, a name, a title and the other references that stand for one card are one card or
+    /// none, and raise where they find several. Every other selection names a set, so an amount
+    /// over it measures each card selected and never asks which one. That split is ours.
     /// </remarks>
     internal IReadOnlyList<Card> Measured(AbilityCardSelection selector) =>
-        selector is AbilityCardSelection.Filtered or AbilityCardSelection.Receipt ? Every(selector) : Find(selector) is { } card ? [card] : [];
+        !NamesOneCard(selector) ? Every(selector) : Find(selector) is { } card ? [card] : [];
+
+    private static bool NamesOneCard(AbilityCardSelection selector) => selector
+        is AbilityCardSelection.Bound or AbilityCardSelection.Named or AbilityCardSelection.Titled
+        or AbilityCardSelection.FirstAvailable or AbilityCardSelection.Last or AbilityCardSelection.DefeatedAllyInYourDiscardPile
+        or AbilityCardSelection.InPlayerArea { Area: DeckType.HeroArea }
+        or AbilityCardSelection.Query { Kind: AbilityCardQuery.Villain or AbilityCardQuery.MainScheme or AbilityCardQuery.InvocationTop };
 
     private Card? FindNamedPlace(AbilityCardSelection selector)
     {
