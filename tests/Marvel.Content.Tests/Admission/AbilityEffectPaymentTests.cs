@@ -44,7 +44,9 @@ public sealed class AbilityEffectPaymentTests
 
         Assert.Equal(
         [
-            "AbilityCostEffect+ChooseCards", "AbilityCounterEffect+RemoveCounters", "AbilityEffect+Damage", "AbilityEffect+DiscardTop", "AbilityEffect+Heal",
+            "AbilityCostEffect+ChooseCards", "AbilityCostEffect+ConsumeCampaignCard", "AbilityCostEffect+DealEncounterToYou",
+            "AbilityCostEffect+DiscardUntilMinionEngaged", "AbilityCostEffect+InvocationTop", "AbilityCostEffect+SpendChosen",
+            "AbilityCounterEffect+RemoveCounters", "AbilityEffect+Damage", "AbilityEffect+DiscardTop", "AbilityEffect+Heal",
             "AbilityEffect+MoveCard", "AbilityEffect+PlaceThreat", "AbilityEffect+Spend",
         ], paid);
     }

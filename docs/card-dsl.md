@@ -2600,15 +2600,21 @@ card is `this`, `you` or a titled card you control, and an amount is a positive
 integer. Which records pay, and in which shapes, is ours. Words that only a cost
 uses keep their own lowering: `spend`, `spendX`, the deck and campaign procedures
 (`dealEncounterCard`, `discardUntilMinionEngaged`, `invocationTop`,
-`consumeCampaignCard`) and the chosen costs described below.
+`consumeCampaignCard`) and the chosen costs described below. Each has an effect
+record of its own (`AbilityCostEffect`, and `AbilityEffect.Spend` for a price),
+with an arm in every effect table that says it is performed only while paying.
 
 Each compiled ability keeps the effect record of every part of its cost
-(`CompiledCardAbility.CostParts`; null for a word only a cost uses). The test
+(`CompiledCardAbility.CostParts`). The test
 assemblies `Marvel.Content.Tests` and `Marvel.Acceptance.Tests` set the
 `Marvel.Cards.CostDifferential` switch, and with it on
 `AbilityCostDifferential` asks, each time the engine asks whether a cost can be
 paid, whether each part's record can be initiated and resolves in full
-(`AbilityCostContract`), and raises on a difference. A `heal` part is asked on
+(`AbilityCostContract`), and raises on a difference. A price and a word only a
+cost uses are procedures of the payment and are not asked. For a choice made
+while paying it also holds the cards the payment asks among to the cards the
+choice's `select` holds, in order, less the card being played or used and, for
+an exhaust, less the exhausted ones (`rr:exhausted.2`). A `heal` part is asked on
 each board the payment projects: the damage an earlier part or a damaging
 resource ability deals is there to heal, and the effect record reads damage
 from that board. It leaves two kinds of difference alone, which its remarks

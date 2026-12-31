@@ -58,6 +58,8 @@ internal static class AbilitySubjectAreas
         // the chosen card is the body's record to answer.
         AbilityEffect.ChooseCard choice => [new(choice.From, In.AnyArea)],
         AbilityCostEffect.ChooseCards choice => [new(choice.From, In.AnyArea)],
+        // A campaign reward is consumed from play.
+        AbilityCostEffect.ConsumeCampaignCard consume => [new(consume.Card, In.Play)],
         AbilityEffect.ChooseCardsToHand retrieval => [new(retrieval.From, In.AnyArea)],
         // rr:deal-deal-an-encounter-card: the card is dealt from where the ability names.
         AbilityEffect.DealEncounterCard deal => [new(deal.Card, In.AnyArea)],
@@ -97,7 +99,9 @@ internal static class AbilitySubjectAreas
         // their own words, or act on the source and the occurrence that triggered them.
         AbilityEffect.Sequence or AbilityEffect.Simultaneous or AbilityEffect.Conditional or AbilityEffect.Dependent
             or AbilityEffect.EachPlayer or AbilityEffect.ForEach or AbilityEffect.EachTime or AbilityEffect.Choose
-            or AbilityEffect.AfterActivation or AbilityEffect.Spend or AbilityEffect.Search
+            or AbilityEffect.AfterActivation or AbilityEffect.Spend or AbilityCostEffect.SpendChosen
+            or AbilityCostEffect.InvocationTop or AbilityCostEffect.DiscardUntilMinionEngaged
+            or AbilityCostEffect.DealEncounterToYou or AbilityEffect.Search
             or AbilityEffect.Fixed or AbilityEffect.DelayedStun
             or AbilityEffect.ResolveInvocation or AbilityEffect.DiscardInvocation or AbilityEffect.ReturnInvocation
             or AbilityActivityEffect.Grant or AbilityActivityEffect.Ignore or AbilityEffect.ReleaseBeneath

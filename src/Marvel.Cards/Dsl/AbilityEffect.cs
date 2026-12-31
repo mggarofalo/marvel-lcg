@@ -160,8 +160,9 @@ public abstract record AbilityEffect
     public sealed record DoubleResourceFor(string Classification) : AbilityEffect;
     /// <summary>Shuffle an engine-supported search area.</summary>
     public sealed record Shuffle(AbilitySearchArea Area) : AbilityEffect;
-    /// <summary>Spend one resource of each named type and a number of any type, as an option of a choice (rr:cost.3).</summary>
-    public sealed record Spend(string Resources, int Generic) : AbilityEffect;
+    /// <summary>Spend one resource of each named type and a number of any type (rr:cost.3), before the arrow or as an option of a choice.</summary>
+    /// <remarks>Before the arrow alone a price may take printed resources only (rr:printed.1), or resources each declared a different type.</remarks>
+    public sealed record Spend(string Resources, int Generic, bool PrintedOnly = false, bool DistinctTypes = false) : AbilityEffect;
     /// <summary>Grant a live trait: continuously, or for the period <paramref name="Lasts"/> names.</summary>
     public sealed record GrantTrait(AbilityCardSelection Cards, string Trait, bool EachCard, AbilityGrantPeriod? Lasts) : AbilityEffect;
     /// <summary>Grant a supported modifier: continuously, or for the period <paramref name="Lasts"/> names.</summary>

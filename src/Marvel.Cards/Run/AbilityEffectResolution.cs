@@ -62,7 +62,7 @@ internal static class AbilityEffectResolution
         AbilityEffect.Fixed instruction => Fixed(instruction.Instruction),
         AbilityEffect.ThwartGroup { Selection: AbilityThwartSelection.All } => Undecided,
 
-        AbilityEffect.Choose or AbilityEffect.ChooseCard or AbilityCostEffect.ChooseCards or AbilityEffect.IndirectDamage
+        AbilityEffect.Choose or AbilityEffect.ChooseCard or AbilityCostEffect.ChooseCards or AbilityCostEffect.SpendChosen or AbilityEffect.IndirectDamage
             or AbilityEffect.ChooseTopForHand or AbilityEffect.InspectEncounterTop
             or AbilityEffect.InspectDiscardOrderEncounterTop or AbilityEffect.DiscardHandCards
             or AbilityEffect.DiscardResourceIcons or AbilityEffect.ChooseStatusRecipients
@@ -93,7 +93,9 @@ internal static class AbilityEffectResolution
             or AbilityEffect.GrantControlledCharacters or AbilityEffect.EngageTopAsMinion or AbilityEffect.DiscardTop
             or AbilityEffect.DiscardUntil or AbilityEffect.Search or AbilityEffect.RecruitDiscarded or AbilityEffect.PutIntoPlay
             or AbilityEffect.DiscardHandWithResource or AbilityEffect.DiscardHandOfKind
-            or AbilityEffect.RecoverDiscardedByResource => Undecided,
+            or AbilityEffect.RecoverDiscardedByResource or AbilityCostEffect.InvocationTop
+            or AbilityCostEffect.DiscardUntilMinionEngaged or AbilityCostEffect.DealEncounterToYou
+            or AbilityCostEffect.ConsumeCampaignCard => Undecided,
         _ => throw new RulesNotImplementedException(
             $"effect record '{node.GetType().Name}' does not answer how completely it resolves"),
     };

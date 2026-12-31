@@ -34,6 +34,23 @@ internal static class AbilityCostSelection
             ? ExhaustRequest(world, player, exhaust) : null;
     }
 
+    /// <summary>The cards a choice made while paying is made among, in the order the board holds them.</summary>
+    /// <remarks>
+    /// rr:choose-game-element: the choice names its candidates, here a <c>select</c>. The card
+    /// being played or used is not one of the cards its own cost chooses among, which is ours.
+    /// rr:exhausted.2: "An exhausted card cannot be exhausted again", so a card chosen to be
+    /// exhausted is ready.
+    /// </remarks>
+    internal static IReadOnlyList<Card> Candidates(World world, Card source, int player, AbilityCostEffect.ChooseCards choice)
+    {
+        var query = new AbilityQueryContext(world, source,
+            new Marvel.Rules.Timing.Occurrence(0, [Steps.TurnAction], Subject: source.ObjectId, Player: player),
+            player, source.Incarnation, null, null, null, []);
+        bool exhausts = choice.Effect is AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Exhaust };
+        return [.. AbilityCardFilters.Live(((AbilityCardSelection.Filtered)choice.From).Filter, query)
+            .Where(card => card != source && (!exhausts || card.Ready))];
+    }
+
     private static TargetRequest ExhaustRequest(World world, int player, AbilityCost.ExhaustChosen exhaust)
     {
         var cards = Choices(world, player, exhaust).Where(card => card.Ready).ToList();

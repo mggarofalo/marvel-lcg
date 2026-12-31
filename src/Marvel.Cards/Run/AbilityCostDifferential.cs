@@ -29,8 +29,10 @@ internal static class AbilityCostDifferential
             throw new InvalidOperationException($"'{ability.Card}' lowers {parts.Length} cost parts and {ability.CostParts.Length} effect records");
         for (int index = 0; index < parts.Length; index++)
         {
-            if (ability.CostParts[index] is not { } part) continue;
+            var part = ability.CostParts[index];
             var paid = parts[index];
+            ObserveChoice(world, card, player, (ability.Card, index), (paid, part));
+            if (!Answers(part)) continue;
             string payment = Answer(() => AbilityPaymentRules.Payable(world, card, player, paid, program, resources, cost));
             var context = AbilityCostContract.Context(world, card, player, program, resources);
             string contract = Answer(() => paid is AbilityCost.Heal heal
@@ -42,6 +44,35 @@ internal static class AbilityCostDifferential
             if (Differ(payment, contract))
                 throw new InvalidOperationException(
                     $"'{ability.Card}' cost part {index} ({part.OperationName()}): the payment says {payment} and the effect contract says {contract}");
+        }
+    }
+
+    // The cards a choice made while paying is asked among, held to the cards its select holds.
+    private static void ObserveChoice(
+        World world, Card card, int player, (string Card, int Index) at, (AbilityCost Paid, AbilityEffect Record) part)
+    {
+        if (part.Record is not AbilityCostEffect.ChooseCards choice || player < 0) return;
+        string asked = Cards(() => AbilityCostSelection.Ask(world, card, player, part.Paid)!.Legal);
+        string among = Cards(() => [.. AbilityCostSelection.Candidates(world, card, player, choice).Select(candidate => candidate.ObjectId)]);
+        if (Differ(asked, among))
+            throw new InvalidOperationException(
+                $"'{at.Card}' cost part {at.Index} (chooseCard): the payment asks among [{asked}] and the select holds [{among}]");
+    }
+
+    // The records the effect tables answer for. A price is allocated across the whole payment,
+    // and a word only a cost uses is a procedure of the payment; neither is asked of a table.
+    private static bool Answers(AbilityEffect part) =>
+        part is AbilityCostEffect.ChooseCards or not (AbilityCostEffect or AbilityEffect.Spend);
+
+    private static string Cards(Func<IReadOnlyList<int>> ask)
+    {
+        try
+        {
+            return string.Join(",", ask());
+        }
+        catch (RulesNotImplementedException)
+        {
+            return Refused;
         }
     }
 

@@ -10,12 +10,12 @@ public sealed record CompiledCardAbility(
     ImmutableArray<string> Labels, string PrintedResources, AbilityMaximum? Maximum,
     AbilityEffectAddress Address)
 {
-    /// <summary>The effect record of each part of <see cref="Cost"/>, in the order written; null for a part whose word only a cost uses.</summary>
+    /// <summary>The effect record of each part of <see cref="Cost"/>, in the order written.</summary>
     /// <remarks>
     /// The text before the arrow is written with effect words (rr:cost-arrow-icon), so each part
     /// has the record the same words lower to after the arrow.
     /// </remarks>
-    public ImmutableArray<AbilityEffect?> CostParts { get; init; } = [];
+    public ImmutableArray<AbilityEffect> CostParts { get; init; } = [];
 
     /// <summary>Every resource spent toward the adjusted printed price must have this type.</summary>
     public char? PrintedCostResource { get; init; }

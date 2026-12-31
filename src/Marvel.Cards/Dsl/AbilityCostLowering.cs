@@ -38,8 +38,8 @@ internal static class AbilityCostLowering
         };
     }
 
-    /// <summary>The effect record of each part of a cost, in the order written; null for a word only a cost uses.</summary>
-    internal static ImmutableArray<AbilityEffect?> Parts(AbilityValue value, AbilityLocation location)
+    /// <summary>The effect record of each part of a cost, in the order written.</summary>
+    internal static ImmutableArray<AbilityEffect> Parts(AbilityValue value, AbilityLocation location)
     {
         var node = Operation(value, location);
         var child = location.Child(node.Kind);
@@ -52,13 +52,27 @@ internal static class AbilityCostLowering
         })];
     }
 
-    private static AbilityEffect? Part(string word, AbilityValue value, AbilityValue argument, AbilityLocation location, AbilityLocation child) =>
+    private static AbilityEffect Part(string word, AbilityValue value, AbilityValue argument, AbilityLocation location, AbilityLocation child) =>
         word switch
         {
-            "invocationTop" or "discardUntilMinionEngaged" or "dealEncounterCard" or "consumeCampaignCard" or "spend" or "spendX" => null,
+            "invocationTop" or "discardUntilMinionEngaged" or "dealEncounterCard" or "consumeCampaignCard" or "spend" or "spendX" =>
+                OnlyACost(LowerCost(value, location)),
             "chooseCard" => AbilityCostChoiceLowering.Lower(argument, child),
             _ => AbilityEffectLowering.LowerEffect(value, location),
         };
+
+    // The record of a word no effect after the arrow uses, and of a price.
+    private static AbilityEffect OnlyACost(AbilityCost cost) => cost switch
+    {
+        AbilityCost.InvocationTop => new AbilityCostEffect.InvocationTop(),
+        AbilityCost.DiscardUntilMinionEngaged => new AbilityCostEffect.DiscardUntilMinionEngaged(),
+        AbilityCost.DealEncounterToYou => new AbilityCostEffect.DealEncounterToYou(),
+        AbilityCost.ConsumeCampaignCard consume => new AbilityCostEffect.ConsumeCampaignCard(new AbilityCardSelection.Bound(
+            consume.Card == AbilityCostCard.Source ? AbilityCardBinding.This : AbilityCardBinding.You)),
+        AbilityCost.Spend spend => new AbilityEffect.Spend(spend.Resources, spend.Generic, spend.PrintedOnly, spend.DistinctTypes),
+        AbilityCost.SpendX chosen => new AbilityCostEffect.SpendChosen(chosen.Resource),
+        _ => throw new InvalidOperationException("a cost word without an effect record"),
+    };
 
     private static AbilityCost.InvocationTop InvocationCost(AbilityValue value, AbilityLocation location)
     {

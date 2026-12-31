@@ -15,8 +15,8 @@ namespace Marvel.Content.Tests.Admission;
 /// </summary>
 public sealed class AbilityCostDifferentialTests
 {
-    // rr:cost-arrow-icon: "everything before the arrow is a cost". The words there are effect
-    // words, so each part has an effect record; a word only a cost uses has none.
+    // rr:cost-arrow-icon: "everything before the arrow is a cost". Each part has an effect
+    // record: the one its words lower to after the arrow, or the record of a word only a cost uses.
     [Fact]
     [Rule("rr:cost-arrow-icon")]
     public void EachPartBeforeTheArrowKeepsItsEffectRecord()
@@ -25,7 +25,7 @@ public sealed class AbilityCostDifferentialTests
 
         Assert.Equal(3, parts.Length);
         Assert.Equal(AbilityCardInstruction.Exhaust, Assert.IsType<AbilityEffect.CardAction>(parts[0]).Instruction);
-        Assert.Null(parts[1]);
+        Assert.IsType<AbilityCostEffect.DealEncounterToYou>(parts[1]);
         Assert.IsType<AbilityCostEffect.ChooseCards>(parts[2]);
     }
 
