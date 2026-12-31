@@ -13,7 +13,7 @@ public sealed class AbilityLoweringTests
         var syntax = Node("add", new AbilityValue.List([
             new AbilityValue.Number(2),
             Node("mul", new AbilityValue.List([
-                Node("perPlayer", new AbilityValue.Number(3)),
+                new AbilityValue.Number(3),
                 Node("result", new AbilityValue.Word("healed")),
             ])),
         ]));
@@ -23,7 +23,7 @@ public sealed class AbilityLoweringTests
         Assert.Collection(sum.Operands,
             first => Assert.Equal(new AbilityNumber.Constant(2), first),
             second => Assert.Collection(Assert.IsType<AbilityNumber.Product>(second).Operands,
-                factor => Assert.Equal(new AbilityNumber.PerPlayer(3), factor),
+                factor => Assert.Equal(new AbilityNumber.Constant(3), factor),
                 factor => Assert.Equal(new AbilityNumber.Result("healed"), factor)));
     }
 

@@ -231,7 +231,7 @@ internal static class AbilityProjection
             AbilityNumber.FloorDivide => IntegerQuotients.Floor(values[0], values[1]),
             AbilityNumber.Minimum => values.Min(),
             AbilityNumber.Sum => AbilityAmounts.SaturatingTotal(values),
-            _ => values.Aggregate(1L, (product, value) => product * value),
+            _ => AbilityAmounts.SaturatingProduct(values),
         };
         return true;
     }
