@@ -270,7 +270,7 @@ structure title selector The title slot of select, and the slot of inForm naming
 structure except selector The slot of select leaving out one bound or named card.
 structure engagedWith selector The slot of select keeping minions engaged with a bound player.
 structure set selector The slot of select and search keeping cards printed in one card set (rr:encounter-set, rr:identity-specific-card.2), and the slot of same and notSame naming the cards whose set is compared. The legacy cardSet reads the word too, and marks its rows.
-structure class selector The slot of select and search keeping cards of printed classifications (rr:classifications). The legacy cardClass and isNot read the word too, and mark their rows.
+structure class selector The slot of select and search keeping cards of printed classifications (rr:classifications). The legacy isNot reads the word too, and marks its rows.
 structure playArea selector The slot of select keeping cards in one play area (rr:play-area.3).
 structure by selector The measure slot of minBy and maxBy.
 structure on selector The slot of minBy and maxBy naming the card the measure is read on: the card itself, or its corresponding card.
@@ -340,7 +340,6 @@ legacy captureKangLocalCompletion
 legacy captureKangStageOneDefeat
 legacy captureKangStageTwoDefeat
 legacy cardAbility
-legacy cardClass
 legacy cardsDiscarded
 legacy cardSet
 legacy chooseCardsToHand

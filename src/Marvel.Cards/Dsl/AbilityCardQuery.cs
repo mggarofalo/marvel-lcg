@@ -29,8 +29,6 @@ public enum AbilityCardQuery
     CharactersYouControl,
     /// <summary>The resolving player's allies, as a chosen exhaust cost reads them.</summary>
     AlliesYouControl,
-    /// <summary>In-play environments other than the card entering in this occurrence.</summary>
-    OtherEnvironments,
     /// <summary>Live schemes paired with living villains other than this attachment's host.</summary>
     OtherVillainSideSchemes,
 }

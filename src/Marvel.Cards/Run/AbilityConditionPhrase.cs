@@ -76,7 +76,6 @@ internal static class AbilityConditionPhrase
         AbilityCardTextProperty.Trait => "trait",
         AbilityCardTextProperty.Set => "encounter set",
         AbilityCardTextProperty.Title => "title",
-        AbilityCardTextProperty.Class => "classification",
         _ => throw new InvalidOperationException($"text property '{property}' has no phrase"),
     };
 }
