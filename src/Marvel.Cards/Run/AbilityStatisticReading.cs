@@ -81,6 +81,7 @@ internal static class AbilityStatisticReading
             case AbilityStatistic.Characteristic { Field: BasicUse.InUse or "thwart" }:
                 throw Unread(statistic, "on a traced board");
             case AbilityStatistic.Characteristic current:
+                AbilityPrintedCharacteristics.RequireReadable(world, card, current.Field, card.FaceId);
                 return current.Field == AbilityPrintedCharacteristics.Health ? Health() : Modified(current.Field);
             case AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.Cost }:
                 return Cost(world, card.FaceId);
@@ -108,6 +109,7 @@ internal static class AbilityStatisticReading
     private static long Current(AbilityQueryContext context, Card card, string field)
     {
         var world = context.World;
+        AbilityPrintedCharacteristics.RequireReadable(world, card, field, card.FaceId);
         return field == AbilityPrintedCharacteristics.Health
             ? DamagePlacement.Health(world, world.Facts, card)
             : StateFields.Modified(world, card, field, world.Facts, world.Players);
@@ -115,6 +117,7 @@ internal static class AbilityStatisticReading
 
     private static long ProjectedCurrent(AreaProjectionState state, AbilityAdmissionContext context, Card card, string field)
     {
+        AbilityPrintedCharacteristics.RequireReadable(context.World, card, field, state.FaceOf(card));
         return field == AbilityPrintedCharacteristics.Health ? state.HealthOf(context, card) : state.ModifiedOf(context, card, field);
     }
 
