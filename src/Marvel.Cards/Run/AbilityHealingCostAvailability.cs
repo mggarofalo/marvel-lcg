@@ -9,6 +9,9 @@ namespace Marvel.Cards.Run;
 internal sealed class AbilityHealingCostAvailability(
     World world, Card source, int player, AbilityProgram program, IResourceCardAbilities resources)
 {
+    /// <summary>Passed to each <see cref="AbilityHealingCostProjection"/>; with it set every heal is judged on a projected board.</summary>
+    internal Func<AbilityCost.Heal, AbilityQueryProjection, bool?>? HealResolves { get; init; }
+
     internal bool CanPay(AbilityCost.Heal heal, IReadOnlyList<int>? paying = null,
         AbilityCost? completeCost = null)
     {
@@ -36,7 +39,7 @@ internal sealed class AbilityHealingCostAvailability(
             && DamageSteps(offers.ResourceAbility(world, player, world.Cards[id])?.Cost).Any());
 
     private bool CurrentlyPayable(Card target, long required, AbilityCost cost) =>
-        DamageSteps(cost).Any() ? Project(target, cost) : target.Damage >= required;
+        DamageSteps(cost).Any() || HealResolves is not null ? Project(target, cost) : target.Damage >= required;
 
     private bool Available(Card target, CostOption price, AbilityOfferQueries offers, AbilityCost cost)
     {
@@ -98,7 +101,7 @@ internal sealed class AbilityHealingCostAvailability(
     }
 
     private bool Project(Card target, AbilityCost cost, Card? generator = null, AbilityCost? generatorCost = null) =>
-        new AbilityHealingCostProjection(world, source, player, program, resources, target)
+        new AbilityHealingCostProjection(world, source, player, program, resources, target) { HealResolves = HealResolves }
             .CanPay(cost, generator, generatorCost);
 
     private static bool Supported(AbilityCost? cost) => cost switch

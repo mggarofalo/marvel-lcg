@@ -199,9 +199,12 @@ internal static class AbilityEffectResolution
                 + cast.World.AreaOf(DeckType.DiscardPile, PlayArea.Of(player)).Cards.Count,
                 EffectOf<AbilityEffect.Draw>(node, cast).Count)));
 
+    // The damage is read from the board asked about: a payment that projects what its earlier
+    // parts leave (rr:cost-arrow-icon) asks about that board, and nothing else projects one.
     private static AdmissionResolution Healed(AbilityEffect node, AbilityAdmissionScope cast) =>
         ResolutionOfAmount(
-            Find(EffectOf<AbilityEffect.Heal>(node, cast).Card, cast)?.Damage ?? 0,
+            Find(EffectOf<AbilityEffect.Heal>(node, cast).Card, cast) is { } healed
+                ? cast.Context.Query.Quantities(healed).Damage : 0,
             Amount(EffectOf<AbilityEffect.Heal>(node, cast).Amount, cast));
 
     private static AdmissionResolution ThreatMoved(AbilityEffect node, AbilityAdmissionScope cast) =>

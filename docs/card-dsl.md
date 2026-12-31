@@ -2608,11 +2608,15 @@ assemblies `Marvel.Content.Tests` and `Marvel.Acceptance.Tests` set the
 `Marvel.Cards.CostDifferential` switch, and with it on
 `AbilityCostDifferential` asks, each time the engine asks whether a cost can be
 paid, whether each part's record can be initiated and resolves in full
-(`AbilityCostContract`), and raises on a difference. It leaves three kinds of
-difference alone, which its remarks name: a side that raises
-`RulesNotImplementedException` has not answered; a `heal` part, which the
-payment judges on the board that paying leaves; and a card in another game area,
-which is asked about but never offered. The instrument and the switch name are
+(`AbilityCostContract`), and raises on a difference. A `heal` part is asked on
+each board the payment projects: the damage an earlier part or a damaging
+resource ability deals is there to heal, and the effect record reads damage
+from that board. It leaves two kinds of difference alone, which its remarks
+name: a side that raises `RulesNotImplementedException` has not answered, which
+today is every deck-top discard (`discardTop` has no resolution answer); and a
+card in another game area, which is asked about but never offered. A random
+discard from hand resolves in full when the hand holds that many other cards;
+reading only the count is ours. The instrument and the switch name are
 ours. No game path reads either.
 
 A resource type is written by the name `rr:resource.2` gives it: `energy`,

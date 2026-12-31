@@ -1,5 +1,8 @@
 using Marvel.Cards.Dsl;
 using Marvel.Cards.Run;
+using Marvel.Content.Tests.Cards;
+using static Marvel.Content.Tests.Play.ActionAbilityOrderedPaymentFixtures;
+using static Marvel.Content.Tests.Play.ActionAbilityTypedFixedCountsFixtures;
 using Marvel.Tests;
 using Xunit;
 
@@ -38,6 +41,45 @@ public sealed class AbilityCostDifferentialTests
     [Fact]
     public void TheComparisonIsOnForThisAssembly() =>
         Assert.True(AppContext.TryGetSwitch(AbilityCostDifferential.Switch, out bool on) && on);
+
+    // The instrument is only worth its green runs if a difference turns one red. The planted
+    // ability pays by exhausting its ready source, and is given the record of a counter removal
+    // from a card that holds no counter: the payment says payable, the record says it is not.
+    [Fact]
+    public void APlantedDifferenceRaisesAndTheHonestRecordDoesNot()
+    {
+        var (program, runner) = PaymentRunner(AuthoredCards.AuntMay, """{"draw":{"player":"you","count":1}}""", """{"exhaust":"this"}""");
+        var (world, source) = FixedCountBoard(runner);
+        var honest = Assert.Single(program.Abilities);
+        var planted = honest with
+        {
+            CostParts = Ability("""{"removeCounters":{"card":"this","counter":"arrow","count":1}}""").CostParts,
+        };
+
+        AbilityCostDifferential.Observe(world, source, 0, honest, program, runner);
+        var raised = Assert.Throws<InvalidOperationException>(
+            () => AbilityCostDifferential.Observe(world, source, 0, planted, program, runner));
+
+        Assert.Contains("the payment says payable and the effect contract says unpayable", raised.Message, StringComparison.Ordinal);
+    }
+
+    // rr:cost-arrow-icon: a cost is paid in the order written, so damage an earlier part deals
+    // is there for a later part to heal. The effect record is asked on that projected board.
+    [Fact]
+    [Rule("rr:cost-arrow-icon")]
+    public void AHealPartIsAskedOnTheBoardTheEarlierPartLeaves()
+    {
+        var (program, runner) = PaymentRunner(AuthoredCards.AuntMay, """{"draw":{"player":"you","count":1}}""",
+            """{"and":[{"takeDamage":{"cards":"you","amount":1}},{"heal":{"card":"you","amount":1}}]}""");
+        var (world, source) = FixedCountBoard(runner);
+        var ability = Assert.Single(program.Abilities);
+        var heal = Assert.IsType<AbilityEffect.Heal>(ability.CostParts[1]);
+        var context = AbilityCostContract.Context(world, source, 0, program, runner);
+
+        Assert.Equal(0, world.Seats[0].IdentityCard.Damage);
+        Assert.False(AbilityCostContract.Payable(heal, context));
+        Assert.True(AbilityPaymentRules.Payable(world, source, 0, ability, program, runner));
+    }
 
     private static CompiledCardAbility Ability(string cost) =>
         Assert.Single(AbilityLowering.Book(AbilityCatalog.Parse(Row(cost))).On("14006"));
