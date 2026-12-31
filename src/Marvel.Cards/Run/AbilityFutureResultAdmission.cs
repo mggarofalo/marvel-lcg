@@ -49,7 +49,7 @@ internal static class AbilityFutureResultAdmission
         var target = AbilityInitiationPrimitives.Find(heal.Card, scope);
         if (target is null) return false;
         if (scope.Reachability.PaymentCost is not { } cost || !HasHealthCost(cost, scope, target))
-            return target.Damage > 0;
+            return scope.Context.Query.Quantities(target).Damage > 0;
         return new AbilityHealingCostProjection(scope.World, scope.Source, scope.Player,
             scope.Context.Program, scope.Context.ResourceAbilities, target).LeavesDamage(cost);
     }

@@ -41,6 +41,10 @@ internal static class AbilityCostContract
         }) is not AbilityCardSelection.Filtered { Filter.SelectsTitleYouControl: true } titled
         || Every(titled, new AbilityAdmissionScope(context)).Count == 1;
 
+    /// <summary>Whether the part can be paid on the board a payment projects.</summary>
+    internal static bool Payable(AbilityEffect part, AbilityAdmissionContext context, AbilityQueryProjection projection) =>
+        Payable(part, context.WithQuery(context.Query with { Projection = projection }));
+
     /// <summary>The admission context of a cost asked about before the ability is initiated.</summary>
     internal static AbilityAdmissionContext Context(
         World world, Card card, int player, AbilityProgram program, IResourceCardAbilities resources)

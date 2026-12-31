@@ -51,7 +51,9 @@ internal static class AbilityCardStateAdmission
             "advanceMainScheme" => CanAdvanceMainScheme(cast),
             "discardTop" => Amount(EffectOf<AbilityEffect.DiscardTop>(node, cast).Count, cast) > 0
                 && DiscardTopHasCards((AbilityEffect.DiscardTop)node, cast),
-            "heal" => Find(EffectOf<AbilityEffect.Heal>(node, cast).Card, cast) is { Damage: > 0 }
+            // The damage is read from the board asked about, as AbilityEffectResolution reads it.
+            "heal" => Find(EffectOf<AbilityEffect.Heal>(node, cast).Card, cast) is { } healed
+                && cast.Context.Query.Quantities(healed).Damage > 0
                 && Amount(EffectOf<AbilityEffect.Heal>(node, cast).Amount, cast) > 0,
             "setHitPoints" => AbilityHitPointAssignment.Outcome(node, cast) != AdmissionResolution.None,
             _ => null,

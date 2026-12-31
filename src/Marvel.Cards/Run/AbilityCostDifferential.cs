@@ -32,9 +32,14 @@ internal static class AbilityCostDifferential
             if (ability.CostParts[index] is not { } part) continue;
             var paid = parts[index];
             string payment = Answer(() => AbilityPaymentRules.Payable(world, card, player, paid, program, resources, cost));
-            string contract = Answer(() => AbilityCostContract.Payable(
-                part, AbilityCostContract.Context(world, card, player, program, resources)));
-            if (Differ(part, payment, contract))
+            var context = AbilityCostContract.Context(world, card, player, program, resources);
+            string contract = Answer(() => paid is AbilityCost.Heal heal
+                ? new AbilityHealingCostAvailability(world, card, player, program, resources)
+                {
+                    HealResolves = (step, board) => ReferenceEquals(step, heal) ? AbilityCostContract.Payable(part, context, board) : null,
+                }.CanPay(heal, completeCost: cost)
+                : AbilityCostContract.Payable(part, context));
+            if (Differ(payment, contract))
                 throw new InvalidOperationException(
                     $"'{ability.Card}' cost part {index} ({part.OperationName()}): the payment says {payment} and the effect contract says {contract}");
         }
@@ -46,21 +51,18 @@ internal static class AbilityCostDifferential
         AppContext.TryGetSwitch(Switch, out bool on) && on
         && (player < 0 || Places.CanAffect(world, player, card));
 
-    private static bool Differ(AbilityEffect part, string payment, string contract) =>
-        payment != contract && !Explained(part, payment, contract);
+    private static bool Differ(string payment, string contract) =>
+        payment != contract && !Explained(payment, contract);
 
     /// <summary>The differences that are not a disagreement about the rule.</summary>
     /// <remarks>
     /// A side that raises <see cref="RulesNotImplementedException"/> gave no answer, so there is
-    /// nothing to compare: the effect tables do not say how completely a deck top or random
-    /// cards are taken, and the payment refuses some projections. And rr:cost-arrow-icon has
-    /// the cost paid in the order written after its resources are generated, so the payment
-    /// asks about healing on the board that paying leaves (damage a resource ability or an
-    /// earlier part deals can be healed), while <see cref="AbilityCostContract"/> asks on the
-    /// board as it stands.
+    /// nothing to compare. A heal part is asked on each board the payment projects
+    /// (rr:cost-arrow-icon: the cost is paid after its resources are generated, in the order
+    /// written), so the payment's own count and the effect record are asked the same question.
     /// </remarks>
-    private static bool Explained(AbilityEffect part, string payment, string contract) =>
-        payment == Refused || contract == Refused || part is AbilityEffect.Heal;
+    private static bool Explained(string payment, string contract) =>
+        payment == Refused || contract == Refused;
 
     private static string Answer(Func<bool> ask)
     {

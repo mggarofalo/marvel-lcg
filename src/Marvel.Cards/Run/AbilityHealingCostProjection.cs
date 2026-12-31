@@ -15,6 +15,10 @@ internal sealed class AbilityHealingCostProjection(
     private string? pendingCounterLifecycle;
     private AbilityQueryProjection projection = new(ImmutableDictionary<int, CardInstanceState>.Empty);
 
+    /// <summary>Another answer to whether a heal part resolves in full on the projected board; null leaves the count to this class.</summary>
+    /// <remarks>Set only by <see cref="AbilityCostDifferential"/>, which holds this class's count to the effect record's answer.</remarks>
+    internal Func<AbilityCost.Heal, AbilityQueryProjection, bool?>? HealResolves { get; init; }
+
     internal bool CanPay(AbilityCost cost, Card? generator = null, AbilityCost? generatorCost = null)
     {
         var steps = AbilityCostOrder.Flatten(cost).ToArray();
@@ -71,7 +75,7 @@ internal sealed class AbilityHealingCostProjection(
             || AbilityPaymentRules.CostTarget(world, payer, player, heal.Card) is not { } healed)
             return true;
         var state = State(healed);
-        if (state.Damage < heal.Amount) return false;
+        if (!(HealResolves?.Invoke(heal, projection.WithDamage(healed, state.Damage)) ?? state.Damage >= heal.Amount)) return false;
         state.Damage -= heal.Amount;
         projection = projection.WithDamage(healed, state.Damage);
         return true;
