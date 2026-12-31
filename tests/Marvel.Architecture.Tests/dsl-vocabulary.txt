@@ -152,6 +152,7 @@ kernel threat amount rr:threat The threat on a card, as a statistic a measure to
 kernel damage amount rr:sustained-damage The damage a card has sustained, as a statistic a measure totals. The legacy damage slot of a trigger reads the word too, and its legacy values mark their rows.
 kernel remainingHealth amount rr:remaining-hit-points The damage a character can take before reaching zero hit points, as a statistic a measure totals and minBy and maxBy rank by.
 kernel boostIcons amount rr:boost-boost-icon The boost icons counted on a card, as a statistic a measure totals.
+kernel printedResources amount rr:resource The resource icons a card prints, each its own value, as a statistic a measure totals or counts. The field of a Resource ability stating the icons its card prints (rr:printed.1) reads the word too.
 kernel type amount rr:card-types A card's printed type, as a statistic whose different values a measure counts. The legacy startingCounters reads the word too, as the slot naming a counter type, and marks its rows.
 kernel traits amount rr:traits A card's traits, as a statistic a measure totals or counts. The legacy defineProfile reads the word too, as the slot listing a profile's traits, and marks its rows.
 kernel select selector rr:in-play-and-out-of-play Abilities interact only with cards in play; the general selector names those meeting stated criteria.
@@ -537,7 +538,6 @@ legacy printedCostPlayed
 legacy printedCostResource
 legacy printedDestination
 legacy printedHealth
-legacy printedResources
 legacy printedTextBlanked
 legacy profile
 legacy Protection
