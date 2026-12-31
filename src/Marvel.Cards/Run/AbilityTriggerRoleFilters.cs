@@ -44,7 +44,7 @@ internal static class AbilityTriggerRoleFilters
         && (!filter.OwnedByYou || participant.Owner == (restricted ?? AbilityCardQueries.ControllerOf(world, source)));
 
     private static bool ReadsCharacteristics(AbilityCardFilter filter) =>
-        filter.Title is not null || filter.ReadsTraits || filter.Set is not null || !filter.Classes.IsEmpty || filter.Value is not null;
+        filter.Title is not null || filter.ReadsTraits || filter.Set is not null || !filter.Classes.IsEmpty || filter.Resource is not null || filter.Value is not null;
 
     private static bool Captured(AbilityCardFilter filter, OccurrenceCharacteristics known) =>
         (filter.Title is null || string.Equals(known.Title, filter.Title, StringComparison.Ordinal))

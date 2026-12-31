@@ -7,7 +7,7 @@ namespace Marvel.Content.Tests.Cards;
 /// <summary>"Exhaust an ally you control → add that ally's matching power to your hero's power for this use", as general words.</summary>
 public sealed class BasicUseAllyLoweringTests
 {
-    private const string Cost = """{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1}}""";
+    private const string Cost = """{"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"}},"effect":{"exhaust":"chosen"}}}""";
     private const string Boost = """{"grant":{"card":"you","keyword":"basicPower","amount":{"measure":{"of": "exhausted", "total": "basicPower"}},"during":"basicPower"}}""";
     private const string Use = """{"event":"WhenBasicPowerInitiated","timing":"Interrupt","actor":"you","form":"hero","player":"you"}""";
 
@@ -50,7 +50,7 @@ public sealed class BasicUseAllyLoweringTests
     }
 
     [Theory]
-    [InlineData("""{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1,"matchingBasicPower":"true"}}""", Boost, "matchingBasicPower")]
+    [InlineData("""{"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"}},"effect":{"exhaust":"chosen"},"matchingBasicPower":"true"}}""", Boost, "matchingBasicPower")]
     [InlineData(Cost, """{"grant":{"card":"you","keyword":"basicPower","amount":"exhaustedAllyPower","during":"basicPower"}}""", "expected a number")]
     public void TheWordsThatSaidItOfOneCardAreNoLongerRead(string cost, string effect, string says)
     {

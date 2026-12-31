@@ -23,7 +23,7 @@ public sealed class EventDiscardPaymentContinuationTests
             {"cards":[
               {"card":"01060","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action"},
-                "cost":{"discardFromHand":1},
+                "cost":{"chooseCard":{"from":{"select":{"in":"yourHand"}},"effect":{"discard":"chosen"}}},
                 "effect":{"placeCounters":{"card":"you","counter":"test","count":1}}
               }]},
               {"card":"01030","abilities":[{

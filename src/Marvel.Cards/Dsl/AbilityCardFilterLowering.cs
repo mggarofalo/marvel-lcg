@@ -28,7 +28,7 @@ internal static class AbilityCardFilterLowering
     /// <param name="reference">Whether the filter is itself the reference of a relation, which states no selection in a relation of its own.</param>
     internal static AbilityCardFilter Lower(AbilityValue value, AbilityLocation location, bool taken = false, bool reference = false)
     {
-        var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "form", "faceUp", "set", "class", "playArea", "except", "attachedTo", "correspondingTo", "same", "notSame", "notHosts", "value");
+        var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "form", "faceUp", "set", "class", "resource", "playArea", "except", "attachedTo", "correspondingTo", "same", "notSame", "notHosts", "value");
         var areas = fields.TryGetValue("in", out var place) ? Areas(place, location.Child("in"), beneath: true) : [];
         return Build(fields, areas, taken, location, reference: reference);
     }
@@ -90,6 +90,7 @@ internal static class AbilityCardFilterLowering
             FaceUp = AbilityCardFaceCriteria.Facing(fields, areas, location),
             Set = Named(fields, "set", location),
             Classes = fields.TryGetValue("class", out var classes) ? Classes(classes, location.Child("class")) : [],
+            Resource = PrintedResource(fields, location),
             Value = fields.TryGetValue("value", out var printed) ? AbilityCardValueLowering.Lower(printed, location.Child("value")) : null,
             PlayArea = fields.TryGetValue("playArea", out var playArea) ? PlayArea(playArea, location.Child("playArea")) : null,
             Except = fields.TryGetValue("except", out var except) ? Excepted(except, location.Child("except")) : null,
@@ -98,6 +99,10 @@ internal static class AbilityCardFilterLowering
             Relations = AbilityCardRelationLowering.Lower(fields, location, reference),
         };
     }
+
+    // rr:resource.2 names the types; the slot takes one, by the rule's name for it.
+    private static char? PrintedResource(IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location) =>
+        fields.TryGetValue("resource", out var resource) ? AbilityResourceLowering.ResourceType(resource, location.Child("resource")) : null;
 
     // What a selection outside play may not say. A status card is chosen, then discarded or replaced
     // where it lies; that no action moves or reveals one is our refusal, since no printed card does.

@@ -71,6 +71,8 @@ internal sealed record AbilityEffectAdmission(
         // The choice itself is validated by CanInitiateChoice and OptionIsLegal.
         AbilityEffect.Choose => Frame(NoTarget, CanInitiateChoice, Writes.Options),
         AbilityEffect.ChooseCard => Frame(ChooseCardTargetLegality, CanInitiateChooseCard, Writes.ChosenBody),
+        // A counted choice is made while paying; the payment asks it, and no effect holds one.
+        AbilityCostEffect.ChooseCards => Leaf(NoTarget, OnlyBeforeTheArrow, Writes.Nothing),
         AbilityEffect.AfterActivation => Leaf(BodyTargetLegality, Unconstrained, Writes.Body),
         AbilityEffect.DelayedDiscard => Frame(NoTarget, Unconstrained, Writes.Body),
         AbilityEffect.DelayedStun => Frame(NoTarget, Unconstrained, Writes.Nothing),
@@ -186,6 +188,10 @@ internal sealed record AbilityEffectAdmission(
 
     /// <summary>The effect needs no choice or condition answered before it begins.</summary>
     internal static bool Unconstrained(AbilityEffect node, AbilityAdmissionScope cast) => true;
+
+    private static bool OnlyBeforeTheArrow(AbilityEffect node, AbilityAdmissionScope cast) =>
+        throw new RulesNotImplementedException(
+            $"'{cast.Source.FaceId}' holds a counted choice in an effect; it is made only while paying a cost");
 
     /// <summary>A row for a record that is judged once per prior candidate.</summary>
     private static AbilityEffectAdmission Leaf(TargetRule target, InitiationRule initiation, AreaRule areas) =>

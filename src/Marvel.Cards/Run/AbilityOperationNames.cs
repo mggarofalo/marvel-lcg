@@ -27,15 +27,8 @@ internal static class AbilityOperationNames
         AbilityCost.SpendX { Resource: null } => "spendX",
         AbilityCost.SpendX => "spendEnergyX",
         AbilityCost.RandomDiscardFromHand => "discard",
-        AbilityCost.DiscardFromHand discard => discard.Range switch
-        {
-            AbilityCostRange.Exact when discard.Filter is AbilityHandFilter.PrintedResource => "discardResourceFromHand",
-            AbilityCostRange.Exact when discard.Filter is AbilityHandFilter.PrintedClass => "discardClassFromHand",
-            _ => "discardFromHand",
-        },
-        AbilityCost.ChooseFromDiscard => "chooseFromDiscard",
-        AbilityCost.ChooseScheme => "chooseScheme",
-        AbilityCost.ExhaustChosen => "exhaustChosen",
+        AbilityCost.DiscardFromHand or AbilityCost.ChooseFromDiscard or AbilityCost.ChooseScheme
+            or AbilityCost.ExhaustChosen => "chooseCard",
         AbilityCost.Heal => "heal",
         AbilityCost.Damage damage => damage.MustTakeAll ? "takeDamage" : "dealDamage",
         _ => throw new InvalidOperationException("Unknown compiled cost"),
@@ -125,7 +118,7 @@ internal static class AbilityOperationNames
         AbilityEffect.ForEach => "forEach",
         AbilityEffect.EachTime => "eachTime",
         AbilityEffect.Choose => "choose",
-        AbilityEffect.ChooseCard => "chooseCard",
+        AbilityEffect.ChooseCard or AbilityCostEffect.ChooseCards => "chooseCard",
         AbilityEffect.AfterActivation => "afterActivation",
         AbilityEffect.Dependent dependent => dependent.OnFull ? "then" : "otherwise",
         AbilityEffect.MoveThreat => "moveThreat",

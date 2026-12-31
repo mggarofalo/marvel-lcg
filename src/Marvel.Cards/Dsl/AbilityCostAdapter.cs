@@ -40,8 +40,52 @@ internal static class AbilityCostAdapter
             AbilityEffect.DiscardTop { Players: null } top =>
                 new AbilityCost.DiscardTop(top.From, Count(top.Count, location.Child("count"))),
             AbilityEffect.DiscardTop => throw location.Child("player").Error("a deck discard before the arrow is from your deck or the encounter deck"),
+            AbilityCostEffect.ChooseCards choice => Chosen(choice, location),
             _ => throw new RulesNotImplementedException($"'{word}' before the arrow has no payment"),
         };
+    }
+
+    // A payment asks one question of one closed group of cards, so a cost choice is performed
+    // among the groups below and refused among any other. rr:cost.7: the cards a part acts on are
+    // the payer's own; rr:cost.8: a card outside play comes from the payer's own areas. The
+    // closed set is ours.
+    private static AbilityCost Chosen(AbilityCostEffect.ChooseCards choice, AbilityLocation location)
+    {
+        if (choice.From is not AbilityCardSelection.Filtered { Filter: var filter })
+            throw location.Child("from").Error("a cost choice is made from a select");
+        return choice.Effect switch
+        {
+            AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Exhaust } => Exhausted(filter, choice.Count, location),
+            AbilityEffect.CardAction => Discarded(filter, choice.Count, location),
+            _ when choice.Count is not AbilityCostRange.Exact { Count: 1 } =>
+                throw location.Child("count").Error("a cost that only chooses chooses one card"),
+            _ when filter.SelectsSchemes => new AbilityCost.ChooseScheme(),
+            _ when filter is { Areas: [AbilitySearchArea.YourDiscardPile], Trait: { } trait }
+                && (filter with { Areas = [], Trait = null }).KeepsEveryCard => new AbilityCost.ChooseFromDiscard(trait),
+            _ => throw location.Child("from").Error("a cost only chooses a scheme in play or a card with a trait in your discard pile"),
+        };
+    }
+
+    private static AbilityCost.ExhaustChosen Exhausted(AbilityCardFilter filter, AbilityCostRange count, AbilityLocation location)
+    {
+        var group = filter with { Trait = null };
+        AbilityCardQuery relation = group.SelectsCharactersYouControl ? AbilityCardQuery.CharactersYouControl
+            : group.SelectsAlliesYouControl ? AbilityCardQuery.AlliesYouControl
+            : group.SelectsUpgradesOnYourHero ? AbilityCardQuery.UpgradesOnYourHero
+            : throw location.Child("from").Error(
+                "expected a supported exhaust-cost relation: the characters, the allies or the upgrades on your hero that you control");
+        return new(relation, count) { Trait = filter.Trait };
+    }
+
+    private static AbilityCost.DiscardFromHand Discarded(AbilityCardFilter filter, AbilityCostRange count, AbilityLocation location)
+    {
+        if (filter.Areas is not [AbilitySearchArea.YourHand]
+            || !(filter with { Areas = [], Resource = null, Classes = [] }).KeepsEveryCard
+            || filter.Classes.Length > 1 || filter.Resource is not null && !filter.Classes.IsEmpty)
+            throw location.Child("from").Error("a discard cost chooses from your hand, by one printed resource or one classification at most");
+        AbilityHandFilter? printed = filter.Resource is { } resource ? new AbilityHandFilter.PrintedResource(resource)
+            : filter.Classes is [var named] ? new AbilityHandFilter.PrintedClass(named) : null;
+        return new(count) { Filter = printed };
     }
 
     // A fixed card is the source or the resolving player's identity.

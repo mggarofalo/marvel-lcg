@@ -18,7 +18,7 @@ internal static class AbilitySchemeChoiceLowering
             || effect is not AbilityEffect.Power { Kind: AbilityPowerKind.Thwart,
                 Target: AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen }, Effect: var body }
             || !(SupportedBody(body) || InspectionBody(body)))
-            throw location.Error("chooseScheme requires a standalone cost and a labelled Action thwart targeting chosen");
+            throw location.Error("a scheme chosen before the arrow requires a standalone cost and a labelled Action thwart targeting chosen");
     }
 
     // Engine choice: these simple bodies have target-lifetime recovery proof.

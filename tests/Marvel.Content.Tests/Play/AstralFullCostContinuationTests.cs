@@ -167,14 +167,14 @@ public sealed class AstralFullCostContinuationTests
         if (change == "tail") body["seq"]![1] = JsonNode.Parse("""{"discard":"chosen"}""");
         else body["seq"]![0]!["and"]![1]!["inspectEncounterTop"]![change] =
             change == "count" ? JsonValue.Create(int.Parse(value)) : JsonValue.Create(value);
-        Assert.Contains("chooseScheme", Assert.Throws<AbilityException>(() => Runner(body.ToJsonString())).Message);
+        Assert.Contains("a scheme chosen before the arrow", Assert.Throws<AbilityException>(() => Runner(body.ToJsonString())).Message);
     }
 
     private static AbilityRunner Runner(string body = Body) =>
         body != Body ? DoctorStrangeAbilityFixture.WithReplacements(JsonNode.Parse($$$$"""
         [{"card":"09003","abilities":[{
           "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"},
-          "labels":["thwart"],"cost":{"chooseScheme":"chosen"},
+          "labels":["thwart"],"cost":{"chooseCard":{"from":{"select":{"kind":["mainScheme","sideScheme"]} } } },
           "effect":{"thwart":{"target":"chosen","effect":{{{{body}}}}}}
         }]}]
         """)!.AsArray()) :

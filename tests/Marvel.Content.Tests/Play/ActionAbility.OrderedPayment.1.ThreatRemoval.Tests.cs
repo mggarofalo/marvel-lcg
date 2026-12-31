@@ -91,8 +91,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
         // captures it, and its explicit resource port runs during Commit before
         // the captured selection is exhausted.
         var(program, runner) = PaymentRunner(AuthoredCards.AuntMay, """{"placeCounters":{"card":"you","counter":"test","count":1}}""", cost: """
-                {"and":[{"spend":"energy"},{"exhaustChosen":{
-                  "from":{"select":{"kind":"ally","controller":"you"} },"count":1}}]}
+                {"and":[{"spend":"energy"},{"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"}},"effect":{"exhaust":"chosen"}}}]}
                 """);
         var(world, source) = OrderedPaymentBoard(runner);
         var allies = world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0);

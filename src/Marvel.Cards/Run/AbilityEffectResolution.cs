@@ -62,7 +62,7 @@ internal static class AbilityEffectResolution
         AbilityEffect.Fixed instruction => Fixed(instruction.Instruction),
         AbilityEffect.ThwartGroup { Selection: AbilityThwartSelection.All } => Undecided,
 
-        AbilityEffect.Choose or AbilityEffect.ChooseCard or AbilityEffect.IndirectDamage
+        AbilityEffect.Choose or AbilityEffect.ChooseCard or AbilityCostEffect.ChooseCards or AbilityEffect.IndirectDamage
             or AbilityEffect.ChooseTopForHand or AbilityEffect.InspectEncounterTop
             or AbilityEffect.InspectDiscardOrderEncounterTop or AbilityEffect.DiscardHandCards
             or AbilityEffect.DiscardResourceIcons or AbilityEffect.ChooseStatusRecipients

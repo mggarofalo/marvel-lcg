@@ -11,7 +11,7 @@ namespace Marvel.Content.Tests.Play;
 public sealed class BasicUseWeaponTests
 {
     private const string Cost = """
-        {"exhaustChosen":{"from":{"select":{"kind":"upgrade","attachedTo":{"inForm":{"player":"you","form":"hero"}},"controller":"you"}},"trait":"WEAPON","count":1}}
+        {"chooseCard":{"from":{"select":{"kind":"upgrade","attachedTo":{"inForm":{"player":"you","form":"hero"}},"controller":"you","trait":"WEAPON"}},"effect":{"exhaust":"chosen"}}}
         """;
 
     // Printed 06015 is the authority; this isolated runner does not admit the Thor product.
@@ -218,6 +218,6 @@ public sealed class BasicUseWeaponTests
     [Fact]
     public void CompoundAttachedUpgradeCostFailsBeforeExecution() =>
         Assert.Throws<RulesNotImplementedException>(() => Abilities("""
-            {"and":[{"exhaust":"you"},{"exhaustChosen":{"from":{"select":{"kind":"upgrade","attachedTo":{"inForm":{"player":"you","form":"hero"}},"controller":"you"}},"trait":"WEAPON"}}]}
+            {"and":[{"exhaust":"you"},{"chooseCard":{"from":{"select":{"kind":"upgrade","attachedTo":{"inForm":{"player":"you","form":"hero"}},"controller":"you","trait":"WEAPON"}},"effect":{"exhaust":"chosen"}}}]}
             """));
 }

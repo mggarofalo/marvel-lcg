@@ -16,7 +16,7 @@ public sealed class ExhaustionCostReceiptTests
         var runner = Runner("01006", "Action", """
             {"dealDamage":{"cards":"theVillain","amount":{"measure":{"of":"exhausted"}}}}
             """, cost: """
-            {"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":{"min":1}}}
+            {"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"}},"count":"anyNumber","effect":{"exhaust":"chosen"}}}
             """);
         Card? source = null;
         Card? ally = null;
@@ -47,7 +47,7 @@ public sealed class ExhaustionCostReceiptTests
               {"forEach":{"count":{"measure":{"of":"exhausted"}},
                 "effect":{"draw":{"player":"you","count":1}}}}]}
             """, cost: """
-            {"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":{"min":1}}}
+            {"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"}},"count":"anyNumber","effect":{"exhaust":"chosen"}}}
             """);
         Card? source = null;
         Card? ally = null;
@@ -77,7 +77,7 @@ public sealed class ExhaustionCostReceiptTests
             {"forEach":{"count":{"measure":{"of":"exhausted"}},
               "effect":{"draw":{"player":"you","count":1}}}}
             """, cost: """
-            {"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":{"min":1}}}
+            {"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"}},"count":"anyNumber","effect":{"exhaust":"chosen"}}}
             """);
         Card? source = null;
         Card[] allies = [];

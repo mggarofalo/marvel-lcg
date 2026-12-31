@@ -154,39 +154,61 @@ public sealed class AbilityCostLoweringTests
     [Fact]
     public void CostSelectionHasOneCheckedRange()
     {
-        Assert.Equal(new AbilityCost.ExhaustChosen(AbilityCardQuery.HeroesAndAllies,
+        Assert.Equal(new AbilityCost.ExhaustChosen(AbilityCardQuery.AlliesYouControl,
             new AbilityCostRange.UpTo(2)), Lower(
-            """{"exhaustChosen":{"from":{"select":{"kind":["hero","ally"]} },"count":{"min":1,"max":2}}}"""));
+            """{"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"}},"count":{"upTo":2},"effect":{"exhaust":"chosen"}}}"""));
+        Assert.Equal(new AbilityCost.ExhaustChosen(AbilityCardQuery.CharactersYouControl, new AbilityCostRange.Exact(1)) { Trait = "AVENGER" },
+            Lower("""{"chooseCard":{"from":{"select":{"kind":["hero","alterEgo","ally"],"controller":"you","trait":"AVENGER"}},"effect":{"exhaust":"chosen"}}}"""));
         Assert.Equal(new AbilityCost.DiscardFromHand(new AbilityCostRange.Exact(2)),
-            Lower("""{"discardFromHand":2}"""));
+            Lower("""{"chooseCard":{"from":{"select":{"in":"yourHand"}},"count":2,"effect":{"discard":"chosen"}}}"""));
         Assert.Equal(new AbilityCost.DiscardFromHand(new AbilityCostRange.Any()),
-            Lower("""{"discardFromHand":{"min":1}}"""));
+            Lower("""{"chooseCard":{"from":{"select":{"in":"yourHand"}},"count":"anyNumber","effect":{"discard":"chosen"}}}"""));
+        Assert.Equal(new AbilityCost.ChooseScheme(), Lower("""{"chooseCard":{"from":{"select":{"kind":["mainScheme","sideScheme"]}}}}"""));
+        Assert.Equal(new AbilityCost.ChooseFromDiscard("PREPARATION"),
+            Lower("""{"chooseCard":{"from":{"select":{"in":"yourDiscardPile","trait":"PREPARATION"}}}}"""));
     }
 
     [Fact]
     public void ATypedHandDiscardIsOneCardPrintingThatResource()
     {
-        var discard = Assert.IsType<AbilityCost.DiscardFromHand>(Lower("""{"discardResourceFromHand":"physical"}"""));
+        var discard = Assert.IsType<AbilityCost.DiscardFromHand>(Lower(
+            """{"chooseCard":{"from":{"select":{"in":"yourHand","resource":"physical"}},"effect":{"discard":"chosen"}}}"""));
         Assert.Equal(new AbilityCostRange.Exact(1), discard.Range);
         Assert.Equal(new AbilityHandFilter.PrintedResource('R'), discard.Filter);
-        Assert.Null(Assert.IsType<AbilityCost.DiscardFromHand>(Lower("""{"discardFromHand":1}""")).Filter);
+        Assert.Null(Assert.IsType<AbilityCost.DiscardFromHand>(Lower(
+            """{"chooseCard":{"from":{"select":{"in":"yourHand"}},"effect":{"discard":"chosen"}}}""")).Filter);
+        Assert.Equal(new AbilityHandFilter.PrintedClass("Hero"), Assert.IsType<AbilityCost.DiscardFromHand>(Lower(
+            """{"chooseCard":{"from":{"select":{"in":"yourHand","class":"Hero"}},"effect":{"discard":"chosen"}}}""")).Filter);
     }
 
     [Theory]
-    [InlineData("{\"exhaustChosen\":{\"from\":{\"select\":{\"kind\":[\"hero\",\"ally\"]} },\"count\":{\"min\":0}}}", "at least one card")]
-    [InlineData("{\"discardFromHand\":{\"min\":2}}", "at least one card")]
-    [InlineData("{\"discardFromHand\":{\"max\":2}}", "missing argument 'min'")]
-    [InlineData("{\"discardFromHand\":{\"min\":1,\"max\":0}}", "positive integer")]
-    [InlineData("{\"discardFromHand\":{\"min\":1,\"most\":2}}", "most")]
-    [InlineData("{\"exhaustChosen\":{\"from\":\"theVillain\"}}", "supported exhaust-cost relation")]
-    [InlineData("{\"exhaustChosen\":{\"from\":{\"select\":{\"kind\":[\"hero\",\"ally\"]} },\"anyNumber\":\"true\"}}", "anyNumber")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourHand\"}},\"count\":0,\"effect\":{\"discard\":\"chosen\"}}}", "positive integer")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourHand\"}},\"count\":{\"upTo\":0},\"effect\":{\"discard\":\"chosen\"}}}", "positive integer")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourHand\"}},\"count\":{\"min\":1},\"effect\":{\"discard\":\"chosen\"}}}", "unknown argument 'min'")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourHand\"}},\"count\":2147483648,\"effect\":{\"discard\":\"chosen\"}}}", "exceeds the engine range")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourHand\",\"resource\":\"Q\"}},\"effect\":{\"discard\":\"chosen\"}}}", "expected a resource type")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourHand\",\"resource\":\"energy\",\"class\":\"Hero\"}},\"effect\":{\"discard\":\"chosen\"}}}", "one printed resource or one classification at most")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourHand\",\"trait\":\"TECH\"}},\"effect\":{\"discard\":\"chosen\"}}}", "one printed resource or one classification at most")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourHand\"}},\"effect\":{\"ready\":\"chosen\"}}}", "an exhaust or a discard of it")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourHand\"}},\"effect\":{\"discard\":\"this\"}}}", "an exhaust or a discard of it")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourHand\"}}}}", "a cost only chooses a scheme in play or a card with a trait in your discard pile")]
+    [InlineData("{\"chooseCard\":{\"from\":\"theVillain\",\"effect\":{\"exhaust\":\"chosen\"}}}", "a cost choice is made from a select")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"kind\":[\"hero\",\"ally\"]}},\"effect\":{\"exhaust\":\"chosen\"}}}", "supported exhaust-cost relation")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"kind\":\"ally\",\"controller\":\"you\"}},\"anyNumber\":\"true\",\"effect\":{\"exhaust\":\"chosen\"}}}", "anyNumber")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"kind\":\"ally\",\"controller\":\"you\"}},\"effect\":{\"exhaust\":\"chosen\"},\"as\":\"paid\"}}", "unknown argument 'as'")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"kind\":[\"mainScheme\",\"sideScheme\"]}},\"count\":2}}", "a cost that only chooses chooses one card")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourDiscardPile\"}}}}", "a cost only chooses a scheme in play or a card with a trait in your discard pile")]
+    [InlineData("{\"exhaustChosen\":{\"from\":\"theVillain\"}}", "not a supported effect operation")]
+    [InlineData("{\"discardFromHand\":1}", "not a supported effect operation")]
+    [InlineData("{\"discardResourceFromHand\":\"physical\"}", "not a supported effect operation")]
+    [InlineData("{\"discardClassFromHand\":\"Hero\"}", "not a supported effect operation")]
+    [InlineData("{\"chooseFromDiscard\":\"PREPARATION\"}", "not a supported effect operation")]
+    [InlineData("{\"chooseScheme\":\"chosen\"}", "not a supported effect operation")]
     [InlineData("{\"discardAnyFromHand\":\"yourHand\"}", "not a supported effect operation")]
     [InlineData("{\"discardUpToFromHand\":2}", "not a supported effect operation")]
-    [InlineData("{\"discardFromHand\":0}", "positive integer")]
     [InlineData("{\"returnTitledToHand\":\"Helicarrier\"}", "not a supported effect operation")]
     [InlineData("{\"exhaustTitled\":\"Helicarrier\"}", "not a supported effect operation")]
     [InlineData("{\"placeThreatOnMainScheme\":1}", "not a supported effect operation")]
-    [InlineData("{\"discardFromHand\":2147483648}", "exceeds the engine range")]
     [InlineData("{\"removeCounters\":{\"card\":\"this\",\"counter\":\"\",\"count\":1}}", "nonempty counter")]
     [InlineData("{\"removeCounters\":{\"card\":\"this\",\"counter\":\"web\",\"count\":0}}", "positive integer")]
     [InlineData("{\"takeDamage\":{\"cards\":\"chosen\",\"amount\":1}}", "not a card supported by this cost")]
@@ -194,14 +216,12 @@ public sealed class AbilityCostLoweringTests
     [InlineData("{\"spend\":{\"count\": 0, \"distinct\": 1}}", "positive integer")]
     [InlineData("{\"spend\":{\"count\": 5, \"distinct\": 1}}", "exceeds the resource types")]
     [InlineData("{\"spend\":\"Q\"}", "expected a resource type")]
-    [InlineData("{\"discardResourceFromHand\":\"Q\"}", "expected a resource type")]
     [InlineData("{\"spend\":{\"count\":\"anyNumber\"}}", "names one type with 'resource'")]
     [InlineData("{\"spend\":{\"count\":\"anyNumber\",\"resource\":\"energy\",\"distinct\":1}}", "a chosen number of resources is of one type")]
     [InlineData("{\"spend\":{\"count\":2,\"resource\":\"energy\"}}", "written as a list of that type")]
     [InlineData("{\"spend\":{\"count\":\"anyNumber\",\"resource\":\"gold\"}}", "expected a resource type")]
     [InlineData("{\"draw\":{\"player\":\"you\",\"count\":1}}", "'draw' cannot stand before the arrow")]
     [InlineData("{\"ready\":\"this\"}", "'ready' cannot stand before the arrow")]
-    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"kind\":\"ally\"}},\"effect\":{\"exhaust\":\"chosen\"}}}", "'chooseCard' cannot stand before the arrow")]
     [InlineData("{\"exhaust\":\"theVillain\"}", "not a card supported by this cost")]
     [InlineData("{\"exhaust\":{\"select\":{\"title\":\"Helicarrier\"}}}", "not a card supported by this cost")]
     [InlineData("{\"exhaust\":{\"select\":{\"title\":\"Helicarrier\",\"controller\":\"you\",\"kind\":\"support\"}}}", "not a card supported by this cost")]
@@ -224,13 +244,24 @@ public sealed class AbilityCostLoweringTests
         Assert.Contains(expected, failure.Message, StringComparison.Ordinal);
     }
 
+    // One payment decision carries one list of chosen cards (rr:initiating-abilities.step.5),
+    // so a second choice in one cost raises by name until the decision can answer each.
+    [Fact]
+    public void TwoChoicesInOneCostRaiseByName()
+    {
+        var failure = Assert.Throws<Marvel.Rules.Play.RulesNotImplementedException>(() => Lower(
+            """{"and":[{"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"}},"effect":{"exhaust":"chosen"}}},{"chooseCard":{"from":{"select":{"in":"yourHand"}},"effect":{"discard":"chosen"}}}]}"""));
+
+        Assert.Contains("two choices in one cost", failure.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void ACombinedCostCannotHideAnInvalidLaterComponent()
     {
         var failure = Assert.Throws<AbilityException>(() => Lower(
-            """{"and":[{"exhaust":"this"},{"discardFromHand":"one"}]}"""));
+            """{"and":[{"exhaust":"this"},{"chooseCard":{"from":{"select":{"in":"yourHand"}},"count":"one","effect":{"discard":"chosen"}}}]}"""));
 
-        Assert.Contains("cost/and/1/discardFromHand", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("cost/and/1/chooseCard/count", failure.Message, StringComparison.Ordinal);
     }
 
     private static AbilityCost Lower(string json)

@@ -22,7 +22,7 @@ public sealed class EventDiscardAnswerAtomicityTests
         // Synthetic unadmitted event cost shape; this does not admit Shield Toss.
         var runner = Runner("01004", "Action",
             """{"placeCounters":{"card":"you","counter":"test","count":1}}""",
-            cost: """{"discardFromHand":1}""");
+            cost: """{"chooseCard":{"from":{"select":{"in":"yourHand"}},"effect":{"discard":"chosen"}}}""");
         Card? source = null;
         Card? resource = null;
         Card? discard = null;

@@ -11,7 +11,7 @@ using Xunit;
 namespace Marvel.Content.Tests.Play;
 
 /// <summary>
-/// Synthetic contracts for the <c>discardResourceFromHand</c> cost and the
+/// Synthetic contracts for the typed hand-discard cost and the
 /// <c>heroBasicDefended</c> condition. Each replaces Zola's Algorithm's row in
 /// the authored book and puts it in a non-first player's obligations area; no
 /// played scenario is claimed.
@@ -25,7 +25,7 @@ public sealed class TypedHandDiscardAndBasicDefenseTests : CoreCardTestBase
           "when":{"heroBasicDefended":"you"},
           "effect":{"dealDamage":{"cards":"you","amount":1}}},
          {"trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-          "cost":{"discardResourceFromHand":"physical"},
+          "cost":{"chooseCard":{"from":{"select":{"in":"yourHand","resource":"physical"}},"effect":{"discard":"chosen"}}},
           "effect":{"discard":"this"}}]
         """;
 

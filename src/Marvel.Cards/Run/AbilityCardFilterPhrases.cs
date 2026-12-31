@@ -96,6 +96,7 @@ internal static class AbilityCardFilterPhrases
     {
         if (filter.Title is { } title) yield return $"titled {title}";
         if (filter.Set is { } set) yield return $"from the {SetName(set)} set";
+        if (filter.Resource is { } resource) yield return $"that prints {AbilityValuePhrase.Count(1, AbilityValuePhrase.Resource(resource) + " resource")}";
         if (filter.Value is { } value) yield return Value(value);
         foreach (var relation in filter.Relations) yield return Relation(relation);
     }

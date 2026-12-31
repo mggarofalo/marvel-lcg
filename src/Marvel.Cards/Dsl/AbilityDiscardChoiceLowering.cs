@@ -20,7 +20,7 @@ internal static class AbilityDiscardChoiceLowering
             || effect is not AbilityEffect.MoveCard
                 { To: AbilityMoveDestination.YourHand,
                   Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen } })
-            throw location.Error("chooseFromDiscard requires source exhaustion and moving the chosen card to your hand in an Action");
+            throw location.Error("a discard-pile card chosen before the arrow requires source exhaustion and moving the chosen card to your hand in an Action");
     }
 
     private static bool Contains(AbilityCost? cost) => cost switch

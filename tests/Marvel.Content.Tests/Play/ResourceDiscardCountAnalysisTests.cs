@@ -46,7 +46,7 @@ public sealed class ResourceDiscardCountAnalysisTests
 
     [Theory]
     [InlineData("{\"discard\":{\"atRandom\":{\"player\":\"you\",\"count\":2}}}", "random payment receipt")]
-    [InlineData("{\"discardFromHand\":2}", "physical receipt")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourHand\"}},\"count\":2,\"effect\":{\"discard\":\"chosen\"}}}", "physical receipt")]
     public void PrintedCountRejectsUnmodelledPhysicalCostReceiptsBeforeMutation(string cost, string reason)
     {
         var runner = Runner("01007", "Action", """

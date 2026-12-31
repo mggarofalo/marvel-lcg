@@ -24,8 +24,7 @@ public sealed class ActionAbilityPaymentPlansAChosenCostRevalidatesItsExactCardT
         // with one ready ally does not authorize a different supplied card.
         // An exhausted card "cannot exhaust again until it is readied".
         var runner = Runner(AuthoredCards.AuntMay, "Action", """{"draw":{"player":"you","count":1}}""", cost: """
-                {"and":[{"exhaust":"this"},{"exhaustChosen":{
-                  "from":{"select":{"kind":"ally","controller":"you"} },"count":1}}]}
+                {"and":[{"exhaust":"this"},{"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"}},"effect":{"exhaust":"chosen"}}}]}
                 """);
         Card? source = null;
         Card? legal = null;

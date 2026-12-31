@@ -12,17 +12,19 @@ namespace Marvel.Content.Tests.Cards;
 public sealed class KangObligationLoweringTests
 {
     [Fact]
-    public void AClassedHandDiscardRefusesAnUnknownClass()
+    public void AClassedHandDiscardRefusesASecondClass()
     {
+        // A classification is card data, matched as text (rr:classifications), so the lowering
+        // knows no list of them; what it holds a discard cost to is one classification.
         var failure = Assert.Throws<AbilityException>(() =>
-            AbilityLowering.Book(Action("""{"discardClassFromHand":"Villain"}""")));
-        Assert.Contains("not a card class", failure.Message, StringComparison.Ordinal);
+            AbilityLowering.Book(Action("""{"chooseCard":{"from":{"select":{"in":"yourHand","class":["Hero","Basic"]}},"effect":{"discard":"chosen"}}}""")));
+        Assert.Contains("one classification at most", failure.Message, StringComparison.Ordinal);
     }
 
     [Fact]
     public void AClassedHandDiscardLowersExactlyOneCardOfThatClass()
     {
-        var program = AbilityLowering.Book(Action("""{"discardClassFromHand":"Hero"}"""));
+        var program = AbilityLowering.Book(Action("""{"chooseCard":{"from":{"select":{"in":"yourHand","class":"Hero"}},"effect":{"discard":"chosen"}}}"""));
         var discard = Assert.IsType<AbilityCost.DiscardFromHand>(Assert.Single(program.On("11019")).Cost);
         Assert.Equal(new AbilityCostRange.Exact(1), discard.Range);
         Assert.Equal(new AbilityHandFilter.PrintedClass("Hero"), discard.Filter);

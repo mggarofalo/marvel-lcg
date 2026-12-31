@@ -100,7 +100,7 @@ public sealed class EventDiscardCostTests
         // The first candidate generates two icons and must remain available.
         var runner = Runner("01004", "Action",
             """{"placeCounters":{"card":"you","counter":"test","count":1}}""",
-            cost: """{"and":[{"discardFromHand":1},{"spend":"energy"}]}""");
+            cost: """{"and":[{"chooseCard":{"from":{"select":{"in":"yourHand"}},"effect":{"discard":"chosen"}}},{"spend":"energy"}]}""");
         var (_, world) = Playing(_ => { }, abilities: runner);
         Hand(world, resource, 1);
         world.CreateCard("01003", world.Seats[0].Hand);
@@ -168,7 +168,7 @@ public sealed class EventDiscardCostTests
     {
         var runner = Runner(face, "Action",
             """{"placeCounters":{"card":"you","counter":"test","count":1}}""",
-            cost: $$"""{"discardFromHand":{{discard}}}""");
+            cost: $$$"""{"chooseCard":{"from":{"select":{"in":"yourHand"} },"count":{{{discard}}},"effect":{"discard":"chosen"} } }""");
         Card? source = null;
         Card[] held = [];
         var (game, world) = Playing(board =>

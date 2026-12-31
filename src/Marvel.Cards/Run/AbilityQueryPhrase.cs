@@ -16,7 +16,6 @@ internal static class AbilityQueryPhrase
         AbilityCardQuery.MainScheme => "the main scheme",
         AbilityCardQuery.IdentitiesWithinPerPlayerLimit => "each identity within its per-player limit",
         AbilityCardQuery.UncountedDiscarded => "all cards discarded this way, not yet resolved",
-        AbilityCardQuery.HeroesAndAllies => "all heroes and allies",
         AbilityCardQuery.CharactersYouControl => "all characters you control",
         AbilityCardQuery.AlliesYouControl => "all allies you control",
         AbilityCardQuery.OtherVillainSideSchemes => "each other villain's side scheme",

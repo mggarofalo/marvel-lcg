@@ -44,7 +44,7 @@ public sealed class AbilityEffectPaymentTests
 
         Assert.Equal(
         [
-            "AbilityCounterEffect+RemoveCounters", "AbilityEffect+Damage", "AbilityEffect+DiscardTop", "AbilityEffect+Heal",
+            "AbilityCostEffect+ChooseCards", "AbilityCounterEffect+RemoveCounters", "AbilityEffect+Damage", "AbilityEffect+DiscardTop", "AbilityEffect+Heal",
             "AbilityEffect+MoveCard", "AbilityEffect+PlaceThreat", "AbilityEffect+Spend",
         ], paid);
     }
