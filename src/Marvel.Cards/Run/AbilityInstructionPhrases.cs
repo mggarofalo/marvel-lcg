@@ -63,7 +63,6 @@ internal static class AbilityInstructionPhrases
         AbilityFixedInstruction.GainEnvironmentTraits => "this card has the traits of each environment in play",
         AbilityFixedInstruction.BlankTechPlayerCards => "blank each TECH player card in play",
         AbilityFixedInstruction.PreventSideSchemeDeparture => "this side scheme cannot leave play",
-        AbilityFixedInstruction.DiscardOtherEnvironments => "discard each other environment",
         AbilityFixedInstruction.PeekAnyDeck => "look at the top card of a deck of your choice",
         AbilityFixedInstruction.StunUndamagedDefendersAttacker =>
             "stun the attacking enemy if your defending hero takes no damage from that attack",

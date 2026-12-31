@@ -600,8 +600,8 @@ Encounter `putIntoPlay` with `printedDestination` and `discardUntil` placement
 open entry interrupts before moving the retained card, then entry responses before
 continuing later text. Cancellation, a moved entrant, or a departed explicit
 attachment host completes the instruction with zero applied entries.
-`discardOtherEnvironments: "game"` discards the existing environment set while
-retaining the triggering environment.
+"Discard each other environment" is a `discard` of `cards` over a `select` that
+leaves out `trigger.subject`, the entering environment.
 
 `enemyAttacks` and `enemySchemes` accept an optional numeric `modifier`, evaluated
 when each activation is scheduled. It modifies that activation's ATK or SCH and
@@ -1862,7 +1862,16 @@ the player choose it), so every part of this is ours:
 - **Identity.** A name names nothing once its card has left play or is a later
   copy (`rr:leaves-play.1`: "a new copy of the card"); a villain's next stage is
   followed (`rr:villain-defeat.3.1`). This is the rule `trigger.actor` and
-  `trigger.target` follow. `chosen` differs today: it goes on naming a card
+  `trigger.target` follow. `trigger.subject`, the card the occurrence was
+  about (`rr:triggering-condition`), follows it for a subject captured in play;
+  one that was never in play, a revealed treachery or a played event, is named
+  where it lies. It follows no villain to its next stage: the subject keeps no
+  record of a successor, so naming a villain stage that left play while a
+  villain is in play raises `RulesNotImplementedException`. An occurrence
+  records who controlled each participant: an identity or ally by its play
+  area, any other player card by the play area that holds it or else by its
+  owner (`rr:ownership-and-control.2`, `.4`), an encounter card by the
+  scenario. A role's `controller: "you"` reads that. `chosen` differs today: it goes on naming a card
   that has left play until that card enters play again.
 - **Admission.** A choice is admitted by binding each candidate in turn and
   judging its effect, a nested choice inside an outer candidate; a name is bound

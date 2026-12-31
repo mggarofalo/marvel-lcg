@@ -72,8 +72,11 @@ public sealed record OccurrenceCard(int Card, CardKind Kind, int Owner, int Cont
         // are controlled by players; encounter cards are controlled by the
         // scenario. A character that changes control moves to its controller's
         // play area (`.5`), while Card.Owner remains who brought it to the game.
+        // Any other player card is controlled as the board says: by the player
+        // whose play area holds it (`.2.1`, `.6`), else by its owner (`.2`, `.4`).
         int controller = kind is CardKind.Hero or CardKind.AlterEgo or CardKind.Ally
             ? card.Area.PlayArea.Player
+            : State.CardControl.IsPlayerCard(facts, card) ? State.CardControl.ControllerOf(facts, card)
             : World.Scenario;
 
         return new OccurrenceCard(card.ObjectId, kind, card.Owner, controller)

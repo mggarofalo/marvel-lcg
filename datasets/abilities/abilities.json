@@ -6370,7 +6370,7 @@
         {
           "trigger": { "event": "WhenCardEntersPlay", "timing": "ForcedInterrupt", "subject": { "kind": "environment" } },
           "effect": {
-            "discardOtherEnvironments": "game"
+            "discard": {"cards": {"select": {"kind": "environment", "except": "trigger.subject"}}}
           }
         }
       ]

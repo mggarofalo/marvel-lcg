@@ -4834,16 +4834,46 @@
      "code": "56029a",
      "name": "Hulkling",
      "type": "Hero",
-     "missing": [
-      "M2"
-     ],
-     "note": "Trigger on a Shapeshift upgrade entering play (subject game + hasTrait); 'each other Shapeshift upgrade' excludes the bound trigger card.",
+     "missing": [],
+     "note": "\"Chosen Shape\": after a Shapeshift upgrade enters play under your control, discard each other Shapeshift upgrade you control and ready Hulkling. The subject role reads the entering upgrade's controller; 'each other' is a plural discard over a select that leaves out trigger.subject.",
      "row": {
       "cards": [
        {
         "card": "56029a",
         "name": "Hulkling",
-        "abilities": []
+        "abilities": [
+         {
+          "name": "Chosen Shape",
+          "trigger": {
+           "event": "WhenCardEntersPlay",
+           "timing": "ForcedResponse",
+           "subject": {
+            "kind": "upgrade",
+            "trait": "SHAPESHIFT",
+            "controller": "you"
+           }
+          },
+          "effect": {
+           "and": [
+            {
+             "discard": {
+              "cards": {
+               "select": {
+                "kind": "upgrade",
+                "trait": "SHAPESHIFT",
+                "controller": "you",
+                "except": "trigger.subject"
+               }
+              }
+             }
+            },
+            {
+             "ready": "this"
+            }
+           ]
+          }
+         }
+        ]
        }
       ]
      }

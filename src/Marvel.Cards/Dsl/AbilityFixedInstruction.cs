@@ -72,8 +72,6 @@ public enum AbilityFixedInstruction
     BlankTechPlayerCards,
     /// <summary>Keep this side scheme in play while the enclosing constant applies.</summary>
     PreventSideSchemeDeparture,
-    /// <summary>Discard every live environment except the triggering entrant.</summary>
-    DiscardOtherEnvironments,
     /// <summary>Privately inspect the top card of one chosen deck until acknowledgement.</summary>
     PeekAnyDeck,
     /// <summary>Stun the attacking enemy if the captured defending hero takes no damage from that attack.</summary>

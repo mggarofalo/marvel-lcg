@@ -73,7 +73,6 @@ internal static class AbilityInstructionAreas
             AbilityFixedInstruction.GainEnvironmentTraits => Writes.Nothing,
             AbilityFixedInstruction.BlankTechPlayerCards => Writes.Nothing,
             AbilityFixedInstruction.PreventSideSchemeDeparture => Writes.Nothing,
-            AbilityFixedInstruction.DiscardOtherEnvironments => Writes.EnvironmentsDiscarded,
             AbilityFixedInstruction.PeekAnyDeck => Writes.Nothing,
             AbilityFixedInstruction.StunUndamagedDefendersAttacker => Writes.Nothing,
         };

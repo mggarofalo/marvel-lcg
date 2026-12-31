@@ -134,7 +134,7 @@ internal static class AbilityEffectResolution
             or AbilityFixedInstruction.PlaceAccelerationToken or AbilityFixedInstruction.GenerateTopDiscard
             or AbilityFixedInstruction.RequireAllyDefender or AbilityFixedInstruction.RequireAttackedPlayerAllyDefender
             or AbilityFixedInstruction.GainEnvironmentTraits or AbilityFixedInstruction.BlankTechPlayerCards
-            or AbilityFixedInstruction.PreventSideSchemeDeparture or AbilityFixedInstruction.DiscardOtherEnvironments
+            or AbilityFixedInstruction.PreventSideSchemeDeparture
             or AbilityFixedInstruction.StunUndamagedDefendersAttacker => Undecided,
     };
 #pragma warning restore CS8524

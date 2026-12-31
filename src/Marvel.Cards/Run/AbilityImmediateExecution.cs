@@ -62,8 +62,6 @@ internal static class AbilityImmediateExecution
             case AbilityFixedInstruction.PlayersWin:
                 world.Finish(Outcome.PlayersWin);
                 return new(true, true);
-            case AbilityFixedInstruction.DiscardOtherEnvironments:
-                return new(true, EnvironmentReplacement.DiscardOthers(context));
             case AbilityFixedInstruction.AdvanceMainScheme:
             AdvanceMainScheme(context);
             return new(true, false);
