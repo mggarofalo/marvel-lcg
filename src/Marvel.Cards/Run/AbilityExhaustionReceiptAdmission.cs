@@ -7,11 +7,11 @@ namespace Marvel.Cards.Run;
 internal static class AbilityExhaustionReceiptAdmission
 {
     internal static AbilityAdmissionResult? Admit(CompiledCardAbility ability,
-        AbilityAdmissionContext context, AbilityCost.ExhaustChosen cost, IReadOnlyList<int>? selected)
+        AbilityAdmissionContext context, AbilityCostEffect.ChooseCards cost, IReadOnlyList<int>? selected)
     {
-        int[] candidates = [.. AbilityCostSelection.Choices(context.World, context.Query.Player, cost)
-            .Where(card => card.Ready).Select(card => card.ObjectId)];
-        var range = AbilityCostSelection.Range(cost.Range, candidates.Length);
+        int[] candidates = [.. AbilityCostSelection.Candidates(context.World, context.Source, context.Query.Player, cost)
+            .Select(card => card.ObjectId)];
+        var range = AbilityCostSelection.Range(cost.Count, candidates.Length);
         if (selected is not null)
         {
             if (selected.Count < range.Min || selected.Count > range.Max

@@ -16,16 +16,15 @@ internal static class AbilityInvocationPayment
     internal static Card? Top(World world, int player) => player >= 0 && player < world.Seats.Count
         && world.Seats[player].InvocationDeck?.PublicTop is { } top && top.Owner == player ? top : null;
 
-    internal static bool Contains(AbilityCost? cost) => cost is AbilityCost.InvocationTop
-        || cost is AbilityCost.Sequence sequence && sequence.Costs.Any(Contains);
+    internal static bool Contains(ImmutableArray<AbilityEffect> cost) =>
+        cost.Any(part => part is AbilityCostEffect.InvocationTop);
 
-    internal static AbilityCost? Expand(World world, int player, AbilityCost? cost) => cost switch
-    {
-        AbilityCost.InvocationTop => new AbilityCost.Spend("", false) { Generic = Amount(world, player) },
-        AbilityCost.Sequence sequence when Contains(sequence) =>
-            new AbilityCost.Sequence([.. sequence.Costs.Select(step => Expand(world, player, step)!)]),
-        _ => cost,
-    };
+    /// <summary>The cost with the Invocation top replaced by the price that card shows.</summary>
+    internal static ImmutableArray<AbilityEffect> Expand(World world, int player, ImmutableArray<AbilityEffect> cost) =>
+        Contains(cost) ? [.. cost.Select(part => Expand(world, player, part))] : cost;
+
+    internal static AbilityEffect Expand(World world, int player, AbilityEffect part) =>
+        part is AbilityCostEffect.InvocationTop ? new AbilityEffect.Spend("", Amount(world, player)) : part;
 
     internal static int Amount(World world, int player)
     {
@@ -36,7 +35,7 @@ internal static class AbilityInvocationPayment
         return checked((int)amount);
     }
 
-    internal static void Capture(AbilityResolutionState cast, AbilityCost? cost, IReadOnlyList<int> chosen)
+    internal static void Capture(AbilityResolutionState cast, ImmutableArray<AbilityEffect> cost, IReadOnlyList<int> chosen)
     {
         if (!Contains(cost)) return;
         var top = Top(cast.World, cast.Player);

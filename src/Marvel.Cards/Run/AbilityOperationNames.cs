@@ -7,33 +7,6 @@ namespace Marvel.Cards.Run;
 // never used to recover operands from authored argument maps.
 internal static class AbilityOperationNames
 {
-    internal static string OperationName(this AbilityCost cost) => cost switch
-    {
-        AbilityCost.Sequence => "seq",
-        AbilityCost.Exhaust => "exhaust",
-        AbilityCost.ExhaustTitled => "exhaust",
-        AbilityCost.Discard => "discard",
-        AbilityCost.ReturnSourceToHand => "moveCard",
-        AbilityCost.ReturnTitledToHand => "moveCard",
-        AbilityCost.DiscardTop => "discardTop",
-        AbilityCost.DiscardUntilMinionEngaged => "discardUntilMinionEngaged",
-        AbilityCost.DealEncounterToYou => "dealEncounterCard",
-        AbilityCost.PlaceMainSchemeThreat => "placeThreat",
-        AbilityCost.ConsumeCampaignCard => "consumeCampaignCard",
-        AbilityCost.RemoveCounters => "removeCounters",
-        AbilityCost.Spend { DistinctTypes: true } => "spendDistinct",
-        AbilityCost.Spend spend => spend.PrintedOnly ? "spendPrinted" : "spend",
-        AbilityCost.InvocationTop => "invocationTop",
-        AbilityCost.SpendX { Resource: null } => "spendX",
-        AbilityCost.SpendX => "spendEnergyX",
-        AbilityCost.RandomDiscardFromHand => "discard",
-        AbilityCost.DiscardFromHand or AbilityCost.ChooseFromDiscard or AbilityCost.ChooseScheme
-            or AbilityCost.ExhaustChosen => "chooseCard",
-        AbilityCost.Heal => "heal",
-        AbilityCost.Damage damage => damage.MustTakeAll ? "takeDamage" : "dealDamage",
-        _ => throw new InvalidOperationException("Unknown compiled cost"),
-    };
-
     internal static string OperationName(this AbilityEffect effect) => effect switch
     {
         AbilityEffect.DiscardInvocation => "discardInvocation",

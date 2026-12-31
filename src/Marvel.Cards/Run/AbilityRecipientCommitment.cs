@@ -15,14 +15,14 @@ internal static class AbilityRecipientCommitment
     internal static bool Resume(AbilityResolutionExecution execution,
         AbilityResolutionState cast, CompiledCardAbility ability)
     {
-        if (ability.Cost is AbilityCost.ChooseScheme)
+        if (ability.Cost is [AbilityCostEffect.ChooseCards { ChoosesScheme: true }])
         {
             // The exact cost binding is restored by the existing continuation.
             // The power owns partial resolution if that incarnation has departed.
             execution.Run(ability, cast);
             return true;
         }
-        if (AbilityCostSelection.DiscardChoice(ability.Cost) is not null)
+        if (AbilityCostSelection.Choice(ability.Cost) is { ChoosesFromDiscard: true })
         {
             // rr:ability: resolve as much as possible. A chosen cost card that
             // departed its selected area or incarnation is never replaced.
@@ -46,7 +46,7 @@ internal static class AbilityRecipientCommitment
             return EventChoice(world, source, ability);
         if (EffectiveCards.Kind(source, world.Facts) != CardKind.Support
             || ability.Trigger.Timing != AbilityType.Action || ability.Labels.Length != 0
-            || ability.Cost is not AbilityCost.Exhaust { Card: AbilityCostCard.Source }
+            || ability.Cost is not [var only] || !AbilityCostShape.ExhaustsThis(only)
             || ability.Effect is not AbilityEffect.ChooseCard
             { From: AbilityCardSelection.Filtered { Filter.SelectsIdentities: true } } choice)
             return null;

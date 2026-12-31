@@ -110,7 +110,8 @@ public sealed class MoveCardLoweringTests
     [Fact]
     public void AMoveCostReturnsThisCardOrATitledCardYouControlToItsOwnersHand()
     {
-        Assert.IsType<AbilityCost.ReturnSourceToHand>(Cost("""{"card":"this","to":"ownerHand"}"""));
+        Assert.Equal(new AbilityCardSelection.Bound(AbilityCardBinding.This),
+            Assert.IsType<AbilityEffect.MoveCard>(Assert.Single(Cost("""{"card":"this","to":"ownerHand"}"""))).Cards);
         foreach (var fields in new[]
                  {
                      """{"cards":"this","to":"ownerHand"}""",
@@ -144,7 +145,7 @@ public sealed class MoveCardLoweringTests
     private static AbilityEffect.MoveCard Lower(string fields) =>
         Assert.IsType<AbilityEffect.MoveCard>(AbilityLowering.Effect(Map(fields), Location));
 
-    private static AbilityCost Cost(string fields) =>
+    private static System.Collections.Immutable.ImmutableArray<AbilityEffect> Cost(string fields) =>
         AbilityLowering.Cost(Map(fields), new AbilityLocation("01005", 0, "cost"));
 
     private static AbilityValue.Map Map(string fields)

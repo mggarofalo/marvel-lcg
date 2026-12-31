@@ -31,8 +31,7 @@ internal static class AbilitySourceThreatDescription
         return bindings.SourceWasPublicInPlay && source.HasEnteredPlay
             && !bindings.SourceState.Ready
             && context.Program.On(context.AbilityFace).Any(ability =>
-                ReferenceEquals(ability.Effect, choice) && ability.Cost is AbilityCost.Sequence
-                { Costs: [AbilityCost.Exhaust { Card: AbilityCostCard.Source },
-                    AbilityCost.Discard { Card: AbilityCostCard.Source }] });
+                ReferenceEquals(ability.Effect, choice) && ability.Cost is [var exhausted, var discarded]
+                && AbilityCostShape.ExhaustsThis(exhausted) && AbilityCostShape.DiscardsThis(discarded));
     }
 }

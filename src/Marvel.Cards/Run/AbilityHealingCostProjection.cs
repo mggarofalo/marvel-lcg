@@ -15,18 +15,13 @@ internal sealed class AbilityHealingCostProjection(
     private string? pendingCounterLifecycle;
     private AbilityQueryProjection projection = new(ImmutableDictionary<int, CardInstanceState>.Empty);
 
-    /// <summary>Another answer to whether a heal part resolves in full on the projected board; null leaves the count to this class.</summary>
-    /// <remarks>Set only by <see cref="AbilityCostDifferential"/>, which holds this class's count to the effect record's answer.</remarks>
-    internal Func<AbilityCost.Heal, AbilityQueryProjection, bool?>? HealResolves { get; init; }
-
-    internal bool CanPay(AbilityCost cost, Card? generator = null, AbilityCost? generatorCost = null)
+    internal bool CanPay(ImmutableArray<AbilityEffect> steps, Card? generator = null, ImmutableArray<AbilityEffect> generatorCost = default)
     {
-        var steps = AbilityCostOrder.Flatten(cost).ToArray();
         foreach (var step in steps.Where(AbilityCostOrder.IsTaking))
             if (!Apply(step, source)) return false;
         if (generator is not null)
         {
-            foreach (var step in AbilityCostOrder.Flatten(generatorCost))
+            foreach (var step in generatorCost.IsDefault ? [] : generatorCost)
                 if (!Apply(step, generator)) return false;
             // A resource ability settles defeat before the outer arrow cost.
             if (State(target).Damage >= DamagePlacement.Health(world, world.Facts, target))
@@ -37,7 +32,7 @@ internal sealed class AbilityHealingCostProjection(
         return true;
     }
 
-    internal bool LeavesDamage(AbilityCost cost) => CanPay(cost) && State(target).Damage > 0;
+    internal bool LeavesDamage(ImmutableArray<AbilityEffect> cost) => CanPay(cost) && State(target).Damage > 0;
     private AbilityHealingTarget State(Card card)
     {
         if (!targets.TryGetValue(card.ObjectId, out var state))
@@ -45,43 +40,42 @@ internal sealed class AbilityHealingCostProjection(
         return state;
     }
 
-    private bool Apply(AbilityCost step, Card payer)
+    private bool Apply(AbilityEffect step, Card payer)
     {
         if (!ApplyQuantities(step, payer)) return false;
         return ApplyHealth(step, payer);
     }
 
-    private bool ApplyQuantities(AbilityCost step, Card payer)
+    private bool ApplyQuantities(AbilityEffect step, Card payer)
     {
-        if (step is AbilityCost.Exhaust exhaust
-            && AbilityPaymentRules.CostTarget(world, payer, player, exhaust.Card) is { } exhausted)
+        if (step is AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Exhaust, Selection: var card }
+            && AbilityPaymentRules.CostTarget(world, payer, player, card) is { } exhausted)
             projection = projection.WithReady(exhausted, false);
-        if (step is AbilityCost.ExhaustTitled named
-            && NamedAbilityCost.Target(world, player, named.Title) is { } titled)
-            projection = projection.WithReady(titled, false);
-        if (step is AbilityCost.RemoveCounters removal)
+        if (step is AbilityCounterEffect.RemoveCounters removal)
             return RemoveCounters(removal, payer);
         return true;
     }
 
-    private bool ApplyHealth(AbilityCost step, Card payer)
+    private bool ApplyHealth(AbilityEffect step, Card payer)
     {
-        if (step is AbilityCost.Damage or AbilityCost.Heal && pendingCounterLifecycle is { } reason)
+        if (step is AbilityEffect.Damage or AbilityEffect.Heal && pendingCounterLifecycle is { } reason)
             throw new RulesNotImplementedException(reason);
-        if (step is AbilityCost.Damage hit
-            && AbilityPaymentRules.CostTarget(world, payer, player, hit.Card) is { } damaged)
+        if (step is AbilityEffect.Damage hit
+            && AbilityPaymentRules.CostTarget(world, payer, player, hit.Cards) is { } damaged)
             return ApplyDamage(hit, payer, damaged);
-        if (step is not AbilityCost.Heal heal
+        if (step is not AbilityEffect.Heal heal
             || AbilityPaymentRules.CostTarget(world, payer, player, heal.Card) is not { } healed)
             return true;
         var state = State(healed);
-        if (!(HealResolves?.Invoke(heal, projection.WithDamage(healed, state.Damage)) ?? state.Damage >= heal.Amount)) return false;
-        state.Damage -= heal.Amount;
+        // The heal's own record says whether it resolves in full on the board traced so far.
+        if (!AbilityCostContract.Payable(heal, AbilityCostContract.Context(world, payer, player, program, resources),
+                projection.WithDamage(healed, state.Damage))) return false;
+        state.Damage -= AbilityCostShape.Amount(heal.Amount);
         projection = projection.WithDamage(healed, state.Damage);
         return true;
     }
 
-    private bool RemoveCounters(AbilityCost.RemoveCounters cost, Card payer)
+    private bool RemoveCounters(AbilityCounterEffect.RemoveCounters cost, Card payer)
     {
         var card = AbilityPaymentRules.CostTarget(world, payer, player, cost.Card);
         if (card is null) return false;
@@ -99,10 +93,11 @@ internal sealed class AbilityHealingCostProjection(
         return true;
     }
 
-    private bool ApplyDamage(AbilityCost.Damage cost, Card payer, Card damaged)
+    private bool ApplyDamage(AbilityEffect.Damage cost, Card payer, Card damaged)
     {
-        if (!AbilityProgramQueries.CanTakeDamage(world, program, damaged, payer, projection)) return !cost.MustTakeAll;
-        long amount = cost.MustTakeAll ? cost.Amount : AbilityAmounts.SaturatingSum(cost.Amount,
+        long wanted = AbilityCostShape.Amount(cost.Amount);
+        if (!AbilityProgramQueries.CanTakeDamage(world, program, damaged, payer, projection)) return !cost.Taken;
+        long amount = cost.Taken ? wanted : AbilityAmounts.SaturatingSum(wanted,
             [AbilityEventModifiers.Amount(world, payer, "eventDamage")]);
         var replacement = new AbilityDamageProjection(program, resources) { Projection = projection }
             .PreviewDamageReplacement(world, damaged, payer, amount);
@@ -111,6 +106,6 @@ internal sealed class AbilityHealingCostProjection(
         var state = State(damaged);
         long taken = state.TakeDamage(known.Value);
         projection = projection.WithDamage(damaged, state.Damage);
-        return !cost.MustTakeAll || taken == cost.Amount;
+        return !cost.Taken || taken == wanted;
     }
 }

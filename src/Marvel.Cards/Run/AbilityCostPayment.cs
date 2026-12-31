@@ -49,7 +49,7 @@ internal sealed class AbilityCostPayment
     }
 
     internal static AbilityCostPayment Prepare(
-        World world, Card source, int player, AbilityCost? cost,
+        World world, Card source, int player, ImmutableArray<AbilityEffect> cost,
         AbilityProgram program, IResourceCardAbilities resourceAbilities,
         AbilityPaymentSelection selection)
         => new AbilityCostPreparation(world, source, player, program, resourceAbilities,
@@ -102,7 +102,7 @@ internal sealed class AbilityCostPayment
     {
         switch (step)
         {
-            case DeckCost { Cost: AbilityCost.DiscardUntilMinionEngaged }:
+            case DeckCost { Cost: AbilityCostEffect.DiscardUntilMinionEngaged }:
                 minionEntry = AbilityMinionEntryCost.Begin(world, player, trigger, events);
                 outcome.Suspended = true;
                 return true;

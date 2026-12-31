@@ -1,4 +1,5 @@
 using static Marvel.Cards.Run.AbilityRuntimeQueries;
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Play;
 using Marvel.Rules.State;
@@ -8,28 +9,40 @@ namespace Marvel.Cards.Run;
 /// <summary>Projects ability costs into area mutation state.</summary>
 internal static class AbilityAreaCostProjection
 {
-    internal static void TraceCost(this AbilityAreaProjection projection, AbilityCost payment, AreaProjectionState state)
+    /// <summary>Traces every part of a cost in the order a payment commits them.</summary>
+    /// <remarks>Taken damage first, then the merged price, then the rest (rr:cost.5, rr:cost.12); the order is ours.</remarks>
+    internal static void TraceCost(this AbilityAreaProjection projection, ImmutableArray<AbilityEffect> cost, AreaProjectionState state)
+    {
+        var ordered = cost.Where(AbilityCostOrder.IsTaking)
+            .Concat(cost.Where(step => step is AbilityEffect.Spend))
+            .Concat(cost.Where(step => step is not AbilityEffect.Spend && !AbilityCostOrder.IsTaking(step)));
+        foreach (var step in ordered) projection.TraceCost(step, state);
+    }
+
+    internal static void TraceCost(this AbilityAreaProjection projection, AbilityEffect payment, AreaProjectionState state)
     {
         if (projection.TraceUnfollowedCost(payment)) return;
         switch (payment)
         {
-            case AbilityCost.Sequence sequence:
-                projection.TraceSequenceCost(sequence, state);
-                return;
-            case AbilityCost.Damage damage:
+            case AbilityEffect.Damage damage:
                 projection.TraceDamageCost(damage, state);
                 return;
-            case AbilityCost.Heal heal:
+            case AbilityEffect.Heal heal:
                 projection.TraceHealCost(heal, state);
                 return;
-            case AbilityCost.ConsumeCampaignCard or AbilityCost.Discard
-                or AbilityCost.ReturnSourceToHand or AbilityCost.ReturnTitledToHand:
-                projection.TraceDepartureCost(payment, state);
+            case AbilityEffect.MoveCard move:
+                projection.TraceReturnCost(state, projection.CostTarget(move.Cards, state));
                 return;
-            case AbilityCost.RemoveCounters counters:
+            case AbilityEffect.CardAction { Selection: var discarded }:
+                projection.TraceDiscardCost(discarded, state);
+                return;
+            case AbilityCostEffect.ConsumeCampaignCard consume:
+                projection.TraceDiscardCost(consume.Card, state);
+                return;
+            case AbilityCounterEffect.RemoveCounters counters:
                 projection.TraceCounterCost(counters, state);
                 return;
-            case AbilityCost.PlaceMainSchemeThreat threat:
+            case AbilityEffect.PlaceThreat threat:
                 // A scheme that completes is replaced by its next stage, whose arrival is not followed.
                 projection.couldDiscard |= !projection.TraceThreatCost(threat, state);
                 return;
@@ -41,10 +54,10 @@ internal static class AbilityAreaCostProjection
 
     // A cost whose cards the projection does not follow: one that takes cards from a deck or a
     // hand, and one that moves no card.
-    private static bool TraceUnfollowedCost(this AbilityAreaProjection projection, AbilityCost payment)
+    private static bool TraceUnfollowedCost(this AbilityAreaProjection projection, AbilityEffect payment)
     {
-        if (payment is AbilityCost.DiscardUntilMinionEngaged or AbilityCost.DiscardTop or AbilityCost.DealEncounterToYou
-            or AbilityCost.InvocationTop)
+        if (payment is AbilityCostEffect.DiscardUntilMinionEngaged or AbilityEffect.DiscardTop or AbilityCostEffect.DealEncounterToYou
+            or AbilityCostEffect.InvocationTop)
         {
             projection.couldDiscard = true;
             return true;
@@ -58,93 +71,63 @@ internal static class AbilityAreaCostProjection
         return IsAreaPreservingCost(payment);
     }
 
-    private static bool IsAreaPreservingCost(AbilityCost payment) =>
-        payment is AbilityCost.Exhaust or AbilityCost.ExhaustChosen or AbilityCost.ExhaustTitled
-            or AbilityCost.ChooseFromDiscard or AbilityCost.ChooseScheme;
-
-    private static void TraceDepartureCost(this AbilityAreaProjection projection, AbilityCost cost, AreaProjectionState state)
-    {
-        if (cost is AbilityCost.ReturnSourceToHand)
-            projection.TraceReturnCost(state, projection.CostTarget(AbilityCostCard.Source, state));
-        else if (cost is AbilityCost.ReturnTitledToHand named)
-            projection.TraceReturnCost(state, NamedAbilityCost.Target(
-                projection.context.World, projection.context.Query.Player, named.Title));
-        else projection.TraceDiscardCost(cost switch
-        {
-            AbilityCost.Discard discard => discard,
-            AbilityCost.ConsumeCampaignCard consume => new AbilityCost.Discard(consume.Card),
-            _ => throw new InvalidOperationException("Unknown departure cost"),
-        }, state);
-    }
+    // An exhaust, and a choice of cards that are exhausted or only chosen.
+    private static bool IsAreaPreservingCost(AbilityEffect payment) =>
+        payment is AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Exhaust }
+            or AbilityCostEffect.ChooseCards { Discards: false };
 
     /// <summary>Places the threat on the projected main scheme, and says whether the scheme stays short of its target.</summary>
     /// <remarks>rr:main-scheme-main-scheme-deck.2: "If the amount of threat on a main scheme is equal to or greater than its target threat value, that main scheme is completed and the main scheme deck advances."</remarks>
     internal static bool TraceThreatCost(
-        this AbilityAreaProjection projection, AbilityCost.PlaceMainSchemeThreat threat, AreaProjectionState state)
+        this AbilityAreaProjection projection, AbilityEffect.PlaceThreat threat, AreaProjectionState state)
     {
         var world = projection.context.World;
         if (AbilityThreatCost.Scheme(world, projection.context.Source) is not { } scheme) return false;
-        long held = AbilityAmounts.SaturatingSum(state.ThreatOf(scheme), [threat.Amount]);
+        long held = AbilityAmounts.SaturatingSum(state.ThreatOf(scheme), [AbilityCostShape.Amount(threat.Amount)]);
         state.Threat[scheme.ObjectId] = held;
         long target = StateFields.Modified(world, scheme, "target_threat", world.Facts, world.Players);
         return target <= 0 || held < target;
     }
 
-    private static bool IsHandCost(AbilityCost payment) =>
-        payment is AbilityCost.RandomDiscardFromHand or AbilityCost.DiscardFromHand or AbilityCost.Spend
-            or AbilityCost.SpendX;
+    private static bool IsHandCost(AbilityEffect payment) =>
+        payment is AbilityCostEffect.ChooseCards { Discards: true } or AbilityEffect.Spend or AbilityCostEffect.SpendChosen
+        || AbilityCostShape.RandomDiscards(payment) is not null;
 
-    private static Card? CostTarget(this AbilityAreaProjection projection, AbilityCostCard binding, AreaProjectionState state)
+    // The fixed card a part acts on, unless an earlier part of the cost took it out of play.
+    private static Card? CostTarget(this AbilityAreaProjection projection, AbilityCardSelection card, AreaProjectionState state)
     {
-        var card = Named(binding switch
-        {
-            AbilityCostCard.Source => AbilityCardBinding.This,
-            AbilityCostCard.Identity => AbilityCardBinding.You,
-            _ => throw new InvalidOperationException("Unknown compiled cost binding"),
-        }, projection.context);
-        return card is not null && !state.Departed.Contains(card.ObjectId)
-            ? card : null;
+        var target = AbilityCostShape.Title(card) is { } title
+            ? NamedAbilityCost.Target(projection.context.World, projection.context.Query.Player, title)
+            : Named(((AbilityCardSelection.Bound)card).Binding, projection.context);
+        return target is not null && !state.Departed.Contains(target.ObjectId)
+            ? target : null;
     }
 
-    private static void TraceSequenceCost(
-        this AbilityAreaProjection projection, AbilityCost.Sequence sequence, AreaProjectionState state)
+    private static void TraceDamageCost(this AbilityAreaProjection projection, AbilityEffect.Damage damage, AreaProjectionState state)
     {
-        var damageFirst = sequence.Costs
-            .Where(step => step is AbilityCost.Damage { MustTakeAll: true });
-        var spendingSecond = sequence.Costs.OfType<AbilityCost.Spend>();
-        var remaining = sequence.Costs.Where(step => step is not
-            (AbilityCost.Spend or AbilityCost.Damage { MustTakeAll: true }));
-        foreach (var step in damageFirst.Concat(spendingSecond).Concat(remaining))
-        {
-            projection.TraceCost(step, state);
-        }
-    }
-
-    private static void TraceDamageCost(this AbilityAreaProjection projection, AbilityCost.Damage damage, AreaProjectionState state)
-    {
-        if (projection.CostTarget(damage.Card, state) is not { } target)
+        if (projection.CostTarget(damage.Cards, state) is not { } target)
         {
             return;
         }
-        long amount = damage.MustTakeAll
-            ? damage.Amount
-            : ModifiedAbilityDamage(damage.Amount, projection.context);
+        long amount = damage.Taken
+            ? AbilityCostShape.Amount(damage.Amount)
+            : ModifiedAbilityDamage(AbilityCostShape.Amount(damage.Amount), projection.context);
         projection.DealProjected(state, target, amount, 1);
     }
 
-    private static void TraceHealCost(this AbilityAreaProjection projection, AbilityCost.Heal heal, AreaProjectionState state)
+    private static void TraceHealCost(this AbilityAreaProjection projection, AbilityEffect.Heal heal, AreaProjectionState state)
     {
         if (projection.CostTarget(heal.Card, state) is { } target)
         {
             state.Damage[target.ObjectId] = Math.Max(
-                0, state.DamageOf(target) - heal.Amount);
+                0, state.DamageOf(target) - AbilityCostShape.Amount(heal.Amount));
         }
     }
 
     private static void TraceDiscardCost(
-        this AbilityAreaProjection projection, AbilityCost.Discard discard, AreaProjectionState state)
+        this AbilityAreaProjection projection, AbilityCardSelection discarded, AreaProjectionState state)
     {
-        if (projection.CostTarget(discard.Card, state) is not { } target)
+        if (projection.CostTarget(discarded, state) is not { } target)
         {
             return;
         }
@@ -164,7 +147,7 @@ internal static class AbilityAreaCostProjection
     }
 
     private static void TraceCounterCost(
-        this AbilityAreaProjection projection, AbilityCost.RemoveCounters counters, AreaProjectionState state)
+        this AbilityAreaProjection projection, AbilityCounterEffect.RemoveCounters counters, AreaProjectionState state)
     {
         if (projection.CostTarget(counters.Card, state) is not { } holder)
         {

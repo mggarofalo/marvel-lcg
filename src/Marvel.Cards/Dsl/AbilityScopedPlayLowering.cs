@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Rules.Timing;
 using static Marvel.Cards.Dsl.AbilityCostLowering;
 using static Marvel.Cards.Dsl.AbilityEffectLowering;
@@ -26,15 +27,15 @@ internal static class AbilityScopedPlayLowering
             Boolean(fields, "optional", location));
     }
 
-    internal static void Validate(CardAbility ability, AbilityCost? cost, AbilityEffect effect,
+    internal static void Validate(CardAbility ability, ImmutableArray<AbilityEffect> cost, AbilityEffect effect,
         AbilityLocation location, IEnumerable<AbilityEffect> nodes)
     {
         var list = nodes.ToList();
         bool action = ability.Trigger.Timing == AbilityType.Action;
         if (!Admitted(effect, list, AbilityFixedInstruction.PlaySharedHeroTraitCard,
-                action && cost is AbilityCost.Exhaust { Card: AbilityCostCard.Source }))
+                action && cost is [var only] && AbilityCostShape.ExhaustsThis(only)))
             throw location.Error("playSharedHeroTraitCard requires an Action exhausting its source and beginning with this play");
-        if (!Admitted(effect, list, AbilityFixedInstruction.PlayIgnoringResourceCost, action && cost is null))
+        if (!Admitted(effect, list, AbilityFixedInstruction.PlayIgnoringResourceCost, action && cost.IsEmpty))
             throw location.Error("playIgnoringResourceCost requires an Action without an arrow cost beginning with this play");
         if (list.Any(node => node is AbilityCardPlayEffect.PlayFromHand) && !IsWholeFrame(effect))
             throw location.Error("playFromHand must be the whole effect or the whole body of a defeater's eachPlayer frame");

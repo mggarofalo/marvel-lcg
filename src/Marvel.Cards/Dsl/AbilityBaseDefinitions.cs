@@ -27,7 +27,7 @@ internal static class AbilityBaseDefinitions
         {
             if (ability.Effect is not AbilityEffect.DefineBaseValue definition) continue;
             var location = Location(ability.Address);
-            if (ability.Trigger.Timing != AbilityType.Constant || ability.Cost is not null || ability.When is not null)
+            if (ability.Trigger.Timing != AbilityType.Constant || !ability.Cost.IsEmpty || ability.When is not null)
                 throw location.Error("a base definition must be an unconditional, cost-free constant");
             if (!defined.Add((ability.Card, definition.Field)))
                 throw location.Error($"duplicate base definition for '{definition.Field}'");

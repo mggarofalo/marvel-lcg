@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using static Marvel.Cards.Run.AbilityEffectStructure;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Events;
@@ -134,7 +135,7 @@ internal static class AbilityRuntimeQueries
     {
         bool priorCanChange = EffectsMayChangeAnyArea(
             context.Reachability.PriorSteps, areas, context);
-        bool paymentCanChange = context.Reachability.PaymentCost is { } cost
+        bool paymentCanChange = context.Reachability.PaymentCost is { IsEmpty: false } cost
             && CostMayChangeAnyArea(cost, areas, context);
         if (priorCanChange || paymentCanChange)
         {
@@ -164,7 +165,7 @@ internal static class AbilityRuntimeQueries
             effects, queried, context, baseMultiplier);
 
     internal static bool CostMayChangeAnyArea(
-        AbilityCost cost, IReadOnlySet<DeckType> queried, AbilityAdmissionContext context) =>
+        ImmutableArray<AbilityEffect> cost, IReadOnlySet<DeckType> queried, AbilityAdmissionContext context) =>
         AbilityAreaProjectionQueries.CostMayChangeAnyArea(cost, queried, context);
 
 }

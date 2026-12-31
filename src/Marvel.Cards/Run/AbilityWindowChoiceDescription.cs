@@ -33,7 +33,7 @@ internal static class AbilityWindowChoiceDescription
 
     private static bool OffersImmediateChoice(World world, Card source, CompiledCardAbility ability) =>
         ability.Trigger.Timing is AbilityType.Interrupt or AbilityType.Response
-        && ability.Cost is null && ability.Labels.Length == 0
+        && ability.Cost.IsEmpty && ability.Labels.Length == 0
         && EffectiveCards.Kind(source, world.Facts) != CardKind.Event;
 
     private static WindowChoice[] Recipients(AbilityResolutionExecution execution,

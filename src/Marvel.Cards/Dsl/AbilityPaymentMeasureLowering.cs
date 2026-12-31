@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Run;
 using static Marvel.Cards.Dsl.AbilityLowering;
 using static Marvel.Cards.Dsl.AbilitySelectorLowering;
@@ -61,11 +62,11 @@ internal static class AbilityPaymentMeasureLowering
 
     /// <summary>Refuses a payment measure where the engine does not keep what it reads.</summary>
     internal static void Validate(
-        CardAbility ability, AbilityCost? cost, AbilityLocation location, IEnumerable<AbilityEffect> nodes)
+        CardAbility ability, ImmutableArray<AbilityEffect> cost, AbilityLocation location, IEnumerable<AbilityEffect> nodes)
     {
         var numbers = nodes.SelectMany(node => AbilityEffectStructure.EffectNumbers(node).SelectMany(Leaves)
             .Concat(AbilityEffectStructure.EffectConditions(node).SelectMany(Leaves))).ToList();
-        if (numbers.Any(number => number is AbilityNumber.Result { Name: ChosenNumber }) && cost is not AbilityCost.SpendX)
+        if (numbers.Any(number => number is AbilityNumber.Result { Name: ChosenNumber }) && cost is not [AbilityCostEffect.SpendChosen])
             throw location.Error("the number paid is kept only for a cost of a chosen number");
         var overpaid = numbers.OfType<AbilityNumber.Payment>().Where(payment => payment.Part == AbilityPaymentPart.Overpaid).ToList();
         if (overpaid.Count == 0) return;

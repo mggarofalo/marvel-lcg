@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Play;
 using Marvel.Rules.Prompts;
@@ -10,19 +11,15 @@ namespace Marvel.Cards.Run;
 internal static class AbilitySequenceCostAvailability
 {
     internal static bool CanPay(
-        World world, Card card, int player, AbilityCost.Sequence cost,
+        World world, Card card, int player, ImmutableArray<AbilityEffect> steps,
         AbilityProgram program, IResourceCardAbilities resourceAbilities)
     {
-        // rr:cost.5: multiple costs "must be paid simultaneously". Nesting is
-        // a DSL grouping choice, so every component shares the complete cost.
-        cost = new AbilityCost.Sequence([.. cost.Costs.SelectMany(Flatten)]);
-        var steps = cost.Costs;
-        if (!PhysicalCostsPayable(world, card, player, cost))
+        if (!PhysicalCostsPayable(world, card, player, steps))
         {
             return false;
         }
 
-        var spends = steps.OfType<AbilityCost.Spend>().ToList();
+        var spends = steps.OfType<AbilityEffect.Spend>().ToList();
         if (spends.Count > 0)
         {
             if (player < 0)
@@ -40,21 +37,18 @@ internal static class AbilitySequenceCostAvailability
                     + "resource costs, whose allocation is not implemented");
             }
 
-            var price = AbilityPaymentPricing.Price(world, card, player, cost, resourceAbilities)!;
+            var price = AbilityPaymentPricing.Price(world, card, player, steps, resourceAbilities)!;
             if (ResourcePayment.Allocate(price, price.Generators.Select(source => source.Effect).ToArray()) is null)
                 return false;
         }
 
-        return steps.Where(step => step is not (AbilityCost.Spend or AbilityCost.RemoveCounters))
-            .All(step => Payable(
-                world, card, player, step, program, resourceAbilities, cost));
+        // The counters every part removes are counted together above.
+        return steps.Where(step => step is not (AbilityEffect.Spend or AbilityCounterEffect.RemoveCounters))
+            .All(step => Payable(world, card, player, step, new(program, resourceAbilities, steps)));
     }
 
-    private static bool PhysicalCostsPayable(World world, Card card, int player, AbilityCost.Sequence cost) =>
-        AbilityRandomHandCost.CanPayTogether(world, card, player, cost.Costs)
+    private static bool PhysicalCostsPayable(World world, Card card, int player, ImmutableArray<AbilityEffect> cost) =>
+        AbilityRandomHandCost.CanPayTogether(world, card, player, cost)
         && CounterCostsPayable(world, card, player, cost)
-        && AbilityDeckCosts.CanPayTogether(world, player, cost.Costs);
-
-    private static IEnumerable<AbilityCost> Flatten(AbilityCost cost) =>
-        cost is AbilityCost.Sequence sequence ? sequence.Costs.SelectMany(Flatten) : [cost];
+        && AbilityDeckCosts.CanPayTogether(world, player, cost);
 }

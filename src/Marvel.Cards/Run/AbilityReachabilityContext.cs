@@ -15,7 +15,7 @@ internal sealed record AbilityReachabilityContext
     // or initiated (rr:initiating-abilities.step.2), never while its effect resolves.
     internal bool PaymentPending { get; init; }
     internal bool PaymentReceiptKnown { get; init; }
-    internal AbilityCost? PaymentCost { get; init; }
+    internal ImmutableArray<AbilityEffect> PaymentCost { get; init; } = [];
     internal ImmutableList<AbilityEffect> PriorSteps { get; init; } = [];
     internal bool PriorStepMayMutate { get; init; }
     internal ulong PriorFormsMayChange { get; init; }

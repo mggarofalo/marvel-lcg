@@ -16,7 +16,7 @@ internal static class AbilityProfileDefinitions
         {
             if (ability.Effect is not AbilityEffect.DefineProfile definition) continue;
             var location = Location(ability.Address);
-            if (ability.Trigger.Timing != AbilityType.Constant || ability.Cost is not null
+            if (ability.Trigger.Timing != AbilityType.Constant || !ability.Cost.IsEmpty
                 || ability.When is not null)
                 throw location.Error("a profile definition must be an unconditional, cost-free constant");
             if (!profiles.TryAdd(definition.Profile.Id, definition.Profile))

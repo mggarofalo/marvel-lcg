@@ -20,11 +20,11 @@ internal static class AbilityThreatCost
     internal static Card? Scheme(World world, Card source) =>
         CardReferences.TheCardIn(world, DeckType.MainSchemesArea, source);
 
-    internal static void Pay(World world, Card source, AbilityCost.PlaceMainSchemeThreat cost,
+    internal static void Pay(World world, Card source, AbilityEffect.PlaceThreat cost,
         string trigger, List<GameEvent> events)
     {
         var scheme = Scheme(world, source)
             ?? throw new RulesNotImplementedException($"'{source.FaceId}' places threat with no main scheme in play");
-        Threat.Place(world, world.Facts, world.ThreatAbilities, scheme, cost.Amount, trigger, events);
+        Threat.Place(world, world.Facts, world.ThreatAbilities, scheme, AbilityCostShape.Amount(cost.Amount), trigger, events);
     }
 }

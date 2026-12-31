@@ -116,7 +116,7 @@ public sealed class ProjectedConditionTests
         var state = new AreaProjectionState(context);
         var unnamed = new AbilityUnnamedArrivals();
 
-        var untraced = AbilityDeckTopCostTrace.Trace(new AbilityCost.DiscardTop(AbilitySearchArea.YourDeck, 3), context, state, unnamed);
+        var untraced = AbilityDeckTopCostTrace.Trace(Top(3), context, state, unnamed);
 
         Assert.Equal(AbilityFacts.None, untraced);
         Assert.Equal(3, unnamed.In((DeckType.DiscardPile, 0)));
@@ -140,7 +140,7 @@ public sealed class ProjectedConditionTests
         Assert.True(AbilityProjectedConditions.Test(yours, state, context, unnamed));
         Assert.True(AbilityProjectedConditions.Test(encounter, state, context, unnamed));
 
-        var untraced = AbilityDeckTopCostTrace.Trace(new AbilityCost.DiscardTop(AbilitySearchArea.YourDeck, 1), context, state, unnamed);
+        var untraced = AbilityDeckTopCostTrace.Trace(Top(1), context, state, unnamed);
 
         Assert.Equal(AbilityFacts.Tokens, untraced);
         Assert.Equal(1, unnamed.In((DeckType.DealtEncounterCardsDeck, 0)));
@@ -188,9 +188,9 @@ public sealed class ProjectedConditionTests
         var state = new AreaProjectionState(context);
         state.Entered.Add(attached.ObjectId);
         state.Hosts[attached.ObjectId] = mover.ObjectId;
-        var projection = new AbilityAreaProjection([], null, new HashSet<DeckType>(), context, 1);
+        var projection = new AbilityAreaProjection([], [], new HashSet<DeckType>(), context, 1);
 
-        projection.TraceCost(new AbilityCost.ReturnSourceToHand(), state);
+        projection.TraceCost(Marvel.Content.Tests.Cards.CostJson.Lower("""{"moveCard":{"card":"this","to":"ownerHand"}}"""), state);
 
         Assert.Equal((DeckType.HandsArea, 0), state.Arrived[mover.ObjectId]);
         Assert.Equal((DeckType.DiscardPile, 0), state.Arrived[attached.ObjectId]);
@@ -214,4 +214,7 @@ public sealed class ProjectedConditionTests
         return (new AbilityAdmissionContext(AuthoredCards.Program, runner, expressions, new AbilityReachabilityContext(), Power: null),
             mover, scene.World.Seats[0].IdentityCard);
     }
+
+    private static AbilityEffect.DiscardTop Top(int count) => Assert.IsType<AbilityEffect.DiscardTop>(Assert.Single(
+        Marvel.Content.Tests.Cards.CostJson.Lower("{\"discardTop\":{\"from\":\"yourDeck\",\"count\":" + count + "}}")));
 }

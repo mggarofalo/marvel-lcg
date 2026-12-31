@@ -19,10 +19,12 @@ public sealed class BoundDamagePaymentIncarnationTests
     {
         // Initiation stops when departure "prevents a required cost from being paid".
         // This synthetic preparation/commit boundary models an earlier suspended payment.
-        var (program, runner) = PaymentRunner(AuthoredCards.AuntMay,
+        // The source is an ally: damage is paid by a card that has hit points to take it.
+        var (program, runner) = PaymentRunner(AuthoredCards.BlackCat,
             """{"draw":{"player":"you","count":1}}""",
             cost: $$$"""{"{{{operation}}}":{"cards":"this","amount":1}}""");
-        var (world, source) = OrderedPaymentBoard(runner);
+        var (world, _) = OrderedPaymentBoard(runner);
+        var source = world.CreateCard(AuthoredCards.BlackCat, world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
         var ability = Assert.Single(program.On(source.FaceId));
         var payment = AbilityCostPayment.Prepare(world, source, 0, ability.Cost,
             program, runner, AbilityPaymentSelection.Capture([], []));

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Play;
 using Marvel.Rules.Prompts;
@@ -62,10 +63,8 @@ internal static class AbilityInvocationContinuationDescription
         };
     }
 
-    private static IEnumerable<int> Exhaustions(AbilityCost? cost, int source, int identity) => cost switch
-    {
-        AbilityCost.Exhaust exhaust => [exhaust.Card == AbilityCostCard.Source ? source : identity],
-        AbilityCost.Sequence sequence => sequence.Costs.SelectMany(step => Exhaustions(step, source, identity)),
-        _ => [],
-    };
+    private static IEnumerable<int> Exhaustions(ImmutableArray<AbilityEffect> cost, int source, int identity) =>
+        cost.OfType<AbilityEffect.CardAction>()
+            .Where(action => action is { Instruction: AbilityCardInstruction.Exhaust, Selection: AbilityCardSelection.Bound })
+            .Select(action => AbilityCostShape.IsYou(action.Selection) ? identity : source);
 }

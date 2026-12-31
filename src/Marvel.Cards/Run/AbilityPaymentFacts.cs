@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.State;
 using static Marvel.Cards.Run.AbilityAdmission;
@@ -10,7 +11,7 @@ namespace Marvel.Cards.Run;
 /// it will have no effect)", asked of an ability whose cost discards the card its effect counts;
 /// where that card is not visible the ability "can be triggered similarly to other cards that pay
 /// costs on incomplete information". So a test read before payment is known to stay as it reads
-/// only when the payment cannot change a fact the test reads. Every cost record and every
+/// only when the payment cannot change a fact the test reads. Every record that pays and every
 /// condition, amount and selection record has an arm of its own here. A cost's arm states what
 /// paying it changes by the rules: the card exhausted, the damage healed, the card that leaves
 /// play. A cost the area projection follows card by card is traced, and what the trace changed
@@ -72,7 +73,7 @@ internal static class AbilityPaymentFacts
     // whatever its arrow cost is (rr:cost.3).
     private static Payment? Paid(AbilityAdmissionScope cast)
     {
-        if (!cast.Reachability.PaymentPending || cast.Reachability.PaymentCost is not { } cost
+        if (!cast.Reachability.PaymentPending || cast.Reachability.PaymentCost is not { IsEmpty: false } cost
             || EffectiveCards.Kind(cast.Source, cast.World.Facts) == CardKind.Event) return null;
         var projection = new AbilityAreaProjection([], cost, new HashSet<DeckType>(), cast.Context, 1);
         var state = new AreaProjectionState(cast.Context);
@@ -84,37 +85,42 @@ internal static class AbilityPaymentFacts
 
     /// <summary>The facts paying this cost may change that the projection does not trace; a traced cost changes the state given.</summary>
     private static AbilityFacts Written(
-        AbilityCost cost, AbilityAreaProjection projection, AreaProjectionState state, AbilityUnnamedArrivals unnamed) => cost switch
+        ImmutableArray<AbilityEffect> cost, AbilityAreaProjection projection, AreaProjectionState state, AbilityUnnamedArrivals unnamed) =>
+        // Each part in the order written.
+        cost.Aggregate(AbilityFacts.None, (facts, step) => facts | Written(step, projection, state, unnamed));
+
+    private static AbilityFacts Written(
+        AbilityEffect cost, AbilityAreaProjection projection, AreaProjectionState state, AbilityUnnamedArrivals unnamed) => cost switch
     {
-        AbilityCost.Sequence sequence =>
-            sequence.Costs.Aggregate(AbilityFacts.None, (facts, step) => facts | Written(step, projection, state, unnamed)),
         // Exhausting a card opens no window and changes nothing else.
-        AbilityCost.Exhaust or AbilityCost.ExhaustTitled => AbilityFacts.Readiness,
-        AbilityCost.ExhaustChosen => AbilityFacts.Readiness | AbilityFacts.Binding,
-        AbilityCost.ChooseScheme or AbilityCost.ChooseFromDiscard => AbilityFacts.Binding,
+        AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Exhaust } => AbilityFacts.Readiness,
+        AbilityCostEffect.ChooseCards { Exhausts: true } => AbilityFacts.Readiness | AbilityFacts.Binding,
+        AbilityCostEffect.ChooseCards { Effect: null } => AbilityFacts.Binding,
+        // A card taken from a hand is not one the projection names.
+        AbilityCostEffect.ChooseCards or AbilityEffect.CardAction { Selection: AbilityCardSelection.AtRandom } =>
+            AbilityFacts.Hands | AbilityFacts.PlayerPiles,
         // The projection follows each of these: the damage healed or dealt and the defeat it
         // causes, the card that leaves play with what is attached to it, the last use removed.
-        AbilityCost.Heal or AbilityCost.Damage or AbilityCost.Discard or AbilityCost.ReturnSourceToHand
-            or AbilityCost.ReturnTitledToHand or AbilityCost.ConsumeCampaignCard or AbilityCost.RemoveCounters =>
+        AbilityEffect.Heal or AbilityEffect.Damage or AbilityEffect.CardAction or AbilityEffect.MoveCard
+            or AbilityCostEffect.ConsumeCampaignCard or AbilityCounterEffect.RemoveCounters =>
             Traced(cost, projection, state),
         // Threat that leaves the scheme short of its target changes only the threat on it.
-        AbilityCost.PlaceMainSchemeThreat threat => Unless(projection.TraceThreatCost(threat, state), AbilityFacts.Everything),
+        AbilityEffect.PlaceThreat threat => Unless(projection.TraceThreatCost(threat, state), AbilityFacts.Everything),
         // The card taken from the top of your deck is not one the projection names; how many
         // cards each pile then holds is public, and the trace follows that.
-        AbilityCost.DiscardTop { From: AbilitySearchArea.YourDeck } top =>
+        AbilityEffect.DiscardTop { From: AbilitySearchArea.YourDeck } top =>
             AbilityDeckTopCostTrace.Trace(top, projection.context, state, unnamed),
-        // A card taken from the encounter deck or a hand is not one the projection names.
-        AbilityCost.DiscardTop top => EncounterTaken(top.Count, projection.context),
-        AbilityCost.DealEncounterToYou => AbilityFacts.Elsewhere | EncounterTaken(1, projection.context),
-        AbilityCost.DiscardFromHand or AbilityCost.RandomDiscardFromHand => AbilityFacts.Hands | AbilityFacts.PlayerPiles,
+        // A card taken from the encounter deck is not one the projection names.
+        AbilityEffect.DiscardTop top => EncounterTaken(AbilityCostShape.Count(top.Count), projection.context),
+        AbilityCostEffect.DealEncounterToYou => AbilityFacts.Elsewhere | EncounterTaken(1, projection.context),
         // A minion that enters play is revealed, and a resource is generated by cards whose
         // own costs are paid in turn.
-        AbilityCost.DiscardUntilMinionEngaged or AbilityCost.InvocationTop or AbilityCost.Spend or AbilityCost.SpendX =>
-            AbilityFacts.Everything,
+        AbilityCostEffect.DiscardUntilMinionEngaged or AbilityCostEffect.InvocationTop or AbilityEffect.Spend
+            or AbilityCostEffect.SpendChosen => AbilityFacts.Everything,
         _ => throw new InvalidOperationException("Unknown compiled cost in payment facts"),
     };
 
-    private static AbilityFacts Traced(AbilityCost cost, AbilityAreaProjection projection, AreaProjectionState state)
+    private static AbilityFacts Traced(AbilityEffect cost, AbilityAreaProjection projection, AreaProjectionState state)
     {
         projection.TraceCost(cost, state);
         return AbilityFacts.None;

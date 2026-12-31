@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 
 namespace Marvel.Cards.Run;
@@ -17,25 +18,19 @@ internal static class AbilityPlayerBindingAnalysis
         || program.AttachTo.GetValueOrDefault(card.FaceId) is { } attachment
             && Contains(attachment);
 
-    internal static bool Contains(AbilityCost? cost) => cost switch
+    internal static bool Contains(ImmutableArray<AbilityEffect> cost) => cost.Any(CostPart);
+
+    // Whether a part before the arrow names the resolving player: their identity, a card
+    // they control by its title, their deck or hand, or a card dealt to them.
+    private static bool CostPart(AbilityEffect part) => part switch
     {
-        null => false,
-        AbilityCost.ReturnSourceToHand or AbilityCost.ChooseScheme or AbilityCost.PlaceMainSchemeThreat => false,
-        AbilityCost.ChooseFromDiscard or AbilityCost.InvocationTop => true,
-        AbilityCost.DiscardTop discard => discard.From == AbilitySearchArea.YourDeck,
-        AbilityCost.DiscardUntilMinionEngaged or AbilityCost.DealEncounterToYou or AbilityCost.RandomDiscardFromHand => true,
-        AbilityCost.Sequence sequence => sequence.Costs.Any(Contains),
-        AbilityCost.ExhaustTitled or AbilityCost.ReturnTitledToHand => true,
-        AbilityCost.Exhaust exhaust => exhaust.Card == AbilityCostCard.Identity,
-        AbilityCost.ConsumeCampaignCard consume => consume.Card == AbilityCostCard.Identity,
-        AbilityCost.Discard discard => discard.Card == AbilityCostCard.Identity,
-        AbilityCost.RemoveCounters counters => counters.Card == AbilityCostCard.Identity,
-        AbilityCost.Heal heal => heal.Card == AbilityCostCard.Identity,
-        AbilityCost.Damage damage => damage.Card == AbilityCostCard.Identity,
-        AbilityCost.ExhaustChosen chosen => chosen.From is
-            AbilityCardQuery.CharactersYouControl or AbilityCardQuery.AlliesYouControl,
-        AbilityCost.DiscardFromHand discard => discard.Range is AbilityCostRange.Any,
-        AbilityCost.Spend or AbilityCost.SpendX => false,
+        AbilityEffect.PlaceThreat or AbilityEffect.Spend or AbilityCostEffect.SpendChosen => false,
+        AbilityCostEffect.InvocationTop or AbilityCostEffect.DiscardUntilMinionEngaged or AbilityCostEffect.DealEncounterToYou => true,
+        AbilityEffect.DiscardTop discard => discard.From == AbilitySearchArea.YourDeck,
+        AbilityCostEffect.ChooseCards choice => choice.ChoosesFromDiscard || choice.Exhausts && !choice.ExhaustsUpgradesOnYourHero
+            || choice.Discards && choice.Count is AbilityCostRange.Any,
+        _ when AbilityCostShape.RandomDiscards(part) is not null => true,
+        _ when AbilityCostShape.Card(part) is { } card => card is not AbilityCardSelection.Bound { Binding: AbilityCardBinding.This },
         _ => throw new InvalidOperationException(
             "Unknown compiled cost in player-binding analysis"),
     };

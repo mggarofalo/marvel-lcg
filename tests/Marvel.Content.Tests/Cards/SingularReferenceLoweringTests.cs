@@ -55,8 +55,11 @@ public sealed class SingularReferenceLoweringTests
         var program = AbilityLowering.Book(Effect("""{"draw":{"player":"you","count":1}}""",
             $$$"""{"chooseCard":{"from":{"select":{{{select}}} },"effect":{"exhaust":"chosen"} } }"""));
 
-        var cost = Assert.IsType<AbilityCost.ExhaustChosen>(Assert.Single(program.On("01091")).Cost);
-        Assert.Equal(group, cost.From);
+        var cost = Assert.IsType<AbilityCostEffect.ChooseCards>(Assert.Single(Assert.Single(program.On("01091")).Cost));
+        Assert.True(cost.Exhausts);
+        Assert.Equal(group, cost.Filter.SelectsAlliesYouControl ? AbilityCardQuery.AlliesYouControl
+            : cost.Filter.SelectsCharactersYouControl ? AbilityCardQuery.CharactersYouControl
+            : cost.Filter.SelectsUpgradesOnYourHero ? AbilityCardQuery.UpgradesOnYourHero : AbilityCardQuery.Villain);
     }
 
     [Theory]

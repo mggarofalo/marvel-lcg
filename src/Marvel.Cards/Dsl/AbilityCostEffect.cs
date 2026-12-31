@@ -17,7 +17,22 @@ public abstract record AbilityCostEffect : AbilityEffect
     /// <c>chosen</c> for the effect after the arrow. It stands only before the arrow: a counted
     /// choice inside an effect is not implemented, which is ours.
     /// </remarks>
-    public sealed record ChooseCards(AbilityCardSelection From, AbilityCostRange Count, AbilityEffect? Effect) : AbilityCostEffect;
+    public sealed record ChooseCards(AbilityCardSelection From, AbilityCostRange Count, AbilityEffect? Effect) : AbilityCostEffect
+    {
+        /// <summary>The criteria of the <c>select</c> the choice is made from.</summary>
+        public AbilityCardFilter Filter => From is AbilityCardSelection.Filtered filtered ? filtered.Filter
+            : throw new InvalidOperationException("a cost choice is made from a select");
+        /// <summary>Each chosen card is exhausted.</summary>
+        public bool Exhausts => Effect is CardAction { Instruction: AbilityCardInstruction.Exhaust };
+        /// <summary>Each chosen card is discarded.</summary>
+        public bool Discards => Effect is CardAction { Instruction: AbilityCardInstruction.Discard };
+        /// <summary>The choice is of an upgrade attached to your hero, to exhaust.</summary>
+        public bool ExhaustsUpgradesOnYourHero => Exhausts && (Filter with { Trait = null }).SelectsUpgradesOnYourHero;
+        /// <summary>The cost only chooses a scheme in play.</summary>
+        public bool ChoosesScheme => Effect is null && Filter.SelectsSchemes;
+        /// <summary>The cost only chooses a card in your discard pile.</summary>
+        public bool ChoosesFromDiscard => Effect is null && !Filter.SelectsSchemes;
+    }
 
     /// <summary>Pay the resources the top card of your Invocation deck shows, and bind that card.</summary>
     public sealed record InvocationTop : AbilityCostEffect;

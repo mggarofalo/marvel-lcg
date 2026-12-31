@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Play;
 using Marvel.Rules.Prompts;
@@ -9,24 +10,25 @@ namespace Marvel.Cards.Run;
 internal sealed class AbilityHealingCostAvailability(
     World world, Card source, int player, AbilityProgram program, IResourceCardAbilities resources)
 {
-    /// <summary>Passed to each <see cref="AbilityHealingCostProjection"/>; with it set every heal is judged on a projected board.</summary>
-    internal Func<AbilityCost.Heal, AbilityQueryProjection, bool?>? HealResolves { get; init; }
-
-    internal bool CanPay(AbilityCost.Heal heal, IReadOnlyList<int>? paying = null,
-        AbilityCost? completeCost = null)
+    /// <summary>Whether the heal can be paid in full with the rest of its cost.</summary>
+    /// <remarks>
+    /// rr:cost-arrow-icon: the cost is paid after its resources are generated, in the order
+    /// written, so damage an earlier part or a damaging resource ability deals is there to heal.
+    /// Each board such a payment can leave is projected, and the heal's effect record is asked
+    /// on it.
+    /// </remarks>
+    internal bool CanPay(AbilityEffect.Heal heal, IReadOnlyList<int>? paying = null,
+        ImmutableArray<AbilityEffect> completeCost = default)
     {
         var target = AbilityPaymentRules.CostTarget(world, source, player, heal.Card);
         if (target is null) return false;
-        long required = HealingSteps(completeCost ?? heal)
-            .Where(step => AbilityPaymentRules.CostTarget(world, source, player, step.Card) == target)
-            .Sum(step => step.Amount);
-        var cost = completeCost ?? heal;
+        ImmutableArray<AbilityEffect> cost = completeCost.IsDefaultOrEmpty ? [heal] : completeCost;
         var offers = new AbilityOfferQueries(program, resources);
-        if (CurrentlyPayable(target, required, cost)
+        if (Project(target, cost)
             && (paying is null || !HasSelectedDamage(paying, offers))) return true;
         var price = EffectiveCards.Kind(source, world.Facts) == CardKind.Event
-            ? EventPrice(completeCost)
-            : AbilityPaymentPricing.Price(world, source, player, completeCost, resources);
+            ? EventPrice(cost)
+            : AbilityPaymentPricing.Price(world, source, player, cost, resources);
         if (price is null) return false;
         if (paying is not null)
             return ProjectSelected(target, paying, price, offers, cost);
@@ -36,12 +38,12 @@ internal sealed class AbilityHealingCostAvailability(
 
     private bool HasSelectedDamage(IReadOnlyList<int> paying, AbilityOfferQueries offers) =>
         paying.Any(id => world.Cards[id].Area.Type != DeckType.HandsArea
-            && DamageSteps(offers.ResourceAbility(world, player, world.Cards[id])?.Cost).Any());
+            && Damages(offers.ResourceAbility(world, player, world.Cards[id])));
 
-    private bool CurrentlyPayable(Card target, long required, AbilityCost cost) =>
-        DamageSteps(cost).Any() || HealResolves is not null ? Project(target, cost) : target.Damage >= required;
+    private static bool Damages(CompiledCardAbility? ability) =>
+        ability is not null && ability.Cost.Any(part => part is AbilityEffect.Damage);
 
-    private bool Available(Card target, CostOption price, AbilityOfferQueries offers, AbilityCost cost)
+    private bool Available(Card target, CostOption price, AbilityOfferQueries offers, ImmutableArray<AbilityEffect> cost)
     {
         // Engine policy: prove a concrete plan using one damage-paying resource
         // ability plus hand resources. Shared or state-changing generator costs
@@ -53,19 +55,19 @@ internal sealed class AbilityHealingCostAvailability(
         {
             var generator = world.Cards[entry.Effect];
             var ability = offers.ResourceAbility(world, player, generator);
-            if (!DamageSteps(ability?.Cost).Any()) continue;
+            if (!Damages(ability)) continue;
             if (!Supported(ability!.Cost)) { unresolved = true; continue; }
             int[] plan = [entry.Effect, .. hand];
             if (ResourcePayment.Allocate(price, plan) is null) continue;
             if (ProjectSelected(target, plan, price, offers, cost)) return true;
         }
         if (unresolved || price.Generators.Count(entry => !hand.Contains(entry.Effect)
-                && DamageSteps(offers.ResourceAbility(world, player, world.Cards[entry.Effect])?.Cost).Any()) > 1)
+                && Damages(offers.ResourceAbility(world, player, world.Cards[entry.Effect]))) > 1)
             throw Unsupported();
         return false;
     }
 
-    private CostOption EventPrice(AbilityCost? cost)
+    private CostOption EventPrice(ImmutableArray<AbilityEffect> cost)
     {
         var generators = CardPayment.Generators(world, world.Facts, world.Seats[player], resources, source)
             .Where(entry => entry.Effect != source.ObjectId).ToArray();
@@ -79,7 +81,7 @@ internal sealed class AbilityHealingCostAvailability(
     }
 
     private bool ProjectSelected(Card target, IReadOnlyList<int> paying,
-        CostOption price, AbilityOfferQueries offers, AbilityCost completeCost)
+        CostOption price, AbilityOfferQueries offers, ImmutableArray<AbilityEffect> completeCost)
     {
         var generators = paying.Where(id => world.Cards[id].Area.Type != DeckType.HandsArea).ToArray();
         // A second damage procedure may change replacement admission, prevention
@@ -92,41 +94,21 @@ internal sealed class AbilityHealingCostAvailability(
             var ability = offers.ResourceAbility(world, player, generator);
             if (ability is null) return false;
             if (!Supported(ability.Cost)) throw Unsupported();
-            var cost = DamageSteps(ability.Cost).SingleOrDefault();
-            if (cost is null)
+            if (!Damages(ability))
                 continue;
             return Project(target, completeCost, generator, ability.Cost);
         }
         return Project(target, completeCost);
     }
 
-    private bool Project(Card target, AbilityCost cost, Card? generator = null, AbilityCost? generatorCost = null) =>
-        new AbilityHealingCostProjection(world, source, player, program, resources, target) { HealResolves = HealResolves }
+    private bool Project(Card target, ImmutableArray<AbilityEffect> cost, Card? generator = null,
+        ImmutableArray<AbilityEffect> generatorCost = default) =>
+        new AbilityHealingCostProjection(world, source, player, program, resources, target)
             .CanPay(cost, generator, generatorCost);
 
-    private static bool Supported(AbilityCost? cost) => cost switch
-    {
-        null => true,
-        AbilityCost.Damage => true,
-        AbilityCost.Exhaust { Card: AbilityCostCard.Source } => true,
-        AbilityCost.Sequence sequence => sequence.Costs.All(Supported)
-            && DamageSteps(sequence).Count() <= 1,
-        _ => false,
-    };
-
-    private static IEnumerable<AbilityCost.Damage> DamageSteps(AbilityCost? cost) => cost switch
-    {
-        AbilityCost.Damage damage => [damage],
-        AbilityCost.Sequence sequence => sequence.Costs.SelectMany(DamageSteps),
-        _ => [],
-    };
-
-    private static IEnumerable<AbilityCost.Heal> HealingSteps(AbilityCost cost) => cost switch
-    {
-        AbilityCost.Heal heal => [heal],
-        AbilityCost.Sequence sequence => sequence.Costs.SelectMany(HealingSteps),
-        _ => [],
-    };
+    private static bool Supported(ImmutableArray<AbilityEffect> cost) =>
+        cost.All(part => part is AbilityEffect.Damage || AbilityCostShape.ExhaustsThis(part))
+        && cost.Count(part => part is AbilityEffect.Damage) <= 1;
 
     private static RulesNotImplementedException Unsupported() => new(
         "projecting combined or state-changing resource payments for a healing cost is not implemented");

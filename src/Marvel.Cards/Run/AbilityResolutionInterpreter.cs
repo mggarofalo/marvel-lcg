@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using static Marvel.Cards.Run.AbilityEffectStructure;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Events;
@@ -56,7 +57,7 @@ internal static class AbilityResolutionInterpreter
     internal static bool UsesYouOrYour(this AbilityResolutionExecution execution, CompiledCardAbility ability, Card card) =>
         AbilityPlayerBindingAnalysis.UsesYouOrYour(execution.program, ability, card);
 
-    internal static bool ContainsYouOrYour(this AbilityResolutionExecution execution, AbilityCost? cost) =>
+    internal static bool ContainsYouOrYour(this AbilityResolutionExecution execution, ImmutableArray<AbilityEffect> cost) =>
         AbilityPlayerBindingAnalysis.Contains(cost);
 
     // ---- the effect tree ---------------------------------------------------

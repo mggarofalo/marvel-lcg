@@ -106,7 +106,7 @@ public sealed class ProjectedIdentityFaceTests : CoreCardTestBase
         var hero = world.Seats[0].IdentityCard;
         var context = Context(world, hero);
         var state = new AreaProjectionState(context);
-        var projection = new AbilityAreaProjection([], null, new HashSet<DeckType>(), context, 1);
+        var projection = new AbilityAreaProjection([], [], new HashSet<DeckType>(), context, 1);
         var giant = new AbilityEffect.ChangeForm(AbilityPlayer.You, new AbilityFormDestination.Face("12001c"));
         var alter = new AbilityEffect.ChangeForm(AbilityPlayer.You, new AbilityFormDestination.Face("12001b"));
         var tiny = new AbilityEffect.ChangeForm(AbilityPlayer.You, new AbilityFormDestination.Face("12001a"));
@@ -135,7 +135,7 @@ public sealed class ProjectedIdentityFaceTests : CoreCardTestBase
         var world = Hero("12001a,12001b,12001c");
         var hero = world.Seats[0].IdentityCard;
         var context = Context(world, hero);
-        var projection = new AbilityAreaProjection([], null, new HashSet<DeckType>(), context, 1);
+        var projection = new AbilityAreaProjection([], [], new HashSet<DeckType>(), context, 1);
         var change = new AbilityEffect.ChangeForm(AbilityPlayer.You, new AbilityFormDestination.Face("12001c"));
         var self = new AbilityCardSelection.Bound(AbilityCardBinding.You);
         var mark = new AbilityEffect.GrantTrait(self, "SYNTHETIC", false, new AbilityGrantPeriod.Until("endOfPhase"));
@@ -155,7 +155,7 @@ public sealed class ProjectedIdentityFaceTests : CoreCardTestBase
         var world = Hero("12001a,12001b,12001c");
         var hero = world.Seats[0].IdentityCard;
         var context = Context(world, hero);
-        var projection = new AbilityAreaProjection([], null, new HashSet<DeckType>(), context, 1);
+        var projection = new AbilityAreaProjection([], [], new HashSet<DeckType>(), context, 1);
         var change = new AbilityEffect.ChangeForm(AbilityPlayer.You,
             new AbilityFormDestination.Face("12001c"));
         var choice = new AbilityEffect.Choose([change, change], ["first", "second"]);
@@ -197,7 +197,7 @@ public sealed class ProjectedIdentityFaceTests : CoreCardTestBase
         var context = Context(world, hero);
         var state = new AreaProjectionState(context);
         state.Modifiers[(hero.ObjectId, FormChangePermissions.ProhibitedField)] = 1;
-        var projection = new AbilityAreaProjection([], null, new HashSet<DeckType>(), context, 1);
+        var projection = new AbilityAreaProjection([], [], new HashSet<DeckType>(), context, 1);
         var change = new AbilityEffect.ChangeForm(AbilityPlayer.You, new AbilityFormDestination.Face("12001c"));
         Assert.Equal(AbilityProjectionResolution.None, AbilityProjectedStateQueries.ProjectedResolution(change, state, context));
         Assert.Equal("12001a", Assert.Single(projection.Trace(change, [state])).FaceOf(hero));
@@ -210,7 +210,7 @@ public sealed class ProjectedIdentityFaceTests : CoreCardTestBase
         var hero = world.Seats[0].IdentityCard;
         hero.Exhaust();
         var context = Context(world, hero);
-        var projection = new AbilityAreaProjection([], null, new HashSet<DeckType>(), context, 1);
+        var projection = new AbilityAreaProjection([], [], new HashSet<DeckType>(), context, 1);
         var sequence = new AbilityEffect.Sequence([
             new AbilityEffect.ChangeForm(AbilityPlayer.You, new AbilityFormDestination.OtherHero()),
             new AbilityEffect.CardAction(AbilityCardInstruction.Ready,

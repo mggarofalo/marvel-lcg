@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Play;
 using Marvel.Rules.Prompts;
@@ -8,23 +9,16 @@ namespace Marvel.Cards.Run;
 /// <summary>Finds a hand-discard selection that leaves enough independent event resources.</summary>
 internal static class AbilityHandDiscardAvailability
 {
-    internal static bool CanPay(AbilityCost? cost, IReadOnlyList<Card> candidates,
+    internal static bool CanPay(ImmutableArray<AbilityEffect> cost, IReadOnlyList<Card> candidates,
         IReadOnlyList<ResourceSource> generators, long amount, string required, int? discardCount = null)
     {
-        var discards = Costs(cost).OfType<AbilityCost.DiscardFromHand>().ToArray();
+        var discards = cost.OfType<AbilityCostEffect.ChooseCards>().Where(choice => choice.Discards).ToArray();
         if (discards.Length > 1)
             throw new RulesNotImplementedException("multiple hand-discard cost selections require separate commitments");
         int minimum = discards.Length == 0 ? 0
-            : discardCount ?? AbilityCostSelection.Range(discards[0].Range, candidates.Count).Min;
+            : discardCount ?? AbilityCostSelection.Range(discards[0].Count, candidates.Count).Min;
         return new PaymentSearch(candidates, generators, amount, required).Find(0, minimum, []);
     }
-
-    private static IEnumerable<AbilityCost> Costs(AbilityCost? cost) => cost switch
-    {
-        AbilityCost.Sequence sequence => sequence.Costs.SelectMany(Costs),
-        null => [],
-        _ => [cost],
-    };
 
     private sealed class PaymentSearch(
         IReadOnlyList<Card> candidates, IReadOnlyList<ResourceSource> generators, long amount, string required)

@@ -97,7 +97,7 @@ public sealed class WreckingThwartPermissionTests
         var removal = new AbilityEffect.RemoveThreat(new AbilityCardSelection.Titled("Day of Reckoning"),
             new AbilityNumber.Constant(3), null);
         var changed = AbilityPowerStateMutation.ApplyPowerLeafState(removal, scope, false, power);
-        var projection = new AbilityAreaProjection([removal], null, new HashSet<DeckType>(), context, 1);
+        var projection = new AbilityAreaProjection([removal], [], new HashSet<DeckType>(), context, 1);
         var changedArea = Assert.Single(projection.Trace(removal, [area]));
         long expected = thwart && !departed ? 5 : 2;
         Assert.Equal(expected, changed.SchemeThreat.GetValueOrDefault(scheme.ObjectId, 5));
@@ -117,7 +117,7 @@ public sealed class WreckingThwartPermissionTests
         area.Hosts[attachment.ObjectId] = groups[1].Scheme.ObjectId;
         var removal = new AbilityEffect.RemoveThreat(new AbilityCardSelection.Filtered(new([CardKind.EncounterSideScheme])),
             new AbilityNumber.Constant(3), null);
-        var projection = new AbilityAreaProjection([removal], null, new HashSet<DeckType>(), context, 1);
+        var projection = new AbilityAreaProjection([removal], [], new HashSet<DeckType>(), context, 1);
         var changed = Assert.Single(projection.Trace(removal, [area]));
         Assert.Equal(2, changed.ThreatOf(groups[0].Scheme));
         Assert.Equal(5, changed.ThreatOf(groups[1].Scheme));

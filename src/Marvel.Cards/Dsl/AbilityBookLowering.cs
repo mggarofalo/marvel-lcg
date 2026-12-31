@@ -112,7 +112,7 @@ internal static class AbilityBookLowering
         AbilityActivityPlacement.Validate(ability, effect, location);
         AbilityExcessDamageLowering.Validate(ability, effect, location, nodes);
         var compiledCost = ability.Cost is { } syntaxCost
-            ? LowerCost(Syntax(syntaxCost), location with { Path = "cost" }) : null;
+            ? LowerCost(Syntax(syntaxCost), location with { Path = "cost" }) : [];
         AbilityDiscardChoiceLowering.Validate(ability, compiledCost, effect, location);
         AbilityPaymentMeasureLowering.Validate(ability, compiledCost, location, nodes);
         AbilitySchemeChoiceLowering.Validate(ability, compiledCost, effect, location);
@@ -135,7 +135,6 @@ internal static class AbilityBookLowering
         LimitGroup = ability.LimitGroup,
         ResourceRestriction = AbilityResourceRestriction.Validate(ability),
         PrintedCostResource = AbilityPrintedCostResource.Validate(ability),
-        CostParts = ability.Cost is { } written ? AbilityCostLowering.Parts(Syntax(written), location with { Path = "cost" }) : [],
     };
     }
 

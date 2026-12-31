@@ -1,6 +1,7 @@
 using static Marvel.Cards.Run.AbilityPaymentRules;
 using static Marvel.Cards.Run.AbilityCostSelection;
 using static Marvel.Cards.Run.AbilityEffectStructure;
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Play;
 using Marvel.Rules.Prompts;
@@ -17,15 +18,21 @@ internal static class AbilityPaymentPricing
     /// own card needs neither choice representation.
     /// </remarks>
     internal static CostOption? Price(
-        World world, Card card, int player, AbilityCost? cost,
+        World world, Card card, int player, ImmutableArray<AbilityEffect> cost,
+        IResourceCardAbilities resourceAbilities) => cost switch
+        {
+            [] => null,
+            [var only] => Price(world, card, player, only, resourceAbilities),
+            _ => SequencePrice(world, card, player, cost, resourceAbilities),
+        };
+
+    private static CostOption? Price(
+        World world, Card card, int player, AbilityEffect cost,
         IResourceCardAbilities resourceAbilities)
     {
-        if (cost is AbilityCost.InvocationTop)
-            return Price(world, card, player, AbilityInvocationPayment.Expand(world, player, cost), resourceAbilities);
-        if (cost is AbilityCost.Sequence sequence)
-            return SequencePrice(world, card, player, sequence, resourceAbilities);
+        cost = AbilityInvocationPayment.Expand(world, player, cost);
 
-        if (cost is AbilityCost.SpendX variable)
+        if (cost is AbilityCostEffect.SpendChosen variable)
         {
             long maximum = CardPayment.Generators(
                     world, world.Facts, world.Seats[player], resourceAbilities, abilitySource: card)
@@ -38,7 +45,7 @@ internal static class AbilityPaymentPricing
                 Components: [new ResourceCost("X") { RepeatedResource = variable.Resource }]);
         }
 
-        if (cost is AbilityCost.Spend { PrintedOnly: true } printed)
+        if (cost is AbilityEffect.Spend { PrintedOnly: true } printed)
         {
             string printedLetters = printed.Resources;
             return new CostOption(
@@ -54,7 +61,7 @@ internal static class AbilityPaymentPricing
                     Printed: true)]);
         }
 
-        if (cost is not AbilityCost.Spend spend)
+        if (cost is not AbilityEffect.Spend spend)
         {
             return null;
         }
@@ -62,7 +69,7 @@ internal static class AbilityPaymentPricing
         string letters = spend.Resources;
         return new CostOption(
             Target: card.ObjectId,
-            Cost: spend.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            Cost: AbilitySpendOption.Amount(spend).ToString(System.Globalization.CultureInfo.InvariantCulture),
             Rule: [letters],
             Sources: CardPayment.Generators(
                 world, world.Facts, world.Seats[player], resourceAbilities, abilitySource: card),
@@ -71,19 +78,21 @@ internal static class AbilityPaymentPricing
             Components: spend.DistinctTypes ? [Component(spend)] : null);
     }
 
-    internal static ResourceCost Component(AbilityCost.Spend spend) =>
-        new(spend.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+    internal static ResourceCost Component(AbilityEffect.Spend spend) =>
+        new(AbilitySpendOption.Amount(spend).ToString(System.Globalization.CultureInfo.InvariantCulture),
             spend.Resources.Length > 0 ? [spend.Resources] : null, spend.PrintedOnly)
         { DistinctTypes = spend.DistinctTypes };
 
     private static CostOption? SequencePrice(
-        World world, Card card, int player, AbilityCost.Sequence sequence,
+        World world, Card card, int player, ImmutableArray<AbilityEffect> sequence,
         IResourceCardAbilities resourceAbilities)
     {
         // rr:exhausted.1: a named card the same cost exhausts cannot also exhaust to generate
         // a resource (Rogue Vessel exhausts the Milano, whose resource ability exhausts it).
-        var exhausted = sequence.Costs.OfType<AbilityCost.ExhaustTitled>()
-            .Select(named => NamedAbilityCost.Target(world, player, named.Title))
+        var exhausted = sequence.OfType<AbilityEffect.CardAction>()
+            .Where(action => action.Instruction == AbilityCardInstruction.Exhaust)
+            .Select(action => AbilityCostShape.Title(action.Selection)).OfType<string>()
+            .Select(title => NamedAbilityCost.Target(world, player, title))
             .OfType<Card>().Select(target => target.ObjectId).ToHashSet();
         var price = CombinedSequencePrice(world, card, player, sequence, resourceAbilities);
         return price is null || exhausted.Count == 0 ? price
@@ -91,10 +100,10 @@ internal static class AbilityPaymentPricing
     }
 
     private static CostOption? CombinedSequencePrice(
-        World world, Card card, int player, AbilityCost.Sequence sequence,
+        World world, Card card, int player, ImmutableArray<AbilityEffect> sequence,
         IResourceCardAbilities resourceAbilities)
     {
-        var prices = sequence.Costs
+        var prices = sequence
             .Select(step => Price(world, card, player, step, resourceAbilities))
             .Where(price => price is not null).Cast<CostOption>().ToList();
         if (prices.Count == 0) return null;
@@ -129,7 +138,7 @@ internal static class AbilityPaymentPricing
     {
         // rr:non-numerical-variable.1: a printed X is defined by the playing player, which
         // only the card's own spendX cost records.
-        if (VariableCardCost.Applies(card.FaceId, world.Facts) && ability.Cost is not AbilityCost.SpendX { Resource: null })
+        if (VariableCardCost.Applies(card.FaceId, world.Facts) && ability.Cost is not [AbilityCostEffect.SpendChosen { Resource: null }])
             throw new RulesNotImplementedException($"'{card.FaceId}' costs X but its ability does not define X");
         var printed = EventPrice(world, card, player, ability, resourceAbilities, reduction);
         var arrow = Price(world, card, player, ability.Cost, resourceAbilities);
@@ -138,7 +147,7 @@ internal static class AbilityPaymentPricing
             return printed ?? arrow;
         }
 
-        if (ability.Cost is AbilityCost.SpendX variable)
+        if (ability.Cost is [AbilityCostEffect.SpendChosen variable])
             return VariableEventPrice(world, card, resourceAbilities, printed, variable,
                 CardPayment.CostOf(world, world.Facts, world.Seats[player], card, null, reduction).VariableReduction);
 
@@ -173,7 +182,7 @@ internal static class AbilityPaymentPricing
     }
 
     private static CostOption VariableEventPrice(World world, Card card, IResourceCardAbilities resourceAbilities,
-        CostOption printed, AbilityCost.SpendX variable, long reduction)
+        CostOption printed, AbilityCostEffect.SpendChosen variable, long reduction)
     {
         // Engine choice: display the sum; allocation evaluates its separate components.
         // A reduction left over from the fixed part lowers what X pays, so X may

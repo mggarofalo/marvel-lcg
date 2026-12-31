@@ -104,7 +104,7 @@ public sealed class WreckingPowerProjectionTests : CoreCardTestBase
         var hostage = world.CreateCard("07005",
             world.AreaOf(DeckType.UpgradesArea, PlayArea.Villains, groups[0].Scheme.ObjectId));
         var state = new AreaProjectionState(scope.Context);
-        var projection = new AbilityAreaProjection([], null,
+        var projection = new AbilityAreaProjection([], [],
             new HashSet<DeckType> { DeckType.EncounterDiscardPile }, scope.Context, 1);
         string digest = world.Digest().Canonical();
         Assert.Equal(groups[1].Villain.ObjectId, state.ActiveVillain);
@@ -133,7 +133,7 @@ public sealed class WreckingPowerProjectionTests : CoreCardTestBase
         var (_, groups, scope) = WreckingProjectionFixture.Create();
         var context = scope.Context.WithChosen(groups[0].Villain);
         var state = new AreaProjectionState(context);
-        var projection = new AbilityAreaProjection([], null,
+        var projection = new AbilityAreaProjection([], [],
             new HashSet<DeckType> { DeckType.EncounterDiscardPile }, context, 1);
         var chosen = new AbilityCardSelection.Bound(AbilityCardBinding.Chosen);
         projection.DealProjected(state, groups[0].Villain, 100, 1);
@@ -148,7 +148,7 @@ public sealed class WreckingPowerProjectionTests : CoreCardTestBase
     public void AreaProjectionUsesProjectedThreatAndRefusesAnUnansweredActiveTie()
     {
         var (_, groups, scope) = WreckingProjectionFixture.Create();
-        var projection = new AbilityAreaProjection([], null,
+        var projection = new AbilityAreaProjection([], [],
             new HashSet<DeckType> { DeckType.EncounterDiscardPile }, scope.Context, 1);
         var tied = new AreaProjectionState(scope.Context);
         projection.DealProjected(tied, groups[1].Villain, 100, 1);
@@ -214,7 +214,7 @@ public sealed class WreckingPowerProjectionTests : CoreCardTestBase
         Assert.Empty(AbilityPowerSelectionTrace.PowerEvery(
             new AbilityCardSelection.WithTrait(chosen, "SYNTHETIC") { Exclude = true }, scope, power));
         var area = new AreaProjectionState(scope.Context);
-        var projection = new AbilityAreaProjection([], null,
+        var projection = new AbilityAreaProjection([], [],
             new HashSet<DeckType> { DeckType.EncounterDiscardPile }, scope.Context, 1);
         projection.DealProjected(area, groups[0].Villain, 100, 1);
         Assert.Contains(groups[0].Stages[1], AbilityProjectedStateQueries.ProjectedEvery(enemies, area, scope.Context));

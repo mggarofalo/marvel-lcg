@@ -32,7 +32,7 @@ internal static class AbilityPrintedTextLowering
     {
         if (!nodes.Any(node => node is AbilityEffect.Fixed { Instruction: AbilityFixedInstruction.BlankTechPlayerCards }))
             return;
-        if (ability.Trigger.Timing != AbilityType.Constant || ability.Cost is not null
+        if (ability.Trigger.Timing != AbilityType.Constant || !ability.Cost.IsEmpty
             || ability.When is not null || ability.Limit is not null || ability.Maximum is not null
             || ability.Effect is not AbilityEffect.Fixed { Instruction: AbilityFixedInstruction.BlankTechPlayerCards })
             throw new AbilityException("blankTechPlayerCards requires a standalone unconditional cost-free constant");

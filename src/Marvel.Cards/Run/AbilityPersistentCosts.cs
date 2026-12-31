@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.State;
 
@@ -6,22 +7,20 @@ namespace Marvel.Cards.Run;
 /// <summary>Retains the actor and full supported cost rather than turning an action into a free effect.</summary>
 internal static class AbilityPersistentCosts
 {
-    internal static IReadOnlyList<PersistentCost>? Describe(AbilityCost? cost)
+    internal static IReadOnlyList<PersistentCost>? Describe(ImmutableArray<AbilityEffect> cost)
     {
-        if (cost is null) return [];
         var found = new List<PersistentCost>();
-        return Append(cost, found) ? found.ToArray() : null;
+        return cost.All(step => Append(step, found)) ? found.ToArray() : null;
     }
 
-    private static bool Append(AbilityCost cost, List<PersistentCost> found)
+    private static bool Append(AbilityEffect cost, List<PersistentCost> found)
     {
-        if (cost is AbilityCost.Sequence sequence) return sequence.Costs.All(step => Append(step, found));
         PersistentCost? described = cost switch
         {
-            AbilityCost.Exhaust exhaust => new("Exhaust", Target(exhaust.Card)),
-            AbilityCost.Discard discard => new("Discard", Target(discard.Card)),
-            AbilityCost.RemoveCounters counters => new("RemoveCounters", Target(counters.Card), counters.Count, Counter: counters.Counter),
-            AbilityCost.Spend { Generic: 0 } spend => new("SpendResources", "ActingPlayer", Resources: spend.Resources, PrintedOnly: spend.PrintedOnly),
+            AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Exhaust, Selection: AbilityCardSelection.Bound card } => new("Exhaust", Target(card)),
+            AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Discard, Selection: AbilityCardSelection.Bound card } => new("Discard", Target(card)),
+            AbilityCounterEffect.RemoveCounters counters => new("RemoveCounters", Target(counters.Card), counters.Count, Counter: counters.Counter),
+            AbilityEffect.Spend { Generic: 0 } spend => new("SpendResources", "ActingPlayer", Resources: spend.Resources, PrintedOnly: spend.PrintedOnly),
             _ => null,
         };
         if (described is null) return false;
@@ -29,5 +28,5 @@ internal static class AbilityPersistentCosts
         return true;
     }
 
-    private static string Target(AbilityCostCard card) => card == AbilityCostCard.Source ? "Source" : "ActingIdentity";
+    private static string Target(AbilityCardSelection card) => AbilityCostShape.IsYou(card) ? "ActingIdentity" : "Source";
 }

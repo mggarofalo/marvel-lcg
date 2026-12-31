@@ -18,7 +18,7 @@ namespace Marvel.Content.Tests.Soundness;
 internal static class SoundnessAreaDeclaration
 {
     internal static IReadOnlySet<DeckType>? Declared(CanonicalCoreScene scene, AbilityProgram program,
-        AbilityRunner runner, AbilityEffect effect, List<SoundnessFailure> failures, AbilityCost? cost = null)
+        AbilityRunner runner, AbilityEffect effect, List<SoundnessFailure> failures, ImmutableArray<AbilityEffect> cost = default)
     {
         var mover = scene.Find(new SceneCard(SoundnessBook.Mover));
         var occurrence = new Occurrence(0, [Steps.TurnAction], Subject: mover.ObjectId, Player: 0);
@@ -28,7 +28,7 @@ internal static class SoundnessAreaDeclaration
 
     /// <summary>The areas an ability may change as its source would resolve it for the occurrence the query names.</summary>
     internal static IReadOnlySet<DeckType>? Declared(AbilityQueryContext query, AbilityProgram program,
-        AbilityRunner runner, (AbilityEffect Effect, AbilityCost? Cost) ability, List<SoundnessFailure> failures)
+        AbilityRunner runner, (AbilityEffect Effect, ImmutableArray<AbilityEffect> Cost) ability, List<SoundnessFailure> failures)
     {
         var (effect, cost) = ability;
         var expressions = new AbilityExpressionContext(query, ImmutableDictionary<string, long>.Empty, [], string.Empty,
@@ -41,7 +41,7 @@ internal static class SoundnessAreaDeclaration
             {
                 var asked = new HashSet<DeckType> { type };
                 if (AbilityRuntimeQueries.MayChangeAnyArea(effect, asked, context)
-                    || cost is not null && AbilityRuntimeQueries.CostMayChangeAnyArea(cost, asked, context))
+                    || !cost.IsDefaultOrEmpty && AbilityRuntimeQueries.CostMayChangeAnyArea(cost, asked, context))
                     declared.Add(type);
             }
             return declared;

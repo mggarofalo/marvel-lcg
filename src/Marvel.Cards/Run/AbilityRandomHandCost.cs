@@ -9,21 +9,25 @@ namespace Marvel.Cards.Run;
 /// <summary>Separates public random-cost affordability from committed seeded selection.</summary>
 internal static class AbilityRandomHandCost
 {
-    internal static bool CanPay(World world, Card source, int player, AbilityCost.RandomDiscardFromHand cost)
+    internal static bool CanPay(World world, Card source, int player, int count)
     {
         if (EffectiveCards.Kind(source, world.Facts) == CardKind.Event)
             throw new RulesNotImplementedException("random discard arrow costs on events require atomic printed payment support");
-        return player >= 0 && AbilityCostSelection.HandCandidates(world, source, player).Count >= cost.Count;
+        return player >= 0 && AbilityCostSelection.HandCandidates(world, source, player).Count >= count;
     }
 
-    internal static bool CanPayTogether(World world, Card source, int player, IReadOnlyList<AbilityCost> steps)
+    internal static bool CanPayTogether(World world, Card source, int player, IReadOnlyList<AbilityEffect> steps)
     {
-        var random = steps.OfType<AbilityCost.RandomDiscardFromHand>().ToArray();
+        int[] random = [.. steps.Select(AbilityCostShape.RandomDiscards).OfType<int>()];
         if (random.Length == 0) return true;
-        if (random.Length != 1 || steps.Any(step => step is not (AbilityCost.RandomDiscardFromHand or AbilityCost.Exhaust)))
+        if (random.Length != 1 || steps.Any(step => AbilityCostShape.RandomDiscards(step) is null && !IsFixedExhaust(step)))
             throw new RulesNotImplementedException("random hand-discard costs support one random instruction combined with fixed exhaustion only");
         return CanPay(world, source, player, random[0]);
     }
+
+    // An exhaust of this card or of your identity; a titled card is not combined with a random discard.
+    private static bool IsFixedExhaust(AbilityEffect step) => step is AbilityEffect.CardAction
+        { Instruction: AbilityCardInstruction.Exhaust, Selection: AbilityCardSelection.Bound };
 
     internal static IReadOnlyList<Card> Pay(World world, RandomDiscardHand payment, int player,
         string trigger, List<GameEvent> events)

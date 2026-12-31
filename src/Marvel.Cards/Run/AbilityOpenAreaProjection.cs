@@ -38,7 +38,7 @@ internal static class AbilityOpenAreaProjection
         var areas = AbilityCardFilterAreas.OpenAreasRead(filter).ToHashSet();
         if (prior.Count == 0 || !AbilityRuntimeQueries.EffectsMayChangeAnyArea(prior, areas, context))
             return AbilityCardFilterAreas.Open(filter, context.Query);
-        var states = new AbilityAreaProjection(prior, null, areas, context, 1)
+        var states = new AbilityAreaProjection(prior, [], areas, context, 1)
             .TraceSequence(prior, [new AreaProjectionState(context)]);
         return [.. states.SelectMany(state => Cards(filter, state, context.Query)).DistinctBy(card => card.ObjectId)];
     }

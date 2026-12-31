@@ -20,7 +20,7 @@ public static class AbilityLowering
         AbilitySelectorLowering.SelectCards(value, location);
 
     /// <summary>Lowers an ability cost.</summary>
-    public static AbilityCost Cost(AbilityValue value, AbilityLocation location) =>
+    public static System.Collections.Immutable.ImmutableArray<AbilityEffect> Cost(AbilityValue value, AbilityLocation location) =>
         AbilityCostLowering.LowerCost(value, location);
 
     /// <summary>Lowers an ability effect.</summary>

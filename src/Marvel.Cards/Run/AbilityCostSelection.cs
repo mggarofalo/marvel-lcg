@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Prompts;
 using Marvel.Rules.Play;
@@ -10,28 +11,19 @@ internal static class AbilityCostSelection
 {
     // rr:initiating-abilities keeps choosing and paying separate. Resource
     // selections travel in Decision.Resources; this describes the cards a
-    // discard or exhaust cost asks the payer to choose.
-    internal static TargetRequest? Ask(World world, Card source, int player, AbilityCost? cost)
+    // cost asks the payer to choose.
+    internal static TargetRequest? Ask(World world, Card source, int player, ImmutableArray<AbilityEffect> cost) =>
+        cost.Select(part => Ask(world, source, player, part)).SingleOrDefault(request => request is not null);
+
+    private static TargetRequest? Ask(World world, Card source, int player, AbilityEffect part)
     {
-        if (cost is AbilityCost.ChooseScheme)
-            return new TargetRequest([.. AbilitySchemeChoice.Candidates(world, source, player).Select(card => card.ObjectId)], 1, 1);
-        if (cost is AbilityCost.InvocationTop)
+        if (part is AbilityCostEffect.InvocationTop)
             return new TargetRequest(AbilityInvocationPayment.Top(world, player) is { } top ? [top.ObjectId] : [], 1, 1);
-        if (cost is AbilityCost.Sequence sequence)
-        {
-            return sequence.Costs.Select(step => Ask(world, source, player, step))
-                .SingleOrDefault(request => request is not null);
-        }
-        if (cost is AbilityCost.ChooseFromDiscard choice)
-            return new TargetRequest([.. DiscardCandidates(world, player, choice).Select(card => card.ObjectId)], 1, 1);
-        if (cost is AbilityCost.DiscardFromHand discard)
-        {
-            var hand = HandCandidates(world, source, player, discard);
-            var range = Range(discard.Range, hand.Count);
-            return new TargetRequest([.. hand.Select(card => card.ObjectId)], range.Min, range.Max);
-        }
-        return cost is AbilityCost.ExhaustChosen exhaust
-            ? ExhaustRequest(world, player, exhaust) : null;
+        if (part is not AbilityCostEffect.ChooseCards choice) return null;
+        var cards = Candidates(world, source, player, choice);
+        // A cost that only chooses chooses one card, which the load holds it to.
+        var range = choice.Effect is null ? (Min: 1, Max: 1) : Range(choice.Count, cards.Count);
+        return new TargetRequest([.. cards.Select(card => card.ObjectId)], range.Min, range.Max);
     }
 
     /// <summary>The cards a choice made while paying is made among, in the order the board holds them.</summary>
@@ -41,84 +33,42 @@ internal static class AbilityCostSelection
     /// rr:exhausted.2: "An exhausted card cannot be exhausted again", so a card chosen to be
     /// exhausted is ready.
     /// </remarks>
-    internal static IReadOnlyList<Card> Candidates(World world, Card source, int player, AbilityCostEffect.ChooseCards choice)
+    internal static IReadOnlyList<Card> Candidates(World world, Card source, int player, AbilityCostEffect.ChooseCards choice) =>
+        [.. Among(world, source, player, choice).Where(card => !choice.Exhausts || card.Ready)];
+
+    /// <summary>The cards the choice's <c>select</c> holds, whether or not each can pay the choice's part.</summary>
+    internal static IReadOnlyList<Card> Among(World world, Card source, int player, AbilityCostEffect.ChooseCards choice)
     {
         var query = new AbilityQueryContext(world, source,
             new Marvel.Rules.Timing.Occurrence(0, [Steps.TurnAction], Subject: source.ObjectId, Player: player),
             player, source.Incarnation, null, null, null, []);
-        bool exhausts = choice.Effect is AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Exhaust };
-        return [.. AbilityCardFilters.Live(((AbilityCardSelection.Filtered)choice.From).Filter, query)
-            .Where(card => card != source && (!exhausts || card.Ready))];
+        return [.. AbilityCardFilters.Live(choice.Filter, query).Where(card => card != source)];
     }
 
-    private static TargetRequest ExhaustRequest(World world, int player, AbilityCost.ExhaustChosen exhaust)
-    {
-        var cards = Choices(world, player, exhaust).Where(card => card.Ready).ToList();
-        var range = Range(exhaust.Range, cards.Count);
-        return new TargetRequest([.. cards.Select(card => card.ObjectId)], range.Min, range.Max);
-    }
+    /// <summary>The choice of a cost, or null for a cost that asks for no card.</summary>
+    internal static AbilityCostEffect.ChooseCards? Choice(ImmutableArray<AbilityEffect> cost) =>
+        cost.OfType<AbilityCostEffect.ChooseCards>().SingleOrDefault();
 
-    internal static IReadOnlyList<Card> DiscardCandidates(World world, int player,
-        AbilityCost.ChooseFromDiscard choice) =>
-        [.. world.Areas.Where(area => area.Type == DeckType.DiscardPile && area.PlayArea == PlayArea.Of(player))
-            .SelectMany(area => area.Cards)
-            .Where(card => card.Owner == player && Traits.Has(world, card, choice.Trait, world.Facts))];
+    /// <summary>Whether the one card the cost chooses is <c>chosen</c> for the effect.</summary>
+    internal static bool BindsChosen(ImmutableArray<AbilityEffect> cost) =>
+        cost is [AbilityCostEffect.ChooseCards { ChoosesScheme: true }] || Choice(cost) is { ChoosesFromDiscard: true };
 
-    internal static bool BindsChosen(AbilityCost? cost) =>
-        cost is AbilityCost.ChooseScheme || DiscardChoice(cost) is not null;
-
-    internal static AbilityCost.ChooseFromDiscard? DiscardChoice(AbilityCost? cost) => cost switch
-    {
-        AbilityCost.ChooseFromDiscard choice => choice,
-        AbilityCost.Sequence sequence => sequence.Costs.Select(DiscardChoice).SingleOrDefault(choice => choice is not null),
-        _ => null,
-    };
-
+    /// <summary>The cards in the payer's hand other than the one being played or used.</summary>
     internal static IReadOnlyList<Card> HandCandidates(World world, Card source, int player) =>
         [.. world.Seats[player].Hand.Cards.Where(card => card != source)];
 
-    // rr:wild-resource.3: outside a cost being generated, a wild icon is not another type,
-    // so a typed discard needs that printed icon (ruling:437680ffd6d92fb8). A classed
-    // discard needs that printed classification.
-    internal static IReadOnlyList<Card> HandCandidates(World world, Card source, int player, AbilityCost? cost) =>
-        HandDiscard(cost)?.Filter is { } filter
-            ? [.. HandCandidates(world, source, player).Where(card => filter switch
-            {
-                AbilityHandFilter.PrintedResource printed =>
-                    Resources.GeneratedBy(card.FaceId, world.Facts).Contains(printed.Resource),
-                AbilityHandFilter.PrintedClass printed =>
-                    CardClassification.Is(world.Facts, card.FaceId, printed.Class),
-                _ => throw new InvalidOperationException("Unknown hand-discard filter"),
-            })]
-            : HandCandidates(world, source, player);
+    /// <summary>The hand cards the cost's discard choice is made among; the whole hand when the cost has none.</summary>
+    internal static IReadOnlyList<Card> HandCandidates(World world, Card source, int player, ImmutableArray<AbilityEffect> cost) =>
+        Choice(cost) is { Discards: true } discard ? Candidates(world, source, player, discard) : HandCandidates(world, source, player);
 
-    private static AbilityCost.DiscardFromHand? HandDiscard(AbilityCost? cost) => cost switch
-    {
-        AbilityCost.DiscardFromHand discard => discard,
-        AbilityCost.Sequence sequence => sequence.Costs.Select(HandDiscard).FirstOrDefault(discard => discard is not null),
-        _ => null,
-    };
-
-    internal static IReadOnlyList<Card> Choices(World world, int player, AbilityCost.ExhaustChosen cost) =>
-        [.. Choices(world, player, cost.From).Where(card => cost.Trait is null
-            || Traits.Has(world, card, cost.Trait, world.Facts))];
-
-    internal static IReadOnlyList<Card> Choices(World world, int player, AbilityCardQuery relation) => relation switch
-    {
-        AbilityCardQuery.UpgradesOnYourHero => [.. world.Cards.Where(card =>
+    /// <summary>The upgrades attached to the payer's hero, while the payer is in hero form.</summary>
+    internal static IReadOnlyList<Card> UpgradesOnYourHero(World world, int player) =>
+        [.. world.Cards.Where(card =>
             card.Area.Type == DeckType.UpgradesArea
             && card.Area.Host == world.Seats[player].IdentityCard.ObjectId
             && CardControl.ControllerOf(world, card) == player
             && EffectiveCards.Kind(card, world.Facts) == CardKind.Upgrade
-            && Forms.In(world, world.Seats[player], world.Facts, Forms.Hero))],
-        AbilityCardQuery.CharactersYouControl =>
-        [
-            world.Seats[player].IdentityCard,
-            .. world.AreaOf(DeckType.AlliesArea, PlayArea.Of(player)).Cards,
-        ],
-        AbilityCardQuery.AlliesYouControl => [.. world.AreaOf(DeckType.AlliesArea, PlayArea.Of(player)).Cards],
-        _ => throw new InvalidOperationException($"'{relation}' is not a compiled cost-selection relation"),
-    };
+            && Forms.In(world, world.Seats[player], world.Facts, Forms.Hero))];
 
     internal static (int Min, int Max) Range(AbilityCostRange range, int available) => range switch
     {
