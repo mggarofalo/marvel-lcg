@@ -37,7 +37,7 @@ internal static class AbilityTokenPhrases
     internal static string Heal(AbilityEffect.Heal heal) => $"heal {Quantity(heal.Amount, "damage")} from {Of(heal.Card)}";
 
     internal static string SetHitPoints(AbilityEffect.SetHitPoints set) =>
-        $"set the remaining hit points of {Of(set.Card)} to {set.Remaining}";
+        $"set the remaining hit points of {Of(set.Card)} to {AbilityValuePhrase.Amount(set.Remaining)}";
 
     internal static string PlaceThreat(AbilityEffect.PlaceThreat place) => $"place {Quantity(place.Amount, "threat")} on {Of(place.Schemes)}";
 

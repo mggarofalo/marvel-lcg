@@ -130,7 +130,7 @@ internal static class AbilityEffectBindingAnalysis
     private static bool BasicCardBindingCanChange(AbilityEffect effect) => effect switch
     {
         AbilityEffect.CardAction action => BindingCanChange(action.Selection),
-        AbilityEffect.SetHitPoints assignment => BindingCanChange(assignment.Card),
+        AbilityEffect.SetHitPoints assignment => BindingCanChange(assignment.Card) || BindingCanChange(assignment.Remaining),
         AbilityEffect.Heal heal => BindingCanChange(heal.Card) || BindingCanChange(heal.Amount),
         AbilityEffect.Damage damage => BindingCanChange(damage.Cards) || BindingCanChange(damage.Amount),
         AbilityEffect.AttackDamage damage => BindingCanChange(damage.Cards) || BindingCanChange(damage.Amount),

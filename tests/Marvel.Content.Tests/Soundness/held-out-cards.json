@@ -681,10 +681,9 @@
      "name": "Rise from the Ashes",
      "type": "Upgrade",
      "missing": [
-      "M13",
-      "M3"
+      "M13"
      ],
-     "note": "\"When you would be defeated\": the identity is the subject. M3 is \"its printed hit point value\", which setHitPoints cannot yet take. The cost \"remove this card from the game\" and the Phoenix Force sentence are not written.",
+     "note": "\"When you would be defeated\": the identity is the subject. \"Restore it to its printed hit point value\" is setHitPoints with a measure of the identity's printed health. The cost \"remove this card from the game\" and the Phoenix Force sentence are not written.",
      "row": {
       "cards": [
        {
@@ -706,6 +705,18 @@
             },
             {
              "ready": "you"
+            },
+            {
+             "setHitPoints": {
+              "card": "you",
+              "amount": {
+               "measure": {
+                "of": "you",
+                "total": "health",
+                "printed": "true"
+               }
+              }
+             }
             }
            ]
           }
@@ -5203,16 +5214,43 @@
      "type": "Villain",
      "missing": [
       "M11",
-      "M3",
       "M4"
      ],
-     "note": "Cannot be defeated; flip a villain; set HP to printed hit points.",
+     "note": "\"Collector cannot be defeated\" is M11 and is not written. \"Flip this card, then set Collector's hit point dial to his printed hit points\" is a flip and then a setHitPoints whose amount measures printed health; M3 is met. M4: no step may follow a flip (our limit), so the row loads and raises before it is offered. When the limit lifts, the amount is read from the side showing after the flip (16081a, 10 per player), never from 16081b, which prints no number.",
      "row": {
       "cards": [
        {
         "card": "16081b",
         "name": "Collector",
-        "abilities": []
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenRoundEnds",
+           "timing": "ForcedInterrupt"
+          },
+          "effect": {
+           "then": {
+            "effect": {
+             "flip": {
+              "card": "this"
+             }
+            },
+            "then": {
+             "setHitPoints": {
+              "card": "this",
+              "amount": {
+               "measure": {
+                "of": "this",
+                "total": "health",
+                "printed": "true"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
        }
       ]
      }
