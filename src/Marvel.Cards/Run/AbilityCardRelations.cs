@@ -44,14 +44,18 @@ internal static class AbilityCardRelations
             (attached, host) => ProjectedHost(attached, state, context) == host.ObjectId));
 
     /// <summary>The test on the board a trace holds.</summary>
-    internal static Func<Card, bool> Traced(AbilityCardFilter filter, AbilitySelectorTraceContext trace) =>
-        Test(filter, trace.Cast.World, trace.Cast.Source, new(
+    /// <remarks>
+    /// A trace carries no hosts, so a relation that reads them raises once an earlier step may
+    /// have attached a card, whether or not its reference names a card yet.
+    /// </remarks>
+    internal static Func<Card, bool> Traced(AbilityCardFilter filter, AbilitySelectorTraceContext trace)
+    {
+        if (filter.Relations.Any(relation => relation.Kind == AbilityCardRelationKind.NotHosts))
+            AbilityCardFilterTraces.RequireHostsKnown(trace);
+        return Test(filter, trace.Cast.World, trace.Cast.Source, new(
             reference => AbilityCardFilterReferences.TracedEvery(reference, trace), card => card.FaceId,
-            (attached, host) =>
-            {
-                AbilityCardFilterTraces.RequireHostsKnown(trace);
-                return AbilityCardFilterTraces.TraceAttachedTo(attached, host, trace);
-            }));
+            (attached, host) => AbilityCardFilterTraces.TraceAttachedTo(attached, host, trace)));
+    }
 
     private static Func<Card, bool> Test(AbilityCardFilter filter, World world, Card source, Reading reading)
     {

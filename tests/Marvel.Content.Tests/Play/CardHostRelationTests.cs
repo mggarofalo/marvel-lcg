@@ -140,6 +140,9 @@ public sealed class CardHostRelationTests
         if (raises)
         {
             Assert.Throws<RulesNotImplementedException>(() => AbilitySelectorTrace.TraceSelectorMatches(unoccupied, cat, still));
+            // The step may have attached the first other copy, so no copy on the board proves nothing.
+            World.MoveToTop(copy, world.Seats[0].Hand);
+            Assert.Throws<RulesNotImplementedException>(() => AbilitySelectorTrace.TraceSelectorMatches(unoccupied, cat, still));
             return;
         }
         Assert.False(AbilitySelectorTrace.TraceSelectorMatches(unoccupied, cat, still));
