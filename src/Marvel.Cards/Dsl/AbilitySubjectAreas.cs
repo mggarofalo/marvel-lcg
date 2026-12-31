@@ -142,7 +142,6 @@ internal static class AbilitySubjectAreas
         AbilityCardSelection.WithStatus filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay),
         AbilityCardSelection.Last last => OutsidePlay(last.Cards, chosenOutsidePlay),
         AbilityCardSelection.InObjectIdOrder ordered => OutsidePlay(ordered.Cards, chosenOutsidePlay),
-        AbilityCardSelection.WithoutAnotherCopyAttached filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay),
         AbilityCardSelection.Discardable filtered => OutsidePlay(filtered.Cards, chosenOutsidePlay),
         AbilityCardSelection.Ranked ranked => OutsidePlay(ranked.Cards, chosenOutsidePlay),
         // A name is bound by a choice from a select of cards in play (AbilityStructuralLowering).

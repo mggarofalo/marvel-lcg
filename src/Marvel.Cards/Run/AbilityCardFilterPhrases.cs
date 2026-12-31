@@ -160,8 +160,20 @@ internal static class AbilityCardFilterPhrases
         AbilityCardRelationKind.SameCopy => $"that is a copy of {Referenced(relation.Reference)}",
         AbilityCardRelationKind.NotSameSet => $"not from the same set as {Referenced(relation.Reference)}",
         AbilityCardRelationKind.NotSameCopy => $"that is not a copy of {Referenced(relation.Reference)}",
+        AbilityCardRelationKind.NotHosts when IsAnotherCopy(relation.Reference) => "without another copy attached",
+        AbilityCardRelationKind.NotHosts => $"with none of {AbilitySelectionPhrase.Of(relation.Reference)} attached",
     };
 #pragma warning restore CS8524
+
+    // "Another copy" of the source: every copy of it but itself.
+    private static bool IsAnotherCopy(AbilityCardSelection reference) => reference is AbilityCardSelection.Filtered
+    {
+        Filter:
+        {
+            Except: AbilityCardSelection.Bound { Binding: AbilityCardBinding.This },
+            Relations: [{ Kind: AbilityCardRelationKind.SameCopy, Reference: AbilityCardSelection.Bound { Binding: AbilityCardBinding.This } }],
+        } filter,
+    } && (filter with { Except = null, Relations = [] }).KeepsEveryCard;
 
     // A relation reads every card the resolution has revealed, where a card position reads the last.
     private static string Referenced(AbilityCardSelection reference) =>

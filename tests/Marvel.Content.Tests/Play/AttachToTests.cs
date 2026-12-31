@@ -192,7 +192,7 @@ public sealed class AttachToTests
     [InlineData("""{"titled":"Hawkeye"}""", "hawkeye")]
     [InlineData("""{"withTrait":{"cards":{"select": {"kind": "ally"}},"trait":"AVENGER"}}""", "hawkeye")]
     [InlineData("""{"discardable":{"select": {"kind": "ally"}}}""", "both")]
-    [InlineData("""{"withoutAnotherCopyAttached":{"select": {"kind": "ally"}}}""", "blackcat")]
+    [InlineData("""{"select":{"kind":"ally","notHosts":{"select":{"same":{"copy":"this"},"except":"this"}}}}""", "blackcat")]
     [InlineData("""{"maxBy":{"of":{"select": {"kind": "ally"}},"by":"cost"}}""", "hawkeye")]
     [InlineData("""{"minBy":{"of":{"select": {"kind": "ally"}},"by":"cost"}}""", "blackcat")]
     [InlineData("""{"maxBy":{"of":{"select": {"kind": "ally"}},"by":"printedHealth"}}""", "hawkeye")]

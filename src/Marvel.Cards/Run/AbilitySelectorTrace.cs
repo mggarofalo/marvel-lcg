@@ -21,7 +21,6 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection.Union union => union.Members.Any(SelectorReadsStatus),
         AbilityCardSelection.Ranked ranked => SelectorReadsStatus(ranked.Cards),
         AbilityCardSelection.WithMatchingPlayerArea filtered => SelectorReadsStatus(filtered.Cards),
-        AbilityCardSelection.WithoutAnotherCopyAttached filtered => SelectorReadsStatus(filtered.Cards),
         AbilityCardSelection.Discardable filtered => SelectorReadsStatus(filtered.Cards),
         _ => false,
     };
@@ -41,7 +40,6 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection.InObjectIdOrder filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),
         AbilityCardSelection.WithMatchingPlayerArea filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),
         AbilityCardSelection.Ranked ranked => CountSelectorFormsMayChange(ranked.Cards, cast, formsMayChange),
-        AbilityCardSelection.WithoutAnotherCopyAttached filtered => CountSelectorFormsMayChange(filtered.Cards, cast, formsMayChange),
         _ => false,
     };
 
@@ -58,7 +56,6 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection.Last filtered => TraceCandidateCards(filtered.Cards, cast),
         AbilityCardSelection.InObjectIdOrder ordered => [.. TraceCandidateCards(ordered.Cards, cast).OrderBy(card => card.ObjectId)],
         AbilityCardSelection.WithMatchingPlayerArea filtered => TraceCandidateCards(filtered.Cards, cast),
-        AbilityCardSelection.WithoutAnotherCopyAttached filtered => TraceCandidateCards(filtered.Cards, cast),
         AbilityCardSelection.Discardable filtered => TraceCandidateCards(filtered.Cards, cast),
         AbilityCardSelection.InPlayerArea { Area: DeckType.EngagedEnemiesArea } =>
             [.. cast.World.Areas.SelectMany(area => area.Cards)
@@ -82,8 +79,6 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection.FirstAvailable fallback => fallback.Options.Select(option => MatchingCandidates(option, trace).ToList()).FirstOrDefault(cards => cards.Count > 0)?.Contains(candidate) == true,
         AbilityCardSelection.Union union => union.Members.Any(member => TraceSelectorMatches(member, candidate, trace)),
         AbilityCardSelection.Last last => MatchingCandidates(last.Cards, trace).LastOrDefault() == candidate,
-        AbilityCardSelection.WithoutAnotherCopyAttached filtered => TraceSelectorMatches(filtered.Cards, candidate, trace)
-            && !AnotherCopyAttachedInTrace(candidate, trace.Cast, trace.Discarded),
         AbilityCardSelection.Discardable filtered => TraceSelectorMatches(filtered.Cards, candidate, trace)
             && Rules.Play.Discard.CanDiscardFromPlay(candidate, trace.Cast.World.Facts)
             && Removable(candidate, trace),
@@ -200,7 +195,6 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection.WithTrait filtered => UsesEngagedAreaOrder(filtered.Cards),
         AbilityCardSelection.WithStatus filtered => UsesEngagedAreaOrder(filtered.Cards),
         AbilityCardSelection.WithMatchingPlayerArea filtered => UsesEngagedAreaOrder(filtered.Cards),
-        AbilityCardSelection.WithoutAnotherCopyAttached filtered => UsesEngagedAreaOrder(filtered.Cards),
         AbilityCardSelection.Discardable filtered => UsesEngagedAreaOrder(filtered.Cards),
         AbilityCardSelection.Ranked ranked => UsesEngagedAreaOrder(ranked.Cards),
         _ => false,
@@ -212,7 +206,6 @@ internal static class AbilitySelectorTrace
         AbilityCardSelection.WithTrait filtered => UsesObjectIdOrder(filtered.Cards),
         AbilityCardSelection.WithStatus filtered => UsesObjectIdOrder(filtered.Cards),
         AbilityCardSelection.WithMatchingPlayerArea filtered => UsesObjectIdOrder(filtered.Cards),
-        AbilityCardSelection.WithoutAnotherCopyAttached filtered => UsesObjectIdOrder(filtered.Cards),
         AbilityCardSelection.Discardable filtered => UsesObjectIdOrder(filtered.Cards),
         AbilityCardSelection.Ranked ranked => UsesObjectIdOrder(ranked.Cards),
         _ => false,

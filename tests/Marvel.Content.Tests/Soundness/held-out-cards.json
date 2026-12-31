@@ -785,9 +785,15 @@
          }
         ],
         "attachTo": {
-         "withoutAnotherCopyAttached": {
-          "select": {
-           "kind": "sideScheme"
+         "select": {
+          "kind": "sideScheme",
+          "notHosts": {
+           "select": {
+            "same": {
+             "copy": "this"
+            },
+            "except": "this"
+           }
           }
          }
         }
