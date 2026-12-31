@@ -8,7 +8,7 @@ public sealed class HitPointAssignmentLoweringTests
     [Theory]
     [InlineData("0")]
     [InlineData("-1")]
-    [InlineData("{\"damageOn\":\"you\"}")]
+    [InlineData("{\"measure\":{\"of\": \"you\", \"total\": \"damage\"}}")]
     public void AssignmentRequiresAPositiveConstant(string amount)
     {
         var json = """

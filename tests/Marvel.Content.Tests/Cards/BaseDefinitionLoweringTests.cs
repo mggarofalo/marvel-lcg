@@ -5,7 +5,7 @@ namespace Marvel.Content.Tests.Cards;
 
 public sealed class BaseDefinitionLoweringTests
 {
-    private const string Definition = """{"defineBaseValue":{"field":"attack","value":{"remainingHealth":"this"}}}""";
+    private const string Definition = """{"defineBaseValue":{"field":"attack","value":{"measure":{"of": "this", "total": "remainingHealth"}}}}""";
     private const string Constant = """{"trigger":{"timing":"Constant","subject":"this"},"effect":__EFFECT__}""";
 
     [Fact]

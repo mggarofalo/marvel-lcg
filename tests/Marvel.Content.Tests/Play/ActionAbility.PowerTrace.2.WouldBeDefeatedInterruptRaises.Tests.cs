@@ -132,7 +132,7 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
               {"card":"01101","abilities":[{
                 "trigger":{"timing":"Constant","subject":"this"},
                 "effect":{"if":{
-                  "test":{"atLeast":{"value":{"tokensOn":"theMainScheme"},"count":2}},
+                  "test":{"atLeast":{"value":{"measure":{"of": "theMainScheme", "total": "threat"}},"count":2}},
                   "then":{{{{{{grant}}}}}}
                 }}
               }]}

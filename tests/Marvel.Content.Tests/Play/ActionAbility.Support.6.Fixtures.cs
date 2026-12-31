@@ -112,9 +112,9 @@ internal static class ActionAbilitySupportFixtures6
                       "trigger": { "timing": "Constant", "subject": "this" },
                       "effect": { "if": {
                         "test": { "not": { "atLeast": {
-                          "value": { "remainingHealth": {
+                          "value": { "measure": {"of": {
                             "titled": "Spider-Man"
-                          } },
+                          }, "total": "remainingHealth"} },
                           "count": 11
                         } } },
                         "then": { "grant": {

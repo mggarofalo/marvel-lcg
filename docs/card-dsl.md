@@ -359,7 +359,7 @@ A printed variable basic power has an intrinsic base definition, for example:
 
 ```json
 "effect": { "defineBaseValue": {
-  "field": "attack", "value": { "remainingHealth": "this" }
+  "field": "attack", "value": { "measure": { "of": "this", "total": "remainingHealth" } }
 } }
 ```
 
@@ -858,7 +858,7 @@ atLeast atRandom attachedThis attackDamageDealt attackDamaged
 automaticTarget canAutomaticThwart canLegalPractice canThwart
 canMakeTheCall cancelOccurrence cancelWhenRevealed changeForm countDiscardedInstead decreaseBoostCount
 choose chooseCard chooseDiscardToShuffle chooseTopForHand
-countersOn damageOn damagedHero dealDamage dealEncounterCards
+countersOn damagedHero dealDamage dealEncounterCards
 bottom deck defeatedByYou delayUntil discardClassFromHand discardFromHand
 discardHandOfKind discardHandWithResource discardResourceFromHand discardTop discardUntil discardable
 doubleResourceFor drawToPrintedHandSize dynamic
@@ -868,7 +868,7 @@ finalStep generate generateTopDiscard giveAdditionalBoost
 chooseHealRecipients grantCharactersControlledBy grantEach grantUntil hasStatus hasTrait heroBasicDefended heroDefended
 identitiesWithinPerPlayerLimit inForm increaseBoostCount indirectDamage initiated isEnemyAttacker isFirstPlayer isKind isTitle
 isYourIdentity keyword kind legalPractice mainScheme makeTheCall markThisRound markedThisRound maxBy measure minions
-minionsEngagedWithYou minionsInThisGameArea modified moveAttackDamage moveCard mul namedInPlay nemesisMinion obligationsInThisGameArea onto options overkill
+minionsEngagedWithYou minionsInThisGameArea moveAttackDamage moveCard mul namedInPlay nemesisMinion obligationsInThisGameArea onto options overkill
 inspectEncounterTop peekTop perPlayer placeAccelerationToken
 placeCounters placeThreat playFromHand playIgnoringResourceCost power powerAmount cardsDiscarded
 preventDamage preventDamageFrom preventDamageWhile preventDamageWithCounters preventPlayerAttackDamage preventThreat
@@ -877,8 +877,8 @@ recoverDiscardedByResource reduceNextCardCost remainingHealth removeCounters stu
 removeThreat removedFromGame replaceReady replaceStatus replaceThreatWithDamage requireAllyDefender revealed
 ownerDiscardPile ownerHand position resolveSpecials scheme schemes search
 seqEachTargeted shuffle shuffled sideSchemes soakDamage sourceKind sourceTrait spend star
-spendX startingCounters startingHealth statusCards takeDamage then threatCause
-theMainScheme theVillain titleInPlay titled tokensOn topOf
+spendX startingCounters statusCards takeDamage then threatCause
+theMainScheme theVillain titleInPlay titled topOf
 uncountedDiscarded undefendedAttack union until upgradesAndSupportsYouControl
 upgradesYouControl wasDefeated withStatus withTrait
 yourNemesisSetAside
@@ -1471,7 +1471,7 @@ ours). A `search` names no such area.
 { "moveCard": { "cards": { "select": { "in": "encounterDiscardPile", "trait": "TEMPORAL" } }, "to": "encounterDeck", "position": "shuffled" } }
 { "moveCard": { "cards": { "select": { "in": ["yourDeck", "yourDiscardPile"], "kind": "upgrade" } }, "to": "yourHand" } }
 { "chooseCard": { "from": { "select": { "in": "yourDiscardPile", "title": "Bamf!" } }, "effect": { "moveCard": { "card": "chosen", "to": "yourHand" } } } }
-{ "placeThreat": { "scheme": "this", "amount": { "sumPrintedCost": { "select": { "in": "beneath", "attachedTo": "this" } } } } }
+{ "placeThreat": { "scheme": "this", "amount": { "measure": { "of": { "select": { "in": "beneath", "attachedTo": "this" } }, "total": "cost" } } } }
 ```
 
 Which areas are open and which hidden:
@@ -1751,11 +1751,13 @@ rr:modifiers.5 rounds up only "after all modifiers have been applied", so
 
 The contract:
 
-- **What a card value reads.** `card` takes a binding (`this`, `you`,
-  `chosen`) or the general selector. A binding names one card or none. A
-  `select`, like every selection that names a set, is totalled over every card it
-  selects, as `count` is their number; it never asks which one. That total is
-  ours. No card selected is 0 (rr:non-numerical-variable: a value nothing
+- **What a card value reads.** `card` of `countersOn`, like `of` of `measure`,
+  takes a reference to one card (a binding such as `this`, `you` or `chosen`,
+  a name, `titled`, `theVillain`) or a selection that names a set (`select`,
+  `union`, `minBy` and `maxBy`, a receipt). A reference is one card or none,
+  and raises where it finds several. A set is totalled over every card of it,
+  as `count` is their number; it never asks which one. That split and that
+  total are ours. No card is 0 (rr:non-numerical-variable: a value nothing
   defines is "equal to 0").
 - **A deck is refused at load.** `select` with a deck under `countersOn` does
   not load, as under `exists` and `count`: an amount may not say what a hidden
@@ -1789,8 +1791,8 @@ The contract:
 `atLeast` keeps the slot names `value` and `count`; `count` is the number slot
 of several kernel words as well as the amount word.
 
-Not yet in this form: the threat, damage and statistics of a card (`tokensOn`, `damageOn`,
-`modified` and the rest), the conditions `and` and `or`, and the conditions
+The threat, damage and statistics of a card are read by `measure`
+("Measures"). Not yet in this form: the conditions `and` and `or`, and the conditions
 that test one bound card (`hasTrait`, `isKind`). Each stays legacy until it
 reads the selector the same way. A filter on a trigger's subject, actor or
 target is written on the trigger ("Which occurrences a trigger answers").
@@ -2856,7 +2858,7 @@ environments other than the triggering occurrence's subject.
 attack, including assigned indirect shares. It preserves damage dealt, Tough's
 priority, boost effects and attack completion. The state belongs to that attack,
 survives source departure and defender changes, and does not apply to later attacks.
-`sumPrintedCost` totals the printed costs of a selected set, allowing one threat
+A measure whose `total` is `cost` totals the printed costs of a selected set, allowing one threat
 placement after a group of captive choices. `releaseBeneath: {removeHost: true}`
 returns stored cards to their physical owners' hands before host departure can
 discard them, and removes the host. Omit `removeHost` or use false when ordinary
@@ -2976,26 +2978,79 @@ with no ready candidate it asks nothing. The spelling is an engine choice.
 The `supportsYouControl` macro selects the resolving player's controlled supports in play.
 `forEach` takes a numeric `count` and an `effect` body, repeating that body for the resolved count. It supports printed counted instructions such as one additional boost card per side scheme.
 
-### Measures over a receipt
+### Measures
 
-`{"measure": {"of": <receipt>}}` is the number a card ability defines from the
-cards an earlier part of the same ability acted on "this way"
-(`rr:non-numerical-variable`): the number of the receipt's cards. A measure
-reads one field from each receipt card in one of two ways. `"total": <field>`
-adds up the field's values; `"count": <field>` is the number of different
-values. The fields are:
+`{"measure": {"of": <cards>, "total": <statistic>}}` is the number a card
+ability defines from cards (`rr:non-numerical-variable`): one statistic, read
+of each card and added up. `of` names the cards: a selection, or one of the
+two receipt words for the cards an earlier part of the same ability acted on
+"this way". `"count": <statistic>` is the number of different values instead,
+and with neither the measure is the number of cards.
 
-- `"printedResources"`: every printed resource icon, wild included and its own
-  value, without generator multipliers. `"resource": R` keeps only icons of R.
-- `"cost"`: the printed resource cost, undefined X being zero. Total only.
-- `"boostIcons"`: the counted boost icons. Total only.
-- `"type"`: the printed card type. Count only.
-- `"traits"`: the card's traits. `"trait": T` keeps only T.
-- `"star"`: one value when the card prints a star in its boost area
-  (`rr:star-icon`). Total only.
+```json
+{ "dealDamage": { "cards": "trigger.actor", "amount": { "measure": { "of": "you", "total": "attack" } } } }
+{ "atLeast": { "value": { "measure": { "of": "this", "total": "threat" } }, "count": 10 } }
+{ "measure": { "of": { "select": { "in": "beneath", "attachedTo": "this" } }, "total": "cost" } }
+{ "measure": { "of": "you", "total": "health", "printed": "true" } }
+{ "add": [1, { "measure": { "of": "discarded", "total": "boostIcons" } }] }
+```
 
-So `{"add": [1, {"measure": {"of": "discarded", "total": "boostIcons"}}]}` is one
-plus the boost icons on the cards discarded this way. The receipts are:
+The statistics are one closed set:
+
+| Statistic | Reads | Readings | Rule |
+|---|---|---|---|
+| `cost` | the printed resource cost, an undefined X being zero | total | rr:cost |
+| `printedResources` | every printed resource icon, wild included and its own value, without generator multipliers; `"resource": R` keeps only icons of R | total, count | rr:resource |
+| `boostIcons` | the boost icons counted this resolution | total | rr:boost-boost-icon |
+| `star` | one when the card prints a star in its boost area | total | rr:star-icon |
+| `type` | the printed card type | count | rr:card-types |
+| `traits` | the card's traits; `"trait": T` keeps only T | total, count | rr:traits |
+| `threat` | the threat on the card | total | rr:threat |
+| `damage` | the damage on the card | total | rr:sustained-damage |
+| `remainingHealth` | maximum hit points less damage, not below zero | total | rr:remaining-hit-points |
+| a characteristic: `attack`, `thwart`, `scheme`, `defense`, `recover`, `health`, `hand_size`, `printed_stage` and the other fields a card prints a value for | the base value and every active modifier; with `"printed": "true"` the base value alone | total | rr:modifiers; rr:base-value |
+| `basicPower` | the power matching the basic power in use | total | rr:basic-power |
+
+A characteristic is not a DSL word. The lowering asks the engine's catalog
+which fields a card prints a value for, and reads any of them.
+rr:base-value: a base value is "a defined value before modifiers are applied.
+In most cases, it is also the printed value", and a temporary profile's value
+is read the same way (ruling `b1a5d2cf62e3592f`). A per-player value is
+applied before any modifier, a dash and an X read zero (rr:dash-value.3,
+rr:non-numerical-variable), and a printed value the card data does not give as
+a number raises ("Ranked selection pools"). The names of the statistics, the
+two readings and the `printed` slot are ours.
+
+**Which cards are read.** A reference that stands for one card (a binding, a
+name, `titled`, `theVillain`, `theMainScheme`) is one card or none, and raises
+where it finds several. Every other selection names a set, and the measure
+reads every card of it. No card is 0. A measure reads what `count` may read:
+cards in play, and outside play the areas "Cards outside play" lists.
+
+**Refused at load:**
+
+- `total` of `type`; `count` of a statistic with no values to tell apart.
+- `printed` beside anything but a characteristic a card prints a value for:
+  `cost` and the other printed facts are printed already, and a token has no
+  printed value. `"printed": "false"` is not written. One spelling each.
+- `resource` except with `printedResources`; `trait` except with `traits`.
+- A name that is no statistic, such as a prohibition flag.
+- A deck under `of` (rr:search), and `topOf` or `atRandom` there: only the
+  action that takes such a card reads it.
+- `threat`, `damage`, `remainingHealth`, `basicPower` or a current
+  characteristic over a `select` with `in`: a card outside play holds no token
+  and takes no modifier (rr:in-play-and-out-of-play.4).
+- A total, over a `minBy` or `maxBy`, of the statistic it ranks by. Every tie
+  is kept, so the total adds the tied cards and is not "the highest"; the
+  extreme value as a number has no spelling until a printed card needs one.
+
+**In a lasting grant** a measure over a receipt of recorded cards and a
+measure of `basicPower` are read once, when the grant is made. Any other
+measure of the board there raises `RulesNotImplementedException`: reading it
+once would be a guess. A constant ability reads its measure against the
+current board each time it is asked.
+
+**Over a receipt.** The receipts are:
 
 - `"discarded"`: the physical cards this ability discarded, as costs or effects,
   in resolution order. Event resource payments are not part of it.
@@ -3009,7 +3064,11 @@ A receipt is a list that only grows while its ability resolves, and it survives
 later card movement and resolution continuations. A choice is different: the
 next one replaces `chosen`. That difference is ours. The result bag holds no
 count of either receipt; `measure` is the one way to read how many cards were
-discarded or exhausted this way.
+discarded or exhausted this way. The number of a receipt's cards and a printed
+fact of them (`cost`, `printedResources`, `boostIcons`, `star`, `type`,
+`traits`) read every card the receipt recorded, moved or not. A token and a
+characteristic read the receipt cards that are still the copies acted on, by
+the rule below. That split is ours.
 
 **A receipt in a card position.** The same two words are kernel reserved card
 names: `"discarded"` and `"exhausted"` stand wherever a selection does, as in
@@ -3188,20 +3247,9 @@ all ties. Supported `by` values are `cost`, `attack`, `scheme`, `printedHealth`,
 `remainingHealth`, and `threat`. Threat reads the projected scheme state during
 admission.
 
-**One reader and one record.** A ranking, a card value (`tokensOn`, `damageOn`,
-`modified` and the rest) and a measure's field each read a statistic of a
-card. The card values lower to the record `measure` lowers to: one statistic
-over the cards a selection or a receipt names. So each follows the measure's
-contract. A reference that stands for one card (a binding, a name, `titled`,
-`theVillain`, `theMainScheme`) is one card or none, and raises where it finds
-several. Every other selection names a set (`select`, `union`, `minBy` and
-`maxBy`, a receipt, the older set words), and the value is the total over
-every card of it, as `countersOn` is. No card is 0. A receipt read for its cards or for a fact they
-print gives every card it recorded; read for a token or for a value that
-modifiers change, it gives the cards that are still the copies acted on
-("A receipt in a card position"). `startingHealth` reads the hit points a card
-prints, whatever its kind (rr:hit-points.1 names an identity's). Those splits
-are ours. `AbilityStatisticReading` is the one place that reads a statistic: on the live board, on
+**One reader.** A ranking and a measure each read a statistic of a card
+("Measures" lists them), and `AbilityStatisticReading` is the one place that
+reads one: on the live board, on
 a board projected through earlier steps and on a traced one. So a value means
 the same wherever it is written, and each board answers from its own state: a
 projected board ranks by SCH with the modifiers it holds, and a live query
@@ -3670,7 +3718,7 @@ neither authors 06015 nor admits Thor or Teamwork.
 `WhenBasicPowerInitiated` is a character using its basic attack or thwart power,
 carried by the same occurrence as the attack's or the thwart's own initiation
 (`rr:basic-power.1`); `actor` says which character. The name is an engine choice.
-`{"modified": {"card": X, "field": "basicPower"}}` is the matching power of X in
+`{"measure": {"of": X, "total": "basicPower"}}` is the matching power of X in
 that use ("add that ally's matching power to your hero's power for this use"):
 the modified statistic the use is made with for the character using the power,
 and the one the basic power names, ATK or THW, for any other card, never below 0
@@ -3678,12 +3726,12 @@ and the one the basic power names, ATK or THW, for any other card, never below 0
 card's statistic even if the user substitutes another statistic for its own
 power or thwarts a scheme with assault: no rule says what "matching" is then,
 and reading it as the power the card names is an engine choice. It is read when
-the effect resolves, so `"card": "exhausted"` reads the ally a chosen cost
+the effect resolves, so `"of": "exhausted"` reads the ally a chosen cost
 exhausted as it stands then; one that left play is a new copy
 (`rr:leaves-play.1`) and reads nothing.
 
-A grant for an attack, thwart or use whose amount is a card's `modified`
-statistic adds nothing when that statistic is 0, so it cannot be initiated then
+A grant for an attack, thwart or use whose amount is a measure of a card's
+current statistic adds nothing when that statistic is 0, so it cannot be initiated then
 (`rr:target.3`; ruling `5bbba476a198a90c`). A single chosen exhaustion is
 offered, and accepted, only for a card under which the effect is admitted, and
 each candidate's prompt line says what the effect reads of it.
@@ -4232,7 +4280,8 @@ or no remaining damage it does nothing. The spelling is an engine choice.
 `incomingDamage: "trigger"` is the damage the interrupted damage window's
 recipient would take after pending prevention, uncapped by its remaining hit
 points (ruling `dc116cb456de74af`). Outside a damage window it raises.
-`startingHealth` reads an identity's printed hit points (`rr:hit-points.1`).
+An identity's starting hit points are its printed hit points (`rr:hit-points.1`):
+`{"measure": {"of": X, "total": "health", "printed": "true"}}`.
 
 A basic thwart alone is `WhenCharacterThwarts` with `source: "basicPower"`, and
 a basic attack alone `WhenAttackInitiated` with it; `actor` tells a hero's from

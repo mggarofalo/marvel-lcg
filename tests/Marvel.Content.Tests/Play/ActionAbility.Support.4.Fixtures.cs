@@ -30,9 +30,9 @@ internal static class ActionAbilitySupportFixtures4
         ] }
         """, """
         { "atLeast": {
-          "value": { "remainingHealth": {
+          "value": { "measure": {"of": {
             "titled": "Hydra Mercenary"
-          } },
+          }, "total": "remainingHealth"} },
           "count": 1
         } }
         """);
@@ -75,7 +75,7 @@ internal static class ActionAbilitySupportFixtures4
                     "trigger": { "timing": "Constant", "subject": "this" },
                     "effect": { "if": {
                       "test": { "atLeast": {
-                        "value": { "damageOn": { "titled": "Vulture" } },
+                        "value": { "measure": {"of": { "titled": "Vulture" }, "total": "damage"} },
                         "count": 1
                       } },
                       "then": { "grant": {
@@ -88,10 +88,7 @@ internal static class ActionAbilitySupportFixtures4
                     "trigger": { "timing": "Constant", "subject": "this" },
                     "effect": { "if": {
                       "test": { "atLeast": {
-                        "value": { "modified": {
-                          "card": { "titled": "Spider-Man" },
-                          "field": "attack"
-                        } },
+                        "value": { "measure": {"of": { "titled": "Spider-Man" }, "total": "attack"} },
                         "count": 3
                       } },
                       "then": { "grant": {
@@ -171,10 +168,7 @@ internal static class ActionAbilitySupportFixtures4
                     "trigger": { "timing": "Constant", "subject": "this" },
                     "effect": { "if": {
                       "test": { "atLeast": {
-                        "value": { "modified": {
-                          "card": { "titled": "Spider-Man" },
-                          "field": "attack"
-                        } },
+                        "value": { "measure": {"of": { "titled": "Spider-Man" }, "total": "attack"} },
                         "count": 3
                       } },
                       "then": { "grant": {

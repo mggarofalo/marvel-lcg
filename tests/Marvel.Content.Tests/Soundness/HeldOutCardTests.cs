@@ -22,7 +22,7 @@ public sealed class HeldOutCardTests(ITestOutputHelper output)
     // The computed class counts of each sample when last reviewed: (class a, class d).
     private static readonly Dictionary<string, (int Authorable, int Missing)> Recorded = new(StringComparer.Ordinal)
     {
-        ["authored"] = (19, 31),
+        ["authored"] = (20, 29),
         ["untuned"] = (21, 27),
     };
 

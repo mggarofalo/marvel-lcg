@@ -65,17 +65,10 @@ public static class AbilityLowering
             "mul" => Product(argument, child),
             "floorDiv" => AbilityFloorDivision.Lower(argument, child),
             "min" => new AbilityNumber.Minimum(Operands(argument, child, nonempty: true)),
-            "tokensOn" => CardNumber(argument, child, AbilityStatistics.Threat),
-            "damageOn" => CardNumber(argument, child, AbilityStatistics.Damage),
-            "remainingHealth" => CardNumber(argument, child, AbilityStatistics.RemainingHealth),
-            "startingHealth" => CardNumber(argument, child, AbilityStatistics.PrintedHealth),
-            "boostIcons" => CardNumber(argument, child, AbilityStatistics.BoostIcons),
             "countersOn" => Counters(argument, child),
-            "modified" => Modified(argument, child),
             "count" => new AbilityNumber.Count(SelectCards(argument, child)),
             "measure" => AbilityPaymentMeasureLowering.Part(argument) is { } part
                 ? AbilityPaymentMeasureLowering.Lower(argument, part, child) : AbilityMeasureLowering.Lower(argument, child),
-            "sumPrintedCost" => CardNumber(argument, child, AbilityStatistics.Cost),
             "if" => ConditionalNumber(argument, child),
             "receivedAttackDamage" => FixedNumber(argument, child, "game", AbilityResolutionNumber.ReceivedAttackDamage),
             // Engine choice: this spelling names the bound attack-end recipient.
@@ -141,28 +134,11 @@ public static class AbilityLowering
             : throw location.Error("expected a word");
 
     // The older value words: each is the total of one statistic over the cards it names.
-    internal static AbilityNumber.Measure CardNumber(
-        AbilityValue value, AbilityLocation location, AbilityStatistic statistic) =>
-        AbilityStatistics.Total(SelectCards(value, location), statistic);
-
     internal static AbilityNumber.Counters Counters(AbilityValue value, AbilityLocation location)
     {
         var fields = Fields(value, location, "card", "counter");
         return new(SelectCards(Required(fields, "card", location), location.Child("card")),
             Text(Required(fields, "counter", location), location.Child("counter")));
-    }
-
-    internal static AbilityNumber.Measure Modified(AbilityValue value, AbilityLocation location)
-    {
-        var fields = Fields(value, location, "card", "field");
-        string field = Text(Required(fields, "field", location), location.Child("field"));
-        // "that power", of any character, while a basic power is in use (BasicUse.Power); no state field.
-        if (field != BasicUse.InUse && (!StateFieldCatalog.IsModifiable(field) || field == ConsequentialDamageWaiver.Field))
-        {
-            throw location.Child("field").Error($"'{field}' is not an engine-owned modifiable field");
-        }
-        return AbilityStatistics.Total(
-            SelectCards(Required(fields, "card", location), location.Child("card")), AbilityStatistics.Current(field));
     }
 
     internal static AbilityNumber.Conditional ConditionalNumber(AbilityValue value, AbilityLocation location)

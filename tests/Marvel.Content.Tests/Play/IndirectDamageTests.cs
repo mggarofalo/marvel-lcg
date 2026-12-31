@@ -45,7 +45,7 @@ public abstract class IndirectDamageTestBase
         {"cards":[{"card":"01020","abilities":[{
           "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt",
                      "subject":"this"},
-          "effect":{"heal":{"card":"this","amount":{"damageOn":"this"}}}
+          "effect":{"heal":{"card":"this","amount":{"measure":{"of": "this", "total": "damage"}}}}
         }]}]}
         """));
     protected static AbilityRunner BackflipRunner() => new(new AbilityBook(
@@ -69,7 +69,7 @@ public abstract class IndirectDamageTestBase
               {"card":"01020","abilities":[{
                 "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt",
                            "subject":"this"},
-                "effect":{"heal":{"card":"this","amount":{"damageOn":"this"}}}
+                "effect":{"heal":{"card":"this","amount":{"measure":{"of": "this", "total": "damage"}}}}
               }]},
               {"card":"01109","abilities":[{
                 "trigger":{"event":"WhenCardDefeated","timing":"ForcedResponse"},

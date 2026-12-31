@@ -85,8 +85,8 @@ public sealed class HulkBeatCopMeaningTests
     }
 
     [Theory]
-    [InlineData("{ \"tokensOn\": \"this\" }", true)]
-    [InlineData("{ \"tokensOn\": \"chosen\" }", false)]
+    [InlineData("{ \"measure\": {\"of\": \"this\", \"total\": \"threat\"} }", true)]
+    [InlineData("{ \"measure\": {\"of\": \"chosen\", \"total\": \"threat\"} }", false)]
     [InlineData("{ \"count\": { \"select\": { \"in\": \"yourHand\", \"kind\": \"upgrade\" } } }", false)]
     public void ConcealedOrUnsupportedAmountsDoNotGainAKnownAmount(string amount, bool conceal)
     {

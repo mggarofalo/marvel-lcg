@@ -8,7 +8,7 @@ namespace Marvel.Content.Tests.Cards;
 public sealed class BasicUseAllyLoweringTests
 {
     private const string Cost = """{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1}}""";
-    private const string Boost = """{"grant":{"card":"you","keyword":"basicPower","amount":{"modified":{"card":"exhausted","field":"basicPower"}},"during":"basicPower"}}""";
+    private const string Boost = """{"grant":{"card":"you","keyword":"basicPower","amount":{"measure":{"of": "exhausted", "total": "basicPower"}},"during":"basicPower"}}""";
     private const string Use = """{"event":"WhenBasicPowerInitiated","timing":"Interrupt","actor":"you","form":"hero","player":"you"}""";
 
     private static AbilityBook Book(string effect, string? cost = Cost, string trigger = Use) =>
@@ -42,7 +42,7 @@ public sealed class BasicUseAllyLoweringTests
     public void AMatchingPowerIsReadOnlyWhereTheAbilityAnswersAUseOfABasicPower(string trigger)
     {
         // "matching" means the power the basic power in use names (rr:basic-power.1), so there must be one.
-        string effect = """{"dealDamage":{"cards":"theVillain","amount":{"modified":{"card":"exhausted","field":"basicPower"}}}}""";
+        string effect = """{"dealDamage":{"cards":"theVillain","amount":{"measure":{"of": "exhausted", "total": "basicPower"}}}}""";
 
         var error = Assert.Throws<AbilityException>(() => AbilityLowering.Book(Book(effect, trigger: trigger)));
 

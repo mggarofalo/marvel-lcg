@@ -64,7 +64,7 @@ public sealed class ActionAbilityRepeatedEffectsForEachDamageTests
                 "from": "theVillain",
                 "effect": { "dealDamage": {
                   "cards": { "titled": "Spider-Man" },
-                  "amount": { "damageOn": { "titled": "Spider-Man" } }
+                  "amount": { "measure": {"of": { "titled": "Spider-Man" }, "total": "damage"} }
                 } }
               } } } },
               "else": { "attack": {
@@ -207,7 +207,7 @@ public sealed class ActionAbilityRepeatedEffectsForEachDamageTests
               { "eachTime": {
                 "effect": { "discardTop": {
                   "from": "encounterDeck",
-                  "count": { "add": [ -1, { "damageOn": "you" } ] }
+                  "count": { "add": [ -1, { "measure": {"of": "you", "total": "damage"} } ] }
                 } },
                 "when": { "cardSet": { "card": "that", "set": "kree_fanatic" } },
                 "then": { "draw": { "player": "you", "count": 1 } }
@@ -240,7 +240,7 @@ public sealed class ActionAbilityRepeatedEffectsForEachDamageTests
             { "attack": {
               "target": "theVillain",
               "effect": { "forEach": {
-                "count": { "add": [ -1, { "damageOn": "you" } ] },
+                "count": { "add": [ -1, { "measure": {"of": "you", "total": "damage"} } ] },
                 "effect": { "dealDamage": {
                   "cards": "theVillain", "amount": 1
                 } }

@@ -191,7 +191,7 @@ public sealed class IndirectDamageWithNoBombScareInPlayItSurgesInsteadTests : In
             {"cards":[{"card":"01020","abilities":[{
               "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt",
                          "subject":"this"},
-              "effect":{"heal":{"card":"this","amount":{"damageOn":"this"}}}
+              "effect":{"heal":{"card":"this","amount":{"measure":{"of": "this", "total": "damage"}}}}
             }]}]}
             """));
         var world = Deal();

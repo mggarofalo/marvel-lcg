@@ -73,7 +73,7 @@ public sealed class ActionAbilityDynamicHealthATargetlessConfusedThwartTests
                   "subject": "attachedTo"
                 },
                 "effect": { "heal": {
-                  "card": "attachedTo", "amount": { "damageOn": "attachedTo" }
+                  "card": "attachedTo", "amount": { "measure": {"of": "attachedTo", "total": "damage"} }
                 } }
               }] }
             ] }
@@ -113,7 +113,7 @@ public sealed class ActionAbilityDynamicHealthATargetlessConfusedThwartTests
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "dealDamage": {
               "cards": { "titled": "Spider-Man" },
-              "amount": { "startingHealth": { "titled": "Spider-Man" } }
+              "amount": { "measure": {"of": { "titled": "Spider-Man" }, "total": "health", "printed": "true"} }
             } }
             """);
         Card? source = null;

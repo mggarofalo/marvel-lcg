@@ -85,7 +85,7 @@ public sealed class WouldBeDefeatedLethalDamageTests : WouldBeDefeatedTestBase
                 "trigger":{"timing":"Constant","subject":"this"},
                 "effect":{"if":{
                   "test":{"atLeast":{
-                    "value":{"tokensOn":{"titled":"Gene Pool"}},"count":9
+                    "value":{"measure":{"of": {"titled":"Gene Pool"}, "total": "threat"}},"count":9
                   }},
                   "then":{"grant":{
                     "card":"this","keyword":"health","amount":3
@@ -96,7 +96,7 @@ public sealed class WouldBeDefeatedLethalDamageTests : WouldBeDefeatedTestBase
                 "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt",
                            "subject":"attachedTo"},
                 "effect":{"heal":{
-                  "card":"attachedTo","amount":{"damageOn":"attachedTo"}
+                  "card":"attachedTo","amount":{"measure":{"of": "attachedTo", "total": "damage"}}
                 }}
               }]},
               {"card":"01101","abilities":[{
@@ -104,7 +104,7 @@ public sealed class WouldBeDefeatedLethalDamageTests : WouldBeDefeatedTestBase
                            "subject":"this"},
                 "effect":{"if":{
                     "test":{"atLeast":{
-                      "value":{"tokensOn":{"titled":"Gene Pool"}},"count":7
+                      "value":{"measure":{"of": {"titled":"Gene Pool"}, "total": "threat"}},"count":7
                     }},
                     "then":{"placeThreat":{
                       "scheme":{"titled":"Gene Pool"},"amount":10
@@ -243,7 +243,7 @@ public sealed class WouldBeDefeatedLethalDamageTests : WouldBeDefeatedTestBase
             {"cards":[{"card":"01185","abilities":[{
               "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt",
                          "subject":"attachedTo"},
-              "effect":{"heal":{"card":"attachedTo","amount":{"damageOn":"attachedTo"}}}
+              "effect":{"heal":{"card":"attachedTo","amount":{"measure":{"of": "attachedTo", "total": "damage"}}}}
             }]}]}
             """);
         var minion = world.CreateCard(Mercenary, world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));

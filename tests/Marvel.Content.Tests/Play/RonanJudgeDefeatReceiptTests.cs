@@ -77,7 +77,7 @@ public sealed class RonanJudgeDefeatReceiptTests
         var f = new RonanJudgeProbeFixture(extraCards: """
             {"cards":[{"card":"01041","abilities":[{
               "trigger":{"event":"WhenCardWouldBeDefeated","timing":"ForcedInterrupt","subject":"this"},
-              "effect":{"heal":{"card":"this","amount":{"damageOn":"this"}}}
+              "effect":{"heal":{"card":"this","amount":{"measure":{"of": "this", "total": "damage"}}}}
             }]}]}
             """);
         var ally = f.Ally(1, true);

@@ -1,6 +1,6 @@
 namespace Marvel.Content.Tests.Soundness;
 
-/// <summary>The amount family: the counters on a card, arithmetic, the per-player value and comparison.</summary>
+/// <summary>The amount family: the counters on a card, a measure of cards, arithmetic, the per-player value and comparison.</summary>
 /// <remarks>
 /// <c>countersOn</c> reads each holder: a bound card, a general selector that selects none, one
 /// or several cards, and selections outside play, which the loader must refuse where they name a
@@ -8,7 +8,8 @@ namespace Marvel.Content.Tests.Soundness;
 /// <c>if</c>, plain and under <c>not</c>. <c>add</c> and <c>perPlayer</c> are written with no
 /// operand, a negative one and a sum below zero; <c>mul</c>, <c>min</c> and <c>floorDiv</c> with
 /// no operand, a negative one, a product beyond the engine's range, two read amounts and a
-/// divisor of zero. Each comparison is also read after a step that
+/// divisor of zero. <see cref="SoundnessMeasureGrammar"/> adds a statistic measured over the same kinds
+/// of holder. Each comparison is also read after a step that
 /// places the counter it counts, joined by <c>seq</c> or <c>and</c>, or that takes its holder out
 /// of play, joined by <c>then</c> as well, so admission must answer it on the board that step
 /// leaves. A conditional alone is written with one branch and with two, so one whose test is
@@ -105,7 +106,7 @@ internal static class SoundnessAmountGrammar
         Holders.Select(holder => (Name: $"countersOn({holder.Name})", Json: Counters(holder.Json)))
             .Concat(Holders.Take(3).Select(holder => (Name: $"add(countersOn({holder.Name}),perPlayer(1))",
                 Json: "{\"add\":[" + Counters(holder.Json) + ",{\"perPlayer\":1}]}")))
-            .Concat(Closed);
+            .Concat(Closed).Concat(SoundnessMeasureGrammar.Amounts());
 
     private static string Counters(string card) => "{\"countersOn\":{\"card\":" + card + ",\"counter\":\"soundness\"}}";
 

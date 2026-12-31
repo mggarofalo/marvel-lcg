@@ -96,7 +96,7 @@ public sealed class IndependentMixedHealingReviewTests : CoreCardTestBase
             },{
               "trigger":{"timing":"Constant","subject":"this"},
               "effect":{"preventDamageWhile":{"card":"this","condition":{
-                "atLeast":{"value":{"damageOn":"this"},"count":1}}}}
+                "atLeast":{"value":{"measure":{"of": "this", "total": "damage"}},"count":1}}}}
             }]}]}
             """.Replace("HEALING", healing.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)));
         var world = Hero("01001a");

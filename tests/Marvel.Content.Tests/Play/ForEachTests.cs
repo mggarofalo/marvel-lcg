@@ -194,7 +194,7 @@ public sealed class ForEachTests
                 "from": { "select": { "kind": ["villain", "minion"] } },
                 "effect": { "dealDamage": {
                   "cards": "chosen",
-                  "amount": { "modified": { "card": "theVillain", "field": "attack" } }
+                  "amount": { "measure": {"of": "theVillain", "total": "attack"} }
                 } }
               }
             } } }

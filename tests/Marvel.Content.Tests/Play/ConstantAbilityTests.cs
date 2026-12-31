@@ -21,9 +21,9 @@ public sealed class ConstantAbilityTests
             {"cards":[{"card":"01094","abilities":[{
               "trigger":{"timing":"Constant","subject":"this"},
               "effect":{"if":{
-                "test":{"atLeast":{"value":{"damageOn":"this"},"count":1}},
+                "test":{"atLeast":{"value":{"measure":{"of": "this", "total": "damage"}},"count":1}},
                 "then":{"seq":[
-                  {"grant":{"card":"this","keyword":"attack","amount":{"damageOn":"this"}}},
+                  {"grant":{"card":"this","keyword":"attack","amount":{"measure":{"of": "this", "total": "damage"}}}},
                   {"grantEach":{"cards":{"select": {"kind": "ally"}},"trait":"AVENGER"}}
                 ]},
                 "else":{"grant":{"card":"this","keyword":"stalwart"}}
@@ -68,8 +68,8 @@ public sealed class ConstantAbilityTests
     {
         string target = instruction == "preventThreatRemoval" ? "\"theMainScheme\"" : "\"this\"";
         string body = instruction == "preventDamageWhile"
-            ? """{"preventDamageWhile":{"card":"this","condition":{"atLeast":{"value":{"damageOn":"this"},"count":1}}}}"""
-            : $$$$"""{"if":{"test":{"atLeast":{"value":{"damageOn":"this"},"count":1}},"then":{"{{{{instruction}}}}":{{{{target}}}}}}} """;
+            ? """{"preventDamageWhile":{"card":"this","condition":{"atLeast":{"value":{"measure":{"of": "this", "total": "damage"}},"count":1}}}}"""
+            : $$$$"""{"if":{"test":{"atLeast":{"value":{"measure":{"of": "this", "total": "damage"}},"count":1}},"then":{"{{{{instruction}}}}":{{{{target}}}}}}} """;
         var parsed = AbilityCatalog.Parse($$"""
             {"cards":[{"card":"01094","abilities":[{
               "trigger":{"timing":"Constant","subject":"this"},"effect":{{body}}

@@ -62,7 +62,7 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "otherwise": {
               "effect": { "forEach": {
-                "count": { "damageOn": "you" },
+                "count": { "measure": {"of": "you", "total": "damage"} },
                 "effect": { "chooseCard": {
                   "from": { "select": {"kind": "minion"} },
                   "effect": { "discard": "chosen" }
@@ -97,7 +97,7 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
                   "cards": "theVillain", "amount": 1
                 } },
                 "else": { "forEach": {
-                  "count": { "add": [ -1, { "damageOn": "you" } ] },
+                  "count": { "add": [ -1, { "measure": {"of": "you", "total": "damage"} } ] },
                   "effect": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } }
@@ -155,7 +155,7 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
             { "attack": {
               "target": "theVillain",
               "effect": { "forEach": {
-                "count": { "damageOn": "chosen" },
+                "count": { "measure": {"of": "chosen", "total": "damage"} },
                 "effect": { "placeThreat": {
                   "scheme": "theMainScheme", "amount": 1
                 } }

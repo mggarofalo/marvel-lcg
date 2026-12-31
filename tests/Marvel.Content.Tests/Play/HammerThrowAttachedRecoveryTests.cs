@@ -111,7 +111,7 @@ public sealed class HammerThrowAttachedRecoveryTests
 
     [Theory]
     [InlineData("{\"seq\":[{\"heal\":{\"card\":\"attachedTo\",\"amount\":1}},{\"discard\":\"this\"}]}")]
-    [InlineData("{\"seq\":[{\"heal\":{\"card\":\"attachedTo\",\"amount\":{\"damageOn\":\"attachedTo\"}}},{\"discard\":\"attachedTo\"}]}")]
+    [InlineData("{\"seq\":[{\"heal\":{\"card\":\"attachedTo\",\"amount\":{\"measure\":{\"of\": \"attachedTo\", \"total\": \"damage\"}}}},{\"discard\":\"attachedTo\"}]}")]
     public void UnboundedAttachedRecoveryStillRefusesAtomically(string recovery)
     {
         // Synthetic bodies must not inherit the actual full-heal/self-discard permission.

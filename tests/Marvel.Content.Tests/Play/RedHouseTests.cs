@@ -105,7 +105,7 @@ public sealed class RedHouseTests
               "effect":{"seq":[{"chooseCard":{"from":{"select": {"kind": ["mainScheme", "sideScheme"]}},"effect":{
                 "thwart":{"target":"chosen","effect":{"removeThreat":{"scheme":"chosen","amount":AMOUNT}}}
               }}},{"placeCounters":{"card":"this","counter":"energy",
-                "count":{"modified":{"card":"you","field":"thwart"}}}}]}
+                "count":{"measure":{"of": "you", "total": "thwart"}}}}]}
             }]}
             """.Replace("AMOUNT", amount))));
         Card? eventCard = null;
@@ -135,8 +135,8 @@ public sealed class RedHouseTests
     {
         if (fixedAmount) return "4";
         return otherCharacter
-            ? """{"modified":{"card":{"titled":"Black Cat"},"field":"thwart"}}"""
-            : """{"modified":{"card":"you","field":"thwart"}}""";
+            ? """{"measure":{"of": {"titled":"Black Cat"}, "total": "thwart"}}"""
+            : """{"measure":{"of": "you", "total": "thwart"}}""";
     }
 
     [Fact]

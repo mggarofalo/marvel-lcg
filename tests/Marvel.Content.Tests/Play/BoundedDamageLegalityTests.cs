@@ -69,7 +69,7 @@ public sealed class BoundedDamageLegalityTests
         var runner = Program("""
             ,{"card":"01184","abilities":[{"trigger":{"timing":"Constant","subject":"this"},
               "effect":{"preventDamageWhile":{"card":"this","condition":{
-                "atLeast":{"value":{"damageOn":"this"},"count":1}}}}}]}
+                "atLeast":{"value":{"measure":{"of": "this", "total": "damage"}},"count":1}}}}}]}
             """);
         Card? source = null;
         Card? target = null;

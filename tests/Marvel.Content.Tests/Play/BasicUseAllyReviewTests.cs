@@ -13,7 +13,7 @@ namespace Marvel.Content.Tests.Play;
 public sealed class BasicUseAllyReviewTests
 {
     private const string Cost = """{"exhaustChosen":{"from":{"select":{"kind":"ally","controller":"you"} },"count":1}}""";
-    private const string Boost = """{"grant":{"card":"you","keyword":"basicPower","amount":{"modified":{"card":"exhausted","field":"basicPower"}},"during":"basicPower"}}""";
+    private const string Boost = """{"grant":{"card":"you","keyword":"basicPower","amount":{"measure":{"of": "exhausted", "total": "basicPower"}},"during":"basicPower"}}""";
     private const string Draw = """{"draw":{"player":"you","count":1}}""";
     private const string Choice = """{"choose":{"options":[{"draw":{"player":"you","count":1}},{"draw":{"player":"you","count":2}}]}}""";
     private const string Attack = """{"attack":{"target":"theVillain","effect":{"dealDamage":{"cards":"theVillain","amount":1}}}}""";

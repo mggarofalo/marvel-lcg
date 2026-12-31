@@ -336,17 +336,40 @@
           "labels": [
            "attack"
           ],
-          "when": {"inForm": {"player": "you", "form": "mass", "title": "Dense"}},
+          "when": {
+           "inForm": {
+            "player": "you",
+            "form": "mass",
+            "title": "Dense"
+           }
+          },
           "effect": {
            "chooseCard": {
-            "from": {"select": {"kind": ["villain", "minion"]}},
+            "from": {
+             "select": {
+              "kind": [
+               "villain",
+               "minion"
+              ]
+             }
+            },
             "effect": {
              "attack": {
               "target": "chosen",
               "effect": {
                "seq": [
-                {"grant": {"keyword": "piercing", "during": "attack"}},
-                {"dealDamage": {"cards": "chosen", "amount": 5}}
+                {
+                 "grant": {
+                  "keyword": "piercing",
+                  "during": "attack"
+                 }
+                },
+                {
+                 "dealDamage": {
+                  "cards": "chosen",
+                  "amount": 5
+                 }
+                }
                ]
               }
              }
@@ -402,7 +425,14 @@
           ],
           "effect": {
            "chooseCard": {
-            "from": { "select": { "kind": ["mainScheme", "sideScheme"] } },
+            "from": {
+             "select": {
+              "kind": [
+               "mainScheme",
+               "sideScheme"
+              ]
+             }
+            },
             "effect": {
              "thwart": {
               "target": "chosen",
@@ -410,8 +440,24 @@
                "seq": [
                 {
                  "if": {
-                  "test": { "exists": { "select": { "kind": "hero", "title": "Angel", "controller": "you" } } },
-                  "then": { "grant": { "ignores": ["crisis", "patrol"], "during": "thwart" } }
+                  "test": {
+                   "exists": {
+                    "select": {
+                     "kind": "hero",
+                     "title": "Angel",
+                     "controller": "you"
+                    }
+                   }
+                  },
+                  "then": {
+                   "grant": {
+                    "ignores": [
+                     "crisis",
+                     "patrol"
+                    ],
+                    "during": "thwart"
+                   }
+                  }
                  }
                 },
                 {
@@ -478,7 +524,7 @@
      "name": "Unified Strike",
      "type": "Event",
      "missing": [],
-     "note": "An interrupt to an ally's use of a basic power. The first sentence is a grant of basicPower for that use whose amount is modified reading basicPower of your hero: the hero's matching power, the one the ally's basic power names (rr:assault.1 binds only the character thwarting; the reading for another character is ours). The second is a grant of takes_no_consequential_damage for that use, written onto the consequential-damage step the use has queued: rr:consequential-damage.2 words a use with none as \"the ally does not take consequential damage\", and no damage is dealt, so a Tough status card is kept (ours).",
+     "note": "An interrupt to an ally's use of a basic power. The first sentence is a grant of basicPower for that use whose amount is a measure totalling basicPower of your hero: the hero's matching power, the one the ally's basic power names (rr:assault.1 binds only the character thwarting; the reading for another character is ours). The second is a grant of takes_no_consequential_damage for that use, written onto the consequential-damage step the use has queued: rr:consequential-damage.2 words a use with none as \"the ally does not take consequential damage\", and no damage is dealt, so a Tough status card is kept (ours).",
      "row": {
       "cards": [
        {
@@ -504,9 +550,9 @@
               "card": "trigger.actor",
               "keyword": "basicPower",
               "amount": {
-               "modified": {
-                "card": "you",
-                "field": "basicPower"
+               "measure": {
+                "of": "you",
+                "total": "basicPower"
                }
               },
               "during": "basicPower"
@@ -588,10 +634,9 @@
      "name": "Fluid Motion",
      "type": "Upgrade",
      "missing": [
-      "M10",
-      "M3"
+      "M10"
      ],
-     "note": "",
+     "note": "It reads no value of a card: a fixed +1 ATK until the end of the phase, after an ATTACK event is played. \"(Max 1 per [[Attack]] event.)\" is M10 (rr:max-maximum.5).",
      "row": {
       "cards": [
        {
@@ -603,14 +648,23 @@
            "event": "WhenCardPlayed",
            "timing": "Response",
            "player": "you",
-           "form": "hero"
+           "form": "hero",
+           "subject": {
+            "kind": "event",
+            "trait": "ATTACK"
+           }
           },
           "cost": {
            "exhaust": "this"
           },
           "effect": {
            "grantUntil": {
-            "card": {"inForm": {"player": "you", "form": "hero"}},
+            "card": {
+             "inForm": {
+              "player": "you",
+              "form": "hero"
+             }
+            },
             "keyword": "attack",
             "amount": 1,
             "until": "EndOfPhase"
@@ -630,7 +684,7 @@
       "M13",
       "M3"
      ],
-     "note": "",
+     "note": "\"When you would be defeated\": the identity is the subject. M3 is \"its printed hit point value\", which setHitPoints cannot yet take. The cost \"remove this card from the game\" and the Phoenix Force sentence are not written.",
      "row": {
       "cards": [
        {
@@ -643,7 +697,7 @@
            "timing": "Interrupt",
            "player": "you",
            "would": true,
-           "subject": {"kind":"event","trait":"ATTACK"}
+           "subject": "you"
           },
           "effect": {
            "seq": [
@@ -691,7 +745,12 @@
            ]
           },
           "effect": {
-           "ready": {"inForm": {"player": "you", "form": "hero"}}
+           "ready": {
+            "inForm": {
+             "player": "you",
+             "form": "hero"
+            }
+           }
           }
          }
         ]
@@ -830,7 +889,10 @@
           "trigger": {
            "event": "WhenCardPlayed",
            "timing": "Response",
-           "subject": {"kind":"ally","trait":"GUARDIAN"}
+           "subject": {
+            "kind": "ally",
+            "trait": "GUARDIAN"
+           }
           },
           "cost": {
            "exhaust": "this"
@@ -870,7 +932,14 @@
           },
           "effect": {
            "chooseCard": {
-            "from": {"select":{"kind":["hero","alterEgo"]} },
+            "from": {
+             "select": {
+              "kind": [
+               "hero",
+               "alterEgo"
+              ]
+             }
+            },
             "effect": {
              "reduceNextCardCost": {
               "player": "chosenPlayer",
@@ -943,7 +1012,10 @@
           "trigger": {
            "event": "WhenCardEntersPlay",
            "timing": "Response",
-           "subject": {"kind":"ally","trait":"X-MEN"}
+           "subject": {
+            "kind": "ally",
+            "trait": "X-MEN"
+           }
           },
           "cost": {
            "exhaust": "this"
@@ -952,7 +1024,17 @@
            "chooseCard": {
             "from": {
              "withTrait": {
-              "cards": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} },
+              "cards": {
+               "select": {
+                "kind": [
+                 "hero",
+                 "alterEgo",
+                 "ally",
+                 "villain",
+                 "minion"
+                ]
+               }
+              },
               "trait": "X-MEN"
              }
             },
@@ -1045,8 +1127,9 @@
           "trigger": {
            "event": "WhenActionTriggered",
            "timing": "Action",
-           "subject": "this",
-           "subject": {"kind":"treachery"}
+           "subject": {
+            "kind": "treachery"
+           }
           },
           "cost": {
            "exhaust": "this"
@@ -1209,7 +1292,13 @@
            "event": "WhenAttackDealtDamage",
            "timing": "ForcedResponse",
            "actor": "this",
-           "target": {"kind":["hero","alterEgo","ally"]}
+           "target": {
+            "kind": [
+             "hero",
+             "alterEgo",
+             "ally"
+            ]
+           }
           },
           "effect": {
            "discard": {
@@ -1300,7 +1389,9 @@
            "event": "WhenAttackEnds",
            "timing": "ForcedResponse",
            "actor": "this",
-           "target": {"controller":"you"}
+           "target": {
+            "controller": "you"
+           }
           },
           "effect": {
            "if": {
@@ -1463,7 +1554,16 @@
           },
           "effect": {
            "indirectDamage": {
-            "among": {"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },
+            "among": {
+             "select": {
+              "kind": [
+               "hero",
+               "alterEgo",
+               "ally"
+              ],
+              "controller": "you"
+             }
+            },
             "amount": 1
            }
           }
@@ -1477,10 +1577,8 @@
      "code": "28025",
      "name": "\"The War's Been Brought\"",
      "type": "Treachery",
-     "missing": [
-      "M3"
-     ],
-     "note": "Its out-of-play areas are kernel area words, so it needs no L3 word.",
+     "missing": [],
+     "note": "Its out-of-play areas are kernel area words, so it needs no L3 word. The count is the printed wild resources (the icon in the bottom-left corner, ruling 5d200767146cb89f) in your hand and discard pile, added to those on cards you control; no card lies in two of those places. Legacy: discardTop.",
      "row": {
       "cards": [
        {
@@ -1496,7 +1594,35 @@
           "effect": {
            "discardTop": {
             "from": "encounterDeck",
-            "count": 0
+            "count": {
+             "add": [
+              {
+               "measure": {
+                "of": {
+                 "select": {
+                  "in": [
+                   "yourHand",
+                   "yourDiscardPile"
+                  ]
+                 }
+                },
+                "total": "printedResources",
+                "resource": "wild"
+               }
+              },
+              {
+               "measure": {
+                "of": {
+                 "select": {
+                  "controller": "you"
+                 }
+                },
+                "total": "printedResources",
+                "resource": "wild"
+               }
+              }
+             ]
+            }
            }
           }
          }
@@ -1740,10 +1866,9 @@
      "name": "Beguiled",
      "type": "Attachment",
      "missing": [
-      "M3",
       "M7"
      ],
-     "note": "",
+     "note": "M3 is met: the host is {\"maxBy\": {\"of\": <allies without another copy attached>, \"by\": \"cost\"}} and the SCH read is {\"measure\": {\"of\": \"attachedTo\", \"total\": \"thwart\", \"printed\": \"true\"}}. Ruling fdab619440023e29 reads \"SCH is equal to its printed THW\" as setting the base SCH, so the measure is the value of a base definition on the attached card, which defineBaseValue cannot name (M7).",
      "row": {
       "cards": [
        {
@@ -1883,7 +2008,10 @@
            "target": "attachedTo"
           },
           "cost": {
-           "spend": ["energy", "physical"]
+           "spend": [
+            "energy",
+            "physical"
+           ]
           },
           "effect": {
            "discard": "this"
@@ -1952,7 +2080,11 @@
            "form": "hero"
           },
           "cost": {
-           "spend": ["energy", "mental", "physical"]
+           "spend": [
+            "energy",
+            "mental",
+            "physical"
+           ]
           },
           "effect": {
            "discard": "this"
@@ -2034,7 +2166,23 @@
            "target": "this",
            "actor": "you"
           },
-          "effect": {"choose": {"options": [{"spend": "physical"}, {"discard": {"atRandom": {"player": "you", "count": 1}}}]}}
+          "effect": {
+           "choose": {
+            "options": [
+             {
+              "spend": "physical"
+             },
+             {
+              "discard": {
+               "atRandom": {
+                "player": "you",
+                "count": 1
+               }
+              }
+             }
+            ]
+           }
+          }
          }
         ]
        }
@@ -2296,10 +2444,8 @@
      "code": "42001c",
      "name": "Archangel",
      "type": "Hero",
-     "missing": [
-      "M3"
-     ],
-     "note": "",
+     "missing": [],
+     "note": "The damage is the printed cost of the AERIAL event played, a measure of the card the trigger names. Legacy: limitPerPhase, trigger.subject.",
      "row": {
       "cards": [
        {
@@ -2307,11 +2453,15 @@
         "name": "Archangel",
         "abilities": [
          {
+          "name": "Angel of Death",
           "trigger": {
            "event": "WhenCardPlayed",
            "timing": "Response",
            "player": "you",
-           "form": "hero"
+           "subject": {
+            "kind": "event",
+            "trait": "AERIAL"
+           }
           },
           "limitPerPhase": 1,
           "effect": {
@@ -2327,7 +2477,12 @@
             "effect": {
              "dealDamage": {
               "cards": "chosen",
-              "amount": 1
+              "amount": {
+               "measure": {
+                "of": "trigger.subject",
+                "total": "cost"
+               }
+              }
              }
             }
            }
@@ -2475,7 +2630,9 @@
            "event": "WhenAttackDealtDamage",
            "timing": "ForcedResponse",
            "actor": "this",
-           "target": {"controller":"you"}
+           "target": {
+            "controller": "you"
+           }
           },
           "effect": {
            "chooseCard": {
@@ -2936,14 +3093,31 @@
           },
           "effect": {
            "chooseCard": {
-            "from": {"select": {"kind": ["villain", "minion"]}},
+            "from": {
+             "select": {
+              "kind": [
+               "villain",
+               "minion"
+              ]
+             }
+            },
             "effect": {
              "attack": {
               "target": "chosen",
               "effect": {
                "seq": [
-                {"grant": {"keyword": "overkill", "during": "attack"}},
-                {"dealDamage": {"cards": "chosen", "amount": 8}}
+                {
+                 "grant": {
+                  "keyword": "overkill",
+                  "during": "attack"
+                 }
+                },
+                {
+                 "dealDamage": {
+                  "cards": "chosen",
+                  "amount": 8
+                 }
+                }
                ]
               }
              }
@@ -3005,7 +3179,14 @@
             },
             {
              "chooseCard": {
-              "from": {"select": {"kind": ["villain", "minion"]}},
+              "from": {
+               "select": {
+                "kind": [
+                 "villain",
+                 "minion"
+                ]
+               }
+              },
               "effect": {
                "attack": {
                 "target": "chosen",
@@ -3063,7 +3244,14 @@
           ],
           "effect": {
            "chooseCard": {
-            "from": {"select": {"kind": ["villain", "minion"]}},
+            "from": {
+             "select": {
+              "kind": [
+               "villain",
+               "minion"
+              ]
+             }
+            },
             "effect": {
              "attack": {
               "target": "chosen",
@@ -3430,7 +3618,17 @@
           },
           "effect": {
            "grant": {
-            "card": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} },
+            "card": {
+             "select": {
+              "kind": [
+               "hero",
+               "alterEgo",
+               "ally",
+               "villain",
+               "minion"
+              ]
+             }
+            },
             "keyword": "retaliate",
             "amount": 1
            }
@@ -3490,7 +3688,14 @@
           },
           "effect": {
            "chooseCard": {
-            "from": {"select":{"kind":["hero","alterEgo"]} },
+            "from": {
+             "select": {
+              "kind": [
+               "hero",
+               "alterEgo"
+              ]
+             }
+            },
             "effect": {
              "seq": [
               {
@@ -3703,7 +3908,9 @@
           "trigger": {
            "event": "WhenEventPlayInitiated",
            "timing": "ForcedInterrupt",
-           "subject": {"trait":"PSIONIC"}
+           "subject": {
+            "trait": "PSIONIC"
+           }
           },
           "effect": {
            "seq": [
@@ -3901,7 +4108,12 @@
            "seq": [
             {
              "dealDamage": {
-              "cards": {"inForm": {"player": "you", "form": "hero"}},
+              "cards": {
+               "inForm": {
+                "player": "you",
+                "form": "hero"
+               }
+              },
               "amount": {
                "count": {
                 "select": {
@@ -3947,10 +4159,9 @@
      "name": "Partnership of Pain",
      "type": "Treachery",
      "missing": [
-      "M19",
-      "M3"
+      "M19"
      ],
-     "note": "Lowest/highest activation-order villain, and total SCH/ATK of all other villains: the acting villain must be named by the activation (M19) and left out with except; the total is M3's.",
+     "note": "Lowest/highest activation-order villain: the acting villain must be named by the activation (M19) and left out with except. M3 is met: the total SCH of all other villains is {\"measure\": {\"of\": {\"select\": {\"kind\": \"villain\", \"except\": \"chosen\"}}, \"total\": \"scheme\"}}, and \"attack\" for the hero half; \"total SCH\" is the current value, not the printed one.",
      "row": {
       "cards": [
        {
@@ -4197,7 +4408,10 @@
            "target": "attachedTo"
           },
           "cost": {
-           "spend": ["mental", "physical"]
+           "spend": [
+            "mental",
+            "physical"
+           ]
           },
           "effect": {
            "discard": "this"
@@ -4546,7 +4760,9 @@
           "trigger": {
            "event": "WhenAttackEnds",
            "timing": "Response",
-           "actor": {"kind":"villain"},
+           "actor": {
+            "kind": "villain"
+           },
            "target": "this"
           },
           "effect": {
@@ -4958,7 +5174,13 @@
            "event": "WhenAttackDealtDamage",
            "timing": "ForcedResponse",
            "actor": "this",
-           "target": {"kind":["hero","alterEgo","ally"]}
+           "target": {
+            "kind": [
+             "hero",
+             "alterEgo",
+             "ally"
+            ]
+           }
           },
           "effect": {
            "discard": {

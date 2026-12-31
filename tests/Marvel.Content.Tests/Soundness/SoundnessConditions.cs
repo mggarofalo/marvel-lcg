@@ -22,7 +22,7 @@ internal static class SoundnessConditions
         .. SoundnessConditionGrammar.Selections().Select(selection =>
             (Name: "exists" + selection.Name, Json: "{\"exists\":" + selection.Cards + "}")),
         ("atLeast(count[minion],1)", "{\"atLeast\":{\"value\":{\"count\":{\"select\":{\"kind\":\"minion\"}}},\"count\":1}}"),
-        ("atLeast(damageOn(you),1)", "{\"atLeast\":{\"value\":{\"damageOn\":\"you\"},\"count\":1}}"),
+        ("atLeast(damageOn(you),1)", "{\"atLeast\":{\"value\":{\"measure\":{\"of\": \"you\", \"total\": \"damage\"}},\"count\":1}}"),
         ("inForm(hero)", "{\"inForm\":{\"player\":\"you\",\"form\":\"hero\"}}"),
         ("existsTitled(Black Cat)", "{\"exists\":{\"select\":{\"title\":\"Black Cat\"}}}"),
         ("existsTitled(Vulture)", "{\"exists\":{\"select\":{\"title\":\"Vulture\"}}}"),

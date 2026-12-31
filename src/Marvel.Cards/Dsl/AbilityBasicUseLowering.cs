@@ -13,7 +13,7 @@ namespace Marvel.Cards.Dsl;
 /// refused when the book loads.
 /// </para>
 /// <para>
-/// "that ally's matching power" is the <c>basicPower</c> field of <c>modified</c>, read of any
+/// "that ally's matching power" is the <c>basicPower</c> statistic of <c>measure</c>, read of any
 /// card while the use is in progress (<see cref="BasicUse.Power"/>).
 /// </para>
 /// </remarks>

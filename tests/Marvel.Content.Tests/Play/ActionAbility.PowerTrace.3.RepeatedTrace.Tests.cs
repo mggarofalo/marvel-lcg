@@ -155,7 +155,7 @@ public sealed class ActionAbilityPowerTraceRepeatedTraceTests
                       "trigger": { "timing": "Constant", "subject": "this" },
                       "effect": { "if": {
                         "test": { "atLeast": {
-                          "value": { "tokensOn": { "titled": "Gene Pool" } },
+                          "value": { "measure": {"of": { "titled": "Gene Pool" }, "total": "threat"} },
                           "count": 9
                         } },
                         "then": { "grant": {
@@ -167,7 +167,7 @@ public sealed class ActionAbilityPowerTraceRepeatedTraceTests
                       "trigger": { "timing": "Constant", "subject": "this" },
                       "effect": { "if": {
                         "test": { "atLeast": {
-                          "value": { "tokensOn": { "titled": "Gene Pool" } },
+                          "value": { "measure": {"of": { "titled": "Gene Pool" }, "total": "threat"} },
                           "count": 5
                         } },
                         "then": { "grant": {

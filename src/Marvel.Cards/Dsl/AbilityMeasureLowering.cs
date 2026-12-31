@@ -4,22 +4,20 @@ using static Marvel.Cards.Dsl.AbilitySelectorLowering;
 
 namespace Marvel.Cards.Dsl;
 
-/// <summary>Lowers a measure over the cards an earlier part of the same ability acted on.</summary>
+/// <summary>Lowers a measure: one statistic over the cards of a selection or of a receipt.</summary>
 /// <remarks>
-/// rr:non-numerical-variable: a card ability defines X. A measure names the
-/// receipt that defines it and what it reads from each receipt card. Without
-/// <c>total</c> or <c>count</c> it is the number of receipt cards; <c>total</c>
-/// adds up one field's values; <c>count</c> is the number of different values
-/// of one field. <c>resource</c> and <c>trait</c> keep only the values equal to
-/// theirs. The spellings of the receipts, fields and readings are the engine's
-/// choice.
+/// rr:non-numerical-variable: a card ability defines X. A measure names the cards that define
+/// it and what it reads of each. Without <c>total</c> or <c>count</c> it is the number of
+/// cards; <c>total</c> adds up one statistic; <c>count</c> is the number of different values of
+/// one. <c>resource</c> and <c>trait</c> keep only the values equal to theirs, and
+/// <c>printed</c> reads a characteristic's base value. The spellings are the engine's choice.
 /// </remarks>
 internal static class AbilityMeasureLowering
 {
     internal static AbilityNumber.Measure Lower(AbilityValue value, AbilityLocation location)
     {
-        var fields = Fields(value, location, "of", "total", "count", "resource", "trait");
-        var receipt = Receipt(Required(fields, "of", location), location.Child("of"));
+        var fields = Fields(value, location, "of", "total", "count", "resource", "trait", "printed");
+        var cards = SelectCards(Required(fields, "of", location), location.Child("of"));
         bool totals = fields.TryGetValue("total", out var total);
         bool counts = fields.TryGetValue("count", out var count);
         if (totals && counts)
@@ -27,14 +25,25 @@ internal static class AbilityMeasureLowering
         if (!totals && !counts)
         {
             Unmatched(fields, AbilityStatistics.Cards, location);
-            return new(receipt, AbilityStatistics.Cards, AbilityMeasureReading.Total, null);
+            if (fields.ContainsKey("printed"))
+                throw location.Child("printed").Error("'printed' reads a characteristic a measure totals");
+            return new(cards, AbilityStatistics.Cards, AbilityMeasureReading.Total, null);
         }
 
         var reading = totals ? AbilityMeasureReading.Total : AbilityMeasureReading.Distinct;
         var readingLocation = location.Child(totals ? "total" : "count");
-        var field = Field(totals ? total! : count!, readingLocation);
+        var field = Field(totals ? total! : count!, Printed(fields, location), readingLocation);
         Admit(field, reading, readingLocation);
-        return new(receipt, field, reading, Matching(fields, field, location));
+        AdmitCards(cards, field, readingLocation);
+        return new(cards, field, reading, Matching(fields, field, location));
+    }
+
+    // The yes of draw's slot of the same name; a no is not written (one spelling).
+    private static bool Printed(IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location)
+    {
+        if (!fields.TryGetValue("printed", out var printed)) return false;
+        FixedWord(printed, location.Child("printed"), "true");
+        return true;
     }
 
     private static void Admit(AbilityStatistic field, AbilityMeasureReading reading, AbilityLocation location)
@@ -46,8 +55,17 @@ internal static class AbilityMeasureLowering
             throw location.Error("this field has no values to tell apart");
     }
 
-    private static AbilityCardSelection.Receipt Receipt(AbilityValue value, AbilityLocation location) =>
-        new(Receipt(Text(value, location)) ?? throw location.Error($"'{Text(value, location)}' is not a receipt a measure can read"));
+    // rr:in-play-and-out-of-play.4: "Card abilities only interact with ... cards that are in
+    // play", and no token or modifier is on a card outside it, so only a printed fact is read
+    // there. A ranking keeps every tied card, so the total of the statistic it ranks by adds the
+    // tied cards and is not "the highest": refused until a printed card needs the extreme value.
+    private static void AdmitCards(AbilityCardSelection cards, AbilityStatistic field, AbilityLocation location)
+    {
+        if (cards is AbilityCardSelection.Filtered { Filter.OutOfPlay: true } && AbilityStatisticLowering.IsCurrent(field))
+            throw location.Error("a card outside play holds no token and takes no modifier; only a printed statistic is read there");
+        if (cards is AbilityCardSelection.Ranked ranked && ranked.By == field)
+            throw location.Error("a ranking keeps every tied card, so this would add the tied values; the extreme value has no spelling");
+    }
 
     /// <summary>The receipt a reserved word names, if <paramref name="word"/> is one.</summary>
     /// <remarks>A measure and a card position read a receipt by the same word; the two spellings are ours.</remarks>
@@ -58,16 +76,9 @@ internal static class AbilityMeasureLowering
         _ => null,
     };
 
-    private static AbilityStatistic Field(AbilityValue value, AbilityLocation location) => Text(value, location) switch
-    {
-        "printedResources" => new AbilityStatistic.Printed(AbilityPrintedStatistic.PrintedResources),
-        "cost" => AbilityStatistics.Cost,
-        "boostIcons" => AbilityStatistics.BoostIcons,
-        "type" => new AbilityStatistic.Printed(AbilityPrintedStatistic.CardType),
-        "traits" => new AbilityStatistic.Printed(AbilityPrintedStatistic.Traits),
-        "star" => new AbilityStatistic.Printed(AbilityPrintedStatistic.Star),
-        var name => throw location.Error($"'{name}' is not a field a measure can read"),
-    };
+    private static AbilityStatistic Field(AbilityValue value, bool printed, AbilityLocation location) =>
+        AbilityStatisticLowering.Named(Text(value, location), printed, location)
+        ?? throw location.Error($"'{Text(value, location)}' is not a field a measure can read");
 
     private static string? Matching(
         IReadOnlyDictionary<string, AbilityValue> fields, AbilityStatistic field, AbilityLocation location)
