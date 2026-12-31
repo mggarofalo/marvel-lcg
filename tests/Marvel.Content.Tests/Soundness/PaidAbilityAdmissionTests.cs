@@ -24,7 +24,7 @@ public sealed class PaidAbilityAdmissionTests
     [InlineData("exhaust(you)->if(atLeast(count[minion],1),dealDamage)")]
     [InlineData("and(exhaust(this),exhaust(you))->if(not(exists[ally]),dealDamage)")]
     [InlineData("exhaust(this)->forEach(0,dealDamage)")]
-    [InlineData("placeThreatOnMainScheme->if(namedInPlay(Vulture),dealDamage)")]
+    [InlineData("placeThreat(theMainScheme)->if(namedInPlay(Vulture),dealDamage)")]
     public void AnEffectKnownToDoNothingIsNotOfferedWhateverItsCost(string name) =>
         Assert.All(SoundnessScenes.Names, scene => Assert.Equal(SoundnessOutcome.NotOffered, Cell(name, scene).Outcome));
 

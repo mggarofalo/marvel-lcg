@@ -141,7 +141,7 @@ public sealed class HealingCounterDependencyTests : CoreCardTestBase
             {"trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","subject":"this"},
              "cost":{"exhaust":"this"},"effect":{"draw":{"player":"you","count":1}}}
             """;
-        string exhaust = titled ? """{"exhaustTitled":"Hawkeye"}""" : """{"exhaust":"this"}""";
+        string exhaust = titled ? """{"exhaust":{"select":{"title":"Hawkeye","controller":"you"}}}""" : """{"exhaust":"this"}""";
         var (world, runner, source) = Board(exhaust + "," + CounterHealth, replacement, 1);
         string before = Snapshot(world);
         var action = Assert.Single(runner.Actions(world, 0), action => action.Card == source.ObjectId);

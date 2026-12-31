@@ -20,7 +20,7 @@ public sealed class NamedReturnCostTests
         Card? source = null;
         Card? payment = null;
         var runner = Runner(AuthoredCards.AuntMay, "Action",
-            """{"draw":{"player":"you","count":1}}""", cost: """{"returnTitledToHand":"Helicarrier"}""");
+            """{"draw":{"player":"you","count":1}}""", cost: """{"moveCard":{"card":{"select":{"title":"Helicarrier","controller":"you"}},"to":"ownerHand"}}""");
         var (game, world) = Playing(board =>
         {
             source = InPlay(board, AuthoredCards.AuntMay);
@@ -49,7 +49,7 @@ public sealed class NamedReturnCostTests
         // rr:cost.7: costs require controlled cards. Ambiguous binding is an engine choice.
         Card? source = null;
         var runner = Runner(AuthoredCards.AuntMay, "Action",
-            """{"draw":{"player":"you","count":1}}""", cost: """{"returnTitledToHand":"Helicarrier"}""");
+            """{"draw":{"player":"you","count":1}}""", cost: """{"moveCard":{"card":{"select":{"title":"Helicarrier","controller":"you"}},"to":"ownerHand"}}""");
         var (game, world) = Playing(board =>
         {
             source = InPlay(board, AuthoredCards.AuntMay);
@@ -72,7 +72,7 @@ public sealed class NamedReturnCostTests
     {
         // rr:ownership-and-control: a card leaving play goes to its owner's equivalent out-of-play area.
         var runner = Runner(AuthoredCards.AuntMay, "Action",
-            """{"draw":{"player":"you","count":1}}""", cost: """{"returnTitledToHand":"Helicarrier"}""");
+            """{"draw":{"player":"you","count":1}}""", cost: """{"moveCard":{"card":{"select":{"title":"Helicarrier","controller":"you"}},"to":"ownerHand"}}""");
         var (_, world) = Playing(_ => { }, heroes: ["spider_man", "captain_marvel"], abilities: runner);
         var source = InPlay(world, AuthoredCards.AuntMay);
         var payment = world.CreateCard("01092", world.Seats[1].Hand);
@@ -95,7 +95,7 @@ public sealed class NamedReturnCostTests
     {
         // rr:initiating-abilities.step.5: if costs cannot be paid, "abort this process".
         var runner = Runner(AuthoredCards.AuntMay, "Action",
-            """{"draw":{"player":"you","count":1}}""", cost: """{"returnTitledToHand":"Helicarrier"}""");
+            """{"draw":{"player":"you","count":1}}""", cost: """{"moveCard":{"card":{"select":{"title":"Helicarrier","controller":"you"}},"to":"ownerHand"}}""");
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = InPlay(world, AuthoredCards.AuntMay);
         var payment = InPlay(world, "01092");

@@ -53,14 +53,6 @@ internal static class AbilityMoveLowering
             ? AbilityTakenCardsLowering.MovedCards(Required(fields, "cards", location), location.Child("cards"))
             : AbilityTakenCardsLowering.MovedCard(Required(fields, "card", location), location.Child("card"));
 
-    /// <summary>Lowers a <c>moveCard</c> cost, which may only return its source to its owner's hand.</summary>
-    internal static AbilityCost.ReturnSourceToHand Cost(AbilityValue value, AbilityLocation location)
-    {
-        var move = Lower(value, location);
-        return move is { Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.This }, To: AbilityMoveDestination.OwnerHand, Each: false }
-            ? new() : throw location.Error("a moveCard cost may only return this card to its owner's hand");
-    }
-
     // A destination on another card names that card: {"beneath": host} or {"attachedTo": host}.
     private static (AbilityMoveDestination To, AbilityCardSelection? Host) Destination(AbilityValue value, AbilityLocation location)
     {

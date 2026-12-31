@@ -108,7 +108,7 @@ public sealed class MoveCardLoweringTests
     }
 
     [Fact]
-    public void AMoveCostReturnsOnlyThisCardToItsOwnersHand()
+    public void AMoveCostReturnsThisCardOrATitledCardYouControlToItsOwnersHand()
     {
         Assert.IsType<AbilityCost.ReturnSourceToHand>(Cost("""{"card":"this","to":"ownerHand"}"""));
         foreach (var fields in new[]
@@ -119,7 +119,7 @@ public sealed class MoveCardLoweringTests
                  })
         {
             var error = Assert.Throws<AbilityException>(() => Cost(fields));
-            Assert.Contains("a moveCard cost may only return this card to its owner's hand", error.Message, StringComparison.Ordinal);
+            Assert.Contains("a moveCard cost returns this card, or a titled card you control, to its owner's hand", error.Message, StringComparison.Ordinal);
         }
     }
 

@@ -2588,6 +2588,20 @@ all parts. A cost that prints "then" is still paid together; writing it `and`
 is ours. The parts are one flat list, so `and` does not nest there. That is
 ours too.
 
+A part is written with the word an effect uses for the same thing, and lowers
+through the effect lowering: `exhaust`, `discard`, `moveCard`, `removeCounters`,
+`heal`, `dealDamage`, `takeDamage`, `placeThreat` and `discardTop` have one
+spelling on both sides of the arrow. `AbilityEffectPayment.For` says for every
+effect record whether it may stand there, and any other word is refused when the
+book loads: "'draw' cannot stand before the arrow". A payment commits every
+part in one decision (`rr:initiating-abilities.step.5`), so before the arrow a
+record takes only the shapes a payment can bind before anything changes: the
+card is `this`, `you` or a titled card you control, and an amount is a positive
+integer. Which records pay, and in which shapes, is ours. Words that only a cost
+uses keep their own lowering: `spend`, `spendX`, the deck and campaign procedures
+(`dealEncounterCard`, `discardUntilMinionEngaged`, `invocationTop`,
+`consumeCampaignCard`) and the chosen costs described below.
+
 A resource type is written by the name `rr:resource.2` gives it: `energy`,
 `mental`, `physical` or `wild`. Every slot that takes a type takes the name:
 `spend`, `generate`, `printedResources`, the `resource` slot of `measure`,
@@ -2789,15 +2803,16 @@ records history even while the reducing face is inactive. Putting an ally into
 play and rejected payments do not. Pricing is read-only, and the marker expires
 at the end of the round. This is the Living Legend prerequisite, not pack admission.
 
-`returnTitledToHand` is a cost naming the single controlled card with that printed
-title in play. It returns that card to its owner's hand before the post-arrow
-effect and discards its attachments through ordinary departure handling. The card
-may be exhausted. Missing, uncontrolled, out-of-play and ambiguous matches are
-unpayable; a named card is bound by incarnation when payment is prepared. This
-primitive is required by Shield Toss; it does not admit Captain America by itself.
-
-`exhaustTitled` is a cost naming the single ready card with the printed title under
-its acting player's control. Missing or ambiguous cards cannot pay it.
+A cost names a card other than its source or the payer's identity by title:
+`{"select": {"title": "Helicarrier", "controller": "you"}}`. `rr:cost.7`: "that
+player must pay costs with cards and/or game elements they control", so the
+select says both and no other criterion. Missing, uncontrolled, out-of-play and
+ambiguous matches are unpayable: a title that names two controlled cards names
+neither, which is ours. The card is bound by incarnation when payment is
+prepared. `{"exhaust": <that select>}` exhausts it and needs it ready
+(`rr:exhausted.2`). `{"moveCard": {"card": <that select>, "to": "ownerHand"}}`
+returns it to its owner's hand before the post-arrow effect and discards its
+attachments through ordinary departure handling; the card may be exhausted.
 `consumeCampaignCard` binds a campaign TECH reward, discards it, and records its
 physical campaign key as removed before resolving the ability effect. Untracked,
 already removed, or non-TECH instances cannot pay this cost.
@@ -4463,10 +4478,11 @@ revealed attachment's ranking are the first player's choice (rr:first-player.1).
 SCH ranking is read on the live board only: a projected selector or an
 in-ability tie-break prompt ranked by SCH is not implemented.
 
-`{"placeThreatOnMainScheme": N}` is a cost that places N threat on the main
-scheme in the source's game area. It is placed without the interrupt window an
-effect's threat opens, since a cost cannot be prevented (ruling
-`00217fa2dcbc0f88`); a scheme it completes resolves as for any placement.
+`{"placeThreat": {"scheme": "theMainScheme", "amount": N}}` before the arrow
+places N threat on the main scheme in the source's game area. It is placed
+without the interrupt window an effect's threat opens, since a cost cannot be
+prevented (ruling `00217fa2dcbc0f88`); a scheme it completes resolves as for any
+placement. Threat placed as a cost goes on the main scheme only, which is ours.
 
 `moveCard` with `cards: {"atRandom": ...}` and `to: "removedFromGame"` removes
 random cards from each named player's hand from the game; with

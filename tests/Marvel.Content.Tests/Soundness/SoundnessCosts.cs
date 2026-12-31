@@ -25,7 +25,7 @@ internal static class SoundnessCosts
         ("heal(you)", "{\"heal\":{\"card\":\"you\",\"amount\":1}}"),
         ("discard(this)", "{\"discard\":\"this\"}"),
         ("takeDamage(you)", "{\"takeDamage\":{\"cards\":\"you\",\"amount\":1}}"),
-        ("placeThreatOnMainScheme", "{\"placeThreatOnMainScheme\":1}"),
+        ("placeThreat(theMainScheme)", "{\"placeThreat\":{\"scheme\":\"theMainScheme\",\"amount\":1}}"),
         ("discardTop(yourDeck)", "{\"discardTop\":{\"from\":\"yourDeck\",\"count\":1}}"),
         ("and(exhaust(this),exhaust(you))", "{\"and\":[{\"exhaust\":\"this\"},{\"exhaust\":\"you\"}]}"),
     ];
