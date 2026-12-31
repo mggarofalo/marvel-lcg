@@ -3213,7 +3213,7 @@
             }
           },
           "cost": {
-            "exhaustTitled": "Hawkeye's Bow"
+            "exhaust": {"select": {"title": "Hawkeye's Bow", "controller": "you"}}
           }
         }
       ]
@@ -5980,7 +5980,7 @@
             "attack"
           ],
           "cost": {
-            "exhaustTitled": "Hawkeye's Bow"
+            "exhaust": {"select": {"title": "Hawkeye's Bow", "controller": "you"}}
           },
           "effect": {
             "chooseCard": {
@@ -6043,7 +6043,7 @@
             "attack"
           ],
           "cost": {
-            "exhaustTitled": "Hawkeye's Bow"
+            "exhaust": {"select": {"title": "Hawkeye's Bow", "controller": "you"}}
           },
           "effect": {
             "chooseCard": {
@@ -6106,7 +6106,7 @@
             "thwart"
           ],
           "cost": {
-            "exhaustTitled": "Hawkeye's Bow"
+            "exhaust": {"select": {"title": "Hawkeye's Bow", "controller": "you"}}
           },
           "effect": {
             "chooseCard": {
@@ -8227,7 +8227,7 @@
             "attack"
           ],
           "cost": {
-            "exhaustTitled": "Hawkeye's Bow"
+            "exhaust": {"select": {"title": "Hawkeye's Bow", "controller": "you"}}
           },
           "effect": {
             "chooseCard": {
@@ -11960,7 +11960,7 @@
             "defense"
           ],
           "cost": {
-            "exhaustTitled": "Captain America's Shield"
+            "exhaust": {"select": {"title": "Captain America's Shield", "controller": "you"}}
           },
           "effect": {
             "preventDamage": "trigger.target"
@@ -12102,7 +12102,7 @@
       "abilities": [{
         "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
         "labels": ["attack"],
-        "cost": { "and": [{ "discardFromHand": { "min": 1 } }, { "returnTitledToHand": "Captain America's Shield" }] },
+        "cost": { "and": [{ "discardFromHand": { "min": 1 } }, { "moveCard": {"card": {"select": {"title": "Captain America's Shield", "controller": "you"}}, "to": "ownerHand"} }] },
         "effect": { "attack": {
           "target": {"use": {"enemies": {}}}, "count": { "measure": { "of": "discarded" } },
           "as": "struck",
@@ -16073,7 +16073,7 @@
             "attack"
           ],
           "cost": {
-            "exhaustTitled": "Mjolnir"
+            "exhaust": {"select": {"title": "Mjolnir", "controller": "you"}}
           },
           "effect": {
             "chooseCard": {
@@ -23404,7 +23404,7 @@
       "note": "Forced Response: after resolving step one of the villain phase, resolve the Badoon Ship's Charge Up ability. 'After resolving step one of the villain phase' is the completion of step one whether or not threat was placed (WhenVillainPhaseStepOneCompleted), as for Breakout (07001b). Charge Up is the Badoon Ship's Special ability, which resolves only when another ability instructs it (rr:special); resolveSpecials resolves it on the one Badoon Ship in play and does nothing when none is in play. First Player Action: exhaust the Milano -> remove 3 threat from this scheme. Only the first player can trigger it (isFirstPlayer), as for Cannonade (16144); removing the threat is the encounter card's ability, not the identity's (ruling 965ad06e4059d294, which names Spatial Positioning).",
       "abilities": [
         {"trigger": { "event": "WhenVillainPhaseStepOneCompleted", "timing": "ForcedResponse" }, "effect": {"resolveSpecials": {"cards": {"titled": "Badoon Ship"}}}},
-        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaustTitled": "Milano"}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
+        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaust": {"select": {"title": "Milano", "controller": "you"}}}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
       ]
     },
     {
@@ -23421,7 +23421,7 @@
       "note": "Forced Response: after resolving step one of the villain phase, resolve the Badoon Ship's Charge Up ability. 'After resolving step one of the villain phase' is the completion of step one whether or not threat was placed (WhenVillainPhaseStepOneCompleted), as for Breakout (07001b). Charge Up is the Badoon Ship's Special ability, which resolves only when another ability instructs it (rr:special); resolveSpecials resolves it on the one Badoon Ship in play and does nothing when none is in play. First Player Action: exhaust the Milano -> choose to remove 3 threat from this scheme or deal 3 damage to a minion. Only the first player can trigger it (isFirstPlayer). An option needs a valid target (rr:choose-option.1), so the damage option needs a minion in play. The damage is the encounter card's, not an attack. Completing this final stage loses the game (rr:main-scheme-main-scheme-deck.2.1).",
       "abilities": [
         {"trigger": { "event": "WhenVillainPhaseStepOneCompleted", "timing": "ForcedResponse" }, "effect": {"resolveSpecials": {"cards": {"titled": "Badoon Ship"}}}},
-        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaustTitled": "Milano"}, "effect": {"choose": {"descriptions": ["Remove 3 threat from Protect the Planet", "Deal 3 damage to a minion"], "options": [{"removeThreat": {"scheme": "this", "amount": 3}}, {"chooseCard": {"from": {"use": {"minions": {}}}, "effect": {"dealDamage": {"cards": "chosen", "amount": 3}}}}]}}}
+        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaust": {"select": {"title": "Milano", "controller": "you"}}}, "effect": {"choose": {"descriptions": ["Remove 3 threat from Protect the Planet", "Deal 3 damage to a minion"], "options": [{"removeThreat": {"scheme": "this", "amount": 3}}, {"chooseCard": {"from": {"use": {"minions": {}}}, "effect": {"dealDamage": {"cards": "chosen", "amount": 3}}}}]}}}
       ]
     },
     {
@@ -23457,7 +23457,7 @@
       "name": "Blockade",
       "note": "Side scheme. Hinder 2 per hero, its starting threat, crisis icon and boost icon are printed values the engine reads (rr:hinder-x). First Player Action: exhaust the Milano -> remove 3 threat from this scheme. Only the first player can trigger it (isFirstPlayer), as for Cannonade (16144); removing the threat is the encounter card's ability, not the identity's (ruling 965ad06e4059d294, which names Spatial Positioning).",
       "abilities": [
-        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaustTitled": "Milano"}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
+        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaust": {"select": {"title": "Milano", "controller": "you"}}}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
       ]
     },
     {
@@ -23466,7 +23466,7 @@
       "note": "Side scheme. Forced Response: after resolving step one of the villain phase, resolve the Badoon Ship's Charge Up ability. 'After resolving step one of the villain phase' is the completion of step one whether or not threat was placed (WhenVillainPhaseStepOneCompleted), as for Breakout (07001b). Charge Up is the Badoon Ship's Special ability, which resolves only when another ability instructs it (rr:special); resolveSpecials resolves it on the one Badoon Ship in play and does nothing when none is in play. First Player Action: exhaust the Milano -> remove 3 threat from this scheme. Only the first player can trigger it (isFirstPlayer), as for Cannonade (16144); removing the threat is the encounter card's ability, not the identity's (ruling 965ad06e4059d294, which names Spatial Positioning).",
       "abilities": [
         {"trigger": { "event": "WhenVillainPhaseStepOneCompleted", "timing": "ForcedResponse" }, "effect": {"resolveSpecials": {"cards": {"titled": "Badoon Ship"}}}},
-        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaustTitled": "Milano"}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
+        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaust": {"select": {"title": "Milano", "controller": "you"}}}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
       ]
     },
     {
@@ -23474,7 +23474,7 @@
       "name": "Oppressive Armada",
       "note": "Side scheme. Hinder 3 per hero, its starting threat, hazard icon and boost icon are printed values the engine reads (rr:hinder-x). First Player Action: exhaust the Milano -> remove 3 threat from this scheme. Only the first player can trigger it (isFirstPlayer), as for Cannonade (16144); removing the threat is the encounter card's ability, not the identity's (ruling 965ad06e4059d294, which names Spatial Positioning).",
       "abilities": [
-        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaustTitled": "Milano"}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
+        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaust": {"select": {"title": "Milano", "controller": "you"}}}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
       ]
     },
     {
@@ -23482,7 +23482,7 @@
       "name": "Spatial Positioning",
       "note": "Side scheme. Its starting threat per hero, amplify icon and boost icons are printed values the engine reads. First Player Action: exhaust the Milano -> remove 3 threat from this scheme. Only the first player can trigger it (isFirstPlayer), as for Cannonade (16144); removing the threat is the encounter card's ability, not the identity's (ruling 965ad06e4059d294, which names Spatial Positioning).",
       "abilities": [
-        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaustTitled": "Milano"}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
+        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaust": {"select": {"title": "Milano", "controller": "you"}}}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
       ]
     },
     {
@@ -23553,8 +23553,8 @@
       "note": "Unique is a printed keyword. Forced Interrupt: when the villain phase begins, place 1 evasion counter here. Shoot the Thrusters! -- First Player Action: exhaust the Milano and spend up to 2 resources of any type -> remove 1 evasion counter from here for each resource spent this way. Only the first player can trigger it (isFirstPlayer), and the exhausted Milano cannot also generate a resource (rr:exhausted.1). Engine choice: the action is authored once for each number of resources, 1 and 2, as Kree Combat Armor (16131) is authored once per resource type; spending none would only exhaust the Milano. Each is offered only while there are as many evasion counters here as resources it spends: the effect then removes every counter it names, and spending 2 to remove 1 does no more than the 1-resource action does.",
       "abilities": [
         {"trigger": { "event": "WhenVillainPhaseBegins", "timing": "ForcedInterrupt" }, "effect": {"placeCounters": {"card": "this", "counter": "evasion", "count": 1}}},
-        {"name": "Shoot the Thrusters!", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"and": [{"isFirstPlayer": "you"}, {"atLeast": {"value": {"countersOn": {"card": "this", "counter": "evasion"}}, "count": 1}}]}, "cost": {"and": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 1 } }}]}, "effect": {"removeCounters": {"card": "this", "counter": "evasion", "count": 1}}},
-        {"name": "Shoot the Thrusters!", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"and": [{"isFirstPlayer": "you"}, {"atLeast": {"value": {"countersOn": {"card": "this", "counter": "evasion"}}, "count": 2}}]}, "cost": {"and": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"removeCounters": {"card": "this", "counter": "evasion", "count": 2}}}
+        {"name": "Shoot the Thrusters!", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"and": [{"isFirstPlayer": "you"}, {"atLeast": {"value": {"countersOn": {"card": "this", "counter": "evasion"}}, "count": 1}}]}, "cost": {"and": [{"exhaust": {"select": {"title": "Milano", "controller": "you"}}}, {"use": { "spendAny": { "count": 1 } }}]}, "effect": {"removeCounters": {"card": "this", "counter": "evasion", "count": 1}}},
+        {"name": "Shoot the Thrusters!", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"and": [{"isFirstPlayer": "you"}, {"atLeast": {"value": {"countersOn": {"card": "this", "counter": "evasion"}}, "count": 2}}]}, "cost": {"and": [{"exhaust": {"select": {"title": "Milano", "controller": "you"}}}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"removeCounters": {"card": "this", "counter": "evasion", "count": 2}}}
       ]
     },
     {
@@ -23688,7 +23688,7 @@
       "name": "Interception Imminent",
       "note": "First Player Action: exhaust the Milano -> remove 3 threat from this scheme. Only the first player can trigger it (isFirstPlayer), as for Cannonade (16144); removing the threat is the encounter card's ability, not the identity's (ruling 965ad06e4059d294, which names Spatial Positioning).",
       "abilities": [
-        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaustTitled": "Milano"}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
+        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaust": {"select": {"title": "Milano", "controller": "you"}}}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
       ]
     },
     {
@@ -23712,7 +23712,7 @@
       "name": "Kree Command Ship",
       "note": "First Player Interrupt: when a treachery card is revealed from the encounter deck, exhaust the Milano and spend 1 resource of any type -> cancel that card's When Revealed effects. Any player may trigger an optional ability on an encounter card (rr:ability.8), so it is offered to each player (anyPlayer) and only the first player can trigger it (isFirstPlayer), for a treachery any player reveals; the cost exhausts the Milano, so the Milano cannot also generate the resource (rr:exhausted.1). Canceling the When Revealed effects leaves the treachery revealed and discarded (rr:cancel.4) and also cancels its surge, which is a When Revealed ability (ruling 4e44bf466c0d8971). While another player resolves a peril treachery, the first player cannot trigger it (rr:peril.1). The hazard icon is a printed value the engine reads.",
       "abilities": [
-        {"name": "First Player Interrupt", "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "subject": { "kind": "treachery" } }, "anyPlayer": true, "when": { "and": [ { "isFirstPlayer": "you" }, { "revealedFromEncounterDeck": "trigger" } ] }, "cost": {"and": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 1 } }}]}, "effect": {"cancelWhenRevealed": "trigger.subject"}}
+        {"name": "First Player Interrupt", "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "subject": { "kind": "treachery" } }, "anyPlayer": true, "when": { "and": [ { "isFirstPlayer": "you" }, { "revealedFromEncounterDeck": "trigger" } ] }, "cost": {"and": [{"exhaust": {"select": {"title": "Milano", "controller": "you"}}}, {"use": { "spendAny": { "count": 1 } }}]}, "effect": {"cancelWhenRevealed": "trigger.subject"}}
       ]
     },
     {
@@ -23750,7 +23750,7 @@
       "name": "Pincer Maneuver",
       "note": "Side scheme. Hinder 2 per hero, its starting threat, acceleration icons and boost icons are printed values the engine reads (rr:hinder-x). First Player Action: exhaust the Milano -> remove 3 threat from this scheme. Only the first player can trigger it (isFirstPlayer), as for Cannonade (16144); removing the threat is the encounter card's ability, not the identity's (ruling 965ad06e4059d294, which names Spatial Positioning).",
       "abilities": [
-        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaustTitled": "Milano"}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
+        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaust": {"select": {"title": "Milano", "controller": "you"}}}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
       ]
     },
     {
@@ -23847,7 +23847,7 @@
       "note": "Environment. Surge is a printed keyword. Forced Interrupt: when the villain phase ends, deal 1 damage to each player, which is each player's identity. First Player Action: exhaust the Milano and spend 2 resources of any type -> discard this card. Only the first player can trigger it (isFirstPlayer), and the Milano is a cost they pay with a card they control (rr:cost.7). The exhausted Milano cannot also generate one of the two resources (rr:exhausted.1, rr:exhausted.2). An encounter card's ability is not performed by the identity (ruling 965ad06e4059d294).",
       "abilities": [
         {"trigger": { "event": "WhenVillainPhaseEnds", "timing": "ForcedInterrupt" }, "effect": {"eachPlayer": {"effect": {"dealDamage": {"cards": "you", "amount": 1}}}}},
-        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"and": [{"exhaustTitled": "Milano"}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"discard": "this"}}
+        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"and": [{"exhaust": {"select": {"title": "Milano", "controller": "you"}}}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"discard": "this"}}
       ]
     },
     {
@@ -23855,7 +23855,7 @@
       "name": "Cannonade",
       "note": "Side scheme. Hinder 3 per hero, its starting threat, amplify icon and boost icons are printed values the engine reads (rr:hinder-x). First Player Action: exhaust the Milano -> remove 3 threat from this scheme. Only the first player can trigger it (isFirstPlayer). Removing the threat is the encounter card's ability, not the identity's (ruling 965ad06e4059d294).",
       "abilities": [
-        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaustTitled": "Milano"}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
+        {"name": "First Player Action", "trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "when": {"isFirstPlayer": "you"}, "cost": {"exhaust": {"select": {"title": "Milano", "controller": "you"}}}, "effect": {"removeThreat": {"scheme": "this", "amount": 3}}}
       ]
     },
     {
@@ -23926,7 +23926,7 @@
       "attachTo": {"maxBy": {"of": {"select": {"kind": ["villain", "minion"]}}, "by": "scheme"}},
       "note": "Attach to the enemy with the highest SCH, read when the blazer would attach (rr:attach-to.3); enemies tied for the highest SCH are the first player's choice (rr:first-player.1). Amplify is a printed icon the engine reads (rr:amplify-icon). Hero Action: place 2 threat on the main scheme and spend 2 resources of any type to discard this card. Placing the threat is part of the cost, paid before the effect (rr:cost); a cost is not prevented by an effect that prevents threat (ruling 00217fa2dcbc0f88 treats the analogous Hero Action damage as an unpreventable cost). Unique is a printed keyword the engine reads.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"and": [{"placeThreatOnMainScheme": 2}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"discard": "this"}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"and": [{"placeThreat": {"scheme": "theMainScheme", "amount": 2}}, {"use": { "spendAny": { "count": 2 } }}]}, "effect": {"discard": "this"}}
       ]
     },
     {

@@ -19,7 +19,7 @@ public sealed class NamedExhaustCostTests
         Card? source = null;
         Card? payment = null;
         var runner = Runner(AuthoredCards.AuntMay, "Action",
-            """{"draw":{"player":"you","count":1}}""", cost: """{"exhaustTitled":"Helicarrier"}""");
+            """{"draw":{"player":"you","count":1}}""", cost: """{"exhaust":{"select":{"title":"Helicarrier","controller":"you"}}}""");
         var (game, world) = Playing(board =>
         {
             source = InPlay(board, AuthoredCards.AuntMay);
@@ -41,6 +41,7 @@ public sealed class NamedExhaustCostTests
     [InlineData("exhausted")]
     [InlineData("other-controller")]
     [InlineData("out-of-play")]
+    [InlineData("two-controlled")]
     [Rule("rr:cost.7")]
     [Rule("rr:exhausted.2")]
     public void UnpayableNamedCostNeverOffersOrMutates(string reason)
@@ -48,7 +49,7 @@ public sealed class NamedExhaustCostTests
         // rr:exhausted.2: an exhausted card cannot be exhausted again until it is ready.
         Card? source = null;
         var runner = Runner(AuthoredCards.AuntMay, "Action",
-            """{"draw":{"player":"you","count":1}}""", cost: """{"exhaustTitled":"Helicarrier"}""");
+            """{"draw":{"player":"you","count":1}}""", cost: """{"exhaust":{"select":{"title":"Helicarrier","controller":"you"}}}""");
         var (game, world) = Playing(board =>
         {
             source = InPlay(board, AuthoredCards.AuntMay);
@@ -57,6 +58,8 @@ public sealed class NamedExhaustCostTests
                 : board.AreaOf(DeckType.SupportsArea, PlayArea.Of(reason == "other-controller" ? 1 : 0), cardOwner: 0);
             var payment = board.CreateCard("01092", area);
             if (reason == "exhausted") payment.Exhaust();
+            // Our choice: a title that names two controlled cards names neither.
+            if (reason == "two-controlled") board.CreateCard("01092", area);
         }, heroes: ["spider_man", "captain_marvel"], abilities: runner);
 
         Assert.DoesNotContain(game.Pending!.Affordances, offer => offer.AnchorId == source!.ObjectId);

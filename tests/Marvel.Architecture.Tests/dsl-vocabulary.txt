@@ -420,7 +420,6 @@ legacy excessDamageAsThreat
 legacy excessDamageDealt
 legacy exhaustAnyNumber
 legacy exhaustChosen
-legacy exhaustTitled
 legacy experimentalWeapons
 legacy expert
 legacy fields
@@ -515,7 +514,6 @@ legacy overridesCannotFrom
 legacy ownerDeck
 legacy peekTop
 legacy placeAccelerationToken
-legacy placeThreatOnMainScheme
 legacy playerOrder
 legacy playFromHand
 legacy playIgnoringResourceCost
@@ -574,7 +572,6 @@ legacy resourceTypes
 legacy rest
 legacy result
 legacy returnInvocation
-legacy returnTitledToHand
 legacy revealed
 legacy revealedFromEncounterDeck
 legacy revealKangStageThree

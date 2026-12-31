@@ -157,6 +157,10 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
         && AttachedTo is AbilityCardSelection.Bound { Binding: AbilityCardBinding.IdentityInForm, Form: { Type: Forms.Hero, Title: null } }
         && (this with { ControlledByYou = false, AttachedTo = null }).OnlyKinds;
 
+    /// <summary>Whether the filter keeps the cards in play with one title that the resolving player controls, and nothing else.</summary>
+    public bool SelectsTitleYouControl => Title is not null && ControlledByYou && !OutOfPlay
+        && (this with { Title = null, ControlledByYou = false }).KeepsEveryCard;
+
     private bool OnlyKindsYouControl => ControlledByYou && (this with { ControlledByYou = false }).OnlyKinds;
 
     // Whether the kinds are the filter's only criterion, over the cards in play.

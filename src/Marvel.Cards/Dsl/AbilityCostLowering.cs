@@ -28,18 +28,10 @@ internal static class AbilityCostLowering
             "invocationTop" => InvocationCost(argument, child),
             "and" => CostParts(argument, child),
             "seq" => throw child.Error(SequencedCost),
-            "exhaust" => new AbilityCost.Exhaust(CostCard(argument, child)),
-            "exhaustTitled" => new AbilityCost.ExhaustTitled(NamedCostTitle(argument, child)),
-            "discard" => DiscardCost(argument, child),
-            "moveCard" => AbilityMoveLowering.Cost(argument, child),
-            "returnTitledToHand" => new AbilityCost.ReturnTitledToHand(NamedCostTitle(argument, child)),
-            "discardTop" => DeckDiscardCost(argument, child),
             "discardUntilMinionEngaged" => MinionEntryCost(argument, child),
             "dealEncounterCard" => EncounterCardCost(argument, child),
             "consumeCampaignCard" => new AbilityCost.ConsumeCampaignCard(CostCard(argument, child)),
-            "removeCounters" => RemoveCounterCost(argument, child),
             "spend" => AbilitySpendLowering.Lower(argument, child),
-            "placeThreatOnMainScheme" => new AbilityCost.PlaceMainSchemeThreat(PositiveCount(argument, child)),
             "spendX" => PrintedXCost(argument, child),
             "discardFromHand" => new AbilityCost.DiscardFromHand(CountRange(argument, child)),
             "discardResourceFromHand" => new AbilityCost.DiscardFromHand(new AbilityCostRange.Exact(1))
@@ -48,10 +40,8 @@ internal static class AbilityCostLowering
                 { Filter = new AbilityHandFilter.PrintedClass(CardClassName(argument, child)) },
             "exhaustChosen" => ExhaustChosenCost(argument, child),
             "chooseFromDiscard" => new AbilityCost.ChooseFromDiscard(NamedCostTitle(argument, child)),
-            "heal" => HealCost(argument, child),
-            "dealDamage" => DamageCost(argument, child, mustTakeAll: false),
-            "takeDamage" => DamageCost(argument, child, mustTakeAll: true),
-            _ => throw child.Error($"'{node.Kind}' is not a cost operation"),
+            // Every other word is an effect's, lowered as one and held to what a payment performs.
+            _ => AbilityCostAdapter.Paid(node.Kind, AbilityEffectLowering.LowerEffect(value, location), child),
         };
     }
 
@@ -77,15 +67,6 @@ internal static class AbilityCostLowering
         string title = Text(value, location);
         return !string.IsNullOrWhiteSpace(title) ? title
             : throw location.Error("expected a nonempty printed title");
-    }
-
-    private static AbilityCost.DiscardTop DeckDiscardCost(AbilityValue value, AbilityLocation location)
-    {
-        var fields = Fields(value, location, "from", "count");
-        var area = SearchArea(Required(fields, "from", location), location.Child("from"));
-        if (area is not (AbilitySearchArea.YourDeck or AbilitySearchArea.EncounterDeck))
-            throw location.Error("a deck discard cost requires yourDeck or encounterDeck");
-        return new(area, PositiveCount(Required(fields, "count", location), location.Child("count")));
     }
 
     private static AbilityCost.DiscardUntilMinionEngaged MinionEntryCost(AbilityValue value, AbilityLocation location)
@@ -138,41 +119,6 @@ internal static class AbilityCostLowering
             "you" => AbilityCostCard.Identity,
             var name => throw location.Error($"'{name}' is not a card supported by this cost"),
         };
-
-    internal static AbilityCost DiscardCost(AbilityValue value, AbilityLocation location)
-    {
-        if (AbilityRandomCardsLowering.TryLower(value, location) is { } random) return RandomDiscardCost(random, location);
-        if (value is AbilityValue.Map)
-        {
-            var fields = Fields(value, location, "card");
-            return new AbilityCost.Discard(CostCard(Required(fields, "card", location), location.Child("card")));
-        }
-        return new AbilityCost.Discard(CostCard(value, location));
-    }
-
-    // A cost is paid before the effect, so its random cards come from your own hand,
-    // and a fixed count lets the payment check the hand. Both limits are ours.
-    private static AbilityCost.RandomDiscardFromHand RandomDiscardCost(
-        AbilityCardSelection.AtRandom random, AbilityLocation location) =>
-        random is
-        {
-            Players: AbilityPlayerSelection.OnePlayer { Player: AbilityPlayer.You },
-            Count: AbilityNumber.Constant { Value: > 0 and <= int.MaxValue } count,
-        }
-            ? new((int)count.Value)
-            : throw location.Child("atRandom").Error("a random discard cost takes a fixed positive count from your hand");
-
-    internal static AbilityCost.RemoveCounters RemoveCounterCost(AbilityValue value, AbilityLocation location)
-    {
-        var fields = Fields(value, location, "card", "counter", "count");
-        string counter = Text(Required(fields, "counter", location), location.Child("counter"));
-        if (counter.Length == 0)
-        {
-            throw location.Child("counter").Error("expected a nonempty counter name");
-        }
-        return new(CostCard(Required(fields, "card", location), location.Child("card")), counter,
-            PositiveInteger(Required(fields, "count", location), location.Child("count")));
-    }
 
     // A printed card cost of X: the player defines X and pays X resources of any type
     // (rr:non-numerical-variable.1).
@@ -227,20 +173,6 @@ internal static class AbilityCostLowering
         return fields.TryGetValue("max", out var max)
             ? new AbilityCostRange.UpTo(PositiveCount(max, location.Child("max")))
             : new AbilityCostRange.Any();
-    }
-
-    internal static AbilityCost.Heal HealCost(AbilityValue value, AbilityLocation location)
-    {
-        var fields = Fields(value, location, "card", "amount");
-        return new(CostCard(Required(fields, "card", location), location.Child("card")),
-            PositiveInteger(Required(fields, "amount", location), location.Child("amount")));
-    }
-
-    internal static AbilityCost.Damage DamageCost(AbilityValue value, AbilityLocation location, bool mustTakeAll)
-    {
-        var fields = Fields(value, location, "cards", "amount");
-        return new(CostCard(Required(fields, "cards", location), location.Child("cards")),
-            PositiveInteger(Required(fields, "amount", location), location.Child("amount")), mustTakeAll);
     }
 
     internal static long PositiveInteger(AbilityValue value, AbilityLocation location)

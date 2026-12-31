@@ -109,7 +109,7 @@ cannot play is not offered. The replay identity is therefore
   is prepared (`IndirectEnemyAttacks`).
 - `moveCard` of `atRandom` cards or of `{"topOf": "yourDeck"}` to `removedFromGame`
   removes player cards from the game (`AbilityTakenCardsExecution` takes them).
-- `placeThreatOnMainScheme` is a cost (`AbilityThreatCost`).
+- `placeThreat` on `theMainScheme` stands before the arrow as a cost (`AbilityThreatCost`).
 - A player's elimination whose departing upgrade defeats the last other identity
   ends the game once (rr:player-elimination.4), as when Endurance (05023) leaves
   with its owner and defeats the partner it is attached to

@@ -18,7 +18,29 @@ public sealed class AbilityCostLoweringTests
     public void NamedReturnRetainsItsPrintedTitle()
     {
         Assert.Equal(new AbilityCost.ReturnTitledToHand("Captain America's Shield"),
-            Lower("""{"returnTitledToHand":"Captain America's Shield"}"""));
+            Lower("""{"moveCard":{"card":{"select":{"title":"Captain America's Shield","controller":"you"}},"to":"ownerHand"}}"""));
+    }
+
+    // The text before the arrow is lowered as an effect and held to what a payment performs.
+    [Fact]
+    public void ACostWordLowersToTheRecordItsPaymentPerforms()
+    {
+        Assert.Equal(new AbilityCost.ExhaustTitled("Helicarrier"),
+            Lower("""{"exhaust":{"select":{"title":"Helicarrier","controller":"you"}}}"""));
+        Assert.Equal(new AbilityCost.Exhaust(AbilityCostCard.Identity), Lower("""{"exhaust":"you"}"""));
+        Assert.Equal(new AbilityCost.Discard(AbilityCostCard.Source), Lower("""{"discard":{"card":"this"}}"""));
+        Assert.Equal(new AbilityCost.ReturnSourceToHand(), Lower("""{"moveCard":{"card":"this","to":"ownerHand"}}"""));
+        Assert.Equal(new AbilityCost.PlaceMainSchemeThreat(2), Lower("""{"placeThreat":{"scheme":"theMainScheme","amount":2}}"""));
+        Assert.Equal(new AbilityCost.RemoveCounters(AbilityCostCard.Source, "web", 1),
+            Lower("""{"removeCounters":{"card":"this","counter":"web","count":1}}"""));
+        Assert.Equal(new AbilityCost.Heal(AbilityCostCard.Identity, 2), Lower("""{"heal":{"card":"you","amount":2}}"""));
+        Assert.Equal(new AbilityCost.Damage(AbilityCostCard.Source, 2, MustTakeAll: false),
+            Lower("""{"dealDamage":{"cards":"this","amount":2}}"""));
+        Assert.Equal(new AbilityCost.Damage(AbilityCostCard.Identity, 1, MustTakeAll: true),
+            Lower("""{"takeDamage":{"cards":"you","amount":1}}"""));
+        Assert.Equal(new AbilityCost.DiscardTop(AbilitySearchArea.EncounterDeck, 1),
+            Lower("""{"discardTop":{"from":"encounterDeck","count":1}}"""));
+        Assert.Equal(new AbilityCost.RandomDiscardFromHand(1), Lower("""{"discard":{"atRandom":{"player":"you","count":1}}}"""));
     }
 
     [Fact]
@@ -108,8 +130,8 @@ public sealed class AbilityCostLoweringTests
     [InlineData("""{"spend":{"printed":"energy","count":1}}""", "takes no other slot")]
     [InlineData("""{"spend":{"printed":"Q"}}""", "expected a resource type")]
     [InlineData("""{"spend":{"generic":2}}""", "unknown argument 'generic'")]
-    [InlineData("""{"spendDistinct":2}""", "not a cost operation")]
-    [InlineData("""{"spendPrinted":"energy"}""", "not a cost operation")]
+    [InlineData("""{"spendDistinct":2}""", "not a supported effect operation")]
+    [InlineData("""{"spendPrinted":"energy"}""", "not a supported effect operation")]
     public void EachResourcePriceHasOneSpelling(string cost, string message)
     {
         Assert.Contains(message, Assert.Throws<AbilityException>(() => Lower(cost)).Message, StringComparison.Ordinal);
@@ -158,10 +180,12 @@ public sealed class AbilityCostLoweringTests
     [InlineData("{\"discardFromHand\":{\"min\":1,\"most\":2}}", "most")]
     [InlineData("{\"exhaustChosen\":{\"from\":\"theVillain\"}}", "supported exhaust-cost relation")]
     [InlineData("{\"exhaustChosen\":{\"from\":{\"select\":{\"kind\":[\"hero\",\"ally\"]} },\"anyNumber\":\"true\"}}", "anyNumber")]
-    [InlineData("{\"discardAnyFromHand\":\"yourHand\"}", "not a cost operation")]
-    [InlineData("{\"discardUpToFromHand\":2}", "not a cost operation")]
+    [InlineData("{\"discardAnyFromHand\":\"yourHand\"}", "not a supported effect operation")]
+    [InlineData("{\"discardUpToFromHand\":2}", "not a supported effect operation")]
     [InlineData("{\"discardFromHand\":0}", "positive integer")]
-    [InlineData("{\"returnTitledToHand\":\" \"}", "nonempty printed title")]
+    [InlineData("{\"returnTitledToHand\":\"Helicarrier\"}", "not a supported effect operation")]
+    [InlineData("{\"exhaustTitled\":\"Helicarrier\"}", "not a supported effect operation")]
+    [InlineData("{\"placeThreatOnMainScheme\":1}", "not a supported effect operation")]
     [InlineData("{\"discardFromHand\":2147483648}", "exceeds the engine range")]
     [InlineData("{\"removeCounters\":{\"card\":\"this\",\"counter\":\"\",\"count\":1}}", "nonempty counter")]
     [InlineData("{\"removeCounters\":{\"card\":\"this\",\"counter\":\"web\",\"count\":0}}", "positive integer")]
@@ -175,7 +199,23 @@ public sealed class AbilityCostLoweringTests
     [InlineData("{\"spend\":{\"count\":\"anyNumber\",\"resource\":\"energy\",\"distinct\":1}}", "a chosen number of resources is of one type")]
     [InlineData("{\"spend\":{\"count\":2,\"resource\":\"energy\"}}", "written as a list of that type")]
     [InlineData("{\"spend\":{\"count\":\"anyNumber\",\"resource\":\"gold\"}}", "expected a resource type")]
-    [InlineData("{\"draw\":{\"player\":\"you\",\"count\":1}}", "not a cost operation")]
+    [InlineData("{\"draw\":{\"player\":\"you\",\"count\":1}}", "'draw' cannot stand before the arrow")]
+    [InlineData("{\"ready\":\"this\"}", "'ready' cannot stand before the arrow")]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"kind\":\"ally\"}},\"effect\":{\"exhaust\":\"chosen\"}}}", "'chooseCard' cannot stand before the arrow")]
+    [InlineData("{\"exhaust\":\"theVillain\"}", "not a card supported by this cost")]
+    [InlineData("{\"exhaust\":{\"select\":{\"title\":\"Helicarrier\"}}}", "not a card supported by this cost")]
+    [InlineData("{\"exhaust\":{\"select\":{\"title\":\"Helicarrier\",\"controller\":\"you\",\"kind\":\"support\"}}}", "not a card supported by this cost")]
+    [InlineData("{\"moveCard\":{\"card\":\"this\",\"to\":\"removedFromGame\"}}", "returns this card, or a titled card you control")]
+    [InlineData("{\"moveCard\":{\"cards\":\"this\",\"to\":\"ownerHand\"}}", "returns this card, or a titled card you control")]
+    [InlineData("{\"moveCard\":{\"card\":\"you\",\"to\":\"ownerHand\"}}", "returns this card, or a titled card you control")]
+    [InlineData("{\"heal\":{\"card\":\"you\",\"amount\":0}}", "positive integer")]
+    [InlineData("{\"dealDamage\":{\"cards\":\"this\",\"amount\":0}}", "positive integer")]
+    [InlineData("{\"dealDamage\":{\"cards\":\"this\",\"amount\":1,\"ignoresTough\":1}}", "names a card and an amount only")]
+    [InlineData("{\"placeThreat\":{\"scheme\":\"this\",\"amount\":1}}", "goes on 'theMainScheme'")]
+    [InlineData("{\"placeThreat\":{\"scheme\":\"theMainScheme\",\"amount\":0}}", "positive integer")]
+    [InlineData("{\"discardTop\":{\"from\":\"yourDeck\",\"count\":1,\"player\":\"each\"}}", "from your deck or the encounter deck")]
+    [InlineData("{\"discardTop\":{\"from\":\"yourDeck\",\"count\":0}}", "positive integer")]
+    [InlineData("{\"discard\":{\"atRandom\":{\"player\":\"each\",\"count\":1}}}", "a fixed positive count from your hand")]
     public void InvalidCostsAreRejectedBeforePayment(string json, string expected)
     {
         var failure = Assert.Throws<AbilityException>(() => Lower(json));
