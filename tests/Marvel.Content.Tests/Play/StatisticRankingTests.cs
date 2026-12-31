@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Cards.Run;
 using Marvel.Rules.Play;
@@ -47,6 +48,27 @@ public sealed class StatisticRankingTests
         Assert.True(Traced(groups, raised, selection, scope, modifiers));
         Assert.False(Traced(groups, groups[Thunderball].Villain, selection, scope, modifiers));
         Assert.Same(groups[Thunderball].Villain, Assert.Single(AbilityRuntimeQueries.Every(selection, scope.Context)));
+    }
+
+    [Theory]
+    [InlineData(true, 0)]
+    [InlineData(false, 3)]
+    [Rule("rr:threat")]
+    public void ALiveRankingByThreatReadsTheQuantitiesItsQueryIsAskedAbout(bool maximum, int expected)
+    {
+        // A query asked at one projected payment step carries the tokens that step leaves. Remaining
+        // hit points already rank by them; threat ranks by the same overlay and not the board beneath.
+        var (_, groups, scope) = WreckingProjectionFixture.Create();
+        for (int index = 0; index < groups.Length; index++)
+            groups[index].Scheme.PlaceTokens("k_threat", index + 1);
+        var overlay = new AbilityQueryProjection(ImmutableDictionary<int, CardInstanceState>.Empty)
+            .WithCounters(groups[0].Scheme, "k_threat", 8).WithCounters(groups[3].Scheme, "k_threat", 0);
+        var query = scope.Context.Query with { Projection = overlay };
+        var selection = new AbilityCardSelection.Ranked(
+            new AbilityCardSelection.Filtered(new AbilityCardFilter([CardKind.EncounterSideScheme])), AbilityCardRank.Threat, maximum);
+
+        Assert.Same(groups[expected].Scheme, Assert.Single(new AbilitySelectorEvaluation(query).Every(selection)));
+        Assert.Equal(1, groups[0].Scheme.Tokens["k_threat"]);
     }
 
     private static bool Traced(
