@@ -44,7 +44,7 @@ public sealed class ActivityLifetimeTests
           "labels":["attack"],
           "trigger":{"event":"WhenAttackInitiated","timing":"Interrupt","actor":"theVillain"},
           "effect":{"attack":{"target":"theVillain","effect":{"dealDamage":{"cards":"theVillain",
-            "amount":{"modified":{"card":"you","field":"attack"}}}}}}
+            "amount":{"measure":{"of": "you", "total": "attack"}}}}}}
         },{
           "trigger":{"event":"WhenAttackInitiated","timing":"Interrupt","actor":"this"},
           "effect":{"grant":{"card":"you","keyword":"attack","amount":2,"during":"attack"}}

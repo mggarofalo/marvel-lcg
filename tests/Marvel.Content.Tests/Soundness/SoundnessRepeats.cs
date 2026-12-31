@@ -18,7 +18,7 @@ internal static class SoundnessRepeats
         ("1", "1"),
         ("add(1,-1)", "{\"add\":[1,-1]}"),
         ("countersOn(this)", "{\"countersOn\":{\"card\":\"this\",\"counter\":\"soundness\"}}"),
-        ("damageOn(you)", "{\"damageOn\":\"you\"}"),
+        ("damageOn(you)", "{\"measure\":{\"of\": \"you\", \"total\": \"damage\"}}"),
         ("count[minion]", "{\"count\":{\"select\":{\"kind\":\"minion\"}}}"),
         ("count[ally]", "{\"count\":{\"select\":{\"kind\":\"ally\"}}}"),
         ("count{handAlly}", "{\"count\":{\"select\":{\"in\":\"yourHand\",\"kind\":\"ally\"}}}"),

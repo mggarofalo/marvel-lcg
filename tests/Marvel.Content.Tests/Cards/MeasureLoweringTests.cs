@@ -35,8 +35,8 @@ public sealed class MeasureLoweringTests
     [InlineData("""{"of":"discarded","resource":"energy"}""", "only printed resources")]
     [InlineData("""{"of":"discarded","total":"printedResources","trait":"THWART"}""", "only traits")]
     [InlineData("""{"of":"discarded","total":"printedResources","resource":"X"}""", "resource type")]
-    [InlineData("""{"of":"discarded","total":"health"}""", "not a field")]
-    [InlineData("""{"of":"played"}""", "not a receipt")]
+    [InlineData("""{"of":"discarded","total":"hitPoints"}""", "not a field")]
+    [InlineData("""{"of":"played"}""", "not a card binding")]
     public void AReadingTheFieldCannotGiveIsRefused(string measure, string says)
     {
         var failure = Assert.Throws<AbilityException>(() => Lower(measure));

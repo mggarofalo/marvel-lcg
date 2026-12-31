@@ -201,7 +201,7 @@ internal static class ActionAbilitySupportFixtures2
         ] }
         """, """
         { "atLeast": {
-          "value": { "damageOn": { "titled": "Spider-Man" } },
+          "value": { "measure": {"of": { "titled": "Spider-Man" }, "total": "damage"} },
           "count": 1
         } }
         """);

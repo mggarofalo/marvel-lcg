@@ -69,7 +69,7 @@ internal static class SoundnessActivityGrants
                 producer, SoundnessWindowBook.OnMover, Used, AbilityType.Interrupt));
             // "add its matching power": the amount is the user's own power in use, read when the grant is made.
             programs.Add(new(new(name + "grant(trigger.actor,basicPower,modified(trigger.actor,basicPower),basicPower)",
-                    "{\"grant\":{\"card\":\"trigger.actor\",\"keyword\":\"basicPower\",\"amount\":{\"modified\":{\"card\":\"trigger.actor\",\"field\":\"basicPower\"}},\"during\":\"basicPower\"}}", Depth: 1),
+                    "{\"grant\":{\"card\":\"trigger.actor\",\"keyword\":\"basicPower\",\"amount\":{\"measure\":{\"of\": \"trigger.actor\", \"total\": \"basicPower\"}},\"during\":\"basicPower\"}}", Depth: 1),
                 producer, SoundnessWindowBook.OnMover, Used, AbilityType.Interrupt));
             // The grant stands in an attack of the bearer's own and still names the use the ability answers.
             programs.Add(new(new(name + "attack(theVillain,grant(trigger.actor,basicPower,basicPower);dealDamage)",

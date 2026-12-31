@@ -6,7 +6,7 @@ namespace Marvel.Cards.Run;
 /// <summary>Readable phrases for an amount, for any instruction that takes one.</summary>
 /// <remarks>
 /// A consumer asks for the amount's phrase and never inspects how the amount
-/// is built. A measure is phrased from its receipt, field, reading and match;
+/// is built. A measure is phrased from its cards, statistic, reading and match;
 /// a sum of phrased operands is phrased from its operands. An
 /// amount with no phrase gives null, and the consumer keeps its own fallback.
 /// </remarks>
@@ -22,11 +22,7 @@ internal static class AbilityAmountDescription
     internal static string? Total(AbilityNumber amount) => amount switch
     {
         AbilityNumber.Constant constant => constant.Value.ToString(CultureInfo.InvariantCulture),
-        AbilityNumber.Measure { Recorded: null } measure => OfSelection(measure),
-        AbilityNumber.Measure { Reading: AbilityMeasureReading.Distinct } measure =>
-            $"the number of different {Noun(measure)} among {Cards(measure)}",
-        AbilityNumber.Measure { Field: AbilityStatistic.Cards } measure => $"the number of {Cards(measure)[4..]}",
-        AbilityNumber.Measure measure => $"the {Noun(measure)} {On(measure)} {Cards(measure)}",
+        AbilityNumber.Measure measure => Measured(measure),
         AbilityNumber.Sum sum => Sum(sum.Operands),
         _ => null,
     };
@@ -49,30 +45,34 @@ internal static class AbilityAmountDescription
         _ => throw new InvalidOperationException($"statistic '{statistic}' does not rank"),
     };
 
-    // A statistic of the cards a selection names: tokens and icons are on a card, a value is of it.
-    private static string OfSelection(AbilityNumber.Measure measure)
+    // The cards are named as any selection is, a receipt as "the cards discarded this way".
+    private static string Measured(AbilityNumber.Measure measure)
     {
         string cards = AbilitySelectionPhrase.Of(measure.Of);
-        return measure.Field switch
+        return measure switch
         {
-            AbilityStatistic.Quantity { Kind: AbilityCardQuantity.Threat } => $"the threat on {cards}",
-            AbilityStatistic.Quantity { Kind: AbilityCardQuantity.Damage } => $"the damage on {cards}",
-            AbilityStatistic.Quantity => $"the remaining hit points on {cards}",
-            AbilityStatistic.Characteristic { Field: AbilityPrintedCharacteristics.Health, Base: true } => $"the starting hit points on {cards}",
-            AbilityStatistic.Characteristic { Field: Marvel.Rules.Play.BasicUse.InUse } => $"the matching power of {cards}",
-            AbilityStatistic.Characteristic { Base: true } printed => $"the printed {printed.Field} of {cards}",
-            AbilityStatistic.Characteristic current => $"the {current.Field} of {cards}",
-            AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.Cost } => $"the total printed cost of {cards}",
-            AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.BoostIcons } => $"the boost icons on {cards}",
-            _ => throw new InvalidOperationException("Unknown compiled statistic of a selection"),
+            { Reading: AbilityMeasureReading.Distinct } => $"the number of different {Noun(measure)} among {cards}",
+            { Field: AbilityStatistic.Cards, Receipt: not null } => $"the number of {cards[4..]}",
+            { Field: AbilityStatistic.Cards } => $"the number of {cards}",
+            { Field: AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.Cost }, Receipt: null } => $"the total printed cost of {cards}",
+            { Field: AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.Cost } } => $"the printed costs of {cards}",
+            { Field: AbilityStatistic.Printed } => $"the {Noun(measure)} on {cards}",
+            _ => Valued(measure.Field, cards),
         };
     }
 
-    // Icons are on a card; a cost is of it.
-    private static string On(AbilityNumber.Measure measure) =>
-        measure.Field is AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.Cost } ? "of" : "on";
-
-    private static string Cards(AbilityNumber.Measure measure) => $"the cards {AbilityReceipts.Word(measure.Recorded!.Value)} this way";
+    // A token is on a card; a value is of it.
+    private static string Valued(AbilityStatistic field, string cards) => field switch
+    {
+        AbilityStatistic.Quantity { Kind: AbilityCardQuantity.Threat } => $"the threat on {cards}",
+        AbilityStatistic.Quantity { Kind: AbilityCardQuantity.Damage } => $"the damage on {cards}",
+        AbilityStatistic.Quantity => $"the remaining hit points on {cards}",
+        AbilityStatistic.Characteristic { Field: AbilityPrintedCharacteristics.Health, Base: true } => $"the starting hit points on {cards}",
+        AbilityStatistic.Characteristic { Field: Marvel.Rules.Play.BasicUse.InUse } => $"the matching power of {cards}",
+        AbilityStatistic.Characteristic { Base: true } printed => $"the printed {printed.Field} of {cards}",
+        AbilityStatistic.Characteristic current => $"the {current.Field} of {cards}",
+        _ => throw new InvalidOperationException("Unknown compiled statistic of a selection"),
+    };
 
     private static string Noun(AbilityNumber.Measure measure) => measure.Field switch
     {

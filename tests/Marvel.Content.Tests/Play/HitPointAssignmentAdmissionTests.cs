@@ -16,7 +16,7 @@ public sealed class HitPointAssignmentAdmissionTests
             {"attack":{"target":"theVillain","effect":{"seq":[
               {"setHitPoints":{"card":"theVillain","amount":1}},
               {"dealDamage":{"cards":"theVillain","amount":1}},
-              {"dealDamage":{"cards":"theVillain","amount":{"remainingHealth":"theVillain"}}}
+              {"dealDamage":{"cards":"theVillain","amount":{"measure":{"of": "theVillain", "total": "remainingHealth"}}}}
             ]}}}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);
         Card? source = null;

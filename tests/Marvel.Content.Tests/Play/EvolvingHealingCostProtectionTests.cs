@@ -24,8 +24,8 @@ public sealed class EvolvingHealingCostProtectionTests : CoreCardTestBase
         // Conditional constants are active "anytime the specific condition is met".
         // The first hit enables protection, then the intervening heal disables it.
         string condition = remainingHealth
-            ? """{"not":{"atLeast":{"value":{"remainingHealth":"this"},"count":2}}}"""
-            : """{"atLeast":{"value":{"damageOn":"this"},"count":2}}""";
+            ? """{"not":{"atLeast":{"value":{"measure":{"of": "this", "total": "remainingHealth"}},"count":2}}}"""
+            : """{"atLeast":{"value":{"measure":{"of": "this", "total": "damage"}},"count":2}}""";
         string protection = """{"trigger":{"timing":"Constant","subject":"this"},"effect":{"preventDamageWhile":{TARGET"condition":CONDITION}}}"""
             .Replace("TARGET", explicitTarget ? "\"card\":{\"titled\":\"Daredevil\"}," : "\"card\":\"this\",", StringComparison.Ordinal)
             .Replace("CONDITION", condition, StringComparison.Ordinal);
@@ -50,7 +50,7 @@ public sealed class EvolvingHealingCostProtectionTests : CoreCardTestBase
         // its arbitrary effect has no supported damage projection.
         const string replacement = """
             {"trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","subject":"this"},
-             "when":{"atLeast":{"value":{"damageOn":"this"},"count":1}},
+             "when":{"atLeast":{"value":{"measure":{"of": "this", "total": "damage"}},"count":1}},
              "effect":{"draw":{"player":"you","count":1}}}
             """;
         var (world, runner, source) = Board(replacement, false);
@@ -80,7 +80,7 @@ public sealed class EvolvingHealingCostProtectionTests : CoreCardTestBase
               "effect":{"draw":{"player":"you","count":1}}
             },{"trigger":{"timing":"Constant","subject":"this"},
               "effect":{"preventDamageWhile":{"card":"this","condition":{
-                "atLeast":{"value":{"damageOn":"you"},"count":THRESHOLD}}}}}]}]}
+                "atLeast":{"value":{"measure":{"of": "you", "total": "damage"}},"count":THRESHOLD}}}}}]}]}
             """.Replace("THRESHOLD", threshold.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)));
         var world = Hero("01001a");
         world.Abilities = runner;
@@ -116,7 +116,7 @@ public sealed class EvolvingHealingCostProtectionTests : CoreCardTestBase
                 {"heal":{"card":"this","amount":2}}]},"effect":{"draw":{"player":"you","count":1}}
             },{"trigger":{"timing":"Constant","subject":"this"},
               "effect":{"preventDamageWhile":{"card":"this","condition":{
-                "atLeast":{"value":{"damageOn":"you"},"count":1}}}}}]},
+                "atLeast":{"value":{"measure":{"of": "you", "total": "damage"}},"count":1}}}}}]},
             {"card":"01091","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Resource","subject":"this"},
               "cost":{"dealDamage":{"cards":"you","amount":1}},"effect":{"generate":"energy"}}]}]}

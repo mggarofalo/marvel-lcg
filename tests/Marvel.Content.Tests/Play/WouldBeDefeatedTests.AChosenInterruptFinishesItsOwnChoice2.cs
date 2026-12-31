@@ -22,7 +22,7 @@ public sealed class WouldBeDefeatedAChosenInterruptFinishesItsOwnChoiceTests : W
               "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt",
                          "subject":"attachedTo"},
               "effect":{"choose":{"options":[
-                {"heal":{"card":"attachedTo","amount":{"damageOn":"attachedTo"}}},
+                {"heal":{"card":"attachedTo","amount":{"measure":{"of": "attachedTo", "total": "damage"}}}},
                 {"placeThreat":{"scheme":"theMainScheme","amount":1}}
               ]}}
             }]}]}
@@ -53,7 +53,7 @@ public sealed class WouldBeDefeatedAChosenInterruptFinishesItsOwnChoiceTests : W
             {"cards":[{"card":"01185","abilities":[{
               "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt",
                          "subject":"attachedTo"},
-              "effect":{"heal":{"card":"attachedTo","amount":{"damageOn":"attachedTo"}}}
+              "effect":{"heal":{"card":"attachedTo","amount":{"measure":{"of": "attachedTo", "total": "damage"}}}}
             }]}]}
             """);
         var minion = world.CreateCard(Mercenary, world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
@@ -107,7 +107,7 @@ public sealed class WouldBeDefeatedAChosenInterruptFinishesItsOwnChoiceTests : W
               {"card":"01185","abilities":[{
                 "trigger":{"event":"WhenCardWouldBeDefeated","timing":"ForcedInterrupt",
                            "subject":"attachedTo"},
-                "effect":{"heal":{"card":"attachedTo","amount":{"damageOn":"attachedTo"}}}
+                "effect":{"heal":{"card":"attachedTo","amount":{"measure":{"of": "attachedTo", "total": "damage"}}}}
               }]},
               {"card":"01101","abilities":[{
                 "trigger":{"event":"WhenCardWouldBeDefeated","timing":"Interrupt",
@@ -156,7 +156,7 @@ public sealed class WouldBeDefeatedAChosenInterruptFinishesItsOwnChoiceTests : W
               {"card":"01185","abilities":[{
                 "trigger":{"event":"WhenCardWouldBeDefeated","timing":"ForcedInterrupt",
                            "subject":"attachedTo"},
-                "effect":{"heal":{"card":"attachedTo","amount":{"damageOn":"attachedTo"}}}
+                "effect":{"heal":{"card":"attachedTo","amount":{"measure":{"of": "attachedTo", "total": "damage"}}}}
               }]},
               {"card":"01101","abilities":[{
                 "trigger":{"event":"WhenCardWouldBeDefeated","timing":"ForcedInterrupt",

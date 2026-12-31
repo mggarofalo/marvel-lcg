@@ -146,8 +146,15 @@ kernel grant effect rr:gains A card gains a characteristic for a stated duration
 kernel defineBaseValue effect rr:base-value A value is defined before modifiers apply.
 kernel playersWin effect rr:winning-the-game The players win the game.
 kernel withTrait selector rr:traits A selection is narrowed to cards with a trait.
-kernel measure amount rr:non-numerical-variable A card ability defines X from the cards an earlier part of it acted on this way.
+kernel measure amount rr:non-numerical-variable A card ability defines X from cards: one statistic totalled or counted over the cards a selection names, or over those an earlier part of the ability acted on this way.
 kernel star amount rr:star-icon A star icon in a card's boost field marks text to check; a measure can count the cards that print one.
+kernel threat amount rr:threat The threat on a card, as a statistic a measure totals and minBy and maxBy rank by.
+kernel damage amount rr:sustained-damage The damage a card has sustained, as a statistic a measure totals. The legacy damage slot of a trigger reads the word too, and its legacy values mark their rows.
+kernel remainingHealth amount rr:remaining-hit-points The damage a character can take before reaching zero hit points, as a statistic a measure totals and minBy and maxBy rank by.
+kernel boostIcons amount rr:boost-boost-icon The boost icons counted on a card, as a statistic a measure totals.
+kernel printedResources amount rr:resource The resource icons a card prints, each its own value, as a statistic a measure totals or counts. The field of a Resource ability stating the icons its card prints (rr:printed.1) reads the word too.
+kernel type amount rr:card-types A card's printed type, as a statistic whose different values a measure counts. The legacy startingCounters reads the word too, as the slot naming a counter type, and marks its rows.
+kernel traits amount rr:traits A card's traits, as a statistic a measure totals or counts. The legacy defineProfile reads the word too, as the slot listing a profile's traits, and marks its rows.
 kernel select selector rr:in-play-and-out-of-play Abilities interact only with cards in play; the general selector names those meeting stated criteria.
 kernel hero selector rr:identity A player's identity in hero form, as a card kind the general selector keeps; also the hero form, as a value of the destination slot of changeForm.
 kernel alterEgo selector rr:identity A player's identity in alter-ego form, as a card kind the general selector keeps.
@@ -240,12 +247,12 @@ structure for effect The criteria slot of search.
 structure position effect The slot of moveCard saying where in a deck a card goes.
 structure condition duration The occurrence slot of delayUntil.
 structure trait selector The trait slot of withTrait, select and grant.
-structure of amount The selection slot of measure.
+structure of amount The slot of measure naming the cards it reads: a selection or a receipt word.
 structure divisor amount The written positive number floorDiv divides by.
-structure total amount The printed field measure totals; also the slot of dealDamage or removeThreat stating a total its player divides among the named targets of the attack or thwart it is the effect of.
+structure total amount The statistic measure totals; also the slot of dealDamage or removeThreat stating a total its player divides among the named targets of the attack or thwart it is the effect of.
 structure resource amount The resource-type slot of measure, of a spend of a chosen number, and of discardResourceIcons.
 structure distinct effect The slot of spend asking that each resource paid be declared a different type (rr:wild-resource.1.1); that marker is ours.
-structure printed effect The slot of spend naming types that only printed resources pay (rr:printed.1). The legacy spendX, drawToHandSize and generateTopDiscard read the word too, and mark their rows.
+structure printed effect The slot of spend naming types that only printed resources pay (rr:printed.1), and the slot of measure reading a characteristic's base value in place of its current one (rr:base-value). The legacy spendX, drawToHandSize and generateTopDiscard read the word too, and mark their rows.
 structure macros macro A book's section of macro definitions.
 structure use macro A call site that expands a named macro in place.
 structure params macro A macro's declared parameters and their sorts.
@@ -318,7 +325,6 @@ legacy baseValues
 legacy Basic
 legacy blankPrintedTextUntilEndOfPhase
 legacy blankTechPlayerCards
-legacy boostIcons
 legacy boostIconsLookedAt
 legacy bottomOfDeck
 legacy canAutomaticThwart
@@ -350,11 +356,9 @@ legacy consumeCampaignCard
 legacy controlledBy
 legacy correspondingSideScheme
 legacy countDiscardedInstead
-legacy damage
 legacy damaged
 legacy damagedHero
 legacy damageFromAttack
-legacy damageOn
 legacy dealBoostCards
 legacy dealEncounterCard
 legacy dealEncounterCards
@@ -492,7 +496,6 @@ legacy maxPerInstance
 legacy maxPerPhase
 legacy maxPerRound
 legacy minionsInThisGameArea
-legacy modified
 legacy modifier
 legacy modifyPlayedEvent
 legacy moveActiveCounter
@@ -535,7 +538,6 @@ legacy printedCostPlayed
 legacy printedCostResource
 legacy printedDestination
 legacy printedHealth
-legacy printedResources
 legacy printedTextBlanked
 legacy profile
 legacy Protection
@@ -558,7 +560,6 @@ legacy reduceUpgradeCostOnThis
 legacy reduction
 legacy reflectAttackDamage
 legacy releaseBeneath
-legacy remainingHealth
 legacy removeHost
 legacy removeStatuses
 legacy replaceReady
@@ -591,16 +592,13 @@ legacy sourceTrait
 legacy spendX
 legacy splitKangStageTwo
 legacy startingCounters
-legacy startingHealth
 legacy statusCardsOn
 legacy statuses
 legacy StatusForcedInterrupt
 legacy storeBeneath
 legacy stunUndamagedDefendersAttacker
-legacy sumPrintedCost
 legacy supports
 legacy taken
-legacy threat
 legacy threatCause
 legacy threatMoved
 legacy threatRemoval
@@ -608,11 +606,8 @@ legacy threatRemovedByMove
 legacy Thwart
 legacy thwartEvent
 legacy titled
-legacy tokensOn
-legacy traits
 legacy treacheriesLookedAt
 legacy trigger.discardedEvent
-legacy type
 legacy uncountedDiscarded
 legacy undefendedAttack
 legacy until

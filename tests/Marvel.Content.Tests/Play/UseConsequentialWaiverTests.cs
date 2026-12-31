@@ -18,7 +18,7 @@ public sealed class UseConsequentialWaiverTests
 
     private const string Both = """
         {"seq":[
-          {"grant":{"card":"trigger.actor","keyword":"basicPower","amount":{"modified":{"card":"you","field":"basicPower"}},"during":"basicPower"}},
+          {"grant":{"card":"trigger.actor","keyword":"basicPower","amount":{"measure":{"of": "you", "total": "basicPower"}},"during":"basicPower"}},
           {"grant":{"card":"trigger.actor","keyword":"takes_no_consequential_damage","during":"basicPower"}}]}
         """;
 
@@ -165,7 +165,7 @@ public sealed class UseConsequentialWaiverTests
     [InlineData("""{"grant":{"card":"trigger.actor","keyword":"takes_no_consequential_damage","during":"attack"}}""", "expected 'during' to be 'basicPower'")]
     [InlineData("""{"grant":{"card":"trigger.actor","keyword":"takes_no_consequential_damage","amount":1,"during":"basicPower"}}""", "has no amount")]
     [InlineData("""{"grantUntil":{"card":"trigger.actor","keyword":"takes_no_consequential_damage","until":"EndOfPhase"}}""", "expected 'during' to be 'basicPower'")]
-    [InlineData("""{"dealDamage":{"cards":"theVillain","amount":{"modified":{"card":"trigger.actor","field":"takes_no_consequential_damage"}}}}""", "is not an engine-owned modifiable field")]
+    [InlineData("""{"dealDamage":{"cards":"theVillain","amount":{"measure":{"of": "trigger.actor", "total": "takes_no_consequential_damage"}}}}""", "is not a field a measure can read")]
     public void TheWaiverIsRefusedAnywhereButAGrantForTheUse(string effect, string says)
     {
         var failure = Assert.Throws<AbilityException>(() => Runner(effect));
@@ -175,7 +175,7 @@ public sealed class UseConsequentialWaiverTests
 
     [Theory]
     [InlineData(WaiverOnly)]
-    [InlineData("""{"dealDamage":{"cards":"theVillain","amount":{"modified":{"card":"you","field":"basicPower"}}}}""")]
+    [InlineData("""{"dealDamage":{"cards":"theVillain","amount":{"measure":{"of": "you", "total": "basicPower"}}}}""")]
     public void WhatNamesTheUseIsRefusedWhereTheAbilityAnswersNone(string effect)
     {
         var failure = Assert.Throws<AbilityException>(() => Runner(effect,

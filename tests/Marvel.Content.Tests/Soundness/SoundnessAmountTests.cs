@@ -27,7 +27,7 @@ public sealed class SoundnessAmountTests(ITestOutputHelper output)
         foreach (var cell in Cells.Value.Where(cell => cell.Outcome == SoundnessOutcome.RaisedBeforeOffer))
             output.WriteLine($"{cell.Scene} {cell.Program.Name}");
         string[] refused = ["{deckAlly}", "{encounterMinion}", "perPlayer(-1)",
-            "mul(count([every]),count([every]))", "min()", "floorDiv(3,0)"];
+            "mul(count([every]),count([every]))", "min()", "floorDiv(3,0)", .. SoundnessMeasureGrammar.RefusedOutsidePlay];
 
         Assert.All(Cells.Value, cell => Assert.Equal(
             refused.Any(name => cell.Program.Name.Contains(name, StringComparison.Ordinal)),

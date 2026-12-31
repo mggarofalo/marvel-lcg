@@ -141,7 +141,7 @@ public sealed class FutureDiscardIndirectDamageAdmissionTests
     public void UnsafeSuffixIsRejectedBeforeDiscardOrDamageCommits()
     {
         // Engine boundary: a mutable repeated count after a prior effect is unsupported.
-        const string suffix = """{"forEach":{"count":{"damageOn":"you"},"effect":{"exhaust":"you"}}}""";
+        const string suffix = """{"forEach":{"count":{"measure":{"of": "you", "total": "damage"}},"effect":{"exhaust":"you"}}}""";
         var runner = Response($$"""{"seq":[{{Discard}},{{Damage}},{{suffix}}]}""");
         var (world, source, occurrence) = Board(runner, "02041");
         string digest = world.Digest().Canonical();

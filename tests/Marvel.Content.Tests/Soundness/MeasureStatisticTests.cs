@@ -101,24 +101,6 @@ public sealed class MeasureStatisticTests
         Assert.Equal(1, evaluator.Amount(Total(This, AbilityStatistics.Damage)));
     }
 
-    [Theory]
-    [InlineData("""{"tokensOn":"this"}""", AbilityCardQuantity.Threat)]
-    [InlineData("""{"damageOn":"this"}""", AbilityCardQuantity.Damage)]
-    [InlineData("""{"remainingHealth":"this"}""", AbilityCardQuantity.RemainingHealth)]
-    public void AnOlderTokenWordLowersToTheMeasureOfItsQuantity(string amount, AbilityCardQuantity quantity)
-    {
-        Assert.Equal(Total(This, new AbilityStatistic.Quantity(quantity)), Lower(amount));
-    }
-
-    [Fact]
-    public void TheOlderValueWordsLowerToTheMeasureOfTheirStatistic()
-    {
-        Assert.Equal(Total(This, AbilityStatistics.PrintedHealth), Lower("""{"startingHealth":"this"}"""));
-        Assert.Equal(Total(This, AbilityStatistics.BoostIcons), Lower("""{"boostIcons":"this"}"""));
-        Assert.Equal(Total(This, AbilityStatistics.Cost), Lower("""{"sumPrintedCost":"this"}"""));
-        Assert.Equal(Total(You, AbilityStatistics.Current("recover")), Lower("""{"modified":{"card":"you","field":"recover"}}"""));
-    }
-
     [Fact]
     public void ACurrentStatisticInALastingGrantStillRaisesAndThePowerInUseIsStillReadOnce()
     {
@@ -153,17 +135,36 @@ public sealed class MeasureStatisticTests
             AbilityValuePhrase.Amount(Total(new AbilityCardSelection.Receipt(AbilityReceipt.Discarded), AbilityStatistics.Cost)));
     }
 
+    [Fact]
+    [Rule("rr:base-value")]
+    public void AWrittenMeasureOverSelectedCardsReadsEachStatisticOfThem()
+    {
+        // The row's own spelling, lowered and evaluated: several cards are totalled (a reader of
+        // the first card alone gives 1, 2 and 2), printed is the base value under a modifier
+        // (rr:base-value: "before modifiers are applied"), and no card is 0.
+        var (context, mover, identity) = Dealt();
+        var evaluator = context.Evaluator();
+        mover.TakeDamage(1);
+        identity.TakeDamage(4);
+        context.World.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect, "attack", Amount: 3, Affects: mover.ObjectId));
+        const string characters = """{"select":{"kind":["hero","alterEgo","ally"]}}""";
+        long Read(string measure) => evaluator.Amount(Lower("{\"measure\":" + measure + "}"));
+
+        Assert.Equal(5, Read("{\"of\":" + characters + ",\"total\":\"damage\"}"));
+        Assert.Equal(7, Read("{\"of\":" + characters + ",\"total\":\"remainingHealth\"}"));
+        Assert.Equal(12, Read("{\"of\":" + characters + ",\"total\":\"health\",\"printed\":\"true\"}"));
+        Assert.Equal(2, Read("{\"of\":" + characters + "}"));
+        Assert.Equal(4, Read("""{"of":"this","total":"attack"}"""));
+        Assert.Equal(1, Read("""{"of":"this","total":"attack","printed":"true"}"""));
+        Assert.Equal(5, Read("""{"of":{"union":[{"select":{"kind":"ally"}},{"select":{"kind":["hero","alterEgo"]}}]},"total":"damage"}"""));
+        Assert.Equal(0, Read("""{"of":{"select":{"title":"Nobody"}},"total":"damage"}"""));
+        Assert.Equal(0, Read("""{"of":{"select":{"title":"Nobody"}},"total":"cost"}"""));
+    }
+
     private static AbilityNumber.Measure Total(AbilityCardSelection cards, AbilityStatistic statistic) =>
         AbilityStatistics.Total(cards, statistic);
 
-    private static AbilityNumber Lower(string amount)
-    {
-        const string trigger = """{"event":"WhenActionTriggered","timing":"Action","subject":"this","form":"hero"}""";
-        string effect = """{"dealDamage":{"cards":"theVillain","amount":""" + amount + "}}";
-        var book = AbilityCatalog.Parse(
-            """{"cards":[{"card":"14006","abilities":[{"trigger":""" + trigger + ""","effect":""" + effect + "}]}]}");
-        return Assert.IsType<AbilityEffect.Damage>(Assert.Single(AbilityLowering.Book(book).On("14006")).Effect).Amount;
-    }
+    private static AbilityNumber Lower(string amount) => MeasureSelectionLoweringTests.Lower(amount);
 
     private static (AbilityAdmissionContext Context, Card Mover, Card Identity) Dealt()
     {

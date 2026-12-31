@@ -1395,7 +1395,7 @@
               "then": {
                 "indirectDamage": {
                   "among": {"select":{"kind":["hero","ally"]} },
-                  "amount": { "tokensOn": { "titled": "Bomb Scare" } }
+                  "amount": { "measure": {"of": {"titled": "Bomb Scare"}, "total": "threat"} }
                 }
               },
               "else": { "gainSurge": 1 }
@@ -1441,7 +1441,7 @@
               { "soakDamage": { "onto": "this" } },
               {
                 "if": {
-                  "test": { "atLeast": { "value": { "damageOn": "this" }, "count": 5 } },
+                  "test": { "atLeast": { "value": { "measure": {"of": "this", "total": "damage"} }, "count": 5 } },
                   "then": { "discard": "this" }
                 }
               }
@@ -1513,7 +1513,7 @@
           },
           "effect": {
             "seq": [
-              { "heal": { "card": "attachedTo", "amount": { "damageOn": "attachedTo" } } },
+              { "heal": { "card": "attachedTo", "amount": { "measure": {"of": "attachedTo", "total": "damage"} } } },
               { "discard": "this" }
             ]
           }
@@ -2099,8 +2099,8 @@
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
-          "when": { "atLeast": { "value": { "damageOn": "you" }, "count": 1 } },
-          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "dealDamage": { "cards": "chosen", "amount": { "min": [ 15, { "damageOn": "you" } ] } } } } } } }
+          "when": { "atLeast": { "value": { "measure": {"of": "you", "total": "damage"} }, "count": 1 } },
+          "effect": { "chooseCard": { "from": {"use": {"enemies": {}}}, "effect": { "attack": { "target": "chosen", "effect": { "dealDamage": { "cards": "chosen", "amount": { "min": [ 15, { "measure": {"of": "you", "total": "damage"} } ] } } } } } } }
         }
       ]
     },
@@ -2507,7 +2507,7 @@
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
-          "effect": { "defineBaseValue": { "field": "attack", "value": { "remainingHealth": "this" } } }
+          "effect": { "defineBaseValue": { "field": "attack", "value": { "measure": {"of": "this", "total": "remainingHealth"} } } }
         }
       ]
     },
@@ -2524,12 +2524,12 @@
               "then": { "seq": [
                 { "enemyAttacks": { "enemies": { "titled": "Titania" } } },
                 { "if": { "test": { "not": { "atLeast": { "value": { "result": "activationMade" }, "count": 1 } } }, "then": { "seq": [
-                  { "heal": { "card": { "titled": "Titania" }, "amount": { "damageOn": { "titled": "Titania" } } } },
+                  { "heal": { "card": { "titled": "Titania" }, "amount": { "measure": {"of": {"titled": "Titania"}, "total": "damage"} } } },
                   { "gainSurge": 1 }
                 ] } } }
               ] },
               "else": { "seq": [
-                { "heal": { "card": { "titled": "Titania" }, "amount": { "damageOn": { "titled": "Titania" } } } },
+                { "heal": { "card": { "titled": "Titania" }, "amount": { "measure": {"of": {"titled": "Titania"}, "total": "damage"} } } },
                 { "gainSurge": 1 }
               ] }
             }
@@ -2875,7 +2875,7 @@
           "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" } },
           "when": { "heroDefended": "you" },
           "labels": [ "attack" ],
-          "effect": { "attack": { "target": "trigger.actor", "effect": { "dealDamage": { "cards": "trigger.actor", "amount": { "modified": { "card": "you", "field": "attack" } } } } } }
+          "effect": { "attack": { "target": "trigger.actor", "effect": { "dealDamage": { "cards": "trigger.actor", "amount": { "measure": {"of": "you", "total": "attack"} } } } } }
         }
       ]
     },
@@ -4965,7 +4965,7 @@
                   "test": {
                     "atLeast": {
                       "value": {
-                        "damageOn": "this"
+                        "measure": {"of": "this", "total": "damage"}
                       },
                       "count": 5
                     }
@@ -5044,12 +5044,7 @@
                 "discardTop": {
                   "from": "encounterDeck",
                   "count": {
-                    "modified": {
-                      "card": {
-                        "titled": "Crossbones"
-                      },
-                      "field": "attack"
-                    }
+                    "measure": {"of": {"titled": "Crossbones"}, "total": "attack"}
                   }
                 }
               },
@@ -5885,7 +5880,7 @@
             "event": "WhenCardRevealed"
           },
           "effect": {
-            "seq": [{"eachPlayer": {"effect": {"search": {"in": ["yourDeck", "yourDiscardPile", "yourHand"], "for": {"kind": "ally", "class": "Hero"}, "then": {"storeBeneath": {"cards": "chosen", "host": "this", "faceUp": "false"}}}}}}, {"placeThreat": {"scheme": "this", "amount": {"sumPrintedCost": {"select": {"in": "beneath", "attachedTo": "this"}}}}}]
+            "seq": [{"eachPlayer": {"effect": {"search": {"in": ["yourDeck", "yourDiscardPile", "yourHand"], "for": {"kind": "ally", "class": "Hero"}, "then": {"storeBeneath": {"cards": "chosen", "host": "this", "faceUp": "false"}}}}}}, {"placeThreat": {"scheme": "this", "amount": {"measure": {"of": {"select": {"in": "beneath", "attachedTo": "this"}}, "total": "cost"}}}}]
           }
         },
         {
@@ -10771,12 +10766,7 @@
                 "discardTop": {
                   "from": "yourDeck",
                   "count": {
-                    "modified": {
-                      "card": {
-                        "titled": "Bulldozer"
-                      },
-                      "field": "attack"
-                    }
+                    "measure": {"of": {"titled": "Bulldozer"}, "total": "attack"}
                   }
                 }
               },
@@ -11049,7 +11039,7 @@
           "when": {
             "atLeast": {
               "value": {
-                "tokensOn": "this"
+                "measure": {"of": "this", "total": "threat"}
               },
               "count": 10
             }
@@ -11068,7 +11058,7 @@
                   "amount": {
                     "add": [
                       {
-                        "tokensOn": "this"
+                        "measure": {"of": "this", "total": "threat"}
                       },
                       -3
                     ]
@@ -11113,7 +11103,7 @@
           "when": {
             "atLeast": {
               "value": {
-                "tokensOn": "this"
+                "measure": {"of": "this", "total": "threat"}
               },
               "count": 10
             }
@@ -11132,7 +11122,7 @@
                   "amount": {
                     "add": [
                       {
-                        "tokensOn": "this"
+                        "measure": {"of": "this", "total": "threat"}
                       },
                       -3
                     ]
@@ -11177,7 +11167,7 @@
           "when": {
             "atLeast": {
               "value": {
-                "tokensOn": "this"
+                "measure": {"of": "this", "total": "threat"}
               },
               "count": 10
             }
@@ -11210,7 +11200,7 @@
                   "amount": {
                     "add": [
                       {
-                        "tokensOn": "this"
+                        "measure": {"of": "this", "total": "threat"}
                       },
                       -3
                     ]
@@ -11255,7 +11245,7 @@
           "when": {
             "atLeast": {
               "value": {
-                "tokensOn": "this"
+                "measure": {"of": "this", "total": "threat"}
               },
               "count": 10
             }
@@ -11278,7 +11268,7 @@
                   "amount": {
                     "add": [
                       {
-                        "tokensOn": "this"
+                        "measure": {"of": "this", "total": "threat"}
                       },
                       -3
                     ]
@@ -12025,7 +12015,7 @@
                         }
                       },
                       "count": {
-                        "sumPrintedCost": "chosen"
+                        "measure": {"of": "chosen", "total": "cost"}
                       }
                     }
                   },
@@ -12616,10 +12606,7 @@
                     "mul": [
                       2,
                       {
-                        "modified": {
-                          "card": "theVillain",
-                          "field": "printed_stage"
-                        }
+                        "measure": {"of": "theVillain", "total": "printed_stage"}
                       }
                     ]
                   }
@@ -14325,12 +14312,7 @@
               },
               "against": "you",
               "modifier": {
-                "modified": {
-                  "card": {
-                    "titled": "Green Goblin"
-                  },
-                  "field": "printed_stage"
-                }
+                "measure": {"of": {"titled": "Green Goblin"}, "total": "printed_stage"}
               }
             }
           }
@@ -14349,12 +14331,7 @@
               },
               "against": "you",
               "modifier": {
-                "modified": {
-                  "card": {
-                    "titled": "Green Goblin"
-                  },
-                  "field": "printed_stage"
-                }
+                "measure": {"of": {"titled": "Green Goblin"}, "total": "printed_stage"}
               }
             }
           }
@@ -14381,10 +14358,7 @@
                     "mul": [
                       2,
                       {
-                        "modified": {
-                          "card": "theVillain",
-                          "field": "printed_stage"
-                        }
+                        "measure": {"of": "theVillain", "total": "printed_stage"}
                       }
                     ]
                   }
@@ -16416,7 +16390,7 @@
             }
           },
           "effect": {
-            "grant": {"card": "you", "keyword": "basicPower", "amount": {"modified": {"card": "exhausted", "field": "basicPower"}}, "during": "basicPower"}
+            "grant": {"card": "you", "keyword": "basicPower", "amount": {"measure": {"of": "exhausted", "total": "basicPower"}}, "during": "basicPower"}
           }
         }
       ]
@@ -16552,7 +16526,7 @@
                 "heal": {
                   "card": "this",
                   "amount": {
-                    "damageOn": "this"
+                    "measure": {"of": "this", "total": "damage"}
                   }
                 }
               }
@@ -18967,7 +18941,7 @@
                         "dealDamage": {
                           "cards": "you",
                           "amount": {
-                            "sumPrintedCost": "chosen"
+                            "measure": {"of": "chosen", "total": "cost"}
                           }
                         }
                       },
@@ -18975,7 +18949,7 @@
                         "placeThreat": {
                           "scheme": "theMainScheme",
                           "amount": {
-                            "sumPrintedCost": "chosen"
+                            "measure": {"of": "chosen", "total": "cost"}
                           }
                         }
                       }
@@ -19183,10 +19157,7 @@
                     "dealDamage": {
                       "cards": "chosen",
                       "amount": {
-                        "modified": {
-                          "card": "you",
-                          "field": "attack"
-                        }
+                        "measure": {"of": "you", "total": "attack"}
                       }
                     }
                   }
@@ -19480,7 +19451,7 @@
               "card": "this",
               "keyword": "attack",
               "amount": {
-                "damageOn": "this"
+                "measure": {"of": "this", "total": "damage"}
               }
             }
           }
@@ -20013,7 +19984,7 @@
                 "dealDamage": {
                   "cards": "chosen",
                   "amount": {
-                    "tokensOn": "this"
+                    "measure": {"of": "this", "total": "threat"}
                   }
                 }
               }
@@ -20360,7 +20331,7 @@
         {
           "trigger": { "timing": "Constant", "subject": "this" },
           "effect": { "if": {
-            "test": { "atLeast": { "value": { "remainingHealth": "this" }, "count": 3 } },
+            "test": { "atLeast": { "value": { "measure": {"of": "this", "total": "remainingHealth"} }, "count": 3 } },
             "then": { "grant": { "card": "this", "keyword": "attack", "amount": 2 } }
           } }
         }
@@ -20818,10 +20789,7 @@
           {
             "atLeast": {
               "value": {
-                "modified": {
-                  "card": "theVillain",
-                  "field": "printed_stage"
-                }
+                "measure": {"of": "theVillain", "total": "printed_stage"}
               },
               "count": 1
             }
@@ -20833,10 +20801,7 @@
           "test": {
             "atLeast": {
               "value": {
-                "modified": {
-                  "card": "theVillain",
-                  "field": "printed_stage"
-                }
+                "measure": {"of": "theVillain", "total": "printed_stage"}
               },
               "count": 3
             }
@@ -20853,10 +20818,7 @@
               "test": {
                 "atLeast": {
                   "value": {
-                    "modified": {
-                      "card": "theVillain",
-                      "field": "printed_stage"
-                    }
+                    "measure": {"of": "theVillain", "total": "printed_stage"}
                   },
                   "count": 2
                 }
@@ -21983,7 +21945,7 @@
       "name": "Running Interference",
       "note": "Play only if your identity has the Avenger trait. Hero Action (thwart): remove 2 threat from the main scheme plus X more, where X is the villain's stage number to a maximum of 3, in one thwart.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "when": {"hasTrait": {"card": "you", "trait": "AVENGER"}}, "effect": {"thwart": {"target": "theMainScheme", "effect": {"removeThreat": {"scheme": "theMainScheme", "amount": {"add": [2, {"min": [3, {"modified": {"card": "theVillain", "field": "printed_stage"}}]}]}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "when": {"hasTrait": {"card": "you", "trait": "AVENGER"}}, "effect": {"thwart": {"target": "theMainScheme", "effect": {"removeThreat": {"scheme": "theMainScheme", "amount": {"add": [2, {"min": [3, {"measure": {"of": "theVillain", "total": "printed_stage"}}]}]}}}}}}
       ]
     },
     {
@@ -22680,7 +22642,7 @@
       "name": "United We Stand",
       "note": "Play only if your identity has the Avenger trait. Hero Action: heal 1 damage from each of up to X different friendly characters, X the villain's stage number, to a maximum of 3 (rr:choose-game-element.3.1). Ruling 31d886a41646771b: a letter with no defined value is 0, so a villain with no stage number gives X = 0 and the event cannot be played. Fixed recipient bounds selected by stage conditions are engine-chosen composition, as for Muster Courage.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "when": {"and": [{"hasTrait": {"card": "you", "trait": "AVENGER"}}, {"atLeast": {"value": {"modified": {"card": "theVillain", "field": "printed_stage"}}, "count": 1}}]}, "effect": {"if": {"test": {"atLeast": {"value": {"modified": {"card": "theVillain", "field": "printed_stage"}}, "count": 3}}, "then": {"chooseHealRecipients": {"from": {"select":{"kind":["hero","alterEgo","ally"]} }, "amount": 1, "maximum": 3}}, "else": {"if": {"test": {"atLeast": {"value": {"modified": {"card": "theVillain", "field": "printed_stage"}}, "count": 2}}, "then": {"chooseHealRecipients": {"from": {"select":{"kind":["hero","alterEgo","ally"]} }, "amount": 1, "maximum": 2}}, "else": {"chooseHealRecipients": {"from": {"select":{"kind":["hero","alterEgo","ally"]} }, "amount": 1, "maximum": 1}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "when": {"and": [{"hasTrait": {"card": "you", "trait": "AVENGER"}}, {"atLeast": {"value": {"measure": {"of": "theVillain", "total": "printed_stage"}}, "count": 1}}]}, "effect": {"if": {"test": {"atLeast": {"value": {"measure": {"of": "theVillain", "total": "printed_stage"}}, "count": 3}}, "then": {"chooseHealRecipients": {"from": {"select":{"kind":["hero","alterEgo","ally"]} }, "amount": 1, "maximum": 3}}, "else": {"if": {"test": {"atLeast": {"value": {"measure": {"of": "theVillain", "total": "printed_stage"}}, "count": 2}}, "then": {"chooseHealRecipients": {"from": {"select":{"kind":["hero","alterEgo","ally"]} }, "amount": 1, "maximum": 2}}, "else": {"chooseHealRecipients": {"from": {"select":{"kind":["hero","alterEgo","ally"]} }, "amount": 1, "maximum": 1}}}}}}}
       ]
     },
     {
@@ -22794,7 +22756,7 @@
       "name": "Starhawk",
       "note": "Interrupt: when Starhawk takes damage exactly equal to his remaining hit points, return him to your hand. Ruling dc116cb456de74af: a card can take damage beyond its remaining hit points, so the comparison uses all the damage he would take after prevention; ruling 7e6dab4d8d2f1fc9: overkill does not reduce what he takes. The engine reads rr:damage step 4 ('when [character] takes any amount of damage') at the damage-taken interrupt, where incomingDamage is the damage remaining after pending prevention. Returning him to hand leaves the damage no recipient.",
       "abilities": [
-        {"trigger": {"event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "this"}, "when": {"and": [{"atLeast": {"value": {"incomingDamage": "trigger"}, "count": {"remainingHealth": "this"}}}, {"atLeast": {"value": {"remainingHealth": "this"}, "count": {"incomingDamage": "trigger"}}}]}, "effect": {"moveCard": {"cards": "this", "to": "ownerHand"}}}
+        {"trigger": {"event": "WhenDamageWouldBeDealt", "damage": "taken", "timing": "Interrupt", "target": "this"}, "when": {"and": [{"atLeast": {"value": {"incomingDamage": "trigger"}, "count": {"measure": {"of": "this", "total": "remainingHealth"}}}}, {"atLeast": {"value": {"measure": {"of": "this", "total": "remainingHealth"}}, "count": {"incomingDamage": "trigger"}}}]}, "effect": {"moveCard": {"cards": "this", "to": "ownerHand"}}}
       ]
     },
     {
@@ -22802,7 +22764,7 @@
       "name": "Fighting Fit",
       "note": "Hero Action (attack): deal 2 damage to the villain, 5 instead while your hero's remaining hit points are at least its starting hit points. rr:hit-points.1: 'The phrase \"starting hit points\" refers to an identity's printed hit point value.' Ruling 7cb6a0fe6e2d6039 (pre-1.5) reads it as the value after setup; Rules Reference 1.8 governs, so startingHealth is the printed value. The amount is read when the damage is dealt.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"attack": {"target": "theVillain", "effect": {"dealDamage": {"cards": "theVillain", "amount": {"if": {"test": {"atLeast": {"value": {"remainingHealth": { "inForm": { "player": "you", "form": "hero" } }}, "count": {"startingHealth": { "inForm": { "player": "you", "form": "hero" } }}}}, "then": 5, "else": 2}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"attack": {"target": "theVillain", "effect": {"dealDamage": {"cards": "theVillain", "amount": {"if": {"test": {"atLeast": {"value": {"measure": {"of": { "inForm": { "player": "you", "form": "hero" } }, "total": "remainingHealth"}}, "count": {"measure": {"of": { "inForm": { "player": "you", "form": "hero" } }, "total": "health", "printed": "true"}}}}, "then": 5, "else": 2}}}}}}}
       ]
     },
     {
@@ -22811,7 +22773,7 @@
       "attachTo": {"select": {"kind": ["hero", "alterEgo"]}},
       "note": "Play under any player's control; max 1 per player. While your hero's remaining hit points are at least its starting hit points, your hero gains retaliate 1. rr:hit-points.1 makes starting hit points the printed value (see Fighting Fit for ruling 7cb6a0fe6e2d6039). 'Your hero' is the controller's hero; in alter-ego form there is none, so nothing is granted.",
       "abilities": [
-        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"atLeast": {"value": {"remainingHealth": { "inForm": { "player": "you", "form": "hero" } }}, "count": {"startingHealth": { "inForm": { "player": "you", "form": "hero" } }}}}, "then": {"grant": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "retaliate", "amount": 1}}}}}
+        {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"atLeast": {"value": {"measure": {"of": { "inForm": { "player": "you", "form": "hero" } }, "total": "remainingHealth"}}, "count": {"measure": {"of": { "inForm": { "player": "you", "form": "hero" } }, "total": "health", "printed": "true"}}}}, "then": {"grant": {"card": { "inForm": { "player": "you", "form": "hero" } }, "keyword": "retaliate", "amount": 1}}}}}
       ]
     },
     {
@@ -23239,7 +23201,7 @@
       "name": "Browbeat",
       "note": "Play only if your identity has the Avenger trait. Hero Action (attack): deal 2 damage to the villain plus X, where X is the villain's stage number to a maximum of 3, as one damage instance.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "when": {"hasTrait": {"card": "you", "trait": "AVENGER"}}, "effect": {"attack": {"target": "theVillain", "effect": {"dealDamage": {"cards": "theVillain", "amount": {"add": [2, {"min": [3, {"modified": {"card": "theVillain", "field": "printed_stage"}}]}]}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "when": {"hasTrait": {"card": "you", "trait": "AVENGER"}}, "effect": {"attack": {"target": "theVillain", "effect": {"dealDamage": {"cards": "theVillain", "amount": {"add": [2, {"min": [3, {"measure": {"of": "theVillain", "total": "printed_stage"}}]}]}}}}}}
       ]
     },
     {
@@ -23255,7 +23217,7 @@
       "name": "Recuperation",
       "note": "Alter-Ego Action: Heal damage from your alter-ego equal to your REC. The amount is the alter-ego's current modified REC.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "alter-ego"}, "effect": {"heal": {"card": "you", "amount": {"modified": {"card": "you", "field": "recover"}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "alter-ego"}, "effect": {"heal": {"card": "you", "amount": {"measure": {"of": "you", "total": "recover"}}}}}
       ]
     },
     {
@@ -23346,7 +23308,7 @@
       "name": "Warp Reality",
       "note": "Hero Interrupt: When an encounter card is revealed from the encounter deck, cancel all of its effects and discard it. Discard cards from the top of the encounter deck equal to the number of boost icons on that card. rr:cancel.4 and ruling 45f030cf3575fbe8: the card is still revealed. Ruling 0a495c671ed3b575 permits a revealed minion. The number of boost icons on that card is a count (ruling 6962a015e8597900).",
       "abilities": [
-        {"trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "form": "hero" }, "when": {"revealedFromEncounterDeck": "trigger"}, "effect": {"seq": [{"cancelOccurrence": "trigger"}, {"discard": "trigger.subject"}, {"discardTop": {"from": "encounterDeck", "count": {"boostIcons": "trigger.subject"}}}]}}
+        {"trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "form": "hero" }, "when": {"revealedFromEncounterDeck": "trigger"}, "effect": {"seq": [{"cancelOccurrence": "trigger"}, {"discard": "trigger.subject"}, {"discardTop": {"from": "encounterDeck", "count": {"measure": {"of": "trigger.subject", "total": "boostIcons"}}}}]}}
       ]
     },
     {
@@ -23354,7 +23316,7 @@
       "name": "Hex Bolt",
       "note": "Hero Action: Discard the top 3 cards of the encounter deck. For each card discarded this way that has boost icons equal to 0, deal 2 damage to an enemy; 1, remove 2 threat from a scheme; 2, draw 1 card; 3 or more, place a status card on a character. Ruling 123a79b5c8900e0c: the discard resolves completely first. Rulings a5028ed150b39433 and 805b3f9b199ca68b: the player chooses the order the cards resolve, and each card is counted as it resolves, so a constant that leaves play changes the later counts. Ruling 0870bc11f295fbb0 and 89231097b60d9dfe: each card resolves separately and may choose a different target. rr:encounter-deck.2: the discard stops when the encounter deck empties and does not continue into the reshuffled deck, so fewer than three cards may be discarded; an iteration with no uncounted card left does nothing. The status card is chosen from tough, stunned and confused.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 3}}, {"forEach": {"count": 3, "effect": {"if": {"test": {"exists": {"query": "uncountedDiscarded"}}, "then": {"chooseCard": {"from": {"query": "uncountedDiscarded"}, "effect": {"if": {"test": {"atLeast": {"value": {"boostIcons": "chosen"}, "count": 3}}, "then": {"chooseCard": {"from": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} }, "effect": {"choose": {"descriptions": ["Give it a tough status card", "Give it a stunned status card", "Give it a confused status card"], "options": [{"giveStatus": {"card": "chosen", "status": "tough"}}, {"giveStatus": {"card": "chosen", "status": "stunned"}}, {"giveStatus": {"card": "chosen", "status": "confused"}}]}}}}, "else": {"if": {"test": {"atLeast": {"value": {"boostIcons": "chosen"}, "count": 2}}, "then": {"draw": {"player": "you", "count": 1}}, "else": {"if": {"test": {"atLeast": {"value": {"boostIcons": "chosen"}, "count": 1}}, "then": {"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}, "else": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}}}}}}}}}}}}}]}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "effect": {"seq": [{"discardTop": {"from": "encounterDeck", "count": 3}}, {"forEach": {"count": 3, "effect": {"if": {"test": {"exists": {"query": "uncountedDiscarded"}}, "then": {"chooseCard": {"from": {"query": "uncountedDiscarded"}, "effect": {"if": {"test": {"atLeast": {"value": {"measure": {"of": "chosen", "total": "boostIcons"}}, "count": 3}}, "then": {"chooseCard": {"from": {"select":{"kind":["hero","alterEgo","ally","villain","minion"]} }, "effect": {"choose": {"descriptions": ["Give it a tough status card", "Give it a stunned status card", "Give it a confused status card"], "options": [{"giveStatus": {"card": "chosen", "status": "tough"}}, {"giveStatus": {"card": "chosen", "status": "stunned"}}, {"giveStatus": {"card": "chosen", "status": "confused"}}]}}}}, "else": {"if": {"test": {"atLeast": {"value": {"measure": {"of": "chosen", "total": "boostIcons"}}, "count": 2}}, "then": {"draw": {"player": "you", "count": 1}}, "else": {"if": {"test": {"atLeast": {"value": {"measure": {"of": "chosen", "total": "boostIcons"}}, "count": 1}}, "then": {"chooseCard": {"from": {"use": {"schemes": {}}}, "effect": {"removeThreat": {"scheme": "chosen", "amount": 2}}}}, "else": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}}}}}}}}}}}}}]}}
       ]
     },
     {

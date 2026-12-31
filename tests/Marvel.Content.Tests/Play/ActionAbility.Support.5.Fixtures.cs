@@ -263,9 +263,9 @@ internal static class ActionAbilitySupportFixtures5
                     "trigger": { "timing": "Constant", "subject": "this" },
                     "effect": { "if": {
                       "test": { "not": { "atLeast": {
-                        "value": { "remainingHealth": {
+                        "value": { "measure": {"of": {
                           "titled": "Carol Danvers"
-                        } },
+                        }, "total": "remainingHealth"} },
                         "count": 13
                       } } },
                       "then": { "grant": {

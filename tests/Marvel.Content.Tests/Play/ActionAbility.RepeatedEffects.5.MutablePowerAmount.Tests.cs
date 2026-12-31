@@ -23,7 +23,7 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
               "effect": { "seq": [
                 { "dealDamage": { "cards": "you", "amount": 1 } },
                 { "dealDamage": {
-                  "cards": "you", "amount": { "damageOn": "you" }
+                  "cards": "you", "amount": { "measure": {"of": "you", "total": "damage"} }
                 } },
                 { "if": {
                   "test": { "inForm": {
@@ -144,7 +144,7 @@ public sealed class ActionAbilityRepeatedEffectsMutablePowerAmountTests
                 } },
                 { "dealDamage": {
                   "cards": "theVillain",
-                  "amount": { "damageOn": "you" }
+                  "amount": { "measure": {"of": "you", "total": "damage"} }
                 } }
               ] }
             } }

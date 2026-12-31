@@ -11,7 +11,7 @@ namespace Marvel.Content.Tests.Play;
 public sealed class BasicUseAllyTests
 {
     // Synthetic runner for printed 06032; no product admission or ability-book change.
-    private static AbilityRunner Runner(string face = "06032", string effect = "{\"grant\":{\"card\":\"you\",\"keyword\":\"basicPower\",\"amount\":{\"modified\":{\"card\":\"exhausted\",\"field\":\"basicPower\"}},\"during\":\"basicPower\"}}") =>
+    private static AbilityRunner Runner(string face = "06032", string effect = "{\"grant\":{\"card\":\"you\",\"keyword\":\"basicPower\",\"amount\":{\"measure\":{\"of\": \"exhausted\", \"total\": \"basicPower\"}},\"during\":\"basicPower\"}}") =>
         new(AbilityCatalog.Parse($$$"""
         {"cards":[{"card":"{{{face}}}","abilities":[{
           "trigger":{"event":"WhenBasicPowerInitiated","timing":"Interrupt","actor":"you","form":"hero","player":"you"},

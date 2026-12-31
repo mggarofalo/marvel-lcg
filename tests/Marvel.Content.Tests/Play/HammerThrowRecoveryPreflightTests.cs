@@ -78,7 +78,7 @@ public sealed class HammerThrowRecoveryPreflightTests
     {
         var world = ThorActualFixture.Board("06001a");
         var runner = Runner(helmet: """
-            {"if":{"test":{"atLeast":{"value":{"damageOn":{"titled":"Loki"}},"count":1}},
+            {"if":{"test":{"atLeast":{"value":{"measure":{"of": {"titled":"Loki"}, "total": "damage"}},"count":1}},
             "then":{"grant":{"card":"you","keyword":"health","amount":5}}}}
             """);
         world.Abilities = runner;
@@ -179,7 +179,7 @@ public sealed class HammerThrowRecoveryPreflightTests
                     "heal": {
                       "card": "this",
                       "amount": {
-                        "damageOn": "this"
+                        "measure": {"of": "this", "total": "damage"}
                       }
                     }
                   }

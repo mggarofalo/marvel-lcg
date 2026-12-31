@@ -256,18 +256,18 @@ public sealed class AbilityLoweringTests
     {
         var fields = new Dictionary<string, AbilityValue>(StringComparer.Ordinal)
         {
-            ["card"] = new AbilityValue.Word("you"),
-            ["field"] = new AbilityValue.Word("attack"),
+            ["of"] = new AbilityValue.Word("you"),
+            ["total"] = new AbilityValue.Word("attack"),
         };
-        var lowered = AbilityLowering.Number(Node("modified", new AbilityValue.Map(fields)), Location);
+        var lowered = AbilityLowering.Number(Node("measure", new AbilityValue.Map(fields)), Location);
 
         Assert.Equal(new AbilityNumber.Measure(new AbilityCardSelection.Bound(AbilityCardBinding.You),
             new AbilityStatistic.Characteristic("attack", Base: false), AbilityMeasureReading.Total, null), lowered);
 
-        fields["field"] = new AbilityValue.Word("imaginaryStat");
+        fields["total"] = new AbilityValue.Word("imaginaryStat");
         var failure = Assert.Throws<AbilityException>(() => AbilityLowering.Number(
-            Node("modified", new AbilityValue.Map(fields)), Location));
-        Assert.Contains("not an engine-owned modifiable field", failure.Message, StringComparison.Ordinal);
+            Node("measure", new AbilityValue.Map(fields)), Location));
+        Assert.Contains("not a field a measure can read", failure.Message, StringComparison.Ordinal);
     }
 
     [Theory]

@@ -18,7 +18,7 @@ public sealed class ActionAbilityTypedRepetitionMutableCountUnderArithmeticTests
         // This engine boundary refuses a board-dependent count across payment.
         // An arithmetic wrapper does not make the count stable.
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$"""
-            {"forEach":{"count":{"{{operation}}":[1,{"damageOn":"you"}]},
+            {"forEach":{"count":{"{{operation}}":[1,{"measure":{"of": "you", "total": "damage"} }]},
               "effect":{"draw":{"player":"you","count":1} } } }
             """, cost: """{"exhaust":"this"}""");
         Card? source = null;
@@ -81,7 +81,7 @@ public sealed class ActionAbilityTypedRepetitionMutableCountUnderArithmeticTests
         var(game, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), heroes: ["spider_man", "captain_marvel"], abilities: runner);
         var action = Assert.Single(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
         int held = world.Seats[0].Hand.Cards.Count;
-        fields["count"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["damageOn"] = new AbilityValue.Word("you"), });
+        fields["count"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["measure"] = new AbilityValue.Map(new Dictionary<string, AbilityValue>(StringComparer.Ordinal) { ["of"] = new AbilityValue.Word("you"), ["total"] = new AbilityValue.Word("damage"), }), });
         game.Resolve(Decision.Take(action.Id));
         Assert.Equal(held + 4, world.Seats[0].Hand.Cards.Count);
         Assert.False(source!.Ready);

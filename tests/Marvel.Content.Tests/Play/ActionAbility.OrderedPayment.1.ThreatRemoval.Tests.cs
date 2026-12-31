@@ -70,7 +70,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
                "effect":{"placeCounters":{"card":"you","counter":"test","count":1}}},
               {"trigger":{"timing":"Constant","subject":"this"},
                "effect":{"preventDamageWhile":{"card":"this","condition":{
-                 "atLeast":{"value":{"damageOn":"this"},"count":1}}}}}
+                 "atLeast":{"value":{"measure":{"of": "this", "total": "damage"}},"count":1}}}}}
             ]}]}
             """));
         var(world, source) = OrderedPaymentBoard(runner);

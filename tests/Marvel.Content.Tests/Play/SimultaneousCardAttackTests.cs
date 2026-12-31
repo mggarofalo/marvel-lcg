@@ -28,7 +28,7 @@ public sealed class SimultaneousCardAttackTests
               {"card":"01182","abilities":[{
                 "trigger":{"event":"WhenCardDefeated","timing":"WhenDefeated","subject":"this"},
                 "effect":{"choose":{"options":[
-                  {"placeCounters":{"card":{"titled":"Spider-Man"},"counter":"seen","count":{"damageOn":{"titled":"Sandman"}}}},
+                  {"placeCounters":{"card":{"titled":"Spider-Man"},"counter":"seen","count":{"measure":{"of": {"titled":"Sandman"}, "total": "damage"}}}},
                   {"draw":{"player":"firstPlayer","count":1}}
                 ]}}
               }]}

@@ -74,7 +74,7 @@ internal static class ActionAbilitySupportFixtures3
             ] }
             """, """
             { "atLeast": {
-              "value": { "remainingHealth": { "titled": "Spider-Man" } },
+              "value": { "measure": {"of": { "titled": "Spider-Man" }, "total": "remainingHealth"} },
               "count": 1
             } }
             """);
@@ -126,7 +126,7 @@ internal static class ActionAbilitySupportFixtures3
             ] }
             """, """
             { "atLeast": {
-              "value": { "damageOn": { "titled": "Shocker" } },
+              "value": { "measure": {"of": { "titled": "Shocker" }, "total": "damage"} },
               "count": 1
             } }
             """);
@@ -205,7 +205,7 @@ internal static class ActionAbilitySupportFixtures3
         ] }
         """, """
         { "atLeast": {
-          "value": { "remainingHealth": { "titled": "Spider-Man" } },
+          "value": { "measure": {"of": { "titled": "Spider-Man" }, "total": "remainingHealth"} },
           "count": 11
         } }
         """);
@@ -221,7 +221,7 @@ internal static class ActionAbilitySupportFixtures3
         ] }
         """, """
         { "not": { "atLeast": {
-          "value": { "remainingHealth": { "titled": "Vulture" } },
+          "value": { "measure": {"of": { "titled": "Vulture" }, "total": "remainingHealth"} },
           "count": 1
         } } }
         """);
@@ -241,7 +241,7 @@ internal static class ActionAbilitySupportFixtures3
         ] }
         """, """
         { "atLeast": {
-          "value": { "remainingHealth": { "titled": "Spider-Man" } },
+          "value": { "measure": {"of": { "titled": "Spider-Man" }, "total": "remainingHealth"} },
           "count": 11
         } }
         """);
@@ -256,9 +256,7 @@ internal static class ActionAbilitySupportFixtures3
         ] }
         """, """
         { "atLeast": {
-          "value": { "modified": {
-            "card": { "titled": "Spider-Man" }, "field": "attack"
-          } },
+          "value": { "measure": {"of": { "titled": "Spider-Man" }, "total": "attack"} },
           "count": 3
         } }
         """);
