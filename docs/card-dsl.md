@@ -265,10 +265,25 @@ Identity-specific cards retain their printed aspect classification for this test
 The card DSL turns printed card text into inert JSON that the rules engine can
 execute. `Marvel.Cards` owns the parser and interpreter.
 
-`setHitPoints` takes `card` and a positive constant `amount`, assigning that
-many remaining hit points on an in-play identity or villain dial. It uses the
-modified maximum, independently of excess lethal damage. Zero, values above
-that maximum and targets without such a dial raise as unsupported. It records
+`setHitPoints` takes `card` and an `amount`, assigning that many remaining hit
+points on an in-play identity or villain dial (rr:hit-points.2). The amount is
+a value the card writes or a value a card prints: a positive integer, a
+positive `perPlayer` value, or a `measure` that totals one printed
+characteristic of one bound card, as in "restore it to its printed hit point
+value" (rr:printed, rr:base-value):
+
+```json
+{ "setHitPoints": { "card": "you", "amount": { "measure": { "of": "you", "total": "health", "printed": "true" } } } }
+```
+
+Every other amount is refused at load, a value tokens or modifiers change
+among them; that narrowing is ours and lifts when a printed text sets a dial
+to such a value. The printed value is read from the face the board holds for
+the card, so hit points printed as unbounded raise and are never read as zero.
+A power's projection raises where it cannot say which face an identity shows.
+The assignment uses the modified maximum, independently of excess lethal
+damage. Zero, values above that maximum and targets without such a dial raise
+as unsupported. It records
 the existing health assignment event and a full result only when the dial
 changes; a following `then` uses that committed result.
 Repeated `eachPlayer`, `forEach` and `eachTime` frames containing this operation

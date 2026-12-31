@@ -35,6 +35,7 @@ internal static class AbilitySelectionAreaDependencies
                 break;
             case AbilityEffect.SetHitPoints assignment:
                 CollectCardsInDependencies(assignment.Card, context, areas);
+                CollectSingularAreaDependencies(assignment.Remaining, context, areas);
                 break;
             case AbilityEffect.MoveDamage move:
                 CollectCardsInDependencies(move.From, context, areas);

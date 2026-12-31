@@ -89,7 +89,7 @@ kernel dealDamage effect rr:damage Damage reduces a character's hit points.
 kernel takeDamage effect rr:cost.12 Damage a card says is taken: before the arrow it is paid only if all of it is taken; after it, it can be chosen and resolves only where all of it can be taken (ruling e4fb5b0b155bb23f).
 kernel indirectDamage effect rr:indirect-damage Indirect damage is assigned by the damaged player among characters they control.
 kernel heal effect rr:heal Healing removes damage a character has sustained.
-kernel setHitPoints effect rr:hit-points A character's remaining hit points are set to a stated value.
+kernel setHitPoints effect rr:hit-points A character's remaining hit points are set to a value the card writes or a value a card prints.
 kernel placeThreat effect rr:threat Threat tokens are placed on a scheme.
 kernel removeThreat effect rr:threat Threat tokens are removed from a scheme.
 kernel moveThreat effect rr:move Threat moves from one scheme to another.

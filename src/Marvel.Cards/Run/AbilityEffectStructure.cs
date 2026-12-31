@@ -44,6 +44,7 @@ internal static class AbilityEffectStructure
     {
         AbilityEffect.ActivateEnemies activation => activation.Modifier,
         AbilityEffect.Heal heal => heal.Amount,
+        AbilityEffect.SetHitPoints assignment => assignment.Remaining,
         AbilityEffect.Damage damage => damage.Amount,
         AbilityEffect.AttackDamage damage => damage.Amount,
         AbilityEffect.IndirectDamage damage => damage.Amount,

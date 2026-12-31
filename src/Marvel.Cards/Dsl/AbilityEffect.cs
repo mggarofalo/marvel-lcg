@@ -84,7 +84,7 @@ public abstract record AbilityEffect
     public sealed record Heal(AbilityCardSelection Card, AbilityNumber Amount) : AbilityEffect;
 
     /// <summary>Assign a positive remaining value to the selected hit-point dial.</summary>
-    public sealed record SetHitPoints(AbilityCardSelection Card, long Remaining) : AbilityEffect;
+    public sealed record SetHitPoints(AbilityCardSelection Card, AbilityNumber Remaining) : AbilityEffect;
     /// <summary>Deal ordinary damage, optionally using the attack event verb.</summary>
     public sealed record Damage(AbilityCardSelection Cards, AbilityNumber Amount, bool AttackVerb) : AbilityEffect
     {

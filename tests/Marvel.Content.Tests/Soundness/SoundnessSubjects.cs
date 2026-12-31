@@ -19,6 +19,9 @@ internal static class SoundnessSubjects
         ("dealDamage", "{{\"dealDamage\":{{\"cards\":{0},\"amount\":1}}}}"),
         ("heal", "{{\"heal\":{{\"card\":{0},\"amount\":1}}}}"),
         ("setHitPoints", "{{\"setHitPoints\":{{\"card\":{0},\"amount\":1}}}}"),
+        // The dial set to the hit points its own card prints (rr:hit-points.1).
+        ("setHitPointsPrinted", "{{\"setHitPoints\":{{\"card\":{0},\"amount\":"
+            + "{{\"measure\":{{\"of\":{0},\"total\":\"health\",\"printed\":\"true\"}}}}}}}}"),
         ("giveStatus", "{{\"giveStatus\":{{\"card\":{0},\"status\":\"stunned\"}}}}"),
         ("replaceStatus", "{{\"replaceStatus\":{{\"card\":{0},\"status\":\"tough\"}}}}"),
         ("removeStatuses", "{{\"removeStatuses\":{{\"cards\":{0},\"statuses\":[\"stunned\"]}}}}"),
