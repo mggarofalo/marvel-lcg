@@ -44,6 +44,13 @@ internal static class AbilityCardFilterLowering
         Build(Fields(criteria, location, "kind", "owner", "trait", "notTrait", "title", "set", "class", "except", "same", "notSame", "value"),
             Areas(areas, areasLocation), taken: true, location);
 
+    /// <summary>The filter a <c>discardUntil</c> states: the deck discarded from, and the criteria that end the discard.</summary>
+    /// <remarks>Each card is read once discarded, so the criteria are those a card outside play can meet.</remarks>
+    internal static AbilityCardFilter Discarded(
+        AbilityValue deck, AbilityLocation deckLocation, AbilityValue criteria, AbilityLocation location) =>
+        Build(Fields(criteria, location, "kind", "trait", "notTrait", "title", "set", "class", "same", "notSame"),
+            Areas(deck, deckLocation), taken: true, location);
+
     /// <summary>The filter a trigger states for one role of its occurrence: the criteria alone, with no areas.</summary>
     /// <remarks>
     /// The role's card is given by the occurrence, not searched for, so <c>in</c> is refused; so are

@@ -141,7 +141,7 @@ internal static class AbilityEffectLowering
             "defineProfile" => new AbilityEffect.DefineProfile(AbilityProfileLowering.Profile(argument, child)),
             "dealEncounterCard" => DealCardEffect(argument, child),
             "discardTop" => DiscardTopEffect(argument, child),
-            "discardUntil" => DiscardUntilEffect(argument, child),
+            "discardUntil" => AbilityDiscardUntilLowering.Lower(argument, child),
             "search" => AbilitySearchLowering.Lower(argument, child),
             "putIntoPlay" => PutIntoPlayEffect(argument, child),
             "createGameArea" => AbilityGameAreaLowering.Create(argument, child),

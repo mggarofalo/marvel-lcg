@@ -1259,7 +1259,9 @@
           "effect": {
            "discardUntil": {
             "from": "encounterDeck",
-            "kind": "attachment",
+            "for": {
+             "kind": "attachment"
+            },
             "then": "reveal"
            }
           }
@@ -2223,8 +2225,10 @@
             "effect": {
              "discardUntil": {
               "from": "encounterDeck",
-              "kind": "minion",
-              "trait": "REAVER",
+              "for": {
+               "kind": "minion",
+               "trait": "REAVER"
+              },
               "then": "reveal"
              }
             }
@@ -2240,16 +2244,39 @@
      "code": "45126",
      "name": "Time-Travel Shenanigans",
      "type": "SideScheme",
-     "missing": [
-      "M2"
-     ],
-     "note": "",
+     "missing": [],
+     "note": "\"Until they discard a card from the same encounter set as the Setting environment\": discardUntil reads the ordinary filter, whose same.set compares each discarded card with the Setting environments in play. With several Settings in play a card of any of their sets ends the discard; with none no card does, and the deck empties (rr:encounter-deck.2).",
      "row": {
       "cards": [
        {
         "card": "45126",
         "name": "Time-Travel Shenanigans",
-        "abilities": []
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenCardDefeated",
+           "timing": "WhenDefeated",
+           "subject": "this"
+          },
+          "effect": {
+           "discardUntil": {
+            "from": "encounterDeck",
+            "player": "defeater",
+            "then": "reveal",
+            "for": {
+             "same": {
+              "set": {
+               "select": {
+                "kind": "environment",
+                "trait": "SETTING"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
        }
       ]
      }
@@ -2870,16 +2897,49 @@
      "code": "19020",
      "name": "Gamora",
      "type": "Ally",
-     "missing": [
-      "X:discardUntil an event"
-     ],
-     "note": "Play-only-if is a card fact (PrintedPlayRestrictions); discardUntil yourDeck kind event then yourHand. Its out-of-play areas are kernel area words, so it needs no L3 word. discardUntil takes no event kind, so the Response cannot be written.",
+     "missing": [],
+     "note": "Play-only-if is a card fact (PrintedPlayRestrictions). \"After Gamora attacks or thwarts\" is one ability for each activity, as shipped 12017 writes it; \"discard cards from the top of your deck until you discard an event, then add that card to your hand\" is discardUntil with the ordinary filter, which names an event outside play.",
      "row": {
       "cards": [
        {
         "card": "19020",
         "name": "Gamora",
-        "abilities": []
+        "abilities": [
+         {
+          "trigger": {
+           "event": "WhenAttackEnds",
+           "timing": "Response",
+           "actor": "this",
+           "form": "hero"
+          },
+          "effect": {
+           "discardUntil": {
+            "from": "yourDeck",
+            "for": {
+             "kind": "event"
+            },
+            "then": "yourHand"
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenThwartEnds",
+           "timing": "Response",
+           "actor": "this",
+           "form": "hero"
+          },
+          "effect": {
+           "discardUntil": {
+            "from": "yourDeck",
+            "for": {
+             "kind": "event"
+            },
+            "then": "yourHand"
+           }
+          }
+         }
+        ]
        }
       ]
      }

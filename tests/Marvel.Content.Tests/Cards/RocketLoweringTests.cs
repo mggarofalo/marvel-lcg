@@ -22,9 +22,9 @@ public sealed class RocketLoweringTests
     [InlineData(Excess, """{"increaseExcessDamage":0}""", "positive")]
     [InlineData(Action, """{"increaseExcessDamage":1}""", "excess-damage interrupt")]
     [InlineData("""{"event":"WhenAttackExcessDamageWouldBeDealt","timing":"Response","actor":"you","target":{"kind":["villain","minion"]}}""", """{"increaseExcessDamage":1}""", "excess-damage interrupt")]
-    [InlineData(Revealed, """{"discardUntil":{"from":"encounterDeck","kind":"minion","then":"putIntoPlay","revealStatus":"tough"}}""", "requires reveal")]
-    [InlineData(Revealed, """{"discardUntil":{"from":"encounterDeck","kind":"minion","then":"reveal","revealStatus":"burn"}}""", "not a status")]
-    [InlineData(Action, """{"discardUntil":{"from":"yourDeck","kind":"Ally","then":"hand","revealStatus":"tough"}}""", "encounter-deck reveal")]
+    [InlineData(Revealed, """{"discardUntil":{"from":"encounterDeck","for":{"kind":"minion"},"then":"putIntoPlay","revealStatus":"tough"}}""", "requires reveal")]
+    [InlineData(Revealed, """{"discardUntil":{"from":"encounterDeck","for":{"kind":"minion"},"then":"reveal","revealStatus":"burn"}}""", "not a status")]
+    [InlineData(Action, """{"discardUntil":{"from":"yourDeck","for":{"kind":"ally"},"then":"hand","revealStatus":"tough"}}""", "encounter-deck reveal")]
     public void NewVocabularyRefusesAnyOtherShape(string trigger, string effect, string says)
     {
         var failure = Assert.Throws<AbilityException>(() => AbilityLowering.Book(AbilityCatalog.Parse(
@@ -48,7 +48,7 @@ public sealed class RocketLoweringTests
     {
         var program = AbilityLowering.Book(AbilityCatalog.Parse(
             """{"cards":[{"card":"16057","abilities":[{"trigger":""" + Revealed
-            + ""","effect":{"discardUntil":{"from":"encounterDeck","kind":"minion","then":"reveal","revealStatus":"tough"}}}]}]}"""));
+            + ""","effect":{"discardUntil":{"from":"encounterDeck","for":{"kind":"minion"},"then":"reveal","revealStatus":"tough"}}}]}]}"""));
         var discard = Assert.IsType<AbilityEffect.DiscardUntil>(Assert.Single(program.On("16057")).Effect);
         Assert.Equal("tough", discard.RevealStatus);
     }

@@ -175,7 +175,8 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityEffect.DiscardHandCards => true,
         AbilityEffect.DiscardResourceIcons => true,
         AbilityEffect.RecruitDiscarded => true,
-        AbilityEffect.DiscardUntil discard => discard.Player == AbilityPlayer.You,
+        AbilityEffect.DiscardUntil discard => discard.Player == AbilityPlayer.You
+            || discard.For.Relations.Any(relation => Contains(relation.Reference)),
         AbilityEffect.AttachCards attach => Contains(attach.Cards) || Contains(attach.Host),
         AbilityEffect.ChooseCardsToHand group => Contains(group.From),
         AbilityEffect.ExhaustAnyNumber exhaust => Contains(exhaust.From),

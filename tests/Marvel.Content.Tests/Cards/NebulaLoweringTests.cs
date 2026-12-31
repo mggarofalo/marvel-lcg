@@ -12,7 +12,7 @@ namespace Marvel.Content.Tests.Cards;
 // The vocabulary the Nebula scenario added, on its own.
 public sealed class NebulaLoweringTests : CoreCardTestBase
 {
-    private const string Reveal = """{"discardUntil":{"from":"encounterDeck","kind":"attachment","trait":"TECHNIQUE","then":"reveal"}}""";
+    private const string Reveal = """{"discardUntil":{"from":"encounterDeck","for":{"kind":"attachment","trait":"TECHNIQUE"},"then":"reveal"}}""";
     private const string Trigger = """{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"}""";
 
     private static AbilityRunner Lower(string abilities) =>

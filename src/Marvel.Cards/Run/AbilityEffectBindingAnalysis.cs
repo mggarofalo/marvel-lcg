@@ -202,7 +202,8 @@ internal static class AbilityEffectBindingAnalysis
     {
         AbilityEffect.DiscardHandCards discard => BindingCanChange(discard.Count),
         AbilityEffect.DiscardResourceIcons discard => BindingCanChange(discard.Count),
-        AbilityEffect.DiscardUntil discard => discard.Player == AbilityPlayer.ChosenPlayer,
+        AbilityEffect.DiscardUntil discard => discard.Player == AbilityPlayer.ChosenPlayer
+            || discard.For.Relations.Any(relation => BindingCanChange(relation.Reference)),
         AbilityEffect.AttachCards attach => BindingCanChange(attach.Cards) || BindingCanChange(attach.Host),
         AbilityEffect.ChooseCardsToHand group => BindingCanChange(group.From),
         AbilityEffect.ExhaustAnyNumber exhaust => BindingCanChange(exhaust.From),

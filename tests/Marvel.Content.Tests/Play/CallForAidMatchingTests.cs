@@ -14,7 +14,7 @@ namespace Marvel.Content.Tests.Play;
 public sealed class CallForAidMatchingTests
 {
     private const string Discard = """
-        {"discardUntil":{"from":"yourDeck","kind":"ally","trait":"AVENGER","then":"yourHand"}}
+        {"discardUntil":{"from":"yourDeck","for":{"kind":"ally","trait":"AVENGER"},"then":"yourHand"}}
         """;
 
     private static AbilityRunner Runner(bool choice = false, bool kindOnly = false)
@@ -204,10 +204,13 @@ public sealed class CallForAidMatchingTests
     }
 
     [Theory]
+    // The criteria stand under 'for'; none at all would end the discard at the first card.
     [InlineData("\"set\":\"ms_marvel\",\"kind\":\"ally\"")]
-    [InlineData("\"set\":\"ms_marvel\",\"trait\":\"AVENGER\"")]
     [InlineData("\"trait\":\"AVENGER\"")]
-    public void AmbiguousOrUnboundedPlayerMatchersAreRejected(string fields)
+    [InlineData("\"for\":{}")]
+    // An identity is never in a deck.
+    [InlineData("\"for\":{\"kind\":\"hero\"}")]
+    public void PlayerCriteriaOutsideForOrThatNoDeckCardMeetsAreRejected(string fields)
     {
         string json = "{\"discardUntil\":{\"from\":\"yourDeck\",\"then\":\"yourHand\"," + fields + "}}";
         string program = "{\"cards\":[{\"card\":\"12015\",\"abilities\":[{"

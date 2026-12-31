@@ -27,7 +27,7 @@ public sealed class NestedRevealCompletionTests : CoreCardTestBase
         {"cards":[
           {"card":"12029","abilities":[{
             "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
-            "effect":{"seq":[{"discardUntil":{"from":"encounterDeck","set":"ant_nemesis","then":"reveal"}},
+            "effect":{"seq":[{"discardUntil":{"from":"encounterDeck","for":{"set":"ant_nemesis"},"then":"reveal"}},
                               {"giveStatus":{"card":"you","status":"tough"}}]}
           }]},
           {"card":"12026","abilities":[{
@@ -90,7 +90,7 @@ public sealed class NestedRevealCompletionTests : CoreCardTestBase
                 new AbilityCardSelection.TopOf(new AbilityDeck.Auxiliary(AuxiliaryDeckKind.SideSchemes))),
             new AbilityEffect.Search(new AbilityCardFilter([]) { Areas = [AbilitySearchArea.EncounterDeck], Title = "Caught Off Guard" }, null,
                 new AbilityEffect.CardAction(AbilityCardInstruction.Reveal, new AbilityCardSelection.Bound(AbilityCardBinding.Chosen))),
-            new AbilityEffect.DiscardUntil(CardKind.Treachery, null, AbilityDiscardUntilResult.Reveal)
+            new AbilityEffect.DiscardUntil(new AbilityCardFilter([CardKind.Treachery]) { Areas = [AbilitySearchArea.EncounterDeck] }, AbilityDiscardUntilResult.Reveal)
         ];
         var before = (world.Digest().Canonical(), world.Random.Generator.WordsConsumed);
         Assert.All(effects, effect => Assert.True(AbilityPowerSuspension.SuspendsPowerEffect(effect, scope)));

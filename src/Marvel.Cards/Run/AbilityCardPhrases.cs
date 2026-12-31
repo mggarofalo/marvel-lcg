@@ -44,8 +44,8 @@ internal static class AbilityCardPhrases
         + (discard.Players is { } players ? $" for {Players(players)}" : "");
 
     internal static string DiscardUntil(AbilityEffect.DiscardUntil discard) =>
-        $"discard cards from {Area(discard.From)} until {AbilityConditionPhrase.Article(Kinded(discard.Kind, discard.Trait))}"
-        + (discard.Set is { } set ? $" from the {Trait(set)} set" : "") + $" is discarded, then {Result(discard.Result)}";
+        $"discard cards from {Area(discard.From)} until {AbilityCardFilterPhrases.Indefinite(discard.For with { Areas = [] })}"
+        + $" is discarded, then {Result(discard.Result)}";
 
     internal static string RecruitDiscarded(AbilityEffect.RecruitDiscarded recruit) =>
         $"put a discarded {(recruit.Trait is { } trait ? Trait(trait) + " " : "")}minion into play engaged with you";
