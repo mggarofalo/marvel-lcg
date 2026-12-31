@@ -18,9 +18,9 @@ internal static class AbilitySourceThreatDescription
     internal static bool AllowsAmount(AbilityStructuralContext context,
         AbilityEffect.ChooseCard choice, AbilityNumber amount)
     {
-        if (amount is not AbilityNumber.CardValue
-            { Card: AbilityCardSelection.Bound { Binding: AbilityCardBinding.This },
-                Property: AbilityCardNumberProperty.Threat }) return false;
+        if (amount is not AbilityNumber.Measure
+            { Of: AbilityCardSelection.Bound { Binding: AbilityCardBinding.This },
+                Quantity: AbilityCardQuantity.Threat }) return false;
         var source = context.Expressions.Source;
         var bindings = context.Expressions.Bindings;
         if (!bindings.SourceBindingIsCurrent(source)) return false;

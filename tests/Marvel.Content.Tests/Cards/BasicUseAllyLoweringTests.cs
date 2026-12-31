@@ -30,9 +30,10 @@ public sealed class BasicUseAllyLoweringTests
         var grant = Assert.IsType<AbilityEffect.GrantField>(ability.Effect);
         Assert.Equal(BasicUse.InUse, grant.Field);
         Assert.IsType<AbilityGrantPeriod.BasicPower>(grant.Lasts);
-        var amount = Assert.IsType<AbilityNumber.Modified>(grant.Amount);
-        Assert.Equal(BasicUse.InUse, amount.Field);
-        Assert.Equal(AbilityReceipt.Exhausted, Assert.IsType<AbilityCardSelection.Receipt>(amount.Card).Of);
+        var amount = Assert.IsType<AbilityNumber.Measure>(grant.Amount);
+        Assert.Equal(new AbilityStatistic.Characteristic(BasicUse.InUse, Base: false), amount.Field);
+        Assert.Equal(AbilityReceipt.Exhausted, Assert.IsType<AbilityCardSelection.Receipt>(amount.Of).Of);
+        Assert.Null(amount.Recorded);
     }
 
     [Theory]

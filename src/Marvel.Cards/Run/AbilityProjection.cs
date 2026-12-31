@@ -168,12 +168,7 @@ internal static class AbilityProjection
         AbilityCardSelection? target = number switch
         {
             AbilityNumber.Counters counters => counters.Card,
-            AbilityNumber.Modified modified => modified.Card,
-            AbilityNumber.CardValue
-            {
-                Property: AbilityCardNumberProperty.Threat
-                or AbilityCardNumberProperty.Damage or AbilityCardNumberProperty.RemainingHealth
-            } value => value.Card,
+            AbilityNumber.Measure { Field: AbilityStatistic.Characteristic { Base: false } or AbilityStatistic.Quantity } value => value.Of,
             _ => null,
         };
         if (target is not null && !PotentialVillainSelector(target, cast)

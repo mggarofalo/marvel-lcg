@@ -92,7 +92,7 @@ internal static class AbilityDamageProtectionTrace
             && node is AbilityEffect.Conditional
             {
                 Test: AbilityCondition.AtLeast
-                { Value: AbilityNumber.CardValue { Property: AbilityCardNumberProperty.Damage } } comparison,
+                { Value: AbilityNumber.Measure { Quantity: AbilityCardQuantity.Damage } } comparison,
             }
             && ConditionalBranch(node, "then") is { } then
             && ContainsEffect(then, "discard"))

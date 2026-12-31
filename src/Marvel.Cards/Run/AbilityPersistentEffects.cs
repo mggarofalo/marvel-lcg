@@ -95,7 +95,7 @@ internal static class AbilityPersistentEffects
     {
         AbilityCondition.AtLeast
         {
-            Value: AbilityNumber.CardValue { Card: var card, Property: AbilityCardNumberProperty.Damage },
+            Value: AbilityNumber.Measure { Of: var card, Quantity: AbilityCardQuantity.Damage },
             Count: AbilityNumber.Constant minimum,
         } when Target(card) is { } target => new(target, "damage", minimum.Value),
         AbilityCondition.AtLeast

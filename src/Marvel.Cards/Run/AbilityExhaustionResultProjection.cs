@@ -23,7 +23,7 @@ internal static class AbilityExhaustionResultProjection
 
     private static bool Reads(AbilityNumber number) => number switch
     {
-        AbilityNumber.Measure { Of: AbilityReceipt.Exhausted } => true,
+        AbilityNumber.Measure { Recorded: AbilityReceipt.Exhausted } => true,
         AbilityNumber.Count { Cards: AbilityCardSelection.Receipt { Of: AbilityReceipt.Exhausted } } => true,
         AbilityNumber.Sum sum => sum.Operands.Any(Reads),
         AbilityNumber.Product product => product.Operands.Any(Reads),

@@ -163,7 +163,7 @@ public sealed class ProjectedConditionTests
         var (context, mover, identity) = Dealt();
         var inPlay = new AbilityCondition.IsInPlay(new AbilityCardSelection.Bound(AbilityCardBinding.This));
         var damaged = new AbilityCondition.AtLeast(
-            new AbilityNumber.CardValue(new AbilityCardSelection.Bound(AbilityCardBinding.You), AbilityCardNumberProperty.Damage),
+            AbilityStatistics.Total(new AbilityCardSelection.Bound(AbilityCardBinding.You), AbilityStatistics.Damage),
             new AbilityNumber.Constant(1));
         var state = new AreaProjectionState(context);
 

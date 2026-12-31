@@ -180,15 +180,10 @@ internal static class AbilitySelectionPhrase
     internal static string RankedOnCorresponding(AbilityCardSelection.Ranked ranked, string noun) =>
         $"{noun} whose {AbilityCardFilterPhrases.Correspondent(ranked.Cards)} has the {(ranked.Maximum ? "most" : "least")} {Rank(ranked.By)}";
 
-    private static string Rank(AbilityCardRank rank) => rank switch
+    private static string Rank(AbilityStatistic rank) => rank switch
     {
-        AbilityCardRank.Cost => "printed cost",
-        AbilityCardRank.Attack => "ATK",
-        AbilityCardRank.Scheme => "SCH",
-        AbilityCardRank.PrintedHealth => "printed hit points",
-        AbilityCardRank.RemainingHealth => "remaining hit points",
-        AbilityCardRank.Threat => "threat",
-        _ => throw new InvalidOperationException($"rank '{rank}' has no phrase"),
+        AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.Cost } => "printed cost",
+        _ => AbilityAmountDescription.Ranked(rank),
     };
 
     // A player area is named by what it holds, as the rules name it. Only

@@ -1,3 +1,4 @@
+using Marvel.Cards.Run;
 using static Marvel.Cards.Dsl.AbilityLowering;
 using static Marvel.Cards.Dsl.AbilityBookLowering;
 using static Marvel.Cards.Dsl.AbilityConditionLowering;
@@ -199,12 +200,11 @@ internal static class AbilitySelectorLowering
         string by = Text(Required(fields, "by", location), location.Child("by"));
         var rank = by switch
         {
-            "cost" => AbilityCardRank.Cost,
-            "attack" => AbilityCardRank.Attack,
-            "scheme" => AbilityCardRank.Scheme,
-            "printedHealth" => AbilityCardRank.PrintedHealth,
-            "remainingHealth" => AbilityCardRank.RemainingHealth,
-            "threat" => AbilityCardRank.Threat,
+            "cost" => AbilityStatistics.Cost,
+            "attack" or "scheme" => AbilityStatistics.Current(by),
+            "printedHealth" => AbilityStatistics.PrintedHealth,
+            "remainingHealth" => AbilityStatistics.RemainingHealth,
+            "threat" => AbilityStatistics.Threat,
             _ => throw location.Child("by").Error($"'{by}' is not a card ranking"),
         };
         return new(SelectCards(Required(fields, "of", location), location.Child("of")), rank, maximum)

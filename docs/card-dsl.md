@@ -1753,7 +1753,7 @@ The contract:
 
 - **What a card value reads.** `card` takes a binding (`this`, `you`,
   `chosen`) or the general selector. A binding names one card or none. A
-  `select` names a set, and the amount is the total over every card it
+  `select`, like every selection that names a set, is totalled over every card it
   selects, as `count` is their number; it never asks which one. That total is
   ours. No card selected is 0 (rr:non-numerical-variable: a value nothing
   defines is "equal to 0").
@@ -3188,9 +3188,20 @@ all ties. Supported `by` values are `cost`, `attack`, `scheme`, `printedHealth`,
 `remainingHealth`, and `threat`. Threat reads the projected scheme state during
 admission.
 
-**One reader.** A ranking, a card value (`tokensOn`, `damageOn`, `modified` and
-the rest) and a measure's field each read a statistic of a card, and
-`AbilityStatisticReading` is the one place that reads it: on the live board, on
+**One reader and one record.** A ranking, a card value (`tokensOn`, `damageOn`,
+`modified` and the rest) and a measure's field each read a statistic of a
+card. The card values lower to the record `measure` lowers to: one statistic
+over the cards a selection or a receipt names. So each follows the measure's
+contract. A reference that stands for one card (a binding, a name, `titled`,
+`theVillain`, `theMainScheme`) is one card or none, and raises where it finds
+several. Every other selection names a set (`select`, `union`, `minBy` and
+`maxBy`, a receipt, the older set words), and the value is the total over
+every card of it, as `countersOn` is. No card is 0. A receipt read for its cards or for a fact they
+print gives every card it recorded; read for a token or for a value that
+modifiers change, it gives the cards that are still the copies acted on
+("A receipt in a card position"). `startingHealth` reads the hit points a card
+prints, whatever its kind (rr:hit-points.1 names an identity's). Those splits
+are ours. `AbilityStatisticReading` is the one place that reads a statistic: on the live board, on
 a board projected through earlier steps and on a traced one. So a value means
 the same wherever it is written, and each board answers from its own state: a
 projected board ranks by SCH with the modifiers it holds, and a live query

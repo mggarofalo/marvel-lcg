@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Marvel.Rules.Play;
 using Marvel.Rules.State;
+using Marvel.Cards.Run;
 using static Marvel.Cards.Dsl.AbilityConditionLowering;
 using static Marvel.Cards.Dsl.AbilitySelectorLowering;
 
@@ -64,17 +65,17 @@ public static class AbilityLowering
             "mul" => Product(argument, child),
             "floorDiv" => AbilityFloorDivision.Lower(argument, child),
             "min" => new AbilityNumber.Minimum(Operands(argument, child, nonempty: true)),
-            "tokensOn" => CardNumber(argument, child, AbilityCardNumberProperty.Threat),
-            "damageOn" => CardNumber(argument, child, AbilityCardNumberProperty.Damage),
-            "remainingHealth" => CardNumber(argument, child, AbilityCardNumberProperty.RemainingHealth),
-            "startingHealth" => CardNumber(argument, child, AbilityCardNumberProperty.StartingHealth),
-            "boostIcons" => CardNumber(argument, child, AbilityCardNumberProperty.BoostIcons),
+            "tokensOn" => CardNumber(argument, child, AbilityStatistics.Threat),
+            "damageOn" => CardNumber(argument, child, AbilityStatistics.Damage),
+            "remainingHealth" => CardNumber(argument, child, AbilityStatistics.RemainingHealth),
+            "startingHealth" => CardNumber(argument, child, AbilityStatistics.PrintedHealth),
+            "boostIcons" => CardNumber(argument, child, AbilityStatistics.BoostIcons),
             "countersOn" => Counters(argument, child),
             "modified" => Modified(argument, child),
             "count" => new AbilityNumber.Count(SelectCards(argument, child)),
             "measure" => AbilityPaymentMeasureLowering.Part(argument) is { } part
                 ? AbilityPaymentMeasureLowering.Lower(argument, part, child) : AbilityMeasureLowering.Lower(argument, child),
-            "sumPrintedCost" => new AbilityNumber.SumPrintedCost(SelectCards(argument, child)),
+            "sumPrintedCost" => CardNumber(argument, child, AbilityStatistics.Cost),
             "if" => ConditionalNumber(argument, child),
             "receivedAttackDamage" => FixedNumber(argument, child, "game", AbilityResolutionNumber.ReceivedAttackDamage),
             // Engine choice: this spelling names the bound attack-end recipient.
@@ -139,9 +140,10 @@ public static class AbilityLowering
             ? word.Value
             : throw location.Error("expected a word");
 
-    internal static AbilityNumber.CardValue CardNumber(
-        AbilityValue value, AbilityLocation location, AbilityCardNumberProperty property) =>
-        new(SelectCards(value, location), property);
+    // The older value words: each is the total of one statistic over the cards it names.
+    internal static AbilityNumber.Measure CardNumber(
+        AbilityValue value, AbilityLocation location, AbilityStatistic statistic) =>
+        AbilityStatistics.Total(SelectCards(value, location), statistic);
 
     internal static AbilityNumber.Counters Counters(AbilityValue value, AbilityLocation location)
     {
@@ -150,7 +152,7 @@ public static class AbilityLowering
             Text(Required(fields, "counter", location), location.Child("counter")));
     }
 
-    internal static AbilityNumber.Modified Modified(AbilityValue value, AbilityLocation location)
+    internal static AbilityNumber.Measure Modified(AbilityValue value, AbilityLocation location)
     {
         var fields = Fields(value, location, "card", "field");
         string field = Text(Required(fields, "field", location), location.Child("field"));
@@ -159,7 +161,8 @@ public static class AbilityLowering
         {
             throw location.Child("field").Error($"'{field}' is not an engine-owned modifiable field");
         }
-        return new(SelectCards(Required(fields, "card", location), location.Child("card")), field);
+        return AbilityStatistics.Total(
+            SelectCards(Required(fields, "card", location), location.Child("card")), AbilityStatistics.Current(field));
     }
 
     internal static AbilityNumber.Conditional ConditionalNumber(AbilityValue value, AbilityLocation location)

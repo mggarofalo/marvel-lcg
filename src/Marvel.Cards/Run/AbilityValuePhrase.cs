@@ -28,13 +28,9 @@ internal static class AbilityValuePhrase
         AbilityNumber.Product product => string.Join(" times ", product.Operands.Select(Amount)),
         AbilityNumber.Minimum minimum => "the least of " + string.Join(" and ", minimum.Operands.Select(Amount)),
         AbilityNumber.FloorDivide divide => string.Join(" divided by ", divide.Operands.Select(Amount)) + ", rounded down",
-        AbilityNumber.CardValue value => $"the {Property(value.Property)} on {AbilitySelectionPhrase.Of(value.Card)}",
         AbilityNumber.Counters counters =>
             $"the number of {counters.Counter} counters on {AbilitySelectionPhrase.Of(counters.Card)}",
-        AbilityNumber.Modified { Field: Marvel.Rules.Play.BasicUse.InUse } modified => $"the matching power of {AbilitySelectionPhrase.Of(modified.Card)}",
-        AbilityNumber.Modified modified => $"the {modified.Field} of {AbilitySelectionPhrase.Of(modified.Card)}",
         AbilityNumber.Count count => $"the number of {AbilitySelectionPhrase.Of(count.Cards)}",
-        AbilityNumber.SumPrintedCost cost => $"the total printed cost of {AbilitySelectionPhrase.Of(cost.Cards)}",
         AbilityNumber.Conditional conditional =>
             $"{Amount(conditional.Then)} if {AbilityConditionPhrase.Of(conditional.Test)}, otherwise {Amount(conditional.Else)}",
         AbilityNumber.Measure measure => AbilityAmountDescription.Total(measure)
@@ -123,15 +119,6 @@ internal static class AbilityValuePhrase
     internal static string Words(string key) => string.Concat(key.Select(letter =>
         char.IsUpper(letter) ? " " + char.ToLowerInvariant(letter) : letter.ToString())).TrimStart();
 
-    private static string Property(AbilityCardNumberProperty property) => property switch
-    {
-        AbilityCardNumberProperty.Threat => "threat",
-        AbilityCardNumberProperty.Damage => "damage",
-        AbilityCardNumberProperty.RemainingHealth => "remaining hit points",
-        AbilityCardNumberProperty.StartingHealth => "starting hit points",
-        AbilityCardNumberProperty.BoostIcons => "boost icons",
-        _ => throw new InvalidOperationException($"property '{property}' has no phrase"),
-    };
 
     private static string Resolution(AbilityResolutionNumber kind) => kind switch
     {

@@ -68,7 +68,7 @@ public sealed class WreckingThreatRankingTests
         Assert.Throws<RulesNotImplementedException>(() =>
             AbilityRepeatedStatusTrace.TraceRankedCandidatesInclude(
                 groups.Select(group => group.Scheme).ToList(), groups[0].Scheme,
-                new AbilityCardSelection.Ranked(AbilityCardFilters.Schemes, AbilityCardRank.Threat, true), trace));
+                new AbilityCardSelection.Ranked(AbilityCardFilters.Schemes, AbilityStatistics.Threat, true), trace));
     }
 
     [Fact]
@@ -83,7 +83,7 @@ public sealed class WreckingThreatRankingTests
         world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
             "permanent", Amount: 1, Affects: permanent.ObjectId));
         var pool = new AbilityCardSelection.Filtered(new([CardKind.Support]) { ControlledByYou = true });
-        var unrestricted = new AbilityCardSelection.Ranked(pool, AbilityCardRank.Cost, true);
+        var unrestricted = new AbilityCardSelection.Ranked(pool, AbilityStatistics.Cost, true);
         var removable = unrestricted with { Cards = new AbilityCardSelection.Discardable(pool) };
         Assert.Same(permanent, Assert.Single(AbilityRuntimeQueries.Every(unrestricted, scope.Context)));
         Assert.Same(eligible, Assert.Single(AbilityRuntimeQueries.Every(removable, scope.Context)));
@@ -116,5 +116,5 @@ public sealed class WreckingThreatRankingTests
     }
 
     private static AbilityCardSelection.Ranked Selection(bool maximum) =>
-        new(new AbilityCardSelection.Filtered(new([CardKind.EncounterSideScheme])), AbilityCardRank.Threat, maximum);
+        new(new AbilityCardSelection.Filtered(new([CardKind.EncounterSideScheme])), AbilityStatistics.Threat, maximum);
 }

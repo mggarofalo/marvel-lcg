@@ -14,9 +14,9 @@ internal static class AbilityLastingAmount
         return number switch
         {
             AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result
-                or AbilityNumber.ResolutionValue or AbilityNumber.Measure or AbilityNumber.Payment => null,
+                or AbilityNumber.ResolutionValue or AbilityNumber.Measure { Recorded: not null } or AbilityNumber.Payment => null,
             // "add that character's matching power ... for this use": read once, when the grant is made. Ours.
-            AbilityNumber.Modified { Field: BasicUse.InUse } => null,
+            AbilityNumber.Measure { Field: AbilityStatistic.Characteristic { Field: BasicUse.InUse } } => null,
             // The engine's live relation is this filter exactly: every upgrade the player controls.
             AbilityNumber.Count { Cards: AbilityCardSelection.Filtered { Filter: { Kinds: [CardKind.Upgrade],
                 ControlledByYou: true, OwnedByYou: false, Trait: null, NotTrait: null, Title: null, Except: null, Relations: [] } } } =>

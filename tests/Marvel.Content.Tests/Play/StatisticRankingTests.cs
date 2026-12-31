@@ -65,7 +65,7 @@ public sealed class StatisticRankingTests
             .WithCounters(groups[0].Scheme, "k_threat", 8).WithCounters(groups[3].Scheme, "k_threat", 0);
         var query = scope.Context.Query with { Projection = overlay };
         var selection = new AbilityCardSelection.Ranked(
-            new AbilityCardSelection.Filtered(new AbilityCardFilter([CardKind.EncounterSideScheme])), AbilityCardRank.Threat, maximum);
+            new AbilityCardSelection.Filtered(new AbilityCardFilter([CardKind.EncounterSideScheme])), AbilityStatistics.Threat, maximum);
 
         Assert.Same(groups[expected].Scheme, Assert.Single(new AbilitySelectorEvaluation(query).Every(selection)));
         Assert.Equal(1, groups[0].Scheme.Tokens["k_threat"]);
@@ -79,5 +79,5 @@ public sealed class StatisticRankingTests
             new AbilitySelectorTraceContext(-1, scope, [], [], modifiers, []));
 
     private static AbilityCardSelection.Ranked ByScheme(bool maximum) =>
-        new(new AbilityCardSelection.Filtered(new AbilityCardFilter([CardKind.EncounterVillain])), AbilityCardRank.Scheme, maximum);
+        new(new AbilityCardSelection.Filtered(new AbilityCardFilter([CardKind.EncounterVillain])), AbilityStatistics.Current("scheme"), maximum);
 }

@@ -13,7 +13,7 @@ internal static class AbilityDiscardReceiptReads
 
     private static bool NeedsPhysicalMembers(AbilityNumber number) => number switch
     {
-        AbilityNumber.Measure { Of: AbilityReceipt.Discarded, Field: not AbilityReceiptField.Cards } => true,
+        AbilityNumber.Measure { Recorded: AbilityReceipt.Discarded, Field: not AbilityStatistic.Cards } => true,
         AbilityNumber.Sum sum => sum.Operands.Any(NeedsPhysicalMembers),
         AbilityNumber.Product product => product.Operands.Any(NeedsPhysicalMembers),
         AbilityNumber.Minimum minimum => minimum.Operands.Any(NeedsPhysicalMembers),

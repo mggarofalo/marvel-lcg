@@ -96,10 +96,10 @@ internal static class AbilityBoostCounting
     {
         IEnumerable<Card> read = number switch
         {
-            AbilityNumber.Measure { Field: AbilityReceiptField.BoostIcons } measure =>
-                measure.Of == AbilityReceipt.Discarded ? cast.Discarded : cast.Exhausted,
-            AbilityNumber.CardValue { Property: AbilityCardNumberProperty.BoostIcons } value =>
-                execution.Find(value.Card, cast) is { } card ? [card] : [],
+            AbilityNumber.Measure { Recorded: { } receipt } measure when IsBoostRead(measure) =>
+                receipt == AbilityReceipt.Discarded ? cast.Discarded : cast.Exhausted,
+            AbilityNumber.Measure measure when IsBoostRead(measure) =>
+                execution.Find(measure.Of, cast) is { } card ? [card] : [],
             _ => [],
         };
         foreach (var card in read)
@@ -113,8 +113,7 @@ internal static class AbilityBoostCounting
     private static bool ReadsBoostIcons(AbilityEffect node) => Numbers(node).Any(IsBoostRead);
 
     private static bool IsBoostRead(AbilityNumber number) => number is
-        AbilityNumber.Measure { Field: AbilityReceiptField.BoostIcons }
-        or AbilityNumber.CardValue { Property: AbilityCardNumberProperty.BoostIcons };
+        AbilityNumber.Measure { Field: AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.BoostIcons } };
 
     // Every number in the node's subtree, including those inside its conditions.
     private static IEnumerable<AbilityNumber> Numbers(AbilityEffect effect) =>

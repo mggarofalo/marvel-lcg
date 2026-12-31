@@ -147,19 +147,21 @@ internal sealed class VillainConditionTrace(
 
     internal bool AmountCanDiffer(AbilityNumber number, int depth) => number switch
     {
-        AbilityNumber.CardValue { Property: AbilityCardNumberProperty.Threat } value =>
-            ThreatCanDiffer(value.Card),
+        AbilityNumber.Measure { Quantity: AbilityCardQuantity.Threat } value =>
+            ThreatCanDiffer(value.Of),
         AbilityNumber.Counters => throw new RulesNotImplementedException(
             $"'{cast.Source.FaceId}' reads all-purpose counters in a changing "
             + "constant modifier; projecting those counters is not implemented"),
-        AbilityNumber.CardValue { Property: AbilityCardNumberProperty.Damage } value =>
-            DamageCanDiffer(value.Card),
-        AbilityNumber.CardValue
-            { Property: AbilityCardNumberProperty.RemainingHealth } value =>
-            HealthCanDiffer(value.Card, depth),
+        AbilityNumber.Measure { Quantity: AbilityCardQuantity.Damage } value =>
+            DamageCanDiffer(value.Of),
+        AbilityNumber.Measure { Quantity: AbilityCardQuantity.RemainingHealth } value =>
+            HealthCanDiffer(value.Of, depth),
         AbilityNumber.Count count => CountCanDiffer(count.Cards),
-        AbilityNumber.SumPrintedCost sum => CountCanDiffer(sum.Cards),
-        AbilityNumber.Modified modified => ModifiedCanDiffer(modified, depth),
+        // A total of printed costs changes only as the cards totalled do.
+        AbilityNumber.Measure { Recorded: null, Field: AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.Cost } } sum =>
+            CountCanDiffer(sum.Of),
+        AbilityNumber.Measure { Field: AbilityStatistic.Characteristic { Base: false } modified } value =>
+            ModifiedCanDiffer(value.Of, modified.Field, depth),
         AbilityNumber.FloorDivide division => division.Operands.Any(child => AmountCanDiffer(child, depth)),
         AbilityNumber.Minimum minimum => minimum.Operands.Any(child => AmountCanDiffer(child, depth)),
         AbilityNumber.Sum sum => sum.Operands.Any(child => AmountCanDiffer(child, depth)),
@@ -191,11 +193,11 @@ internal sealed class VillainConditionTrace(
             cards, next, cast, changes, formsMayChange, out long traced)
         || traced != Every(cards, cast).Count;
 
-    private bool ModifiedCanDiffer(AbilityNumber.Modified modified, int depth) =>
-        PotentialVillainSelector(modified.Card, cast)
-        || TraceEnteredCard(modified.Card, changes.Discarded, cast) is not null
-        || Find(modified.Card, cast) is { } card
-            && ModifiedCardCanDiffer(card, modified.Field, depth);
+    private bool ModifiedCanDiffer(AbilityCardSelection cards, string field, int depth) =>
+        PotentialVillainSelector(cards, cast)
+        || TraceEnteredCard(cards, changes.Discarded, cast) is not null
+        || Find(cards, cast) is { } card
+            && ModifiedCardCanDiffer(card, field, depth);
 
     private bool ModifiedCardCanDiffer(Card card, string field, int depth) =>
         changes.FieldMayDiffer(card.ObjectId, field)

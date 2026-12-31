@@ -60,18 +60,8 @@ internal static class AbilityChoicePromptDescription
     // between several equally ranked cards to no other player.
     private static string? TieBreak(AbilityEffect choice) =>
         choice is AbilityEffect.ChooseCard { FirstPlayerChooses: true, From: AbilityCardSelection.Ranked ranked }
-            ? $"As first player, break the tie for the {(ranked.Maximum ? "highest" : "lowest")} {RankNoun(ranked.By)}."
+            ? $"As first player, break the tie for the {(ranked.Maximum ? "highest" : "lowest")} {AbilityAmountDescription.Ranked(ranked.By)}."
             : null;
-
-    private static string RankNoun(AbilityCardRank rank) => rank switch
-    {
-        AbilityCardRank.Cost => "cost",
-        AbilityCardRank.Attack => "ATK",
-        AbilityCardRank.PrintedHealth => "printed hit points",
-        AbilityCardRank.RemainingHealth => "remaining hit points",
-        AbilityCardRank.Threat => "threat",
-        _ => throw new RulesNotImplementedException($"a tie-break prompt has no noun for {rank}"),
-    };
 
     private static IEnumerable<Affordance> CardChoices(AbilityStructuralContext context,
         AbilityEffect.ChooseCard chooseCard, AbilityContinuationFacts continuation)

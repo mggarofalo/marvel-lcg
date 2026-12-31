@@ -185,16 +185,23 @@ internal static class AbilityPaymentFacts
         AbilityNumber.Conditional conditional => Read(conditional.Test) | Read(conditional.Then) | Read(conditional.Else),
         AbilityNumber.Counters counters => AbilityFacts.Tokens | Read(counters.Card),
         AbilityNumber.Count count => Read(count.Cards),
-        AbilityNumber.SumPrintedCost sum => Read(sum.Cards),
-        AbilityNumber.Modified modified => Derived | Read(modified.Card),
-        AbilityNumber.CardValue { Property: AbilityCardNumberProperty.Threat } value => AbilityFacts.Tokens | Read(value.Card),
-        AbilityNumber.CardValue { Property: AbilityCardNumberProperty.Damage } value => AbilityFacts.Damage | Read(value.Card),
-        AbilityNumber.CardValue { Property: AbilityCardNumberProperty.RemainingHealth } value => Derived | Read(value.Card),
-        AbilityNumber.CardValue { Property: AbilityCardNumberProperty.StartingHealth } value => Read(value.Card),
+        AbilityNumber.Measure measure => Read(measure),
         AbilityNumber.Payment { Part: AbilityPaymentPart.Paid } => AbilityFacts.Payment,
-        // What this resolution counted, measured or was given.
-        AbilityNumber.CardValue or AbilityNumber.Result or AbilityNumber.Measure or AbilityNumber.Payment or AbilityNumber.ResolutionValue => AbilityFacts.Everything,
+        // What this resolution counted or was given.
+        AbilityNumber.Result or AbilityNumber.Payment or AbilityNumber.ResolutionValue => AbilityFacts.Everything,
         _ => throw new InvalidOperationException("Unknown compiled number in payment facts"),
+    };
+
+    // A receipt's recorded cards and the icons this resolution counted are facts of the resolution.
+    // A value a card prints is no fact of the board, so only the selection is read; a token is the
+    // fact it is; a value modifiers change is derived from every fact that can modify it.
+    private static AbilityFacts Read(AbilityNumber.Measure measure) => measure switch
+    {
+        { Recorded: not null } or { Field: AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.BoostIcons } } => AbilityFacts.Everything,
+        { Quantity: AbilityCardQuantity.Threat } => AbilityFacts.Tokens | Read(measure.Of),
+        { Quantity: AbilityCardQuantity.Damage } => AbilityFacts.Damage | Read(measure.Of),
+        { Quantity: AbilityCardQuantity.RemainingHealth } or { Field: AbilityStatistic.Characteristic { Base: false } } => Derived | Read(measure.Of),
+        _ => Read(measure.Of),
     };
 
     private static AbilityFacts ReadAll(IEnumerable<AbilityNumber> numbers) =>

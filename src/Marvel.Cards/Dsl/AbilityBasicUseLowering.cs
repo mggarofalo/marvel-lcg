@@ -42,7 +42,7 @@ internal static class AbilityBasicUseLowering
     // "that character's matching power": a number read from the use.
     private static bool ReadsUse(AbilityNumber number) => number switch
     {
-        AbilityNumber.Modified modified => modified.Field == BasicUse.InUse,
+        AbilityNumber.Measure { Field: AbilityStatistic.Characteristic { Field: BasicUse.InUse } } => true,
         AbilityNumber.Sum sum => sum.Operands.Any(ReadsUse),
         AbilityNumber.Product product => product.Operands.Any(ReadsUse),
         AbilityNumber.Minimum minimum => minimum.Operands.Any(ReadsUse),

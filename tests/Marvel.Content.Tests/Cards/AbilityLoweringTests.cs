@@ -105,7 +105,7 @@ public sealed class AbilityLoweringTests
 
         var ranked = Assert.IsType<AbilityCardSelection.Ranked>(selected);
         Assert.True(ranked.Maximum);
-        Assert.Equal(AbilityCardRank.Attack, ranked.By);
+        Assert.Equal(new AbilityStatistic.Characteristic("attack", Base: false), ranked.By);
         var filtered = Assert.IsType<AbilityCardSelection.WithTrait>(ranked.Cards);
         Assert.Equal("TECH", filtered.Trait);
         Assert.Equal(new AbilityCardSelection.Titled("Any authored title"), filtered.Cards);
@@ -261,8 +261,8 @@ public sealed class AbilityLoweringTests
         };
         var lowered = AbilityLowering.Number(Node("modified", new AbilityValue.Map(fields)), Location);
 
-        Assert.Equal(new AbilityNumber.Modified(
-            new AbilityCardSelection.Bound(AbilityCardBinding.You), "attack"), lowered);
+        Assert.Equal(new AbilityNumber.Measure(new AbilityCardSelection.Bound(AbilityCardBinding.You),
+            new AbilityStatistic.Characteristic("attack", Base: false), AbilityMeasureReading.Total, null), lowered);
 
         fields["field"] = new AbilityValue.Word("imaginaryStat");
         var failure = Assert.Throws<AbilityException>(() => AbilityLowering.Number(

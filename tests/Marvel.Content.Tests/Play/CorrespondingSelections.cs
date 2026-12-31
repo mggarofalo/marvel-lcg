@@ -1,4 +1,5 @@
 using Marvel.Cards.Dsl;
+using Marvel.Cards.Run;
 using Marvel.Rules.State;
 
 namespace Marvel.Content.Tests.Play;
@@ -22,7 +23,7 @@ internal static class CorrespondingSelections
 
     /// <summary><c>{"minBy" or "maxBy": {"of": {"select": {"kind": "villain"}}, "by": "threat", "on": "corresponding"}}</c></summary>
     internal static AbilityCardSelection.Ranked VillainsBySchemeThreat(bool most) =>
-        new(new AbilityCardSelection.Filtered(new AbilityCardFilter([CardKind.EncounterVillain])), AbilityCardRank.Threat, most)
+        new(new AbilityCardSelection.Filtered(new AbilityCardFilter([CardKind.EncounterVillain])), AbilityStatistics.Threat, most)
         {
             OnCorresponding = true,
         };

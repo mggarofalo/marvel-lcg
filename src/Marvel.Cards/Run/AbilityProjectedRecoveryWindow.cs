@@ -64,10 +64,10 @@ internal static class AbilityProjectedRecoveryWindow
             Effects: [AbilityEffect.Heal
             {
                 Card: AbilityCardSelection.Bound { Binding: AbilityCardBinding.AttachedTo },
-                Amount: AbilityNumber.CardValue
+                Amount: AbilityNumber.Measure
                 {
-                    Card: AbilityCardSelection.Bound { Binding: AbilityCardBinding.AttachedTo },
-                    Property: AbilityCardNumberProperty.Damage,
+                    Of: AbilityCardSelection.Bound { Binding: AbilityCardBinding.AttachedTo },
+                    Quantity: AbilityCardQuantity.Damage,
                 },
             }, AbilityEffect.CardAction
             {
@@ -93,10 +93,10 @@ internal static class AbilityProjectedRecoveryWindow
         Then: AbilityEffect.Heal
         {
             Card: AbilityCardSelection.Bound { Binding: AbilityCardBinding.This },
-            Amount: AbilityNumber.CardValue
+            Amount: AbilityNumber.Measure
             {
-                Card: AbilityCardSelection.Bound { Binding: AbilityCardBinding.This },
-                Property: AbilityCardNumberProperty.Damage,
+                Of: AbilityCardSelection.Bound { Binding: AbilityCardBinding.This },
+                Quantity: AbilityCardQuantity.Damage,
             },
         },
     };

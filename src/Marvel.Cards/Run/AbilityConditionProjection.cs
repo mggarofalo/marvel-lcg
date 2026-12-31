@@ -70,11 +70,9 @@ internal static class AbilityConditionProjection
     internal static bool ValueReadsVillain(
         AbilityNumber number, AbilityAdmissionScope cast) => number switch
         {
-            AbilityNumber.CardValue value => ValueReadsVillain(value.Card, cast),
+            AbilityNumber.Measure { Recorded: null } measure => ValueReadsVillain(measure.Of, cast),
             AbilityNumber.Counters counters => ValueReadsVillain(counters.Card, cast),
-            AbilityNumber.Modified modified => ValueReadsVillain(modified.Card, cast),
             AbilityNumber.Count count => ValueReadsVillain(count.Cards, cast),
-            AbilityNumber.SumPrintedCost sum => ValueReadsVillain(sum.Cards, cast),
             AbilityNumber.Sum sum => sum.Operands.Any(value => ValueReadsVillain(value, cast)),
             AbilityNumber.FloorDivide division => division.Operands.Any(value => ValueReadsVillain(value, cast)),
             AbilityNumber.Minimum minimum => minimum.Operands.Any(value => ValueReadsVillain(value, cast)),

@@ -21,8 +21,7 @@ internal static class AbilityAreaRankedSelection
         }
         Card Read(Card card) => ranked.OnCorresponding
             ? AbilityCardFilterCorrespondence.Required(card, AbilityCardFilterCorrespondence.Projected(card, state, context)) : card;
-        var statistic = AbilityStatistics.Of(ranked.By);
-        long Rank(Card card) => AbilityStatisticReading.Projected(state, context, statistic, Read(card));
+        long Rank(Card card) => AbilityStatisticReading.Projected(state, context, ranked.By, Read(card));
         long extreme = ranked.Maximum ? among.Max(Rank) : among.Min(Rank);
         return [.. among.Where(card => Rank(card) == extreme)];
     }
