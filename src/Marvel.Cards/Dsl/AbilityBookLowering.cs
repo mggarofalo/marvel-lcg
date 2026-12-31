@@ -135,6 +135,7 @@ internal static class AbilityBookLowering
         LimitGroup = ability.LimitGroup,
         ResourceRestriction = AbilityResourceRestriction.Validate(ability),
         PrintedCostResource = AbilityPrintedCostResource.Validate(ability),
+        CostParts = ability.Cost is { } written ? AbilityCostLowering.Parts(Syntax(written), location with { Path = "cost" }) : [],
     };
     }
 

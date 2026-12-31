@@ -38,6 +38,28 @@ internal static class AbilityCostLowering
         };
     }
 
+    /// <summary>The effect record of each part of a cost, in the order written; null for a word only a cost uses.</summary>
+    internal static ImmutableArray<AbilityEffect?> Parts(AbilityValue value, AbilityLocation location)
+    {
+        var node = Operation(value, location);
+        var child = location.Child(node.Kind);
+        if (node.Kind != "and") return [Part(node.Kind, value, node.Argument, location, child)];
+        var list = (AbilityValue.List)node.Argument;
+        return [.. list.Values.Select((item, index) =>
+        {
+            var part = Operation(item, child.Item(index));
+            return Part(part.Kind, item, part.Argument, child.Item(index), child.Item(index).Child(part.Kind));
+        })];
+    }
+
+    private static AbilityEffect? Part(string word, AbilityValue value, AbilityValue argument, AbilityLocation location, AbilityLocation child) =>
+        word switch
+        {
+            "invocationTop" or "discardUntilMinionEngaged" or "dealEncounterCard" or "consumeCampaignCard" or "spend" or "spendX" => null,
+            "chooseCard" => AbilityCostChoiceLowering.Lower(argument, child),
+            _ => AbilityEffectLowering.LowerEffect(value, location),
+        };
+
     private static AbilityCost.InvocationTop InvocationCost(AbilityValue value, AbilityLocation location)
     {
         FixedWord(value, location, "you");

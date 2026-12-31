@@ -35,8 +35,7 @@ internal sealed class AbilityOfferQueries
             {
                 var ability = written[index];
                 if (ability.Trigger.Timing is not (AbilityType.Action or AbilityType.ForcedAction)
-                    || !AbilityPaymentRules.Payable(
-                        world, card, player, ability.Cost, program, resourceAbilities)
+                    || !AbilityPaymentRules.Payable(world, card, player, ability, program, resourceAbilities)
                     || !AbilityPaymentRules.EventPayable(
                         world, card, player, ability, resourceAbilities)
                     || !ActionAvailable(world, card, ability, player, occurrence: null))
@@ -151,8 +150,7 @@ internal sealed class AbilityOfferQueries
                 || !MayInitiate(world, ability, card, player)
                 || !AbilityAvailability.Available(world, card, ability, index)
                 || !InForm(world, player, ability.Trigger.Form)
-                || !AbilityPaymentRules.Payable(
-                    world, card, player, ability.Cost, program, resourceAbilities)) continue;
+                || !AbilityPaymentRules.Payable(world, card, player, ability, program, resourceAbilities)) continue;
 
             var context = TurnAction(world, card, player, occurrence: null, ability.Cost);
             if (ability.When is null || context.Evaluator().Test(ability.When)) return ability;
