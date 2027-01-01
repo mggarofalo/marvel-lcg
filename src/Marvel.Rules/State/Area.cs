@@ -28,8 +28,14 @@ public sealed class Area
 
     internal Area(
         int id, DeckType type, int cardOwner, PlayArea playArea, int host,
-        Card? hostCard = null)
+        Card? hostCard = null, string? declaredId = null)
     {
+        if (DeckTypes.IsDeclared(type) != (declaredId is not null))
+        {
+            throw new ArgumentException($"a {type} area is declared exactly when it has a declared id", nameof(declaredId));
+        }
+
+        DeclaredId = declaredId;
         if ((host < 0) != (hostCard is null)
             || (hostCard is not null && hostCard.ObjectId != host))
         {
@@ -49,6 +55,14 @@ public sealed class Area
 
     /// <summary>What kind of place this is.</summary>
     public DeckType Type { get; }
+
+    /// <summary>The id setup data declares this place by, or null for a place the rules define.</summary>
+    /// <remarks>
+    /// Present exactly on the three declared kinds. It is what tells two
+    /// declared areas of one kind apart, and the digest writes it after the
+    /// kind's name; see <c>docs/state-digest-v4.md</c>.
+    /// </remarks>
+    public string? DeclaredId { get; }
 
     /// <summary>Who a card created here belongs to, or -1 for the scenario.</summary>
     /// <remarks>

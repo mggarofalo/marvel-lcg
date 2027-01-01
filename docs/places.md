@@ -21,7 +21,7 @@ things:
 |---|---|---|
 | A synonym for a player's play area | `rr:player-s-play-area`, `rr:villain-s-play-area` | `PlayArea` |
 | A grouping over play areas that cards cannot reach across | `pack:mc11:game-areas`, `pack:mc55:game-areas` | `GameArea` |
-| Any region a card can be in, including out of play | `rr:victory-display`, `rr:search`, `mc16:the-collection` | nothing — it is loose usage |
+| Any region a card can be in, including out of play | `rr:victory-display`, `rr:search`, `mc16:the-collection` | an `Area`; a declared area when setup data declares one, otherwise loose usage |
 
 The Rules Reference says a player's play area is *"also sometimes referred to as
 a 'player's game area'"*, and The Once and Future Kang's insert uses the same
@@ -112,6 +112,35 @@ area. Nothing in the rules distinguishes that from having none, so every
 predicate is trivially true there — which is the property to preserve. The cost
 of this model is meant to be paid only by the scenarios that need it, and
 `AnOrdinaryGameIsUnaffectedByAnyOfThis` is the regression guard.
+
+## Declared areas
+
+Some out-of-play places are defined by a rules insert rather than by the Rules
+Reference: `pack:mc16:the-collection`, `pack:mc10:side-scheme-deck`,
+`pack:mc08:the-invocation-deck`. `rr:in-play-and-out-of-play.4` is what lets a
+card reach one: abilities interact only with cards in play "unless the ability
+text specifically refers to an out-of-play area or element".
+
+An `AreaDeclaration` is such a place as the engine holds it: an id and a printed
+name, and facts from closed sets — `AreaKind` (`Deck`: ordered, concealed,
+facedown on entry; `Pile`: open, faceup on entry), `AreaScope` (`Shared`: one
+area in the villain's play area whose cards are the scenario's; `Identity`: one
+area in the play area of the seat that brings it) and an optional paired discard
+pile. The facts are the engine's reading of the inserts; that a pile has no
+order a card can name and that a shared area sits in the villain's play area are
+the engine's choices, because no rule says.
+
+A world holds the declarations its game brings (`world.AreaDeclarations()`, empty
+for a game that brings none) and `world.DeclaredArea(id)` answers the one area an
+id names. The area's kind is one of three general `DeckType` members —
+`DeclaredDeck`, `DeclaredDiscardPile`, `DeclaredPile` — and `Area.DeclaredId`
+says which declared place it is. A deck is made with its discard pile, deck
+first. The engine compares a declared id with nothing but another id.
+
+A declared area is **not** a play area or a game area, and it is not the place
+beneath a card: it has no host, lasts for the game, and sits in one play area
+like any other area. The digest spells it `Kind:id`
+([state-digest-v4.md](state-digest-v4.md)).
 
 ## The rules that resolve by place
 

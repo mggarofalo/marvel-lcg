@@ -7,7 +7,7 @@ namespace Marvel.Core.Digest;
 /// </summary>
 /// <param name="Id">The card's <c>object_id</c>.</param>
 /// <param name="Card"><c>face.paper.card_id</c> of the <b>current</b> face.</param>
-/// <param name="Zone">A <c>DeckType</c> member name, optionally <c>/removed</c>.</param>
+/// <param name="Zone">A <c>DeckType</c> member name, then <c>:id</c> for a declared area, optionally <c>/removed</c>.</param>
 /// <param name="Owner">Controlling player, or <c>-1</c> for the scenario.</param>
 /// <param name="Index">Position within the zone's ordered list, from 0.</param>
 /// <param name="Host">The card this one is attached to, or <c>-1</c>.</param>

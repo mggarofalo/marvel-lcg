@@ -35,6 +35,20 @@ public sealed class StateDigestTests
     }
 
     [Fact]
+    public void AZoneThatNamesADeclaredAreaIsWrittenAndReadAsItIs()
+    {
+        // The zone grammar is ours (`docs/state-digest-v4.md`): the kind's name,
+        // then `:` and the declared id. The digest carries it as the string it is.
+        string canonical = Board(new Dictionary<string, long>(), zone: "DeclaredPile:the_collection").Canonical();
+
+        Assert.Equal(
+            "{\"v\":4,\"cards\":[{\"id\":0,\"card\":\"01001a\",\"zone\":\"DeclaredPile:the_collection\","
+            + "\"owner\":0,\"index\":0,\"host\":-1,\"face_up\":true,\"profile\":null,\"fields\":{}}]}",
+            canonical);
+        Assert.Equal(canonical, StateDigest.Parse(canonical).Canonical());
+    }
+
+    [Fact]
     public void TheKeysComeInTheTableOrderAndNotAlphabetically()
     {
         // `id`, `card`, `zone`, `owner`, `index`, `host`, `face_up`, `profile`, `fields`.

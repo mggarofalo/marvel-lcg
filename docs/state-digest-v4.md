@@ -46,7 +46,7 @@ Every record has 9 keys, all present and always written in this order:
 |---|---|---|
 | `id` | integer | Card object id |
 | `card` | string | Printed id of the current face |
-| `zone` | string | `DeckType` name with an optional suffix |
+| `zone` | string | `DeckType` name, a declared id where the area has one, and an optional suffix |
 | `owner` | integer | Current owner/controller field, or `-1` for the scenario |
 | `index` | integer | Position in the area’s ordered list |
 | `host` | integer | Host card id, or `-1` |
@@ -112,6 +112,20 @@ field while preserving the object id.
 
 `zone` is the ordinal `DeckType` name. The digest does not serialize area object
 ids.
+
+```text
+zone := DeckTypeName [ ":" id ] [ "/removed" | "/absent" ]
+id   := [a-z][a-z0-9_]*
+```
+
+An area that setup data declares writes its declared id after its kind, for
+example `DeclaredPile:the_collection`. The three kinds are `DeclaredDeck`,
+`DeclaredDiscardPile` and `DeclaredPile`, and the id is what tells two declared
+areas of one kind apart: without it two boards that differ only in which of two
+declared piles holds a card would share a digest. Every other area writes its
+kind alone. The grammar and the id's spelling are the engine's choice;
+`AreaDeclarations` refuses an id outside it, so an id cannot contain the `:` or
+`/` the grammar uses. See [places.md](places.md).
 
 Two suffixes are reserved:
 
@@ -228,7 +242,7 @@ backslashes and Unicode edge cases. A round trip must reproduce the same bytes.
 
 ## Parsing and versions
 
-`StateDigest.Parse` accepts version 3 and reconstructs card records. A different
+`StateDigest.Parse` accepts version 4 and reconstructs card records. A different
 version raises `NotSupportedException`.
 
 Parsing exists for diagnostics and round-trip tests. It does not make alternate
@@ -273,6 +287,12 @@ for the separate piles required by `pack:mc10:experimental-weapons-deck` and
 `pack:mc10:side-scheme-deck`. They use the existing zone and index fields;
 Core games create none of these areas and retain their existing digest bytes.
 Both draw piles are concealed and the discard pile is face up.
+
+A game whose setup data declares an area uses the three declared kinds with the
+`Kind:id` grammar of "Zones and indices". They add no key and change no
+existing name: a game that brings no declared area creates none of these areas
+and retains its digest bytes. A declared deck is concealed; a declared discard
+pile and a declared pile are face up.
 
 Campaign-tracked cards additionally register `campaign_role` (TECH=1,
 Condition=2, rescued ally=3, obligation=4), `campaign_seat`,
