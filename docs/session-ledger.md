@@ -814,8 +814,10 @@ packet. Public wire support is protocol 38 and rejects protocol 37 peers.
 
 ### Replay identity
 
-The current replay identity is `engine-replay-v56`. Every earlier replay
-identity is refused. Under v56 an occurrence records the player who controls a participant that
+The current replay identity is `engine-replay-v57`. Every earlier replay
+identity is refused. Under v57 03011 Falcon asks for one scheme and removes one threat from it for
+each treachery looked at (rr:for-each.1.1, rr:for-each.2), so a v56 trace records scheme choices v57
+does not ask for. Under v56 an occurrence records the player who controls a participant that
 is a player card but not a character, where v55 recorded the scenario, and 04079b None Shall Pass
 discards the other environments through the general `discard` of `cards`, which is not initiated
 with no other environment to discard; a v55 trace can record a window v56 does not open. Under v51 15013 Multitasking paid with a mental resource thwarts a
