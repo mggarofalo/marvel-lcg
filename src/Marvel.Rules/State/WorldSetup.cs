@@ -65,6 +65,7 @@ public static class WorldSetup
         var world = new World(facts, players, seed);
         world.Abilities = abilities;
         world.Expert = options.Expert;
+        world.BringAreas(options.BroughtAreas);
 
         var insert = world.CreateArea(DeckType.RemovedArea);
         var encounterDeck = world.CreateArea(DeckType.EncounterDeck);

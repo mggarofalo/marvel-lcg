@@ -50,10 +50,26 @@ public sealed class InPlayCardCensusReviewTests : CoreCardTestBase
             DeckType.EngagedEnemiesArea, DeckType.ObligationsArea, DeckType.MainSchemesArea,
             DeckType.SideSchemesArea, DeckType.VillainArea, DeckType.EnvironmentArea,
             DeckType.EvidenceArea, DeckType.RuleArea];
+        var stones = new AreaDeclaration("stone_deck", "stone deck", AreaKind.Deck, AreaScope.Shared)
+        {
+            DiscardPile = new DeclaredDiscardPile("stone_discard_pile", "stone discard pile"),
+        };
+        world.BringAreas(new AreaDeclarations(
+        [
+            new BroughtArea(stones),
+            new BroughtArea(new AreaDeclaration("the_vault", "The Vault", AreaKind.Pile, AreaScope.Shared)),
+        ]));
         foreach (var type in Enum.GetValues<DeckType>())
         {
             if (type == DeckType.HeroArea) continue;
-            var card = world.CreateCard("06007", world.AreaOf(type));
+            var area = type switch
+            {
+                DeckType.DeclaredDeck => world.DeclaredArea("stone_deck"),
+                DeckType.DeclaredDiscardPile => world.DeclaredArea("stone_discard_pile"),
+                DeckType.DeclaredPile => world.DeclaredArea("the_vault"),
+                _ => world.AreaOf(type),
+            };
+            var card = world.CreateCard("06007", area);
             if (liveAreas.Contains(type)) expected.Add(card);
         }
         var all = new AbilityCardSelection.InObjectIdOrder(new AbilityCardSelection.Filtered(new([])));

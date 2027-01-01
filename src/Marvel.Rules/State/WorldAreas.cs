@@ -27,6 +27,9 @@ internal sealed class WorldAreas
     private readonly List<Area> unmade = [];
     private int reads;
 
+    /// <summary>The declared areas this game brings; empty unless setup data declares one.</summary>
+    internal AreaDeclarations Declarations { get; set; } = AreaDeclarations.Empty;
+
     /// <summary>Every area made, in creation order.</summary>
     internal IReadOnlyList<Area> All => made;
 
@@ -71,6 +74,34 @@ internal sealed class WorldAreas
         unmade.Add(place);
         return place;
     }
+
+    /// <summary>The made area a declared id names, or <c>null</c>.</summary>
+    internal Area? FindDeclared(string id) => made.Find(area => area.DeclaredId == id);
+
+    /// <summary>Makes the area a declared id names, with the next id.</summary>
+    internal Area MakeDeclared(BroughtArea brought, string id)
+    {
+        Refuse($"the declared area '{id}'");
+        var area = Declared(made.Count, brought, id);
+        made.Add(area);
+        return area;
+    }
+
+    /// <summary>The empty, never-added place a read answers for a declared area not yet made.</summary>
+    internal Area UnmadeDeclared(BroughtArea brought, string id)
+    {
+        if (unmade.Find(area => area.DeclaredId == id) is { } found)
+        {
+            return found;
+        }
+
+        var place = Declared(-1, brought, id);
+        unmade.Add(place);
+        return place;
+    }
+
+    private static Area Declared(int areaId, BroughtArea brought, string id) => new(
+        areaId, brought.Declaration.TypeOf(id), brought.Seat, brought.PlayArea, host: -1, declaredId: id);
 
     /// <summary>Raises when a read is open, naming what it tried to allocate.</summary>
     internal void Refuse(string allocation)

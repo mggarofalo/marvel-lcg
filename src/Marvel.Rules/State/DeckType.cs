@@ -16,6 +16,11 @@ namespace Marvel.Rules.State;
 /// an area carries an identity of its own (the original investigation) and why <c>index</c> in
 /// the digest is per area rather than per name.
 /// </para>
+/// <para>
+/// <b>The three declared kinds name no place by themselves.</b> A
+/// <c>DeclaredDeck</c>, <c>DeclaredDiscardPile</c> or <c>DeclaredPile</c> area is
+/// one that setup data declares, and <see cref="Area.DeclaredId"/> says which.
+/// </para>
 /// </remarks>
 public enum DeckType
 {
@@ -57,5 +62,8 @@ public enum DeckType
     RuleArea = 54,
     BeneathCardsArea = 55,
     BeneathCardsPile = 56,
+    DeclaredDeck = 57,
+    DeclaredDiscardPile = 58,
+    DeclaredPile = 59,
 #pragma warning restore CS1591, SA1602
 }
