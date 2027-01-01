@@ -140,13 +140,16 @@ public static class Reveal
     }
 
     /// <summary>
-    /// The counters a card enters play with, and what they are called —
+    /// The pool of counters the Uses keyword gives a card, or null when it has none —
     /// <c>rr:uses-x-type</c>.
     /// </summary>
     /// <remarks>
-    /// Printed as one field holding both, <c>"3,web"</c>. Sixty-nine cards in
-    /// the pool carry one, and the type is a word the card's own ability spends
-    /// by name — which is why the count alone would not do.
+    /// Printed as one field holding the count and the type, which the card's own ability
+    /// spends by name. Card data writes the count three ways: <c>"3,web"</c>, a number;
+    /// <c>"2*,ammo"</c>, a number for each player, where <c>*</c> is the per-player icon
+    /// (<c>rr:per-player-icon</c>: the icon "next to a value multiplies that value by the
+    /// number of players who started the scenario"); and <c>"1+1*,fury"</c>, both. That
+    /// spelling of the icon is the card dataset's.
     /// <para>
     /// Removal belongs to the ability spending a counter; the card DSL's
     /// <c>removeCounters</c> cost also discards a uses card when the last one
@@ -154,21 +157,36 @@ public static class Reveal
     /// </para>
     /// </remarks>
     /// <param name="printed">The card's printed attributes.</param>
-    public static (long Count, string Type) Uses(
-        IReadOnlyDictionary<string, string> printed)
+    public static CardCounterPool? Uses(IReadOnlyDictionary<string, string> printed)
     {
         ArgumentNullException.ThrowIfNull(printed);
         if (!printed.TryGetValue("Uses", out string? uses))
         {
-            return (0, string.Empty);
+            return null;
         }
 
         string[] parts = uses.Split(',');
-        return parts.Length == 2 && long.TryParse(parts[0], out long count)
-            ? (count, parts[1])
-            : throw new RulesNotImplementedException(
+        if (parts.Length != 2 || UsesCount(parts[0]) is not var (count, perPlayer))
+        {
+            throw new RulesNotImplementedException(
                 $"the uses keyword '{uses}' is not a count and a type");
+        }
+        return count > 0 || perPlayer > 0 ? new CardCounterPool(parts[1], count, perPlayer, Uses: true) : null;
     }
+
+    // "3", "2*" or "1+1*": at most one fixed term and one per-player term, in that order.
+    private static (int Fixed, int PerPlayer)? UsesCount(string written) => written.Split('+') switch
+    {
+        [var one] when one.EndsWith('*') && Whole(one[..^1], out int each) => (0, each),
+        [var one] when Whole(one, out int count) => (count, 0),
+        [var first, var second] when second.EndsWith('*') && Whole(first, out int count)
+            && Whole(second[..^1], out int each) => (count, each),
+        _ => null,
+    };
+
+    private static bool Whole(string written, out int value) =>
+        int.TryParse(written, System.Globalization.NumberStyles.None,
+            System.Globalization.CultureInfo.InvariantCulture, out value);
 
     /// <summary>
     /// The keywords that fire when a card enters play.

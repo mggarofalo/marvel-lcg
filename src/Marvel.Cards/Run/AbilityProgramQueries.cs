@@ -147,8 +147,7 @@ internal static class AbilityProgramQueries
     internal static CardCounterPool? CounterPool(World world, AbilityProgram program, Card card)
     {
         if (program.CounterPools.GetValueOrDefault(card.FaceId) is { } authored) return authored;
-        var (count, type) = Reveal.Uses(world.Facts.Attributes(card.FaceId));
-        return count > 0 ? new CardCounterPool(type, checked((int)count), Uses: true) : null;
+        return Reveal.Uses(world.Facts.Attributes(card.FaceId));
     }
 
     private static IReadOnlyList<Card>? AttachmentCandidates(

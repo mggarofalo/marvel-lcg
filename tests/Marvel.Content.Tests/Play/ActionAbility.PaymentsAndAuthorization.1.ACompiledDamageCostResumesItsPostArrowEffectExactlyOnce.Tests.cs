@@ -279,7 +279,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationACompiledDamageCostResu
         var placementOnly = new HashSet<string>(StringComparer.Ordinal);
         var pools = new Dictionary<string, CardCounterPool>(StringComparer.Ordinal)
         {
-            ["01080"] = new("medical", 3, Uses: true),
+            ["01080"] = new("medical", 3, 0, Uses: true),
         };
         var runner = new Marvel.Cards.Run.AbilityRunner(new AbilityBook([], authored, ControlledByFirstPlayer: firstPlayer, PlacementOnly: placementOnly, CounterPools: pools));
         Card? source = null;
@@ -288,10 +288,10 @@ public sealed class ActionAbilityPaymentsAndAuthorizationACompiledDamageCostResu
         authored.Clear();
         firstPlayer.Clear();
         placementOnly.Add("01080");
-        pools["01080"] = new("medical", 9, Uses: false);
+        pools["01080"] = new("medical", 9, 0, Uses: false);
         Assert.Contains("01080", runner.Authored);
         Assert.Equal(world.FirstPlayer, runner.SetupController(world, source!));
-        Assert.Equal(new CardCounterPool("medical", 3, Uses: true), runner.CounterPool(world, source!));
+        Assert.Equal(new CardCounterPool("medical", 3, 0, Uses: true), runner.CounterPool(world, source!));
         Assert.Empty(runner.ExecuteReveal(world, source!, 0).Events);
         runner.ValidateForPlay(world);
     }
