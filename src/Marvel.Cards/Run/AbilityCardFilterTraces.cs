@@ -87,9 +87,9 @@ internal static class AbilityCardFilterTraces
 
     // A card put into play or revealed attaches where its own row says (attachTo), so either may attach one.
     private static bool MayAttach(AbilityEffect effect) =>
-        effect is AbilityEffect.AttachCards or AbilityEffect.MoveCard { To: AbilityMoveDestination.AttachedTo }
+        effect is AbilityEffect.Attach or AbilityEffect.MoveCard { To: AbilityMoveDestination.AttachedTo }
             or AbilityEffect.PutIntoPlay
-            or AbilityEffect.CardAction { Instruction: AbilityCardInstruction.AttachTo or AbilityCardInstruction.Reveal }
+            or AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Reveal }
         || AbilityEffectStructure.AllEffectChildren(effect).Any(MayAttach);
 
     private static bool TraceInPlay(Card candidate, AbilitySelectorTraceContext trace) =>

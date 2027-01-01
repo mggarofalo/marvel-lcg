@@ -171,15 +171,17 @@ public sealed class AdmissionAnswerTests
 
     // An attached card is "placed beneath and slightly overlapped by" its host, so the host is
     // another card. Black Cat is the only ally in play, so a choice among allies has no host for her.
+    // She is an ally, and only an attachment is attached by an effect, so her own identity is no
+    // host for her either; AttachEffectTests attaches an attachment to the identity.
     [Theory]
     [Rule("rr:attach-to")]
-    [InlineData("{\"attachTo\":\"this\"}", false)]
-    [InlineData("{\"attachTo\":{\"select\":{\"kind\":\"ally\"}}}", false)]
-    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"kind\":\"ally\"}},\"effect\":{\"attachTo\":\"chosen\"}}}", false)]
-    [InlineData("{\"attachTo\":\"you\"}", true)]
+    [InlineData("{\"attach\":{\"cards\":\"this\",\"to\":\"this\"}}", false)]
+    [InlineData("{\"attach\":{\"cards\":\"this\",\"to\":{\"select\":{\"kind\":\"ally\"}}}}", false)]
+    [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"kind\":\"ally\"}},\"effect\":{\"attach\":{\"cards\":\"this\",\"to\":\"chosen\"}}}}", false)]
+    [InlineData("{\"attach\":{\"cards\":\"this\",\"to\":\"you\"}}", false)]
     public void ACardIsNotAttachedToItself(string effect, bool offered)
     {
-        var cells = SoundnessProbe.Run(new SoundnessProgram("attachTo", effect, Depth: 1));
+        var cells = SoundnessProbe.Run(new SoundnessProgram("attach", effect, Depth: 1));
 
         Assert.All(cells, cell => Assert.Equal(offered ? SoundnessOutcome.Ran : SoundnessOutcome.NotOffered, cell.Outcome));
         Assert.All(cells, cell => Assert.Empty(cell.Failures));

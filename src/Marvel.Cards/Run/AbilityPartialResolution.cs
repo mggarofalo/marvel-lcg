@@ -137,7 +137,7 @@ internal static class AbilityPartialResolution
                 or "reveal"
                 or "moveCard" or "discardUntil" or "recoverDiscardedByResource" or "recruitDiscarded"
                 or "search" or "giveStatus" or "declareDefender"
-                or "attachTo"
+                or "attach"
                 or "grantUntil" or "delayUntil" or "discard" or "enemyAttacks"
                 or "enemySchemes" or "putIntoPlay" or "shuffle" =>
                     HasPartialResolutionTargets(node, cast),

@@ -29,7 +29,7 @@ internal static class AbilityRevealMemoryLowering
         or AbilityEffect.DiscardUntil { Result: AbilityDiscardUntilResult.Reveal };
 
     private static bool AttachesThis(AbilityEffect node) =>
-        node is AbilityEffect.AttachCards { Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.This } };
+        node is AbilityEffect.Attach { Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.This } };
 
     private static bool Mentions(AbilityValue value, out string name)
     {

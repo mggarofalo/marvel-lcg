@@ -41,7 +41,8 @@ public sealed class AttackedHostTriggerReachTests
             var attachTo = row.GetProperty("attachTo");
             bool villain = attachTo.ValueKind == JsonValueKind.String
                 ? attachTo.GetString() == "theVillain"
-                : attachTo.TryGetProperty("titled", out var title) && villains.Contains(title.GetString()!);
+                : attachTo.TryGetProperty("select", out var select) && select.TryGetProperty("title", out var title)
+                    && select.EnumerateObject().Count() == 1 && villains.Contains(title.GetString()!);
             Assert.True(villain, $"{row.GetProperty("card").GetString()} attaches to {attachTo}");
         }
     }

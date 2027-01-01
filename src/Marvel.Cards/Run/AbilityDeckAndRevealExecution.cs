@@ -22,7 +22,7 @@ internal static class AbilityDeckAndRevealExecution
             AbilityEffect.DiscardUntil discard => AbilityDiscardUntilExecution.Run(discard, context),
             AbilityEffect.RecoverDiscardedByResource recovery =>
                 RecoverDiscardedByResource(recovery, context),
-            AbilityEffect.AttachCards attach => AbilityAttachmentExecution.Run(attach, context),
+            AbilityEffect.Attach attach => AbilityAttachmentExecution.Run(attach, context),
             AbilityEffect.ReleaseBeneath release => AbilityBeneathReleaseExecution.Run(release, context),
             AbilityEffect.StoreBeneath store => AbilityBeneathExecution.Run(store, context),
             AbilityEffect.InitializeAuxiliaryDeck initialize => AbilityAuxiliaryDeckExecution.Run(initialize, context),

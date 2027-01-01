@@ -33,7 +33,8 @@ public abstract record AbilityEffect
     }
 
     /// <summary>Attach selected encounter attachments to a specified host.</summary>
-    public sealed record AttachCards(AbilityCardSelection Cards, AbilityCardSelection Host) : AbilityEffect;
+    /// <summary>Cards are attached to the one card named (rr:attach-to.3.1), or with none named each where its own row's attachTo says.</summary>
+    public sealed record Attach(AbilityCardSelection Cards, AbilityCardSelection? To) : AbilityEffect;
 
     /// <summary>Store selected cards out of play beneath a host, optionally choosing a random subset.</summary>
     public sealed record StoreBeneath(AbilityCardSelection Cards, AbilityCardSelection Host, bool FaceUp, int? RandomCount) : AbilityEffect;

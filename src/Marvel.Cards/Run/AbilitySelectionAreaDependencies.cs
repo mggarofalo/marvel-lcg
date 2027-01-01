@@ -10,7 +10,7 @@ internal static class AbilitySelectionAreaDependencies
 {
     private static readonly ImmutableArray<AbilityCardInstruction> SingularCardInstructions =
     [
-        AbilityCardInstruction.AttachTo, AbilityCardInstruction.Exhaust,
+        AbilityCardInstruction.Exhaust,
         AbilityCardInstruction.Reveal, AbilityCardInstruction.Discard,
         AbilityCardInstruction.SoakDamage,
     ];

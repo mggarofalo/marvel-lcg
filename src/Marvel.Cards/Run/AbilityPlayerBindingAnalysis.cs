@@ -172,7 +172,7 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityEffect.RecruitDiscarded => true,
         AbilityEffect.DiscardUntil discard => discard.Player == AbilityPlayer.You
             || discard.For.Relations.Any(relation => Contains(relation.Reference)),
-        AbilityEffect.AttachCards attach => Contains(attach.Cards) || Contains(attach.Host),
+        AbilityEffect.Attach attach => Contains(attach.Cards) || attach.To is { } host && Contains(host),
         AbilityEffect.ChooseCardsToHand group => Contains(group.From),
         AbilityEffect.ExhaustAnyNumber exhaust => Contains(exhaust.From),
         AbilityEffect.ReleaseBeneath or AbilityPricingEffect.IncreaseNextEventCost => false,
