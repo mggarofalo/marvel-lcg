@@ -290,7 +290,7 @@ structure kind selector The card-kind slot of select.
 structure controller selector The slot of select keeping cards the resolving player controls.
 structure owner selector The slot of select keeping cards the resolving player owns.
 structure notTrait selector The slot of select keeping cards that lack a trait.
-structure title selector The title slot of select, and the slot of inForm naming the face that grants the form.
+structure title selector The title slot of select, which in play names the cards rr:referential-ability gives for that title, and the slot of inForm naming the face that grants the form.
 structure except selector The slot of select leaving out one bound or named card.
 structure engagedWith selector The slot of select keeping minions engaged with a bound player.
 structure set selector The slot of select and search keeping cards printed in one card set (rr:encounter-set, rr:identity-specific-card.2), and the slot of same and notSame naming the cards whose set is compared. The legacy cardSet reads the word too, and marks its rows.
