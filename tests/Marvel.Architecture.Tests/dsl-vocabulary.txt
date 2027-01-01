@@ -57,6 +57,7 @@ kernel if effect rr:otherwise.1.1 An effect with a condition resolves only when 
 kernel canThwart condition rr:target A thwart has at least one scheme it may target, which rr:target.2 asks before it is initiated.
 kernel exists condition ours True when a selector selects at least one card; no rule names a test for existence.
 kernel inForm condition rr:form-change-form A player is in a form: hero, alter-ego, or one a "[type] form" keyword grants (rr:form-change-form.6), named by its type and, with title, by the face granting it; where a card is read, that player's identity only while they are in it (rr:form-change-form.4 and .5).
+kernel activationIs condition rr:activation True while an enemy activation of the named type is resolving ("two types of enemy activations: an attack activation and a scheme activation"); false for the other type and when no enemy is activating.
 kernel count amount rr:for-each An amount that is the number of cards a selector selects; also the number slot of forEach, draw, placeCounters, removeCounters, measure and atLeast, and of spend, where it is a number of resources of any type (rr:resource.3).
 kernel countersOn amount rr:all-purpose-counter An amount that is the number of counters of one type on a card, or on every card a selector selects.
 kernel perPlayer amount rr:per-player-icon A printed value multiplied by the number of players who started the scenario.
@@ -82,6 +83,7 @@ kernel that binding rr:that A reference to the game element an earlier part of t
 kernel you binding rr:you-your The player resolving the ability.
 kernel theVillain binding pack:mc03:new-rules The one villain a card's text means by "the villain": the active villain where a scenario marks one, else the villain the card can affect (pack:mc11:game-areas).
 kernel theMainScheme binding rr:main-scheme-main-scheme-deck The one main scheme a card's text means by "the main scheme": the one in the card's game area, else the central one (pack:mc11:areas); that preference is ours.
+kernel activatingEnemy binding rr:activation The enemy whose attack or scheme is resolving ("Whenever an enemy attacks or schemes, it is considered to have activated"), one reading for both kinds of activation; for a boost card resolving once its activation has ended, the enemy the card was given to (rr:boost-boost-icon.6). With neither, it raises.
 kernel attachedTo binding rr:attach-to The game element a card is attached to: the card its host is, the criterion of select keeping the cards attached to a bound card, and the destination of moveCard that attaches a card facedown to one (rr:in-play-and-out-of-play.10).
 kernel correspondingTo selector pack:mc03:additional-setup Each side scheme is placed above its corresponding villain; the criterion of select keeping the villain or side scheme that corresponds to one referenced card.
 kernel corresponding value pack:mc03:additional-setup The card a scenario pairs with another, as the value of on: the villain's side scheme, or the side scheme's villain.
@@ -251,6 +253,7 @@ structure status effect The status slot of giveStatus.
 structure keyword effect The keyword slot of grant.
 structure ignores effect The slot of grant naming what the thwart in progress, or with card the character performing, ignores, each a thing a rule of an attack or thwart reads (rr:ignore: "treats that ability, icon, or cost as not being in effect or present while that ability is resolving").
 structure during effect The slot of grant and of delayUntil naming the activity in progress an effect lasts for: attack, thwart or activation (rr:lasting-effects: "until the end of this attack"); on grant, basicPower names the use of a basic power the ability answers, and a map of one activity to criteria names every activity of that kind meeting them.
+structure enemy effect The slot of giveAdditionalBoost naming the enemy that is dealt the card (rr:enemy: "a minion or villain"); any one-card selection stands in it.
 structure source trigger What a trigger's occurrence, or a class of activities under during, must be made with: the basic power, or for a class the criteria of the card whose labelled ability it is (rr:attack-player-ability-type.1 and .2, rr:thwart.1 and .2).
 structure where effect The entry-place slot of putIntoPlay.
 structure face effect The face slot of changeForm's destination.
@@ -297,13 +300,11 @@ structure notHosts selector The slot of select keeping cards in play that no car
 
 # Legacy
 legacy activatedOrEngagedPlayer
-legacy activatingEnemy
 legacy activationAttacksAgainstYou
 legacy activationDamage
 legacy activationDamagePlaced
 legacy activationDamageToYou
 legacy activationDefeatedCharacters
-legacy activationIs
 legacy activationMade
 legacy activationThreat
 legacy activationUndefended
@@ -410,7 +411,6 @@ legacy EndOfTurn
 legacy EndOfVillainPhase
 legacy enemies
 legacy enemiesWithTrait
-legacy enemy
 legacy enemyAttacks
 legacy enemyScheme
 legacy enemySchemes

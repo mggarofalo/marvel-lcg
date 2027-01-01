@@ -24,9 +24,10 @@ public sealed class BlindHeldOutCardTests(ITestOutputHelper output)
     // class d may not rise above the second. A row is never respelt to keep them: when a word a
     // frozen row uses is removed from the DSL the row stops loading, and the ceiling is raised
     // by that row, named in the change. 42001a Angel is class a because limitPerPhase is a
-    // kernel word; 32043 Attack Training, 32094 Gauntlet Beam and 36033 Switchblade because
-    // attachTo is.
-    private const int Authorable = 13;
+    // kernel word; 46029 Sauron and 16184 On the Hunt because activatingEnemy and the enemy
+    // slot of giveAdditionalBoost are; 32043 Attack Training, 32094 Gauntlet Beam and 36033
+    // Switchblade because attachTo is.
+    private const int Authorable = 15;
     private const int Missing = 29;
 
     // SHA-256 of the sample's cards as System.Text.Json writes them without whitespace.
