@@ -137,6 +137,36 @@ id names. The area's kind is one of three general `DeckType` members —
 says which declared place it is. A deck is made with its discard pile, deck
 first. The engine compares a declared id with nothing but another id.
 
+What happens at one is `DeclaredAreaMoves`, and each rule is read from the
+declaration's facts:
+
+- **Entering from play is leaving play.** `rr:leaves-play.1`: "there is no memory
+  of its previous state"; `rr:leaves-play.2` discards the card's attachments and
+  boost cards to their own piles and returns its tokens and status cards. Only
+  the card itself enters.
+- **Entering from another out-of-play area changes only the face**, which the
+  kind decides. No rule covers that move; it is the engine's choice. The owner
+  never changes (`rr:ownership-and-control`).
+- **A paired discard pile states what it receives** (`DiscardReceives`: printed
+  card types, a printed set, scenario-owned). A discarded card that meets every
+  stated criterion goes there instead of its ordinary pile
+  (`pack:mc10:side-scheme-deck`: "When a side-scheme is defeated or otherwise
+  discarded, place it in the side-scheme discard pile"). Routing reads the
+  declaration, so it holds before the deck is first reached. An identity's pile
+  takes only that player's cards; that is the engine's choice.
+- **An empty deck refills from its pile, with no penalty**
+  (`pack:mc10:side-scheme-deck` and `pack:mc08:the-invocation-deck` each say
+  "There is no penalty for doing this"). A deck whose insert states a penalty
+  is not one a declaration can describe.
+- **A side scheme that cannot leave play does not enter**; the move does
+  nothing, as a discard of it does nothing.
+- **A double-sided card entering raises.** `rr:double-sided-card.1` removes it
+  from the game; ruling 132025e1a22ea4f0 lets card text naming a place take
+  precedence. Neither names a declared area. An identity, villain or main
+  scheme entering raises too; that refusal is the engine's choice.
+- **Elimination** removes an identity-scoped area's cards with the rest of that
+  player's play area (`rr:player-elimination.step.5`).
+
 A declared area is **not** a play area or a game area, and it is not the place
 beneath a card: it has no host, lasts for the game, and sits in one play area
 like any other area. The digest spells it `Kind:id`

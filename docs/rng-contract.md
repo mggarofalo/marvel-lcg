@@ -194,6 +194,13 @@ card on that hand's cards not yet taken, in their current order, player by playe
 in player order. The draw happens when the action resolves;
 checking whether an ability can be used never draws.
 
+A declared deck (`docs/places.md`) is shuffled with `Shuffle` at three moments:
+once after every card of one instruction has entered it; once when its discard
+pile is shuffled into it, after the pile's cards have entered bottom first; and
+the refill is checked before and after a card is taken from the deck's top and
+after a card is discarded into the pile. A deck or pile with fewer than two
+cards consumes no word. That order is the engine's choice.
+
 Changing any algorithm, short-circuit or call order changes the game identified
 by a seed. Treat such a change as a wire-format change and update the published
 contract before the implementation.

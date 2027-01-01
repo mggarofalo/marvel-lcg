@@ -18,7 +18,7 @@ public sealed class DeclaredAreaTests
     private static readonly AreaDeclaration Deck = new("stone_deck", "stone deck", AreaKind.Deck, AreaScope.Shared)
     {
         Article = "the",
-        DiscardPile = new DeclaredDiscardPile("stone_discard_pile", "stone discard pile", "the"),
+        DiscardPile = new DeclaredDiscardPile("stone_discard_pile", "stone discard pile", new DiscardReceives([CardKind.EncounterSideScheme]), "the"),
     };
 
     private static readonly AreaDeclaration Vault = new("the_vault", "The Vault", AreaKind.Pile, AreaScope.Shared);
@@ -153,6 +153,7 @@ public sealed class DeclaredAreaTests
 
     [Fact]
     public void TheDigestSpellsADeclaredAreaByKindAndId()
+
     {
         var world = Board();
         var hand = world.Seats[0].Hand;
