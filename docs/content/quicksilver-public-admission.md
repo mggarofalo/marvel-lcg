@@ -22,7 +22,7 @@ Each choice below is recorded in the row note or the code comment that owns it.
   Ruling 71b0ff212c394895: after a basic defense, this response shares one
   window with Defense Specialist and Electrostatic Armor. The printed limit
   covers all three triggering conditions, so the three authored responses
-  share one limit (`limitGroup`, rr:limit).
+  share one limit by sharing the written name (rr:limit).
 - **Superpowered Siblings** draws 3 when a faceup in-play card is titled or
   subtitled Wanda Maximoff (`namedInPlay`). The Scarlet Witch ally carries that
   subtitle (rr:subtitle); a copy in hand does not count (rr:identity.4).

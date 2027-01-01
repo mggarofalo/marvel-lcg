@@ -69,6 +69,17 @@ internal static class AbilityAvailability
         _ => null,
     };
 
+    /// <summary>The identity one use of a printed limit is recorded under.</summary>
+    /// <remarks>
+    /// rr:limit: "Each copy of an ability with such a limit may be used X times per the
+    /// specified period, per instance of that ability." The key is ours. It holds the card's
+    /// incarnation, so a card that leaves play and returns counts afresh, and the face, so an
+    /// identity that flips away and back keeps what it has used (ruling:e015aa6cd98e8ef2, for
+    /// RR 1.7-1.8: "an identity card never 'leaves play'; when it flips, any limits applied to
+    /// its abilities remain in effect"; the undated ruling:45d4c6a8aa3ea5f2, from before RR 1.5,
+    /// answered the other way). Rows of the face that share a written name share the key, and
+    /// any other row is keyed by its position on the face.
+    /// </remarks>
     internal static string Spent(Card card, CompiledCardAbility ability, int abilityIndex) =>
         "spent:"
         + card.Incarnation.ToString(CultureInfo.InvariantCulture)

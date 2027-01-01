@@ -33,6 +33,55 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAPerInstanceMaximumTest
         Assert.NotNull(second);
     }
 
+    [Rule("rr:max-maximum.5")]
+    [Theory]
+    [InlineData("""{"draw":{"player":"you","count":1}}""", true)]
+    [InlineData("""{"seq":[{"draw":{"player":"you","count":1}},{"discard":"this"}]}""", false)]
+    public void OnlyOneCopyAnswersEachPlayedEvent(string effect, bool staysInPlay)
+    {
+        // "'Max 1 per [instance]' restricts the number of times an ability can be triggered by
+        // a single instance of a triggering effect across all copies of the card with the
+        // maximum. (For example, if an ability has the text '(Max 1 per event.),' only one card
+        // with that ability can be triggered per event played.)" The count is of the played
+        // event, so it stands when the copy that answered has left play, and the next event
+        // played is a new instance.
+        var runner = new Marvel.Cards.Run.AbilityRunner(AbilityCatalog.Parse("""
+            {"cards":[{"card":"01007","abilities":[{
+              "trigger":{"event":"WhenCardPlayed","timing":"Response","player":"you"},
+              "maxPerInstance":1,"effect":EFFECT
+            }]},{"card":"05003","abilities":[{
+              "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
+              "effect":{"draw":{"player":"you","count":1}}
+            }]}]}
+            """.Replace("EFFECT", effect, StringComparison.Ordinal)));
+        Card[] copies = [];
+        Card[] events = [];
+        Card[] payments = [];
+        var (game, world) = Playing(board =>
+        {
+            copies = [InPlay(board, "01007"), InPlay(board, "01007"), InPlay(board, "01007")];
+            events = [board.CreateCard("05003", board.Seats[0].Hand), board.CreateCard("05003", board.Seats[0].Hand)];
+            payments = [board.CreateCard("01088", board.Seats[0].Hand), board.CreateCard("01088", board.Seats[0].Hand)];
+        }, abilities: runner);
+
+        for (int played = 0; played < events.Length; played++)
+        {
+            var action = Assert.Single(game.Pending!.Affordances, offer => offer.AnchorId == events[played].ObjectId);
+            game.Resolve(PaidDecision.Take(action, [payments[played].ObjectId]));
+            var answering = copies.Where(copy => DeckTypes.IsInPlay(copy.Area.Type)).ToList();
+            Assert.Equal(answering.Select(copy => copy.ObjectId).Order(),
+                game.Pending!.Affordances.Select(offer => offer.AnchorId).Order());
+            Assert.Equal(staysInPlay ? 3 : 3 - played, answering.Count);
+            int held = world.Seats[0].Hand.Cards.Count;
+
+            game.Resolve(Decision.Take(game.Pending.Affordances.First(offer => offer.AnchorId == answering[0].ObjectId).Id));
+
+            Assert.Equal(held + 1, world.Seats[0].Hand.Cards.Count);
+            Assert.Equal(staysInPlay, DeckTypes.IsInPlay(answering[0].Area.Type));
+            Assert.True(game.IsRootPrompt);
+        }
+    }
+
     [Rule("rr:max-maximum.6")]
     [Fact]
     public void AMaximumWithinAnAbilityCapsOnlyThatResolution()

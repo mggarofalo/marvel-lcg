@@ -90,7 +90,7 @@ public sealed class AbilityDataPrintedTextBoxResourceIconsTests : AbilityDataTes
             { "cards": [ { "card": "01003", "abilities": [ {
               "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
               "maxPerRound": 1,
-              "maxPerGame": 1,
+              "maxPerPhase": 1,
               "effect": { "draw": { "player": "you", "count": 1 } }
             } ] } ] }
             """));

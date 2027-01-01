@@ -41,9 +41,9 @@ public static class AbilityCatalog
     internal static readonly FrozenSet<string> AbilityKeys =
         new[]
         {
-            "name", "note", "trigger", "effect", "cost", "limitPerRound", "limitPerPhase", "limitGroup", "when",
+            "name", "note", "trigger", "effect", "cost", "limitPerRound", "limitPerPhase", "when",
             "anyPlayer", "labels", "printedResources", "maxPerRound", "maxPerPhase", "maxPerAttack", "maxPerActivation",
-            "maxPerGame", "maxPerInstance", "resourceRestriction", "printedCostResource",
+            "maxPerInstance", "resourceRestriction", "printedCostResource",
         }.ToFrozenSet(StringComparer.Ordinal);
 
     internal static readonly FrozenSet<string> TriggerKeys =

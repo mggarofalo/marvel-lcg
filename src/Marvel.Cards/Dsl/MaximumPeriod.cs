@@ -10,8 +10,6 @@ public enum MaximumPeriod
     Round,
     /// <summary>Until the end of the current phase.</summary>
     Phase,
-    /// <summary>For the rest of the game.</summary>
-    Game,
     /// <summary>For one triggering occurrence.</summary>
     Instance,
     /// <summary>Across every triggering occurrence within one attack.</summary>

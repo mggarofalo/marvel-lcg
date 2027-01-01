@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 
 namespace Marvel.Cards.Dsl;
@@ -16,32 +17,30 @@ internal static class AbilityLimit
         return count;
     }
 
-    internal static string? ReadGroup(JsonElement element)
-    {
-        if (!element.TryGetProperty("limitGroup", out var value)) return null;
-        if (value.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(value.GetString()))
-            throw new AbilityException("a limit group must be a nonempty string");
-        return value.GetString();
-    }
-
-    /// <summary>A shared group needs one limit on every member, in more than one ability on its face.</summary>
+    /// <summary>Marks the rows of one face that count one printed limit: those sharing a written name.</summary>
     /// <remarks>
-    /// One printed ability with several triggering conditions is several rows
-    /// whose single printed limit counts across all of them (rr:limit: "each copy
-    /// of an ability with such a limit may be used X times per the specified
-    /// period"). The group spelling is an engine choice.
+    /// rr:limit: "Each copy of an ability with such a limit may be used X times per the
+    /// specified period, per instance of that ability." One printed ability with several
+    /// triggering conditions is several rows, and its one limit counts across them. That rows
+    /// of a face written with the same name are one printed ability is ours, so a row that
+    /// writes no name shares with nothing. Such rows must all carry the same limit: a limit on
+    /// some of them would count part of an ability.
     /// </remarks>
-    internal static void ValidateGroups(IEnumerable<CompiledCardAbility> abilities)
+    internal static ImmutableArray<CompiledCardAbility> Share(
+        IReadOnlyList<CardAbility> written, ImmutableArray<CompiledCardAbility> lowered)
     {
-        foreach (var group in abilities.Where(ability => ability.LimitGroup is not null)
-            .GroupBy(ability => (ability.Card, ability.LimitGroup)))
+        var shared = lowered.ToBuilder();
+        foreach (var rows in Enumerable.Range(0, written.Count).Where(index => written[index].Named)
+            .GroupBy(index => (written[index].Card, written[index].Name))
+            .Where(rows => rows.Skip(1).Any() && rows.Any(index => written[index].Limit is not null)))
         {
-            var members = group.ToList();
-            if (members.Count < 2 || members.Any(member => member.Limit is null
-                || member.Limit != members[0].Limit || member.LimitPeriod != members[0].LimitPeriod))
+            var first = written[rows.First()];
+            if (rows.Any(index => written[index].Limit != first.Limit || written[index].LimitPeriod != first.LimitPeriod))
                 throw new AbilityException(
-                    $"limit group '{group.Key.LimitGroup}' on '{group.Key.Card}' needs one shared limit on several abilities");
+                    $"the abilities named '{rows.Key.Name}' on '{rows.Key.Card}' are one printed ability and need one shared limit");
+            foreach (int index in rows) shared[index] = lowered[index] with { LimitGroup = rows.Key.Name };
         }
+        return shared.ToImmutable();
     }
 
     internal static AbilityLimitPeriod Validate(CardAbility ability)

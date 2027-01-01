@@ -30,7 +30,7 @@ internal static class AbilityUseRecording
         {
             MaximumPeriod.Round => Duration.UntilEndOf(TimingPoints.EndOfRound),
             MaximumPeriod.Phase => Duration.UntilEndOf(TimingPoints.EndOfPhase),
-            MaximumPeriod.Game or MaximumPeriod.Instance => Duration.WhileInPlay,
+            MaximumPeriod.Instance => Duration.WhileInPlay,
             MaximumPeriod.Attack or MaximumPeriod.Activation => During(world,
                 AbilityAvailability.MaximumActivity(world, maximum.Period, occurrence)!.Value),
             _ => throw new ArgumentOutOfRangeException(nameof(ability)),

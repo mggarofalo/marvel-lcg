@@ -633,10 +633,8 @@
      "code": "28016",
      "name": "Fluid Motion",
      "type": "Upgrade",
-     "missing": [
-      "M10"
-     ],
-     "note": "It reads no value of a card: a fixed +1 ATK until the end of the phase, after an ATTACK event is played. \"(Max 1 per [[Attack]] event.)\" is M10 (rr:max-maximum.5).",
+     "missing": [],
+     "note": "It reads no value of a card: a fixed +1 ATK until the end of the phase, after an ATTACK event is played. \"(Max 1 per [[Attack]] event.)\" is maxPerInstance (rr:max-maximum.5): the instance is the played event the Response answers.",
      "row": {
       "cards": [
        {
@@ -654,6 +652,7 @@
             "trait": "ATTACK"
            }
           },
+          "maxPerInstance": 1,
           "cost": {
            "exhaust": "this"
           },
@@ -2484,7 +2483,7 @@
      "name": "Archangel",
      "type": "Hero",
      "missing": [],
-     "note": "The damage is the printed cost of the AERIAL event played, a measure of the card the trigger names. Legacy: limitPerPhase, trigger.subject.",
+     "note": "The damage is the printed cost of the AERIAL event played, a measure of the card the trigger names.",
      "row": {
       "cards": [
        {

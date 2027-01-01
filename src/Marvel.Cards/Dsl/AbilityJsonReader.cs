@@ -92,7 +92,7 @@ internal static class AbilityJsonReader
             Maximum(element, card))
         {
             LimitPeriod = element.TryGetProperty("limitPerPhase", out _) ? AbilityLimitPeriod.Phase : AbilityLimitPeriod.Round,
-            LimitGroup = AbilityLimit.ReadGroup(element),
+            Named = Text(element, "name") is not null,
             ResourceRestriction = AbilityResourceRestriction.Read(element, trigger.Timing),
             PrintedCostResource = AbilityPrintedCostResource.Read(element),
         };
@@ -146,7 +146,6 @@ internal static class AbilityJsonReader
             (Key: "maxPerPhase", Period: MaximumPeriod.Phase),
             (Key: "maxPerAttack", Period: MaximumPeriod.Attack),
             (Key: "maxPerActivation", Period: MaximumPeriod.Activation),
-            (Key: "maxPerGame", Period: MaximumPeriod.Game),
             (Key: "maxPerInstance", Period: MaximumPeriod.Instance),
         }
             .Where(candidate => ability.TryGetProperty(candidate.Key, out _))
