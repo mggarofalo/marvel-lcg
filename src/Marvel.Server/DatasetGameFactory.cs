@@ -122,7 +122,7 @@ public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, 
             specification.Seed,
             runner,
             new WorldSetupOptions(campaign.Expert, specification.Campaign, plan.Bindings, plan.ExperimentalWeapons,
-                scenario.EncounterGroups),
+                scenario.EncounterGroups, scenario.Areas),
             setupEvents);
         return new OpenedGame(Game.Begin(world, cards, runner), setupEvents);
     }
