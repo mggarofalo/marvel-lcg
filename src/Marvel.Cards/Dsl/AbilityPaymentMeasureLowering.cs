@@ -78,7 +78,7 @@ internal static class AbilityPaymentMeasureLowering
             throw location.Error("one ability reads the overpaid resources of one type");
     }
 
-    private static IEnumerable<AbilityNumber> Leaves(AbilityNumber number) => number switch
+    internal static IEnumerable<AbilityNumber> Leaves(AbilityNumber number) => number switch
     {
         AbilityNumber.Conditional conditional => Leaves(conditional.Test).Concat(Leaves(conditional.Then)).Concat(Leaves(conditional.Else)),
         AbilityNumber.Sum sum => sum.Operands.SelectMany(Leaves),
@@ -88,7 +88,7 @@ internal static class AbilityPaymentMeasureLowering
         _ => [number],
     };
 
-    private static IEnumerable<AbilityNumber> Leaves(AbilityCondition condition) => condition switch
+    internal static IEnumerable<AbilityNumber> Leaves(AbilityCondition condition) => condition switch
     {
         AbilityCondition.All all => all.Operands.SelectMany(Leaves),
         AbilityCondition.Any any => any.Operands.SelectMany(Leaves),

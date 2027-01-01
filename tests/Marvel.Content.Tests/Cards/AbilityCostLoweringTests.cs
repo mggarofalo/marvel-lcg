@@ -41,7 +41,7 @@ public sealed class AbilityCostLoweringTests
         Assert.Equal(2, AbilityCostShape.Amount(Assert.IsType<AbilityEffect.PlaceThreat>(
             Part("""{"placeThreat":{"scheme":"theMainScheme","amount":2}}""")).Amount));
         var counters = Assert.IsType<AbilityCounterEffect.RemoveCounters>(Part("""{"removeCounters":{"card":"this","counter":"web","count":1}}"""));
-        Assert.Equal((new AbilityCardSelection.Bound(AbilityCardBinding.This), "web", 1L), ((AbilityCardSelection.Bound)counters.Card, counters.Counter, counters.Count));
+        Assert.Equal((new AbilityCardSelection.Bound(AbilityCardBinding.This), "web", new AbilityNumber.Constant(1)), ((AbilityCardSelection.Bound)counters.Card, counters.Counter, counters.Count));
         var heal = Assert.IsType<AbilityEffect.Heal>(Part("""{"heal":{"card":"you","amount":2}}"""));
         Assert.True(AbilityCostShape.IsYou(heal.Card));
         Assert.Equal(2, AbilityCostShape.Amount(heal.Amount));

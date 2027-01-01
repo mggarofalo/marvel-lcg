@@ -65,7 +65,8 @@ internal static class AbilityCounterTargetAdmission
         AbilityCounterEffect.PlaceCounters place => CanPlace(place, scope) ? AdmissionResolution.Full : AdmissionResolution.None,
         AbilityCounterEffect.RemoveCounters removal => Find(removal.Card, scope) is { } card
             && AbilityCostSelection.CounterKeyForRemoval(card, removal.Counter, 1) is { } key
-                ? AbilityResolutionAdmission.ResolutionOfAmount(card.Tokens.GetValueOrDefault(key), removal.Count)
+                && Amount(removal.Count, scope) is > 0 and var asked
+                ? AbilityResolutionAdmission.ResolutionOfAmount(card.Tokens.GetValueOrDefault(key), asked)
                 : AdmissionResolution.None,
         AbilityCounterEffect.MoveCounters move => CanMove(move, scope)
             ? AbilityResolutionAdmission.ResolutionOfAmount(

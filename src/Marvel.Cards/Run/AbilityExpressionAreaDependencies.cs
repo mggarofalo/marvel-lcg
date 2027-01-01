@@ -77,7 +77,7 @@ internal static class AbilityExpressionAreaDependencies
             case AbilityNumber.Measure { Recorded: null, Field: AbilityStatistic.Printed { Kind: AbilityPrintedStatistic.Cost } } sum:
                 CollectCardsInDependencies(sum.Of, cast, areas);
                 break;
-            case AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result
+            case AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result or AbilityNumber.Tallied
                 or AbilityNumber.Counters
                 or AbilityNumber.Count or AbilityNumber.Measure or AbilityNumber.Payment or AbilityNumber.ResolutionValue:
                 break;

@@ -19,7 +19,9 @@ internal static class AbilityPersistentCosts
         {
             AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Exhaust, Selection: AbilityCardSelection.Bound card } => new("Exhaust", Target(card)),
             AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Discard, Selection: AbilityCardSelection.Bound card } => new("Discard", Target(card)),
-            AbilityCounterEffect.RemoveCounters counters => new("RemoveCounters", Target(counters.Card), counters.Count, Counter: counters.Counter),
+            // "Remove each" has no fixed amount to describe.
+            AbilityCounterEffect.RemoveCounters { Count: AbilityNumber.Constant count } counters =>
+                new("RemoveCounters", Target(counters.Card), count.Value, Counter: counters.Counter),
             AbilityEffect.Spend { Generic: 0 } spend => new("SpendResources", "ActingPlayer", Resources: spend.Resources, PrintedOnly: spend.PrintedOnly),
             _ => null,
         };

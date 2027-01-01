@@ -2685,7 +2685,7 @@ book loads: "'draw' cannot stand before the arrow". A payment commits every
 part in one decision (`rr:initiating-abilities.step.5`), so before the arrow a
 record takes only the shapes a payment can bind before anything changes: the
 card is `this`, `you` or a titled card you control, and an amount is a positive
-integer. Which records pay, and in which shapes, is ours; `AbilityCostShape`
+integer (for `removeCounters`, also every counter of the name on the card). Which records pay, and in which shapes, is ours; `AbilityCostShape`
 refuses every other shape when the book loads. Words that only a cost uses keep
 their own lowering: `spend`, `spendX`, the deck and campaign procedures
 (`dealEncounterCard`, `discardUntilMinionEngaged`, `invocationTop`,
@@ -2783,6 +2783,45 @@ What the engine keeps decides what a row may read, and each limit is ours:
 - **Overpaid resources are kept for a card entering play.** `overpaid` is
   admitted only on the card's own `WhenCardEntersPlay` ability, and one ability
   reads one overpaid type, since one overpaid wild would count toward each.
+
+### Counters removed this way
+
+`removeCounters` takes its `count` as a number or as any amount. "Remove all"
+and "remove each" are the amount that counts them, `countersOn` of the same card
+and counter:
+
+```json
+{ "removeCounters": { "card": "this", "counter": "barrage",
+                      "count": { "countersOn": { "card": "this", "counter": "barrage" } } } }
+```
+
+After the arrow the amount is read when the removal resolves, and the removal
+takes what the card holds up to it (`rr:and.1`: "Resolve as much of each effect
+as possible"). Before the arrow the whole count is owed
+(`rr:cost-arrow-icon`), so a counter cost takes only a written number or
+"each"; any other amount there is refused at load until a printed card needs
+one, and a cost of "each" on a card holding none cannot be paid. `rr:cost.9`
+gives "any number" and "up to" a minimum of one; holding "each" to it is ours.
+
+`{"measure": {"of": "removed"}}` is the number of counters this ability has
+removed this way, by its cost and by its effects so far
+(`rr:non-numerical-variable`). It holds what actually left: the whole count of
+a cost, and for an effect what the card gave (ruling `a1a372ea9b59ba4e`). It
+only grows while the ability resolves, is kept across a suspension, and is
+never on the board. Wilt (16025) prints "Remove 3 growth counters from Groot.
+If no growth counters were removed this way, this card gains surge":
+
+```json
+{ "seq": [
+  { "removeCounters": { "card": "you", "counter": "growth", "count": 3 } },
+  { "if": { "test": { "not": { "atLeast": { "value": { "measure": { "of": "removed" } }, "count": 1 } } },
+            "then": { "gainSurge": 1 } } } ] }
+```
+
+The limits are ours. A tally is one number, so the measure takes `of` alone. It
+is refused at load in an ability with no `removeCounters` in its cost or effect,
+and in one whose removals name counters of more than one name. Moving a counter
+is not removing one: `moveCounters` does not add to it.
 
 ### Spending as an option of a choice
 
