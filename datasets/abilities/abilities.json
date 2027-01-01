@@ -285,7 +285,7 @@
       "card": "01141",
       "name": "Program Transmitter",
       "note": "Attach to Ultron. Its Forced Response places 1 threat on each side scheme after Ultron schemes. The Hero Action exhausts the resolving player's hero and spends two mental resources to discard this attachment.",
-      "attachTo": { "titled": "Ultron" },
+      "attachTo": { "select": { "title": "Ultron" } },
       "abilities": [
         {
           "trigger": { "event": "WhenSchemeEnds", "timing": "ForcedResponse", "subject": "attachedTo" },
@@ -562,7 +562,7 @@
       "card": "01142",
       "name": "Upgraded Drones",
       "note": "Attach to the Ultron Drones environment. Every facedown Drone continuously gets +1 ATK and +1 hit point. A Hero Action spends one energy, one mental, and one physical resource to discard the attachment.",
-      "attachTo": { "titled": "Ultron Drones" },
+      "attachTo": { "select": { "title": "Ultron Drones" } },
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -2457,7 +2457,7 @@
       "card": "01118",
       "name": "Sonic Converter",
       "note": "It attaches to Klaw. After the attached Klaw attacks and damages a character, the forced response stuns that target. Its Hero Action spends one of each named resource to discard the attachment.",
-      "attachTo": { "titled": "Klaw" },
+      "attachTo": { "select": { "title": "Klaw" } },
       "abilities": [
         {
           "trigger": { "event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "attachedTo", "target": { "kind": [ "hero", "alterEgo", "ally" ] } },
@@ -4931,9 +4931,7 @@
           }
         }
       ],
-      "attachTo": {
-        "titled": "Crossbones"
-      },
+      "attachTo": {"select": {"title": "Crossbones"}},
       "startingCounters": {
         "type": "ammo",
         "count": 2,
@@ -4979,9 +4977,7 @@
           }
         }
       ],
-      "attachTo": {
-        "titled": "Crossbones"
-      }
+      "attachTo": {"select": {"title": "Crossbones"}}
     },
     {
       "card": "04066",
@@ -6584,9 +6580,7 @@
           }
         }
       ],
-      "attachTo": {
-        "titled": "Absorbing Man"
-      }
+      "attachTo": {"select": {"title": "Absorbing Man"}}
     },
     {
       "card": "04085",
@@ -7682,9 +7676,7 @@
           }
         }
       ],
-      "attachTo": {
-        "titled": "Taskmaster"
-      }
+      "attachTo": {"select": {"title": "Taskmaster"}}
     },
     {
       "card": "04103",
@@ -7726,9 +7718,7 @@
           }
         }
       ],
-      "attachTo": {
-        "titled": "Taskmaster"
-      }
+      "attachTo": {"select": {"title": "Taskmaster"}}
     },
     {
       "card": "04105",
@@ -7905,9 +7895,7 @@
     {
       "card": "04104",
       "name": "Photographic Reflexes",
-      "attachTo": {
-        "titled": "Taskmaster"
-      },
+      "attachTo": {"select": {"title": "Taskmaster"}},
       "abilities": [
         {
           "trigger": {
@@ -8348,14 +8336,10 @@
           }
         }
       ],
-      "attachTo": {
-        "firstAvailable": [
-          {
-            "titled": "Crossfire"
-          },
+      "attachTo": [
+          {"select": {"title": "Crossfire"}},
           "theVillain"
         ]
-      }
     },
     {
       "card": "04044",
@@ -9090,9 +9074,7 @@
           }
         }
       ],
-      "attachTo": {
-        "titled": "Red Skull"
-      }
+      "attachTo": {"select": {"title": "Red Skull"}}
     },
     {
       "card": "04133",
@@ -9127,9 +9109,7 @@
           }
         }
       ],
-      "attachTo": {
-        "titled": "Red Skull"
-      }
+      "attachTo": {"select": {"title": "Red Skull"}}
     },
     {
       "card": "04134",
@@ -9164,9 +9144,7 @@
           "maxPerActivation": 1
         }
       ],
-      "attachTo": {
-        "titled": "Red Skull"
-      }
+      "attachTo": {"select": {"title": "Red Skull"}}
     },
     {
       "card": "04135",
@@ -9587,7 +9565,7 @@
       "card": "07007",
       "name": "Wrecker's Command",
       "note": "Attach to Wrecker. Its printed SCH+1 is supplied by the attachment stat modifier. After its host schemes, one threat instruction affects each other living villain's paired side scheme. The Hero Action spends two physical resources to discard the attachment.",
-      "attachTo": { "titled": "Wrecker" },
+      "attachTo": { "select": { "title": "Wrecker" } },
       "abilities": [
         {
           "trigger": { "event": "WhenSchemeEnds", "timing": "ForcedResponse", "subject": "attachedTo" },
@@ -10291,7 +10269,7 @@
     {
       "card": "07035",
       "name": "Distracting Taunts",
-      "attachTo": { "titled": "Piledriver" },
+      "attachTo": { "select": { "title": "Piledriver" } },
       "abilities": [
         {
           "trigger": { "timing": "Constant", "subject": "this" },
@@ -10331,7 +10309,7 @@
       "card": "07051",
       "name": "Ramming Speed",
       "note": "Attach to Bulldozer. The printed ATK+ 2 is declarative attachment metadata. His forced interrupt requires the attacked player's own ally if able for this activation; the forced response discards this attachment only after his attack completes.",
-      "attachTo": { "titled": "Bulldozer" },
+      "attachTo": { "select": { "title": "Bulldozer" } },
       "abilities": [
         {
           "trigger": { "event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "attachedTo", "player": "trigger.player" },
@@ -10890,9 +10868,7 @@
     {
       "card": "07006",
       "name": "Magic Crowbar",
-      "attachTo": {
-        "titled": "Wrecker"
-      },
+      "attachTo": {"select": {"title": "Wrecker"}},
       "abilities": [
         {
           "trigger": {
@@ -10944,7 +10920,7 @@
     {
       "card": "07022",
       "name": "Radioactive Buildup",
-      "attachTo": { "titled": "Thunderball" },
+      "attachTo": { "select": { "title": "Thunderball" } },
       "note": "Excess damage dealt by Thunderball becomes threat on his physical corresponding side scheme. The printed +3 ATK is read from the attachment's attributes.",
       "abilities": [
         {
@@ -10960,9 +10936,7 @@
     {
       "card": "07020",
       "name": "Ball and Chain",
-      "attachTo": {
-        "titled": "Thunderball"
-      },
+      "attachTo": {"select": {"title": "Thunderball"}},
       "abilities": [
         {
           "trigger": {
@@ -11378,9 +11352,7 @@
     {
       "card": "07049",
       "name": "Bulldozer's Helmet",
-      "attachTo": {
-        "titled": "Bulldozer"
-      },
+      "attachTo": {"select": {"title": "Bulldozer"}},
       "abilities": [
         {
           "trigger": {
@@ -13964,9 +13936,7 @@
           }
         }
       ],
-      "attachTo": {
-        "titled": "Green Goblin"
-      }
+      "attachTo": {"select": {"title": "Green Goblin"}}
     },
     {
       "card": "02021",
@@ -21020,14 +20990,10 @@
     },
     {
       "card": "12028",
-      "attachTo": {
-        "firstAvailable": [
-          {
-            "titled": "Yellowjacket"
-          },
+      "attachTo": [
+          {"select": {"title": "Yellowjacket"}},
           "theVillain"
-        ]
-      },
+        ],
       "startingCounters": {
         "type": "size",
         "count": 3,
@@ -21907,7 +21873,7 @@
       "card": "13029",
       "name": "Beetle Armor MK IV",
       "note": "Attach to Beetle if able, otherwise to the villain. The attached character gets +4 hit points.",
-      "attachTo": {"firstAvailable": [{"titled": "Beetle"}, "theVillain"]},
+      "attachTo": [{"select": {"title": "Beetle"}}, "theVillain"],
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "health", "amount": 4}}}
       ]
@@ -22595,7 +22561,7 @@
       "card": "14027",
       "name": "Vibration Resistance",
       "note": "Attach to Avalanche if able, otherwise to the villain (rr:attach-to). The attached enemy takes 1 less damage from each attack: a constant reduction applied once per attack after Tough and before interrupt prevention (rulings 3dfec18909dc931e and c8268c2138f6c809); the damage dealt is unchanged (rr:damage.3.2). Hero Action: exhaust your hero to discard this card.",
-      "attachTo": {"firstAvailable": [{"titled": "Avalanche"}, "theVillain"]},
+      "attachTo": [{"select": {"title": "Avalanche"}}, "theVillain"],
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "attack_damage_reduction", "amount": 1}}},
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"exhaust": "you"}, "effect": {"discard": "this"}}
@@ -23085,7 +23051,7 @@
     {
       "card": "16056",
       "name": "Blackjack's Bazooka",
-      "attachTo": {"firstAvailable": [{"titled": "Blackjack O'Hare"}, "theVillain"]},
+      "attachTo": [{"select": {"title": "Blackjack O'Hare"}}, "theVillain"],
       "note": "Attach to Blackjack O'Hare if able, otherwise to the villain (rr:attach-to). The printed ATK +2 is read from the attachment's attributes. Hero Action: spend [mental][mental][mental] resources -> discard this card, as for Laser Rifle (04072).",
       "abilities": [
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"spend": ["mental", "mental", "mental"]}, "effect": {"discard": "this"}}
@@ -23418,7 +23384,7 @@
     {
       "card": "16064",
       "name": "Drang's Spear",
-      "attachTo": {"titled": "Drang"},
+      "attachTo": {"select": {"title": "Drang"}},
       "note": "Attach to Drang. The printed ATK modifier is read from the attachment (rr:attachment.1). Drang gains stalwart: he cannot be stunned or confused (rr:stalwart). Hero Action: spend [mental][physical][physical] resources -> discard this card, as for Program Transmitter (01141).",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "stalwart", "amount": 1}}},
@@ -23543,7 +23509,7 @@
     {
       "card": "16094",
       "name": "Cutthroat Ambition",
-      "attachTo": {"titled": "Nebula"},
+      "attachTo": {"select": {"title": "Nebula"}},
       "note": "Attach to Nebula. Surge from Nebula: the first Technique attachment revealed each round gains surge (see Nebula, 16088). Special: resolved only when another ability instructs it (rr:special), by the player resolving that ability. Boost: after this activation ends, attach this card to Nebula and resolve its Special ability, as Monster (02025) acts after its activation; the boost card is in the encounter discard pile by then (rr:boost-boost-icon.5), and attaching it is not a reveal (rr:attach-to.3.1). The player the activation was against resolves the Special. Attaching makes the card a new object, so its Special is named as the same physical card now attached (attachedThis). Nebula cannot take more than 5 damage from a single attack: the damage she takes from one attack, after every reduction and prevention, totals at most 5 (rr:cannot); two copies set the same maximum, so the smallest maximum applies. Special: place 1 threat on the main scheme.",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "attack_damage_maximum", "amount": 5}}},
@@ -23554,7 +23520,7 @@
     {
       "card": "16095",
       "name": "Evasive Maneuvering",
-      "attachTo": {"titled": "Nebula"},
+      "attachTo": {"select": {"title": "Nebula"}},
       "note": "Attach to Nebula. Surge from Nebula: the first Technique attachment revealed each round gains surge (see Nebula, 16088). Special: resolved only when another ability instructs it (rr:special), by the player resolving that ability. Boost: after this activation ends, attach this card to Nebula and resolve its Special ability, as Monster (02025) acts after its activation; the boost card is in the encounter discard pile by then (rr:boost-boost-icon.5), and attaching it is not a reveal (rr:attach-to.3.1). The player the activation was against resolves the Special. Attaching makes the card a new object, so its Special is named as the same physical card now attached (attachedThis). Nebula gains stalwart: she cannot be stunned or confused, and gaining it discards those status cards (rr:stalwart; ruling c03bdba88590962d). Special: you are stunned; if you are already stunned, give Nebula 1 facedown boost card. 'You' is the resolving player's identity (rr:you-your.5). A boost card given outside her activation waits for her next one (rr:boost-boost-icon.6).",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "stalwart", "amount": 1}}},
@@ -23565,7 +23531,7 @@
     {
       "card": "16096",
       "name": "Unyielding Persistence",
-      "attachTo": {"titled": "Nebula"},
+      "attachTo": {"select": {"title": "Nebula"}},
       "note": "Attach to Nebula. Surge from Nebula: the first Technique attachment revealed each round gains surge (see Nebula, 16088). Special: resolved only when another ability instructs it (rr:special), by the player resolving that ability. Boost: after this activation ends, attach this card to Nebula and resolve its Special ability, as Monster (02025) acts after its activation; the boost card is in the encounter discard pile by then (rr:boost-boost-icon.5), and attaching it is not a reveal (rr:attach-to.3.1). The player the activation was against resolves the Special. Attaching makes the card a new object, so its Special is named as the same physical card now attached (attachedThis). Nebula gains stalwart: she cannot be stunned or confused, and gaining it discards those status cards (rr:stalwart; ruling c03bdba88590962d). Special: give Nebula a tough status card; if she already has one, give her 1 facedown boost card. Her tough status is read before one is given (rr:status-cards.1), as for Kree Physiology (16115). A boost card given outside her activation waits for her next one (rr:boost-boost-icon.6).",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "stalwart", "amount": 1}}},
@@ -23576,7 +23542,7 @@
     {
       "card": "16097",
       "name": "Weapon Mastery",
-      "attachTo": {"titled": "Nebula"},
+      "attachTo": {"select": {"title": "Nebula"}},
       "note": "Attach to Nebula. Surge from Nebula: the first Technique attachment revealed each round gains surge (see Nebula, 16088). Special: resolved only when another ability instructs it (rr:special), by the player resolving that ability. Boost: after this activation ends, attach this card to Nebula and resolve its Special ability, as Monster (02025) acts after its activation; the boost card is in the encounter discard pile by then (rr:boost-boost-icon.5), and attaching it is not a reveal (rr:attach-to.3.1). The player the activation was against resolves the Special. Attaching makes the card a new object, so its Special is named as the same physical card now attached (attachedThis). Nebula gains retaliate 1 (rr:retaliate-x); two copies are two retaliate abilities, 1 damage each (rr:retaliate-x.1). Special: take 1 damage, on the resolving player's identity (rr:you-your.2).",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "retaliate", "amount": 1}}},
@@ -23587,7 +23553,7 @@
     {
       "card": "16098",
       "name": "Wide Stance",
-      "attachTo": {"titled": "Nebula"},
+      "attachTo": {"select": {"title": "Nebula"}},
       "note": "Attach to Nebula. Surge from Nebula: the first Technique attachment revealed each round gains surge (see Nebula, 16088). Special: resolved only when another ability instructs it (rr:special), by the player resolving that ability. Boost: after this activation ends, attach this card to Nebula and resolve its Special ability, as Monster (02025) acts after its activation; the boost card is in the encounter discard pile by then (rr:boost-boost-icon.5), and attaching it is not a reveal (rr:attach-to.3.1). The player the activation was against resolves the Special. Attaching makes the card a new object, so its Special is named as the same physical card now attached (attachedThis). Reduce the amount of damage Nebula takes from each attack by 1, once per attack after tough, as for Kree Combat Armor (16131); the damage dealt is unchanged (rr:damage.3.2), and an attack against her remains legal (ruling 6250a5a17c97aebf). Special: discard 1 card at random from your hand, the resolving player's (rr:you-your.8).",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "attack_damage_reduction", "amount": 1}}},
@@ -23701,7 +23667,7 @@
     {
       "card": "16109",
       "name": "Universal Weapon",
-      "attachTo": {"titled": "Ronan the Accuser"},
+      "attachTo": {"select": {"title": "Ronan the Accuser"}},
       "note": "Attach to Ronan the Accuser. The printed ATK and SCH modifiers are read from the attachment (rr:attachment.1). Ronan gains stalwart: he cannot be stunned or confused (rr:stalwart). Hero Action: take 2 damage and deal yourself 1 facedown encounter card -> shuffle Universal Weapon into the encounter deck, as for Ball and Chain (04084). Both are costs before the arrow, so a player who cannot take the damage cannot initiate it, as for Focused Rage (01027). Boost: attach Universal Weapon to Ronan the Accuser, as for Red Skull's Luger (04132); it stays in play rather than being discarded with the other boost cards. Attached to Ronan, it follows his next stage (rr:villain-defeat.3.1).",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "stalwart", "amount": 1}}},
@@ -23712,7 +23678,7 @@
     {
       "card": "16110",
       "name": "Fanaticism",
-      "attachTo": {"titled": "Ronan the Accuser"},
+      "attachTo": {"select": {"title": "Ronan the Accuser"}},
       "startingCounters": {"type": "fury", "count": 1, "uses": true, "perPlayer": true, "additional": 1},
       "note": "Surge. Attach to Ronan the Accuser. Uses (1 fury counter, plus 1 per hero additional fury counters): the pool is 1 plus 1 per player who started the scenario, and the card is discarded when the last counter leaves it (rr:uses-x-type.1). The printed ATK modifier is read from the attachment (rr:attachment.1). Forced Interrupt: when Ronan the Accuser attacks you, that attack gains overkill and piercing; at the end of that attack, remove 1 fury counter from here. Engine choice: the removal is a forced response to the end of each attack Ronan makes against a player; the interrupt answers every such attack, so each attack that gained overkill and piercing loses exactly one counter. Two copies each answer the same attack. The boost icons are printed values.",
       "abilities": [

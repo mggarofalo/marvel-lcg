@@ -401,7 +401,47 @@ definition is distinct from an additive `grant`, so quantity explanations and
 modified indicators use the same base as numeric evaluation.
 
 Cards that print placement instructions can also carry `attachTo` or
-`controlledBy`. A card whose text gives it counters as it enters play carries
+`controlledBy`.
+
+**`attachTo`: the printed "attach to" phrase.** rr:attach-to: "If a card uses
+the phrase 'attach to', it must be attached to … the specified game element as
+it enters play." It is a row field, not an ability: the engine reads it each
+time the card would be attached, whether played, revealed, put into play or set
+up, and again when a permanent attachment's host leaves play (rr:permanent.5).
+Its value is one placement, or an ordered list of two to eight placements:
+
+```json
+"attachTo": "theVillain"
+"attachTo": { "select": { "title": "Red Skull" } }
+"attachTo": { "maxBy": { "of": { "select": { "kind": "minion" } }, "by": "health", "printed": "true" } }
+"attachTo": [{ "select": { "title": "Crossfire" } }, "theVillain"]
+```
+
+A placement is `you` (the identity of the player the card enters play for),
+`theVillain`, `theMainScheme`, an identity `inForm`, a `select` over play, or
+`maxBy`/`minBy` over one. The grammar is ours. A list is "Attach to Crossfire.
+Otherwise, attach to the villain" (rr:otherwise.1.2): the first placement that
+selects a card is the placement, every card it selects stays a candidate, and
+later placements are not read. Reading "If you cannot, attach to" as the same
+thing is ours. A card named by title is `select` with `title`, which carries
+rr:referential-ability.
+
+Refused when the book loads: `in` (rr:attach-to.1: a host is a card in play); a
+receipt, `chosen`, `that`, a name or a trigger role, as the placement or in a
+criterion of its `select` (the phrase is read with no ability resolving);
+`this` as the placement, though a criterion may refer to it; `chosenPlayer`; the wrappers and joins of the legacy
+selector (`withTrait`, `discardable`, `union`, `last`); `titled` and
+`firstAvailable`, each with the spelling that replaces it; a list inside a
+list. The legacy `query` `identitiesWithinPerPlayerLimit` still stands here for
+"Play under any player's control".
+
+What follows from the candidates is the entry route's: no legal host, and a
+revealed card is discarded (rr:attach-to.3), a played card cannot be played and
+a card put into play stays where it was; several, and on reveal the first
+player chooses (rr:first-player.1), a played card's player chooses as a target
+of the play, and every other route raises.
+
+A card whose text gives it counters as it enters play carries
 `startingCounters`:
 
 ```json
@@ -3101,7 +3141,7 @@ leaves during entry responses, that instruction cannot affect a returned copy.
 A `thwart` aimed at a selection whose one instruction is `removeThreat` with `total` allocates a total threat removal through the engine repeated-target contract, caps each scheme at its removable threat, applies event modifiers to the total once, and schedules one thwart with one removal instance per assigned scheme. Its ordered assignments remain in the existing power continuation for deterministic replay.
 
 
-`firstAvailable` selects the first nonempty option in an ordered list of two to eight public title, villain, or main-scheme selectors. It preserves every candidate from that option and never consults later options when the preferred host exists. Attachment placement uses the same selection for reveal and put-into-play entry.
+`firstAvailable` selects the first nonempty option in an ordered list of two to eight public title, villain, or main-scheme selectors. It preserves every candidate from that option and never consults later options when the preferred one exists. It does not stand under the row field `attachTo`, whose value is itself an ordered list.
 `activationIs: "attack"` or `"scheme"` tests the currently resolving enemy activation; boost effects can restrict a grant to that activation kind. `rr:activation` names the two types ("an attack activation and a scheme activation"), and the condition is false for both while no enemy is activating.
 
 `activatingEnemy` is the enemy whose attack or scheme is resolving
