@@ -57,11 +57,7 @@
               {
                 "card": "21012",
                 "name": "Power Man",
-                "startingCounters": {
-                  "type": "chi",
-                  "count": 2,
-                  "uses": false
-                },
+                "startingCounters": {"counter": "chi", "count": 2},
                 "abilities": []
               }
             ]
@@ -815,11 +811,6 @@
               {
                 "card": "56012",
                 "name": "Air Cover",
-                "startingCounters": {
-                  "type": "fuel",
-                  "count": 2,
-                  "uses": true
-                },
                 "abilities": []
               }
             ]
@@ -905,11 +896,6 @@
               {
                 "card": "60155",
                 "name": "J. Jonah Jameson",
-                "startingCounters": {
-                  "type": "stamina",
-                  "count": 3,
-                  "uses": true
-                },
                 "abilities": [
                   {
                     "trigger": {
@@ -975,11 +961,6 @@
               {
                 "card": "50009",
                 "name": "The Iliad",
-                "startingCounters": {
-                  "type": "mission",
-                  "count": 3,
-                  "uses": true
-                },
                 "abilities": [
                   {
                     "trigger": {
