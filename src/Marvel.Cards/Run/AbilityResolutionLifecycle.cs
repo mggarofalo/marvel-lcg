@@ -174,7 +174,7 @@ internal static class AbilityResolutionLifecycle
                     execution.RestoreContinuationCursor(cast, complete.State);
                     if (!cast.Suspended && cast.PowerExecution is not null)
                     {
-                        execution.FinishResumedPower(cast);
+                        execution.FinishSuspendedPower(cast);
                         return cast.Events;
                     }
                     execution.DiscardEvent(source, cast);

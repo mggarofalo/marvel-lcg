@@ -823,6 +823,16 @@ Activities nest: an attack a player makes while an enemy attacks, or while
 another player attack resolves, is its own activity. What was begun for it ends
 with it, and what was begun for the attack around it stays.
 
+A labelled attack or thwart is in progress until its own effect has finished.
+`rr:attack-player-ability-type.2`: "resolving that ability is considered to
+attack the specified target", and `.2.1`: it "is considered a single attack,
+even if that attack deals multiple instances of damage"; `rr:thwart.2` and
+`.2.1` say the same of a thwart. An effect that stops part-way, for a choice or
+for work it scheduled, has not ended its attack: what lasts for the attack is in
+force for the rest of the effect, and the attack ends, with its "after"
+window, when the effect's last step is done. What follows the `attack` or
+`thwart` in the containing ability comes after that window.
+
 `delayUntil` takes the same `during`: the delayed effect waits for its condition
 in that one activity (`rr:delayed-effect.1`), and is dropped unresolved when the
 activity is aborted, replaced or cancelled before the condition occurs. Dropping

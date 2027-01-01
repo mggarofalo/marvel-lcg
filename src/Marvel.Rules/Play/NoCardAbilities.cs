@@ -99,13 +99,13 @@ public class NoCardAbilities : ICardAbilities
     public virtual AbilityExecutionResult Boost(World world, AbilityExecution entry, Card card, int player) => world.Agenda.Executions.FinishBatch(entry, []);
 
     /// <inheritdoc/>
-    public virtual void ResolveCardAttack(
+    public virtual bool ResolveCardAttack(
         World world, CharacterAttack attack, Timing.Occurrence occurrence,
         List<GameEvent> events) =>
         throw new RulesNotImplementedException("no card attack effect is registered");
 
     /// <inheritdoc/>
-    public virtual void ResolveCardThwart(
+    public virtual bool ResolveCardThwart(
         World world, CharacterThwart thwart, Timing.Occurrence occurrence,
         List<GameEvent> events) =>
         throw new RulesNotImplementedException("no card thwart effect is registered");
