@@ -218,7 +218,7 @@ public sealed class TechContinuousBlankingTests : CoreCardTestBase
             {"cards":[
               {"card":"12026","abilities":[{"trigger":{"timing":"Constant","subject":"this"},
                 "effect":{"blankTechPlayerCards":"game"}}]},
-              {"card":"01008","startingCounters":{"type":"web","count":3,"uses":true},"abilities":[]}
+              {"card":"01008","abilities":[]}
             ]}
             """));
         world.Abilities = runner;

@@ -270,28 +270,28 @@ public sealed class ActionAbilityPaymentsAndAuthorizationACompiledDamageCostResu
     {
         var authored = new HashSet<string>(StringComparer.Ordinal)
         {
-            "01080"
+            "01066"
         };
         var firstPlayer = new HashSet<string>(StringComparer.Ordinal)
         {
-            "01080"
+            "01066"
         };
         var placementOnly = new HashSet<string>(StringComparer.Ordinal);
         var pools = new Dictionary<string, CardCounterPool>(StringComparer.Ordinal)
         {
-            ["01080"] = new("medical", 3, 0, Uses: true),
+            ["01066"] = new("arrow", 4, 0, Uses: false),
         };
         var runner = new Marvel.Cards.Run.AbilityRunner(new AbilityBook([], authored, ControlledByFirstPlayer: firstPlayer, PlacementOnly: placementOnly, CounterPools: pools));
         Card? source = null;
-        var(_, world) = Playing(board => source = InPlay(board, "01080"));
+        var(_, world) = Playing(board => source = InPlay(board, "01066"));
         // Engine choice: caller-owned syntax cannot alter a compiled program.
         authored.Clear();
         firstPlayer.Clear();
-        placementOnly.Add("01080");
-        pools["01080"] = new("medical", 9, 0, Uses: false);
-        Assert.Contains("01080", runner.Authored);
+        placementOnly.Add("01066");
+        pools["01066"] = new("arrow", 9, 0, Uses: false);
+        Assert.Contains("01066", runner.Authored);
         Assert.Equal(world.FirstPlayer, runner.SetupController(world, source!));
-        Assert.Equal(new CardCounterPool("medical", 3, 0, Uses: true), runner.CounterPool(world, source!));
+        Assert.Equal(new CardCounterPool("arrow", 4, 0, Uses: false), runner.CounterPool(world, source!));
         Assert.Empty(runner.ExecuteReveal(world, source!, 0).Events);
         runner.ValidateForPlay(world);
     }

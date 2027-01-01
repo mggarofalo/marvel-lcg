@@ -6,44 +6,43 @@ using Xunit;
 
 namespace Marvel.Content.Tests.Cards;
 
-/// <summary>Holds each row that restates the Uses keyword to the card's own printed fact.</summary>
+/// <summary>Holds the book to stating the Uses keyword nowhere but in the card's own fact.</summary>
 /// <remarks>
-/// A row's <c>startingCounters</c> wins over the card's Uses attribute when both are present, so
-/// a row that disagreed with its card would silently change the card. The row field is an
-/// authored copy of a printed keyword; this gate is what holds the copy to the print.
+/// The lowering holds no card facts, so it cannot refuse a <c>startingCounters</c> field on a
+/// card that prints Uses; the engine raises when such a card's pool is read. This gate is what
+/// keeps the shipped book from reaching that raise.
 /// </remarks>
 public sealed class UsesFactTests
 {
     private static readonly Dictionary<string, string?> PrintedUses = Printed();
 
     [Rule("rr:uses-x-type")]
-    [Rule("rr:per-player-icon")]
     [Fact]
-    public void EveryRowThatRestatesUsesEqualsItsCardsFact()
+    public void NoRowWritesAPoolOnACardThatPrintsUses()
     {
-        var restating = AuthoredCards.Book.CounterPools!.Where(pair => pair.Value.Uses)
-            .OrderBy(pair => pair.Key, StringComparer.Ordinal).ToList();
+        // "Enters play with N counters" is a printed sentence on a card with no Uses keyword:
+        // such a pool is not discarded at zero.
+        var pools = AuthoredCards.Book.CounterPools!;
 
-        Assert.Equal(16, restating.Count);
-        Assert.All(restating, pair =>
+        Assert.Equal(9, pools.Count);
+        Assert.All(pools, pair =>
         {
-            var fact = Reveal.Uses(ActionAbilityCoreFixtures.CardCatalogData.Attributes(pair.Key));
-            Assert.Equal(fact, pair.Value);
-            Assert.All(Enumerable.Range(1, 4), players =>
-                Assert.Equal(fact!.StartingFor(players), pair.Value.StartingFor(players)));
+            Assert.False(pair.Value.Uses, pair.Key);
+            Assert.Null(Reveal.Uses(ActionAbilityCoreFixtures.CardCatalogData.Attributes(pair.Key)));
         });
     }
 
     [Rule("rr:uses-x-type")]
+    [Rule("rr:per-player-icon")]
     [Fact]
-    public void NoRowPlacesCountersWithoutUsesOnACardThatPrintsUses()
+    public void EveryAuthoredCardThatPrintsUsesTakesItsPoolFromTheFact()
     {
-        // "Enters play with N counters" is a printed sentence on a card with no Uses keyword:
-        // such a pool is not discarded at zero.
-        var plain = AuthoredCards.Book.CounterPools!.Where(pair => !pair.Value.Uses).Select(pair => pair.Key).ToList();
+        var uses = AuthoredCards.Book.Authored.Where(PrintedUses.ContainsKey).OrderBy(card => card, StringComparer.Ordinal).ToList();
 
-        Assert.Equal(9, plain.Count);
-        Assert.All(plain, card => Assert.Null(Reveal.Uses(ActionAbilityCoreFixtures.CardCatalogData.Attributes(card))));
+        Assert.Equal(16, uses.Count);
+        Assert.All(uses, card => Assert.True(
+            Reveal.Uses(ActionAbilityCoreFixtures.CardCatalogData.Attributes(card)) is { Uses: true } pool
+            && pool.StartingFor(1) > 0, card));
     }
 
     [Rule("rr:uses-x-type")]

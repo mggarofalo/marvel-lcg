@@ -273,9 +273,9 @@ It selects nothing during an undefended attack, a scheme, after the defender
 leaves play, or when only a finished attack remains. It does not fall back to
 the attacked identity.
 
-`startingCounters` accepts optional boolean `perPlayer` (default false). Its
-positive `count` is multiplied by the number of players who started the scenario
-when the card enters play; later eliminations do not reduce that multiplier.
+A `startingCounters` count of `{"perPlayer": n}` is multiplied by the number of
+players who started the scenario when the card enters play (`rr:per-player-icon`);
+later eliminations do not reduce that multiplier.
 
 The card DSL turns printed card text into inert JSON that the rules engine can
 execute. `Marvel.Cards` owns the parser and interpreter.
@@ -441,19 +441,31 @@ a card put into play stays where it was; several, and on reveal the first
 player chooses (rr:first-player.1), a played card's player chooses as a target
 of the play, and every other route raises.
 
-A card whose text gives it counters as it enters play carries
+A card that prints the sentence "enters play with N counters" carries
 `startingCounters`:
 
 ```json
-"startingCounters": { "type": "web", "count": 3, "uses": true }
+"startingCounters": { "counter": "arrow", "count": 4 }
+"startingCounters": { "counter": "infamy", "count": { "perPlayer": 2 } }
 ```
 
-`type` is the counter name and `count` is a positive integer. The required
-`uses` boolean distinguishes the **Uses (X “type”)** keyword from an ordinary
-“enters play with X counters” instruction. A Uses pool discards its card when
-the last all-purpose counter leaves; an ordinary pool does not. Rocket
-Raccoon's weapons are the latter shape and use `uses: false` (ruling
-`c0c1782ca297d006`); his Hand Cannon prints Uses.
+`counter` is the lower-case name the card gives the counters
+(`rr:all-purpose-counter`: "Card abilities can create and define a number of
+different counter types") and `count` is a positive integer or one
+`{"perPlayer": n}`. That the count takes those two shapes and no other amount is
+our choice: the pool is placed as the card enters, before it can ask the board
+anything. Any other key is refused.
+
+The **Uses (X “type”)** keyword is not written in the row. It is a fact of the
+card, its `Uses` attribute in `datasets/cards/` (`"3,web"`, `"2*,ammo"`,
+`"1+1*,fury"`, where `*` is the per-player icon), and the engine reads it from
+there for every card (`rr:uses-x-type`). A Uses pool discards its card when the
+last all-purpose counter leaves; a `startingCounters` pool never does. Rocket
+Raccoon's weapons print the sentence and carry the field (ruling
+`c0c1782ca297d006`); his Hand Cannon prints Uses and carries nothing. A row that
+writes `startingCounters` on a card that prints Uses is a contradiction no load
+can see, since the lowering holds no card facts: the engine raises when that
+card's pool is read, and `UsesFactTests` holds the shipped book to having none.
 
 These are card properties, not triggered abilities. They apply before any
 response to the card entering play. A card that uses only placement metadata is
@@ -1068,7 +1080,7 @@ A slot that only a legacy word reads, such as `profile` for `defeatedWithProfile
 and goes when its word goes. A field whose name is a mechanic stays legacy until it is reviewed
 as a kernel word of sort `field`, with the rule that names it: the limits and maxima
 (`limitPerRound`, `limitPerPhase` and the `maxPer` words), `would` (`rr:would`) and `anyPlayer`
-(`rr:ability.8`) are, and `startingCounters` is not yet.
+(`rr:ability.8`) and `startingCounters` (`rr:all-purpose-counter`) are.
 
 The legacy, instruction, `ours` and structure counts have ceilings in the test,
 and the count of card-code literals in `src/Marvel.Rules` and `src/Marvel.Cards`
@@ -4726,10 +4738,9 @@ whether the Power Stone is attached to the villain: an attachment on a card in
 the villain's play area is there (rr:villain-s-play-area.2). `"playArea": "you"`
 asks whether it is attached to a card in the resolving player's play area.
 
-`startingCounters` accepts an optional positive integer `additional`, placed
-after the per-player multiplication and never multiplied: Fanaticism's "1 fury
-counter, plus 1 per hero additional fury counters" is `count: 1, perPlayer:
-true, additional: 1`.
+Fanaticism's "Uses (1 fury counter, plus 1 per hero additional fury counters)" is
+the card fact `"1+1*,fury"`: one counter placed whatever the number of players,
+and one more for each.
 
 `grant` with `keyword: "cannot_be_unattached"` keeps an attachment on its
 current host. `attach` does not move such an attachment to another host

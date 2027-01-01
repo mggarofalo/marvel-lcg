@@ -145,16 +145,18 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
     [InlineData("Action", false)]
     [InlineData("Response", true)]
     [InlineData("Resource", true)]
-    public void CounterPaymentUsesTheExecutingInterpretersPool(string timing, bool uses)
+    public void ACounterCostDiscardsAUsesCardAtItsLastCounterAndKeepsAnOrdinaryPoolsCard(string timing, bool uses)
     {
         // Uses says "If there are no all-purpose counters on this card,
         // discard this card." Ordinary starting counters have no such rule.
-        // Engine choice: a component caller may supply a different interpreter
-        // from the world's rules-only default; its authored pool still owns this cost.
+        // 01080 Med Team prints Uses; 01006 Aunt May does not, and her row's pool is the
+        // "enters play with" sentence. The world's rules-only default and the executing
+        // interpreter read the keyword from the same card fact.
+        string face = uses ? "01080" : "01006";
+        string pool = uses ? "" : "\"startingCounters\":{\"counter\":\"test\",\"count\":1},";
         string effect = timing == "Resource" ? """{"generate":"energy"}""" : """{"placeCounters":{"card":"you","counter":"test","count":1}}""";
         var runner = new AbilityRunner(AbilityCatalog.Parse($$$"""
-            {"cards":[{"card":"01006",
-              "startingCounters":{"type":"test","count":1,"uses":{{{(uses ? "true" : "false")}}}},
+            {"cards":[{"card":"{{{face}}}",{{{pool}}}
               "abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"{{{timing}}}"},
                 "cost":{"removeCounters":{"card":"this","counter":"test","count":1}},
@@ -162,6 +164,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
               }]}]}
             """));
         var(world, source) = OrderedPaymentBoard(runner);
+        if (uses) source = world.CreateCard(face, world.AreaOf(DeckType.SupportsArea, PlayArea.Of(0), cardOwner: 0));
         source.PlaceTokens("c_test", 1);
         world.Abilities = new NoCardAbilities();
         var events = new List<GameEvent>();

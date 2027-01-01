@@ -39,7 +39,8 @@ namespace Marvel.Cards.Dsl;
 /// while their other printed abilities remain unauthored.
 /// </param>
 /// <param name="CounterPools">
-/// Card-defined starting counter pools, including whether each is Uses.
+/// The pools of cards that print "enters play with N counters". None is a Uses pool: that keyword
+/// is a fact of the card.
 /// </param>
 /// <param name="SchemeDestinations">Explicit printed scheme destinations by enemy face.</param>
 public sealed record AbilityBook(

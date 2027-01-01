@@ -30,9 +30,9 @@ public sealed class AbilityDataPrintedTextBoxResourceIconsTests : AbilityDataTes
     {
         // "Each card with this keyword also has an ability that references the
         // type of use established by the keyword as part of the cost." Uses
-        // supplies both entry counters and discard-at-zero. Hawkeye's printed
-        // sentence supplies only entry counters, so the boolean is a behavior
-        // distinction rather than a spelling distinction.
+        // supplies both entry counters and discard-at-zero, and is the card's
+        // own fact. Hawkeye's printed sentence supplies only entry counters,
+        // and is the row's startingCounters.
         var expected = new Dictionary<string, CardCounterPool>(StringComparer.Ordinal)
         {
             ["01008"] = new("web", 3, 0, Uses: true),
@@ -66,7 +66,13 @@ public sealed class AbilityDataPrintedTextBoxResourceIconsTests : AbilityDataTes
             // Fanaticism prints "Uses (1 fury counter, plus 1 per hero additional fury counters)".
             ["16110"] = new("fury", 1, 1, Uses: true),
         };
-        Assert.Equal(expected.OrderBy(pair => pair.Key, StringComparer.Ordinal), AuthoredCards.Book.CounterPools!.OrderBy(pair => pair.Key, StringComparer.Ordinal));
+        Assert.Equal(expected.Where(pair => !pair.Value.Uses).OrderBy(pair => pair.Key, StringComparer.Ordinal),
+            AuthoredCards.Book.CounterPools!.OrderBy(pair => pair.Key, StringComparer.Ordinal));
+        Assert.All(expected.Where(pair => pair.Value.Uses), pair =>
+        {
+            Assert.Contains(pair.Key, AuthoredCards.Book.Authored);
+            Assert.Equal(pair.Value, Reveal.Uses(Play.ActionAbilityCoreFixtures.CardCatalogData.Attributes(pair.Key)));
+        });
     }
 
     [Fact]
