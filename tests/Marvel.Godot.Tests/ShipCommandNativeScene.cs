@@ -50,7 +50,7 @@ internal static class ShipCommandNativeScene
         var plan = ScenarioDealer.Prepare(Setup, new DealRequest("rhino", [.. specification.Heroes], ["ship_command"]), Cards);
         var world = WorldSetup.DealConfigured(Cards, plan.Blueprints,
             [.. specification.Heroes.Select(hero => Setup.Hero(hero).Name)], Seed(contract), runner,
-            new WorldSetupOptions(Setup.Campaign("rhino").Expert, EncounterGroups: plan.EncounterGroups), events);
+            new WorldSetupOptions(Setup.Campaign("rhino").Expert, EncounterGroups: plan.EncounterGroups, Areas: plan.Areas), events);
         var game = Game.Begin(world, Cards, runner);
         int payer = players - 1;
         for (int answer = 0; !Reached(game, payer); answer++)

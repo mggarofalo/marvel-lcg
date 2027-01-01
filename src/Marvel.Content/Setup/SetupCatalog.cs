@@ -32,6 +32,9 @@ public sealed class SetupCatalog
         this.encounterSets = encounterSets;
     }
 
+    /// <summary>The out-of-play places the dataset declares, and which a game brings.</summary>
+    public AreaSetupCatalog Areas { get; private init; } = AreaSetupCatalog.Empty;
+
     /// <summary>The scenarios, by the name the engine resolves them under.</summary>
     public IReadOnlyCollection<string> CampaignNames => (IReadOnlyCollection<string>)campaigns.Keys;
 
@@ -64,6 +67,10 @@ public sealed class SetupCatalog
     /// <summary>The authored classification used by setup selection.</summary>
     public EncounterSetRole EncounterRole(string name) => Get(encounterSets, name, "encounter set").Role;
 
+    /// <summary>The ids of the declared areas one encounter set brings.</summary>
+    public IReadOnlyList<string> EncounterSetAreas(string name) =>
+        Get(encounterSets, name, "encounter set").Areas;
+
     /// <summary>Excludes one unavailable product while preserving validation of retained recipes.</summary>
     public SetupCatalog WithoutPack(CardCatalog cards, string pack) =>
         WithoutFaces(cards, face => cards.Pack(face) == pack);
@@ -83,13 +90,15 @@ public sealed class SetupCatalog
             heroes.Where(item => !ContainsPack(item.Value.Hero))
                 .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal),
             encounterSets.Where(item => !ContainsPack(item.Value.Cards))
-                .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal));
+                .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal))
+        { Areas = Areas };
     }
 
     /// <summary>Excludes a named product recipe even when its composition is malformed.</summary>
     internal SetupCatalog WithoutEncounterSet(string name) => new(campaigns, heroes,
         encounterSets.Where(item => item.Key != name)
-            .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal));
+            .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal))
+    { Areas = Areas };
 
     private static T Get<T>(IReadOnlyDictionary<string, T> from, string name, string what)
     {
@@ -125,11 +134,16 @@ public sealed class SetupCatalog
         foreach (var entry in Section(root, "encounter_sets"))
         {
             if (!sets.TryAdd(entry.Name, new EncounterSetSetup(
-                    Text(entry.Value, "name"), Strings(entry.Value, "encounters"), Role(entry.Value))))
+                    Text(entry.Value, "name"), Strings(entry.Value, "encounters"), Role(entry.Value))
+                    { Areas = AreaSetupReader.Brought(entry.Value) }))
                 throw new JsonException($"duplicate encounter set identity '{entry.Name}'");
         }
 
-        return new SetupCatalog(campaigns, heroes, sets);
+        var areas = new AreaSetupCatalog(AreaSetupReader.Read(root));
+        areas.Validate(
+            [.. campaigns.Select(item => (item.Key, item.Value.Areas)), .. sets.Select(item => (item.Key, item.Value.Areas))],
+            heroes.Select(item => (item.Key, item.Value.Areas)));
+        return new SetupCatalog(campaigns, heroes, sets) { Areas = areas };
     }
 
     private static JsonElement.ObjectEnumerator Section(JsonElement root, string name) =>
@@ -151,6 +165,7 @@ public sealed class SetupCatalog
         EncounterGroups = EncounterRecipeReader.Read(element),
         SetupMode = EncounterRecipeReader.Mode(element),
         RemovesHeroObligations = OptionalBoolean(element, "remove_hero_obligations"),
+        Areas = AreaSetupReader.Brought(element),
     };
 
     private static HeroSetup ReadHero(JsonElement element) => new(
@@ -164,6 +179,7 @@ public sealed class SetupCatalog
     {
         AspectRule = AspectRule(element),
         InvocationDeck = ReadInvocationDeck(element),
+        Areas = AreaSetupReader.Brought(element),
     };
 
     private static Marvel.Rules.Setup.InvocationDeckRecipe? ReadInvocationDeck(JsonElement element)
