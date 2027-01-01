@@ -21,7 +21,7 @@ public sealed class WindowResourcePaymentContinuationTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"01060","abilities":[{
-                "trigger":{"event":"Probe","timing":"Interrupt"},
+                "trigger":{"event":"WhenFirstPlayerTokenPassed","timing":"Interrupt"},
                 "effect":{"placeCounters":{"card":"you","counter":"test","count":1}}
               }]},
               {"card":"01030","abilities":[{
@@ -45,7 +45,7 @@ public sealed class WindowResourcePaymentContinuationTests
             generator.TakeDamage(2);
             InPlay(board, "01092");
         }, abilities: runner);
-        var result = runner.ResolveWindow(world, new Occurrence(1, ["Probe"], Player: 0),
+        var result = runner.ResolveWindow(world, new Occurrence(1, ["WhenFirstPlayerTokenPassed"], Player: 0),
             new PendingAbility(eventCard!.ObjectId, AbilityType.Interrupt, 0),
             Decision.Take(eventCard.ObjectId, [], [generator!.ObjectId]));
         var events = new List<GameEvent>(result.Events);

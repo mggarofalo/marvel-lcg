@@ -116,5 +116,5 @@ public static class StepConditions
     /// <summary>Whether the engine ever produces an occurrence a trigger naming this could answer.</summary>
     /// <param name="condition">The condition a trigger names.</param>
     public static bool Produces(string condition) =>
-        EveryCondition.Contains(condition) || condition == ActivationCompleted;
+        EveryCondition.Contains(condition) || condition is ActivationCompleted or DamageConditions.ConsequentialDamageWouldBeDealt;
 }

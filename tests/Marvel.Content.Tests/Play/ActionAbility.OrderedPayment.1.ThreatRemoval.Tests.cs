@@ -65,7 +65,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
     {
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[
-              {"trigger":{"event":"Probe","timing":"Response"},
+              {"trigger":{"event":"WhenFirstPlayerTokenPassed","timing":"Response"},
                "cost":{"takeDamage":{"cards":"this","amount":1}},
                "effect":{"placeCounters":{"card":"you","counter":"test","count":1}}},
               {"trigger":{"timing":"Constant","subject":"this"},
@@ -76,7 +76,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
         var(world, source) = OrderedPaymentBoard(runner);
         source.TakeDamage(1);
         world.Abilities = new UnrelatedPaymentAbilities();
-        var occurrence = new Occurrence(0, ["Probe"], Subject: source.ObjectId, Player: 0);
+        var occurrence = new Occurrence(0, ["WhenFirstPlayerTokenPassed"], Subject: source.ObjectId, Player: 0);
         Assert.Throws<RulesNotImplementedException>(() => runner.ResolveWindow(world, occurrence, new PendingAbility(source.ObjectId, AbilityType.Response, 0), new Decision(source.ObjectId, [], [])));
         Assert.Equal(1, source.Damage);
         Assert.Equal(0, world.Seats[0].IdentityCard.Tokens.GetValueOrDefault("c_test"));

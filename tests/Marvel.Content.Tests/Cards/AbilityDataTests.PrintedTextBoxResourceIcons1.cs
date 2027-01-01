@@ -199,12 +199,13 @@ public sealed class AbilityDataPrintedTextBoxResourceIconsTests : AbilityDataTes
     [Theory]
     [InlineData("WhenCardDefeated", "ForcedResponse")]
     [InlineData(StepConditions.ActivationCompleted, "ForcedResponse")]
+    [InlineData(DamageConditions.ConsequentialDamageWouldBeDealt, "Interrupt")]
     [InlineData("AnyLabelOfTheDirectCall", "Special")]
     [InlineData("AnyLabelOfTheDirectCall", "Resource")]
     public void AConditionTheEngineDeliversIsRead(string condition, string timing)
     {
         // A step's condition, the completed activation the engine hands over
-        // directly, and the label of a Special or resource call are each read.
+        // directly, the qualified damage a consequential payment adds, and the label of a Special or resource call are each read.
         var book = AbilityCatalog.Parse($$"""
             { "cards": [ { "card": "01105", "abilities": [ {
                 "trigger": { "event": "{{condition}}", "timing": "{{timing}}" },

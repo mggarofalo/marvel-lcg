@@ -201,12 +201,12 @@ public sealed class VariableEnergyAdmissionTests
         var (world, _, source) = Prepare(effect, "01014");
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"06006","abilities":[{
-              "trigger":{"event":"EnergyProbe","timing":"TIMING"},
+              "trigger":{"event":"WhenFirstPlayerTokenPassed","timing":"TIMING"},
               "cost":{"spend":{"count":"anyNumber","resource":"energy"}},"effect":EFFECT}]}]}
             """.Replace("TIMING", timing.ToString(), StringComparison.Ordinal).Replace("EFFECT", effect, StringComparison.Ordinal)));
         var resource = Assert.Single(world.Seats[0].Hand.Cards, card => card != source);
         var pending = new PendingAbility(source.ObjectId, timing, 0);
-        var occurrence = new Occurrence(1, ["EnergyProbe"], Player: 0);
+        var occurrence = new Occurrence(1, ["WhenFirstPlayerTokenPassed"], Player: 0);
         var window = timing == AbilityType.Interrupt ? WindowKind.Interrupt : WindowKind.Response;
         Assert.Single(runner.Waiting(world, occurrence, window), offer => offer.Card == source.ObjectId);
         var before = world.Digest().Canonical();
