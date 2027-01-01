@@ -58,7 +58,7 @@ environments and `Special` abilities.
   `dc116cb456de74af`: a card can take damage beyond its remaining hit points).
 - A starting-hit-points comparison for Fighting Fit and Dauntless ("starting
   hit points" is the value after setup, ruling `7cb6a0fe6e2d6039`).
-- Charge counters without Uses (`startingCounters` with `uses: false`), moving a
+- Charge counters without Uses (`startingCounters`), moving a
   counter between cards (Battery Pack), "highest cost upgrade" (Crisis on
   Halfworld), excess-damage increase (Follow Through), per-damage healing until
   end of turn (Schadenfreude). Rocket packet.

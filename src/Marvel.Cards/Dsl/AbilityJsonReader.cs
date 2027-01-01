@@ -7,6 +7,11 @@ namespace Marvel.Cards.Dsl;
 
 internal static class AbilityJsonReader
 {
+    // The field states the printed sentence "enters play with N T counters" (rr:all-purpose-counter:
+    // "Card abilities can create and define a number of different counter types"). The Uses keyword
+    // is not written here: it is a fact of the card (rr:uses-x-type), read by Reveal.Uses. That the
+    // count is a number or a per-player number and nothing else is our choice: the pool is placed as
+    // the card enters, before it can ask the board anything.
     internal static CardCounterPool StartingCounters(JsonElement element, string card)
     {
         if (element.ValueKind != JsonValueKind.Object)
@@ -14,50 +19,49 @@ internal static class AbilityJsonReader
             throw new AbilityException(
                 $"card '{card}' gives 'startingCounters' a non-object value");
         }
-        Refuse(element, AbilityCatalog.StartingCounterKeys, $"starting counters on '{card}'");
+        // An author looking for a place to state the Uses keyword is the likeliest to write an
+        // unknown key here, so the refusal says where the keyword is stated.
+        foreach (string unknown in element.EnumerateObject().Select(key => key.Name)
+            .Where(name => !AbilityCatalog.StartingCounterKeys.Contains(name)))
+        {
+            throw new AbilityException(
+                $"starting counters on '{card}' have an unknown key '{unknown}': the field takes 'counter' and "
+                + "'count' only. Uses is read from the card's keyword, so a card that prints Uses writes no startingCounters");
+        }
 
-        string type = Text(element, "type")
+        string counter = Text(element, "counter")
             ?? throw new AbilityException(
-                $"starting counters on '{card}' have no string 'type'");
-        if (type.Length == 0
-            || type.Any(letter => !char.IsLower(letter) && letter != '-'))
+                $"starting counters on '{card}' have no string 'counter'");
+        // A lower-case name also keeps out allPurpose, the word a removal uses for "any counter
+        // this card holds" (rr:all-purpose-counter.2): a pool named that would define no type.
+        if (counter.Length == 0
+            || counter.Any(letter => !char.IsLower(letter) && letter != '-'))
         {
             throw new AbilityException(
-                $"starting counters on '{card}' need a lower-case counter 'type'");
+                $"starting counters on '{card}' need a lower-case 'counter' name");
         }
-        if (!element.TryGetProperty("count", out var countElement)
-            || !countElement.TryGetInt32(out int count)
-            || count <= 0)
+        if (!element.TryGetProperty("count", out var count))
         {
             throw new AbilityException(
-                $"starting counters on '{card}' need a positive integer 'count'");
-        }
-        if (!element.TryGetProperty("uses", out _))
-        {
-            throw new AbilityException(
-                $"starting counters on '{card}' need a boolean 'uses'");
+                $"starting counters on '{card}' need a positive integer 'count' or a 'perPlayer' count");
         }
 
-        return Pool(type, count, element, card);
+        return count.ValueKind == JsonValueKind.Object
+            ? new CardCounterPool(counter, 0, PerPlayerCount(count, card), Uses: false)
+            : new CardCounterPool(counter, Positive(count, card), 0, Uses: false);
     }
 
-    // perPlayer multiplies the count; additional is placed once and never multiplied.
-    private static CardCounterPool Pool(string type, int count, JsonElement element, string card)
-    {
-        int additional = Additional(element, card);
-        return Flag(element, "perPlayer", card)
-            ? new CardCounterPool(type, additional, count, Flag(element, "uses", card))
-            : new CardCounterPool(type, checked(count + additional), 0, Flag(element, "uses", card));
-    }
+    private static int PerPlayerCount(JsonElement count, string card) =>
+        count.EnumerateObject().Count() == 1 && count.TryGetProperty("perPlayer", out var each)
+            ? Positive(each, card)
+            : throw new AbilityException(
+                $"starting counters on '{card}' need a positive integer 'count' or a 'perPlayer' count");
 
-    private static int Additional(JsonElement element, string card)
-    {
-        if (!element.TryGetProperty("additional", out var additional)) return 0;
-        return additional.ValueKind == JsonValueKind.Number && additional.TryGetInt32(out int count) && count > 0
+    private static int Positive(JsonElement number, string card) =>
+        number.ValueKind == JsonValueKind.Number && number.TryGetInt32(out int count) && count > 0
             ? count
             : throw new AbilityException(
-                $"starting counters on '{card}' need a positive integer 'additional'");
-    }
+                $"starting counters on '{card}' need a positive integer 'count' or a 'perPlayer' count");
 
     internal static JsonDocument Read(string json)
     {

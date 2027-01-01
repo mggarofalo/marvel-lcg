@@ -8,8 +8,8 @@ public interface ICardCounterPools
     /// <summary>The counter pool this card enters play with, or null.</summary>
     /// <remarks>
     /// The default derives the Uses keyword for rules-only callers. The card
-    /// interpreter overrides it with authored DSL data, which also represents
-    /// ordinary "enters play with" text that does not discard at zero.
+    /// interpreter reads the same keyword and adds the authored pool of a card
+    /// that prints "enters play with" text, which does not discard at zero.
     /// </remarks>
     CardCounterPool? CounterPool(World world, Card card) => Reveal.Uses(world.Facts.Attributes(card.FaceId));
 }
