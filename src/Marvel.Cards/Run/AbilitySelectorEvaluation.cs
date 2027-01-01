@@ -93,7 +93,7 @@ internal sealed class AbilitySelectorEvaluation(
 
     private Card? FindTitle(AbilityCardSelection.Titled titled)
     {
-        var found = AbilityCardQueries.ReferencedByTitle(titled.Title, context);
+        var found = AbilityTitleReferences.Titled(titled.Title, context);
         return found.Count switch
         {
             0 => null,
@@ -123,7 +123,7 @@ internal sealed class AbilitySelectorEvaluation(
         AbilityCardSelection.Filtered { Filter.ReadsHiddenArea: true } => RefuseTaken(selector),
         AbilityCardSelection.Filtered select => AbilityCardFilters.Live(select.Filter, context),
         AbilityCardSelection.DefeatedAllyInYourDiscardPile => AbilityDefeatedAllySelection.Every(context),
-        AbilityCardSelection.Titled titled => AbilityCardQueries.ReferencedByTitle(titled.Title, context),
+        AbilityCardSelection.Titled titled => AbilityTitleReferences.Titled(titled.Title, context),
         AbilityCardSelection.EnemiesWithTrait trait => [.. context.World.Areas
             .Where(area => area.Type is DeckType.VillainArea or DeckType.EngagedEnemiesArea)
             .SelectMany(area => area.Cards)
