@@ -192,5 +192,6 @@ public static class InformationFrontier
         or nameof(DeckType.AdditionalDeck)
         or nameof(DeckType.EncounterDeck)
         or nameof(DeckType.DealtEncounterCardsDeck)
-        or nameof(DeckType.BoostCardsDeck);
+        or nameof(DeckType.BoostCardsDeck)
+        or nameof(DeckType.DeclaredDeck);
 }
