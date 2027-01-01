@@ -3570,7 +3570,8 @@
   "counts": {
     "campaigns": 47,
     "encounter_sets": 25,
-    "heroes": 19
+    "heroes": 19,
+    "products": 23
   },
   "encounter_sets": {
     "running_interference": {
@@ -4971,5 +4972,357 @@
     }
   },
   "note": "Authored scenario, hero, and encounter-set setup recipes, admitted by complete-product runtime gates: what a scenario is dealt from is printed in its rules insert rather than on any card, so there is nothing to derive it from and no upstream to copy it from. Gated by SetupDatasetTests -- see datasets/setup/UPSTREAM.md.",
+  "products": {
+    "core": {
+      "name": "Core Set",
+      "packs": [
+        "core"
+      ],
+      "heroes": [
+        "spider_man",
+        "captain_marvel",
+        "she_hulk",
+        "iron_man",
+        "black_panther"
+      ],
+      "campaigns": [
+        "rhino",
+        "rhino_expert",
+        "klaw",
+        "klaw_expert",
+        "ultron",
+        "ultron_expert"
+      ],
+      "encounter_sets": [
+        "standard",
+        "expert",
+        "bomb_scare",
+        "masters_of_evil",
+        "under_attack",
+        "legions_of_hydra",
+        "the_doomsday_chair"
+      ]
+    },
+    "gob": {
+      "name": "The Green Goblin",
+      "packs": [
+        "gob"
+      ],
+      "campaigns": [
+        "risky_business",
+        "risky_business_expert",
+        "mutagen_formula",
+        "mutagen_formula_expert"
+      ],
+      "encounter_sets": [
+        "running_interference",
+        "power_drain",
+        "a_mess_of_things",
+        "goblin_gimmicks"
+      ]
+    },
+    "twc": {
+      "name": "The Wrecking Crew",
+      "packs": [
+        "twc"
+      ],
+      "campaigns": [
+        "wrecking_crew_standard",
+        "wrecking_crew_expert",
+        "wrecking_crew_extreme",
+        "wrecking_crew_custom_aaaa",
+        "wrecking_crew_custom_aaab",
+        "wrecking_crew_custom_aaba",
+        "wrecking_crew_custom_aabb",
+        "wrecking_crew_custom_abaa",
+        "wrecking_crew_custom_abab",
+        "wrecking_crew_custom_abba",
+        "wrecking_crew_custom_abbb",
+        "wrecking_crew_custom_baaa",
+        "wrecking_crew_custom_baab",
+        "wrecking_crew_custom_baba",
+        "wrecking_crew_custom_babb",
+        "wrecking_crew_custom_bbaa",
+        "wrecking_crew_custom_bbab",
+        "wrecking_crew_custom_bbba",
+        "wrecking_crew_custom_bbbb"
+      ]
+    },
+    "cap": {
+      "name": "Captain America",
+      "packs": [
+        "cap"
+      ],
+      "heroes": [
+        "captain_america"
+      ]
+    },
+    "msm": {
+      "name": "Ms. Marvel",
+      "packs": [
+        "msm"
+      ],
+      "heroes": [
+        "ms_marvel"
+      ]
+    },
+    "thor": {
+      "name": "Thor",
+      "packs": [
+        "thor"
+      ],
+      "heroes": [
+        "thor"
+      ]
+    },
+    "bkw": {
+      "name": "Black Widow",
+      "packs": [
+        "bkw"
+      ],
+      "heroes": [
+        "black_widow"
+      ]
+    },
+    "drs": {
+      "name": "Doctor Strange",
+      "packs": [
+        "drs"
+      ],
+      "heroes": [
+        "doctor_strange"
+      ]
+    },
+    "hlk": {
+      "name": "Hulk",
+      "packs": [
+        "hlk"
+      ],
+      "heroes": [
+        "hulk"
+      ]
+    },
+    "trors": {
+      "name": "The Rise of Red Skull",
+      "packs": [
+        "trors"
+      ],
+      "heroes": [
+        "hawkeye",
+        "spider_woman"
+      ],
+      "campaigns": [
+        "crossbones",
+        "crossbones_expert",
+        "absorbing_man",
+        "absorbing_man_expert",
+        "taskmaster",
+        "taskmaster_expert",
+        "zola",
+        "zola_expert",
+        "red_skull",
+        "red_skull_expert"
+      ],
+      "encounter_sets": [
+        "hydra_assault",
+        "weapon_master",
+        "hydra_patrol"
+      ]
+    },
+    "ant": {
+      "name": "Ant-Man",
+      "packs": [
+        "ant"
+      ],
+      "heroes": [
+        "ant_man"
+      ]
+    },
+    "wsp": {
+      "name": "Wasp",
+      "packs": [
+        "wsp"
+      ],
+      "heroes": [
+        "wasp"
+      ]
+    },
+    "qsv": {
+      "name": "Quicksilver",
+      "packs": [
+        "qsv"
+      ],
+      "heroes": [
+        "quicksilver"
+      ]
+    },
+    "scw": {
+      "name": "Scarlet Witch",
+      "packs": [
+        "scw"
+      ],
+      "heroes": [
+        "scarlet_witch"
+      ]
+    },
+    "ron": {
+      "name": "Ronan Modular Set",
+      "packs": [
+        "ron"
+      ],
+      "encounter_sets": [
+        "kree_fanatic"
+      ]
+    },
+    "groot": {
+      "name": "Groot",
+      "faces": [
+        "16001a",
+        "16001b",
+        "16002",
+        "16003",
+        "16004",
+        "16005",
+        "16006",
+        "16007",
+        "16008",
+        "16009",
+        "16010",
+        "16011",
+        "16012",
+        "16013",
+        "16014",
+        "16015",
+        "16016",
+        "16017",
+        "16018",
+        "16019",
+        "16020",
+        "16021",
+        "16022",
+        "16023",
+        "16024",
+        "16025",
+        "16026",
+        "16027",
+        "16028"
+      ],
+      "heroes": [
+        "groot"
+      ]
+    },
+    "rocket_raccoon": {
+      "name": "Rocket Raccoon",
+      "faces": [
+        "16029a",
+        "16029b",
+        "16030",
+        "16031",
+        "16032",
+        "16033",
+        "16034",
+        "16035",
+        "16036",
+        "16037",
+        "16038",
+        "16039",
+        "16040",
+        "16041",
+        "16042",
+        "16043",
+        "16044",
+        "16045",
+        "16046",
+        "16047",
+        "16048",
+        "16049",
+        "16050",
+        "16051",
+        "16052",
+        "16053",
+        "16054",
+        "16055",
+        "16056",
+        "16057"
+      ],
+      "heroes": [
+        "rocket_raccoon"
+      ]
+    },
+    "power_stone": {
+      "name": "Power Stone",
+      "faces": [
+        "16149"
+      ],
+      "encounter_sets": [
+        "power_stone"
+      ]
+    },
+    "band_of_badoon": {
+      "name": "Band of Badoon",
+      "faces": [
+        "16117",
+        "16118",
+        "16119",
+        "16120",
+        "16121"
+      ],
+      "encounter_sets": [
+        "band_of_badoon"
+      ]
+    },
+    "galactic_artifacts": {
+      "name": "Galactic Artifacts",
+      "faces": [
+        "16122",
+        "16123",
+        "16124",
+        "16125",
+        "16126",
+        "16127",
+        "16128",
+        "16129",
+        "16130"
+      ],
+      "encounter_sets": [
+        "galactic_artifacts"
+      ]
+    },
+    "kree_militant": {
+      "name": "Kree Militants",
+      "faces": [
+        "16131",
+        "16132",
+        "16133",
+        "16134"
+      ],
+      "encounter_sets": [
+        "kree_militant"
+      ]
+    },
+    "menagerie_medley": {
+      "name": "Menagerie Medley",
+      "faces": [
+        "16135",
+        "16136",
+        "16137"
+      ],
+      "encounter_sets": [
+        "menagerie_medley"
+      ]
+    },
+    "space_pirates": {
+      "name": "Space Pirates",
+      "faces": [
+        "16138",
+        "16139",
+        "16140",
+        "16141"
+      ],
+      "encounter_sets": [
+        "space_pirates"
+      ]
+    }
+  },
   "setup_version": 1
 }
