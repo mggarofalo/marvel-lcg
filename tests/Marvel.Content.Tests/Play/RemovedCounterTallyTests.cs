@@ -2,6 +2,8 @@ using Marvel.Cards.Dsl;
 using Marvel.Cards.Run;
 using Marvel.Content.Tests.Soundness;
 using Marvel.Rules.Play;
+using Marvel.Rules.Prompts;
+using Marvel.Rules.Timing;
 using Marvel.Rules.State;
 using Marvel.Tests;
 using Xunit;
@@ -122,6 +124,33 @@ public sealed class RemovedCounterTallyTests : CoreCardTestBase
         Execute(board);
 
         Assert.Equal(marked, board.World.Seats[0].IdentityCard.Tokens.GetValueOrDefault("c_mark"));
+    }
+
+    [Theory]
+    [InlineData("Response")]
+    [InlineData("Interrupt")]
+    [Rule("rr:cost.6")]
+    public void AResponseWhoseCostRemovesEachCounterIsAdmittedAndReadsTheNumberWhenItResolves(string timing)
+    {
+        // The effect is admitted again before the cost is paid, on the board as it is, so that
+        // admission reads the number the cost will have removed.
+        var runner = new AbilityRunner(AbilityCatalog.Parse("""
+            {"cards":[{"card":"01066","abilities":[{
+              "trigger":{"event":"WhenActionTriggered","timing":"TIMING"},
+              "cost":{"removeCounters":{"card":"this","counter":"test","count":{"countersOn":{"card":"this","counter":"test"}}}},
+              "effect":{"placeCounters":{"card":"you","counter":"mark","count":{"measure":{"of":"removed"}}}}}]}]}
+            """.Replace("TIMING", timing, StringComparison.Ordinal)));
+        var world = Hero("01001a");
+        world.Abilities = runner;
+        var source = world.CreateCard("01066", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
+        source.PlaceTokens("c_test", 3);
+
+        runner.ResolveWindow(world, new Occurrence(0, ["WhenActionTriggered"], Player: 0),
+            new PendingAbility(source.ObjectId, timing == "Response" ? AbilityType.Response : AbilityType.Interrupt, 0),
+            new Decision(source.ObjectId, [], []));
+
+        Assert.Equal(0, source.Tokens.GetValueOrDefault("c_test"));
+        Assert.Equal(3, world.Seats[0].IdentityCard.Tokens.GetValueOrDefault("c_mark"));
     }
 
     [Fact]

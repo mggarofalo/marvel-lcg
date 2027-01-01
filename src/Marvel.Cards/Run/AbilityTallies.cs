@@ -29,6 +29,17 @@ internal static class AbilityTallies
         return removed > 0 ? results.SetItem(Removed, removed) : results;
     }
 
+    /// <summary>The admission context of an ability whose cost is still to be paid, reading what that cost will have removed.</summary>
+    internal static AbilityAdmissionContext BeforePayment(AbilityAdmissionContext context, ImmutableArray<AbilityEffect> cost) =>
+        context with
+        {
+            Expressions = context.Expressions with
+            {
+                Results = context.Expressions.Results.SetItems(
+                    Projected(context.World, context.Source, context.Query.Player, cost)),
+            },
+        };
+
     internal static string Key(AbilityTally tally) => tally switch
     {
         AbilityTally.Removed => Removed,

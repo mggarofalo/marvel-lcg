@@ -41,6 +41,7 @@ internal static class AbilityFutureReceiptAdmission
         AbilityNumber.Product product => product.Operands.Any(ReadsRemoved),
         AbilityNumber.Minimum minimum => minimum.Operands.Any(ReadsRemoved),
         AbilityNumber.FloorDivide division => division.Operands.Any(ReadsRemoved),
+        AbilityNumber.Conditional conditional => ReadsRemoved(conditional.Then) || ReadsRemoved(conditional.Else),
         _ => false,
     };
 

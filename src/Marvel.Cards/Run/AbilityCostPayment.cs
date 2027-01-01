@@ -61,6 +61,8 @@ internal sealed class AbilityCostPayment
         outcome.Suspended = false;
         outcome.Discarded.Clear();
         outcome.Exhausted.Clear();
+        // Each call reports the counters its own steps removed; a resumed payment adds to the tally.
+        outcome.Removed = 0;
         if (resourcePayment is { IsComplete: false })
             throw new InvalidOperationException("resource payment resumed before its owned work completed");
         resourcePayment = null;
