@@ -59,6 +59,12 @@ public sealed class AreaDeclarations
                 nameof(area));
         }
 
+        if (declaration.DiscardPile is { Receives.StatesACriterion: false })
+        {
+            throw new ArgumentException(
+                $"the discard pile of declared deck '{declaration.Id}' states no card it receives", nameof(area));
+        }
+
         if (declaration.Kind == AreaKind.Pile && declaration.DiscardPile is not null)
         {
             throw new ArgumentException(
