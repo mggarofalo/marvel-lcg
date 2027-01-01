@@ -35,6 +35,9 @@ public sealed class SetupCatalog
     /// <summary>The out-of-play places the dataset declares, and which a game brings.</summary>
     public AreaSetupCatalog Areas { get; private init; } = AreaSetupCatalog.Empty;
 
+    /// <summary>The products the dataset declares, in file order: what each holds and brings.</summary>
+    public ImmutableArray<ProductSetup> Products { get; private init; } = [];
+
     /// <summary>The scenarios, by the name the engine resolves them under.</summary>
     public IReadOnlyCollection<string> CampaignNames => (IReadOnlyCollection<string>)campaigns.Keys;
 
@@ -100,6 +103,17 @@ public sealed class SetupCatalog
             .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal))
     { Areas = Areas };
 
+    /// <summary>The rows with these keys and no others, in dataset order.</summary>
+    internal SetupCatalog Only(
+        IReadOnlySet<string> campaignKeys, IReadOnlySet<string> heroKeys, IReadOnlySet<string> encounterSetKeys) => new(
+        campaigns.Where(item => campaignKeys.Contains(item.Key))
+            .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal),
+        heroes.Where(item => heroKeys.Contains(item.Key))
+            .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal),
+        encounterSets.Where(item => encounterSetKeys.Contains(item.Key))
+            .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal))
+    { Areas = Areas, Products = Products };
+
     private static T Get<T>(IReadOnlyDictionary<string, T> from, string name, string what)
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -143,7 +157,7 @@ public sealed class SetupCatalog
         areas.Validate(
             [.. campaigns.Select(item => (item.Key, item.Value.Areas)), .. sets.Select(item => (item.Key, item.Value.Areas))],
             heroes.Select(item => (item.Key, item.Value.Areas)));
-        return new SetupCatalog(campaigns, heroes, sets) { Areas = areas };
+        return new SetupCatalog(campaigns, heroes, sets) { Areas = areas, Products = ProductSetupReader.Read(root) };
     }
 
     private static JsonElement.ObjectEnumerator Section(JsonElement root, string name) =>

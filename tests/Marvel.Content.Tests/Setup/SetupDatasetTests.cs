@@ -224,6 +224,8 @@ public sealed class SetupDatasetTests
         Assert.Equal(
             Setup.EncounterSetNames.Count, counts.GetProperty("encounter_sets").GetInt32());
 
+        Assert.Equal(Setup.Products.Length, counts.GetProperty("products").GetInt32());
+
         // `areas` is counted once the file declares one; absent means none.
         Assert.Equal(
             Setup.Areas.All.Length, counts.TryGetProperty("areas", out var areas) ? areas.GetInt32() : 0);
