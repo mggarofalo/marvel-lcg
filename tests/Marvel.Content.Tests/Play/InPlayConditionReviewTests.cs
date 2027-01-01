@@ -43,7 +43,7 @@ public sealed class InPlayConditionReviewTests
         Assert.True(AbilityInitiationPrimitives.Test(present, scope));
 
         // Arrange only the synthetic departure; encounter-deck cleanup is outside this contract.
-        World.MoveToTop(target, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(target, world.AreaOf(DeckType.EncounterDiscardPile));
 
         Assert.False(AbilityInitiationPrimitives.Test(present, scope));
         Assert.True(AbilityInitiationPrimitives.Test(hydra, scope));

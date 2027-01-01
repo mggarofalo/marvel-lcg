@@ -40,7 +40,7 @@ public sealed class DoctorStrangeCleaCardTests
         int[] controllerDeck = [.. world.Seats[0].Deck.Cards.Select(card => card.ObjectId)];
         var destination = eliminated ? control.AreaOf(DeckType.RemovedArea)
             : accept ? control.Seats[1].Deck : control.AreaOf(DeckType.DiscardPile, PlayArea.Of(1));
-        World.MoveToTop(expected, destination);
+        CardPlacement.Arrange(expected, destination);
         if (accept && !eliminated) control.Shuffle(destination);
         var runner = AuthoredCards.Runner();
         world.Abilities = runner;

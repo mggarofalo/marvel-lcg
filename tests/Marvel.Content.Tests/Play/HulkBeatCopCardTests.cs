@@ -65,7 +65,7 @@ public sealed class HulkBeatCopCardTests
         Assert.DoesNotContain(f.Runner.Actions(f.World, 1), a => a.Card == source.ObjectId && a.Ordinal == 1);
         source.PlaceTokens("k_threat", 2);
         Assert.Contains(f.Runner.Actions(f.World, 1), a => a.Card == source.ObjectId && a.Ordinal == 1);
-        World.MoveToTop(minion, f.World.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(minion, f.World.AreaOf(DeckType.EncounterDiscardPile));
         Assert.DoesNotContain(f.Runner.Actions(f.World, 1), a => a.Card == source.ObjectId && a.Ordinal == 1);
         Assert.True(source.Ready);
         Assert.Equal(2, source.Tokens["k_threat"]);

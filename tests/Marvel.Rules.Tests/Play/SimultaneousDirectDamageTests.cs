@@ -61,7 +61,7 @@ public sealed class SimultaneousDirectDamageTests
         world.Abilities = abilities;
         var result = Resolve(world, [first, second]);
         int original = second.Incarnation;
-        World.MoveToTop(second, world.AreaOf(DeckType.DiscardPile, PlayArea.Villains));
+        CardPlacement.Arrange(second, world.AreaOf(DeckType.DiscardPile, PlayArea.Villains));
         World.MoveToTop(second, world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
         Assert.NotEqual(original, second.Incarnation);
         Sequence.Finish(world, world.Facts, abilities, []);

@@ -58,7 +58,7 @@ public sealed class CoreDamageProhibitionTests
         var legions = world.CreateCard("01180", world.AreaOf(DeckType.SideSchemesArea));
         Assert.False(runner.CanTakeDamage(world, madame, source));
 
-        World.MoveToTop(legions, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(legions, world.AreaOf(DeckType.EncounterDiscardPile));
         Assert.True(runner.CanTakeDamage(world, madame, source));
     }
 
@@ -81,7 +81,7 @@ public sealed class CoreDamageProhibitionTests
         drone.TurnFaceDown();
         Assert.False(runner.CanTakeDamage(world, ultron, source));
 
-        World.MoveToTop(
+        CardPlacement.Arrange(
             drone, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         Assert.True(runner.CanTakeDamage(world, ultron, source));
     }

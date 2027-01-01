@@ -52,7 +52,7 @@ public sealed class TechContinuousBlankingTests : CoreCardTestBase
             Lasts: Duration.UntilEndOf(TimingPoints.EndOfRound))))
             Assert.True(PrintedText.IsBlanked(world, ordinary));
         Assert.False(PrintedText.IsBlanked(world, ordinary));
-        World.MoveToTop(source, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(source, world.AreaOf(DeckType.EncounterDiscardPile));
         Assert.False(PrintedText.IsBlanked(world, tech));
         Assert.False(Characteristics.IsLost(world, tech, "uses"));
         World.MoveToTop(source, world.AreaOf(DeckType.SideSchemesArea));

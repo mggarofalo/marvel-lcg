@@ -94,7 +94,7 @@ public sealed class SharedTraitPermanentLegalityTests
         Assert.Equal("1", Assert.Single(offer.CostOptions, c => c.Target == ordinary!.ObjectId).Cost);
         if (stale)
         {
-            World.MoveToTop(iron!, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+            CardPlacement.Arrange(iron!, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
             var digest = world.Digest().Canonical();
             var agenda = world.Agenda.Outstanding.ToArray();
             var random = world.Random.Generator.GetState();

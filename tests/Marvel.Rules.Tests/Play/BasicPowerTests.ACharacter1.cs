@@ -135,7 +135,7 @@ public sealed class BasicPowerACharacterTests : BasicPowerTestBase
 
         AllyBasicPowers.AllyPower(world, printed, ally, target, attacking ? BasicPowers.AttackVerb : BasicPowers.ThwartVerb, []);
         var originalArea = target.Area;
-        World.MoveToTop(target, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(target, world.AreaOf(DeckType.EncounterDiscardPile));
         if (reenters)
         {
             World.MoveToTop(target, originalArea);

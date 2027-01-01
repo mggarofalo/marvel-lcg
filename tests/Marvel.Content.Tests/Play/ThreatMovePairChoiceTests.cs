@@ -65,7 +65,7 @@ public sealed class ThreatMovePairChoiceTests : CoreCardTestBase
         var source = world.CreateCard("01168", world.AreaOf(DeckType.RevealingArea));
         runner.ExecuteReveal(world, source, 0);
         var prompt = Assert.IsType<Prompt>(Sequence.Work(world, Cards, runner, []));
-        World.MoveToTop(from, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(from, world.AreaOf(DeckType.EncounterDiscardPile));
         World.MoveToTop(from, world.AreaOf(DeckType.SideSchemesArea));
         Assert.Throws<ArgumentException>(() => Sequence.Answer(world, Cards, runner, prompt, Decision.Take(0), []));
         Assert.Equal(2, to.Tokens["k_threat"]);

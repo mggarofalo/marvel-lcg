@@ -21,7 +21,7 @@ public sealed class MediaCoverageCardTests
             var attachment = f.Reveal("02049", 1);
             f.Finish();
             Assert.Equal(f.World.Seats[1].IdentityCard.ObjectId, attachment.Area.Host);
-            if (departed) World.MoveToTop(attachment, f.World.AreaOf(DeckType.EncounterDiscardPile));
+            if (departed) CardPlacement.Arrange(attachment, f.World.AreaOf(DeckType.EncounterDiscardPile));
         }
         // Shocker deals one damage to each hero; only seat one is in hero form.
         var revealed = f.Reveal("01103", 1);

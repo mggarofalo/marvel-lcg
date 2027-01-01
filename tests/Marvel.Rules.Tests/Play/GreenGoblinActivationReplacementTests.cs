@@ -93,7 +93,7 @@ public sealed class GreenGoblinActivationReplacementTests
     {
         var (world, facts, villain, environment, _) = Board("02001b");
         if (wrongFace) environment.TurnTo("02006a");
-        else World.MoveToTop(environment, world.AreaOf(DeckType.EncounterDiscardPile));
+        else CardPlacement.Arrange(environment, world.AreaOf(DeckType.EncounterDiscardPile));
         var events = new List<GameEvent>();
         world.Agenda.Add(new PhaseStep(new EnemySchemeOperation(), 1, 2,
             Subject: villain.ObjectId, Seat: 0));

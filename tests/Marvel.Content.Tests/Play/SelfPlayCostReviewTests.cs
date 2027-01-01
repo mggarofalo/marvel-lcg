@@ -47,7 +47,7 @@ public sealed class SelfPlayCostReviewTests
             .Select(_ => world.CreateCard("01093", world.Seats[0].Hand).ObjectId).ToArray();
         CardPayment.ReduceNextCardCost(world, world.Seats[0].IdentityCard, 0, 1);
         Assert.Equal("4", CardPayment.Price(world, world.Facts, world.Seats[0], candidate)!.Cost);
-        World.MoveToTop(minion, world.AreaOf(DeckType.EncounterDiscardPile, PlayArea.Villains));
+        CardPlacement.Arrange(minion, world.AreaOf(DeckType.EncounterDiscardPile, PlayArea.Villains));
         string digest = world.Digest().Canonical();
         var random = world.Random.Generator.GetState();
         long words = world.Random.Generator.WordsConsumed;
@@ -127,7 +127,7 @@ public sealed class SelfPlayCostReviewTests
         Assert.Equal(Question.Opportunity, game.Pending!.Asking);
         Assert.Equal(DeckType.RevealingArea, candidate!.Area.Type);
         foreach (var minion in world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)).Cards.ToArray())
-            World.MoveToTop(minion, world.AreaOf(DeckType.EncounterDiscardPile, PlayArea.Villains));
+            CardPlacement.Arrange(minion, world.AreaOf(DeckType.EncounterDiscardPile, PlayArea.Villains));
         Assert.Equal(6, CardPayment.CostOf(world, world.Facts, world.Seats[0], candidate).Amount);
         game.Resolve(Decision.Decline);
         Assert.Equal(Question.TurnOption, game.Pending!.Asking);

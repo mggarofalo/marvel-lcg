@@ -73,7 +73,7 @@ public sealed class AstralFullCostContinuationTests
         int incarnation = chosen.Incarnation;
         if (movement != "unchanged")
         {
-            World.MoveToTop(chosen, world.AreaOf(DeckType.EncounterDiscardPile));
+            CardPlacement.Arrange(chosen, world.AreaOf(DeckType.EncounterDiscardPile));
             if (movement == "reentered")
             {
                 World.MoveToTop(chosen, schemeArea);

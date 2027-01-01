@@ -56,7 +56,7 @@ public sealed class SimultaneousDefeatContinuationTests
         var result = Resolve(world, [first, second], events);
         var prompt = Assert.IsType<Prompt>(Sequence.Work(world, Cards, world.Abilities, events));
         int original = second.Incarnation;
-        World.MoveToTop(second, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(second, world.AreaOf(DeckType.EncounterDiscardPile));
         World.MoveToTop(second, first.Area);
         Assert.NotEqual(original, second.Incarnation);
         Sequence.Answer(world, Cards, world.Abilities, prompt, Decision.Take(first.ObjectId), events);
@@ -102,7 +102,7 @@ public sealed class SimultaneousDefeatContinuationTests
         var result = Resolve(world, [first, second], events);
         var order = Assert.IsType<Prompt>(Sequence.Work(world, Cards, world.Abilities, events));
         Assert.Equal(Question.Order, order.Asking);
-        World.MoveToTop(second, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(second, world.AreaOf(DeckType.EncounterDiscardPile));
         World.MoveToTop(second, first.Area);
         Sequence.Answer(world, Cards, world.Abilities, order, Decision.Take(first.ObjectId), events);
         Assert.Null(Sequence.Work(world, Cards, world.Abilities, events));

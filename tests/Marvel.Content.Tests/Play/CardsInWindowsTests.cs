@@ -106,7 +106,7 @@ public sealed class CardsInWindowsTests
         var board = Attacking();
         var world = board.World;
         var rhino = world.TheCardIn(DeckType.VillainArea)!;
-        World.MoveToTop(board.Charge, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(board.Charge, world.AreaOf(DeckType.EncounterDiscardPile));
         var webbed = world.CreateCard(AuthoredCards.WebbedUp, world.Seats[0].Hand);
         World.MoveToTop(
             webbed,

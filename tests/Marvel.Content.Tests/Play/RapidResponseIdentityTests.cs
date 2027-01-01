@@ -23,7 +23,7 @@ public sealed class RapidResponseIdentityTests
         World.MoveToTop(f.Ally, movement == "reorder" ? discard : movement == "reentry"
             ? f.World.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0)
             : f.World.Seats[0].Hand);
-        if (movement != "hand") World.MoveToTop(f.Ally, discard);
+        if (movement != "hand") CardPlacement.Arrange(f.Ally, discard);
         if (eligible)
         {
             f.Answer(prompt, f.Rapid.ObjectId);

@@ -38,7 +38,7 @@ public sealed class ThreatMovementReviewTests : CoreCardTestBase
         var (world, runner, from, to) = Board();
         var receipt = ThreatMovement.Schedule(world, new(from, to, 1, null, "synthetic", 0));
         var replaced = replaceSource ? from : to;
-        World.MoveToTop(replaced, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(replaced, world.AreaOf(DeckType.EncounterDiscardPile));
         World.MoveToTop(replaced, world.AreaOf(DeckType.SideSchemesArea));
         replaced.PlaceTokens("k_threat", replaceSource ? 2 : 3);
         Sequence.Finish(world, Cards, runner, []);
@@ -56,7 +56,7 @@ public sealed class ThreatMovementReviewTests : CoreCardTestBase
     {
         // Without a valid "source or destination ... the move cannot be made".
         var (world, runner, from, to) = Board();
-        if (!missing) World.MoveToTop(from, world.AreaOf(DeckType.EncounterDiscardPile));
+        if (!missing) CardPlacement.Arrange(from, world.AreaOf(DeckType.EncounterDiscardPile));
         var receipt = ThreatMovement.Schedule(world, new(missing ? null : from, to, 1, null, "synthetic", 0));
         Sequence.Finish(world, Cards, runner, []);
         Assert.Equal(3, to.Tokens["k_threat"]);

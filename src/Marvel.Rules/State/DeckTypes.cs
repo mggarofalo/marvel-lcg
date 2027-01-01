@@ -82,6 +82,18 @@ public static class DeckTypes
     public static bool IsDeclared(DeckType type) => type is
         DeckType.DeclaredDeck or DeckType.DeclaredDiscardPile or DeckType.DeclaredPile;
 
+    /// <summary>Whether an area of this kind is a discard pile.</summary>
+    /// <remarks>
+    /// <c>rr:discard-pile</c>: "A discard pile is an out-of-play area." Each
+    /// player, the encounter deck, a separate scenario deck and a declared
+    /// deck can have one; these are the kinds the engine gives them.
+    /// </remarks>
+    /// <param name="type">The kind of place.</param>
+    public static bool IsDiscardPile(DeckType type) => type is
+        DeckType.DiscardPile or DeckType.AdditionalDiscardPile or
+        DeckType.EncounterDiscardPile or DeckType.SideSchemeDiscardPile or
+        DeckType.DeclaredDiscardPile;
+
     /// <summary>Whether a card in this kind of place is <i>in play</i>.</summary>
     /// <remarks>
     /// <c>rr:in-play-and-out-of-play</c>. Read off the recorded milestone board

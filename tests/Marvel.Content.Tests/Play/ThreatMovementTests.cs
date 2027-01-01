@@ -39,7 +39,7 @@ public sealed class ThreatMovementTests : CoreCardTestBase
         // "cannot move to its same (current) placement"; without a valid
         // "source or destination ... the move cannot be made".
         var (world, runner, from, to) = Board();
-        if (problem == "departed") World.MoveToTop(to, world.AreaOf(DeckType.EncounterDiscardPile));
+        if (problem == "departed") CardPlacement.Arrange(to, world.AreaOf(DeckType.EncounterDiscardPile));
         var receipt = ThreatMovement.Schedule(world, new(from,
             problem == "same" ? from : problem == "missing" ? null : to,
             problem == "zero" ? 0 : 1, null, "synthetic", 0));
@@ -139,7 +139,7 @@ public sealed class ThreatMovementTests : CoreCardTestBase
         var receipt = ThreatMovement.Schedule(world, new(from, to, 1, null, "synthetic", 0));
         var prompt = Assert.IsType<Prompt>(Sequence.Work(world, Cards, runner, []));
         Assert.Equal(1, receipt.Removed);
-        World.MoveToTop(to, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(to, world.AreaOf(DeckType.EncounterDiscardPile));
         World.MoveToTop(to, world.AreaOf(DeckType.SideSchemesArea));
         to.PlaceTokens("k_threat", 3);
         Sequence.Answer(world, Cards, runner, prompt, Decision.Take(0), []);

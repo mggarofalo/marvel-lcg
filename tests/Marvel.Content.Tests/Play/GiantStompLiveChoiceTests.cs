@@ -131,7 +131,7 @@ public sealed class GiantStompLiveChoiceTests
         Assert.Equal(random.Words, world.Random.Generator.GetState().Words);
         Assert.Equal(random.Index, world.Random.Generator.GetState().Index);
         Assert.All(payment, card => Assert.Same(world.Seats[0].Hand, card.Area));
-        World.MoveToTop(scheme, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(scheme, world.AreaOf(DeckType.EncounterDiscardPile));
         Assert.Contains(runner.Actions(world, 0), action => action.Card == source.ObjectId);
     }
 

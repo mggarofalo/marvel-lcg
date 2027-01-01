@@ -29,7 +29,7 @@ public sealed class AvengersSupportTests
         Assert.Equal(4, Limit(world, 0));
         var nonAvenger = Ally(world, "01067", 0);
         Assert.Equal(3, Limit(world, 0));
-        World.MoveToTop(nonAvenger, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+        CardPlacement.Arrange(nonAvenger, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         Assert.Equal(4, Limit(world, 0));
     }
 

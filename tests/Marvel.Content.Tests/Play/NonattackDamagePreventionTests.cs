@@ -80,7 +80,7 @@ public sealed class NonattackDamagePreventionTests
             new(f.Villain, f.Hero, 2, "incarnation", "Damage"), f.Events);
         var prompt = f.Find(stance);
         var original = f.Hero.Incarnation;
-        World.MoveToTop(f.Hero, f.World.AreaOf(DeckType.DiscardPile, PlayArea.Of(1), cardOwner: 1));
+        CardPlacement.Arrange(f.Hero, f.World.AreaOf(DeckType.DiscardPile, PlayArea.Of(1), cardOwner: 1));
         World.MoveToTop(f.Hero, f.World.Seats[1].Hero);
         Assert.NotEqual(original, f.Hero.Incarnation);
         f.Answer(prompt, Decision.Decline);

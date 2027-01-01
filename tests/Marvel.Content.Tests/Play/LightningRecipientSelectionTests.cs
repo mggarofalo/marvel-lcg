@@ -46,7 +46,7 @@ public sealed class LightningRecipientSelectionTests : CoreCardTestBase
         Assert.Equal(random.Index, world.Random.Generator.GetState().Index);
         Assert.Equal(random.Words, world.Random.Generator.GetState().Words);
         Assert.Equal(pending, world.Agenda.Outstanding.ToArray());
-        World.MoveToTop(own, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(own, world.AreaOf(DeckType.EncounterDiscardPile));
         Assert.Equal([villain], context.Selectors().Every(Selection));
         World.MoveToTop(villain, world.AreaOf(DeckType.VillainDeck));
         Assert.Empty(context.Selectors().Every(Selection));

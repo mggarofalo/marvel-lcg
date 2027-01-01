@@ -172,6 +172,25 @@ beneath a card: it has no host, lasts for the game, and sits in one play area
 like any other area. The digest spells it `Kind:id`
 ([state-digest-v4.md](state-digest-v4.md)).
 
+## From play into a discard pile
+
+`rr:discard`: "Discarding is the act of attempting to move a card from a
+non-discard-pile play area to a discard pile." So a card in play reaches a
+discard pile only by being discarded, and the engine gives that move one route:
+`Discard` in `Marvel.Rules.Play`. `World.MoveToTop` refuses a move from an
+in-play area (`DeckTypes.IsInPlay`) into a discard pile
+(`DeckTypes.IsDiscardPile`: a player's, the encounter deck's, a separate deck's,
+a declared deck's) with `InvalidOperationException`. That is an engine fault and
+not a missing rule: no game path may make the move another way. The refusal is
+the engine's choice; the rule only says what a discard is.
+
+Scenes and tests lay a board out directly, and may lay a card that was in play
+into a discard pile. They use `CardPlacement.Arrange`. Under `src/` only the
+scene builder in `Marvel.Content/Behavior/` calls it, and
+`DiscardRouteTests` in the architecture suite holds that, the three callers of
+the unchecked placement, and the list of every caller of `Discard.Card` and
+`Discard.CardFromEffect` (`discard-callers.txt`).
+
 ## The rules that resolve by place
 
 `Places`. Each carries the rule it comes from; the tests cite it too.

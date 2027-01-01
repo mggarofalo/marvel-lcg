@@ -52,7 +52,7 @@ public sealed class TacticalProwessChoiceTests
         var (world, groups, source) = WreckingEncounterCardFixture.Create("07031", 0);
         var runner = AuthoredCards.Runner();
         world.Abilities = runner;
-        foreach (var group in groups.Take(3)) World.MoveToTop(group.Scheme, group.Discard);
+        foreach (var group in groups.Take(3)) CardPlacement.Arrange(group.Scheme, group.Discard);
         groups[3].Scheme.PlaceTokens("k_threat", 4);
         runner.ExecuteReveal(world, source, 0);
         WreckingSchemeFixture.Finish(world, runner);

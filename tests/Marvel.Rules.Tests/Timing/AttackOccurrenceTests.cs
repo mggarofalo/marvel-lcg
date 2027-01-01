@@ -87,7 +87,7 @@ public sealed class AttackOccurrenceTests
         World.MoveToTop(
             ally,
             world.AreaOf(DeckType.AlliesArea, PlayArea.Of(1), cardOwner: 0));
-        World.MoveToTop(villain, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(villain, world.AreaOf(DeckType.EncounterDiscardPile));
 
         Assert.Equal(1, ally.Area.PlayArea.Player);
         Assert.Equal(0, occurrence.ActorFacts!.Controller);

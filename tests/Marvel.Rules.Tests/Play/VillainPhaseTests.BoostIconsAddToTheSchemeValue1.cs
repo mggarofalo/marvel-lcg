@@ -245,7 +245,7 @@ public sealed class VillainPhaseBoostIconsAddToTheSchemeValueTests : VillainPhas
         var events = new List<GameEvent>();
         var asked = Sequence.Work(world, printed, abilities, events)!;
         Assert.Equal(Question.Opportunity, asked.Asking);
-        World.MoveToTop(minion, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(minion, world.AreaOf(DeckType.EncounterDiscardPile));
         Sequence.Answer(world, printed, abilities, asked, Decision.Decline, events);
         Sequence.Finish(world, printed, abilities, events);
         Assert.Equal(0, world.TheCardIn(DeckType.MainSchemesArea)!.Tokens.GetValueOrDefault("k_threat"));

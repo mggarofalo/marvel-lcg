@@ -145,7 +145,7 @@ public sealed class RankedEnemyActivationTests : ChoosingCardsTestBase
         var character = Assert.IsType<Prompt>(Sequence.Work(world, Cards, runner, []));
         Sequence.Answer(world, Cards, runner, character, Decision.Take(allies[1].ObjectId), []);
         var enemy = Assert.IsType<Prompt>(Sequence.Work(world, Cards, runner, []));
-        World.MoveToTop(enemies[1], world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(enemies[1], world.AreaOf(DeckType.EncounterDiscardPile));
         string before = Snapshot(world);
         // Engine choice: a disappeared typed choice is an unsupported stale
         // continuation; it cannot silently pick its remaining candidate.
@@ -159,7 +159,7 @@ public sealed class RankedEnemyActivationTests : ChoosingCardsTestBase
     {
         var (world, runner, _, enemies) = Fixture(start: false);
         foreach (var enemy in enemies.Append(world.TheCardIn(DeckType.VillainArea)!))
-            World.MoveToTop(enemy, world.AreaOf(DeckType.EncounterDiscardPile));
+            CardPlacement.Arrange(enemy, world.AreaOf(DeckType.EncounterDiscardPile));
         runner.ExecuteReveal(world, Assert.Single(world.Cards, card => card.FaceId == "10028"), 0);
         WreckingRemainingSchemeFixture.Finish(world, runner);
         Assert.Single(world.AreaOf(DeckType.DealtEncounterCardsDeck, PlayArea.Of(0)).Cards);

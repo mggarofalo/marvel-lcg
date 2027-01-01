@@ -77,7 +77,7 @@ public sealed class AstralFullCostReviewTests
         if (reenterDuringLook)
         {
             int incarnation = chosen.Incarnation;
-            World.MoveToTop(chosen, world.AreaOf(DeckType.EncounterDiscardPile));
+            CardPlacement.Arrange(chosen, world.AreaOf(DeckType.EncounterDiscardPile));
             World.MoveToTop(chosen, originalArea);
             chosen.PlaceTokens("k_threat", 8);
             Assert.NotEqual(incarnation, chosen.Incarnation);

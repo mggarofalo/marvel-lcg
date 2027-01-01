@@ -62,9 +62,9 @@ public sealed class WreckingThwartPermissionTests
         var first = world.Cards.Single(card => card.FaceId == "07005");
         var second = world.CreateCard("07005", first.Area);
         Assert.False(runner.CanThwartScheme(world, scheme!));
-        World.MoveToTop(first, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(first, world.AreaOf(DeckType.EncounterDiscardPile));
         Assert.False(runner.CanThwartScheme(world, scheme!));
-        World.MoveToTop(second, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(second, world.AreaOf(DeckType.EncounterDiscardPile));
         Assert.True(runner.CanThwartScheme(world, scheme!));
     }
 

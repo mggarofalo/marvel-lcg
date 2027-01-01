@@ -27,7 +27,7 @@ public sealed class TeamUpEventAdmissionTests
         // rr:team-up: both named friendly identities or allies must be in play.
         var runner = Runner("Action");
         var (world, source, _, wasp) = Board(runner, ally: true);
-        if (!hasWasp) World.MoveToTop(wasp!, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+        if (!hasWasp) CardPlacement.Arrange(wasp!, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         var game = Start(world, runner);
         var offers = game.PromptFor(1)!.Affordances;
         Assert.Contains(offers, a => a.AnchorId == Control(world).ObjectId && a.PlaysCard);
@@ -73,7 +73,7 @@ public sealed class TeamUpEventAdmissionTests
         var game = Start(world, runner);
         var offer = Assert.Single(game.PromptFor(1)!.Affordances, a => a.AnchorId == source.ObjectId);
         Assert.True(offer.PlaysCard);
-        World.MoveToTop(wasp!, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+        CardPlacement.Arrange(wasp!, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         var prompt = game.Pending;
         string digest = world.Digest().Canonical();
         var rng = world.Random.Generator.GetState();
@@ -104,7 +104,7 @@ public sealed class TeamUpEventAdmissionTests
         var (world, source, _, wasp) = Board(runner, ally: true);
         var occurrence = new Occurrence(1, ["WhenFormChanged"], Player: 1);
         Assert.Contains(runner.Waiting(world, occurrence, window), a => a.Card == source.ObjectId);
-        World.MoveToTop(wasp!, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+        CardPlacement.Arrange(wasp!, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         var waiting = runner.Waiting(world, occurrence, window);
         Assert.DoesNotContain(waiting, a => a.Card == source.ObjectId);
         Assert.Contains(waiting, a => a.Card == Control(world).ObjectId);
@@ -124,7 +124,7 @@ public sealed class TeamUpEventAdmissionTests
         game.Resolve(Decision.Take(change.Id));
         var offer = Assert.Single(game.Pending!.Affordances, a => a.AnchorId == source.ObjectId);
         Assert.True(offer.PlaysCard);
-        World.MoveToTop(wasp!, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+        CardPlacement.Arrange(wasp!, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         var prompt = game.Pending;
         string digest = world.Digest().Canonical();
         var rng = world.Random.Generator.GetState();
@@ -196,7 +196,7 @@ public sealed class TeamUpEventAdmissionTests
             ? runner.Actions(world, 1).Any(a => a.Card == source.ObjectId)
             : runner.Waiting(world, occurrence, window).Any(a => a.Card == source.ObjectId);
         Assert.True(Offered());
-        World.MoveToTop(wasp!, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+        CardPlacement.Arrange(wasp!, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         Assert.False(Offered());
         World.MoveToTop(wasp!, world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
         Assert.True(Offered());
