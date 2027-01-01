@@ -65,6 +65,13 @@ public sealed class AreaDeclarations
                 $"the discard pile of declared deck '{declaration.Id}' states no card it receives", nameof(area));
         }
 
+        if (declaration is { Scope: AreaScope.Identity, DiscardPile.Receives.ScenarioOwned: true })
+        {
+            throw new ArgumentException(
+                $"the discard pile of identity area '{declaration.Id}' takes its player's cards and cannot take the scenario's",
+                nameof(area));
+        }
+
         if (declaration.Kind == AreaKind.Pile && declaration.DiscardPile is not null)
         {
             throw new ArgumentException(

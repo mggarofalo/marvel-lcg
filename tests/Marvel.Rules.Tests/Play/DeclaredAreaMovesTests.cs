@@ -1,6 +1,7 @@
 using Marvel.Rules.Events;
 using Marvel.Rules.Play;
 using Marvel.Rules.State;
+using Marvel.Rules.Timing;
 using Marvel.Tests;
 using Xunit;
 
@@ -56,7 +57,7 @@ public sealed class DeclaredAreaMovesTests
     [Rule("rr:leaves-play.2.1")]
     public void OnlyTheCardEntersAndItsAttachmentsAreDiscardedToTheirOwnPiles()
     {
-        // "Each attachment and tucked card on the card is discarded."
+        // "Discard each card attached to or tucked under that card."
         var world = Board();
         var ally = world.CreateCard("ally", Allies(world));
         var attached = world.CreateCard(
@@ -66,6 +67,33 @@ public sealed class DeclaredAreaMovesTests
 
         Assert.Equal([ally], world.DeclaredArea("the_vault").Cards);
         Assert.Equal([attached], Pile(world).Cards);
+    }
+
+    [Fact]
+    public void ASideSchemeThatCannotLeavePlayDoesNotEnter()
+    {
+        var world = Board();
+        var scheme = world.CreateCard("side", world.AreaOf(DeckType.SideSchemesArea));
+        world.Effects.Register(new ContinuousEffect(
+            EffectSource.LastingEffect, SideSchemeDeparture.Prohibited, Affects: scheme.ObjectId));
+        var events = new List<GameEvent>();
+
+        Assert.False(DeclaredAreaMoves.Enter(world, scheme, "the_vault", "text", "Place", events));
+
+        Assert.Equal(DeckType.SideSchemesArea, scheme.Area.Type);
+        Assert.Empty(events);
+    }
+
+    [Fact]
+    public void ADeckEmptiedByAMoveOutOfItIsRefilledFromItsPile()
+    {
+        var world = Board();
+        var last = world.CreateCard("side", world.DeclaredArea("scheme_deck"));
+        var waiting = world.CreateCard("side", world.DeclaredArea("scheme_discard_pile"));
+
+        Assert.True(DeclaredAreaMoves.Enter(world, last, "the_vault", "text", "Place", []));
+
+        Assert.Equal([waiting], world.DeclaredArea("scheme_deck").Cards);
     }
 
     [Fact]

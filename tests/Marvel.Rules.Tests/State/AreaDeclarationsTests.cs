@@ -85,6 +85,18 @@ public sealed class AreaDeclarationsTests
     }
 
     [Fact]
+    public void AnIdentitysDiscardPileCannotAskForTheScenariosCards()
+    {
+        var spells = new AreaDeclaration("spell_deck", "spell deck", AreaKind.Deck, AreaScope.Identity)
+        {
+            DiscardPile = new DeclaredDiscardPile("spell_discard_pile", "spell discard pile",
+                new DiscardReceives([CardKind.Event], ScenarioOwned: true)),
+        };
+
+        Assert.Throws<ArgumentException>(() => new AreaDeclarations([new BroughtArea(spells, Seat: 0)]));
+    }
+
+    [Fact]
     public void APileHasNoDiscardPile()
     {
         var pile = new AreaDeclaration("the_vault", "The Vault", AreaKind.Pile, AreaScope.Shared)

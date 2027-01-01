@@ -155,8 +155,11 @@ declaration's facts:
   declaration, so it holds before the deck is first reached. An identity's pile
   takes only that player's cards; that is the engine's choice.
 - **An empty deck refills from its pile, with no penalty**
-  (`pack:mc10:side-scheme-deck`, `pack:mc08:the-invocation-deck` and
-  `pack:mc21:encounter-set` print the same sentence).
+  (`pack:mc10:side-scheme-deck` and `pack:mc08:the-invocation-deck` each say
+  "There is no penalty for doing this"). A deck whose insert states a penalty
+  is not one a declaration can describe.
+- **A side scheme that cannot leave play does not enter**; the move does
+  nothing, as a discard of it does nothing.
 - **A double-sided card entering raises.** `rr:double-sided-card.1` removes it
   from the game; ruling 132025e1a22ea4f0 lets card text naming a place take
   precedence. Neither names a declared area. An identity, villain or main

@@ -32,16 +32,22 @@ public static class DeclaredAreaMoves
     /// <param name="trigger">What caused it, for the event stream.</param>
     /// <param name="verb">The semantic reason the card moved.</param>
     /// <param name="events">Where to record what moved.</param>
-    public static void Enter(
+    /// <returns>Whether the card moved; a side scheme that cannot leave play stays where it is.</returns>
+    public static bool Enter(
         World world, Card card, string id, string trigger, string verb, List<GameEvent> events)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(card);
         ArgumentNullException.ThrowIfNull(events);
         RefuseEntry(world, card, id);
-        var to = world.DeclaredArea(id);
         var from = card.Area;
         bool leavesPlay = DeckTypes.IsInPlay(from.Type);
+        if (leavesPlay && !SideSchemeDeparture.Allowed(world, card))
+        {
+            return false;
+        }
+
+        var to = world.DeclaredArea(id);
         bool wasConcealed = DeckTypes.IsConcealedPile(from.Type) || !card.FaceUp;
         var ending = world.Effects.PreflightConstantsEnding(card);
         using var departure = ending.Begin();
@@ -69,10 +75,10 @@ public static class DeclaredAreaMoves
             events.Add(new CardDetached(card.ObjectId, from.Host) { Trigger = trigger, Verb = verb });
         }
 
-        if (to.Type == DeckType.DeclaredDiscardPile)
-        {
-            Refill(world, to, trigger, events);
-        }
+        // A deck is refilled whenever it is empty beside a pile that is not:
+        // the move may have emptied the deck it took from or filled a pile.
+        Refill(world, from, trigger, events);
+        Refill(world, to, trigger, events);
 
         if (leavesPlay)
         {
@@ -83,6 +89,8 @@ public static class DeclaredAreaMoves
                 CardEntry.CheckAllyLimit(world, world.Facts, player);
             }
         }
+
+        return true;
     }
 
     /// <summary>Shuffles a declared deck on the game's one random stream.</summary>
@@ -99,8 +107,8 @@ public static class DeclaredAreaMoves
 
     /// <summary>Takes the top card of a declared deck, refilling the deck from its discard pile around the take.</summary>
     /// <remarks>
-    /// The taken card is in no area until the caller places it. A deck with no
-    /// card to give, after refilling, answers null; there is no penalty.
+    /// The taken card is off the deck's list and the caller places it. A deck
+    /// with no card to give, after refilling, answers null; there is no penalty.
     /// </remarks>
     /// <param name="world">The board.</param>
     /// <param name="id">The declared deck's id.</param>
@@ -122,8 +130,10 @@ public static class DeclaredAreaMoves
     /// <c>pack:mc10:side-scheme-deck</c>: "If the side-scheme deck is ever
     /// empty, shuffle the side-scheme discard pile into the side-scheme deck.
     /// There is no penalty for doing this." <c>pack:mc08:the-invocation-deck</c>
-    /// and <c>pack:mc21:encounter-set</c> print the same sentence for their
-    /// decks, so every declared deck that has a discard pile refills this way.
+    /// says the same of its deck ("shuffle the Invocation discard pile back
+    /// into the Invocation deck. There is no penalty for doing this."), so
+    /// every declared deck that has a discard pile refills this way. A deck
+    /// whose insert states a penalty is not one this declaration can describe.
     /// The pile's cards enter bottom first and the deck is shuffled once.
     /// </remarks>
     /// <param name="world">The board.</param>
