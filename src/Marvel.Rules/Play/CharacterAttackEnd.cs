@@ -21,6 +21,26 @@ public static class CharacterAttackEnd
         Activities.EndOf(world, occurrence, Steps.AttackEnds, events);
     }
 
+    /// <summary>A labelled attack or thwart whose effect stopped part-way has finished it.</summary>
+    /// <remarks>
+    /// rr:attack-player-ability-type.2 and rr:thwart.2: "resolving that ability is considered to"
+    /// attack or thwart, and .2.1 of each: it is a single attack or thwart however many
+    /// instances it has. Its end is the end of that effect, so what lasts for it
+    /// (rr:lasting-effects.5) is in force through a choice or a window inside the effect.
+    /// </remarks>
+    /// <param name="world">The board.</param>
+    /// <param name="occurrence">The occurrence of the attack or thwart.</param>
+    /// <param name="attack">Whether it is an attack; otherwise a thwart.</param>
+    /// <param name="events">Where to record what happened.</param>
+    public static void CompleteResumed(World world, Occurrence occurrence, bool attack, List<GameEvent> events)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(occurrence);
+        ArgumentNullException.ThrowIfNull(events);
+        if (attack) Complete(world, occurrence, events);
+        else CompleteThwart(world, occurrence, basic: false, events);
+    }
+
     /// <summary>The attack or thwart stopped before it resolved.</summary>
     /// <remarks>
     /// rr:consequential-damage.2.1: the performer "is not considered to have attacked or

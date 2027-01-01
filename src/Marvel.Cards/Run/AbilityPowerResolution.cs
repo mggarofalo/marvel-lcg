@@ -10,7 +10,7 @@ namespace Marvel.Cards.Run;
 /// <summary>Resumes one card-labelled power and then its containing ability.</summary>
 internal static class AbilityPowerResolution
 {
-    internal static void ResolveCardAttack(this AbilityResolutionExecution execution,
+    internal static bool ResolveCardAttack(this AbilityResolutionExecution execution,
         World world, CharacterAttack attack, Occurrence occurrence, List<GameEvent> events)
     {
         var continuation = RequireContinuation(attack.Continuation, BasicPowers.AttackVerb);
@@ -25,10 +25,10 @@ internal static class AbilityPowerResolution
         };
         if (attack.SurgeGained) cast.GainedKeywords.Add("surge");
         if (attack.Enemy >= 0) cast.Choose(world.Cards[attack.Enemy]);
-        execution.ResolvePower(cast, continuation, occurrence, Ignorable.None);
+        return execution.ResolvePower(cast, continuation, occurrence, Ignorable.None);
     }
 
-    internal static void ResolveCardThwart(this AbilityResolutionExecution execution,
+    internal static bool ResolveCardThwart(this AbilityResolutionExecution execution,
         World world, CharacterThwart thwart, Occurrence occurrence, List<GameEvent> events)
     {
         var continuation = RequireContinuation(thwart.Continuation, BasicPowers.ThwartVerb);
@@ -45,7 +45,7 @@ internal static class AbilityPowerResolution
         };
         if (thwart.SurgeGained) cast.GainedKeywords.Add("surge");
         if (thwart.Scheme >= 0) cast.Choose(world.Cards[thwart.Scheme]);
-        execution.ResolvePower(cast, continuation, occurrence, thwart.Ignores);
+        return execution.ResolvePower(cast, continuation, occurrence, thwart.Ignores);
     }
 
     private static AbilityPowerContinuation RequireContinuation(CardPowerContinuation? continuation, string power) =>
@@ -90,7 +90,8 @@ internal static class AbilityPowerResolution
             .Select(item => item.Card);
     }
 
-    private static void ResolvePower(
+    // Whether the power's effect finished; false when it stopped part-way and resumes later.
+    private static bool ResolvePower(
         this AbilityResolutionExecution execution, AbilityResolutionState cast, AbilityPowerContinuation continuation, Occurrence occurrence,
         ImmutableSortedSet<string> ignores)
     {
@@ -136,12 +137,31 @@ internal static class AbilityPowerResolution
         if (cast.Suspended)
         {
             cast.CompleteResolution();
-            return;
+            return false;
         }
         execution.FinishResumedPower(cast);
+        return true;
     }
 
-    internal static void FinishResumedPower(this AbilityResolutionExecution execution, AbilityResolutionState cast)
+    /// <summary>A power's effect that stopped part-way has resumed and run to its end.</summary>
+    /// <remarks>
+    /// The attack or thwart ends here and not where the effect stopped
+    /// (<see cref="CharacterAttackEnd.CompleteResumed"/>), after the same work an effect that
+    /// never stopped does before its caller ends it. The continuation that follows the power's
+    /// response window comes back through here too, with the aftermath already made; the
+    /// activity ended before that window and is not ended again.
+    /// </remarks>
+    internal static void FinishSuspendedPower(this AbilityResolutionExecution execution, AbilityResolutionState cast)
+    {
+        var state = cast.PowerExecution ?? throw new InvalidOperationException("The power has no execution state.");
+        bool effectFinished = state.Aftermath is null;
+        execution.FinishResumedPower(cast);
+        if (!effectFinished || cast.World.IsOver || state.Occurrence is not { } occurrence) return;
+        if (state.Kind is BasicPowers.AttackVerb or BasicPowers.ThwartVerb)
+            CharacterAttackEnd.CompleteResumed(cast.World, occurrence, state.Kind == BasicPowers.AttackVerb, cast.Events);
+    }
+
+    private static void FinishResumedPower(this AbilityResolutionExecution execution, AbilityResolutionState cast)
     {
         if (cast.World.IsOver) return;
         var state = cast.PowerExecution ?? throw new InvalidOperationException("The power has no execution state.");

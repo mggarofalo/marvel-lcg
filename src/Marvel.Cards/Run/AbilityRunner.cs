@@ -94,8 +94,8 @@ public sealed class AbilityRunner : ICardAbilities
             : continuation.Operation is AbilityContinuationAgendaOperation { Continuation: DamageReplacementContinuation }
                 ? AbilityDamageReplacementExecution.Resume(resolution, world, continuation)
                 : resolution.ResumeAbility(world, continuation);
-    public void ResolveCardAttack(World world, CharacterAttack attack, Occurrence occurrence, List<GameEvent> events) => resolution.ResolveCardAttack(world, attack, occurrence, events);
-    public void ResolveCardThwart(World world, CharacterThwart thwart, Occurrence occurrence, List<GameEvent> events) => resolution.ResolveCardThwart(world, thwart, occurrence, events);
+    public bool ResolveCardAttack(World world, CharacterAttack attack, Occurrence occurrence, List<GameEvent> events) => resolution.ResolveCardAttack(world, attack, occurrence, events);
+    public bool ResolveCardThwart(World world, CharacterThwart thwart, Occurrence occurrence, List<GameEvent> events) => resolution.ResolveCardThwart(world, thwart, occurrence, events);
     public Func<AbilityExecution, AbilityExecutionResult> PrepareWindow(
         World world, Occurrence occurrence, PendingAbility ability, Decision answer) =>
         resolution.PrepareWindow(world, occurrence, ability, answer);

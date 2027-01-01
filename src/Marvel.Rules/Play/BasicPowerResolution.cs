@@ -53,8 +53,10 @@ public static class BasicPowerResolution
             var occurrence = world.Agenda.Occurrence
                 ?? throw new RulesNotImplementedException(
                     "a character thwart resolved without an occurrence for its response window");
-            world.PowerAbilities.ResolveCardThwart(world, thwart, occurrence, events);
-            CharacterAttackEnd.CompleteThwart(world, occurrence, basic: false, events);
+            // rr:thwart.2: "resolving that ability is considered to thwart the specified
+            // scheme", so the thwart ends when the effect has finished and not where it stops.
+            if (world.PowerAbilities.ResolveCardThwart(world, thwart, occurrence, events))
+                CharacterAttackEnd.CompleteThwart(world, occurrence, basic: false, events);
             return;
         }
 
@@ -123,8 +125,11 @@ public static class BasicPowerResolution
         }
         if (attack.Continuation is not null)
         {
-            world.PowerAbilities.ResolveCardAttack(world, attack, occurrence, events);
-            CharacterAttackEnd.Complete(world, occurrence, events);
+            // rr:attack-player-ability-type.2: "resolving that ability is considered to attack
+            // the specified target", so the attack ends when the effect has finished and not
+            // where it stops.
+            if (world.PowerAbilities.ResolveCardAttack(world, attack, occurrence, events))
+                CharacterAttackEnd.Complete(world, occurrence, events);
             return;
         }
 
