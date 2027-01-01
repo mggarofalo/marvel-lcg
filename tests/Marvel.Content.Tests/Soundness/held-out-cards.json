@@ -1492,10 +1492,8 @@
      "code": "60101",
      "name": "Firefighter",
      "type": "Minion",
-     "missing": [
-      "M15"
-     ],
-     "note": "",
+     "missing": [],
+     "note": "\"The highest-cost support or upgrade\" is one card: chooseCard from maxBy by cost, which keeps every tie, so a tie is a choice and a single highest card is discarded. The card says \"from play\", so the selection is not limited to the resolving player's cards.",
      "row": {
       "cards": [
        {
@@ -1522,18 +1520,22 @@
            "subject": "this"
           },
           "effect": {
-           "discard": {
-            "maxBy": {
-             "of": {
-              "select": {
-               "kind": [
-                "upgrade",
-                "support"
-               ],
-               "controller": "you"
-              }
-             },
-             "by": "cost"
+           "chooseCard": {
+            "from": {
+             "maxBy": {
+              "of": {
+               "select": {
+                "kind": [
+                 "upgrade",
+                 "support"
+                ]
+               }
+              },
+              "by": "cost"
+             }
+            },
+            "effect": {
+             "discard": "chosen"
             }
            }
           }
@@ -3344,10 +3346,8 @@
      "code": "47007c",
      "name": "Firecracker",
      "type": "Event",
-     "missing": [
-      "X:paid-with-N-distinct-types"
-     ],
-     "note": "No condition for 'paid using 2 different resource types' (a measure of paid reads one type).",
+     "missing": [],
+     "note": "\"Paid for this card using 2 different resource types\" is a sum of one yes-or-no test per resource type (was at least one resource of this type paid), at least 2. Wild is one of the four types (rr:resource.2), and a wild resource counts as the type its payer declared (rr:wild-resource.1).",
      "row": {
       "cards": [
        {
@@ -3378,10 +3378,101 @@
              "attack": {
               "target": "chosen",
               "effect": {
-               "dealDamage": {
-                "cards": "chosen",
-                "amount": 4
-               }
+               "seq": [
+                {
+                 "dealDamage": {
+                  "cards": "chosen",
+                  "amount": 4
+                 }
+                },
+                {
+                 "if": {
+                  "test": {
+                   "atLeast": {
+                    "value": {
+                     "add": [
+                      {
+                       "if": {
+                        "test": {
+                         "atLeast": {
+                          "value": {
+                           "measure": {
+                            "of": "paid",
+                            "resource": "energy"
+                           }
+                          },
+                          "count": 1
+                         }
+                        },
+                        "then": 1,
+                        "else": 0
+                       }
+                      },
+                      {
+                       "if": {
+                        "test": {
+                         "atLeast": {
+                          "value": {
+                           "measure": {
+                            "of": "paid",
+                            "resource": "mental"
+                           }
+                          },
+                          "count": 1
+                         }
+                        },
+                        "then": 1,
+                        "else": 0
+                       }
+                      },
+                      {
+                       "if": {
+                        "test": {
+                         "atLeast": {
+                          "value": {
+                           "measure": {
+                            "of": "paid",
+                            "resource": "physical"
+                           }
+                          },
+                          "count": 1
+                         }
+                        },
+                        "then": 1,
+                        "else": 0
+                       }
+                      },
+                      {
+                       "if": {
+                        "test": {
+                         "atLeast": {
+                          "value": {
+                           "measure": {
+                            "of": "paid",
+                            "resource": "wild"
+                           }
+                          },
+                          "count": 1
+                         }
+                        },
+                        "then": 1,
+                        "else": 0
+                       }
+                      }
+                     ]
+                    },
+                    "count": 2
+                   }
+                  },
+                  "then": {
+                   "giveStatus": {
+                    "card": "chosen",
+                    "status": "stunned"
+                   }
+                  }
+                 }
+                }
+               ]
               }
              }
             }
@@ -5318,10 +5409,8 @@
      "code": "27074",
      "name": "Venom",
      "type": "Villain",
-     "missing": [
-      "X:facedown boost card on an identity"
-     ],
-     "note": "Toughness/Steady facts; kernel search with encounterDeck/encounterDiscardPile; moveCard topOf encounterDeck to attachedTo you for the facedown boost card; unsure that attachment matches 'place on your identity'. Its out-of-play areas are kernel area words, so it needs no L3 word. The row keeps When Revealed; Vengeance places a facedown boost card on your identity, which no word does.",
+     "missing": [],
+     "note": "Toughness/Steady facts; kernel search with encounterDeck/encounterDiscardPile. Vengeance answers WhenAttackDealtDamage with Venom as the target: every attack a player makes is made by an identity or an ally, so no actor is named, and \"you\" is the attacking player. The facedown boost card placed on the identity is moveCard from topOf encounterDeck to beneath you, which stores it facedown and out of play; reading \"on your identity\" as the beneath area is our choice, no rule names the place.",
      "row": {
       "cards": [
        {
@@ -5348,6 +5437,23 @@
               "card": "chosen",
               "where": "printedDestination"
              }
+            }
+           }
+          }
+         },
+         {
+          "trigger": {
+           "event": "WhenAttackDealtDamage",
+           "timing": "ForcedResponse",
+           "target": "this"
+          },
+          "effect": {
+           "moveCard": {
+            "card": {
+             "topOf": "encounterDeck"
+            },
+            "to": {
+             "beneath": "you"
             }
            }
           }
