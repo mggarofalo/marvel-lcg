@@ -52,12 +52,17 @@ public static class EngineJson
         if (!ConditionalResourceContract.IsValid(response.Prompt))
             throw new JsonException("response conditional resource bonus is invalid");
 
-        if (response.World is { } world && !EncounterGroupContract.IsValid(world))
-            throw new JsonException("response encounter groups contain invalid references");
-        if (response.World is { } invocationWorld && !InvocationDeckContract.IsValid(invocationWorld))
-            throw new JsonException("response Invocation decks contain invalid references");
+        if (response.World is { } world && InvalidReferences(world) is { } invalid)
+            throw new JsonException($"response {invalid} contain invalid references");
 
         return response;
+    }
+
+    private static string? InvalidReferences(Marvel.View.WorldDescriptor world)
+    {
+        if (!EncounterGroupContract.IsValid(world)) return "encounter groups";
+        if (!InvocationDeckContract.IsValid(world)) return "Invocation decks";
+        return DeclaredAreaContract.IsValid(world) ? null : "declared areas";
     }
 
     /// <summary>Encodes or decodes a complete protocol value using the strict wire contract.</summary>
