@@ -474,7 +474,7 @@ Each ability has these fields:
 | `limitPerRound`, `limitPerPhase` | A per-instance use limit (`rr:limit`); mutually exclusive positive integers. Rows of one face written with the same `name` share it |
 | `maxPerRound`, `maxPerPhase`, `maxPerAttack`, `maxPerActivation` | A maximum shared by every copy of the card by title, for all players (`rr:max-maximum.1`) |
 | `maxPerInstance` | The same maximum counted within one triggering occurrence (`rr:max-maximum.5`) |
-| `anyPlayer` | Printed permission for any player to use the ability |
+| `anyPlayer` | Any player, not only the card's controller, may use the ability (`rr:ability.8`): an encounter card's optional ability, or one that prints "Any player can do this" |
 | `labels` | Printed attack, defense or thwart labels |
 | `printedResources` | Icons physically printed on a resource ability |
 
@@ -1007,8 +1007,8 @@ Every sort and home comes from a closed set:
 - **Homes**: the sorts of term, plus the envelopes `row`, `ability`, `trigger`
   and `macro`.
 
-A kernel word of sort `field` is not a term. It is a field of a row or of one
-ability whose name is a mechanic a rule names. It states a fact of the card or of
+A kernel word of sort `field` is not a term. It is a field of a row, of one
+ability or of that ability's trigger, whose name is a mechanic a rule names. It states a fact of the card or of
 that ability, is never written inside an effect, and has a fixed shape, so it is
 not a home for a structure word. The sort is ours.
 
@@ -1067,7 +1067,8 @@ A word is structure only where it is one of these:
 A slot that only a legacy word reads, such as `profile` for `defeatedWithProfile`, stays legacy
 and goes when its word goes. A field whose name is a mechanic stays legacy until it is reviewed
 as a kernel word of sort `field`, with the rule that names it: the limits and maxima
-(`limitPerRound`, `limitPerPhase` and the `maxPer` words) are, and `startingCounters` is not yet.
+(`limitPerRound`, `limitPerPhase` and the `maxPer` words), `would` (`rr:would`) and `anyPlayer`
+(`rr:ability.8`) are, and `startingCounters` is not yet.
 
 The legacy, instruction, `ours` and structure counts have ceilings in the test,
 and the count of card-code literals in `src/Marvel.Rules` and `src/Marvel.Cards`
@@ -2910,6 +2911,17 @@ while the host's ready is imminent. Cancelling a whole would-ready occurrence wi
 `cancelOccurrence` raises. A replaced card-effect ready counts as not resolved,
 so `then` text after it does not resolve (`rr:then.2`). The window and its
 ordering are described in [timing.md](timing.md#would-ready-replacement).
+
+`cancelOccurrence: "trigger"` cancels the occurrence the ability is timed to
+(`rr:cancel.1`: "Cancel abilities interrupt the initiation of effects and
+prevent them from resolving"), whatever kind of occurrence it is. Nothing
+dependent on it triggers (`rr:cancel.5.1`). `preventDamage` names
+`trigger.target`, alone or as `card` beside an `amount`, and reduces the damage
+about to be placed on it (`rr:prevent.1`); with no amount it prevents all of it.
+`preventThreat` takes an amount and reduces the threat about to be placed
+(`rr:prevent.2`). Each reads only the occurrence it interrupts, so one path
+serves an enemy's activation and a card ability alike. These three, `would` and
+`anyPlayer` are held by `ReplacementWordTests`.
 
 ### Campaign rewards and physical storage
 
