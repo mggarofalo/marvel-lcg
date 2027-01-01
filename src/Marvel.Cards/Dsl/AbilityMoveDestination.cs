@@ -27,4 +27,6 @@ public enum AbilityMoveDestination
     Beneath,
     /// <summary>Facedown and attached to the move's host.</summary>
     AttachedTo,
+    /// <summary>The declared area the move names (<c>rr:in-play-and-out-of-play.4</c>).</summary>
+    Declared,
 }

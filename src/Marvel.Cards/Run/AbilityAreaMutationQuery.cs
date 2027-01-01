@@ -77,6 +77,9 @@ internal sealed class AbilityAreaMutationQuery(
         effect is AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Discard }
             ? Includes([.. AbilityTakenCardsAdmission.Areas(taken), DeckType.DiscardPile, DeckType.EncounterDiscardPile])
         : AbilityTakenCardsAdmission.NamesCard(taken) ? queried.Count > 0
+        // A card revealed from a declared deck resolves as any revealed card does
+        // (rr:reveal.step.4), so it may change any area.
+        : taken is AbilityCardSelection.TopOf { Deck: AbilityDeck.Declared } ? queried.Count > 0
         : AbilityTakenCardsAdmission.Areas(taken).Contains(DeckType.EncounterDeck) && queried.Count > 0;
 
     // rr:player-deck.1: "If a player deck empties, the player shuffles their discard pile to

@@ -69,10 +69,15 @@ public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, 
         byte[] setupBytes = ReadBytes(root, "setup", "setup.json");
         byte[] cardBytes = ReadBytes(root, "cards", "cards.json");
         byte[] abilityBytes = ReadBytes(root, "abilities", "abilities.json");
+        var setup = SetupCatalog.Parse(System.Text.Encoding.UTF8.GetString(setupBytes));
         return new DatasetGameFactory(
-            SetupCatalog.Parse(System.Text.Encoding.UTF8.GetString(setupBytes)),
+            setup,
             CardCatalog.Parse(System.Text.Encoding.UTF8.GetString(cardBytes)),
-            AbilityLowering.Book(AbilityCatalog.Parse(System.Text.Encoding.UTF8.GetString(abilityBytes))),
+            // Every {"area": id} a row writes is bound to its declaration here: an id the setup
+            // dataset does not declare, or a use that does not fit the declared kind, refuses the
+            // book when the datasets load, before any game is made.
+            AbilityLowering.Book(AbilityCatalog.Parse(System.Text.Encoding.UTF8.GetString(abilityBytes)),
+                setup.Areas.All.Select(area => area.Declaration)),
             new SessionCompatibility(
                 EngineBuildIdentity.ProductVersion,
                 EngineBuildIdentity.ReplayContract,
@@ -116,6 +121,8 @@ public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, 
         var ordinary = scenario.Blueprints;
         var plan = specification.Campaign is { } input
             ? CampaignBlueprints.From(ordinary, input, CampaignDefinition!) : new CampaignDealPlan(ordinary, [], []);
+        Marvel.Cards.Binding.AbilityAreaDeal.Require(
+            abilities, plan.Blueprints.SelectMany(blueprint => blueprint.Spec.Split(',')), scenario.Areas);
         var world = WorldSetup.DealConfigured(
             cards, plan.Blueprints,
             [.. specification.Heroes.Select(hero => setup.Hero(hero).Name)],

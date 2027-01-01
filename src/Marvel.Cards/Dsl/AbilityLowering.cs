@@ -12,7 +12,18 @@ public static class AbilityLowering
 {
     /// <summary>Lowers the complete authored ability book.</summary>
     public static AbilityProgram Book(AbilityBook book) =>
-        AbilityBookLowering.LowerBook(book);
+        AbilityBookLowering.LowerBook(book, Binding.AbilityAreaBinder.Unbound());
+
+    /// <summary>Lowers a book beside the areas a setup dataset declares, binding each one the book names.</summary>
+    /// <remarks>
+    /// An id the dataset does not declare, and a use that does not fit the declared kind, is
+    /// refused at the row's location. This is the entry a game's book comes through; a book
+    /// lowered without declarations cannot run an ability that names a declared area.
+    /// </remarks>
+    /// <param name="book">The parsed book.</param>
+    /// <param name="declarations">Every area the setup dataset declares.</param>
+    public static AbilityProgram Book(AbilityBook book, IEnumerable<Marvel.Rules.State.AreaDeclaration> declarations) =>
+        AbilityBookLowering.LowerBook(book, Binding.AbilityAreaBinder.Over(declarations));
 
     /// <summary>Lowers a card-selection expression.</summary>
     public static AbilityCardSelection Cards(

@@ -59,6 +59,13 @@ public sealed class AbilityProgram
     /// </remarks>
     public ImmutableDictionary<AbilityLocation, AbilityExpansion> Expansions { get; internal init; }
         = ImmutableDictionary<AbilityLocation, AbilityExpansion>.Empty;
+    /// <summary>The declared area ids each printed face names, in ordinal order; a face that names none is absent.</summary>
+    /// <remarks>Creating a game checks each against the areas that game brings.</remarks>
+    public ImmutableDictionary<string, ImmutableArray<string>> AreasNamed { get; internal init; }
+        = ImmutableDictionary.Create<string, ImmutableArray<string>>(StringComparer.Ordinal);
+    /// <summary>Whether every declared area the book names carries its declaration.</summary>
+    /// <remarks>A book lowered alone does not, and cannot phrase or run an ability that names one.</remarks>
+    public bool AreasBound { get; internal init; } = true;
     /// <summary>The macro an ability's effect, cost or a part of them came from, or null.</summary>
     /// <param name="card">The printed face.</param>
     /// <param name="ability">The ability's ordinal on that face.</param>

@@ -15,9 +15,12 @@ namespace Marvel.Cards.Dsl;
 internal static class AbilityBookLowering
 {
     /// <summary>Validates all executable syntax before a book can enter gameplay.</summary>
-    internal static AbilityProgram LowerBook(AbilityBook book)
+    /// <param name="book">The parsed book.</param>
+    /// <param name="areas">What answers each declared area the book names, for this lowering alone.</param>
+    internal static AbilityProgram LowerBook(AbilityBook book, Binding.AbilityAreaBinder areas)
     {
         ArgumentNullException.ThrowIfNull(book);
+        ArgumentNullException.ThrowIfNull(areas);
         var abilities = ImmutableArray.CreateBuilder<CompiledCardAbility>(book.Abilities.Count);
         var effects = ImmutableDictionary.CreateBuilder<AbilityEffectAddress, AbilityEffect>();
         var expansions = ImmutableDictionary.CreateBuilder<AbilityLocation, AbilityExpansion>();
@@ -31,7 +34,7 @@ internal static class AbilityBookLowering
             expandedAbilities.Add(ability);
             try
             {
-                abilities.Add(CompileAbility(ability, ordinal, effects, book.AttachTo?.ContainsKey(ability.Card) == true));
+                abilities.Add(CompileAbility(ability, ordinal, effects, book.AttachTo?.ContainsKey(ability.Card) == true, areas));
             }
             catch (AbilityException failure)
             {
@@ -52,6 +55,8 @@ internal static class AbilityBookLowering
             SchemeDestinations = LowerSchemeDestinations(book),
             HandResourceForms = AbilityHandResourceForms.Lower(book),
             Expansions = expansions.ToImmutable(),
+            AreasNamed = areas.Named(),
+            AreasBound = areas.Binds,
         };
         ValidateProfileReferences(book with { Abilities = expandedAbilities }, program);
         AbilityPrintedTextLowering.Validate(program);
@@ -90,10 +95,14 @@ internal static class AbilityBookLowering
 
     private static CompiledCardAbility CompileAbility(
         CardAbility ability, int ordinal,
-        ImmutableDictionary<AbilityEffectAddress, AbilityEffect>.Builder effects, bool hasPhrase)
+        ImmutableDictionary<AbilityEffectAddress, AbilityEffect>.Builder effects, bool hasPhrase,
+        Binding.AbilityAreaBinder areas)
     {
         var location = new AbilityLocation(ability.Card, ordinal, "effect");
-        var effect = LowerEffect(Syntax(ability.Effect), location);
+        // Only what is lowered into the ability reads the binder; every validator keeps the
+        // plain location, which equals a fresh one of the same card, ability and path.
+        var lowered = location with { Areas = areas };
+        var effect = LowerEffect(Syntax(ability.Effect), lowered);
         AbilityPowerChoiceLowering.ValidatePlacement(effect, location);
         var address = new AbilityEffectAddress(ability.Card, ordinal, "effect");
         // This ability's nodes are indexed apart first, so its validators read
@@ -111,7 +120,7 @@ internal static class AbilityBookLowering
         AbilityActivityPlacement.Validate(ability, effect, location);
         AbilityExcessDamageLowering.Validate(ability, effect, location, nodes);
         var compiledCost = ability.Cost is { } syntaxCost
-            ? LowerCost(Syntax(syntaxCost), location with { Path = "cost" }) : [];
+            ? LowerCost(Syntax(syntaxCost), lowered with { Path = "cost" }) : [];
         AbilityDiscardChoiceLowering.Validate(ability, compiledCost, effect, location);
         AbilityPaymentMeasureLowering.Validate(ability, compiledCost, location, nodes);
         AbilitySchemeChoiceLowering.Validate(ability, compiledCost, effect, location);
@@ -127,7 +136,7 @@ internal static class AbilityBookLowering
             throw (location with { Path = "when" }).Error("a When Revealed ability tests a condition with if");
         return new CompiledCardAbility(ability.Card, ability.Name, ability.Trigger, effect,
         compiledCost,
-        ability.When is { } when ? LowerCondition(Syntax(when), location with { Path = "when" }) : null,
+        ability.When is { } when ? LowerCondition(Syntax(when), lowered with { Path = "when" }) : null,
         ability.Limit, ability.AnyPlayer, ability.Labels?.ToImmutableArray() ?? [],
         ability.PrintedResources, ability.Maximum, address)
     {

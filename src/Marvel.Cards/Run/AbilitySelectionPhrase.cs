@@ -147,6 +147,7 @@ internal static class AbilitySelectionPhrase
             AuxiliaryDeckKind.SideSchemes => "the side-scheme deck",
             _ => throw new InvalidOperationException($"auxiliary deck '{auxiliary.Kind}' has no phrase"),
         },
+        AbilityDeck.Declared declared => declared.Area.Phrase,
         AbilityDeck.VillainDeckOf villain => $"the villain deck of {Of(villain.Villain)}",
         _ => throw new InvalidOperationException($"deck '{deck.GetType().Name}' has no phrase"),
     };

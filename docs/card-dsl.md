@@ -3791,7 +3791,8 @@ only that action reads them. Any other place refuses them when the book is
 lowered, and every check of an ability answers from public facts instead.
 
 `{"topOf": <deck>}` is the top card of one deck (`rr:deck`). The deck is
-`encounterDeck`, `yourDeck`, `{"auxiliaryDeck": "experimentalWeapons" | "sideSchemes"}`
+`encounterDeck`, `yourDeck`, `{"auxiliaryDeck": "experimentalWeapons" | "sideSchemes"}`,
+`{"area": <id>}`, a deck the setup dataset declares ("Declared areas", below),
 or `{"villainDeckOf": <single-card selection>}`, the encounter deck of one villain
 in a scenario that gives each villain its own (`pack:mc03:additional-setup`).
 Selecting it is not a search: it shows nobody the card.
@@ -3841,6 +3842,58 @@ hand into yours is refused as our choice.
 
 A discard of taken cards records the discarded cards, `discarded` and `resourceTypes`
 for later sentences, as other discards do.
+
+### Declared areas
+
+`{"area": <id>}` names an out-of-play place that the setup dataset declares
+(`docs/setup-dataset.md`, "Declared areas"; `docs/places.md`).
+`rr:in-play-and-out-of-play.4`: "Card abilities only interact with, and can only
+target, cards that are in play, unless the ability text specifically refers to an
+out-of-play area or element." The id is the row's data, as a `title` is: the
+lowering compares it with nothing, and it is no word of the vocabulary. It stands
+where a place already stands, and the slot says what the place must be:
+
+| Slot | Form | The place must be |
+|---|---|---|
+| `select`'s `in` (so also `count`, `measure`, `exists`, `chooseCard`) | `{"select": {"in": {"area": "<id>"}, "kind": "ally"}}` | open: a pile or a discard pile |
+| `moveCard`'s `to`, with no `position` | `{"moveCard": {"card": X, "to": {"area": "<id>"}}}` | open |
+| `moveCard`'s `to`, with `"position": "shuffled"` | `{"moveCard": {"cards": X, "to": {"area": "<id>"}, "position": "shuffled"}}` | a deck |
+| `topOf`, under `reveal` or `moveCard` | `{"reveal": {"topOf": {"area": "<id>"}}}` | a deck |
+
+A selection names one declared area alone; a list that mixes one with another
+area is refused. A declared deck is hidden (`rr:deck.1`): no selection reads its
+cards, a card enters it only `shuffled`, and only the action that takes its top
+card reads that card. A deck with a discard pile is refilled from it around the
+take, as its insert says. `discard` of a declared deck's top, `shuffle`, `search`
+and `putIntoPlay` of its top are refused until a printed card needs one. A card
+from a declared area goes to its owner's hand, deck or discard pile, which are
+read from the card when it moves, and not to "your" hand or deck. Each of these
+refusals is ours.
+
+What entering one does is the engine's (`DeclaredAreaMoves`): a card from play
+leaves play (`rr:leaves-play`), a card enters a deck facedown and an open place
+faceup, and a double-sided card, an identity, a villain or a main scheme raises.
+
+**Binding.** The lowering never reads the setup dataset. `AbilityLowering.Book(book)`
+lowers a row on its own and records each id with no declaration; such a program
+can be classed and digested, and cannot phrase or run an ability that names an
+area. `AbilityLowering.Book(book, declarations)` is the entry a game's book comes
+through (`DatasetGameFactory.Load`): an `AbilityAreaBinder`, outside
+`src/Marvel.Cards/Dsl/`, answers each id with its declaration and refuses, at the
+row's location, an id the dataset does not declare and a use that does not fit
+the declared kind. The lowered-book digest is taken from the first entry, so it
+is a function of the book alone. An `attachTo` and a trigger's role filter name
+no declared area. The program records which ids each face names
+(`AbilityProgram.AreasNamed`), and creating a game raises if a dealt face names
+an area that game's scenario, encounter sets and identities do not bring
+(`AbilityAreaDeal`).
+
+Admission answers per kind of place, as for every area: each declared pile is
+one `DeclaredPile` to the area query, so an answer may be wider than the change
+and is never narrower. A card revealed from a declared deck resolves as any
+revealed card does, so that reveal may change any area. A card taken from a
+hidden deck into a declared pile is not followed there, as one taken into a
+discard pile is not.
 
 ### Distinct resource arrow costs
 

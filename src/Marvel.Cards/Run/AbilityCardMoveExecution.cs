@@ -40,6 +40,11 @@ internal static class AbilityCardMoveExecution
             case (AbilityMoveDestination.YourDeck, AbilityDeckPosition.Top or AbilityDeckPosition.Bottom):
                 return Each(cards, card => AbilityCardMovementExecution.Relocate(context.World, card, context.World.Seats[context.Player].Deck,
                     context.Trigger, context.Events, Verb(move.To, move.Position), bottom: move.Position == AbilityDeckPosition.Bottom));
+            case (AbilityMoveDestination.Declared, null):
+                return Each(cards, card => DeclaredAreaMoves.Enter(context.World, card, move.DeclaredArea!.Id,
+                    context.Trigger, Verb(move.To, null), context.Events));
+            case (AbilityMoveDestination.Declared, AbilityDeckPosition.Shuffled):
+                return ShuffleIntoDeclared(cards, move.DeclaredArea!, context);
             case (_, AbilityDeckPosition.Shuffled):
                 return AbilityShuffleIntoExecution.Run([.. cards], move.To, context);
             default:
@@ -57,10 +62,23 @@ internal static class AbilityCardMoveExecution
         (AbilityMoveDestination.OwnerDiscardPile, _) => "Return_To_Discard",
         (AbilityMoveDestination.Beneath, _) => "Store_Beneath",
         (AbilityMoveDestination.AttachedTo, _) => "Place",
+        (AbilityMoveDestination.Declared, null) => "Place",
         (_, AbilityDeckPosition.Top) => "Place_On_Top",
         (_, AbilityDeckPosition.Bottom) => "Place_On_Bottom",
         _ => "Shuffle_Into",
     };
+
+    // rr:shuffle: "Shuffling is the game function of randomizing the contents of a deck." Every
+    // card enters in the order selected, then the deck is shuffled once, whether or not a card
+    // joined it; that order is the engine's choice and fixes the draws on the one stream.
+    private static bool ShuffleIntoDeclared(IEnumerable<Card> cards, AbilityDeclaredArea deck, AbilityDeckAndRevealContext context)
+    {
+        bool applied = Each(cards, card => DeclaredAreaMoves.Enter(context.World, card, deck.Id,
+            context.Trigger, Verb(AbilityMoveDestination.Declared, AbilityDeckPosition.Shuffled), context.Events));
+        bool reordered = AbilityDeclaredAreas.Cards(context.World, deck).Count > 1;
+        DeclaredAreaMoves.Shuffle(context.World, deck.Id, context.Trigger, context.Events);
+        return applied | reordered;
+    }
 
     private static bool Each(IEnumerable<Card> cards, Func<Card, bool> move)
     {

@@ -53,7 +53,7 @@ internal sealed class AbilityUnnamedArrivals
 
     // The unnamed cards in the areas the selection reads, each area being the player's it names.
     private long Unnamed(AbilityCardFilter filter, AbilityAdmissionContext context) =>
-        counts.Where(pair => filter.Areas.Any(area => AbilitySelectorEvaluation.AreaType(area) == pair.Key.Type
+        counts.Where(pair => filter.Areas.Any(area => AbilityCardFilterAreas.AreaType(filter, area) == pair.Key.Type
                 && (pair.Key.Player < 0 || pair.Key.Player == AbilityCardFilterAreas.Player(filter, area, context.Query))))
             .Sum(pair => pair.Value);
 

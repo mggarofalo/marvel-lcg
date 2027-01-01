@@ -52,9 +52,10 @@ internal sealed record HeldOutClass(string Class, IReadOnlyList<string> Legacy, 
     {
         // A name a row gives a choice is the row's own data, whatever word it happens to equal.
         // So is what a card prints: a title, a trait, and the type of a form a "[type] form"
-        // keyword grants (rr:form-change-form.6), which no rule closes to a set.
+        // keyword grants (rr:form-change-form.6), which no rule closes to a set. So is the id of a
+        // declared area, which the setup dataset gives.
         JsonValueKind.Object => element.EnumerateObject().SelectMany(field =>
-            field.Name is "as" or "bound" or "title" or "trait" or "form" && field.Value.ValueKind == JsonValueKind.String
+            field.Name is "as" or "bound" or "title" or "trait" or "form" or "area" && field.Value.ValueKind == JsonValueKind.String
                 ? [field.Name] : Words(field.Value).Prepend(field.Name)),
         JsonValueKind.Array => element.EnumerateArray().SelectMany(Words),
         JsonValueKind.String => [element.GetString()!],
