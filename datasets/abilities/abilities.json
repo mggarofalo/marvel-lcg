@@ -12109,19 +12109,13 @@
     {
       "card": "03011",
       "name": "Falcon",
-      "note": "The optional entry response privately inspects unchanged encounter tops. Each looked-at treachery independently removes one threat from a chosen scheme; this is not a thwart. Three bounded conditional choices preserve the printed inspection maximum without predicting the hidden count during admission.",
+      "note": "The optional entry response privately inspects unchanged encounter tops. rr:for-each.1.1 quotes this sentence and says it \"removes threat from a single scheme\", and rr:for-each.2 makes it one instance of threat removed: the player chooses one scheme and the count of looked-at treacheries is the amount. This is not a thwart. No scheme is chosen when no treachery was looked at.",
       "abilities": [{
         "trigger": { "event": "WhenCardEntersPlay", "timing": "Response", "subject": "this" },
         "effect": { "seq": [
           { "inspectEncounterTop": { "count": 3, "result": "treacheriesLookedAt" } },
           { "if": { "test": { "atLeast": { "value": { "result": "treacheriesLookedAt" }, "count": 1 } },
-            "then": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } }
-          } },
-          { "if": { "test": { "atLeast": { "value": { "result": "treacheriesLookedAt" }, "count": 2 } },
-            "then": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } }
-          } },
-          { "if": { "test": { "atLeast": { "value": { "result": "treacheriesLookedAt" }, "count": 3 } },
-            "then": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } } } }
+            "then": { "chooseCard": { "from": {"use": {"schemes": {}}}, "effect": { "removeThreat": { "scheme": "chosen", "amount": { "result": "treacheriesLookedAt" } } } } }
           } }
         ] }
       }]
