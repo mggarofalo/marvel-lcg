@@ -1184,6 +1184,18 @@ The ledger lists named queries as legacy, so a row with a `query` is class c. Ro
 first sample were authored against the DSL; nobody tunes the second toward
 passing. Each sample's counts may only improve. The rule is our choice.
 
+Rows of both samples are written again once the primitive they waited for
+exists, so their counts follow the work done on them. `blind-held-out-cards.json`
+is a third sample of 60 cards that is frozen: drawn by a seeded rule its notes
+state, from cards in neither sample and printing nothing the book or a sample
+already holds, and authored once. Nobody respells a row there or empties its
+list of missing primitives. `BlindHeldOutCardTests` computes the same classes,
+holds their counts, and holds a SHA-256 of the cards, so an edit to any row
+fails until the digest is changed in review. A class there moves only when the
+ledger or the loader does: a legacy word that becomes kernel turns its rows
+from c to a, and a word that is removed turns the rows using it to d, which is
+the one reason its recorded ceiling may be raised. Freezing it is our choice.
+
 ### Every effect record describes itself
 
 An offer's description is asked of the shape-specific describers first: they
