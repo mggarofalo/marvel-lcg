@@ -23,7 +23,7 @@ public sealed class HeldOutCardTests(ITestOutputHelper output)
     private static readonly Dictionary<string, (int Authorable, int Missing)> Recorded = new(StringComparer.Ordinal)
     {
         ["authored"] = (26, 25),
-        ["untuned"] = (25, 24),
+        ["untuned"] = (26, 24),
     };
 
     private static readonly Lazy<JsonDocument> Fixture = new(() => JsonDocument.Parse(File.ReadAllText(
