@@ -51,13 +51,12 @@ internal static class CardEntryState
         World world, Card card, List<GameEvent> events, ICardPlayAbilities? abilities)
     {
         CardCounterPool? pool = (abilities ?? world.CardPlayAbilities).CounterPool(world, card);
-        if (pool is not { Starting: > 0 }
+        if (pool is null || pool.StartingFor(world.Players) is not (> 0 and var starting)
             || pool.Uses && Characteristics.IsLost(world, card, "uses"))
         {
             return;
         }
         string key = "c_" + pool.Type;
-        long starting = pool.StartingFor(world.Players);
         card.PlaceTokens(key, starting);
         events.Add(new FieldSet(card.ObjectId, key, 0, starting)
         {

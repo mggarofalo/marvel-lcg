@@ -38,8 +38,16 @@ internal static class AbilityJsonReader
                 $"starting counters on '{card}' need a boolean 'uses'");
         }
 
-        return new CardCounterPool(type, count, Flag(element, "uses", card))
-        { PerPlayer = Flag(element, "perPlayer", card), Additional = Additional(element, card) };
+        return Pool(type, count, element, card);
+    }
+
+    // perPlayer multiplies the count; additional is placed once and never multiplied.
+    private static CardCounterPool Pool(string type, int count, JsonElement element, string card)
+    {
+        int additional = Additional(element, card);
+        return Flag(element, "perPlayer", card)
+            ? new CardCounterPool(type, additional, count, Flag(element, "uses", card))
+            : new CardCounterPool(type, checked(count + additional), 0, Flag(element, "uses", card));
     }
 
     private static int Additional(JsonElement element, string card)

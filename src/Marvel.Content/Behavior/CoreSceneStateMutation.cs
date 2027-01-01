@@ -85,17 +85,18 @@ internal static class CoreSceneStateMutation
         CanonicalCoreScene scene, Card card, string type, long count)
     {
         var uses = scene.World.Abilities.CounterPool(scene.World, card);
+        long printed = uses?.StartingFor(scene.World.Players) ?? 0;
         if (uses?.Uses != true
             || !string.Equals(uses.Type, type, StringComparison.OrdinalIgnoreCase)
             || !DeckTypes.IsInPlay(card.Area.Type)
-            || count > 0 && count <= uses.Starting)
+            || count > 0 && count <= printed)
         {
             return;
         }
         throw new InvalidOperationException(
             count == 0
                 ? $"'{card.FaceId}' would be discarded with no {type} uses remaining"
-                : $"'{card.FaceId}' cannot hold more than its printed {uses.Starting} {type} uses");
+                : $"'{card.FaceId}' cannot hold more than its printed {printed} {type} uses");
     }
 
     private static bool IsSchemeThreat(string type, CardKind kind) =>
