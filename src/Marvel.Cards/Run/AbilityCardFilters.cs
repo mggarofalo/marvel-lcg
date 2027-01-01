@@ -41,9 +41,10 @@ internal static class AbilityCardFilters
 
     // pack:mc11:game-areas: a card the source cannot affect is never selected.
     internal static IReadOnlyList<Card> Live(AbilityCardFilter filter, AbilityQueryContext context) =>
-        filter.OutOfPlay ? AbilityCardFilterAreas.Open(filter, context) : [.. Board(filter, context).Where(card => HasTraits(filter, card, context.World))];
+        filter.OutOfPlay ? AbilityCardFilterAreas.Open(filter, context)
+            : [.. Board(filter, context).Where(card => HasTraits(filter, card, context.World)).Where(AbilityTitleReferences.Live(filter, context))];
 
-    /// <summary>The live cards meeting every criterion but the traits, which a projection decides itself.</summary>
+    /// <summary>The live cards meeting every criterion but the traits and the cards a shared title refers to, which a projection decides itself.</summary>
     internal static IEnumerable<Card> Board(AbilityCardFilter filter, AbilityQueryContext context)
     {
         var cards = InPlay(filter, context);
@@ -119,7 +120,7 @@ internal static class AbilityCardFilters
             .Where(card => AbilityCardFilterPlayAreas.Keeps(
                 filter, AbilityCardFilterPlayAreas.Projected(card, state, context.World), context.Query))
             .Where(card => ProjectedTraits(filter, card, state, context))
-            .Where(related)];
+            .Where(related).Where(AbilityTitleReferences.Projected(filter, state, context))];
     }
 
     private static List<Card> ProjectedOutsidePlay(
