@@ -6,20 +6,26 @@ namespace Marvel.Architecture.Tests;
 /// effect stands in, not a sort of its own, so no kernel word is of sort cost.
 /// <see cref="Value"/> is the one sort that is not a term: a word of it is a value of a closed
 /// set a rule defines, such as a status card type, standing in a slot a kernel word reads. It
-/// has no slots of its own, so it is not a home.
+/// has no slots of its own, so it is not a home. <see cref="Field"/> is not a term either: a word
+/// of it is a field of a row or of one ability whose name is a mechanic a rule names, such as a
+/// printed limit. It states a fact of the card or of the ability, is never written inside an
+/// effect, and has a fixed shape, so it is not a home.
 /// </remarks>
 internal static class DslVocabularySorts
 {
     /// <summary>The sort of a value of a rule-defined closed set.</summary>
     internal const string Value = "value";
 
+    /// <summary>The sort of a row or ability field that names a mechanic a rule names.</summary>
+    internal const string Field = "field";
+
     /// <summary>The sorts of term: each may have argument slots.</summary>
     internal static readonly IReadOnlySet<string> Terms = new HashSet<string>(StringComparer.Ordinal)
         { "effect", "amount", "condition", "selector", "binding", "area", "duration", "trigger" };
 
-    /// <summary>The sorts a kernel word may be: a term, or a value.</summary>
+    /// <summary>The sorts a kernel word may be: a term, a value, or a field.</summary>
     internal static readonly IReadOnlySet<string> Kernel =
-        new HashSet<string>(Terms.Append(Value), StringComparer.Ordinal);
+        new HashSet<string>(Terms.Append(Value).Append(Field), StringComparer.Ordinal);
 
     /// <summary>The envelopes a row is built from: the row, one ability in it, its trigger, and a macro.</summary>
     internal static readonly IReadOnlySet<string> Envelopes = new HashSet<string>(StringComparer.Ordinal)

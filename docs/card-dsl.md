@@ -963,9 +963,14 @@ added there is an engine change, reviewed as one.
 Every sort and home comes from a closed set:
 
 - **Sorts**: `effect`, `amount`, `condition`, `selector`, `binding`, `area`,
-  `duration` and `trigger`, which are sorts of term, and `value`.
+  `duration` and `trigger`, which are sorts of term, and `value` and `field`.
 - **Homes**: the sorts of term, plus the envelopes `row`, `ability`, `trigger`
   and `macro`.
+
+A kernel word of sort `field` is not a term. It is a field of a row or of one
+ability whose name is a mechanic a rule names. It states a fact of the card or of
+that ability, is never written inside an effect, and has a fixed shape, so it is
+not a home for a structure word. The sort is ours.
 
 A kernel word of sort `value` is not a term. It is one value of a closed set a
 rule defines, standing in a slot a kernel word reads: `stunned`, `confused` and

@@ -11,7 +11,9 @@
 # of term it is: effect, amount, condition, selector, binding, area, duration
 # or trigger. A kernel word of sort value is not a term: it is one value of a
 # closed set a rule defines, standing in a slot a kernel word reads, where one
-# general path handles every value of the set. A structure word is not a mechanic: it is the shape of a row (an
+# general path handles every value of the set. A kernel word of sort field is
+# not a term either: it is a field of a row or of one ability whose name is a
+# mechanic a rule names, stating a fact of the card or of that ability. A structure word is not a mechanic: it is the shape of a row (an
 # envelope: row, ability, trigger or macro) or an argument slot of a sort, and
 # says which. A legacy word is today's tail: bindings, named queries, results,
 # conditions and single-card operations, kept until a generalisation retires
@@ -34,7 +36,8 @@
 # mechanic under this spelling. The structure class, the sort and home names
 # and their closed sets are ours too. A word is structure only where it is an
 # envelope field, a macro's shape, or a slot of a kernel word; a slot that only
-# a legacy word reads, or a field that names a mechanic, stays legacy. So does
+# a legacy word reads stays legacy, and so does a field that names a mechanic
+# until it is reviewed as a kernel word of sort field. So does
 # a value that only a legacy word's slot reads, such as the forms of
 # changeForm, and a value of a set no rule closes, such as a timing point.
 

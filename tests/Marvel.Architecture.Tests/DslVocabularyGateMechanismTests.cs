@@ -117,6 +117,17 @@ public sealed class DslVocabularyGateMechanismTests
     }
 
     [Fact]
+    public void AFieldIsAKernelSortWithARuleAndNotAHomeForAStructureWord()
+    {
+        var one = new DslVocabularyCeilings(Legacy: 1, Instructions: 1, Ours: 0, Structure: 1);
+        Assert.Empty(Failures(["kernel often field rr:heal A printed limit.", "legacy old", "instruction Fixed"],
+            ["often", "old"], ["Fixed"], one with { Structure = 0 }));
+        Assert.Contains(Failures(["structure often field A slot of a field.", "legacy old", "instruction Fixed"],
+                ["often", "old"], ["Fixed"], one),
+            failure => failure.Contains("'structure often field A slot of a field.' is not", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void AStructureWordTheLoweringNoLongerMatchesMustBeDeleted()
     {
         var one = new DslVocabularyCeilings(Legacy: 1, Instructions: 1, Ours: 0, Structure: 1);
