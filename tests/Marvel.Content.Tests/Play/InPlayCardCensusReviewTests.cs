@@ -52,7 +52,7 @@ public sealed class InPlayCardCensusReviewTests : CoreCardTestBase
             DeckType.EvidenceArea, DeckType.RuleArea];
         var stones = new AreaDeclaration("stone_deck", "stone deck", AreaKind.Deck, AreaScope.Shared)
         {
-            DiscardPile = new DeclaredDiscardPile("stone_discard_pile", "stone discard pile"),
+            DiscardPile = new DeclaredDiscardPile("stone_discard_pile", "stone discard pile", new DiscardReceives([CardKind.EncounterSideScheme])),
         };
         world.BringAreas(new AreaDeclarations(
         [

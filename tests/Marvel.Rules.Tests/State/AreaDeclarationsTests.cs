@@ -9,7 +9,7 @@ public sealed class AreaDeclarationsTests
 {
     private static readonly AreaDeclaration Deck = new("stone_deck", "stone deck", AreaKind.Deck, AreaScope.Shared)
     {
-        DiscardPile = new DeclaredDiscardPile("stone_discard_pile", "stone discard pile"),
+        DiscardPile = new DeclaredDiscardPile("stone_discard_pile", "stone discard pile", new DiscardReceives([CardKind.EncounterSideScheme])),
     };
 
     [Fact]
@@ -37,7 +37,7 @@ public sealed class AreaDeclarationsTests
     public void AnIdOutsideTheZoneGrammarIsRefused(string id)
     {
         var pile = new AreaDeclaration(id, "Stone", AreaKind.Pile, AreaScope.Shared);
-        var deck = Deck with { DiscardPile = new DeclaredDiscardPile(id, "Stone") };
+        var deck = Deck with { DiscardPile = new DeclaredDiscardPile(id, "Stone", new DiscardReceives([CardKind.EncounterSideScheme])) };
 
         Assert.Throws<ArgumentException>(() => new AreaDeclarations([new BroughtArea(pile)]));
         Assert.Throws<ArgumentException>(() => new AreaDeclarations([new BroughtArea(deck)]));
@@ -56,7 +56,7 @@ public sealed class AreaDeclarationsTests
     [Fact]
     public void ADeckCannotBeItsOwnDiscardPile()
     {
-        var deck = Deck with { DiscardPile = new DeclaredDiscardPile("stone_deck", "stone deck") };
+        var deck = Deck with { DiscardPile = new DeclaredDiscardPile("stone_deck", "stone deck", new DiscardReceives([CardKind.EncounterSideScheme])) };
 
         Assert.Throws<ArgumentException>(() => new AreaDeclarations([new BroughtArea(deck)]));
     }
@@ -74,11 +74,34 @@ public sealed class AreaDeclarationsTests
     }
 
     [Fact]
+    public void ADiscardPileStatesWhichCardsItReceives()
+    {
+        var deck = Deck with
+        {
+            DiscardPile = new DeclaredDiscardPile("stone_discard_pile", "stone discard pile", new DiscardReceives([])),
+        };
+
+        Assert.Throws<ArgumentException>(() => new AreaDeclarations([new BroughtArea(deck)]));
+    }
+
+    [Fact]
+    public void AnIdentitysDiscardPileCannotAskForTheScenariosCards()
+    {
+        var spells = new AreaDeclaration("spell_deck", "spell deck", AreaKind.Deck, AreaScope.Identity)
+        {
+            DiscardPile = new DeclaredDiscardPile("spell_discard_pile", "spell discard pile",
+                new DiscardReceives([CardKind.Event], ScenarioOwned: true)),
+        };
+
+        Assert.Throws<ArgumentException>(() => new AreaDeclarations([new BroughtArea(spells, Seat: 0)]));
+    }
+
+    [Fact]
     public void APileHasNoDiscardPile()
     {
         var pile = new AreaDeclaration("the_vault", "The Vault", AreaKind.Pile, AreaScope.Shared)
         {
-            DiscardPile = new DeclaredDiscardPile("vault_discard_pile", "Vault discard pile"),
+            DiscardPile = new DeclaredDiscardPile("vault_discard_pile", "Vault discard pile", new DiscardReceives([CardKind.EncounterSideScheme])),
         };
 
         Assert.Throws<ArgumentException>(() => new AreaDeclarations([new BroughtArea(pile)]));
