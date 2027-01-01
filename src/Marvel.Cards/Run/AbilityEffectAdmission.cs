@@ -136,7 +136,7 @@ internal sealed record AbilityEffectAdmission(
         AbilityPricingEffect.ReduceNextCardCost => Leaf(NoTarget, Unconstrained, Writes.Nothing),
         AbilityEffect.AllowPlayBeneath => Leaf(NoTarget, Unconstrained, Writes.Nothing),
         AbilityEffect.AllowPlayFromDiscard => Leaf(NoTarget, Unconstrained, Writes.Nothing),
-        AbilityEffect.AttachCards => Leaf(Attachment, Unconstrained, Writes.Attached),
+        AbilityEffect.Attach => Leaf(Attachment, Unconstrained, Writes.Attached),
         AbilityEffect.ReleaseBeneath => Leaf(BeneathRelease, Unconstrained, Writes.Anything),
         AbilityEffect.StoreBeneath => Leaf(BeneathStorage, Unconstrained, Writes.StoredBeneath),
         AbilityEffect.ChooseStatusRecipients => Leaf(StatusRecipients, Unconstrained, Writes.StatusCards),

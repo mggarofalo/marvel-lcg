@@ -137,11 +137,7 @@ internal static class AbilityAreaWrites
 
     /// <summary>The selected attachments leave their areas to attach to a host.</summary>
     internal static bool Attached(AbilityEffect node, AbilityAreaMutationQuery query) =>
-        query.CardsMove(((AbilityEffect.AttachCards)node).Cards, DeckType.UpgradesArea);
-
-    /// <summary>The source leaves its area to attach to a host.</summary>
-    internal static bool AttachedSource(AbilityEffect node, AbilityAreaMutationQuery query) =>
-        query.Includes(query.Context.Source.Area.Type, DeckType.UpgradesArea);
+        query.CardsMove(((AbilityEffect.Attach)node).Cards, DeckType.UpgradesArea);
 
     /// <summary>The searched areas, and what the search's then writes.</summary>
     internal static bool Searched(AbilityEffect node, AbilityAreaMutationQuery query) => query.SearchChange((AbilityEffect.Search)node);

@@ -126,7 +126,6 @@ internal static class AbilityCardStateExecution
             case AbilityCardInstruction.Exhaust: Exhaust(action.Selection, context); return true;
             case AbilityCardInstruction.Ready: Ready(action.Selection, context); return true;
             case AbilityCardInstruction.Discard: Discard(action.Selection, context); return true;
-            case AbilityCardInstruction.AttachTo: AttachTo(action.Selection, context); return true;
             default: return false;
         }
     }

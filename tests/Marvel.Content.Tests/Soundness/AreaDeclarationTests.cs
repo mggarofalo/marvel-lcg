@@ -178,8 +178,8 @@ public sealed class AreaDeclarationTests
     [Fact]
     public void AnAttachmentLeavesItsAreaForTheUpgradesArea()
     {
-        var declared = DeclaredFor(new AbilityEffect.CardAction(AbilityCardInstruction.AttachTo,
-            new AbilityCardSelection.Bound(AbilityCardBinding.You)));
+        var declared = DeclaredFor(new AbilityEffect.Attach(
+            new AbilityCardSelection.Bound(AbilityCardBinding.This), new AbilityCardSelection.Bound(AbilityCardBinding.You)));
         Assert.Contains(DeckType.AlliesArea, declared);
         Assert.Contains(DeckType.UpgradesArea, declared);
     }

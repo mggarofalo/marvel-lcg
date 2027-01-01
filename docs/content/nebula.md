@@ -96,7 +96,7 @@ the event trace could differ. The words are documented in
 - `revealed` names the card the resolving effect revealed; the lowering requires
   a revealing effect and refuses a read before it.
 - `attachedThis` names this physical card once the ability has attached it; the
-  lowering requires an `attachCards` of `this` in the same effect.
+  lowering requires an `attach` of `this` in the same effect.
 - `discard` with `cards` discards every card a plural selection finds.
 - `attack_damage_maximum` is a modifiable field; damage placement applies the
   smallest maximum to an attack's damage after its reductions
