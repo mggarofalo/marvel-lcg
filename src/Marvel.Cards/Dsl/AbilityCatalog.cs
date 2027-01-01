@@ -36,7 +36,7 @@ public static class AbilityCatalog
         }.ToFrozenSet(StringComparer.Ordinal);
 
     internal static readonly FrozenSet<string> StartingCounterKeys =
-        new[] { "type", "count", "uses", "perPlayer", "additional" }.ToFrozenSet(StringComparer.Ordinal);
+        new[] { "counter", "count" }.ToFrozenSet(StringComparer.Ordinal);
 
     internal static readonly FrozenSet<string> AbilityKeys =
         new[]

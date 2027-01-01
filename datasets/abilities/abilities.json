@@ -131,7 +131,6 @@
       "card": "01008",
       "name": "Web-Shooter",
       "note": "Uses (3 web counters). Hero Resource: Exhaust Web-Shooter and remove 1 web counter from it to generate a wild resource. rr:uses-x-type discards the card when its last all-purpose counter is removed.",
-      "startingCounters": { "type": "web", "count": 3, "uses": true },
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Resource", "subject": "this", "form": "hero" },
@@ -1682,7 +1681,6 @@
       "card": "01056",
       "name": "Tac Team",
       "note": "Uses 3 attack counters is a printed keyword. Its Action exhausts the support and removes one counter to deal 2 damage to an enemy.",
-      "startingCounters": { "type": "attack", "count": 3, "uses": true },
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
@@ -1707,7 +1705,6 @@
       "card": "01064",
       "name": "Surveillance Team",
       "note": "Uses 3 snoop counters is a printed keyword. Its Action exhausts the support and removes one counter to remove 1 threat from a scheme.",
-      "startingCounters": { "type": "snoop", "count": 3, "uses": true },
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
@@ -1768,7 +1765,6 @@
       "card": "01080",
       "name": "Med Team",
       "note": "Uses 3 medical counters is a printed keyword. Its Action exhausts the support and removes one counter to heal 2 damage from a friendly character.",
-      "startingCounters": { "type": "medical", "count": 3, "uses": true },
       "abilities": [
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this" },
@@ -2667,7 +2663,7 @@
       "card": "01066",
       "name": "Hawkeye",
       "note": "Hawkeye enters play with four arrow counters before the entry response window opens. After a minion enters play, his optional response removes one arrow counter as its cost and deals two damage to that entered minion.",
-      "startingCounters": { "type": "arrow", "count": 4, "uses": false },
+      "startingCounters": { "counter": "arrow", "count": 4 },
       "abilities": [
         {
           "trigger": { "event": "WhenCardEntersPlay", "timing": "Response", "subject": { "kind": "minion" } },
@@ -3464,11 +3460,6 @@
       "card": "04042",
       "name": "Tac Team",
       "note": "Uses (3 attack counters). (Enters play with 3 counters. When those are gone, discard this card)\nAction: Exhaust Tac Team and remove 1 attack counter from it → deal 2 damage to an enemy. Same printed ability as 01056.",
-      "startingCounters": {
-        "type": "attack",
-        "count": 3,
-        "uses": true
-      },
       "abilities": [
         {
           "trigger": {
@@ -4928,13 +4919,7 @@
           }
         }
       ],
-      "attachTo": {"select": {"title": "Crossbones"}},
-      "startingCounters": {
-        "type": "ammo",
-        "count": 2,
-        "uses": true,
-        "perPlayer": true
-      }
+      "attachTo": {"select": {"title": "Crossbones"}}
     },
     {
       "card": "04065",
@@ -11643,11 +11628,7 @@
       "card": "03012",
       "name": "Hawkeye",
       "note": "Hawkeye enters play with four arrow counters before the entry response window opens. After a minion enters play, his optional response removes one arrow counter as its cost and deals two damage to that entered minion.",
-      "startingCounters": {
-        "type": "arrow",
-        "count": 4,
-        "uses": false
-      },
+      "startingCounters": {"counter": "arrow", "count": 4},
       "abilities": [
         {
           "trigger": { "event": "WhenCardEntersPlay", "timing": "Response", "subject": { "kind": "minion" } },
@@ -11826,11 +11807,6 @@
       "card": "03034",
       "name": "Enhanced Awareness",
       "note": "Uses (3 mental counters). Hero Resource: Exhaust Enhanced Awareness and remove 1 mental counter from it to generate a mental resource. The last counter discards this upgrade under rr:uses-x-type; the committed resource ability still generates its resource.",
-      "startingCounters": {
-        "type": "mental",
-        "count": 3,
-        "uses": true
-      },
       "abilities": [
         {
           "trigger": {
@@ -12804,24 +12780,14 @@
       "card": "02006a",
       "name": "Criminal Enterprise",
       "note": "Printed 02006a: enters play with 2 per-player infamy counters. startingCounters supplies the ordinary entry pool without Uses discard. GreenGoblinTransition owns the zero-counter condition: immediately flip this physical environment and the villain, initialize the opposite printed pool and resolve the Goblin reveal when applicable (pack:mc02:new-rules#when-the-villain-changes-form). This condition is native rather than a duplicated DSL response.",
-      "startingCounters": {
-        "type": "infamy",
-        "count": 2,
-        "uses": false,
-        "perPlayer": true
-      },
+      "startingCounters": {"counter": "infamy", "count": {"perPlayer": 2}},
       "abilities": []
     },
     {
       "card": "02006b",
       "name": "State of Madness",
       "note": "Printed 02006b: enters play with 2 per-player madness counters. startingCounters supplies the ordinary entry pool without Uses discard. GreenGoblinTransition owns the zero-counter condition: immediately flip this physical environment and the villain, initialize the opposite printed pool and resolve the Goblin reveal when applicable (pack:mc02:new-rules#when-the-villain-changes-form). This condition is native rather than a duplicated DSL response.",
-      "startingCounters": {
-        "type": "madness",
-        "count": 2,
-        "uses": false,
-        "perPlayer": true
-      },
+      "startingCounters": {"counter": "madness", "count": {"perPlayer": 2}},
       "abilities": []
     },
     {
@@ -14830,11 +14796,6 @@
       "card": "05024",
       "name": "Enhanced Reflexes",
       "note": "Uses (3 energy counters). Hero Resource: Exhaust Enhanced Reflexes and remove 1 energy counter from it to generate a energy resource. The last counter discards this upgrade under rr:uses-x-type; the committed resource ability still generates its resource.",
-      "startingCounters": {
-        "type": "energy",
-        "count": 3,
-        "uses": true
-      },
       "abilities": [
         {
           "trigger": {
@@ -15410,11 +15371,6 @@
       "card": "05017",
       "name": "Energy Barrier",
       "note": "Printed Uses (3 reflection counters). Interrupt removes one reflection counter to prevent one damage to your identity and deal one damage to a chosen enemy. Any damage and either form qualify; this is not a defense ability. rr:uses-x-type discards the upgrade when its final counter is removed.",
-      "startingCounters": {
-        "type": "reflection",
-        "count": 3,
-        "uses": true
-      },
       "abilities": [
         {
           "trigger": {
@@ -15976,11 +15932,6 @@
       "card": "06034",
       "name": "Enhanced Physique",
       "note": "Uses (3 physical counters). Hero Resource: Exhaust Enhanced Physique and remove 1 physical counter from it to generate a physical resource. The last counter discards this upgrade under rr:uses-x-type; the committed resource ability still generates its resource.",
-      "startingCounters": {
-        "type": "physical",
-        "count": 3,
-        "uses": true
-      },
       "abilities": [
         {
           "trigger": {
@@ -16536,11 +16487,6 @@
       "card": "08016",
       "name": "Surveillance Team",
       "note": "Uses 3 snoop counters is a printed keyword. Its Action exhausts the support and removes one counter to remove 1 threat from a scheme.",
-      "startingCounters": {
-        "type": "snoop",
-        "count": 3,
-        "uses": true
-      },
       "abilities": [
         {
           "trigger": {
@@ -17598,11 +17544,6 @@
       "card": "09018",
       "name": "Med Team",
       "note": "Uses 3 medical counters is a printed keyword. Its Action exhausts the support and removes one counter to heal 2 damage from a friendly character.",
-      "startingCounters": {
-        "type": "medical",
-        "count": 3,
-        "uses": true
-      },
       "abilities": [
         {
           "trigger": {
@@ -18356,11 +18297,6 @@
       "card": "09019",
       "name": "The Night Nurse",
       "note": "Printed 09019 Uses (3 medical counters). Exhaust and remove one counter to heal one damage from a chosen hero and discard exactly one physical status on that hero, resolving each possible independent effect (rr:and.1; faq:09019 includes Tough). Research content; no public admission.",
-      "startingCounters": {
-        "type": "medical",
-        "count": 3,
-        "uses": true
-      },
       "abilities": [
         {
           "trigger": {
@@ -18610,11 +18546,7 @@
       "card": "09014",
       "name": "Iron Fist",
       "note": "Corrected printed Interrupt (faq:09014). Ordinary entry counters do not discard this ally at zero. Stun and damage affect the exact attacked enemy before basic attack damage; rr:consequential-damage.2.2 explicitly describes lethal interruption.",
-      "startingCounters": {
-        "type": "mystic",
-        "count": 2,
-        "uses": false
-      },
+      "startingCounters": {"counter": "mystic", "count": 2},
       "abilities": [
         {
           "trigger": { "event": "WhenAttackInitiated", "timing": "Interrupt", "actor": "this", "target": { "kind": [ "villain", "minion" ] } },
@@ -20987,11 +20919,6 @@
           {"select": {"title": "Yellowjacket"}},
           "theVillain"
         ],
-      "startingCounters": {
-        "type": "size",
-        "count": 3,
-        "uses": true
-      },
       "abilities": [
         {
           "trigger": {
@@ -22873,7 +22800,7 @@
     {
       "card": "16034",
       "name": "Battery Pack",
-      "startingCounters": {"type": "charge", "count": 2, "uses": false},
+      "startingCounters": {"counter": "charge", "count": 2},
       "note": "Enters play with 2 charge counters: not the Uses keyword, so an empty Battery Pack stays in play (ruling c0c1782ca297d006). Action: exhaust Battery Pack -> move a charge counter from this card to another [tech] upgrade you control. Battery Pack itself is not a valid destination because moving a counter to the card it left changes nothing (rr:target.3); with no charge counter here the action is not offered.",
       "abilities": [
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this"}, "cost": {"exhaust": "this"}, "effect": {"chooseCard": {"from": {"withTrait": {"cards": {"use": {"upgradesYouControl": {}}}, "trait": "TECH"}}, "effect": {"moveCounters": {"from": "this", "to": "chosen", "counter": "charge", "count": 1}}}}}
@@ -22890,7 +22817,7 @@
     {
       "card": "16036",
       "name": "Particle Cannon",
-      "startingCounters": {"type": "charge", "count": 2, "uses": false},
+      "startingCounters": {"counter": "charge", "count": 2},
       "note": "Restricted. Enters play with 2 charge counters (not Uses; ruling c0c1782ca297d006). Hero Action (attack): exhaust Particle Cannon and remove 1 charge counter from it -> deal 4 damage to an enemy; this attack gains overkill and ranged. Both keywords are gained by this attack itself (rr:overkill.1, rr:ranged.1).",
       "abilities": [
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "cost": {"and": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"seq": [{"grant": {"keyword": "ranged", "during": "attack"}}, {"grant": {"keyword": "overkill", "during": "attack"}}, {"dealDamage": {"cards": "chosen", "amount": 4}}]}}}}}}
@@ -22899,7 +22826,7 @@
     {
       "card": "16037",
       "name": "Rocket Launcher",
-      "startingCounters": {"type": "charge", "count": 2, "uses": false},
+      "startingCounters": {"counter": "charge", "count": 2},
       "note": "Restricted. Enters play with 2 charge counters (not Uses; ruling c0c1782ca297d006). Hero Action: exhaust Rocket Launcher and remove 1 charge counter from it -> choose a player; deal 2 damage to the villain and each minion engaged with that player. Not an attack. The player is chosen through their identity and the villain is dealt damage first, as for Explosive Arrow (04006).",
       "abilities": [
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"and": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"select":{"kind":["hero","alterEgo"]} }, "effect": {"seq": [{"dealDamage": {"cards": "theVillain", "amount": 2}}, {"dealDamage": {"cards": {"use": {"enemiesEngagedWithChosenPlayer": {}}}, "amount": 2}}]}}}}
@@ -22908,7 +22835,7 @@
     {
       "card": "16038",
       "name": "Rocket's Pistol",
-      "startingCounters": {"type": "charge", "count": 3, "uses": false},
+      "startingCounters": {"counter": "charge", "count": 3},
       "note": "Restricted. Enters play with 3 charge counters (not Uses; ruling c0c1782ca297d006). Hero Action (attack): exhaust Rocket's Pistol and remove 1 charge counter from it -> deal 2 damage to an enemy.",
       "abilities": [
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "cost": {"and": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"chooseCard": {"from": {"use": {"enemies": {}}}, "effect": {"attack": {"target": "chosen", "effect": {"dealDamage": {"cards": "chosen", "amount": 2}}}}}}}
@@ -22973,7 +22900,6 @@
     {
       "card": "16046",
       "name": "Hand Cannon",
-      "startingCounters": {"type": "charge", "count": 3, "uses": true},
       "note": "Restricted. Uses (3 charge counters): the keyword discards Hand Cannon with its last counter (rr:uses-x-type). Hero Interrupt: when your hero makes a basic attack, exhaust Hand Cannon and remove 1 charge counter from it -> +2 ATK for that attack, which gains overkill. The ATK is the hero's until the attack ends (rr:modifiers.6) and the attack holds the keyword (rr:overkill.1).",
       "abilities": [
         {"trigger": {"event": "WhenAttackInitiated", "source": "basicPower", "timing": "Interrupt", "actor": "you", "form": "hero", "player": "you"}, "cost": {"and": [{"exhaust": "this"}, {"removeCounters": {"card": "this", "counter": "charge", "count": 1}}]}, "effect": {"seq": [{"grant": {"card": "you", "keyword": "attack", "amount": 2, "during": "attack"}}, {"grant": {"keyword": "overkill", "during": "attack"}}]}}
@@ -23672,7 +23598,6 @@
       "card": "16110",
       "name": "Fanaticism",
       "attachTo": {"select": {"title": "Ronan the Accuser"}},
-      "startingCounters": {"type": "fury", "count": 1, "uses": true, "perPlayer": true, "additional": 1},
       "note": "Surge. Attach to Ronan the Accuser. Uses (1 fury counter, plus 1 per hero additional fury counters): the pool is 1 plus 1 per player who started the scenario, and the card is discarded when the last counter leaves it (rr:uses-x-type.1). The printed ATK modifier is read from the attachment (rr:attachment.1). Forced Interrupt: when Ronan the Accuser attacks you, that attack gains overkill and piercing; at the end of that attack, remove 1 fury counter from here. Engine choice: the removal is a forced response to the end of each attack Ronan makes against a player; the interrupt answers every such attack, so each attack that gained overkill and piercing loses exactly one counter. Two copies each answer the same attack. The boost icons are printed values.",
       "abilities": [
         {"trigger": {"event": "WhenAttackInitiated", "timing": "ForcedInterrupt", "actor": "attachedTo", "player": "trigger.player"}, "effect": {"seq": [{"grant": { "keyword": "overkill", "during": "attack" }}, {"grant": { "keyword": "piercing", "during": "attack" }}]}},
