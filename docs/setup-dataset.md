@@ -19,7 +19,7 @@ sources, and `SetupDatasetTests` is the dataset gate.
 
 ## Supported records
 
-The file has 3 groups:
+The file has 3 groups of rows, and a `products` section ([below](#declared-products)) saying which of them are offered:
 
 | Group | Admitted rows | Declared rows |
 |---|---:|---:|
@@ -283,6 +283,67 @@ persistence, a penalty on refill — has no key and is refused as unknown.
 A game brings the areas of its scenario row, then of each encounter set in deal
 order, then of each seat's hero in seat order.
 
+## Declared products
+
+What the repository offers is stated once, in a top-level `products` object. A
+product says which faces it holds and which setup rows it brings. Nothing is
+derived: a face is held because a product lists it or names its pack code, and a
+row is brought because a product lists its key.
+
+```json
+"products": {
+  "cap":         { "name": "Captain America", "packs": ["cap"], "heroes": ["captain_america"] },
+  "power_stone": { "name": "Power Stone", "faces": ["16149"], "encounter_sets": ["power_stone"] }
+}
+```
+
+The schema and its rules are the engine's choice; no rulebook clause says what a
+product is. The block is parsed strictly: an unknown key is an error when the
+dataset loads. A product has no status, version, dependency or condition.
+
+| Fact | Required | Means |
+|---|---|---|
+| id (the map key) | yes | `[a-z][a-z0-9_]*`, unique |
+| `name` | yes | the printed product name |
+| `packs` | no | the product holds every face `datasets/cards/` prints with this pack code |
+| `faces` | no | the product holds exactly these faces |
+| `heroes`, `campaigns`, `encounter_sets` | no | the keys of the setup rows the product brings |
+
+A product states at least one of `packs` and `faces`. A list that is stated is
+not empty and repeats nothing.
+
+`ProductAdmission.Admit` resolves the section against the card catalogue and the
+authored ability rows. It returns the rows some product brings, in file order,
+and the faces some product holds, and it refuses a declaration that does not
+hold together:
+
+- a pack code that prints no card;
+- a held face with no card row or no ability row;
+- a face held by two products, or a key brought by two;
+- a brought key the dataset does not define;
+- a brought scenario naming an encounter set no product brings; and
+- a brought row naming a face no product holds, or failing the recipe checks and
+  trial deals of `SetupCatalogAdmission.Validate`.
+
+A row no product brings is never offered, and a face no product holds is never
+playable. That is the whole of how a row is withheld: the Kang, Brotherhood of
+Badoon, Ronan the Accuser and Nebula rows and the Ship Command, Temporal,
+Anachronauts and Master of Time sets are defined here, every face they name has
+an ability row, and no product brings them. There is no "withheld" flag.
+
+The compiled Rise of Red Skull campaign is offered when the products bring every
+scenario key its definition names and hold every face it names.
+
+The shipped section declares 23 products. It states what is offered; it is not
+evidence that a product is accepted. [scope.md](scope.md) says which products
+have complete, verified runtime content and what that evidence is.
+
+Hosts read the compiled `RuntimeProductAdmission`. `ProductAdmissionEquivalenceTests`
+holds the declared section to it on the shipped datasets: the same playable
+faces, the same hero, scenario and encounter-set keys in the same order, and the
+campaign. `SetupProductTests` holds the parser's refusals and each rule above to
+declarations written into a copy of the shipped file.
+
 ## Dataset gates
 
 `SetupDatasetTests` checks that:
@@ -293,6 +354,7 @@ order, then of each seat's hero in seat order.
 - modular recommendations resolve and remain replaceable;
 - starter decks satisfy construction rules;
 - no group contains duplicate or ambiguous keys;
+- the declared products hold together, and the rows no product brings are exactly the twelve withheld ones (`SetupProductTests`);
 - every declared area cites a vendored rules entry, its in-sentence name is printed on a card or in that entry, and the set its discard pile receives is one a card prints (`SetupAreaTests` holds the parser's refusals and the gate itself to synthetic declarations); and
 - the committed source metadata matches the authored file.
 
