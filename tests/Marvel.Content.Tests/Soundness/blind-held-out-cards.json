@@ -1,0 +1,2657 @@
+{
+  "notes": [
+    "A blind sample of sixty unimplemented printed cards, drawn and authored once for MARVEL-1001. It is test data, not a dataset.",
+    "Frozen. Nobody respells a row here, adds a word for it to reach, or empties its 'missing' list when a primitive lands: the other two samples in held-out-cards.json take that work. To measure this sample again, run BlindHeldOutCardTests and read the classes it prints; a row's class can move only because the vocabulary ledger or the loader changed. The test holds a SHA-256 of the cards, so any edit to a card here is a failing test and a reviewed change of that digest. The one edit allowed is a JSON or spelling mistake of the author's.",
+    "Pool, at main c1522fc4: every card in datasets/cards/cards.json of one of the ten sampled types whose text is not blank, with no row in datasets/abilities/abilities.json, in neither sample of held-out-cards.json, and printing a different name or text_plain from every card that is in the book or in either sample (a reprint is not an unseen card). Cards of the pool that print the same name and text_plain count once, under the lowest card_id. 2,512 cards.",
+    "Rule: for each of the ten types, order that type's pool by the lowercase hex SHA-256 of the UTF-8 string 'MARVEL-1001:<card_id>' and take the first six. The seed is the string MARVEL-1001; no random number generator is involved, so any language repeats the draw. The script that drew it is not kept in the repository.",
+    "Authoring: each row was written once from the card's printed text in datasets/cards/cards.json alone, against the vocabulary at c1522fc4, with the loader as the only feedback. An ability is written only when all of it can be; an ability that needs a primitive no word provides is left out and the primitive is listed in 'missing'. Keywords the card data carries (Toughness, Victory, Hinder, Permanent, Restricted, Teamwork and the like) are facts of the card and not abilities, as in the other samples.",
+    "Class is computed by BlindHeldOutCardTests with HeldOutClass, not recorded: a, the row loads in kernel and structure words only; c, it loads and uses a legacy word of tests/Marvel.Architecture.Tests/dsl-vocabulary.txt; d, it does not load or 'missing' is not empty.",
+    "Missing families M1-M21 are those of held-out-cards.json. An X: entry names a primitive of its own; the same X: entry on several cards is one primitive."
+  ],
+  "samples": [
+    {
+      "name": "blind",
+      "seed": "MARVEL-1001",
+      "drawnAt": "c1522fc4",
+      "cards": [
+        {
+          "code": "56041",
+          "name": "Patriot",
+          "type": "Ally",
+          "missing": [],
+          "note": "",
+          "row": {
+            "cards": [
+              {
+                "card": "56041",
+                "name": "Patriot",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Response",
+                      "event": "WhenMinionEngaged",
+                      "player": "you"
+                    },
+                    "effect": {
+                      "giveStatus": {
+                        "card": "this",
+                        "status": "tough"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "21012",
+          "name": "Power Man",
+          "type": "Ally",
+          "missing": [
+            "X:number of tokens removed this way"
+          ],
+          "note": "Enters play with 2 chi counters is the row property. 'Discard any number of chi counters -> +2 ATK for each counter discarded this way until the end of the phase': a counter cost takes a written number, and nothing reads how many were removed; the grant would also need grantUntil.",
+          "row": {
+            "cards": [
+              {
+                "card": "21012",
+                "name": "Power Man",
+                "startingCounters": {
+                  "type": "chi",
+                  "count": 2,
+                  "uses": false
+                },
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "40015",
+          "name": "Fantomex",
+          "type": "Ally",
+          "missing": [],
+          "note": "E.V.A. is a support; it enters the searching player's play area.",
+          "row": {
+            "cards": [
+              {
+                "card": "40015",
+                "name": "Fantomex",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Response",
+                      "event": "WhenCardEntersPlay",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "search": {
+                        "in": [
+                          "yourDeck",
+                          "yourDiscardPile"
+                        ],
+                        "for": {
+                          "title": "E.V.A."
+                        },
+                        "then": {
+                          "putIntoPlay": {
+                            "card": "chosen",
+                            "where": "yourPlayArea"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "55066",
+          "name": "Zzzax",
+          "type": "Ally",
+          "missing": [],
+          "note": "Linked and Victory 0 are facts of the card, not abilities. 'A card with a printed [energy] resource' is the printed-value criterion in the search's for.",
+          "row": {
+            "cards": [
+              {
+                "card": "55066",
+                "name": "Zzzax",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Constant",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "grant": {
+                        "card": "this",
+                        "keyword": "ally_limit_excluded"
+                      }
+                    }
+                  },
+                  {
+                    "trigger": {
+                      "timing": "Response",
+                      "event": "WhenCardEntersPlay",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "search": {
+                        "in": "yourDeck",
+                        "top": 5,
+                        "for": {
+                          "value": {
+                            "by": "printedResources",
+                            "resource": "energy",
+                            "atLeast": 1
+                          }
+                        },
+                        "then": {
+                          "moveCard": {
+                            "card": "chosen",
+                            "to": "yourHand"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "27011",
+          "name": "Spider-Man",
+          "type": "Ally",
+          "missing": [],
+          "note": "'If you control at least 3 Web-Warrior cards' conditions the effect, so it is an if inside the response.",
+          "row": {
+            "cards": [
+              {
+                "card": "27011",
+                "name": "Spider-Man",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Response",
+                      "event": "WhenCardPlayed",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "if": {
+                        "test": {
+                          "atLeast": {
+                            "value": {
+                              "count": {
+                                "select": {
+                                  "controller": "you",
+                                  "trait": "WEB-WARRIOR"
+                                }
+                              }
+                            },
+                            "count": 3
+                          }
+                        },
+                        "then": {
+                          "chooseCard": {
+                            "from": {
+                              "select": {
+                                "kind": [
+                                  "villain",
+                                  "minion"
+                                ]
+                              }
+                            },
+                            "effect": {
+                              "seq": [
+                                {
+                                  "giveStatus": {
+                                    "card": "chosen",
+                                    "status": "stunned"
+                                  }
+                                },
+                                {
+                                  "giveStatus": {
+                                    "card": "chosen",
+                                    "status": "confused"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "37011",
+          "name": "Bishop",
+          "type": "Ally",
+          "missing": [
+            "X:number of tokens removed this way"
+          ],
+          "note": "The Response is written. 'Remove each energy counter -> +2 ATK for each counter discarded this way (to a maximum of +6)': a counter cost takes a written number, and nothing reads how many were removed.",
+          "row": {
+            "cards": [
+              {
+                "card": "37011",
+                "name": "Bishop",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Response",
+                      "event": "WhenAttackEnds",
+                      "actor": {
+                        "kind": [
+                          "villain",
+                          "minion"
+                        ]
+                      },
+                      "player": "you"
+                    },
+                    "effect": {
+                      "placeCounters": {
+                        "card": "this",
+                        "counter": "energy",
+                        "count": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "16176",
+          "name": "Tried and True",
+          "type": "Event",
+          "missing": [
+            "X:another player's discard pile",
+            "X:choose up to N cards"
+          ],
+          "note": "Unit Cost is a campaign-market fact. The chosen player adds up to 3 cards from their own discard pile: a selection names only the resolving player's discard pile, and a choice after the arrow takes no ceiling.",
+          "row": {
+            "cards": [
+              {
+                "card": "16176",
+                "name": "Tried and True",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "53004",
+          "name": "Bird's-Eye View",
+          "type": "Event",
+          "missing": [],
+          "note": "'You may' is a choice with an empty option. The icons in the discarded card's boost area are its boost icons and its star.",
+          "row": {
+            "cards": [
+              {
+                "card": "53004",
+                "name": "Bird's-Eye View",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Action",
+                      "event": "WhenActionTriggered",
+                      "subject": "this",
+                      "form": "hero"
+                    },
+                    "labels": [
+                      "thwart"
+                    ],
+                    "effect": {
+                      "chooseCard": {
+                        "from": {
+                          "select": {
+                            "kind": [
+                              "mainScheme",
+                              "sideScheme"
+                            ]
+                          }
+                        },
+                        "effect": {
+                          "thwart": {
+                            "target": "chosen",
+                            "effect": {
+                              "seq": [
+                                {
+                                  "removeThreat": {
+                                    "scheme": "chosen",
+                                    "amount": 3
+                                  }
+                                },
+                                {
+                                  "choose": {
+                                    "descriptions": [
+                                      "Discard the top card of the encounter deck",
+                                      "Do not discard"
+                                    ],
+                                    "options": [
+                                      {
+                                        "seq": [
+                                          {
+                                            "discardTop": {
+                                              "from": "encounterDeck",
+                                              "count": 1
+                                            }
+                                          },
+                                          {
+                                            "removeThreat": {
+                                              "scheme": "chosen",
+                                              "amount": {
+                                                "add": [
+                                                  {
+                                                    "measure": {
+                                                      "of": "discarded",
+                                                      "total": "boostIcons"
+                                                    }
+                                                  },
+                                                  {
+                                                    "measure": {
+                                                      "of": "discarded",
+                                                      "total": "star"
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "seq": []
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "49010",
+          "name": "Magnetic Missile",
+          "type": "Event",
+          "missing": [
+            "M2"
+          ],
+          "note": "'Discard a minion with Wrapped in Metal attached': no criterion keeps the cards a named card is attached to (notHosts is its negation only), and a choice before the arrow is made from a closed list of groups.",
+          "row": {
+            "cards": [
+              {
+                "card": "49010",
+                "name": "Magnetic Missile",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "36011",
+          "name": "Lightning Bolt",
+          "type": "Event",
+          "missing": [],
+          "note": "",
+          "row": {
+            "cards": [
+              {
+                "card": "36011",
+                "name": "Lightning Bolt",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Action",
+                      "event": "WhenActionTriggered",
+                      "subject": "this",
+                      "form": "hero"
+                    },
+                    "labels": [
+                      "attack"
+                    ],
+                    "effect": {
+                      "chooseCard": {
+                        "from": {
+                          "select": {
+                            "kind": [
+                              "villain",
+                              "minion"
+                            ]
+                          }
+                        },
+                        "effect": {
+                          "attack": {
+                            "target": "chosen",
+                            "effect": {
+                              "seq": [
+                                {
+                                  "dealDamage": {
+                                    "cards": "chosen",
+                                    "amount": 8
+                                  }
+                                },
+                                {
+                                  "if": {
+                                    "test": {
+                                      "exists": {
+                                        "select": {
+                                          "title": "Thunderstorm"
+                                        }
+                                      }
+                                    },
+                                    "then": {
+                                      "resolveSpecials": {
+                                        "cards": {
+                                          "select": {
+                                            "title": "Thunderstorm"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "25011",
+          "name": "Shieldmaiden",
+          "type": "Event",
+          "missing": [
+            "X:declare a defender without exhausting"
+          ],
+          "note": "The enemy with Death-Glow attached could be tested with exists over select attachedTo trigger.actor; declaring Valkyrie the defender without exhausting her has no word.",
+          "row": {
+            "cards": [
+              {
+                "card": "25011",
+                "name": "Shieldmaiden",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "41006",
+          "name": "Psionic Redirect",
+          "type": "Event",
+          "missing": [],
+          "note": "'That enemy' is the attacker, the actor of the damage. Confusing it once for each Psi-Knife is confusing it when there is one.",
+          "row": {
+            "cards": [
+              {
+                "card": "41006",
+                "name": "Psionic Redirect",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Interrupt",
+                      "event": "WhenDamageWouldBeDealt",
+                      "damage": "taken",
+                      "target": "you",
+                      "form": "hero"
+                    },
+                    "labels": [
+                      "defense"
+                    ],
+                    "when": {
+                      "damageFromAttack": "trigger"
+                    },
+                    "effect": {
+                      "seq": [
+                        {
+                          "preventDamage": {
+                            "card": "trigger.target",
+                            "amount": {
+                              "add": [
+                                2,
+                                {
+                                  "mul": [
+                                    2,
+                                    {
+                                      "count": {
+                                        "select": {
+                                          "title": "Psi-Katana",
+                                          "controller": "you"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "if": {
+                            "test": {
+                              "exists": {
+                                "select": {
+                                  "title": "Psi-Knife",
+                                  "controller": "you"
+                                }
+                              }
+                            },
+                            "then": {
+                              "giveStatus": {
+                                "card": "trigger.actor",
+                                "status": "confused"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "20008",
+          "name": "Multi-Gun",
+          "type": "Upgrade",
+          "missing": [],
+          "note": "Restricted is a fact of the card.",
+          "row": {
+            "cards": [
+              {
+                "card": "20008",
+                "name": "Multi-Gun",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Action",
+                      "event": "WhenActionTriggered",
+                      "subject": "this",
+                      "form": "hero"
+                    },
+                    "cost": {
+                      "exhaust": "this"
+                    },
+                    "effect": {
+                      "choose": {
+                        "descriptions": [
+                          "Deal 2 damage to an enemy",
+                          "Choose a player and deal 1 damage to each minion engaged with that player",
+                          "Remove 2 threat from a scheme"
+                        ],
+                        "options": [
+                          {
+                            "chooseCard": {
+                              "from": {
+                                "select": {
+                                  "kind": [
+                                    "villain",
+                                    "minion"
+                                  ]
+                                }
+                              },
+                              "effect": {
+                                "dealDamage": {
+                                  "cards": "chosen",
+                                  "amount": 2
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "chooseCard": {
+                              "from": {
+                                "select": {
+                                  "kind": [
+                                    "hero",
+                                    "alterEgo"
+                                  ]
+                                }
+                              },
+                              "effect": {
+                                "dealDamage": {
+                                  "cards": {
+                                    "select": {
+                                      "kind": "minion",
+                                      "engagedWith": "chosenPlayer"
+                                    }
+                                  },
+                                  "amount": 1
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "chooseCard": {
+                              "from": {
+                                "select": {
+                                  "kind": [
+                                    "mainScheme",
+                                    "sideScheme"
+                                  ]
+                                }
+                              },
+                              "effect": {
+                                "removeThreat": {
+                                  "scheme": "chosen",
+                                  "amount": 2
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "50035a",
+          "name": "Assault",
+          "type": "Upgrade",
+          "missing": [
+            "X:number of tokens removed this way",
+            "M1"
+          ],
+          "note": "Suit form and Permanent are facts. 'Remove up to 3 threat from here -> this attack deals 1 additional damage for each threat removed this way': a token cost takes a written number, nothing reads how many were removed, and no word adds damage to the attack in progress.",
+          "row": {
+            "cards": [
+              {
+                "card": "50035a",
+                "name": "Assault",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "32183",
+          "name": "Group Assault",
+          "type": "Upgrade",
+          "missing": [
+            "X:prevent consequential damage for a class of characters until a timing point"
+          ],
+          "note": "Preventing the consequential damage each ally would take from attacking, until the end of the phase, has no word: takes_no_consequential_damage lasts for one basic-power use of one card.",
+          "row": {
+            "cards": [
+              {
+                "card": "32183",
+                "name": "Group Assault",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "56036",
+          "name": "Alien Physiology",
+          "type": "Upgrade",
+          "missing": [
+            "X:an amount generated that depends on the card paid for"
+          ],
+          "note": "Two wild resources instead 'if paying for a Hulkling card': doubleResourceFor names a classification on the resource card itself and no word tests the set of the card being paid for.",
+          "row": {
+            "cards": [
+              {
+                "card": "56036",
+                "name": "Alien Physiology",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "32043",
+          "name": "Attack Training",
+          "type": "Upgrade",
+          "missing": [],
+          "note": "'Max 1 Training upgrade per ally' is notHosts over the Training upgrades in play.",
+          "row": {
+            "cards": [
+              {
+                "card": "32043",
+                "name": "Attack Training",
+                "attachTo": {
+                  "select": {
+                    "kind": "ally",
+                    "trait": "X-MEN",
+                    "notHosts": {
+                      "select": {
+                        "kind": "upgrade",
+                        "trait": "TRAINING"
+                      }
+                    }
+                  }
+                },
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Constant",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "seq": [
+                        {
+                          "grant": {
+                            "card": "attachedTo",
+                            "keyword": "attack",
+                            "amount": 1
+                          }
+                        },
+                        {
+                          "grant": {
+                            "card": "attachedTo",
+                            "keyword": "health",
+                            "amount": 2
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "31002b",
+          "name": "SP//dr",
+          "type": "Upgrade",
+          "missing": [
+            "M4",
+            "X:move every counter on a card and its attachments to another card"
+          ],
+          "note": "'When you flip to this side, flip SP//dr Suit to its Active side. Attach this card to SP//dr Suit, moving all counters': nothing may follow a flip, and no word moves every counter of every type from a group of cards.",
+          "row": {
+            "cards": [
+              {
+                "card": "31002b",
+                "name": "SP//dr",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "56012",
+          "name": "Air Cover",
+          "type": "Support",
+          "missing": [
+            "X:a card that can be attached to a named card"
+          ],
+          "note": "Uses is the row property. The search is for a Tactic upgrade 'that can be attached to that minion', and no criterion asks whether a card's attachment text admits a host.",
+          "row": {
+            "cards": [
+              {
+                "card": "56012",
+                "name": "Air Cover",
+                "startingCounters": {
+                  "type": "fuel",
+                  "count": 2,
+                  "uses": true
+                },
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "33021",
+          "name": "Danger Room",
+          "type": "Support",
+          "missing": [
+            "X:any player who meets a condition may trigger"
+          ],
+          "note": "The response itself is a search that attaches to trigger.subject. 'Any player whose alter-ego has the Mutant trait may trigger this ability' has no word: anyPlayer is unconditional.",
+          "row": {
+            "cards": [
+              {
+                "card": "33021",
+                "name": "Danger Room",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "27036",
+          "name": "Jefferson Davis",
+          "type": "Support",
+          "missing": [],
+          "note": "Every tie for the least threat is kept and the player chooses among them.",
+          "row": {
+            "cards": [
+              {
+                "card": "27036",
+                "name": "Jefferson Davis",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Action",
+                      "event": "WhenActionTriggered",
+                      "subject": "this",
+                      "form": "alter-ego"
+                    },
+                    "cost": {
+                      "exhaust": "this"
+                    },
+                    "effect": {
+                      "chooseCard": {
+                        "from": {
+                          "minBy": {
+                            "of": {
+                              "select": {
+                                "kind": [
+                                  "mainScheme",
+                                  "sideScheme"
+                                ]
+                              }
+                            },
+                            "by": "threat"
+                          }
+                        },
+                        "effect": {
+                          "removeThreat": {
+                            "scheme": "chosen",
+                            "amount": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "60155",
+          "name": "J. Jonah Jameson",
+          "type": "Support",
+          "missing": [],
+          "note": "",
+          "row": {
+            "cards": [
+              {
+                "card": "60155",
+                "name": "J. Jonah Jameson",
+                "startingCounters": {
+                  "type": "stamina",
+                  "count": 3,
+                  "uses": true
+                },
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Action",
+                      "event": "WhenActionTriggered",
+                      "subject": "this"
+                    },
+                    "cost": {
+                      "and": [
+                        {
+                          "exhaust": "this"
+                        },
+                        {
+                          "removeCounters": {
+                            "card": "this",
+                            "counter": "stamina",
+                            "count": 1
+                          }
+                        },
+                        {
+                          "dealEncounterCard": "you"
+                        }
+                      ]
+                    },
+                    "effect": {
+                      "draw": {
+                        "player": "you",
+                        "count": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "18008",
+          "name": "Conditioning Room",
+          "type": "Support",
+          "missing": [
+            "X:one of several traits in a selection"
+          ],
+          "note": "'The bottommost attack or thwart event': a selection keeps one trait, and a union of two selections is ordered by member, so it cannot say which of the two kinds lies lower in the pile.",
+          "row": {
+            "cards": [
+              {
+                "card": "18008",
+                "name": "Conditioning Room",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "50009",
+          "name": "The Iliad",
+          "type": "Support",
+          "missing": [],
+          "note": "",
+          "row": {
+            "cards": [
+              {
+                "card": "50009",
+                "name": "The Iliad",
+                "startingCounters": {
+                  "type": "mission",
+                  "count": 3,
+                  "uses": true
+                },
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Action",
+                      "event": "WhenActionTriggered",
+                      "subject": "this"
+                    },
+                    "cost": {
+                      "and": [
+                        {
+                          "exhaust": "this"
+                        },
+                        {
+                          "removeCounters": {
+                            "card": "this",
+                            "counter": "mission",
+                            "count": 1
+                          }
+                        }
+                      ]
+                    },
+                    "effect": {
+                      "choose": {
+                        "descriptions": [
+                          "Deal 5 damage to an enemy",
+                          "Remove 4 threat from a scheme",
+                          "Heal 3 damage from an identity"
+                        ],
+                        "options": [
+                          {
+                            "chooseCard": {
+                              "from": {
+                                "select": {
+                                  "kind": [
+                                    "villain",
+                                    "minion"
+                                  ]
+                                }
+                              },
+                              "effect": {
+                                "dealDamage": {
+                                  "cards": "chosen",
+                                  "amount": 5
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "chooseCard": {
+                              "from": {
+                                "select": {
+                                  "kind": [
+                                    "mainScheme",
+                                    "sideScheme"
+                                  ]
+                                }
+                              },
+                              "effect": {
+                                "removeThreat": {
+                                  "scheme": "chosen",
+                                  "amount": 4
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "chooseCard": {
+                              "from": {
+                                "select": {
+                                  "kind": [
+                                    "hero",
+                                    "alterEgo"
+                                  ]
+                                }
+                              },
+                              "effect": {
+                                "heal": {
+                                  "card": "chosen",
+                                  "amount": 3
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "45182b",
+          "name": "Sugar Man",
+          "type": "Minion",
+          "missing": [],
+          "note": "Toughness and Victory are facts. 'Engages the first player' is written as the entry place when revealed. A delayed effect is only a discard or a stun, so 'if this attack defeats a character, heal 5 damage' is a second ability answering the end of an attack in which a card was defeated.",
+          "row": {
+            "cards": [
+              {
+                "card": "45182b",
+                "name": "Sugar Man",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "WhenRevealed",
+                      "event": "WhenCardRevealed",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "putIntoPlay": {
+                        "card": "this",
+                        "where": "engagedWithFirstPlayer"
+                      }
+                    }
+                  },
+                  {
+                    "trigger": {
+                      "timing": "ForcedInterrupt",
+                      "event": "WhenAttackInitiated",
+                      "actor": "this"
+                    },
+                    "effect": {
+                      "grant": {
+                        "keyword": "piercing",
+                        "during": "attack"
+                      }
+                    }
+                  },
+                  {
+                    "trigger": {
+                      "timing": "ForcedResponse",
+                      "event": "WhenAttackEnds",
+                      "actor": "this",
+                      "alsoHappened": "WhenCardDefeated"
+                    },
+                    "effect": {
+                      "heal": {
+                        "card": "this",
+                        "amount": 5
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "45164",
+          "name": "Agent of Apocalypse",
+          "type": "Minion",
+          "missing": [
+            "X:the mission area"
+          ],
+          "note": "Both abilities name the mission area of the Age of Apocalypse campaign, which is no area the DSL names.",
+          "row": {
+            "cards": [
+              {
+                "card": "45164",
+                "name": "Agent of Apocalypse",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "38029",
+          "name": "Donald Pierce",
+          "type": "Minion",
+          "missing": [],
+          "note": "Teamwork and Villainous are facts. The discard pile an encounter card names is the encounter discard pile.",
+          "row": {
+            "cards": [
+              {
+                "card": "38029",
+                "name": "Donald Pierce",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "ForcedResponse",
+                      "event": "WhenMinionEngaged",
+                      "subject": "this",
+                      "player": "trigger.player"
+                    },
+                    "effect": {
+                      "reveal": {
+                        "last": {
+                          "select": {
+                            "in": "encounterDiscardPile",
+                            "kind": "minion",
+                            "trait": "REAVER"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "46029",
+          "name": "Sauron",
+          "type": "Minion",
+          "missing": [],
+          "note": "",
+          "row": {
+            "cards": [
+              {
+                "card": "46029",
+                "name": "Sauron",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "WhenRevealed",
+                      "event": "WhenCardRevealed",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "search": {
+                        "in": [
+                          "encounterDeck",
+                          "encounterDiscardPile"
+                        ],
+                        "for": {
+                          "kind": "attachment",
+                          "title": "Life Drain"
+                        },
+                        "then": {
+                          "reveal": "chosen"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "trigger": {
+                      "timing": "Boost",
+                      "event": "WhenCardRevealed",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "seq": [
+                        {
+                          "heal": {
+                            "card": "activatingEnemy",
+                            "amount": 3
+                          }
+                        },
+                        {
+                          "giveStatus": {
+                            "card": "activatingEnemy",
+                            "status": "tough"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "45028",
+          "name": "Bantam",
+          "type": "Minion",
+          "missing": [
+            "X:find"
+          ],
+          "note": "The first sentence is an if over exists and placeThreat. 'Otherwise, find Portal Through Time and reveal it': rr:find searches every game area the card could be in, set-aside areas of any player included, and find is not a word.",
+          "row": {
+            "cards": [
+              {
+                "card": "45028",
+                "name": "Bantam",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "45130",
+          "name": "Giant Ape",
+          "type": "Minion",
+          "missing": [],
+          "note": "Guard is a fact. The player who defeated it resolves the Special, as eachPlayer over the defeater.",
+          "row": {
+            "cards": [
+              {
+                "card": "45130",
+                "name": "Giant Ape",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "WhenDefeated",
+                      "event": "WhenCardDefeated",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "eachPlayer": {
+                        "player": "defeater",
+                        "effect": {
+                          "resolveSpecials": {
+                            "cards": {
+                              "select": {
+                                "kind": "environment",
+                                "trait": "SETTING"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "40111",
+          "name": "Tag Team",
+          "type": "Treachery",
+          "missing": [],
+          "note": "An enemy that activates against you attacks a hero and schemes against an alter-ego.",
+          "row": {
+            "cards": [
+              {
+                "card": "40111",
+                "name": "Tag Team",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "WhenRevealed",
+                      "event": "WhenCardRevealed",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "choose": {
+                        "descriptions": [
+                          "Each Marauder minion engaged with you activates against you",
+                          "Discard 7 cards from the top of the encounter deck and put the topmost Marauder minion in the encounter discard pile into play engaged with you"
+                        ],
+                        "options": [
+                          {
+                            "if": {
+                              "test": {
+                                "inForm": {
+                                  "player": "you",
+                                  "form": "hero"
+                                }
+                              },
+                              "then": {
+                                "enemyAttacks": {
+                                  "enemies": {
+                                    "select": {
+                                      "kind": "minion",
+                                      "trait": "MARAUDER",
+                                      "engagedWith": "you"
+                                    }
+                                  },
+                                  "against": "you"
+                                }
+                              },
+                              "else": {
+                                "enemySchemes": {
+                                  "enemies": {
+                                    "select": {
+                                      "kind": "minion",
+                                      "trait": "MARAUDER",
+                                      "engagedWith": "you"
+                                    }
+                                  },
+                                  "against": "you"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "seq": [
+                              {
+                                "discardTop": {
+                                  "from": "encounterDeck",
+                                  "count": 7
+                                }
+                              },
+                              {
+                                "putIntoPlay": {
+                                  "card": {
+                                    "last": {
+                                      "select": {
+                                        "in": "encounterDiscardPile",
+                                        "kind": "minion",
+                                        "trait": "MARAUDER"
+                                      }
+                                    }
+                                  },
+                                  "where": "engagedWithYou"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "32133",
+          "name": "Immovable",
+          "type": "Treachery",
+          "missing": [],
+          "note": "Blob is a villain in one scenario and a minion in another; the title names either.",
+          "row": {
+            "cards": [
+              {
+                "card": "32133",
+                "name": "Immovable",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "WhenRevealed",
+                      "event": "WhenCardRevealed",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "if": {
+                        "test": {
+                          "exists": {
+                            "select": {
+                              "title": "Blob"
+                            }
+                          }
+                        },
+                        "then": {
+                          "if": {
+                            "test": {
+                              "inForm": {
+                                "player": "you",
+                                "form": "hero"
+                              }
+                            },
+                            "then": {
+                              "enemyAttacks": {
+                                "enemies": {
+                                  "select": {
+                                    "title": "Blob"
+                                  }
+                                },
+                                "against": "you"
+                              }
+                            },
+                            "else": {
+                              "enemySchemes": {
+                                "enemies": {
+                                  "select": {
+                                    "title": "Blob"
+                                  }
+                                },
+                                "against": "you"
+                              }
+                            }
+                          }
+                        },
+                        "else": {
+                          "search": {
+                            "in": [
+                              "encounterDeck",
+                              "encounterDiscardPile"
+                            ],
+                            "for": {
+                              "kind": "minion",
+                              "title": "Blob"
+                            },
+                            "then": {
+                              "reveal": "chosen"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "trigger": {
+                      "timing": "Boost",
+                      "event": "WhenCardRevealed",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "if": {
+                        "test": {
+                          "exists": {
+                            "select": {
+                              "kind": "villain",
+                              "title": "Blob"
+                            }
+                          }
+                        },
+                        "then": {
+                          "giveAdditionalBoost": {
+                            "enemy": "theVillain"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "50082",
+          "name": "Nabbed!",
+          "type": "Treachery",
+          "missing": [
+            "X:find",
+            "X:an acceleration token on a side scheme"
+          ],
+          "note": "Discarding from your deck until an ally, tucking it and placing threat equal to its cost have words (discardUntil, storeBeneath, measure of cost). 'Find it and put it into play' and an acceleration token on a scheme that is not the main scheme do not.",
+          "row": {
+            "cards": [
+              {
+                "card": "50082",
+                "name": "Nabbed!",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "27060",
+          "name": "Slice and Dice",
+          "type": "Treachery",
+          "missing": [],
+          "note": "Every tie for the fewest remaining hit points is kept and the first player chooses. With Prowler out of play no attack is made.",
+          "row": {
+            "cards": [
+              {
+                "card": "27060",
+                "name": "Slice and Dice",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "WhenRevealed",
+                      "event": "WhenCardRevealed",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "if": {
+                        "test": {
+                          "exists": {
+                            "select": {
+                              "title": "Prowler"
+                            }
+                          }
+                        },
+                        "then": {
+                          "chooseCard": {
+                            "from": {
+                              "minBy": {
+                                "of": {
+                                  "select": {
+                                    "kind": [
+                                      "hero",
+                                      "alterEgo"
+                                    ]
+                                  }
+                                },
+                                "by": "remainingHealth"
+                              }
+                            },
+                            "chooser": "firstPlayer",
+                            "effect": {
+                              "seq": [
+                                {
+                                  "enemyAttacks": {
+                                    "enemies": {
+                                      "select": {
+                                        "title": "Prowler"
+                                      }
+                                    },
+                                    "against": "chosen"
+                                  }
+                                },
+                                {
+                                  "if": {
+                                    "test": {
+                                      "or": [
+                                        {
+                                          "atLeast": {
+                                            "value": {
+                                              "result": "activationDefeatedCharacters"
+                                            },
+                                            "count": 1
+                                          }
+                                        },
+                                        {
+                                          "not": {
+                                            "atLeast": {
+                                              "value": {
+                                                "result": "activationMade"
+                                              },
+                                              "count": 1
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    "then": {
+                                      "gainSurge": 1
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "else": {
+                          "gainSurge": 1
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "45079",
+          "name": "Nowhere is Safe",
+          "type": "Treachery",
+          "missing": [],
+          "note": "The counters a pursuit counter joins are pursuit counters.",
+          "row": {
+            "cards": [
+              {
+                "card": "45079",
+                "name": "Nowhere is Safe",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "WhenRevealed",
+                      "event": "WhenCardRevealed",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "then": {
+                        "effect": {
+                          "placeCounters": {
+                            "card": {
+                              "select": {
+                                "title": "Pursued by the Past"
+                              }
+                            },
+                            "counter": "pursuit",
+                            "count": 1
+                          }
+                        },
+                        "then": {
+                          "if": {
+                            "test": {
+                              "atLeast": {
+                                "value": {
+                                  "countersOn": {
+                                    "card": {
+                                      "select": {
+                                        "title": "Pursued by the Past"
+                                      }
+                                    },
+                                    "counter": "pursuit"
+                                  }
+                                },
+                                "count": 1
+                              }
+                            },
+                            "then": {
+                              "chooseCard": {
+                                "from": {
+                                  "select": {
+                                    "kind": [
+                                      "upgrade",
+                                      "support"
+                                    ],
+                                    "controller": "you"
+                                  }
+                                },
+                                "effect": {
+                                  "discard": "chosen"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "trigger": {
+                      "timing": "Boost",
+                      "event": "WhenCardRevealed",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "afterActivation": {
+                        "effect": {
+                          "placeCounters": {
+                            "card": {
+                              "select": {
+                                "title": "Pursued by the Past"
+                              }
+                            },
+                            "counter": "pursuit",
+                            "count": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "16184",
+          "name": "On the Hunt",
+          "type": "Treachery",
+          "missing": [],
+          "note": "Surge is a fact of the card.",
+          "row": {
+            "cards": [
+              {
+                "card": "16184",
+                "name": "On the Hunt",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "WhenRevealed",
+                      "event": "WhenCardRevealed",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "choose": {
+                        "descriptions": [
+                          "Take 2 damage",
+                          "Discard 1 card at random from your hand"
+                        ],
+                        "options": [
+                          {
+                            "takeDamage": {
+                              "cards": "you",
+                              "amount": 2
+                            }
+                          },
+                          {
+                            "discard": {
+                              "atRandom": {
+                                "player": "you",
+                                "count": 1
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": {
+                      "timing": "Boost",
+                      "event": "WhenCardRevealed",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "giveAdditionalBoost": {
+                        "enemy": "theVillain"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "24020",
+          "name": "Corrosive Egg Bomb",
+          "type": "Attachment",
+          "missing": [
+            "X:attach to one of a selection, else to a fallback"
+          ],
+          "note": "An enemy activates by attacking or by scheming, so the response is written for each. 'Attach to a Mystic minion. If you cannot, attach to the villain': a fallback placement takes a title, the villain or the main scheme, not a selection.",
+          "row": {
+            "cards": [
+              {
+                "card": "24020",
+                "name": "Corrosive Egg Bomb",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "ForcedResponse",
+                      "event": "WhenAttackEnds",
+                      "actor": "attachedTo",
+                      "player": "trigger.player"
+                    },
+                    "cost": {
+                      "discard": "this"
+                    },
+                    "effect": {
+                      "seq": [
+                        {
+                          "indirectDamage": {
+                            "among": {
+                              "select": {
+                                "kind": [
+                                  "hero",
+                                  "alterEgo",
+                                  "ally"
+                                ],
+                                "controller": "you"
+                              }
+                            },
+                            "amount": 3
+                          }
+                        },
+                        {
+                          "dealEncounterCards": {
+                            "player": "you",
+                            "count": 1
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "trigger": {
+                      "timing": "ForcedResponse",
+                      "event": "WhenSchemeEnds",
+                      "actor": "attachedTo",
+                      "player": "trigger.player"
+                    },
+                    "cost": {
+                      "discard": "this"
+                    },
+                    "effect": {
+                      "seq": [
+                        {
+                          "indirectDamage": {
+                            "among": {
+                              "select": {
+                                "kind": [
+                                  "hero",
+                                  "alterEgo",
+                                  "ally"
+                                ],
+                                "controller": "you"
+                              }
+                            },
+                            "amount": 3
+                          }
+                        },
+                        {
+                          "dealEncounterCards": {
+                            "player": "you",
+                            "count": 1
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "46027",
+          "name": "Pyro's Flamethrower",
+          "type": "Attachment",
+          "missing": [],
+          "note": "+0 ATK is a printed value of the attachment. With no Pyro to attach to, the card gains surge when revealed.",
+          "row": {
+            "cards": [
+              {
+                "card": "46027",
+                "name": "Pyro's Flamethrower",
+                "attachTo": {
+                  "select": {
+                    "title": "Pyro"
+                  }
+                },
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "WhenRevealed",
+                      "event": "WhenCardRevealed",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "if": {
+                        "test": {
+                          "not": {
+                            "exists": "attachedTo"
+                          }
+                        },
+                        "then": {
+                          "gainSurge": 1
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "trigger": {
+                      "timing": "ForcedInterrupt",
+                      "event": "WhenAttackInitiated",
+                      "actor": "attachedTo",
+                      "player": "trigger.player"
+                    },
+                    "effect": {
+                      "seq": [
+                        {
+                          "discardTop": {
+                            "from": "yourDeck",
+                            "count": 1
+                          }
+                        },
+                        {
+                          "grant": {
+                            "card": "attachedTo",
+                            "keyword": "attack",
+                            "amount": {
+                              "measure": {
+                                "of": "discarded",
+                                "total": "printedResources"
+                              }
+                            },
+                            "during": "attack"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "32094",
+          "name": "Gauntlet Beam",
+          "type": "Attachment",
+          "missing": [],
+          "note": "",
+          "row": {
+            "cards": [
+              {
+                "card": "32094",
+                "name": "Gauntlet Beam",
+                "attachTo": "theVillain",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Constant",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "seq": [
+                        {
+                          "grant": {
+                            "keyword": "piercing",
+                            "during": {
+                              "attack": {
+                                "actor": "attachedTo"
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "grant": {
+                            "keyword": "ranged",
+                            "during": {
+                              "attack": {
+                                "actor": "attachedTo"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "trigger": {
+                      "timing": "Action",
+                      "event": "WhenActionTriggered",
+                      "subject": "this",
+                      "form": "hero"
+                    },
+                    "cost": {
+                      "spend": [
+                        "physical",
+                        "physical",
+                        "physical"
+                      ]
+                    },
+                    "effect": {
+                      "discard": "this"
+                    }
+                  },
+                  {
+                    "trigger": {
+                      "timing": "Boost",
+                      "event": "WhenCardRevealed",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "exhaust": "you"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "40092",
+          "name": "Inhibitor Collar",
+          "type": "Attachment",
+          "missing": [
+            "X:a constant blank text box on a named card",
+            "X:a choice before the arrow between two costs"
+          ],
+          "note": "Attach to your identity is the row property. Treating the identity's printed text box as blank while attached has no word (the blanking words are one card until the end of the phase, and one fixed group), and the cost 'choose to either exhaust a character you control or take 3 damage' is a choice of costs.",
+          "row": {
+            "cards": [
+              {
+                "card": "40092",
+                "name": "Inhibitor Collar",
+                "attachTo": "you",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "50182b",
+          "name": "Surveillance Officer's Aid",
+          "type": "Attachment",
+          "missing": [
+            "M5",
+            "M20",
+            "X:the players lose the game"
+          ],
+          "note": "Attach to the villain is the row property. No occurrence answers a counter being placed on a card; losing when there are 3 Board Member attachments is a state-triggered constant whose effect, the players losing, has no word.",
+          "row": {
+            "cards": [
+              {
+                "card": "50182b",
+                "name": "Surveillance Officer's Aid",
+                "attachTo": "theVillain",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "36033",
+          "name": "Switchblade",
+          "type": "Attachment",
+          "missing": [],
+          "note": "+2 ATK is a printed value of the attachment. With no minion to attach to, the card gains surge when revealed.",
+          "row": {
+            "cards": [
+              {
+                "card": "36033",
+                "name": "Switchblade",
+                "attachTo": {
+                  "maxBy": {
+                    "of": {
+                      "select": {
+                        "kind": "minion"
+                      }
+                    },
+                    "by": "attack",
+                    "printed": "true"
+                  }
+                },
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "WhenRevealed",
+                      "event": "WhenCardRevealed",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "if": {
+                        "test": {
+                          "not": {
+                            "exists": "attachedTo"
+                          }
+                        },
+                        "then": {
+                          "gainSurge": 1
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "trigger": {
+                      "timing": "Constant",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "grant": {
+                        "keyword": "piercing",
+                        "during": {
+                          "attack": {
+                            "actor": "attachedTo"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "40131",
+          "name": "Captive Hope",
+          "type": "SideScheme",
+          "missing": [],
+          "note": "",
+          "row": {
+            "cards": [
+              {
+                "card": "40131",
+                "name": "Captive Hope",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Constant",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "grant": {
+                        "card": {
+                          "select": {
+                            "title": "Hope Summers"
+                          }
+                        },
+                        "keyword": "ready_prohibited",
+                        "amount": 1
+                      }
+                    }
+                  },
+                  {
+                    "trigger": {
+                      "timing": "WhenRevealed",
+                      "event": "WhenCardRevealed",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "exhaust": {
+                        "select": {
+                          "title": "Hope Summers"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "21167",
+          "name": "War in Asgard",
+          "type": "SideScheme",
+          "missing": [
+            "X:swap the villain with a random set-aside villain"
+          ],
+          "note": "Hinder is a fact. Revealing the top card of the infinity stone deck is reveal over topOf an auxiliary deck; swapping Loki with a random set-aside Loki villain has no word.",
+          "row": {
+            "cards": [
+              {
+                "card": "21167",
+                "name": "War in Asgard",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "55046",
+          "name": "Door Between Worlds",
+          "type": "SideScheme",
+          "missing": [
+            "M16"
+          ],
+          "note": "Both sentences are about the pod: who may thwart a scheme in another game area, and what each group in the pod does.",
+          "row": {
+            "cards": [
+              {
+                "card": "55046",
+                "name": "Door Between Worlds",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "40085",
+          "name": "In the Midst of Chaos",
+          "type": "SideScheme",
+          "missing": [
+            "X:the cards beneath a named card"
+          ],
+          "note": "'For each villain under Routed': the cards beneath a card are read only for a binding (attachedTo with in beneath takes this, not a title), and a villain is a kind the selector refuses outside play.",
+          "row": {
+            "cards": [
+              {
+                "card": "40085",
+                "name": "In the Midst of Chaos",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "29036",
+          "name": "Feedback Loop",
+          "type": "SideScheme",
+          "missing": [],
+          "note": "Resources on cards in hand and on cards a player controls are the printed energy icons of each.",
+          "row": {
+            "cards": [
+              {
+                "card": "29036",
+                "name": "Feedback Loop",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "WhenRevealed",
+                      "event": "WhenCardRevealed",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "eachPlayer": {
+                        "effect": {
+                          "placeThreat": {
+                            "scheme": "this",
+                            "amount": {
+                              "add": [
+                                {
+                                  "measure": {
+                                    "of": {
+                                      "select": {
+                                        "in": "yourHand"
+                                      }
+                                    },
+                                    "total": "printedResources",
+                                    "resource": "energy"
+                                  }
+                                },
+                                {
+                                  "measure": {
+                                    "of": {
+                                      "select": {
+                                        "controller": "you"
+                                      }
+                                    },
+                                    "total": "printedResources",
+                                    "resource": "energy"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "45154",
+          "name": "Plugged In",
+          "type": "SideScheme",
+          "missing": [
+            "M4"
+          ],
+          "note": "A villain's forms (Cyberpath) are faces of a three-sided card: no condition reads which face a villain shows and no effect changes a villain to a named form.",
+          "row": {
+            "cards": [
+              {
+                "card": "45154",
+                "name": "Plugged In",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "17001a",
+          "name": "Star-Lord",
+          "type": "Hero",
+          "missing": [
+            "M6"
+          ],
+          "note": "The constant is written. 'When you play a card from your hand, deal yourself 1 facedown encounter card -> reduce the cost to play that card by 3': no word reduces the cost of the card whose play is being interrupted.",
+          "row": {
+            "cards": [
+              {
+                "card": "17001a",
+                "name": "Star-Lord",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Constant",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "grantEach": {
+                        "cards": {
+                          "select": {
+                            "kind": "ally",
+                            "controller": "you"
+                          }
+                        },
+                        "trait": "GUARDIAN"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "23001a",
+          "name": "War Machine",
+          "type": "Hero",
+          "missing": [],
+          "note": "",
+          "row": {
+            "cards": [
+              {
+                "card": "23001a",
+                "name": "War Machine",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Response",
+                      "event": "WhenFormChanged",
+                      "subject": "this"
+                    },
+                    "name": "Locked and Loaded",
+                    "effect": {
+                      "placeCounters": {
+                        "card": "this",
+                        "counter": "ammo",
+                        "count": 5
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "40037a",
+          "name": "Domino",
+          "type": "Hero",
+          "missing": [
+            "X:count a printed icon twice among discarded cards",
+            "X:swap a card in hand with the top card of a deck"
+          ],
+          "note": "Neither sentence has a word: a measure counts each printed icon once, and no move exchanges two cards.",
+          "row": {
+            "cards": [
+              {
+                "card": "40037a",
+                "name": "Domino",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "52001a",
+          "name": "Silk",
+          "type": "Hero",
+          "missing": [
+            "M20",
+            "M5",
+            "X:store a card from the encounter discard pile beneath an identity"
+          ],
+          "note": "'If there are more than 4 tucked cards here, discard all but 4' is a state-triggered constant. No occurrence answers a treachery having been resolved, and the response tucks that card from the encounter discard pile.",
+          "row": {
+            "cards": [
+              {
+                "card": "52001a",
+                "name": "Silk",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "42001a",
+          "name": "Angel",
+          "type": "Hero",
+          "missing": [],
+          "note": "",
+          "row": {
+            "cards": [
+              {
+                "card": "42001a",
+                "name": "Angel",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Response",
+                      "event": "WhenCardPlayed",
+                      "subject": {
+                        "kind": "event",
+                        "trait": "AERIAL"
+                      },
+                      "player": "you"
+                    },
+                    "name": "Angel of Life",
+                    "limitPerPhase": 1,
+                    "effect": {
+                      "draw": {
+                        "player": "you",
+                        "count": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "33001a",
+          "name": "Cyclops",
+          "type": "Hero",
+          "missing": [
+            "M2"
+          ],
+          "note": "'An enemy with an upgrade attached': no criterion keeps the cards that a card of some kind is attached to (notHosts is its negation only).",
+          "row": {
+            "cards": [
+              {
+                "card": "33001a",
+                "name": "Cyclops",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "45185c",
+          "name": "Apocalypse",
+          "type": "Villain",
+          "missing": [],
+          "note": "Stalwart is a fact. The villain's forms are the sides of one card, so changing to this form is this side turning faceup (rr:flip.1).",
+          "row": {
+            "cards": [
+              {
+                "card": "45185c",
+                "name": "Apocalypse",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "ForcedResponse",
+                      "event": "WhenCardFlipped",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "heal": {
+                        "card": "this",
+                        "amount": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "45119",
+          "name": "Dark Beast",
+          "type": "Villain",
+          "missing": [
+            "X:a random set-aside card",
+            "X:the rest of a card's encounter set"
+          ],
+          "note": "The Forced Interrupt is written. 'Reveal a random set-aside environment and shuffle the rest of its encounter set into the encounter deck' has no word for a random card outside a hand or for the other cards of a revealed card's set.",
+          "row": {
+            "cards": [
+              {
+                "card": "45119",
+                "name": "Dark Beast",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "ForcedInterrupt",
+                      "event": "WhenAttackInitiated",
+                      "actor": "this",
+                      "player": "trigger.player"
+                    },
+                    "effect": {
+                      "resolveSpecials": {
+                        "cards": {
+                          "select": {
+                            "kind": "environment",
+                            "trait": "SETTING"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "16072",
+          "name": "Collector",
+          "type": "Villain",
+          "missing": [
+            "X:an area a scenario defines",
+            "X:replace a move to a discard pile"
+          ],
+          "note": "The Collection is an area this scenario defines; cards are put into it from deck tops, and in place of any move from play to a discard pile.",
+          "row": {
+            "cards": [
+              {
+                "card": "16072",
+                "name": "Collector",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "45184a",
+          "name": "Apocalypse",
+          "type": "Villain",
+          "missing": [],
+          "note": "The villain's forms are the sides of one card, so changing to this form is this side turning faceup (rr:flip.1).",
+          "row": {
+            "cards": [
+              {
+                "card": "45184a",
+                "name": "Apocalypse",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "Constant",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "grant": {
+                        "keyword": "overkill",
+                        "during": {
+                          "attack": {
+                            "actor": "this"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "trigger": {
+                      "timing": "ForcedResponse",
+                      "event": "WhenCardFlipped",
+                      "subject": "this"
+                    },
+                    "effect": {
+                      "eachPlayer": {
+                        "effect": {
+                          "indirectDamage": {
+                            "among": {
+                              "select": {
+                                "kind": [
+                                  "hero",
+                                  "alterEgo",
+                                  "ally"
+                                ],
+                                "controller": "you"
+                              }
+                            },
+                            "amount": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "code": "27063",
+          "name": "Sandman",
+          "type": "Villain",
+          "missing": [
+            "M12"
+          ],
+          "note": "Placing a sand counter on City Streets and the attack gaining overkill have words. Both abilities then resolve the 'Surging Sands' ability on City Streets, a named ability of another card.",
+          "row": {
+            "cards": [
+              {
+                "card": "27063",
+                "name": "Sandman",
+                "abilities": []
+              }
+            ]
+          }
+        },
+        {
+          "code": "32138",
+          "name": "Magneto",
+          "type": "Villain",
+          "missing": [],
+          "note": "Steady and Toughness are facts.",
+          "row": {
+            "cards": [
+              {
+                "card": "32138",
+                "name": "Magneto",
+                "abilities": [
+                  {
+                    "trigger": {
+                      "timing": "ForcedResponse",
+                      "event": "WhenAttackEnds",
+                      "actor": "this",
+                      "player": "trigger.player"
+                    },
+                    "effect": {
+                      "placeCounters": {
+                        "card": "theMainScheme",
+                        "counter": "magnet",
+                        "count": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
