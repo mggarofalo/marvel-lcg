@@ -3082,7 +3082,17 @@ A `thwart` aimed at a selection whose one instruction is `removeThreat` with `to
 
 
 `firstAvailable` selects the first nonempty option in an ordered list of two to eight public title, villain, or main-scheme selectors. It preserves every candidate from that option and never consults later options when the preferred host exists. Attachment placement uses the same selection for reveal and put-into-play entry.
-`activationIs: "attack"` or `"scheme"` tests the currently resolving enemy activation; boost effects can restrict a grant to that activation kind.
+`activationIs: "attack"` or `"scheme"` tests the currently resolving enemy activation; boost effects can restrict a grant to that activation kind. `rr:activation` names the two types ("an attack activation and a scheme activation"), and the condition is false for both while no enemy is activating.
+
+`activatingEnemy` is the enemy whose attack or scheme is resolving
+(`rr:activation`: "Whenever an enemy attacks or schemes, it is considered to
+have activated"). One reading serves a villain and a minion, attacking and
+scheming. A boost card whose activation has ended while its ability still
+resolves names the enemy it was given to (`rr:boost-boost-icon.6`). With
+neither, the word raises `RulesNotImplementedException`; it never picks an
+enemy. `giveAdditionalBoost` takes its enemy in the `enemy` slot, which holds
+any one-card selection (`rr:enemy`: "An enemy is a minion or villain"). All
+three words are held by `ActivationWordTests`.
 
 `result: "schemesCleared"` is the number of schemes whose last threat was
 actually removed by the most recent removal instruction. It records committed
