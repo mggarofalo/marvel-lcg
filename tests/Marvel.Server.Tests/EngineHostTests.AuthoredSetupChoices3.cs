@@ -223,6 +223,21 @@ public sealed class EngineHostAuthoredSetupChoicesTests : EngineHostTestBase
     }
 
     [Fact]
+    public void AnUnimplementedRuleIsRefusedByItsOwnCodeWithoutNamingWhatWasReached()
+    {
+        // The code is this project's protocol choice; AGENTS.md rule 4 is why the engine raises.
+        var host = new EngineHost(new UnimplementedRuleFactory("secret-card-identity"));
+        EngineResponse refused = host.Exchange(EngineRequest.OpenGame("open", "game", new GameSpecification("rhino", ["spider_man"], [], Seed: 7)));
+        Assert.Equal(EngineErrorCodes.RulesNotImplemented, refused.Error?.Code);
+        Assert.Equal("rules_not_implemented", refused.Error?.Code);
+        Assert.Equal(EngineFailureDisposition.Rejected, refused.Error?.Disposition);
+        Assert.Equal("the request reached a rule this engine does not implement; the session is unchanged", refused.Error?.Message);
+        Assert.Null(refused.Capability);
+        EngineResponse other = host.Exchange(EngineRequest.OpenGame("again", "game", new GameSpecification("rhino", ["spider_man"], [], Seed: 7)));
+        Assert.Equal(EngineErrorCodes.RulesNotImplemented, other.Error?.Code);
+    }
+
+    [Fact]
     public void EngineFailuresDoNotReturnInternalDiagnostics()
     {
         var host = new EngineHost(new FailingFactory("secret-card-identity"));
