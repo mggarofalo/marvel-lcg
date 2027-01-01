@@ -13,6 +13,11 @@ public static class DeckTypes
         DeckType.AdditionalDiscardPile, DeckType.EncounterDeck, DeckType.EncounterDiscardPile,
         DeckType.ExperimentalWeaponsDeck, DeckType.SideSchemeDeck, DeckType.SideSchemeDiscardPile,
 
+        // `rr:deck.1` orders a deck, and the inserts that define the declared
+        // decks keep them facedown; `rr:discard-pile.2` keeps a discard pile
+        // faceup. A declared pile is neither a deck nor a hand.
+        DeckType.DeclaredDeck, DeckType.DeclaredDiscardPile,
+
         // `rr:deal-deal-an-encounter-card`: a dealt encounter card is placed
         // facedown in front of the player and is not revealed at that time.
         DeckType.DealtEncounterCardsDeck, DeckType.BeneathCardsPile,
@@ -34,7 +39,7 @@ public static class DeckTypes
         DeckType.VillainArea, DeckType.BoostingArea, DeckType.EnvironmentArea,
         DeckType.EvidenceArea, DeckType.ProcessingArea, DeckType.RevealingArea,
         DeckType.VictoryDisplay, DeckType.StatusArea, DeckType.RuleArea,
-        DeckType.SideSchemeDiscardPile,
+        DeckType.SideSchemeDiscardPile, DeckType.DeclaredDiscardPile, DeckType.DeclaredPile,
     ];
 
     /// <summary>Whether a card entering this kind of place is turned face down.</summary>
@@ -67,9 +72,16 @@ public static class DeckTypes
         or DeckType.EncounterDeck
         or DeckType.ExperimentalWeaponsDeck
         or DeckType.SideSchemeDeck
+        or DeckType.DeclaredDeck
         or DeckType.DealtEncounterCardsDeck
         or DeckType.BoostCardsDeck
         or DeckType.BeneathCardsPile;
+
+    /// <summary>Whether an area of this kind is one setup data declares by id.</summary>
+    /// <param name="type">The kind of place.</param>
+    public static bool IsDeclared(DeckType type) => type is
+        DeckType.DeclaredDeck or DeckType.DeclaredDiscardPile or DeckType.DeclaredPile;
+
     /// <summary>Whether a card in this kind of place is <i>in play</i>.</summary>
     /// <remarks>
     /// <c>rr:in-play-and-out-of-play</c>. Read off the recorded milestone board

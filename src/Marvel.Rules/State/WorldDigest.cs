@@ -14,7 +14,7 @@ internal static class WorldDigest
         var positions = new Dictionary<int, (string Zone, int Index)>();
         foreach (var area in world.Areas)
         {
-            string zone = area.Type.ToString();
+            string zone = Zone(area);
             for (int index = 0; index < area.Cards.Count; index++)
             {
                 positions[area.Cards[index].ObjectId] = (zone, index);
@@ -34,11 +34,17 @@ internal static class WorldDigest
             // than one with a visible anomaly in it.
             var (zone, index) = positions.TryGetValue(card.ObjectId, out var found)
                 ? found
-                : (card.Area.Type + "/absent", -1);
+                : (Zone(card.Area) + "/absent", -1);
 
             records.Add(CardDigestRecord.For(world, card, zone, index));
         }
 
         return new StateDigest(records);
     }
+
+    // The zone grammar is the engine's choice (`docs/state-digest-v4.md`): the
+    // kind's name, then `:` and the declared id for a place setup data
+    // declares. Two declared areas of one kind would otherwise share a zone.
+    private static string Zone(Area area) =>
+        area.DeclaredId is { } id ? area.Type + ":" + id : area.Type.ToString();
 }

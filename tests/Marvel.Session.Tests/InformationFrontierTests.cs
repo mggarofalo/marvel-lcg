@@ -158,6 +158,46 @@ public sealed class InformationFrontierTests
         Assert.Equal([0, 1], exposure.Seats);
     }
 
+    [Theory]
+    [InlineData("PlayerDeck")]
+    [InlineData("DeclaredDeck")]
+    public void ACardTakenIntoAHandFromAConcealedDeckIsADraw(string deck)
+    {
+        IReadOnlyList<InformationExposure> exposures = InformationFrontier.Classify(
+            players: 2,
+            rngBefore: 8,
+            rngAfter: 8,
+            information: [],
+            [new CardsMoved(
+                AreaRef.Player(deck, 1),
+                AreaRef.Player("HandsArea", 1),
+                [new Landing(10, 0)])],
+            nextPrompt: null);
+
+        var exposure = Assert.Single(exposures);
+        Assert.Equal("draw", exposure.Reason, ignoreCase: true);
+        Assert.Equal([0, 1], exposure.Seats);
+    }
+
+    [Theory]
+    [InlineData("DeclaredPile")]
+    [InlineData("DeclaredDiscardPile")]
+    public void ACardTakenIntoAHandFromAnOpenDeclaredAreaExposesNothing(string pile)
+    {
+        IReadOnlyList<InformationExposure> exposures = InformationFrontier.Classify(
+            players: 2,
+            rngBefore: 8,
+            rngAfter: 8,
+            information: [],
+            [new CardsMoved(
+                AreaRef.Player(pile, 1),
+                AreaRef.Player("HandsArea", 1),
+                [new Landing(10, 0)])],
+            nextPrompt: null);
+
+        Assert.Empty(exposures);
+    }
+
     [Fact]
     public void AFacedownCardMovedFromADeckDoesNotCountAsAReveal()
     {
