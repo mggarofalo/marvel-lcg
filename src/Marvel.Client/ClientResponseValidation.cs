@@ -161,8 +161,11 @@ internal static class ClientResponseValidation
             && world.Areas.All(CompleteArea)
             && ClientGameAreaValidation.Valid(world)
             && ClientTableValidation.Complete(world)
-            && EncounterGroupContract.IsValid(world);
+            && ValidReferences(world);
     }
+
+    private static bool ValidReferences(WorldDescriptor world) =>
+        EncounterGroupContract.IsValid(world) && DeclaredAreaContract.IsValid(world);
 
     private static bool CompletePlayer(PlayerDescriptor player) =>
         player is not null && player.Name is not null;

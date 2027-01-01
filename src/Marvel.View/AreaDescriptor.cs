@@ -15,4 +15,9 @@ public sealed record AreaDescriptor(
     int Owner,
     int Host,
     IReadOnlyList<CardDescriptor> Cards,
-    IReadOnlyList<CardDescriptor> Removed);
+    IReadOnlyList<CardDescriptor> Removed)
+{
+    /// <summary>The id setup data declares this place by, or null for a place the rules define.</summary>
+    /// <remarks>Joins the area to its <see cref="DeclaredAreaDescriptor"/>, which carries the printed name.</remarks>
+    public string? DeclaredId { get; init; }
+}

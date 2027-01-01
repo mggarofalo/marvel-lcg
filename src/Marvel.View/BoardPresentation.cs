@@ -49,8 +49,10 @@ public sealed record BoardPresentation(IReadOnlyList<BoardAreaPresentation> Area
     {
         ArgumentNullException.ThrowIfNull(world);
         var players = world.Players.ToDictionary(player => player.Seat);
-        var invocationTitles = world.InvocationDecks.SelectMany(deck => new[]
+        var areaTitles = world.InvocationDecks.SelectMany(deck => new[]
             { (deck.Deck, "INVOCATION DECK"), (deck.Discard, "INVOCATION DISCARD") })
+            .Concat(world.DeclaredAreas.Where(declared => declared.Area is not null)
+                .Select(declared => (declared.Area!.Value, declared.Name.ToUpperInvariant())))
             .ToDictionary(pair => pair.Item1, pair => pair.Item2);
         var asideOrdinals = world.Areas
             .Where(area => area.Zone == nameof(DeckType.AsideDeck))
@@ -64,7 +66,7 @@ public sealed record BoardPresentation(IReadOnlyList<BoardAreaPresentation> Area
                 area,
                 players,
                 asideOrdinals.GetValueOrDefault(area.Id, -1),
-                invocationTitles.GetValueOrDefault(area.Id)))]);
+                areaTitles.GetValueOrDefault(area.Id)))]);
         BoardPlayerPresentation[] seats =
             [.. world.Players.Select(player => new BoardPlayerPresentation(
                 player.Seat, player.Name))];
@@ -152,14 +154,14 @@ public sealed record BoardPresentation(IReadOnlyList<BoardAreaPresentation> Area
         AreaDescriptor area,
         Dictionary<int, PlayerDescriptor> players,
         int asideOrdinal,
-        string? invocationTitle)
+        string? areaTitle)
     {
         string owner = players.TryGetValue(area.Owner, out PlayerDescriptor? player)
             ? player.Name
             : area.Owner < 0 ? "Scenario" : $"Seat {area.Owner}";
         // These labels are a client choice. The tabletop rules define the zone,
         // not the diagnostic wording that distinguishes it from set-aside cards.
-        string title = invocationTitle ?? (area.Zone switch
+        string title = areaTitle ?? (area.Zone switch
         {
             "VillainDeck" => "UPCOMING VILLAIN STAGES",
             "AsideDeck" when asideOrdinal == 1 => $"{owner.ToUpperInvariant()}'S NEMESIS SET",
