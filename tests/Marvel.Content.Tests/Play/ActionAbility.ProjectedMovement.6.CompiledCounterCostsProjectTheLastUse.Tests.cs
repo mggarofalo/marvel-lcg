@@ -22,7 +22,6 @@ public sealed class ActionAbilityProjectedMovementCompiledCounterCostsProjectThe
         // discard this card." Two components of one payment share that pool.
         var runner = new Marvel.Cards.Run.AbilityRunner(AbilityCatalog.Parse("""
             { "cards": [{ "card": "01080",
-              "startingCounters": { "type": "medical", "count": 3, "uses": true },
               "abilities": [{
                 "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
                 "cost": { "and": [
