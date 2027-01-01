@@ -23,8 +23,9 @@ public sealed class BlindHeldOutCardTests(ITestOutputHelper output)
     // The computed class counts when the sample was drawn: class a may not fall below the
     // first, class d may not rise above the second. A row is never respelt to keep them: when a
     // word a frozen row uses is removed from the DSL the row stops loading, and the ceiling is
-    // raised by that row, named in the change.
-    private const int Authorable = 9;
+    // raised by that row, named in the change. 42001a Angel reached class a when limitPerPhase
+    // became a kernel word.
+    private const int Authorable = 10;
     private const int Missing = 29;
 
     // SHA-256 of the sample's cards as System.Text.Json writes them without whitespace.

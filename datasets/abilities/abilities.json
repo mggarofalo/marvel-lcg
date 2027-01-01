@@ -22532,11 +22532,11 @@
     {
       "card": "14001a",
       "name": "Quicksilver",
-      "note": "Super Speed -- Response: after you use one of Quicksilver's basic powers (THW, ATK or DEF), ready him (limit once per phase). Ruling 9cfb9119e5c7f0d7: using a basic power includes its action, so the response follows the completed thwart, the completed attack, or the attack Quicksilver defended after its damage. Ruling 983ae8870c226cd4: a stunned or confused removal replaces the use, so it does not trigger. Ruling 71b0ff212c394895: after a basic defense this response, Defense Specialist and Electrostatic Armor share one response window. A defense-labelled ability is not a basic defense (rr:defend-defense.4.3). One printed limit covers the three triggering conditions: limitGroup shares it (rr:limit).",
+      "note": "Super Speed -- Response: after you use one of Quicksilver's basic powers (THW, ATK or DEF), ready him (limit once per phase). Ruling 9cfb9119e5c7f0d7: using a basic power includes its action, so the response follows the completed thwart, the completed attack, or the attack Quicksilver defended after its damage. Ruling 983ae8870c226cd4: a stunned or confused removal replaces the use, so it does not trigger. Ruling 71b0ff212c394895: after a basic defense this response, Defense Specialist and Electrostatic Armor share one response window. A defense-labelled ability is not a basic defense (rr:defend-defense.4.3). One printed limit covers the three triggering conditions: the three rows share the name Super Speed, and so the limit (rr:limit).",
       "abilities": [
-        {"name": "Super Speed", "trigger": {"event": "WhenBasicThwartEnds", "timing": "Response", "actor": "this"}, "limitPerPhase": 1, "limitGroup": "Super Speed", "effect": {"ready": "this"}},
-        {"name": "Super Speed", "trigger": {"event": "WhenBasicAttackEnds", "timing": "Response", "actor": "this"}, "limitPerPhase": 1, "limitGroup": "Super Speed", "effect": {"ready": "this"}},
-        {"name": "Super Speed", "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" } }, "when": {"heroBasicDefended": "you"}, "limitPerPhase": 1, "limitGroup": "Super Speed", "effect": {"ready": "this"}}
+        {"name": "Super Speed", "trigger": {"event": "WhenBasicThwartEnds", "timing": "Response", "actor": "this"}, "limitPerPhase": 1, "effect": {"ready": "this"}},
+        {"name": "Super Speed", "trigger": {"event": "WhenBasicAttackEnds", "timing": "Response", "actor": "this"}, "limitPerPhase": 1, "effect": {"ready": "this"}},
+        {"name": "Super Speed", "trigger": { "event": "WhenAttackEnds", "timing": "Response", "actor": { "kind": [ "villain", "minion" ] }, "target": { "controller": "you" } }, "when": {"heroBasicDefended": "you"}, "limitPerPhase": 1, "effect": {"ready": "this"}}
       ]
     },
     {

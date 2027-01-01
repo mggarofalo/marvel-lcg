@@ -34,20 +34,6 @@ public sealed class QuicksilverLoweringTests
         Assert.Null(cost.Resource);
     }
 
-    [Theory]
-    [InlineData("""  "limitGroup":"", "limitPerPhase":1, """, """  "limitGroup":"", "limitPerPhase":1, """, "nonempty")]
-    [InlineData("""  "limitGroup":"speed", "limitPerPhase":1, """, "", "several abilities")]
-    [InlineData("""  "limitGroup":"speed", "limitPerPhase":1, """, """  "limitGroup":"speed", "limitPerRound":1, """, "shared limit")]
-    public void ALimitGroupNeedsOneSharedLimitOnSeveralAbilities(string first, string second, string says)
-    {
-        string draw = """{"draw":{"player":"you","count":1}}""";
-        string abilities = second.Length == 0
-            ? Ability(draw, first)
-            : Ability(draw, first) + "," + Ability(draw, second);
-        var failure = Assert.Throws<AbilityException>(() => AbilityLowering.Book(Book(abilities)));
-        Assert.Contains(says, failure.Message, StringComparison.Ordinal);
-    }
-
     private static string Ability(string effect, string extra = "") =>
         $$"""{"trigger":{{Trigger}},{{extra}}"effect":{{effect}}}""";
 

@@ -175,6 +175,16 @@ kernel treachery selector rr:treachery Treacheries, as a card kind a trigger rol
 kernel mainScheme selector rr:main-scheme-main-scheme-deck Main schemes, as a card kind the general selector keeps.
 kernel sideScheme selector rr:player-side-scheme.5 Side schemes, player side schemes included, as a card kind the general selector and the kind condition keep.
 
+# Fields of one ability that a rule names. Each is sort field: it states how often the ability
+# may be used, and is written beside the trigger and never inside an effect.
+kernel limitPerRound field rr:limit "Limit X per round": each copy of the ability may be used X times a round, per instance of the ability. Rows of one face written with the same name are one printed ability and count one limit; that reading of the name is ours.
+kernel limitPerPhase field rr:limit "Limit X per phase": each copy of the ability may be used X times a phase, per instance of the ability, shared by same-named rows of a face as limitPerRound is.
+kernel maxPerRound field rr:max-maximum.1 "Max X per round": the most times copies of the card, by title and for all players, can be played or used in a round.
+kernel maxPerPhase field rr:max-maximum.1 "Max X per phase": the most times copies of the card, by title and for all players, can be played or used in a phase.
+kernel maxPerAttack field rr:max-maximum.1 "Max X per attack": the most times copies of the card, by title and for all players, can be used during one attack.
+kernel maxPerActivation field rr:max-maximum.1 "Max X per activation": the most times copies of the card, by title and for all players, can be used during one enemy activation.
+kernel maxPerInstance field rr:max-maximum.5 "Max 1 per [instance]": the most times the ability can be triggered by a single instance of a triggering effect, across all copies of the card.
+
 # Values of closed sets the rulebook defines. The ability types are sort trigger: each is the
 # bold timing trigger a rule names, read by the trigger's timing field. The status card types and
 # the alter-ego form are sort value: each stands in a slot a kernel word reads. Keyword and
@@ -207,7 +217,7 @@ kernel false value rr:flip One of the two ways a card lies, facedown; a value of
 # Structure: the envelopes a row is built from, and the argument slots of sorts.
 structure abilities row A row's list of abilities.
 structure card row A row's card code, and the card slot of effects and conditions that act on one card.
-structure name row A row's printed title, and an ability's printed name.
+structure name row A row's printed title, and an ability's printed name. Rows of one face that write the same ability name share a printed limit.
 structure note row Free text on a row or macro for readers; nothing executes it.
 structure trigger ability An ability's trigger block.
 structure cost ability An ability's cost: the position before the arrow that effects stand in.
@@ -471,9 +481,6 @@ legacy isYourIdentity
 legacy Keyword
 legacy last
 legacy legalPractice
-legacy limitGroup
-legacy limitPerPhase
-legacy limitPerRound
 legacy makeAttackIndirect
 legacy makeTheCall
 legacy mark
@@ -481,12 +488,6 @@ legacy markedThisRound
 legacy markThisRound
 legacy max
 legacy maximum
-legacy maxPerActivation
-legacy maxPerAttack
-legacy maxPerGame
-legacy maxPerInstance
-legacy maxPerPhase
-legacy maxPerRound
 legacy minionsInThisGameArea
 legacy modifier
 legacy modifyPlayedEvent

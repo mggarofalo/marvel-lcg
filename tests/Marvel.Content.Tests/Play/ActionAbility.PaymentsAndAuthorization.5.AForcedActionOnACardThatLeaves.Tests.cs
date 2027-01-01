@@ -178,24 +178,6 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAForcedActionOnACardTha
         Assert.Contains(runner.Actions(world, 0), pending => pending.Card == second!.ObjectId);
     }
 
-    [Rule("rr:max-maximum.1")]
-    [Fact]
-    public void AGameMaximumSurvivesPhaseAndRoundBoundaries()
-    {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "draw": { "player": "you", "count": 1 } }""", maximum: "Game");
-        Card? first = null;
-        Card? second = null;
-        var(_, world) = Playing(board =>
-        {
-            first = InPlay(board, AuthoredCards.AuntMay);
-            second = InPlay(board, AuthoredCards.AuntMay);
-        }, abilities: runner);
-        runner.ExecuteAction(world, new PlayerAction(Assert.Single(runner.Actions(world, 0), pending => pending.Card == first!.ObjectId), [], []));
-        world.Effects.Expire(TimingPoints.EndOfPhase);
-        world.Effects.Expire(TimingPoints.EndOfRound);
-        Assert.DoesNotContain(runner.Actions(world, 0), pending => pending.Card == second!.ObjectId);
-    }
-
     [Rule("rr:max-maximum.1.1")]
     [Fact]
     public void ACanceledUseStillCountsTowardACardMaximum()

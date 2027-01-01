@@ -42,7 +42,7 @@ internal static class AbilityBookLowering
         }
 
         var attachments = LowerAttachments(book.AttachTo);
-        var program = new AbilityProgram(abilities.MoveToImmutable(), book.Authored.ToImmutableHashSet(StringComparer.Ordinal),
+        var program = new AbilityProgram(AbilityLimit.Share(expandedAbilities, abilities.MoveToImmutable()), book.Authored.ToImmutableHashSet(StringComparer.Ordinal),
             attachments, book.ControlledByFirstPlayer?.ToImmutableHashSet(StringComparer.Ordinal)
                 ?? ImmutableHashSet.Create<string>(StringComparer.Ordinal),
             book.PlacementOnly?.ToImmutableHashSet(StringComparer.Ordinal) ?? ImmutableHashSet.Create<string>(StringComparer.Ordinal),
@@ -53,7 +53,6 @@ internal static class AbilityBookLowering
             HandResourceForms = AbilityHandResourceForms.Lower(book),
             Expansions = expansions.ToImmutable(),
         };
-        AbilityLimit.ValidateGroups(program.Abilities);
         ValidateProfileReferences(book with { Abilities = expandedAbilities }, program);
         AbilityPrintedTextLowering.Validate(program);
         AbilityAllyLimitExclusionLowering.Validate(program);
@@ -132,7 +131,6 @@ internal static class AbilityBookLowering
         ability.PrintedResources, ability.Maximum, address)
     {
         LimitPeriod = AbilityLimit.Validate(ability),
-        LimitGroup = ability.LimitGroup,
         ResourceRestriction = AbilityResourceRestriction.Validate(ability),
         PrintedCostResource = AbilityPrintedCostResource.Validate(ability),
     };

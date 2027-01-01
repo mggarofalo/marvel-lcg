@@ -431,9 +431,9 @@ Each ability has these fields:
 | `when` | An additional live condition |
 | `cost` | What must be paid before the effect begins |
 | `effect` | One executable effect node |
-| `limitPerRound`, `limitPerPhase` | A per-instance use limit; mutually exclusive positive integers |
-| `limitGroup` | A face-local name shared by several abilities that count one printed limit |
-| `maxPerRound`, `maxPerPhase`, `maxPerGame`, `maxPerInstance`, `maxPerAttack`, `maxPerActivation` | A title-shared maximum |
+| `limitPerRound`, `limitPerPhase` | A per-instance use limit (`rr:limit`); mutually exclusive positive integers. Rows of one face written with the same `name` share it |
+| `maxPerRound`, `maxPerPhase`, `maxPerAttack`, `maxPerActivation` | A maximum shared by every copy of the card by title, for all players (`rr:max-maximum.1`) |
+| `maxPerInstance` | The same maximum counted within one triggering occurrence (`rr:max-maximum.5`) |
 | `anyPlayer` | Printed permission for any player to use the ability |
 | `labels` | Printed attack, defense or thwart labels |
 | `printedResources` | Icons physically printed on a resource ability |
@@ -1025,7 +1025,9 @@ A word is structure only where it is one of these:
 - a slot that a kernel word reads.
 
 A slot that only a legacy word reads, such as `profile` for `defeatedWithProfile`, stays legacy
-and goes when its word goes. So does a field whose name is a mechanic, such as `limitPerRound` or `startingCounters`.
+and goes when its word goes. A field whose name is a mechanic stays legacy until it is reviewed
+as a kernel word of sort `field`, with the rule that names it: the limits and maxima
+(`limitPerRound`, `limitPerPhase` and the `maxPer` words) are, and `startingCounters` is not yet.
 
 The legacy, instruction, `ours` and structure counts have ceilings in the test,
 and the count of card-code literals in `src/Marvel.Rules` and `src/Marvel.Cards`
@@ -4366,12 +4368,15 @@ requires existence, not attachment chronology, so the row reads no order.
 
 ### Shared limits, names in play and identity-set shuffles
 
-`limitGroup` names one printed limit shared by several abilities on the same
-face, for a printed ability with several triggering conditions. Super Speed
-(14001a) responds to a basic thwart, a basic attack and a basic defense as
-three rows that count one "Limit once per phase" (`rr:limit`). Every member
-must declare the same limit and period, and a group needs at least two members.
-The spelling is an engine choice.
+Rows of one face that write the same `name` are one printed ability, and a
+limit on them is one printed limit counted across them: the spelling for a
+printed ability with several triggering conditions. Super Speed (14001a)
+responds to a basic thwart, a basic attack and a basic defense as three rows
+named "Super Speed" that count one "Limit once per phase" (`rr:limit`). If one
+such row carries a limit, every one must carry the same limit and period, or the
+book is refused at load. A row that writes no `name` shares with nothing, even
+though it takes the card's name. Reading the shared name this way is an engine
+choice.
 
 `namedInPlay: "Wanda Maximoff"` tests whether a faceup in-play card has that
 title or subtitle. Only an identity's faceup side is in play (`rr:identity.4`),
