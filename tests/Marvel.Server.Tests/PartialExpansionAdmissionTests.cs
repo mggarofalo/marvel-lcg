@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Marvel.Server.Tests;
 
-/// <summary>Incomplete expansion data remains research material across every runtime entry point.</summary>
+/// <summary>Expansion data no product brings remains research material across every runtime entry point.</summary>
 public sealed class PartialExpansionAdmissionTests
 {
     [Fact]
@@ -43,6 +43,18 @@ public sealed class PartialExpansionAdmissionTests
         });
     }
 
+    [Fact]
+    public void ADeclaredProductMissingAnAbilityRowFailsTheLoad()
+    {
+        WithPartialDataset(root =>
+        {
+            string path = Path.Combine(root, "datasets", "setup", "setup.json");
+            File.Copy(RepositoryPaths.Dataset("setup", "setup.json"), path, overwrite: true);
+            var error = Assert.Throws<ArgumentException>(() => DatasetGameFactory.Load(root));
+            Assert.Equal("product 'trors' holds card '04001a', which has no ability row", error.Message);
+        });
+    }
+
     private static void WithPartialDataset(Action<string> check)
     {
         string root = Path.Combine(Path.GetTempPath(), "marvel-partial-" + Guid.NewGuid().ToString("N"));
@@ -63,8 +75,10 @@ public sealed class PartialExpansionAdmissionTests
             var scenario = setup["campaigns"]!["rhino"]!.DeepClone();
             scenario["villain"] = new JsonArray("04058", "04059");
             setup["campaigns"]!["crossbones"] = scenario;
+            // No product brings the expansion: its rows and ability rows stay, and nothing offers them.
+            setup["products"]!.AsObject().Remove("trors");
+            setup["counts"]!["products"] = setup["products"]!.AsObject().Count;
             File.WriteAllText(setupPath, setup.ToJsonString());
-            // Force an incomplete product even when the real dataset becomes complete.
             string abilityPath = Path.Combine(root, "datasets", "abilities", "abilities.json");
             var abilities = JsonNode.Parse(File.ReadAllText(abilityPath))!;
             var authored = abilities["cards"]!.AsArray();
