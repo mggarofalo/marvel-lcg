@@ -13,6 +13,10 @@ admits a product without its complete face and recipe gates.
 | Records | 41 scenario modes, 18 heroes, 18 encounter sets; candidate runtime admission exposes 39 modes, 18 heroes and 15 sets |
 | Gated by | `SetupDatasetTests`, `RiseOfRedSkullSetupDataTests`, `CaptainAmericaSetupTests`, `MsMarvelSetupTests`, `ThorSetupTests`, `BlackWidowSetupTests`, `MessOfThingsSetupTests`, `RiskyBusinessSetupTests`, `KreeFanaticAdmissionTests`, `KangModularSetupTests`, `KangRecipeSetupTests`, `KangRecipeAdmissionTests`, complete-product admission |
 
+The `products` section states which faces each of 23 products holds and which
+rows it brings. It is authored repository policy with no printed source;
+`SetupProductTests` and `ProductAdmissionEquivalenceTests` gate it.
+
 ## Why it is authored
 
 Most setup facts are printed in the Learn to Play guide, scenario instructions,
