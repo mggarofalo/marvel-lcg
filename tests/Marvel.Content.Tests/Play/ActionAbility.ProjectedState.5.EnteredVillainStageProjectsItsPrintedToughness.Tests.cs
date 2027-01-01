@@ -87,7 +87,7 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
     {
         var runner = Runner("01098", "Action", """
             { "seq": [
-              { "attachTo": { "titled": "Badoon Headhunter" } },
+              { "attach": { "cards": "this", "to": { "titled": "Badoon Headhunter" } } },
               { "dealDamage": {
                 "cards": { "titled": "Badoon Headhunter" }, "amount": 1
               } },

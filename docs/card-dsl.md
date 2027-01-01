@@ -401,7 +401,47 @@ definition is distinct from an additive `grant`, so quantity explanations and
 modified indicators use the same base as numeric evaluation.
 
 Cards that print placement instructions can also carry `attachTo` or
-`controlledBy`. A card whose text gives it counters as it enters play carries
+`controlledBy`.
+
+**`attachTo`: the printed "attach to" phrase.** rr:attach-to: "If a card uses
+the phrase 'attach to', it must be attached to … the specified game element as
+it enters play." It is a row field, not an ability: the engine reads it each
+time the card would be attached, whether played, revealed, put into play or set
+up, and again when a permanent attachment's host leaves play (rr:permanent.5).
+Its value is one placement, or an ordered list of two to eight placements:
+
+```json
+"attachTo": "theVillain"
+"attachTo": { "select": { "title": "Red Skull" } }
+"attachTo": { "maxBy": { "of": { "select": { "kind": "minion" } }, "by": "health", "printed": "true" } }
+"attachTo": [{ "select": { "title": "Crossfire" } }, "theVillain"]
+```
+
+A placement is `you` (the identity of the player the card enters play for),
+`theVillain`, `theMainScheme`, an identity `inForm`, a `select` over play, or
+`maxBy`/`minBy` over one. The grammar is ours. A list is "Attach to Crossfire.
+Otherwise, attach to the villain" (rr:otherwise.1.2): the first placement that
+selects a card is the placement, every card it selects stays a candidate, and
+later placements are not read. Reading "If you cannot, attach to" as the same
+thing is ours. A card named by title is `select` with `title`, which carries
+rr:referential-ability.
+
+Refused when the book loads: `in` (rr:attach-to.1: a host is a card in play); a
+receipt, `chosen`, `that`, a name or a trigger role, as the placement or in a
+criterion of its `select` (the phrase is read with no ability resolving);
+`this` as the placement, though a criterion may refer to it; `chosenPlayer`; the wrappers and joins of the legacy
+selector (`withTrait`, `discardable`, `union`, `last`); `titled` and
+`firstAvailable`, each with the spelling that replaces it; a list inside a
+list. The legacy `query` `identitiesWithinPerPlayerLimit` still stands here for
+"Play under any player's control".
+
+What follows from the candidates is the entry route's: no legal host, and a
+revealed card is discarded (rr:attach-to.3), a played card cannot be played and
+a card put into play stays where it was; several, and on reveal the first
+player chooses (rr:first-player.1), a played card's player chooses as a target
+of the play, and every other route raises.
+
+A card whose text gives it counters as it enters play carries
 `startingCounters`:
 
 ```json
@@ -1493,7 +1533,7 @@ The contract:
   title once. A trace carries no hosts: `attachedTo` reads the board's, less
   those of a host the trace discarded, and raises
   `RulesNotImplementedException` once an earlier step may have attached a card:
-  an `attachCards`, a `moveCard` to `attachedTo`, an `attachTo`, or a
+  an `attach`, a `moveCard` to `attachedTo`, or a
   `putIntoPlay` or `reveal`, whose card attaches where its own row says. The
   villain is the exception to a discarded host: its attachments carry to the
   stage a projected or traced defeat reveals (rr:villain-defeat.3.2), so
@@ -1585,7 +1625,7 @@ The contract:
 
 - **An open area is read like play.** A selection that names only open areas
   loads wherever an ability may refer to a card outside play: the candidates of
-  `chooseCard`, the card of `putIntoPlay`, the cards of `attachCards`, a
+  `chooseCard`, the card of `putIntoPlay`, the cards of `attach`, a
   condition such as `exists`, an amount such as `count`.
   `AbilityCardFilterAreas.Open` reads it, for the live board and a trace alike. A
   projected board reads it as the ability's earlier steps leave it: its cards
@@ -1636,7 +1676,7 @@ The contract:
   on the board. A card that leaves play while an ability resolves is a new copy
   (rr:leaves-play.1) and is no longer bound, so the effect passes it by.
 - **Refused at load.** A hidden area in a `select` anywhere but the `cards` of
-  `moveCard`: in `chooseCard`, `putIntoPlay`, `attachCards`, `exists` and every
+  `moveCard`: in `chooseCard`, `putIntoPlay`, `attach`, `exists` and every
   other position that reads cards, each of which a `search` states; `controller`
   with `in` (rr:ownership-and-control.8: "you control" refers only to cards in
   play); `engagedWith` with `in`; `attachedTo` with any `in` but `beneath`
@@ -2584,9 +2624,7 @@ effect and apply while its card is in play. A lasting effect has "a specified
 duration" (`rr:lasting-effects`); an ability that resolves writes `grantUntil`
 for a timing point or `grant` with `during` for an activity in progress,
 and a book that puts a grant with no duration anywhere else is refused when it
-loads. `attachTo` attaches the source to another card in play: a host that is
-the source itself is not a valid target (`rr:attach-to`), so the ability is not
-offered for it.
+loads.
 
 A source leaving play does not stop the ability it already initiated. The tree
 continues with its captured source and occurrence context unless a rule or node
@@ -2982,9 +3020,47 @@ and Rules Reference determine which criteria an ability must use.
 Deck arrow costs use `discardTop: { from: "yourDeck" | "encounterDeck", count: N }` or `dealEncounterCard: "you"`. The complete cost is admitted before payment, movement uses ordinary deck-reset rules, and physical discard receipts are available to the post-arrow numeric expressions. Resource-payment discards are excluded from those receipts.
 
 `discardUntil` can explicitly name `player: firstPlayer` for a reveal whose
-recipient differs from the resolving player. `attachCards: {cards, host}` attaches
-selected encounter attachments to the specified host without revealing them or
-re-running their printed host selection.
+recipient differs from the resolving player.
+
+**`attach`: cards are attached.** One effect, `{"attach": {"cards": <selection>, "to": <one card in play>}}`,
+with `to` optional (rr:attach-to).
+
+```json
+{ "attach": { "cards": "this", "to": "trigger.actor" } }
+{ "attach": { "cards": "this" } }
+```
+
+- With `to`, the ability names the host. rr:attach-to.3.1: "If an ability
+  attaches a card to a specific game element, ignore the attached card's
+  'attach to' instruction, if any." The card's own phrase is not read.
+- Without `to`, each card is attached to the one card its own row's `attachTo`
+  allows, for the resolving player; an encounter card's ability with no
+  resolving player resolves it for the first player (rr:first-player.2). This
+  is the operation rr:permanent.5 names: "resolve that attachment's 'attach to'
+  text". Omitting `to` where the ability repeats the card's own phrase (a Boost
+  "Attach to Red Skull" on a card that prints "Attach to Red Skull") and writing
+  it where the ability names a host the phrase does not is an authoring rule,
+  and ours.
+- A card in play moves to its new host without leaving play. A card out of
+  play enters play attached through the ordinary entry procedure (ownership,
+  starting counters, the keywords it prints) and is not revealed
+  (rr:when-revealed-abilities.2).
+- rr:attach-to.3: a card that cannot be attached "remains in its prior state or
+  game area". A card is passed by when the host is not in play, when it is the
+  host or already on it, when it is not an attachment, when its own phrase
+  allows no card, or when it cannot be unattached. How completely the effect
+  resolved is not reported, so it does not stand before `then` or `otherwise`.
+- It does not stand before the arrow: no printed cost attaches a card. Ours.
+- Refused when the book loads: `to` that reads an area outside play
+  (rr:attach-to.1); and `attach` of `this` with no `to` on a row with no
+  `attachTo`. `attachTo` is not an effect.
+- Raises when it resolves: a selected card that is an upgrade (rr:upgrade.3
+  lets an upgrade be attached; the engine has no path that attaches one by an
+  effect); with no `to`, a card whose row has no `attachTo`, or whose phrase
+  allows several cards (rr:first-player.1 gives the first player that choice,
+  which only a reveal asks).
+- A projected board follows the source where it attaches itself; other cards
+  an `attach` moves are not projected.
 
 The `alliesAndSupportsYouControl` macro selects the allies and supports the
 resolving player controls (rr:you-your.10), excluding other players' cards,
@@ -3101,7 +3177,7 @@ leaves during entry responses, that instruction cannot affect a returned copy.
 A `thwart` aimed at a selection whose one instruction is `removeThreat` with `total` allocates a total threat removal through the engine repeated-target contract, caps each scheme at its removable threat, applies event modifiers to the total once, and schedules one thwart with one removal instance per assigned scheme. Its ordered assignments remain in the existing power continuation for deterministic replay.
 
 
-`firstAvailable` selects the first nonempty option in an ordered list of two to eight public title, villain, or main-scheme selectors. It preserves every candidate from that option and never consults later options when the preferred host exists. Attachment placement uses the same selection for reveal and put-into-play entry.
+`firstAvailable` selects the first nonempty option in an ordered list of two to eight public title, villain, or main-scheme selectors. It preserves every candidate from that option and never consults later options when the preferred one exists. It does not stand under the row field `attachTo`, whose value is itself an ordered list.
 `activationIs: "attack"` or `"scheme"` tests the currently resolving enemy activation; boost effects can restrict a grant to that activation kind. `rr:activation` names the two types ("an attack activation and a scheme activation"), and the condition is false for both while no enemy is activating.
 
 `activatingEnemy` is the enemy whose attack or scheme is resolving
@@ -4594,7 +4670,7 @@ whether or not it was taken (ruling `ea69fd70a070ee2c`).
 `{"attackDamageDealt": "trigger.target"}` reads that total, and `trigger.actor`
 binds the attacker while it remains in play. The spellings are engine choices.
 
-`attachCards` with a card already in play moves it onto the named host without
+`attach` with a card already in play moves it onto the named host without
 it leaving play (rr:attach-to.3.1). When the host of a permanent attachment
 leaves play, the attachment resolves its printed `attachTo` again away from
 that host, and is removed from the game when there is no target
@@ -4648,12 +4724,12 @@ counter, plus 1 per hero additional fury counters" is `count: 1, perPlayer:
 true, additional: 1`.
 
 `grant` with `keyword: "cannot_be_unattached"` keeps an attachment on its
-current host. `attachCards` does not move such an attachment to another host
+current host. `attach` does not move such an attachment to another host
 (rr:cannot). The grant is read on the attachment while it applies, so Superior
 Tactics grants it only to a Power Stone in the villain's play area.
 
 An `inPlayerArea` selection of the `identity` area resolves to that player's
-single identity where an effect names one card, such as `attachCards`'s host.
+single identity where an effect names one card, such as the `to` of `attach`.
 
 The spellings in this section are engine choices.
 
@@ -4681,9 +4757,9 @@ it only in an effect that reveals a card, and never in a cost or a `when`; the
 same holds where a relation of a search or a `select` names it.
 
 The `attachedThis` card binding names this physical card once the same effect has
-attached it with `attachCards` of `this`: attaching makes the card a new object
+attached it with `attach` of `this`: attaching makes the card a new object
 that `this` no longer names. Cutthroat Ambition's boost "attach[es] this card to
-Nebula and resolve[s] its Special ability" as `attachCards` of `this` followed by
+Nebula and resolve[s] its Special ability" as `attach` of `this` followed by
 `{"resolveSpecials": {"cards": "attachedThis"}}`. Lowering admits it only in an
 effect that attaches `this`, never in a cost or a `when`.
 

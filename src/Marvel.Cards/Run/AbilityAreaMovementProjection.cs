@@ -79,12 +79,14 @@ internal static class AbilityAreaMovementProjection
         this AbilityAreaProjection projection, AbilityEffect effect, List<AreaProjectionState> states,
         long repetitions, long baseMultiplier)
     {
-        if (effect.OperationName() == "attachTo")
+        // The source attached to a card: to the one named, or to the one its own row's attachTo
+        // gives on the projected board. Other cards an attach moves are not projected.
+        if (effect is AbilityEffect.Attach { Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.This } } attach)
         {
-            var instruction = EffectOf<AbilityEffect.CardAction>(effect, projection.context);
+            var placement = attach.To ?? projection.context.Program.AttachTo.GetValueOrDefault(projection.context.Source.FaceId);
             foreach (var state in states)
             {
-                var host = ProjectedFind(instruction.Selection, state, projection.context);
+                var host = placement is null ? null : ProjectedFind(placement, state, projection.context);
                 if (host is null)
                 {
                     continue;

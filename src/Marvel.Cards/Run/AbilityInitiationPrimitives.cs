@@ -263,7 +263,7 @@ internal static class AbilityInitiationPrimitives
         // A take of a deck top or random cards has no target, except one from a deck a card names.
         || (AbilityTakenCards.TakenByAnyAction(node) is not { } taken || AbilityTakenCardsAdmission.NamesCard(taken))
             && node.OperationName() is "moveCard" or "exhaust" or "ready" or "reveal"
-            or "soakDamage" or "giveStatus" or "attachTo" or "grantUntil"
+            or "soakDamage" or "giveStatus" or "attach" or "grantUntil"
             or "discard" or "heal" or "placeCounters" or "search"
             or "indirectDamage" or "dealDamage" or "moveDamage"
             or "dealAttackDamage" or "moveAttackDamage" or "placeThreat"

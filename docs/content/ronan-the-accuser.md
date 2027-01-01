@@ -93,7 +93,7 @@ documented in [card-dsl.md](../card-dsl.md).
 
 - `select` accepts `playArea: "villain"` (`AbilityCardFilterPlayAreas`).
 - `startingCounters` accepts `additional`, never multiplied (`CardCounterPool.StartingFor`).
-- `cannot_be_unattached` is a modifiable field; `attachCards` does not move an
+- `cannot_be_unattached` is a modifiable field; `attach` does not move an
   attachment that has it (`AttachmentTransfer.CanUnattach`).
 - An `inPlayerArea` selection of the identity area resolves to one card.
 - A projected threat-removal permission reads a titled card in the villain's play

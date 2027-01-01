@@ -1994,9 +1994,7 @@
           }
          }
         ],
-        "attachTo": {
-         "titled": "Black Widow"
-        }
+        "attachTo": {"select": {"title": "Black Widow"}}
        }
       ]
      }
@@ -2036,26 +2034,13 @@
            "timing": "Boost",
            "subject": "this"
           },
-          "effect": {
-           "attachTo": {
-            "firstAvailable": [
-             {
-              "titled": "The Hood"
-             },
-             "theVillain"
-            ]
-           }
-          }
+          "effect": {"attach": {"cards": "this"}}
          }
         ],
-        "attachTo": {
-         "firstAvailable": [
-          {
-           "titled": "The Hood"
-          },
+        "attachTo": [
+          {"select": {"title": "The Hood"}},
           "theVillain"
          ]
-        }
        }
       ]
      }
@@ -2117,9 +2102,7 @@
           }
          }
         ],
-        "attachTo": {
-         "titled": "Hammerhead"
-        }
+        "attachTo": {"select": {"title": "Hammerhead"}}
        }
       ]
      }
@@ -4593,12 +4576,13 @@
      "name": "Thanos's Helmet",
      "type": "Attachment",
      "missing": [],
-     "note": "attachTo titled Thanos, grant attachedTo retaliate 1; response after basic attack against host, spend mental+physical, discard this. Attach to Thanos is the card's placement, not a row.",
+     "note": "attachTo select title Thanos (the printed \"Attach to Thanos\"), grant attachedTo retaliate 1; response after basic attack against host, spend mental+physical, discard this.",
      "row": {
       "cards": [
        {
         "card": "21118",
         "name": "Thanos's Helmet",
+        "attachTo": {"select": {"title": "Thanos"}},
         "abilities": [
          {
           "trigger": {
@@ -4691,12 +4675,13 @@
      "name": "Genetic Enhancement",
      "type": "Attachment",
      "missing": [],
-     "note": "attachTo titled Dark Beast; cost exhaust your hero (inForm), resolveSpecials on the Setting environment, discard this; Boost attaches this to Dark Beast. The row resolves the Setting's Special in the effect rather than as the cost.",
+     "note": "attachTo select title Dark Beast; cost exhaust your hero (inForm), resolveSpecials on the Setting environment, discard this; Boost attaches this where its own phrase says (attach with no to). The row resolves the Setting's Special in the effect rather than as the cost.",
      "row": {
       "cards": [
        {
         "card": "45123",
         "name": "Genetic Enhancement",
+        "attachTo": {"select": {"title": "Dark Beast"}},
         "abilities": [
          {
           "trigger": {
@@ -4732,13 +4717,7 @@
            "timing": "Boost",
            "subject": "this"
           },
-          "effect": {
-           "attachTo": {
-            "select": {
-             "title": "Dark Beast"
-            }
-           }
-          }
+          "effect": {"attach": {"cards": "this"}}
          }
         ]
        }
@@ -4815,14 +4794,7 @@
                 }
                }
               },
-              {
-               "moveCard": {
-                "card": "this",
-                "to": {
-                 "attachedTo": "chosen"
-                }
-               }
-              }
+              {"attach": {"cards": "this", "to": "chosen"}}
              ]
             }
            }

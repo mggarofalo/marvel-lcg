@@ -31,7 +31,7 @@ internal static class AbilityBookLowering
             expandedAbilities.Add(ability);
             try
             {
-                abilities.Add(CompileAbility(ability, ordinal, effects));
+                abilities.Add(CompileAbility(ability, ordinal, effects, book.AttachTo?.ContainsKey(ability.Card) == true));
             }
             catch (AbilityException failure)
             {
@@ -90,7 +90,7 @@ internal static class AbilityBookLowering
 
     private static CompiledCardAbility CompileAbility(
         CardAbility ability, int ordinal,
-        ImmutableDictionary<AbilityEffectAddress, AbilityEffect>.Builder effects)
+        ImmutableDictionary<AbilityEffectAddress, AbilityEffect>.Builder effects, bool hasPhrase)
     {
         var location = new AbilityLocation(ability.Card, ordinal, "effect");
         var effect = LowerEffect(Syntax(ability.Effect), location);
@@ -117,6 +117,7 @@ internal static class AbilityBookLowering
         AbilitySchemeChoiceLowering.Validate(ability, compiledCost, effect, location);
         AbilityScopedPlayLowering.Validate(ability, compiledCost, effect, location, nodes);
         AbilityRevealMemoryLowering.Validate(ability, location, nodes);
+        AbilityAttachmentLowering.RequirePhrase(nodes, hasPhrase, location);
         AbilitySearchLowering.Validate(effect, location);
         AbilitySubjectAreaLowering.Validate(effect, location);
         // rr:when-revealed-abilities: "When a player reveals a card ... all 'When Revealed'
@@ -153,7 +154,7 @@ internal static class AbilityBookLowering
         if (attachTo is null) return attachments.ToImmutable();
         foreach (var (card, target) in attachTo.OrderBy(pair => pair.Key, StringComparer.Ordinal))
         {
-            attachments.Add(card, SelectCards(target, new AbilityLocation(card, 0, "attachTo")));
+            attachments.Add(card, AbilityPlacementLowering.Lower(target, new AbilityLocation(card, 0, "attachTo")));
         }
         return attachments.ToImmutable();
     }

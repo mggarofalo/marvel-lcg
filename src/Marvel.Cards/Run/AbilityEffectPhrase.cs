@@ -126,7 +126,7 @@ internal static class AbilityEffectPhrase
         AbilityPricingEffect.ReduceNextCardCost => Rule<AbilityPricingEffect.ReduceNextCardCost>(AbilityModifierPhrases.ReduceNextCardCost),
         AbilityEffect.AllowPlayBeneath => Rule<AbilityEffect.AllowPlayBeneath>(AbilityModifierPhrases.AllowPlayBeneath),
         AbilityEffect.AllowPlayFromDiscard => Rule<AbilityEffect.AllowPlayFromDiscard>(AbilityModifierPhrases.AllowPlayFromDiscard),
-        AbilityEffect.AttachCards => Rule<AbilityEffect.AttachCards>(AbilityCardPhrases.AttachCards),
+        AbilityEffect.Attach => Rule<AbilityEffect.Attach>(AbilityCardPhrases.Attach),
         AbilityEffect.ReleaseBeneath => Rule<AbilityEffect.ReleaseBeneath>(AbilityCardPhrases.ReleaseBeneath),
         AbilityEffect.StoreBeneath => Rule<AbilityEffect.StoreBeneath>(AbilityCardPhrases.StoreBeneath),
         AbilityEffect.ChooseStatusRecipients => Rule<AbilityEffect.ChooseStatusRecipients>(AbilityTokenPhrases.ChooseStatusRecipients),
