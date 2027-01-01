@@ -75,7 +75,7 @@ Reprints need pack-face admission and representative execution, not empty rows.
 | 03008 Helmet | Optional imminent Captain America defeat replaced withHP1; discard Helmet; no substitution for other character/form; defeat from damage and changed maximumHP; nested interruption and replay. |
 | 03009 Shield | Restricted; +1DEF and retaliate1 on Captain America; changes with active form/control/blanking/departure; stacked retaliate and exhausted Shield. |
 | 03010 Serum | Exhaust for physical; available as resource while resolving eligible payments; no double-use; leaves play/cancel/replay boundaries. |
-| 03011 Falcon | Private look at top3 encounter cards preserves order;0..3 treacheries each permits1 threat removal; deck-shortage/empty, multiple schemes and crisis; no hidden data leak or unauthorized reorder. |
+| 03011 Falcon | Private look at top3 encounter cards preserves order;0..3 treacheries remove that much threat from one chosen scheme (rr:for-each.1.1); deck-shortage/empty, multiple schemes and crisis; no hidden data leak or unauthorized reorder. |
 | 03012 Hawkeye | Reprint of Core ally: four non-Uses counters; minion entry response; zero counters stays; global uniqueness with Hawkeye identity. |
 | 03013 Squirrel Girl | Optional entry response1 damage to every enemy; each affected enemy, tough, defeat/retaliate distinctions and simultaneous timing. |
 | 03014 Wonder Man | Additional hand discard before each basic attack; not before thwart; no-hand/stale/duplicate reject; consequential attack damage once. |
@@ -556,10 +556,10 @@ faces. Shield Toss pays selected hand discards and returns the controlled Shield
 before its counted attack; tests cover one through four discards, too few enemy
 targets, Stun, alter-ego, missing Shield and a Shield controlled by another seat.
 Falcon privately inspects the ordered top three and retains its treachery count;
-three bounded conditional choices allow each removal to choose a different
-scheme without admitting a hidden-result-dependent loop. Zero through three
-treacheries and declining the response are exercised. MARVEL-662 records this
-admission boundary and its bounded authored resolution. Wonder Man's actual row
+one scheme is chosen when at least one treachery was looked at, and the count
+is the amount removed from it as a single instance (rr:for-each.1.1,
+rr:for-each.2). Zero through three treacheries and declining the response are
+exercised. Wonder Man's actual row
 now drives all eight additional-basic-attack-cost cases.
 
 The full Content suite passes 2,878 cases. Seven executable authored mutants
