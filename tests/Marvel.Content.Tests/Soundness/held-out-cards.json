@@ -1109,12 +1109,7 @@
            ]
           }
          }
-        ],
-        "startingCounters": {
-         "type": "psi",
-         "count": 3,
-         "uses": true
-        }
+        ]
        }
       ]
      }

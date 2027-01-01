@@ -20,10 +20,10 @@ public sealed class DoctorStrangeFinalSupportInventoryTests
         Assert.Equal(40, AuthoredCards.Book.Authored.Count(face => face.StartsWith("09", StringComparison.Ordinal)));
         Assert.False(rows[672].TryGetProperty("startingCounters", out _));
         Assert.False(rows[674].TryGetProperty("startingCounters", out _));
-        var counters = rows[673].GetProperty("startingCounters");
-        Assert.Equal("medical", counters.GetProperty("type").GetString());
-        Assert.Equal(3, counters.GetProperty("count").GetInt32());
-        Assert.True(counters.GetProperty("uses").GetBoolean());
+        // 09019 prints "Uses (3 medical counters)": the pool is the card's fact, not a row field.
+        Assert.False(rows[673].TryGetProperty("startingCounters", out _));
+        Assert.Equal(new CardCounterPool("medical", 3, 0, Uses: true),
+            Reveal.Uses(ActionAbilityCoreFixtures.CardCatalogData.Attributes("09019")));
         Assert.DoesNotContain("52031", AuthoredCards.Book.Authored);
     }
 

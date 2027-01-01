@@ -92,7 +92,7 @@ No admitted card changes behaviour, so the replay identity stays
 documented in [card-dsl.md](../card-dsl.md).
 
 - `select` accepts `playArea: "villain"` (`AbilityCardFilterPlayAreas`).
-- `startingCounters` accepts `additional`, never multiplied (`CardCounterPool.StartingFor`).
+- The Uses fact `1+1*,fury` places one counter and one more per player (`CardCounterPool.StartingFor`).
 - `cannot_be_unattached` is a modifiable field; `attach` does not move an
   attachment that has it (`AttachmentTransfer.CanUnattach`).
 - An `inPlayerArea` selection of the identity area resolves to one card.

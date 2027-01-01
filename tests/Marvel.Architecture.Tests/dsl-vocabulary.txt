@@ -58,9 +58,9 @@ kernel canThwart condition rr:target A thwart has at least one scheme it may tar
 kernel exists condition ours True when a selector selects at least one card; no rule names a test for existence.
 kernel inForm condition rr:form-change-form A player is in a form: hero, alter-ego, or one a "[type] form" keyword grants (rr:form-change-form.6), named by its type and, with title, by the face granting it; where a card is read, that player's identity only while they are in it (rr:form-change-form.4 and .5).
 kernel activationIs condition rr:activation True while an enemy activation of the named type is resolving ("two types of enemy activations: an attack activation and a scheme activation"); false for the other type and when no enemy is activating.
-kernel count amount rr:for-each An amount that is the number of cards a selector selects; also the number slot of forEach, draw, placeCounters, removeCounters, measure and atLeast, and of spend, where it is a number of resources of any type (rr:resource.3).
+kernel count amount rr:for-each An amount that is the number of cards a selector selects; also the number slot of forEach, draw, placeCounters, removeCounters, measure and atLeast, and of spend, where it is a number of resources of any type (rr:resource.3). In startingCounters, the number of counters the card enters play with: a positive integer or a perPlayer of one.
 kernel countersOn amount rr:all-purpose-counter An amount that is the number of counters of one type on a card, or on every card a selector selects.
-kernel perPlayer amount rr:per-player-icon A printed value multiplied by the number of players who started the scenario.
+kernel perPlayer amount rr:per-player-icon A printed value multiplied by the number of players who started the scenario. Also the count of a startingCounters pool.
 kernel add amount ours The sum of amounts; no rule names arithmetic on two values.
 kernel atLeast condition ours True when one amount is another or more; no rule names a comparison.
 kernel min amount rr:max-maximum.6 The least of its amounts, as "(to a maximum of [value])" imposes a maximum on an ability. The legacy exhaustChosen, discardFromHand and chooseDiscardToShuffle read the word too, as the lower bound of a range, and mark their rows.
@@ -163,7 +163,7 @@ kernel damage amount rr:sustained-damage The damage a card has sustained, as a s
 kernel remainingHealth amount rr:remaining-hit-points The damage a character can take before reaching zero hit points, as a statistic a measure totals and minBy and maxBy rank by.
 kernel boostIcons amount rr:boost-boost-icon The boost icons counted on a card, as a statistic a measure totals.
 kernel printedResources amount rr:resource The resource icons a card prints, each its own value, as a statistic a measure totals or counts. The field of a Resource ability stating the icons its card prints (rr:printed.1) reads the word too.
-kernel type amount rr:card-types A card's printed type, as a statistic whose different values a measure counts. The legacy startingCounters reads the word too, as the slot naming a counter type, and marks its rows.
+kernel type amount rr:card-types A card's printed type, as a statistic whose different values a measure counts.
 kernel traits amount rr:traits A card's traits, as a statistic a measure totals or counts. The legacy defineProfile reads the word too, as the slot listing a profile's traits, and marks its rows.
 kernel select selector rr:in-play-and-out-of-play Abilities interact only with cards in play; the general selector names those meeting stated criteria.
 kernel hero selector rr:identity A player's identity in hero form, as a card kind the general selector keeps; also the hero form, as a value of the destination slot of changeForm.
@@ -185,6 +185,7 @@ kernel sideScheme selector rr:player-side-scheme.5 Side schemes, player side sch
 # may be used, and is written beside the trigger and never inside an effect.
 kernel attach effect rr:attach-to Cards are attached to the one card in play the ability names, which replaces their printed phrase (rr:attach-to.3.1), or, with no card named, each to the one its own row's attachTo allows (rr:permanent.5: "resolve that attachment's 'attach to' text").
 kernel attachTo field rr:attach-to The row's printed "attach to" phrase: the cards in play its card may be attached to as it enters play by any route (rr:reveal.1) and when a permanent attachment's host leaves (rr:permanent.5); the placement attach reads when it names no host. The grammar of its value, one placement or an ordered list (rr:otherwise.1.2), is ours.
+kernel startingCounters field rr:all-purpose-counter "Card abilities can create and define a number of different counter types": the printed sentence "enters play with N T counters", as a counter name and a count. The Uses keyword is not written here; it is a fact of the card (rr:uses-x-type).
 kernel limitPerRound field rr:limit "Limit X per round": each copy of the ability may be used X times a round, per instance of the ability. Rows of one face written with the same name are one printed ability and count one limit; that reading of the name is ours.
 kernel limitPerPhase field rr:limit "Limit X per phase": each copy of the ability may be used X times a phase, per instance of the ability, shared by same-named rows of a face as limitPerRound is.
 kernel maxPerRound field rr:max-maximum.1 "Max X per round": the most times copies of the card, by title and for all players, can be played or used in a round.
@@ -256,7 +257,7 @@ structure options effect The option list of choose.
 structure descriptions effect The caption of each option of choose.
 structure order effect The slot of eachPlayer naming the order players resolve in.
 structure scheme effect The scheme slot of placeThreat, removeThreat and createGameArea.
-structure counter effect The counter-type slot of placeCounters, removeCounters and moveCounters.
+structure counter effect The counter-type slot of placeCounters, removeCounters and moveCounters, and of the row field startingCounters, where it names the type the card defines.
 structure status effect The status slot of giveStatus.
 structure keyword effect The keyword slot of grant.
 structure ignores effect The slot of grant naming what the thwart in progress, or with card the character performing, ignores, each a thing a rule of an attack or thwart reads (rr:ignore: "treats that ability, icon, or cost as not being in effect or present while that ability is resolving").
@@ -316,7 +317,6 @@ legacy activationDefeatedCharacters
 legacy activationMade
 legacy activationThreat
 legacy activationUndefended
-legacy additional
 legacy additionalWhenRevealed
 legacy advanceMainScheme
 legacy afterActivation
@@ -583,7 +583,6 @@ legacy sourceKind
 legacy sourceTrait
 legacy spendX
 legacy splitKangStageTwo
-legacy startingCounters
 legacy statusCardsOn
 legacy statuses
 legacy StatusForcedInterrupt
@@ -605,7 +604,6 @@ legacy undefendedAttack
 legacy until
 legacy upgrades
 legacy useAttackForThwart
-legacy uses
 legacy villainPhase
 legacy wasDefeated
 legacy wasDefeatedByDamage

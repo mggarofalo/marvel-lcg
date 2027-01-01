@@ -67,7 +67,7 @@ public sealed class DoctorStrangeSupportPrerequisiteTests
     public void UnknownStatusChoiceSpellingIsRejected()
     {
         var error = Assert.ThrowsAny<Exception>(() => Runner("""
-            {"card":"09019","startingCounters":{"type":"medical","count":3,"uses":true},"abilities":[{
+            {"card":"09019","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
               "cost":{"and":[{"exhaust":"this"},{"removeCounters":{"card":"this","counter":"medical","count":1}}]},
               "effect":{"chooseCard":{"from":{"select":{"kind":"hero"} },"effect":{"and":[
