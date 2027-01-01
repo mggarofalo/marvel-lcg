@@ -1,3 +1,4 @@
+using Marvel.Cards.Dsl;
 using Marvel.Cards.Run;
 using Marvel.Content.Behavior;
 using Marvel.Content.Tests.Soundness;
@@ -143,6 +144,22 @@ public sealed class DeclaredAreaMoveTests
         var board = SoundnessScenes.Deal("dealt", runner);
 
         Assert.Throws<InvalidOperationException>(() => runner.Actions(board.World, 0).ToList());
+    }
+
+    [Fact]
+    public void ADeckDeclaredWithoutADiscardPileReadsAndChangesItselfAlone()
+    {
+        // Only a deck that has a discard pile is refilled, so only its take and its entry touch a pile.
+        var alone = new AbilityDeclaredArea("relic_deck", new AreaDeclaration("relic_deck", "relic deck", AreaKind.Deck, AreaScope.Shared));
+        var paired = new AbilityDeclaredArea(SoundnessDeclaredAreas.Deck, SoundnessDeclaredAreas.Declarations[0]);
+        var move = new AbilityEffect.MoveCard(new AbilityCardSelection.Bound(AbilityCardBinding.This),
+            AbilityMoveDestination.Declared, AbilityDeckPosition.Shuffled, false) { DeclaredArea = alone };
+
+        Assert.Equal([DeckType.DeclaredDeck], AbilityDeclaredAreas.TakenTypes(alone));
+        Assert.Equal([DeckType.DeclaredDeck, DeckType.DeclaredDiscardPile], AbilityDeclaredAreas.TakenTypes(paired));
+        Assert.Equal([DeckType.DeclaredDeck], AbilityCardMovementAdmission.Destinations(move));
+        Assert.Equal([DeckType.DeclaredDeck, DeckType.DeclaredDiscardPile],
+            AbilityCardMovementAdmission.Destinations(move with { DeclaredArea = paired }));
     }
 
     // The words a scene's own arrangement draws before the ability resolves.
