@@ -17,6 +17,9 @@ public sealed record WorldDescriptor(
     /// <summary>Typed public auxiliary piles, without concealed card identities or order.</summary>
     public IReadOnlyList<InvocationDeckDescriptor> InvocationDecks { get; init; } = [];
 
+    /// <summary>The declared places this game brings, including those no card has reached yet.</summary>
+    public IReadOnlyList<DeclaredAreaDescriptor> DeclaredAreas { get; init; } = [];
+
     /// <summary>Visibility-filtered independent encounter ownership and active-counter facts.</summary>
     public IReadOnlyList<EncounterGroupDescriptor> EncounterGroups { get; init; } = [];
 

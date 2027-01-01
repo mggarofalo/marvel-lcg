@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Marvel.Protocol;
 using Marvel.Rules.State;
 using Marvel.Tests;
+using Marvel.View;
 using Xunit;
 
 namespace Marvel.Server.Tests;
@@ -38,6 +39,15 @@ public sealed class DeclaredAreaGameCreationTests
             Assert.Equal(["the_vault"], rhino.AreaDeclarations().All.Select(area => area.Declaration.Id));
             Assert.Equal(DeckType.DeclaredPile, rhino.DeclaredArea("the_vault").Type);
             Assert.Empty(klaw.AreaDeclarations().All);
+
+            // What a client is told names the place before and after the game makes it.
+            var scope = new PermissiveVisibilityPolicy().Authorize(null, rhino.Players);
+            var described = WorldProjection.For(rhino, null, [], scope).World;
+            Assert.True(DeclaredAreaContract.IsValid(described));
+            Assert.Equal(
+                new DeclaredAreaDescriptor("the_vault", "The Vault", null, DeclaredAreaDescriptor.Pile, -1, rhino.DeclaredArea("the_vault").Id, null),
+                Assert.Single(described.DeclaredAreas));
+            Assert.True(DeclaredAreaContract.IsValid(WorldProjection.For(klaw, null, [], scope).World));
         }
         finally
         {

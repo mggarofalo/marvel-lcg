@@ -170,9 +170,9 @@ public sealed class DoctorStrangeIronFistCardTests
         Assert.Equal("09014", rows[678].GetProperty("card").GetString());
         Assert.Equal(40, AuthoredCards.Book.Authored.Count(face => face.StartsWith("09", StringComparison.Ordinal)));
         var pool = rows[678].GetProperty("startingCounters");
-        Assert.Equal("mystic", pool.GetProperty("type").GetString());
+        Assert.Equal("mystic", pool.GetProperty("counter").GetString());
         Assert.Equal(2, pool.GetProperty("count").GetInt32());
-        Assert.False(pool.GetProperty("uses").GetBoolean());
+        Assert.False(AuthoredCards.Book.CounterPools!["09014"].Uses);
         Assert.DoesNotContain("52031", AuthoredCards.Book.Authored);
     }
 

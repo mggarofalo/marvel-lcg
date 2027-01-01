@@ -56,6 +56,13 @@ is our choice**: the Rules Reference names the values and not the spelling of a
 JSON key, and `StateFields.PrintedFrom` is written against these. The only
 property they have to keep is holding still.
 
+`Uses` holds the **Uses (X “type”)** keyword (`rr:uses-x-type`) as a count, a
+comma and the counter's name: `"3,web"`; `"2*,ammo"`, where `*` is the
+per-player icon (`rr:per-player-icon`); and `"1+1*,fury"`, a fixed count plus a
+per-player one. `Reveal.Uses` is its one reader, and any other shape raises. It
+is the only place the keyword is stated: an ability row does not restate it
+(see `startingCounters` in [card-dsl.md](card-dsl.md)). The spelling is ours.
+
 `linked_to` is present only on a linked card and contains the exact face id of
 the card that brings it. The printed parenthetical supplies the title and
 optional type; `rr:linked-card-title.3` supplies the product boundary. The

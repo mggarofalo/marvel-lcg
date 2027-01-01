@@ -71,17 +71,20 @@ public sealed class IndependentHealingCostStateReviewTests : CoreCardTestBase
 
     private static (World World, AbilityRunner Runner, Card Source) Board(string cost, string other, bool uses = false)
     {
-        string pool = uses ? "\"startingCounters\":{\"type\":\"test\",\"count\":1,\"uses\":true}," : "";
+        // 01080 Med Team prints "Uses (3 medical counters)"; 01066 Hawkeye prints no Uses. The keyword
+        // discards its card when no all-purpose counter of any type is left (rr:uses-x-type.1).
+        string face = uses ? "01080" : "01066";
         string json = """
-            {"cards":[{"card":"01066",POOL"abilities":[{
+            {"cards":[{"card":"FACE","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
               "cost":{"and":[COST]},"effect":{"draw":{"player":"you","count":1}}}OTHER]}]}
-            """.Replace("POOL", pool, StringComparison.Ordinal)
+            """.Replace("FACE", face, StringComparison.Ordinal)
             .Replace("COST", cost, StringComparison.Ordinal).Replace("OTHER", other, StringComparison.Ordinal);
         var runner = new AbilityRunner(AbilityCatalog.Parse(json));
         var world = Hero("01001a");
         world.Abilities = runner;
-        var source = world.CreateCard("01066", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
+        var source = world.CreateCard(face, world.AreaOf(
+            uses ? DeckType.SupportsArea : DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
         source.PlaceTokens("c_test", 1);
         world.CreateCard("01088", world.Seats[0].Deck);
         world.CreateCard("01088", world.Seats[0].Deck);

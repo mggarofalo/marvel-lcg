@@ -146,8 +146,15 @@ internal static class AbilityProgramQueries
 
     internal static CardCounterPool? CounterPool(World world, AbilityProgram program, Card card)
     {
-        if (program.CounterPools.GetValueOrDefault(card.FaceId) is { } authored) return authored;
-        return Reveal.Uses(world.Facts.Attributes(card.FaceId));
+        var uses = Reveal.Uses(world.Facts.Attributes(card.FaceId));
+        if (program.CounterPools.GetValueOrDefault(card.FaceId) is not { } authored) return uses;
+        // The lowering holds no card facts, so a row that restates or contradicts its card's Uses
+        // keyword cannot be refused at load. Which of the two would win is not a rule's to say.
+        return uses is null
+            ? authored
+            : throw new RulesNotImplementedException(
+                $"card '{card.FaceId}' prints Uses and its row also writes startingCounters; "
+                + "Uses is read from the card's keyword, so delete the row field");
     }
 
     private static IReadOnlyList<Card>? AttachmentCandidates(

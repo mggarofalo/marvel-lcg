@@ -11,27 +11,18 @@ namespace Marvel.Content.Tests.Cards;
 // The vocabulary the Ronan the Accuser scenario added, on its own.
 public sealed class RonanLoweringTests : CoreCardTestBase
 {
-    [Theory]
-    [InlineData("0")]
-    [InlineData("-1")]
-    [InlineData("\"1\"")]
-    public void AdditionalStartingCountersMustBeAPositiveInteger(string additional)
-    {
-        var failure = Assert.Throws<AbilityException>(() => AbilityCatalog.Parse(
-            $$$"""{"cards":[{"card":"16110","startingCounters":{"type":"fury","count":1,"uses":true,"additional":{{{additional}}}}}]}"""));
-        Assert.Contains("positive integer 'additional'", failure.Message, StringComparison.Ordinal);
-    }
-
     [Fact]
-    public void AdditionalStartingCountersAreNotMultiplied()
+    [Rule("rr:uses-x-type")]
+    [Rule("rr:per-player-icon")]
+    public void FanaticismsAdditionalCountersAreNotMultiplied()
     {
-        var book = AbilityCatalog.Parse(
-            """{"cards":[{"card":"16110","startingCounters":{"type":"fury","count":2,"uses":true,"perPlayer":true,"additional":3}}]}""");
-        var pool = book.CounterPools!["16110"];
+        // 16110: "Uses (1 fury counter, plus 1 [per-player] additional fury counters)."
+        Assert.False(AuthoredCards.Book.CounterPools!.ContainsKey("16110"));
+        var pool = Reveal.Uses(ActionAbilityCoreFixtures.CardCatalogData.Attributes("16110"))!;
 
-        Assert.Equal(3, pool.Fixed);
-        Assert.Equal(2, pool.PerPlayer);
-        Assert.Equal(11, pool.StartingFor(4));
+        Assert.Equal(1, pool.Fixed);
+        Assert.Equal(1, pool.PerPlayer);
+        Assert.Equal(5, pool.StartingFor(4));
     }
 
     [Theory]

@@ -108,14 +108,19 @@ public static class WorldProjection
             area.Cards.Where(card => cards.ContainsKey(card.ObjectId))
                 .Select(card => cards[card.ObjectId]).ToList(),
             area.Removed.Where(card => cards.ContainsKey(card.ObjectId))
-                .Select(card => cards[card.ObjectId]).ToList())).ToList();
+                .Select(card => cards[card.ObjectId]).ToList())
+        { DeclaredId = area.DeclaredId }).ToList();
         var players = world.Seats.Select(seat =>
             new PlayerDescriptor(seat.Index, seat.Name, seat.Eliminated)
             {
                 GameArea = world.GameAreaOf(PlayArea.Of(seat.Index))?.Id,
             }).ToList();
         // GameAreaProjection adds the game areas once the scope's addressable cards are known.
-        return new WorldDescriptor(players, areas, [], world.Result) { LossReason = world.LossReason };
+        return new WorldDescriptor(players, areas, [], world.Result)
+        {
+            LossReason = world.LossReason,
+            DeclaredAreas = DeclaredAreaProjection.From(world),
+        };
     }
 
     private static CardDescriptor? DescribeCard(
