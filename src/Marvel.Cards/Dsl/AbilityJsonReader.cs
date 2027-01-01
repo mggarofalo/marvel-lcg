@@ -19,8 +19,8 @@ internal static class AbilityJsonReader
             throw new AbilityException(
                 $"card '{card}' gives 'startingCounters' a non-object value");
         }
-        // The keys this field once took (a type, a Uses flag, a per-player flag, an addition) are the
-        // likeliest unknown ones, so the refusal says where the Uses keyword is stated.
+        // An author looking for a place to state the Uses keyword is the likeliest to write an
+        // unknown key here, so the refusal says where the keyword is stated.
         foreach (string unknown in element.EnumerateObject().Select(key => key.Name)
             .Where(name => !AbilityCatalog.StartingCounterKeys.Contains(name)))
         {

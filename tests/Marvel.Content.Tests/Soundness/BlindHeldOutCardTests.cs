@@ -29,7 +29,8 @@ public sealed class BlindHeldOutCardTests(ITestOutputHelper output)
     // named in the change. 42001a Angel is class a because limitPerPhase is a
     // kernel word; 46029 Sauron and 16184 On the Hunt because activatingEnemy and the enemy
     // slot of giveAdditionalBoost are; 32043 Attack Training, 32094 Gauntlet Beam and 36033
-    // Switchblade because attachTo is; 50009 The Iliad because its Uses keyword is read from the card and the row no longer restates it.
+    // Switchblade because attachTo is; 50009 The Iliad
+    // because its Uses keyword is the card's fact and its row states only abilities.
     private const int Authorable = 16;
     private const int Missing = 29;
 

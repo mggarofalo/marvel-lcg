@@ -145,7 +145,7 @@ public sealed class ActionAbilityOrderedPaymentThreatRemovalTests
     [InlineData("Action", false)]
     [InlineData("Response", true)]
     [InlineData("Resource", true)]
-    public void CounterPaymentUsesTheExecutingInterpretersPool(string timing, bool uses)
+    public void ACounterCostDiscardsAUsesCardAtItsLastCounterAndKeepsAnOrdinaryPoolsCard(string timing, bool uses)
     {
         // Uses says "If there are no all-purpose counters on this card,
         // discard this card." Ordinary starting counters have no such rule.
