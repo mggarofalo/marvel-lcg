@@ -51,5 +51,7 @@ public sealed class ProductAdmissionEquivalenceTests
         Assert.All(declared.CampaignNames, key => Assert.Same(compiled.Campaign(key), declared.Campaign(key)));
         Assert.All(declared.EncounterSetNames, key => Assert.Same(compiled.EncounterSet(key), declared.EncounterSet(key)));
         Assert.Same(compiled.Areas, declared.Areas);
+        Assert.Equal(Setup.Products, compiled.Products);
+        Assert.Equal(Setup.Products, declared.Products);
     }
 }

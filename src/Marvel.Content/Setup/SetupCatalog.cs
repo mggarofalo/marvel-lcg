@@ -94,14 +94,14 @@ public sealed class SetupCatalog
                 .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal),
             encounterSets.Where(item => !ContainsPack(item.Value.Cards))
                 .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal))
-        { Areas = Areas };
+        { Areas = Areas, Products = Products };
     }
 
     /// <summary>Excludes a named product recipe even when its composition is malformed.</summary>
     internal SetupCatalog WithoutEncounterSet(string name) => new(campaigns, heroes,
         encounterSets.Where(item => item.Key != name)
             .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal))
-    { Areas = Areas };
+    { Areas = Areas, Products = Products };
 
     /// <summary>The rows with these keys and no others, in dataset order.</summary>
     internal SetupCatalog Only(
