@@ -1296,7 +1296,7 @@ every card in play.
 | `engagedWith` | `you` or `chosenPlayer`: it is a minion engaged with that player | rr:engage, rr:player-s-play-area.3 |
 | `trait` | it has that trait now, granted traits included | rr:traits.1 |
 | `notTrait` | it lacks that trait now | rr:traits.1 |
-| `title` | its current title is exactly that | ours |
+| `title` | its current title is exactly that and, in play, it is a card the title refers to for this ability's card ("A title shared in play", below) | rr:referential-ability, rr:identity.2; outside play, ours |
 | `form` | it is faceup and its showing face grants a form of that type: `hero` or `alter-ego` for an identity face, otherwise the type its "[type] form" keyword prints, in lower case (`mass`, `suit`). In play only | rr:identity, rr:form-change-form.6 |
 | `set` | it is printed in that card set, as the card dataset names the set (`doctor_strange`, `rocket`) | rr:encounter-set, rr:identity-specific-card.2 |
 | `class` | its printed classification is the one named, or one of a list (`Hero`, `Basic`, `Aggression`, …), as the card dataset prints it; "an aspect card" is the list of aspects | rr:classifications |
@@ -1308,6 +1308,26 @@ every card in play.
 | `notSame` | for each key it holds, it shares that printed characteristic with no card the key's reference names: "a different" | as `same` |
 | `notHosts` | no card its reference names is attached to it (rr:attach-to); it takes a reference as a key of `same` does: `"notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}` is "without another copy of this card attached" | cards in play |
 | `value` | it prints at least a written number of one statistic: `{"by": "health", "printed": "true", "atLeast": 6}`, `{"by": "cost", "atLeast": 2}`, `{"by": "printedResources", "resource": "energy", "atLeast": 1}` | rr:printed; the comparison is ours |
+
+**A title shared in play.** rr:referential-ability: "If an ability refers to a title
+shared by multiple cards in the game, that ability refers only to the card(s)
+that match the criteria highest in this list": the card the ability is printed
+on, then "cards associated with the same identity", then player cards for a
+player card's ability and encounter cards for an encounter card's. `title` in a
+selection over play is such a reference, and the list is applied to it once,
+before any candidate and before the selection's other criteria: the cards in
+play holding the title are ranked, and only those the highest criterion keeps
+can be selected. So `{"select": {"kind": "minion", "title": "Spider-Man"}}` on a
+player card finds no minion while a player card of that title is in play;
+applying the list to the title first is ours. A card holds every title printed
+on it (rr:identity.2), so an identity whose other face shows still decides its
+criterion, and the selection is then empty rather than falling to a lower one.
+The first criterion applies to a source in play, since only a card in play is a
+candidate. A card given a profile holds the profile's title; where another card
+in play shares it the engine raises, because no rule ranks a card whose printed
+set is hidden. Outside play (`in`, a `search`'s `for`), in a trigger role and in
+a test of one card, `title` compares the title alone; those are ours. The
+legacy `titled` reference applies the same list.
 
 The contract:
 
