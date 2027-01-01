@@ -15,6 +15,13 @@ public static class DeclaredAreas
             throw new InvalidOperationException("the game already has its declared areas");
         }
 
+        if (areas.All.FirstOrDefault(area => area.Seat >= world.Players) is { } unseated)
+        {
+            throw new ArgumentException(
+                $"declared area '{unseated.Declaration.Id}' is brought by seat {unseated.Seat}, which is not in the game",
+                nameof(areas));
+        }
+
         world._places.Declarations = areas;
     }
 

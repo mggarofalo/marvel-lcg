@@ -131,6 +131,27 @@ public sealed class DeclaredAreaTests
     }
 
     [Fact]
+    public void AMadeDeclaredAreaIsStillNotFoundByItsKindAlone()
+    {
+        var world = Board();
+        world.DeclaredArea("the_vault");
+        world.DeclaredArea("the_cellar");
+
+        Assert.Null(world.FindArea(DeckType.DeclaredPile));
+        Assert.Throws<ArgumentException>(() => world.AreaOf(DeckType.DeclaredPile));
+    }
+
+    [Fact]
+    public void AnIdentityAreaIsBroughtByASeatInTheGame()
+    {
+        var world = new World(new CardValueFacts(), players: 1);
+
+        Assert.Throws<ArgumentException>(
+            () => world.BringAreas(new AreaDeclarations([new BroughtArea(Spells, Seat: 1)])));
+        Assert.Empty(world.AreaDeclarations().All);
+    }
+
+    [Fact]
     public void TheDigestSpellsADeclaredAreaByKindAndId()
     {
         var world = Board();

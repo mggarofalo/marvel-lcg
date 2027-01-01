@@ -67,6 +67,8 @@ public sealed class AreaDeclarationsTests
         var spells = new AreaDeclaration("spell_deck", "spell deck", AreaKind.Deck, AreaScope.Identity);
 
         Assert.Throws<ArgumentException>(() => new AreaDeclarations([new BroughtArea(Deck, Seat: 0)]));
+        Assert.Throws<ArgumentException>(() => new AreaDeclarations([new BroughtArea(Deck, Seat: -2)]));
+        Assert.Throws<ArgumentException>(() => new AreaDeclarations([new BroughtArea(Deck with { Id = null! })]));
         Assert.Throws<ArgumentException>(() => new AreaDeclarations([new BroughtArea(spells)]));
         Assert.Equal(PlayArea.Of(0), new AreaDeclarations([new BroughtArea(spells, Seat: 0)]).All[0].PlayArea);
     }

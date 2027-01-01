@@ -52,7 +52,7 @@ public sealed class AreaDeclarations
     private static void Validate(BroughtArea area)
     {
         var declaration = area.Declaration;
-        if ((declaration.Scope == AreaScope.Identity) != (area.Seat >= 0))
+        if (declaration.Scope == AreaScope.Identity ? area.Seat < 0 : area.Seat != World.Scenario)
         {
             throw new ArgumentException(
                 $"declared area '{declaration.Id}' is {declaration.Scope} and cannot sit in play area {area.PlayArea}",
@@ -68,7 +68,7 @@ public sealed class AreaDeclarations
 
     private static void Add(ImmutableDictionary<string, BroughtArea>.Builder ids, string id, BroughtArea area)
     {
-        if (!IsId(id))
+        if (id is null || !IsId(id))
         {
             throw new ArgumentException($"'{id}' is not a declared area id", nameof(area));
         }

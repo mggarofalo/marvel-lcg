@@ -37,11 +37,12 @@ internal sealed class WorldAreas
     internal bool Reading => reads > 0;
 
     /// <summary>The made area matching a place, or <c>null</c>.</summary>
+    /// <remarks>A declared area is never matched by its kind: only its id names it.</remarks>
     internal Area? Find(DeckType type, PlayArea where, int host)
     {
         foreach (var area in made)
         {
-            if (area.Type == type && area.PlayArea == where && area.Host == host)
+            if (area.Type == type && area.PlayArea == where && area.Host == host && area.DeclaredId is null)
             {
                 return area;
             }
