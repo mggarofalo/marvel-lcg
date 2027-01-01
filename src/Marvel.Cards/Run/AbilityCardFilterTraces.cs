@@ -26,7 +26,17 @@ internal static class AbilityCardFilterTraces
         && AbilityCardFilterPlayAreas.Keeps(filter, AbilityCardFilterPlayAreas.Traced(candidate, trace), trace.Cast.Context.Query)
         && TraceAttached(filter, candidate, trace) && TraceCorresponds(filter, candidate, trace)
         && TraceTraits(filter, candidate, trace)
-        && AbilityCardRelations.Traced(filter, trace)(candidate);
+        && TraceAmongOthers(filter, candidate, trace);
+
+    // The criteria that compare the candidate with other cards: its relations, and its title.
+    private static bool TraceAmongOthers(AbilityCardFilter filter, Card candidate, AbilitySelectorTraceContext trace) =>
+        AbilityCardRelations.Traced(filter, trace)(candidate) && TraceReferred(filter, trace)(candidate);
+
+    // rr:referential-ability, over the cards the trace has in play.
+    private static Func<Card, bool> TraceReferred(AbilityCardFilter filter, AbilitySelectorTraceContext trace) =>
+        filter.Title is null ? static _ => true : AbilityTitleReferences.Among(filter, trace.Cast.Source, trace.Cast.World,
+            trace.Cast.World.Areas.SelectMany(area => area.Cards)
+                .Where(card => TraceInPlay(card, trace) && !trace.Discarded.Contains(card.ObjectId)));
 
     // A trace reads an open area outside play as the board holds it; what is beneath a card it
     // reads only while no earlier step can have changed that.
