@@ -153,7 +153,7 @@ internal static class AbilityBookLowering
         if (attachTo is null) return attachments.ToImmutable();
         foreach (var (card, target) in attachTo.OrderBy(pair => pair.Key, StringComparer.Ordinal))
         {
-            attachments.Add(card, SelectCards(target, new AbilityLocation(card, 0, "attachTo")));
+            attachments.Add(card, AbilityPlacementLowering.Lower(target, new AbilityLocation(card, 0, "attachTo")));
         }
         return attachments.ToImmutable();
     }

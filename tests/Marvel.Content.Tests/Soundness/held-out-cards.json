@@ -1994,9 +1994,7 @@
           }
          }
         ],
-        "attachTo": {
-         "titled": "Black Widow"
-        }
+        "attachTo": {"select": {"title": "Black Widow"}}
        }
       ]
      }
@@ -2048,14 +2046,10 @@
           }
          }
         ],
-        "attachTo": {
-         "firstAvailable": [
-          {
-           "titled": "The Hood"
-          },
+        "attachTo": [
+          {"select": {"title": "The Hood"}},
           "theVillain"
          ]
-        }
        }
       ]
      }
@@ -2117,9 +2111,7 @@
           }
          }
         ],
-        "attachTo": {
-         "titled": "Hammerhead"
-        }
+        "attachTo": {"select": {"title": "Hammerhead"}}
        }
       ]
      }
