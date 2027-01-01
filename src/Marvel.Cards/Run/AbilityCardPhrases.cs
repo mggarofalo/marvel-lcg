@@ -86,7 +86,8 @@ internal static class AbilityCardPhrases
     internal static string RecoverDiscardedByResource(AbilityEffect.RecoverDiscardedByResource recover) =>
         $"return the cards discarded this way with a printed {AbilityValuePhrase.Resource(recover.Resource)} resource to your hand";
 
-    internal static string AttachCards(AbilityEffect.AttachCards attach) => $"attach {Of(attach.Cards)} to {Of(attach.Host)}";
+    internal static string Attach(AbilityEffect.Attach attach) => attach.To is { } host
+        ? $"attach {Of(attach.Cards)} to {Of(host)}" : $"attach {Of(attach.Cards)} where its text says";
 
     internal static string StoreBeneath(AbilityEffect.StoreBeneath store) =>
         $"place {(store.RandomCount is { } random ? $"{random} at random of " : "")}{Of(store.Cards)} {(store.FaceUp ? "faceup" : "facedown")} beneath {Of(store.Host)}";

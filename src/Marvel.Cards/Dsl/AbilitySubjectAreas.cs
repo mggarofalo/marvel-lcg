@@ -33,7 +33,6 @@ internal static class AbilitySubjectAreas
             AbilityCardInstruction.Exhaust => In.Play,
             AbilityCardInstruction.Ready => In.Play,
             AbilityCardInstruction.DiscardEach => In.Play,
-            AbilityCardInstruction.AttachTo => In.Play,
             AbilityCardInstruction.GiveAdditionalBoost => In.Play,
             AbilityCardInstruction.SoakDamage => In.Play,
             AbilityCardInstruction.ReplaceThreatWithDamage => In.Play,
@@ -50,7 +49,7 @@ internal static class AbilitySubjectAreas
         // rr:play-put-into-play: a card is put into play from an out-of-play area.
         AbilityEffect.PutIntoPlay entry => [new(entry.Card, In.AnyArea)],
         // rr:attach-to: the attachment comes from where the ability names; its host is in play.
-        AbilityEffect.AttachCards attach => [new(attach.Cards, In.AnyArea), new(attach.Host, In.Play)],
+        AbilityEffect.Attach attach => [new(attach.Cards, In.AnyArea), new(attach.To, In.Play)],
         AbilityEffect.StoreBeneath store => [new(store.Cards, In.AnyArea), new(store.Host, In.Play)],
         // The cards a setup instruction names are set aside or in a deck.
         AbilityEffect.InitializeAuxiliaryDeck deck => [new(deck.Cards, In.AnyArea)],

@@ -52,7 +52,7 @@ internal static class AbilityLeafAdmissions
         DrawTargetLegality((AbilityEffect.Draw)node, cast, bindingMayChange);
 
     internal static TargetLegality Attachment(AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange) =>
-        AbilityAttachmentExecution.Target((AbilityEffect.AttachCards)node, cast);
+        AbilityAttachmentExecution.Target((AbilityEffect.Attach)node, cast);
 
     internal static TargetLegality BeneathRelease(AbilityEffect node, AbilityAdmissionScope cast, bool bindingMayChange) =>
         AbilityBeneathAdmission.Target((AbilityEffect.ReleaseBeneath)node, cast);

@@ -128,7 +128,7 @@ public sealed class AttachedToCriterionTests
     }
 
     [Theory]
-    [InlineData("""{"attachCards":{"cards":{"select":{"in":"yourHand"}},"host":"this"}}""", true)]
+    [InlineData("""{"attach":{"cards":{"select":{"in":"yourHand"}},"to":"this"}}""", true)]
     [InlineData("""{"moveCard":{"cards":{"select":{"in":"yourHand"}},"to":{"attachedTo":"this"}}}""", true)]
     [InlineData("""{"putIntoPlay":{"card":{"select":{"in":"yourHand"}},"where":"yourPlayArea"}}""", true)]
     [InlineData("""{"reveal":{"select":{"in":"encounterDiscardPile"}}}""", true)]

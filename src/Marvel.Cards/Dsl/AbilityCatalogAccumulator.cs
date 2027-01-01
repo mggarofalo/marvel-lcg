@@ -66,7 +66,9 @@ internal sealed class AbilityCatalogAccumulator
     private void ReadAttachment(JsonElement element, string card)
     {
         if (!element.TryGetProperty("attachTo", out var host)) return;
-        if (host.ValueKind != JsonValueKind.String) Node(host, card);
+        // One placement, or an ordered list of them; each written as a word or one operation.
+        foreach (var placement in host.ValueKind == JsonValueKind.Array ? host.EnumerateArray().ToArray() : [host])
+            if (placement.ValueKind is not (JsonValueKind.String or JsonValueKind.Array)) Node(placement, card);
         attachTo[card] = Value(host, card);
     }
 

@@ -41,7 +41,6 @@ internal static class AbilityInstructionAdmissions
             AbilityCardInstruction.MoveActiveCounter => AbilityLeafAdmissions.CardAction,
             AbilityCardInstruction.Discard => AbilityLeafAdmissions.CardAction,
             AbilityCardInstruction.Reveal => AbilityLeafAdmissions.CardAction,
-            AbilityCardInstruction.AttachTo => AbilityLeafAdmissions.CardAction,
             AbilityCardInstruction.DeclareDefender => AbilityLeafAdmissions.CardAction,
             AbilityCardInstruction.DiscardEach => AbilityLeafAdmissions.CardAction,
             AbilityCardInstruction.GiveAdditionalBoost => NoTarget,

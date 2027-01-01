@@ -35,21 +35,4 @@ internal static class AbilityCardMovementExecution
         return true;
     }
 
-    internal static void AttachTo(AbilityCardSelection selection, AbilityCardStateContext context)
-    {
-        var host = Find(selection, context) ?? throw new RulesNotImplementedException(
-            $"'{context.Source.FaceId}' attaches to a card that is not there");
-        // rr:in-play-and-out-of-play.4: an ability interacts only with cards in play, so a host
-        // that has left play since the ability was initiated is passed by. rr:attach-to places the
-        // card beneath its host, which is another card.
-        if (!DeckTypes.IsInPlay(host.Area.Type) || ReferenceEquals(host, context.Source)) return;
-        var from = context.Source.Area;
-        var onto = context.World.AreaOf(DeckType.UpgradesArea, host.Area.PlayArea, host.ObjectId, host.Area.CardOwner);
-        World.MoveToTop(context.Source, onto);
-        context.Events.Add(new CardsMoved(Places.Reference(from), Places.Reference(onto),
-            [new Landing(context.Source.ObjectId, onto.Cards.Count - 1)])
-        { Trigger = context.Trigger, Verb = "Attach" });
-        context.Events.Add(new CardAttached(context.Source.ObjectId, host.ObjectId) { Trigger = context.Trigger, Verb = "Attach" });
-    }
-
 }

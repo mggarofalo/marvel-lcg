@@ -116,7 +116,7 @@ public sealed class AttachToTests
         // this scenario holds — and the rest of the clause, "if such a card
         // cannot remain in its prior state or game area, discard it", is the
         // reveal's own step 4 discarding it from the table.
-        var world = Deal(Attaching(SizeIncrease, """{ "titled": "Ultron" }"""));
+        var world = Deal(Attaching(SizeIncrease, """{ "select": { "title": "Ultron" } }"""));
         var size = world.CreateCard(SizeIncrease, world.AreaOf(DeckType.RevealingArea));
 
         Reveal.Resolve(world, Cards, size, 0, []);
@@ -189,17 +189,17 @@ public sealed class AttachToTests
     }
 
     [Theory]
-    [InlineData("""{"titled":"Hawkeye"}""", "hawkeye")]
-    [InlineData("""{"withTrait":{"cards":{"select": {"kind": "ally"}},"trait":"AVENGER"}}""", "hawkeye")]
-    [InlineData("""{"discardable":{"select": {"kind": "ally"}}}""", "both")]
+    [InlineData("""{"select":{"title":"Hawkeye"}}""", "hawkeye")]
+    [InlineData("""{"select":{"kind":"ally","trait":"AVENGER"}}""", "hawkeye")]
+    [InlineData("""{"select":{"kind":"ally"}}""", "both")]
+    [InlineData("""[{"select":{"kind":"ally","trait":"AVENGER"}},{"select":{"kind":"ally"}}]""", "hawkeye")]
+    [InlineData("""[{"select":{"kind":"minion"}},{"select":{"kind":"ally"}}]""", "both")]
     [InlineData("""{"select":{"kind":"ally","notHosts":{"select":{"same":{"copy":"this"},"except":"this"}}}}""", "blackcat")]
     [InlineData("""{"maxBy":{"of":{"select": {"kind": "ally"}},"by":"cost"}}""", "hawkeye")]
     [InlineData("""{"minBy":{"of":{"select": {"kind": "ally"}},"by":"cost"}}""", "blackcat")]
     [InlineData("""{"maxBy":{"of":{"select": {"kind": "ally"}},"by":"health", "printed":"true"}}""", "hawkeye")]
     [InlineData("""{"maxBy":{"of":{"select": {"kind": "ally"}},"by":"attack"}}""", "hawkeye")]
     [InlineData("""{"maxBy":{"of":{"select": {"kind": "ally"}},"by":"cost"}}""", "ties")]
-    [InlineData("""{"select":{"in":"encounterDiscardPile","kind":"ally","title":"Hawkeye","trait":"AVENGER"}}""", "discarded")]
-    [InlineData("""{"discardable":{"select":{"in":"encounterDiscardPile","kind":"ally","title":"Hawkeye"}}}""", "discarded")]
     public void CompiledAttachmentSelectorsComposeAndPreserveTies(string selector, string expected)
     {
         var runner = Attaching(AuthoredCards.Charge, selector);
@@ -211,12 +211,12 @@ public sealed class AttachToTests
         var tied = expected == "ties" ? world.CreateCard("01083", allies) : null;
         world.CreateCard(AuthoredCards.Charge,
             world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), host: hawkeye.ObjectId));
-        var discarded = world.CreateCard("01066", world.AreaOf(DeckType.EncounterDiscardPile));
+        // A card of the title outside play is never a host (rr:attach-to.1).
+        world.CreateCard("01066", world.AreaOf(DeckType.EncounterDiscardPile));
         int[] ids = expected switch
         {
             "hawkeye" => [hawkeye.ObjectId],
             "blackcat" => [blackCat.ObjectId],
-            "discarded" => [discarded.ObjectId],
             "ties" => [hawkeye.ObjectId, tied!.ObjectId],
             _ => [hawkeye.ObjectId, blackCat.ObjectId],
         };
@@ -224,6 +224,38 @@ public sealed class AttachToTests
         Assert.Equal(ids, runner.AttachmentTargets(world, charge));
         if (ids.Length == 1) Assert.Equal(ids[0], runner.AttachesTo(world, charge));
         else Assert.Throws<RulesNotImplementedException>(() => runner.AttachesTo(world, charge));
+    }
+
+    [Theory]
+    [Rule("rr:attach-to.1")]
+    // "in play": a host is a card in play, so the phrase reads no area outside it.
+    [InlineData("""{"select":{"in":"encounterDiscardPile","kind":"ally"}}""", "rr:attach-to.1")]
+    [InlineData("""{"maxBy":{"of":{"select":{"in":"encounterDiscardPile","kind":"ally"}},"by":"cost"}}""", "rr:attach-to.1")]
+    // The phrase is read with no ability resolving: nothing is chosen, discarded or triggering.
+    [InlineData("\"chosen\"", "'attachTo' takes")]
+    [InlineData("\"this\"", "'attachTo' takes")]
+    [InlineData("\"trigger.actor\"", "'attachTo' takes")]
+    [InlineData("\"discarded\"", "'attachTo' takes")]
+    [InlineData("""{"select":{"kind":"ally","except":"chosen"}}""", "no ability resolving")]
+    [InlineData("""{"select":{"kind":"upgrade","attachedTo":"trigger.target"}}""", "no ability resolving")]
+    [InlineData("""{"select":{"kind":"minion","engagedWith":"chosenPlayer"}}""", "no chosen player")]
+    // Wrappers and joins of the legacy selector do not stand in a placement.
+    [InlineData("""{"withTrait":{"cards":{"select":{"kind":"ally"}},"trait":"AVENGER"}}""", "'attachTo' takes")]
+    [InlineData("""{"discardable":{"select":{"kind":"ally"}}}""", "'attachTo' takes")]
+    [InlineData("""{"union":[{"select":{"kind":"ally"}},"theVillain"]}""", "'attachTo' takes")]
+    [InlineData("""{"last":{"select":{"kind":"ally"}}}""", "'attachTo' takes")]
+    // The retired spellings name the one that replaces them.
+    [InlineData("""{"titled":"Hawkeye"}""", "{\"select\": {\"title\"")]
+    [InlineData("""{"firstAvailable":[{"titled":"Hawkeye"},"theVillain"]}""", "ordered list")]
+    // An ordered list holds two to eight placements and no list.
+    [InlineData("[]", "two to eight")]
+    [InlineData("""["theVillain"]""", "two to eight")]
+    [InlineData("""["you","you","you","you","you","you","you","you","theVillain"]""", "two to eight")]
+    [InlineData("""[["theVillain","you"],"theVillain"]""", "not itself a list")]
+    public void APlacementOutsideTheGrammarIsRefusedWhenTheBookLoads(string placement, string reason)
+    {
+        var refused = Assert.Throws<AbilityException>(() => Attaching(AuthoredCards.Charge, placement));
+        Assert.Contains(reason, refused.Message, StringComparison.Ordinal);
     }
 
     /// <summary>

@@ -125,9 +125,7 @@ public sealed class ReplacementEffectTests
         // said what is left" and "this ability ran".
         var book = Marvel.Cards.Dsl.AbilityCatalog.Parse(
             """
-            {"cards":[{"card":"01098","abilities":[
-              {"trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
-               "effect":{"attachTo":"theVillain"}},
+            {"cards":[{"card":"01098","attachTo":"theVillain","abilities":[
               {"trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt",
                           "subject":"attachedTo"},
                "effect":{"giveStatus":{"card":"this","status":"tough"}}}]}]}
@@ -143,7 +141,7 @@ public sealed class ReplacementEffectTests
 
         var watcher = world.CreateCard(
             AuthoredCards.ArmoredSuit, world.AreaOf(DeckType.RevealingArea));
-        runner.ExecuteReveal(world, watcher, 0);
+        Reveal.Resolve(world, Cards, watcher, 0, []);
         var villain = world.TheCardIn(DeckType.VillainArea)!;
 
         DamagePlacement.Resolve(world, Cards,
@@ -165,7 +163,7 @@ public sealed class ReplacementEffectTests
 
         var suit = world.CreateCard(
             AuthoredCards.ArmoredSuit, world.AreaOf(DeckType.RevealingArea));
-        AuthoredCards.Runner().ExecuteReveal(world, suit, 0);
+        Reveal.Resolve(world, Cards, suit, 0, []);
 
         return (world, suit, world.TheCardIn(DeckType.VillainArea)!);
     }
