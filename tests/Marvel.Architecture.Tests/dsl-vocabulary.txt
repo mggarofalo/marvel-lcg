@@ -82,7 +82,7 @@ kernel that binding rr:that A reference to the game element an earlier part of t
 kernel you binding rr:you-your The player resolving the ability.
 kernel theVillain binding pack:mc03:new-rules The one villain a card's text means by "the villain": the active villain where a scenario marks one, else the villain the card can affect (pack:mc11:game-areas).
 kernel theMainScheme binding rr:main-scheme-main-scheme-deck The one main scheme a card's text means by "the main scheme": the one in the card's game area, else the central one (pack:mc11:areas); that preference is ours.
-kernel attachedTo binding rr:attach-to The game element a card is attached to: the card its host is, the criterion of select keeping the cards attached to a bound card, and the destination of moveCard that attaches a card to one.
+kernel attachedTo binding rr:attach-to The game element a card is attached to: the card its host is, the criterion of select keeping the cards attached to a bound card, and the destination of moveCard that attaches a card facedown to one (rr:in-play-and-out-of-play.10).
 kernel correspondingTo selector pack:mc03:additional-setup Each side scheme is placed above its corresponding villain; the criterion of select keeping the villain or side scheme that corresponds to one referenced card.
 kernel corresponding value pack:mc03:additional-setup The card a scenario pairs with another, as the value of on: the villain's side scheme, or the side scheme's villain.
 kernel union selector ours Every card that one of several selections selects, members in written order ("the villain and each minion engaged with you"); no rule names joining game elements.
@@ -177,6 +177,8 @@ kernel sideScheme selector rr:player-side-scheme.5 Side schemes, player side sch
 
 # Fields of one ability that a rule names. Each is sort field: it states how often the ability
 # may be used, and is written beside the trigger and never inside an effect.
+kernel attach effect rr:attach-to Cards are attached to the one card in play the ability names, which replaces their printed phrase (rr:attach-to.3.1), or, with no card named, each to the one its own row's attachTo allows (rr:permanent.5: "resolve that attachment's 'attach to' text").
+kernel attachTo field rr:attach-to The row's printed "attach to" phrase: the cards in play its card may be attached to as it enters play by any route (rr:reveal.1) and when a permanent attachment's host leaves (rr:permanent.5); the placement attach reads when it names no host. The grammar of its value, one placement or an ordered list (rr:otherwise.1.2), is ours.
 kernel limitPerRound field rr:limit "Limit X per round": each copy of the ability may be used X times a round, per instance of the ability. Rows of one face written with the same name are one printed ability and count one limit; that reading of the name is ours.
 kernel limitPerPhase field rr:limit "Limit X per phase": each copy of the ability may be used X times a phase, per instance of the ability, shared by same-named rows of a face as limitPerRound is.
 kernel maxPerRound field rr:max-maximum.1 "Max X per round": the most times copies of the card, by title and for all players, can be played or used in a round.
@@ -234,7 +236,7 @@ structure form trigger The form a trigger's bold timing word requires of the pla
 structure amount effect The quantity slot of dealDamage, heal, placeThreat, removeThreat and grant.
 structure cards effect The card-selection slot of dealDamage, moveCard, withTrait and the discard of every selected card.
 structure from effect The source slot of chooseCard and the card-moving effects.
-structure to effect The destination slot of moveCard, moveThreat, moveCounters, changeForm and flip.
+structure to effect The destination slot of moveCard, moveThreat, moveCounters, changeForm and flip, and the slot of attach naming the one card in play the cards are attached to.
 structure among effect The candidate slot of indirectDamage.
 structure chooser effect The slot of chooseCard naming who chooses.
 structure as effect The slot of chooseCard giving its answer a name that bound reads, and of an attack or a thwart aimed at a selection giving its targets one.
@@ -324,9 +326,7 @@ legacy area
 legacy arrowEvent
 legacy aspectCard
 legacy ATK
-legacy attachCards
 legacy attachedThis
-legacy attachTo
 legacy attachToThis
 legacy Attack
 legacy attackDamaged

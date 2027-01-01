@@ -227,7 +227,7 @@ public sealed class EncounterDiscardInstructionTests
         var context = Context(world, source);
         context = context with { Expressions = context.Expressions with
             { Bindings = context.Expressions.Bindings with { Occurrence = new Occurrence(1, [], Subject: minion.ObjectId) } } };
-        var effect = new AbilityEffect.AttachCards(new AbilityCardSelection.Last(
+        var effect = new AbilityEffect.Attach(new AbilityCardSelection.Last(
             new AbilityCardSelection.Filtered(new([CardKind.Attachment]) { Areas = [AbilitySearchArea.EncounterDiscardPile], Trait = "TECH" })),
             new AbilityCardSelection.Bound(AbilityCardBinding.TriggerSubject));
 

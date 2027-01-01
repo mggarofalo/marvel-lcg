@@ -36,7 +36,7 @@ public sealed class NebulaLoweringTests : CoreCardTestBase
 
     [Theory]
     [InlineData("""{"resolveSpecials":{"cards":"attachedThis"}}""", "attachedThis requires an effect that attaches this card")]
-    [InlineData("""{"seq":[{"attachCards":{"cards":{"titled":"Wide Stance"},"host":{"titled":"Nebula"}}},{"resolveSpecials":{"cards":"attachedThis"}}]}""",
+    [InlineData("""{"seq":[{"attach":{"cards":{"titled":"Wide Stance"},"to":{"titled":"Nebula"}}},{"resolveSpecials":{"cards":"attachedThis"}}]}""",
         "attachedThis requires an effect that attaches this card")]
     public void TheAttachedCardNeedsAnEffectThatAttachesThisCard(string effect, string message)
     {
@@ -49,7 +49,7 @@ public sealed class NebulaLoweringTests : CoreCardTestBase
     public void TheAttachedCardFollowsAnAttachmentOfThisCard()
     {
         Assert.Null(Record.Exception(() => Lower(
-            """{"trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},"effect":{"seq":[{"attachCards":{"cards":"this","host":{"titled":"Nebula"}}},{"resolveSpecials":{"cards":"attachedThis"}}]}}""")));
+            """{"trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},"effect":{"seq":[{"attach":{"cards":"this","to":{"titled":"Nebula"}}},{"resolveSpecials":{"cards":"attachedThis"}}]}}""")));
     }
 
     [Fact]

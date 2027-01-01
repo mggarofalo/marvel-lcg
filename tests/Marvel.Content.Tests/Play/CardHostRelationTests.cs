@@ -121,7 +121,7 @@ public sealed class CardHostRelationTests
     [Theory]
     [InlineData(null, false)]
     [InlineData("""{"exhaust":"this"}""", false)]
-    [InlineData("""{"attachCards":{"cards":{"select":{"in":"yourHand"}},"host":"this"}}""", true)]
+    [InlineData("""{"attach":{"cards":{"select":{"in":"yourHand"}},"to":"this"}}""", true)]
     public void ATraceReadsTheBoardsHostsLessWhatItDiscardedAndRaisesOnceAStepMayAttachACard(string? prior, bool raises)
     {
         var (world, source, cat, hawkeye) = Board();

@@ -1425,11 +1425,8 @@
       "card": "01098",
       "name": "Armored Rhino Suit",
       "note": "Attach to Rhino. Forced Interrupt: When any amount of damage would be dealt to Rhino, place it here instead. Then, if there is at least 5 damage here, discard Armored Rhino Suit. A replacement effect -- rr:replacement-effect's 'when [triggering condition] would happen, do [replacement effect] instead' -- sitting at rr:damage.step.1, which is before the tough card at step 2. 'Place it here' is placing and not dealing: the damage goes on as tokens rather than starting the nine steps again on a card that is not a character. The subject is the attached card rather than this one, because it is Rhino being dealt the damage.",
+      "attachTo": "theVillain",
       "abilities": [
-        {
-          "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "attachTo": "theVillain" }
-        },
         {
           "trigger": {
             "event": "WhenDamageWouldBeDealt",
@@ -4770,7 +4767,7 @@
             "subject": "this",
             "event": "WhenCardRevealed"
           },
-          "effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Crossbones' Machine Gun"}, "then": {"attachCards": {"cards": "chosen", "host": "this"}}}}
+          "effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Crossbones' Machine Gun"}, "then": {"attach": {"cards": "chosen", "to": "this"}}}}
         }
       ]
     },
@@ -5921,7 +5918,7 @@
         {
           "trigger": { "timing": "ForcedResponse", "subject": { "kind": "minion" }, "event": "WhenCardEntersPlay" },
           "effect": {
-            "attachCards": {
+            "attach": {
               "cards": {
                 "last": {
                   "select": {
@@ -5931,7 +5928,7 @@
                   }
                 }
               },
-              "host": "trigger.subject"
+              "to": "trigger.subject"
             }
           }
         }
@@ -9067,11 +9064,7 @@
             "subject": "this",
             "event": "WhenCardRevealed"
           },
-          "effect": {
-            "attachTo": {
-              "titled": "Red Skull"
-            }
-          }
+          "effect": { "attach": { "cards": "this" } }
         }
       ],
       "attachTo": {"select": {"title": "Red Skull"}}
@@ -20025,7 +20018,7 @@
     {
       "card": "90003",
       "name": "The Accused",
-      "note": "Printed authority: joined cards.json 90003. Ordinary entry uses the resolving identity; boost explicitly attaches to the activation recipient through attachCards. The enemy attack bonus expires at that exact attack end. Ronan defeat discards this attachment. DSL spellings are engine choices.",
+      "note": "Printed authority: joined cards.json 90003. Ordinary entry uses the resolving identity; boost explicitly attaches to the activation recipient through attach. The enemy attack bonus expires at that exact attack end. Ronan defeat discards this attachment. DSL spellings are engine choices.",
       "attachTo": "you",
       "abilities": [
         {
@@ -20053,9 +20046,9 @@
             "subject": "this"
           },
           "effect": {
-            "attachCards": {
+            "attach": {
               "cards": "this",
-              "host": "you"
+              "to": "you"
             }
           }
         }
@@ -21481,7 +21474,7 @@
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
-          "effect": { "attachCards": { "cards": "this", "host": "you" } }
+          "effect": { "attach": { "cards": "this", "to": "you" } }
         }
       ]
     },
@@ -23469,7 +23462,7 @@
       "name": "The Art of Evasion",
       "note": "Setup: put the Nebula's Ship environment and the Milano support into play, attach the Power Stone to Nebula, then discard the top 2 per hero cards of the encounter deck and attach each Technique attachment discarded this way to Nebula. The scenario recipe sets Nebula's Ship aside and this setup puts it into its printed destination. The Milano's own Setup keyword already puts it into play under the first player's control, and the Power Stone's own Setup keyword already attaches it to the villain in setup step 11 (rr:setup-keyword.1), so this ability, resolved in step 12a (rr:appendix-ii-setup.step.12.a), moves neither a second time. 'Per hero' is per player. The discarded attachments enter play attached to Nebula without being revealed (rr:attach-to.3.1). Every attachment the recipe's encounter deck holds is a Technique, so the Technique test excludes nothing today; it follows the printed text. The contents list is scenario setup data, and rr:appendix-ii-setup.step.12.b performs the printed advance to 1B.",
       "abilities": [
-        {"trigger": {"timing": "Setup", "subject": "this"}, "effect": {"seq": [{"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Nebula's Ship"}}, "where": "printedDestination"}}, {"forEachDiscarded": {"effect": {"discardTop": {"from": "encounterDeck", "count": {"perPlayer": 2}}}, "when": {"and": [{"isKind": {"card": "that", "kind": "attachment"}}, {"hasTrait": {"card": "that", "trait": "TECHNIQUE"}}]}, "then": {"attachCards": {"cards": "that", "host": {"titled": "Nebula"}}}}}]}}
+        {"trigger": {"timing": "Setup", "subject": "this"}, "effect": {"seq": [{"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Nebula's Ship"}}, "where": "printedDestination"}}, {"forEachDiscarded": {"effect": {"discardTop": {"from": "encounterDeck", "count": {"perPlayer": 2}}}, "when": {"and": [{"isKind": {"card": "that", "kind": "attachment"}}, {"hasTrait": {"card": "that", "trait": "TECHNIQUE"}}]}, "then": {"attach": {"cards": "that", "to": {"select": {"title": "Nebula"}}}}}}]}}
       ]
     },
     {
@@ -23514,7 +23507,7 @@
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "attack_damage_maximum", "amount": 5}}},
         {"trigger": {"event": "ResolveSpecial", "timing": "Special", "subject": "this"}, "effect": {"placeThreat": {"scheme": "theMainScheme", "amount": 1}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"afterActivation": {"effect": {"seq": [{"attachCards": {"cards": "this", "host": {"titled": "Nebula"}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"afterActivation": {"effect": {"seq": [{"attach": {"cards": "this", "to": {"select": {"title": "Nebula"}}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
       ]
     },
     {
@@ -23525,7 +23518,7 @@
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "stalwart", "amount": 1}}},
         {"trigger": {"event": "ResolveSpecial", "timing": "Special", "subject": "this"}, "effect": {"if": {"test": {"hasStatus": {"card": "you", "status": "stunned"}}, "then": {"giveAdditionalBoost": {"enemy": {"titled": "Nebula"}}}, "else": {"giveStatus": {"card": "you", "status": "stunned"}}}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"afterActivation": {"effect": {"seq": [{"attachCards": {"cards": "this", "host": {"titled": "Nebula"}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"afterActivation": {"effect": {"seq": [{"attach": {"cards": "this", "to": {"select": {"title": "Nebula"}}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
       ]
     },
     {
@@ -23536,7 +23529,7 @@
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "stalwart", "amount": 1}}},
         {"trigger": {"event": "ResolveSpecial", "timing": "Special", "subject": "this"}, "effect": {"if": {"test": {"hasStatus": {"card": {"titled": "Nebula"}, "status": "tough"}}, "then": {"giveAdditionalBoost": {"enemy": {"titled": "Nebula"}}}, "else": {"giveStatus": {"card": {"titled": "Nebula"}, "status": "tough"}}}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"afterActivation": {"effect": {"seq": [{"attachCards": {"cards": "this", "host": {"titled": "Nebula"}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"afterActivation": {"effect": {"seq": [{"attach": {"cards": "this", "to": {"select": {"title": "Nebula"}}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
       ]
     },
     {
@@ -23547,7 +23540,7 @@
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "retaliate", "amount": 1}}},
         {"trigger": {"event": "ResolveSpecial", "timing": "Special", "subject": "this"}, "effect": {"dealDamage": {"cards": "you", "amount": 1}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"afterActivation": {"effect": {"seq": [{"attachCards": {"cards": "this", "host": {"titled": "Nebula"}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"afterActivation": {"effect": {"seq": [{"attach": {"cards": "this", "to": {"select": {"title": "Nebula"}}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
       ]
     },
     {
@@ -23558,7 +23551,7 @@
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "attack_damage_reduction", "amount": 1}}},
         {"trigger": {"event": "ResolveSpecial", "timing": "Special", "subject": "this"}, "effect": {"discard": { "atRandom": {"player": "you", "count": 1} }}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"afterActivation": {"effect": {"seq": [{"attachCards": {"cards": "this", "host": {"titled": "Nebula"}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"afterActivation": {"effect": {"seq": [{"attach": {"cards": "this", "to": {"select": {"title": "Nebula"}}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
       ]
     },
     {
@@ -23629,7 +23622,7 @@
       "name": "Interception Imminent",
       "note": "Setup: put the Kree Command Ship environment and the Milano support into play, attach the Universal Weapon to Ronan the Accuser and attach the Power Stone to the first player. The scenario recipe sets the Kree Command Ship and the Universal Weapon aside, and this setup puts each into its printed destination; the Universal Weapon's is Ronan. The Milano's own Setup keyword already puts it into play under the first player's control (rr:setup-keyword.1). The Power Stone's Setup keyword attaches it to the villain in setup step 11, and this ability, resolved in step 12a (rr:appendix-ii-setup.step.12.a), moves it onto the first player's identity without it leaving play (rr:attach-to.3.1). The contents list is scenario setup data, and rr:appendix-ii-setup.step.12.b performs the printed advance to 1B.",
       "abilities": [
-        {"trigger": {"timing": "Setup", "subject": "this"}, "effect": {"seq": [{"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Kree Command Ship"}}, "where": "printedDestination"}}, {"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Universal Weapon"}}, "where": "printedDestination"}}, {"attachCards": {"cards": {"titled": "Power Stone"}, "host": {"inPlayerArea": {"area": "identity", "player": "firstPlayer"}}}}]}}
+        {"trigger": {"timing": "Setup", "subject": "this"}, "effect": {"seq": [{"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Kree Command Ship"}}, "where": "printedDestination"}}, {"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Universal Weapon"}}, "where": "printedDestination"}}, {"attach": {"cards": {"titled": "Power Stone"}, "to": {"inPlayerArea": {"area": "identity", "player": "firstPlayer"}}}}]}}
       ]
     },
     {
@@ -23645,7 +23638,7 @@
       "name": "\"Take What Is Mine\"",
       "note": "When Revealed: attach the Power Stone to Ronan the Accuser. If it is already attached to him, give him 1 facedown boost card. The condition is read before the attachment moves, so only a stone already on Ronan gives the boost card. A facedown boost card dealt outside an activation waits for his next activation (rr:boost-boost-icon.6), as for Drang (16059). The stone attached to Ronan is the stone in the villain's play area; it moves onto him without leaving play (rr:attach-to.3.1).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "villain"}}}, "then": {"giveAdditionalBoost": {"enemy": {"titled": "Ronan the Accuser"}}}, "else": {"attachCards": {"cards": {"titled": "Power Stone"}, "host": {"titled": "Ronan the Accuser"}}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "villain"}}}, "then": {"giveAdditionalBoost": {"enemy": {"titled": "Ronan the Accuser"}}}, "else": {"attach": {"cards": {"titled": "Power Stone"}, "to": {"select": {"title": "Ronan the Accuser"}}}}}}}
       ]
     },
     {
@@ -23672,7 +23665,7 @@
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "stalwart", "amount": 1}}},
         {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "cost": {"and": [{"takeDamage": {"cards": "you", "amount": 2}}, {"dealEncounterCard": "you"}]}, "effect": {"moveCard": {"cards": "this", "to": "encounterDeck", "position": "shuffled"}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"attachTo": {"titled": "Ronan the Accuser"}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"attach": {"cards": "this"}}}
       ]
     },
     {
@@ -23708,7 +23701,7 @@
       "note": "Side scheme. The Power Stone cannot be unattached from Ronan the Accuser: while the stone is in the villain's play area, attached to Ronan, it gains cannot_be_unattached, and rr:cannot keeps any ability from moving it to another host; its own forced response to a hero dealing 3 or more damage does not move it. A stone attached to a hero is not covered and still moves to Ronan. When Revealed: attach the Power Stone to Ronan the Accuser. If it is already attached to him, place 1 threat per player here. The condition is read before the stone moves (rr:attach-to.3.1).",
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "villain"}}}, "then": {"grant": {"card": {"select": {"title": "Power Stone", "playArea": "villain"}}, "keyword": "cannot_be_unattached", "amount": 1}}}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "villain"}}}, "then": {"placeThreat": {"scheme": "this", "amount": {"perPlayer": 1}}}, "else": {"attachCards": {"cards": {"titled": "Power Stone"}, "host": {"titled": "Ronan the Accuser"}}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "villain"}}}, "then": {"placeThreat": {"scheme": "this", "amount": {"perPlayer": 1}}}, "else": {"attach": {"cards": {"titled": "Power Stone"}, "to": {"select": {"title": "Ronan the Accuser"}}}}}}}
       ]
     },
     {
@@ -23717,7 +23710,7 @@
       "note": "When Revealed: Ronan the Accuser attacks the player who controls the Power Stone (even if that player is in alter-ego form). If no attack was made this way, this card gains surge. The player who controls the stone is the one in whose play area it is (see Ronan the Accuser, 16103). An ability may attack a player's alter-ego (rr:attack-enemy-activation.1.1). When the stone is attached to Ronan no player controls it, so no attack is made; a canceled attack, such as one a stunned Ronan replaces, is not made either (rr:activation.7), as for Mad Genius (02013). Boost: attach the Power Stone to Ronan the Accuser; a stone already on him stays.",
       "abilities": [
         {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "aPlayer"}}}, "then": {"eachPlayer": {"order": "playerOrder", "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "you"}}}, "then": {"seq": [{"enemyAttacks": {"enemies": {"titled": "Ronan the Accuser"}, "against": "you"}}, {"if": {"test": {"not": {"atLeast": {"value": {"result": "activationMade"}, "count": 1}}}, "then": {"gainSurge": 1}}}]}}}}}, "else": {"gainSurge": 1}}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"attachCards": {"cards": {"titled": "Power Stone"}, "host": {"titled": "Ronan the Accuser"}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"attach": {"cards": {"titled": "Power Stone"}, "to": {"select": {"title": "Ronan the Accuser"}}}}}
       ]
     },
     {
@@ -23846,8 +23839,8 @@
       "attachTo": "theVillain",
       "note": "Setup. Attach to the villain. Permanent. The printed ATK, SCH and THW modifiers are read from the attachment (rr:attachment.1); a modifier the host lacks is ignored (rr:attachment.1.2). Forced Response: after a hero or villain deals 3 or more damage to the attached character with a single attack, attach Power Stone to the attacking hero or villain. The damage is dealt, not taken (ruling ea69fd70a070ee2c), includes overkill (ruling b6fbf7538dd6b8d2) and the attacks of a hero's events and upgrades (rr:you-your.12-.14), but not an ally's (rr:you-your.15). A villain whose final stage the attack defeats ends the game first (ruling fd5a4d77de2f47a6); a defeated earlier stage is succeeded by a new stage that is the same character and keeps the stone (rr:villain-defeat.3.1, .3.2), so the stone moves from it. When its host leaves play, rr:permanent.5 attaches it to the villain again (ruling 8944f7176577c908). The two abilities are the printed one split by the attacker's kind.",
       "abilities": [
-        {"trigger": { "event": "WhenAttackDealtDamage", "timing": "ForcedResponse", "target": "attachedTo", "actor": { "kind": "hero" } }, "when": {"atLeast": {"value": {"attackDamageDealt": "trigger.target"}, "count": 3}}, "effect": {"attachCards": {"cards": "this", "host": "trigger.actor"}}},
-        {"trigger": { "event": "WhenAttackDealtDamage", "timing": "ForcedResponse", "target": "attachedTo", "actor": { "kind": "villain" } }, "when": {"atLeast": {"value": {"attackDamageDealt": "trigger.target"}, "count": 3}}, "effect": {"attachCards": {"cards": "this", "host": "trigger.actor"}}}
+        {"trigger": { "event": "WhenAttackDealtDamage", "timing": "ForcedResponse", "target": "attachedTo", "actor": { "kind": "hero" } }, "when": {"atLeast": {"value": {"attackDamageDealt": "trigger.target"}, "count": 3}}, "effect": {"attach": {"cards": "this", "to": "trigger.actor"}}},
+        {"trigger": { "event": "WhenAttackDealtDamage", "timing": "ForcedResponse", "target": "attachedTo", "actor": { "kind": "villain" } }, "when": {"atLeast": {"value": {"attackDamageDealt": "trigger.target"}, "count": 3}}, "effect": {"attach": {"cards": "this", "to": "trigger.actor"}}}
       ]
     },
     {
