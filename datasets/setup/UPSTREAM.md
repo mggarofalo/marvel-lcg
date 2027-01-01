@@ -29,6 +29,7 @@ Rise of Red Skull printed faces before exposing its runtime recipes.
 `SetupDatasetTests` verifies that:
 
 - every referenced card exists in `datasets/cards/`;
+- every declared area (`areas`; none today) cites a vendored rules entry, is named as a card or that entry prints it, and is brought by a scenario, encounter set or hero of the right scope; `SetupAreaTests` holds the strict parser and this gate to synthetic declarations;
 - every named encounter or modular set is defined;
 - every scenario has valid main schemes and villain stages;
 - every hero has one physical identity with hero and alter-ego faces, an obligation, and a nemesis set;

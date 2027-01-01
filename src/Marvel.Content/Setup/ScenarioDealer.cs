@@ -10,9 +10,14 @@ public static class ScenarioDealer
     public static ScenarioDealPlan Prepare(SetupCatalog catalog, DealRequest request, ICardFacts facts)
     {
         var blueprints = Blueprints.From(Dealer.Deal(catalog, request, facts), facts);
-        var recipe = catalog.Campaign(request.Scenario).EncounterGroups;
+        var campaign = catalog.Campaign(request.Scenario);
+        var recipe = campaign.EncounterGroups;
         var groups = recipe is null ? null : EncounterRecipeDeal.Bind(recipe, blueprints);
         groups?.Validate(blueprints, facts);
-        return new(Array.AsReadOnly(blueprints.ToArray()), groups);
+        var areas = catalog.Areas.Bring(
+            [.. campaign.Areas, .. Dealer.EncounterSetNames(campaign, request.ModularSets)
+                .SelectMany(set => catalog.EncounterSetAreas(set))],
+            [.. request.Heroes.Select(hero => catalog.Hero(hero).Areas)]);
+        return new(Array.AsReadOnly(blueprints.ToArray()), groups, areas);
     }
 }
