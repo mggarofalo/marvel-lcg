@@ -29,7 +29,8 @@ public sealed class RonanLoweringTests : CoreCardTestBase
             """{"cards":[{"card":"16110","startingCounters":{"type":"fury","count":2,"uses":true,"perPlayer":true,"additional":3}}]}""");
         var pool = book.CounterPools!["16110"];
 
-        Assert.Equal(3, pool.Additional);
+        Assert.Equal(3, pool.Fixed);
+        Assert.Equal(2, pool.PerPlayer);
         Assert.Equal(11, pool.StartingFor(4));
     }
 

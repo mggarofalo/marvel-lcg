@@ -35,36 +35,36 @@ public sealed class AbilityDataPrintedTextBoxResourceIconsTests : AbilityDataTes
         // distinction rather than a spelling distinction.
         var expected = new Dictionary<string, CardCounterPool>(StringComparer.Ordinal)
         {
-            ["01008"] = new("web", 3, Uses: true),
-            ["01056"] = new("attack", 3, Uses: true),
-            ["01064"] = new("snoop", 3, Uses: true),
-            ["08016"] = new("snoop", 3, Uses: true),
-            ["01066"] = new("arrow", 4, Uses: false),
-            ["01080"] = new("medical", 3, Uses: true),
-            ["09018"] = new("medical", 3, Uses: true),
-            ["09019"] = new("medical", 3, Uses: true),
-            ["09014"] = new("mystic", 2, Uses: false),
-            ["12028"] = new("size", 3, Uses: true),
+            ["01008"] = new("web", 3, 0, Uses: true),
+            ["01056"] = new("attack", 3, 0, Uses: true),
+            ["01064"] = new("snoop", 3, 0, Uses: true),
+            ["08016"] = new("snoop", 3, 0, Uses: true),
+            ["01066"] = new("arrow", 4, 0, Uses: false),
+            ["01080"] = new("medical", 3, 0, Uses: true),
+            ["09018"] = new("medical", 3, 0, Uses: true),
+            ["09019"] = new("medical", 3, 0, Uses: true),
+            ["09014"] = new("mystic", 2, 0, Uses: false),
+            ["12028"] = new("size", 3, 0, Uses: true),
             // Both Risky Business environments enter with "2 [per player]" counters;
             // their zero-counter clause flips them instead of discarding a uses card.
-            ["02006a"] = new("infamy", 2, Uses: false) { PerPlayer = true },
-            ["02006b"] = new("madness", 2, Uses: false) { PerPlayer = true },
-            ["03012"] = new("arrow", 4, Uses: false),
-            ["03034"] = new("mental", 3, Uses: true),
-            ["06034"] = new("physical", 3, Uses: true),
-            ["05017"] = new("reflection", 3, Uses: true),
-            ["05024"] = new("energy", 3, Uses: true),
-            ["04042"] = new("attack", 3, Uses: true),
-            ["04064"] = new("ammo", 2, Uses: true) { PerPlayer = true },
+            ["02006a"] = new("infamy", 0, 2, Uses: false),
+            ["02006b"] = new("madness", 0, 2, Uses: false),
+            ["03012"] = new("arrow", 4, 0, Uses: false),
+            ["03034"] = new("mental", 3, 0, Uses: true),
+            ["06034"] = new("physical", 3, 0, Uses: true),
+            ["05017"] = new("reflection", 3, 0, Uses: true),
+            ["05024"] = new("energy", 3, 0, Uses: true),
+            ["04042"] = new("attack", 3, 0, Uses: true),
+            ["04064"] = new("ammo", 0, 2, Uses: true),
             // Rocket Raccoon's weapons "enter play with" charge counters and keep
             // them without Uses (ruling c0c1782ca297d006); Hand Cannon prints Uses.
-            ["16034"] = new("charge", 2, Uses: false),
-            ["16036"] = new("charge", 2, Uses: false),
-            ["16037"] = new("charge", 2, Uses: false),
-            ["16038"] = new("charge", 3, Uses: false),
-            ["16046"] = new("charge", 3, Uses: true),
+            ["16034"] = new("charge", 2, 0, Uses: false),
+            ["16036"] = new("charge", 2, 0, Uses: false),
+            ["16037"] = new("charge", 2, 0, Uses: false),
+            ["16038"] = new("charge", 3, 0, Uses: false),
+            ["16046"] = new("charge", 3, 0, Uses: true),
             // Fanaticism prints "Uses (1 fury counter, plus 1 per hero additional fury counters)".
-            ["16110"] = new("fury", 1, Uses: true) { PerPlayer = true, Additional = 1 },
+            ["16110"] = new("fury", 1, 1, Uses: true),
         };
         Assert.Equal(expected.OrderBy(pair => pair.Key, StringComparer.Ordinal), AuthoredCards.Book.CounterPools!.OrderBy(pair => pair.Key, StringComparer.Ordinal));
     }

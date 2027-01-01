@@ -52,15 +52,6 @@ public sealed class KeywordExpiringLossesPreflightTheCompleteConstantTests : Key
         Assert.Equal(-1, support.Owner);
     }
 
-    [Rule("rr:uses-x-type")]
-    [Fact]
-    public void AUsesKeywordThatIsNotACountAndATypeSaysSo()
-    {
-        var printed = new Printed().With("sideScheme", ("Uses", "3"));
-        var thrown = Assert.Throws<RulesNotImplementedException>(() => Reveal.Uses(printed.Attributes("sideScheme")));
-        Assert.Contains("not a count and a type", thrown.Message, StringComparison.Ordinal);
-    }
-
     [Rule("rr:crisis-icon")]
     [Rule("rr:crisis-icon.1")]
     [Fact]

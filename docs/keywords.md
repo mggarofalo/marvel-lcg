@@ -16,7 +16,7 @@ The Core product boundary exercises these keyword families directly:
 | Retaliate X | after an eligible character is attacked, it deals X damage to the attacker |
 | Surge | When Revealed, deal the resolving player another facedown encounter card |
 | Toughness | after the character enters play, give it a tough status card |
-| Uses (X type) | enter play with the printed number and kind of counters |
+| Uses (X type) | enter play with the printed number and kind of counters. Card data writes the count as `3,web`, as `2*,ammo` for a number per player (`rr:per-player-icon`), or as `1+1*,fury` for both; any other spelling raises |
 | When Defeated | resolve the card's ability before it leaves play |
 
 Core cards and scenario rules also use the following icon behavior:

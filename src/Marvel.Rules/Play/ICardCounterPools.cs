@@ -11,11 +11,5 @@ public interface ICardCounterPools
     /// interpreter overrides it with authored DSL data, which also represents
     /// ordinary "enters play with" text that does not discard at zero.
     /// </remarks>
-    CardCounterPool? CounterPool(World world, Card card)
-    {
-        var (count, type) = Reveal.Uses(world.Facts.Attributes(card.FaceId));
-        return count > 0
-            ? new CardCounterPool(type, checked((int)count), Uses: true)
-            : null;
-    }
+    CardCounterPool? CounterPool(World world, Card card) => Reveal.Uses(world.Facts.Attributes(card.FaceId));
 }
