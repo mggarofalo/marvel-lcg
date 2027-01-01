@@ -434,7 +434,7 @@ Each ability has these fields:
 | `limitPerRound`, `limitPerPhase` | A per-instance use limit (`rr:limit`); mutually exclusive positive integers. Rows of one face written with the same `name` share it |
 | `maxPerRound`, `maxPerPhase`, `maxPerAttack`, `maxPerActivation` | A maximum shared by every copy of the card by title, for all players (`rr:max-maximum.1`) |
 | `maxPerInstance` | The same maximum counted within one triggering occurrence (`rr:max-maximum.5`) |
-| `anyPlayer` | Printed permission for any player to use the ability |
+| `anyPlayer` | Any player, not only the card's controller, may use the ability (`rr:ability.8`): an encounter card's optional ability, or one that prints "Any player can do this" |
 | `labels` | Printed attack, defense or thwart labels |
 | `printedResources` | Icons physically printed on a resource ability |
 
@@ -967,8 +967,8 @@ Every sort and home comes from a closed set:
 - **Homes**: the sorts of term, plus the envelopes `row`, `ability`, `trigger`
   and `macro`.
 
-A kernel word of sort `field` is not a term. It is a field of a row or of one
-ability whose name is a mechanic a rule names. It states a fact of the card or of
+A kernel word of sort `field` is not a term. It is a field of a row, of one
+ability or of that ability's trigger, whose name is a mechanic a rule names. It states a fact of the card or of
 that ability, is never written inside an effect, and has a fixed shape, so it is
 not a home for a structure word. The sort is ours.
 
@@ -1027,7 +1027,8 @@ A word is structure only where it is one of these:
 A slot that only a legacy word reads, such as `profile` for `defeatedWithProfile`, stays legacy
 and goes when its word goes. A field whose name is a mechanic stays legacy until it is reviewed
 as a kernel word of sort `field`, with the rule that names it: the limits and maxima
-(`limitPerRound`, `limitPerPhase` and the `maxPer` words) are, and `startingCounters` is not yet.
+(`limitPerRound`, `limitPerPhase` and the `maxPer` words), `would` (`rr:would`) and `anyPlayer`
+(`rr:ability.8`) are, and `startingCounters` is not yet.
 
 The legacy, instruction, `ours` and structure counts have ceilings in the test,
 and the count of card-code literals in `src/Marvel.Rules` and `src/Marvel.Cards`
@@ -2851,6 +2852,17 @@ while the host's ready is imminent. Cancelling a whole would-ready occurrence wi
 so `then` text after it does not resolve (`rr:then.2`). The window and its
 ordering are described in [timing.md](timing.md#would-ready-replacement).
 
+`cancelOccurrence: "trigger"` cancels the occurrence the ability is timed to
+(`rr:cancel.1`: "Cancel abilities interrupt the initiation of effects and
+prevent them from resolving"), whatever kind of occurrence it is. Nothing
+dependent on it triggers (`rr:cancel.5.1`). `preventDamage` names
+`trigger.target`, alone or as `card` beside an `amount`, and reduces the damage
+about to be placed on it (`rr:prevent.1`); with no amount it prevents all of it.
+`preventThreat` takes an amount and reduces the threat about to be placed
+(`rr:prevent.2`). Each reads only the occurrence it interrupts, so one path
+serves an enemy's activation and a card ability alike. These three, `would` and
+`anyPlayer` are held by `ReplacementWordTests`.
+
 ### Campaign rewards and physical storage
 
 `reduceFirstAllyCost` takes a positive integer in a direct, unconditional Constant
@@ -3070,7 +3082,17 @@ A `thwart` aimed at a selection whose one instruction is `removeThreat` with `to
 
 
 `firstAvailable` selects the first nonempty option in an ordered list of two to eight public title, villain, or main-scheme selectors. It preserves every candidate from that option and never consults later options when the preferred host exists. Attachment placement uses the same selection for reveal and put-into-play entry.
-`activationIs: "attack"` or `"scheme"` tests the currently resolving enemy activation; boost effects can restrict a grant to that activation kind.
+`activationIs: "attack"` or `"scheme"` tests the currently resolving enemy activation; boost effects can restrict a grant to that activation kind. `rr:activation` names the two types ("an attack activation and a scheme activation"), and the condition is false for both while no enemy is activating.
+
+`activatingEnemy` is the enemy whose attack or scheme is resolving
+(`rr:activation`: "Whenever an enemy attacks or schemes, it is considered to
+have activated"). One reading serves a villain and a minion, attacking and
+scheming. A boost card whose activation has ended while its ability still
+resolves names the enemy it was given to (`rr:boost-boost-icon.6`). With
+neither, the word raises `RulesNotImplementedException`; it never picks an
+enemy. `giveAdditionalBoost` takes its enemy in the `enemy` slot, which holds
+any one-card selection (`rr:enemy`: "An enemy is a minion or villain"). All
+three words are held by `ActivationWordTests`.
 
 `result: "schemesCleared"` is the number of schemes whose last threat was
 actually removed by the most recent removal instruction. It records committed

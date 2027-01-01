@@ -35,9 +35,10 @@ namespace Marvel.Cards.Dsl;
 /// </param>
 /// <param name="When">An additional printed condition that must currently be true.</param>
 /// <param name="AnyPlayer">
-/// Whether the printed ability explicitly permits any player to initiate it.
-/// This is card text overriding the ordinary controller or attachment-holder
-/// permission, not a conclusion inferred from the card's ownership.
+/// Whether any player, not only the card's controller, may initiate the ability.
+/// <c>rr:ability.8</c>: "Any player can use such an ability on an encounter card".
+/// A card that prints "Any player can do this" says it too, and that text
+/// overrides the attachment-holder permission of <c>rr:ability.8.1</c>.
 /// </param>
 /// <param name="Labels">
 /// Every parenthetical attack, defense, or thwart label printed on the
