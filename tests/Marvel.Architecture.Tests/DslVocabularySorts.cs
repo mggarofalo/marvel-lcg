@@ -7,7 +7,7 @@ namespace Marvel.Architecture.Tests;
 /// <see cref="Value"/> is the one sort that is not a term: a word of it is a value of a closed
 /// set a rule defines, such as a status card type, standing in a slot a kernel word reads. It
 /// has no slots of its own, so it is not a home. <see cref="Field"/> is not a term either: a word
-/// of it is a field of a row or of one ability whose name is a mechanic a rule names, such as a
+/// of it is a field of a row, of one ability or of that ability's trigger, whose name is a mechanic a rule names, such as a
 /// printed limit. It states a fact of the card or of the ability, is never written inside an
 /// effect, and has a fixed shape, so it is not a home.
 /// </remarks>

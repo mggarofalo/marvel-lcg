@@ -12,7 +12,7 @@
 # or trigger. A kernel word of sort value is not a term: it is one value of a
 # closed set a rule defines, standing in a slot a kernel word reads, where one
 # general path handles every value of the set. A kernel word of sort field is
-# not a term either: it is a field of a row or of one ability whose name is a
+# not a term either: it is a field of a row, of one ability or of that ability's trigger, whose name is a
 # mechanic a rule names, stating a fact of the card or of that ability. A structure word is not a mechanic: it is the shape of a row (an
 # envelope: row, ability, trigger or macro) or an argument slot of a sort, and
 # says which. A legacy word is today's tail: bindings, named queries, results,
@@ -149,6 +149,9 @@ kernel defense effect rr:defend-defense A character defends against an enemy att
 kernel grant effect rr:gains A card gains a characteristic for a stated duration, with during for the attack, thwart or activation in progress; with during and no card, the attack in progress gains a keyword (rr:overkill.1, rr:piercing.1, rr:ranged.1: "this attack") or the thwart in progress ignores what ignores names (rr:ignore); with ignores and a card and no during, that card ignores what is named in everything it performs, for as long as the ability applies; with during as a map of attack to criteria, every attack meeting them gains the keyword.
 kernel defineBaseValue effect rr:base-value A value is defined before modifiers apply.
 kernel playersWin effect rr:winning-the-game The players win the game.
+kernel cancelOccurrence effect rr:cancel.1 "Cancel abilities interrupt the initiation of effects and prevent them from resolving": the occurrence the ability is timed to is replaced with no effect (rr:cancel.5) and nothing dependent on it triggers. It raises on a would-ready occurrence, which can hold several cards' readies.
+kernel preventDamage effect rr:prevent.1 "When damage is prevented, reduce the amount of damage the target takes": the damage about to be placed on the target of the occurrence the ability is timed to is reduced by an amount, or wholly when none is written.
+kernel preventThreat effect rr:prevent.2 "When threat is prevented, reduce the amount of threat being assigned before it is placed on the scheme": the threat the occurrence the ability is timed to is about to place is reduced by an amount.
 kernel withTrait selector rr:traits A selection is narrowed to cards with a trait.
 kernel measure amount rr:non-numerical-variable A card ability defines X from cards: one statistic totalled or counted over the cards a selection names, or over those an earlier part of the ability acted on this way.
 kernel star amount rr:star-icon A star icon in a card's boost field marks text to check; a measure can count the cards that print one.
@@ -184,6 +187,10 @@ kernel maxPerPhase field rr:max-maximum.1 "Max X per phase": the most times copi
 kernel maxPerAttack field rr:max-maximum.1 "Max X per attack": the most times copies of the card, by title and for all players, can be used during one attack.
 kernel maxPerActivation field rr:max-maximum.1 "Max X per activation": the most times copies of the card, by title and for all players, can be used during one enemy activation.
 kernel maxPerInstance field rr:max-maximum.5 "Max 1 per [instance]": the most times the ability can be triggered by a single instance of a triggering effect, across all copies of the card.
+# Fields that say when and by whom an ability may be used. would is written in the trigger,
+# anyPlayer beside it.
+kernel would field rr:would "The word 'would' ... establishes a higher timing priority for those abilities than interrupts to the same triggering condition without the word": a field of an interrupt's trigger, whose ability is offered in a tier before the interrupts to the same occurrence that lack it.
+kernel anyPlayer field rr:ability.8 "Any player can use such an ability on an encounter card": any player, not only the card's controller, may use this ability; on an attachment printing "Any player can do this" it lifts the "you"/"your" exception of rr:ability.8.1.
 
 # Values of closed sets the rulebook defines. The ability types are sort trigger: each is the
 # bold timing trigger a rule names, read by the trigger's timing field. The status card types and
@@ -319,7 +326,6 @@ legacy alsoAttackEachOtherHero
 legacy alsoHappened
 legacy any
 legacy anyDeck
-legacy anyPlayer
 legacy area
 legacy arrowEvent
 legacy aspectCard
@@ -344,7 +350,6 @@ legacy canAutomaticThwart
 legacy cancelBoostAbility
 legacy cancelBoostIcons
 legacy cancelledBoostIcons
-legacy cancelOccurrence
 legacy cancelWhenRevealed
 legacy canLegalPractice
 legacy canMakeTheCall
@@ -516,14 +521,12 @@ legacy power
 legacy powerAmount
 legacy preparationCard
 legacy preventAttackDamage
-legacy preventDamage
 legacy preventDamageFrom
 legacy preventDamageWhile
 legacy preventDamageWithCounters
 legacy preventPlayerAttackDamage
 legacy preventReady
 legacy preventSideSchemeDeparture
-legacy preventThreat
 legacy preventThreatRemoval
 legacy preventThwarting
 legacy printedCostPlayed
@@ -613,7 +616,6 @@ legacy WhenPreparationAbilityResolved
 legacy withMatchingPlayerArea
 legacy withoutTrait
 legacy withStatus
-legacy would
 legacy yourPlayArea
 
 # AbilityFixedInstruction members
