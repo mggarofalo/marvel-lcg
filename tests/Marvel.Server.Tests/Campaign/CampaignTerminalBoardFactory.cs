@@ -37,12 +37,12 @@ internal sealed class CampaignTerminalBoardFactory(DatasetGameFactory actual) : 
         var hosts = leaving.Select(card => card.ObjectId).ToHashSet();
         foreach (var attachment in world.Cards.Where(card => hosts.Contains(card.Area.Host)
             && DeckTypes.IsInPlay(card.Area.Type)).ToArray())
-            World.MoveToTop(attachment, world.AreaOf(DeckType.EncounterDiscardPile));
-        foreach (var card in leaving) World.MoveToTop(card, world.AreaOf(DeckType.EncounterDiscardPile));
+            CardPlacement.Arrange(attachment, world.AreaOf(DeckType.EncounterDiscardPile));
+        foreach (var card in leaving) CardPlacement.Arrange(card, world.AreaOf(DeckType.EncounterDiscardPile));
         // Red House prevents all villain damage; the arranged terminal board has already cleared it.
         foreach (var scheme in world.Cards.Where(card => card.FaceId == "04139"
             && DeckTypes.IsInPlay(card.Area.Type)).ToArray())
-            World.MoveToTop(scheme, world.AreaOf(DeckType.EncounterDiscardPile));
+            CardPlacement.Arrange(scheme, world.AreaOf(DeckType.EncounterDiscardPile));
         World.MoveToTop(final, world.AreaOf(DeckType.VillainArea));
         final.TakeDamage(DamagePlacement.Health(world, world.Facts, final) - 1);
         return opened with { SetupEvents = setupEvents };
