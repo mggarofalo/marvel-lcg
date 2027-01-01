@@ -51,7 +51,7 @@ internal sealed class KangRecipeFactory : IObservedGameFactory
             specification.ModularSets, PlayerDecks: specification.PlayerDecks), Cards);
         var world = WorldSetup.DealConfigured(Cards, plan.Blueprints,
             [.. specification.Heroes.Select(hero => Setup.Hero(hero).Name)], specification.Seed, runner,
-            new WorldSetupOptions(campaign.Expert, EncounterGroups: plan.EncounterGroups), events);
+            new WorldSetupOptions(campaign.Expert, EncounterGroups: plan.EncounterGroups, Areas: plan.Areas), events);
         Game = Game.Begin(world, Cards, runner);
         return new OpenedGame(Game, events);
     }

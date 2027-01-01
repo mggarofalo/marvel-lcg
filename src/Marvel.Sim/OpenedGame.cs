@@ -29,7 +29,7 @@ internal sealed record OpenedGame(
             seed,
             abilities,
             new WorldSetupOptions(data.Setup.Campaign(campaign).Expert,
-                EncounterGroups: scenario.EncounterGroups),
+                EncounterGroups: scenario.EncounterGroups, Areas: scenario.Areas),
             setupEvents);
         return new OpenedGame(Game.Begin(world, data.Cards, abilities), setupEvents);
     }
