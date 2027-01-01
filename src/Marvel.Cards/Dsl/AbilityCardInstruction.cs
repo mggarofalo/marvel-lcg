@@ -16,8 +16,6 @@ public enum AbilityCardInstruction
     DiscardEach,
     /// <summary>Reveal the selected encounter card.</summary>
     Reveal,
-    /// <summary>Attach the source to the selected host.</summary>
-    AttachTo,
     /// <summary>Give the selected enemy an additional boost card.</summary>
     GiveAdditionalBoost,
     /// <summary>Place prevented damage on the selected card.</summary>

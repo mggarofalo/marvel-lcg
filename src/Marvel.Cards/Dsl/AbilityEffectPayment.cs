@@ -30,7 +30,7 @@ internal static class AbilityEffectPayment
             // an exhaust (rr:exhausted.2). rr:cost.7: the payer pays with cards they control.
             AbilityCardInstruction.Exhaust or AbilityCardInstruction.Discard => AbilityPaymentPosition.Paid,
             AbilityCardInstruction.Ready or AbilityCardInstruction.Reveal or AbilityCardInstruction.DiscardEach
-                or AbilityCardInstruction.AttachTo or AbilityCardInstruction.GiveAdditionalBoost
+                or AbilityCardInstruction.GiveAdditionalBoost
                 or AbilityCardInstruction.SoakDamage or AbilityCardInstruction.ReplaceThreatWithDamage
                 or AbilityCardInstruction.ResolveSpecials or AbilityCardInstruction.PreventThreatRemoval
                 or AbilityCardInstruction.PreventThwarting or AbilityCardInstruction.PreventReady
@@ -62,7 +62,7 @@ internal static class AbilityEffectPayment
             or AbilityEffect.ChooseDiscardToShuffle or AbilityEffect.DiscardResourceIcons
             or AbilityEffect.DiscardHandCards or AbilityEffect.DiscardHandWithResource
             or AbilityEffect.DiscardHandOfKind or AbilityEffect.RecoverDiscardedByResource
-            or AbilityEffect.PutIntoPlay or AbilityEffect.AttachCards or AbilityEffect.StoreBeneath
+            or AbilityEffect.PutIntoPlay or AbilityEffect.Attach or AbilityEffect.StoreBeneath
             or AbilityEffect.InitializeAuxiliaryDeck or AbilityEffect.ChooseCardsToHand
             or AbilityEffect.SetHitPoints or AbilityEffect.AttackDamage or AbilityEffect.MoveDamage
             or AbilityEffect.IndirectDamage or AbilityEffect.ReplaceStatus or AbilityEffect.GiveStatus

@@ -119,7 +119,7 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
     {
         var runner = Runner("01163", "Action", """
             { "seq": [
-              { "attachTo": { "titled": "Hydra Mercenary" } },
+              { "attach": { "cards": "this", "to": { "titled": "Hydra Mercenary" } } },
               { "dealDamage": {
                 "cards": { "titled": "Hydra Mercenary" }, "amount": 3
               } },
@@ -148,7 +148,7 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
     {
         var runner = Runner("01163", "Action", """
             { "seq": [
-              { "attachTo": { "titled": "Hydra Mercenary" } },
+              { "attach": { "cards": "this", "to": { "titled": "Hydra Mercenary" } } },
               { "moveCard": {"card": "this", "to": "removedFromGame"} },
               { "dealDamage": {
                 "cards": { "titled": "Hydra Mercenary" }, "amount": 3
@@ -183,7 +183,7 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
               { "dealDamage": {
                 "cards": "theVillain", "amount": 100
               } },
-              { "attachTo": "theVillain" },
+              { "attach": { "cards": "this", "to": "theVillain" } },
               { "dealDamage": {
                 "cards": "theVillain", "amount": 100
               } },

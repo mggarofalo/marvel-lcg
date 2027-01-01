@@ -86,7 +86,7 @@ internal static class AbilityEffectResolution
             or AbilityPricingEffect.ReduceSelfCostPerEngagedMinion or AbilityPricingEffect.ReduceUpgradeCostOnThis
             or AbilityPricingEffect.ReduceFirstAllyCost or AbilityPricingEffect.IncreaseNextEventCost
             or AbilityPricingEffect.ReduceNextCardCost or AbilityEffect.AllowPlayBeneath
-            or AbilityEffect.AllowPlayFromDiscard or AbilityEffect.AttachCards or AbilityEffect.ReleaseBeneath
+            or AbilityEffect.AllowPlayFromDiscard or AbilityEffect.Attach or AbilityEffect.ReleaseBeneath
             or AbilityEffect.StoreBeneath or AbilityEffect.InitializeAuxiliaryDeck or AbilityEffect.Shuffle
             or AbilityEffect.GrantTrait or AbilityEffect.GrantField or AbilityEffect.DefineBaseValue
             or AbilityEffect.DefineProfile or AbilityEffect.GrantTraitCharacters
@@ -110,7 +110,7 @@ internal static class AbilityEffectResolution
             or AbilityCardInstruction.DeclareDefender or AbilityCardInstruction.Reveal
             or AbilityCardInstruction.MoveActiveCounter => Cards,
         AbilityCardInstruction.ResolveSpecials => Suspends,
-        AbilityCardInstruction.DiscardEach or AbilityCardInstruction.AttachTo or AbilityCardInstruction.GiveAdditionalBoost or AbilityCardInstruction.SoakDamage
+        AbilityCardInstruction.DiscardEach or AbilityCardInstruction.GiveAdditionalBoost or AbilityCardInstruction.SoakDamage
             or AbilityCardInstruction.ReplaceThreatWithDamage or AbilityCardInstruction.PreventThreatRemoval
             or AbilityCardInstruction.PreventThwarting or AbilityCardInstruction.PreventReady => Undecided,
     };

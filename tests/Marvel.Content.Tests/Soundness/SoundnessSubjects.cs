@@ -27,7 +27,7 @@ internal static class SoundnessSubjects
         ("removeStatuses", "{{\"removeStatuses\":{{\"cards\":{0},\"statuses\":[\"stunned\"]}}}}"),
         ("placeCounters", "{{\"placeCounters\":{{\"card\":{0},\"counter\":\"soundness\",\"count\":1}}}}"),
         ("placeThreat", "{{\"placeThreat\":{{\"scheme\":{0},\"amount\":1}}}}"),
-        ("attachTo", "{{\"attachTo\":{0}}}"),
+        ("attach", "{{\"attach\":{{\"cards\":{0},\"to\":\"you\"}}}}"),
     ];
 
     private static readonly (string Name, string Json)[] Written =

@@ -14,7 +14,6 @@ internal static class AbilityInstructionPhrases
         AbilityCardInstruction.Discard => $"discard {cards}",
         AbilityCardInstruction.DiscardEach => $"discard each of {cards}",
         AbilityCardInstruction.Reveal => $"reveal {cards}",
-        AbilityCardInstruction.AttachTo => $"attach this card to {cards}",
         AbilityCardInstruction.GiveAdditionalBoost => $"give {cards} an additional boost card",
         AbilityCardInstruction.SoakDamage => $"place the prevented damage on {cards}",
         AbilityCardInstruction.ReplaceThreatWithDamage => $"instead of placing that threat, deal that much damage to {cards}",

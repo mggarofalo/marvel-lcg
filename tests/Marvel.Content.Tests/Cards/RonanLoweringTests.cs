@@ -43,7 +43,7 @@ public sealed class RonanLoweringTests : CoreCardTestBase
         // A synthetic Superior Tactics attaches the Power Stone to a card a player area names.
         var world = RonanBoards.Board();
         world.Abilities = new AbilityRunner(AbilityCatalog.Parse(
-            """{"cards":[{"card":"16113","abilities":[{"trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},"effect":{"attachCards":{"cards":{"titled":"Power Stone"},"host":{"inPlayerArea":{"area":"""
+            """{"cards":[{"card":"16113","abilities":[{"trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},"effect":{"attach":{"cards":{"titled":"Power Stone"},"to":{"inPlayerArea":{"area":"""
             + $"\"{area}\"" + ""","player":"firstPlayer"}}}}}]}]}"""));
         var stone = RonanBoards.Stone(world, GrootBoards.Villain(world));
         RonanBoards.Reveal(world, RonanBoards.SuperiorTactics);

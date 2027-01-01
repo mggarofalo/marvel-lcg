@@ -40,7 +40,7 @@ internal static class AbilityAdmissionAreaDependencies
         typeof(AbilityGameAreaEffect.CreateGameArea),
         typeof(AbilityEffect.Search),
         typeof(AbilityEffect.PutIntoPlay), typeof(AbilityCounterEffect.PlaceCounters),
-        typeof(AbilityCounterEffect.RemoveCounters), typeof(AbilityCounterEffect.MoveCounters), typeof(AbilityEffect.StoreBeneath), typeof(AbilityEffect.AttachCards),
+        typeof(AbilityCounterEffect.RemoveCounters), typeof(AbilityCounterEffect.MoveCounters), typeof(AbilityEffect.StoreBeneath), typeof(AbilityEffect.Attach),
     ];
 
     private static readonly ImmutableArray<Type> NumberDependencyTypes =
@@ -159,8 +159,8 @@ internal static class AbilityAdmissionAreaDependencies
     {
         switch (effect)
         {
-            case AbilityEffect.AttachCards attach:
-                CollectCardsInDependencies(attach.Host, context, areas);
+            case AbilityEffect.Attach attach:
+                if (attach.To is { } host) CollectCardsInDependencies(host, context, areas);
                 CollectCardsInDependencies(attach.Cards, context, areas);
                 break;
             case AbilityEffect.StoreBeneath store:
