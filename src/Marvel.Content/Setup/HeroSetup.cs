@@ -25,6 +25,9 @@ public sealed record HeroSetup(
     /// <summary>The separate five-card Invocation deck, excluded from the player deck.</summary>
     public Marvel.Rules.Setup.InvocationDeckRecipe? InvocationDeck { get; init; }
 
+    /// <summary>The ids of the declared areas this brings; see <see cref="AreaSetupCatalog"/>.</summary>
+    public IReadOnlyList<string> Areas { get; init; } = [];
+
     /// <summary>Printed identity exception to ordinary aspect construction.</summary>
     public Marvel.Rules.Setup.DeckAspectRule AspectRule { get; init; }
 }

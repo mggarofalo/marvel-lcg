@@ -27,6 +27,9 @@ public sealed record CampaignSetup(
     IReadOnlyList<string> EncounterSets,
     IReadOnlyList<string> ModularSets)
 {
+    /// <summary>The ids of the declared areas this brings; see <see cref="AreaSetupCatalog"/>.</summary>
+    public IReadOnlyList<string> Areas { get; init; } = [];
+
     /// <summary>Separate villain decks; absence retains ordinary single-deck setup.</summary>
     public EncounterSetupRecipe? EncounterGroups { get; init; }
 

@@ -230,6 +230,59 @@ The state model therefore keeps these concepts separate:
 
 The setup and state tests hold each distinction independently.
 
+## Declared areas
+
+An out-of-play place that a rules insert defines is declared once, in an optional
+top-level `areas` object. A scenario row, an encounter set or a hero lists the
+ids it brings in an optional `areas` array. The engine side is described in
+[places.md](places.md#declared-areas). The shipped file declares none.
+
+```json
+"areas": {
+  "side_scheme_deck": {
+    "name": "side-scheme deck", "article": "the",
+    "rule": "pack:mc10:side-scheme-deck",
+    "kind": "deck", "scope": "shared",
+    "discard_pile": {
+      "id": "side_scheme_discard_pile", "name": "side-scheme discard pile", "article": "the",
+      "receives": { "type": ["SideScheme"], "owner": "scenario" }
+    }
+  }
+},
+"campaigns": { "red_skull": { "areas": ["side_scheme_deck"] } }
+```
+
+The schema is the engine's choice. Every key and value is from a closed set, and
+this block is parsed strictly: an unknown key or value is an error when the
+dataset loads.
+
+| Fact | Required | Values | Means |
+|---|---|---|---|
+| id (the map key; `discard_pile.id`) | yes | `[a-z][a-z0-9_]*`, unique across all areas and piles | what a card ability writes and the state digest spells |
+| `name` | yes | text | the printed name, without a leading lowercase article |
+| `article` | no | `"the"` | written before `name` in a sentence; absent when the name carries its own |
+| `rule` | yes | an `rr:` or `pack:` id (the parser checks the prefix; `SetupDatasetTests` checks the entry exists) | the vendored entry that defines the place |
+| `kind` | yes | `deck`, `pile` | `deck`: ordered, concealed, facedown on entry. `pile`: open, faceup on entry |
+| `scope` | yes | `shared`, `identity` | `shared`: one area in the villain's play area. `identity`: one area in the bringing seat's play area |
+| `discard_pile` | no, `deck` only | object | a paired pile; an empty deck refills from it without penalty |
+| `discard_pile.receives` | yes | at least one of `type` (card types as `datasets/cards/` prints them), `set` (a card set code), `owner: "scenario"` | a discarded card meeting every stated criterion goes to this pile |
+
+An `identity` deck's pile takes only its player's cards, so it cannot state
+`owner: "scenario"`. A card type is listed once.
+
+A scenario row or an encounter set may bring only `shared` areas; a hero only
+`identity` areas. A declaration nothing brings, and a list naming an id that is
+not declared, are errors. Two participants bringing one shared id give one area;
+two seats bringing one identity id raise at game creation (`rr:unique-icon.3`
+makes that unreachable in a legal game).
+
+`face_up` and `contents` are known keys that are refused as not implemented.
+Anything else a place might need — being in play, per-seat visibility, campaign
+persistence, a penalty on refill — has no key and is refused as unknown.
+
+A game brings the areas of its scenario row, then of each encounter set in deal
+order, then of each seat's hero in seat order.
+
 ## Dataset gates
 
 `SetupDatasetTests` checks that:
@@ -239,7 +292,8 @@ The setup and state tests hold each distinction independently.
 - ordinary scenarios contain the required Standard or Expert set, while independent encounter groups use their own decks;
 - modular recommendations resolve and remain replaceable;
 - starter decks satisfy construction rules;
-- no group contains duplicate or ambiguous keys; and
+- no group contains duplicate or ambiguous keys;
+- every declared area cites a vendored rules entry, its in-sentence name is printed on a card or in that entry, and the set its discard pile receives is one a card prints (`SetupAreaTests` holds the parser's refusals and the gate itself to synthetic declarations); and
 - the committed source metadata matches the authored file.
 
 The test suite reads the committed dataset and writes nothing. Unlike a generated
