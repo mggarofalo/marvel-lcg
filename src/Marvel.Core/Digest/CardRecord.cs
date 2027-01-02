@@ -14,7 +14,7 @@ namespace Marvel.Core.Digest;
 /// <param name="FaceUp">Whether the card is face up.</param>
 /// <param name="Fields">Named live state. Emitted code-point ordered.</param>
 /// <remarks>
-/// The key order is fixed by <c>docs/state-digest-v4.md</c> and is not
+/// The key order is fixed by <c>docs/state-digest-v5.md</c> and is not
 /// alphabetical — it is the table order. An empty <see cref="Fields"/> means
 /// the card registers none, not that its zone was skipped.
 /// </remarks>

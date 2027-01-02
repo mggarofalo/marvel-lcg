@@ -18,9 +18,6 @@ public abstract record AbilityDeck
     /// <summary>The resolving player's deck.</summary>
     public sealed record Yours : AbilityDeck;
 
-    /// <summary>A scenario's auxiliary deck.</summary>
-    public sealed record Auxiliary(AuxiliaryDeckKind Kind) : AbilityDeck;
-
     /// <summary>A deck the setup dataset declares by name.</summary>
     public sealed record Declared(AbilityDeclaredArea Area) : AbilityDeck;
 

@@ -10,10 +10,10 @@ public sealed class CoreRuleTranscriptEncounterDeckBranchesHavePinnedOutcomesTes
     {
         var results = CoreTranscriptCorpus.All.Where(result => result.Scenario.StartsWith("specs/behavior/core/encounter-deck-empty.feature::", StringComparison.Ordinal)).ToDictionary(result => result.Obligation, StringComparer.Ordinal);
         Assert.Equal(4, results.Count);
-        Assert.Equal("69f151f92c21bc30cdd2a95b8fa31f38f8271aa6bccf5009b9f51e3a7deefa7f", results["behavior:rr:encounter-deck.1:empty-with-discard"].Digest);
-        Assert.Equal("69f151f92c21bc30cdd2a95b8fa31f38f8271aa6bccf5009b9f51e3a7deefa7f", results["behavior:rr:encounter-deck.2:published-result"].Digest);
-        Assert.Equal("c54e59862ccdd8c2b4c85e862187f6c8b7b7019c7ff5847c8552fda99ec52203", results["behavior:rr:encounter-deck.3:published-result"].Digest);
-        Assert.Equal("10d650ed17ac9c169a07b03a0c8c569548da9e5c9f5c3ac4e24d340fbd07f434", results["behavior:rr:encounter-deck.4:published-result"].Digest);
+        Assert.Equal("5f6feeda3c3d396e190c49b4510dfeaa52454c941e9cf3ff836cb616fd3ff0c3", results["behavior:rr:encounter-deck.1:empty-with-discard"].Digest);
+        Assert.Equal("5f6feeda3c3d396e190c49b4510dfeaa52454c941e9cf3ff836cb616fd3ff0c3", results["behavior:rr:encounter-deck.2:published-result"].Digest);
+        Assert.Equal("b067e5886de10077432d11f057630ff889ea9da495ae4b6197e3e8eaef5a37fd", results["behavior:rr:encounter-deck.3:published-result"].Digest);
+        Assert.Equal("2c5528df7e2e45edc6f5ed4826ce6e676e97fd1eb26cb1d460794f54a1036c59", results["behavior:rr:encounter-deck.4:published-result"].Digest);
     }
 
     [Fact]
@@ -21,9 +21,9 @@ public sealed class CoreRuleTranscriptEncounterDeckBranchesHavePinnedOutcomesTes
     {
         var results = CoreTranscriptCorpus.All.Where(result => result.Scenario.StartsWith("specs/behavior/core/player-deck-empty.feature::", StringComparison.Ordinal)).ToDictionary(result => result.Obligation, StringComparer.Ordinal);
         Assert.Equal(4, results.Count);
-        Assert.Equal("1b6769c3e76f362e3ca428b1cb70fa161521c7507283571094a1a23e57f1743b", results["behavior:rr:player-deck.1:empty-with-discard"].Digest);
-        Assert.Equal("de8228361bc7464c4243b1a02179fbb82bc0545a8c23016816d5401169e99fed", results["behavior:rr:player-deck.2:published-result"].Digest);
-        Assert.Equal("abc05333f8decb59b3d506e88fc7acf1ee64035a2d1022e2e634bc5a05c145d4", results["behavior:rr:player-deck.3:published-result"].Digest);
-        Assert.Equal("3fe7ec0ae40e91a5f0ab2ac68572ad26c75237bb4a7d7ae34e3d8d55df52ce4d", results["behavior:rr:player-deck.4:published-result"].Digest);
+        Assert.Equal("e4ebfaa5719138e8d0953158e6b13c40acaf1072312eb34605f1600357890348", results["behavior:rr:player-deck.1:empty-with-discard"].Digest);
+        Assert.Equal("99f05b47984935dcc57d3bcbed2af4551cd59e3d1d862cc024e1ff355402fd4e", results["behavior:rr:player-deck.2:published-result"].Digest);
+        Assert.Equal("ddbfe4b0a16b3d80886d9a75c3ff4c3d4af67028ba8193e32ffb35b94b11e52d", results["behavior:rr:player-deck.3:published-result"].Digest);
+        Assert.Equal("73c2d7d5890652326580cf01984d1dac12c8f66d7df2210ff7c236be2385a0fe", results["behavior:rr:player-deck.4:published-result"].Digest);
     }
 }

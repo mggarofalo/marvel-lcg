@@ -124,7 +124,6 @@ kernel yourNemesisSetAside area rr:nemesis-encounter-set The resolving player's 
 kernel statusCards area rr:status-cards The status cards placed on the characters in play, as an area the general selector reads; the engine holds them outside the areas in play.
 kernel reveal effect rr:reveal A card is revealed and its revelation abilities resolve.
 kernel topOf selector rr:deck The top card of a named deck, a declared one by its area, which only the action that takes it reads.
-kernel auxiliaryDeck area rr:deck A scenario adds a deck of its own beside the four main decks.
 kernel area area rr:in-play-and-out-of-play.4 An out-of-play area a scenario, encounter set or identity declares by name in the setup dataset; an ability reaches it only by naming it. The legacy inPlayerArea reads the word too, as its slot, and marks its rows.
 kernel villainDeckOf area pack:mc03:additional-setup Each villain in a multi-villain scenario has its own encounter deck.
 kernel createGameArea effect pack:mc11:areas A player creates their own game area and places a scheme in it, in front of their play area.
@@ -381,7 +380,6 @@ legacy dealBoostCards
 legacy dealEncounterCard
 legacy dealEncounterCards
 legacy dealt
-legacy deck
 legacy declareDefender
 legacy decreaseBoostCount
 legacy defeated
@@ -433,7 +431,6 @@ legacy eventThreatRemoval
 legacy excessDamageAsThreat
 legacy excessDamageDealt
 legacy exhaustAnyNumber
-legacy experimentalWeapons
 legacy expert
 legacy fields
 legacy finalStep
@@ -471,7 +468,6 @@ legacy increaseBoostCount
 legacy increaseExcessDamage
 legacy increaseNextEventCost
 legacy inExpertMode
-legacy initializeAuxiliaryDeck
 legacy initiated
 legacy inObjectIdOrder
 legacy inPlayerArea
@@ -579,7 +575,6 @@ legacy schemeDestination
 legacy schemes
 legacy schemesCleared
 legacy seqEachTargeted
-legacy sideSchemes
 legacy soakDamage
 legacy sourceKind
 legacy sourceTrait

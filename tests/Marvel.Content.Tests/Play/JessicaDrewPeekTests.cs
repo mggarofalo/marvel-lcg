@@ -11,14 +11,16 @@ namespace Marvel.Content.Tests.Play;
 public sealed class JessicaDrewPeekTests : CoreCardTestBase
 {
     [Theory]
-    [InlineData(DeckType.PlayerDeck)]
-    [InlineData(DeckType.EncounterDeck)]
-    [InlineData(DeckType.ExperimentalWeaponsDeck)]
-    [InlineData(DeckType.SideSchemeDeck)]
-    public void DeckSelectionPrecedesPrivateInspectionAndDoesNotChangeDeckOrder(DeckType kind)
+    [InlineData(DeckType.PlayerDeck, null)]
+    [InlineData(DeckType.EncounterDeck, null)]
+    [InlineData(DeckType.DeclaredDeck, "experimental_weapons_deck")]
+    [InlineData(DeckType.DeclaredDeck, "side_scheme_deck")]
+    public void DeckSelectionPrecedesPrivateInspectionAndDoesNotChangeDeckOrder(DeckType kind, string? declared)
     {
         var world = Hero("04031b", 2);
-        var area = kind == DeckType.PlayerDeck ? world.Seats[1].Deck : world.AreaOf(kind);
+        Marvel.Tests.ShippedAreas.Bring(world);
+        var area = kind == DeckType.PlayerDeck ? world.Seats[1].Deck
+            : declared is null ? world.AreaOf(kind) : world.DeclaredArea(declared);
         world.CreateCard("01088", area);
         var top = world.CreateCard("01089", area);
         var runner = Runner();

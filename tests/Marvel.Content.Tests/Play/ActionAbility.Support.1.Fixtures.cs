@@ -53,7 +53,7 @@ internal static class ActionAbilitySupportFixtures
         }
 
         var book = new Marvel.Cards.Dsl.AbilityBook([..AuthoredCards.Book.Abilities, ..local.Abilities], AuthoredCards.Book.Authored.Concat(local.Authored).ToHashSet(StringComparer.Ordinal), AuthoredCards.Book.AttachTo) { Macros = AuthoredCards.Book.Macros };
-        return new Marvel.Cards.Run.AbilityRunner(book);
+        return new Marvel.Cards.Run.AbilityRunner(Marvel.Tests.ShippedAreas.Lower(book));
     }
 
     internal static Marvel.Cards.Run.AbilityRunner ReenteredAttachmentRankRunner(string rank) => Runner(AuthoredCards.AuntMay, "Action", $$"""

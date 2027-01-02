@@ -57,9 +57,10 @@ public sealed class RiseOfRedSkullGameMatrixTests
     private static Played Play(string hero, string scenario, uint seed)
     {
         var abilities = AuthoredCards.Runner();
-        var world = WorldSetup.Deal(Cards,
+        var world = WorldSetup.DealConfigured(Cards,
             Blueprints.From(Dealer.DealOrder(Setup, scenario, [hero]), Cards),
-            [Setup.Hero(hero).Name], seed, abilities, expert: Setup.Campaign(scenario).Expert);
+            [Setup.Hero(hero).Name], seed, abilities,
+            new WorldSetupOptions(Setup.Campaign(scenario).Expert, Areas: ShippedAreas.For(Setup, Cards, scenario, [hero])));
         var game = Game.Begin(world, Cards, abilities);
         var policy = new CoreGamePolicy(Cards);
         for (int count = 0; game.Pending is not null; count++)

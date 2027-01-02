@@ -28,6 +28,7 @@
     <Compile Include="../Shared/KangInsertAdvice.cs" Link="KangInsertAdvice.cs" />
     <Compile Include="../Shared/PresentationAssemblyPolicy.cs" Link="PresentationAssemblyPolicy.cs" />
     <Compile Include="../Shared/RepositoryPaths.cs" Link="RepositoryPaths.cs" />
+    <Compile Include="../Shared/ShippedAreas.cs" Link="ShippedAreas.cs" />
     <Compile Include="../Shared/Rule.cs" Link="Rule.cs" />
     <Compile Include="../Shared/RuleCitations.cs" Link="RuleCitations.cs" />
     <Compile Include="../Shared/Citation.cs" Link="Citation.cs" />

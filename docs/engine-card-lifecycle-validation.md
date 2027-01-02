@@ -42,7 +42,7 @@ Authorities are vendored `rr:leaves-play.1`, `rr:leaves-play.2.3`,
 `rr:damage.step.7`, `rr:damage.step.8`, `rr:response.1`,
 `rr:removed-from-the-game.2`, printed 01140 and the vendored 01185 ruling.
 Tests cite readable clauses. Wire choices are documented in
-[the state digest](state-digest-v4.md).
+[the state digest](state-digest-v5.md).
 
 ## Comparison with main
 

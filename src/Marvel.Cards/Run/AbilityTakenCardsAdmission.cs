@@ -61,10 +61,6 @@ internal static class AbilityTakenCardsAdmission
         AbilityCardSelection.TopOf { Deck: AbilityDeck.Encounter } => 1,
         AbilityCardSelection.TopOf { Deck: AbilityDeck.VillainDeckOf villain } =>
             AbilitySelectedDeckReveal.HasTarget(villain, cast) ? 1 : 0,
-        // pack:mc10:side-scheme-deck: an empty side-scheme deck is reset from its discard pile.
-        AbilityCardSelection.TopOf { Deck: AbilityDeck.Auxiliary } auxiliary =>
-            Math.Min(1, Areas(auxiliary).Sum(type =>
-                cast.World.Areas.Where(area => area.Type == type).Sum(area => area.Cards.Count))),
         // The declared deck's insert refills it from its discard pile, with no penalty.
         AbilityCardSelection.TopOf { Deck: AbilityDeck.Declared declared } =>
             Math.Min(1, AbilityDeclaredAreas.Reachable(cast.World, declared.Area)),
@@ -91,9 +87,6 @@ internal static class AbilityTakenCardsAdmission
     {
         AbilityCardSelection.TopOf { Deck: AbilityDeck.Yours } => [DeckType.PlayerDeck, DeckType.DiscardPile,
             DeckType.EncounterDeck, DeckType.EncounterDiscardPile, DeckType.DealtEncounterCardsDeck],
-        AbilityCardSelection.TopOf { Deck: AbilityDeck.Auxiliary { Kind: AuxiliaryDeckKind.ExperimentalWeapons } } =>
-            [DeckType.ExperimentalWeaponsDeck],
-        AbilityCardSelection.TopOf { Deck: AbilityDeck.Auxiliary } => [DeckType.SideSchemeDeck, DeckType.SideSchemeDiscardPile],
         AbilityCardSelection.TopOf { Deck: AbilityDeck.Declared declared } => AbilityDeclaredAreas.TakenTypes(declared.Area),
         AbilityCardSelection.TopOf => [DeckType.EncounterDeck, DeckType.EncounterDiscardPile],
         AbilityCardSelection.Filtered selected => AbilityCardFilterAreas.TakenAreas(selected.Filter),
@@ -104,8 +97,8 @@ internal static class AbilityTakenCardsAdmission
     /// <remarks>
     /// A discard and a reveal from a villain's deck affect a card only while there is
     /// one to take. Ruling 304a4798e0b453b4: an encounter choice must be an option the
-    /// player can fully resolve (<c>rr:choose-option.1</c>). A reveal from a deck no card
-    /// names, the encounter deck or an auxiliary deck, has no target, which is our choice.
+    /// player can fully resolve (<c>rr:choose-option.1</c>). A reveal from the encounter
+    /// deck, which no card names, has no target, which is our choice.
     /// A reveal of a card outside play has none either, and resolves only while an open area holds
     /// it: the loader lets it read no deck.
     /// </remarks>

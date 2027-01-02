@@ -35,8 +35,10 @@ internal sealed class CoreTranscriptRunner
             Path.Combine(root, "datasets", "setup", "setup.json")));
         cards = CardCatalog.Parse(File.ReadAllText(
             Path.Combine(root, "datasets", "cards", "cards.json")));
+        // Bound to the setup dataset's declared areas, as a game's book is.
         abilities = AbilityLowering.Book(AbilityCatalog.Parse(File.ReadAllText(
-            Path.Combine(root, "datasets", "abilities", "abilities.json"))));
+            Path.Combine(root, "datasets", "abilities", "abilities.json"))),
+            setup.Areas.All.Select(area => area.Declaration));
         bindings = bindingOverride ?? DefaultVocabulary();
     }
 

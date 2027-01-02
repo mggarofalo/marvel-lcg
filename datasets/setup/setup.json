@@ -1,4 +1,31 @@
 {
+  "areas": {
+    "experimental_weapons_deck": {
+      "name": "Experimental Weapons deck",
+      "article": "the",
+      "rule": "pack:mc10:experimental-weapons-deck",
+      "kind": "deck",
+      "scope": "shared"
+    },
+    "side_scheme_deck": {
+      "name": "side-scheme deck",
+      "article": "the",
+      "rule": "pack:mc10:side-scheme-deck",
+      "kind": "deck",
+      "scope": "shared",
+      "discard_pile": {
+        "id": "side_scheme_discard_pile",
+        "name": "side-scheme discard pile",
+        "article": "the",
+        "receives": {
+          "type": [
+            "SideScheme"
+          ],
+          "owner": "scenario"
+        }
+      }
+    }
+  },
   "campaigns": {
     "rhino": {
       "campaign_log": {},
@@ -248,6 +275,9 @@
       ]
     },
     "crossbones": {
+      "areas": [
+        "experimental_weapons_deck"
+      ],
       "campaign_log": {},
       "challenges": [],
       "encounter_sets": [
@@ -292,6 +322,9 @@
       ]
     },
     "crossbones_expert": {
+      "areas": [
+        "experimental_weapons_deck"
+      ],
       "campaign_log": {},
       "challenges": [],
       "encounter_sets": [
@@ -610,6 +643,9 @@
       ]
     },
     "red_skull": {
+      "areas": [
+        "side_scheme_deck"
+      ],
       "campaign_log": {},
       "challenges": [],
       "encounter_sets": [
@@ -658,6 +694,9 @@
       ]
     },
     "red_skull_expert": {
+      "areas": [
+        "side_scheme_deck"
+      ],
       "campaign_log": {},
       "challenges": [],
       "encounter_sets": [
@@ -3568,6 +3607,7 @@
   },
   "contract": "docs/setup-dataset.md",
   "counts": {
+    "areas": 2,
     "campaigns": 47,
     "encounter_sets": 25,
     "heroes": 19,

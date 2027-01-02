@@ -5,7 +5,7 @@ using Xunit;
 namespace Marvel.Core.Tests.Digest;
 
 /// <summary>
-/// The canonical serialisation of a board — <c>docs/state-digest-v4.md</c>.
+/// The canonical serialisation of a board — <c>docs/state-digest-v5.md</c>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -37,12 +37,12 @@ public sealed class StateDigestTests
     [Fact]
     public void AZoneThatNamesADeclaredAreaIsWrittenAndReadAsItIs()
     {
-        // The zone grammar is ours (`docs/state-digest-v4.md`): the kind's name,
+        // The zone grammar is ours (`docs/state-digest-v5.md`): the kind's name,
         // then `:` and the declared id. The digest carries it as the string it is.
         string canonical = Board(new Dictionary<string, long>(), zone: "DeclaredPile:the_collection").Canonical();
 
         Assert.Equal(
-            "{\"v\":4,\"cards\":[{\"id\":0,\"card\":\"01001a\",\"zone\":\"DeclaredPile:the_collection\","
+            "{\"v\":5,\"cards\":[{\"id\":0,\"card\":\"01001a\",\"zone\":\"DeclaredPile:the_collection\","
             + "\"owner\":0,\"index\":0,\"host\":-1,\"face_up\":true,\"profile\":null,\"fields\":{}}]}",
             canonical);
         Assert.Equal(canonical, StateDigest.Parse(canonical).Canonical());
@@ -124,12 +124,13 @@ public sealed class StateDigestTests
     {
         // A document from a format this does not implement is not a board with
         // a few unknown keys -- it is a board this cannot compare at all.
-        // Version 3 has the same shape and omits held counters and ally health,
-        // so a v3 document parses cleanly and would describe a different board.
-        string wrong = StateDigest.Empty.Replace("\"v\":4", "\"v\":3", StringComparison.Ordinal);
+        // Version 4 has the same shape and spells three zones by names version 5
+        // does not write, so a v4 document parses cleanly and would name places
+        // this engine does not have.
+        string wrong = StateDigest.Empty.Replace("\"v\":5", "\"v\":4", StringComparison.Ordinal);
 
         var thrown = Assert.Throws<NotSupportedException>(() => StateDigest.Parse(wrong));
-        Assert.Contains("version 3", thrown.Message, StringComparison.Ordinal);
+        Assert.Contains("version 4", thrown.Message, StringComparison.Ordinal);
     }
 
     [Theory]

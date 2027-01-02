@@ -1718,11 +1718,12 @@ The contract:
   ability, shuffle that entire deck." A deck read by `search`, or by `moveCard`
   with `cards`, is shuffled once when the ability completes, however often the
   ability read it (rr:shuffle.2), so a row writes no `shuffle` for it.
-- **A setup instruction that takes each card.** `initializeAuxiliaryDeck` with
-  a `select` that names areas outside play takes each card found, as `moveCard`
-  with `cards` does, and a deck it reads is shuffled when the ability
-  completes. pack:mc10:side-scheme-deck: "search the encounter deck for each
-  side scheme and shuffle them together into their own deck."
+- **A setup instruction that takes each card.** `moveCard` with `cards` and a
+  `select` that names areas outside play takes each card found, and a deck it
+  reads is shuffled when the ability completes. pack:mc10:side-scheme-deck:
+  "search the encounter deck for each side scheme and shuffle them together
+  into their own deck" is
+  `{"moveCard": {"cards": {"select": {"in": "encounterDeck", "kind": "sideScheme"}}, "to": {"area": "side_scheme_deck"}, "position": "shuffled"}}`.
 - **A discard from hand.** `discard` accepts a `select` whose only area is
   `yourHand` (rr:discard.3: "discarded from a player's hand or from play").
   A discard from a deck or a discard pile by criteria is refused.
@@ -3066,10 +3067,11 @@ under `rr:player-deck.1`, dealing its encounter card, and placement continues
 from the new deck (ruling a31d988626f0879e on Stolen Memories). With an empty
 deck and discard pile there is no card to take (`rr:player-deck.4`).
 
-`initializeAuxiliaryDeck` initializes a named `experimentalWeapons` or `sideSchemes`
-deck from its selected cards. `{"reveal": {"topOf": {"auxiliaryDeck": <deck>}}}`
-resolves its top card through the ordinary encounter reveal procedure. Deck exhaustion and recycling are owned by
-the engine's auxiliary-deck rules.
+A scenario's own deck is a declared area ("Declared areas", below). A row forms
+it with `moveCard` to `{"area": <id>}` at `position: "shuffled"`, and
+`{"reveal": {"topOf": {"area": <id>}}}` resolves its top card through the
+ordinary encounter reveal procedure. Refilling an empty deck from its discard
+pile belongs to the declaration, not to a row.
 
 `preventSideSchemeDeparture: "this"` is a constant instruction, optionally inside
 an `if`, that prevents this side scheme leaving play. It also prevents defeat
@@ -3898,7 +3900,7 @@ only that action reads them. Any other place refuses them when the book is
 lowered, and every check of an ability answers from public facts instead.
 
 `{"topOf": <deck>}` is the top card of one deck (`rr:deck`). The deck is
-`encounterDeck`, `yourDeck`, `{"auxiliaryDeck": "experimentalWeapons" | "sideSchemes"}`,
+`encounterDeck`, `yourDeck`,
 `{"area": <id>}`, a deck the setup dataset declares ("Declared areas", below),
 or `{"villainDeckOf": <single-card selection>}`, the encounter deck of one villain
 in a scenario that gives each villain its own (`pack:mc03:additional-setup`).
@@ -3913,8 +3915,9 @@ the action resolves and never when an ability is checked.
 `moveCard`, `discard` and `reveal` take these cards through one take, and then
 each applies its own rules to the card: a move's destination steps, a discard's
 (`rr:discard`), or the reveal procedure (`rr:reveal`). Taking a deck's card
-applies that deck's empty-deck rule: an encounter, villain or side-scheme deck is
-reset as its card leaves (`rr:encounter-deck.1`, `pack:mc10:side-scheme-deck`), and
+applies that deck's empty-deck rule: an encounter or villain deck, or a declared
+deck that has a discard pile, is reset as its card leaves (`rr:encounter-deck.1`,
+`pack:mc10:side-scheme-deck`), and
 your deck once the action has placed its card (`rr:player-deck.1`). Before
 resolution a check knows only how many cards the source can yield and which
 areas the take reads.
@@ -3924,13 +3927,13 @@ The book refuses, when it loads, a source an action's rules forbid:
 | | `moveCard` | `discard` | `reveal` |
 |---|---|---|---|
 | `yourDeck` | any destination but the top of your deck (`rr:move.1`) | yes | no: a reveal is of an encounter card (`rr:reveal.step.4`) |
-| `encounterDeck`, `auxiliaryDeck` | out of the game, into the encounter deck, or onto another card; never a player's hand, deck or discard pile (`rr:ownership-and-control`, `rr:player-deck`) | no | yes |
+| `encounterDeck` | out of the game, into the encounter deck, or onto another card; never a player's hand, deck or discard pile (`rr:ownership-and-control`, `rr:player-deck`) | no | yes |
 | `villainDeckOf` | as an encounter deck's top, except into the encounter deck, which is ours to refuse | no | yes |
 | `atRandom` | any destination but a hand | yes | no, our reading: a hand holds no encounter card |
 
 A discard does not take an encounter or villain deck's top, because such a deck
 resets after a discarded card is in its pile (`rr:encounter-deck.2`); `discardTop`
-discards from the encounter deck. A discard from an auxiliary deck is refused as
+discards from the encounter deck. A discard from a declared deck is refused as
 our choice: `pack:mc10:experimental-weapons-deck` places a weapon in the
 encounter discard pile only once it has entered play. A random hand card has no
 other place in its own hand (`rr:move.1`), and moving one from another player's
@@ -3940,7 +3943,7 @@ hand into yours is refused as our choice.
 { "reveal": { "topOf": "encounterDeck" } }
 { "reveal": { "topOf": { "villainDeckOf": "chosen" } } }
 { "moveCard": { "card": { "topOf": "yourDeck" }, "to": "yourHand" } }
-{ "moveCard": { "card": { "topOf": { "auxiliaryDeck": "experimentalWeapons" } }, "to": "removedFromGame" } }
+{ "moveCard": { "card": { "topOf": { "area": "experimental_weapons_deck" } }, "to": "removedFromGame" } }
 { "discard": { "topOf": "yourDeck" } }
 { "discard": { "atRandom": { "player": "you", "count": 1 } } }
 { "moveCard": { "cards": { "atRandom": { "player": "you", "count": 1 } }, "to": "removedFromGame" } }

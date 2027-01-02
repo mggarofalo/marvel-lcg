@@ -11,7 +11,7 @@ public sealed class EffectiveProfileDigestTests
         // Engine choice: the profile is a mandatory key, traits retain authored
         // order, and base values use ordinal key order. Physical face remains.
         var digest = Board("scout");
-        const string expected = """{"v":4,"cards":[{"id":7,"card":"physical","zone":"EngagedEnemiesArea","owner":0,"index":0,"host":-1,"face_up":false,"profile":{"id":"scout","title":"Scout","kind":"minion","traits":["ROBOT","SCOUT"],"base_values":{"ATK":3,"HP":4,"SCH":2}},"fields":{"health":4}}]}""";
+        const string expected = """{"v":5,"cards":[{"id":7,"card":"physical","zone":"EngagedEnemiesArea","owner":0,"index":0,"host":-1,"face_up":false,"profile":{"id":"scout","title":"Scout","kind":"minion","traits":["ROBOT","SCOUT"],"base_values":{"ATK":3,"HP":4,"SCH":2}},"fields":{"health":4}}]}""";
         Assert.Equal(expected, digest.Canonical());
         Assert.Equal(expected, StateDigest.Parse(expected).Canonical());
     }

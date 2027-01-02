@@ -96,9 +96,6 @@ internal static class AbilityCardPhrases
         (release.InvocationDeck ? "shuffle the cards beneath this card into their Invocation deck"
             : "return the cards beneath this card to their owners") + (release.RemoveHost ? ", then remove this card from the game" : "");
 
-    internal static string InitializeAuxiliaryDeck(AbilityEffect.InitializeAuxiliaryDeck deck) =>
-        $"shuffle {Of(deck.Cards)} into {Deck(new AbilityDeck.Auxiliary(deck.Deck))}";
-
     internal static string CreateGameArea(AbilityGameAreaEffect.CreateGameArea area) =>
         $"create {Possessive(area.Player)} own game area and place {Of(area.Scheme)} in it";
 
