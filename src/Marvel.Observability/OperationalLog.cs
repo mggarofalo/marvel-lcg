@@ -146,6 +146,7 @@ public sealed class OperationalLog
             or "setup_unavailable" or "stale_close" or "stale_decision"
             or "stale_history" or "transport_cancelled" or "transport_failed"
             or EngineErrorCodes.UnsupportedVersion
+            or EngineErrorCodes.RulesNotImplemented
             or "unsupported_downgrade"
             or "replay_identity_mismatch"
             or "rng_identity_mismatch"

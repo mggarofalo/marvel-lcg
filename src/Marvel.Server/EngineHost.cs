@@ -85,6 +85,10 @@ public sealed class EngineHost : IEngineEndpoint
                 EngineErrorCodes.SaveFailed,
                 "the requested change was not committed and prior durable state remains authoritative");
         }
+        catch (Exception failure) when (UnimplementedRuleRefusal.For(request, failure) is { } unimplemented)
+        {
+            response = unimplemented;
+        }
         catch (Exception)
         {
             // A socket cannot throw a domain exception into its caller. The
