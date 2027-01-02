@@ -2033,8 +2033,8 @@ the player choose it), so every part of this is ours:
   its choice's `from`, not in a step after the choice, not in an `otherwise`
   beside it. So a read never meets a name no answer has filled. A choice nested
   in the effect reads the outer name, which is how two choices are told apart.
-  An effect that resolves at a later timing point (`delayUntil`, `eachTime`,
-  `delayUntil`) starts with no names.
+  An effect that resolves at a later timing point (`delayUntil`, `eachTime`)
+  starts with no names.
 - **One name, one choice.** A name may not be given again inside the effect of
   the choice that has it. A choice inside `forEach` or `eachPlayer` binds its
   name again each time round.
