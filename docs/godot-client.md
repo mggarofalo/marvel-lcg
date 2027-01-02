@@ -34,6 +34,19 @@ session/campaign saves, separately from deck-library and campaign-access files.
 A busy or inaccessible save root fails startup visibly; the client never falls
 back to another directory or bypasses the exclusive writer lease.
 
+The embedded game also reads added content from the user's local
+application-data `MarvelLCG/Content` folder, beside `Saves`: each folder inside
+it is one [content source](setup-dataset.md#content-sources). The folder is
+outside the installed application and is read once, when the embedded game
+starts; a folder that does not exist holds nothing. Set
+`MARVEL_CONTENT_DIRECTORY` to read another folder. The native-process helper
+and the Godot test assembly point it at a folder that is never created, so no
+test reads a developer's content. When the game service refused a folder, the
+setup sheet lists each refused folder's name and the service's reason above the
+choices, with what that means: nothing from those folders is offered,
+everything else is, and a restart reads them again. The list is read-only and
+is not shown while joining a table.
+
 Setup includes a [deck browser, builder and local library](deck-construction.md)
 with MarvelCDB JSON and published URL import. Open **Deck library**, then capture
 a valid deck for a seat before starting the game. Each seat's deck stands under the

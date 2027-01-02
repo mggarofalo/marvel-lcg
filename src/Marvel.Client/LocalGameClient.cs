@@ -158,6 +158,7 @@ public sealed class LocalGameClient : IDisposable, IAsyncDisposable
             || choices.Scenarios is not { Count: > 0 }
             || choices.ModularSets is not { Count: > 0 }) return false;
         if (!ScenarioChoiceContract.Complete(choices.Scenarios)) return false;
+        if (!RefusedContent.Bounded(choices.RefusedContent)) return false;
         return !choices.Scenarios.SelectMany(scenario => scenario.RecommendedModularSets)
             .Any(recommended => !choices.ModularSets.Any(modular => modular.Key == recommended));
     }

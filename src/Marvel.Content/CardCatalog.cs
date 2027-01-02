@@ -23,12 +23,12 @@ namespace Marvel.Content;
 public sealed class CardCatalog : ICardFacts
 {
     private readonly IReadOnlyDictionary<string, CardCatalogEntry> cards;
-    private readonly Dictionary<string, string[]> linkedBy;
+    private readonly IReadOnlyDictionary<string, string[]> linkedBy;
 
     private CardCatalog(IReadOnlyDictionary<string, CardCatalogEntry> cards)
     {
         this.cards = cards;
-        linkedBy = IndexLinkedCards(cards);
+        linkedBy = LinkedCardIndex.Of(cards);
     }
 
     /// <summary>How many cards the catalog holds.</summary>
@@ -68,6 +68,12 @@ public sealed class CardCatalog : ICardFacts
         return new CardCatalog(parsed);
     }
 
+    /// <summary>This catalogue with the card rows of content sources added to it.</summary>
+    /// <param name="fragments">The text of each source's <c>cards.json</c>; see <see cref="SourceCardRows"/>.</param>
+    /// <exception cref="JsonException">A fragment is not a source's card rows, or a row does not hold up.</exception>
+    public CardCatalog With(IReadOnlyList<string> fragments) =>
+        fragments is { Count: 0 } ? this : new(SourceCardRows.Add(cards, fragments));
+
     /// <summary>Whether the dataset carries a face.</summary>
     /// <remarks>
     /// For a caller walking a <i>different</i> list — the vendored snapshot the
@@ -88,20 +94,6 @@ public sealed class CardCatalog : ICardFacts
         ArgumentNullException.ThrowIfNull(bringingFaceId);
         return linkedBy.TryGetValue(bringingFaceId, out string[]? linked) ? [.. linked] : [];
     }
-
-    // Setup asks this for every dealt face, so the reverse of each card's
-    // LinkedTo list is built once at parse time. Each list is in ordinal code
-    // order and names a linked card once, however often its LinkedTo repeats it.
-    private static Dictionary<string, string[]> IndexLinkedCards(
-        IReadOnlyDictionary<string, CardCatalogEntry> cards) =>
-        cards
-            .SelectMany(entry => entry.Value.LinkedTo.Distinct(StringComparer.Ordinal)
-                .Select(bringing => (Bringing: bringing, Linked: entry.Key)))
-            .GroupBy(pair => pair.Bringing, StringComparer.Ordinal)
-            .ToDictionary(
-                group => group.Key,
-                group => group.Select(pair => pair.Linked).Order(StringComparer.Ordinal).ToArray(),
-                StringComparer.Ordinal);
 
     /// <inheritdoc />
     public CardKind Kind(string faceId) => Find(faceId).Kind;

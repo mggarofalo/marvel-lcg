@@ -14,5 +14,8 @@ public sealed record SetupChoices(
 {
     /// <summary>Complete campaigns admitted by the host, excluding incomplete expansion work.</summary>
     public IReadOnlyList<string> Campaigns { get; init; } = [];
+
+    /// <summary>The folders of added content the host did not load, in ordinal order of name.</summary>
+    public IReadOnlyList<RefusedContent> RefusedContent { get; init; } = [];
 }
 

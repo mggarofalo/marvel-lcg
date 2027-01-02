@@ -17,7 +17,7 @@ try {
     [IO.File]::WriteAllText($normalScript, @'
 if ($env:MARVEL_ENGINE_ENDPOINT) { throw 'Inherited an ambient engine endpoint.' }
 if ($env:MARVEL_NATIVE_CONTRACT -ne 'explicit-case') { throw 'Explicit case input was lost.' }
-foreach ($store in @('MARVEL_CAMPAIGN_ACCESS_DIRECTORY', 'MARVEL_DECK_LIBRARY_DIRECTORY')) {
+foreach ($store in @('MARVEL_CAMPAIGN_ACCESS_DIRECTORY', 'MARVEL_DECK_LIBRARY_DIRECTORY', 'MARVEL_CONTENT_DIRECTORY')) {
     $path = [Environment]::GetEnvironmentVariable($store)
     if (-not $path -or -not $path.StartsWith($env:MARVEL_SAVE_DIRECTORY) -or $path -like '*player-store*') { throw "$store is not isolated." }
 }

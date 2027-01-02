@@ -19,6 +19,10 @@ $ dotnet run --project tools/Marvel.Cards.Extract -- diff     # what would chang
 here: the same inputs give the same bytes, offline, and a hand edit is a red
 build.
 
+A content source may add card rows of its own beside this dataset, from its own
+folder and never under `datasets/`. Those rows are hand-written and read by a
+strict reader: see [a source's card rows](setup-dataset.md#a-sources-card-rows).
+
 ## Why printed text is the authority
 
 Behavioural specs and card abilities are authored from **printed card text**.

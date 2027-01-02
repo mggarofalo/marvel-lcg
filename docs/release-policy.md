@@ -2,6 +2,8 @@
 
 Session save schema 8 and campaign save schema 2 replace the three dataset hashes in a save's `compatibility` with `content`, the ordered list of content sources the game was dealt from, each with a SHA-256 of every dataset file it has. Every game is dealt from the `shipped` source, so every save names it, with the same three hashes as before. Schema 7 sessions and schema 1 campaigns are refused like any other schema. It changes no protocol version, replay identity, RNG or state digest; the release manifest's dataset identity is still the three hashes of the shipped datasets.
 
+Protocol 51 adds `refused_content` to the setup answer: the folders of added content the host did not load, each with its folder name and the host's reason, in ordinal order of name. The list holds at most 64 entries, a name at most 64 characters and a reason at most 240, each one line; it never carries the content root's path, and a folder the system could not read is reported in fixed words. A client refuses a setup answer outside those bounds. A host with no content root, or whose every folder loaded, sends an empty list. Protocol 50 peers are rejected before gameplay. It changes no replay identity, session schema, digest or RNG contract.
+
 Protocol 50 adds the declared places a game brings: `declared_areas` on the world, one entry per declared id with its printed name, article, kind (`deck`, `pile`, `discardPile`), owning seat, runtime area id once the area exists, and the id it is paired with; and `declared_id` on an area. A response whose declared areas and areas do not name each other is refused before publication. No admitted product declares an area, so every response of an existing game carries an empty list and a null id. Protocol 49 peers are rejected before gameplay. It changes no replay identity, session schema, digest or RNG contract.
 
 Protocol 49 adds `withdraw`, which lets a table's owner withdraw the pending invitation to one seat without closing the table. The request carries the owner's capability and the `seat` it names; it carries no `expected_revision`, because a seat change leaves the journal a revision versions unchanged. A non-owner is refused with `not_table_owner`, and a seat with no pending invitation, whether redeemed, already withdrawn or never issued, with `invitation_not_pending`. The withdrawal is durable before it is acknowledged, and a withdrawn invitation then attaches nowhere. Every accepted table response to the owner carries `pending_invitations`, the seats whose invitation is still pending, and the owner-only `invitations` operation reads that list alone without a table view; no other seat receives it, and it never names an invitation's secret. Protocol 48 peers are rejected before gameplay. It changes no replay identity, save schema, digest or RNG: a withdrawn invitation simply leaves the stored authorities, as an owner's close already removes every invitation.
@@ -92,7 +94,7 @@ independent identities do:
 
 | Identity | Current value | Changes when |
 |---|---:|---|
-| Engine protocol | `50` | A request, response, affordance, event or descriptor change is not understood by the prior endpoint. |
+| Engine protocol | `51` | A request, response, affordance, event or descriptor change is not understood by the prior endpoint. |
 | Session schema | `7` | The strict persisted JSON shape changes. |
 | Engine replay contract | `engine-replay-v64` | The same setup and decision trace may resolve differently. |
 | RNG contract | `mt19937-iso-cxx` | The seeded random stream changes. |

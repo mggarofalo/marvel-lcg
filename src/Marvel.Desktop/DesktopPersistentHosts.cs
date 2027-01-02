@@ -9,12 +9,14 @@ internal sealed class DesktopPersistentHosts : IDisposable
     private readonly Dictionary<string, IEngineEndpoint> endpoints = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<IDisposable> lifetimes = [];
 
-    internal IEngineEndpoint Get(string dataRoot, OperationalLog log, string? saveDirectory = null)
+    internal IEngineEndpoint Get(
+        string dataRoot, OperationalLog log, string? saveDirectory = null, string? contentDirectory = null)
     {
         string root = DesktopSaveDirectory.Resolve(saveDirectory);
-        string key = root + "\0" + Path.GetFullPath(dataRoot);
+        string content = DesktopContentDirectory.Resolve(contentDirectory);
+        string key = root + "\0" + Path.GetFullPath(dataRoot) + "\0" + content;
         if (endpoints.TryGetValue(key, out var existing)) return existing;
-        IDurableGameFactory factory = DatasetGameFactory.Load(dataRoot);
+        IDurableGameFactory factory = DatasetGameFactory.Load(dataRoot, content);
         try
         {
             var sessions = new FileSessionStore(Path.Combine(root, "Sessions"));

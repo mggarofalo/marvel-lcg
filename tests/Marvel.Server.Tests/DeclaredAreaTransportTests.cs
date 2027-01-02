@@ -24,7 +24,7 @@ public sealed class DeclaredAreaTransportTests : TransportTestBase
             ? await ExchangeOverSocket(new SocketEngineServer(endpoint, IPAddress.Loopback, 0), request)
             : await new InProcessTransport(endpoint).ExchangeAsync(request, TestContext.Current.CancellationToken);
 
-        Assert.Equal(50, received.Version);
+        Assert.Equal(51, received.Version);
         Assert.Equal(EngineJson.Write(expected), EngineJson.Write(received));
         Assert.Equal(expected.World!.DeclaredAreas, received.World!.DeclaredAreas);
         Assert.Equal("stone_deck", received.World.Areas[0].DeclaredId);
