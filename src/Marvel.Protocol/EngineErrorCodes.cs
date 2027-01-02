@@ -31,4 +31,7 @@ public static class EngineErrorCodes
 
     /// <summary>A change may have committed; the table answers nothing until its save is restored.</summary>
     public const string SessionRecoveryRequired = "session_recovery_required";
+
+    /// <summary>The request reached a rule this engine does not implement; the session is as it was before the request.</summary>
+    public const string RulesNotImplemented = "rules_not_implemented";
 }

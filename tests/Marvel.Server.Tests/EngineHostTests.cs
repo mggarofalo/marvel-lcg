@@ -127,6 +127,11 @@ public abstract class EngineHostTestBase
         public OpenedGame Create(GameSpecification specification) => throw new InvalidOperationException(message);
     }
 
+    protected sealed class UnimplementedRuleFactory(string reached) : IGameFactory
+    {
+        public OpenedGame Create(GameSpecification specification) => throw new Marvel.Rules.Play.RulesNotImplementedException(reached);
+    }
+
     protected sealed class OffTurnActionFactory(IDurableGameFactory inner) : IDurableGameFactory
     {
         public SessionCompatibility Compatibility => inner.Compatibility;
