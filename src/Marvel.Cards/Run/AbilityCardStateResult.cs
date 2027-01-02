@@ -13,5 +13,6 @@ internal sealed class AbilityCardStateResult
     internal Dictionary<string, long> Values { get; } = new(StringComparer.Ordinal);
     /// <summary>A ready instruction whose observed would-ready window the resolver must schedule.</summary>
     internal CardReadyBatch? InterruptedReady { get; set; }
-    internal PendingDiscard? InterruptedDiscard { get; set; }
+    /// <summary>Discards from play whose observed would-be-discarded windows the resolver must schedule, in the instruction's order.</summary>
+    internal IReadOnlyList<PendingDiscard>? InterruptedDiscards { get; set; }
 }
