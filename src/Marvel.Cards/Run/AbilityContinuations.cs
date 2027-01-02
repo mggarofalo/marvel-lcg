@@ -47,16 +47,18 @@ internal static class AbilityContinuations
 
     internal static DecodedEachPlayerContinuation DecodeEachPlayer(
         AbilityProgram program, Card source, PhaseStep? step, int stoppedAt,
-        AbilityType? tier, int player, bool finalPlayer)
+        AbilityType? tier, int player)
     {
         if (step is not { Operation: AbilityContinuationAgendaOperation { Continuation: AbilityContinuationState } } current)
             throw new InvalidOperationException("an each-player operation requires its ability frame");
         var decoded = Decode(program, source, current, tier);
         if (decoded.Node is not AbilityEffect.EachPlayer each)
             throw new InvalidOperationException("the suspended node is not an each-player effect");
-        var frames = decoded.State.Cursor.Frames.Add(new EachPlayerFrame(player, finalPlayer));
-        return new(decoded.Ability, each.Effect, frames, decoded.State.Invocation.Address.Ordinal,
-            finalPlayer && decoded.State.Cursor.HasContinuation);
+        var remaining = current.Require<AbilityContinuationAgendaOperation>().RemainingPlayers;
+        var part = new EachPlayerFrame(player, [.. remaining], StateOf(current));
+        return new(decoded.Ability, each.Effect, decoded.State.Cursor.Frames.Add(part),
+            decoded.State.Invocation.Address.Ordinal,
+            remaining.Count == 0 && decoded.State.Cursor.HasContinuation) { Part = part };
     }
 
     internal static PhaseStep Step(

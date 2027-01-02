@@ -172,13 +172,12 @@ internal static class AbilityResolutionLifecycle
 
                 case ResumeComplete complete:
                     execution.RestoreContinuationCursor(cast, complete.State);
-                    if (!cast.Suspended && cast.PowerExecution is not null)
-                    {
-                        execution.FinishSuspendedPower(cast);
-                        return cast.Events;
-                    }
-                    execution.DiscardEvent(source, cast);
-                    cast.CompleteResolution();
+                    execution.FinishSegment(cast, source);
+                    return cast.Events;
+
+                case NextPlayerPart next:
+                    execution.RestoreContinuationCursor(cast, next.State);
+                    EachPlayerParts.Finish(execution, cast, source, next.Part);
                     return cast.Events;
 
                 case ResumeRejected rejected:
@@ -190,6 +189,18 @@ internal static class AbilityResolutionLifecycle
             }
         }
         return cast.Events;
+    }
+
+    private static void FinishSegment(this AbilityResolutionExecution execution,
+        AbilityResolutionState cast, Card source)
+    {
+        if (!cast.Suspended && cast.PowerExecution is not null)
+        {
+            execution.FinishSuspendedPower(cast);
+            return;
+        }
+        execution.DiscardEvent(source, cast);
+        cast.CompleteResolution();
     }
 
     private static AbilityContinuationTransition ContinueAfterResumedNode(
