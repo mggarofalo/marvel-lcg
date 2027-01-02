@@ -34,7 +34,7 @@ public sealed class KangRecipeAdmissionTests
     {
         // Our product decision: separated game areas have no client presentation yet, so
         // the scenario and its modular sets stay outside the accepted product boundary.
-        var admitted = RuntimeProductAdmission.Discover(Setup, Cards,
+        var admitted = ProductAdmission.Admit(Setup, Cards,
             Cards.Faces.ToHashSet(StringComparer.Ordinal));
 
         Assert.Contains("kang", Setup.CampaignNames);

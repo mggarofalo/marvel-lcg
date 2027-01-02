@@ -74,7 +74,7 @@ public sealed class KangModularSetupTests
     {
         // The Once and Future Kang is outside the accepted product boundary.
         // Supplying every printed face as authored must not open these sets.
-        var admitted = RuntimeProductAdmission.Discover(Setup, Cards,
+        var admitted = ProductAdmission.Admit(Setup, Cards,
             Cards.Faces.ToHashSet(StringComparer.Ordinal));
 
         Assert.All(Keys, key =>

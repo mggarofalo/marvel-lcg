@@ -44,12 +44,14 @@ public sealed class CampaignFactoryTests
     }
 
     [Fact]
-    public void APartialProductCannotAdvertiseTheCampaign()
+    public void AProductMissingAFaceIsRefusedRatherThanAdvertisingAPartialCampaign()
     {
         var setup = SetupCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("setup", "setup.json")));
         var cards = CardCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));
-        var missingFace = cards.Faces.Where(face => cards.Pack(face) == "trors").Skip(1).ToHashSet(StringComparer.Ordinal);
-        Assert.Null(RiseOfRedSkullAdmission.Discover(setup, cards, missingFace));
+        string missing = cards.Faces.First(face => cards.Pack(face) == "trors");
+        var refused = Assert.Throws<ArgumentException>(() => ProductAdmission.Admit(setup, cards,
+            cards.Faces.Where(face => face != missing).ToHashSet(StringComparer.Ordinal)));
+        Assert.Equal($"product 'trors' holds card '{missing}', which has no ability row", refused.Message);
     }
 
     [Fact]
