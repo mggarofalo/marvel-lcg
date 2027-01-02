@@ -209,6 +209,18 @@ public sealed class SetupProductTests
     }
 
     [Fact]
+    public void TheCompiledCampaignIsOfferedWhetherOrNotItsProductBringsAHero()
+    {
+        // The rule reads the scenarios brought and the faces held, and no hero row.
+        var offered = Admit(products => products["trors"]!.AsObject().Remove("heroes"));
+
+        Assert.NotNull(offered.Campaign);
+        Assert.DoesNotContain("hawkeye", offered.Setup.HeroNames);
+        Assert.DoesNotContain("spider_woman", offered.Setup.HeroNames);
+        Assert.Contains("red_skull_expert", offered.Setup.CampaignNames);
+    }
+
+    [Fact]
     public void ADatasetWithNoProductsOffersNothing()
     {
         var setup = JsonNode.Parse(SetupText)!.AsObject();

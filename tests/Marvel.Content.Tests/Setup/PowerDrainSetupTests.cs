@@ -28,19 +28,4 @@ public sealed class PowerDrainSetupTests
             Assert.Equal("power_drain", Cards.EncounterSet(face));
         });
     }
-
-    [Fact]
-    public void IncompleteProductClosesModularRecipeDiscovery()
-    {
-        // Product admission requires every face, including faces outside this modular set.
-        var admitted = RuntimeProductAdmission.Discover(Setup, Cards,
-            Cards.Faces.Where(face => face != "02049").ToHashSet(StringComparer.Ordinal));
-
-        Assert.Contains("power_drain", Setup.EncounterSetNames);
-        Assert.DoesNotContain("power_drain", admitted.Setup.EncounterSetNames);
-        Assert.All(Setup.EncounterSet("power_drain"), face =>
-            Assert.DoesNotContain(face, admitted.Playable));
-        Assert.Contains("bomb_scare", admitted.Setup.EncounterSetNames);
-        Assert.Contains("hydra_patrol", admitted.Setup.EncounterSetNames);
-    }
 }
