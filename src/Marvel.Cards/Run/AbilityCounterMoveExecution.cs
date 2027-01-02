@@ -17,8 +17,8 @@ internal static class AbilityCounterMoveExecution
         string key = "c_" + move.Counter;
         long count = Math.Min(move.Count, from.Tokens.GetValueOrDefault(key));
         if (count <= 0) return;
-        AbilityCardOperations.RemoveCounters(context.World, context.CardPlayAbilities, from, move.Counter,
-            count, context.Trigger, context.Events);
+        if (AbilityCardOperations.RemoveCountersThenWait(context.World, context.CardPlayAbilities, from, move.Counter,
+                count, context.Trigger, context.Events) is { } pending) context.Result.InterruptedDiscards = [pending];
         long before = to.Tokens.GetValueOrDefault(key);
         to.PlaceTokens(key, count);
         // Engine choice: the arriving counters are reported with their own verb.

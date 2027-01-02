@@ -19,10 +19,21 @@ internal static class AbilityCardMoveExecution
         if (move.Host is not null) return AbilityHostedMoveExecution.Run(move, context);
         if (AbilityCardMovementAdmission.StaysInPlace(move, () => context.World.Seats[context.Player].Deck.Cards.Count))
             return new(true, false, null, ImmutableDictionary<string, long>.Empty);
-        bool applied = Move(move, AbilityTakenCardsExecution.Take(
-            move.Cards, move.Each, context.Expressions, context.Trigger, context.Events), context);
+        var cards = AbilityTakenCardsExecution.Take(
+            move.Cards, move.Each, context.Expressions, context.Trigger, context.Events).ToArray();
+        var waiting = move.To == AbilityMoveDestination.OwnerDiscardPile ? Waiting(move, cards, context) : null;
+        bool applied = Move(move, cards.Where(card => waiting?.Any(pending => pending.Card == card.ObjectId) != true), context);
         if (applied) AbilityTakenCardsExecution.Settle(move.Cards, context.Expressions, context.Trigger, context.Events);
-        return new(true, applied, null, ImmutableDictionary<string, long>.Empty);
+        return new(true, applied, null, ImmutableDictionary<string, long>.Empty) { Discards = waiting is null ? null : [.. waiting] };
+    }
+
+    // rr:discard: a move from play into a discard pile is a discard, and rr:interrupt.3.1
+    // puts an observed "would" interrupt before it, so the resolver schedules these.
+    private static IReadOnlyList<PendingDiscard>? Waiting(
+        AbilityEffect.MoveCard move, Card[] cards, AbilityDeckAndRevealContext context)
+    {
+        foreach (var card in cards) Owner(card, move, context);
+        return CardDiscarding.WatchedAmong(context.World, cards, context.Trigger, Verb(AbilityMoveDestination.OwnerDiscardPile, null));
     }
 
     internal static bool Move(AbilityEffect.MoveCard move, IEnumerable<Card> cards, AbilityDeckAndRevealContext context)
