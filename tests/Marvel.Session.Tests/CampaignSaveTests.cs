@@ -67,6 +67,28 @@ public sealed class CampaignSaveTests
             _ => throw new InvalidOperationException("no game should be inspected"))));
     }
 
+    [Theory]
+    [InlineData("a null source")]
+    [InlineData("no source")]
+    [InlineData("sources out of order")]
+    public void ACampaignWithAMalformedContentListFailsClosed(string fault)
+    {
+        var root = JsonNode.Parse(CampaignSaveJson.Write(Save()))!;
+        var content = root["compatibility"]!["content"]!.AsArray();
+        JsonNode Source(string id) => new JsonObject
+        {
+            ["source"] = id, ["cards_sha256"] = null, ["setup_sha256"] = new string('2', 64), ["abilities_sha256"] = null,
+        };
+        if (fault == "a null source") content.Add(null);
+        else if (fault == "no source") content.Clear();
+        else { content.Add(Source("beta")); content.Add(Source("alpha")); }
+
+        var failure = Assert.Throws<SessionSaveException>(() =>
+            CampaignSaveJson.Read(Encoding.UTF8.GetBytes(root.ToJsonString())));
+
+        Assert.Equal("campaign save content identity is invalid", failure.Message);
+    }
+
     // The categories are the engine's choice: a campaign whose shipped datasets changed keeps
     // the campaign's own category, and a source it names is refused as a session's would be.
     [Theory]
