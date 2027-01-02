@@ -1710,7 +1710,7 @@
             },
             {
              "giveAdditionalBoost": {
-              "enemy": "activatingEnemy"
+              "enemy": "theVillain", "during": "activation"
              }
             }
            ]

@@ -50,7 +50,7 @@ internal static class AbilityEffectLowering
             "preventThreatRemoval" => CardInstruction(argument, child, AbilityCardInstruction.PreventThreatRemoval),
             "preventThwarting" => CardInstruction(argument, child, AbilityCardInstruction.PreventThwarting),
             "preventReady" => CardInstruction(argument, child, AbilityCardInstruction.PreventReady),
-            "giveAdditionalBoost" => FieldCardInstruction(argument, child, "enemy", AbilityCardInstruction.GiveAdditionalBoost),
+            "giveAdditionalBoost" => AbilityBoostLowering.Given(argument, child),
             "soakDamage" => FieldCardInstruction(argument, child, "onto", AbilityCardInstruction.SoakDamage),
             "replaceThreatWithDamage" => FieldCardInstruction(argument, child, "card", AbilityCardInstruction.ReplaceThreatWithDamage),
             "resolveSpecials" => FieldCardInstruction(argument, child, "cards", AbilityCardInstruction.ResolveSpecials),
