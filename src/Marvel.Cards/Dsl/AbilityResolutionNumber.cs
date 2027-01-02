@@ -7,8 +7,6 @@ public enum AbilityResolutionNumber
 {
     /// <summary>The paid or selected amount for a basic power.</summary>
     PowerAmount,
-    /// <summary>Completed attacks against the current player in the scheduled activation batch.</summary>
-    ActivationAttacksAgainstYou,
     /// <summary>Damage dealt by the enemy attack completed in this occurrence.</summary>
     CompletedAttackDamageDealt,
     /// <summary>Actual damage taken by the resolving identity from this occurrence's enemy attack.</summary>

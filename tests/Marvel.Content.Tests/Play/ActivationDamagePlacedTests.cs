@@ -64,9 +64,11 @@ public sealed class ActivationDamagePlacedTests
 
     [Fact]
     [Rule("rr:status-cards.2")]
-    public void ASecondCanceledActivationReplacesTheEarlierPlacementReceipt()
+    public void ASecondCanceledActivationClearsThePlacementResultAndAddsNothingToTheReceipt()
     {
-        // Status-card replacement "takes precedence over all other abilities".
+        // Status-card replacement "takes precedence over all other abilities". The legacy
+        // activationDamagePlaced result is the latest activate's alone, so it is cleared; the
+        // receipt of what the ability's activations did keeps the first attack's 3 damage.
         var runner = ProbeRunner(secondAttack: true);
         var (_, world) = Playing(_ => { }, hero: true, abilities: runner);
         Prepare(world);
@@ -80,7 +82,7 @@ public sealed class ActivationDamagePlacedTests
         Sequence.Answer(world, world.Facts, runner, defense, Decision.Decline, events);
         Sequence.Finish(world, world.Facts, runner, events);
         Assert.Equal(3, world.Seats[0].IdentityCard.Damage);
-        Assert.Equal(held, world.Seats[0].Hand.Cards.Count);
+        Assert.Equal(held + 1, world.Seats[0].Hand.Cards.Count);
         Assert.Empty(world.Agenda.Outstanding);
     }
 
@@ -137,7 +139,7 @@ public sealed class ActivationDamagePlacedTests
             SECOND_ATTACK
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":THRESHOLD}},
               "then":{"draw":{"player":"you","count":1}}}},
-            {"if":{"test":{"atLeast":{"value":{"result":"activationDamage"},"count":3}},
+            {"if":{"test":{"atLeast":{"value":{"measure":{"of":"activated","total":"damage"}},"count":3}},
               "then":{"draw":{"player":"you","count":1}}}}
           ]}
         }]}]}

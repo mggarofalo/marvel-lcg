@@ -33,5 +33,5 @@ internal static class AbilityDefeatReceiptProjection
         _ => false,
     };
 
-    private static bool ReceiptOnly(AbilityNumber number) => number is AbilityNumber.Constant or AbilityNumber.Result;
+    private static bool ReceiptOnly(AbilityNumber number) => number is AbilityNumber.Constant or AbilityNumber.Result or AbilityNumber.Activations;
 }

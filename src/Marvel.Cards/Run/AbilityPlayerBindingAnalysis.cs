@@ -246,7 +246,7 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityNumber.Count count => Contains(count.Cards),
         AbilityNumber.Conditional conditional => Contains(conditional.Test)
             || Contains(conditional.Then) || Contains(conditional.Else),
-        AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.ActivationAttacksAgainstYou } => true,
+        AbilityNumber.Activations activations => activations.AgainstYou,
         AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result or AbilityNumber.Tallied
             or AbilityNumber.Measure or AbilityNumber.Payment or AbilityNumber.ResolutionValue => false,
         _ => throw new InvalidOperationException(

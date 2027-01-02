@@ -79,6 +79,8 @@ public static class AbilityLowering
             "countersOn" => Counters(argument, child),
             "count" => new AbilityNumber.Count(SelectCards(argument, child)),
             "measure" => AbilityTallyLowering.Of(argument) is { } tally ? AbilityTallyLowering.Lower(argument, tally, child)
+                : AbilityActivationMeasureLowering.Of(argument) is { } activations
+                    ? AbilityActivationMeasureLowering.Lower(argument, activations, child)
                 : AbilityPaymentMeasureLowering.Part(argument) is { } part
                     ? AbilityPaymentMeasureLowering.Lower(argument, part, child) : AbilityMeasureLowering.Lower(argument, child),
             "if" => ConditionalNumber(argument, child),
@@ -90,7 +92,6 @@ public static class AbilityLowering
             "completedAttackDamageDealt" => FixedNumber(argument, child, "game", AbilityResolutionNumber.CompletedAttackDamageDealt),
             // Engine choice: this spelling names the interrupted damage occurrence.
             "incomingDamage" => FixedNumber(argument, child, "trigger", AbilityResolutionNumber.IncomingDamage),
-            "activationAttacksAgainstYou" => FixedNumber(argument, child, "game", AbilityResolutionNumber.ActivationAttacksAgainstYou),
             "powerAmount" => FixedNumber(argument, child, "cardsDiscarded", AbilityResolutionNumber.PowerAmount),
             _ => throw child.Error($"'{kind}' is not a numeric operation"),
         };
@@ -190,7 +191,7 @@ public static class AbilityLowering
         string name = Text(value, location);
         return name is "healed" or "found" or "resourceTypes" or "schemesCleared"
             or "threatMoved" or "threatRemovedByMove" or "destinationForcedResponseTriggered"
-            or "treacheriesLookedAt" or "boostIconsLookedAt" or "activationDamage" or "activationDamagePlaced" or "activationDamageToYou" or "activationThreat" or "activationMade" or "activationDefeatedCharacters" or "activationUndefended" or "cancelledBoostIcons" or "excessDamageDealt" or "printedCostPlayed"
+            or "treacheriesLookedAt" or "boostIconsLookedAt" or "activationDamagePlaced" or "activationDamageToYou" or "cancelledBoostIcons" or "excessDamageDealt" or "printedCostPlayed"
             ? name : throw location.Error($"'{name}' is not an authored resolution result");
     }
 }

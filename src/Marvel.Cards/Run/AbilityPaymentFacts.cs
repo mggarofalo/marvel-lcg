@@ -201,7 +201,7 @@ internal static class AbilityPaymentFacts
         // Only a counter removal writes the number removed.
         AbilityNumber.Tallied { Of: AbilityTally.Removed } => AbilityFacts.Tokens,
         // What this resolution counted or was given.
-        AbilityNumber.Result or AbilityNumber.Payment or AbilityNumber.ResolutionValue => AbilityFacts.Everything,
+        AbilityNumber.Result or AbilityNumber.Activations or AbilityNumber.Payment or AbilityNumber.ResolutionValue => AbilityFacts.Everything,
         _ => throw new InvalidOperationException("Unknown compiled number in payment facts"),
     };
 

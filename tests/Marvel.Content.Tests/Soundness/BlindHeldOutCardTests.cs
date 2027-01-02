@@ -36,7 +36,7 @@ public sealed class BlindHeldOutCardTests(ITestOutputHelper output)
     private const int Missing = 29;
 
     // SHA-256 of the sample's cards as System.Text.Json writes them without whitespace.
-    private const string Frozen = "A1CECA610EA8DD6E65F2C62EDA32DE0D23F07F99EB40BF8D60BE86163F2D4A84";
+    private const string Frozen = "C1B351B91AEB46823FADF1DCC150E2532E1A3370C8B686453A98B22BEAFF8024";
 
     private static readonly Lazy<JsonDocument> Fixture = new(() => Read("blind-held-out-cards.json"));
 

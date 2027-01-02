@@ -21,7 +21,7 @@ public sealed class ActivationBoostIndependentReviewTests
               "then":{"draw":{"player":"you","count":1}}}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":2}},
               "then":{"draw":{"player":"you","count":3}}}},
-            {"if":{"test":{"atLeast":{"value":{"result":"activationDamage"},"count":2}},
+            {"if":{"test":{"atLeast":{"value":{"measure":{"of":"activated","total":"damage"}},"count":2}},
               "then":{"draw":{"player":"you","count":1}}}}
             """, Blast + """
             ,{"card":"01092","abilities":[{

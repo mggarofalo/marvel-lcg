@@ -159,7 +159,6 @@ internal static class AbilityResolutionEffectChoices
     {
         int round = cast.World.Agenda.Current?.Round ?? 0;
         bool duringActivation = cast.World.Agenda.EnclosingActivationId() >= 0;
-        AbilityActivationReceipts.Begin(cast.Results, command.Dynamic);
         var activationIds = EnqueueActivations(execution, command, cast, round);
 
         cast.World.Effects.BindScheduledActivations(
@@ -176,11 +175,7 @@ internal static class AbilityResolutionEffectChoices
             cast.WaitFor(activationIds);
             cast.Suspend();
         }
-        else if (command.Dynamic)
-        {
-            AbilityContinuations.CompleteDynamicActivation(cast.Results);
-        }
-        else cast.CompletedOutcome = AbilityStructuralOutcome.None;
+        else if (!command.Dynamic) cast.CompletedOutcome = AbilityStructuralOutcome.None;
     }
 
     private static List<int> EnqueueActivations(AbilityResolutionExecution execution, ScheduleActivationsCommand command,
