@@ -25,14 +25,12 @@ namespace Marvel.Server;
 public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, IDeckDiscovery
 {
     private readonly ContentLibrary content;
-    private readonly CardCatalog cards;
     private readonly ImmutableHashSet<string> playable;
     private IReadOnlyDictionary<string, Dictionary<string, string>> search = new Dictionary<string, Dictionary<string, string>>();
 
     private DatasetGameFactory(ContentLibrary content, SessionCompatibility compatibility)
     {
         this.content = content;
-        cards = content.Shipped.Cards;
         playable = [.. content.Shipped.Playable, .. content.Added.Values.SelectMany(view => view.Playable)];
         CampaignDefinition = content.Shipped.CampaignDefinition;
         Compatibility = compatibility;
@@ -136,7 +134,7 @@ public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, 
     /// <inheritdoc />
     public DeckCatalog DiscoverDecks() => new(
         [.. Offered(view => view.Setup.HeroNames).Select(item => PresentHero(item.View, item.Key))],
-        playable.Order(StringComparer.Ordinal).Where(face => cards.Kind(face) is
+        playable.Order(StringComparer.Ordinal).Where(face => content.CardsOf(face).Kind(face) is
             CardKind.Ally or CardKind.Event or CardKind.Resource or CardKind.Support or CardKind.Upgrade)
             .Select(PresentCard).ToArray());
 
@@ -145,21 +143,26 @@ public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, 
     {
         const int pageSize = 200;
         if (page is < 0 or > 1000) throw new ArgumentOutOfRangeException(nameof(page));
-        var faces = cards.Faces;
+        // The shipped faces in code order, then the faces the loaded sources print, in code order.
+        IReadOnlyList<string> faces = [.. content.Shipped.Cards.Faces, .. content.AddedFaces];
         int offset = page * pageSize;
         return new(faces.Skip(offset).Take(pageSize).Select(PresentCard).ToArray(),
             offset + pageSize < faces.Count ? page + 1 : null);
     }
 
-    private DeckCard PresentCard(string face) => new(face, cards.Title(face), cards.Kind(face).ToString(),
-        cards.Attributes(face).GetValueOrDefault("Class", ""), cards.PrintedTraits(face), cards.Text(face),
-        cards.Attributes(face).GetValueOrDefault("Cost"))
+    private DeckCard PresentCard(string face)
     {
-        SearchFields = (search.GetValueOrDefault(face) ?? new Dictionary<string, string>()).ToImmutableDictionary(StringComparer.Ordinal),
-        RuntimeSupported = playable.Contains(face) && cards.Kind(face) is
-            CardKind.Ally or CardKind.Event or CardKind.Resource or CardKind.Support or CardKind.Upgrade,
-        Subtitle = cards.Subtitle(face), Preview = Marvel.View.CatalogCardProjection.From(cards, face),
-    };
+        var cards = content.CardsOf(face);
+        return new(face, cards.Title(face), cards.Kind(face).ToString(),
+            cards.Attributes(face).GetValueOrDefault("Class", ""), cards.PrintedTraits(face), cards.Text(face),
+            cards.Attributes(face).GetValueOrDefault("Cost"))
+        {
+            SearchFields = (search.GetValueOrDefault(face) ?? new Dictionary<string, string>()).ToImmutableDictionary(StringComparer.Ordinal),
+            RuntimeSupported = playable.Contains(face) && cards.Kind(face) is
+                CardKind.Ally or CardKind.Event or CardKind.Resource or CardKind.Support or CardKind.Upgrade,
+            Subtitle = cards.Subtitle(face), Preview = Marvel.View.CatalogCardProjection.From(cards, face),
+        };
+    }
 
     /// <inheritdoc />
     public SetupChoices DiscoverSetup() => new(

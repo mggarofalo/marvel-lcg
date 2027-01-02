@@ -360,13 +360,14 @@ source is one folder in a content root; the shipped datasets are the source
 ```text
 <content root>/
   my_scenario/        the folder's name is the source id
+    cards.json        optional: cards, the printed rows of cards the shipped catalogue does not have
     setup.json        optional: any of areas, campaigns, heroes, encounter_sets, products
     abilities.json    optional: cards, and optionally macros, in the shipped row form
 ```
 
 A source id is a lower-case letter followed by lower-case letters, digits or
 `_`, at most 64 characters, and not `shipped`. A source has at least one of the
-two files. There is no manifest, version, dependency list or load order. The
+three files. There is no manifest, version, dependency list or load order. The
 standalone server reads a content root named with `--content-root`; it reads
 none by default.
 
@@ -380,9 +381,9 @@ when empty, and stays because each row's reviewed fingerprint in the behavioral
 catalog covers it.
 
 **Sources only add.** The shipped datasets and a source share one namespace in
-each section, and one namespace of ability rows and of macros. A source that
-defines a row, area, product, ability row or macro the shipped datasets define
-is refused, as is one whose product holds a face or brings a key a shipped
+each section, and one namespace of cards, of ability rows and of macros. A
+source that defines a card, row, area, product, ability row or macro the shipped
+datasets define is refused, as is one whose product holds a face or brings a key a shipped
 product does. A source may name shipped content: its rows may name shipped
 faces and sets, and its product may bring a shipped setup row no shipped product
 brings and hold a shipped face no shipped product holds.
@@ -390,7 +391,8 @@ brings and hold a shipped face no shipped product holds.
 **What a source must hold to.** Each source is checked in the view of the
 shipped datasets and itself, holding nothing else:
 
-1. its files parse strictly;
+1. its files parse strictly, and its card rows pass
+   [the rules for a source's card rows](#a-sources-card-rows);
 2. the merged ability book lowers, and every `{"area": id}` binds to a
    declaration in the merged setup;
 3. the merged `products` section passes `ProductAdmission.Admit`: every rule of
@@ -408,6 +410,62 @@ the rules the engine has: a row may leave out an ability, and the card then does
 less than it says. A rule the engine lacks still raises in play
 (`rules_not_implemented`), for any content.
 
+### A source's card rows
+
+A source may print cards the shipped catalogue does not have: a homebrew hero,
+or a printing newer than the vendored snapshot. Its `cards.json` is an object
+with a `cards` array and no other key. The rows are read from the source's own
+folder and are never written under `datasets/`. A row has the shape of a
+[shipped card record](card-dataset.md#what-a-record-holds), and
+`SourceCardRows` reads it strictly, because it is written by hand and no
+generator or `check` gate stands behind it.
+
+| Key | Required | Holds |
+|---|---|---|
+| `card_id` | yes | The face id: lower-case letters, digits or `_`, starting with a letter or digit, at most 64 characters. It holds no comma, because a card spec joins two faces with one. |
+| `name` | yes | The printed title; not empty. |
+| `type` | yes | One of the card types the shipped catalogue uses, such as `Hero`, `AlterEgo`, `Ally`, `Event`, `Minion`, `SideScheme`. |
+| `pack` | yes | A pack code: a lower-case letter followed by lower-case letters, digits or `_`. A product that names it in `packs` holds every card printed with it. |
+| `subname`, `set` | no | The printed subtitle, and the encounter or hero set. Empty when absent. |
+| `traits` | no | The printed traits, in capitals as printed: an ability row names a trait by that spelling. |
+| `attributes` | no | The printed stats and keywords, as strings, under the attribute names the shipped catalogue uses (`Cost`, `HP`, `ATK`, `Uses`, `Toughness`, `Nemesis`, ...). A name the shipped catalogue never prints is refused, since the engine would never read it. |
+| `text_plain`, `text` | no | The text box without and with markup. `text` alone is refused: the engine reads the plain text. |
+| `linked_to` | no | The face that brings this linked card. It must be another card of the same source. |
+| `stat_annotations` | no | For a stat named in the attribute vocabulary, any of `value` (a non-empty string), `special_star` and `per_player` (booleans). |
+
+Any other key is refused, as is a value of the wrong JSON type.
+
+The engine derives everything else it reads of a card from those fields, as it
+does for a shipped row: the keyword list, printed stat presentation, counter
+types and maximums, the form keyword and the printed play restrictions, the
+nemesis minion of a set, and whether the text box prints a Boost, When Defeated
+or When Completed ability. No extractor runs over a source: a keyword the card
+prints must be written as its attribute (`"Toughness": "1"`), since the engine
+does not read keywords out of a source's text box. Attribute values are not
+checked beyond being strings; a value the engine cannot evaluate reads as it
+would in a shipped row.
+
+A source's card rows only add, in three ways:
+
+- a `card_id` the shipped catalogue or another source has is refused;
+- a `pack` the shipped catalogue or another source prints is refused, so a
+  shipped product that holds a pack cannot grow and a printed set cannot gain a
+  card (the nemesis minion of a set is read from every card with its pack and
+  set);
+- `linked_to` may not name a card the source did not bring, so a source cannot
+  have its card dealt wherever a shipped card is.
+
+A printed row admits nothing by itself. As for a shipped face, a card is
+playable only when a product holds it and it has an ability row, and a product
+that holds a face with no ability row refuses the source.
+
+A game that uses a source is dealt from a catalogue of the shipped rows and that
+source's; a game that does not is dealt from the shipped catalogue itself. The
+deck builder's card pool and card browser show the shipped faces first, then
+the faces sources print. A source's card has no entry in the search metadata
+(`datasets/cards/search.json`), so a search by pack, faction or release finds
+only shipped cards.
+
 **A game sees only its own sources.** A game is dealt from the view of the
 shipped datasets and the sources that game uses: the sources whose products
 bring its scenario, its heroes or its modular sets, or hold a card of an explicit
@@ -421,8 +479,8 @@ A save names the sources its game used and a fingerprint of each
 ([session-ledger.md](session-ledger.md#compatibility)), so a source that changes
 or goes away refuses only saves of games that used it.
 
-`ContentSourceTests` holds each rule here to fixture sources under
-`tests/Marvel.Server.Tests/Fixtures/Mods/`.
+`ContentSourceTests` and `ContentSourceCardTests` hold each rule here to fixture
+sources under `tests/Marvel.Server.Tests/Fixtures/Mods/`.
 
 ## Dataset gates
 

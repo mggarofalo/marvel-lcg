@@ -46,9 +46,17 @@ internal sealed class ContentView
 
     /// <summary>Builds the view of a setup dataset, an ability dataset and the fragments added to each.</summary>
     /// <exception cref="Exception">The content does not parse, lower, bind its areas or hold together as products.</exception>
+    /// <param name="shipped">The shipped card catalogue.</param>
+    /// <param name="cardFragments">The card rows each source adds to it.</param>
+    /// <param name="setup">The shipped setup dataset.</param>
+    /// <param name="setupFragments">The setup rows each source adds to it.</param>
+    /// <param name="abilities">The shipped ability dataset, then each source's.</param>
     internal static ContentView Build(
-        CardCatalog cards, string setup, IReadOnlyList<string> setupFragments, IReadOnlyList<string> abilities)
+        CardCatalog shipped, IReadOnlyList<string> cardFragments,
+        string setup, IReadOnlyList<string> setupFragments, IReadOnlyList<string> abilities)
     {
+        // A view that adds no card row is dealt from the shipped catalogue itself.
+        var cards = shipped.With(cardFragments);
         var catalog = SetupCatalog.Parse(setup, setupFragments);
 
         // Every {"area": id} a row writes is bound to its declaration here: an id the view's
