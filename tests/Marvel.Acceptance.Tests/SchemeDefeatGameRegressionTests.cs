@@ -41,8 +41,8 @@ public sealed class SchemeDefeatGameRegressionTests : SimulationHarnessTestBase
         var result = game.Resolve(DecisionFor(game, step).Resolve(game.Pending!));
         Assert.Equal(3, step.Events.Count);
         Assert.Equal(6, result.Events.Count);
-        JournalReplay.RequireEvents(step.Events, result.Events.Take(3).ToList(), "paid Haymaker");
-        JournalReplay.RequireEvents(ReadStep(lines, 17).Events, result.Events.Skip(3).ToList(), "stun cancellation");
+        JournalReplay.RequireEvents(step.Events, FrozenAreaCompatibility.Events(result.Events.Take(3).ToList()), "paid Haymaker");
+        JournalReplay.RequireEvents(ReadStep(lines, 17).Events, FrozenAreaCompatibility.Events(result.Events.Skip(3).ToList()), "stun cancellation");
         var removed = Assert.IsType<CardsMoved>(result.Events[3]);
         Assert.Equal("StatusArea", removed.From.Zone);
         Assert.Equal("RemovedArea", removed.To.Zone);
@@ -59,7 +59,7 @@ public sealed class SchemeDefeatGameRegressionTests : SimulationHarnessTestBase
         Assert.Equal("WhenPlayerInTurn", game.Pending!.Trigger);
         Assert.Equal("01087: choose a card", ReadStep(lines, 17).Prompt.Label);
         var failure = Assert.Throws<ReplayDivergenceException>(() =>
-            JournalReplay.RequireEvents(step.Events, result.Events, "step 16 events"));
+            JournalReplay.RequireEvents(step.Events, FrozenAreaCompatibility.Events(result.Events), "step 16 events"));
         Assert.Equal("step 16 events diverged: expected 3, got 6", failure.Message);
 
         // Synthetic causal control: remove only stun from an independently verified prefix.
@@ -68,7 +68,7 @@ public sealed class SchemeDefeatGameRegressionTests : SimulationHarnessTestBase
         ReplayPrefix(lines, control, 16);
         World.MoveToTop(control.State.Cards[96], control.State.AreaOf(DeckType.RemovedArea));
         var continued = control.Resolve(DecisionFor(control, step).Resolve(control.Pending!));
-        JournalReplay.RequireEvents(step.Events, continued.Events, "unstunned payment");
+        JournalReplay.RequireEvents(step.Events, FrozenAreaCompatibility.Events(continued.Events), "unstunned payment");
         FrozenPromptCompatibility.Require(ReadStep(lines, 17).Prompt, control.Pending!, control.State, "unstunned target");
     }
 
@@ -98,7 +98,7 @@ public sealed class SchemeDefeatGameRegressionTests : SimulationHarnessTestBase
             }
             var expectedEvents = index == 16
                 ? source.Events.Concat(ReadStep(lines, 17).Events).ToList() : source.Events;
-            JournalReplay.RequireEvents(expectedEvents, result.Events, $"current source {index}");
+            JournalReplay.RequireEvents(expectedEvents, FrozenAreaCompatibility.Events(result.Events), $"current source {index}");
             JournalReplay.RequireFingerprint(ReadStep(lines, index == 16 ? 17 : index).Digest,
                 FrozenDigestCompatibility.Fingerprint(game.State), $"current source {index}");
         }
@@ -159,7 +159,7 @@ public sealed class SchemeDefeatGameRegressionTests : SimulationHarnessTestBase
         // The recorded nine events stay exact through his attack initiation.
         Assert.Equal(9, step.Events.Count);
         Assert.Equal(14, events.Count);
-        JournalReplay.RequireEvents(step.Events, events.Take(9).ToList(), "current source 45 prefix");
+        JournalReplay.RequireEvents(step.Events, FrozenAreaCompatibility.Events(events.Take(9).ToList()), "current source 45 prefix");
         var attack = Assert.IsType<AttackBoundary>(events[8]);
         Assert.Equal(52, attack.Source);
         Assert.Equal(1, attack.Target);
@@ -180,7 +180,7 @@ public sealed class SchemeDefeatGameRegressionTests : SimulationHarnessTestBase
         Assert.Equal(53, Assert.IsType<AbilityWindowResult>(events[13]).Source);
         Assert.Equal(1, game.State.Cards[53].Tokens["c_ammo"]);
         var failure = Assert.Throws<ReplayDivergenceException>(() =>
-            JournalReplay.RequireEvents(step.Events, events, "step 45 events"));
+            JournalReplay.RequireEvents(step.Events, FrozenAreaCompatibility.Events(events), "step 45 events"));
         Assert.Equal("step 45 events diverged: expected 9, got 14", failure.Message);
     }
 
@@ -191,7 +191,11 @@ public sealed class SchemeDefeatGameRegressionTests : SimulationHarnessTestBase
             ["abilities"]![0]!["trigger"]!;
         Assert.Equal("trigger.player", trigger["player"]!.GetValue<string>());
         trigger["player"] = "you";
-        return data with { Abilities = AbilityCatalog.Parse(book.ToJsonString()) };
+        return data with
+        {
+            Abilities = AbilityLowering.Book(AbilityCatalog.Parse(book.ToJsonString()),
+                data.Setup.Areas.All.Select(area => area.Declaration)),
+        };
     }
 
     private static void AssertAllyDefeat(Game game, StepRecord step, IReadOnlyList<GameEvent> events)
@@ -228,7 +232,7 @@ public sealed class SchemeDefeatGameRegressionTests : SimulationHarnessTestBase
             Assert.Equal(index, step.Step);
             FrozenPromptCompatibility.Require(step.Prompt, game.Pending!, game.State, $"step {index}");
             var result = game.Resolve(DecisionFor(game, step).Resolve(game.Pending!));
-            JournalReplay.RequireEvents(step.Events, result.Events, $"step {index}");
+            JournalReplay.RequireEvents(step.Events, FrozenAreaCompatibility.Events(result.Events), $"step {index}");
             JournalReplay.RequireFingerprint(step.Digest, FrozenDigestCompatibility.Fingerprint(game.State), $"step {index}");
         }
     }
@@ -260,7 +264,7 @@ public sealed class SchemeDefeatGameRegressionTests : SimulationHarnessTestBase
         var data = SimulationData.Load(RepositoryRoot());
         var opened = Marvel.Sim.OpenedGame.Open(content is null ? data : content(data), config, start.Seed);
         Assert.Equal(start.InitialDigest, FrozenDigestCompatibility.Canonical(opened.Game.State));
-        JournalReplay.RequireEvents(start.SetupEvents, opened.SetupEvents, "setup");
+        JournalReplay.RequireEvents(start.SetupEvents, FrozenAreaCompatibility.Events(opened.SetupEvents), "setup");
         return (lines, opened.Game);
     }
 }

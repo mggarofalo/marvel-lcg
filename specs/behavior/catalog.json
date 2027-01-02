@@ -82296,7 +82296,7 @@
       "id": "setup:campaign:crossbones",
       "kind": "setup",
       "title": "Crossbones",
-      "fingerprint": "sha256:ec374be70f3cc0470f8fac3ff5efe94624e7c7fde10b11167edf11c720a78602",
+      "fingerprint": "sha256:5e09fce0cbb1cd07d30283d0ed78f6a0f37ef5262a748f2caafc5e7966391d0c",
       "scope": "campaign",
       "disposition": "outside-core",
       "obligations": [
@@ -82318,7 +82318,7 @@
       "id": "setup:campaign:crossbones_expert",
       "kind": "setup",
       "title": "Crossbones",
-      "fingerprint": "sha256:2c96ccbd4d8252ea1dd255b24083780b17b1c068a2a161cbf0a8e22f0b77f67d",
+      "fingerprint": "sha256:f965d14b7ee7d549321f4bbae498c6fd2c1b6c385130653d338f81fc33704707",
       "scope": "campaign",
       "disposition": "outside-core",
       "obligations": [
@@ -82756,7 +82756,7 @@
       "id": "setup:campaign:red_skull",
       "kind": "setup",
       "title": "Red Skull",
-      "fingerprint": "sha256:3780aa4f86373e4bff91cc3a6c0b5c2f140438063e70fcb06d40258bcdccea67",
+      "fingerprint": "sha256:3087815985f46f5043877426d45125eb46b51f61e631a91112f4c242f5c06cdd",
       "scope": "campaign",
       "disposition": "outside-core",
       "obligations": [
@@ -82778,7 +82778,7 @@
       "id": "setup:campaign:red_skull_expert",
       "kind": "setup",
       "title": "Red Skull",
-      "fingerprint": "sha256:3650cbd680acd7fe3bb3c4b4fa89879c03a1de74fa304d67ecd842d405d88c70",
+      "fingerprint": "sha256:c0c5e5dc5fededb7c49c1c1adc4d36c7c286a84a83a21ad8718fed01d0cfcca7",
       "scope": "campaign",
       "disposition": "outside-core",
       "obligations": [

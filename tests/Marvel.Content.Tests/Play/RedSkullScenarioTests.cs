@@ -14,8 +14,8 @@ public sealed class RedSkullScenarioTests
         Assert.Equal("04125", f.Villain.FaceId);
         Assert.Equal("04128b", f.Main.FaceId);
         Assert.Equal("04139", Assert.Single(f.World.AreaOf(DeckType.SideSchemesArea).Cards).FaceId);
-        Assert.NotEmpty(f.World.AreaOf(DeckType.SideSchemeDeck).Cards);
-        Assert.All(f.World.AreaOf(DeckType.SideSchemeDeck).Cards,
+        Assert.NotEmpty(f.World.DeclaredArea("side_scheme_deck").Cards);
+        Assert.All(f.World.DeclaredArea("side_scheme_deck").Cards,
             card => Assert.Equal(CardKind.EncounterSideScheme, f.World.Facts.Kind(card.FaceId)));
         Assert.DoesNotContain(f.World.AreaOf(DeckType.EncounterDeck).Cards,
             card => f.World.Facts.Kind(card.FaceId) == CardKind.EncounterSideScheme);
@@ -23,10 +23,33 @@ public sealed class RedSkullScenarioTests
     }
 
     [Fact]
+    public void ADiscardedSideSchemeLiesInTheSideSchemeDiscardPileAndTheDigestSpellsBothPlaces()
+    {
+        // pack:mc10:side-scheme-deck: "When a side-scheme is defeated or otherwise discarded, place
+        // it in the side-scheme discard pile." The digest zone is the declared kind and id
+        // (docs/state-digest-v5.md, "Version 5"); that spelling is the engine's choice.
+        var f = RedSkullFixture.Create();
+        var deck = f.World.DeclaredArea("side_scheme_deck");
+        var scheme = deck.Cards[^1];
+        World.MoveToTop(scheme, f.World.AreaOf(DeckType.SideSchemesArea));
+        int left = deck.Cards.Count;
+
+        Discard.Card(f.World, scheme, "test", []);
+
+        Assert.Equal([scheme], f.World.DeclaredArea("side_scheme_discard_pile").Cards);
+        Assert.True(scheme.FaceUp);
+        Assert.DoesNotContain(scheme, f.World.AreaOf(DeckType.EncounterDiscardPile).Cards);
+        var digest = f.World.Digest();
+        Assert.Equal("DeclaredDiscardPile:side_scheme_discard_pile", digest.Cards.Single(card => card.Id == scheme.ObjectId).Zone);
+        Assert.Equal(left, digest.Cards.Count(card => card.Zone == "DeclaredDeck:side_scheme_deck"));
+        Assert.StartsWith("{\"v\":5,", digest.Canonical());
+    }
+
+    [Fact]
     public void VillainPhaseStepOneRevealsExactlyOneSideScheme()
     {
         var f = RedSkullFixture.Create();
-        var deck = f.World.AreaOf(DeckType.SideSchemeDeck);
+        var deck = f.World.DeclaredArea("side_scheme_deck");
         var target = deck.Cards.Single(card => card.FaceId == "04143");
         World.MoveToTop(target, deck);
         int before = deck.Cards.Count;
@@ -42,7 +65,7 @@ public sealed class RedSkullScenarioTests
     public void NewWorldHydraFrontRevealsBeforeItsBackStartingThreat()
     {
         var f = RedSkullFixture.Create();
-        var deck = f.World.AreaOf(DeckType.SideSchemeDeck);
+        var deck = f.World.DeclaredArea("side_scheme_deck");
         var target = deck.Cards.Single(card => card.FaceId == "04143");
         World.MoveToTop(target, deck);
         MainScheme.Advance(f.World, f.World.Facts, f.Runner, f.Main, "test", []);
@@ -64,7 +87,7 @@ public sealed class RedSkullScenarioTests
         DamagePlacement.Resolve(f.World, f.World.Facts, new DamageRequest(hero, f.Villain, 3, "test", "Damage"), []);
         f.Finish();
         Assert.Equal(0, f.Villain.Damage);
-        World.MoveToTop(house, f.World.AreaOf(DeckType.SideSchemeDiscardPile));
+        World.MoveToTop(house, f.World.DeclaredArea("side_scheme_discard_pile"));
         Assert.True(f.Runner.CanTakeDamage(f.World, f.Villain, hero));
         DamagePlacement.Resolve(f.World, f.World.Facts, new DamageRequest(hero, f.Villain, 3, "test", "Damage"), []);
         f.Finish();

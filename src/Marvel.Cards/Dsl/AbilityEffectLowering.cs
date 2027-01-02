@@ -124,7 +124,6 @@ internal static class AbilityEffectLowering
             "chooseCardsToHand" => AbilityBeneathLowering.ChooseToHand(argument, child),
             "exhaustAnyNumber" => new AbilityEffect.ExhaustAnyNumber(SelectCards(Required(Fields(argument, child, "from"), "from", child), child.Child("from"))),
             "storeBeneath" => AbilityBeneathLowering.Store(argument, child),
-            "initializeAuxiliaryDeck" => AbilityAuxiliaryDeckLowering.Initialize(argument, child),
             "shuffle" => new AbilityEffect.Shuffle(SearchArea(argument, child)),
             "spend" => throw child.Error(AbilitySpendLowering.NotAStep),
             "blankPrintedTextUntilEndOfPhase" => AbilityPrintedTextLowering.Lower(argument, child),

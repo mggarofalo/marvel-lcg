@@ -10,7 +10,7 @@ namespace Marvel.Rules.State;
 /// <para>
 /// <b>The registered key set is part of the contract.</b> Zero-valued fields are
 /// emitted, so "a port that forgets to register <c>recover</c> fails on the key
-/// rather than passing by luck" (<c>docs/state-digest-v4.md</c>). An empty map
+/// rather than passing by luck" (<c>docs/state-digest-v5.md</c>). An empty map
 /// means the card registers nothing, never that the zone was skipped.
 /// </para>
 /// <para>

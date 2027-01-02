@@ -52,7 +52,6 @@ internal static class AbilitySubjectAreas
         AbilityEffect.Attach attach => [new(attach.Cards, In.AnyArea), new(attach.To, In.Play)],
         AbilityEffect.StoreBeneath store => [new(store.Cards, In.AnyArea), new(store.Host, In.Play)],
         // The cards a setup instruction names are set aside or in a deck.
-        AbilityEffect.InitializeAuxiliaryDeck deck => [new(deck.Cards, In.AnyArea)],
         // rr:choose-game-element: the choice names its own candidates; what is then done with
         // the chosen card is the body's record to answer.
         AbilityEffect.ChooseCard choice => [new(choice.From, In.AnyArea)],

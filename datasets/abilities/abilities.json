@@ -4799,7 +4799,7 @@
             "event": "WhenCardRevealed"
           },
           "effect": {
-            "reveal": { "topOf": { "auxiliaryDeck": "experimentalWeapons" } }
+            "reveal": { "topOf": { "area": "experimental_weapons_deck" } }
           }
         }
       ]
@@ -4815,15 +4815,7 @@
             "subject": "this"
           },
           "effect": {
-            "initializeAuxiliaryDeck": {
-              "deck": "experimentalWeapons",
-              "cards": {
-                "select": {
-                  "in": "scenarioSetAside",
-                  "kind": "attachment"
-                }
-              }
-            }
+            "moveCard": {"cards": {"select": {"in": "scenarioSetAside", "kind": "attachment"}}, "to": {"area": "experimental_weapons_deck"}, "position": "shuffled"}
           }
         }
       ]
@@ -4858,7 +4850,7 @@
             "event": "WhenCardRevealed"
           },
           "effect": {
-            "reveal": { "topOf": { "auxiliaryDeck": "experimentalWeapons" } }
+            "reveal": { "topOf": { "area": "experimental_weapons_deck" } }
           }
         }
       ]
@@ -4875,7 +4867,7 @@
             "event": "WhenCardRevealed"
           },
           "effect": {
-            "reveal": { "topOf": { "auxiliaryDeck": "experimentalWeapons" } }
+            "reveal": { "topOf": { "area": "experimental_weapons_deck" } }
           }
         }
       ]
@@ -8894,7 +8886,7 @@
             "timing": "Setup",
             "subject": "this"
           },
-          "effect": {"seq": [{"search": {"in": "encounterDeck", "for": {"title": "The Red House"}, "then": {"putIntoPlay": {"card": "chosen", "where": "printedDestination"}}}}, {"initializeAuxiliaryDeck": {"deck": "sideSchemes", "cards": {"select": {"in": "encounterDeck", "kind": "sideScheme"}}}}]}
+          "effect": {"seq": [{"search": {"in": "encounterDeck", "for": {"title": "The Red House"}, "then": {"putIntoPlay": {"card": "chosen", "where": "printedDestination"}}}}, {"moveCard": {"cards": {"select": {"in": "encounterDeck", "kind": "sideScheme"}}, "to": {"area": "side_scheme_deck"}, "position": "shuffled"}}]}
         }
       ]
     },
@@ -8906,7 +8898,7 @@
         {
           "trigger": { "timing": "ForcedResponse", "event": "WhenVillainPhaseStepOneEnds" },
           "effect": {
-            "reveal": { "topOf": { "auxiliaryDeck": "sideSchemes" } }
+            "reveal": { "topOf": { "area": "side_scheme_deck" } }
           }
         }
       ]
@@ -8919,7 +8911,7 @@
         {
           "trigger": { "timing": "ForcedResponse", "event": "WhenVillainPhaseStepOneEnds" },
           "effect": {
-            "reveal": { "topOf": { "auxiliaryDeck": "sideSchemes" } }
+            "reveal": { "topOf": { "area": "side_scheme_deck" } }
           }
         }
       ]
@@ -8936,7 +8928,7 @@
             "event": "WhenCardRevealed"
           },
           "effect": {
-            "reveal": { "topOf": { "auxiliaryDeck": "sideSchemes" } }
+            "reveal": { "topOf": { "area": "side_scheme_deck" } }
           }
         }
       ]

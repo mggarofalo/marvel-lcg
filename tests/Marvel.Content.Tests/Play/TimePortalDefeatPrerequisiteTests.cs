@@ -28,7 +28,7 @@ public sealed class TimePortalDefeatPrerequisiteTests
         var world = redSkull ? RedSkullFixture.Create().World : ThorActualFixture.Board("06001a");
         var runner = AuthoredCards.Runner();
         world.Abilities = runner;
-        var origin = world.AreaOf(redSkull ? DeckType.SideSchemeDeck : DeckType.EncounterDeck);
+        var origin = redSkull ? world.DeclaredArea("side_scheme_deck") : world.AreaOf(DeckType.EncounterDeck);
         var scheme = world.CreateCard(portal ? "11033" : "01109", origin);
         World.MoveToTop(scheme, world.AreaOf(DeckType.SideSchemesArea));
         // rr:leaves-play.2: "Return each token and status card on that card to the supply."
@@ -39,15 +39,18 @@ public sealed class TimePortalDefeatPrerequisiteTests
         Defeat.Scheme(world, world.Facts, scheme, "test", events);
         events.AddRange(Agendas.Finish(world, world.Facts, runner));
 
-        var expected = portal ? DeckType.EncounterDeck
-            : redSkull ? DeckType.SideSchemeDiscardPile : DeckType.EncounterDiscardPile;
-        Assert.Equal(expected, scheme.Area.Type);
-        Assert.Contains(scheme, world.AreaOf(expected).Cards);
-        Assert.DoesNotContain(scheme, world.AreaOf(portal && redSkull
-            ? DeckType.SideSchemeDiscardPile : DeckType.RemovedArea).Cards);
+        var expected = Destination(world, redSkull, portal);
+        Assert.Same(expected, scheme.Area);
+        Assert.Contains(scheme, expected.Cards);
         Assert.Equal(portal ? 1 : 0, events.OfType<CardsMoved>().Count(e =>
             e.Verb == "Shuffle_Into" && e.Cards.Any(c => c.Card == scheme.ObjectId)));
         Assert.DoesNotContain(scheme.Tokens, token => token.Value != 0);
         Assert.Empty(world.Agenda.Outstanding);
+    }
+
+    private static Area Destination(World world, bool redSkull, bool portal)
+    {
+        if (portal) return world.AreaOf(DeckType.EncounterDeck);
+        return redSkull ? world.DeclaredArea("side_scheme_discard_pile") : world.AreaOf(DeckType.EncounterDiscardPile);
     }
 }

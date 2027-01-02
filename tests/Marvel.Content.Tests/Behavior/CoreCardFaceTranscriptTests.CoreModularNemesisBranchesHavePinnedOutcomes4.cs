@@ -12,17 +12,17 @@ public sealed class CoreCardFaceTranscriptCoreModularNemesisBranchesHavePinnedOu
         var results = CoreTranscriptCorpus.All.Where(candidate => candidate.Scenario.StartsWith("specs/behavior/core/core-modular-nemesis.feature::", StringComparison.Ordinal)).ToDictionary(result => result.Scenario, StringComparer.Ordinal);
         var expected = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["specs/behavior/core/core-modular-nemesis.feature::The first player breaks an encounter attachment target tie"] = "9eb286ad8b314dc38746fc0918ae2a4acb0759e360a43f441f915f468347a271",
-            ["specs/behavior/core/core-modular-nemesis.feature::Legions of Hydra finds Madame Hydra before counting Hydra enemies"] = "3fb4cb96cc06c829fa98f543539041d9dd168b785841908c9b9b439f1e0dcdb8",
-            ["specs/behavior/core/core-modular-nemesis.feature::Legions of Hydra counts every Hydra enemy already in play"] = "0dea5f30623575c9356f23eff2e82737fc24f6283aabe1deade3dbb0b615b089",
-            ["specs/behavior/core/core-modular-nemesis.feature::Madame Hydra places threat after attacking"] = "11a19cd6667eecb543d83d6237c1dd15001855dd62506557cb446e29e29d2fbd",
-            ["specs/behavior/core/core-modular-nemesis.feature::Madame Hydra chooses one of two Legions schemes for her threat"] = "2aea610527855e996d2ca9a5cbc1363810e4348aab5ec5817c50115d251433f9",
-            ["specs/behavior/core/core-modular-nemesis.feature::Madame Hydra places threat after scheming"] = "4975470c26c8da1b3cf976464fb67ca28e2ccb2dffb87a485ab5f85511db028f",
-            ["specs/behavior/core/core-modular-nemesis.feature::The Doomsday Chair finds M.O.D.O.K. outside play"] = "930181ae8c4017a3d956e048b084f18a63bdcef6debaff64fc23dbcc8396e262",
-            ["specs/behavior/core/core-modular-nemesis.feature::The Doomsday Chair does not search when M.O.D.O.K. is in play"] = "b9a85508c78c1ce0da430b978c6f04e66d3f38e9855a334995d50e52bbbb3ee7",
-            ["specs/behavior/core/core-modular-nemesis.feature::M.O.D.O.K. retaliates against an attacking hero"] = "556dadda706952b354674acbe2265ccfd4d5a9c8b47ff4074aff810a48e783ac",
-            ["specs/behavior/core/core-modular-nemesis.feature::Biomechanical Upgrades attaches to the highest printed hit points and surges"] = "5ec0de97bdc5ff979f406138f5d41b44c80baade91ef5d76e36e933aa320fda9",
-            ["specs/behavior/core/core-modular-nemesis.feature::Biomechanical Upgrades can attach to a facedown Drone"] = "d3d7c6744387b08b1bf4c199798ad15270b21eac3f56d8c8c5c40ee2aad39896",
+            ["specs/behavior/core/core-modular-nemesis.feature::The first player breaks an encounter attachment target tie"] = "41135588523337f73ab2e9ecef0b3aec76131ecbbee4f19a218e3f3a93572962",
+            ["specs/behavior/core/core-modular-nemesis.feature::Legions of Hydra finds Madame Hydra before counting Hydra enemies"] = "0fdefc9d67619be3ee188112af689e4d4de1bd00d313f31589ec5c516c2d8e92",
+            ["specs/behavior/core/core-modular-nemesis.feature::Legions of Hydra counts every Hydra enemy already in play"] = "e9fd4f1e47fc1c113da9b9a982cf51739c9f30e495dedbd0517be9a27a80bed0",
+            ["specs/behavior/core/core-modular-nemesis.feature::Madame Hydra places threat after attacking"] = "b81429d12b6ee56618005c5565786267c46c93976588df818000883691e1a654",
+            ["specs/behavior/core/core-modular-nemesis.feature::Madame Hydra chooses one of two Legions schemes for her threat"] = "5e2960035281616a02dc8ef2fa8951acb0d03652e54627e4aa55f0bd5f171039",
+            ["specs/behavior/core/core-modular-nemesis.feature::Madame Hydra places threat after scheming"] = "5be6b057221310ccf1d847fd754f168f00472ae03e949095642507cf498bd9dd",
+            ["specs/behavior/core/core-modular-nemesis.feature::The Doomsday Chair finds M.O.D.O.K. outside play"] = "94ef6716dc0cbfc650014a0bbf312a08845bfa5a3eed9d5b190dd0c33791db9a",
+            ["specs/behavior/core/core-modular-nemesis.feature::The Doomsday Chair does not search when M.O.D.O.K. is in play"] = "9ec6cfbf81fb3564ccaac0fc4d7f474029dba9fadf50051c8f58daba2fa6f85d",
+            ["specs/behavior/core/core-modular-nemesis.feature::M.O.D.O.K. retaliates against an attacking hero"] = "b9f4ba1b88f56a997e693da6dce0328eb77d5bb9257fded5f32b599584bd6715",
+            ["specs/behavior/core/core-modular-nemesis.feature::Biomechanical Upgrades attaches to the highest printed hit points and surges"] = "ad33f9c5f60d1e6787d5f1afaa88a91a0d3142ba86b8e14e5cf82a58d2faee16",
+            ["specs/behavior/core/core-modular-nemesis.feature::Biomechanical Upgrades can attach to a facedown Drone"] = "1ae2c9dfe79e3f5837de63dc744eda4ba3642bb3e47890ca49dd69ea10288ac9",
         };
         Assert.Equal(expected.Count, results.Count);
         foreach ((string scenario, string digest)in expected)

@@ -117,7 +117,9 @@ of this model is meant to be paid only by the scenarios that need it, and
 
 Some out-of-play places are defined by a rules insert rather than by the Rules
 Reference: `pack:mc16:the-collection`, `pack:mc10:side-scheme-deck`,
-`pack:mc08:the-invocation-deck`. `rr:in-play-and-out-of-play.4` is what lets a
+`pack:mc10:experimental-weapons-deck`, `pack:mc08:the-invocation-deck`. The
+setup dataset declares the two Rise of Red Skull decks; the engine has no zone
+or procedure of its own for either. `rr:in-play-and-out-of-play.4` is what lets a
 card reach one: abilities interact only with cards in play "unless the ability
 text specifically refers to an out-of-play area or element".
 
@@ -139,7 +141,8 @@ first. The engine compares a declared id with nothing but another id.
 
 A card ability names one with `{"area": id}`
 ([card-dsl.md](card-dsl.md#declared-areas)); the id reaches the engine bound to
-its declaration, so no engine file holds one as a string.
+its declaration, so no source file holds one as a string;
+`DeclaredAreaIdGateTests` fails the build on one that does.
 
 What happens at one is `DeclaredAreaMoves`, and each rule is read from the
 declaration's facts:
@@ -174,7 +177,7 @@ declaration's facts:
 A declared area is **not** a play area or a game area, and it is not the place
 beneath a card: it has no host, lasts for the game, and sits in one play area
 like any other area. The digest spells it `Kind:id`
-([state-digest-v4.md](state-digest-v4.md)).
+([state-digest-v5.md](state-digest-v5.md)).
 
 ## The rules that resolve by place
 

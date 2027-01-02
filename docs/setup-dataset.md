@@ -234,7 +234,11 @@ The setup and state tests hold each distinction independently.
 An out-of-play place that a rules insert defines is declared once, in an optional
 top-level `areas` object. A scenario row, an encounter set or a hero lists the
 ids it brings in an optional `areas` array. The engine side is described in
-[places.md](places.md#declared-areas). The shipped file declares none.
+[places.md](places.md#declared-areas). The shipped file declares the two decks
+Rise of Red Skull adds: `experimental_weapons_deck`
+(`pack:mc10:experimental-weapons-deck`), which the Crossbones rows bring, and
+`side_scheme_deck` with its discard pile (`pack:mc10:side-scheme-deck`), which
+the Red Skull rows bring.
 
 ```json
 "areas": {

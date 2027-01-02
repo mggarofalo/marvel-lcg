@@ -1,4 +1,4 @@
-# State digest v4
+# State digest v5
 
 `World.Digest()` serializes the complete internal card state of one game.
 `Marvel.Core.Digest.StateDigest` writes and fingerprints the canonical document.
@@ -28,7 +28,7 @@ changing the implementation.
 The canonical document is:
 
 ```json
-{"v":4,"cards":[]}
+{"v":5,"cards":[]}
 ```
 
 `cards` contains one record for every card object, sorted by ascending `id`.
@@ -73,6 +73,32 @@ An in-play move preserves it. Profile presence is never inferred from a zone.
 Tests pin canonical profile text and compare affected gameplay against the
 base under an explicit version/assignment/departure-state policy.
 
+## Version 5
+
+Version 5 has the same document shape, record keys and fields as version 4. It
+spells three places differently. Each is a place a Rise of Red Skull insert
+defines, which setup data declares, so it writes a declared kind and its id
+where version 4 wrote a zone name of its own:
+
+| Place | Version 4 zone | Version 5 zone |
+|---|---|---|
+| the Experimental Weapons deck (`pack:mc10:experimental-weapons-deck`) | `ExperimentalWeaponsDeck` | `DeclaredDeck:experimental_weapons_deck` |
+| the side-scheme deck (`pack:mc10:side-scheme-deck`) | `SideSchemeDeck` | `DeclaredDeck:side_scheme_deck` |
+| the side-scheme discard pile | `SideSchemeDiscardPile` | `DeclaredDiscardPile:side_scheme_discard_pile` |
+
+No other byte of a record differs: the same nine keys in the same order, and the
+same `id`, `card`, `owner`, `index`, `host`, `face_up`, `profile` and `fields`.
+A board that holds no card in one of the three places differs from its version 4
+document in the version number alone. The version number changes because the
+same board of a Crossbones or Red Skull game would otherwise write two different
+documents under one version; that a respelt zone name is a new version is the
+engine's choice.
+
+The parser accepts version 5 only. The server advertises `state-digest-v5` in
+save compatibility, so a save written under an earlier version is refused as
+incompatible before any game is dealt. RNG, physical object ids and ordered
+physical card movement keep their contracts.
+
 ## Version 4
 
 Version 4 has the same document shape and record keys as version 3. It records
@@ -87,11 +113,6 @@ Under version 3 an ally wrote `health` as zero whether damaged or not, and a
 counter of a kind no card registers (`c_` keys, `k_acceleration` on a main
 scheme, `k_threat` on a support or ally) changed no byte of the digest. Two
 different boards could share a digest.
-
-The parser accepts version 4 only. The server advertises `state-digest-v4` in
-save compatibility, so a save written under version 3 is refused as
-incompatible before any game is dealt. RNG, physical object ids and ordered
-physical card movement keep their contracts.
 
 ## Object ids
 
@@ -140,7 +161,7 @@ every index makes full deck and discard order observable.
 
 The digest does not serialize play-area membership in game areas. That topology
 is covered by direct rule tests and semantic events. Adding it would require a
-new digest version, not another field silently appended to v4.
+new digest version, not another field silently appended to v5.
 
 ## Ownership and hosts
 
@@ -242,7 +263,7 @@ backslashes and Unicode edge cases. A round trip must reproduce the same bytes.
 
 ## Parsing and versions
 
-`StateDigest.Parse` accepts version 4 and reconstructs card records. A different
+`StateDigest.Parse` accepts version 5 and reconstructs card records. A different
 version raises `NotSupportedException`.
 
 Parsing exists for diagnostics and round-trip tests. It does not make alternate
@@ -281,18 +302,14 @@ games. The typed binding is reconstructed by setup, rather than serialized as
 a new digest field. Complete public setup, replay/save admission and
 visibility-safe Invocation projections remain outside this foundation.
 
-Rise of Red Skull uses three additional zone names: `ExperimentalWeaponsDeck`,
-`SideSchemeDeck`, and `SideSchemeDiscardPile`. They are engine-chosen spellings
-for the separate piles required by `pack:mc10:experimental-weapons-deck` and
-`pack:mc10:side-scheme-deck`. They use the existing zone and index fields;
-Core games create none of these areas and retain their existing digest bytes.
-Both draw piles are concealed and the discard pile is face up.
-
 A game whose setup data declares an area uses the three declared kinds with the
-`Kind:id` grammar of "Zones and indices". They add no key and change no
-existing name: a game that brings no declared area creates none of these areas
-and retains its digest bytes. A declared deck is concealed; a declared discard
-pile and a declared pile are face up.
+`Kind:id` grammar of "Zones and indices". They add no key: a game that brings no
+declared area creates none of these areas. A declared deck is concealed; a
+declared discard pile and a declared pile are face up. Rise of Red Skull's
+separate piles are declared areas: `DeclaredDeck:experimental_weapons_deck` for
+Crossbones, and `DeclaredDeck:side_scheme_deck` with
+`DeclaredDiscardPile:side_scheme_discard_pile` for Red Skull. The ids are setup
+data (`datasets/setup/setup.json`); the engine holds none of them.
 
 Campaign-tracked cards additionally register `campaign_role` (TECH=1,
 Condition=2, rescued ally=3, obligation=4), `campaign_seat`,
@@ -306,7 +323,7 @@ substitute for registered campaign state.
 Campaign Experimental Weapons additionally register `campaign_entered_play`
 (0 or 1). It records actual entry, remains set after departure, and is not set
 by revealing or boosting alone. This is the cumulative fact required by
-Crossbones' campaign victory instruction; emptying the auxiliary deck does not
+Crossbones' campaign victory instruction; emptying the Experimental Weapons deck does not
 establish that an attachment entered play.
 
 The digest tests hold:

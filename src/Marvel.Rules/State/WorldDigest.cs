@@ -42,7 +42,7 @@ internal static class WorldDigest
         return new StateDigest(records);
     }
 
-    // The zone grammar is the engine's choice (`docs/state-digest-v4.md`): the
+    // The zone grammar is the engine's choice (`docs/state-digest-v5.md`): the
     // kind's name, then `:` and the declared id for a place setup data
     // declares. Two declared areas of one kind would otherwise share a zone.
     private static string Zone(Area area) =>

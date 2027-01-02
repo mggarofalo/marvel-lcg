@@ -7,18 +7,21 @@ namespace Marvel.Sim;
 internal sealed record SimulationData(
     SetupCatalog Setup,
     CardCatalog Cards,
-    AbilityBook Abilities)
+    AbilityProgram Abilities)
 {
     public static SimulationData Load(string? requestedRoot)
     {
         string root = RepositoryRoot(requestedRoot);
+        var setup = SetupCatalog.Parse(File.ReadAllText(
+            Path.Combine(root, "datasets", "setup", "setup.json")));
         return new SimulationData(
-            SetupCatalog.Parse(File.ReadAllText(
-                Path.Combine(root, "datasets", "setup", "setup.json"))),
+            setup,
             CardCatalog.Parse(File.ReadAllText(
                 Path.Combine(root, "datasets", "cards", "cards.json"))),
-            AbilityCatalog.Parse(File.ReadAllText(
-                Path.Combine(root, "datasets", "abilities", "abilities.json"))));
+            // Bound to the setup dataset's declared areas, as the server's book is.
+            AbilityLowering.Book(AbilityCatalog.Parse(File.ReadAllText(
+                Path.Combine(root, "datasets", "abilities", "abilities.json"))),
+                setup.Areas.All.Select(area => area.Declaration)));
     }
 
     private static string RepositoryRoot(string? requested)

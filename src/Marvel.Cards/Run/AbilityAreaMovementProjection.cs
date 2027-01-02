@@ -34,9 +34,8 @@ internal static class AbilityAreaMovementProjection
     /// <summary>Traces a take of a deck top or random cards without reading the cards.</summary>
     /// <remarks>
     /// A discard changes only the areas its take reads and the discard piles. A reveal
-    /// from the encounter deck is opaque; one from an auxiliary deck moves nothing the
-    /// projection follows, which is our choice. One from a declared deck is opaque as the
-    /// encounter deck's is: the revealed card resolves (rr:reveal.step.4).
+    /// from the encounter deck is opaque, and so is one from a declared deck: the revealed
+    /// card resolves (rr:reveal.step.4).
     /// </remarks>
     internal static List<AreaProjectionState>? TryTraceTakenCards(
         this AbilityAreaProjection projection, AbilityEffect effect, List<AreaProjectionState> states,

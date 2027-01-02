@@ -153,7 +153,7 @@ public sealed class AreaDeclarationTests
         nameof(AbilityCardPlayEffect.PlayFromHand), nameof(AbilityEffect.ActivateEnemies),
         nameof(AbilityEffect.GainSurge),
         nameof(AbilityEffect.ReleaseBeneath), nameof(AbilityEffect.DiscardInvocation),
-        nameof(AbilityEffect.ReturnInvocation), nameof(AbilityEffect.InitializeAuxiliaryDeck),
+        nameof(AbilityEffect.ReturnInvocation),
         .. new[]
         {
             AbilityFixedInstruction.CaptureKangStageTwoDefeat, AbilityFixedInstruction.CaptureKangLocalCompletion,
@@ -200,8 +200,6 @@ public sealed class AreaDeclarationTests
         nameof(AbilityEffect.ReleaseBeneath) => new AbilityEffect.ReleaseBeneath(RemoveHost: false),
         nameof(AbilityEffect.DiscardInvocation) => new AbilityEffect.DiscardInvocation(),
         nameof(AbilityEffect.ReturnInvocation) => new AbilityEffect.ReturnInvocation(),
-        nameof(AbilityEffect.InitializeAuxiliaryDeck) => new AbilityEffect.InitializeAuxiliaryDeck(
-            AuxiliaryDeckKind.ExperimentalWeapons, new AbilityCardSelection.Bound(AbilityCardBinding.This)),
         _ => new AbilityEffect.Fixed(Enum.Parse<AbilityFixedInstruction>(name)),
     };
 

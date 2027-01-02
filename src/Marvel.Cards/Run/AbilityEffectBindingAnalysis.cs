@@ -209,7 +209,6 @@ internal static class AbilityEffectBindingAnalysis
         AbilityEffect.ExhaustAnyNumber exhaust => BindingCanChange(exhaust.From),
         AbilityEffect.ReleaseBeneath => false,
         AbilityEffect.StoreBeneath store => BindingCanChange(store.Cards) || BindingCanChange(store.Host),
-        AbilityEffect.InitializeAuxiliaryDeck initialize => BindingCanChange(initialize.Cards),
         // This instruction always addresses its physical source, regardless of a prior choice.
         AbilityEffect.DiscardInvocation => false,
         AbilityEffect.Shuffle or AbilityEffect.Search => false,

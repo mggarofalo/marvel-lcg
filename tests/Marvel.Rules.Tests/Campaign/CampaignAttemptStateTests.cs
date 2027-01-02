@@ -12,7 +12,7 @@ public sealed class CampaignAttemptStateTests
     public void RevealingAnExperimentalWeaponDoesNotRecordEntryUntilItActuallyEntersPlay()
     {
         var world = new World(new Printed(), 1);
-        var card = world.CreateCard("weapon", world.AreaOf(DeckType.ExperimentalWeaponsDeck));
+        var card = world.CreateCard("weapon", world.AreaOf(DeckType.AsideDeck));
         var setup = new CampaignGameSetup("synthetic", false, CampaignStage.Crossbones, 1, [], [], 0);
         new CampaignAttemptState(setup, [], [card.ObjectId]).Bind(world);
         World.MoveToTop(card, world.AreaOf(DeckType.RevealingArea));

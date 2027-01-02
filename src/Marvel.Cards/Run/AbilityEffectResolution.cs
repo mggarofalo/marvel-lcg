@@ -87,7 +87,7 @@ internal static class AbilityEffectResolution
             or AbilityPricingEffect.ReduceFirstAllyCost or AbilityPricingEffect.IncreaseNextEventCost
             or AbilityPricingEffect.ReduceNextCardCost or AbilityEffect.AllowPlayBeneath
             or AbilityEffect.AllowPlayFromDiscard or AbilityEffect.Attach or AbilityEffect.ReleaseBeneath
-            or AbilityEffect.StoreBeneath or AbilityEffect.InitializeAuxiliaryDeck or AbilityEffect.Shuffle
+            or AbilityEffect.StoreBeneath or AbilityEffect.Shuffle
             or AbilityEffect.GrantTrait or AbilityEffect.GrantField or AbilityEffect.DefineBaseValue
             or AbilityEffect.DefineProfile or AbilityEffect.GrantTraitCharacters
             or AbilityEffect.GrantControlledCharacters or AbilityEffect.EngageTopAsMinion or AbilityEffect.DiscardTop

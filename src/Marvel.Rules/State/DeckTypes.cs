@@ -11,7 +11,6 @@ public static class DeckTypes
     [
         DeckType.PlayerDeck, DeckType.DiscardPile, DeckType.AdditionalDeck,
         DeckType.AdditionalDiscardPile, DeckType.EncounterDeck, DeckType.EncounterDiscardPile,
-        DeckType.ExperimentalWeaponsDeck, DeckType.SideSchemeDeck, DeckType.SideSchemeDiscardPile,
 
         // `rr:deck.1` orders a deck, and the inserts that define the declared
         // decks keep them facedown; `rr:discard-pile.2` keeps a discard pile
@@ -39,7 +38,7 @@ public static class DeckTypes
         DeckType.VillainArea, DeckType.BoostingArea, DeckType.EnvironmentArea,
         DeckType.EvidenceArea, DeckType.ProcessingArea, DeckType.RevealingArea,
         DeckType.VictoryDisplay, DeckType.StatusArea, DeckType.RuleArea,
-        DeckType.SideSchemeDiscardPile, DeckType.DeclaredDiscardPile, DeckType.DeclaredPile,
+        DeckType.DeclaredDiscardPile, DeckType.DeclaredPile,
     ];
 
     /// <summary>Whether a card entering this kind of place is turned face down.</summary>
@@ -70,8 +69,6 @@ public static class DeckTypes
         DeckType.PlayerDeck
         or DeckType.AdditionalDeck
         or DeckType.EncounterDeck
-        or DeckType.ExperimentalWeaponsDeck
-        or DeckType.SideSchemeDeck
         or DeckType.DeclaredDeck
         or DeckType.DealtEncounterCardsDeck
         or DeckType.BoostCardsDeck

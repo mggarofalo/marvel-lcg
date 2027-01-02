@@ -33,8 +33,10 @@ public sealed class HammerThrowStageEffectsTests
         var control = Prepare(runner, first, next);
         foreach (var game in new[] { probed, control })
         {
-            var area = game.World.AreaOf(next == "04060"
-                ? DeckType.ExperimentalWeaponsDeck : DeckType.EncounterDeck);
+            // Crossbones III reveals from the deck his scenario declares.
+            if (next == "04060") ShippedAreas.Bring(game.World);
+            var area = next == "04060"
+                ? game.World.DeclaredArea("experimental_weapons_deck") : game.World.AreaOf(DeckType.EncounterDeck);
             var card = game.World.CreateCard(revealed, area);
             if (next is "04110" or "04111") game.World.CreateCard(revealed, area);
             var before = Snapshot(game.World);

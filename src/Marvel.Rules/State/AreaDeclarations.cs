@@ -7,7 +7,7 @@ namespace Marvel.Rules.State;
 /// An id names exactly one place in a world, so a deck's id, its discard pile's
 /// id and every other declaration's ids are distinct. The id's spelling is the
 /// engine's choice and is part of the state digest's zone grammar
-/// (<c>docs/state-digest-v4.md</c>): lowercase letters, digits and underscores,
+/// (<c>docs/state-digest-v5.md</c>): lowercase letters, digits and underscores,
 /// which cannot collide with the <c>:</c> and <c>/</c> the grammar uses.
 /// </remarks>
 public sealed class AreaDeclarations

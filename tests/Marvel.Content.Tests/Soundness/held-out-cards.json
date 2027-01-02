@@ -4845,7 +4845,7 @@
       "M4",
       "X:Future Past auxiliary deck"
      ],
-     "note": "eachPlayer search deck for ally, moveCard beneath this; auxiliaryDeck has no Future Past name; flip to Rescue Captives.",
+     "note": "eachPlayer search deck for ally, moveCard beneath this; no area is declared for the Future Past deck, whose contents come from the campaign log; flip to Rescue Captives.",
      "row": {
       "cards": [
        {

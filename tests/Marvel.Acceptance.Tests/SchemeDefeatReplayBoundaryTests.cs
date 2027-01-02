@@ -30,7 +30,7 @@ public sealed class SchemeDefeatReplayBoundaryTests : SimulationHarnessTestBase
             }
             FrozenPromptCompatibility.Require(step.Prompt, game.Pending!, game.State, $"step {index}");
             var result = game.Resolve(DecisionFor(game, step).Resolve(game.Pending!));
-            JournalReplay.RequireEvents(step.Events, result.Events, $"step {index}");
+            JournalReplay.RequireEvents(step.Events, FrozenAreaCompatibility.Events(result.Events), $"step {index}");
             JournalReplay.RequireFingerprint(step.Digest, FrozenDigestCompatibility.Fingerprint(game.State), $"step {index}");
         }
 
@@ -41,7 +41,7 @@ public sealed class SchemeDefeatReplayBoundaryTests : SimulationHarnessTestBase
         // Crossbones' attack, then starts the engaged minion's distinct attack.
         Assert.Equal(4, boundary.Events.Count);
         Assert.Equal(7, changed.Events.Count);
-        JournalReplay.RequireEvents(boundary.Events, changed.Events.Take(4).ToList(), "step 30 prefix");
+        JournalReplay.RequireEvents(boundary.Events, FrozenAreaCompatibility.Events(changed.Events.Take(4).ToList()), "step 30 prefix");
         var completion = Assert.IsType<AttackCompleted>(changed.Events[4]);
         Assert.Equal(51, completion.Enemy);
         Assert.Equal(1, completion.Defender);
@@ -58,7 +58,7 @@ public sealed class SchemeDefeatReplayBoundaryTests : SimulationHarnessTestBase
         // The research policy is not an admitted simulation-replay policy.
         // Its recorded decisions use the production journal comparison directly.
         var failure = Assert.Throws<ReplayDivergenceException>(() =>
-            JournalReplay.RequireEvents(boundary.Events, changed.Events, "step 30 events"));
+            JournalReplay.RequireEvents(boundary.Events, FrozenAreaCompatibility.Events(changed.Events), "step 30 events"));
         Assert.Contains("step 30 events diverged: expected 4, got 7", failure.Message);
     }
 
@@ -87,7 +87,7 @@ public sealed class SchemeDefeatReplayBoundaryTests : SimulationHarnessTestBase
                 Assert.Equal("04070", source.Decision.Label);
                 // Exact scheme-defeat events retain the support/controller
                 // attribution, Crossbones activation and resulting threat.
-                JournalReplay.RequireEvents(source.Events, result.Events, "support defeats Crossbones' Assault");
+                JournalReplay.RequireEvents(source.Events, FrozenAreaCompatibility.Events(result.Events), "support defeats Crossbones' Assault");
             }
             if (index == 72) AssertSimultaneousForcedInterrupts(game, source, result.Events);
         }
@@ -126,7 +126,7 @@ public sealed class SchemeDefeatReplayBoundaryTests : SimulationHarnessTestBase
         // Laser Rifle alone resolved without a prompt in the recording.
         Assert.Equal(13, step.Events.Count);
         Assert.Equal(12, events.Count);
-        JournalReplay.RequireEvents(step.Events.Take(12).ToList(), events, "current source 72 prefix");
+        JournalReplay.RequireEvents(step.Events.Take(12).ToList(), FrozenAreaCompatibility.Events(events), "current source 72 prefix");
         var attack = Assert.IsType<AttackBoundary>(events[11]);
         Assert.Equal((52, 1), (attack.Source, attack.Target));
         var order = game.Pending!;
@@ -136,7 +136,7 @@ public sealed class SchemeDefeatReplayBoundaryTests : SimulationHarnessTestBase
         Assert.Equal("04064", game.State.Cards[53].FaceId);
         Assert.Equal("04072", game.State.Cards[66].FaceId);
         var failure = Assert.Throws<ReplayDivergenceException>(() =>
-            JournalReplay.RequireEvents(step.Events, events, "step 72 events"));
+            JournalReplay.RequireEvents(step.Events, FrozenAreaCompatibility.Events(events), "step 72 events"));
         Assert.Equal("step 72 events diverged: expected 13, got 12", failure.Message);
     }
 
@@ -178,7 +178,7 @@ public sealed class SchemeDefeatReplayBoundaryTests : SimulationHarnessTestBase
             header.DecisionLimit, null, RepositoryRoot());
         var opened = Marvel.Sim.OpenedGame.Open(SimulationData.Load(RepositoryRoot()), config, start.Seed);
         Assert.Equal(start.InitialDigest, FrozenDigestCompatibility.Canonical(opened.Game.State));
-        JournalReplay.RequireEvents(start.SetupEvents, opened.SetupEvents, "setup");
+        JournalReplay.RequireEvents(start.SetupEvents, FrozenAreaCompatibility.Events(opened.SetupEvents), "setup");
         return (lines, opened.Game);
     }
 }

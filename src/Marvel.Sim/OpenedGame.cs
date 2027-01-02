@@ -22,6 +22,8 @@ internal sealed record OpenedGame(
         string campaign = SimulationHarnessSupport.CampaignKey(config);
         var scenario = ScenarioDealer.Prepare(data.Setup,
             new DealRequest(campaign, config.Heroes, config.ModularSets), data.Cards);
+        Marvel.Cards.Binding.AbilityAreaDeal.Require(
+            data.Abilities, scenario.Blueprints.SelectMany(blueprint => blueprint.Spec.Split(',')), scenario.Areas);
         var world = WorldSetup.DealConfigured(
             data.Cards,
             scenario.Blueprints,
