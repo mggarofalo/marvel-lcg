@@ -50,22 +50,20 @@ public static class VictoryDisplay
         if (!SideSchemeDeparture.Allowed(world, card)) return;
         var display = world.AreaOf(DeckType.VictoryDisplay);
         var from = card.Area;
-        var constantsEnding = world.Effects.PreflightConstantsEnding(card);
-        using var departure = constantsEnding.Begin();
-        Discard.Attachments(world, card, trigger, events);
-        Discard.ResetLeavingState(world, card, trigger, events);
-        World.MoveToTop(card, display);
-        events.Add(new CardsMoved(
-            Places.Reference(from), Places.Reference(display),
-            [new Landing(card.ObjectId, display.Cards.Count - 1)])
+        Departure.Leave(world, card, trigger, events, () =>
         {
-            Trigger = trigger,
-            Verb = verb,
-            Subjects = subject is null
-                ? null
-                : new Dictionary<int, string> { [card.ObjectId] = subject },
+            World.MoveToTop(card, display);
+            events.Add(new CardsMoved(
+                Places.Reference(from), Places.Reference(display),
+                [new Landing(card.ObjectId, display.Cards.Count - 1)])
+            {
+                Trigger = trigger,
+                Verb = verb,
+                Subjects = subject is null
+                    ? null
+                    : new Dictionary<int, string> { [card.ObjectId] = subject },
+            });
         });
-        constantsEnding.Complete(trigger, events);
     }
 
     /// <summary>Total points currently in the shared victory display.</summary>
