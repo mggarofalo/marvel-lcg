@@ -26,11 +26,13 @@ public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, 
 {
     private readonly ContentLibrary content;
     private readonly ImmutableHashSet<string> playable;
+    private readonly IReadOnlyList<RefusedContent> refusedContent;
     private IReadOnlyDictionary<string, Dictionary<string, string>> search = new Dictionary<string, Dictionary<string, string>>();
 
-    private DatasetGameFactory(ContentLibrary content, SessionCompatibility compatibility)
+    private DatasetGameFactory(ContentLibrary content, SessionCompatibility compatibility, string? contentRoot)
     {
         this.content = content;
+        refusedContent = RefusedContentProjection.From(content.Refused, contentRoot);
         playable = [.. content.Shipped.Playable, .. content.Added.Values.SelectMany(view => view.Playable)];
         CampaignDefinition = content.Shipped.CampaignDefinition;
         Compatibility = compatibility;
@@ -108,7 +110,8 @@ public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, 
                 [
                     new(ContentSourceIdentity.Shipped, Hash(cardBytes), Hash(setupBytes), Hash(abilityBytes)),
                     .. content.Identities,
-                ]))
+                ]),
+            contentRoot is null ? null : Path.GetFullPath(contentRoot))
         {
             search = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(
                 ReadBytes(root, "cards", "search.json"))!,
@@ -193,7 +196,10 @@ public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, 
             SessionSave.CurrentSchema,
             Compatibility.Shipped.CardsSha256!,
             Compatibility.Shipped.SetupSha256!,
-            Compatibility.Shipped.AbilitiesSha256!));
+            Compatibility.Shipped.AbilitiesSha256!))
+    {
+        RefusedContent = refusedContent,
+    };
 
     private static DeckHero PresentHero(ContentView view, string key)
     {
