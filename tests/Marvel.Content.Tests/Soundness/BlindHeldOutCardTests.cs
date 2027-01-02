@@ -32,7 +32,7 @@ public sealed class BlindHeldOutCardTests(ITestOutputHelper output)
     // Switchblade because attachTo is; 50009 The Iliad
     // because its Uses keyword is the card's fact and its row states only abilities; 40015
     // Fantomex because putIntoPlay names no place, the card's type giving it.
-    private const int Authorable = 17;
+    private const int Authorable = 19;
     private const int Missing = 29;
 
     // SHA-256 of the sample's cards as System.Text.Json writes them without whitespace.
