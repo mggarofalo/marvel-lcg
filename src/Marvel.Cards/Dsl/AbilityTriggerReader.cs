@@ -132,6 +132,13 @@ internal static class AbilityTriggerReader
     /// is the author having believed the card triggers on something, and the
     /// whole point of reading it back is to say so.
     /// </para>
+    /// <para>
+    /// A condition nothing produces is refused for the same reason as an
+    /// <c>alsoHappened</c> nothing produces: the vocabulary is the engine's
+    /// spelling of a triggering condition, and a row that names one outside it
+    /// is a card that loads and never fires. That the refusal is at load, and
+    /// not left to a test over the shipped book, is the engine's choice.
+    /// </para>
     /// </remarks>
     internal static string? Event(JsonElement trigger, string card, AbilityType type)
     {
@@ -146,7 +153,18 @@ internal static class AbilityTriggerReader
                     + "not timed to an occurrence and so names no triggering condition");
         }
 
-        return when ?? throw new AbilityException($"a trigger on '{card}' has no 'event'");
+        if (when is null) throw new AbilityException($"a trigger on '{card}' has no 'event'");
+
+        // A resource ability and a Special are reached by the payment and
+        // Special-resolution calls, and their event is the label of that call.
+        if (type is AbilityType.Resource or AbilityType.Special || StepConditions.Produces(when))
+        {
+            return when;
+        }
+
+        throw new AbilityException(
+            $"'{card}' triggers on '{when}', and no step in this engine produces that "
+            + "triggering condition");
     }
 
     /// <summary>
