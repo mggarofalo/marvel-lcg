@@ -1473,7 +1473,8 @@
               "in": "scenarioSetAside",
               "title": "Titania"
              }
-            }
+            },
+            "player": "defeater"
            }
           }
          }

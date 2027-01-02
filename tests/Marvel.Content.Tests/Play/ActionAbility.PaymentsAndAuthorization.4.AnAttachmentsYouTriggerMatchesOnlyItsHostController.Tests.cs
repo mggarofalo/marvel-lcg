@@ -16,11 +16,11 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAnAttachmentsYouTrigger
     [Fact]
     public void AnAttachmentsYouTriggerMatchesOnlyItsHostController()
     {
-        var runner = Runner(AuthoredCards.Charge, "Response", """{ "draw": { "player": "you", "count": 1 } }""", eventName: "WhenAttacked", player: "you");
+        var runner = Runner(AuthoredCards.Charge, "Response", """{ "draw": { "player": "you", "count": 1 } }""", eventName: "WhenFirstPlayerTokenPassed", player: "you");
         Card? attachment = null;
         var(_, world) = Playing(board => attachment = board.CreateCard(AuthoredCards.Charge, board.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), host: board.Seats[0].IdentityCard.ObjectId)), heroes: ["spider_man", "captain_marvel"], abilities: runner);
-        var ours = runner.Waiting(world, new Occurrence(1, ["WhenAttacked"], Player: 0), WindowKind.Response);
-        var theirs = runner.Waiting(world, new Occurrence(2, ["WhenAttacked"], Player: 1), WindowKind.Response);
+        var ours = runner.Waiting(world, new Occurrence(1, ["WhenFirstPlayerTokenPassed"], Player: 0), WindowKind.Response);
+        var theirs = runner.Waiting(world, new Occurrence(2, ["WhenFirstPlayerTokenPassed"], Player: 1), WindowKind.Response);
         Assert.Equal(0, Assert.Single(ours).Player);
         Assert.Empty(theirs);
     }
@@ -80,10 +80,10 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAnAttachmentsYouTrigger
     [InlineData("Response")]
     public void AnotherPlayersObligationIsExcludedFromAbilityWindows(string timing)
     {
-        var runner = Runner(AuthoredCards.EvictionNotice, timing, """{ "draw": { "player": "you", "count": 1 } }""", eventName: "WhenAttacked");
+        var runner = Runner(AuthoredCards.EvictionNotice, timing, """{ "draw": { "player": "you", "count": 1 } }""", eventName: "WhenFirstPlayerTokenPassed");
         var(_, world) = Playing(board => board.CreateCard(AuthoredCards.EvictionNotice, board.AreaOf(DeckType.ObligationsArea, PlayArea.Of(0))), heroes: ["spider_man", "captain_marvel"], abilities: runner);
         world.FirstPlayer = 1;
-        var occurrence = new Occurrence(1, ["WhenAttacked"], Player: 1);
+        var occurrence = new Occurrence(1, ["WhenFirstPlayerTokenPassed"], Player: 1);
         var prompt = Offering.Work(world, runner, occurrence, timing == "Interrupt" ? WindowKind.Interrupt : WindowKind.Response, []);
         Assert.NotNull(prompt);
         Assert.Equal(0, prompt.Player);

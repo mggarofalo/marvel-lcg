@@ -18,8 +18,8 @@ namespace Marvel.Rules.Timing;
 /// mid-call and resume it — an iterator or a blocked thread — and that cannot be
 /// written to a save, cannot be diffed against a recorded step, and cannot tell
 /// a client that the game is two windows deep. So where the game is, is a value
-/// like everything else, and it lives on <see cref="World"/> because a
-/// half-resolved occurrence has to be saved with the game.
+/// like everything else, and it lives on <see cref="World"/>. A session save
+/// does not write it: replaying the recorded decisions rebuilds it.
 /// </para>
 /// <para>
 /// The polling is <c>rr:in-player-order.1</c> exactly: "If a sequence performed

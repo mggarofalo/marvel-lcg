@@ -43,11 +43,11 @@ internal static class AbilityResolutionLifecycle
         var enemy = world.Cards[result.Enemy];
         if (result.Made)
         {
-            var occurrence = new Occurrence(0, ["WhenActivationCompleted"],
+            var occurrence = new Occurrence(0, [StepConditions.ActivationCompleted],
                 Actor: enemy.ObjectId, Player: result.Player);
             execution.RunOrdered(AbilityProgramQueries.ActiveOn(world, execution.program, enemy).Where(ability =>
                 ability.Trigger.Timing == AbilityType.ForcedResponse
-                && string.Equals(ability.Trigger.Event, "WhenActivationCompleted", StringComparison.Ordinal)),
+                && string.Equals(ability.Trigger.Event, StepConditions.ActivationCompleted, StringComparison.Ordinal)),
                 ability => new AbilityResolutionState(world, enemy, occurrence, result.Player, events)
                 {
                     Tier = ability.Trigger.Timing,
