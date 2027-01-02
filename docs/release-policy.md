@@ -1,5 +1,7 @@
 # Release identity, signing and compatibility
 
+Session save schema 8 and campaign save schema 2 replace the three dataset hashes in a save's `compatibility` with `content`, the ordered list of content sources the game was dealt from, each with a SHA-256 of every dataset file it has. Every game is dealt from the `shipped` source, so every save names it, with the same three hashes as before. Schema 7 sessions and schema 1 campaigns are refused like any other schema. It changes no protocol version, replay identity, RNG or state digest; the release manifest's dataset identity is still the three hashes of the shipped datasets.
+
 Protocol 50 adds the declared places a game brings: `declared_areas` on the world, one entry per declared id with its printed name, article, kind (`deck`, `pile`, `discardPile`), owning seat, runtime area id once the area exists, and the id it is paired with; and `declared_id` on an area. A response whose declared areas and areas do not name each other is refused before publication. No admitted product declares an area, so every response of an existing game carries an empty list and a null id. Protocol 49 peers are rejected before gameplay. It changes no replay identity, session schema, digest or RNG contract.
 
 Protocol 49 adds `withdraw`, which lets a table's owner withdraw the pending invitation to one seat without closing the table. The request carries the owner's capability and the `seat` it names; it carries no `expected_revision`, because a seat change leaves the journal a revision versions unchanged. A non-owner is refused with `not_table_owner`, and a seat with no pending invitation, whether redeemed, already withdrawn or never issued, with `invitation_not_pending`. The withdrawal is durable before it is acknowledged, and a withdrawn invitation then attaches nowhere. Every accepted table response to the owner carries `pending_invitations`, the seats whose invitation is still pending, and the owner-only `invitations` operation reads that list alone without a table view; no other seat receives it, and it never names an invitation's secret. Protocol 48 peers are rejected before gameplay. It changes no replay identity, save schema, digest or RNG: a withdrawn invitation simply leaves the stored authorities, as an owner's close already removes every invitation.
@@ -250,7 +252,9 @@ when all of the following hold:
 - its product version is not lower than the saved application version;
 - the save schema is the current schema;
 - the engine replay, RNG and state-digest identities equal the runtime's;
-- the card, setup and ability dataset SHA-256 values equal the runtime's; and
+- the card, setup and ability dataset SHA-256 values of the shipped source equal
+  the runtime's, and every other content source the save names is loaded with
+  the fingerprints the save records; and
 - complete deterministic replay verifies every recorded prompt, event, RNG
   count and state fingerprint.
 
@@ -258,8 +262,10 @@ There is no upgrade path. No adapter, migration or content admission makes a
 save written under another identity loadable, and none may be added without an
 owner decision reversing MARVEL-896.
 
-Schema 7 is the only readable and writable session schema. It records ordered
-explicit player deck recipes and campaign setup.
+Schema 8 is the only readable and writable session schema. It records ordered
+explicit player deck recipes, campaign setup, and the content sources the game
+was dealt from. Campaign schema 2 is the only readable and writable campaign
+schema.
 
 A session or campaign whose replay, RNG, digest or dataset identity differs, or
 whose last writer was newer, is refused. The server leaves its files unchanged,
@@ -290,7 +296,7 @@ saves are never handed to an older runtime as a downgrade strategy.
 ## Dataset identity
 
 The runtime dataset identity is the ordered tuple of lowercase SHA-256 digests
-already recorded by `SessionCompatibility`:
+recorded for the shipped source by `SessionCompatibility`:
 
 1. `datasets/cards/cards.json`;
 2. `datasets/setup/setup.json`; and
@@ -304,6 +310,16 @@ the repository.
 Changing a runtime dataset requires a new product version. Existing saves do
 not become compatible because the new dataset looks equivalent; they are
 refused.
+
+### Content outside the release
+
+A content root holds content added beside the shipped datasets
+([setup-dataset.md](setup-dataset.md#content-sources)). It is never a release
+input and never changes an artifact's identity: the dataset identity above is
+the shipped datasets' alone. A game that uses a content source is outside
+release support. Its save names that source and a fingerprint of its files, and
+is refused when the source changes or is not loaded; saves of other games are
+unaffected.
 
 ## Community desktop artifacts
 
@@ -445,6 +461,7 @@ concealed card data.
 | Unknown or newer save schema | Refuse the session with `save_incompatible` when its authority still reads, otherwise withhold it as unreadable; preserve its files and direct the operator to a compatible/newer server or backup restore. |
 | Replay/RNG/digest identity mismatch | Refuse before replay with `save_incompatible`; log the identity category, not hidden state. |
 | Runtime dataset mismatch | Refuse before dealing with `save_incompatible`; log which dataset category differs. |
+| A content source the save names has changed or is not loaded | Refuse before dealing with `save_incompatible`; log `content_changed` or `content_missing`. Saves that do not name that source are unaffected. |
 | Replay divergence | Refuse without mutation; report the bounded divergence stage and record position. |
 | Unsupported downgrade | Refuse sessions written by the newer product with `save_incompatible`, asking for that version; the operator reinstalls it or restores the matching pre-upgrade backup. |
 | Signature or trust failure | Do not install or publish; identify the artifact and failed trust stage without exposing local certificate-store details. |

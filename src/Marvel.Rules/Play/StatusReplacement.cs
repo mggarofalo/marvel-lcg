@@ -33,7 +33,7 @@ public static class StatusReplacement
         if (replacement is Statuses.Stunned or Statuses.Confused
             && Statuses.Afflicted(world, world.Facts, host, replacement)
             && Statuses.Vulnerable(world, world.Facts, host))
-            Discard.Card(world, host, trigger, events);
+            CardDiscarding.DiscardOrWait(world, host, trigger, events);
         return true;
     }
 

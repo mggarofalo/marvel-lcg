@@ -794,16 +794,65 @@ in player order (`rr:in-player-order`). The question is an `OrderDiscards` step,
 asked once per player before any card of the instruction is taken, and a card
 an earlier interrupt has already moved is skipped when its turn comes.
 
-Every other discard from play goes through `Discard.Card`, which cannot wait and
-raises `RulesNotImplementedException` when an interrupt is waiting: the
-attachments of a leaving host (`rr:leaves-play.2`), the ally and Restricted
-limits, end-of-round cards, delayed discards, status replacement, stage
-inheritance, Kang and elimination, and counters spent from a Uses card to
-prevent damage. Also raising: `cancelOccurrence` aimed at this occurrence
-(keeping the card in play), a watched defeat of a host with a Victory
-attachment, and several side schemes defeated together when more than one waits
-for a window. `tests/Marvel.Architecture.Tests/discard-callers.txt` lists every
-caller of the entry that cannot wait.
+### A leaving card's attachments
+
+`rr:leaves-play.2`: "When a non-villain card leaves play: Discard each card
+attached to or tucked under that card." `ruling:695437af4f9d0092`: that is
+"carried out simultaneously with the card leaving play". An attachment's discard
+is therefore imminent only once its host is certain to leave, so the host's own
+window resolves first, and a discard waits when an interrupt waits for the card
+or for a card attached to it.
+
+- A host whose window closed with the host still to be discarded: each
+  attachment that is a discard into a discard pile gets its own step and window,
+  and a `PlaceDiscardedCard` step with no window then discards the host. While
+  that step is outstanding the host's discard is still the one condition, so an
+  effect that discards the host again discards it there and then.
+- A host a card effect moves out of play any other way (`moveCard` to a hand, a
+  deck, a declared area, removal from the game, beneath or onto a card, and
+  `storeBeneath`): the instruction moves nothing, the ability suspends behind the
+  attachments' steps, and the same instruction then runs again and finds the
+  card without them. This is the path a replacement that moves a host takes, and
+  the same forced interrupt answers an attachment's discard while its invocation
+  for the host is suspended (`rr:triggering-condition.1`).
+
+Engine choices: attachments before their host, which is the order an unobserved
+leaving uses; once one attachment is watched, every attachment that is such a
+discard has a step, and the ordering above applies to them as to the cards of
+one instruction; the host's constants stay in force until it is placed. A
+Permanent attachment that is attached again, a status card and a card beneath
+the host (`ruling:b8195014e0f961b8`) are no discard from play into a discard
+pile and leave with the host as before. A Victory attachment of a defeated host
+goes to the Victory display before the host's window (`rr:victory-x`).
+
+### A game rule's discard
+
+`rr:discard` makes a rule's discard from play the same condition as an effect's.
+These wait through `CardDiscarding.DiscardOrWait`: the card chosen for the ally
+limit (`rr:ally-limit`) and for the Restricted limit, after either of which the
+player is asked again while still over the limit; a delayed discard
+(`rr:delayed-effect.1`); a card that regained a keyword with no uses left when a
+constant ended; and a Vulnerable character that became stunned or confused
+(`rr:vulnerable.1`). Engine choice: the waiting discard is scheduled where the
+agenda stands, ahead of the response window of the step that asked for it, so
+whatever else that step did in the same breath has already happened.
+
+### What cannot wait
+
+Every other discard from play goes through `Discard.Card`, and every other
+leaving through `Discard.Attachments`; neither can wait, and each raises
+`RulesNotImplementedException` before anything moves when an interrupt is
+waiting for the card or for an attachment of it: a Temporary card at the end of
+the round (the round's ending goes on from the board that discard leaves), a
+main scheme or villain stage that leaves and what the next stage does not
+inherit, a flipped host, Kang and elimination, counters spent from a Uses card to prevent damage, a card
+returned to a hand as a cost, and cards stored beneath a host at random. Also
+raising: `cancelOccurrence` aimed at this occurrence (keeping the card in play),
+several side schemes defeated together when more than one waits for a window,
+and a host discarded again inside its own open window while an interrupt waits
+for one of its attachments.
+`tests/Marvel.Architecture.Tests/discard-callers.txt` lists every caller of the
+entry that cannot wait.
 
 The pending discard lives on the step and its occurrence. Neither is saved or
 digested; replay rebuilds both.

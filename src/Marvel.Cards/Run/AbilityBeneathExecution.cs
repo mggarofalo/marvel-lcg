@@ -27,6 +27,15 @@ internal static class AbilityBeneathExecution
         var host = hostResult.Value ?? throw new RulesNotImplementedException("stored cards have no bound host");
         if (!DeckTypes.IsInPlay(host.Area.Type)) return Departed;
         var cards = cardsResult.Value.Where(card => SideSchemeDeparture.Allowed(context.World, card)).ToList();
+        if (AbilityHostedDiscards.Of(cards, context.World, context.Trigger) is { } hosted)
+        {
+            // Which cards a random choice takes is not known until it is made,
+            // and it cannot be made twice on the one seeded stream.
+            if (store.RandomCount is not null)
+                throw new RulesNotImplementedException(
+                    $"'{context.Source.FaceId}' stores cards chosen at random while an ability waits for the discard of a card attached to one");
+            return AbilityHostedDiscards.Waits(hosted);
+        }
         int count = Math.Min(store.RandomCount ?? cards.Count, cards.Count);
         for (int index = 0; index < count; index++)
         {

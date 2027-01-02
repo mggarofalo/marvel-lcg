@@ -59,6 +59,7 @@ The process accepts these options:
 | `--listen IP` | `127.0.0.1` | Local IP address on which the server listens. Host names are not accepted. |
 | `--port NUMBER` | `41923` | TCP port from 1 to 65535. |
 | `--data-root PATH` | Current directory | Repository or published-data root containing the required datasets. |
+| `--content-root PATH` | None | A folder of added content: each folder inside it is one content source. See [setup-dataset.md](setup-dataset.md#content-sources). A source that does not load is refused alone; the server still starts. |
 | `--save-root PATH` | OS local application data under `MarvelLCG/sessions` | Private directory containing committed session generations and credential verifiers. |
 | `--diagnostics-root PATH` | Disabled | Private directory retaining bounded JSON-lines operational records. |
 | `--visibility cooperative` | `cooperative` | Shows the whole cooperative table. Client viewer claims cannot hide or reveal seats. |
@@ -270,7 +271,7 @@ Never overlay a backup onto a populated volume. Keep the old volume until the
 restored server is healthy and its expected tables have synchronized.
 
 Before an upgrade, stop the server and preserve both the current image digest
-and a complete volume backup. The selected runtime replay-verifies each session against save schema 7 and its
+and a complete volume backup. The selected runtime replay-verifies each session against save schema 8 and its
 exact replay contract. No save is migrated or upgraded. A session whose replay,
 RNG, digest or dataset identity differs from the runtime's, or whose last writer
 was newer, is refused: its files stay unchanged, `session.restore.failed` records

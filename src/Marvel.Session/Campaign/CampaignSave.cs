@@ -19,7 +19,7 @@ public sealed record CampaignSave(
     public const string FormatName = "marvel-campaign";
 
     /// <summary>The supported campaign envelope version.</summary>
-    public const int CurrentSchema = 1;
+    public const int CurrentSchema = 2;
 
     /// <summary>Creates a campaign with no attempts or accepted choices.</summary>
     public static CampaignSave Create(

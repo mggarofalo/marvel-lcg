@@ -26,8 +26,11 @@ internal static class AbilityHostedMoveExecution
         // card out of play is our refusal: every hosted area belongs to a card in play.
         if (!DeckTypes.IsInPlay(host.Area.Type)) return NotMoved;
         bool applied = false;
-        foreach (var card in AbilityTakenCardsExecution.Take(
-                     move.Cards, move.Each, context.Expressions, context.Trigger, context.Events))
+        var cards = AbilityTakenCardsExecution.Take(
+            move.Cards, move.Each, context.Expressions, context.Trigger, context.Events).ToArray();
+        if (AbilityHostedDiscards.Of(cards.Where(card => card != host), context.World, context.Trigger) is { } hosted)
+            return AbilityHostedDiscards.Waits(hosted);
+        foreach (var card in cards)
             applied |= card != host && Place(move.To, card, host, context);
         if (applied) AbilityTakenCardsExecution.Settle(move.Cards, context.Expressions, context.Trigger, context.Events);
         return applied ? new(true, true, null, ImmutableDictionary<string, long>.Empty) : NotMoved;

@@ -52,7 +52,7 @@ internal static class AbilityContinuationResumption
                 BoostCounts = [],
                 Memory = state.Memory with { Results = AbilityBoostCounting.Record(state.Memory.Results, state.BoostCounts) },
             }),
-            AbilityResumeReason.DelayedEffect or AbilityResumeReason.DefenseBody =>
+            AbilityResumeReason.DelayedEffect or AbilityResumeReason.DefenseBody or AbilityResumeReason.HostedDiscards =>
                 new RunResumedNode(decoded.Ability, decoded.Node, choice),
             AbilityResumeReason.RepeatSpecial => new RunResumedNode(decoded.Ability, decoded.Node, choice, EffectApplied: true),
             _ => null,

@@ -42,7 +42,7 @@ internal static class EngineHostLifecycle
         {
             SessionSave retired = access.Session.Save with
             {
-                Compatibility = host.compatibility,
+                Compatibility = host.CompatibilityOf(access.Session.Save.Setup),
                 Session = access.Session.Save.Session.Retire(),
             };
             List<StoredAuthority> authorities = host.authority.Seats(access.Session).Retire()
@@ -106,7 +106,7 @@ internal static class EngineHostLifecycle
 
     internal static SessionSave Stamp(this EngineHost host, SessionSave save) => save with
     {
-        Compatibility = host.compatibility,
+        Compatibility = host.CompatibilityOf(save.Setup),
     };
 
     internal static ReplayOpenedGame ReplayOpen(this EngineHost host, SessionSetup setup)
@@ -188,14 +188,20 @@ internal static class EngineHostLifecycle
     private static JournalUnitStatus Status(bool complete) =>
         complete ? JournalUnitStatus.Complete : JournalUnitStatus.Open;
 
+    // A save names the sources its own game uses, so that a source the game never touched
+    // cannot refuse it later. The choice is the engine's.
+    internal static SessionCompatibility CompatibilityOf(this EngineHost host, SessionSetup setup) =>
+        host.factory is IDurableGameFactory durable ? durable.CompatibilityOf([setup]) : host.compatibility;
+
     internal static SessionCompatibility TestCompatibility() => new(
         Application: "test",
         ReplayContract: EngineBuildIdentity.ReplayContract,
         RngContract: "mt19937-iso-cxx",
         StateDigest: EngineBuildIdentity.StateDigest,
-        CardsSha256: new string('0', 64),
-        SetupSha256: new string('0', 64),
-        AbilitiesSha256: new string('0', 64));
+        Content:
+        [
+            new(ContentSourceIdentity.Shipped, new string('0', 64), new string('0', 64), new string('0', 64)),
+        ]);
 
     internal static EngineResponse Failed(
         EngineRequest request, string code, string message) =>

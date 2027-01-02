@@ -27,7 +27,7 @@ The engine already has the determinism, stable decision selectors and replay
 checks needed by this design. `Marvel.Sim` records setup, prompts, decisions,
 events and digests, then deals and resolves the game again to find divergence.
 
-Schema 7 save, atomic generation commit, strict load, verified replay, the
+Schema 8 save, atomic generation commit, strict load, verified replay, the
 information frontier, linear undo and redo, legal action reordering, and the
 redacted structured operational-log boundary are implemented for hosted
 sessions. The embedded desktop host uses the same durable ledger and replay
@@ -78,13 +78,13 @@ server replay but must never cross the client boundary. A visibility-safe
 
 ## The save is a decision trace
 
-A save is one strict UTF-8 JSON document. Schema 7 has these top-level members
+A save is one strict UTF-8 JSON document. Schema 8 has these top-level members
 in this order:
 
 ```json
 {
   "format": "marvel-session",
-  "schema": 7,
+  "schema": 8,
   "compatibility": {},
   "session": {},
   "setup": {},
@@ -97,7 +97,7 @@ in this order:
 }
 ```
 
-The runtime reads and writes schema 7 only. The setup record includes ordered
+The runtime reads and writes schema 8 only. The setup record includes ordered
 explicit player deck recipes, or null to select each hero's authored starter,
 and a required nullable `campaign` member containing exact carry-over setup.
 Unknown members, missing members and other schemas fail loading. Unsupported
@@ -125,9 +125,22 @@ but deletion is not the operation that makes a close durable.
 - the engine replay-contract id;
 - the RNG contract id;
 - the state-digest version;
-- the card dataset SHA-256;
-- the setup dataset SHA-256; and
-- the ability dataset SHA-256.
+- `content`: the content sources the game was dealt from.
+
+`content` is an ordered list. The first entry is always the `shipped` source,
+the datasets the runtime ships with, with the SHA-256 of the raw bytes of its
+card, setup and ability files. Any other source the game used follows in
+ordinal order of its id, with the SHA-256 of each file it has and null for a
+file it does not have. The list names the sources this game used and no
+others. The fingerprints are save identity: they tell a save whether the files
+its game was dealt from are still the files on disk, and they say nothing else
+about those files. The list and its order are the engine's choice.
+
+```json
+"content": [
+  { "source": "shipped", "cards_sha256": "…", "setup_sha256": "…", "abilities_sha256": "…" }
+]
+```
 
 The application version records where the save came from; equality is not a
 load requirement. The replay-contract id and dataset identities decide whether
@@ -135,9 +148,14 @@ the current application can attempt a replay. Protocol version is not replay
 authority. It may be recorded for diagnosis, but a save is not invalid merely
 because a newer client protocol can carry the same session commands.
 
-A save loads only when its replay-contract, RNG, state-digest and three dataset
-identities equal the running server's, and its application version is not newer.
-Anything else is refused before dealing a game. There is no migration, adapter or
+A save loads only when its replay-contract, RNG and state-digest identities
+equal the running server's, every source its `content` names is loaded with the
+same fingerprints, and its application version is not newer. Anything else is
+refused before dealing a game. A changed shipped dataset is refused as
+`cards_dataset_mismatch`, `setup_dataset_mismatch` or
+`abilities_dataset_mismatch`. Another source the save names is refused as
+`content_changed` when one of its files differs and `content_missing` when the
+runtime has not loaded it. A source the save does not name cannot refuse it. There is no migration, adapter or
 upgrade route from an earlier identity (MARVEL-896): a save written under another
 identity is never replayed, rewritten or published. The server leaves its files
 unchanged and logs the mismatch category. A request carrying that save's own
@@ -245,7 +263,7 @@ answers from another seat.
 
 Initial campaign recovery therefore belongs to one setup unit through the
 opening-hand boundary, including recovery decisions from every participating
-seat. This is a ledger grouping choice, not a tabletop rule. It uses schema 7
+seat. This is a ledger grouping choice, not a tabletop rule. It uses schema 8
 and the current replay contract unchanged: setup, accepted decisions, outcomes
 and replay verification retain their existing formats and meaning. The host initializes
 the active prefix at cursor zero, including after an authorized undo; later
@@ -674,7 +692,7 @@ their respective interfaces. A client cache is not a backup.
 
 The subsystem requires executable examples for:
 
-- byte-stable schema 7 records and strict parsing;
+- byte-stable schema 8 records and strict parsing;
 - atomic open with its initial save and owner authority, including crashes at
   each persistence boundary;
 - durable attach, credential revocation and owner retirement, including restart
@@ -731,7 +749,7 @@ These storage and concurrency choices are authored here, not tabletop rules.
 A campaign archive contains its fixed roster and seed, derived state, ordered
 journal, retained scenario attempts, owner verifier, encrypted entry receipt,
 attempt authorities and durable command receipts. Each scenario attempt uses the
-ordinary schema 7 session ledger. Gameplay facts that change campaign state are
+ordinary schema 8 session ledger. Gameplay facts that change campaign state are
 accepted only after replaying their session proof and comparing the factory's
 cumulative campaign inspection. Active engine seats map to stable roster seats;
 a defeated player sitting out does not change another player's identity or log.
@@ -771,7 +789,9 @@ publishes success. Closing the campaign table preserves its resumable attempt.
 A campaign's history cannot cross a committed campaign-fact frontier, and a
 completed attempt cannot be edited into a different campaign outcome.
 
-Campaign schema 1 and protocol 37 are strict compatibility boundaries. No
+Campaign schema 2 and protocol 37 are strict compatibility boundaries. A
+campaign save names the content of every retained attempt and of its roster
+dealt against each scenario of the campaign. No
 migration invents missing campaign meaning. Complete content admission is
 required before the host advertises a campaign or starts its first attempt.
 
@@ -789,7 +809,7 @@ Rename and archive advance the campaign revision without changing its rules
 journal. Archived campaigns remain readable and exportable; restore is required
 before play or campaign progression.
 
-Portable `.marvelcampaign` files contain a schema 1 campaign save and its session
+Portable `.marvelcampaign` files contain a schema 2 campaign save and its session
 proofs, without capabilities, authority records or operational request receipts.
 The `marvel-campaign-transfer:1` envelope stores a SHA-256 checksum of the
 uncompressed save followed by base64 Brotli data. Transfers are bounded to 3 MiB

@@ -50,6 +50,20 @@ internal static class AbilityResolutionCardState
         cast.Suspend();
     }
 
+    /// <summary>Suspends behind the discards of the attachments of cards the instruction moves out of play, then runs it again.</summary>
+    internal static void ScheduleHostedDiscards(this AbilityResolutionExecution execution,
+        AbilityEffect effect, IReadOnlyList<PendingDiscard> pendings, AbilityResolutionState cast)
+    {
+        // rr:leaves-play.2 discards the attachments as the card leaves. They are no
+        // part of the instruction's receipt; the instruction itself has yet to move a card.
+        var capture = execution.Capture(cast, execution.AbilityOrdinal(effect, cast)) with
+        { Reason = AbilityResumeReason.HostedDiscards };
+        var continuation = AbilityContinuations.Step(capture,
+            AbilityContinuationStage.Resume, cast.World.Agenda.Current?.Round ?? 0, plan: true);
+        CardDiscarding.Schedule(cast.World, pendings, completion: null, continuation);
+        cast.Suspend();
+    }
+
     private static void ScheduleReady(this AbilityResolutionExecution execution,
         AbilityEffect effect, CardReadyBatch batch, AbilityResolutionState cast)
     {

@@ -13,6 +13,8 @@ internal sealed record AbilityDeckAndRevealResult(
     internal EncounterEntryRequest? Entry { get; init; }
     /// <summary>Discards from play whose observed would-be-discarded windows the resolver must schedule.</summary>
     internal ImmutableArray<PendingDiscard>? Discards { get; init; }
+    /// <summary>Whether the instruction moved nothing and runs again once <see cref="Discards"/> have resolved.</summary>
+    internal bool Repeats { get; init; }
     internal static AbilityDeckAndRevealResult Handled =>
         new(true, false, null, ImmutableDictionary<string, long>.Empty);
     internal static AbilityDeckAndRevealResult NotHandled =>

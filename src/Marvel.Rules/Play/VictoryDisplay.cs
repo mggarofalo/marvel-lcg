@@ -125,15 +125,19 @@ public static class VictoryDisplay
             : null;
         var victory = PreflightDefeatAttachments(world, facts, host);
         bool hostHasVictory = Timing.Keywords.Has(world, host, "victory", facts);
-        if (!hostHasVictory && CardDiscarding.Watched(world, host, trigger, "Defeat", subject) is { } pending)
+        if (!hostHasVictory && CardDiscarding.Watched(world, host, trigger, "Defeat", subject) is not null)
         {
-            // The scheduled discard ends the host's constants itself; a Victory
-            // attachment leaving ahead of it would need its own half of that.
-            if (victory.Count > 0)
-                throw new RulesNotImplementedException(
-                    $"card {host.ObjectId} has a Victory attachment and an ability waits for its discard");
-            CardDiscarding.Schedule(world, [pending], completion: null, continuation: null);
-            return true;
+            // rr:victory-x: a Victory card is placed "in the victory display instead
+            // of its owner's discard pile", so no discard of it is attempted and it
+            // leaves ahead of its host as it does unobserved. Each ends its own
+            // constants as it goes; the scheduled discard ends the host's.
+            VictoryAttachments(world, victory, trigger, events);
+            victory = [];
+            if (CardDiscarding.Watched(world, host, trigger, "Defeat", subject) is { } pending)
+            {
+                CardDiscarding.Schedule(world, [pending], completion: null, continuation: null);
+                return true;
+            }
         }
         var victoryRoots = victory.Select(card => card.ObjectId).ToHashSet();
         var constantsEnding = world.Effects.PreflightConstantsEnding(

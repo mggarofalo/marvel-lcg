@@ -14,7 +14,8 @@ internal sealed record ServerOptions(
     IVisibilityPolicy Visibility,
     string SaveRoot,
     Uri? TelemetryEndpoint = null,
-    string? DiagnosticsRoot = null)
+    string? DiagnosticsRoot = null,
+    string? ContentRoot = null)
 {
     public static ServerOptions Parse(string[] args)
     {
@@ -38,6 +39,7 @@ internal sealed record ServerOptions(
         private int? seat;
         private Uri? telemetryEndpoint;
         private string? diagnosticsRoot;
+        private string? contentRoot;
 
         internal void Apply(string option, string[] args, ref int index)
         {
@@ -52,13 +54,14 @@ internal sealed record ServerOptions(
                 case "--telemetry-endpoint":
                     telemetryEndpoint = ParseTelemetry(Value(args, ref index, option)); break;
                 case "--diagnostics-root": diagnosticsRoot = Value(args, ref index, option); break;
+                case "--content-root": contentRoot = Value(args, ref index, option); break;
                 default: throw new ArgumentException($"unknown option '{option}'");
             }
         }
 
         internal ServerOptions Options() => new(
             address, port, dataRoot, Visibility(), saveRoot, telemetryEndpoint,
-            diagnosticsRoot);
+            diagnosticsRoot, contentRoot);
 
         private IVisibilityPolicy Visibility()
         {

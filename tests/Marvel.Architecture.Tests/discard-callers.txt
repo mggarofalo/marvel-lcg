@@ -18,10 +18,10 @@ src/Marvel.Cards/Run/AbilitySelectedHandDiscard.cs:Commit
 src/Marvel.Cards/Run/AbilityStatusRemoval.cs:Execute
 src/Marvel.Rules/Play/BasicAttackCosts.cs:Answer
 src/Marvel.Rules/Play/BasicPowerStatus.cs:Cancelled
+src/Marvel.Rules/Play/CardDiscarding.cs:DiscardOrWait
 src/Marvel.Rules/Play/CardResourcePayment.cs:ContributeHand
 src/Marvel.Rules/Play/DamageAttacks.cs:DiscardPiercedTough
 src/Marvel.Rules/Play/DamagePlacement.cs:PrepareAfterReplacement
-src/Marvel.Rules/Play/DelayedEffects.cs:Discard
 src/Marvel.Rules/Play/Discard.cs:Attachments
 src/Marvel.Rules/Play/Discard.cs:CardFromEffect
 src/Marvel.Rules/Play/Elimination.cs:Leave
@@ -38,12 +38,8 @@ src/Marvel.Rules/Play/PhaseEnd.cs:DiscardToHandSize
 src/Marvel.Rules/Play/PhaseEnd.cs:EndVillainPhase
 src/Marvel.Rules/Play/PlayerDeck.cs:DiscardTop
 src/Marvel.Rules/Play/PlayerDeck.cs:DiscardUntilMatching
-src/Marvel.Rules/Play/PlayerLimitProcedure.cs:DiscardAlly
-src/Marvel.Rules/Play/PlayerLimitProcedure.cs:DiscardRestricted
 src/Marvel.Rules/Play/Reveal.cs:Resolve
-src/Marvel.Rules/Play/StatusAffliction.cs:Apply
 src/Marvel.Rules/Play/StatusReplacement.cs:Replace
 src/Marvel.Rules/Play/VictoryDisplay.cs:MoveDefeatedCard
 src/Marvel.Rules/Play/VillainStageInheritance.cs:Apply
 src/Marvel.Rules/State/Statuses.cs:RemoveAfflictionsIfStalwart
-src/Marvel.Rules/Timing/ContinuousEffects.cs:CompleteConstantsEnding

@@ -1,0 +1,70 @@
+{
+  "cards": [
+    {
+      "card": "16070",
+      "name": "Collector",
+      "note": "A loading fixture: the row exists so the face is authored, and says nothing of what the card prints.",
+      "abilities": []
+    },
+    {
+      "card": "16071",
+      "name": "Collector",
+      "note": "A loading fixture: the row exists so the face is authored, and says nothing of what the card prints.",
+      "abilities": []
+    },
+    {
+      "card": "16072",
+      "name": "Collector",
+      "note": "A loading fixture: the row exists so the face is authored, and says nothing of what the card prints.",
+      "abilities": []
+    },
+    {
+      "card": "16073a",
+      "name": "The Grand Collection",
+      "note": "A loading fixture: the row exists so the face is authored, and says nothing of what the card prints.",
+      "abilities": []
+    },
+    {
+      "card": "16073b",
+      "name": "The Grand Collection",
+      "note": "A loading fixture: the row exists so the face is authored, and says nothing of what the card prints.",
+      "abilities": []
+    },
+    {
+      "card": "16074",
+      "name": "Biogram Image",
+      "note": "A loading fixture: the row exists so the face is authored, and says nothing of what the card prints.",
+      "abilities": []
+    },
+    {
+      "card": "16075",
+      "name": "Monarch Starstalker",
+      "note": "A loading fixture: the row exists so the face is authored, and says nothing of what the card prints.",
+      "abilities": []
+    },
+    {
+      "card": "16076",
+      "name": "Inconspicuous Box",
+      "note": "A loading fixture: the row exists so the face is authored, and says nothing of what the card prints.",
+      "abilities": []
+    },
+    {
+      "card": "16077",
+      "name": "View the Cosmos",
+      "note": "A loading fixture: the row exists so the face is authored, and says nothing of what the card prints.",
+      "abilities": []
+    },
+    {
+      "card": "16078",
+      "name": "Stay Awhile",
+      "note": "A loading fixture: the row exists so the face is authored, and says nothing of what the card prints.",
+      "abilities": []
+    },
+    {
+      "card": "16079",
+      "name": "Caught Off Guard",
+      "note": "A loading fixture: the row exists so the face is authored, and says nothing of what the card prints.",
+      "abilities": []
+    }
+  ]
+}
