@@ -17,7 +17,7 @@ public sealed class DiscardRouteTests
         // route from play into a discard pile; Arrange lays out a scene.
         Assert.Equal(
             [
-                "src/Marvel.Rules/Play/Discard.cs:Commit",
+                "src/Marvel.Rules/Play/Discard.cs:Place",
                 "src/Marvel.Rules/State/CardPlacement.cs:Arrange",
                 "src/Marvel.Rules/State/World.cs:MoveToTop",
             ],

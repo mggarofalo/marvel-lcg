@@ -68,12 +68,7 @@ internal static class AbilityHostedMoveExecution
             AttachFaceDown(card, host, context);
             return true;
         }
-        var ending = world.Effects.PreflightConstantsEnding(card);
-        using var departure = ending.Begin();
-        Discard.Attachments(world, card, context.Trigger, context.Events);
-        Discard.ResetLeavingState(world, card, context.Trigger, context.Events);
-        AttachFaceDown(card, host, context);
-        ending.Complete(context.Trigger, context.Events);
+        Departure.Leave(world, card, context.Trigger, context.Events, () => AttachFaceDown(card, host, context));
         return true;
     }
 

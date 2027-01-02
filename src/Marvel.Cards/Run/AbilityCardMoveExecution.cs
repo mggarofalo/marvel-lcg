@@ -98,18 +98,13 @@ internal static class AbilityCardMoveExecution
         if (!new AbilitySelectorEvaluation(context.Expressions.Bindings).CanRemove(selection, card)) return false;
         var from = card.Area;
         var removed = context.World.AreaOf(DeckType.RemovedArea);
-        var ending = context.World.Effects.PreflightConstantsEnding(card);
-        using var departure = ending.Begin();
-        if (DeckTypes.IsInPlay(from.Type))
+        Departure.Leave(context.World, card, context.Trigger, context.Events, () =>
         {
-            Discard.Attachments(context.World, card, context.Trigger, context.Events);
-            Discard.ResetLeavingState(context.World, card, context.Trigger, context.Events);
-        }
-        World.MoveToTop(card, removed);
-        context.Events.Add(new CardsMoved(Places.Reference(from), Places.Reference(removed),
-            [new Landing(card.ObjectId, removed.Cards.Count - 1)])
-        { Trigger = context.Trigger, Verb = Verb(AbilityMoveDestination.RemovedFromGame, null) });
-        ending.Complete(context.Trigger, context.Events);
+            World.MoveToTop(card, removed);
+            context.Events.Add(new CardsMoved(Places.Reference(from), Places.Reference(removed),
+                [new Landing(card.ObjectId, removed.Cards.Count - 1)])
+            { Trigger = context.Trigger, Verb = Verb(AbilityMoveDestination.RemovedFromGame, null) });
+        });
         return true;
     }
 

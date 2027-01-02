@@ -49,27 +49,21 @@ public static class DeclaredAreaMoves
 
         var to = world.DeclaredArea(id);
         bool wasConcealed = DeckTypes.IsConcealedPile(from.Type) || !card.FaceUp;
-        var ending = world.Effects.PreflightConstantsEnding(card);
-        using var departure = ending.Begin();
-        if (leavesPlay)
+        Departure.Leave(world, card, trigger, events, () =>
         {
-            Discard.Attachments(world, card, trigger, events);
-            Discard.ResetLeavingState(world, card, trigger, events);
-        }
+            World.MoveToTop(card, to);
+            if (wasConcealed && card.FaceUp)
+            {
+                world.RecordInformation(InformationKind.Reveal);
+            }
 
-        World.MoveToTop(card, to);
-        if (wasConcealed && card.FaceUp)
-        {
-            world.RecordInformation(InformationKind.Reveal);
-        }
-
-        events.Add(new CardsMoved(Places.Reference(from), Places.Reference(to),
-            [new Landing(card.ObjectId, to.Cards.Count - 1)])
-        {
-            Trigger = trigger,
-            Verb = verb,
+            events.Add(new CardsMoved(Places.Reference(from), Places.Reference(to),
+                [new Landing(card.ObjectId, to.Cards.Count - 1)])
+            {
+                Trigger = trigger,
+                Verb = verb,
+            });
         });
-        ending.Complete(trigger, events);
         if (from.Host >= 0)
         {
             events.Add(new CardDetached(card.ObjectId, from.Host) { Trigger = trigger, Verb = verb });
