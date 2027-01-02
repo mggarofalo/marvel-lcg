@@ -2697,7 +2697,7 @@ book loads: "'draw' cannot stand before the arrow". A payment commits every
 part in one decision (`rr:initiating-abilities.step.5`), so before the arrow a
 record takes only the shapes a payment can bind before anything changes: the
 card is `this`, `you` or a titled card you control, and an amount is a positive
-integer (for `removeCounters`, also every counter of the name on the card). Which records pay, and in which shapes, is ours; `AbilityCostShape`
+integer (for `removeCounters`, also every counter of the name on the card, or a number the payer chooses). Which records pay, and in which shapes, is ours; `AbilityCostShape`
 refuses every other shape when the book loads. Words that only a cost uses keep
 their own lowering: `spend`, `spendX`, the deck and campaign procedures
 (`dealEncounterCard`, `discardUntilMinionEngaged`, `invocationTop`,
@@ -2810,10 +2810,53 @@ and counter:
 After the arrow the amount is read when the removal resolves, and the removal
 takes what the card holds up to it (`rr:and.1`: "Resolve as much of each effect
 as possible"). Before the arrow the whole count is owed
-(`rr:cost-arrow-icon`), so a counter cost takes only a written number or
-"each"; any other amount there is refused at load until a printed card needs
-one, and a cost of "each" on a card holding none cannot be paid. `rr:cost.9`
-gives "any number" and "up to" a minimum of one; holding "each" to it is ours.
+(`rr:cost-arrow-icon`), so a counter cost takes a written number, "each", or a
+number the payer chooses; any other amount there is refused at load until a
+printed card needs one, and a cost of "each" on a card holding none cannot be
+paid. `rr:cost.9` gives "any number" and "up to" a minimum of one; holding
+"each" to it is ours.
+
+### A chosen number of counters
+
+Before the arrow, and only there, the `count` of `removeCounters` may be a
+number the payer chooses: `{"upTo": N}` (`rr:choose-game-element.3`) or
+`"anyNumber"` (`rr:choose-game-element.4`), the spellings a `chooseCard`
+before the arrow takes. `rr:cost.9`: "If a cost requires a number of game
+elements equal to 'any number' or 'up to' a given number, a minimum of one such
+game element is required to pay the cost." "We Are Groot" (16006) prints
+"Remove up to 4 growth counters from Groot → choose that many friendly
+characters. Give each of those characters a tough status card":
+
+```json
+{ "cost": { "removeCounters": { "card": "you", "counter": "growth", "count": { "upTo": 4 } } },
+  "effect": { "chooseStatusRecipients": { "from": { "select": { "kind": ["hero", "alterEgo", "ally"] } },
+              "status": "tough", "count": { "measure": { "of": "removed" } } } } }
+```
+
+The payer defines the number in the payment decision, as a printed X is
+defined: the offer's price carries a request named for what is counted
+(`growth counters`) with the least and greatest number it will take, and the
+answer carries the number under that name. The least is 1 and the greatest is
+the printed ceiling or what the card holds, whichever is less; a card holding
+none cannot pay. Once defined, the cost is the removal of exactly that many,
+and `removed` reads it.
+
+An ability is admitted under a number as it would be under the fixed removal of
+that many, with `removed` already that number (`rr:cost.6`). The ability is
+offered when some number admits it, the offered range runs from the least to
+the greatest number that does, and the answered number is admitted again before
+anything is paid: a number outside the range, or one the effect could do
+nothing with, pays nothing (`rr:cost.10`). An ability with no resource cost is
+offered at a price of `0` that carries only the request.
+
+The limits are ours. A cost chooses one number: a chosen removal stands beside
+no `spend` of `anyNumber`, no second chosen removal and no other
+`removeCounters`, and is paid alone or beside an `exhaust` or a resource price;
+beside any other part it raises when the book loads, since the payment's
+projections of a heal, of damage and of a card leaving play follow a written
+count only. A chosen number after the arrow is refused at load, since no
+printed card chooses one there. The request's name is the counter's name
+followed by "counters".
 
 `{"measure": {"of": "removed"}}` is the number of counters this ability has
 removed this way, by its cost and by its effects so far

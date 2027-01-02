@@ -10,7 +10,9 @@ namespace Marvel.Content.Tests.Soundness;
 /// board before the sequence's earlier steps, which the allowlist records against one program
 /// here; <c>RemovedCounterTallyTests</c> holds "then" after a removal on a card that starts with
 /// its counters. Before the arrow the mover holds no counter, so a counter cost can never
-/// be paid and no such program may be offered. Which counts are drawn is our choice.
+/// be paid and no such program may be offered, whether its count is written, "each" or chosen by
+/// the payer; <c>ChosenCounterCostTests</c> holds a chosen number on a card that has counters.
+/// Which counts are drawn is our choice.
 /// </remarks>
 internal static class SoundnessRemovals
 {
@@ -28,6 +30,13 @@ internal static class SoundnessRemovals
         ("3", "3"),
         ("each", Held),
         ("add(1,-1)", "{\"add\":[1,-1]}"),
+    ];
+
+    /// <summary>The counts a payer chooses, which stand only before the arrow (rr:cost.9).</summary>
+    internal static readonly (string Name, string Json)[] Chosen =
+    [
+        ("upTo(2)", "{\"upTo\":2}"),
+        ("anyNumber", "\"anyNumber\""),
     ];
 
     /// <summary>Each count in a removal after a placement, then the number removed read three ways under each join; and each payable shape before the arrow.</summary>
@@ -51,7 +60,7 @@ internal static class SoundnessRemovals
         // One "then" after the removal, with nothing of this family in what follows it: the cell the
         // allowlist holds for a "then" traced from the board before the placement.
         programs.Add(new(ThenAfterPlacement, Seq(Charge, Join("then", Remove("1"), Draw)), Depth: 2));
-        foreach (var (count, json) in Counts.Where(count => count.Name is "1" or "each"))
+        foreach (var (count, json) in Counts.Where(count => count.Name is "1" or "each").Concat(Chosen))
         {
             programs.Add(new($"removeCounters(this,{count})->draw(you)", Draw, Depth: 2, Remove(json)));
             programs.Add(new($"removeCounters(this,{count})->placeCounters(you,removed)", Placed(Removed), Depth: 2, Remove(json)));

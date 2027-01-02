@@ -44,7 +44,8 @@ internal static class AbilityResolutionAdmissionAdapter
 
         // A cost that chooses what it exhausts is paid only with a selection under which the
         // effect is admitted (rr:cost.6): the one answered, or any when none has been.
-        var admission = ability.Cost is [AbilityCostEffect.SpendChosen] ? AbilityPaymentReceiptAdmission.Admit(ability, context, null)
+        var admission = ability.Cost is [AbilityCostEffect.SpendChosen] || AbilityChosenCounters.Part(ability.Cost) is not null
+                ? AbilityPaymentReceiptAdmission.Admit(ability, context, null)
             : ability.Cost is [AbilityCostEffect.ChooseCards { Exhausts: true }] ? AbilityPaymentReceiptAdmission.Admit(ability, context, exhausting)
             : AbilityEntryAdmission.Admit(ability.Effect, context);
         return admission is not null && execution.ApplyAdmission(admission, cast);

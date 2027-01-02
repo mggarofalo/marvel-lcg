@@ -814,8 +814,8 @@ packet. Public wire support is protocol 38 and rejects protocol 37 peers.
 
 ### Replay identity
 
-The current replay identity is `engine-replay-v58`. Every earlier replay
-identity is refused. Under v58 01098 Armored Rhino Suit is attached as it is revealed, by its row's `attachTo` (rr:reveal.1), where v57 attached it with a When Revealed ability that skipped the entry procedure; the Boosts of 04132 Red Skull's Luger and 16109 Universal Weapon enter the card through that procedure and resolve as nothing when the host is not in play. Under v57 03011 Falcon asks for one scheme and removes one threat from it for
+The current replay identity is `engine-replay-v59`. Every earlier replay
+identity is refused. Under v59 16006 "We Are Groot" removes its growth counters as its cost (rr:cost-arrow-icon): the player defines the number in the payment, where v58 asked for it as a choice among the event's effects, so a v58 trace records a choice v59 does not ask for and no number in the payment. Under v58 01098 Armored Rhino Suit is attached as it is revealed, by its row's `attachTo` (rr:reveal.1), where v57 attached it with a When Revealed ability that skipped the entry procedure; the Boosts of 04132 Red Skull's Luger and 16109 Universal Weapon enter the card through that procedure and resolve as nothing when the host is not in play. Under v57 03011 Falcon asks for one scheme and removes one threat from it for
 each treachery looked at (rr:for-each.1.1, rr:for-each.2), so a v56 trace records scheme choices v57
 does not ask for. Under v56 an occurrence records the player who controls a participant that
 is a player card but not a character, where v55 recorded the scenario, and 04079b None Shall Pass

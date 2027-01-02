@@ -58,7 +58,7 @@ kernel canThwart condition rr:target A thwart has at least one scheme it may tar
 kernel exists condition ours True when a selector selects at least one card; no rule names a test for existence.
 kernel inForm condition rr:form-change-form A player is in a form: hero, alter-ego, or one a "[type] form" keyword grants (rr:form-change-form.6), named by its type and, with title, by the face granting it; where a card is read, that player's identity only while they are in it (rr:form-change-form.4 and .5).
 kernel activationIs condition rr:activation True while an enemy activation of the named type is resolving ("two types of enemy activations: an attack activation and a scheme activation"); false for the other type and when no enemy is activating.
-kernel count amount rr:for-each An amount that is the number of cards a selector selects; also the number slot of forEach, draw, placeCounters, measure and atLeast, and of removeCounters, where any amount stands and countersOn of the same card and counter is "each", and of spend, where it is a number of resources of any type (rr:resource.3). In startingCounters, the number of counters the card enters play with: a positive integer or a perPlayer of one.
+kernel count amount rr:for-each An amount that is the number of cards a selector selects; also the number slot of forEach, draw, placeCounters, measure and atLeast, and of removeCounters, where any amount stands and countersOn of the same card and counter is "each" and, before the arrow, upTo or anyNumber is a number the payer chooses (rr:cost.9), and of spend, where it is a number of resources of any type (rr:resource.3). In startingCounters, the number of counters the card enters play with: a positive integer or a perPlayer of one.
 kernel countersOn amount rr:all-purpose-counter An amount that is the number of counters of one type on a card, or on every card a selector selects.
 kernel perPlayer amount rr:per-player-icon A printed value multiplied by the number of players who started the scenario. Also the count of a startingCounters pool.
 kernel add amount ours The sum of amounts; no rule names arithmetic on two values.
@@ -140,8 +140,8 @@ kernel energy value rr:resource.2 One of the four resource types; a value of eve
 kernel mental value rr:resource.2 One of the four resource types; a value of every slot that takes a resource type.
 kernel physical value rr:resource.2 One of the four resource types; a value of every slot that takes a resource type.
 kernel wild value rr:resource.2 One of the four resource types, usable as its own type or any other; a value of every slot that takes a resource type.
-kernel anyNumber value rr:cost.9 A cost of X or of "any number": the number is chosen by the payer, at least one; a value of the count slot of spend and of a chooseCard before the arrow (rr:choose-game-element.4).
-kernel upTo amount rr:choose-game-element.3 A count with a ceiling, "to a maximum of the specified number"; at least one before the arrow (rr:cost.9).
+kernel anyNumber value rr:cost.9 A cost of X or of "any number": the number is chosen by the payer, at least one; a value of the count slot of spend, and of a chooseCard and a removeCounters before the arrow (rr:choose-game-element.4).
+kernel upTo amount rr:choose-game-element.3 A count with a ceiling, "to a maximum of the specified number"; at least one before the arrow (rr:cost.9), where it counts the cards of a chooseCard or the counters of a removeCounters.
 kernel changeForm effect rr:form-change-form A player's identity flips between hero and alter-ego form.
 kernel flip effect rr:flip A card is turned over, or turned faceup or facedown where it lies; the flip is an occurrence, and a form change when a player's forms then differ.
 kernel gainSurge effect rr:surge A card gains the surge keyword's effect.
