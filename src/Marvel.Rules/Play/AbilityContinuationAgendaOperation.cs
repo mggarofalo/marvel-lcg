@@ -13,8 +13,15 @@ public sealed record AbilityContinuationAgendaOperation(AbilityContinuationStage
     public Occurrence? Origin { get; init; }
     /// <summary>Whether a scheduled Special is the final Special in its sequence.</summary>
     public bool FinalSpecial { get; init; }
+    /// <summary>The selected players whose each-player frames follow this one, in resolution order.</summary>
+    /// <remarks>
+    /// One player's frame is on the agenda at a time (<c>rr:each-player</c> resolves "one at a
+    /// time"); the frame that ends a player's part schedules the next from this list. Holding
+    /// the rest here rather than queueing every frame at once is the engine's choice.
+    /// </remarks>
+    public IReadOnlyList<int> RemainingPlayers { get; init; } = [];
     /// <summary>Whether a scheduled each-player frame is the last selected player.</summary>
-    public bool FinalPlayer { get; init; }
+    public bool FinalPlayer => RemainingPlayers.Count == 0;
     /// <summary>The reveal's one effective gained Surge instance.</summary>
     public bool SurgeGained { get; init; }
     /// <summary>Enemy activation completions that must precede resumption.</summary>

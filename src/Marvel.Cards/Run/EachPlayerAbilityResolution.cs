@@ -23,7 +23,7 @@ internal sealed class EachPlayerAbilityResolution(AbilityResolutionExecution exe
         bool finalStep = state.Cursor.FinalStep;
         bool finalPlayer = step.Require<AbilityContinuationAgendaOperation>().FinalPlayer;
         var restored = AbilityContinuations.DecodeEachPlayer(
-            execution.program, source, step, stoppedAt, tier, player, finalPlayer);
+            execution.program, source, step, stoppedAt, tier, player);
 
         var cast = execution.Resolving(
             world, source, player, tier, finalStep, state.Invocation.Occurrence) with
@@ -51,6 +51,7 @@ internal sealed class EachPlayerAbilityResolution(AbilityResolutionExecution exe
         {
             return execution.ResumeContinuation(cast, source, next);
         }
+        if (!cast.Suspended && !finalPlayer) EachPlayerParts.ScheduleNext(cast, restored.Part);
         cast.CompleteResolution();
         return cast.Events;
     }

@@ -107,6 +107,30 @@ public sealed class EachPlayerEffectsTests
         Assert.Equal([true], abilities.FinalPlayers);
     }
 
+    [Rule("rr:each-player")]
+    [Rule("rr:player-elimination.6")]
+    [Fact]
+    public void OnePlayersFrameIsOutstandingAtATimeAndAnEliminatedSeatHandsOn()
+    {
+        // "When each player is instructed to resolve an effect, each player resolves that
+        // effect one at a time." "Effects that refer to the players in the game ignore
+        // eliminated players": seat 1 is eliminated during seat 0's part, so its frame does
+        // nothing but schedule seat 2's.
+        var world = Board(3);
+        var source = world.CreateCard("treachery", world.AreaOf(DeckType.EncounterDiscardPile));
+        var abilities = new EliminatingRecorder(eliminate: 1);
+        EachPlayerEffects.Schedule(world, new PhaseStep(
+            new AbilityContinuationAgendaOperation(AbilityContinuationStage.ResolvePlayer)
+            { Continuation = new TestFrame(null, false) },
+            0, 2, Index: 3, Subject: source.ObjectId, Plan: true), inPlayerOrder: true);
+
+        Assert.Null(Sequence.Work(world, world.Facts, abilities, []));
+
+        Assert.Equal([0, 2], abilities.Players);
+        Assert.Equal([false, true], abilities.FinalPlayers);
+        Assert.Equal([1, 1], abilities.FramesOutstanding);
+    }
+
     [Fact]
     public void AChoiceSuspendsAndResumesWithItsOwnPlayerFrameContext()
     {
@@ -203,7 +227,21 @@ public sealed class EachPlayerEffectsTests
             Tiers.Add(tier);
             FinalSteps.Add(finalStep);
             FinalPlayers.Add(finalPlayer);
+            // The interpreter ends a player's part; this one has no text, so it ends at once.
+            if (!finalPlayer) EachPlayerEffects.ScheduleNext(world, step, operation.RemainingPlayers);
             return [];
+        }
+    }
+
+    private sealed class EliminatingRecorder(int eliminate) : Recorder
+    {
+        public List<int> FramesOutstanding { get; } = [];
+
+        public override IReadOnlyList<GameEvent> ResolveEachPlayer(World world, PhaseStep step)
+        {
+            FramesOutstanding.Add(world.Agenda.Outstanding.Count(frame => frame.What == Steps.ResolveEachPlayer));
+            world.Seats[eliminate].Eliminated = true;
+            return base.ResolveEachPlayer(world, step);
         }
     }
 
@@ -286,6 +324,10 @@ public sealed class EachPlayerEffectsTests
             bool finalPlayer = operation.FinalPlayer;
             Assert.Equal(Option, input.Affordance);
             Answered.Add((player, finalPlayer));
+            // The answered choice ends this player's part, so the next player's frame follows it,
+            // built as the interpreter builds it: from where the loop began.
+            if (!finalPlayer)
+                EachPlayerEffects.ScheduleNext(world, step with { Index = step.Index - 1 }, operation.RemainingPlayers);
             return [];
         }
     }

@@ -55,7 +55,7 @@ internal static class AbilityStructuralFlowExecution
     {
         if (AbilityResolutionAdmission.HasNestedEachPlayer(each, context.Admission()))
             return new Unsupported($"'{context.SourceFace}' nests one each-player frame inside another, which is not implemented");
-        return new ScheduleEachPlayer(each, new EachPlayerFrame(context.Player, false));
+        return new ScheduleEachPlayer(each, new EachPlayerFrame(context.Player, [], null));
     }
 
     internal static AbilityStructuralTransition ChooseTopForHand(

@@ -23,8 +23,8 @@ internal static class AbilityContinuationAdvancement
                 return new ResumeComplete(state with { Cursor = state.Cursor with { Frames = [], HasContinuation = false } });
             if (PausesForNextPlayer(frame, state))
             {
-                return new ResumeComplete(state with
-                { Cursor = state.Cursor with { Frames = prefix, HasContinuation = true } });
+                return new NextPlayerPart(state with
+                { Cursor = state.Cursor with { Frames = prefix, HasContinuation = true } }, (EachPlayerFrame)frame);
             }
             var parent = NodeAtTypedPath(ability.Effect, prefix);
             var structural = context with

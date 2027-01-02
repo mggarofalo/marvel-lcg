@@ -9,4 +9,7 @@ using static Marvel.Cards.Run.AbilityEffectStructure;
 namespace Marvel.Cards.Run;
 internal sealed record DecodedEachPlayerContinuation(
     CompiledCardAbility Ability, AbilityEffect Body, ImmutableArray<AbilityStructuralFrame> Frames,
-    int Ordinal, bool HasContinuation);
+    int Ordinal, bool HasContinuation)
+{
+    internal required EachPlayerFrame Part { get; init; }
+}

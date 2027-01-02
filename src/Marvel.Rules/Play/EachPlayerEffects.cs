@@ -19,7 +19,7 @@ public static class EachPlayerEffects
         // text does not specify an order; rr:in-player-order starts at first player.
         if (players.Count == 1 || inPlayerOrder)
         {
-            ScheduleFrames(world, template, players);
+            ScheduleNext(world, template, players);
             return;
         }
         world.Agenda.Then(template with
@@ -100,7 +100,7 @@ public static class EachPlayerEffects
 
         var invocation = step.ExecutionOwner;
         if (invocation is not null) world.Agenda.Executions.Resume(invocation);
-        ScheduleFrames(world, step, input.Targets.Select(identity => candidates[identity]).ToList());
+        ScheduleNext(world, step, input.Targets.Select(identity => candidates[identity]).ToList());
         if (invocation is not null) world.Agenda.Executions.Suspend(invocation);
     }
 
@@ -113,32 +113,42 @@ public static class EachPlayerEffects
             // `rr:player-elimination.6`: effects referring to players in the
             // game ignore an eliminated player. A player can be eliminated
             // after the first player chose the order but before their frame.
+            var remaining = step.Require<AbilityContinuationAgendaOperation>().RemainingPlayers;
             if (step.ExecutionOwner is { } invocation)
             {
                 world.Agenda.Executions.Resume(invocation);
-                world.Agenda.Executions.Complete(invocation);
+                if (remaining.Count > 0)
+                {
+                    ScheduleNext(world, step, remaining);
+                    world.Agenda.Executions.Suspend(invocation);
+                }
+                else world.Agenda.Executions.Complete(invocation);
             }
+            else if (remaining.Count > 0) ScheduleNext(world, step, remaining);
             return [];
         }
 
         return abilities.ResolveEachPlayer(world, step);
     }
 
-    private static void ScheduleFrames(World world, PhaseStep template, List<int> players)
+    /// <summary>Schedule the frame of the first of these players; it carries the rest.</summary>
+    /// <remarks>
+    /// The caller is whoever ends a player's part: the interpreter when the part's text has
+    /// finished, or <see cref="Resolve"/> when the seat was eliminated before its frame.
+    /// </remarks>
+    public static void ScheduleNext(World world, PhaseStep template, IReadOnlyList<int> players)
     {
-        int round = world.Agenda.Current?.Round ?? 0;
-        for (int position = 0; position < players.Count; position++)
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(players);
+        world.Agenda.Then(template with
         {
-            world.Agenda.Then(template with
-            {
-                Operation = template.Require<AbilityContinuationAgendaOperation>() with
-                { Stage = AbilityContinuationStage.ResolvePlayer, FinalPlayer = position == players.Count - 1 },
-                Round = round,
-                Number = 2,
-                Seat = players[position],
-                Plan = true,
-            });
-        }
+            Operation = template.Require<AbilityContinuationAgendaOperation>() with
+            { Stage = AbilityContinuationStage.ResolvePlayer, RemainingPlayers = [.. players.Skip(1)] },
+            Round = world.Agenda.Current?.Round ?? 0,
+            Number = 2,
+            Seat = players[0],
+            Plan = true,
+        });
     }
 
     private static Card Source(World world, PhaseStep step) =>
