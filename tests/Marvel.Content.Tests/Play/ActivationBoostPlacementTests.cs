@@ -99,7 +99,7 @@ public sealed class ActivationBoostPlacementTests
     }
 
     private const string Thresholds = """
-        {"enemyAttacks":{"enemies":"theVillain"}},
+        {"activate":{"enemy":"theVillain","kind":"attack"}},
         {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":3}},
           "then":{"draw":{"player":"you","count":1}}}},
         {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":4}},

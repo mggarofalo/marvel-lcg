@@ -8,4 +8,4 @@ using Marvel.Rules.Play;
 namespace Marvel.Cards.Run;
 internal sealed record ScheduleActivationsCommand(
     AbilityEffect.ActivateEnemies Effect, ImmutableArray<ActivationTarget> Targets,
-    int Against, bool First, bool Dynamic) : AbilityStructuralTransition;
+    int Against, bool Dynamic) : AbilityStructuralTransition;

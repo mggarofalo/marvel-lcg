@@ -38,7 +38,7 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """);
@@ -96,7 +96,7 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """, includeAuthored: true);
@@ -132,7 +132,7 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """);
@@ -178,7 +178,7 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """);
@@ -226,7 +226,7 @@ public sealed class ActionAbilityRepeatedTraceARankedSelectorTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """);

@@ -12,9 +12,9 @@ namespace Marvel.Content.Tests.Play;
 public sealed class EliminatedPlayerActivationTests : CoreCardTestBase
 {
     [Theory]
-    [InlineData("enemyAttacks", "engagedHero", 1, 0)]
-    [InlineData("enemyAttacks", "you", 0, 0)]
-    [InlineData("enemySchemes", null, 0, 1)]
+    [InlineData("attack", "engagedHero", 1, 0)]
+    [InlineData("attack", "you", 0, 0)]
+    [InlineData("scheme", null, 0, 1)]
     [Rule("rr:player-elimination.5")]
     [Rule("rr:player-elimination.step.5")]
     [Rule("rr:scheme-enemy-activation.step.3")]
@@ -52,7 +52,7 @@ public sealed class EliminatedPlayerActivationTests : CoreCardTestBase
         // Synthetic action: "Deal 30 damage to your hero. Each minion schemes against you."
         // The named identity has left play with its player, and no rule names another
         // character for the scheme to be against, so the engine refuses rather than guess.
-        var (world, runner, source, main) = Board("enemySchemes", "you");
+        var (world, runner, source, main) = Board("scheme", "you");
         var events = new List<GameEvent>();
         var action = Assert.Single(runner.Actions(world, 0), option => option.Card == source.ObjectId);
 
@@ -70,11 +70,11 @@ public sealed class EliminatedPlayerActivationTests : CoreCardTestBase
     private static (World World, AbilityRunner Runner, Card Source, Card Main) Board(
         string activation, string? against)
     {
-        string target = against is null ? "" : $$""","against":"{{against}}" """;
+        string target = against is null ? "" : $$""","target":"{{against}}" """;
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$"""
             {"seq":[
               {"dealDamage":{"cards":"you","amount":30}},
-              {"{{{activation}}}":{"enemies":{"select": {"kind": "minion"}}{{{target}}}}}
+              {"activate":{"enemy":{"select": {"kind": "minion"}},"kind":"{{{activation}}}"{{{target}}}}}
             ]}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);
         var world = Hero("01001a", players: 2);

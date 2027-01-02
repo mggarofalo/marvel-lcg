@@ -32,7 +32,7 @@ public sealed class DelayedAbilityChoiceTests
             {"cards":[{"card":"01123","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
               "effect":{"seq":[
-                {"afterActivation":{"effect":{"seq":[
+                {"delayUntil":{"after":"activation","effect":{"seq":[
                   {"choose":{"options":[{"draw":{"player":"you","count":2}},
                                          {"draw":{"player":"you","count":3}}]}},
                   {"exhaust":"you"}]}}},

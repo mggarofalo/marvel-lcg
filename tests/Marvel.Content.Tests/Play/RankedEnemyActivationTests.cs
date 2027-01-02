@@ -182,8 +182,8 @@ public sealed class RankedEnemyActivationTests : ChoosingCardsTestBase
               "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
               "effect":{"otherwise":{"effect":{"chooseCard":{"chooser":"firstPlayer",
                 "from":{"maxBy":{"of":{"select":{"kind":["hero","ally"]} },"by":"attack"}},
-                "effect":{"enemyAttacks":{"enemies":{"maxBy":{"of":{"select": {"kind": ["villain", "minion"]}},"by":"attack"}},
-                  "against":"chosen","chooseEnemy":"firstPlayer"}}}},"otherwise":{"gainSurge":1}}}
+                "effect":{"activate":{"enemy":{"maxBy":{"of":{"select": {"kind": ["villain", "minion"]}},"by":"attack"}},"kind":"attack",
+                  "target":"chosen","chooseEnemy":"firstPlayer"}}}},"otherwise":{"gainSurge":1}}}
             }]}]}
             """));
         var world = Deal("spider_man", "captain_marvel");

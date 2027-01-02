@@ -93,7 +93,7 @@ public sealed class WreckingLightningBlastTests
         Statuses.Give(world, groups[0].Villain, Statuses.Stunned);
         var book = Book();
         Row(book, "07030")["abilities"]![0]!["effect"]!["seq"]!.AsArray().Insert(1, JsonNode.Parse("""
-        {"enemyAttacks":{"enemies":{"titled":"Wrecker"},"against":"you"}}
+        {"activate":{"enemy":{"titled":"Wrecker"},"kind":"attack","target":"you"}}
         """));
         var runner = new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString()));
         world.Abilities = runner;

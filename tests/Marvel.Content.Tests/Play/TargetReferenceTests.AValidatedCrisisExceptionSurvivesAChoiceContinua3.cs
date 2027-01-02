@@ -97,7 +97,7 @@ public sealed class TargetReferenceAValidatedCrisisExceptionSurvivesAChoiceConti
         // refusal before the following power is scheduled.
         var runner = Runner("01006", """
             { "seq": [
-              { "enemyAttacks": { "enemies": "theVillain" } },
+              { "activate": { "enemy": "theVillain", "kind": "attack" } },
               { "thwart": {
                 "target": "theMainScheme",
                 "effect": { "seq": [

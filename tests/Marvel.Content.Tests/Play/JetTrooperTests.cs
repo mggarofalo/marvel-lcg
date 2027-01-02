@@ -62,7 +62,7 @@ public sealed class JetTrooperTests
     }
 
     [Theory]
-    [InlineData("enemyAttacks", "enemySchemes")]
+    [InlineData("\"kind\":\"attack\"", "\"kind\":\"scheme\"")]
     [InlineData("\"dealBoostCards\":\"false\"", "\"dealBoostCards\":\"maybe\"")]
     public void InvalidNoBoostEnvelopesAreRejected(string from, string to) =>
         Assert.Throws<AbilityException>(() => new AbilityRunner(AbilityCatalog.Parse(Book.Replace(from, to))));

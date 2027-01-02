@@ -25,7 +25,7 @@ public sealed class IndependentQueuedBoostReceiptTests
         var runner = Runner(Thresholds, """
             ,{"card":"01154","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
-              "effect":{"seq":[{"enemyAttacks":{"enemies":{"select": {"kind": "minion"}}}},
+              "effect":{"seq":[{"activate":{"enemy":{"select": {"kind": "minion"}},"kind":"attack"}},
                 {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":1}},
                   "then":{"draw":{"player":"you","count":1}}}},
                 {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":2}},
@@ -63,7 +63,7 @@ public sealed class IndependentQueuedBoostReceiptTests
     [Fact]
     public void ConcussiveBlastEliminationDoesNotRejectDepartedLaterRecipient()
     {
-        var runner = Runner("{\"enemyAttacks\":{\"enemies\":\"theVillain\"}}", """
+        var runner = Runner("{\"activate\":{\"enemy\":\"theVillain\",\"kind\":\"attack\"}}", """
             ,{"card":"01154","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
               "effect":{"dealDamage":{"cards":{"select":{"kind":["hero","alterEgo","ally"],"controller":"you"} },"amount":1}}
@@ -88,7 +88,7 @@ public sealed class IndependentQueuedBoostReceiptTests
     }
 
     private const string Thresholds = """
-        {"enemyAttacks":{"enemies":"theVillain"}},
+        {"activate":{"enemy":"theVillain","kind":"attack"}},
         {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":2}},
           "then":{"draw":{"player":"you","count":1}}}},
         {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":3}},

@@ -21,7 +21,7 @@ public sealed class WreckingActivationOtherwiseTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"01007","abilities":[{
               "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-              "effect":{"otherwise":{"effect":{"enemySchemes":{"enemies":{"select": {"kind": "minion"}},"against":"you"}},
+              "effect":{"otherwise":{"effect":{"activate":{"enemy":{"select": {"kind": "minion"}},"kind":"scheme","target":"you"}},
                 "otherwise":{"placeCounters":{"card":"you","counter":"observed","count":1}}}}
             }]}]}
             """));

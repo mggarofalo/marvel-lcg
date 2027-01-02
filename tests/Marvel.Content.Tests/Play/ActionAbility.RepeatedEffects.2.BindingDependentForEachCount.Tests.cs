@@ -33,8 +33,9 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
                   ] } },
                   { "attack": {
                     "target": "theVillain",
-                    "effect": { "enemyAttacks": {
-                      "enemies": "theVillain"
+                    "effect": { "activate": {
+                      "enemy": "theVillain",
+                      "kind": "attack"
                     } }
                   } }
                 ] }
@@ -130,8 +131,9 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
                   "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
-                  "else": { "enemyAttacks": {
-                    "enemies": "theVillain"
+                  "else": { "activate": {
+                    "enemy": "theVillain",
+                    "kind": "attack"
                   } }
                 } }
               ] }
@@ -194,8 +196,9 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
                     "value": {{amount}},
                     "count": 1
                   } },
-                  "then": { "enemyAttacks": {
-                    "enemies": "theVillain"
+                  "then": { "activate": {
+                    "enemy": "theVillain",
+                    "kind": "attack"
                   } },
                   "else": { "removeThreat": {
                     "scheme": "chosen", "amount": 1
@@ -238,8 +241,9 @@ public sealed class ActionAbilityRepeatedEffectsBindingDependentForEachCountTest
                   "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
-                  "else": { "enemyAttacks": {
-                    "enemies": "theVillain"
+                  "else": { "activate": {
+                    "enemy": "theVillain",
+                    "kind": "attack"
                   } }
                 } }
               ] }

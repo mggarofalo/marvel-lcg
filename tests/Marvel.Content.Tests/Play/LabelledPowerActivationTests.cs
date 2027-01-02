@@ -25,7 +25,7 @@ public sealed class LabelledPowerActivationTests : CoreCardTestBase
         var runner = Runner("04043", "Action", """
             {"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{
               "attack":{"target":"chosen","effect":{"seq":[
-                {"enemyAttacks":{"enemies":"chosen"}},
+                {"activate":{"enemy":"chosen","kind":"attack"}},
                 {"dealDamage":{"cards":"chosen","amount":5}}
               ]}}
             }}}
