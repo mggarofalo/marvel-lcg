@@ -107,7 +107,7 @@ public sealed class HulkObligationNemesisTests
         Assert.True(runner.CanRemoveThreat(world, scheme));
         World.MoveToTop(enemy, world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(1)));
         Assert.False(runner.CanRemoveThreat(world, scheme));
-        World.MoveToTop(enemy, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(enemy, world.AreaOf(DeckType.EncounterDiscardPile));
         Assert.True(runner.CanRemoveThreat(world, scheme));
     }
 }

@@ -77,7 +77,7 @@ public sealed class SafeHouseCostSuspensionTests : ChoosingCardsTestBase
         World.MoveToTop(chosen, movement == "play-and-back"
             ? world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(1), cardOwner: 1)
             : world.Seats[1].Hand);
-        if (movement != "hand") World.MoveToTop(chosen, discard);
+        if (movement != "hand") CardPlacement.Arrange(chosen, discard);
         Assert.Equal(movement == "play-and-back", incarnation != chosen.Incarnation);
     }
 

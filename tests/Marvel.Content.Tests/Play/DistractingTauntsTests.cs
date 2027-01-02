@@ -22,7 +22,7 @@ public sealed class DistractingTauntsTests
         Reveal.Resolve(world, world.Facts, source, 0, []);
         Assert.Equal(groups[2].Villain.ObjectId, source.Area.Host);
         Assert.Equal(before + 3, Damage.Health(world, world.Facts, groups[2].Villain));
-        World.MoveToTop(source, groups[2].Discard);
+        CardPlacement.Arrange(source, groups[2].Discard);
         Assert.Equal(before, Damage.Health(world, world.Facts, groups[2].Villain));
         Assert.Equal(4, BasicPowers.Attackable(world, world.Facts, 0).Count);
     }

@@ -172,7 +172,7 @@ public sealed class TargetAcquiredBoostAbilityTests : CoreCardTestBase
         if (incarnation)
         {
             World.MoveToTop(boost, world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), cardOwner: 0));
-            World.MoveToTop(boost, world.AreaOf(DeckType.EncounterDiscardPile));
+            CardPlacement.Arrange(boost, world.AreaOf(DeckType.EncounterDiscardPile));
             World.MoveToTop(boost, world.AreaOf(DeckType.BoostingArea));
         }
         else world.Activity.Restore(world.Activity.State with { Activation = world.Activation! with { Id = world.Activation.Id + 1 } });

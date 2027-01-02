@@ -61,7 +61,7 @@ public sealed class DamageReplacementAuthorityTests
         var result = DamagePlacement.Resolve(world, world.Facts,
             new(target, target, 4, "synthetic", "Damage"), events);
         var original = target.Incarnation;
-        World.MoveToTop(target, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+        CardPlacement.Arrange(target, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         World.MoveToTop(target, world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
         Assert.NotEqual(original, target.Incarnation);
         Sequence.Finish(world, world.Facts, abilities, events);

@@ -154,7 +154,7 @@ public sealed class AttackTriggerBindingTests
             """));
         Assert.Single(runner.Waiting(world, occurrence, WindowKind.Response));
         int incarnation = first.Incarnation;
-        World.MoveToTop(first, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(first, world.AreaOf(DeckType.EncounterDiscardPile));
         World.MoveToTop(first, world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
         first.TakeDamage(2);
         Assert.NotEqual(incarnation, first.Incarnation);

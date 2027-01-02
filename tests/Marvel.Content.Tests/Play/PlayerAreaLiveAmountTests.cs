@@ -57,7 +57,7 @@ public sealed class PlayerAreaLiveAmountTests : CoreCardTestBase
         KangTemporalFixture.Obligations(world, 0, 3);
         Assert.Equal(2 + 3, Modified(world, identity, "attack"));
         foreach (var obligation in world.AreaOf(DeckType.ObligationsArea, PlayArea.Of(1)).Cards.ToList())
-            World.MoveToTop(obligation, world.AreaOf(DeckType.EncounterDiscardPile));
+            CardPlacement.Arrange(obligation, world.AreaOf(DeckType.EncounterDiscardPile));
         Assert.Equal(2, Modified(world, identity, "attack"));
         Assert.Equal(2, Modified(world, world.Seats[0].IdentityCard, "attack"));
     }
@@ -75,7 +75,7 @@ public sealed class PlayerAreaLiveAmountTests : CoreCardTestBase
         Assert.Equal(0, amount.Evaluate(world));
         KangTemporalFixture.Obligations(world, 1, 2);
         Assert.Equal(2, amount.Evaluate(world));
-        World.MoveToTop(world.AreaOf(DeckType.ObligationsArea, PlayArea.Of(1)).Cards[0],
+        CardPlacement.Arrange(world.AreaOf(DeckType.ObligationsArea, PlayArea.Of(1)).Cards[0],
             world.AreaOf(DeckType.EncounterDiscardPile));
         Assert.Equal(1, amount.Evaluate(world));
     }

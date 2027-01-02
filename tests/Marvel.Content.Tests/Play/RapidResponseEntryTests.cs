@@ -28,7 +28,7 @@ public sealed class RapidResponseEntryTests
         if (reenter)
         {
             var area = f.Ally.Area;
-            World.MoveToTop(f.Ally, f.World.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+            CardPlacement.Arrange(f.Ally, f.World.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
             World.MoveToTop(f.Ally, area);
         }
         Sequence.Answer(f.World, f.World.Facts, f.Runner, choice, Decision.Take(choice.Affordances[0].Id), f.Events);

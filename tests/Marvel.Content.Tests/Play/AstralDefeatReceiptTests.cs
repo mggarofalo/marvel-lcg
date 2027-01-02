@@ -97,7 +97,7 @@ public sealed class AstralDefeatReceiptTests
                     // Synthetic intervening movement probes the captured incarnation.
                     var area = patrol.Area;
                     int incarnation = patrol.Incarnation;
-                    World.MoveToTop(patrol, world.AreaOf(DeckType.EncounterDiscardPile));
+                    CardPlacement.Arrange(patrol, world.AreaOf(DeckType.EncounterDiscardPile));
                     World.MoveToTop(patrol, area);
                     patrol.PlaceTokens("k_threat", 6);
                     Assert.NotEqual(incarnation, patrol.Incarnation);

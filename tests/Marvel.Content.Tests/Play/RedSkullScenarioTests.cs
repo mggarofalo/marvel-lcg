@@ -64,7 +64,7 @@ public sealed class RedSkullScenarioTests
         DamagePlacement.Resolve(f.World, f.World.Facts, new DamageRequest(hero, f.Villain, 3, "test", "Damage"), []);
         f.Finish();
         Assert.Equal(0, f.Villain.Damage);
-        World.MoveToTop(house, f.World.AreaOf(DeckType.SideSchemeDiscardPile));
+        CardPlacement.Arrange(house, f.World.AreaOf(DeckType.SideSchemeDiscardPile));
         Assert.True(f.Runner.CanTakeDamage(f.World, f.Villain, hero));
         DamagePlacement.Resolve(f.World, f.World.Facts, new DamageRequest(hero, f.Villain, 3, "test", "Damage"), []);
         f.Finish();

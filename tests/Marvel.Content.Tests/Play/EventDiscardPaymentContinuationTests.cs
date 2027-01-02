@@ -67,7 +67,7 @@ public sealed class EventDiscardPaymentContinuationTests
             int accepted = discarded.Incarnation;
             World.MoveToTop(discarded, world.AreaOf(
                 DeckType.SupportsArea, PlayArea.Of(0), cardOwner: 0));
-            World.MoveToTop(discarded, world.AreaOf(
+            CardPlacement.Arrange(discarded, world.AreaOf(
                 DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
             World.MoveToTop(discarded, world.Seats[0].Hand);
             Assert.NotEqual(accepted, discarded.Incarnation);

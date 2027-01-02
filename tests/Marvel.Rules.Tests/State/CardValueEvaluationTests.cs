@@ -59,7 +59,7 @@ public sealed class CardValueEvaluationTests
         Assert.Equal(new[] { attached.ObjectId, source.ObjectId }, value.Steps.Select(step => step.Source!.CardId));
         Assert.Equal(TimingPoints.EndOfRound, value.Steps[1].Duration!.Until);
 
-        World.MoveToTop(attached, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        CardPlacement.Arrange(attached, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         world.Effects.Expire(TimingPoints.EndOfRound);
         Assert.Equal(2, CardValues.Evaluate(world, hero, "attack", world.Facts, 1).CurrentValue);
     }
@@ -122,7 +122,7 @@ public sealed class CardValueEvaluationTests
         var source = world.CreateCard("effect", world.Seats[0].Hero);
         int incarnation = source.Incarnation;
         world.Effects.Register(new(EffectSource.LastingEffect, "attack", 1, source.ObjectId, hero.ObjectId));
-        World.MoveToTop(source, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        CardPlacement.Arrange(source, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         World.MoveToTop(source, world.Seats[0].Hero);
         source.AssignProfile(new("new-profile", "New identity", CardKind.Minion, [],
             ImmutableDictionary<string, long>.Empty.Add("ATK", 7)));

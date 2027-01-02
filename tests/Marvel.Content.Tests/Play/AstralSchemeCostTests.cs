@@ -30,7 +30,7 @@ public sealed class AstralSchemeCostTests
         side.PlaceTokens("k_threat", 4);
         Statuses.Give(world, world.Seats[0].IdentityCard, Statuses.Confused);
         var action = Assert.Single(runner.Actions(world, 0), a => a.Card == source.ObjectId);
-        if (invalid == "departed") World.MoveToTop(side, world.AreaOf(DeckType.EncounterDiscardPile));
+        if (invalid == "departed") CardPlacement.Arrange(side, world.AreaOf(DeckType.EncounterDiscardPile));
         int[] chosen = invalid switch
         {
             "missing" => [],

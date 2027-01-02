@@ -44,7 +44,7 @@ public sealed class BlackWidowPreparationReviewTests
 
         widow.TurnTo("08001a");
         Assert.Equal(3, Defense(widow));
-        World.MoveToTop(suit, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(suitController), cardOwner: suitController));
+        CardPlacement.Arrange(suit, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(suitController), cardOwner: suitController));
         Assert.Equal(2, Defense(widow));
         Assert.Equal(0, Defense(ally));
         World.MoveToTop(suit, suitArea);

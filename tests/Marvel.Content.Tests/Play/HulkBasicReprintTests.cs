@@ -140,7 +140,7 @@ public sealed class HulkBasicReprintTests
         Assert.True(CardPlay.WithinPerPlayerLimit(world, world.Facts, world.Seats[1], candidate, [], runner));
         var existing = world.CreateCard(core, world.AreaOf(DeckType.SupportsArea, PlayArea.Of(1), cardOwner: 0));
         Assert.False(CardPlay.WithinPerPlayerLimit(world, world.Facts, world.Seats[1], candidate, [], runner));
-        World.MoveToTop(existing, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+        CardPlacement.Arrange(existing, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         Assert.True(CardPlay.WithinPerPlayerLimit(world, world.Facts, world.Seats[1], candidate, [], runner));
     }
 

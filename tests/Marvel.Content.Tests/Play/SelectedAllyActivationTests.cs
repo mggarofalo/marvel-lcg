@@ -65,7 +65,7 @@ public sealed class SelectedAllyActivationTests : ChoosingCardsTestBase
     {
         var (world, runner, allies, _, _) = Fixture();
         var prompt = Assert.IsType<Prompt>(Sequence.Work(world, Cards, runner, []));
-        World.MoveToTop(allies[1], world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+        CardPlacement.Arrange(allies[1], world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         string before = Snapshot(world);
         Assert.Throws<ArgumentException>(() => Sequence.Answer(world, Cards, runner,
             prompt, Decision.Take(allies[1].ObjectId), []));

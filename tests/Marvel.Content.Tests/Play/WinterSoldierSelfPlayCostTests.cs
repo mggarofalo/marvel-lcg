@@ -54,7 +54,7 @@ public sealed class WinterSoldierSelfPlayCostTests
         AddPreparations(world, 0, 2);
         int[] paying = Resources(world, 0, 2);
         Assert.Equal("2", CardPayment.Price(world, world.Facts, world.Seats[0], ally)!.Cost);
-        World.MoveToTop(world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0)).Cards[0],
+        CardPlacement.Arrange(world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0)).Cards[0],
             world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         string digest = world.Digest().Canonical();
         var rng = world.Random.Generator.GetState();
@@ -142,7 +142,7 @@ public sealed class WinterSoldierSelfPlayCostTests
         var duplicate = world.CreateCard("08002", world.Seats[0].Hand);
         Assert.Null(CardPayment.Price(world, world.Facts, world.Seats[0], duplicate));
         Assert.Equal(1, CardPayment.CostOf(world, world.Facts, world.Seats[0], duplicate).Amount);
-        World.MoveToTop(ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        CardPlacement.Arrange(ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         foreach (string face in new[] { "01002", "01067", "01068" })
             world.CreateCard(face, world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0)));
         Assert.Equal("1", CardPayment.Price(world, world.Facts, world.Seats[0], duplicate)!.Cost);
@@ -175,7 +175,7 @@ public sealed class WinterSoldierSelfPlayCostTests
         Assert.Equal(DeckType.RevealingArea, ally!.Area.Type);
         Assert.Equal(4, CardPayment.CostOf(world, world.Facts, world.Seats[0], ally).Amount);
         foreach (var preparation in world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0)).Cards.ToArray())
-            World.MoveToTop(preparation, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+            CardPlacement.Arrange(preparation, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         game.Resolve(Decision.Decline);
         Assert.Equal(Question.TurnOption, game.Pending!.Asking);
         Assert.Equal(DeckType.AlliesArea, ally.Area.Type);
@@ -212,7 +212,7 @@ public sealed class WinterSoldierSelfPlayCostTests
         Assert.Equal(3, CardPayment.CostOf(world, world.Facts, world.Seats[1], ally).Amount);
         world.CreateCard("08017", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(1)));
         Assert.Equal(2, CardPayment.CostOf(world, world.Facts, world.Seats[1], ally).Amount);
-        World.MoveToTop(preparation, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        CardPlacement.Arrange(preparation, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         Assert.Equal(3, CardPayment.CostOf(world, world.Facts, world.Seats[1], ally).Amount);
         // Synthetic granted trait proves this census does not impose an Upgrade card-kind filter.
         var character = world.CreateCard("01067", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(1)));

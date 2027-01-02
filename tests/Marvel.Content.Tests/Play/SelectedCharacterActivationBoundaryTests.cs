@@ -63,7 +63,7 @@ public sealed class SelectedCharacterActivationBoundaryTests : ChoosingCardsTest
         Assert.Equal(Question.Order, order.Asking);
         Assert.Equal(1, order.Player);
         int incarnation = selected.Incarnation;
-        World.MoveToTop(selected, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+        CardPlacement.Arrange(selected, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         if (reenter)
         {
             World.MoveToTop(selected, world.AreaOf(DeckType.AlliesArea, PlayArea.Of(1), cardOwner: 0));

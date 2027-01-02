@@ -105,7 +105,7 @@ public sealed class TriggerRoleTests
         var bare = captured with { Characteristics = null };
         var titled = new AbilityCardFilter([CardKind.Minion]) { Title = title };
 
-        World.MoveToTop(minion, groups[0].Discard);
+        CardPlacement.Arrange(minion, groups[0].Discard);
 
         Assert.True(AbilityTriggerRoleFilters.Meets(world, titled, source, captured, null));
         Assert.False(AbilityTriggerRoleFilters.Meets(world, titled with { Title = "Another" }, source, captured, null));
@@ -134,7 +134,7 @@ public sealed class TriggerRoleTests
         Assert.True(inPlay.Characteristics!.InPlay);
         Assert.Equal(minion.Incarnation, inPlay.Characteristics.Incarnation);
 
-        World.MoveToTop(minion, groups[0].Discard);
+        CardPlacement.Arrange(minion, groups[0].Discard);
         OccurrenceRoleCapture.Refresh(world, occurrence);
         Assert.Same(inPlay, occurrence.SubjectFacts);
     }

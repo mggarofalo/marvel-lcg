@@ -197,7 +197,7 @@ public sealed class StableConstantReadTests
         table.Abilities.WhileWaiting = world =>
         {
             Assert.Equal(1, Attack(world, table.Target));
-            World.MoveToTop(table.Source, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+            CardPlacement.Arrange(table.Source, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
             Assert.Equal(0, Attack(world, table.Target));
         };
 

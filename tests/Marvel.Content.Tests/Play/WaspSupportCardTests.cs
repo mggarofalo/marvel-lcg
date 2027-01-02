@@ -164,7 +164,7 @@ public sealed class WaspSupportCardTests : CoreCardTestBase
         var runner = AuthoredCards.Runner();
         var world = WaspBoards.Board("13001a");
         var printed = world.TheCardIn(DeckType.VillainArea)!;
-        World.MoveToTop(printed, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(printed, world.AreaOf(DeckType.EncounterDiscardPile));
         world.CreateCard(stage switch { 1 => "01094", 2 => "01095", _ => "01096" }, world.AreaOf(DeckType.VillainArea));
         var main = world.TheCardIn(DeckType.MainSchemesArea)!;
         main.PlaceTokens("k_threat", 8);

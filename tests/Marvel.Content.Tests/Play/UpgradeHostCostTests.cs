@@ -76,7 +76,7 @@ public sealed class UpgradeHostCostTests
         CardPlay.Play(world, world.Facts, runner, world.Seats[0], upgrade, [], [], [iron.ObjectId]);
         var next = world.CreateCard("03031", world.Seats[0].Hand);
         Assert.Equal(0, Cost(world, next, iron.ObjectId));
-        World.MoveToTop(iron, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        CardPlacement.Arrange(iron, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         Assert.Equal(1, Cost(world, next, iron.ObjectId));
         Assert.Null(CardPayment.Price(world, world.Facts, world.Seats[0], next, iron.ObjectId));
     }
@@ -96,7 +96,7 @@ public sealed class UpgradeHostCostTests
         }, abilities: Synthetic());
         var prompt = game.Pending!;
         var offer = Assert.Single(prompt.Affordances, option => option.AnchorId == upgrade!.ObjectId);
-        if (stale) World.MoveToTop(iron!, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        if (stale) CardPlacement.Arrange(iron!, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         var digest = world.Digest().Canonical();
         var rng = world.Random.Generator.GetState();
         long words = world.Random.Generator.WordsConsumed;

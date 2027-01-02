@@ -70,7 +70,7 @@ public sealed class EncounterEntryContinuationTests
         var receipt = new EffectCompletion(1, 1);
         EncounterEntry.Schedule(f.World, EncounterEntryRequest.For(incoming, 0,
             new CardEntryPlacement(AttachmentTarget: host.ObjectId, Verb: "Put_Into_Play")), receipt);
-        World.MoveToTop(host, f.World.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(host, f.World.AreaOf(DeckType.EncounterDiscardPile));
         f.Finish();
         Assert.Equal(0, receipt.Applied);
         Assert.Equal(DeckType.EncounterDiscardPile, incoming.Area.Type);

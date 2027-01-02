@@ -99,7 +99,7 @@ public sealed class AttackReplacementContinuationTests
             new(villain, villain, target, 1, "test", "Attack"), events);
         var prompt = Sequence.Work(world, world.Facts, runner, events)!;
 
-        World.MoveToTop(target, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+        CardPlacement.Arrange(target, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         World.MoveToTop(target, area);
         world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
             Kind: "retaliate", Amount: 1, Affects: target.ObjectId));

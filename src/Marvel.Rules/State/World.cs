@@ -389,19 +389,18 @@ public sealed class World
     {
         ArgumentNullException.ThrowIfNull(card);
         ArgumentNullException.ThrowIfNull(destination);
-        destination.ValidateCanAcceptCards(card);
 
-        // `rr:removed-from-the-game.2`: this is a terminal game state, not a
-        // set-aside pile. Effects that may later retrieve a card use
-        // AsideDeck instead.
-        if (card.Area.Type == DeckType.RemovedArea)
+        // `rr:discard`: "Discarding is the act of attempting to move a card
+        // from a non-discard-pile play area to a discard pile." A card in play
+        // reaches a discard pile only by being discarded, so that move has one
+        // route (Play.Discard) and any other caller is an engine fault.
+        if (CardPlacement.IsDiscardFromPlay(card, destination))
         {
             throw new InvalidOperationException(
-                $"card {card.ObjectId} was removed from the game and cannot reenter it");
+                $"card {card.ObjectId} is in play and reaches a discard pile only by being discarded");
         }
 
-        card.Area.Remove(card);
-        destination.Append(card);
+        CardPlacement.Place(card, destination);
     }
 
     /// <summary>The state digest of this world.</summary>

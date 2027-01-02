@@ -185,7 +185,7 @@ public sealed class SpacePiratesTests : CoreCardTestBase
         Assert.Equal(3, Modified(world, villain, "attack"));
         Assert.Equal(2, Modified(world, minion, "attack"));
 
-        World.MoveToTop(alarms, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(alarms, world.AreaOf(DeckType.EncounterDiscardPile));
         Assert.Equal(2, Modified(world, villain, "attack"));
     }
 

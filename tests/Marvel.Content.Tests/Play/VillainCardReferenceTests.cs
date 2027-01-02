@@ -23,11 +23,11 @@ public sealed class VillainCardReferenceTests : CoreCardTestBase
         var source = world.CreateCard("04043", world.Seats[0].Hand);
         var original = world.CreateCard("01113", world.AreaOf(DeckType.VillainArea));
         var reference = new AbilityCardReference(original, original.Area.Id, original.Incarnation);
-        World.MoveToTop(original, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(original, world.AreaOf(DeckType.EncounterDiscardPile));
         if (replacement == "reentered")
         {
             World.MoveToTop(original, world.AreaOf(DeckType.VillainArea));
-            World.MoveToTop(original, world.AreaOf(DeckType.EncounterDiscardPile));
+            CardPlacement.Arrange(original, world.AreaOf(DeckType.EncounterDiscardPile));
         }
         if (replacement != "absent")
             world.CreateCard(replacement == "different" ? "01094" : "01114",
@@ -45,7 +45,7 @@ public sealed class VillainCardReferenceTests : CoreCardTestBase
         var source = world.CreateCard("04043", world.Seats[0].Hand);
         var original = world.CreateCard("01113", world.AreaOf(DeckType.VillainArea));
         var reference = new AbilityCardReference(original, original.Area.Id, original.Incarnation);
-        World.MoveToTop(original, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(original, world.AreaOf(DeckType.EncounterDiscardPile));
         world.CreateCard("01114", world.AreaOf(DeckType.VillainArea));
         world.CreateCard("01115", world.AreaOf(DeckType.VillainArea));
         Assert.Contains("multiple same-title", Assert.Throws<RulesNotImplementedException>(() =>
