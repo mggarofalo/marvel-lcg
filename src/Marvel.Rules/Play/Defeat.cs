@@ -141,8 +141,7 @@ public static class Defeat
             }
             if (world.EncounterTopology is not null)
                 return EncounterVillainDefeat.Apply(world, card, trigger, events);
-            VictoryDisplay.VillainStage(world, facts, card, trigger, events);
-            return false;
+            return VictoryDisplay.VillainStage(world, facts, card, trigger, events);
         }
 
         switch (kind)

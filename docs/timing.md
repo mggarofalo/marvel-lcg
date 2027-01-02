@@ -837,6 +837,21 @@ constant ended; and a Vulnerable character that became stunned or confused
 agenda stands, ahead of the response window of the step that asked for it, so
 whatever else that step did in the same breath has already happened.
 
+### A stage that leaves play
+
+A defeated villain stage whose attachments the next stage does not inherit
+(`rr:villain-defeat.4.2`, or no next stage), a separate villain's side scheme
+removed with it (`pack:mc03:new-rules`), and a completed main scheme stage as
+the deck advances each discard their attachments (`rr:leaves-play.2`). When an
+interrupt waits for one of those discards, `LeavingAttachments.Wait` schedules
+the attachments' steps, in the order above, and the procedure moves nothing: it
+is applied again behind them by a plan step with no window of its own
+(`FinalizeCharacterDefeat`, or the main scheme's completion), inside the
+occurrence it was applying in, and finds the stage without them. A defeat that
+waits reports itself suspended, as one a `rr:damage.step.7` ability suspended
+does. A stage of the same title inherits its attachments
+(`rr:villain-defeat.3.2`), so nothing is discarded and nothing waits.
+
 ### What cannot wait
 
 Every other discard from play goes through `Discard.Card`, and every other
@@ -844,8 +859,7 @@ leaving through `Discard.Attachments`; neither can wait, and each raises
 `RulesNotImplementedException` before anything moves when an interrupt is
 waiting for the card or for an attachment of it: a Temporary card at the end of
 the round (the round's ending goes on from the board that discard leaves), a
-main scheme or villain stage that leaves and what the next stage does not
-inherit, a flipped host, Kang and elimination, counters spent from a Uses card to prevent damage, a card
+main scheme that a card effect advances, a flipped host, Kang and elimination, counters spent from a Uses card to prevent damage, a card
 returned to a hand as a cost, and cards stored beneath a host at random. Also
 raising: `cancelOccurrence` aimed at this occurrence (keeping the card in play),
 several side schemes defeated together when more than one waits for a window,

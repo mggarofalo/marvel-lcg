@@ -16,6 +16,9 @@ internal static class MainSchemeCompletion
     /// </remarks>
     internal const string Marker = "is_completed";
 
+    // The event stream's name for what a completed stage's advance causes.
+    private const string Advanced = "main scheme completed";
+
     /// <summary>Whether this main scheme stage has completed.</summary>
     internal static bool IsCompleted(Card scheme) => scheme.Tokens.GetValueOrDefault(Marker) != 0;
 
@@ -93,6 +96,14 @@ internal static class MainSchemeCompletion
                 $"main scheme {scheme.ObjectId} has already completed and cannot complete again");
         bool local = KangLocalCompletion.IsLocal(scheme);
         if (local) KangLocalCompletion.Preflight(world, scheme);
+        bool advances = !KangFirstSplit.LosesWhenCompleted(scheme)
+            && world.AreaOf(DeckType.MainSchemesDeck).Cards.Count > 0;
+        // rr:leaves-play.2 discards the stage's attachments as it advances. An
+        // interrupt to one of those discards resolves first, and a plan step
+        // with no window of its own then commits the completion.
+        if (!local && advances
+            && LeavingAttachments.Wait(world, scheme, Advanced, Completion(world, scheme) with { Plan = true }))
+            return;
 
         scheme.PlaceTokens(Marker, 1);
         events.Add(new FieldSet(scheme.ObjectId, Marker, 0, 1)
@@ -104,10 +115,9 @@ internal static class MainSchemeCompletion
         // Printed 11009b-11012b continue in their Forced Response window.
         if (local) return;
 
-        if (!KangFirstSplit.LosesWhenCompleted(scheme)
-            && world.AreaOf(DeckType.MainSchemesDeck).Cards.Count > 0)
+        if (advances)
         {
-            MainScheme.Advance(world, facts, abilities, scheme, "main scheme completed", events);
+            MainScheme.Advance(world, facts, abilities, scheme, Advanced, events);
             return;
         }
 
