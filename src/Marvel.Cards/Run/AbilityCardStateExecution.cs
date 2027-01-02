@@ -207,8 +207,13 @@ internal static class AbilityCardStateExecution
     private static void Discard(AbilityCardSelection selection, AbilityCardStateContext context)
     {
         if (Find(selection, context) is not { } target || !CanRemove(selection, target, context)) return;
-        Rules.Play.Discard.CardFromEffect(context.World, context.World.Facts, context.Source, target,
-            context.Trigger, context.Events);
+        // The Permanent rule is asked first: a discard that may not happen is not imminent.
+        if (Rules.Play.Discard.EffectCanRemove(context.World, context.World.Facts, context.Source, target)
+            && CardDiscarding.Watched(context.World, target, context.Trigger) is { } pending)
+            context.Result.InterruptedDiscard = pending;
+        else
+            Rules.Play.Discard.CardFromEffect(context.World, context.World.Facts, context.Source, target,
+                context.Trigger, context.Events);
         context.Result.Discarded.Add(target);
     }
 

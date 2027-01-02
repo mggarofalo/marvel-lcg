@@ -66,7 +66,23 @@ internal static class WindowPromptContext
 
     private static Prompt? Imminent(World world, Occurrence occurrence, Prompt prompt) =>
         occurrence.Threat is { } threat ? Threat(world, threat, prompt)
-            : occurrence.Readying is { } readying ? Readying(world, readying, prompt) : null;
+            : occurrence.Readying is { } readying ? Readying(world, readying, prompt)
+            : occurrence.Is(CardDiscarding.WouldDiscard) ? Discarding(world, occurrence, prompt) : null;
+
+    private static Prompt Discarding(World world, Occurrence occurrence, Prompt prompt)
+    {
+        string title = EffectiveCards.Title(world.Cards[occurrence.Subject], world.Facts);
+        // The step whose window this is holds the cause of its discard.
+        string cause = world.Agenda.Current?.Operation is CardDiscardOperation { Pending: { Verb: "Defeat" } pending }
+            && pending.Card == occurrence.Subject ? " because it was defeated" : string.Empty;
+        return prompt with
+        {
+            DisplayQuestion = $"{title} would be discarded — interrupt?",
+            Description = $"{title} would be placed into a discard pile from play{cause}. "
+                + "Resolve an interrupt or pass before it is discarded.",
+            ContextCardIds = [occurrence.Subject],
+        };
+    }
 
     private static Prompt Readying(World world, CardReadyBatch readying, Prompt prompt)
     {

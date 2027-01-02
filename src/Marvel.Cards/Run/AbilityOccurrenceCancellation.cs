@@ -33,6 +33,10 @@ internal static class AbilityOccurrenceCancellation
         // replaces one of them. Cancelling all of them is not implemented.
         if (occurrence.Readying is not null)
             throw new RulesNotImplementedException("cancelling a whole would-ready occurrence is not implemented");
+        // No rule or ruling says what a cancelled discard leaves behind: its cost,
+        // its receipt, the attachments of a host that stays.
+        if (occurrence.Is(CardDiscarding.WouldDiscard))
+            throw new RulesNotImplementedException("keeping a card in play by cancelling its would-be-discarded occurrence is not implemented");
         Activities.Cancelled(world, occurrence, events);
         world.Agenda.Cancel(occurrence);
         return true;

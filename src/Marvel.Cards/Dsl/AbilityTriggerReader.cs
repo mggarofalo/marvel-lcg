@@ -33,6 +33,10 @@ internal static class AbilityTriggerReader
         if (condition == PreparationAbilityResolvedOperation.Condition
             && type is not (AbilityType.Response or AbilityType.ForcedResponse))
             throw new AbilityException($"'{card}' requires response timing after Preparation resolution");
+        // rr:interrupt.3.1: the condition is a discard that is about to happen, and
+        // nothing records one that did. Only an interrupt can answer it.
+        if (condition == CardDiscarding.WouldDiscard && !AbilityTypes.IsInterrupt(type))
+            throw new AbilityException($"'{card}' requires interrupt timing before a card is discarded from play");
         return new AbilityTrigger(
             condition, type, subject, actor, target,
             Form(trigger, card), Also(trigger, card), Whose(trigger, card))
