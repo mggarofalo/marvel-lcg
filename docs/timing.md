@@ -837,6 +837,17 @@ constant ended; and a Vulnerable character that became stunned or confused
 agenda stands, ahead of the response window of the step that asked for it, so
 whatever else that step did in the same breath has already happened.
 
+The Temporary cards the round's ending discards (`rr:temporary.1`) wait too,
+through `TemporaryDiscards.Wait`. The phase-ending step schedules their discards
+as one instruction's cards, so the ordering above applies, and puts the rest of
+the ending (step 6a's expiry, the delayed effects) in an
+`EndRoundAfterTemporaryDiscards` frame of the same occurrence behind them, ahead
+of the step's response window. Engine choices: that frame looks again, so a
+Temporary card that entered play while the others were answered is discarded
+by the same ending, and a copy whose discard was answered is not discarded a
+second time; and it settles what an applying step settles after its body. It
+raises when Kang's delayed effect is due at the same ending.
+
 ### A stage that leaves play
 
 A defeated villain stage whose attachments the next stage does not inherit
@@ -857,8 +868,8 @@ does. A stage of the same title inherits its attachments
 Every other discard from play goes through `Discard.Card`, and every other
 leaving through `Discard.Attachments`; neither can wait, and each raises
 `RulesNotImplementedException` before anything moves when an interrupt is
-waiting for the card or for an attachment of it: a Temporary card at the end of
-the round (the round's ending goes on from the board that discard leaves), a
+waiting for the card or for an attachment of it: a Temporary card when the
+round is ended by `PhaseEnd.EndVillainPhase` outside the agenda, a
 main scheme that a card effect advances, a flipped host, Kang and elimination, counters spent from a Uses card to prevent damage, a card
 returned to a hand as a cost, and cards stored beneath a host at random. Also
 raising: `cancelOccurrence` aimed at this occurrence (keeping the card in play),

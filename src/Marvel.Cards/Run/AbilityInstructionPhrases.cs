@@ -15,6 +15,8 @@ internal static class AbilityInstructionPhrases
         AbilityCardInstruction.DiscardEach => $"discard each of {cards}",
         AbilityCardInstruction.Reveal => $"reveal {cards}",
         AbilityCardInstruction.GiveAdditionalBoost => $"give {cards} an additional boost card",
+        AbilityCardInstruction.GiveBoostForActivation =>
+            $"give {cards} an additional boost card for this activation, if it is activating",
         AbilityCardInstruction.SoakDamage => $"place the prevented damage on {cards}",
         AbilityCardInstruction.ReplaceThreatWithDamage => $"instead of placing that threat, deal that much damage to {cards}",
         AbilityCardInstruction.ResolveSpecials => $"resolve the Specials on {cards}",

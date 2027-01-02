@@ -30,7 +30,7 @@ internal static class AbilityEffectPayment
             // an exhaust (rr:exhausted.2). rr:cost.7: the payer pays with cards they control.
             AbilityCardInstruction.Exhaust or AbilityCardInstruction.Discard => AbilityPaymentPosition.Paid,
             AbilityCardInstruction.Ready or AbilityCardInstruction.Reveal or AbilityCardInstruction.DiscardEach
-                or AbilityCardInstruction.GiveAdditionalBoost
+                or AbilityCardInstruction.GiveAdditionalBoost or AbilityCardInstruction.GiveBoostForActivation
                 or AbilityCardInstruction.SoakDamage or AbilityCardInstruction.ReplaceThreatWithDamage
                 or AbilityCardInstruction.ResolveSpecials or AbilityCardInstruction.PreventThreatRemoval
                 or AbilityCardInstruction.PreventThwarting or AbilityCardInstruction.PreventReady

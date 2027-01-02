@@ -26,6 +26,7 @@ internal static class AbilityInstructionAreas
             AbilityCardInstruction.DiscardEach => Writes.EachDiscarded,
             AbilityCardInstruction.Reveal => Writes.Revealed,
             AbilityCardInstruction.GiveAdditionalBoost => Writes.Nothing,
+            AbilityCardInstruction.GiveBoostForActivation => Writes.Nothing,
             AbilityCardInstruction.SoakDamage => Writes.Nothing,
             AbilityCardInstruction.ReplaceThreatWithDamage => Writes.Nothing,
             AbilityCardInstruction.ResolveSpecials => Writes.Nothing,

@@ -87,12 +87,18 @@ internal static class AbilityImmediateExecution
         switch (action.Instruction)
         {
             case AbilityCardInstruction.GiveAdditionalBoost:
-                Attack.GiveAdditionalBoostCard(
-                    world,
-                    context.Admission.Selectors().Find(action.Selection)
-                        ?? throw new AbilityException(
-                            $"'{source.FaceId}' cannot find the enemy receiving an additional boost card"),
-                    context.Trigger, context.Events);
+            case AbilityCardInstruction.GiveBoostForActivation:
+                bool forActivation = action.Instruction == AbilityCardInstruction.GiveBoostForActivation;
+                var enemy = context.Admission.Selectors().Find(action.Selection);
+                // Ruling fba0af85176f8559: "since the villain is not activating, do not give it
+                // a boost card." A card given "for this activation" goes only to the enemy whose
+                // activation is in progress; a named enemy that is not in play is not that enemy.
+                if (forActivation && (enemy is null || world.Activation?.Enemy != enemy.ObjectId))
+                    return new(true, false);
+                if (enemy is null)
+                    throw new AbilityException(
+                        $"'{source.FaceId}' cannot find the enemy receiving an additional boost card");
+                Attack.GiveAdditionalBoostCard(world, enemy, context.Trigger, context.Events);
                 return new(true, false);
             case AbilityCardInstruction.DeclareDefender:
                 bool scheduled = Attack.DeclareByAbility(
