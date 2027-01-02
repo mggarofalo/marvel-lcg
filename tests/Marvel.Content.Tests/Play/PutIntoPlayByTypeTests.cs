@@ -113,7 +113,6 @@ public sealed class PutIntoPlayByTypeTests
     }
 
     [Fact]
-    [Rule("pack:mc11:areas")]
     public void OnlyAVillainEntersAGameArea()
     {
         // pack:mc11:areas adds a villain to a player's own game area; an ally found by a row
