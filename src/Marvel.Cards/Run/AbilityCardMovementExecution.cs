@@ -19,19 +19,18 @@ internal static class AbilityCardMovementExecution
     {
         if (!SideSchemeDeparture.Allowed(world, card)) return false;
         var from = card.Area;
-        var ending = world.Effects.PreflightConstantsEnding(card);
-        using var departure = ending.Begin();
-        if (DeckTypes.IsInPlay(from.Type)) Rules.Play.Discard.Attachments(world, card, trigger, events);
-        if (bottom) CardPlacement.MoveToBottom(card, into);
-        else World.MoveToTop(card, into);
-        // Engine choice: the landing index counts from the area's bottom.
-        events.Add(new CardsMoved(Places.Reference(from), Places.Reference(into),
-            [new Landing(card.ObjectId, bottom ? 0 : into.Cards.Count - 1)])
-        { Trigger = trigger, Verb = verb });
-        if (from.Host >= 0)
-            events.Add(new CardDetached(card.ObjectId, from.Host)
+        Departure.Leave(world, card, trigger, events, () =>
+        {
+            if (bottom) CardPlacement.MoveToBottom(card, into);
+            else World.MoveToTop(card, into);
+            // Engine choice: the landing index counts from the area's bottom.
+            events.Add(new CardsMoved(Places.Reference(from), Places.Reference(into),
+                [new Landing(card.ObjectId, bottom ? 0 : into.Cards.Count - 1)])
             { Trigger = trigger, Verb = verb });
-        ending.Complete(trigger, events);
+            if (from.Host >= 0)
+                events.Add(new CardDetached(card.ObjectId, from.Host)
+                { Trigger = trigger, Verb = verb });
+        }, DepartureParts.Constants | DepartureParts.Attachments);
         return true;
     }
 
