@@ -29,7 +29,7 @@ public sealed class DslVocabularyGateTests
     private static readonly DslVocabularyCeilings Ceilings = new(Legacy: 307, Instructions: 35, Ours: 6, Structure: 78);
 
     private static readonly (string Project, int Ceiling)[] CardCodeCeilings =
-        [("Marvel.Rules", 125), ("Marvel.Cards", 0)];
+        [("Marvel.Rules", 125), ("Marvel.Cards", 0), ("Marvel.Content", 21)];
 
     private static readonly Regex CardCode = new(@"^\d{5}[A-Za-z]?$", RegexOptions.CultureInvariant);
 
@@ -79,6 +79,7 @@ public sealed class DslVocabularyGateTests
     [Theory]
     [InlineData("Marvel.Rules")]
     [InlineData("Marvel.Cards")]
+    [InlineData("Marvel.Content")]
     public void CardCodeLiteralsOnlyGoDown(string project)
     {
         string[] sites = CardCodeSites(Path.Combine(RepositoryPaths.Root, "src", project)).ToArray();

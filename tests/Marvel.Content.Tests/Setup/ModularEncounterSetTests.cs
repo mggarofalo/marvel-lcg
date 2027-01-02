@@ -15,7 +15,7 @@ public sealed class ModularEncounterSetTests
     [Fact]
     public void DiscoveryClassificationAndDealerValidationShareOneBoundary()
     {
-        var admitted = RuntimeProductAdmission.Discover(Setup, Cards,
+        var admitted = ProductAdmission.Admit(Setup, Cards,
             Cards.Faces.ToHashSet(StringComparer.Ordinal)).Setup;
         Assert.Contains("a_mess_of_things", admitted.EncounterSetNames);
         var modular = admitted.EncounterSetNames

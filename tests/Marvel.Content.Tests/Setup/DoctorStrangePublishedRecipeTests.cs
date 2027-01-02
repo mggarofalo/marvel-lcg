@@ -23,7 +23,7 @@ public sealed class DoctorStrangePublishedRecipeTests
         Assert.Equal(["09028", "09029", "09030", "09030", "09031"], hero.NemesisSet);
         Assert.Equal("doctor_strange_nemesis", hero.NemesisSetIcon);
         var cards = DoctorStrangeSetupFixture.PrintedCards;
-        var admitted = RuntimeProductAdmission.Discover(setup, cards, AuthoredCards.Book.Authored);
+        var admitted = ProductAdmission.Admit(setup, cards, AuthoredCards.Book.Authored);
         Assert.Equal(40, admitted.Playable.Count(face => cards.Pack(face) == "drs"));
         Assert.Equal(19, admitted.Setup.HeroNames.Count);
         Assert.Equal(39, admitted.Setup.CampaignNames.Count);

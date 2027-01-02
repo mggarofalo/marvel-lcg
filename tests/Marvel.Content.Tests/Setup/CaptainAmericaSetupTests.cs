@@ -36,7 +36,7 @@ public sealed class CaptainAmericaSetupTests
     {
         var setup = SetupCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("setup", "setup.json")));
         var cards = CardCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));
-        var admitted = RuntimeProductAdmission.Discover(setup, cards, cards.Faces.ToHashSet(StringComparer.Ordinal));
+        var admitted = ProductAdmission.Admit(setup, cards, cards.Faces.ToHashSet(StringComparer.Ordinal));
         Assert.Contains("captain_america", admitted.Setup.HeroNames);
         Assert.Contains("03001a", admitted.Playable);
         Assert.Contains("spider_man", admitted.Setup.HeroNames);
