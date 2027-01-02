@@ -43,7 +43,7 @@ public sealed class MomentOfTriumphReceiptTests
             {"cards":[
               {"card":"01092","abilities":[{
                 "trigger":{"event":"WhenAttackEnds","alsoHappened":"WhenCardDefeated","timing":"ForcedResponse","target":{"kind":["villain","minion"]}},
-                "effect":{"putIntoPlay":{"card":{"select":{"in":["encounterDiscardPile"],"title":"Armored Guard"}},"where":"engagedWithYou"}}
+                "effect":{"putIntoPlay":{"card":{"select":{"in":["encounterDiscardPile"],"title":"Armored Guard"}}}}
               }]}
             ]}
             """);

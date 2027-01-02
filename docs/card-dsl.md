@@ -106,7 +106,7 @@ own discard pile. Ownership and present discard control do not prove control at
 defeat. Out-of-play movement followed by return to that discard remains eligible;
 reentry into play creates a new incarnation and invalidates the old receipt.
 This selector spelling is an engine choice. Putting this selection into
-`yourPlayArea` uses the ordinary ally-entry lifecycle and binds `chosen` to the
+play with `putIntoPlay` uses the ordinary ally-entry lifecycle and binds `chosen` to the
 returned incarnation for subsequent instructions, including after entry windows.
 These primitives do not admit Rapid Response or the Black Widow product.
 
@@ -678,7 +678,7 @@ A `choose` node may carry a `descriptions` string list parallel to `options`.
 Those strings are engine-authored affordance descriptions: clients display
 them and do not reconstruct printed choices from effect-node names.
 
-Encounter `putIntoPlay` with `printedDestination` and `discardUntil` placement
+`putIntoPlay` of an encounter card and `discardUntil` placement
 open entry interrupts before moving the retained card, then entry responses before
 continuing later text. Cancellation, a moved entrant, or a departed explicit
 attachment host completes the instruction with zero applied entries.
@@ -1735,11 +1735,11 @@ it finds several cards.
 
 ```json
 { "search": { "in": ["yourDeck", "yourDiscardPile"], "for": { "kind": "ally" },
-              "then": { "putIntoPlay": { "card": "chosen", "where": "yourPlayArea" } } } }
+              "then": { "putIntoPlay": { "card": "chosen" } } } }
 { "search": { "in": "yourDeck", "top": 5, "for": { "kind": "event" },
               "then": { "moveCard": { "card": "chosen", "to": "yourHand" } } } }
 { "search": { "in": ["encounterDeck", "encounterDiscardPile"], "for": { "title": "Madame Hydra" },
-              "then": { "putIntoPlay": { "card": "chosen", "where": "engagedWithYou" } } } }
+              "then": { "putIntoPlay": { "card": "chosen" } } } }
 ```
 
 | Field | Means |
@@ -3283,9 +3283,33 @@ compiled numeric dependencies and resolved actor bindings. Stat substitution
 is offered only when that exact power reads its acting character's THW; a
 fixed-number effect or a reference to another character's THW offers no choice.
 
-`putIntoPlay` accepts `where: "yourPlayArea"` for a selected ally. Admission
+`putIntoPlay: {"card", "player"?, "where"?}` puts one card into play where the
+rules put its type, for one player (`rr:play-put-into-play`). The row names no
+place: the found card's type decides it.
+
+| Type | Enters |
+|---|---|
+| minion | engaged with the player (`rr:minion`); a minion already in play changes whom it engages (`rr:engage.2`) |
+| ally | the player's play area, under their control |
+| attachment | on the host its row's `attachTo` gives for the player (`rr:attach-to`) |
+| side scheme, environment | the villain's play area (`rr:villain-s-play-area.1`); in separate game areas, the player's |
+| obligation | the player's play area (`rr:reveal.4`) |
+| villain | only with `where: "yourGameArea"` |
+| any other type | raises `RulesNotImplementedException`: no row puts one into play |
+
+`player` is any player relation (`"firstPlayer"` for "engaged with the first
+player"). Omitted, it is the resolving player (`rr:engage`: a minion engages the
+player who put it into play "unless otherwise specified"). A scenario card's own
+ability, such as a main scheme's Setup, has no resolving player, and there the
+card enters for the first player (`rr:first-player.2`); that fallback is ours to
+state as data, and an explicit `"you"` there raises. `where` takes one value,
+`"yourGameArea"`, the one place an ability states instead of the type's
+(`rr:play-put-into-play.5`: "Unless otherwise stated by the 'put into play'
+effect"); it takes no `player`. Every other `where` is refused at load.
+
+For an ally, admission
 uses engine-owned ally entry legality (including uniqueness and form-only
-restrictions). Resolution ignores resource costs, uses the ordinary ally-limit
+restrictions) for that player. Resolution ignores resource costs, uses the ordinary ally-limit
 and enters-play lifecycle, and resumes the containing ability after that work.
 A `chosen` ally retains its new entry provenance for a later instruction; if it
 leaves during entry responses, that instruction cannot affect a returned copy.
@@ -3315,8 +3339,8 @@ zero; later conditional text cannot inherit an earlier removal's success.
 Red Skull interpretations use `withoutTrait: { cards: <selector>, trait: "ELITE" }`
 to exclude a live trait before presenting choices. `preventDamageWhile` accepts
 `card: { titled: "Red Skull" }` to protect that in-play character while the
-constant source remains in play. `putIntoPlay` accepts
-`where: "engagedWithFirstPlayer"` for explicit first-player engagement.
+constant source remains in play. `putIntoPlay` with
+`player: "firstPlayer"` is explicit first-player engagement.
 `chooseDiscardToShuffle` defaults to at least one card and distinct titles;
 `min: 0, differentTitles: "false"` represents an optional selection permitting
 multiple physical cards with the same title. `resource: "mental"` (or `"physical"`,
@@ -3785,7 +3809,7 @@ so unrelated combat bonuses cannot recursively consult their own trait filter.
 ordinary actions, including the first turn and later rounds. A `player: "you"`
 response belongs to the controller whose turn begins. Observation checks live
 printed ability declarations; an unobserved empty occurrence is omitted.
-`putIntoPlay` with `where: "yourPlayArea"` retains successful physical ally-entry
+`putIntoPlay` of an ally retains successful physical ally-entry
 completion through ally-limit and entry-response windows for dependent `then`
 text. Unavailable entry has no completion. A `chooseCard` conditional with no
 reachable branch does not offer an unaffected candidate.

@@ -210,7 +210,7 @@ public sealed class RonanSelectedEngagementTests : CoreCardTestBase
             "effect":{"eachPlayer":{"order":"playerOrder","effect":{"if":{"test":{"and":[
               {"isYourIdentity":"chosen"},{"isInPlay":"chosen"},
               {"inForm":{"player":"you","form":"hero"}}]},
-              "then":{"putIntoPlay":{"card":"this","where":"engagedWithYou"}}
+              "then":{"putIntoPlay":{"card":"this"}}
             }}}}}}
         }]}]}
         """.Replace("90001", face, StringComparison.Ordinal));

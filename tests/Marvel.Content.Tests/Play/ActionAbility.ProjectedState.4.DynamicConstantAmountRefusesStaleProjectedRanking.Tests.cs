@@ -83,8 +83,7 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
               { "putIntoPlay": {
                 "card": { "select": {
                   "in": [ "scenarioSetAside" ], "title": "Titania"
-                } },
-                "where": "engagedWithYou"
+                } }
               } },
               { "dealDamage": {
                 "cards": { "maxBy": {
@@ -211,8 +210,7 @@ public sealed class ActionAbilityProjectedStateDynamicConstantAmountRefusesStale
               { "putIntoPlay": {
                 "card": { "select": {
                   "in": [ "scenarioSetAside" ], "title": "Sandman"
-                } },
-                "where": "engagedWithYou"
+                } }
               } },
               { "dealDamage": {
                 "cards": { "titled": "Sandman" }, "amount": 100

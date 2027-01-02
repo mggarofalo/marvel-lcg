@@ -140,7 +140,7 @@ public sealed class ThorEngagementReviewTests : CoreCardTestBase
             {"cards":[
               {"card":"06003","abilities":[{
                 "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
-                "effect":{"putIntoPlay":{"card":{"titled":"Vulture"},"where":"engagedWithYou"}}}]},
+                "effect":{"putIntoPlay":{"card":{"titled":"Vulture"}}}}]},
               {"card":"01167","abilities":[{
                 "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
                 "effect":{"dealDamage":{"cards":"you","amount":1}}}]}

@@ -167,7 +167,7 @@ public sealed class GetOverHereLivingTargetTests
                 {"dealDamage":{"cards":"chosen","amount":1}},
                 {"if":{"test":{"and":[{"hasTrait":{"card":"you","trait":"AERIAL"}},
                   {"isInPlay":"chosen"}]},
-                  "then":{"putIntoPlay":{"card":"chosen","where":"engagedWithYou"}}}}
+                  "then":{"putIntoPlay":{"card":"chosen"}}}}
               ]}}}}}}]},
           {"card":"01101","abilities":[]}
         ]}

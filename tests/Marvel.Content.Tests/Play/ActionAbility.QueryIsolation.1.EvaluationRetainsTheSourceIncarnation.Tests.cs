@@ -49,7 +49,7 @@ public sealed class ActionAbilityQueryIsolationEvaluationRetainsTheSourceIncarna
         string before = choice ? """{"choose":{"options":[{"heal":{"card":"you","amount":1}},{"heal":{"card":"you","amount":2}}]}},""" : "";
         var runner = Runner(AuthoredCards.Shocker, "Action", $$$$$$"""
             {"seq":[{{{{{{before}}}}}}{"discard":"this"},
-              {"putIntoPlay":{"card":"this","where":"engagedWithYou"}},
+              {"putIntoPlay":{"card":"this"}},
               {"if":{"test":{"exists":"this"},
                 "then":{"placeCounters":{"card":"this","counter":"test","count":1}},
                 "else":{"heal":{"card":"you","amount":1}}}}]}

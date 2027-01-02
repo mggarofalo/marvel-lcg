@@ -142,8 +142,7 @@ public sealed class ActionAbilityRepeatedEffectsForEachDamageTests
               { "putIntoPlay": {
                 "card": { "select": {
                   "in": [ "encounterDiscardPile" ], "title": "Sandman"
-                } },
-                "where": "engagedWithYou"
+                } }
               } },
               { "forEach": { "count": 2, "effect": {
                 "dealDamage": { "cards": { "select": {"kind": "minion"} }, "amount": 1 }

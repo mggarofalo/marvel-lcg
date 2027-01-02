@@ -14,6 +14,25 @@ admission spent dealDamage([every]) # offered, then raised: a MainScheme was def
 # discard pile that cannot enter play.
 admission spent search(discardPile,putIntoPlay) # offered, and resolving it changed nothing
 
+# The same family, where the search finds a support or an upgrade. putIntoPlay places a card by
+# its type, and where an ability puts a support or an upgrade, and under whose control, is not
+# implemented: ruling:511f6990df80c9ef and ruling:bd57adbe1f58a44a disagree, and the entry is
+# its own piece. The engine raises by name rather than leave the card where it was. Each line
+# goes when that entry is built.
+admission dealt search(deckAny,putIntoPlay) # offered, then raised: '01002' would put '01064', a Support, into play, and where putIntoPlay places a card of that type is not implemented
+admission dealt search(deckNotCopyOfThis,putIntoPlay) # offered, then raised: '01002' would put '01064', a Support, into play, and where putIntoPlay places a card of that type is not implemented
+admission dealt search(deckOrDiscardSameSetAsThis,putIntoPlay) # offered, then raised: '01002' would put '01006', a Support, into play, and where putIntoPlay places a card of that type is not implemented
+admission dealt search(deckOrDiscardUpgrade,putIntoPlay) # offered, then raised: '01002' would put '01008', a Upgrade, into play, and where putIntoPlay places a card of that type is not implemented
+admission spent search(deckAny,putIntoPlay) # offered, then raised: '01002' would put '01063', a Support, into play, and where putIntoPlay places a card of that type is not implemented
+admission spent search(deckNotCopyOfThis,putIntoPlay) # offered, then raised: '01002' would put '01063', a Support, into play, and where putIntoPlay places a card of that type is not implemented
+admission spent search(deckOrDiscardSameSetAsThis,putIntoPlay) # offered, then raised: '01002' would put '01006', a Support, into play, and where putIntoPlay places a card of that type is not implemented
+admission spent search(deckOrDiscardUpgrade,putIntoPlay) # offered, then raised: '01002' would put '01008', a Upgrade, into play, and where putIntoPlay places a card of that type is not implemented
+admission spent search(deckTop3,putIntoPlay) # offered, then raised: '01002' would put '01063', a Support, into play, and where putIntoPlay places a card of that type is not implemented
+admission worn search(deckAny,putIntoPlay) # offered, then raised: '01002' would put '01064', a Support, into play, and where putIntoPlay places a card of that type is not implemented
+admission worn search(deckNotCopyOfThis,putIntoPlay) # offered, then raised: '01002' would put '01064', a Support, into play, and where putIntoPlay places a card of that type is not implemented
+admission worn search(deckOrDiscardSameSetAsThis,putIntoPlay) # offered, then raised: '01002' would put '01006', a Support, into play, and where putIntoPlay places a card of that type is not implemented
+admission worn search(deckOrDiscardUpgrade,putIntoPlay) # offered, then raised: '01002' would put '01008', a Upgrade, into play, and where putIntoPlay places a card of that type is not implemented
+
 # The window families. A response to an enemy's attack that reveals 01186 Advance, "the
 # villain schemes". AbilityExecutions.Resume throws instead of resolving it or raising
 # RulesNotImplementedException. That is the order of execution frames, which models/tla
