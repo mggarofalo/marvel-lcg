@@ -28,11 +28,10 @@ internal static class AbilityMoveLowering
         bool each = fields.ContainsKey("cards");
         if (each == fields.ContainsKey("card"))
             throw location.Error("a move names either the 'card' or the 'cards' it moves");
-        var (to, host) = Destination(Required(fields, "to", location), location.Child("to"));
-        bool deck = to is AbilityMoveDestination.YourDeck or AbilityMoveDestination.OwnerDeck
-            or AbilityMoveDestination.EncounterDeck;
         AbilityDeckPosition? position = fields.TryGetValue("position", out var at)
             ? Position(at, location.Child("position")) : null;
+        var (to, host, area) = Destination(Required(fields, "to", location), location.Child("to"), position);
+        bool deck = IsDeck(to, position);
         // rr:deck.1: a card ability that changes a deck says how; any other area has no order to name.
         if (deck && position is null)
             throw location.Error("a move into a deck needs a 'position'");
@@ -44,8 +43,15 @@ internal static class AbilityMoveLowering
             throw location.Child("position").Error("only your deck takes a 'top' or 'bottom' position; another deck is 'shuffled'");
         var cards = Moved(fields, each, location);
         AbilityTakenCardsLowering.RefuseMove(cards, to, position, location.Child("to"));
-        return new(cards, to, position, each) { Host = host };
+        AbilityTakenCardsLowering.RefuseDeclaredMove(cards, to, area, location.Child("to"));
+        return new(cards, to, position, each) { Host = host, DeclaredArea = area };
     }
+
+    // A declared area is a deck when the move says how a card enters one; the binder holds the
+    // declaration to that.
+    private static bool IsDeck(AbilityMoveDestination to, AbilityDeckPosition? position) =>
+        to is AbilityMoveDestination.YourDeck or AbilityMoveDestination.OwnerDeck or AbilityMoveDestination.EncounterDeck
+        || to == AbilityMoveDestination.Declared && position is not null;
 
     private static AbilityCardSelection Moved(
         IReadOnlyDictionary<string, AbilityValue> fields, bool each, AbilityLocation location) =>
@@ -54,15 +60,21 @@ internal static class AbilityMoveLowering
             : AbilityTakenCardsLowering.MovedCard(Required(fields, "card", location), location.Child("card"));
 
     // A destination on another card names that card: {"beneath": host} or {"attachedTo": host}.
-    private static (AbilityMoveDestination To, AbilityCardSelection? Host) Destination(AbilityValue value, AbilityLocation location)
+    // A declared area is named by its id: {"area": id}. With a position it is a deck, which a card
+    // enters only shuffled (the positions check above refuses top and bottom); without one it is
+    // an open pile, which has no order to name (rr:deck.1).
+    private static (AbilityMoveDestination To, AbilityCardSelection? Host, AbilityDeclaredArea? Area) Destination(
+        AbilityValue value, AbilityLocation location, AbilityDeckPosition? position)
     {
-        if (value is not AbilityValue.Map map) return (Area(value, location), null);
+        if (value is not AbilityValue.Map map) return (Area(value, location), null, null);
         var node = Operation(map, location);
         var child = location.Child(node.Kind);
         return node.Kind switch
         {
-            "beneath" => (AbilityMoveDestination.Beneath, SelectCards(node.Argument, child)),
-            "attachedTo" => (AbilityMoveDestination.AttachedTo, SelectCards(node.Argument, child)),
+            "beneath" => (AbilityMoveDestination.Beneath, SelectCards(node.Argument, child), null),
+            "attachedTo" => (AbilityMoveDestination.AttachedTo, SelectCards(node.Argument, child), null),
+            "area" => (AbilityMoveDestination.Declared, null, location.Areas.Resolve(Text(node.Argument, child),
+                position is null ? Binding.AbilityAreaUse.Open : Binding.AbilityAreaUse.Deck, child)),
             var name => throw child.Error($"'{name}' is not a supported move destination"),
         };
     }

@@ -137,6 +137,10 @@ id names. The area's kind is one of three general `DeckType` members —
 says which declared place it is. A deck is made with its discard pile, deck
 first. The engine compares a declared id with nothing but another id.
 
+A card ability names one with `{"area": id}`
+([card-dsl.md](card-dsl.md#declared-areas)); the id reaches the engine bound to
+its declaration, so no engine file holds one as a string.
+
 What happens at one is `DeclaredAreaMoves`, and each rule is read from the
 declaration's facts:
 

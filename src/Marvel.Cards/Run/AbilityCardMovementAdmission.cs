@@ -52,6 +52,7 @@ internal static class AbilityCardMovementAdmission
     {
         AbilityMoveDestination.YourDeck => cast.World.Seats[Seat(AbilityPlayer.You, cast)].Deck.Cards.Count > 1,
         AbilityMoveDestination.EncounterDeck => EncounterRouting.Deck(cast.World).Cards.Count > 1,
+        AbilityMoveDestination.Declared => AbilityDeclaredAreas.Cards(cast.World, move.DeclaredArea!).Count > 1,
         _ => true,
     };
 
@@ -90,6 +91,9 @@ internal static class AbilityCardMovementAdmission
         AbilityMoveDestination.EncounterDeck => [DeckType.EncounterDeck],
         AbilityMoveDestination.Beneath => [DeckType.BeneathCardsPile],
         AbilityMoveDestination.AttachedTo => [DeckType.UpgradesArea],
+        // A deck may be empty beside its discard pile once a card leaves; the entry refills it.
+        AbilityMoveDestination.Declared => move.DeclaredArea!.Bound.DiscardPile is null
+            ? [move.DeclaredArea.Type] : [DeckType.DeclaredDeck, DeckType.DeclaredDiscardPile],
         _ => throw new InvalidOperationException("Unknown compiled move destination"),
     };
 

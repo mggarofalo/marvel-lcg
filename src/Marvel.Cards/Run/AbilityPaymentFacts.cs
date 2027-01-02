@@ -229,7 +229,7 @@ internal static class AbilityPaymentFacts
         // A cost adds the cards it discards or exhausts, so any payment may change a receipt.
         AbilityCardSelection.Receipt => AbilityFacts.Everything,
         AbilityCardSelection.Filtered select => (select.Filter.OutOfPlay
-                ? select.Filter.Areas.Aggregate(AbilityFacts.None, (facts, area) => facts | Of(AbilitySelectorEvaluation.AreaType(area)))
+                ? select.Filter.Areas.Aggregate(AbilityFacts.None, (facts, area) => facts | Of(AbilityCardFilterAreas.AreaType(select.Filter, area)))
                 : AbilityFacts.Play)
             | (select.Filter.ReadsTraits ? AbilityFacts.Traits : AbilityFacts.None)
             | (select.Filter.Except is { } except ? Read(except) : AbilityFacts.None)

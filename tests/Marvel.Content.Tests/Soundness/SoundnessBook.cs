@@ -35,7 +35,8 @@ internal static class SoundnessBook
     /// <exception cref="AbilityException">The loader refuses the book.</exception>
     internal static AbilityProgram Join(string catalog, IReadOnlyCollection<string> replaced)
     {
-        var local = AbilityLowering.Book(AbilityCatalog.Parse(catalog));
+        // Beside the declared-area family's declarations, so a generated row that names one is bound.
+        var local = AbilityLowering.Book(AbilityCatalog.Parse(catalog), SoundnessDeclaredAreas.Declarations);
         var shipped = AuthoredCards.Program;
         return new AbilityProgram(
             [.. shipped.Abilities.Where(ability => !replaced.Contains(ability.Card)), .. local.Abilities],
