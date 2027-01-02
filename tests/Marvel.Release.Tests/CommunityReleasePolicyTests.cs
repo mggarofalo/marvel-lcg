@@ -79,14 +79,14 @@ public sealed class CommunityReleasePolicyTests
             workflow, StringComparison.Ordinal);
         Assert.Contains("needs: [identity, acceptance-record, server-sign]",
             workflow, StringComparison.Ordinal);
-        Assert.Contains("engine-replay-v63 · protocol 50 · save 8",
+        Assert.Contains("engine-replay-v63 · protocol 51 · save 8",
             File.ReadAllText(Path.Combine(RepositoryPaths.Root, ".github", "workflows", "ci.yml")),
             StringComparison.Ordinal);
-        Assert.Contains("engine-replay-v63 · protocol 50 · save 8", workflow,
+        Assert.Contains("engine-replay-v63 · protocol 51 · save 8", workflow,
             StringComparison.Ordinal);
-        Assert.Contains("engine-replay-v63 · protocol 50 · save 8", serverUpgrade,
+        Assert.Contains("engine-replay-v63 · protocol 51 · save 8", serverUpgrade,
             StringComparison.Ordinal);
-        Assert.Contains("protocol:50,save_schema:8", workflow, StringComparison.Ordinal);
+        Assert.Contains("protocol:51,save_schema:8", workflow, StringComparison.Ordinal);
         // ReleaseAcceptanceRecord requires the server provenance to name the engine's digest identity.
         Assert.Contains("state_digest:\"state-digest-v5\"", workflow, StringComparison.Ordinal);
         Assert.DoesNotContain("protocol:14", workflow, StringComparison.Ordinal);
@@ -175,7 +175,7 @@ public sealed class CommunityReleasePolicyTests
             "Linux server downgrade",
             "unsupported_downgrade",
             "engine-replay-v63",
-            "protocol `50`",
+            "protocol `51`",
             "TrustedPeople",
         })
         {

@@ -154,6 +154,7 @@ public sealed class PresentationBoundaryTests
             "Marvel.Protocol.HistoryDescriptor",
             "Marvel.Protocol.HistoryEntryDescriptor",
             "Marvel.Protocol.ModularSetupChoice",
+            "Marvel.Protocol.RefusedContent",
             "Marvel.Protocol.RuntimeIdentity",
             "Marvel.Protocol.ScenarioSetupChoice",
             // Synthetic setup probes construct authored variant values; no legality enters Godot.

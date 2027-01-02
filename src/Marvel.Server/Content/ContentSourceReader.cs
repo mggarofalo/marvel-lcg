@@ -23,6 +23,7 @@ internal static class ContentSourceReader
     private const string Setup = "setup.json";
     private const string Abilities = "abilities.json";
     private const string Cards = "cards.json";
+    private const string Unreadable = "the folder could not be read";
 
     /// <summary>Every folder of <paramref name="contentRoot"/>, in ordinal order of name, as a source or a refusal.</summary>
     /// <param name="contentRoot">The content root, or null for none. A root that does not exist holds nothing.</param>
@@ -36,17 +37,33 @@ internal static class ContentSourceReader
             return (sources, refused);
         }
 
-        foreach (string folder in Directory.GetDirectories(contentRoot)
-            .OrderBy(path => Path.GetFileName(path), StringComparer.Ordinal))
+        string[] folders;
+        try
+        {
+            folders = Directory.GetDirectories(contentRoot);
+        }
+        catch (Exception failure) when (failure is IOException or UnauthorizedAccessException)
+        {
+            // The root itself is the one thing that could not be read, so it is what is named.
+            refused.Add(new(Path.GetFileName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(contentRoot))), Unreadable));
+            return (sources, refused);
+        }
+
+        foreach (string folder in folders.OrderBy(path => Path.GetFileName(path), StringComparer.Ordinal))
         {
             string id = Path.GetFileName(folder);
             try
             {
                 sources.Add(ReadSource(id, folder));
             }
-            catch (Exception failure) when (failure is ArgumentException or IOException or UnauthorizedAccessException)
+            catch (ArgumentException failure)
             {
                 refused.Add(new(id, failure.Message));
+            }
+            catch (Exception failure) when (failure is IOException or UnauthorizedAccessException)
+            {
+                // The system's own message names a local path, and a refusal is shown to clients.
+                refused.Add(new(id, Unreadable));
             }
         }
 

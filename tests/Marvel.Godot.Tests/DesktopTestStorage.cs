@@ -11,5 +11,9 @@ internal static class DesktopTestStorage
         // Repository choice: every test process owns temporary saves, regardless of inherited developer configuration.
         Environment.SetEnvironmentVariable("MARVEL_SAVE_DIRECTORY",
             Path.Combine(Path.GetTempPath(), "marvel-desktop-tests", Guid.NewGuid().ToString("N")));
+
+        // Nor does it read a developer's added content: the folder named here is never created.
+        Environment.SetEnvironmentVariable("MARVEL_CONTENT_DIRECTORY",
+            Path.Combine(Path.GetTempPath(), "marvel-desktop-tests", Guid.NewGuid().ToString("N"), "content"));
     }
 }

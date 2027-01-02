@@ -348,8 +348,9 @@ public sealed class ContentSourceTests : EngineHostTestBase, IDisposable
     private static string[] Used(DatasetGameFactory factory, SessionSetup game) =>
         [.. factory.CompatibilityOf([game]).Content.Select(source => source.Source)];
 
+    // What is offered to choose from; the list of refused folders is not an offer.
     private static string Offer(DatasetGameFactory factory) =>
-        JsonSerializer.Serialize(new { Setup = factory.DiscoverSetup(), Decks = factory.DiscoverDecks() });
+        JsonSerializer.Serialize(new { Setup = factory.DiscoverSetup() with { RefusedContent = [] }, Decks = factory.DiscoverDecks() });
 
     private static (Marvel.Content.CardCatalog Cards, string Setup, string Abilities) ShippedDatasets()
     {

@@ -369,7 +369,10 @@ A source id is a lower-case letter followed by lower-case letters, digits or
 `_`, at most 64 characters, and not `shipped`. A source has at least one of the
 three files. There is no manifest, version, dependency list or load order. The
 standalone server reads a content root named with `--content-root`; it reads
-none by default.
+none by default. The desktop's embedded game reads the user's local
+application-data `MarvelLCG/Content` folder, or the folder
+`MARVEL_CONTENT_DIRECTORY` names ([godot-client.md](godot-client.md)). A content
+root is read once, when the host starts.
 
 A source's `setup.json` is a fragment: it has any of the five sections and no
 other key. Its rows, areas and products have the shipped shapes and are read as
@@ -403,6 +406,12 @@ Two sources that define, bring or hold the same thing are both refused, whicheve
 was read first. A source that fails any of this is refused whole and alone, with
 its reason; every other source loads and the shipped content is unaffected. A
 shipped dataset that fails is still fatal.
+
+The host tells its clients which sources it refused: the setup answer carries
+`refused_content`, each folder's name and reason. The answer is bounded (64
+folders, 64 characters of name, 240 of reason, one line each) and never carries
+the content root's path; a folder or a root the system could not read is
+reported as "the folder could not be read", not with the system's message.
 
 Loading proves that faces exist, rows lower, setup validates and areas bind. It
 cannot prove that a row means what its card prints, or that play stays inside

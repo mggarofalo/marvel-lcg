@@ -42,6 +42,8 @@ function Invoke-NativeProcess {
     $start.Environment['MARVEL_SAVE_DIRECTORY'] = $isolated
     $start.Environment['MARVEL_CAMPAIGN_ACCESS_DIRECTORY'] = Join-Path $isolated 'access'
     $start.Environment['MARVEL_DECK_LIBRARY_DIRECTORY'] = Join-Path $isolated 'decks'
+    # Nor a player's added content: the embedded host reads this folder, and nothing creates it.
+    $start.Environment['MARVEL_CONTENT_DIRECTORY'] = Join-Path $isolated 'content'
     foreach ($key in $Environment.Keys) { $start.Environment[$key] = [string]$Environment[$key] }
     $process = [Diagnostics.Process]::new()
     $process.StartInfo = $start

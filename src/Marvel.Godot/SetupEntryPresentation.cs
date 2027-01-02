@@ -47,11 +47,14 @@ internal static class SetupEntryPresentation
         main.reloadSetup.Text = "Refresh available games";
         advanced.Visible = !main.joining;
         fields.MoveChild(main.setupHeading, 1);
-        fields.MoveChild(main.setupGrid, 2);
-        fields.MoveChild(advanced, 3);
-        fields.MoveChild(fields.GetNode<Control>("ConnectionGrid"), 4);
-        fields.MoveChild(main.reloadSetup, 5);
-        fields.MoveChild(main.seedHelp, 6);
+        // Above the choices: what was left out explains what is missing from them.
+        RefusedContentNotice.Refresh(main, fields);
+        fields.MoveChild(fields.GetNode<Control>(RefusedContentNotice.NodeName), 2);
+        fields.MoveChild(main.setupGrid, 3);
+        fields.MoveChild(advanced, 4);
+        fields.MoveChild(fields.GetNode<Control>("ConnectionGrid"), 5);
+        fields.MoveChild(main.reloadSetup, 6);
+        fields.MoveChild(main.seedHelp, 7);
         RefreshChoices(main);
         RefreshAdditionalSeats(main);
         foreach (Control control in fields.FindChildren("*", "Control", true, false).OfType<Control>())
