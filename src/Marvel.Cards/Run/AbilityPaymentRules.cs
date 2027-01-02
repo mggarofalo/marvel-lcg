@@ -139,10 +139,13 @@ internal static class AbilityPaymentRules
             {
                 return false;
             }
+            // The whole count is owed (rr:cost-arrow-icon), and "each" of none is not a payment.
+            long count = AbilityCounterCost.Count(removal, target.InstanceState);
+            if (count <= 0) return false;
             var key = (target.ObjectId, removal.Counter);
             counterCards[target.ObjectId] = target;
             counterCosts[key] = checked(
-                counterCosts.GetValueOrDefault(key) + removal.Count);
+                counterCosts.GetValueOrDefault(key) + count);
         }
         foreach (var byCard in counterCosts.GroupBy(cost => cost.Key.Card))
         {

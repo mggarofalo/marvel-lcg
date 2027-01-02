@@ -49,6 +49,8 @@ internal static class AbilityResolutionPayment
         cast.Exhausted.AddRange(result.Exhausted.Select(id => cast.World.Cards[id]));
         if (result.Healed is { } healed) cast.Results["healed"] = healed;
         if (result.Energy is { } energy) cast.Results["energy"] = energy;
+        if (result.Removed > 0)
+            cast.Results[AbilityTallies.Removed] = checked(cast.Results.GetValueOrDefault(AbilityTallies.Removed) + result.Removed);
         if (result.Suspended)
         {
             cast.Suspend();

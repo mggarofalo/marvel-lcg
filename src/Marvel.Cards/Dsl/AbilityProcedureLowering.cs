@@ -94,9 +94,13 @@ internal static class AbilityProcedureLowering
             throw location.Child("counter").Error("expected a nonempty counter name");
         }
         var card = Selected(fields, "card", location);
-        return remove ? new AbilityCounterEffect.RemoveCounters(card, counter,
-            PositiveInteger(Required(fields, "count", location), location.Child("count")))
-            : new AbilityCounterEffect.PlaceCounters(card, counter, Numeric(fields, "count", location));
+        var count = Numeric(fields, "count", location);
+        // A written number of counters to remove is at least one; an amount is read when the
+        // removal is paid or resolves.
+        if (remove && count is AbilityNumber.Constant { Value: <= 0 })
+            throw location.Child("count").Error("expected a positive integer");
+        return remove ? new AbilityCounterEffect.RemoveCounters(card, counter, count)
+            : new AbilityCounterEffect.PlaceCounters(card, counter, count);
     }
 
     internal static AbilityPricingEffect.ReduceNextCardCost ReduceCostEffect(AbilityValue value, AbilityLocation location)

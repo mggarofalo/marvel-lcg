@@ -78,7 +78,7 @@ internal static class AbilityCompletion
     {
         _ when AbilityTakenCards.Takes(effect) || Searches(effect) => 0,
         AbilityEffect.CardAction { Instruction: AbilityCardInstruction.MoveActiveCounter } => 1,
-        AbilityCounterEffect.RemoveCounters removal => removal.Count,
+        AbilityCounterEffect.RemoveCounters removal => execution.Amount(removal.Count, cast),
         AbilityCounterEffect.MoveCounters move => move.Count,
         AbilityEffect.MoveCard { Cards: AbilityCardSelection.AtRandom random } => execution.Amount(random.Count, cast)
             * (random.Players is AbilityPlayerSelection.AllPlayers ? EachPlayerEffects.Players(cast.World, cast.Source).Count : 1),
