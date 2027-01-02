@@ -136,7 +136,7 @@ internal static class SoundnessGrammar
     [
         ("moveCard(yourHand)", "{\"moveCard\":{\"card\":\"chosen\",\"to\":\"yourHand\"}}"),
         ("moveCard(removed)", "{\"moveCard\":{\"card\":\"chosen\",\"to\":\"removedFromGame\"}}"),
-        ("putIntoPlay", "{\"putIntoPlay\":{\"card\":\"chosen\",\"where\":\"yourPlayArea\"}}"),
+        ("putIntoPlay", "{\"putIntoPlay\":{\"card\":\"chosen\"}}"),
         ("reveal", "{\"reveal\":\"chosen\"}"),
         ("chooseCard", "{\"chooseCard\":{\"from\":{\"select\":{}},\"effect\":{\"exhaust\":\"chosen\"}}}"),
     ];

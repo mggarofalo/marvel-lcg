@@ -78,7 +78,7 @@ public sealed class ProjectedThreatPermissionConditionTests : CoreCardTestBase
                 "trigger": { "event": "WhenActionTriggered", "timing": "Action" },
                 "cost": { "exhaust": "this" }, "labels": ["thwart"],
                 "effect": {"thwart":{"target":{"titled":"Total Destruction"},"effect":{"seq":[
-                  {"putIntoPlay":{"card":{"select":{"in":["encounterDiscardPile"],"title":"ENTERING"}},"where":"WHERE"}},
+                  {"putIntoPlay":{"card":{"select":{"in":["encounterDiscardPile"],"title":"ENTERING"}}}},
                   {"removeThreat":{"scheme":{"titled":"Total Destruction"},"amount":2}}
                 ]}}} } ] },
               { "card": "10027", "abilities": [ {
@@ -87,8 +87,7 @@ public sealed class ProjectedThreatPermissionConditionTests : CoreCardTestBase
             ] }
             """.Replace("AUNT", AuthoredCards.AuntMay, StringComparison.Ordinal)
             .Replace("TESTED", tested, StringComparison.Ordinal)
-            .Replace("ENTERING", entering, StringComparison.Ordinal)
-            .Replace("WHERE", entering == "Abomination" ? "engagedWithYou" : "printedDestination", StringComparison.Ordinal));
+            .Replace("ENTERING", entering, StringComparison.Ordinal));
         var runner = new AbilityRunner(new AbilityBook(
             [.. AuthoredCards.Book.Abilities.Where(row => row.Card is not "10027" and not AuthoredCards.AuntMay), .. local.Abilities],
             AuthoredCards.Book.Authored.Concat(local.Authored).ToHashSet(StringComparer.Ordinal), AuthoredCards.Book.AttachTo) { Macros = AuthoredCards.Book.Macros });

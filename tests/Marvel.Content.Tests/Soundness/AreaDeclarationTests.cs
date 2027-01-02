@@ -77,7 +77,7 @@ public sealed class AreaDeclarationTests
         // another ability's effect, so the entry declares that it may write any area; which
         // abilities count is ours.
         const string entry = "{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourHand\",\"kind\":\"ally\"}},"
-            + "\"effect\":{\"putIntoPlay\":{\"card\":\"chosen\",\"where\":\"yourPlayArea\"}}}}";
+            + "\"effect\":{\"putIntoPlay\":{\"card\":\"chosen\"}}}}";
         var cells = SoundnessProbe.Run(new SoundnessProgram("chooseCard({handAlly},putIntoPlay)", entry, Depth: 2));
 
         Assert.Contains(DeckType.StatusArea, Declared("dealt", entry));

@@ -8,7 +8,6 @@ src/Marvel.Cards/Run/AbilityCardOperations.cs:RemoveCountersThenWait
 src/Marvel.Cards/Run/AbilityCardStateExecution.cs:ChooseTopForHand
 src/Marvel.Cards/Run/AbilityCardStateExecution.cs:Discard
 src/Marvel.Cards/Run/AbilityCardStateExecution.cs:DiscardCards
-src/Marvel.Cards/Run/AbilityCardStateExecution.cs:PutIntoPlay
 src/Marvel.Cards/Run/AbilityCostPayment.cs:CommitDiscardHand
 src/Marvel.Cards/Run/AbilityDiscardEachExecution.cs:Run
 src/Marvel.Cards/Run/AbilityOrderedEncounterInspection.cs:Answer

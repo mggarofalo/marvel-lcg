@@ -100,7 +100,7 @@ public sealed class DeclaredAreaLoweringTests
     [InlineData("""{"discard":{"topOf":{"area":"vault_deck"}}}""", "a discard does not take a declared deck's top")]
     [InlineData("""{"shuffle":{"area":"vault_deck"}}""", "at 'effect/shuffle'")]
     [InlineData("""{"search":{"in":{"area":"vault_deck"},"for":{},"then":{"moveCard":{"card":"chosen","to":"yourHand"}}}}""", "at 'effect/search/in'")]
-    [InlineData("""{"putIntoPlay":{"card":{"topOf":{"area":"vault_deck"}},"where":"printedDestination"}}""", "at 'effect/putIntoPlay/card")]
+    [InlineData("""{"putIntoPlay":{"card":{"topOf":{"area":"vault_deck"}}}}""", "at 'effect/putIntoPlay/card")]
     public void TheLoweringRefusesTheFormsNoRowNeedsYet(string effect, string refusal)
     {
         // Which forms are built is ours: each refused one waits for a printed card that needs it.

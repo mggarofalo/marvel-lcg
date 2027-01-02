@@ -23,7 +23,7 @@ public sealed class OpenAreaChoiceTests
     [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourDeck\"}},\"effect\":{\"moveCard\":{\"card\":\"chosen\",\"to\":\"yourHand\"}}}}")]
     [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":[\"yourDiscardPile\",\"yourDeck\"],\"kind\":\"ally\"}},\"effect\":{\"moveCard\":{\"card\":\"chosen\",\"to\":\"yourHand\"}}}}")]
     [InlineData("{\"chooseCard\":{\"from\":{\"maxBy\":{\"of\":{\"select\":{\"in\":\"encounterDeck\"}},\"by\":\"cost\"}},\"effect\":{\"moveCard\":{\"card\":\"chosen\",\"to\":\"removedFromGame\"}}}}")]
-    [InlineData("{\"putIntoPlay\":{\"card\":{\"select\":{\"in\":\"encounterDeck\",\"kind\":\"minion\"}},\"where\":\"printedDestination\"}}")]
+    [InlineData("{\"putIntoPlay\":{\"card\":{\"select\":{\"in\":\"encounterDeck\",\"kind\":\"minion\"}}}}")]
     [InlineData("{\"attach\":{\"cards\":{\"select\":{\"in\":[\"encounterDeck\",\"encounterDiscardPile\"],\"kind\":\"attachment\"}},\"to\":\"this\"}}")]
     [InlineData("{\"if\":{\"test\":{\"exists\":{\"select\":{\"in\":\"encounterDeck\",\"kind\":\"minion\"}}},\"then\":{\"draw\":{\"player\":\"you\",\"count\":1}}}}")]
     [InlineData("{\"heal\":{\"card\":\"you\",\"amount\":{\"count\":{\"select\":{\"in\":\"yourDeck\"}}}}}")]
@@ -42,7 +42,7 @@ public sealed class OpenAreaChoiceTests
     [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourDiscardPile\",\"title\":\"Bamf!\"}},\"effect\":{\"moveCard\":{\"card\":\"chosen\",\"to\":\"yourHand\"}}}}")]
     [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":\"yourHand\",\"kind\":\"ally\"}},\"effect\":{\"moveCard\":{\"card\":\"chosen\",\"to\":\"removedFromGame\"}}}}")]
     [InlineData("{\"chooseCard\":{\"from\":{\"select\":{\"in\":[\"encounterDiscardPile\",\"scenarioSetAside\"]}},\"effect\":{\"moveCard\":{\"card\":\"chosen\",\"to\":\"removedFromGame\"}}}}")]
-    [InlineData("{\"putIntoPlay\":{\"card\":{\"select\":{\"in\":\"scenarioSetAside\",\"title\":\"Rhino\"}},\"where\":\"printedDestination\"}}")]
+    [InlineData("{\"putIntoPlay\":{\"card\":{\"select\":{\"in\":\"scenarioSetAside\",\"title\":\"Rhino\"}}}}")]
     [InlineData("{\"attach\":{\"cards\":{\"last\":{\"select\":{\"in\":\"encounterDiscardPile\",\"kind\":\"attachment\"}}},\"to\":\"this\"}}")]
     [InlineData("{\"if\":{\"test\":{\"exists\":{\"select\":{\"in\":\"yourDiscardPile\",\"trait\":\"SPELL\"}}},\"then\":{\"draw\":{\"player\":\"you\",\"count\":1}}}}")]
     public void AnOpenAreaLoadsWhereverACardSelectorDoes(string effect) => Assert.NotNull(SoundnessBook.Program(effect));

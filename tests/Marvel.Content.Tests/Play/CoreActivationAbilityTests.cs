@@ -19,8 +19,8 @@ public sealed class CoreActivationAbilityTests
     public void LegionsOfHydraPutsMadameHydraIntoPlayEngagedWithTheRevealingPlayer()
     {
         // The printed side scheme says to put Madame Hydra into play engaged
-        // with the player who revealed it. The authored effect uses the DSL's
-        // reusable `where: engagedWithYou` destination.
+        // with the player who revealed it. The authored effect names no player,
+        // so the minion enters for the player resolving the ability (rr:engage).
         var world = Board("01001a", "01094");
         var legions = world.CreateCard("01180", world.AreaOf(DeckType.SideSchemesArea));
         var madame = world.CreateCard("01181", world.AreaOf(DeckType.EncounterDeck));

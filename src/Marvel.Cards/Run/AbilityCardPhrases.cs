@@ -50,7 +50,17 @@ internal static class AbilityCardPhrases
     internal static string RecruitDiscarded(AbilityEffect.RecruitDiscarded recruit) =>
         $"put a discarded {(recruit.Trait is { } trait ? Trait(trait) + " " : "")}minion into play engaged with you";
 
-    internal static string PutIntoPlay(AbilityEffect.PutIntoPlay put) => $"put {Of(put.Card)} into play {Destination(put.Where)}";
+    // The card's type decides the place. The phrase says "engaged with" only where the row's
+    // own selection states a minion (rr:minion); for any other selection it names the player
+    // the ability names, and nothing when it names none.
+    internal static string PutIntoPlay(AbilityEffect.PutIntoPlay put) => put switch
+    {
+        { IntoGameArea: true } => $"put {Of(put.Card)} into play in your game area",
+        { Card: AbilityCardSelection.Filtered { Filter.Kinds: [Marvel.Rules.State.CardKind.Minion] } } =>
+            $"put {Of(put.Card)} into play engaged with {Player(put.Player ?? AbilityPlayer.You)}",
+        { Player: { } player } => $"put {Of(put.Card)} into play for {Player(player)}",
+        _ => $"put {Of(put.Card)} into play",
+    };
 
     internal static string ChooseTopForHand(AbilityEffect.ChooseTopForHand choose) =>
         $"look at the top {Count(choose.Count, "card")} of your deck, add 1 to your hand and "
@@ -103,16 +113,6 @@ internal static class AbilityCardPhrases
         $"discard {Of(discard.Card)} {Words(discard.Condition)}";
 
     private static AbilityPlayer Single(AbilityPlayerSelection players) => ((AbilityPlayerSelection.OnePlayer)players).Player;
-
-    private static string Destination(AbilityPlayDestination where) => where switch
-    {
-        AbilityPlayDestination.PrintedDestination => "where it is printed to go",
-        AbilityPlayDestination.EngagedWithYou => "engaged with you",
-        AbilityPlayDestination.EngagedWithFirstPlayer => "engaged with the first player",
-        AbilityPlayDestination.YourPlayArea => "under your control",
-        AbilityPlayDestination.YourGameArea => "in your game area",
-        _ => throw new InvalidOperationException($"play destination '{where}' has no phrase"),
-    };
 
     private static string Result(AbilityDiscardUntilResult result) => result switch
     {

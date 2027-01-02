@@ -136,8 +136,7 @@ internal static class ActionAbilitySupportFixtures6
                 "card": { "select": {
                   "in": [ "encounterDiscardPile" ],
                   "title": "Hydra Mercenary"
-                } },
-                "where": "engagedWithYou"
+                } }
               } },
               { "dealDamage": {
                 "cards": "theVillain", "amount": 100
