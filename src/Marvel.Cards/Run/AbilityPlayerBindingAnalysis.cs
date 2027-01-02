@@ -178,7 +178,6 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityEffect.ReleaseBeneath or AbilityPricingEffect.IncreaseNextEventCost => false,
         AbilityEnemyDamageEffect.HealOnEnemyDamage or AbilityEnemyDamageEffect.IncreaseExcessDamage => false,
         AbilityEffect.StoreBeneath store => Contains(store.Cards) || Contains(store.Host),
-        AbilityEffect.InitializeAuxiliaryDeck initialize => Contains(initialize.Cards),
         AbilityEffect.Shuffle shuffle => shuffle.Area == AbilitySearchArea.YourDeck,
         AbilityEffect.Search search => search.For.ReadsResolver || search.For.Areas.Any(area => area is AbilitySearchArea.YourDeck
             or AbilitySearchArea.YourDiscardPile or AbilitySearchArea.YourHand) || Contains(search.Then),

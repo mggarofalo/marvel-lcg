@@ -13,39 +13,39 @@ public sealed class CoreCardFaceTranscriptKlawCardAbilityBranchesHavePinnedOutco
         Assert.Equal(34, results.Count);
         // Klaw II reveals The Immortal Klaw, including during expert setup.
         // The side scheme's threat, +10 hit points and search shuffle are retained.
-        Assert.Equal("9295a6b46e11368801c12e1246482e53ec7021aa67378d2cd85ea0e2a74f3d42", results["behavior:card:01114:search-encounter-deck-and-discard-pile-for"].Digest);
-        Assert.Equal("c25738b1337a8ca3bc9960f1abac2d79f12d4f2f267c2d7eb9a855a97c6074df", results["behavior:card:01114:when-klaw-attacks-give-him-1-additional"].Digest);
-        Assert.Equal("0c6acbeba8a61cb74328ceafd5af2b0362b590e202a07fd1b78fdd54c8e081da", results["behavior:card:01115:toughness"].Digest);
-        Assert.Equal("f3561446bf502ac6daea77d8e84f9ced0eba06a9f2fbb904627824d95d498925", results["behavior:card:01115:when-klaw-attacks-give-him-1-additional"].Digest);
-        Assert.Equal("5ad1b58dedf1c0dd9b928bac6440f7af796f02099ad9725d6aef6ef1f8163f00", results["behavior:card:01118:attach-klaw"].Digest);
-        Assert.Equal("954da124d0aeeb3ba451c77640c4921eebaefab899e31488798ed4a996d954fc", results["behavior:card:01119:attach-klaw"].Digest);
-        Assert.Equal("b7280679eeb5df955c64a6c1796b98853d6629e7e562c278ce7e342cd6063647", results["behavior:card:01125:place-additional-1-per-hero-threat-here"].Digest);
-        Assert.Equal("caf1d4aba435e55e9395866ec27be49a1c7b2513b15395f168442913ab5e493c", results["behavior:card:01126:place-additional-1-per-hero-threat-here"].Digest);
-        Assert.Equal("55e4c8d8dfc7e242c8f09f96ed3bf1c62c17d5af126be184dbb6fcbf4d999131", results["behavior:card:01127:klaw-gets-10-hit-points"].Digest);
-        Assert.Equal("3960c609aefe8474bcd5acd21a250184df6929cdf92abab324a04a86625390ab", results["behavior:card:01122:discard-1-card-at-random-from-your"].Digest);
-        Assert.Equal("42860662ec471cc7f2adc064e9b24bef93d0a6c3d2fd5a8358002e7a38e85d10", results["behavior:card:01122:klaw-attacks-you"].Digest);
-        Assert.Equal("add3bc3d82485e0bf4957fb77707864eecebf3663903fbcc9eb6671e3fb64a86", results["behavior:card:01122:if-attack-deals-damage-place-1-threat-condition-not-met"].Digest);
-        Assert.Equal("fd4f094e512023c89095138cf039a4ceefa7465a8951382f151e35b68d487e39", results["behavior:card:01123:either-spend-energy-mental-physical-resources-or-choice-1"].Digest);
-        Assert.Equal("40ae2a8607bbc759cbf62714f0fcb94ae1b9cbef73bf4fe4fb5390ace8b21418", results["behavior:card:01123:either-spend-energy-mental-physical-resources-or-choice-2"].Digest);
+        Assert.Equal("0ed9b068dc2234a3fdf7e92b5e8e12557bf9a702e192def6d3cd4596037bff1e", results["behavior:card:01114:search-encounter-deck-and-discard-pile-for"].Digest);
+        Assert.Equal("4d8fcc6a7ba7084a09f341f1689918d398583101c42873bd8fb4f9ebb46cca84", results["behavior:card:01114:when-klaw-attacks-give-him-1-additional"].Digest);
+        Assert.Equal("4ed3079916141513b8d55617ca57e852808fb294dafe09a4b2c56d8fd9e35e21", results["behavior:card:01115:toughness"].Digest);
+        Assert.Equal("36df6cab9bb0388418acf09c99b90d34143f193b67534ceb2b84466131d623ec", results["behavior:card:01115:when-klaw-attacks-give-him-1-additional"].Digest);
+        Assert.Equal("9efdace82d70bb9aacadba0f025cecf1bb07fed1c43b3446e1941cc886cd2583", results["behavior:card:01118:attach-klaw"].Digest);
+        Assert.Equal("abbb76b38e951b3097300efd15cedfd152568f5f452aae36049517f2284f2a4d", results["behavior:card:01119:attach-klaw"].Digest);
+        Assert.Equal("1b379400bc0c2056280cb90361881c1c43d71846c360149de313bea17065a327", results["behavior:card:01125:place-additional-1-per-hero-threat-here"].Digest);
+        Assert.Equal("e41df165aee8a8d1b36afae2c9276a542dc67805891c30f97268f9466be47786", results["behavior:card:01126:place-additional-1-per-hero-threat-here"].Digest);
+        Assert.Equal("82ba5454b7ec3476f1452e7cd057d78e376b345113a5274c0aba12e77586c6b9", results["behavior:card:01127:klaw-gets-10-hit-points"].Digest);
+        Assert.Equal("56709da8fbda2eebc594e38dd3c823dd478bd9e8d2569705f7af5e1573fa6f47", results["behavior:card:01122:discard-1-card-at-random-from-your"].Digest);
+        Assert.Equal("113aa45143165ac5b5fc428aa6a4b7ac29fbe1e44335fab5f9a0ca284718a8b3", results["behavior:card:01122:klaw-attacks-you"].Digest);
+        Assert.Equal("71d753a60396853727ea33f5769fafcda55c3ff171c6a403c13f9cf72b03c5ce", results["behavior:card:01122:if-attack-deals-damage-place-1-threat-condition-not-met"].Digest);
+        Assert.Equal("4b24f46c1da43ef267794d7207e77a0d5b5dee696f612a3bfe51c23912aa8742", results["behavior:card:01123:either-spend-energy-mental-physical-resources-or-choice-1"].Digest);
+        Assert.Equal("f16333c4a2bb8022c4a5c439079782c2889dc2d64e2d8e022fa5af88eb61612e", results["behavior:card:01123:either-spend-energy-mental-physical-resources-or-choice-2"].Digest);
         // With every character exhausted and one mental resource, that resource is what is spent.
-        Assert.Equal("29ed61dddde5207e3ceed93e3a65afb3fa81534edaed89b8dbfbb325f95241a5", results["behavior:rr:choose-option.1:most-fully-resolved"].Digest);
-        Assert.Equal("cd45a525fa4fa1783365528571fe3bb2bd44db3b18c3ab17b09a6581656de48a", results["behavior:card:01124:klaw-heals-4-damage"].Digest);
-        Assert.Equal("58bcf4ebe8ea782fa84e0173abd6c797e98bce20a4cf4872c38c2824d66f7fa6", results["behavior:card:01124:if-no-damage-was-healed-way-card-condition-met"].Digest);
-        Assert.Equal("aa537ce644769bbf8428090be1f15eb69586411a438893f2e60788a8e96f8097", results["behavior:card:01124:take-2-damage"].Digest);
-        Assert.Equal("1f38254b3f5f7d012bceccaff0ec8dc9b3df42daf2f15ef5777395f5e5a3d6a1", results["behavior:card:01123:if-activation-deals-damage-you-exhaust-your-condition-met"].Digest);
-        Assert.Equal("5c03dd90f83780094d4815a2141da8feb45c8aaa8dad91a3ede383f6c6fd15ed", results["behavior:card:01123:if-activation-deals-damage-you-exhaust-your-condition-not-met"].Digest);
-        Assert.Equal("0afdf34834da235a8fd38e92cdf53cd1c5119088b06668a27bc57f964c96ffc1", results["behavior:card:01128:discard-cards-from-encounter-deck-until-masters"].Digest);
-        Assert.Equal("432ee3fbe0d8ce735d87690ac71cfe5e1722bf3a730d88661cf3b995c9aa3fbf", results["behavior:card:01129:after-radioactive-man-attacks-you-discard-1"].Digest);
-        Assert.Equal("3f33770182b52f31a4887bfd250ae6ced799166aeddd308bcfc4fcba98d751bd", results["behavior:card:01129:discard-1-card-at-random-from-your"].Digest);
-        Assert.Equal("77ddbc98ef34b7fa03f42b9b3c2bf01542f0dddc5846b3fb68417bf2761dca77", results["behavior:card:01130:when-whirlwind-attacks-you-also-resolve-his"].Digest);
-        Assert.Equal("b113ae37545cdf29ab297277c88437cc08058165bc6618ee54eb353500c359a1", results["behavior:card:01130:deal-1-damage-each-hero"].Digest);
-        Assert.Equal("df8609958e3d16e9279cc573d9d353a4797f5a049ec2e7fe559e36f8ac399a61", results["behavior:card:01131:after-tiger-shark-attacks-give-him-tough"].Digest);
-        Assert.Equal("973cc07698e5998feca0ff2bfbbe60daad1e32fa065f3b5a443968c5cc39050a", results["behavior:card:01131:give-villain-tough-status-card"].Digest);
-        Assert.Equal("cd9ad4ad964135253cbbbe8f1401264678e1bee37e497adc605f03baa95aef65", results["behavior:card:01132:star-engaged-player-must-defend-against-melter-condition-met"].Digest);
-        Assert.Equal("0475ee740c2fbf8d3307dfe44ba720c8d127703a0e765fabae3dfe0f16447e89", results["behavior:card:01132:star-engaged-player-must-defend-against-melter-condition-not-met"].Digest);
-        Assert.Equal("b248595d413598f21721c7faf3d3d976699b93b3dce3b40789aae9a01b8ca410", results["behavior:card:01132:exhaust-each-ally-you-control"].Digest);
-        Assert.Equal("1e87d6ff982df5e9bf5fd3cd1125662e8b79a28acf05c4dfb352fd22b0cb2d8f", results["behavior:card:01133:each-masters-evil-minion-attacks-hero-it"].Digest);
-        Assert.Equal("2a7ef14938b79e4e25d9dcf831be427f64be7c5cf580cd9e5fb778b1edf3b27b", results["behavior:card:01133:if-no-attacks-were-made-way-search-condition-met"].Digest);
+        Assert.Equal("f436d7e1c6041bc3b6f0cde23310c9477cf5b020acbbf5397038ed5324041bca", results["behavior:rr:choose-option.1:most-fully-resolved"].Digest);
+        Assert.Equal("54e6e564a98e1e3e133f3f880eb35c867c0a3243bb7e0c0c42af4dcc50426991", results["behavior:card:01124:klaw-heals-4-damage"].Digest);
+        Assert.Equal("f9cfad05c1fa53667f998a1313221561d6e540f06be2f58bba91da74c2c8016a", results["behavior:card:01124:if-no-damage-was-healed-way-card-condition-met"].Digest);
+        Assert.Equal("d9d8cbebd2bd8eaa96fb29040fadf4c78f76fb9468cb14ea54862eb5436df97e", results["behavior:card:01124:take-2-damage"].Digest);
+        Assert.Equal("8f31c9cbad1e2469a376141b4f5aef50da5049b337cb0dfa31bb22ff41e331bb", results["behavior:card:01123:if-activation-deals-damage-you-exhaust-your-condition-met"].Digest);
+        Assert.Equal("2c2611de1538e4fd9842404415dbb43a9dd5272c8109af472ab816ab3b9c44e3", results["behavior:card:01123:if-activation-deals-damage-you-exhaust-your-condition-not-met"].Digest);
+        Assert.Equal("512e04c0d9140708b0350a1b285fc45f37f7499904df067550be0eaeb01e221f", results["behavior:card:01128:discard-cards-from-encounter-deck-until-masters"].Digest);
+        Assert.Equal("717dd90c1934251bb38d376ef946584b6e98472437287d087420c1155ca3f9d3", results["behavior:card:01129:after-radioactive-man-attacks-you-discard-1"].Digest);
+        Assert.Equal("2b1131247868c317f449223724cdcc212bad7ee5890fa883c9c2ebbceeb805f8", results["behavior:card:01129:discard-1-card-at-random-from-your"].Digest);
+        Assert.Equal("20ae5f8b55ad3d402c3be77238a40543efbcaaff2c5556a4392171ca97976647", results["behavior:card:01130:when-whirlwind-attacks-you-also-resolve-his"].Digest);
+        Assert.Equal("9bdb0ed459c25fc0e0532628d8cb99d03235dfb91514a721ded888bb6caaa1b2", results["behavior:card:01130:deal-1-damage-each-hero"].Digest);
+        Assert.Equal("cc58115dfee714fe176183541c61d324e9ea8e5493e38bfd3725716b4e7cae6a", results["behavior:card:01131:after-tiger-shark-attacks-give-him-tough"].Digest);
+        Assert.Equal("7e4a2279cdd646928c82903413f305a151c23ff8db1f338e7c079154161aeac1", results["behavior:card:01131:give-villain-tough-status-card"].Digest);
+        Assert.Equal("24c66e12981d0fc543bdb171dbe1ed19b06600e13317ca07823e1272dca82fe8", results["behavior:card:01132:star-engaged-player-must-defend-against-melter-condition-met"].Digest);
+        Assert.Equal("461630cea74611b3525ba060c379fee68af9f6c83289357c727c1d234b0032b7", results["behavior:card:01132:star-engaged-player-must-defend-against-melter-condition-not-met"].Digest);
+        Assert.Equal("28c9d4ef159e47aabe2deb6286beb2212a0149a7ca567cbb883dc879f29f7eb9", results["behavior:card:01132:exhaust-each-ally-you-control"].Digest);
+        Assert.Equal("e394b6564b4cee476af029873d148d5eeba25956ac7b39522b6eac8211ad5bb3", results["behavior:card:01133:each-masters-evil-minion-attacks-hero-it"].Digest);
+        Assert.Equal("15bc7ce4ae1bcd41adf41bd8f30413b3eb2a3f36fc3af5bf80f2ea92297a9739", results["behavior:card:01133:if-no-attacks-were-made-way-search-condition-met"].Digest);
     }
 
     [Fact]
@@ -53,14 +53,14 @@ public sealed class CoreCardFaceTranscriptKlawCardAbilityBranchesHavePinnedOutco
     {
         var results = CoreTranscriptCorpus.All.Where(candidate => candidate.Scenario.StartsWith("specs/behavior/core/ultron-attachments.feature::", StringComparison.Ordinal)).ToDictionary(result => result.Obligation, StringComparer.Ordinal);
         Assert.Equal(8, results.Count);
-        Assert.Equal("c478d998bde55fae26acf16385ec4965c1471de49c0d9b8919e6461777add851", results["behavior:card:01141:attach-ultron"].Digest);
-        Assert.Equal("06d075f8df7237a65f24e8bd145ad509371cf43914bd1104b3fde07f045e8e43", results["behavior:card:01141:after-ultron-schemes-place-1-threat-on"].Digest);
-        Assert.Equal("38afa10d7f6ca9d5f89681dd9a8a7256e452911c6740d2123555bcdf9af7e929", results["behavior:card:01142:attach-ultron-drones-environment"].Digest);
-        Assert.Equal("4dfc607d13c6f459c21e5d43cde6a988f409543bed6b1a234b8c57a6b4d98fed", results["behavior:card:01142:each-facedown-drone-minion-gets-1-atk"].Digest);
-        Assert.Equal("97c5f2281afa6c91d48f2bc183036e12ba5b8cf2778c81114bdf9a78712d6f0c", results["behavior:card:01152:attach-villain"].Digest);
-        Assert.Equal("99913cb5a3b5472dd3459fd0e0e07c61514c255526869349412c705570914681", results["behavior:card:01152:exhaust-your-hero-and-spend-physical-physical"].Digest);
-        Assert.Equal("a00634cc0fee28017109783a5bd03c23d105c1fa02310da42083c78ce58430ad", results["behavior:card:01153:attach-villain"].Digest);
-        Assert.Equal("b5e43eda552bf8280815b2be7e42de5a30d36dc040895610078234f349915af6", results["behavior:card:01153:exhaust-your-hero-and-spend-energy-energy"].Digest);
+        Assert.Equal("d406ace0f8e0fd357e39d0cbd2def3961675060c14e2f47a64922aa159cf1c3d", results["behavior:card:01141:attach-ultron"].Digest);
+        Assert.Equal("6b8a4e3cce37c2537d047a3258191be4a691669c308b377a4dd120d283cab345", results["behavior:card:01141:after-ultron-schemes-place-1-threat-on"].Digest);
+        Assert.Equal("60802d325124840ebbed6b4159ec07037be7c483c5717ea8a517264e49f2d9ab", results["behavior:card:01142:attach-ultron-drones-environment"].Digest);
+        Assert.Equal("df91c72a4d6f565d226310da815d8039ad0df9c3f217cb4ea1d7287d50ff0102", results["behavior:card:01142:each-facedown-drone-minion-gets-1-atk"].Digest);
+        Assert.Equal("835d3036e8ea32b89256374a0d1d161bc187bf7d31ec5eb6623888fc2f158e73", results["behavior:card:01152:attach-villain"].Digest);
+        Assert.Equal("94de27727ad05ab2f2af82df1d158018e156f99eb69d8a4a1ed2cfb1bc5d7755", results["behavior:card:01152:exhaust-your-hero-and-spend-physical-physical"].Digest);
+        Assert.Equal("18a1d46ea88b4c854d6ef35a6427cc50f99837b4cebca510f024c04d01f6fe11", results["behavior:card:01153:attach-villain"].Digest);
+        Assert.Equal("17f49ae1d7c86f96ee83c3826009b9f3e64826d6284c7f7482aacb783c44daec", results["behavior:card:01153:exhaust-your-hero-and-spend-energy-energy"].Digest);
     }
 
     [Fact]
@@ -68,16 +68,16 @@ public sealed class CoreCardFaceTranscriptKlawCardAbilityBranchesHavePinnedOutco
     {
         var results = CoreTranscriptCorpus.All.Where(candidate => candidate.Scenario.StartsWith("specs/behavior/core/ultron-main-schemes.feature::", StringComparison.Ordinal)).ToDictionary(result => result.Obligation, StringComparer.Ordinal);
         Assert.Equal(11, results.Count);
-        Assert.Equal("484e055d2a32dacf334a80e6de8f34276d4fa0492a6396be5fda1e33a6c9aecb", results["behavior:card:01137b:each-player-puts-top-card-their-deck-one-player"].Digest);
-        Assert.Equal("111b8ba567bb89da3f022aa7566622f4a8a5c7990774352e0afe25118e28c70a", results["behavior:card:01138a:each-player-puts-top-card-their-deck-one-player"].Digest);
-        Assert.Equal("22090dbb713477c577c04b4fd198adb12a49353bf452abece7bdb2a87c74c045", results["behavior:card:01138a:each-player-puts-top-card-their-deck-multiple-players"].Digest);
-        Assert.Equal("5e6a30fb2a0657fb59acecc62eec84841caf24c5a389e8ad1a054eadff8fd452", results["behavior:card:01138b:after-placing-threat-here-during-step-one-choice-1"].Digest);
-        Assert.Equal("faeef2cb8480477958693b9c9db76e5e4b7a83c8889e306bd9b60e74516b8da7", results["behavior:card:01138b:after-placing-threat-here-during-step-one-choice-2"].Digest);
-        Assert.Equal("d25880df38a41cb649d08b84cfad28ea05cbed7f34c5fe1774d8775a20fe4bd4", results["behavior:card:01138b:after-placing-threat-here-during-step-one-multiple-players"].Digest);
-        Assert.Equal("5bc415b179d40e33dada6db3ea2689ce61b053f7348b6257471848653ab80243", results["behavior:card:01139a:each-player-puts-top-card-their-deck-one-player"].Digest);
-        Assert.Equal("f44e6da704c46fb51786753212d2e6fd19859121c2dd1d9002a6c9f64da478cf", results["behavior:card:01139a:each-player-puts-top-card-their-deck-multiple-players"].Digest);
-        Assert.Equal("064d3710ffa7717ce5f48f72ff0fd828d8eda7e86d4b1d59cd4fa0d8c4859698", results["behavior:card:01139b:threat-cannot-be-removed-from-scheme"].Digest);
-        Assert.Equal("fb7e165f70c6b49f985b39846baa69e17bf15cca6ea19d299a354d2bee913540", results["behavior:card:01139b:if-stage-is-completed-players-lose-game-condition-met"].Digest);
+        Assert.Equal("496578fe17571e13706691da35d9f0b7f6b071d26037246079777f601ff895c3", results["behavior:card:01137b:each-player-puts-top-card-their-deck-one-player"].Digest);
+        Assert.Equal("a064f11682d8fa9507e8e0cc6c8319d0f1e28591697aed45b358532332b01404", results["behavior:card:01138a:each-player-puts-top-card-their-deck-one-player"].Digest);
+        Assert.Equal("b8232dde0764a86cd7b4ecd883b623eb19d7b766510c8ff631ab7247e84c95a9", results["behavior:card:01138a:each-player-puts-top-card-their-deck-multiple-players"].Digest);
+        Assert.Equal("4d6be6fc14596745a6c3e761d0dc331dbcdb3b61a391af5e54f19b789cc6ead4", results["behavior:card:01138b:after-placing-threat-here-during-step-one-choice-1"].Digest);
+        Assert.Equal("fa46221ebb21be7b02a0bb04cd27c1df016abbafc55b29cc394d5b1a43b00397", results["behavior:card:01138b:after-placing-threat-here-during-step-one-choice-2"].Digest);
+        Assert.Equal("6d67bdd866cfffcb1fa35d9609b48c2037044a7ba0bc91a57ce60e91cb1ed7d0", results["behavior:card:01138b:after-placing-threat-here-during-step-one-multiple-players"].Digest);
+        Assert.Equal("58445c0e74fa09898a4b00ae1cd4d8d75b657042efd1f23ec7d5fa912fcd12c4", results["behavior:card:01139a:each-player-puts-top-card-their-deck-one-player"].Digest);
+        Assert.Equal("d0cd022069153da520488e6c3d3ad3e052ce14a7fa661958e0c3bf7b07b3d168", results["behavior:card:01139a:each-player-puts-top-card-their-deck-multiple-players"].Digest);
+        Assert.Equal("c0dd37e17053880e3b48b55de8bc5b75ff48b49d3be289651a98a63954faf384", results["behavior:card:01139b:threat-cannot-be-removed-from-scheme"].Digest);
+        Assert.Equal("092ce676032a178aa5dc415036313b032e6fa58133283da301b639fdac85e703", results["behavior:card:01139b:if-stage-is-completed-players-lose-game-condition-met"].Digest);
     }
 
     [Fact]
@@ -85,11 +85,11 @@ public sealed class CoreCardFaceTranscriptKlawCardAbilityBranchesHavePinnedOutco
     {
         var results = CoreTranscriptCorpus.All.Where(candidate => candidate.Scenario.StartsWith("specs/behavior/core/ultron-side-schemes.feature::", StringComparison.Ordinal)).ToDictionary(result => result.Obligation, StringComparer.Ordinal);
         Assert.Equal(6, results.Count);
-        Assert.Equal("e0dba05c4bfd63a64fc45778bc99a266042f3cb26a4ac6f45ea39ba11dd4cd6d", results["behavior:card:01148:each-player-puts-top-card-their-deck-one-player"].Digest);
-        Assert.Equal("13cf55e695164cb0a09c3e202edf5976a2798d7646565104eb7dd177887d3620", results["behavior:card:01148:each-player-puts-top-card-their-deck-multiple-players"].Digest);
-        Assert.Equal("6d322232753736562286713940147037055f873b40f02bdafbf8040c55de25eb", results["behavior:card:01150:first-player-puts-top-2-cards-their"].Digest);
-        Assert.Equal("be6307228918d31f105da283e4edd56cf0cb866958c4303a38b3e28e722d7b9b", results["behavior:card:01151:each-player-chooses-either-place-2-threat-one-player"].Digest);
-        Assert.Equal("e64e6b69b72d1bc3891f6c484db28fdef1c14770112dac6b0f34efdf43d7d3b3", results["behavior:card:01151:each-player-chooses-either-place-2-threat-multiple-players"].Digest);
+        Assert.Equal("86bd7e768535f52dbee39130aa30c7773d35b9f6db25c8ac1920fe41838faad2", results["behavior:card:01148:each-player-puts-top-card-their-deck-one-player"].Digest);
+        Assert.Equal("886dd6c7b753b8a3a0d9eb73c4d1fc64cb91032fa5f3d4e330fe819444609cb5", results["behavior:card:01148:each-player-puts-top-card-their-deck-multiple-players"].Digest);
+        Assert.Equal("0ad5610c0906fcf926c7fa5d6874e9367d03745aee79b8ec12a5ac7045b22c4d", results["behavior:card:01150:first-player-puts-top-2-cards-their"].Digest);
+        Assert.Equal("0491d6e711ccf1574bca463ad3bd4d261f4aa4395db5058bfbe4cc992494c92d", results["behavior:card:01151:each-player-chooses-either-place-2-threat-one-player"].Digest);
+        Assert.Equal("bcfd9f0f48c32e2be6105d732abd04501116cd65981794a663f98175b65be3f5", results["behavior:card:01151:each-player-chooses-either-place-2-threat-multiple-players"].Digest);
     }
 
     [Fact]
@@ -97,13 +97,13 @@ public sealed class CoreCardFaceTranscriptKlawCardAbilityBranchesHavePinnedOutco
     {
         var results = CoreTranscriptCorpus.All.Where(candidate => candidate.Scenario.StartsWith("specs/behavior/core/ultron-villain-and-drones.feature::", StringComparison.Ordinal)).ToDictionary(result => result.Obligation, StringComparer.Ordinal);
         Assert.Equal(9, results.Count);
-        Assert.Equal("ce0b01fc76840bf4213e096f6ae784b32b2ed61e26e328836c7755571b3aa6a5", results["behavior:card:01134:after-ultron-attacks-you-choose-either-place-choice-1"].Digest);
-        Assert.Equal("8c4fb26608badf80990a378e83e8e21b88b2cf181953dd53195ca85cb6062b98", results["behavior:card:01134:after-ultron-attacks-you-choose-either-place-choice-2"].Digest);
-        Assert.Equal("da90bf739fe5217035148d0cfbd8460b09107e0e8cf00cb9ce62237195e7bfbe", results["behavior:card:01135:when-ultron-attacks-you-put-top-card"].Digest);
-        Assert.Equal("e2b6a87574193d119ff37bf80a0e1a72988604f6e608eae4d552672144e86578", results["behavior:card:01135:until-end-his-attack-ultron-gets-1-multiple"].Digest);
-        Assert.Equal("e87918607b985b6e512fd3d9cd7952c7b4eb0c06c025002bfffc4c93a9b49526", results["behavior:card:01136:search-encounter-deck-and-discard-pile-for"].Digest);
-        Assert.Equal("3c42afe33b20f1961144b11b1674796be097c57554890c7fd6a347850e57f197", results["behavior:card:01140:each-facedown-drone-minion-engaged-with-player"].Digest);
-        Assert.Equal("3a7beaa89a499127bd7c5450a1d231a8aedd510575addd8f0cf644cb102128d2", results["behavior:card:01143:guard"].Digest);
+        Assert.Equal("27e57936a24c1542414f5d8ba6fdc70e79df07cdd22c15465f48265acf7c7882", results["behavior:card:01134:after-ultron-attacks-you-choose-either-place-choice-1"].Digest);
+        Assert.Equal("90f2dc584a9ea1341412b6ce3e4871eb51d91e077695e141b67c3270d2bea29e", results["behavior:card:01134:after-ultron-attacks-you-choose-either-place-choice-2"].Digest);
+        Assert.Equal("2d93074408e157f67f8c1ce4e6ed552ed1bc75a1d76b47b40f7936e8a3e0f2b1", results["behavior:card:01135:when-ultron-attacks-you-put-top-card"].Digest);
+        Assert.Equal("d0edc0c381ed66a58404dd07605df3a46df94a62c405695c736d3074ebe31d38", results["behavior:card:01135:until-end-his-attack-ultron-gets-1-multiple"].Digest);
+        Assert.Equal("07ba69fbc0ba21c59899b5e911d3a5c929cf2b6d9b6bd070476350177cc7c459", results["behavior:card:01136:search-encounter-deck-and-discard-pile-for"].Digest);
+        Assert.Equal("f0f05569e0393d5052d5984d4644ac6b5939cb0d248c572c932fc5674d68bc78", results["behavior:card:01140:each-facedown-drone-minion-engaged-with-player"].Digest);
+        Assert.Equal("f0e01ef1c4a84e4e38a3b5c701e91ccdde1b28ed8aac46657bbf34fa00308b51", results["behavior:card:01143:guard"].Digest);
     }
 
     [Fact]
@@ -111,19 +111,19 @@ public sealed class CoreCardFaceTranscriptKlawCardAbilityBranchesHavePinnedOutco
     {
         var results = CoreTranscriptCorpus.All.Where(candidate => candidate.Scenario.StartsWith("specs/behavior/core/ultron-treacheries.feature::", StringComparison.Ordinal)).ToDictionary(result => result.Obligation, StringComparer.Ordinal);
         Assert.Equal(16, results.Count);
-        Assert.Equal("b7773b562f01497f5fb693cdadd274394966e495e99a0bd5f736b23d27d08b58", results["behavior:card:01145:ultron-schemes"].Digest);
-        Assert.Equal("290ea4d9cefddf38cc617c41db694f0acef9fb75babd3d60a733f5af069ce2f2", results["behavior:card:01145:discard-top-card-your-deck-for-each-zero"].Digest);
-        Assert.Equal("423f9f35d741c86320ab247acdb9a93b6e56bf1b97736d8ca9839c4e2659ade0", results["behavior:card:01145:discard-top-card-your-deck-for-each-multiple"].Digest);
-        Assert.Equal("42e1ed87da4cd158d682438f367fa69b338f863e01528c2f08d8844505e79091", results["behavior:card:01145:ultron-attacks-you"].Digest);
-        Assert.Equal("d9ffe25e6c4f40178afc8dbbac532d90f5597dc00119627e7dceb28346ad2b96", results["behavior:card:01145:discard-top-card-your-deck-for-each-one-2"].Digest);
-        Assert.Equal("87b81e9bc69ca4c7c8acb7cefea07cfa3ed9cf6033e4df4c90cf3aa4a4c5af49", results["behavior:card:01145:discard-top-card-your-deck-for-each-multiple-2"].Digest);
-        Assert.Equal("84c02db63f07c423564609c1305530de3f3e15a514597147ba57cf82dcb1f26f", results["behavior:card:01146:ultron-heals-2-damage-for-each-drone-zero"].Digest);
-        Assert.Equal("0933720c99d097aa396d6d232b8b64a715e742c30a2f1f88693a98538f977706", results["behavior:card:01146:ultron-heals-2-damage-for-each-drone-one"].Digest);
-        Assert.Equal("e98768a4a5e5d56961240631b0c39af3a929aa9b45a2a7c75bccb109e3b6f8cb", results["behavior:card:01146:ultron-heals-2-damage-for-each-drone-multiple"].Digest);
-        Assert.Equal("60fbeeb761e270ab36cf6f3ce057f74ca24247002d0efda87d95259a63c86ab2", results["behavior:card:01146:ultron-heals-1-damage-for-each-drone-zero"].Digest);
-        Assert.Equal("f7a6e3a826a4c70cb5095e7dd44ebb7ae4242bb067149892a92dcb7ae02624aa", results["behavior:card:01146:ultron-heals-1-damage-for-each-drone-one"].Digest);
-        Assert.Equal("17d4fc004fc694d539b0454e1667ca7c2cef5f420fed0c93226df1f41c5e4ea0", results["behavior:card:01146:ultron-heals-1-damage-for-each-drone-multiple"].Digest);
-        Assert.Equal("f9e007f42704990be4672fb1fef0af5c61ac6835038d28b69dfc41c036ec06fa", results["behavior:card:01147:each-drone-minion-engaged-with-your-hero"].Digest);
-        Assert.Equal("19e46113470f84440ce82121f3bde2d0273ac2c3c10f2bb05df4ac97bc551ec7", results["behavior:card:01147:if-no-attack-was-made-way-put-condition-met"].Digest);
+        Assert.Equal("16d3b9a42b8043f6806be85101855b3600618af282868954695692b22c8e9d30", results["behavior:card:01145:ultron-schemes"].Digest);
+        Assert.Equal("8c7980aa53d0c06f03873305522aaa9b7f73f3fff47ab895efc8a3f5df3b8488", results["behavior:card:01145:discard-top-card-your-deck-for-each-zero"].Digest);
+        Assert.Equal("e13192e8df2c3bb51921afd463f0770b2bfa6cf8cab5845b55b2cfac6d04ee4d", results["behavior:card:01145:discard-top-card-your-deck-for-each-multiple"].Digest);
+        Assert.Equal("eadbfd99dca45a71e2bccc907cc86b73e8e38d0b7ee18bb0e345017ceaee4de7", results["behavior:card:01145:ultron-attacks-you"].Digest);
+        Assert.Equal("7c474f2ccf6df4110798430d139e64efc023d057aab57dcfb4a0e4dd839133f3", results["behavior:card:01145:discard-top-card-your-deck-for-each-one-2"].Digest);
+        Assert.Equal("ab360fa7880ce03f7f0bb204fbc17b6cf93104fd1d90acb4436ab60244c26be6", results["behavior:card:01145:discard-top-card-your-deck-for-each-multiple-2"].Digest);
+        Assert.Equal("913567956d2f434e97913dd348e1d3c86b92f7c82a57edf7a14ed5a20df63a06", results["behavior:card:01146:ultron-heals-2-damage-for-each-drone-zero"].Digest);
+        Assert.Equal("9c7a16adda8aa19397df7986c5ca52e6e3a2818b98cad4b75af67071ee8c9408", results["behavior:card:01146:ultron-heals-2-damage-for-each-drone-one"].Digest);
+        Assert.Equal("d2799088dffc106e130f7a3b0e3bcbe6615691a2e7edbb3402225f5725faea2f", results["behavior:card:01146:ultron-heals-2-damage-for-each-drone-multiple"].Digest);
+        Assert.Equal("0d77af36b6e26265dd2522376c129a92c3b7cb5dc11fed5ffc5c56eec4883ea6", results["behavior:card:01146:ultron-heals-1-damage-for-each-drone-zero"].Digest);
+        Assert.Equal("e6b3dff9cd7e8fdd08385dcce470216b2aa5dc0a4a9ee5b32fccc05264b24f70", results["behavior:card:01146:ultron-heals-1-damage-for-each-drone-one"].Digest);
+        Assert.Equal("2c57dc999fdf530d2b125b9aaba0cdfee7f5f3ff7b47f408e817451bf095482d", results["behavior:card:01146:ultron-heals-1-damage-for-each-drone-multiple"].Digest);
+        Assert.Equal("02a522a7c7d371ceba1d24b340e5b2b70aa055641315d1fd34e91bed35f3d64b", results["behavior:card:01147:each-drone-minion-engaged-with-your-hero"].Digest);
+        Assert.Equal("00528216a41b8e29df61b960790b074379b3c35a92dd729a4cc1cfbe67111500", results["behavior:card:01147:if-no-attack-was-made-way-put-condition-met"].Digest);
     }
 }

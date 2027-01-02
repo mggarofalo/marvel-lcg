@@ -10,8 +10,9 @@ namespace Marvel.Acceptance.Tests;
 /// Hydra Sidearm (04149): "When attached villain attacks, the attack gains ranged." The current
 /// replay describes that resolved ability as what it did, "This attack gains ranged"; the
 /// journals record the whole printed text box in its place. Only that description is projected,
-/// and only on a receipt whose recorded text holds that sentence; every other field of every
-/// event, the RNG and the state fingerprints remain strict.
+/// and only on a receipt whose recorded text holds that sentence; beside it the Experimental
+/// Weapons deck is read in its recorded spelling (<see cref="FrozenAreaCompatibility"/>). Every
+/// other field of every event, the RNG and the state fingerprints remain strict.
 /// </summary>
 internal static class FrozenEventCompatibility
 {
@@ -20,7 +21,7 @@ internal static class FrozenEventCompatibility
     private const string Current = "This attack gains ranged";
 
     public static void Require(IReadOnlyList<JsonElement> recorded, IReadOnlyList<GameEvent> actual, string context) =>
-        JournalReplay.RequireEvents([.. recorded.Select(Described)], actual, context);
+        JournalReplay.RequireEvents([.. recorded.Select(Described)], FrozenAreaCompatibility.Events(actual), context);
 
     private static JsonElement Described(JsonElement recorded)
     {

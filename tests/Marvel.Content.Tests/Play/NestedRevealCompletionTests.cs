@@ -87,7 +87,8 @@ public sealed class NestedRevealCompletionTests : CoreCardTestBase
             new AbilityEffect.CardAction(AbilityCardInstruction.Reveal,
                 new AbilityCardSelection.TopOf(new AbilityDeck.Encounter())),
             new AbilityEffect.CardAction(AbilityCardInstruction.Reveal,
-                new AbilityCardSelection.TopOf(new AbilityDeck.Auxiliary(AuxiliaryDeckKind.SideSchemes))),
+                new AbilityCardSelection.TopOf(new AbilityDeck.Declared(new AbilityDeclaredArea(
+                    Marvel.Content.Tests.Soundness.SoundnessDeclaredAreas.Deck, Marvel.Content.Tests.Soundness.SoundnessDeclaredAreas.Declarations[0])))),
             new AbilityEffect.Search(new AbilityCardFilter([]) { Areas = [AbilitySearchArea.EncounterDeck], Title = "Caught Off Guard" }, null,
                 new AbilityEffect.CardAction(AbilityCardInstruction.Reveal, new AbilityCardSelection.Bound(AbilityCardBinding.Chosen))),
             new AbilityEffect.DiscardUntil(new AbilityCardFilter([CardKind.Treachery]) { Areas = [AbilitySearchArea.EncounterDeck] }, AbilityDiscardUntilResult.Reveal)

@@ -54,10 +54,10 @@ public sealed class CaptainAmericaGameTests
     {
         string[] heroes = multiplayer ? ["captain_america", "spider_man"] : ["captain_america"];
         var abilities = AuthoredCards.Runner();
-        var world = WorldSetup.Deal(Cards,
+        var world = WorldSetup.DealConfigured(Cards,
             Blueprints.From(Dealer.DealOrder(Setup, scenario, heroes), Cards),
             [.. heroes.Select(hero => Setup.Hero(hero).Name)], seed, abilities,
-            expert: Setup.Campaign(scenario).Expert);
+            new WorldSetupOptions(Setup.Campaign(scenario).Expert, Areas: ShippedAreas.For(Setup, Cards, scenario, heroes)));
         return Game.Begin(world, Cards, abilities);
     }
 

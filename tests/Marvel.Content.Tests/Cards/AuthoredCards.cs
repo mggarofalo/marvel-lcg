@@ -192,8 +192,8 @@ internal static class AuthoredCards
     /// <summary>The dataset, parsed once.</summary>
     public static AbilityBook Book { get; } = AbilityCatalog.Parse(Text);
 
-    /// <summary>The dataset, lowered once. The program is immutable, so runners share it.</summary>
-    public static AbilityProgram Program { get; } = AbilityLowering.Book(Book);
+    /// <summary>The dataset, lowered once beside the shipped declared areas, as a game's book is. The program is immutable, so runners share it.</summary>
+    public static AbilityProgram Program { get; } = Marvel.Tests.ShippedAreas.Lower(Book);
 
     /// <summary>A fresh runner over the authored cards.</summary>
     public static AbilityRunner Runner() => new(Program);

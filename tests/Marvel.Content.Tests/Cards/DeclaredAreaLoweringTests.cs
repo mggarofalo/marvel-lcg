@@ -125,7 +125,7 @@ public sealed class DeclaredAreaLoweringTests
     }
 
     [Fact]
-    public void ABoundBookRecordsTheIdsEachFaceNamesAndABookThatNamesNoneRecordsNothing()
+    public void ABoundBookRecordsTheIdsEachFaceNamesAndNothingForAFaceThatNamesNone()
     {
         var program = AbilityLowering.Book(AbilityCatalog.Parse("""
             {"cards":[
@@ -137,7 +137,15 @@ public sealed class DeclaredAreaLoweringTests
         Assert.True(program.AreasBound);
         Assert.Equal(["the_vault", "vault_deck"], program.AreasNamed["a"]);
         Assert.False(program.AreasNamed.ContainsKey("b"));
-        Assert.Empty(AuthoredCards.Program.AreasNamed);
+        // The shipped book, bound to the shipped declarations: the eight Rise of Red Skull faces that name a deck.
+        Assert.True(AuthoredCards.Program.AreasBound);
+        Assert.Equal(
+            ["04060", "04061a", "04062b", "04063b"],
+            AuthoredCards.Program.AreasNamed.Where(named => named.Value.SequenceEqual(["experimental_weapons_deck"])).Select(named => named.Key).Order(StringComparer.Ordinal));
+        Assert.Equal(
+            ["04128a", "04128b", "04129a", "04129b"],
+            AuthoredCards.Program.AreasNamed.Where(named => named.Value.SequenceEqual(["side_scheme_deck"])).Select(named => named.Key).Order(StringComparer.Ordinal));
+        Assert.Equal(8, AuthoredCards.Program.AreasNamed.Count);
     }
 
     [Theory]

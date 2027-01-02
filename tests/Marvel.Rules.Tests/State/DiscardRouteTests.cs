@@ -93,7 +93,6 @@ public sealed class DiscardRouteTests
     [InlineData(DeckType.DiscardPile, true)]
     [InlineData(DeckType.AdditionalDiscardPile, true)]
     [InlineData(DeckType.EncounterDiscardPile, true)]
-    [InlineData(DeckType.SideSchemeDiscardPile, true)]
     [InlineData(DeckType.DeclaredDiscardPile, true)]
     [InlineData(DeckType.DeclaredPile, false)]
     [InlineData(DeckType.RemovedArea, false)]

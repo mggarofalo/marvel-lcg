@@ -251,7 +251,7 @@ internal static class SoundnessProbe
 
     // The damage and tokens on every card, read from the card rather than the digest. They are
     // compared beside the digest, so a change the digest misses is reported. The digest
-    // records damage as remaining health, which stops at zero (docs/state-digest-v4.md).
+    // records damage as remaining health, which stops at zero (docs/state-digest-v5.md).
     internal static string Unregistered(World world) => string.Concat(world.Cards.Select(card => card.ObjectId + ":" + Unregistered(card) + ";"));
 
     private static string Unregistered(Card card) => card.Damage + ":" + string.Join(",",

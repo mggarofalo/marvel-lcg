@@ -63,7 +63,7 @@ internal static class AbilityEffectPayment
             or AbilityEffect.DiscardHandCards or AbilityEffect.DiscardHandWithResource
             or AbilityEffect.DiscardHandOfKind or AbilityEffect.RecoverDiscardedByResource
             or AbilityEffect.PutIntoPlay or AbilityEffect.Attach or AbilityEffect.StoreBeneath
-            or AbilityEffect.InitializeAuxiliaryDeck or AbilityEffect.ChooseCardsToHand
+            or AbilityEffect.ChooseCardsToHand
             or AbilityEffect.SetHitPoints or AbilityEffect.AttackDamage or AbilityEffect.MoveDamage
             or AbilityEffect.IndirectDamage or AbilityEffect.ReplaceStatus or AbilityEffect.GiveStatus
             or AbilityEffect.RemoveStatuses or AbilityEffect.ChooseStatusRecipients

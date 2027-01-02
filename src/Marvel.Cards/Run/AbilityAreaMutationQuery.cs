@@ -71,8 +71,7 @@ internal sealed class AbilityAreaMutationQuery(
     // A discard changes the areas its take reads and the discard piles. A reveal from a
     // deck a card names may change any area. So may one from the encounter deck: rr:reveal
     // puts the revealed card into play by its type and resolves its When Revealed abilities,
-    // and which card that is stays hidden until it is taken. A reveal from an auxiliary deck
-    // is not traced here, which is our choice.
+    // and which card that is stays hidden until it is taken.
     internal bool TakenCardsChange(AbilityEffect effect, AbilityCardSelection taken) =>
         effect is AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Discard }
             ? Includes([.. AbilityTakenCardsAdmission.Areas(taken), DeckType.DiscardPile, DeckType.EncounterDiscardPile])

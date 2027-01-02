@@ -143,7 +143,6 @@ internal sealed record AbilityEffectAdmission(
         AbilityRecipientEffect.ChooseHealRecipients => Leaf(HealRecipients, Unconstrained, Writes.Nothing),
         AbilityEffect.ChooseCardsToHand => Leaf(GroupRetrieval, Unconstrained, Writes.Anything),
         AbilityEffect.ExhaustAnyNumber => Leaf(NoTarget, Unconstrained, Writes.Nothing),
-        AbilityEffect.InitializeAuxiliaryDeck => Leaf(NoTarget, Unconstrained, Writes.Anything),
         AbilityEffect.Shuffle => Leaf(NoTarget, Unconstrained, Writes.Nothing),
         AbilityEffect.GrantTrait { Lasts: not null } => Leaf(CardAction, CanInitiateLastingGrant, Writes.Nothing),
         AbilityEffect.GrantField { Lasts: not null } => Leaf(CardAction, CanInitiateLastingGrant, Writes.Nothing),

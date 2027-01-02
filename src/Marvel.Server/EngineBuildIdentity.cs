@@ -8,13 +8,13 @@ namespace Marvel.Server;
 public static class EngineBuildIdentity
 {
     /// <summary>The deterministic replay contract implemented by this build.</summary>
-    public const string ReplayContract = "engine-replay-v59";
+    public const string ReplayContract = "engine-replay-v60";
 
     /// <summary>The seeded random-stream contract implemented by this build.</summary>
     public const string RngContract = "mt19937-iso-cxx";
 
     /// <summary>The canonical hidden-state serialization implemented by this build.</summary>
-    public const string StateDigest = "state-digest-v4";
+    public const string StateDigest = "state-digest-v5";
 
     /// <summary>The session schema written by this build.</summary>
     public const int SaveSchema = SessionSave.CurrentSchema;

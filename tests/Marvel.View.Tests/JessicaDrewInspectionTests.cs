@@ -12,11 +12,11 @@ namespace Marvel.View.Tests;
 public sealed class JessicaDrewInspectionTests
 {
     [Theory]
-    [InlineData(DeckType.PlayerDeck)]
-    [InlineData(DeckType.EncounterDeck)]
-    [InlineData(DeckType.ExperimentalWeaponsDeck)]
-    [InlineData(DeckType.SideSchemeDeck)]
-    public void ActualInspectionExposesOnlyTopCardToActingSeatAndRevokesAfterDone(DeckType kind)
+    [InlineData(DeckType.PlayerDeck, null)]
+    [InlineData(DeckType.EncounterDeck, null)]
+    [InlineData(DeckType.DeclaredDeck, "experimental_weapons_deck")]
+    [InlineData(DeckType.DeclaredDeck, "side_scheme_deck")]
+    public void ActualInspectionExposesOnlyTopCardToActingSeatAndRevokesAfterDone(DeckType kind, string? declared)
     {
         var cards = CardCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));
         var world = new World(cards, 2);
@@ -25,7 +25,9 @@ public sealed class JessicaDrewInspectionTests
             var seat = world.CreateSeat($"p{player}");
             seat.IdentityCard = world.CreateCard(player == 0 ? "04031b" : "01001a", seat.Hero);
         }
-        var area = kind == DeckType.PlayerDeck ? world.Seats[1].Deck : world.AreaOf(kind);
+        Marvel.Tests.ShippedAreas.Bring(world);
+        var area = kind == DeckType.PlayerDeck ? world.Seats[1].Deck
+            : declared is null ? world.AreaOf(kind) : world.DeclaredArea(declared);
         world.CreateCard("01088", area);
         var top = world.CreateCard("01089", area);
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
