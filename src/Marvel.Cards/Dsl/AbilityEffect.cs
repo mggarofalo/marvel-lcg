@@ -295,7 +295,7 @@ public abstract record AbilityEffect
     }
     /// <summary>Schedule attacks or schemes by the selected enemies.</summary>
     public sealed record ActivateEnemies(bool Attack, AbilityCardSelection Enemies, AbilityCardSelection? Against,
-        bool EngagedHero, bool First, bool Dynamic) : AbilityEffect
+        bool EngagedHero, bool Dynamic) : AbilityEffect
     {
         /// <summary>Select one enemy, with ties decided by the first player.</summary>
         public bool ChooseOneEnemy { get; init; }

@@ -127,7 +127,7 @@ public sealed class AllTiedUpProhibitionTests
             {"seq":[{"changeForm":{"player":"you","to":"alter-ego"}},
               {"if":{"test":{"inForm":{"player":"you","form":"alter-ego"}},
                 "then":{"attack":{"target":"theVillain",
-                  "effect":{"enemyAttacks":{"enemies":"theVillain"}}}},
+                  "effect":{"activate":{"enemy":"theVillain","kind":"attack"}}}},
                 "else":{"heal":{"card":"you","amount":1}}}}]}
             """);
         Act(game, Probe(world));

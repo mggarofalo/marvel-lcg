@@ -27,7 +27,7 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """, cost: """{ "exhaust": "this" }""");
@@ -61,7 +61,7 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """, cost: """{ "exhaust": "this" }""");
@@ -97,7 +97,7 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """);
@@ -128,7 +128,7 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
               } },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """);
@@ -162,7 +162,7 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
               "then": { "dealDamage": { "cards": {{targets}}, "amount": 1 } },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """);
@@ -190,7 +190,7 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
               } },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """);
@@ -231,7 +231,7 @@ public sealed class ActionAbilityContinuationBindingsCumulativeThreatRemovalTest
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """);

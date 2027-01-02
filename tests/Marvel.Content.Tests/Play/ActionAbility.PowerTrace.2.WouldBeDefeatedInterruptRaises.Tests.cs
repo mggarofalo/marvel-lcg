@@ -42,8 +42,9 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
                   "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
-                  "else": { "enemyAttacks": {
-                    "enemies": "theVillain"
+                  "else": { "activate": {
+                    "enemy": "theVillain",
+                    "kind": "attack"
                   } }
                 } }
               ] }
@@ -126,7 +127,7 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
                   {"moveDamage":{"from":"theVillain","to":{"titled":"Spider-Man"},"amount":1}},
                   {"if":{"test":{"inForm":{"player":"firstPlayer","form":"hero"}},
                     "then":{"dealDamage":{"cards":"theVillain","amount":1}},
-                    "else":{"enemyAttacks":{"enemies":"theVillain"}}}}
+                    "else":{"activate":{"enemy":"theVillain","kind":"attack"}}}}
                 ]}}}
               }]},
               {"card":"01101","abilities":[{
@@ -206,8 +207,9 @@ public sealed class ActionAbilityPowerTraceWouldBeDefeatedInterruptRaisesTests
                   "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
-                  "else": { "enemyAttacks": {
-                    "enemies": "theVillain"
+                  "else": { "activate": {
+                    "enemy": "theVillain",
+                    "kind": "attack"
                   } }
                 } }
               ] }

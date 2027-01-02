@@ -12,7 +12,7 @@ public sealed class LabelledPowerActivationAdmissionTests
     {
         // Engine boundary choice: no projected arbitrary activation results.
         var body = LabelledPowerActivationFixture.Body
-            .Replace("\"enemies\":\"chosen\"", "\"enemies\":" + enemies, StringComparison.Ordinal)
+            .Replace("\"enemy\":\"chosen\"", "\"enemy\":" + enemies, StringComparison.Ordinal)
             .Replace("\"cards\":\"chosen\"", "\"cards\":" + recipient, StringComparison.Ordinal);
         var f = new LabelledPowerActivationFixture(body: body);
         var before = f.World.Digest().Canonical();

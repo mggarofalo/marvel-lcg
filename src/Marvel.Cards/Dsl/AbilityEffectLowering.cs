@@ -35,7 +35,6 @@ internal static class AbilityEffectLowering
             "if" => ConditionalEffect(argument, child),
             "then" or "otherwise" => DependentEffect(argument, child, node.Kind),
             "eachPlayer" => AbilityEachPlayerLowering.Lower(argument, child),
-            "afterActivation" => new AbilityEffect.AfterActivation(OnlyEffect(argument, child)),
             "forEach" => RepeatedEffect(argument, child),
             "eachTime" => EachTimeEffect(argument, child),
             "forEachDiscarded" => EachTimeEffect(argument, child) with { AfterDiscard = true },
@@ -159,7 +158,6 @@ internal static class AbilityEffectLowering
             { "attack" => AbilityPowerKind.Attack, "defense" => AbilityPowerKind.Defense, _ => AbilityPowerKind.Thwart }),
             "legalPractice" => GroupThwartEffect(argument, child, AbilityThwartSelection.LegalPractice),
             "activate" => Activate(argument, child),
-            "enemyAttacks" or "enemySchemes" => ActivationEffect(argument, child, node.Kind == "enemyAttacks"),
             _ => throw child.Error($"'{node.Kind}' is not a supported effect operation"),
         };
     }

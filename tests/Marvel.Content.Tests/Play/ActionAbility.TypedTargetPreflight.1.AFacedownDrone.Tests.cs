@@ -236,7 +236,7 @@ public sealed class ActionAbilityTypedTargetPreflightAFacedownDroneTests
                 {"moveDamage":{"from":"theVillain","to":"you","amount":1}},
                 {"if":{"test":{"inForm":{"player":"firstPlayer","form":"hero"}},
                   "then":{"dealDamage":{"cards":"theVillain","amount":1}},
-                  "else":{"enemyAttacks":{"enemies":"theVillain"}}}}
+                  "else":{"activate":{"enemy":"theVillain","kind":"attack"}}}}
               ]}}}
             }]}]}
             """);

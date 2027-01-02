@@ -94,11 +94,11 @@ public sealed class SelectedCharacterActivationBoundaryTests : ChoosingCardsTest
 
     private static (World, AbilityRunner, Card) Fixture(string target)
     {
-        string against = target.Length == 0 ? "" : $",\"against\":\"{target}\"";
+        string against = target.Length == 0 ? "" : $",\"target\":\"{target}\"";
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"10028","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
-              "effect":{"enemyAttacks":{"enemies":{"select": {"kind": "minion"}}AGAINST}}
+              "effect":{"activate":{"enemy":{"select": {"kind": "minion"}}AGAINST,"kind":"attack"}}
             }]}]}
             """.Replace("AGAINST", against, StringComparison.Ordinal)));
         var world = Deal("spider_man", "captain_marvel");

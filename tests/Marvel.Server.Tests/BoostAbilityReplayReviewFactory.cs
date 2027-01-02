@@ -29,7 +29,7 @@ internal sealed class BoostAbilityReplayReviewFactory : IDurableGameFactory
             {"cards":[
               {"card":"01092","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-                "cost":{"exhaust":"this"},"effect":{"enemyAttacks":{"enemies":"theVillain"}}
+                "cost":{"exhaust":"this"},"effect":{"activate":{"enemy":"theVillain","kind":"attack"}}
               },{
                 "trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt"},
                 "effect":{"cancelBoostIcons":"trigger"}

@@ -71,7 +71,7 @@ public sealed class AttackExcessIndependentReviewTests
         // rr:overkill.3 counts "the same value of excess damage" as overkill.
         // The first placement is nonlethal; only three from the second is excess.
         string body = LabelledPowerActivationFixture.Body.Replace(
-            "{\"enemyAttacks\":{\"enemies\":\"chosen\"}}",
+            "{\"activate\":{\"enemy\":\"chosen\",\"kind\":\"attack\"}}",
             "{\"dealDamage\":{\"cards\":\"chosen\",\"amount\":5}}", StringComparison.Ordinal);
         var f = new LabelledPowerActivationFixture(villain: false, body: body, includeMoment: true);
         var hero = f.World.Seats[1].IdentityCard;

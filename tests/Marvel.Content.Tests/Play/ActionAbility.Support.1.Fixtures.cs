@@ -77,7 +77,7 @@ internal static class ActionAbilitySupportFixtures
           ] },
           "else": { "attack": {
             "target": "theVillain",
-            "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+            "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
           } }
         } } } }
         """);

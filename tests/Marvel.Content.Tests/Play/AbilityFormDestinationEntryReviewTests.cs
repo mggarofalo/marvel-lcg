@@ -93,7 +93,7 @@ public sealed class AbilityFormDestinationEntryReviewTests
     [Fact]
     public void SetupRejectsDelayedDestinationBeforeRegisteringFutureWork()
     {
-        const string effect = """{"afterActivation":{"effect":{"changeForm":{"player":"you","to":{"face":"12001c"}}}}}""";
+        const string effect = """{"delayUntil":{"after":"activation","effect":{"changeForm":{"player":"you","to":{"face":"12001c"}}}}}""";
         var runner = Runner("setup", effect);
         var (world, source) = Board(runner, "01006");
         var enemy = world.CreateCard("01114", world.AreaOf(DeckType.VillainArea));
@@ -113,7 +113,7 @@ public sealed class AbilityFormDestinationEntryReviewTests
     [Fact]
     public void SetupCanRegisterASupportedDelayedEffectDuringAnActivation()
     {
-        var runner = Runner("setup", """{"afterActivation":{"effect":{"draw":{"player":"you","count":1}}}}""");
+        var runner = Runner("setup", """{"delayUntil":{"after":"activation","effect":{"draw":{"player":"you","count":1}}}}""");
         var (world, source) = Board(runner, "01006");
         var enemy = world.CreateCard("01114", world.AreaOf(DeckType.VillainArea));
         world.Activity.Restore(world.Activity.State with { Activation = new EnemyActivation(enemy.ObjectId, 0, Attacking: true, Id: 41) });
