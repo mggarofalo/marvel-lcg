@@ -25,7 +25,7 @@ public sealed class RonanActualCardTests : CoreCardTestBase
         Assert.Equal("Kang (The Conqueror)", Cards.Title("11001"));
         Assert.DoesNotContain("52031", AuthoredCards.Book.Authored);
         var setup = SetupCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("setup", "setup.json")));
-        var admitted = RuntimeProductAdmission.Discover(setup, Cards, AuthoredCards.Book.Authored);
+        var admitted = ProductAdmission.Admit(setup, Cards, AuthoredCards.Book.Authored);
         Assert.Equal(["90001", "90002", "90003", "90004", "90005"],
             admitted.Playable.Where(face => Cards.Pack(face) == "ron").Order(StringComparer.Ordinal));
         Assert.Contains("01001a", admitted.Playable);

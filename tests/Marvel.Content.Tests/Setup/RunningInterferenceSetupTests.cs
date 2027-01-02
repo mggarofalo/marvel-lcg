@@ -7,7 +7,7 @@ namespace Marvel.Content.Tests.Setup;
 public sealed class RunningInterferenceSetupTests
 {
     [Fact]
-    public void IncompleteProductKeepsFiveCopyModularSetOutsidePublicAdmission()
+    public void TheFiveCopyModularSetIsPrintedAndAProductMissingOneOfItsFacesIsRefused()
     {
         // Generated printed membership and pinned MarvelSDB gob_encounter.json quantities.
         var setup = SetupCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("setup", "setup.json")));
@@ -17,9 +17,9 @@ public sealed class RunningInterferenceSetupTests
         Assert.Equal(["02046", "02047", "02048", "02049", "02049"], setup.EncounterSet("running_interference"));
         Assert.All(setup.EncounterSet("running_interference"), face =>
             Assert.Equal("running_interference", cards.EncounterSet(face)));
-        var admitted = RuntimeProductAdmission.Discover(setup, cards, cards.Faces.Where(face => face != "02049").ToHashSet(StringComparer.Ordinal));
-        Assert.DoesNotContain("running_interference", admitted.Setup.EncounterSetNames);
-        Assert.All(setup.EncounterSet("running_interference"), face => Assert.DoesNotContain(face, admitted.Playable));
-        Assert.Contains("bomb_scare", admitted.Setup.EncounterSetNames);
+        // The product holds its whole pack, so a face of it with no ability row refuses the load.
+        var refused = Assert.Throws<ArgumentException>(() => ProductAdmission.Admit(setup, cards,
+            cards.Faces.Where(face => face != "02049").ToHashSet(StringComparer.Ordinal)));
+        Assert.Equal("product 'gob' holds card '02049', which has no ability row", refused.Message);
     }
 }

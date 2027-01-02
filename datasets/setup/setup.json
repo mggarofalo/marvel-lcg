@@ -4971,7 +4971,7 @@
       "nemesis_set_icon": "scw_nemesis"
     }
   },
-  "note": "Authored scenario, hero, and encounter-set setup recipes, admitted by complete-product runtime gates: what a scenario is dealt from is printed in its rules insert rather than on any card, so there is nothing to derive it from and no upstream to copy it from. Gated by SetupDatasetTests -- see datasets/setup/UPSTREAM.md.",
+  "note": "Authored scenario, hero, and encounter-set setup recipes, and the products that offer them: what a scenario is dealt from is printed in its rules insert rather than on any card, so there is nothing to derive it from and no upstream to copy it from. Gated by SetupDatasetTests -- see datasets/setup/UPSTREAM.md.",
   "products": {
     "core": {
       "name": "Core Set",

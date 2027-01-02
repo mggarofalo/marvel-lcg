@@ -29,7 +29,7 @@ public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, 
         AbilityProgram abilities,
         SessionCompatibility compatibility)
     {
-        var admitted = RuntimeProductAdmission.Discover(setup, cards, abilities.Authored);
+        var admitted = ProductAdmission.Admit(setup, cards, abilities.Authored);
         CampaignDefinition = admitted.Campaign;
         playable = admitted.Playable;
         this.setup = admitted.Setup;

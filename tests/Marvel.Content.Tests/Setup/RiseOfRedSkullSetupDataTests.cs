@@ -15,7 +15,7 @@ public sealed class RiseOfRedSkullSetupDataTests
     {
         Assert.Equal(47, Setup.CampaignNames.Count);
         var cards = CardCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));
-        var admitted = RuntimeProductAdmission.Discover(Setup, cards, cards.Faces.ToHashSet(StringComparer.Ordinal));
+        var admitted = ProductAdmission.Admit(Setup, cards, cards.Faces.ToHashSet(StringComparer.Ordinal));
         Assert.Equal(39, admitted.Setup.CampaignNames.Count);
         Assert.Equal(19, admitted.Setup.HeroNames.Count);
         Assert.Equal(25, Setup.EncounterSetNames.Count);
