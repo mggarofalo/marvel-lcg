@@ -3360,7 +3360,27 @@ place: the found card's type decides it.
 | side scheme, environment | the villain's play area (`rr:villain-s-play-area.1`); in separate game areas, the player's |
 | obligation | the player's play area (`rr:reveal.4`) |
 | villain | only with `where: "yourGameArea"` |
+| support | a player's supports area (`rr:support.1`); see below for which player |
+| upgrade | attached to a card: the one its row's `attachTo` gives, else its controller's identity (`rr:upgrade.2`) |
+| event, resource, treachery | nowhere: these types are never in play, and that the effect then does nothing is ours |
 | any other type | raises `RulesNotImplementedException`: no row puts one into play |
+
+A support or an upgrade enters "in a play area or state that matches the rules
+of playing the card" (`rr:play-put-into-play.5`). With no `attachTo` on its row
+and no `player` written it enters under its owner's control
+(`rr:ownership-and-control.2`); a written `player` is the controller the effect
+states. With an `attachTo`, each card it gives is a place: the identity of a
+player for a "Play under any player's control" card, or the host of an "attach
+to" upgrade, whose controller controls the upgrade
+(`rr:ownership-and-control.2.1`). "Max 1 per player" and "Max 1 per [element]"
+still hold (`rr:max-maximum.3`, `.4`), as does uniqueness
+(`rr:unique-icon.4.1`), and a "form only" card is read against the form of the
+player putting it into play (`rr:play-put-into-play.1`). With no place left the
+card stays where it is; with one it enters there; with several the player
+putting it into play is asked (`ChooseEntryPlacement`). The card is not played
+(`rr:play-put-into-play.3`): its enters-play window opens and its played one
+does not. `ruling:bd57adbe1f58a44a` is followed here and
+`ruling:511f6990df80c9ef`, which disagrees, is not; the owner chose.
 
 `player` is any player relation (`"firstPlayer"` for "engaged with the first
 player"). Omitted, it is the resolving player (`rr:engage`: a minion engages the

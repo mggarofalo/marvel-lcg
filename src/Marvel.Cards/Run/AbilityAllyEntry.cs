@@ -8,8 +8,9 @@ namespace Marvel.Cards.Run;
 /// <summary>The ally arm of <c>putIntoPlay</c>: an ally enters a player's play area under their control.</summary>
 /// <remarks>
 /// The arm is chosen by the found card's type, never by a word of the row
-/// (<c>rr:play-put-into-play</c>). Every other type enters through the encounter entry
-/// procedure in <see cref="AbilityDeckAndRevealExecution"/>.
+/// (<c>rr:play-put-into-play</c>). A support or an upgrade is <see cref="AbilityPlacedEntry"/>'s;
+/// every other type enters through the encounter entry procedure in
+/// <see cref="AbilityDeckAndRevealExecution"/>.
 /// </remarks>
 internal static class AbilityAllyEntry
 {
@@ -29,15 +30,19 @@ internal static class AbilityAllyEntry
     internal static bool HasTarget(AbilityEffect.PutIntoPlay effect, AbilityAdmissionScope cast)
     {
         var card = cast.Context.Selectors().Find(effect.Card);
+        if (card is not null && !effect.IntoGameArea && PlacedCardEntry.IsPlaced(cast.World, card))
+            return AbilityPlacedEntry.CanPut(effect, card, cast);
         return card is not null && (effect.IntoGameArea || !IsAlly(cast.World, card)
             || AllyCardEntry.CanPut(cast.World, card, AbilityInitiationPrimitives.Expressions(cast).EntrySeat(effect)));
     }
 
-    /// <summary>How completely an ally's entry resolves; null when the found card is not an ally.</summary>
+    /// <summary>How completely the entry of an ally, a support or an upgrade resolves; null for any other card found.</summary>
     internal static AdmissionResolution? Resolution(AbilityEffect.PutIntoPlay effect, AbilityAdmissionScope cast)
     {
         var card = cast.Context.Selectors().Find(effect.Card);
         if (card is null) return AdmissionResolution.None;
+        if (!effect.IntoGameArea && PlacedCardEntry.IsPlaced(cast.World, card))
+            return AbilityPlacedEntry.CanPut(effect, card, cast) ? AdmissionResolution.Full : AdmissionResolution.None;
         if (effect.IntoGameArea || !IsAlly(cast.World, card)) return null;
         return AllyCardEntry.CanPut(cast.World, card, AbilityInitiationPrimitives.Expressions(cast).EntrySeat(effect))
             ? AdmissionResolution.Full : AdmissionResolution.None;
@@ -62,6 +67,7 @@ internal static class AbilityAllyEntry
             cast.CompletedOutcome = AbilityStructuralOutcome.None;
             return true;
         }
+        if (PlacedCardEntry.IsPlaced(cast.World, card)) return AbilityPlacedEntry.Run(execution, entry, card, cast);
         if (!IsAlly(cast.World, card)) return false;
         int seat = execution.Expressions(cast).EntrySeat(entry);
         if (!AllyCardEntry.CanPut(cast.World, card, seat))

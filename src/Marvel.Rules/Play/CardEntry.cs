@@ -198,7 +198,8 @@ public static class CardEntry
     /// as a <b>Forced Response</b> for exactly that reason.
     /// </para>
     /// <para>
-    /// Which card leaves is the player's choice. The choice is an agenda
+    /// The cards counted are those the player controls ("in play under their control"),
+    /// whoever owns them. Which card leaves is the player's choice. The choice is an agenda
     /// continuation so it can suspend an enclosing card-play procedure and
     /// resume before that play's response window.
     /// </para>
@@ -220,7 +221,7 @@ public static class CardEntry
             }
 
             held.AddRange(area.Cards.Where(card =>
-                card.Owner == seat.Index
+                CardControl.ControllerOf(world, card) == seat.Index
                 && StateFields.Modified(world, card, "restricted", facts, world.Players) > 0));
         }
 

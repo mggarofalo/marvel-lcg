@@ -151,7 +151,7 @@ internal static class PlayerLimitProcedure
         .. world.Areas
             .Where(area => DeckTypes.IsInPlay(area.Type))
             .SelectMany(area => area.Cards)
-            .Where(card => card.Owner == player
+            .Where(card => CardControl.ControllerOf(world, card) == player
                 && StateFields.Modified(
                     world, card, "restricted", facts, world.Players) > 0)
             .OrderBy(card => card.ObjectId),

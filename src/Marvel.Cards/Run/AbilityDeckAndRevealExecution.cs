@@ -154,7 +154,8 @@ internal static class AbilityDeckAndRevealExecution
         // engaged with that player (rr:minion), an attachment on the host its attachTo gives
         // (rr:attach-to), a side scheme or environment in the villain's play area
         // (rr:villain-s-play-area.1), an obligation in that player's (rr:reveal.4). An ally
-        // is AbilityAllyEntry's. No row puts any other type into play, so none has a place.
+        // is AbilityAllyEntry's, and a support or an upgrade AbilityPlacedEntry's. No row puts
+        // any other type into play, so none has a place.
         if (kind is not (CardKind.Minion or CardKind.Attachment or CardKind.Obligation
             or CardKind.EncounterSideScheme or CardKind.Environment))
         {

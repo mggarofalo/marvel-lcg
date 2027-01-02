@@ -12,10 +12,13 @@ namespace Marvel.Content.Tests.Play;
 /// <summary>Printed expansion cards on a synthetic board; not product scenario admission.</summary>
 internal sealed record AbsorbingManFixture(World World, AbilityRunner Runner, Card Villain, Card Scheme)
 {
-    internal static AbsorbingManFixture Create(bool hero = false, int players = 1, string extra = "")
+    internal static AbsorbingManFixture Create(bool hero = false, int players = 1, string extra = "") =>
+        Create(hero, players, extra.Length > 0 ? [extra] : []);
+
+    internal static AbsorbingManFixture Create(bool hero, int players, IReadOnlyList<string> rows)
     {
         var book = JsonNode.Parse(AbsorbingManFragment.Json)!;
-        if (extra.Length > 0) book["cards"]!.AsArray().Add(JsonNode.Parse(extra));
+        foreach (string row in rows) book["cards"]!.AsArray().Add(JsonNode.Parse(row));
         var runner = new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString()));
         var (_, world) = Playing(_ => { }, hero: hero,
             heroes: players == 1 ? ["spider_man"] : ["spider_man", "captain_marvel"], abilities: runner);

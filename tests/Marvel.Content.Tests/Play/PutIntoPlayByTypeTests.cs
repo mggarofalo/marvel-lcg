@@ -75,14 +75,14 @@ public sealed class PutIntoPlayByTypeTests
     [Rule("rr:play-put-into-play")]
     public void ATypeNoRowPutsIntoPlayRaisesInsteadOfLandingSomewhere()
     {
-        // The rules give a support a place only when it is played; where one put into play
-        // by an ability goes, and under whose control, is not implemented.
-        var (f, source) = Board("""{"putIntoPlay":{"card":{"select":{"in":"yourDiscardPile","title":"Avengers Mansion"}}}}""", resolver: 0);
-        f.World.CreateCard("01091", f.World.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+        // No rule gives a player side scheme put into play by an ability a place here, so
+        // the engine raises by name instead of leaving it somewhere plausible.
+        var (f, source) = Board("""{"putIntoPlay":{"card":{"select":{"in":"yourDiscardPile","title":"Technovirus Purge"}}}}""", resolver: 0);
+        f.World.CreateCard("40006", f.World.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
 
         var error = Assert.Throws<RulesNotImplementedException>(() => Use(f, source, resolver: 0));
 
-        Assert.Contains("a Support, into play", error.Message, StringComparison.Ordinal);
+        Assert.Contains("a PlayerSideScheme, into play", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]

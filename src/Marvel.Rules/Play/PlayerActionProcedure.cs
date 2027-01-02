@@ -18,6 +18,10 @@ internal static class PlayerActionProcedure
         {
             return PlayerLimitProcedure.ChooseRestricted(world, facts, step.Seat);
         }
+        if (step.What == PlacedEntryOperation.Step)
+        {
+            return PlacedCardEntry.Ask(world, step, events);
+        }
         if (step.What != Steps.TurnAction)
         {
             throw new RulesNotImplementedException(
@@ -65,6 +69,9 @@ internal static class PlayerActionProcedure
             case Steps.ChooseRestrictedCard:
                 PlayerLimitProcedure.DiscardRestricted(
                     world, facts, step, input, events);
+                break;
+            case PlacedEntryOperation.Step:
+                PlacedCardEntry.Answer(world, step, input, events);
                 break;
             default:
                 throw new RulesNotImplementedException(
