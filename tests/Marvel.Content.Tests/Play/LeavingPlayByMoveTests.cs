@@ -73,6 +73,24 @@ public sealed class LeavingPlayByMoveTests : CoreCardTestBase
         Assert.Equal(0, ally.Tokens.GetValueOrDefault(EncounterDeck.AccelerationToken));
     }
 
+    [Fact]
+    [Rule("rr:leaves-play.1")]
+    public void ACardReturnedToAHandFromPlayLosesTheLastingEffectsOnIt()
+    {
+        // rr:leaves-play.1: a card that leaves play "becomes a new copy of that card"
+        // with "no memory of its previous state", so what was granted to the copy in
+        // play does not wait for the card to come back.
+        var (world, runner) = Board(new() { [ArcReactor] = Action(
+            """{"seq":[{"grantUntil":{"card":{"titled":"Mockingbird"},"keyword":"retaliate","amount":1,"until":"EndOfPhase"}},"""
+            + """{"moveCard":{"cards":{"titled":"Mockingbird"},"to":"ownerHand"}}]}""") });
+        var ally = Ally(world, 1);
+
+        Assert.Null(Start(world, runner, []));
+
+        Assert.Equal(DeckType.HandsArea, ally.Area.Type);
+        Assert.DoesNotContain(world.Effects.Registered, effect => effect.Affects == ally.ObjectId);
+    }
+
     [Theory]
     [InlineData("09013", DeckType.AlliesArea, DeckType.PlayerDeck)]
     [InlineData("13028", DeckType.EngagedEnemiesArea, DeckType.EncounterDeck)]
