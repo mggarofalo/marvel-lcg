@@ -60,6 +60,11 @@ internal static class AbilityCostShape
                 return true;
             case AbilityCounterEffect.RemoveCounters counters:
                 Fixed(counters.Card, location.Child("card"));
+                // Every printed count before an arrow is a number or "each"; any other amount is
+                // refused until a printed card needs one.
+                if (counters.Count is not AbilityNumber.Constant && !counters.Every)
+                    throw location.Child("count").Error(
+                        "a counter cost removes a written number of counters, or every one: countersOn of the same card and counter");
                 return true;
             case AbilityEffect.Heal heal:
                 Fixed(heal.Card, location.Child("card"));

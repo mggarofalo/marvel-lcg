@@ -13,7 +13,7 @@ internal static class AbilityLastingAmount
     {
         return number switch
         {
-            AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result
+            AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result or AbilityNumber.Tallied
                 or AbilityNumber.ResolutionValue or AbilityNumber.Measure { Recorded: not null } or AbilityNumber.Payment => null,
             // "add that character's matching power ... for this use": read once, when the grant is made. Ours.
             AbilityNumber.Measure { Field: AbilityStatistic.Characteristic { Field: BasicUse.InUse } } => null,

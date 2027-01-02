@@ -25,6 +25,7 @@ internal sealed class AbilityExpressionEvaluation(
         AbilityNumber.Result { Name: "cancelledBoostIcons" } when !context.Results.ContainsKey("cancelledBoostIcons") =>
             throw new RulesNotImplementedException("cancelled boost icons require an executed or directly projected cancellation receipt"),
         AbilityNumber.Result result => context.Results.GetValueOrDefault(result.Name),
+        AbilityNumber.Tallied tallied => context.Results.GetValueOrDefault(AbilityTallies.Key(tallied.Of)),
         AbilityNumber.Sum sum => AbilityAmounts.SaturatingTotal(sum.Operands.Select(Amount)),
         AbilityNumber.Product product => AbilityAmounts.SaturatingProduct(product.Operands.Select(Amount)),
         AbilityNumber.FloorDivide division => IntegerQuotients.Floor(Amount(division.Operands[0]), Amount(division.Operands[1])),

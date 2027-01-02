@@ -210,7 +210,7 @@ internal sealed class AbilityOfferQueries
         return new AbilityAdmissionContext(
             program, resourceAbilities,
             new AbilityExpressionContext(
-                query, ImmutableDictionary<string, long>.Empty, [], string.Empty,
+                query, AbilityTallies.Projected(world, card, player, cost), [], string.Empty,
                 -1, false, null),
             new AbilityReachabilityContext
             {

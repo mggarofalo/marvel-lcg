@@ -61,6 +61,8 @@ internal sealed class AbilityCostPayment
         outcome.Suspended = false;
         outcome.Discarded.Clear();
         outcome.Exhausted.Clear();
+        // Each call reports the counters its own steps removed; a resumed payment adds to the tally.
+        outcome.Removed = 0;
         if (resourcePayment is { IsComplete: false })
             throw new InvalidOperationException("resource payment resumed before its owned work completed");
         resourcePayment = null;
@@ -94,7 +96,7 @@ internal sealed class AbilityCostPayment
             DamageCostSettlement.Settle(world, owner, damageCosts, events);
         }
         outcome.Suspended |= damageCosts.Any(damage => !damage.IsComplete);
-        return new(outcome.Healed, outcome.Energy, outcome.Suspended) { Discarded = [.. outcome.Discarded], Exhausted = [.. outcome.Exhausted] };
+        return new(outcome.Healed, outcome.Energy, outcome.Suspended) { Discarded = [.. outcome.Discarded], Exhausted = [.. outcome.Exhausted], Removed = outcome.Removed };
     }
 
     private bool CommitImmediate(
@@ -210,6 +212,8 @@ internal sealed class AbilityCostPayment
                 break;
             case RemoveCounters removal:
                 physical.RemoveCounters(removal.Target.RequireCurrent(), removal.Counter, removal.Count, pools, trigger, events);
+                // A cost is paid in full or not at all, so the whole count left.
+                outcome.Removed = checked(outcome.Removed + removal.Count);
                 break;
             case Heal heal:
                 outcome.Healed = physical.Heal(heal.Target.RequireCurrent(), heal.Amount, trigger, events);
@@ -235,6 +239,7 @@ internal sealed class AbilityCostPayment
         internal List<int> Exhausted { get; } = [];
         internal long? Healed { get; set; }
         internal long? Energy { get; set; }
+        internal long Removed { get; set; }
         internal bool Suspended { get; set; }
         internal List<Card> Discarded { get; } = [];
     }

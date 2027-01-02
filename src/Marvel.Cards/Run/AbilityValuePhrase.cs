@@ -24,6 +24,7 @@ internal static class AbilityValuePhrase
         AbilityNumber.Constant constant => constant.Value.ToString(CultureInfo.InvariantCulture),
         AbilityNumber.PerPlayer per => $"{per.Value.ToString(CultureInfo.InvariantCulture)} per player",
         AbilityNumber.Result result => "the recorded " + Words(result.Name),
+        AbilityNumber.Tallied { Of: AbilityTally.Removed } => "the number removed this way",
         AbilityNumber.Sum sum => string.Join(" plus ", sum.Operands.Select(Amount)),
         AbilityNumber.Product product => string.Join(" times ", product.Operands.Select(Amount)),
         AbilityNumber.Minimum minimum => "the least of " + string.Join(" and ", minimum.Operands.Select(Amount)),

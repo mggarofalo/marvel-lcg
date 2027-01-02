@@ -64,7 +64,8 @@ internal static class AbilityTokenPhrases
         $"place {Count(place.Count, place.Counter + " counter")} on {Of(place.Card)}";
 
     internal static string RemoveCounters(AbilityCounterEffect.RemoveCounters remove) =>
-        $"remove {Count(remove.Count, remove.Counter + " counter")} from {Of(remove.Card)}";
+        remove.Every ? $"remove each {remove.Counter} counter from {Of(remove.Card)}"
+            : $"remove {Count(remove.Count, remove.Counter + " counter")} from {Of(remove.Card)}";
 
     internal static string MoveCounters(AbilityCounterEffect.MoveCounters move) =>
         $"move {Count(move.Count, move.Counter + " counter")} from {Of(move.From)} to {Of(move.To)}";

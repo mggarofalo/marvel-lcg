@@ -223,8 +223,9 @@ internal sealed class AbilityCostPreparation
                 ordered.Add(new ReturnBound(Bind(move.Cards)));
                 break;
             case AbilityCounterEffect.RemoveCounters counters:
+                var holder = Bind(counters.Card);
                 ordered.Add(new RemoveCounters(
-                    Bind(counters.Card), counters.Counter, counters.Count));
+                    holder, counters.Counter, AbilityCounterCost.Count(counters, holder.Card.InstanceState)));
                 break;
             case AbilityEffect.Heal heal:
                 ordered.Add(new Heal(Bind(heal.Card), AbilityCostShape.Amount(heal.Amount)));

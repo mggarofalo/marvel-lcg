@@ -67,8 +67,9 @@ public static class AbilityLowering
             "min" => new AbilityNumber.Minimum(Operands(argument, child, nonempty: true)),
             "countersOn" => Counters(argument, child),
             "count" => new AbilityNumber.Count(SelectCards(argument, child)),
-            "measure" => AbilityPaymentMeasureLowering.Part(argument) is { } part
-                ? AbilityPaymentMeasureLowering.Lower(argument, part, child) : AbilityMeasureLowering.Lower(argument, child),
+            "measure" => AbilityTallyLowering.Of(argument) is { } tally ? AbilityTallyLowering.Lower(argument, tally, child)
+                : AbilityPaymentMeasureLowering.Part(argument) is { } part
+                    ? AbilityPaymentMeasureLowering.Lower(argument, part, child) : AbilityMeasureLowering.Lower(argument, child),
             "if" => ConditionalNumber(argument, child),
             "receivedAttackDamage" => FixedNumber(argument, child, "game", AbilityResolutionNumber.ReceivedAttackDamage),
             // Engine choice: this spelling names the bound attack-end recipient.
