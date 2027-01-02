@@ -58,7 +58,7 @@ kernel canThwart condition rr:target A thwart has at least one scheme it may tar
 kernel exists condition ours True when a selector selects at least one card; no rule names a test for existence.
 kernel inForm condition rr:form-change-form A player is in a form: hero, alter-ego, or one a "[type] form" keyword grants (rr:form-change-form.6), named by its type and, with title, by the face granting it; where a card is read, that player's identity only while they are in it (rr:form-change-form.4 and .5).
 kernel activationIs condition rr:activation True while an enemy activation of the named type is resolving ("two types of enemy activations: an attack activation and a scheme activation"); false for the other type and when no enemy is activating.
-kernel count amount rr:for-each An amount that is the number of cards a selector selects; also the number slot of forEach, draw, placeCounters, removeCounters, measure and atLeast, and of spend, where it is a number of resources of any type (rr:resource.3). In startingCounters, the number of counters the card enters play with: a positive integer or a perPlayer of one.
+kernel count amount rr:for-each An amount that is the number of cards a selector selects; also the number slot of forEach, draw, placeCounters, measure and atLeast, and of removeCounters, where any amount stands and countersOn of the same card and counter is "each", and of spend, where it is a number of resources of any type (rr:resource.3). In startingCounters, the number of counters the card enters play with: a positive integer or a perPlayer of one.
 kernel countersOn amount rr:all-purpose-counter An amount that is the number of counters of one type on a card, or on every card a selector selects.
 kernel perPlayer amount rr:per-player-icon A printed value multiplied by the number of players who started the scenario. Also the count of a startingCounters pool.
 kernel add amount ours The sum of amounts; no rule names arithmetic on two values.
@@ -73,6 +73,7 @@ kernel chosenPlayer binding rr:choose-game-element The owner of the card the lat
 kernel bound binding rr:choose-game-element The cards something of this ability named with that name, read inside the effect of what named them: the card a choice was answered with, or the targets a power was aimed at (rr:target).
 kernel discarded binding rr:non-numerical-variable The cards this ability has discarded this way, as costs or effects: a measure reads every one, a card position those still that copy.
 kernel exhausted binding rr:non-numerical-variable The cards this ability has exhausted this way, as its chosen cost or by an effect: a measure reads every one, a card position those still that copy in play.
+kernel removed binding rr:non-numerical-variable The number of counters this ability has removed this way, as a cost or by an effect: what actually left, read by measure as one number.
 kernel paid binding rr:cost.3.1 The resources generated to pay are considered paid for that card: a measure reads whether one of a type was paid, or the number a chosen-number cost was paid with.
 kernel overpaid binding rr:cost.4.1 The resources generated beyond a cost were overpaid and not paid for it: a measure reads how many, or how many of one type, for a card entering play.
 kernel trigger.actor binding rr:triggering-condition The participant that acted in the occurrence the ability is timed to, while it is still that copy in play.
@@ -155,7 +156,7 @@ kernel cancelOccurrence effect rr:cancel.1 "Cancel abilities interrupt the initi
 kernel preventDamage effect rr:prevent.1 "When damage is prevented, reduce the amount of damage the target takes": the damage about to be placed on the target of the occurrence the ability is timed to is reduced by an amount, or wholly when none is written.
 kernel preventThreat effect rr:prevent.2 "When threat is prevented, reduce the amount of threat being assigned before it is placed on the scheme": the threat the occurrence the ability is timed to is about to place is reduced by an amount.
 kernel withTrait selector rr:traits A selection is narrowed to cards with a trait.
-kernel measure amount rr:non-numerical-variable A card ability defines X from cards: one statistic totalled or counted over the cards a selection names, or over those an earlier part of the ability acted on this way.
+kernel measure amount rr:non-numerical-variable A card ability defines X from cards: one statistic totalled or counted over the cards a selection names, or over those an earlier part of the ability acted on this way; over removed, the number of counters it removed.
 kernel star amount rr:star-icon A star icon in a card's boost field marks text to check; a measure can count the cards that print one.
 kernel threat amount rr:threat The threat on a card, as a statistic a measure totals and minBy and maxBy rank by.
 kernel damage amount rr:sustained-damage The damage a card has sustained, as a statistic a measure totals. The legacy damage slot of a trigger reads the word too, and its legacy values mark their rows.

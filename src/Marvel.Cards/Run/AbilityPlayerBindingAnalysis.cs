@@ -146,7 +146,7 @@ internal static class AbilityPlayerBindingAnalysis
     private static bool ContainsCounters(AbilityCounterEffect effect) => effect switch
     {
         AbilityCounterEffect.PlaceCounters counters => Contains(counters.Card) || Contains(counters.Count),
-        AbilityCounterEffect.RemoveCounters counters => Contains(counters.Card),
+        AbilityCounterEffect.RemoveCounters counters => Contains(counters.Card) || Contains(counters.Count),
         AbilityCounterEffect.MoveCounters move => Contains(move.From) || Contains(move.To),
         _ => throw new InvalidOperationException("Unknown counter player-binding effect"),
     };
@@ -250,7 +250,7 @@ internal static class AbilityPlayerBindingAnalysis
         AbilityNumber.Conditional conditional => Contains(conditional.Test)
             || Contains(conditional.Then) || Contains(conditional.Else),
         AbilityNumber.ResolutionValue { Kind: AbilityResolutionNumber.ActivationAttacksAgainstYou } => true,
-        AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result
+        AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result or AbilityNumber.Tallied
             or AbilityNumber.Measure or AbilityNumber.Payment or AbilityNumber.ResolutionValue => false,
         _ => throw new InvalidOperationException(
             "Unknown compiled number in player-binding analysis"),

@@ -200,6 +200,7 @@ internal static class AbilityAdmissionAreaDependencies
                 break;
             case AbilityCounterEffect.RemoveCounters counters:
                 CollectCardsInDependencies(counters.Card, context, areas);
+                CollectSingularAreaDependencies(counters.Count, context, areas);
                 break;
             case AbilityCounterEffect.MoveCounters move:
                 CollectCardsInDependencies(move.From, context, areas);

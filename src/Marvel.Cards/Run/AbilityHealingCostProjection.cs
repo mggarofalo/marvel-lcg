@@ -80,10 +80,12 @@ internal sealed class AbilityHealingCostProjection(
         var card = AbilityPaymentRules.CostTarget(world, payer, player, cost.Card);
         if (card is null) return false;
         var quantities = projection.Quantities(card);
+        long count = AbilityCounterCost.Count(cost, quantities);
+        if (count <= 0) return false;
         string? key = AbilityCostSelection.CounterKeyForRemoval(
-            quantities, cost.Counter, cost.Count, card.FaceId);
+            quantities, cost.Counter, count, card.FaceId);
         if (key is null) return false;
-        projection = projection.WithCounters(card, key, quantities.Tokens[key] - cost.Count);
+        projection = projection.WithCounters(card, key, quantities.Tokens[key] - count);
         if (GreenGoblinTransition.HandlesCounterRemoval(card, cost.Counter)
             && projection.Quantities(card).Tokens[key] == 0)
             pendingCounterLifecycle = "projecting native counter transitions before health costs is not implemented";

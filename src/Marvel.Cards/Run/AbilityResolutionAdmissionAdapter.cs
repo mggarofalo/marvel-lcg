@@ -26,8 +26,8 @@ internal static class AbilityResolutionAdmissionAdapter
     internal static bool CanInitiate(this AbilityResolutionExecution execution, CompiledCardAbility ability, AbilityResolutionState cast,
         IReadOnlyList<int>? exhausting = null)
     {
-        var context = execution.AdmissionContext(cast).WithReachability(
-            cast.Reachability with { CheckingInitiation = true, PaymentPending = !ability.Cost.IsEmpty });
+        var context = AbilityTallies.BeforePayment(execution.AdmissionContext(cast).WithReachability(
+            cast.Reachability with { CheckingInitiation = true, PaymentPending = !ability.Cost.IsEmpty }), ability.Cost);
         if (!AbilityInitiation.LabelsCanInitiate(ability, context))
         {
             return false;
