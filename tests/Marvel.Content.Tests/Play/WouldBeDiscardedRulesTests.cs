@@ -124,8 +124,9 @@ public sealed class WouldBeDiscardedRulesTests : CoreCardTestBase
     [Rule("rr:temporary.1")]
     public void AWatchedTemporaryCardAtTheEndOfTheRoundRaises()
     {
-        // The round's ending goes on from the board the discard leaves, so this
-        // discard cannot yet wait for a window.
+        // This entry ends the round in one call, with no agenda to wait on, and
+        // goes on from the board the discard leaves. The agenda's phase-ending
+        // step waits (WouldBeDiscardedTemporaryTests).
         var (world, _) = Watched();
         var temporary = InPlay(world, Temporary, 1);
         string before = world.Digest().Canonical();

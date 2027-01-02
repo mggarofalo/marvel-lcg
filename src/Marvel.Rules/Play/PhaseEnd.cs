@@ -65,7 +65,14 @@ public static class PhaseEnd
         EndVillainPhase(world, facts, events, resolveDelayed: true);
 
     /// <summary>Ends the villain phase, optionally leaving due delayed effects to an ordering frame.</summary>
-    internal static void EndVillainPhase(World world, ICardFacts facts, List<GameEvent> events, bool resolveDelayed)
+    /// <param name="world">The board.</param>
+    /// <param name="facts">The printed card data.</param>
+    /// <param name="events">Where to record what happened.</param>
+    /// <param name="resolveDelayed">Whether the delayed effects due now resolve here.</param>
+    /// <param name="answered">The Temporary cards' discards that have had their windows, or null.</param>
+    internal static void EndVillainPhase(
+        World world, ICardFacts facts, List<GameEvent> events, bool resolveDelayed,
+        IReadOnlyList<PendingDiscard>? answered = null)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(facts);
@@ -75,22 +82,12 @@ public static class PhaseEnd
         // discard this card from play." A forced interrupt resolves *before*
         // its triggering condition (`rr:interrupt.3`), so a temporary card goes
         // before step 6a expires anything -- which is why this is here rather
-        // than after `End`.
-        foreach (var area in world.Areas.ToList())
+        // than after `End`. A discard an interrupt waits for cannot be made
+        // here; the agenda's phase-ending step schedules those first
+        // (`TemporaryDiscards.Wait`).
+        foreach (var card in TemporaryDiscards.Due(world, facts, answered ?? []))
         {
-            if (!DeckTypes.IsInPlay(area.Type))
-            {
-                continue;
-            }
-
-            foreach (var card in area.Cards.ToList())
-            {
-                if (StateFields.Modified(
-                        world, card, "temporary", facts, world.Players) > 0)
-                {
-                    Discard.Card(world, card, "end of round", events);
-                }
-            }
+            Discard.Card(world, card, TemporaryDiscards.Trigger, events);
         }
 
         End(world,
