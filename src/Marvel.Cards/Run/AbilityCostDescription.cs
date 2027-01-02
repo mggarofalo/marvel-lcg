@@ -51,7 +51,8 @@ internal static class AbilityCostDescription
         AbilityEffect.PlaceThreat threat => $"Place {Number(AbilityCostShape.Amount(threat.Amount))} threat on the main scheme",
         AbilityCostEffect.ConsumeCampaignCard consume => $"Discard {Name(world, source, player, consume.Card)} and remove it from the campaign",
         AbilityCounterEffect.RemoveCounters counters =>
-            $"Remove {Number(counters.Count)} {Counter(counters.Counter)} counter{Plural(counters.Count)} "
+            (counters.Every ? $"Remove each {Counter(counters.Counter)} counter "
+                : $"Remove {Number(AbilityCostShape.Amount(counters.Count))} {Counter(counters.Counter)} counter{Plural(AbilityCostShape.Amount(counters.Count))} ")
                 + $"from {Name(world, source, player, counters.Card)}",
         AbilityEffect.Heal heal => $"Heal {Number(AbilityCostShape.Amount(heal.Amount))} damage from {Name(world, source, player, heal.Card)}",
         AbilityEffect.Damage damage => Damage(world, source, player, damage),

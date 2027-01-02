@@ -154,7 +154,7 @@ internal static class AbilityAreaCostProjection
             return;
         }
         long removed = checked(
-            projection.removedCounters.GetValueOrDefault(holder.ObjectId) + counters.Count);
+            projection.removedCounters.GetValueOrDefault(holder.ObjectId) + AbilityCounterCost.Count(counters, holder.InstanceState));
         projection.removedCounters[holder.ObjectId] = removed;
         if (!projection.UsesExhausted(holder, removed))
         {

@@ -157,7 +157,7 @@ internal static class AbilityWindowAdmission
             world, card, occurrence, player, card.Incarnation,
             null, null, null, []);
         var expressions = new AbilityExpressionContext(
-            query, ImmutableDictionary<string, long>.Empty, [], string.Empty,
+            query, AbilityTallies.Projected(world, card, player, cost), [], string.Empty,
             -1, false, null);
         return new AbilityAdmissionContext(
             program, resourceAbilities, expressions,

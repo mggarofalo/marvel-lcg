@@ -29,3 +29,12 @@ execution worn ForcedResponse@WhenAttackEnds/villainAttackDefended/identity:reve
 areas crisis thwart(removeThreat(eased,total 2)) # changed EncounterDiscardPile,SideSchemesArea, which the query does not declare
 areas crisis thwart(removeThreat(eased,total 3)) # changed EncounterDiscardPile,SideSchemesArea, which the query does not declare
 areas guarded attack(dealDamage(stung,total 3)) # changed EngagedEnemiesArea,EncounterDiscardPile, which the query does not declare
+
+# The removal family. A "then" that stands inside a sequence is traced from the board the
+# ability is offered on, not the board the sequence's earlier steps leave
+# (AbilityAreaMutationQuery.DependentChange). No counter is on the mover until the first step
+# places two, so the trace finds the removal unresolved and follows nothing after "then". The
+# program uses no word of the removal family after "then": the defect is the area projection's.
+areas dealt seq(placeCounters(this,2);then(removeCounters(this,1);draw(you))) # changed PlayerDeck,HandsArea, which the query does not declare
+areas worn seq(placeCounters(this,2);then(removeCounters(this,1);draw(you))) # changed PlayerDeck,HandsArea, which the query does not declare
+areas spent seq(placeCounters(this,2);then(removeCounters(this,1);draw(you))) # changed PlayerDeck,DiscardPile,HandsArea,DealtEncounterCardsDeck,EncounterDeck,EncounterDiscardPile, which the query does not declare

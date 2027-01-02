@@ -182,7 +182,7 @@ internal static class AbilityEffectBindingAnalysis
         AbilityEffect.Search => false,
         AbilityEffect.PutIntoPlay entering => BindingCanChange(entering.Card),
         AbilityCounterEffect.PlaceCounters counters => BindingCanChange(counters.Card) || BindingCanChange(counters.Count),
-        AbilityCounterEffect.RemoveCounters counters => BindingCanChange(counters.Card),
+        AbilityCounterEffect.RemoveCounters counters => BindingCanChange(counters.Card) || BindingCanChange(counters.Count),
         AbilityCounterEffect.MoveCounters move => BindingCanChange(move.From) || BindingCanChange(move.To),
         _ => throw new InvalidOperationException("Unknown placement binding effect"),
     };

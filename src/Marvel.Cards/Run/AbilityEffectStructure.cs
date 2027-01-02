@@ -71,6 +71,7 @@ internal static class AbilityEffectStructure
             AbilityEffect.DiscardTop discard => discard.Count,
             AbilityEffect.DiscardResourceIcons discard => discard.Count,
             AbilityCounterEffect.PlaceCounters counters => counters.Count,
+            AbilityCounterEffect.RemoveCounters counters => counters.Count,
             AbilityEffect.PreventThreat prevention => prevention.Amount,
             _ => null,
         };
