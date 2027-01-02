@@ -12,11 +12,34 @@ internal static class PhaseTransitionProcedure
     internal static Prompt? Apply(
         World world, ICardFacts facts, PhaseStep step, List<GameEvent> events)
     {
-        world.Agenda.KangSplit.Preflight(world, step);
-        world.Agenda.KangTransitions.Preflight(world, step);
+        var resumed = step.Operation as PhaseEndResumeOperation;
+        var owner = resumed?.Owner ?? step;
+        world.Agenda.KangSplit.Preflight(world, owner);
+        world.Agenda.KangTransitions.Preflight(world, owner);
+        IReadOnlyList<PendingDiscard> answered = resumed?.Answered ?? [];
+        if (owner.What == Steps.EndVillainPhase && TemporaryDiscards.Wait(world, facts, owner, answered)) return null;
+        if (resumed is null)
+        {
+            Finish(world, facts, owner, answered, events);
+            return null;
+        }
+        // Engine choice: the resumed ending settles what an applying step
+        // settles after its body, as Sequence does for the step it finishes.
+        var health = world.Effects.CaptureCharacterHealth();
+        var blanks = world.Effects.CapturePrintedBlanks();
+        Finish(world, facts, owner, answered, events);
+        world.Effects.RecheckAllyLimitsAfterBlanking(blanks);
+        Statuses.RemoveAfflictionsIfStalwart(world, facts, "stalwart", events);
+        world.Effects.SettleLostHealth(health, owner.What, events);
+        return null;
+    }
+
+    private static void Finish(
+        World world, ICardFacts facts, PhaseStep step, IReadOnlyList<PendingDiscard> answered, List<GameEvent> events)
+    {
         bool ordered = KangPhaseEndOrderProcedure.Due(world, step);
         int start = events.Count;
-        RunBody(world, facts, step, ordered, events);
+        RunBody(world, facts, step, ordered, answered, events);
         for (int index = start; index < events.Count; index++)
             events[index] = events[index] with { Round = step.Round };
         // rr:delayed-effect.1: resolve delayed work "before responses to that
@@ -25,11 +48,11 @@ internal static class PhaseTransitionProcedure
         // frame while its required choices finish before the response window.
         if (ordered) KangPhaseEndOrderProcedure.Schedule(world, step);
         else KangPhaseEndOrderProcedure.BeginKang(world, step, events);
-        return null;
     }
 
     private static void RunBody(
-        World world, ICardFacts facts, PhaseStep step, bool ordered, List<GameEvent> events)
+        World world, ICardFacts facts, PhaseStep step, bool ordered, IReadOnlyList<PendingDiscard> answered,
+        List<GameEvent> events)
     {
         switch (step.What)
         {
@@ -41,7 +64,7 @@ internal static class PhaseTransitionProcedure
                 FirstPlayerControl.Follow(world, step.What, events);
                 break;
             case Steps.EndVillainPhase:
-                PhaseEnd.EndVillainPhase(world, facts, events, resolveDelayed: !ordered);
+                PhaseEnd.EndVillainPhase(world, facts, events, resolveDelayed: !ordered, answered);
                 break;
             case Steps.DrawToHandSize:
                 PhaseEnd.DrawToHandSize(world, facts, events);
