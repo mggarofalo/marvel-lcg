@@ -39,14 +39,35 @@ public static class CardDiscarding
     /// interrupt that discards the copy again discards it there and then.
     /// </remarks>
     public static PendingDiscard? Watched(
-        World world, Card card, string trigger, string verb = "Discard", string? subject = null)
+        World world, Card card, string trigger, string verb = "Discard", string? subject = null) =>
+        Candidate(world, card, trigger, verb, subject) is { } pending && Observed(world, pending) ? pending : null;
+
+    /// <summary>The discards from play among one instruction's cards when an interrupt waits for any of them, or null.</summary>
+    /// <remarks>
+    /// <c>rr:discard.3</c>: cards discarded "by a singular effect" go to their piles
+    /// "in any order". Engine choice: once one card of the instruction is watched,
+    /// every card of it that is such a discard has a step, so the instruction's
+    /// discards stay together and in one order. A card the instruction names that
+    /// is no discard from play is not in the list.
+    /// </remarks>
+    public static IReadOnlyList<PendingDiscard>? WatchedAmong(
+        World world, IEnumerable<Card> cards, string trigger, string verb = "Discard")
+    {
+        ArgumentNullException.ThrowIfNull(cards);
+        List<PendingDiscard> pendings = [];
+        foreach (var card in cards)
+            if (Candidate(world, card, trigger, verb, null) is { } pending) pendings.Add(pending);
+        return pendings.Any(pending => Observed(world, pending)) ? pendings : null;
+    }
+
+    private static PendingDiscard? Candidate(World world, Card card, string trigger, string verb, string? subject)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(card);
         if (!DeckTypes.IsInPlay(card.Area.Type) || !Discard.CanDiscardFromPlay(world, card)) return null;
         if (!DeckTypes.IsDiscardPile(DiscardRouting.PileFor(world, card).Type)) return null;
         var pending = new PendingDiscard(card.ObjectId, card.Incarnation, trigger, verb, subject);
-        return !Outstanding(world, pending) && Observed(world, pending) ? pending : null;
+        return Outstanding(world, pending) ? null : pending;
     }
 
     /// <summary>Raises for a discard that cannot wait while an interrupt waits for it.</summary>
@@ -83,16 +104,20 @@ public static class CardDiscarding
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(pendings);
         var current = world.Agenda.Current;
-        // Engine choice: a fresh dynamic id per card, as a would-ready step uses,
-        // keeps each discard an occurrence of its own (rr:triggering-condition.1).
-        var steps = pendings.Select((pending, part) => new PhaseStep(
-                new CardDiscardOperation(pending, completion, part),
-                current?.Round ?? 0, current?.Number ?? 0, Subject: pending.Card)
-            { OccurrenceId = world.Agenda.nextPlayerActionOccurrence-- }).ToList();
+        List<PhaseStep> steps = CardDiscardOrder.Needed(world, pendings)
+            ? [CardDiscardOrder.Step(world, new(pendings, completion, []))]
+            : [.. pendings.Select((pending, part) => Step(world, pending, completion, part))];
         if (continuation is { } resume) steps.Add(resume);
         if (current is not null) world.Agenda.Now([.. steps]);
         else foreach (var step in steps) world.Agenda.Add(step);
     }
+
+    // Engine choice: a fresh dynamic id per card, as a would-ready step uses,
+    // keeps each discard an occurrence of its own (rr:triggering-condition.1).
+    internal static PhaseStep Step(World world, PendingDiscard pending, EffectCompletion? completion, int part) =>
+        new(new CardDiscardOperation(pending, completion, part),
+            world.Agenda.Current?.Round ?? 0, world.Agenda.Current?.Number ?? 0, Subject: pending.Card)
+        { OccurrenceId = world.Agenda.nextPlayerActionOccurrence-- };
 
     /// <summary>The would-be-discarded occurrence of one discard.</summary>
     /// <remarks>Its subject is captured as the copy in play whose discard this is.</remarks>
@@ -124,6 +149,7 @@ public static class CardDiscarding
 
     internal static Prompt? Apply(World world, PhaseStep step, List<GameEvent> events)
     {
+        if (step.Operation is CardDiscardOrderOperation) return CardDiscardOrder.Apply(world, step);
         var operation = step.Require<CardDiscardOperation>();
         // rr:replacement-effect.1: a discard an interrupt replaced "is treated as
         // if it did not occur", so nothing is moved and nothing is emitted for it.

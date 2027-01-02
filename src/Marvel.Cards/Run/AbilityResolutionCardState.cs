@@ -31,22 +31,22 @@ internal static class AbilityResolutionCardState
         cast.Exhausted.AddRange(result.Exhausted);
         foreach (var (key, value) in result.Values) cast.Results[key] = value;
         if (result.InterruptedReady is { } ready) execution.ScheduleReady(effect, ready, cast);
-        if (result.InterruptedDiscard is { } discard) execution.ScheduleDiscard(effect, discard, cast);
+        if (result.InterruptedDiscards is { } discards) execution.ScheduleDiscards(effect, discards, cast);
         return true;
     }
 
-    private static void ScheduleDiscard(this AbilityResolutionExecution execution,
-        AbilityEffect effect, PendingDiscard pending, AbilityResolutionState cast)
+    internal static void ScheduleDiscards(this AbilityResolutionExecution execution,
+        AbilityEffect effect, IReadOnlyList<PendingDiscard> pendings, AbilityResolutionState cast)
     {
-        // The receipt counts the card once it has left play, discarded or
+        // The receipt counts each card once it has left play, discarded or
         // redirected by an interrupt (ruling:9abcb89111e37613).
-        var completion = new EffectCompletion(1, 1);
+        var completion = new EffectCompletion(1, pendings.Count);
         cast.PendingCompletion = completion;
         var capture = AbilityContinuationScheduling.ForEffectProcedure(
             execution.Capture(cast, execution.AbilityOrdinal(effect, cast)));
         var continuation = AbilityContinuations.Step(capture,
             AbilityContinuationStage.Resume, cast.World.Agenda.Current?.Round ?? 0, plan: true);
-        CardDiscarding.Schedule(cast.World, [pending], completion, continuation);
+        CardDiscarding.Schedule(cast.World, pendings, completion, continuation);
         cast.Suspend();
     }
 
