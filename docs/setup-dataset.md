@@ -351,6 +351,79 @@ have complete, verified runtime content and what that evidence is.
 `SetupProductTests` holds the parser's refusals and each rule above to
 declarations written into a copy of the shipped file.
 
+## Content sources
+
+Content can be added beside the shipped datasets without a build. A content
+source is one folder in a content root; the shipped datasets are the source
+`shipped`. Everything in this section is the engine's choice.
+
+```text
+<content root>/
+  my_scenario/        the folder's name is the source id
+    setup.json        optional: any of areas, campaigns, heroes, encounter_sets, products
+    abilities.json    optional: cards, and optionally macros, in the shipped row form
+```
+
+A source id is a lower-case letter followed by lower-case letters, digits or
+`_`, at most 64 characters, and not `shipped`. A source has at least one of the
+two files. There is no manifest, version, dependency list or load order. The
+standalone server reads a content root named with `--content-root`; it reads
+none by default.
+
+A source's `setup.json` is a fragment: it has any of the five sections and no
+other key. Its rows, areas and products have the shipped shapes and are read as
+strictly. Every setup row is strict, in a fragment and in the shipped file: a
+scenario, hero or encounter set row with a key the engine does not read is
+refused. The one exception is a scenario row's `campaign_log`, which every
+shipped row carries as an empty object and nothing reads: it is accepted only
+when empty, and stays because each row's reviewed fingerprint in the behavioral
+catalog covers it.
+
+**Sources only add.** The shipped datasets and a source share one namespace in
+each section, and one namespace of ability rows and of macros. A source that
+defines a row, area, product, ability row or macro the shipped datasets define
+is refused, as is one whose product holds a face or brings a key a shipped
+product does. A source may name shipped content: its rows may name shipped
+faces and sets, and its product may bring a shipped setup row no shipped product
+brings and hold a shipped face no shipped product holds.
+
+**What a source must hold to.** Each source is checked in the view of the
+shipped datasets and itself, holding nothing else:
+
+1. its files parse strictly;
+2. the merged ability book lowers, and every `{"area": id}` binds to a
+   declaration in the merged setup;
+3. the merged `products` section passes `ProductAdmission.Admit`: every rule of
+   [Declared products](#declared-products), with each brought scenario dealt
+   against each hero of the view and each brought hero against each scenario.
+
+Two sources that define, bring or hold the same thing are both refused, whichever
+was read first. A source that fails any of this is refused whole and alone, with
+its reason; every other source loads and the shipped content is unaffected. A
+shipped dataset that fails is still fatal.
+
+Loading proves that faces exist, rows lower, setup validates and areas bind. It
+cannot prove that a row means what its card prints, or that play stays inside
+the rules the engine has: a row may leave out an ability, and the card then does
+less than it says. A rule the engine lacks still raises in play
+(`rules_not_implemented`), for any content.
+
+**A game sees only its own sources.** A game is dealt from the view of the
+shipped datasets and the sources that game uses: the sources whose products
+bring its scenario, its heroes or its modular sets, or hold a card of an explicit
+deck. A game that uses no source is dealt from the shipped view, which is built
+before any source is read, so a source no game uses cannot change a shipped
+game. A game may use several sources. They were each loaded beside the shipped
+datasets and not beside each other, so a set of sources that does not hold
+together is refused when a game first asks for it.
+
+A save names the sources its game used and a fingerprint of each
+([session-ledger.md](session-ledger.md#compatibility)), so a source that changes
+or goes away refuses only saves of games that used it.
+
+`ContentSourceTests` holds each rule here to fixture sources under
+`tests/Marvel.Server.Tests/Fixtures/Mods/`.
+
 ## Dataset gates
 
 `SetupDatasetTests` checks that:

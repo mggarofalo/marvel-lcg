@@ -14,38 +14,43 @@ using Marvel.Rules.Campaign;
 
 namespace Marvel.Server;
 
-/// <summary>Loads the repository's canonical datasets and deals games from them.</summary>
+/// <summary>Loads the shipped datasets and any content sources beside them, and deals games from them.</summary>
+/// <remarks>
+/// Each game is dealt from the view of the shipped datasets and the sources
+/// that game uses: the sources whose products bring its scenario, its heroes
+/// or its modular sets, or hold a card of an explicit deck. Discovery offers
+/// the shipped content first, then what each source adds, in ordinal order of
+/// source id. The choices are the engine's.
+/// </remarks>
 public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, IDeckDiscovery
 {
-    private readonly SetupCatalog setup;
+    private readonly ContentLibrary content;
     private readonly CardCatalog cards;
-    private readonly AbilityProgram abilities;
     private readonly ImmutableHashSet<string> playable;
     private IReadOnlyDictionary<string, Dictionary<string, string>> search = new Dictionary<string, Dictionary<string, string>>();
 
-    private DatasetGameFactory(
-        SetupCatalog setup,
-        CardCatalog cards,
-        AbilityProgram abilities,
-        SessionCompatibility compatibility)
+    private DatasetGameFactory(ContentLibrary content, SessionCompatibility compatibility)
     {
-        var admitted = ProductAdmission.Admit(setup, cards, abilities.Authored);
-        CampaignDefinition = admitted.Campaign;
-        playable = admitted.Playable;
-        this.setup = admitted.Setup;
-        this.cards = cards;
-        this.abilities = abilities;
+        this.content = content;
+        cards = content.Shipped.Cards;
+        playable = [.. content.Shipped.Playable, .. content.Added.Values.SelectMany(view => view.Playable)];
+        CampaignDefinition = content.Shipped.CampaignDefinition;
         Compatibility = compatibility;
     }
 
     /// <inheritdoc />
     public SessionCompatibility Compatibility { get; }
 
+    /// <summary>The content sources that were not loaded, and why, in ordinal order of name.</summary>
+    public IReadOnlyList<RefusedContentSource> RefusedSources => content.Refused;
+
     /// <inheritdoc />
     public SessionCompatibility CompatibilityOf(IReadOnlyList<SessionSetup> games)
     {
         ArgumentNullException.ThrowIfNull(games);
-        return Compatibility.Using(ImmutableHashSet<string>.Empty);
+        return Compatibility.Using(games.Aggregate(
+            ImmutableSortedSet<string>.Empty,
+            (used, game) => used.Union(Sources(game.Scenario, game.Heroes, game.ModularSets, game.PlayerDecks))));
     }
 
     /// <inheritdoc />
@@ -53,44 +58,59 @@ public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, 
 
     /// <inheritdoc />
     public DeckAssessment AssessCampaignDeck(string hero, IReadOnlyList<string> cards, IReadOnlyList<string> bannedAllies) =>
-        CampaignDecks.Assess(cards, setup.Hero(hero), this.cards, playable, bannedAllies);
+        DeckView(hero, cards).AssessCampaignDeck(hero, cards, bannedAllies);
 
     /// <summary>Offers campaign deck quantities through the same construction rules as creation.</summary>
     public IReadOnlyDictionary<string, int[]> CampaignDeckQuantities(
         string hero, IReadOnlyList<string> draft, IReadOnlyList<string> bannedAllies) =>
-        CampaignDecks.Quantities(draft, setup.Hero(hero), cards, playable, bannedAllies);
+        DeckView(hero, draft).CampaignDeckQuantities(hero, draft, bannedAllies);
 
     /// <inheritdoc />
-    public int CampaignBaseHitPoints(string hero) => checked((int)cards.PrintedValue(
-        setup.Hero(hero).Hero.Single().Split(',')[0], "HP", 1));
+    public int CampaignBaseHitPoints(string hero)
+    {
+        var view = DeckView(hero, []);
+        return checked((int)view.Cards.PrintedValue(view.Setup.Hero(hero).Hero.Single().Split(',')[0], "HP", 1));
+    }
 
     /// <inheritdoc />
     public CampaignGameProgress InspectCampaign(Game game) => CampaignInspection.Read(game,
         CampaignDefinition ?? throw new InvalidOperationException("the complete campaign is not admitted"));
 
     /// <summary>Loads the three datasets beneath <paramref name="dataRoot"/>.</summary>
-    public static DatasetGameFactory Load(string dataRoot)
+    public static DatasetGameFactory Load(string dataRoot) => Load(dataRoot, contentRoot: null);
+
+    /// <summary>
+    /// Loads the three datasets beneath <paramref name="dataRoot"/>, and each folder of
+    /// <paramref name="contentRoot"/> as a source of added content.
+    /// </summary>
+    /// <remarks>
+    /// A shipped dataset that does not load is fatal. A content source that does not load is
+    /// refused alone and listed in <see cref="RefusedSources"/>; everything else loads.
+    /// </remarks>
+    public static DatasetGameFactory Load(string dataRoot, string? contentRoot)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dataRoot);
         string root = Path.GetFullPath(dataRoot);
         byte[] setupBytes = ReadBytes(root, "setup", "setup.json");
         byte[] cardBytes = ReadBytes(root, "cards", "cards.json");
         byte[] abilityBytes = ReadBytes(root, "abilities", "abilities.json");
-        var setup = SetupCatalog.Parse(System.Text.Encoding.UTF8.GetString(setupBytes));
-        return new DatasetGameFactory(
-            setup,
+        var (sources, unreadable) = ContentSourceReader.Read(contentRoot);
+        var content = ContentLibrary.Load(
             CardCatalog.Parse(System.Text.Encoding.UTF8.GetString(cardBytes)),
-            // Every {"area": id} a row writes is bound to its declaration here: an id the setup
-            // dataset does not declare, or a use that does not fit the declared kind, refuses the
-            // book when the datasets load, before any game is made.
-            AbilityLowering.Book(AbilityCatalog.Parse(System.Text.Encoding.UTF8.GetString(abilityBytes)),
-                setup.Areas.All.Select(area => area.Declaration)),
+            System.Text.Encoding.UTF8.GetString(setupBytes),
+            System.Text.Encoding.UTF8.GetString(abilityBytes),
+            sources, unreadable);
+        return new DatasetGameFactory(
+            content,
             new SessionCompatibility(
                 EngineBuildIdentity.ProductVersion,
                 EngineBuildIdentity.ReplayContract,
                 EngineBuildIdentity.RngContract,
                 EngineBuildIdentity.StateDigest,
-                [new(ContentSourceIdentity.Shipped, Hash(cardBytes), Hash(setupBytes), Hash(abilityBytes))]))
+                [
+                    new(ContentSourceIdentity.Shipped, Hash(cardBytes), Hash(setupBytes), Hash(abilityBytes)),
+                    .. content.Identities,
+                ]))
         {
             search = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(
                 ReadBytes(root, "cards", "search.json"))!,
@@ -101,63 +121,21 @@ public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, 
     public OpenedGame Create(GameSpecification specification)
     {
         ArgumentNullException.ThrowIfNull(specification);
-        PlayerCountRules.Validate(specification.Heroes.Count);
-        CampaignSetupAdmission.Validate(specification, CampaignDefinition, cards, playable);
-        if (specification.PlayerDecks is not null)
-        {
-            if (specification.PlayerDecks.Count != specification.Heroes.Count)
-                throw new ArgumentException("an explicit deck is required for every seat", nameof(specification));
-            for (int seat = 0; seat < specification.Heroes.Count; seat++)
-            {
-                var assessment = specification.Campaign is { } campaignSetup
-                    ? AssessCampaignDeck(specification.Heroes[seat], specification.PlayerDecks[seat].Cards, campaignSetup.BannedAllyFaces)
-                    : AssessDeck(specification.Heroes[seat], specification.PlayerDecks[seat].Cards);
-                if (!assessment.IsValid)
-                    throw new ArgumentException(string.Join("; ", assessment.Diagnostics.Select(item => item.Message)), nameof(specification));
-            }
-        }
-        var runner = new AbilityRunner(abilities);
-        var setupEvents = new List<GameEvent>();
-        var campaign = setup.Campaign(specification.Scenario);
-        var scenario = ScenarioDealer.Prepare(setup,
-            new DealRequest(specification.Scenario, specification.Heroes, specification.ModularSets,
-                PlayerDecks: specification.PlayerDecks)
-            { CampaignExcludedAllies = specification.Campaign?.BannedAllyFaces ?? [] }, cards);
-        var ordinary = scenario.Blueprints;
-        var plan = specification.Campaign is { } input
-            ? CampaignBlueprints.From(ordinary, input, CampaignDefinition!) : new CampaignDealPlan(ordinary, [], []);
-        Marvel.Cards.Binding.AbilityAreaDeal.Require(
-            abilities, plan.Blueprints.SelectMany(blueprint => blueprint.Spec.Split(',')), scenario.Areas);
-        var world = WorldSetup.DealConfigured(
-            cards, plan.Blueprints,
-            [.. specification.Heroes.Select(hero => setup.Hero(hero).Name)],
-            specification.Seed,
-            runner,
-            new WorldSetupOptions(campaign.Expert, specification.Campaign, plan.Bindings, plan.ExperimentalWeapons,
-                scenario.EncounterGroups, scenario.Areas),
-            setupEvents);
-        return new OpenedGame(Game.Begin(world, cards, runner), setupEvents);
+        return content.View(Sources(
+            specification.Scenario, specification.Heroes, specification.ModularSets, specification.PlayerDecks))
+            .Create(specification);
     }
 
     /// <summary>Previews a draft against the same content and construction checks used at game creation.</summary>
-    public DeckAssessment AssessDeck(string hero, IReadOnlyList<string> draft) =>
-        CoreDeckAssessment.Assess(draft, setup.Hero(hero), cards, playable);
+    public DeckAssessment AssessDeck(string hero, IReadOnlyList<string> draft) => DeckView(hero, draft).AssessDeck(hero, draft);
 
     /// <inheritdoc />
     public IReadOnlyDictionary<string, int[]> DeckQuantities(string hero, IReadOnlyList<string> draft) =>
-        CoreDeckQuantities.Assess(draft, setup.Hero(hero), cards, playable);
+        DeckView(hero, draft).DeckQuantities(hero, draft);
 
     /// <inheritdoc />
     public DeckCatalog DiscoverDecks() => new(
-        setup.HeroNames.Select(key =>
-        {
-            var hero = setup.Hero(key);
-            return new DeckHero(key, hero.Name, hero.Hero.Single().Split(','), hero.HeroDeck,
-                [.. hero.HeroDeck, .. hero.PlayerDeck])
-            {
-                Previews = hero.Hero.Single().Split(',').Select(face => Marvel.View.CatalogCardProjection.From(cards, face)).ToArray(),
-            };
-        }).ToArray(),
+        [.. Offered(view => view.Setup.HeroNames).Select(item => PresentHero(item.View, item.Key))],
         playable.Order(StringComparer.Ordinal).Where(face => cards.Kind(face) is
             CardKind.Ally or CardKind.Event or CardKind.Resource or CardKind.Support or CardKind.Upgrade)
             .Select(PresentCard).ToArray());
@@ -187,23 +165,20 @@ public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, 
     public SetupChoices DiscoverSetup() => new(
         Heroes:
         [
-            .. setup.HeroNames.Select(key =>
-                new HeroSetupChoice(key, setup.Hero(key).Name)),
+            .. Offered(view => view.Setup.HeroNames).Select(item =>
+                new HeroSetupChoice(item.Key, item.View.Setup.Hero(item.Key).Name)),
         ],
         Scenarios:
         [
-            .. setup.CampaignNames.Select(key =>
-            {
-                CampaignSetup campaign = setup.Campaign(key);
-                return ScenarioSetupProjection.Describe(key, campaign, cards);
-            }),
+            .. Offered(view => view.Setup.CampaignNames).Select(item =>
+                ScenarioSetupProjection.Describe(item.Key, item.View.Setup.Campaign(item.Key), item.View.Cards)),
         ],
         ModularSets:
         [
-            .. setup.EncounterSetNames
-                .Where(key => ModularEncounterSets.IsModular(setup, cards, key))
-                .Select(key => new ModularSetupChoice(
-                    key, setup.EncounterSetDisplayName(key))),
+            .. Offered(view => view.Setup.EncounterSetNames)
+                .Where(item => ModularEncounterSets.IsModular(item.View.Setup, item.View.Cards, item.Key))
+                .Select(item => new ModularSetupChoice(
+                    item.Key, item.View.Setup.EncounterSetDisplayName(item.Key))),
         ],
         Runtime: new RuntimeIdentity(
             EngineBuildIdentity.ProductVersion,
@@ -216,6 +191,32 @@ public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, 
             Compatibility.Shipped.CardsSha256!,
             Compatibility.Shipped.SetupSha256!,
             Compatibility.Shipped.AbilitiesSha256!));
+
+    private static DeckHero PresentHero(ContentView view, string key)
+    {
+        var hero = view.Setup.Hero(key);
+        return new DeckHero(key, hero.Name, hero.Hero.Single().Split(','), hero.HeroDeck,
+            [.. hero.HeroDeck, .. hero.PlayerDeck])
+        {
+            Previews = hero.Hero.Single().Split(',').Select(face => Marvel.View.CatalogCardProjection.From(view.Cards, face)).ToArray(),
+        };
+    }
+
+    // The shipped view's keys in its order, then what each source adds, in ordinal order of source id.
+    private IEnumerable<(ContentView View, string Key)> Offered(Func<ContentView, IEnumerable<string>> keys)
+    {
+        var shipped = keys(content.Shipped).ToList();
+        return shipped.Select(key => (content.Shipped, key)).Concat(content.Added.Values.SelectMany(view =>
+            keys(view).Except(shipped, StringComparer.Ordinal).Select(key => (view, key))));
+    }
+
+    private ContentView DeckView(string hero, IReadOnlyList<string> draft) =>
+        content.View(content.SourcesOf([], [hero], [], draft));
+
+    private ImmutableSortedSet<string> Sources(
+        string scenario, IReadOnlyList<string> heroes, IReadOnlyList<string>? modularSets,
+        IReadOnlyList<PlayerDeckRecipe>? decks) =>
+        content.SourcesOf([scenario], heroes, modularSets ?? [], (decks ?? []).SelectMany(deck => deck?.Cards ?? []));
 
     private static byte[] ReadBytes(string root, string dataset, string file) =>
         File.ReadAllBytes(Path.Combine(root, "datasets", dataset, file));

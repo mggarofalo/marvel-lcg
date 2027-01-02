@@ -26,6 +26,12 @@ document records. The Captain America product holds its 35-face pack and brings
 its published starter; Wrecking Crew holds its 60-face pack and brings all nineteen
 setup recipes. A product that holds a face with no ability row fails the load.
 
+A host may also be given a content root: folders of content added beside the
+shipped datasets ([setup-dataset.md](setup-dataset.md#content-sources)). What
+such a source offers is outside the accepted runtime and outside this document's
+evidence. It is offered because it loads, and loading does not show that a row
+means what its card prints.
+
 The integrated Green Goblin candidate also has public admission for its exact
 57-face inventory, Risky Business and Mutagen Formula in Standard and Expert,
 and all four modular sets. Stage and scheme order, fixed sets,

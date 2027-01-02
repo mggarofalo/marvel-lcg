@@ -20,6 +20,7 @@ public sealed class ProgramTests
         Assert.Equal(IPAddress.Loopback, options.Address);
         Assert.Equal(41923, options.Port);
         Assert.Equal(Environment.CurrentDirectory, options.DataRoot);
+        Assert.Null(options.ContentRoot);
         Assert.Equal(
             Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -38,7 +39,8 @@ public sealed class ProgramTests
             [
                 "--listen", "::1",
                 "--port", "65535",
-                "--data-root", "content-root",
+                "--data-root", "data-root",
+                "--content-root", "content-root",
                 "--save-root", "save-root",
                 "--visibility", "restricted",
                 "--seat", "7",
@@ -48,7 +50,8 @@ public sealed class ProgramTests
 
         Assert.Equal(IPAddress.IPv6Loopback, options.Address);
         Assert.Equal(65535, options.Port);
-        Assert.Equal("content-root", options.DataRoot);
+        Assert.Equal("data-root", options.DataRoot);
+        Assert.Equal("content-root", options.ContentRoot);
         Assert.Equal("save-root", options.SaveRoot);
         Assert.IsType<RestrictedVisibilityPolicy>(options.Visibility);
         Assert.Equal(

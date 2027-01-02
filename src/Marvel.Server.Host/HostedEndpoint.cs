@@ -11,7 +11,7 @@ internal sealed class HostedEndpoint : IDisposable
     internal SocketEngineServer Server { get; }
     internal HostedEndpoint(ServerOptions options, OperationalLog? log)
     {
-        IDurableGameFactory factory = DatasetGameFactory.Load(options.DataRoot);
+        IDurableGameFactory factory = DatasetGameFactory.Load(options.DataRoot, options.ContentRoot);
         var sessions = new FileSessionStore(options.SaveRoot);
         IEngineEndpoint endpoint;
         if (factory is ICampaignGameFactory campaign)

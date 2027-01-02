@@ -95,46 +95,81 @@ public sealed class SetupCatalog
 
     /// <summary>Parses the canonical <c>setup.json</c> text.</summary>
     /// <exception cref="JsonException">The text is not a setup dataset.</exception>
-    public static SetupCatalog Parse(string json)
+    public static SetupCatalog Parse(string json) => Parse(json, []);
+
+    /// <summary>Parses a setup dataset and fragments that add to it, such as a mod's, as one catalogue.</summary>
+    /// <remarks>
+    /// A fragment has any of the five sections and nothing else. The dataset
+    /// and its fragments share one namespace in each section, so a row, an
+    /// area or a product defined twice is an error, never an override.
+    /// </remarks>
+    /// <exception cref="JsonException">The text is not a setup dataset, or a fragment is not one.</exception>
+    public static SetupCatalog Parse(string json, IReadOnlyList<string> fragments)
     {
         ArgumentNullException.ThrowIfNull(json);
-        using var document = JsonDocument.Parse(json);
-        var root = document.RootElement;
-
+        ArgumentNullException.ThrowIfNull(fragments);
         var campaigns = new Dictionary<string, CampaignSetup>(StringComparer.Ordinal);
-        foreach (var entry in Section(root, "campaigns"))
-        {
-            if (!campaigns.TryAdd(entry.Name, ReadCampaign(entry.Value)))
-                throw new JsonException($"duplicate campaign identity '{entry.Name}'");
-        }
-
         var heroes = new Dictionary<string, HeroSetup>(StringComparer.Ordinal);
-        foreach (var entry in Section(root, "heroes"))
-        {
-            if (!heroes.TryAdd(entry.Name, ReadHero(entry.Value)))
-                throw new JsonException($"duplicate hero identity '{entry.Name}'");
-        }
-
         var sets = new Dictionary<string, EncounterSetSetup>(StringComparer.Ordinal);
-        foreach (var entry in Section(root, "encounter_sets"))
+        var declared = ImmutableArray.CreateBuilder<AreaSetup>();
+        var products = ImmutableArray.CreateBuilder<ProductSetup>();
+        foreach (var (text, fragment) in fragments.Select(text => (text, true)).Prepend((json, false)))
         {
-            if (!sets.TryAdd(entry.Name, new EncounterSetSetup(
-                    Text(entry.Value, "name"), Strings(entry.Value, "encounters"), Role(entry.Value))
-                    { Areas = AreaSetupReader.Brought(entry.Value) }))
-                throw new JsonException($"duplicate encounter set identity '{entry.Name}'");
+            ArgumentNullException.ThrowIfNull(text);
+            using var document = JsonDocument.Parse(text);
+            var root = document.RootElement;
+            if (fragment) SetupRowKeys.RequireFragment(root);
+            foreach (var entry in Section(root, "campaigns", fragment))
+            {
+                SetupRowKeys.RequireCampaign(entry.Name, entry.Value);
+                if (!campaigns.TryAdd(entry.Name, ReadCampaign(entry.Value)))
+                    throw new JsonException($"duplicate campaign identity '{entry.Name}'");
+            }
+
+            foreach (var entry in Section(root, "heroes", fragment))
+            {
+                SetupRowKeys.RequireHero(entry.Name, entry.Value);
+                if (!heroes.TryAdd(entry.Name, ReadHero(entry.Value)))
+                    throw new JsonException($"duplicate hero identity '{entry.Name}'");
+            }
+
+            foreach (var entry in Section(root, "encounter_sets", fragment))
+            {
+                SetupRowKeys.RequireEncounterSet(entry.Name, entry.Value);
+                if (!sets.TryAdd(entry.Name, new EncounterSetSetup(
+                        Text(entry.Value, "name"), Strings(entry.Value, "encounters"), Role(entry.Value))
+                        { Areas = AreaSetupReader.Brought(entry.Value) }))
+                    throw new JsonException($"duplicate encounter set identity '{entry.Name}'");
+            }
+
+            declared.AddRange(AreaSetupReader.Read(root));
+            foreach (var product in ProductSetupReader.Read(root))
+            {
+                if (products.Any(other => string.Equals(other.Id, product.Id, StringComparison.Ordinal)))
+                    throw new JsonException($"duplicate product identity '{product.Id}'");
+                products.Add(product);
+            }
         }
 
-        var areas = new AreaSetupCatalog(AreaSetupReader.Read(root));
+        var areas = new AreaSetupCatalog(declared.ToImmutable());
         areas.Validate(
             [.. campaigns.Select(item => (item.Key, item.Value.Areas)), .. sets.Select(item => (item.Key, item.Value.Areas))],
             heroes.Select(item => (item.Key, item.Value.Areas)));
-        return new SetupCatalog(campaigns, heroes, sets) { Areas = areas, Products = ProductSetupReader.Read(root) };
+        return new SetupCatalog(campaigns, heroes, sets) { Areas = areas, Products = products.ToImmutable() };
     }
 
-    private static JsonElement.ObjectEnumerator Section(JsonElement root, string name) =>
-        root.TryGetProperty(name, out var section) && section.ValueKind == JsonValueKind.Object
-            ? section.EnumerateObject()
+    // A fragment may leave a section out; the dataset itself has all three.
+    private static IEnumerable<JsonProperty> Section(JsonElement root, string name, bool optional)
+    {
+        if (!root.TryGetProperty(name, out var section))
+        {
+            return optional ? [] : throw new JsonException($"the setup dataset has no '{name}' object");
+        }
+
+        return section.ValueKind == JsonValueKind.Object
+            ? [.. section.EnumerateObject()]
             : throw new JsonException($"the setup dataset has no '{name}' object");
+    }
 
     private static CampaignSetup ReadCampaign(JsonElement element) => new(
         Name: Text(element, "name"),
