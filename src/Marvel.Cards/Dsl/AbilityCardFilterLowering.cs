@@ -29,8 +29,8 @@ internal static class AbilityCardFilterLowering
     internal static AbilityCardFilter Lower(AbilityValue value, AbilityLocation location, bool taken = false, bool reference = false)
     {
         var fields = Fields(value, location, "in", "kind", "controller", "owner", "engagedWith", "trait", "notTrait", "title", "form", "faceUp", "set", "class", "resource", "playArea", "except", "attachedTo", "correspondingTo", "same", "notSame", "notHosts", "value");
-        var areas = fields.TryGetValue("in", out var place) ? Areas(place, location.Child("in"), beneath: true) : [];
-        return Build(fields, areas, taken, location, reference: reference);
+        ImmutableArray<AbilitySearchArea> areas = !fields.TryGetValue("in", out var place) ? [] : AbilityDeclaredAreaLowering.Names(place, location.Child("in")) ? [AbilitySearchArea.Declared] : Areas(place, location.Child("in"), beneath: true);
+        return Build(fields, areas, taken, location, reference: reference) with { DeclaredArea = AbilityDeclaredAreaLowering.In(fields, areas, location) };
     }
 
     /// <summary>The filter a <c>search</c> states: its own <c>in</c>, and the criteria of its <c>for</c>.</summary>

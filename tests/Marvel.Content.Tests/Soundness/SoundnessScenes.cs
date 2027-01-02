@@ -51,6 +51,9 @@ internal static class SoundnessScenes
             case "heroic" or "formed" or "masked":
                 SoundnessForms.Arrange(name, scene);
                 break;
+            case "stocked" or "drained" or "bare":
+                SoundnessDeclaredAreas.Arrange(name, scene);
+                break;
             case "energised" or "dormant":
                 SoundnessFlips.Arrange(name, scene);
                 break;
@@ -66,7 +69,7 @@ internal static class SoundnessScenes
     /// </remarks>
     internal static void ReverseHiddenOrder(World world)
     {
-        foreach (var deck in HiddenDecks(world))
+        foreach (var deck in HiddenDecks(world).Concat(SoundnessDeclaredAreas.HiddenDecks(world)))
         {
             foreach (var card in Enumerable.Reverse(deck.Cards.ToList()))
             {
@@ -112,6 +115,20 @@ internal static class SoundnessScenes
             for (int made = 0; made < size; made++)
             {
                 world.CreateCard(face, deck);
+            }
+        }
+
+        // A declared deck is hidden as the encounter deck is, and is refilled the same way.
+        foreach (var deck in SoundnessDeclaredAreas.HiddenDecks(world))
+        {
+            int size = deck.Cards.Count;
+            foreach (var card in deck.Cards.ToList())
+            {
+                World.MoveToTop(card, removed);
+            }
+            for (int made = 0; made < size; made++)
+            {
+                world.CreateCard(EncounterReplacement, deck).TurnFaceDown();
             }
         }
     }

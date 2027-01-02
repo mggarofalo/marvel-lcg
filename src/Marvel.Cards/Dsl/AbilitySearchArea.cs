@@ -38,4 +38,12 @@ public enum AbilitySearchArea
     /// such area: only the general selector does, with the card they are beneath.
     /// </remarks>
     Beneath,
+    /// <summary>The declared area a filter's <see cref="AbilityCardFilter.DeclaredArea"/> names.</summary>
+    /// <remarks>
+    /// rr:in-play-and-out-of-play.4: an ability reaches an out-of-play area only by naming it.
+    /// A selection reads a declared pile or discard pile, which are open; a declared deck is
+    /// hidden and is not selected from. A selection names one declared area and no other area
+    /// beside it, which is ours: no card prints a mixed list.
+    /// </remarks>
+    Declared,
 }

@@ -45,6 +45,10 @@ internal static class AbilityTakenCardsLowering
         // has entered play; where one discarded from its own deck goes is not stated, so this is our refusal.
         if (cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Auxiliary })
             throw location.Child("topOf").Error("a discard does not take an auxiliary deck's top");
+        // Where a card discarded from a declared deck goes is its discard pile's to say, and a deck
+        // declared without one has nowhere stated. Taking one is not implemented, which is our refusal.
+        if (cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Declared })
+            throw location.Child("topOf").Error("a discard does not take a declared deck's top");
         // rr:discard.3 speaks of cards "discarded from a player's hand or from play", so a discard
         // names cards in the resolving player's hand as it names cards in play, and takes nothing.
         if (cards is AbilityCardSelection.Filtered { Filter.Areas: [AbilitySearchArea.YourHand] }) return null;
@@ -85,7 +89,28 @@ internal static class AbilityTakenCardsLowering
         AbilityCardSelection cards, AbilityMoveDestination to, AbilityDeckPosition? position, AbilityLocation location)
     {
         if (cards is AbilityCardSelection.Filtered { Filter: var filter }) RefuseMove(filter, to, position, location);
-        else RefuseDeckMove(cards, to, position, location);
+        // A declared area is the scenario's or one identity's, and which cards it holds is its
+        // insert's to say, so a deck's top or a random hand card goes into one; that is ours.
+        else if (to != AbilityMoveDestination.Declared) RefuseDeckMove(cards, to, position, location);
+    }
+
+    /// <summary>Refuses what a move out of a declared area, or within one, may not do.</summary>
+    /// <remarks>
+    /// rr:move.1: "When an element moves, it cannot move to its same (current) placement." A
+    /// card on top of a declared deck may still be shuffled into it, as one may into your deck.
+    /// A card in a declared area may be a player's or the scenario's, which is read when it
+    /// moves: it goes to its owner's hand, deck or discard pile, and not into "your" hand or
+    /// deck, since whose card it is is not known here. That refusal is ours.
+    /// </remarks>
+    internal static void RefuseDeclaredMove(
+        AbilityCardSelection cards, AbilityMoveDestination to, AbilityDeclaredArea? area, AbilityLocation location)
+    {
+        var from = cards is AbilityCardSelection.Filtered { Filter.DeclaredArea: { } selected } ? selected : null;
+        if (from is not null && from == area)
+            throw location.Error("a selected card cannot move to the area it is selected from (rr:move.1)");
+        bool declared = from is not null || cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Declared };
+        if (declared && to is AbilityMoveDestination.YourHand or AbilityMoveDestination.YourDeck)
+            throw location.Error("a card from a declared area does not move into your hand or deck; its owner's are named instead");
     }
 
     private static void RefuseDeckMove(
@@ -123,8 +148,9 @@ internal static class AbilityTakenCardsLowering
     private static void RefuseMove(
         AbilityCardFilter filter, AbilityMoveDestination to, AbilityDeckPosition? position, AbilityLocation location)
     {
-        // A card beneath another may be a player's or the scenario's; which is read when it moves.
-        if (!filter.Areas.All(area => IsPlayerArea(area) || area == AbilitySearchArea.Beneath) && to is AbilityMoveDestination.YourHand or AbilityMoveDestination.OwnerHand
+        // A card beneath another, or in a declared area, may be a player's or the scenario's; which
+        // is read when it moves.
+        if (!filter.Areas.All(area => IsPlayerArea(area) || area is AbilitySearchArea.Beneath or AbilitySearchArea.Declared) && to is AbilityMoveDestination.YourHand or AbilityMoveDestination.OwnerHand
                 or AbilityMoveDestination.YourDeck or AbilityMoveDestination.OwnerDeck or AbilityMoveDestination.OwnerDiscardPile)
             throw location.Error("an encounter card does not move into a player's hand, deck or discard pile");
         bool stays = to switch

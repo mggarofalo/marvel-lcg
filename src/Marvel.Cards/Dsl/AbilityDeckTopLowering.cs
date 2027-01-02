@@ -36,6 +36,8 @@ internal static class AbilityDeckTopLowering
         return node.Kind switch
         {
             "auxiliaryDeck" => new AbilityDeck.Auxiliary(AbilityAuxiliaryDeckLowering.Deck(node.Argument, child)),
+            // A declared deck: the id is the row's data, and the binder answers it.
+            "area" => new AbilityDeck.Declared(location.Areas.Resolve(Text(node.Argument, child), Binding.AbilityAreaUse.Deck, child)),
             "villainDeckOf" => new AbilityDeck.VillainDeckOf(SelectCards(node.Argument, child)),
             _ => throw child.Error($"'{node.Kind}' is not a deck"),
         };
