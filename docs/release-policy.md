@@ -296,7 +296,7 @@ saves are never handed to an older runtime as a downgrade strategy.
 ## Dataset identity
 
 The runtime dataset identity is the ordered tuple of lowercase SHA-256 digests
-already recorded by `SessionCompatibility`:
+recorded for the shipped source by `SessionCompatibility`:
 
 1. `datasets/cards/cards.json`;
 2. `datasets/setup/setup.json`; and
@@ -310,6 +310,16 @@ the repository.
 Changing a runtime dataset requires a new product version. Existing saves do
 not become compatible because the new dataset looks equivalent; they are
 refused.
+
+### Content outside the release
+
+A content root holds content added beside the shipped datasets
+([setup-dataset.md](setup-dataset.md#content-sources)). It is never a release
+input and never changes an artifact's identity: the dataset identity above is
+the shipped datasets' alone. A game that uses a content source is outside
+release support. Its save names that source and a fingerprint of its files, and
+is refused when the source changes or is not loaded; saves of other games are
+unaffected.
 
 ## Community desktop artifacts
 

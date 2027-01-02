@@ -1,0 +1,91 @@
+{
+  "campaigns": {
+    "museum_fixture": {
+      "name": "Museum Fixture",
+      "expert": false,
+      "villain": [
+        "16070",
+        "16071"
+      ],
+      "schemes": [
+        "16073a,16073b"
+      ],
+      "encounters": [
+        "16074",
+        "16075",
+        "16076",
+        "16077",
+        "16078"
+      ],
+      "encounter_sets": [
+        "standard"
+      ],
+      "modular_sets": [
+        "galactic_artifacts"
+      ],
+      "challenges": [],
+      "set_aside": []
+    },
+    "museum_fixture_expert": {
+      "name": "Museum Fixture (Expert)",
+      "expert": true,
+      "villain": [
+        "16071",
+        "16072"
+      ],
+      "schemes": [
+        "16073a,16073b"
+      ],
+      "encounters": [
+        "16074",
+        "16075",
+        "16076",
+        "16077",
+        "16078"
+      ],
+      "encounter_sets": [
+        "standard",
+        "expert"
+      ],
+      "modular_sets": [
+        "galactic_artifacts"
+      ],
+      "challenges": [],
+      "set_aside": []
+    }
+  },
+  "products": {
+    "museum_fixture": {
+      "name": "Museum Fixture",
+      "faces": [
+        "16070",
+        "16071",
+        "16072",
+        "16073a",
+        "16073b",
+        "16074",
+        "16075",
+        "16076",
+        "16077",
+        "16078",
+        "16079"
+      ],
+      "campaigns": [
+        "museum_fixture",
+        "museum_fixture_expert"
+      ],
+      "encounter_sets": [
+        "museum_fixture_set"
+      ]
+    }
+  },
+  "encounter_sets": {
+    "museum_fixture_set": {
+      "name": "Museum Fixture Set",
+      "role": "modular",
+      "encounters": [
+        "16079"
+      ]
+    }
+  }
+}
