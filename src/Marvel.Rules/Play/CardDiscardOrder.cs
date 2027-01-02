@@ -28,7 +28,7 @@ internal static class CardDiscardOrder
     internal const string Ordering = "OrderDiscards";
 
     internal static bool Needed(World world, IReadOnlyList<PendingDiscard> pendings) =>
-        pendings.Count > 1 && pendings.Any(pending => CardDiscarding.Observed(world, pending));
+        pendings.Count > 1 && pendings.Any(pending => CardDiscarding.Awaited(world, pending));
 
     internal static PhaseStep Step(World world, CardDiscardOrderOperation operation) =>
         new(operation, world.Agenda.Current?.Round ?? 0, world.Agenda.Current?.Number ?? 0,
@@ -40,12 +40,12 @@ internal static class CardDiscardOrder
         var operation = step.Require<CardDiscardOrderOperation>();
         if (Asked(world, operation) is var (seat, cards)) return Describe(world, seat, cards);
         // Then keeps the steps in the order chosen, ahead of whatever resumes
-        // after the instruction.
-        foreach (int card in Order(world, operation))
-        {
-            int part = Part(operation, card);
+        // after the instruction. A card that has already left play is in nobody's
+        // ordering; it keeps its step, which discards nothing and completes its
+        // part of the receipt.
+        int[] ordered = [.. Order(world, operation).Select(card => Part(operation, card))];
+        foreach (int part in ordered.Concat(Enumerable.Range(0, operation.Pendings.Count).Except(ordered)))
             world.Agenda.Then(CardDiscarding.Step(world, operation.Pendings[part], operation.Completion, part));
-        }
         return null;
     }
 

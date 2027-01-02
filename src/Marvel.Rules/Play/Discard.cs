@@ -180,6 +180,7 @@ public static class Discard
     public static void Attachments(
         World world, State.Card host, string trigger, List<GameEvent> events)
     {
+        CardDiscarding.RequireUnwatchedAttachments(world, host, trigger);
         var direct = AttachedTo(world, host.ObjectId);
         if (!world.Effects.IsDeparting(host))
         {
@@ -265,7 +266,7 @@ public static class Discard
         }
     }
 
-    private static List<State.Card> AttachedTo(World world, int host) =>
+    internal static List<State.Card> AttachedTo(World world, int host) =>
     [
         .. world.Areas
             .Where(area => area.Host == host)

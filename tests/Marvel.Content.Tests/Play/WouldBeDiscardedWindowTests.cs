@@ -341,26 +341,6 @@ public sealed class WouldBeDiscardedWindowTests : CoreCardTestBase
     }
 
     [Fact]
-    [Rule("rr:leaves-play.2")]
-    public void AHostWhoseAttachmentsDiscardIsWatchedRaises()
-    {
-        // rr:leaves-play.2: "Discard each card attached to or tucked under that
-        // card." That discard is watched too and the leaving cannot wait for it.
-        var (world, runner) = Board(new() { [Owned] = Watcher("Interrupt", ToHand), [ArcReactor] = DiscardThenDraw });
-        InPlay(world, Owned, 1);
-        var ally = Ally(world, 1);
-        world.CreateCard(Second, world.AreaOf(DeckType.UpgradesArea, ally.Area.PlayArea, ally.ObjectId, ally.Area.CardOwner));
-
-        var events = new List<GameEvent>();
-        var prompt = Assert.IsType<Prompt>(Start(world, runner, events));
-        Assert.Throws<RulesNotImplementedException>(() =>
-        {
-            Sequence.Answer(world, world.Facts, runner, prompt, Decision.Decline, events);
-            Sequence.Work(world, world.Facts, runner, events);
-        });
-    }
-
-    [Fact]
     [Rule("rr:replacement-effect.1")]
     public void CancellingTheDiscardRaises()
     {

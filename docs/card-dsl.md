@@ -3033,7 +3033,10 @@ placed into a discard pile from play (`rr:discard`), whatever instructed it. Its
 discard that happened, so a response to it is refused when the dataset is read.
 A replacement is an ordinary effect that moves `trigger.subject` somewhere else;
 once it has, the discard is no longer imminent (`rr:replacement-effect.1`) and no
-other interrupt to it is offered. `cancelOccurrence` of this occurrence raises.
+other interrupt to it is offered. A card's attachments are discarded as it leaves
+play (`rr:leaves-play.2`), so a replacement that moves a card with attachments
+waits for each attachment's own window before the card moves, and a row with no
+`subject` answers those discards too. `cancelOccurrence` of this occurrence raises.
 A discard from a hand or a deck is not this condition
 (`ruling:6c77632d95782198`). Which discards can wait for the window, and which
 raise when an interrupt is waiting, is in
