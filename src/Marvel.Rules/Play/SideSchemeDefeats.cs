@@ -22,23 +22,16 @@ internal static class SideSchemeDefeats
         var containing = world.Agenda.Occurrence;
         var result = world.DamageAbilities.ExecuteDefeats(world, defeats, first.Trigger);
         ActivityBatches.Append(events, result.Events);
-        int scheduled = 0;
+        // rr:discard.3 lets the schemes reach the pile "in any order"; with a window
+        // in front of each the order can matter, so their discards are scheduled
+        // together and ordered as the cards of one instruction are.
+        if (result.IsComplete)
+            return DefeatedDiscards.Move(world, world.Facts,
+                [.. requests.Select(request => (request.Scheme, request.Trigger))], events);
         foreach (var request in requests)
-        {
-            if (result.IsComplete)
-            {
-                if (Defeat.FinalizeScheme(world, world.Facts, request.Scheme, request.Trigger, events)) scheduled++;
-            }
-            else
-                DefeatScheduling.Finalize(world, owner, containing, request.Scheme,
-                    new DefeatCompletionOperation(DefeatCompletionKind.FinalizeSchemeDefeat,
-                        request.Trigger, request.Scheme.Incarnation), result.Invocation);
-        }
-        // rr:discard.3 lets several cards reach the pile "in any order" and names
-        // nobody to choose it; with a window in front of each, the order can matter.
-        if (scheduled > 1)
-            throw new RulesNotImplementedException(
-                "several side schemes defeated together each wait for a would-be-discarded window, and who orders them is not implemented");
-        return !result.IsComplete || scheduled > 0;
+            DefeatScheduling.Finalize(world, owner, containing, request.Scheme,
+                new DefeatCompletionOperation(DefeatCompletionKind.FinalizeSchemeDefeat,
+                    request.Trigger, request.Scheme.Incarnation), result.Invocation);
+        return true;
     }
 }

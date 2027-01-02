@@ -373,28 +373,6 @@ public sealed class WouldBeDiscardedCascadeTests : CoreCardTestBase
     }
 
     [Fact]
-    [Rule("rr:discard.3")]
-    public void SeveralWatchedSideSchemesDefeatedTogetherRaise()
-    {
-        // rr:discard.3 names nobody to order cards that reach the pile together.
-        // Side schemes defeated by one removal are not yet put to that ordering.
-        var (world, _) = Board(new() { [First] = Watcher("ForcedInterrupt", Remove) });
-        InPlay(world, First, 0);
-        Card[] schemes =
-        [
-            world.CreateCard(SideScheme, world.AreaOf(DeckType.SideSchemesArea)),
-            world.CreateCard(SideScheme, world.AreaOf(DeckType.SideSchemesArea)),
-        ];
-        foreach (var scheme in schemes) scheme.PlaceTokens("k_threat", 1);
-        var joined = new Marvel.Rules.Timing.Occurrence(1, "WhenActionTriggered");
-
-        var raised = Assert.Throws<RulesNotImplementedException>(() => ThreatBatchRemoval.Remove(
-            world, world.ThreatAbilities, [.. schemes.Select(scheme => new ThreatRemovalRequest(scheme, 1, "test", "Thwart") { RecordDefeatOn = joined })], []));
-
-        Assert.Contains("several side schemes defeated together", raised.Message, StringComparison.Ordinal);
-    }
-
-    [Fact]
     [Rule("rr:uses-x-type")]
     public void CountersSpentToPreventDamageFromAWatchedUsesCardRaise()
     {
