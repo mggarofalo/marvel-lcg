@@ -109,7 +109,7 @@ public sealed class KeywordStackingTests
         // non-numeric keyword instance effective again.
         var runner = Runner(
             "01110",
-            """{ "seq": [ { "gainSurge": 1 }, { "enemyAttacks": { "enemies": "theVillain" } }, { "gainSurge": 1 } ] }""");
+            """{ "seq": [ { "gainSurge": 1 }, { "activate": { "enemy": "theVillain", "kind": "attack" } }, { "gainSurge": 1 } ] }""");
         var (world, card) = Board("01110", runner);
         var seat = world.Seats[0];
         seat.IdentityCard = world.CreateCard("01001a", seat.Hero);
@@ -174,7 +174,7 @@ public sealed class KeywordStackingTests
               { "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed",
                              "subject": "this" },
                 "effect": { "seq": [
-                  { "enemyAttacks": { "enemies": "theVillain" } },
+                  { "activate": { "enemy": "theVillain", "kind": "attack" } },
                   { "gainSurge": 1 } ] } },
               { "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed",
                              "subject": "this" },

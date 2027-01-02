@@ -17,13 +17,13 @@ public sealed class ActivationPlacementIndependentTests
     public void BoostRequestedMinionAndOuterContinuationKeepSeparatePlacement()
     {
         var runner = Runner("""
-            {"enemyAttacks":{"enemies":"theVillain"}},
+            {"activate":{"enemy":"theVillain","kind":"attack"}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":3}},
               "then":{"draw":{"player":"you","count":1}}}}
             """, """
             ,{"card":"01154","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
-              "effect":{"seq":[{"enemyAttacks":{"enemies":{"select": {"kind": "minion"}}}},
+              "effect":{"seq":[{"activate":{"enemy":{"select": {"kind": "minion"}},"kind":"attack"}},
                 {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":1}},
                   "then":{"draw":{"player":"you","count":1}}}},
                 {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":2}},
@@ -49,7 +49,7 @@ public sealed class ActivationPlacementIndependentTests
     public void SuspendedDamagePreventionRecordsOnce(bool indirect, bool prevent, long expected)
     {
         var runner = Runner("""
-            {"enemyAttacks":{"enemies":"theVillain"}},
+            {"activate":{"enemy":"theVillain","kind":"attack"}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":2}},
               "then":{"draw":{"player":"you","count":1}}}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":3}},
@@ -94,7 +94,7 @@ public sealed class ActivationPlacementIndependentTests
     public void OverconfidenceThresholdCountsItsActivationsConcussiveBlastPlacement()
     {
         var runner = Runner("""
-            {"enemyAttacks":{"enemies":"theVillain"}},
+            {"activate":{"enemy":"theVillain","kind":"attack"}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":3}},
               "then":{"draw":{"player":"you","count":1}}}}
             """, """
@@ -121,7 +121,7 @@ public sealed class ActivationPlacementIndependentTests
     public void IndirectRecipientSharesSumAfterEachRecipientsPrevention(bool toughAlly, int drawn)
     {
         var runner = Runner("""
-            {"enemyAttacks":{"enemies":"theVillain"}},
+            {"activate":{"enemy":"theVillain","kind":"attack"}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":2}},
               "then":{"draw":{"player":"you","count":1}}}}
             """, "");
@@ -153,8 +153,8 @@ public sealed class ActivationPlacementIndependentTests
     public void SchemeReceiptUsesPreventedThreatAndClearsEarlierDamage(int threshold, int drawn)
     {
         var runner = Runner("""
-            {"enemyAttacks":{"enemies":"theVillain"}},
-            {"enemySchemes":{"enemies":"theVillain"}},
+            {"activate":{"enemy":"theVillain","kind":"attack"}},
+            {"activate":{"enemy":"theVillain","kind":"scheme"}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":1}},
               "then":{"draw":{"player":"you","count":3}}}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationThreat"},"count":THRESHOLD}},

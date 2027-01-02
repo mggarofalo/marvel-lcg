@@ -266,7 +266,7 @@ structure keyword effect The keyword slot of grant.
 structure ignores effect The slot of grant naming what the thwart in progress, or with card the character performing, ignores, each a thing a rule of an attack or thwart reads (rr:ignore: "treats that ability, icon, or cost as not being in effect or present while that ability is resolving").
 structure during effect The slot of grant and of delayUntil naming the activity in progress an effect lasts for: attack, thwart or activation (rr:lasting-effects: "until the end of this attack"); on grant, basicPower names the use of a basic power the ability answers, and a map of one activity to criteria names every activity of that kind meeting them.
 structure enemy effect The slot of giveAdditionalBoost naming the enemy that is dealt the card, and of activate naming the enemy or enemies that activate (rr:enemy: "a minion or villain"); on giveAdditionalBoost any one-card selection stands in it.
-structure dealBoostCards effect The slot of activate whose only value, false, says the attack is dealt no boost card (printed: "Do not deal any boost cards for that attack"); the spelling is ours. The legacy enemyAttacks reads the word too.
+structure dealBoostCards effect The slot of activate whose only value, false, says the attack is dealt no boost card (printed: "Do not deal any boost cards for that attack"); the spelling is ours.
 structure after effect The slot of delayUntil naming the activity whose end the effect waits for; its only value is activation (rr:activation.8: an activation resolves to completion, with the abilities it triggered, before the next).
 structure source trigger What a trigger's occurrence, or a class of activities under during, must be made with: the basic power, or for a class the criteria of the card whose labelled ability it is (rr:attack-player-ability-type.1 and .2, rr:thwart.1 and .2).
 structure where effect The slot of putIntoPlay for the one place an ability states instead of the place the card's type gives (rr:play-put-into-play.5): yourGameArea.
@@ -325,8 +325,6 @@ legacy activationThreat
 legacy activationUndefended
 legacy additionalWhenRevealed
 legacy advanceMainScheme
-legacy afterActivation
-legacy against
 legacy all
 legacy allies
 legacy allowPlayBeneath
@@ -418,11 +416,8 @@ legacy EndOfPlayerPhase
 legacy EndOfRound
 legacy EndOfTurn
 legacy EndOfVillainPhase
-legacy enemies
 legacy enemiesWithTrait
-legacy enemyAttacks
 legacy enemyScheme
-legacy enemySchemes
 legacy engagedEnemies
 legacy engagedHero
 legacy engagedPlayer
@@ -436,7 +431,6 @@ legacy exhaustAnyNumber
 legacy expert
 legacy fields
 legacy finalStep
-legacy first
 legacy firstAvailable
 legacy forEachDiscarded
 legacy form_change_prohibited
@@ -493,7 +487,6 @@ legacy markThisRound
 legacy max
 legacy maximum
 legacy minionsInThisGameArea
-legacy modifier
 legacy modifyPlayedEvent
 legacy moveActiveCounter
 legacy moveAttackDamage

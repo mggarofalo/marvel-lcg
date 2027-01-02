@@ -12,12 +12,12 @@ using Xunit;
 namespace Marvel.Content.Tests.Play;
 public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriorityTests
 {
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void ActivationKeepsCompiledPriority(bool first)
+    // rr:activation.8: "resolve the current activation to completion ... before resolving the next activation."
+    [Rule("rr:activation.8")]
+    [Fact]
+    public void AnActivationMadeDuringAnotherWaitsBehindIt()
     {
-        var(runner, fields) = MutableEffectRunner("enemyAttacks", $$"""{"enemies":{"select": {"kind": "minion", "engagedWith": "you" } },"first":"{{(first ? "true" : "false")}}"}""", false);
+        var(runner, _) = MutableEffectRunner("activate", """{"enemy":{"select": {"kind": "minion", "engagedWith": "you" } },"kind":"attack"}""", false);
         Card? source = null;
         Card? minion = null;
         var(_, world) = Playing(board =>
@@ -29,9 +29,8 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
         var villain = world.TheCardIn(DeckType.VillainArea)!;
         world.Agenda.NowActivation(new PhaseStep(new EnemyAttackOperation(), Round: 1, Number: 2, Subject: villain.ObjectId, Seat: 0));
         var occurrence = new Occurrence(17, [Steps.TurnAction], Player: 0);
-        fields["first"] = new AbilityValue.Word(first ? "false" : "true");
         runner.ResolveWindow(world, occurrence, action, new Decision(action.Card, [], []));
-        Assert.Equal(first ? [minion!.ObjectId, villain.ObjectId] : [villain.ObjectId, minion!.ObjectId], world.Agenda.Outstanding.Where(step => step.What == Steps.Attack).Select(step => step.Subject));
+        Assert.Equal([villain.ObjectId, minion!.ObjectId], world.Agenda.Outstanding.Where(step => step.What == Steps.Attack).Select(step => step.Subject));
         var scheduled = Assert.Single(world.Agenda.Outstanding, step => step.What == Steps.Attack && step.Subject == minion.ObjectId);
         var continuation = world.Agenda.ActivationWait(scheduled.ActivationId);
         Assert.NotNull(continuation);
@@ -48,7 +47,7 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
     {
         // The engine's occurrence bindings retain the attacked player's
         // snapshot even when the named character changes control meanwhile.
-        var(runner, fields) = MutableEffectRunner("enemyAttacks", $$"""{"enemies":"theVillain","against":"{{role}}"}""", false);
+        var(runner, fields) = MutableEffectRunner("activate", $$"""{"enemy":"theVillain","kind":"attack","target":"{{role}}"}""", false);
         Card? source = null;
         Card? ally = null;
         var(_, world) = Playing(board =>
@@ -61,7 +60,7 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
         Assert.Equal(1, occurrence.ActorFacts!.Controller);
         Assert.Equal(1, occurrence.TargetFacts!.Controller);
         World.MoveToTop(ally, world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
-        fields["against"] = new AbilityValue.Word("you");
+        fields["target"] = new AbilityValue.Word("you");
         runner.ResolveWindow(world, occurrence, action, new Decision(action.Card, [], []));
         var attack = Assert.Single(world.Agenda.Outstanding, step => step.What == Steps.Attack);
         Assert.Equal(role == "trigger.actor" ? ally.ObjectId : world.Seats[1].IdentityCard.ObjectId, attack.Require<EnemyAttackOperation>().Character);
@@ -76,8 +75,8 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
     {
         // "against you ... in the order of your choice" follows the attacked
         // player's snapshot, not the player who initiated the ability.
-        var (runner, _) = MutableEffectRunner("enemyAttacks",
-            """{"enemies":{"select": {"kind": "minion", "engagedWith": "you"}},"against":"trigger.target"}""", false);
+        var (runner, _) = MutableEffectRunner("activate",
+            """{"enemy":{"select": {"kind": "minion", "engagedWith": "you"}},"kind":"attack","target":"trigger.target"}""", false);
         Card? source = null;
         Card? first = null;
         Card? second = null;
@@ -109,8 +108,8 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
     [Fact]
     public void MultiSeatEngagedHeroBatchKeepsOneTableWideOrder()
     {
-        var (runner, _) = MutableEffectRunner("enemyAttacks",
-            """{"enemies":{"select": {"kind": "minion"}},"against":"engagedHero"}""", false);
+        var (runner, _) = MutableEffectRunner("activate",
+            """{"enemy":{"select": {"kind": "minion"}},"kind":"attack","target":"engagedHero"}""", false);
         Card? source = null;
         var (_, world) = Playing(board =>
         {
@@ -136,7 +135,7 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
     [InlineData(false)]
     public void ActivationKeepsCompiledEngagedHeroBinding(bool hero)
     {
-        var(runner, fields) = MutableEffectRunner("enemyAttacks", """{"enemies":{"select": {"kind": "minion"}},"against":"engagedHero"}""", false);
+        var(runner, fields) = MutableEffectRunner("activate", """{"enemy":{"select": {"kind": "minion"}},"kind":"attack","target":"engagedHero"}""", false);
         Card? source = null;
         Card? minion = null;
         var(_, world) = Playing(board =>
@@ -147,7 +146,7 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
                 board.Seats[1].IdentityCard.TurnTo("01010a");
         }, heroes: ["spider_man", "captain_marvel"], abilities: runner);
         var action = Assert.Single(runner.Actions(world, 0), ability => ability.Card == source!.ObjectId);
-        fields["against"] = new AbilityValue.Word("you");
+        fields["target"] = new AbilityValue.Word("you");
         runner.ResolveWindow(world, new Occurrence(19, [Steps.TurnAction], Player: 0), action, new Decision(action.Card, [], []));
         var attacks = world.Agenda.Outstanding.Where(step => step.What == Steps.Attack).ToList();
         if (hero)
@@ -172,7 +171,7 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
         // "followed by minion activations in the order of your choice."
         // Compilation is an engine-owned snapshot boundary: changing the
         // caller's selector cannot rewrite either that question or its answer.
-        var(runner, fields) = MutableEffectRunner(attack ? "enemyAttacks" : "enemySchemes", """{"enemies":{"select": {"kind": "minion", "engagedWith": "you"}}}""", false);
+        var(runner, fields) = MutableEffectRunner("activate", $$$"""{"enemy":{"select": {"kind": "minion", "engagedWith": "you"}},"kind":"{{{(attack ? "attack" : "scheme")}}}"}""", false);
         Card? source = null;
         Card? first = null;
         Card? second = null;
@@ -184,7 +183,7 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
             second = board.CreateCard(AuthoredCards.Shocker, engaged);
         }, hero: true, abilities: runner);
         var action = Assert.Single(game.Pending!.Affordances, option => option.AnchorId == source!.ObjectId);
-        void ChangeSelector() => fields["enemies"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["query"] = new AbilityValue.Word("villain") });
+        void ChangeSelector() => fields["enemy"] = new AbilityValue.Map(new Dictionary<string, AbilityValue> { ["query"] = new AbilityValue.Word("villain") });
         if (!changeWhilePending)
             ChangeSelector();
         game.Resolve(Decision.Take(action.Id));
@@ -230,7 +229,7 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
         // The DSL's dynamic flag chooses whether the instruction re-reads its
         // enemy collection after a completed batch. Its persisted results must
         // exclude enemies already processed and retain that compiled choice.
-        var(runner, fields) = MutableEffectRunner("enemyAttacks", $$"""{"enemies":{"select": {"kind": "minion", "engagedWith": "you" } },"dynamic":"{{(dynamic ? "true" : "false")}}"}""", false);
+        var(runner, fields) = MutableEffectRunner("activate", $$"""{"enemy":{"select": {"kind": "minion", "engagedWith": "you" } },"kind":"attack","dynamic":"{{(dynamic ? "true" : "false")}}"}""", false);
         Card? source = null;
         Card? first = null;
         var(game, world) = Playing(board =>

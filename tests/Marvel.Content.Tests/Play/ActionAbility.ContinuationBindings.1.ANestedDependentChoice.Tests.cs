@@ -230,7 +230,7 @@ public sealed class ActionAbilityContinuationBindingsANestedDependentChoiceTests
             { "chooseCard": {
               "from": {"select":{"kind":["hero","alterEgo"]} },
               "effect": { "seq": [
-                { "enemyAttacks": { "enemies": "theVillain" } },
+                { "activate": { "enemy": "theVillain", "kind": "attack" } },
                 { "draw": { "player": "chosenPlayer", "count": 1 } }
               ] }
             } }

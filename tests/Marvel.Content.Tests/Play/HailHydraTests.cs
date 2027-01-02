@@ -131,7 +131,7 @@ public sealed class HailHydraTests
         var book = System.Text.Json.Nodes.JsonNode.Parse(HailHydraFragment.Json)!;
         book["cards"]![1]!["abilities"]![0]!["effect"]!["seq"]!.AsArray().Insert(1,
             System.Text.Json.Nodes.JsonNode.Parse("""
-                {"enemyAttacks":{"enemies":{"enemiesWithTrait":"ABSENT"},"against":"you"}}
+                {"activate":{"enemy":{"enemiesWithTrait":"ABSENT"},"kind":"attack","target":"you"}}
                 """));
         var runner = new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString()));
         var (_, world) = Playing(_ => { }, hero: true, abilities: runner);

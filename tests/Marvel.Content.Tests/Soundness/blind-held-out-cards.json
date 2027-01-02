@@ -1316,27 +1316,29 @@
                                 }
                               },
                               "then": {
-                                "enemyAttacks": {
-                                  "enemies": {
+                                "activate": {
+                                  "enemy": {
                                     "select": {
                                       "kind": "minion",
                                       "trait": "MARAUDER",
                                       "engagedWith": "you"
                                     }
                                   },
-                                  "against": "you"
+                                  "kind": "attack",
+                                  "target": "you"
                                 }
                               },
                               "else": {
-                                "enemySchemes": {
-                                  "enemies": {
+                                "activate": {
+                                  "enemy": {
                                     "select": {
                                       "kind": "minion",
                                       "trait": "MARAUDER",
                                       "engagedWith": "you"
                                     }
                                   },
-                                  "against": "you"
+                                  "kind": "scheme",
+                                  "target": "you"
                                 }
                               }
                             }
@@ -1409,23 +1411,25 @@
                               }
                             },
                             "then": {
-                              "enemyAttacks": {
-                                "enemies": {
+                              "activate": {
+                                "enemy": {
                                   "select": {
                                     "title": "Blob"
                                   }
                                 },
-                                "against": "you"
+                                "kind": "attack",
+                                "target": "you"
                               }
                             },
                             "else": {
-                              "enemySchemes": {
-                                "enemies": {
+                              "activate": {
+                                "enemy": {
                                   "select": {
                                     "title": "Blob"
                                   }
                                 },
-                                "against": "you"
+                                "kind": "scheme",
+                                "target": "you"
                               }
                             }
                           }
@@ -1542,13 +1546,14 @@
                             "effect": {
                               "seq": [
                                 {
-                                  "enemyAttacks": {
-                                    "enemies": {
+                                  "activate": {
+                                    "enemy": {
                                       "select": {
                                         "title": "Prowler"
                                       }
                                     },
-                                    "against": "chosen"
+                                    "kind": "attack",
+                                    "target": "chosen"
                                   }
                                 },
                                 {
@@ -1671,7 +1676,8 @@
                       "subject": "this"
                     },
                     "effect": {
-                      "afterActivation": {
+                      "delayUntil": {
+                        "after": "activation",
                         "effect": {
                           "placeCounters": {
                             "card": {

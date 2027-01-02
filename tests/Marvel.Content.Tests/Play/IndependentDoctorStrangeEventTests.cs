@@ -111,7 +111,7 @@ public sealed class IndependentDoctorStrangeEventTests
             {"card":"01092","abilities":[{"trigger":{"event":"WhenBoostCardTurnedFaceup","timing":"Interrupt"},"effect":{"draw":{"player":"you","count":1}}}]}
             """));
         rows.Add(System.Text.Json.Nodes.JsonNode.Parse("""
-            {"card":"01154","abilities":[{"trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},"effect":{"enemySchemes":{"enemies":"theVillain","against":"you"}}}]}
+            {"card":"01154","abilities":[{"trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},"effect":{"activate":{"enemy":"theVillain","kind":"scheme","target":"you"}}}]}
             """));
         return new(AbilityCatalog.Parse(json.ToJsonString()));
     }

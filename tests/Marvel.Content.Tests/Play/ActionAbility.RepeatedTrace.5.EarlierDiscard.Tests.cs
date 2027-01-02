@@ -36,7 +36,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierDiscardTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """, includeAuthored: true);
@@ -74,7 +74,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierDiscardTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """, includeAuthored: true);
@@ -115,7 +115,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierDiscardTests
               ] },
               "else": { "attack": {
                 "target": { "titled": "Ultron" },
-                "effect": { "enemyAttacks": { "enemies": { "titled": "Ultron" } } }
+                "effect": { "activate": { "enemy": { "titled": "Ultron" }, "kind": "attack" } }
               } }
             } } } }
             """, includeAuthored: true);
@@ -159,7 +159,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierDiscardTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """);
@@ -201,7 +201,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierDiscardTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """);
@@ -239,7 +239,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierDiscardTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """);

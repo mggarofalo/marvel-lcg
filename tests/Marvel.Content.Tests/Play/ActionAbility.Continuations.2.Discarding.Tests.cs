@@ -42,7 +42,7 @@ public sealed class ActionAbilityContinuationsDiscardingTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """);
@@ -136,7 +136,7 @@ public sealed class ActionAbilityContinuationsDiscardingTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """, cost: """{ "exhaust": "this" }""");
@@ -191,7 +191,7 @@ public sealed class ActionAbilityContinuationsDiscardingTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """, includeAuthored: true);
@@ -240,8 +240,9 @@ public sealed class ActionAbilityContinuationsDiscardingTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": {
-                  "enemies": "theVillain"
+                "effect": { "activate": {
+                  "enemy": "theVillain",
+                  "kind": "attack"
                 } }
               } }
             } } } }

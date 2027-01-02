@@ -34,8 +34,9 @@ public sealed class ActiveCounterSequenceAdmissionTests
             "from":{"minBy":{"of":{"select":{"kind":"villain"}},"by":"threat","on":"corresponding"}},
             "effect":{"seq":[{"moveActiveCounter":"chosen"},
               {"if":{"test":{"inAttackChain":"attack"},"then":{
-                "afterActivation":{"effect":{"enemyAttacks":{
-                  "enemies":"chosen","against":"you","dealBoostCards":"false"}}}
+                "delayUntil":{"after":"activation","effect":{"activate":{
+                  "enemy":"chosen",
+                  "kind":"attack","target":"you","dealBoostCards":"false"}}}
               }}}
             ]}}}
         }]}]}

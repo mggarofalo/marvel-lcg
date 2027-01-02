@@ -18,7 +18,7 @@ public sealed class ActionAbilityTypedNumericPreflightIndirectDamageTests
               "then":{"if":{"test":{"inForm":{"player":"you","form":"hero"}},
                 "then":{"indirectDamage":{"among":"you","amount":1}}}},
               "else":{"attack":{"target":"theVillain",
-                "effect":{"enemyAttacks":{"enemies":"theVillain"}}}}
+                "effect":{"activate":{"enemy":"theVillain","kind":"attack"}}}}
             }}}}
             """, cost: """{"exhaust":"this"}""");
         Card? source = null;
@@ -85,7 +85,7 @@ public sealed class ActionAbilityTypedNumericPreflightIndirectDamageTests
               {"moveDamage":{"from":"theVillain","to":{"titled":"Spider-Man"},"amount":1}},
               {"if":{"test":{"inForm":{"player":"firstPlayer","form":"hero"} },
                 "then":{"draw":{"player":"you","count":1} },
-                "else":{"enemyAttacks":{"enemies":"theVillain" } }
+                "else":{"activate":{"enemy":"theVillain","kind":"attack" } }
               } }
             ]} } }
             """, cost: """{"exhaust":"this"}""");

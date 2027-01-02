@@ -43,8 +43,9 @@ public sealed class ActionAbilityPowerTraceRepeatedTraceTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": {
-                  "enemies": "theVillain"
+                "effect": { "activate": {
+                  "enemy": "theVillain",
+                  "kind": "attack"
                 } }
               } }
             } } } }
@@ -143,8 +144,9 @@ public sealed class ActionAbilityPowerTraceRepeatedTraceTests
                           "then": { "dealDamage": {
                             "cards": "theVillain", "amount": 1
                           } },
-                          "else": { "enemyAttacks": {
-                            "enemies": "theVillain"
+                          "else": { "activate": {
+                            "enemy": "theVillain",
+                            "kind": "attack"
                           } }
                         } }
                       ] }
@@ -219,8 +221,9 @@ public sealed class ActionAbilityPowerTraceRepeatedTraceTests
                   "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
-                  "else": { "enemyAttacks": {
-                    "enemies": "theVillain"
+                  "else": { "activate": {
+                    "enemy": "theVillain",
+                    "kind": "attack"
                   } }
                 } }
               ] }
@@ -256,7 +259,7 @@ public sealed class ActionAbilityPowerTraceRepeatedTraceTests
                 { "dealDamage": {
                   "cards": "theVillain", "amount": 100
                 } },
-                { "enemyAttacks": { "enemies": "theVillain" } }
+                { "activate": { "enemy": "theVillain", "kind": "attack" } }
               ] }
             } }
             """, cost: """{ "exhaust": "this" }""");

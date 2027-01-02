@@ -32,7 +32,7 @@ internal sealed class AttacrobaticsReplayReviewFactory(bool guard) : IDurableGam
             {"cards":[
               {"card":"01092","abilities":[{
                 "trigger":{"event":"WhenActionTriggered","timing":"Action","subject":"this"},
-                "cost":{"exhaust":"this"},"effect":{"enemyAttacks":{"enemies":"theVillain"}}
+                "cost":{"exhaust":"this"},"effect":{"activate":{"enemy":"theVillain","kind":"attack"}}
               }]},
               {"card":"08001a","abilities":[{
                 "trigger":{"event":"WhenAttackEnds","timing":"Response","actor":"you"},

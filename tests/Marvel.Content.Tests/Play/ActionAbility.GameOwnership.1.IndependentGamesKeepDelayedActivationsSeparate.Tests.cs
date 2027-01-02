@@ -21,7 +21,7 @@ public sealed class ActionAbilityGameOwnershipIndependentGamesKeepDelayedActivat
         var program = AbilityLowering.Book(AbilityCatalog.Parse("""
             {"cards":[{"card":"01006","abilities":[{
               "trigger":{"event":"WhenDamageWouldBeDealt","timing":"Interrupt","target":{"controller":"you"}},
-              "effect":{"afterActivation":{"effect":{
+              "effect":{"delayUntil":{"after":"activation","effect":{
                 "placeCounters":{"card":"this","counter":"test","count":1}}}}
             }]}]}
             """));
