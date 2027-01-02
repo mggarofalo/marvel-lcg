@@ -230,7 +230,8 @@ public static class CardDiscarding
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(occurrence);
-        return !occurrence.Is(WouldDiscard) || occurrence.SubjectFacts is { Incarnation: { } incarnation }
+        return !occurrence.Is(WouldDiscard) || !DiscardReplacement.Kept(world, occurrence)
+            && occurrence.SubjectFacts is { Incarnation: { } incarnation }
             && new PendingDiscard(occurrence.Subject, incarnation, string.Empty, string.Empty, null).Imminent(world);
     }
 
@@ -248,6 +249,13 @@ public static class CardDiscarding
         // rr:replacement-effect.1: a discard an interrupt replaced "is treated as
         // if it did not occur", so nothing is moved and nothing is emitted for it.
         var pending = operation.Pending;
+        if (operation.Standing.Kept)
+        {
+            // The card was not discarded and did not leave play: the receipt has
+            // nothing for it, as a replaced ready's has (rr:replacement-effect.1).
+            operation.Completion?.Complete(operation.Part, 0);
+            return null;
+        }
         if (pending.Imminent(world))
         {
             var card = world.Cards[pending.Card];

@@ -135,6 +135,7 @@ internal sealed record AbilityResolutionState(
     internal long ThreatMoveRequested { get; set; }
     internal System.Collections.Immutable.ImmutableArray<AbilityThreatMovePair> ThreatMovePairs { get; set; } = [];
     public EffectCompletion? PendingCompletion { get; set; }
+    internal System.Collections.Immutable.ImmutableArray<Marvel.Rules.Play.PendingDiscard> PendingDiscards { get; set; } = [];
 
 
     public void RestoreAbility(

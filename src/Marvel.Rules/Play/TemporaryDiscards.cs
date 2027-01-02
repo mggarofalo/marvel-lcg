@@ -18,8 +18,9 @@ namespace Marvel.Rules.Play;
 /// ending is a frame of the phase-ending occurrence placed behind those steps;
 /// and that frame looks again, so a Temporary card that entered play while the
 /// others were answered is discarded too, while one whose discard was answered
-/// is not discarded a second time. Nothing can yet keep a card in play through
-/// its window, so no answered copy is still in play when the frame looks again.
+/// is not discarded a second time. A replacement may keep a Temporary card in
+/// play (<c>rr:replacement-effect.1</c>): that copy is answered, stays through
+/// this ending, and is due again when the next round ends.
 /// </para>
 /// </remarks>
 internal static class TemporaryDiscards
@@ -47,7 +48,8 @@ internal static class TemporaryDiscards
     /// <exception cref="RulesNotImplementedException">Kang's delayed effect is due at the same ending.</exception>
     internal static bool Wait(World world, ICardFacts facts, PhaseStep owner, IReadOnlyList<PendingDiscard> answered)
     {
-        if (CardDiscarding.WatchedAmong(world, Due(world, facts, answered), Trigger) is not { } pendings) return false;
+        if (DiscardReplacement.MayStay(CardDiscarding.WatchedAmong(world, Due(world, facts, answered), Trigger)) is not { } pendings)
+            return false;
         if (world.Agenda.KangSplit.IsBoundary(owner) || world.Agenda.KangTransitions.IsBoundary(owner))
             throw new RulesNotImplementedException(
                 "a Temporary card would be discarded at the end of the round while an ability waits for that discard "

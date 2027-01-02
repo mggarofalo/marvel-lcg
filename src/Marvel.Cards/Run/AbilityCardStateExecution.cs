@@ -197,7 +197,7 @@ internal static class AbilityCardStateExecution
         // The Permanent rule is asked first: a discard that may not happen is not imminent.
         if (Rules.Play.Discard.EffectCanRemove(context.World, context.World.Facts, context.Source, target)
             && CardDiscarding.Watched(context.World, target, context.Trigger) is { } pending)
-            context.Result.InterruptedDiscards = [pending];
+            context.Result.InterruptedDiscards = [pending with { MayStay = true }];
         else
             Rules.Play.Discard.CardFromEffect(context.World, context.World.Facts, context.Source, target,
                 context.Trigger, context.Events);

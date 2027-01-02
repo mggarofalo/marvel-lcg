@@ -825,6 +825,33 @@ the host (`ruling:b8195014e0f961b8`) are no discard from play into a discard
 pile and leave with the host as before. A Victory attachment of a defeated host
 goes to the Victory display before the host's window (`rr:victory-x`).
 
+### A replacement that keeps the card in play
+
+`rr:replacement-effect`: "when [triggering condition] would happen, do
+[replacement effect] instead." A replacement that moves the card says where it
+goes. One that does not is spelt `cancelOccurrence: "trigger"`, and the card
+stays in play: the discard "is treated as if it did not occur" and "no further
+interrupts or responses to that effect can be triggered"
+(`rr:replacement-effect.1`). Engine choices: the discard's step is marked
+(`DiscardStanding`, on the step) and not removed from the agenda, because the instruction
+that asked for the discard resumes behind that step; the step then applies,
+moves nothing and emits nothing; and it completes its part of a card effect's
+receipt with zero, as a replaced ready does, so the card is not among the cards
+the ability discarded and text after `then` does not resolve (`rr:then.2`). A
+later discard of the same copy is a new condition with a new window
+(`rr:triggering-condition.1`).
+
+Only a discard that is complete when its card stays may be replaced this way
+(`PendingDiscard.MayStay`): a card effect's `discard` of one card or of each of
+several, its `moveCard` to `ownerDiscardPile`, and a Temporary card at the end
+of the round, which is answered, stays through that ending and is due again at
+the next. For every other discard the replacement raises
+`RulesNotImplementedException` before anything changes, because no rule or
+ruling says what is left behind: a discard paid as a cost
+(`ruling:9abcb89111e37613` rules only on a card that left play), the discard
+that ends a defeat, a limit's or another game rule's discard, and an
+attachment's discard while its host is leaving play.
+
 ### A game rule's discard
 
 `rr:discard` makes a rule's discard from play the same condition as an effect's.
@@ -872,8 +899,7 @@ waiting for the card or for an attachment of it: a Temporary card when the
 round is ended by `PhaseEnd.EndVillainPhase` outside the agenda, a
 main scheme that a card effect advances, a flipped host, Kang and elimination, counters spent from a Uses card to prevent damage, a card
 returned to a hand as a cost, and cards stored beneath a host at random. Also
-raising: `cancelOccurrence` aimed at this occurrence (keeping the card in play),
-several side schemes defeated together when more than one waits for a window,
+raising: several side schemes defeated together when more than one waits for a window,
 and a host discarded again inside its own open window while an interrupt waits
 for one of its attachments.
 `tests/Marvel.Architecture.Tests/discard-callers.txt` lists every caller of the

@@ -23,7 +23,7 @@ public sealed class EffectCompletion
         : throw new InvalidOperationException("the effect has unfinished assignments");
 
     /// <summary>What one assignment committed, or null while it is unfinished.</summary>
-    internal long? AppliedAt(int part) => applied[part];
+    public long? AppliedAt(int part) => applied[part];
 
     /// <summary>Commit one assignment exactly once, including a prevented amount of zero.</summary>
     internal void Complete(int part, long amount)

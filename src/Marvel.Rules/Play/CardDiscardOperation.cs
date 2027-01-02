@@ -8,6 +8,9 @@ namespace Marvel.Rules.Play;
 /// <param name="Part">Which part of the receipt this card completes.</param>
 public sealed record CardDiscardOperation(PendingDiscard Pending, EffectCompletion? Completion, int Part) : AgendaOperation
 {
+    /// <summary>Whether this discard still stands, read by every occurrence built for this step.</summary>
+    public DiscardStanding Standing { get; } = new(Pending);
+
     /// <summary>Whether the card's window has closed and this step only places it, after its attachments' discards.</summary>
     public bool Placing { get; init; }
 
