@@ -241,6 +241,23 @@ public sealed class WouldBeDiscardedWindowTests : CoreCardTestBase
     }
 
     [Fact]
+    [Rule("rr:damage.step.8")]
+    public void MinionsDefeatedTogetherEachGetTheirOwnWindow()
+    {
+        // One instruction defeats two minions. Each discard is its own occurrence
+        // (rr:triggering-condition.1), and the interrupt answers each.
+        var (world, runner) = Board(new() { [First] = Watcher("ForcedInterrupt", Remove), [ArcReactor] = DamageMinions });
+        InPlay(world, First, 0);
+        Card[] minions = [KangTemporalFixture.Engaged(world, Minion, 1), KangTemporalFixture.Engaged(world, Minion, 0)];
+
+        var events = Act(world, runner);
+
+        Assert.All(minions, minion => Assert.Equal(DeckType.RemovedArea, minion.Area.Type));
+        Assert.DoesNotContain(events, item => item is CardsMoved { Verb: "Defeat" });
+        Assert.False(world.Agenda.IsBusy);
+    }
+
+    [Fact]
     [Rule("rr:damage.step.7")]
     public void AMoveAtStepSevenPreEmptsTheWindow()
     {
