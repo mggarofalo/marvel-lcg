@@ -108,27 +108,33 @@ public static class EachPlayerEffects
         World world, ICardContinuationAbilities abilities, PhaseStep step)
     {
         var source = Source(world, step);
-        if (step.Seat < 0 || step.Seat >= world.Seats.Count || world.Seats[step.Seat].Eliminated)
+        var remaining = step.Require<AbilityContinuationAgendaOperation>().RemainingPlayers;
+        if (Ignored(world, step.Seat) && remaining.Count > 0)
         {
-            // `rr:player-elimination.6`: effects referring to players in the
-            // game ignore an eliminated player. A player can be eliminated
-            // after the first player chose the order but before their frame.
-            var remaining = step.Require<AbilityContinuationAgendaOperation>().RemainingPlayers;
+            // `rr:player-elimination.6`: "Effects that refer to the players in the game ignore
+            // eliminated players". A player can be eliminated after the first player chose the
+            // order but before their frame, which then only hands on to the next player's.
             if (step.ExecutionOwner is { } invocation)
             {
                 world.Agenda.Executions.Resume(invocation);
-                if (remaining.Count > 0)
-                {
-                    ScheduleNext(world, step, remaining);
-                    world.Agenda.Executions.Suspend(invocation);
-                }
-                else world.Agenda.Executions.Complete(invocation);
+                ScheduleNext(world, step, remaining);
+                world.Agenda.Executions.Suspend(invocation);
             }
-            else if (remaining.Count > 0) ScheduleNext(world, step, remaining);
+            else ScheduleNext(world, step, remaining);
             return [];
         }
 
+        // The last frame goes to the interpreter even for an eliminated player: it skips that
+        // player's part and resolves what the ability says after the loop
+        // (`rr:player-elimination.5`: "resolve the entire ability").
         return abilities.ResolveEachPlayer(world, step);
+    }
+
+    /// <summary>Whether an each-player effect passes over this seat.</summary>
+    public static bool Ignored(World world, int seat)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        return seat < 0 || seat >= world.Seats.Count || world.Seats[seat].Eliminated;
     }
 
     /// <summary>Schedule the frame of the first of these players; it carries the rest.</summary>
