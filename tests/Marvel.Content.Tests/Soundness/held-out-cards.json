@@ -4130,7 +4130,7 @@
      "name": "Scarab",
      "type": "Minion",
      "missing": [],
-     "note": "Quickstrike fact; placeThreat on titled Ancient Ritual, 3 if result activationDefeatedCharacters shows an ally. The row reads 'defeated an ally' as the activation defeating a character.",
+     "note": "Quickstrike fact; placeThreat on Ancient Ritual, 3 if the attack that ended defeated an ally (measure of activation, total defeats, kind ally), else 1.",
      "row": {
       "cards": [
        {
@@ -4155,7 +4155,7 @@
               "test": {
                "atLeast": {
                 "value": {
-                 "result": "activationDefeatedCharacters"
+                 "measure": {"of": "activation", "total": "defeats", "kind": "ally"}
                 },
                 "count": 1
                }

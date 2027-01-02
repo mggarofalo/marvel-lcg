@@ -247,7 +247,7 @@ internal static class AbilityCardFilterLowering
     // rr:player-side-scheme.5: effects that refer to "side schemes" also refer to player side schemes.
     // rr:treachery: a treachery is revealed and resolved, never in play or in a player's areas, so
     // only a trigger role, which is handed the revealed card, names the kind.
-    private static CardKind Kind(AbilityValue value, AbilityLocation location, bool role) => Text(value, location) switch
+    internal static CardKind Kind(AbilityValue value, AbilityLocation location, bool role) => Text(value, location) switch
     {
         "treachery" when role => CardKind.Treachery,
         "villain" => CardKind.EncounterVillain,

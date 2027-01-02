@@ -25,6 +25,7 @@ internal static class AbilityValuePhrase
         AbilityNumber.PerPlayer per => $"{per.Value.ToString(CultureInfo.InvariantCulture)} per player",
         AbilityNumber.Result result => "the recorded " + Words(result.Name),
         AbilityNumber.Tallied { Of: AbilityTally.Removed } => "the number removed this way",
+        AbilityNumber.Activations activations => AbilityActivationPhrase.Of(activations),
         AbilityNumber.Sum sum => string.Join(" plus ", sum.Operands.Select(Amount)),
         AbilityNumber.Product product => string.Join(" times ", product.Operands.Select(Amount)),
         AbilityNumber.Minimum minimum => "the least of " + string.Join(" and ", minimum.Operands.Select(Amount)),
@@ -124,7 +125,6 @@ internal static class AbilityValuePhrase
     private static string Resolution(AbilityResolutionNumber kind) => kind switch
     {
         AbilityResolutionNumber.PowerAmount => "this power's amount",
-        AbilityResolutionNumber.ActivationAttacksAgainstYou => "the number of attacks made against you this activation",
         AbilityResolutionNumber.CompletedAttackDamageDealt => "the damage the attack dealt",
         AbilityResolutionNumber.ReceivedAttackDamage => "the damage your identity took from the attack",
         AbilityResolutionNumber.AttackExcessDamage => "the attack's excess damage",

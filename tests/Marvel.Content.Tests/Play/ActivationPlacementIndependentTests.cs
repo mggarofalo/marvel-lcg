@@ -157,7 +157,7 @@ public sealed class ActivationPlacementIndependentTests
             {"activate":{"enemy":"theVillain","kind":"scheme"}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":1}},
               "then":{"draw":{"player":"you","count":3}}}},
-            {"if":{"test":{"atLeast":{"value":{"result":"activationThreat"},"count":THRESHOLD}},
+            {"if":{"test":{"atLeast":{"value":{"measure":{"of":"activated","total":"threat"}},"count":THRESHOLD}},
               "then":{"draw":{"player":"you","count":1}}}}
             """.Replace("THRESHOLD", threshold.ToString()), """
             ,{"card":"01008","abilities":[{

@@ -22,25 +22,19 @@ internal static class AbilityContinuationResumption
         if (state.Reason == AbilityResumeReason.CostProcedure)
             return new RestartAfterPaidCost(decoded.Ability, state with
             { Reason = AbilityResumeReason.Choice });
+        long made = state.Memory.Results.GetValueOrDefault(AbilityActivationReceipts.LatestMade);
         if (state.Reason == AbilityResumeReason.DynamicActivations)
-        {
-            var results = state.Memory.Results;
-            if (results.GetValueOrDefault("activationMade") > 0)
-                results = results.SetItem("dynamicActivationMade", 1);
             return new RunResumedNode(
-                decoded.Ability, decoded.Node, state with { Reason = AbilityResumeReason.Choice, Memory = state.Memory with { Results = results } },
-                EffectApplied: results.GetValueOrDefault("activationMade") > 0);
-        }
-        bool effectApplied = state.Memory.Results.GetValueOrDefault("activationMade") > 0
-            || state.Reason == AbilityResumeReason.EffectProcedure;
+                decoded.Ability, decoded.Node, state with { Reason = AbilityResumeReason.Choice }, EffectApplied: made > 0);
+        bool effectApplied = made > 0 || state.Reason == AbilityResumeReason.EffectProcedure;
         return new ContinueAfterResumedNode(
             decoded.Ability,
             state with
             {
                 Reason = AbilityResumeReason.Choice,
                 CompletedOutcome = state.Reason == AbilityResumeReason.Activations
-                    ? AbilityCompletion.Amount(state.Memory.Results.GetValueOrDefault("activationMade"),
-                        state.Memory.Results.GetValueOrDefault("activationRequested"))
+                    ? AbilityCompletion.Amount(made,
+                        state.Memory.Results.GetValueOrDefault(AbilityActivationReceipts.LatestRequested))
                     : state.CompletedOutcome,
             },
             effectApplied);

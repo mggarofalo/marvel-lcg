@@ -49,7 +49,7 @@ internal static class AbilityBindingAnalysis
             || BindingCanChange(conditional.Then) || BindingCanChange(conditional.Else),
         AbilityNumber.ResolutionValue value => value.Kind == AbilityResolutionNumber.PowerAmount,
         AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result or AbilityNumber.Tallied or AbilityNumber.Measure
-            or AbilityNumber.Payment => false,
+            or AbilityNumber.Payment or AbilityNumber.Activations => false,
         _ => throw new InvalidOperationException("Unknown compiled number in binding analysis"),
     };
 
@@ -117,7 +117,7 @@ internal static class AbilityBindingAnalysis
         AbilityNumber.Product product => product.Operands.Any(AmountMayChange),
         AbilityNumber.FloorDivide division => division.Operands.Any(AmountMayChange),
         AbilityNumber.Minimum minimum => minimum.Operands.Any(AmountMayChange),
-        AbilityNumber.Result or AbilityNumber.Tallied or AbilityNumber.Counters
+        AbilityNumber.Result or AbilityNumber.Tallied or AbilityNumber.Activations or AbilityNumber.Counters
             or AbilityNumber.Count or AbilityNumber.Conditional
             or AbilityNumber.Measure or AbilityNumber.Payment or AbilityNumber.ResolutionValue => true,
         _ => throw new InvalidOperationException("Unknown compiled number in mutation analysis"),
@@ -133,7 +133,7 @@ internal static class AbilityBindingAnalysis
         AbilityNumber.Conditional conditional => ContainsPowerAmount(conditional.Test)
             || ContainsPowerAmount(conditional.Then) || ContainsPowerAmount(conditional.Else),
         AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result or AbilityNumber.Tallied
-            or AbilityNumber.Counters
+            or AbilityNumber.Activations or AbilityNumber.Counters
             or AbilityNumber.Count or AbilityNumber.Measure or AbilityNumber.Payment => false,
         _ => throw new InvalidOperationException("Unknown compiled number in power-binding analysis"),
     };
