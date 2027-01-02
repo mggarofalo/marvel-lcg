@@ -201,16 +201,18 @@ public static class VictoryDisplay
     /// new stage starts with no damage rather than inheriting any.
     /// </para>
     /// </remarks>
-    internal static void VillainStage(
+    /// <returns>Whether the defeat waits for the discards of the stage's attachments.</returns>
+    internal static bool VillainStage(
         World world, ICardFacts facts, Card villain, string trigger, List<GameEvent> events)
     {
         var deck = world.AreaOf(DeckType.VillainDeck);
         var following = deck.Cards.Count > 0 ? deck.Cards[^1] : null;
         string? followingFace = following is null ? null
             : VillainStageIdentity.PromotionFace(villain.FaceId, following);
-        bool carriesToFollowing = following is not null && string.Equals(
-            facts.Title(villain.FaceId), facts.Title(followingFace ?? following.FaceId),
-            StringComparison.Ordinal);
+        bool carriesToFollowing = SameTitle(facts, villain, following, followingFace);
+        if (!carriesToFollowing
+            && LeavingAttachments.Wait(world, villain, trigger, LeavingAttachments.DefeatAgain(world, villain, trigger)))
+            return true;
         var constantsEnding = world.Effects.PreflightConstantsEnding(
             villain, includeHostedCards: !carriesToFollowing);
         using var departure = constantsEnding.Begin();
@@ -238,7 +240,7 @@ public static class VictoryDisplay
         if (next is null)
         {
             world.Finish(Outcome.PlayersWin);
-            return;
+            return false;
         }
 
         // pack:mc02:new-rules#when-a-villain-stage-is-defeated: the next
@@ -277,5 +279,11 @@ public static class VictoryDisplay
         // the keywords -- and `.3` there, with `rr:villain-defeat.1`, is why
         // nothing between here and the deck gets to cancel it.
         ActivityBatches.Append(events, world.EncounterAbilities.ExecuteReveal(world, next, world.FirstPlayer).Events);
+        return false;
     }
+
+    // rr:villain-defeat.3.1: a next stage of the same title is the same character.
+    private static bool SameTitle(ICardFacts facts, Card villain, Card? following, string? followingFace) =>
+        following is not null && string.Equals(
+            facts.Title(villain.FaceId), facts.Title(followingFace ?? following.FaceId), StringComparison.Ordinal);
 }

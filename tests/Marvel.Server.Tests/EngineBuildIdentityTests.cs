@@ -30,7 +30,7 @@ public sealed class EngineBuildIdentityTests
 
         Assert.Equal(new Version(0, 1, 0, 0), assembly);
         Assert.Equal(
-            "v0.1.0-dev.0 · engine engine-replay-v65 · protocol 50 · save 8",
+            "v0.1.0-dev.0 · engine engine-replay-v65 · protocol 51 · save 8",
             EngineBuildIdentity.Display);
     }
 }

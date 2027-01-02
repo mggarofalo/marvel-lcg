@@ -5,6 +5,11 @@ namespace Marvel.Rules.Play;
 
 internal static class VillainStageInheritance
 {
+    /// <summary>Whether the next stage is the same character, so it inherits what the defeated stage held.</summary>
+    /// <remarks><c>rr:villain-defeat.3.2</c> carries attachments and tokens to a stage of the same title.</remarks>
+    internal static bool Carries(ICardFacts facts, Card was, Card now) => string.Equals(
+        facts.Title(was.FaceId), facts.Title(now.FaceId), StringComparison.Ordinal);
+
     /// <summary>
     /// What a new villain stage keeps from the old one —
     /// <c>rr:villain-defeat.3</c> and <c>.4</c>.
@@ -34,8 +39,7 @@ internal static class VillainStageInheritance
         World world, ICardFacts facts, Card was, Card now, string trigger,
         List<GameEvent> events, IReadOnlyDictionary<string, long> carriedTokens)
     {
-        bool same = string.Equals(
-            facts.Title(was.FaceId), facts.Title(now.FaceId), StringComparison.Ordinal);
+        bool same = Carries(facts, was, now);
 
         foreach (var area in world.Areas.ToList())
         {

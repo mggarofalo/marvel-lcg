@@ -10,8 +10,9 @@ namespace Marvel.Server;
 /// <para>
 /// The load contract, all of it the engine's choice. The shipped datasets are
 /// built alone, and a failure there is fatal. Each source is then built in the
-/// view of the shipped datasets and itself: it must parse strictly, its book
-/// must lower and bind its areas, and its products must hold together, each
+/// view of the shipped datasets and itself: it must parse strictly, its card
+/// rows must hold up beside the shipped ones, its book must lower and bind
+/// its areas, and its products must hold together, each
 /// brought row dealt against the heroes and scenarios of that view. Sources
 /// only add: a source that defines, brings or holds what the shipped datasets
 /// already do fails in its view. Two sources that define, bring or hold the
@@ -30,6 +31,7 @@ internal sealed class ContentLibrary
     private readonly string abilities;
     private readonly ImmutableSortedDictionary<string, ContentSource> sources;
     private readonly ImmutableDictionary<string, string> owners;
+    private readonly ImmutableSortedDictionary<string, CardCatalog> printers;
     private readonly ConcurrentDictionary<string, Lazy<ContentView>> views = new(StringComparer.Ordinal);
 
     private ContentLibrary(
@@ -45,6 +47,9 @@ internal sealed class ContentLibrary
         Shipped = shipped;
         Added = added;
         Refused = refused;
+        printers = added.Values
+            .SelectMany(view => view.Cards.Faces.Where(face => !shipped.Cards.Has(face)).Select(face => (face, view.Cards)))
+            .ToImmutableSortedDictionary(item => item.face, item => item.Cards, StringComparer.Ordinal);
         owners = added.SelectMany(view => Offers(shipped, view.Value).Select(offer => (offer, view.Key)))
             .ToImmutableDictionary(item => item.offer, item => item.Key, StringComparer.Ordinal);
     }
@@ -61,12 +66,18 @@ internal sealed class ContentLibrary
     /// <summary>What a save records of each loaded source, in ordinal order of source id.</summary>
     internal IEnumerable<ContentSourceIdentity> Identities => sources.Values.Select(source => source.Identity);
 
+    /// <summary>The faces the loaded sources print beside the shipped card dataset, in ordinal order.</summary>
+    internal IEnumerable<string> AddedFaces => printers.Keys;
+
+    /// <summary>The catalogue that prints a face: the shipped one, or that of the source that added the face.</summary>
+    internal CardCatalog CardsOf(string face) => printers.GetValueOrDefault(face, cards);
+
     /// <summary>Builds the shipped view, then loads every source that holds up beside it.</summary>
     internal static ContentLibrary Load(
         CardCatalog cards, string setup, string abilities,
         IReadOnlyList<ContentSource> candidates, IReadOnlyList<RefusedContentSource> unreadable)
     {
-        var shipped = ContentView.Build(cards, setup, [], [abilities]);
+        var shipped = ContentView.Build(cards, [], setup, [], [abilities]);
         var refused = unreadable.ToDictionary(item => item.Source, item => item.Reason, StringComparer.Ordinal);
         var built = new SortedDictionary<string, (ContentSource Source, ContentView View)>(StringComparer.Ordinal);
         foreach (var candidate in candidates)
@@ -137,7 +148,7 @@ internal sealed class ContentLibrary
     private static ContentView Build(
         CardCatalog cards, string setup, string abilities, IReadOnlyList<ContentSource> sources) =>
         ContentView.Build(
-            cards, setup,
+            cards, [.. sources.Select(source => source.Cards).OfType<string>()], setup,
             [.. sources.Select(source => source.Setup).OfType<string>()],
             [abilities, .. sources.Select(source => source.Abilities).OfType<string>()]);
 

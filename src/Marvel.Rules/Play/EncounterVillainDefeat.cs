@@ -12,6 +12,7 @@ internal static class EncounterVillainDefeat
         var group = topology.Groups.Single(candidate => candidate.Stages.Contains(villain));
         int stage = group.Stages.ToList().IndexOf(villain);
         Card? next = stage + 1 < group.Stages.Count ? group.Stages[stage + 1] : null;
+        if (Waits(world, villain, group.Scheme, next, trigger)) return true;
         bool active = ReferenceEquals(topology.Active, group);
         var tokens = villain.Tokens;
         var area = villain.Area;
@@ -30,6 +31,19 @@ internal static class EncounterVillainDefeat
             return false;
         }
         return active && ActiveVillainSelection.Schedule(world, trigger, events);
+    }
+
+    // What this defeat discards leaves before anything moves: the stage's
+    // attachments unless the next stage inherits them, and the side scheme's
+    // when no stage follows.
+    private static bool Waits(World world, Card villain, Card scheme, Card? next, string trigger)
+    {
+        var again = LeavingAttachments.DefeatAgain(world, villain, trigger);
+        if (next is not null)
+            return !VillainStageInheritance.Carries(world.Facts, villain, next)
+                && LeavingAttachments.Wait(world, villain, trigger, again);
+        return LeavingAttachments.Wait(world, villain, trigger, again)
+            || LeavingAttachments.Wait(world, scheme, trigger, again);
     }
 
     private static bool Promote(World world, Card prior, Card next,

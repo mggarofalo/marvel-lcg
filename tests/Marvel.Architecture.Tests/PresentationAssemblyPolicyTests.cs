@@ -281,6 +281,8 @@ public sealed class PresentationAssemblyPolicyTests
             "Marvel.Protocol.HistoryUndoStatus",
             "Marvel.Protocol.IEngineTransport",
             "Marvel.Protocol.ModularSetupChoice",
+            // The client checks the refused-folder list against the protocol's own bounds.
+            "Marvel.Protocol.RefusedContent",
             "Marvel.Observability.OperationalLog",
             // The client selects and owns an explicitly queued embedded transport.
             "Marvel.Protocol.RuntimeIdentity",

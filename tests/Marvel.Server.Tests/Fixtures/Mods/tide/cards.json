@@ -1,0 +1,222 @@
+{
+  "cards": [
+    {
+      "card_id": "tide_01a",
+      "name": "Tide",
+      "type": "Hero",
+      "traits": [
+        "AQUATIC"
+      ],
+      "attributes": {
+        "ATK": "2",
+        "DEF": "2",
+        "HP": "11",
+        "HS": "5",
+        "THW": "2",
+        "Unique": "1"
+      },
+      "pack": "tide",
+      "set": "tide"
+    },
+    {
+      "card_id": "tide_01b",
+      "name": "Mara Voss",
+      "type": "AlterEgo",
+      "traits": [
+        "SAILOR"
+      ],
+      "attributes": {
+        "HP": "11",
+        "HS": "6",
+        "REC": "3",
+        "Unique": "1"
+      },
+      "text": "Tide Tables — <b>Resource</b>: Generate a [mental] resource. (Limit once per round.)",
+      "text_plain": "Tide Tables — Resource: Generate a mental resource. (Limit once per round.)",
+      "pack": "tide",
+      "set": "tide"
+    },
+    {
+      "card_id": "tide_02",
+      "name": "Harbor Pilot",
+      "subname": "Osei Brandt",
+      "type": "Ally",
+      "traits": [
+        "SAILOR"
+      ],
+      "attributes": {
+        "Class": "Hero",
+        "ATK": "1*",
+        "Cost": "2",
+        "HP": "2",
+        "RES": "Y",
+        "THW": "1",
+        "Unique": "1"
+      },
+      "pack": "tide",
+      "set": "tide"
+    },
+    {
+      "card_id": "tide_03",
+      "name": "Riptide",
+      "type": "Event",
+      "traits": [
+        "ATTACK"
+      ],
+      "attributes": {
+        "Class": "Hero",
+        "Cost": "0",
+        "RES": "B"
+      },
+      "text": "<b>Action</b> <i>(attack)</i>: Deal 2 damage to an enemy.",
+      "text_plain": "Action (attack): Deal 2 damage to an enemy.",
+      "pack": "tide",
+      "set": "tide"
+    },
+    {
+      "card_id": "tide_04",
+      "name": "Sounding Line",
+      "type": "Event",
+      "attributes": {
+        "Class": "Hero",
+        "Cost": "1",
+        "RES": "Y"
+      },
+      "text": "<b>Action</b>: Draw 2 cards.",
+      "text_plain": "Action: Draw 2 cards.",
+      "pack": "tide",
+      "set": "tide"
+    },
+    {
+      "card_id": "tide_05",
+      "name": "Storm Lantern",
+      "type": "Upgrade",
+      "traits": [
+        "ITEM"
+      ],
+      "attributes": {
+        "Class": "Hero",
+        "Cost": "1",
+        "RES": "R",
+        "Uses": "2,oil"
+      },
+      "text": "Uses (2 oil counters).",
+      "text_plain": "Uses (2 oil counters).",
+      "pack": "tide",
+      "set": "tide"
+    },
+    {
+      "card_id": "tide_06",
+      "name": "The Gull's Rest",
+      "type": "Support",
+      "traits": [
+        "LOCATION"
+      ],
+      "attributes": {
+        "Class": "Hero",
+        "Cost": "1",
+        "RES": "Y",
+        "Unique": "1"
+      },
+      "pack": "tide",
+      "set": "tide"
+    },
+    {
+      "card_id": "tide_07",
+      "name": "Breakwater",
+      "type": "Event",
+      "traits": [
+        "DEFENSE"
+      ],
+      "attributes": {
+        "Class": "Hero",
+        "Cost": "1",
+        "RES": "R"
+      },
+      "pack": "tide",
+      "set": "tide"
+    },
+    {
+      "card_id": "tide_08",
+      "name": "Sea Legs",
+      "type": "Resource",
+      "attributes": {
+        "Class": "Hero",
+        "RES": "BB"
+      },
+      "pack": "tide",
+      "set": "tide"
+    },
+    {
+      "card_id": "tide_09",
+      "name": "Overdue Charter",
+      "type": "Obligation",
+      "attributes": {
+        "Boost": "2",
+        "GiveTo": "Mara Voss"
+      },
+      "text": "Give to the Mara Voss player.",
+      "text_plain": "Give to the Mara Voss player.",
+      "pack": "tide",
+      "set": "tide"
+    },
+    {
+      "card_id": "tide_10",
+      "name": "Scuttled Fleet",
+      "type": "SideScheme",
+      "attributes": {
+        "Boost": "3",
+        "Nemesis": "Mara Voss",
+        "StartingThreat": "3*"
+      },
+      "pack": "tide",
+      "set": "tide_nemesis"
+    },
+    {
+      "card_id": "tide_11",
+      "name": "Wrecker",
+      "type": "Minion",
+      "traits": [
+        "CRIMINAL"
+      ],
+      "attributes": {
+        "ATK": "2",
+        "Boost": "2",
+        "HP": "4",
+        "Nemesis": "Mara Voss",
+        "SCH": "1",
+        "Unique": "1"
+      },
+      "pack": "tide",
+      "set": "tide_nemesis"
+    },
+    {
+      "card_id": "tide_12",
+      "name": "False Light",
+      "type": "Treachery",
+      "attributes": {
+        "Boost": "1",
+        "Nemesis": "Mara Voss"
+      },
+      "pack": "tide",
+      "set": "tide_nemesis"
+    },
+    {
+      "card_id": "tide_13",
+      "name": "Low Water",
+      "type": "Treachery",
+      "attributes": {
+        "Boost": "2",
+        "Nemesis": "Mara Voss"
+      },
+      "pack": "tide",
+      "set": "tide_nemesis",
+      "stat_annotations": {
+        "Boost": {
+          "value": "2",
+          "special_star": false
+        }
+      }
+    }
+  ]
+}
