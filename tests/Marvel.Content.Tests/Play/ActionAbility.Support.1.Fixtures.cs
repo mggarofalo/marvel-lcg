@@ -62,8 +62,7 @@ internal static class ActionAbilitySupportFixtures
           "then": { "seq": [
             { "discard": { "titled": "Hydra Mercenary" } },
             { "putIntoPlay": {
-              "card": { "titled": "Hydra Mercenary" },
-              "where": "engagedWithYou"
+              "card": { "titled": "Hydra Mercenary" }
             } },
             { "dealDamage": {
               "cards": { "{{rank}}": {

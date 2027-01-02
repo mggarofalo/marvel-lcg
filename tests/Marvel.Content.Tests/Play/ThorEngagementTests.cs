@@ -228,10 +228,10 @@ public sealed class ThorEngagementTests : CoreCardTestBase
             "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
             "effect":{"seq":[{"dealDamage":{"cards":{"titled":"Hydra Mercenary"},"amount":1}},
               {"if":{"test":{"hasTrait":{"card":"you","trait":"AERIAL"}},
-                "then":{"putIntoPlay":{"card":{"titled":"Hydra Mercenary"},"where":"engagedWithYou"}}}}]}}]},
+                "then":{"putIntoPlay":{"card":{"titled":"Hydra Mercenary"}}}}}]}}]},
           {"card":"06003","abilities":[{
             "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
-            "effect":{"putIntoPlay":{"card":{"titled":"Hydra Mercenary"},"where":"engagedWithYou"}}}]},
+            "effect":{"putIntoPlay":{"card":{"titled":"Hydra Mercenary"}}}}]},
           {"card":"01101","abilities":[]},
           {"card":"01188","abilities":[]},
           {"card":"01167","abilities":[{

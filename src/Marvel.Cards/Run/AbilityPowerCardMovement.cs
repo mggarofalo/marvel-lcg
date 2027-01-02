@@ -36,9 +36,8 @@ internal static class AbilityPowerCardMovement
         var discarded = new HashSet<int>(state.Discarded);
         if (!discarded.Remove(card.ObjectId)) return state;
         var engagement = new Dictionary<int, int>(state.Engagement);
-        if (entry.Engages)
-            engagement[card.ObjectId] = entry.Where == AbilityPlayDestination.EngagedWithFirstPlayer
-                ? cast.World.FirstPlayer : Resolver(cast);
+        if (!entry.IntoGameArea && EffectiveCards.Kind(card, cast.World.Facts) == CardKind.Minion)
+            engagement[card.ObjectId] = Expressions(cast).EntrySeat(entry);
         state = state with { Discarded = discarded, Engagement = engagement };
         if (StateFields.Modified(
                 cast.World, card, "toughness", cast.World.Facts,

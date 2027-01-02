@@ -30,12 +30,13 @@ public sealed class BlindHeldOutCardTests(ITestOutputHelper output)
     // kernel word; 46029 Sauron and 16184 On the Hunt because activatingEnemy and the enemy
     // slot of giveAdditionalBoost are; 32043 Attack Training, 32094 Gauntlet Beam and 36033
     // Switchblade because attachTo is; 50009 The Iliad
-    // because its Uses keyword is the card's fact and its row states only abilities.
-    private const int Authorable = 16;
+    // because its Uses keyword is the card's fact and its row states only abilities; 40015
+    // Fantomex because putIntoPlay names no place, the card's type giving it.
+    private const int Authorable = 17;
     private const int Missing = 29;
 
     // SHA-256 of the sample's cards as System.Text.Json writes them without whitespace.
-    private const string Frozen = "DAC2605A10625DE15EAB9BA5CF839B6932CC1D620C66FE5F9EB2E0D60BB86BAE";
+    private const string Frozen = "5F36960EC6D8F59BC508FA2953C4A1AF3C0B6B50F28AB4B633050AA7B55EF887";
 
     private static readonly Lazy<JsonDocument> Fixture = new(() => Read("blind-held-out-cards.json"));
 

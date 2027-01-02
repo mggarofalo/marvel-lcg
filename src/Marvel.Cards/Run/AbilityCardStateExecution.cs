@@ -65,25 +65,6 @@ internal static class AbilityCardStateExecution
             included: cards.Select(card => card.ObjectId).ToArray());
     }
 
-    internal static void PutIntoPlay(Card card, int player, AbilityCardStateContext context)
-    {
-        if (Uniqueness.IsBlocked(context.World, context.World.Facts, card, PlayArea.Of(player)))
-        {
-            if (card.Area.Type != DeckType.EncounterDiscardPile)
-                Rules.Play.Discard.Card(context.World, card, context.Trigger, context.Events);
-            return;
-        }
-        var from = card.Area;
-        var into = context.World.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(player));
-        World.MoveToTop(card, into);
-        context.Events.Add(new CardsMoved(Places.Reference(from), Places.Reference(into),
-            [new Landing(card.ObjectId, into.Cards.Count - 1)])
-        { Trigger = context.Trigger, Verb = "Put_Into_Play" });
-        if (!DeckTypes.IsInPlay(from.Type))
-            Reveal.EnterPlay(
-                context.World, context.World.Facts, card, context.Events,
-                abilities: context.CardPlayAbilities);
-    }
     internal static bool TryRun(AbilityEffect effect, AbilityCardStateContext context)
     {
         if (TryRunStateEffect(effect, context)) return true;

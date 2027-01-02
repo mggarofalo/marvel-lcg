@@ -14,7 +14,7 @@ internal static class ActionAbilityTypedSelectorConsumersFixtures
         "discard" => ("""{"discard":{"titled":"Shocker"}}""", "01103", DeckType.EngagedEnemiesArea),
         "moveDamage" => ("""{"moveDamage":{"from":"you","to":{"titled":"Shocker"},"amount":1}}""", "01103", DeckType.EngagedEnemiesArea),
         "removeThreat" => ("""{"removeThreat":{"scheme":{"select": {"kind": "sideScheme"}},"amount":1}}""", "01127", DeckType.SideSchemesArea),
-        _ => ("""{"putIntoPlay":{"card":{"select":{"in":"encounterDiscardPile","kind":"minion"}},"where":"engagedWithYou"}}""", "01103", DeckType.EncounterDiscardPile),
+        _ => ("""{"putIntoPlay":{"card":{"select":{"in":"encounterDiscardPile","kind":"minion"}}}}""", "01103", DeckType.EncounterDiscardPile),
     };
     internal static (Card Source, Card Affected) PrepareAreaChange(World board, string operation, string face, DeckType area)
     {

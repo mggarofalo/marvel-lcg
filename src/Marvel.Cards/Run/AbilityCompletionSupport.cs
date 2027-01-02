@@ -15,7 +15,9 @@ internal static class AbilityCompletionSupport
             foreach (var child in AbilityEffectStructure.AllEffectChildren(effect)) Validate(child, source);
             return;
         }
-        if (effect is AbilityEffect.PutIntoPlay { AllyUnderYourControl: true }) return;
+        // Which arm a putIntoPlay takes is known only once its card is found: the ally arm
+        // reports its own outcome, and AbilityEffectResolution raises for every other type.
+        if (effect is AbilityEffect.PutIntoPlay) return;
         if (AbilityTakenCards.Takes(effect) || AbilityCompletion.Searches(effect))
             throw new RulesNotImplementedException(
                 $"'{source}' has no completed-result semantics for '{effect.OperationName()}' of a deck top, random cards or cards outside play");

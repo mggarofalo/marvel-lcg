@@ -198,6 +198,19 @@ internal sealed class AbilityExpressionEvaluation(
             && context.Occurrence.Player >= 0 && completed.Player == context.Occurrence.Player
             && completed.DamagedIdentities.Contains(context.World.Seats[context.Occurrence.Player].IdentityCard.ObjectId);
 
+    /// <summary>The player a card that <c>putIntoPlay</c> puts into play enters for.</summary>
+    /// <remarks>
+    /// The player the ability names, else the resolving player (rr:engage: a minion engages "the
+    /// player who ... put it into play" unless the effect says otherwise). A scenario card's own
+    /// ability has no resolving player, and rr:first-player.2 gives the first player what "the
+    /// players" must do.
+    /// </remarks>
+    internal int EntrySeat(AbilityEffect.PutIntoPlay entry)
+    {
+        if (entry.Player is { } named) return Seat(named);
+        return context.Bindings.Player >= 0 ? context.Bindings.Player : context.World.FirstPlayer;
+    }
+
     internal int Seat(AbilityPlayer player) => player switch
     {
         AbilityPlayer.TriggerPlayer => context.Occurrence.Player,

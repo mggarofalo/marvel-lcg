@@ -40,8 +40,8 @@ public sealed class SubjectAreaTests
     [InlineData("{\"moveCard\":{\"cards\":" + Discarded + ",\"to\":\"yourHand\"}}")]
     [InlineData("{\"chooseCard\":{\"from\":" + Discarded + ",\"effect\":{\"moveCard\":{\"card\":\"chosen\",\"to\":\"yourHand\"}}}}")]
     // rr:play-put-into-play: once put into play the chosen card is in play.
-    [InlineData("{\"chooseCard\":{\"from\":" + HandAlly + ",\"effect\":{\"seq\":[{\"putIntoPlay\":{\"card\":\"chosen\",\"where\":\"yourPlayArea\"}},{\"exhaust\":\"chosen\"}]}}}")]
-    [InlineData("{\"search\":{\"in\":\"yourDeck\",\"for\":{\"kind\":\"ally\"},\"then\":{\"seq\":[{\"putIntoPlay\":{\"card\":\"chosen\",\"where\":\"yourPlayArea\"}},{\"exhaust\":\"chosen\"}]}}}")]
+    [InlineData("{\"chooseCard\":{\"from\":" + HandAlly + ",\"effect\":{\"seq\":[{\"putIntoPlay\":{\"card\":\"chosen\"}},{\"exhaust\":\"chosen\"}]}}}")]
+    [InlineData("{\"search\":{\"in\":\"yourDeck\",\"for\":{\"kind\":\"ally\"},\"then\":{\"seq\":[{\"putIntoPlay\":{\"card\":\"chosen\"}},{\"exhaust\":\"chosen\"}]}}}")]
     public void AnEffectThatRefersToAnAreaOutsidePlayLoads(string effect) =>
         Assert.NotNull(SoundnessBook.Program(effect));
 

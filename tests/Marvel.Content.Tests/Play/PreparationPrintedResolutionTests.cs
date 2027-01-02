@@ -137,7 +137,7 @@ public sealed class PreparationPrintedResolutionTests
         // A departing card "is considered to be a new copy of the card".
         // Damage already applied still resolves the Preparation ability.
         string movement = reenter
-            ? """{"seq":[{"discard":"trigger.subject"},{"putIntoPlay":{"card":"trigger.subject","where":"engagedWithYou"}}]}"""
+            ? """{"seq":[{"discard":"trigger.subject"},{"putIntoPlay":{"card":"trigger.subject"}}]}"""
             : """{"discard":"trigger.subject"}""";
         var f = new PreparationPrintedFixture("01182", interruptEffect:
             "{\"choose\":{\"options\":[" + movement + ", {\"giveStatus\":{\"card\":\"you\",\"status\":\"confused\"}}]}}");
