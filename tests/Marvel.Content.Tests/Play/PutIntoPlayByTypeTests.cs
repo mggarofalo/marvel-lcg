@@ -102,6 +102,31 @@ public sealed class PutIntoPlayByTypeTests
     }
 
     [Fact]
+    [Rule("rr:initiating-abilities")]
+    public void AnAbilityWhoseCardIsNotThereIsNotOffered()
+    {
+        // rr:initiating-abilities: an ability that cannot change the game state cannot be
+        // initiated. With no Shocker in the discard pile nothing can enter play.
+        var (f, source) = Board("{\"putIntoPlay\":{\"card\":" + Shocker + "}}", resolver: 0);
+
+        Assert.DoesNotContain(f.Runner.Actions(f.World, 0), action => action.Card == source.ObjectId);
+    }
+
+    [Fact]
+    [Rule("pack:mc11:areas")]
+    public void OnlyAVillainEntersAGameArea()
+    {
+        // pack:mc11:areas adds a villain to a player's own game area; an ally found by a row
+        // that names the game area is not put into that player's play area instead.
+        var (f, source) = Board("{\"putIntoPlay\":{\"card\":" + NickFury + ",\"where\":\"yourGameArea\"}}", resolver: 0);
+        var ally = f.World.CreateCard("01084", f.World.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+
+        Assert.Throws<RulesNotImplementedException>(() => Use(f, source, resolver: 0));
+
+        Assert.Equal(DeckType.DiscardPile, ally.Area.Type);
+    }
+
+    [Fact]
     [Rule("rr:first-player.2")]
     public void ACardNoPlayerResolvesEntersAMinionForTheFirstPlayer()
     {

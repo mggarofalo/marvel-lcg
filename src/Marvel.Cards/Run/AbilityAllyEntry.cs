@@ -29,7 +29,7 @@ internal static class AbilityAllyEntry
     internal static bool HasTarget(AbilityEffect.PutIntoPlay effect, AbilityAdmissionScope cast)
     {
         var card = cast.Context.Selectors().Find(effect.Card);
-        return card is not null && (!IsAlly(cast.World, card)
+        return card is not null && (effect.IntoGameArea || !IsAlly(cast.World, card)
             || AllyCardEntry.CanPut(cast.World, card, AbilityInitiationPrimitives.Expressions(cast).EntrySeat(effect)));
     }
 
@@ -38,7 +38,7 @@ internal static class AbilityAllyEntry
     {
         var card = cast.Context.Selectors().Find(effect.Card);
         if (card is null) return AdmissionResolution.None;
-        if (!IsAlly(cast.World, card)) return null;
+        if (effect.IntoGameArea || !IsAlly(cast.World, card)) return null;
         return AllyCardEntry.CanPut(cast.World, card, AbilityInitiationPrimitives.Expressions(cast).EntrySeat(effect))
             ? AdmissionResolution.Full : AdmissionResolution.None;
     }
@@ -46,11 +46,14 @@ internal static class AbilityAllyEntry
     internal static bool TryRun(AbilityResolutionExecution execution, AbilityEffect effect,
         AbilityResolutionState cast)
     {
-        if (effect is not AbilityEffect.PutIntoPlay entry) return false;
+        // A villain entering a game area is never this arm's, whatever the card found.
+        if (effect is not AbilityEffect.PutIntoPlay { IntoGameArea: false } entry) return false;
         var card = execution.Find(entry.Card, cast);
         if (card is null)
         {
-            // No card is the one named: nothing enters play, and the effect did not resolve.
+            // Only a selection that can name nothing but an ally is known to be this arm's
+            // with no card found: nothing enters play. Any other raises with the entry procedure.
+            if (entry.Card is not AbilityCardSelection.DefeatedAllyInYourDiscardPile) return false;
             cast.CompletedOutcome = AbilityStructuralOutcome.None;
             return true;
         }
