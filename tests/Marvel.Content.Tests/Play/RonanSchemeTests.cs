@@ -127,6 +127,31 @@ public sealed class RonanSchemeTests : CoreCardTestBase
     [InlineData(false)]
     [InlineData(true)]
     [Rule("rr:activation.7")]
+    public void SingleMindedFuryReadsAnAttackOnAPlayerWhoIsNotLast(bool stunned)
+    {
+        // "If no attack was made this way, this card gains surge" names no player, so it is
+        // read once after every player's part. The first of two players controls the stone:
+        // Ronan's attack on them is an attack made this way, and a stunned Ronan's is not
+        // (rr:stun-stunned.6), which gives one surge and no more.
+        var world = RonanBoards.Board(players: 2);
+        var ronan = GrootBoards.Villain(world);
+        RonanBoards.Stone(world, world.Seats[0].IdentityCard);
+        if (stunned) Statuses.Give(world, ronan, Statuses.Stunned);
+        BadoonBoards.OnTop(world, RonanBoards.PincerManeuver);
+        BadoonBoards.OnTop(world, RonanBoards.PincerManeuver);
+        RonanBoards.Reveal(world, RonanBoards.SingleMindedFury);
+
+        BadoonBoards.Drive(world);
+
+        Assert.Equal(stunned, world.Seats[0].IdentityCard.Damage == 0);
+        Assert.Equal(0, world.Seats[1].IdentityCard.Damage);
+        Assert.Equal(stunned ? 1 : 0, world.Cards.Count(card => card.Area.Type == DeckType.DealtEncounterCardsDeck));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Rule("rr:activation.7")]
     public void SingleMindedFurySurgesWhenNoAttackIsMade(bool stunned)
     {
         // "If no attack was made this way, this card gains surge." No player controls a stone on

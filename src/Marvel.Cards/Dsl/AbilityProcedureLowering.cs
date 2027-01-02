@@ -201,19 +201,9 @@ internal static class AbilityProcedureLowering
         if (!attack && fields.ContainsKey("dealBoostCards"))
             throw location.Error("dealBoostCards is supported only for attacks");
         AbilityCardSelection? against = null;
-        bool engagedHero = false;
         if (fields.TryGetValue("target", out var target))
-        {
-            engagedHero = target is AbilityValue.Word { Value: "engagedHero" };
-            // "Attacks that hero" names an attack; the engaged hero is no player whose form decides.
-            if (engagedHero && !attack)
-                throw location.Child("target").Error("engagedHero is supported only for attacks");
-            if (!engagedHero)
-            {
-                against = SelectCards(target, location.Child("target"));
-            }
-        }
-        return new(kind, Selected(fields, "enemy", location), against, engagedHero, Boolean(fields, "dynamic", location))
+            against = SelectCards(target, location.Child("target"));
+        return new(kind, Selected(fields, "enemy", location), against, Boolean(fields, "dynamic", location))
         {
             ChooseOneEnemy = chooseOne,
             DealBoostCards = !fields.ContainsKey("dealBoostCards") || Boolean(fields, "dealBoostCards", location),

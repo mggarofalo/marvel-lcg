@@ -2907,7 +2907,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": {"seq": [{"activate": {"enemy": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "MASTERS_OF_EVIL"}}, "kind": "attack", "target": "engagedHero"}}, {"if": {"test": {"not": {"atLeast": {"value": {"measure": {"of": "activated"}}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "MASTERS_OF_EVIL"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}]}
+          "effect": {"seq": [{"eachPlayer": {"effect": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"activate": {"enemy": {"select": {"kind": "minion", "trait": "MASTERS_OF_EVIL", "engagedWith": "you"}}, "kind": "attack"}}}}}}, {"if": {"test": {"not": {"atLeast": {"value": {"measure": {"of": "activated"}}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "MASTERS_OF_EVIL"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}]}
         }
       ]
     },
@@ -8076,7 +8076,7 @@
             "event": "WhenCardRevealed",
             "subject": "this"
           },
-          "effect": {"seq": [{"activate": {"enemy": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "kind": "attack", "target": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"measure": {"of": "activated", "target": "you"}}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
+          "effect": {"seq": [{"eachPlayer": {"effect": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"activate": {"enemy": {"select": {"kind": "minion", "trait": "HYDRA", "engagedWith": "you"}}, "kind": "attack"}}}}}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"measure": {"of": "activated", "target": "you"}}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
         }
       ]
     },
@@ -8089,7 +8089,7 @@
             "event": "WhenCardRevealed",
             "subject": "this"
           },
-          "effect": {"seq": [{"activate": {"enemy": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "kind": "attack", "target": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"measure": {"of": "activated", "target": "you"}}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
+          "effect": {"seq": [{"eachPlayer": {"effect": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"activate": {"enemy": {"select": {"kind": "minion", "trait": "HYDRA", "engagedWith": "you"}}, "kind": "attack"}}}}}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"measure": {"of": "activated", "target": "you"}}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
         }
       ]
     },
@@ -12379,7 +12379,7 @@
             "event": "WhenCardRevealed",
             "subject": "this"
           },
-          "effect": {"seq": [{"activate": {"enemy": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "kind": "attack", "target": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"measure": {"of": "activated", "target": "you"}}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
+          "effect": {"seq": [{"eachPlayer": {"effect": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"activate": {"enemy": {"select": {"kind": "minion", "trait": "HYDRA", "engagedWith": "you"}}, "kind": "attack"}}}}}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"measure": {"of": "activated", "target": "you"}}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
         }
       ]
     },
@@ -23614,7 +23614,7 @@
       "name": "Single-Minded Fury",
       "note": "When Revealed: Ronan the Accuser attacks the player who controls the Power Stone (even if that player is in alter-ego form). If no attack was made this way, this card gains surge. The player who controls the stone is the one in whose play area it is (see Ronan the Accuser, 16103). An ability may attack a player's alter-ego (rr:attack-enemy-activation.1.1). When the stone is attached to Ronan no player controls it, so no attack is made; a canceled attack, such as one a stunned Ronan replaces, is not made either (rr:activation.7), as for Mad Genius (02013). Boost: attach the Power Stone to Ronan the Accuser; a stone already on him stays.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "aPlayer"}}}, "then": {"eachPlayer": {"order": "playerOrder", "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "you"}}}, "then": {"seq": [{"activate": {"enemy": {"titled": "Ronan the Accuser"}, "kind": "attack", "target": "you"}}, {"if": {"test": {"not": {"atLeast": {"value": {"measure": {"of": "activated"}}, "count": 1}}}, "then": {"gainSurge": 1}}}]}}}}}, "else": {"gainSurge": 1}}}},
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"eachPlayer": {"order": "playerOrder", "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "you"}}}, "then": {"activate": {"enemy": {"titled": "Ronan the Accuser"}, "kind": "attack", "target": "you"}}}}}}, {"if": {"test": {"not": {"atLeast": {"value": {"measure": {"of": "activated"}}, "count": 1}}}, "then": {"gainSurge": 1}}}]}},
         {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"attach": {"cards": {"titled": "Power Stone"}, "to": {"select": {"title": "Ronan the Accuser"}}}}}
       ]
     },

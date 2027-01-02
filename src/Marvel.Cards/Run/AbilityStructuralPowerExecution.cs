@@ -144,24 +144,19 @@ internal static class AbilityStructuralPowerExecution
         if (seat < 0)
             return new Unsupported(
                 $"'{context.SourceFace}' initiates an enemy attack against a character with no attacked player");
-        if (attack && AgainstEliminatedPlayer(context, activation, seat))
+        // rr:player-elimination.5: "If a player is eliminated partway through the resolution
+        // of an ability, resolve the entire ability." rr:player-elimination.6: "Effects that
+        // refer to the players in the game ignore eliminated players", and
+        // rr:player-elimination.step.5: "Eliminated players no longer participate in the game",
+        // so no enemy attacks an eliminated player. A scheme is not skipped:
+        // rr:scheme-enemy-activation.step.3 places threat on the main scheme without a player,
+        // and ruling 79c57a49f6e38fe0 has an eliminated player finish Metal Shards "by placing
+        // the magnet counter on the main scheme" while skipping the main scheme's "you" response.
+        if (attack && context.Expressions.World.Seats[seat].Eliminated)
             return new ScheduleActivationsCommand(activation, attack, [], -1);
         return HasCurrentActivationTarget(activation, against) ? null
             : new Unsupported($"'{context.SourceFace}' cannot resolve its explicit attacked character");
     }
-
-    // rr:player-elimination.5: "If a player is eliminated partway through the resolution
-    // of an ability, resolve the entire ability." rr:player-elimination.6: "Effects that
-    // refer to the players in the game ignore eliminated players", and
-    // rr:player-elimination.step.5: "Eliminated players no longer participate in the game",
-    // so no enemy attacks an eliminated player. An engaged-hero attack takes each enemy's
-    // engaged player instead. A scheme is not skipped: rr:scheme-enemy-activation.step.3
-    // places threat on the main scheme without a player, and ruling 79c57a49f6e38fe0 has an
-    // eliminated player finish Metal Shards "by placing the magnet counter on the main
-    // scheme" while skipping the main scheme's "you" response.
-    private static bool AgainstEliminatedPlayer(
-        AbilityStructuralContext context, AbilityEffect.ActivateEnemies activation, int seat) =>
-        !activation.EngagedHero && context.Expressions.World.Seats[seat].Eliminated;
 
     // An omitted target uses the attacked identity. A retained explicit target
     // must still be that in-play incarnation; it never authorizes a substitute.
@@ -191,13 +186,7 @@ internal static class AbilityStructuralPowerExecution
         AbilityStructuralContext context, AbilityEffect.ActivateEnemies activation,
         IReadOnlyList<Card> enemies, int seat) =>
         [
-            .. enemies.Select(enemy => new ActivationTarget(
-                    enemy, activation.EngagedHero ? enemy.Area.PlayArea.Player : seat))
-                .Where(target => target.Seat >= 0
-                    && (!activation.EngagedHero || Forms.In(
-                        context.Expressions.World,
-                        context.Expressions.World.Seats[target.Seat],
-                        context.Expressions.World.Facts, Forms.Hero))),
+            .. enemies.Select(enemy => new ActivationTarget(enemy, seat)).Where(target => target.Seat >= 0),
         ];
 
     internal static List<Card> ActivationCandidates(

@@ -267,5 +267,5 @@ wait_for_container_log "$prefix-downgraded" 'unsupported_downgrade'
 stop_server "$prefix-downgraded"
 
 docker run --rm --entrypoint dotnet "$current_image" Marvel.Server.Host.dll --version |
-  grep -F "v$current_version · engine engine-replay-v64 · protocol 51 · save 8"
+  grep -F "v$current_version · engine engine-replay-v65 · protocol 51 · save 8"
 echo 'SERVER_COMMUNITY_UPGRADE_SMOKE_OK'

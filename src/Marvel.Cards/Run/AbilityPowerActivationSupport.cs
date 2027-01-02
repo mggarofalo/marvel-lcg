@@ -10,7 +10,7 @@ internal static class AbilityPowerActivationSupport
         Effects: [AbilityEffect.ActivateEnemies
         {
             Kind: AbilityActivationKind.Attack, Enemies: AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen },
-            Against: null, EngagedHero: false, Dynamic: false, Modifier: null,
+            Against: null, Dynamic: false, Modifier: null,
         }, AbilityEffect.AttackDamage
         {
             Cards: AbilityCardSelection.Bound { Binding: AbilityCardBinding.Chosen },

@@ -417,7 +417,6 @@ legacy EndOfVillainPhase
 legacy enemiesWithTrait
 legacy enemyScheme
 legacy engagedEnemies
-legacy engagedHero
 legacy engagedPlayer
 legacy engageTopAsMinion
 legacy Event
