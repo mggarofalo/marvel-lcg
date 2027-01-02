@@ -18,6 +18,8 @@ public enum AbilityCardInstruction
     Reveal,
     /// <summary>Give the selected enemy an additional boost card.</summary>
     GiveAdditionalBoost,
+    /// <summary>Give the selected enemy an additional boost card for the activation in progress, if it is the one activating.</summary>
+    GiveBoostForActivation,
     /// <summary>Place prevented damage on the selected card.</summary>
     SoakDamage,
     /// <summary>Replace imminent threat with damage to the selected card.</summary>

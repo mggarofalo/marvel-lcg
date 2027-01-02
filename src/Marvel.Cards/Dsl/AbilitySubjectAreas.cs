@@ -34,6 +34,7 @@ internal static class AbilitySubjectAreas
             AbilityCardInstruction.Ready => In.Play,
             AbilityCardInstruction.DiscardEach => In.Play,
             AbilityCardInstruction.GiveAdditionalBoost => In.Play,
+            AbilityCardInstruction.GiveBoostForActivation => In.Play,
             AbilityCardInstruction.SoakDamage => In.Play,
             AbilityCardInstruction.ReplaceThreatWithDamage => In.Play,
             AbilityCardInstruction.ResolveSpecials => In.Play,

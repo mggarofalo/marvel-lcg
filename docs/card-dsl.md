@@ -3382,8 +3382,18 @@ scheming. A boost card whose activation has ended while its ability still
 resolves names the enemy it was given to (`rr:boost-boost-icon.6`). With
 neither, the word raises `RulesNotImplementedException`; it never picks an
 enemy. `giveAdditionalBoost` takes its enemy in the `enemy` slot, which holds
-any one-card selection (`rr:enemy`: "An enemy is a minion or villain"). All
-three words are held by `ActivationWordTests`.
+any one-card selection (`rr:enemy`: "An enemy is a minion or villain"). With
+no `during` the enemy is dealt the card whenever the effect resolves; outside its
+own activation the card waits facedown on it (`rr:boost-boost-icon.6`).
+`"during": "activation"` is the printed "for this activation": the card is given
+only if that enemy is the one activating, and otherwise nobody is given one
+(ruling `fba0af85176f8559`: "since the villain is not activating, do not give it
+a boost card"). `during` takes only `activation` here. All three words are held
+by `ActivationWordTests`.
+
+```json
+{ "giveAdditionalBoost": { "enemy": "theVillain", "during": "activation" } }
+```
 
 `result: "schemesCleared"` is the number of schemes whose last threat was
 actually removed by the most recent removal instruction. It records committed

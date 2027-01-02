@@ -136,6 +136,7 @@ internal static class AbilityOperationNames
             AbilityCardInstruction.DiscardEach => "discardEach",
             AbilityCardInstruction.Reveal => "reveal",
             AbilityCardInstruction.GiveAdditionalBoost => "giveAdditionalBoost",
+            AbilityCardInstruction.GiveBoostForActivation => "giveAdditionalBoost",
             AbilityCardInstruction.SoakDamage => "soakDamage",
             AbilityCardInstruction.ReplaceThreatWithDamage => "replaceThreatWithDamage",
             AbilityCardInstruction.ResolveSpecials => "resolveSpecials",
