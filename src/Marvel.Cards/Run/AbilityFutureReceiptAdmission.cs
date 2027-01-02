@@ -21,7 +21,29 @@ internal static class AbilityFutureReceiptAdmission
     private static bool HasPendingAmount(AbilityNumber number, AbilityAdmissionScope scope) =>
         !HasFixedZeroBound(number)
         && (Reads(number, AbilityReceipt.Discarded) && MayProduce(AbilityReceipt.Discarded, scope)
-            || Reads(number, AbilityReceipt.Exhausted) && MayProduce(AbilityReceipt.Exhausted, scope));
+            || Reads(number, AbilityReceipt.Exhausted) && MayProduce(AbilityReceipt.Exhausted, scope)
+            || ReadsRemoved(number) && scope.Reachability.PriorSteps.Any(effect => Removes(effect, scope)));
+
+    // The counters a cost removes are already in the results admission reads
+    // (AbilityTallies.Projected), so only an earlier step's removal is pending here.
+    private static bool Removes(AbilityEffect effect, AbilityAdmissionScope scope) => effect switch
+    {
+        AbilityEffect.Sequence sequence => sequence.Effects.Any(item => Removes(item, scope)),
+        AbilityCounterEffect.RemoveCounters removal =>
+            AbilityCounterTargetAdmission.Of(removal, scope) == AbilityTargetAdmission.TargetLegality.Valid,
+        _ => false,
+    };
+
+    private static bool ReadsRemoved(AbilityNumber number) => number switch
+    {
+        AbilityNumber.Tallied { Of: AbilityTally.Removed } => true,
+        AbilityNumber.Sum sum => sum.Operands.Any(ReadsRemoved),
+        AbilityNumber.Product product => product.Operands.Any(ReadsRemoved),
+        AbilityNumber.Minimum minimum => minimum.Operands.Any(ReadsRemoved),
+        AbilityNumber.FloorDivide division => division.Operands.Any(ReadsRemoved),
+        AbilityNumber.Conditional conditional => ReadsRemoved(conditional.Then) || ReadsRemoved(conditional.Else),
+        _ => false,
+    };
 
     private static bool MayProduce(AbilityReceipt receipt, AbilityAdmissionScope scope) =>
         scope.Reachability.PriorSteps.Any(effect => Produces(effect, receipt, scope))

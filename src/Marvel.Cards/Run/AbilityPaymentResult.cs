@@ -11,4 +11,6 @@ internal readonly record struct AbilityPaymentResult(long? Healed, long? Energy,
 {
     internal ImmutableArray<int> Exhausted { get; init; } = [];
     internal ImmutableArray<Card> Discarded { get; init; } = [];
+    /// <summary>The counters this payment removed.</summary>
+    internal long Removed { get; init; }
 }

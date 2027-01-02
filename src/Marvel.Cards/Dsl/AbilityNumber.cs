@@ -62,6 +62,8 @@ public abstract record AbilityNumber
     /// <summary>The number of resources in one part of a payment, of one type when a type is named.</summary>
     /// <remarks>A payment holds resources, not cards; each counts as the type its payer declared (rr:wild-resource.1).</remarks>
     public sealed record Payment(AbilityPaymentPart Part, char? Resource) : AbilityNumber;
+    /// <summary>The number of tokens an earlier part of the same ability acted on "this way".</summary>
+    public sealed record Tallied(AbilityTally Of) : AbilityNumber;
     /// <summary>A numeric value supplied directly by the resolution.</summary>
     public sealed record ResolutionValue(AbilityResolutionNumber Kind) : AbilityNumber;
 }

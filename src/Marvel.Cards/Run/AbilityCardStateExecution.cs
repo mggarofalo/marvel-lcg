@@ -169,8 +169,14 @@ internal static class AbilityCardStateExecution
         // possible", so a card holding fewer than the count loses every one it holds.
         if (Find(removal.Card, context) is not { } card
             || AbilityCostSelection.CounterKeyForRemoval(card, removal.Counter, 1) is not { } key) return;
+        // An amount that comes to nothing removes nothing (rr:non-numerical-variable: a value
+        // nothing defines is "equal to 0").
+        long count = Math.Min(Amount(removal.Count, context), card.Tokens.GetValueOrDefault(key));
+        if (count <= 0) return;
         AbilityCardOperations.RemoveCounters(context.World, context.CardPlayAbilities, card, removal.Counter,
-            Math.Min(removal.Count, card.Tokens.GetValueOrDefault(key)), context.Trigger, context.Events);
+            count, context.Trigger, context.Events);
+        context.Result.Values[AbilityTallies.Removed] =
+            checked(context.Expressions.Results.GetValueOrDefault(AbilityTallies.Removed) + count);
     }
 
     private static void Exhaust(AbilityCardSelection selection, AbilityCardStateContext context)
