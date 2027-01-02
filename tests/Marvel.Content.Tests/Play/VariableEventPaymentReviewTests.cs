@@ -66,12 +66,12 @@ public sealed class VariableEventPaymentReviewTests
     public void WindowEventUsesOnePrintedAndOneEnergyIconFromTheSameResourceCard(string timing)
     {
         // One generated icon can "pay for the card's resource cost and the other" the pre-arrow cost.
-        var runner = Synthetic(timing, "ReviewProbe");
+        var runner = Synthetic(timing, "WhenFirstPlayerTokenPassed");
         var (_, world) = Playing(_ => { }, abilities: runner);
         var source = world.CreateCard("06006", world.Seats[0].Hand);
         var energy = world.CreateCard("01088", world.Seats[0].Hand);
         var type = timing == "Interrupt" ? AbilityType.Interrupt : AbilityType.Response;
-        var result = runner.ResolveWindow(world, new Occurrence(1, ["ReviewProbe"], Player: 0),
+        var result = runner.ResolveWindow(world, new Occurrence(1, ["WhenFirstPlayerTokenPassed"], Player: 0),
             new PendingAbility(source.ObjectId, type, 0),
             Decision.Take(source.ObjectId, [], [energy.ObjectId], new Dictionary<string, long> { ["X"] = 1 },
                 [new(energy.ObjectId, 0, "Y"), new(energy.ObjectId, 1, "Y")]));

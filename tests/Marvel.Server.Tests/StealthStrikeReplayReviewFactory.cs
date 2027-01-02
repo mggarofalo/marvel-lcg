@@ -33,7 +33,7 @@ internal sealed class StealthStrikeReplayReviewFactory : IDurableGameFactory
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[
               {"card":"08013","abilities":[{
-                "trigger":{"event":"TurnAction","timing":"Action","player":"you","form":"hero"},
+                "trigger":{"event":"WhenActionTriggered","timing":"Action","player":"you","form":"hero"},
                 "labels":["attack"],
                 "effect":{"chooseCard":{"from":{"select": {"kind": ["villain", "minion"]}},"effect":{"seq":[
                   {"attack":{"target":"chosen","effect":{"dealDamage":{"cards":"chosen","amount":4}}}},

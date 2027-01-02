@@ -2991,9 +2991,17 @@ turn an unsupported game into a plausible, incorrect one.
 A forced trigger may include `"would": true` to give it priority over ordinary
 forced interrupts to the same condition (`rr:would`). Webbed Up uses this for
 attack replacement; status-card priority remains higher. The parser rejects
-this marker on other ability timings. Optional “would” subwindows with distinct
-pass lifecycles are not represented by this marker. The supported Core optional
-damage-prevention and imminent-threat windows already isolate those conditions.
+this marker on timings other than `ForcedInterrupt` and `Interrupt`. An optional
+interrupt that carries it is offered in a stage of its own, before the optional
+interrupts to the same condition that do not carry it, and each stage has its
+own round of passes. Scarlet Witch's Chaos Control (15001a) is one. The Core
+optional damage-prevention and imminent-threat windows isolate their conditions
+without the marker.
+
+A trigger's `event` must be a condition the engine produces
+(`StepConditions`), as `alsoHappened` must. A row naming any other is refused
+when it is read, so it cannot load and never fire. A resource ability and a
+Special are reached by a direct call and their `event` is that call's label.
 
 `WhenCardWouldBeDiscardedFromPlay` is the condition of a card about to be
 placed into a discard pile from play (`rr:discard`), whatever instructed it. Its

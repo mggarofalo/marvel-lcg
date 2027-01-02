@@ -36,7 +36,7 @@ public static class CardAbilityEntries
     public static AbilityExecutionResult CompleteActivation(this IActivationCompletionAbilities abilities,
         World world, EnemyActivation result) =>
         world.Agenda.Executions.RunBatch(
-            new Occurrence(0, ["WhenActivationCompleted"], Actor: result.Enemy, Player: result.Player),
+            new Occurrence(0, [StepConditions.ActivationCompleted], Actor: result.Enemy, Player: result.Player),
             entry => abilities.ActivationCompleted(world, entry, result));
 
     /// <summary>Execute one explicitly instructed Special ability.</summary>

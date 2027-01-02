@@ -105,4 +105,17 @@ public static class StepConditions
                     CharacterPowerTiming.ThwartEnds, CharacterPowerTiming.HeroClearedScheme, BoostFaceupOperation.AttackFaceup, CardReadying.Readied,
                     ExcessDamageTiming.ExcessDamageDealt, ExcessDamageTiming.AttackExcessDamageWouldBeDealt,
                     AttackDealtDamageTiming.AttackDealtDamage]).ToFrozenSet(StringComparer.Ordinal);
+
+    /// <summary>The label of the occurrence an enemy's completed activation is delivered as.</summary>
+    /// <remarks>
+    /// Not a step's condition: the engine hands a completed activation to the
+    /// activating card's own text directly, as the result of the suspended
+    /// activation. The spelling is the engine's.
+    /// </remarks>
+    public const string ActivationCompleted = "WhenActivationCompleted";
+
+    /// <summary>Whether the engine ever produces an occurrence a trigger naming this could answer.</summary>
+    /// <param name="condition">The condition a trigger names.</param>
+    public static bool Produces(string condition) =>
+        EveryCondition.Contains(condition) || condition is ActivationCompleted or DamageConditions.ConsequentialDamageWouldBeDealt;
 }

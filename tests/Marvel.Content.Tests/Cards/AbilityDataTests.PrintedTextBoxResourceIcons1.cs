@@ -147,7 +147,7 @@ public sealed class AbilityDataPrintedTextBoxResourceIconsTests : AbilityDataTes
             // likewise delivered as the result of a suspended activation.
             // Their event labels identify those direct calls; none is an
             // occurrence-window condition in StepConditions.EveryCondition.
-            if (ability.Trigger.Timing is AbilityType.Resource or AbilityType.Special || string.Equals(ability.Trigger.Event, "WhenActivationCompleted", StringComparison.Ordinal))
+            if (ability.Trigger.Timing is AbilityType.Resource or AbilityType.Special || string.Equals(ability.Trigger.Event, StepConditions.ActivationCompleted, StringComparison.Ordinal))
             {
                 Assert.NotNull(ability.Trigger.Event);
                 continue;
@@ -181,6 +181,44 @@ public sealed class AbilityDataPrintedTextBoxResourceIconsTests : AbilityDataTes
             } ] } ] }
             """));
         Assert.Contains("'WhenUnusAttacks'", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("ForcedResponse")]
+    [InlineData("Interrupt")]
+    [InlineData("Action")]
+    public void AConditionNothingProducesIsRefusedWhenTheDatasetIsRead(string timing)
+    {
+        // The engine's choice, not a rule's: a row outside the shipped book
+        // (a test fragment, a mod) gets no test over it, so the reader is
+        // where a condition nothing produces is caught.
+        var refused = Assert.Throws<AbilityException>(() => AbilityCatalog.Parse($$"""
+            { "cards": [ { "card": "01105", "abilities": [ {
+                "trigger": { "event": "WhenUnusAttacks", "timing": "{{timing}}" },
+                "effect": { "discard": "this" }
+            } ] } ] }
+            """));
+        Assert.Contains("'WhenUnusAttacks'", refused.Message, StringComparison.Ordinal);
+        Assert.Contains("no step in this engine produces", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("WhenCardDefeated", "ForcedResponse")]
+    [InlineData(StepConditions.ActivationCompleted, "ForcedResponse")]
+    [InlineData(DamageConditions.ConsequentialDamageWouldBeDealt, "Interrupt")]
+    [InlineData("AnyLabelOfTheDirectCall", "Special")]
+    [InlineData("AnyLabelOfTheDirectCall", "Resource")]
+    public void AConditionTheEngineDeliversIsRead(string condition, string timing)
+    {
+        // A step's condition, the completed activation the engine hands over
+        // directly, the qualified damage a consequential payment adds, and the label of a Special or resource call are each read.
+        var book = AbilityCatalog.Parse($$"""
+            { "cards": [ { "card": "01105", "abilities": [ {
+                "trigger": { "event": "{{condition}}", "timing": "{{timing}}" },
+                "effect": { "discard": "this" }
+            } ] } ] }
+            """);
+        Assert.Equal(condition, Assert.Single(book.Abilities).Trigger.Event);
     }
 
     [Fact]
