@@ -110,38 +110,10 @@ public static class Discard
         World world, State.Card card, Area pile, DiscardCause cause, List<GameEvent> events)
     {
         string trigger = cause.Trigger;
-        var constantsEnding = world.Effects.PreflightConstantsEnding(card);
-        using var departure = constantsEnding.Begin();
-
+        int host = card.Area.Host;
         // `rr:attach-to.1`: "if the game element an attachment is attached to
-        // leaves play, the attachment is discarded." Snapshot the areas because
-        // discarding an attachment moves it and can itself detach hosted cards.
-        if (DeckTypes.IsInPlay(card.Area.Type))
-        {
-            Attachments(world, card, trigger, events);
-            ResetLeavingState(world, card, trigger, events);
-        }
-
-        var from = card.Area;
-        bool exposesIdentity = DeckTypes.IsConcealedPile(from.Type)
-            || EffectiveCards.HasProfile(card);
-        int host = from.Host;
-        CardPlacement.Place(card, pile);
-        if (exposesIdentity && card.FaceUp) world.RecordInformation(InformationKind.Reveal);
-
-        events.Add(new CardsMoved(
-            Places.Reference(from), Places.Reference(pile),
-            [new Landing(card.ObjectId, pile.Cards.Count - 1)])
-        {
-            Trigger = trigger,
-            Verb = cause.Verb,
-            SubjectFaces = OccurrenceFaces.For(card),
-            Subjects = cause.Subject is null
-                ? null
-                : new Dictionary<int, string> { [card.ObjectId] = cause.Subject },
-        });
-
-        constantsEnding.Complete(trigger, events);
+        // leaves play, the attachment is discarded."
+        Departure.Leave(world, card, trigger, events, () => Place(world, card, pile, cause, events));
 
         ResetAfterDiscard(world, card, pile, trigger, events);
 
@@ -163,6 +135,27 @@ public static class Discard
         {
             CardEntry.CheckAllyLimit(world, world.Facts, player);
         }
+    }
+
+    private static void Place(World world, State.Card card, Area pile, DiscardCause cause, List<GameEvent> events)
+    {
+        var from = card.Area;
+        bool exposesIdentity = DeckTypes.IsConcealedPile(from.Type)
+            || EffectiveCards.HasProfile(card);
+        CardPlacement.Place(card, pile);
+        if (exposesIdentity && card.FaceUp) world.RecordInformation(InformationKind.Reveal);
+
+        events.Add(new CardsMoved(
+            Places.Reference(from), Places.Reference(pile),
+            [new Landing(card.ObjectId, pile.Cards.Count - 1)])
+        {
+            Trigger = cause.Trigger,
+            Verb = cause.Verb,
+            SubjectFaces = OccurrenceFaces.For(card),
+            Subjects = cause.Subject is null
+                ? null
+                : new Dictionary<int, string> { [card.ObjectId] = cause.Subject },
+        });
     }
 
     private static void ResetAfterDiscard(
