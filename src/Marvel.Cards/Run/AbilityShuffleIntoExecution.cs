@@ -66,11 +66,14 @@ internal static class AbilityShuffleIntoExecution
         {
             if (!SideSchemeDeparture.Allowed(context.World, card)) continue;
             var from = card.Area;
-            World.MoveToTop(card, deck);
-            context.Events.Add(new CardsMoved(
-                Places.Reference(from), Places.Reference(deck),
-                [new Landing(card.ObjectId, deck.Cards.Count - 1)])
-            { Trigger = context.Trigger, Verb = AbilityCardMoveExecution.Verb(AbilityMoveDestination.YourDeck, AbilityDeckPosition.Shuffled) });
+            Departure.Leave(context.World, card, context.Trigger, context.Events, () =>
+            {
+                World.MoveToTop(card, deck);
+                context.Events.Add(new CardsMoved(
+                    Places.Reference(from), Places.Reference(deck),
+                    [new Landing(card.ObjectId, deck.Cards.Count - 1)])
+                { Trigger = context.Trigger, Verb = AbilityCardMoveExecution.Verb(AbilityMoveDestination.YourDeck, AbilityDeckPosition.Shuffled) });
+            }, DepartureParts.None);
             applied = true;
         }
         return applied;
