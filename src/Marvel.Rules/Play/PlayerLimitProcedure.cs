@@ -44,19 +44,22 @@ internal static class PlayerLimitProcedure
             .FirstOrDefault(card => card.ObjectId == input.Affordance)
             ?? throw new RulesNotImplementedException(
                 $"card {input.Affordance} was not offered for the ally limit");
-        Discard.Card(world, ally, Steps.ChooseAllyForLimit, events);
+        var again = new PhaseStep(
+            new PlayerLimitOperation(PlayerLimitKind.ChooseAllyForLimit),
+            world.Agenda.Current?.Round ?? 0,
+            0,
+            Seat: player,
+            Plan: true
+        );
+        // A discard that waits for its window is followed by the same question,
+        // which asks nothing once the count is within the limit.
+        if (CardDiscarding.DiscardOrWait(world, ally, Steps.ChooseAllyForLimit, events, again)) return;
 
         long limit = StateFields.Modified(
             world, world.Seats[player].IdentityCard, "ally_limit", facts, world.Players);
         if (CountedAllies(world, player).Count > limit)
         {
-            world.Agenda.Then(new PhaseStep(
-                new PlayerLimitOperation(PlayerLimitKind.ChooseAllyForLimit),
-                world.Agenda.Current?.Round ?? 0,
-                0,
-                Seat: player,
-                Plan: true
-            ));
+            world.Agenda.Then(again);
         }
     }
 
@@ -111,9 +114,23 @@ internal static class PlayerLimitProcedure
             ?? throw new RulesNotImplementedException(
                 $"card {input.Affordance} was not offered for the restricted-card limit");
 
-        Discard.Card(world, card, Steps.ChooseRestrictedCard, events);
+        // The chosen card leaves play whether it is discarded or an interrupt to
+        // its discard moves it, so what remains is known before a waiting discard.
+        var remaining = RestrictedCards(world, facts, step.Seat).Where(candidate => candidate != card).ToList();
+        PhaseStep? again = remaining.Count > StateFieldCatalog.RestrictedLimit
+            ? step with
+            {
+                Operation = step.Require<PlayerLimitOperation>() with
+                {
+                    Candidates = [.. remaining.Select(candidate => candidate.ObjectId)]
+                },
+                OccurrenceId = null,
+                Plan = true,
+            }
+            : null;
+        if (CardDiscarding.DiscardOrWait(world, card, Steps.ChooseRestrictedCard, events, again)) return;
 
-        var remaining = RestrictedCards(world, facts, step.Seat);
+        remaining = RestrictedCards(world, facts, step.Seat);
         if (remaining.Count > StateFieldCatalog.RestrictedLimit)
         {
             DefeatProcedure.ScheduleProcedureChoice(world, step with

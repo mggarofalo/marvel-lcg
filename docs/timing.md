@@ -825,15 +825,27 @@ the host (`ruling:b8195014e0f961b8`) are no discard from play into a discard
 pile and leave with the host as before. A Victory attachment of a defeated host
 goes to the Victory display before the host's window (`rr:victory-x`).
 
+### A game rule's discard
+
+`rr:discard` makes a rule's discard from play the same condition as an effect's.
+These wait through `CardDiscarding.DiscardOrWait`: the card chosen for the ally
+limit (`rr:ally-limit`) and for the Restricted limit, after either of which the
+player is asked again while still over the limit; a delayed discard
+(`rr:delayed-effect.1`); a card that regained a keyword with no uses left when a
+constant ended; and a Vulnerable character that became stunned or confused
+(`rr:vulnerable.1`). Engine choice: the waiting discard is scheduled where the
+agenda stands, ahead of the response window of the step that asked for it, so
+whatever else that step did in the same breath has already happened.
+
 ### What cannot wait
 
 Every other discard from play goes through `Discard.Card`, and every other
 leaving through `Discard.Attachments`; neither can wait, and each raises
 `RulesNotImplementedException` before anything moves when an interrupt is
-waiting for the card or for an attachment of it: the ally and Restricted
-limits, end-of-round cards, delayed discards, status replacement, stage
-inheritance, a main scheme or villain stage that leaves, a flipped host, Kang
-and elimination, counters spent from a Uses card to prevent damage, a card
+waiting for the card or for an attachment of it: a Temporary card at the end of
+the round (the round's ending goes on from the board that discard leaves), a
+main scheme or villain stage that leaves and what the next stage does not
+inherit, a flipped host, Kang and elimination, counters spent from a Uses card to prevent damage, a card
 returned to a hand as a cost, and cards stored beneath a host at random. Also
 raising: `cancelOccurrence` aimed at this occurrence (keeping the card in play),
 several side schemes defeated together when more than one waits for a window,

@@ -186,6 +186,6 @@ public static class DelayedEffects
         {
             return;
         }
-        Play.Discard.Card(world, target, condition, events);
+        CardDiscarding.DiscardOrWait(world, target, condition, events);
     }
 }
