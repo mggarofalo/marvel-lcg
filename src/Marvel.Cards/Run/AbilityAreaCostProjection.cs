@@ -56,8 +56,9 @@ internal static class AbilityAreaCostProjection
     // hand, and one that moves no card.
     private static bool TraceUnfollowedCost(this AbilityAreaProjection projection, AbilityEffect payment)
     {
+        // A chosen number of counters is followed only once it is a number (AbilityChosenCounters.Admit).
         if (payment is AbilityCostEffect.DiscardUntilMinionEngaged or AbilityEffect.DiscardTop or AbilityCostEffect.DealEncounterToYou
-            or AbilityCostEffect.InvocationTop)
+            or AbilityCostEffect.InvocationTop or AbilityCostEffect.RemoveChosenCounters)
         {
             projection.couldDiscard = true;
             return true;

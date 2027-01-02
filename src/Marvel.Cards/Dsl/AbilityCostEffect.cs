@@ -47,6 +47,25 @@ public abstract record AbilityCostEffect : AbilityEffect
     /// <summary>Discard a campaign reward and remove its saved instance from the campaign.</summary>
     public sealed record ConsumeCampaignCard(AbilityCardSelection Card) : AbilityCostEffect;
 
+    /// <summary>Remove a number of named counters the payer chooses, at least one.</summary>
+    /// <remarks>
+    /// rr:cost.9: "If a cost requires a number of game elements equal to 'any number' or 'up to' a
+    /// given number, a minimum of one such game element is required to pay the cost."
+    /// <paramref name="Count"/> is the printed ceiling (<c>upTo</c>) or none (<c>anyNumber</c>);
+    /// the card never gives more than it holds. The payer defines the number while paying, and
+    /// the payment then removes exactly that many.
+    /// </remarks>
+    /// <param name="Card">The card the counters leave.</param>
+    /// <param name="Counter">The name of the counters.</param>
+    /// <param name="Count">The printed range: up to a number, or any number.</param>
+    public sealed record RemoveChosenCounters(AbilityCardSelection Card, string Counter, AbilityCostRange Count) : AbilityCostEffect
+    {
+        /// <summary>The removal this cost is once the payer has defined the number.</summary>
+        public AbilityCounterEffect.RemoveCounters Of(long number) => new(Card, Counter, new AbilityNumber.Constant(number));
+        /// <summary>The printed ceiling, or null when any number may be chosen.</summary>
+        public long? Ceiling => Count is AbilityCostRange.UpTo upTo ? upTo.Count : null;
+    }
+
     /// <summary>Spend a number of resources the payer chooses, at least one.</summary>
     /// <remarks>
     /// rr:cost.9: a cost of X is chosen by the payer, "a minimum of one". With a

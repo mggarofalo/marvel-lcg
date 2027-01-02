@@ -132,9 +132,16 @@ internal static class AbilityPaymentPricing
             Components: components);
     }
 
+    /// <summary>What playing or triggering the ability asks of the payer: its resources and any number it defines.</summary>
     internal static CostOption? CombinedPrice(
         World world, Card card, int player, CompiledCardAbility ability,
-        IResourceCardAbilities resourceAbilities, ScopedCardCostReduction? reduction = null)
+        IResourceCardAbilities resourceAbilities, ScopedCardCostReduction? reduction = null) =>
+        AbilityChosenCounters.Priced(ResourcePrice(world, card, player, ability, resourceAbilities, reduction),
+            world, card, player, ability.Cost);
+
+    private static CostOption? ResourcePrice(
+        World world, Card card, int player, CompiledCardAbility ability,
+        IResourceCardAbilities resourceAbilities, ScopedCardCostReduction? reduction)
     {
         // rr:non-numerical-variable.1: a printed X is defined by the playing player, which
         // only the card's own spendX cost records.

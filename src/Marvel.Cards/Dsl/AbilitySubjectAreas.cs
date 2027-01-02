@@ -59,6 +59,7 @@ internal static class AbilitySubjectAreas
         AbilityCostEffect.ChooseCards choice => [new(choice.From, In.AnyArea)],
         // A campaign reward is consumed from play.
         AbilityCostEffect.ConsumeCampaignCard consume => [new(consume.Card, In.Play)],
+        AbilityCostEffect.RemoveChosenCounters counters => [new(counters.Card, In.Play)],
         AbilityEffect.ChooseCardsToHand retrieval => [new(retrieval.From, In.AnyArea)],
         // rr:deal-deal-an-encounter-card: the card is dealt from where the ability names.
         AbilityEffect.DealEncounterCard deal => [new(deal.Card, In.AnyArea)],

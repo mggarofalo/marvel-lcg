@@ -57,7 +57,7 @@ internal sealed class AbilityOfferQueries
 
     internal AbilityAdmissionResult? ActionAdmission(
         World world, Card card, CompiledCardAbility ability, int player, Occurrence? occurrence,
-        IReadOnlyList<int>? costSelection = null, ScopedCardCostReduction? reduction = null)
+        AbilityCostAnswer answer = default)
     {
         int index = AbilityAvailability.IndexOf(program, card, ability);
         if (!MayInitiate(world, ability, card, player)
@@ -75,7 +75,24 @@ internal sealed class AbilityOfferQueries
             return AbilityAdmissionResult.Admitted;
         }
 
-        return AbilityPaymentReceiptAdmission.Admit(ability, context, costSelection, reduction);
+        return AbilityPaymentReceiptAdmission.Admit(ability, context, answer.Selection, answer.Reduction, answer.Number);
+    }
+
+    /// <summary>The price whose chosen number of counters is held to the numbers the effect is admitted under.</summary>
+    /// <remarks>
+    /// rr:cost.6 and rr:target.2: a number that would leave the effect nothing to do is not
+    /// offered. The same admission judges the answered number before it is paid.
+    /// </remarks>
+    internal CostOption? AdmittedNumber(World world, Card card, CompiledCardAbility ability, int player,
+        CostOption? price, ScopedCardCostReduction? reduction = null)
+    {
+        if (price is null || AbilityChosenCounters.Part(ability.Cost) is null) return price;
+        var context = TurnAction(world, card, player, world.Windows.Current?.Occurrence, ability.Cost);
+        context = context.WithReachability(context.Reachability with { CheckingInitiation = true });
+        return AbilityChosenCounters.Admitted(ability, context,
+                (numbered, at) => AbilityPaymentReceiptAdmission.Admit(numbered, at, null, reduction)) is { } admitted
+            ? price with { Variables = [.. price.VariableRequests.Select(request => request.Name == admitted.Name ? admitted : request)] }
+            : price;
     }
 
     /// <summary>Resource declarations every admitted payment of this turn action must include.</summary>
