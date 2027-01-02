@@ -135,4 +135,31 @@ public sealed class WouldBeDiscardedRulesTests : CoreCardTestBase
         Assert.Equal(DeckType.UpgradesArea, temporary.Area.Type);
         Assert.Equal(before, world.Digest().Canonical());
     }
+
+    [Fact]
+    [Rule("rr:restricted")]
+    public void TheRestrictedLimitIsNotAskedAgainOnceAnInterruptHasBroughtItWithinTheLimit()
+    {
+        // The interrupt to the chosen card's discard removes the other Restricted
+        // cards too, so the question queued behind the discard finds the player
+        // within the limit and asks nothing.
+        var (world, runner) = Board(new()
+        {
+            [First] = Watcher("ForcedInterrupt",
+                """{"seq":[{"moveCard":{"card":"trigger.subject","to":"removedFromGame"}},{"moveCard":{"cards":{"select":{"kind":"upgrade"}},"to":"removedFromGame"}}]}"""),
+        });
+        InPlay(world, First, 0);
+        Card[] held = [.. Enumerable.Range(0, 4).Select(_ => InPlay(world, Restricted, 1))];
+        world.Agenda.Add(new PhaseStep(
+            new PlayerLimitOperation(PlayerLimitKind.ChooseRestrictedCard, [.. held.Select(card => card.ObjectId)]),
+            0, 0, Seat: 1, Plan: true));
+
+        var events = new List<GameEvent>();
+        var first = Assert.IsType<Prompt>(Work(world, runner, events));
+        Assert.Null(Answer(world, runner, first, Decision.Take(held[3].ObjectId), events));
+
+        Assert.Equal(DeckType.RemovedArea, held[3].Area.Type);
+        Assert.All(held, card => Assert.Equal(DeckType.RemovedArea, card.Area.Type));
+        Assert.False(world.Agenda.IsBusy);
+    }
 }

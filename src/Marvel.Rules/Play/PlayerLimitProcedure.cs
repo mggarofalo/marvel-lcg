@@ -79,13 +79,15 @@ internal static class PlayerLimitProcedure
             .OrderBy(card => card.ObjectId),
     ];
 
-    internal static Prompt ChooseRestricted(World world, ICardFacts facts, int player)
+    internal static Prompt? ChooseRestricted(World world, ICardFacts facts, int player)
     {
         var restricted = RestrictedCards(world, facts, player);
         if (restricted.Count <= StateFieldCatalog.RestrictedLimit)
         {
-            throw new InvalidOperationException(
-                $"player {player} no longer exceeds their restricted-card limit");
+            // As for the ally limit: a queued question may be obsolete by the time
+            // it applies, when an interrupt to the waiting discard took another
+            // Restricted card out of play. No prompt completes the frame.
+            return null;
         }
 
         return new Prompt(
