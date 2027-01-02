@@ -270,7 +270,7 @@ Never overlay a backup onto a populated volume. Keep the old volume until the
 restored server is healthy and its expected tables have synchronized.
 
 Before an upgrade, stop the server and preserve both the current image digest
-and a complete volume backup. The selected runtime replay-verifies each session against save schema 7 and its
+and a complete volume backup. The selected runtime replay-verifies each session against save schema 8 and its
 exact replay contract. No save is migrated or upgraded. A session whose replay,
 RNG, digest or dataset identity differs from the runtime's, or whose last writer
 was newer, is refused: its files stay unchanged, `session.restore.failed` records

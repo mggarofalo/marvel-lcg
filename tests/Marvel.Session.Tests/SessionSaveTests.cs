@@ -55,7 +55,7 @@ public sealed class SessionSaveTests
 
         Assert.Equal(json, SessionSaveJson.Write(parsed));
         Assert.StartsWith(
-            "{\"format\":\"marvel-session\",\"schema\":7,\"compatibility\":",
+            "{\"format\":\"marvel-session\",\"schema\":8,\"compatibility\":",
             json,
             StringComparison.Ordinal);
         Assert.Contains(
@@ -82,8 +82,8 @@ public sealed class SessionSaveTests
                 "\"format\":\"future-session\"",
                 StringComparison.Ordinal),
             "schema" => json.Replace(
-                "\"schema\":7",
                 "\"schema\":8",
+                "\"schema\":9",
                 StringComparison.Ordinal),
             _ => throw new InvalidOperationException(change),
         };
@@ -156,7 +156,8 @@ public sealed class SessionSaveTests
     [InlineData(4)]
     [InlineData(5)]
     [InlineData(6)]
-    [InlineData(8)]
+    [InlineData(7)]
+    [InlineData(9)]
     public void OtherSchemasAreRejectedBeforeOpeningAGame(int schema)
     {
         SessionSave save = Save() with { Schema = schema };
@@ -203,9 +204,7 @@ public sealed class SessionSaveTests
             "engine-replay-v1",
             "mt19937-iso-cxx",
             "state-digest-v2",
-            new string('a', 64),
-            new string('b', 64),
-            new string('c', 64)),
+            [new(ContentSourceIdentity.Shipped, new string('a', 64), new string('b', 64), new string('c', 64))]),
         new SessionIdentity(new string('d', 32), "table", SessionLifecycle.Active),
         new SessionSetup("rhino", ["spider_man"], [], 7),
         new InitialRecord([], 0, "digest"),

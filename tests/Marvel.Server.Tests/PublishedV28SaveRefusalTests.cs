@@ -25,11 +25,16 @@ public sealed class PublishedV28SaveRefusalTests
         {
             ZipFile.ExtractToDirectory(archive, temp);
             string storage = Path.Combine(temp, fixture, "sessions");
-            var previous = Assert.Single(new FileSessionStore(storage).Load());
-            Assert.Equal("engine-replay-v28", previous.Save.Compatibility.ReplayContract);
-            Assert.Equal(gameId, previous.Save.Session.Label);
+            // The published save is schema 7, which this runtime does not read, so its identity
+            // is read from the file itself.
+            var previous = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(
+                Directory.GetFiles(storage, "*.session.json", SearchOption.AllDirectories)
+                    .Order(StringComparer.Ordinal).Last()))!;
+            Assert.Equal(7, (int)previous["schema"]!);
+            Assert.Equal("engine-replay-v28", (string)previous["compatibility"]!["replay_contract"]!);
+            Assert.Equal(gameId, (string)previous["session"]!["label"]!);
             var factory = DatasetGameFactory.Load(RepositoryPaths.Root);
-            Assert.NotEqual(previous.Save.Compatibility.ReplayContract, factory.Compatibility.ReplayContract);
+            Assert.NotEqual("engine-replay-v28", factory.Compatibility.ReplayContract);
             var before = Snapshot(storage);
             for (int restart = 0; restart < 2; restart++)
             {

@@ -118,7 +118,7 @@ public sealed class EngineHostRestrictedSeatsReceiveOnlyTheirTurnOptionsTests : 
         string save = SessionSaveJson.Write(persisted.Save);
         Assert.DoesNotContain("restart-owner", save, StringComparison.Ordinal);
         Assert.DoesNotContain("capability", save, StringComparison.OrdinalIgnoreCase);
-        Assert.Equal(64, persisted.Save.Compatibility.CardsSha256.Length);
+        Assert.Equal(64, persisted.Save.Compatibility.Shipped.CardsSha256!.Length);
         Assert.Equal(1, persisted.Save.Revision);
         Assert.Single(persisted.Save.Units);
     }

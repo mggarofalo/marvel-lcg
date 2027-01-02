@@ -42,6 +42,13 @@ public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, 
     public SessionCompatibility Compatibility { get; }
 
     /// <inheritdoc />
+    public SessionCompatibility CompatibilityOf(IReadOnlyList<SessionSetup> games)
+    {
+        ArgumentNullException.ThrowIfNull(games);
+        return Compatibility.Using(ImmutableHashSet<string>.Empty);
+    }
+
+    /// <inheritdoc />
     public CampaignDefinition? CampaignDefinition { get; }
 
     /// <inheritdoc />
@@ -83,9 +90,7 @@ public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, 
                 EngineBuildIdentity.ReplayContract,
                 EngineBuildIdentity.RngContract,
                 EngineBuildIdentity.StateDigest,
-                Hash(cardBytes),
-                Hash(setupBytes),
-                Hash(abilityBytes)))
+                [new(ContentSourceIdentity.Shipped, Hash(cardBytes), Hash(setupBytes), Hash(abilityBytes))]))
         {
             search = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(
                 ReadBytes(root, "cards", "search.json"))!,
@@ -208,9 +213,9 @@ public sealed class DatasetGameFactory : ICampaignGameFactory, ISetupDiscovery, 
             Compatibility.StateDigest,
             EngineProtocol.Version,
             SessionSave.CurrentSchema,
-            Compatibility.CardsSha256,
-            Compatibility.SetupSha256,
-            Compatibility.AbilitiesSha256));
+            Compatibility.Shipped.CardsSha256!,
+            Compatibility.Shipped.SetupSha256!,
+            Compatibility.Shipped.AbilitiesSha256!));
 
     private static byte[] ReadBytes(string root, string dataset, string file) =>
         File.ReadAllBytes(Path.Combine(root, "datasets", dataset, file));

@@ -33,7 +33,7 @@ public sealed class CampaignSaveTests
             "duplicate" => json.Replace("\"expert\":false", "\"expert\":false,\"expert\":true", StringComparison.Ordinal),
             "missing" => json.Replace("\"expert\":false,", "", StringComparison.Ordinal),
             "unknown" => "{\"unexpected\":0," + json[1..],
-            "future" => json.Replace("\"schema\":1", "\"schema\":2", StringComparison.Ordinal),
+            "future" => json.Replace("\"schema\":2", "\"schema\":3", StringComparison.Ordinal),
             _ => throw new InvalidOperationException(),
         };
         Assert.NotEqual(json, modified);
@@ -67,6 +67,36 @@ public sealed class CampaignSaveTests
             _ => throw new InvalidOperationException("no game should be inspected"))));
     }
 
+    // The categories are the engine's choice: a campaign whose shipped datasets changed keeps
+    // the campaign's own category, and a source it names is refused as a session's would be.
+    [Theory]
+    [InlineData("shipped", "campaign_compatibility")]
+    [InlineData("changed", "content_changed")]
+    [InlineData("missing", "content_missing")]
+    public void ACampaignIsRefusedOnlyForContentItNames(string change, string category)
+    {
+        ContentSourceIdentity used = new("alpha", null, new('2', 64), new('3', 64));
+        var save = Save();
+        save = save with { Compatibility = save.Compatibility with { Content = [save.Compatibility.Shipped, used] } };
+        SessionCompatibility loaded = save.Compatibility with
+        {
+            Content = change switch
+            {
+                "shipped" => [save.Compatibility.Shipped with { SetupSha256 = new('9', 64) }, used],
+                "changed" => [save.Compatibility.Shipped, used with { SetupSha256 = new('9', 64) }],
+                _ => [save.Compatibility.Shipped, used with { Source = "beta" }],
+            },
+        };
+
+        var failure = Assert.Throws<SessionCompatibilityException>(() => CampaignReplay.Verify(save, Definition(), loaded,
+            _ => throw new InvalidOperationException("no game"), _ => throw new InvalidOperationException("no game")));
+
+        Assert.Equal(category, failure.Category);
+        _ = CampaignReplay.Verify(
+            save, Definition(), save.Compatibility with { Content = [.. save.Compatibility.Content, used with { Source = "beta" }] },
+            _ => throw new InvalidOperationException("no game"), _ => throw new InvalidOperationException("no game"));
+    }
+
     [Fact]
     public void AcceptedModeAndDeckCommandsReplayWithoutCouplingDifficulty()
     {
@@ -88,7 +118,8 @@ public sealed class CampaignSaveTests
         [], [], ["o1", "o2", "o3", "o4"], [], []);
 
     private static CampaignSave Save() => CampaignSave.Create(
-        new("1.0.0", "replay", "rng", "digest", new('a', 64), new('b', 64), new('c', 64)),
+        new("1.0.0", "replay", "rng", "digest",
+            [new(ContentSourceIdentity.Shipped, new('a', 64), new('b', 64), new('c', 64))]),
         new(new string('d', 32), "campaign", SessionLifecycle.Active),
         new("trors", false, 42, [new("hero", new(["signature"]), 10)]), Definition());
 }
