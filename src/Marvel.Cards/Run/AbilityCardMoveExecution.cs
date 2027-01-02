@@ -36,7 +36,8 @@ internal static class AbilityCardMoveExecution
         AbilityEffect.MoveCard move, Card[] cards, AbilityDeckAndRevealContext context)
     {
         foreach (var card in cards) Owner(card, move, context);
-        return CardDiscarding.WatchedAmong(context.World, cards, context.Trigger, Verb(AbilityMoveDestination.OwnerDiscardPile, null));
+        return DiscardReplacement.MayStay(
+            CardDiscarding.WatchedAmong(context.World, cards, context.Trigger, Verb(AbilityMoveDestination.OwnerDiscardPile, null)));
     }
 
     // A card the instruction may not remove from the game stays, and so do its attachments.

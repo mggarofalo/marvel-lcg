@@ -42,6 +42,7 @@ internal static class AbilityResolutionCardState
         // redirected by an interrupt (ruling:9abcb89111e37613).
         var completion = new EffectCompletion(1, pendings.Count);
         cast.PendingCompletion = completion;
+        cast.PendingDiscards = [.. pendings];
         var capture = AbilityContinuationScheduling.ForEffectProcedure(
             execution.Capture(cast, execution.AbilityOrdinal(effect, cast)));
         var continuation = AbilityContinuations.Step(capture,

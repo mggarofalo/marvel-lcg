@@ -19,8 +19,8 @@ internal static class AbilityDiscardEachExecution
         // rr:interrupt.3.1: an observed "would" interrupt resolves before the discard it
         // answers, so the resolver suspends this ability behind the cards' scheduled discards.
         // The Permanent rule is asked first: a discard that may not happen is not imminent.
-        var waiting = CardDiscarding.WatchedAmong(context.World, targets.Where(target => Discards(selection, target, context)
-            && Rules.Play.Discard.EffectCanRemove(context.World, context.World.Facts, context.Source, target)), context.Trigger);
+        var waiting = DiscardReplacement.MayStay(CardDiscarding.WatchedAmong(context.World, targets.Where(target => Discards(selection, target, context)
+            && Rules.Play.Discard.EffectCanRemove(context.World, context.World.Facts, context.Source, target)), context.Trigger));
         foreach (var target in targets)
         {
             if (!Discards(selection, target, context)) continue;

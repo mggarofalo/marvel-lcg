@@ -13,6 +13,8 @@ internal sealed record AbilityContinuationState(
     internal long ThreatMoveRequested { get; init; }
     internal System.Collections.Immutable.ImmutableArray<AbilityThreatMovePair> ThreatMovePairs { get; init; } = [];
     internal EffectCompletion? Completion { get; init; }
+    /// <summary>The discards from play <see cref="Completion"/> is the receipt of, one per part, or none.</summary>
+    internal System.Collections.Immutable.ImmutableArray<PendingDiscard> Discards { get; init; } = [];
     internal AbilityStructuralOutcome? CompletedOutcome { get; init; }
     internal AbilityPowerExecutionState? PowerExecution { get; init; }
     internal AbilityPaymentPlan? Payment { get; init; }

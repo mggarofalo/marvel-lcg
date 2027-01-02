@@ -3066,7 +3066,11 @@ once it has, the discard is no longer imminent (`rr:replacement-effect.1`) and n
 other interrupt to it is offered. A card's attachments are discarded as it leaves
 play (`rr:leaves-play.2`), so a replacement that moves a card with attachments
 waits for each attachment's own window before the card moves, and a row with no
-`subject` answers those discards too. `cancelOccurrence` of this occurrence raises.
+`subject` answers those discards too. `cancelOccurrence: "trigger"` on this
+occurrence is the replacement that moves nothing: the card stays in play, was not
+discarded, and `then` text after the discard does not resolve. It raises for a
+discard whose replacement in place no rule describes (a cost, a defeat, a game
+rule's discard other than a Temporary card's, an attachment of a leaving host).
 A discard from a hand or a deck is not this condition
 (`ruling:6c77632d95782198`). Which discards can wait for the window, and which
 raise when an interrupt is waiting, is in

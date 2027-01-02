@@ -292,7 +292,7 @@ internal static class AbilityResolutionEffectChoices
                 cast.CaptureSourceState(), cast.GainedKeywords.Contains("surge"))
             { DamageDefeats = cast.DamageDefeats,
                 SourceWasPublicInPlay = cast.SourceWasPublicInPlay, Names = cast.CaptureNames() })
-        { Execution = cast.Execution, ThreatMovePairs = cast.ThreatMovePairs, ThreatMove = cast.PendingThreatMove, ThreatMoveRequested = cast.ThreatMoveRequested, Completion = cast.PendingCompletion, DamageCompletion = cast.PendingDamageCompletion,
+        { Execution = cast.Execution, ThreatMovePairs = cast.ThreatMovePairs, ThreatMove = cast.PendingThreatMove, ThreatMoveRequested = cast.ThreatMoveRequested, Completion = cast.PendingCompletion, Discards = cast.PendingDiscards, DamageCompletion = cast.PendingDamageCompletion,
             CompletedOutcome = cast.CompletedOutcome, Payment = cast.PendingPayment, AllyEntryBinding = cast.PendingAllyEntryBinding, DamageReplacement = cast.DamageReplacement,
             PowerExecution = cast.PowerExecution is { } power
                 ? power with { Attacked = [.. cast.Attacked.Select(card => card.ObjectId)] } : null };

@@ -31,6 +31,10 @@ internal sealed class AbilityCardReceipt(bool once) : IReadOnlyList<Card>
         foreach (var card in cards) Add(card);
     }
 
+    /// <summary>Drops the copy a discard named, when that discard turned out to discard nothing.</summary>
+    internal void Remove(Marvel.Rules.Play.PendingDiscard discard) =>
+        held.RemoveAll(reference => reference.Card.ObjectId == discard.Card && reference.Incarnation == discard.Incarnation);
+
     /// <summary>The captured cards, in the order they were added.</summary>
     internal ImmutableArray<AbilityCardReference> Capture() => [.. held];
 

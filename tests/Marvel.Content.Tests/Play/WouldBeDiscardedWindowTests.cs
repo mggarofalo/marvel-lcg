@@ -340,21 +340,6 @@ public sealed class WouldBeDiscardedWindowTests : CoreCardTestBase
         Assert.Equal(before, world.Digest().Canonical());
     }
 
-    [Fact]
-    [Rule("rr:replacement-effect.1")]
-    public void CancellingTheDiscardRaises()
-    {
-        // No rule says what a discard replaced in place leaves behind.
-        var (world, runner) = Board(new()
-        {
-            [First] = Watcher("ForcedInterrupt", """{"cancelOccurrence":"trigger"}"""), [ArcReactor] = DiscardThenDraw,
-        });
-        InPlay(world, First, 0);
-        Ally(world, 1);
-
-        Assert.Throws<RulesNotImplementedException>(() => Act(world, runner));
-    }
-
     [Theory]
     [InlineData("Response")]
     [InlineData("ForcedResponse")]
