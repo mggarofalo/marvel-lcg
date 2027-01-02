@@ -44,7 +44,11 @@ internal sealed class EachPlayerAbilityResolution(AbilityResolutionExecution exe
         execution.RestoreAlteredFromFrames(cast, cast.StructuralPath.ToImmutableArray());
         cast.At(stoppedAt - 1);
         cast.SetContinuation(restored.HasContinuation);
-        execution.Run(restored.Body, cast);
+        // rr:player-elimination.6: "Effects that refer to the players in the game ignore
+        // eliminated players", so a player eliminated before their frame has no part. Theirs
+        // is the last frame when it reaches here, and rr:player-elimination.5 ("resolve the
+        // entire ability") still resolves the text after the loop.
+        if (!EachPlayerEffects.Ignored(world, player)) execution.Run(restored.Body, cast);
         var next = AbilityContinuations.AfterEachPlayer(
             restored, execution.Capture(cast, restored.Ordinal), cast.Suspended);
         if (next is not null)

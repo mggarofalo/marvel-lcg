@@ -105,61 +105,6 @@ public sealed class ActionAbilityTypedActivationsActivationKeepsCompiledPriority
         Assert.True(DecisionAssessment.Assess(prompt, answer, actor: 1).IsAccepted);
     }
 
-    [Fact]
-    public void MultiSeatEngagedHeroBatchKeepsOneTableWideOrder()
-    {
-        var (runner, _) = MutableEffectRunner("activate",
-            """{"enemy":{"select": {"kind": "minion"}},"kind":"attack","target":"engagedHero"}""", false);
-        Card? source = null;
-        var (_, world) = Playing(board =>
-        {
-            source = InPlay(board, AuthoredCards.AuntMay);
-            board.CreateCard(AuthoredCards.Shocker,
-                board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
-            board.CreateCard(AuthoredCards.Shocker,
-                board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(1)));
-            board.Seats[1].IdentityCard.TurnTo("01010a");
-        }, hero: true, heroes: ["spider_man", "captain_marvel"], abilities: runner);
-        var action = Assert.Single(runner.Actions(world, 0), ability => ability.Card == source!.ObjectId);
-        runner.ResolveWindow(world, new Occurrence(19, [Steps.TurnAction], Player: 0),
-            action, new Decision(action.Card, [], []));
-
-        var prompt = Assert.IsType<Prompt>(Sequence.Work(world, CardCatalogData, runner, []));
-        Assert.Equal(Question.Order, prompt.Asking);
-        Assert.Equal(world.FirstPlayer, prompt.Player);
-        Assert.Equal(2, Assert.Single(prompt.Affordances).Targets!.Legal.Count);
-    }
-
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void ActivationKeepsCompiledEngagedHeroBinding(bool hero)
-    {
-        var(runner, fields) = MutableEffectRunner("activate", """{"enemy":{"select": {"kind": "minion"}},"kind":"attack","target":"engagedHero"}""", false);
-        Card? source = null;
-        Card? minion = null;
-        var(_, world) = Playing(board =>
-        {
-            source = InPlay(board, AuthoredCards.AuntMay);
-            minion = board.CreateCard(AuthoredCards.Shocker, board.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(1)));
-            if (hero)
-                board.Seats[1].IdentityCard.TurnTo("01010a");
-        }, heroes: ["spider_man", "captain_marvel"], abilities: runner);
-        var action = Assert.Single(runner.Actions(world, 0), ability => ability.Card == source!.ObjectId);
-        fields["target"] = new AbilityValue.Word("you");
-        runner.ResolveWindow(world, new Occurrence(19, [Steps.TurnAction], Player: 0), action, new Decision(action.Card, [], []));
-        var attacks = world.Agenda.Outstanding.Where(step => step.What == Steps.Attack).ToList();
-        if (hero)
-        {
-            var attack = Assert.Single(attacks);
-            Assert.Equal(minion!.ObjectId, attack.Subject);
-            Assert.Equal(1, attack.Seat);
-            Assert.Equal(-1, attack.Require<EnemyAttackOperation>().Character);
-        }
-        else
-            Assert.Empty(attacks);
-    }
-
     [Rule("rr:activation.5")]
     [Theory]
     [InlineData(true, false)]

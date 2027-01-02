@@ -12,7 +12,7 @@ namespace Marvel.Content.Tests.Play;
 public sealed class EliminatedPlayerActivationTests : CoreCardTestBase
 {
     [Theory]
-    [InlineData("attack", "engagedHero", 1, 0)]
+    [InlineData("attack", "eachEngaged", 1, 0)]
     [InlineData("attack", "you", 0, 0)]
     [InlineData("scheme", null, 0, 1)]
     [Rule("rr:player-elimination.5")]
@@ -70,11 +70,14 @@ public sealed class EliminatedPlayerActivationTests : CoreCardTestBase
     private static (World World, AbilityRunner Runner, Card Source, Card Main) Board(
         string activation, string? against)
     {
-        string target = against is null ? "" : $$""","target":"{{against}}" """;
+        string target = against is null or "eachEngaged" ? "" : $$""","target":"{{against}}" """;
+        string activate = $$$"""{"activate":{"enemy":{"select": {"kind": "minion"}},"kind":"{{{activation}}}"{{{target}}}}}""";
+        if (against == "eachEngaged")
+            activate = """{"eachPlayer":{"effect":{"if":{"test":{"inForm":{"player":"you","form":"hero"}},"then":{"activate":{"enemy":{"select":{"kind":"minion","engagedWith":"you"}},"kind":"attack"}}}}}}""";
         var runner = Runner(AuthoredCards.AuntMay, "Action", $$$"""
             {"seq":[
               {"dealDamage":{"cards":"you","amount":30}},
-              {"activate":{"enemy":{"select": {"kind": "minion"}},"kind":"{{{activation}}}"{{{target}}}}}
+              {{{activate}}}
             ]}
             """, cost: """{"exhaust":"this"}""", includeAuthored: true);
         var world = Hero("01001a", players: 2);

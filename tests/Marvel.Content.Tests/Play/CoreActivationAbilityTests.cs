@@ -310,16 +310,23 @@ public sealed class CoreActivationAbilityTests
 
         runner.ExecuteReveal(world, card, 0);
 
-        var choice = Assert.Single(
-            world.Agenda.Outstanding, step => step.What == Steps.ChooseOption);
-        var prompt = runner.Choosing(world, choice)!;
+        // "Each Masters of Evil minion attacks the hero it is engaged with": each player in
+        // hero form is attacked by their own minions, the players in the order the first
+        // player chooses (rr:each-player.1). The second player is in alter-ego form.
+        var prompt = Assert.IsType<Prompt>(Sequence.Work(world, Cards, runner, []));
         var order = Assert.Single(prompt.Affordances);
-        runner.Chose(world, choice, new Decision(order.Id, [attacks.ObjectId, other.ObjectId]));
+        Assert.Equal("rr:each-player.1", order.Targets!.Rule);
+        Sequence.Answer(world, Cards, runner, prompt, new Decision(order.Id, order.Targets.Legal.ToArray()), []);
+        var events = new List<GameEvent>();
+        for (var asked = Sequence.Work(world, Cards, runner, events); asked is not null;
+             asked = Sequence.Work(world, Cards, runner, events))
+            Sequence.Answer(world, Cards, runner, asked, Decision.Decline, events);
 
-        var activation = world.Agenda.Outstanding
-            .First(step => step.What == Steps.Attack);
-        Assert.Equal(attacks.ObjectId, activation.Subject);
-        Assert.Equal(0, activation.Seat);
+        var attack = Assert.Single(events.OfType<AttackCompleted>());
+        Assert.Equal(attacks.ObjectId, attack.Enemy);
+        Assert.Equal(first.IdentityCard.ObjectId, attack.Target);
+        Assert.Equal(0, second.IdentityCard.Damage);
+        Assert.Equal(DeckType.EngagedEnemiesArea, other.Area.Type);
     }
 
     [Rule("rr:search.1")]

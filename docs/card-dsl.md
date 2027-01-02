@@ -226,10 +226,20 @@ fact:
 
 `target: "you"` stands with `activated` and no `total`: the activations made
 against the resolving player (`rr:attack-enemy-activation.1`), which is how an
-`eachPlayer` asks "each player who was not attacked this way". Each player's
-part of an `eachPlayer` starts from what the ability held when the `eachPlayer`
-began, so an `activate` inside one player's part is read inside that part, and
-is not yet seen by another player's part or after the loop.
+`eachPlayer` asks "each player who was not attacked this way". The players of
+an `eachPlayer` resolve "one at a time" (`rr:each-player`): one player's part
+finishes, activations and all, before the next begins. A part starts from what
+the ability held when the `eachPlayer` began, plus every activation the ability
+has made so far, so `activated` read in a later part or after the loop counts
+the attacks every earlier part made. That the activation receipt alone crosses
+from one player's part to the next is ours: a card one player discarded or a
+number one player's part counted stays that player's.
+
+"Each X minion engaged with a hero attacks that hero" is an `eachPlayer` around
+an `activate` of the minions `engagedWith: "you"`, under `inForm` of hero. Each
+player then orders their own attackers (`rr:activation.5`: "in the order of
+your choice"), and the first player orders the players (`rr:each-player.1`),
+a prompt the card's sentence does not print and which is ours.
 
 `result: "activationDamagePlaced"` sums damage taken after prevention in the
 most recent scheduled attack collection. It includes owned Boost ability damage
@@ -731,8 +741,7 @@ reading the form once, when the effect schedules its activations; `target`, one 
 when left out the resolving player's identity, which is ours; `amount`, added
 to ATK of an attack or SCH of a scheme for that activation only; and
 `dealBoostCards`, only `"false"` and only on a row that names `kind: "attack"`.
-`chooseEnemy` and the `engagedHero` target also need a named attack. The slot
-names are ours.
+`chooseEnemy` also needs a named attack. The slot names are ours.
 `{"delayUntil": {"after": "activation", "effect": …}}` resolves its effect when
 the activation in progress has ended, after every ability it triggered
 (rr:delayed-effect; rr:activation.8); placing the point there is ours. `after`
@@ -755,8 +764,7 @@ An attack against a player already eliminated activates no enemy and
 completes: `rr:player-elimination.5` resolves the rest of the ability, and
 `rr:player-elimination.step.5` says eliminated players no longer participate.
 Hydra Jet-Trooper's delayed attack on a player its boosted attack eliminated is
-the case. An `engagedHero` collection still activates each enemy against its
-remaining engaged hero. A scheme with no `target` still schemes for an
+the case. A scheme with no `target` still schemes for an
 eliminated resolving player: `rr:scheme-enemy-activation.step.3` places threat
 without a player, as ruling `79c57a49f6e38fe0` has an eliminated player finish
 Metal Shards on the main scheme. A scheme whose explicit `target` character has
@@ -3066,7 +3074,11 @@ once it has, the discard is no longer imminent (`rr:replacement-effect.1`) and n
 other interrupt to it is offered. A card's attachments are discarded as it leaves
 play (`rr:leaves-play.2`), so a replacement that moves a card with attachments
 waits for each attachment's own window before the card moves, and a row with no
-`subject` answers those discards too. `cancelOccurrence` of this occurrence raises.
+`subject` answers those discards too. `cancelOccurrence: "trigger"` on this
+occurrence is the replacement that moves nothing: the card stays in play, was not
+discarded, and `then` text after the discard does not resolve. It raises for a
+discard whose replacement in place no rule describes (a cost, a defeat, a game
+rule's discard other than a Temporary card's, an attachment of a leaving host).
 A discard from a hand or a deck is not this condition
 (`ruling:6c77632d95782198`). Which discards can wait for the window, and which
 raise when an interrupt is waiting, is in

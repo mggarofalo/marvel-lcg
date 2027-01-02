@@ -10,6 +10,15 @@ namespace Marvel.Rules.Play;
 /// <param name="Subject">Its effective public name before movement, when required.</param>
 public sealed record PendingDiscard(int Card, int Incarnation, string Trigger, string Verb, string? Subject)
 {
+    /// <summary>Whether a replacement may keep the card in play in place of this discard.</summary>
+    /// <remarks>
+    /// Engine choice: it is said by the caller that schedules the discard, and only
+    /// by one that is complete when the card stays where it was. No rule or ruling
+    /// says what a cost, a defeat, a limit or a leaving host leaves behind when its
+    /// discard is replaced in place, so those discards do not say it.
+    /// </remarks>
+    public bool MayStay { get; init; }
+
     /// <summary>Whether this discard is still about to happen.</summary>
     /// <remarks>
     /// <c>rr:leaves-play.1</c>: a card that leaves play "becomes a new copy of that

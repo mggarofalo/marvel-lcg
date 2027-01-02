@@ -9,6 +9,9 @@ internal static class AbilityOccurrenceCancellation
 {
     internal static bool CanResolve(World world, Occurrence occurrence)
     {
+        // A would-be-discarded occurrence stays outstanding once its discard is
+        // replaced; there is then nothing left to replace (rr:replacement-effect.1).
+        if (occurrence.Is(CardDiscarding.WouldDiscard)) return CardDiscarding.Imminent(world, occurrence);
         if (world.Agenda.IsOutstanding(occurrence)) return true;
         // Engine choice: id zero is the read-only candidate used before opening
         // the paid event window. It is never committed as an agenda occurrence.
@@ -33,10 +36,11 @@ internal static class AbilityOccurrenceCancellation
         // replaces one of them. Cancelling all of them is not implemented.
         if (occurrence.Readying is not null)
             throw new RulesNotImplementedException("cancelling a whole would-ready occurrence is not implemented");
-        // No rule or ruling says what a cancelled discard leaves behind: its cost,
-        // its receipt, the attachments of a host that stays.
-        if (occurrence.Is(CardDiscarding.WouldDiscard))
-            throw new RulesNotImplementedException("keeping a card in play by cancelling its would-be-discarded occurrence is not implemented");
+        // rr:replacement-effect.1: a replaced discard "is treated as if it did not
+        // occur". Engine choice: the discard's step is marked, not removed, because
+        // the instruction that asked for the discard resumes behind that step.
+        // Nothing is emitted: a discard that did not occur is not an activity.
+        if (occurrence.Is(CardDiscarding.WouldDiscard)) return DiscardReplacement.Keep(world, occurrence);
         Activities.Cancelled(world, occurrence, events);
         world.Agenda.Cancel(occurrence);
         return true;

@@ -86,12 +86,10 @@ public sealed class ActivationByFormTests : CoreCardTestBase
     [Theory]
     [InlineData("""{"activate":{"enemy":{"select":{"kind":"minion","engagedWith":"you"}},"dealBoostCards":"false"}}""", "dealBoostCards")]
     [InlineData("""{"activate":{"enemy":{"select":{"kind":"minion"}},"chooseEnemy":"firstPlayer"}}""", "chooseEnemy")]
-    [InlineData("""{"activate":{"enemy":{"select":{"kind":"minion"}},"target":"engagedHero"}}""", "engagedHero")]
-    [InlineData("""{"activate":{"enemy":{"select":{"kind":"minion"}},"kind":"scheme","target":"engagedHero"}}""", "engagedHero")]
     public void ASlotThatBelongsToAnAttackIsRefusedWhenTheRowDoesNotNameAnAttack(string effect, string slot)
     {
-        // "Do not deal any boost cards for that attack", the first player's choice among
-        // attackers and "attacks that hero" are each printed of an attack. A row whose kind the
+        // "Do not deal any boost cards for that attack" and the first player's choice among
+        // attackers are each printed of an attack. A row whose kind the
         // form decides may scheme, so the loader refuses the slot; which is ours.
         var failure = Assert.Throws<AbilityException>(() => { SoundnessBook.Program(effect); });
 
@@ -99,11 +97,22 @@ public sealed class ActivationByFormTests : CoreCardTestBase
     }
 
     [Fact]
+    public void AnEngagedHeroTargetIsNoWord()
+    {
+        // "Each minion engaged with a hero attacks that hero" is an eachPlayer around an
+        // activate; a target names one character and this names none.
+        Assert.Throws<AbilityException>(() =>
+        {
+            SoundnessBook.Program("""{"activate":{"enemy":{"select":{"kind":"minion"}},"kind":"attack","target":"engagedHero"}}""");
+        });
+    }
+
+    [Fact]
     public void TheRowsPhraseSaysThatTheFormDecides()
     {
         static string Phrase(AbilityActivationKind kind, bool named) => AbilityEffectPhrase.Clause(
             new AbilityEffect.ActivateEnemies(kind, new AbilityCardSelection.Query(AbilityCardQuery.Villain),
-                named ? new AbilityCardSelection.Bound(AbilityCardBinding.Defeater) : null, false, false));
+                named ? new AbilityCardSelection.Bound(AbilityCardBinding.Defeater) : null, false));
 
         // With no target the attacked player is the resolving one, and the phrase says so.
         Assert.Equal("make the villain activate against you: attack if that player is in hero form, scheme if in alter-ego form",

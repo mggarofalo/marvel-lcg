@@ -62,6 +62,20 @@ internal static class AbilityActivationReceipts
         return results.SetItem(against, results.GetValueOrDefault(against) + 1);
     }
 
+    /// <summary>The results a later player's part of an each-player effect starts from.</summary>
+    /// <remarks>
+    /// A part starts from what the ability held when the loop began. Of what the finished part
+    /// held, only <c>activated</c> crosses: it is every activation the ability has made "this
+    /// way" (rr:activation.7), whoever's part made it, while a card a part discarded or a
+    /// number it counted is that player's own. That this receipt alone crosses is ours.
+    /// </remarks>
+    internal static ImmutableDictionary<string, long> Carry(
+        ImmutableDictionary<string, long> start, IEnumerable<KeyValuePair<string, long>> finished)
+    {
+        string prefix = Key(AbilityActivationReceipt.Activated, string.Empty);
+        return start.SetItems(finished.Where(result => result.Key.StartsWith(prefix, StringComparison.Ordinal)));
+    }
+
     /// <summary>Writes the one finished activation a delayed effect waited for.</summary>
     internal static void RecordWaited(IDictionary<string, long> results, EnemyActivation activation)
     {

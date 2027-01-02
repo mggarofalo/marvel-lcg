@@ -195,7 +195,7 @@ public sealed class AreaDeclarationTests
     {
         nameof(AbilityCardPlayEffect.PlayFromHand) => new AbilityCardPlayEffect.PlayFromHand(0, Optional: false),
         nameof(AbilityEffect.ActivateEnemies) => new AbilityEffect.ActivateEnemies(AbilityActivationKind.Attack,
-            new AbilityCardSelection.Query(AbilityCardQuery.Villain), null, false, false),
+            new AbilityCardSelection.Query(AbilityCardQuery.Villain), null, false),
         nameof(AbilityEffect.GainSurge) => new AbilityEffect.GainSurge(1),
         nameof(AbilityEffect.ReleaseBeneath) => new AbilityEffect.ReleaseBeneath(RemoveHost: false),
         nameof(AbilityEffect.DiscardInvocation) => new AbilityEffect.DiscardInvocation(),
