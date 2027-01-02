@@ -95,6 +95,7 @@ internal static class EngineHostResolution
         try { return BuildAndCommit(host, request, execution, access, pending, decision, actor); }
         catch (Exception failure) when (!PersistenceFailureException.IsUncertain(failure))
         {
+            if (UnimplementedRuleRefusal.For(request, failure) is { } unimplemented) return unimplemented;
             if (!PersistenceFailure(failure))
                 return Failed(request, "candidate_failed",
                     "the candidate decision failed and the prior game remains authoritative");

@@ -93,6 +93,7 @@ public sealed class OperationalLoggingEngineOutcomesTests : OperationalLoggingTe
 
     [Theory]
     [InlineData("candidate_failed")]
+    [InlineData("rules_not_implemented")]
     [InlineData("history_authority")]
     [InlineData("history_direction")]
     [InlineData("history_frontier")]
