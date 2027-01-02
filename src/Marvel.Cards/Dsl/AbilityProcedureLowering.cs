@@ -184,17 +184,19 @@ internal static class AbilityProcedureLowering
     /// <summary>The effect <c>activate</c> states: enemies activate, each making an attack or a scheme.</summary>
     /// <remarks>
     /// rr:activation: "There are two types of enemy activations: an attack activation and a scheme
-    /// activation", and <c>kind</c> names which. <c>enemy</c> names the enemies (rr:enemy),
+    /// activation", and <c>kind</c> names which. With no <c>kind</c> the attacked player's form
+    /// decides, as in the villain phase: rr:activation.1, "If the player is in hero form, the
+    /// villain attacks", and rr:activation.2, "If the player is in alter-ego form, the villain
+    /// schemes." Reading a card's "activates against you" by those two clauses is ours; no clause
+    /// says it of a card ability. <c>enemy</c> names the enemies (rr:enemy),
     /// <c>target</c> the one character attacked or the player schemed against, and <c>amount</c> is
     /// added to ATK or SCH for that activation only. The slot names are ours.
     /// </remarks>
     internal static AbilityEffect.ActivateEnemies Activate(AbilityValue value, AbilityLocation location)
     {
         var fields = Fields(value, location, "enemy", "kind", "target", "amount", "dynamic", "dealBoostCards", "chooseEnemy");
-        string kind = Text(Required(fields, "kind", location), location.Child("kind"));
-        if (kind is not ("attack" or "scheme"))
-            throw location.Child("kind").Error("expected 'attack' or 'scheme'");
-        bool attack = kind == "attack";
+        var kind = ActivationKind(fields, location);
+        bool attack = kind == AbilityActivationKind.Attack;
         bool chooseOne = SelectOneAttacker(fields, location, attack);
         if (!attack && fields.ContainsKey("dealBoostCards"))
             throw location.Error("dealBoostCards is supported only for attacks");
@@ -203,17 +205,32 @@ internal static class AbilityProcedureLowering
         if (fields.TryGetValue("target", out var target))
         {
             engagedHero = target is AbilityValue.Word { Value: "engagedHero" };
+            // "Attacks that hero" names an attack; the engaged hero is no player whose form decides.
+            if (engagedHero && !attack)
+                throw location.Child("target").Error("engagedHero is supported only for attacks");
             if (!engagedHero)
             {
                 against = SelectCards(target, location.Child("target"));
             }
         }
-        return new(attack, Selected(fields, "enemy", location), against, engagedHero, Boolean(fields, "dynamic", location))
+        return new(kind, Selected(fields, "enemy", location), against, engagedHero, Boolean(fields, "dynamic", location))
         {
             ChooseOneEnemy = chooseOne,
             DealBoostCards = !fields.ContainsKey("dealBoostCards") || Boolean(fields, "dealBoostCards", location),
             Modifier = fields.TryGetValue("amount", out var modifier)
                 ? Number(modifier, location.Child("amount")) : null,
+        };
+    }
+
+    private static AbilityActivationKind ActivationKind(
+        IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location)
+    {
+        if (!fields.TryGetValue("kind", out var kind)) return AbilityActivationKind.ByForm;
+        return Text(kind, location.Child("kind")) switch
+        {
+            "attack" => AbilityActivationKind.Attack,
+            "scheme" => AbilityActivationKind.Scheme,
+            _ => throw location.Child("kind").Error("expected 'attack' or 'scheme'"),
         };
     }
 

@@ -135,4 +135,61 @@ public sealed class ActivationWordTests
         Assert.Equal(minion ? 1 : 0, waiting.Count);
         Assert.Empty(world.AreaOf(DeckType.BoostCardsDeck, villain.Area.PlayArea, villain.ObjectId).Cards);
     }
+
+    [Theory]
+    [InlineData("04146", false, 2)]
+    [InlineData("04146", true, 0)]
+    [InlineData("01164", false, 2)]
+    [InlineData("01164", true, 0)]
+    [InlineData("02035", false, 2)]
+    [InlineData("02035", true, 0)]
+    [Rule("rr:boost-boost-icon.4")]
+    public void ABoostCardGivenForThisActivationGoesOnlyToTheEnemyThatIsActivating(string boost, bool minionActivates, int taken)
+    {
+        // Printed 01164 and 02035: "Boost: Give the villain 1 additional boost card for this
+        // activation." Ruling fba0af85176f8559, of that sentence turned up while a minion
+        // activates: "No; since the villain is not activating, do not give it a boost card."
+        // rr:boost-boost-icon.4: "additional boost cards are cumulative", so the activating
+        // villain takes the activation's own card and one more. 04146 carries the row alone.
+        var runner = boost == "04146"
+            ? new AbilityRunner(AbilityCatalog.Parse("""
+                {"cards":[{"card":"04146","abilities":[{"trigger":{"timing":"Boost","event":"WhenCardRevealed","subject":"this"},"effect":
+                  {"giveAdditionalBoost":{"enemy":"theVillain","during":"activation"}}}]}]}
+                """))
+            : Marvel.Content.Tests.Cards.AuthoredCards.Runner();
+        var (_, world) = Playing(_ => { }, hero: true, abilities: runner);
+        var villain = world.TheCardIn(DeckType.VillainArea)!;
+        var hydra = world.CreateCard("01101", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
+        var deck = world.AreaOf(DeckType.EncounterDeck);
+        World.MoveToTop(world.CreateCard("04076", deck), deck);
+        if (minionActivates)
+            world.CreateCard(boost, world.AreaOf(DeckType.BoostCardsDeck, hydra.Area.PlayArea, hydra.ObjectId));
+        else
+            World.MoveToTop(world.CreateCard(boost, deck), deck);
+        int before = deck.Cards.Count;
+
+        world.Agenda.Add(new PhaseStep(new EnemyAttackOperation(), 1, 2,
+            Subject: (minionActivates ? hydra : villain).ObjectId, Seat: 0));
+        Agendas.Finish(world, world.Facts, runner);
+
+        Assert.Equal(before - taken, deck.Cards.Count);
+        Assert.Empty(world.AreaOf(DeckType.BoostCardsDeck, villain.Area.PlayArea, villain.ObjectId).Cards);
+        Assert.Empty(world.AreaOf(DeckType.BoostCardsDeck, hydra.Area.PlayArea, hydra.ObjectId).Cards);
+    }
+
+    [Fact]
+    public void ForThisActivationNamesOnlyAnActivationAndSaysSoInItsPhrase()
+    {
+        var failure = Assert.Throws<AbilityException>(() =>
+        {
+            Marvel.Content.Tests.Soundness.SoundnessBook.Program("""{"giveAdditionalBoost":{"enemy":"theVillain","during":"attack"}}""");
+        });
+        Assert.Contains("giveAdditionalBoost/during", failure.Message, StringComparison.Ordinal);
+
+        var villain = new AbilityCardSelection.Query(AbilityCardQuery.Villain);
+        Assert.Equal("give the villain an additional boost card for this activation, if it is activating",
+            AbilityEffectPhrase.Clause(new AbilityEffect.CardAction(AbilityCardInstruction.GiveBoostForActivation, villain)));
+        Assert.Equal("give the villain an additional boost card",
+            AbilityEffectPhrase.Clause(new AbilityEffect.CardAction(AbilityCardInstruction.GiveAdditionalBoost, villain)));
+    }
 }

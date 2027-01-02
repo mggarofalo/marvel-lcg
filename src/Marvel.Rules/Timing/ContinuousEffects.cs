@@ -201,7 +201,7 @@ public sealed class ContinuousEffects(World state)
             }
             else
             {
-                Discard.Card(world, card, trigger, events);
+                CardDiscarding.DiscardOrWait(world, card, trigger, events);
             }
         }
     }

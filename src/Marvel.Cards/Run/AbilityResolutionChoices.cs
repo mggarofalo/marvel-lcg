@@ -95,7 +95,7 @@ internal static class AbilityResolutionChoices
                 structural, (AbilityEffect.IndirectDamage)choice),
             "and" => AbilityStructuralExecution.DescribeSimultaneous(
                 structural, (AbilityEffect.Simultaneous)choice),
-            "enemyAttacks" or "enemySchemes" =>
+            "enemyAttacks" or "enemySchemes" or "enemyActivates" =>
                 AbilityActivationOrderChoice.DescribeActivationOrder(
                     structural, (AbilityEffect.ActivateEnemies)choice),
             "makeTheCall" => AbilityStructuralExecution.DescribeMakeTheCall(structural),

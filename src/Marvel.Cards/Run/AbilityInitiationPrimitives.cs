@@ -268,7 +268,7 @@ internal static class AbilityInitiationPrimitives
             or "indirectDamage" or "dealDamage" or "moveDamage"
             or "dealAttackDamage" or "moveAttackDamage" or "placeThreat"
             or "removeThreat" or "replaceThreatWithDamage" or "enemyAttacks"
-            or "enemySchemes" or "putIntoPlay" or "thwartSchemes"
+            or "enemySchemes" or "enemyActivates" or "putIntoPlay" or "thwartSchemes"
             or "distributeThreat" or "legalPractice"
         || ContinuationChildren(node).Any(ContainsForEachTarget);
 }

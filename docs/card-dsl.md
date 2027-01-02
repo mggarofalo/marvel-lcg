@@ -722,11 +722,17 @@ leaves out `trigger.subject`, the entering environment.
 
 `activate` makes enemies activate (rr:activation: "There are two types of enemy
 activations: an attack activation and a scheme activation"). Its slots: `enemy`,
-required, the enemy or enemies (rr:enemy); `kind`, required, `attack` or
-`scheme`; `target`, one character, whose controller is the attacked player, and
+required, the enemy or enemies (rr:enemy); `kind`, `attack` or `scheme`, and when
+left out the attacked player's form decides (rr:activation.1: "If the player is
+in hero form, the villain attacks"; rr:activation.2: "If the player is in
+alter-ego form, the villain schemes"), which is how a card's "activates against
+you" is written; reading a card ability by those two clauses is ours, as is
+reading the form once, when the effect schedules its activations; `target`, one character, whose controller is the attacked player, and
 when left out the resolving player's identity, which is ours; `amount`, added
 to ATK of an attack or SCH of a scheme for that activation only; and
-`dealBoostCards`, only `"false"` and only on an attack. The slot names are ours.
+`dealBoostCards`, only `"false"` and only on a row that names `kind: "attack"`.
+`chooseEnemy` and the `engagedHero` target also need a named attack. The slot
+names are ours.
 `{"delayUntil": {"after": "activation", "effect": …}}` resolves its effect when
 the activation in progress has ended, after every ability it triggered
 (rr:delayed-effect; rr:activation.8); placing the point there is ours. `after`
@@ -734,6 +740,7 @@ takes only `activation`, and no `condition` or `during` beside it.
 
 ```json
 { "activate": { "enemy": "theVillain", "kind": "attack", "target": "you", "amount": 1 } }
+{ "activate": { "enemy": { "titled": "Crossbones" }, "target": "defeater" } }
 { "delayUntil": { "after": "activation", "effect": { "activate": { "enemy": "theVillain", "kind": "attack", "target": "you", "dealBoostCards": "false" } } } }
 ```
 
@@ -3378,8 +3385,18 @@ scheming. A boost card whose activation has ended while its ability still
 resolves names the enemy it was given to (`rr:boost-boost-icon.6`). With
 neither, the word raises `RulesNotImplementedException`; it never picks an
 enemy. `giveAdditionalBoost` takes its enemy in the `enemy` slot, which holds
-any one-card selection (`rr:enemy`: "An enemy is a minion or villain"). All
-three words are held by `ActivationWordTests`.
+any one-card selection (`rr:enemy`: "An enemy is a minion or villain"). With
+no `during` the enemy is dealt the card whenever the effect resolves; outside its
+own activation the card waits facedown on it (`rr:boost-boost-icon.6`).
+`"during": "activation"` is the printed "for this activation": the card is given
+only if that enemy is the one activating, and otherwise nobody is given one
+(ruling `fba0af85176f8559`: "since the villain is not activating, do not give it
+a boost card"). `during` takes only `activation` here. All three words are held
+by `ActivationWordTests`.
+
+```json
+{ "giveAdditionalBoost": { "enemy": "theVillain", "during": "activation" } }
+```
 
 `result: "schemesCleared"` is the number of schemes whose last threat was
 actually removed by the most recent removal instruction. It records committed

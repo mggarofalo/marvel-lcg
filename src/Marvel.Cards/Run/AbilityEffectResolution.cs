@@ -110,7 +110,8 @@ internal static class AbilityEffectResolution
             or AbilityCardInstruction.DeclareDefender or AbilityCardInstruction.Reveal
             or AbilityCardInstruction.MoveActiveCounter => Cards,
         AbilityCardInstruction.ResolveSpecials => Suspends,
-        AbilityCardInstruction.DiscardEach or AbilityCardInstruction.GiveAdditionalBoost or AbilityCardInstruction.SoakDamage
+        AbilityCardInstruction.DiscardEach or AbilityCardInstruction.GiveAdditionalBoost
+            or AbilityCardInstruction.GiveBoostForActivation or AbilityCardInstruction.SoakDamage
             or AbilityCardInstruction.ReplaceThreatWithDamage or AbilityCardInstruction.PreventThreatRemoval
             or AbilityCardInstruction.PreventThwarting or AbilityCardInstruction.PreventReady => Undecided,
     };

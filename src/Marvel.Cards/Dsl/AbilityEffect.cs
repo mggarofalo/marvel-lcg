@@ -294,7 +294,7 @@ public abstract record AbilityEffect
         public int DistributionTotal { get; init; }
     }
     /// <summary>Schedule attacks or schemes by the selected enemies.</summary>
-    public sealed record ActivateEnemies(bool Attack, AbilityCardSelection Enemies, AbilityCardSelection? Against,
+    public sealed record ActivateEnemies(AbilityActivationKind Kind, AbilityCardSelection Enemies, AbilityCardSelection? Against,
         bool EngagedHero, bool Dynamic) : AbilityEffect
     {
         /// <summary>Select one enemy, with ties decided by the first player.</summary>

@@ -25,7 +25,7 @@ internal static class AbilityStructuralExecution
             or "chooseTopForHand" or "peekTop" or "inspectEncounterTop" or "inspectDiscardOrderEncounterTop" or "discardHandCards" or "discardResourceIcons" or "chooseStatusRecipients" or "chooseHealRecipients" or "chooseCardsToHand" or "chooseDiscardToShuffle" or "exhaustAnyNumber"
             or "distributeThreat" or "makeTheCall" or "legalPractice"
             or "attack" or "defense" or "thwart" or "thwartSchemes"
-            or "placeThreat" or "enemyAttacks" or "enemySchemes") && !AbilityScopedPlay.IsScopedPlay(effect);
+            or "placeThreat" or "enemyAttacks" or "enemySchemes" or "enemyActivates") && !AbilityScopedPlay.IsScopedPlay(effect);
 
     internal static AbilityStructuralTransition Decide(AbilityStructuralContext context, AbilityEffect effect)
     {

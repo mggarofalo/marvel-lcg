@@ -67,7 +67,7 @@ internal static class AbilityChoiceAnalysis
         node is AbilityEffect.Damage { Maximum: not null } or AbilityEffect.MoveThreat or AbilityEffect.Power { TargetCount: not null } or AbilityEffect.Search || node.OperationName() is "choose" or "chooseCard" or "indirectDamage"
             or "resolveSpecials" or "chooseTopForHand" or "peekTop" or "inspectEncounterTop" or "inspectDiscardOrderEncounterTop"
             or "discardHandCards" or "discardResourceIcons" or "chooseStatusRecipients" or "chooseHealRecipients" or "chooseCardsToHand" or "chooseDiscardToShuffle" or "exhaustAnyNumber" or "distributeThreat" or "makeTheCall"
-            or "legalPractice" or "enemyAttacks" or "enemySchemes" || AbilityScopedPlay.IsScopedPlay(node);
+            or "legalPractice" or "enemyAttacks" or "enemySchemes" or "enemyActivates" || AbilityScopedPlay.IsScopedPlay(node);
 
     /// <summary>Choice nodes on the control-flow path that can execute now.</summary>
     internal static IEnumerable<AbilityEffect> ActiveChoices(AbilityEffect node, AbilityAdmissionScope cast)
@@ -75,7 +75,7 @@ internal static class AbilityChoiceAnalysis
         if (CurrentlyZeroForEach(node, cast)) return [];
         if (node.OperationName() == "and" && OrderedEffects(node).Skip(1).Any())
             return [node];
-        if (node.OperationName() is "enemyAttacks" or "enemySchemes")
+        if (node.OperationName() is "enemyAttacks" or "enemySchemes" or "enemyActivates")
             return ActivationCandidates(ActivationOf(node, cast), cast).Count > 1
                 ? [node] : [];
         if (IsChoice(node))

@@ -2508,7 +2508,7 @@
     {
       "card": "01164",
       "name": "Titania's Fury",
-      "note": "When revealed in hero form, Titania attacks and the sentence resumes after the activation; if she did not actually attack, heal all damage from her and gain surge. In alter-ego form no attack can be initiated, so that fallback resolves immediately. Its Boost ability gives the activating villain one additional boost card.",
+      "note": "When revealed in hero form, Titania attacks and the sentence resumes after the activation; if she did not actually attack, heal all damage from her and gain surge. In alter-ego form no attack can be initiated, so that fallback resolves immediately. Boost: give the villain 1 additional boost card for this activation, only while the villain is the activating enemy (ruling fba0af85176f8559).",
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
@@ -2531,7 +2531,7 @@
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
-          "effect": { "giveAdditionalBoost": { "enemy": "activatingEnemy" } }
+          "effect": { "giveAdditionalBoost": { "enemy": "theVillain", "during": "activation" } }
         }
       ]
     },
@@ -5118,33 +5118,13 @@
             "event": "WhenCardDefeated"
           },
           "effect": {
-            "if": {
-              "test": {
-                "inForm": {
-                  "player": "defeater",
-                  "form": "hero"
-                }
-              },
-              "then": {
                 "activate": {
                   "enemy": {
                     "titled": "Crossbones"
                   },
-                  "kind": "attack",
-                  "target": "defeater"
-                }
-              },
-              "else": {
-                "activate": {
-                  "enemy": {
-                    "titled": "Crossbones"
-                  },
-                  "kind": "scheme",
                   "target": "defeater"
                 }
               }
-            }
-          }
         }
       ]
     },
@@ -12523,7 +12503,7 @@
           },
           "effect": {
             "giveAdditionalBoost": {
-              "enemy": "theVillain"
+              "enemy": "theVillain", "during": "activation"
             }
           }
         }
@@ -20109,29 +20089,11 @@
                         "exists": {"select": {"kind": "minion", "title": "Ronan the Accuser", "engagedWith": "you"}}
                       },
                       "then": {
-                        "if": {
-                          "test": {
-                            "inForm": {
-                              "player": "you",
-                              "form": "hero"
-                            }
-                          },
-                          "then": {
                             "activate": {
                               "enemy": {"select": {"kind": "minion", "title": "Ronan the Accuser", "engagedWith": "you"}},
-                              "kind": "attack",
-                              "target": "you"
-                            }
-                          },
-                          "else": {
-                            "activate": {
-                              "enemy": {"select": {"kind": "minion", "title": "Ronan the Accuser", "engagedWith": "you"}},
-                              "kind": "scheme",
                               "target": "you"
                             }
                           }
-                        }
-                      }
                     }
                   }
                 }
@@ -21335,7 +21297,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": {"seq": [{"if": {"test": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"activate": {"enemy": {"titled": "Kang (Master of Time)"}, "kind": "attack", "target": "you"}}, "else": {"activate": {"enemy": {"titled": "Kang (Master of Time)"}, "kind": "scheme", "target": "you"}}}}}}, {"if": {"test": {"not": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Kang (Master of Time)"}, "then": {"putIntoPlay": {"card": "chosen"}}}}, "else": {"shuffle": "encounterDeck"}}}]}
+          "effect": {"seq": [{"if": {"test": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}, "then": {"activate": {"enemy": {"titled": "Kang (Master of Time)"}, "target": "you"}}}}, {"if": {"test": {"not": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Kang (Master of Time)"}, "then": {"putIntoPlay": {"card": "chosen"}}}}, "else": {"shuffle": "encounterDeck"}}}]}
         }
       ]
     },
@@ -23176,7 +23138,7 @@
       "name": "Chaos Manipulation",
       "note": "When Revealed: Search the encounter deck and discard pile for Luminous and put her into play engaged with you. Discard the top card of the encounter deck. If 2 or more boost icons were discarded this way, Luminous activates against you. rr:activation.1 and .2: an attack against a hero, a scheme against an alter-ego. rr:search.3 shuffles the searched deck upon completion of the ability, so the discard reads the unshuffled deck. Luminous already in play still activates.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Luminous"}, "then": {"putIntoPlay": {"card": "chosen"}}}}, {"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"and": [{"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 2}}, {"use": {"titleInPlay": {"title": "Luminous"}}}]}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"activate": {"enemy": {"titled": "Luminous"}, "kind": "attack", "target": "you"}}, "else": {"activate": {"enemy": {"titled": "Luminous"}, "kind": "scheme", "target": "you"}}}}}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Luminous"}, "then": {"putIntoPlay": {"card": "chosen"}}}}, {"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"and": [{"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 2}}, {"use": {"titleInPlay": {"title": "Luminous"}}}]}, "then": {"activate": {"enemy": {"titled": "Luminous"}, "target": "you"}}}}]}}
       ]
     },
     {
@@ -23671,7 +23633,7 @@
       "abilities": [
         {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego"}, "effect": {"activate": {"enemy": {"titled": "Ronan the Accuser"}, "kind": "scheme", "target": "you", "amount": 1}}},
         {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero"}, "effect": {"activate": {"enemy": {"titled": "Ronan the Accuser"}, "kind": "attack", "target": "you", "amount": 1}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"isKind": {"card": "activatingEnemy", "kind": "villain"}}, "then": {"giveAdditionalBoost": {"enemy": "activatingEnemy"}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"giveAdditionalBoost": {"enemy": "theVillain", "during": "activation"}}}
       ]
     },
     {
@@ -23931,7 +23893,7 @@
       "note": "Quickstrike is a printed keyword the engine reads (rr:quickstrike). Forced Response: after this minion's completed attack damages your identity, remove 1 random card in your hand from the game, as Tombstone (02047) reads its damage. A removed card is out of the game and may be looked at (ruling 57fc672ad0921420). Boost: give the villain 1 additional boost card for this activation, only while the villain is the activating enemy; a villainous minion's activation gives the villain nothing (ruling fba0af85176f8559).",
       "abilities": [
         {"trigger": {"event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "this"}, "when": {"attackDamagedYou": "you"}, "effect": {"moveCard": {"cards": {"atRandom": {"player": "you", "count": 1}}, "to": "removedFromGame"}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"isKind": {"card": "activatingEnemy", "kind": "villain"}}, "then": {"giveAdditionalBoost": {"enemy": "activatingEnemy"}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"giveAdditionalBoost": {"enemy": "theVillain", "during": "activation"}}}
       ]
     },
     {
@@ -23940,7 +23902,7 @@
       "note": "Quickstrike is a printed keyword the engine reads (rr:quickstrike). Forced Response: after this minion's completed attack damages your identity, remove the top card of your deck from the game. A deck that empties this way resets at once (rr:player-deck.1). The removed card may be looked at (ruling 57fc672ad0921420). Boost: give the villain 1 additional boost card for this activation, only while the villain is the activating enemy (ruling fba0af85176f8559).",
       "abilities": [
         {"trigger": {"event": "WhenAttackEnds", "timing": "ForcedResponse", "actor": "this"}, "when": {"attackDamagedYou": "you"}, "effect": {"moveCard": {"card": {"topOf": "yourDeck"}, "to": "removedFromGame"}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"isKind": {"card": "activatingEnemy", "kind": "villain"}}, "then": {"giveAdditionalBoost": {"enemy": "activatingEnemy"}}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"giveAdditionalBoost": {"enemy": "theVillain", "during": "activation"}}}
       ]
     },
     {

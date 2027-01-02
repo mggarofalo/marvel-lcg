@@ -268,7 +268,7 @@ structure counter effect The counter-type slot of placeCounters, removeCounters 
 structure status effect The status slot of giveStatus.
 structure keyword effect The keyword slot of grant.
 structure ignores effect The slot of grant naming what the thwart in progress, or with card the character performing, ignores, each a thing a rule of an attack or thwart reads (rr:ignore: "treats that ability, icon, or cost as not being in effect or present while that ability is resolving").
-structure during effect The slot of grant and of delayUntil naming the activity in progress an effect lasts for: attack, thwart or activation (rr:lasting-effects: "until the end of this attack"); on grant, basicPower names the use of a basic power the ability answers, and a map of one activity to criteria names every activity of that kind meeting them.
+structure during effect The slot of grant and of delayUntil naming the activity in progress an effect lasts for: attack, thwart or activation (rr:lasting-effects: "until the end of this attack"); on giveAdditionalBoost its one value, activation, gives the card only to the enemy that is activating (printed "for this activation"); on grant, basicPower names the use of a basic power the ability answers, and a map of one activity to criteria names every activity of that kind meeting them.
 structure enemy effect The slot of giveAdditionalBoost naming the enemy that is dealt the card, and of activate naming the enemy or enemies that activate (rr:enemy: "a minion or villain"); on giveAdditionalBoost any one-card selection stands in it.
 structure dealBoostCards effect The slot of activate whose only value, false, says the attack is dealt no boost card (printed: "Do not deal any boost cards for that attack"); the spelling is ours.
 structure after effect The slot of delayUntil naming the activity whose end the effect waits for; its only value is activation (rr:activation.8: an activation resolves to completion, with the abilities it triggered, before the next).
@@ -299,7 +299,7 @@ structure caption macro A macro's label template, for descriptions only.
 structure selector macro The parameter sort name for a card selection.
 structure duration macro The parameter sort name for a timing point that ends a lasting effect.
 structure word macro The parameter sort name for a bare word.
-structure kind selector The card-kind slot of select. Also the slot of activate naming the type of activation, attack or scheme (rr:activation). On a measure of defeats, the kinds of defeated character counted.
+structure kind selector The card-kind slot of select. Also the slot of activate naming the type of activation, attack or scheme (rr:activation); left out, the attacked player's form decides (rr:activation.1, rr:activation.2). On a measure of defeats, the kinds of defeated character counted.
 structure controller selector The slot of select keeping cards the resolving player controls.
 structure owner selector The slot of select keeping cards the resolving player owns.
 structure notTrait selector The slot of select keeping cards that lack a trait.
