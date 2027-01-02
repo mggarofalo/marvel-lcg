@@ -1267,7 +1267,8 @@
            "subject": "this"
           },
           "effect": {
-           "afterActivation": {
+           "delayUntil": {
+            "after": "activation",
             "effect": {
              "putIntoPlay": {
               "card": "this",
@@ -1757,10 +1758,13 @@
              }
             },
             {
-             "enemySchemes": {
-              "enemies": {
-               "titled": "Azazel"
-              }
+             "activate": {
+              "enemy": {
+               "select": {
+                "title": "Azazel"
+               }
+              },
+              "kind": "scheme"
              }
             }
            ]
@@ -4635,9 +4639,10 @@
            "form": "hero"
           },
           "effect": {
-           "enemyAttacks": {
-            "enemies": "theVillain",
-            "against": "you"
+           "activate": {
+            "enemy": "theVillain",
+            "kind": "attack",
+            "target": "you"
            }
           }
          }
