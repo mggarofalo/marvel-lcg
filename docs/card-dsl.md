@@ -191,10 +191,45 @@ immediate deck reset or a suspended child choice. Nested discards do not join th
 receipt. This spelling and shared traversal representation are engine choices;
 printed "each time" timing continues to use `eachTime`.
 
-`result: "activationUndefended"` counts completed undefended enemy attacks in the
-most recent scheduled activation collection. Completion captures the final
-defender before attack-end responses; prevented damage still counts, while
-stun and other attack replacements do not. A new collection clears this receipt.
+A measure reads what finished enemy activations did (`rr:activation.7`: "An
+effect that initiates an enemy activation is considered resolved after that
+activation has fully resolved"). An activation is not a card, so the measure
+reads no card statistic; the two words, the facts and each limit are engine
+choices.
+
+```json
+{ "measure": { "of": "activated" } }
+{ "measure": { "of": "activated", "total": "damage" } }
+{ "measure": { "of": "activation", "total": "defeats", "kind": "ally" } }
+{ "measure": { "of": "activated", "target": "you" } }
+```
+
+`activated` is every activation this ability's `activate` effects have made so
+far. It grows as the ability resolves and is never reset, as `discarded` is not,
+so a later part of the ability reads all of them. It is refused in an ability
+with no `activate`. `activation` is the one finished activation the ability
+resolves after: inside the effect of `delayUntil` with `after: "activation"`, the
+activation waited for; in an ability whose trigger is `WhenAttackEnds` with an
+`actor`, that attack. Anywhere else it is refused.
+
+Without `total` the measure is the number of activations made. An activation a
+status card replaced was not made (`rr:stun-stunned.7`, `rr:confuse-confused.7`;
+ruling `a45c62ec7625827d`) and is no part of either receipt. `total` takes one
+fact:
+
+| `total` | Reads |
+|---|---|
+| `damage` | damage the attacks dealt (`rr:attack-enemy-activation.step.5`); a boost ability's damage is not the attack's (`rr:boost-boost-icon.3`) |
+| `threat` | threat the schemes placed (`rr:scheme-enemy-activation.step.3`) |
+| `defeats` | characters the attack's own damage defeated (`rr:attack-enemy-activation.7`); `kind` keeps those of one or more kinds, each read as the card's kind at defeat |
+| `undefended` | attacks that ended with no declared defender (`rr:attack-enemy-activation.4`); completion captures the defender before attack-end responses, so prevented damage still counts |
+
+`target: "you"` stands with `activated` and no `total`: the activations made
+against the resolving player (`rr:attack-enemy-activation.1`), which is how an
+`eachPlayer` asks "each player who was not attacked this way". Each player's
+part of an `eachPlayer` starts from what the ability held when the `eachPlayer`
+began, so an `activate` inside one player's part is read inside that part, and
+is not yet seen by another player's part or after the loop.
 
 `result: "activationDamagePlaced"` sums damage taken after prevention in the
 most recent scheduled attack collection. It includes owned Boost ability damage
@@ -204,8 +239,8 @@ placement, including excess beyond its remaining hit points (`rr:damage.2`).
 The exact activation id binds each share; unrelated damage is excluded.
 A boost continuation retains its original causal identity, but damage requested
 after that activation completes does not change its frozen receipt or join a
-subsequent activation (`rr:activation.8`). `activationDamage` retains its separate
-attack-step damage-dealt meaning.
+subsequent activation (`rr:activation.8`). The `damage` fact of an activation
+measure keeps its separate attack-step damage-dealt meaning.
 
 A static `activate` supports a following `then`: every
 requested activation must actually be made. Stun or confuse replacement does not
@@ -719,10 +754,6 @@ eliminated resolving player: `rr:scheme-enemy-activation.step.3` places threat
 without a player, as ruling `79c57a49f6e38fe0` has an eliminated player finish
 Metal Shards on the main scheme. A scheme whose explicit `target` character has
 left play raises.
-`activationAttacksAgainstYou: "game"` counts completed attacks against the current
-player in the most recent scheduled activation collection. Canceled attacks do
-not count; a different defending player receives the attack receipt. Each-player
-continuations retain these receipts, and an empty new collection resets them.
 `undefendedAttack` reads the matching completed attack in an attack-end window.
 `{"minBy": {"of": {"select": {"kind": "villain"}}, "by": "threat", "on": "corresponding"}}`
 and its `maxBy` select every living villain tied at the least or most threat on
@@ -2420,20 +2451,16 @@ An effect delayed `after` an activation receives `activationDamageToYou`: `1` wh
 activation dealt damage to the resolving player's identity, otherwise `0`.
 This is recipient evidence, not a damage quantity. Ally-only damage does not
 qualify; overkill dealt to the identity does. Damage dealt remains distinct from
-damage taken or prevented under `rr:damage.3.2`. `activationDamage` retains the
-activation's aggregate damage result.
+damage taken or prevented under `rr:damage.3.2`.
 
-An effect delayed `after` an activation also receives `activationDefeatedCharacters`, the
-number of character defeats in that exact activation's immutable completed attack
-receipt. `CompletedEnemyAttack.DefeatedCharacters` retains the defeated card and
-incarnation before departure or player elimination. The count survives delayed
-choices in the ordinary result memory. It is zero for surviving or prevented
-recipients, schemes and canceled attacks. Boost-ability damage is explicitly not
-damage dealt by the activation (`rr:boost-boost-icon.3`); a scheme's own final
-step places threat (`rr:scheme-enemy-activation.step.3`). A queued activation
-has its own identity (`rr:activation.8`) and cannot contribute to this receipt.
-The result spelling and count projection are engine choices. This result is
-supplied to the delayed effect, not aggregated across the activations of one `activate`.
+An effect delayed `after` an activation reads that activation through
+`{"measure": {"of": "activation", ...}}`. Its `defeats` are the character
+defeats in that exact activation's immutable completed attack receipt:
+`CompletedEnemyAttack.DefeatedCharacters` retains each defeated card, its kind
+and its incarnation before departure or player elimination. The count survives
+delayed choices in the ordinary result memory. It is zero for surviving or
+prevented recipients, schemes and canceled attacks. A queued activation has its
+own identity (`rr:activation.8`) and cannot contribute to this receipt.
 
 `wasDefeatedByDamage` takes a card selector and tests whether the most recent
 direct damage node in this resolution defeated that exact card incarnation.

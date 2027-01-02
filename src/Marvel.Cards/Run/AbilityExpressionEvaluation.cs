@@ -38,6 +38,7 @@ internal sealed class AbilityExpressionEvaluation(
         AbilityNumber.Conditional conditional => Amount(Test(conditional.Test) ? conditional.Then : conditional.Else),
         AbilityNumber.Measure measure => AbilityMeasureEvaluation.Amount(context, selectors, measure),
         AbilityNumber.Payment payment => AbilityPaymentMeasure.Amount(context, payment),
+        AbilityNumber.Activations activations => AbilityActivationReceipts.Amount(context, activations),
         AbilityNumber.ResolutionValue value => ResolutionAmount(value.Kind),
         _ => throw new InvalidOperationException("Unknown compiled numeric expression"),
     };
@@ -52,8 +53,6 @@ internal sealed class AbilityExpressionEvaluation(
         AbilityResolutionNumber.AttackDamageDealt => context.Bindings.TriggeringAttack?.DamageDealt ?? 0,
         AbilityResolutionNumber.CompletedAttackDamageDealt =>
             context.Occurrence.CompletedEnemyAttack?.DamageDealt ?? 0,
-        AbilityResolutionNumber.ActivationAttacksAgainstYou =>
-            context.Results.GetValueOrDefault(AbilityActivationReceipts.PlayerKey(context.Player)),
         _ => throw new InvalidOperationException("Unknown compiled resolution number"),
     };
 

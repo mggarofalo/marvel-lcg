@@ -11,12 +11,20 @@ internal static class AbilityFutureResultAdmission
     internal static bool MayBePositive(AbilityNumber number, AbilityAdmissionScope scope) => number switch
     {
         AbilityNumber.Result result => HasProducer(result.Name, scope),
+        // What an activation did is known once an earlier activate has resolved (rr:activation.7).
+        AbilityNumber.Activations => scope.Reachability.PriorSteps.Any(ActivatesEnemies),
         AbilityNumber.Sum sum => sum.Operands.Any(item => MayBePositive(item, scope)),
         AbilityNumber.Product product => !product.Operands.Any(IsZero) && product.Operands.Any(item => MayBePositive(item, scope)),
         AbilityNumber.Minimum minimum => !minimum.Operands.Any(IsNonPositive) && minimum.Operands.Any(item => MayBePositive(item, scope)),
         AbilityNumber.FloorDivide division => MayBePositive(division.Operands[0], scope),
         AbilityNumber.Conditional conditional => MayBePositive(conditional.Then, scope) || MayBePositive(conditional.Else, scope),
         _ => false,
+    };
+
+    private static bool ActivatesEnemies(AbilityEffect effect) => effect switch
+    {
+        AbilityEffect.Sequence sequence => sequence.Effects.Any(ActivatesEnemies),
+        _ => effect is AbilityEffect.ActivateEnemies,
     };
 
     private static bool IsZero(AbilityNumber number) => number is AbilityNumber.Constant { Value: 0 };

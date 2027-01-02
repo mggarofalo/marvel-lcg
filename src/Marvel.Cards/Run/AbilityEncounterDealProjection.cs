@@ -35,7 +35,7 @@ internal static class AbilityEncounterDealProjection
 
     private static bool Stable(AbilityNumber number) => number switch
     {
-        AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result or AbilityNumber.Tallied => true,
+        AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result or AbilityNumber.Tallied or AbilityNumber.Activations => true,
         AbilityNumber.Count count => Stable(count.Cards),
         AbilityNumber.Sum sum => sum.Operands.All(Stable),
         AbilityNumber.Product product => product.Operands.All(Stable),

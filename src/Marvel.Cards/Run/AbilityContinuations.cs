@@ -124,34 +124,11 @@ internal static class AbilityContinuations
     {
         var state = StateOf(step)
             ?? throw new InvalidOperationException("activation wait has no interpreter frame");
-        var values = state.Memory.Results
-            .SetItem("activationMade", state.Memory.Results.GetValueOrDefault("activationMade") + (result.Made ? 1 : 0))
-            .SetItem("activationDamage", state.Memory.Results.GetValueOrDefault("activationDamage") + result.DamageDealt)
-            .SetItem("activationDamagePlaced", state.Memory.Results.GetValueOrDefault("activationDamagePlaced") + result.DamagePlaced)
-            .SetItem("activationThreat", state.Memory.Results.GetValueOrDefault("activationThreat") + result.ThreatPlaced);
-        values = AbilityActivationReceipts.Record(values, result);
+        var values = AbilityActivationReceipts.Record(state.Memory.Results, result)
+            .SetItem("activationDamagePlaced", state.Memory.Results.GetValueOrDefault("activationDamagePlaced") + result.DamagePlaced);
         var remaining = step.Require<AbilityContinuationAgendaOperation>().AwaitedActivations.Where(id => id != result.Id).ToImmutableArray();
         return new(step with { Operation = step.Require<AbilityContinuationAgendaOperation>() with
         { AwaitedActivations = remaining, Continuation = state with { Memory = state.Memory with { Results = values } } } }, remaining.IsEmpty);
-    }
-
-    internal static void RecordImmediateActivationResult(
-        IDictionary<string, long> results, EnemyActivation activation)
-    {
-        results["activationDamage"] = activation.DamageDealt;
-        results["activationDamagePlaced"] = activation.DamagePlaced;
-        results["activationThreat"] = activation.ThreatPlaced;
-        results["activationMade"] = activation.Made ? 1 : 0;
-        // Engine choice: delayed result memory preserves the completed receipt's
-        // count, rather than consulting departed characters or another activation.
-        results["activationDefeatedCharacters"] = activation.CompletedAttack is { } attack
-            && attack.ActivationId == activation.Id ? attack.DefeatedCharacters.Length : 0;
-    }
-
-    internal static void CompleteDynamicActivation(IDictionary<string, long> results)
-    {
-        results["activationMade"] = results.TryGetValue(
-            "dynamicActivationMade", out long made) ? made : 0;
     }
 
     internal static PhaseStep WithResumedResults(

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Marvel.Rules.State;
 
 namespace Marvel.Cards.Dsl;
 
@@ -64,6 +65,13 @@ public abstract record AbilityNumber
     public sealed record Payment(AbilityPaymentPart Part, char? Resource) : AbilityNumber;
     /// <summary>The number of tokens an earlier part of the same ability acted on "this way".</summary>
     public sealed record Tallied(AbilityTally Of) : AbilityNumber;
+    /// <summary>One fact of finished enemy activations: those this ability made, or the one it resolves after.</summary>
+    /// <param name="Of">Which activations are read.</param>
+    /// <param name="Fact">What is read of them.</param>
+    /// <param name="Kinds">For defeats, the kinds of defeated character counted; empty counts every one.</param>
+    /// <param name="AgainstYou">Whether only activations made against the resolving player are counted.</param>
+    public sealed record Activations(
+        AbilityActivationReceipt Of, AbilityActivationFact Fact, ImmutableArray<CardKind> Kinds, bool AgainstYou) : AbilityNumber;
     /// <summary>A numeric value supplied directly by the resolution.</summary>
     public sealed record ResolutionValue(AbilityResolutionNumber Kind) : AbilityNumber;
 }

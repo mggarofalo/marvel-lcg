@@ -1563,7 +1563,7 @@
                                         {
                                           "atLeast": {
                                             "value": {
-                                              "result": "activationDefeatedCharacters"
+                                              "measure": {"of": "activated", "total": "defeats"}
                                             },
                                             "count": 1
                                           }
@@ -1572,7 +1572,7 @@
                                           "not": {
                                             "atLeast": {
                                               "value": {
-                                                "result": "activationMade"
+                                                "measure": {"of": "activated"}
                                               },
                                               "count": 1
                                             }

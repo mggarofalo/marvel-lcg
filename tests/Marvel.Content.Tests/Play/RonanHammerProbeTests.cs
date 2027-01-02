@@ -102,7 +102,7 @@ public sealed class RonanHammerProbeTests
               "effect":{"chooseCard":{"from":{"select":{"kind":"ally","controller":"you"} },"effect":{
                 "delayUntil":{"after":"activation","effect":{"seq":[
                   {"placeCounters":{"card":"you","counter":"probeCompleted","count":1}},
-                  {"placeCounters":{"card":"you","counter":"probeDamage","count":{"result":"activationDamage"}}},
+                  {"placeCounters":{"card":"you","counter":"probeDamage","count":{"measure":{"of":"activation","total":"damage"}}}},
                   {"if":{"test":{"exists":"chosen"},"then":{
                     "placeCounters":{"card":"you","counter":"probeChosenExists","count":1}}}},
                   CONDITION

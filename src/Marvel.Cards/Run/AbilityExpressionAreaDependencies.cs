@@ -78,7 +78,7 @@ internal static class AbilityExpressionAreaDependencies
                 CollectCardsInDependencies(sum.Of, cast, areas);
                 break;
             case AbilityNumber.Constant or AbilityNumber.PerPlayer or AbilityNumber.Result or AbilityNumber.Tallied
-                or AbilityNumber.Counters
+                or AbilityNumber.Activations or AbilityNumber.Counters
                 or AbilityNumber.Count or AbilityNumber.Measure or AbilityNumber.Payment or AbilityNumber.ResolutionValue:
                 break;
             default: throw new InvalidOperationException("Unknown compiled number in area-dependency analysis");
