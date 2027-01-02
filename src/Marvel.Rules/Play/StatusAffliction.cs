@@ -35,7 +35,7 @@ internal static class StatusAffliction
 
         if (Statuses.Vulnerable(world, facts, host))
         {
-            Discard.Card(world, host, trigger, events);
+            CardDiscarding.DiscardOrWait(world, host, trigger, events);
         }
 
         return given;

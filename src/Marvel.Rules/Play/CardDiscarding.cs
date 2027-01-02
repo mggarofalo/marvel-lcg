@@ -171,6 +171,32 @@ public static class CardDiscarding
         else foreach (var step in steps) world.Agenda.Add(step);
     }
 
+    /// <summary>Discards a card from play for a game rule: at once when nothing waits, otherwise behind its window.</summary>
+    /// <remarks>
+    /// <c>rr:discard</c> makes a rule's discard from play the same condition as an
+    /// effect's. Engine choice: a waiting discard is scheduled where the agenda
+    /// stands, ahead of the response window of the step that asked for it, and
+    /// <paramref name="then"/> follows it. The caller must need nothing of the
+    /// board after the discard except through that step.
+    /// </remarks>
+    /// <param name="world">The board.</param>
+    /// <param name="card">The card the rule discards.</param>
+    /// <param name="trigger">What caused it, for the event stream.</param>
+    /// <param name="events">Where to record what moved, when it moves at once.</param>
+    /// <param name="then">What the rule does next when the discard waits, or null.</param>
+    /// <returns>Whether the discard waits for its window.</returns>
+    public static bool DiscardOrWait(
+        World world, Card card, string trigger, List<GameEvent> events, PhaseStep? then = null)
+    {
+        if (Watched(world, card, trigger) is not { } pending)
+        {
+            Discard.Card(world, card, trigger, events);
+            return false;
+        }
+        Schedule(world, [pending], completion: null, then);
+        return true;
+    }
+
     private static List<PhaseStep> Steps(World world, IReadOnlyList<PendingDiscard> pendings, EffectCompletion? completion) =>
         CardDiscardOrder.Needed(world, pendings)
             ? [CardDiscardOrder.Step(world, new(pendings, completion, []))]
