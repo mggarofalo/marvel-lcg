@@ -21,6 +21,9 @@ public abstract record AbilityDeck
     /// <summary>A scenario's auxiliary deck.</summary>
     public sealed record Auxiliary(AuxiliaryDeckKind Kind) : AbilityDeck;
 
+    /// <summary>A deck the setup dataset declares by name.</summary>
+    public sealed record Declared(AbilityDeclaredArea Area) : AbilityDeck;
+
     /// <summary>The encounter deck that belongs to one villain.</summary>
     public sealed record VillainDeckOf(AbilityCardSelection Villain) : AbilityDeck;
 }

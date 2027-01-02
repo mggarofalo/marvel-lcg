@@ -16,7 +16,7 @@ internal static class AbilityOpenAreaProjection
     internal static List<Card> Cards(AbilityCardFilter filter, AreaProjectionState state, AbilityQueryContext context)
     {
         var arrived = state.Arrived
-            .Where(pair => filter.Areas.Any(area => AbilitySelectorEvaluation.AreaType(area) == pair.Value.Type
+            .Where(pair => filter.Areas.Any(area => AbilityCardFilterAreas.AreaType(filter, area) == pair.Value.Type
                 && (pair.Value.Player < 0 || pair.Value.Player == AbilityCardFilterAreas.Player(filter, area, context))))
             .OrderBy(pair => pair.Key)
             .Select(pair => context.World.Cards[pair.Key])
@@ -55,6 +55,10 @@ internal static class AbilityOpenAreaProjection
             AbilityMoveDestination.OwnerDiscardPile => DiscardPileOf(card),
             AbilityMoveDestination.OwnerHand when card.Owner >= 0 => (DeckType.HandsArea, card.Owner),
             AbilityMoveDestination.YourHand => (DeckType.HandsArea, AbilityCardQueries.Resolver(context.Query)),
+            // An open declared area. The projection knows an area by its kind alone, so a card
+            // arriving in one declared pile is a candidate of every declared pile of that kind:
+            // wider than the move and never narrower.
+            AbilityMoveDestination.Declared when move.Position is null => (move.DeclaredArea!.Type, -1),
             _ => null,
         };
 }

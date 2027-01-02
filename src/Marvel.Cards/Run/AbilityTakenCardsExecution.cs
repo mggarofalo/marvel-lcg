@@ -85,6 +85,7 @@ internal static class AbilityTakenCardsExecution
         AbilityDeck.Yours => context.World.Seats[context.Player].Deck.Cards is [.., var top] ? top : null,
         AbilityDeck.Encounter => EncounterDeck.TakeTop(context.World, trigger, events),
         AbilityDeck.Auxiliary auxiliary => AuxiliaryDeck.TakeTop(context.World, auxiliary.Kind, trigger, events),
+        AbilityDeck.Declared declared => DeclaredAreaMoves.TakeTop(context.World, declared.Area.Id, trigger, events),
         AbilityDeck.VillainDeckOf villain => Find(villain.Villain, context) is { } card
             ? EncounterDeck.TakeTopFromVillain(context.World, card, trigger, events) : null,
         _ => throw new InvalidOperationException("Unknown compiled deck"),

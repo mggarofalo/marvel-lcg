@@ -34,6 +34,8 @@ internal static class AbilityMoveDescription
         AbilityMoveDestination.EncounterDeck => Deck(move, "the encounter deck"),
         AbilityMoveDestination.Beneath => ("Place", $"facedown beneath {Host(move)}"),
         AbilityMoveDestination.AttachedTo => ("Attach", $"facedown to {Host(move)}"),
+        AbilityMoveDestination.Declared when move.Position is null => ("Put", $"into {move.DeclaredArea!.Phrase}"),
+        AbilityMoveDestination.Declared => Deck(move, move.DeclaredArea!.Phrase),
         _ => throw new InvalidOperationException("Unknown compiled move destination"),
     };
 

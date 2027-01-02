@@ -37,6 +37,14 @@ public sealed record AbilityLocation(string Card, int Ability, string Path)
     /// <summary>Whether this place is the power of a thwart of several schemes, whose name holds them all.</summary>
     public bool InSchemeGroup { get; init; }
 
+    /// <summary>What answers a declared area written here.</summary>
+    /// <remarks>
+    /// The lowering of a book sets its own binder on each ability's effect, cost and condition.
+    /// Every other location keeps the shared default, so two fresh locations with the same card,
+    /// ability and path stay equal, which the macro trace relies on.
+    /// </remarks>
+    public Binding.AbilityAreaBinder Areas { get; init; } = Binding.AbilityAreaBinder.Refused;
+
     /// <summary>The location of a named child.</summary>
     public AbilityLocation Child(string name) => this with { Path = Path + "/" + name };
 

@@ -69,7 +69,7 @@ internal static class AbilityCardFilterPhrases
         }
         // rr:status-cards places a status card "on that character", so the cards there are named that way.
         else if (OnCharacters(filter)) yield return "on a character";
-        else if (filter.OutOfPlay) yield return "in " + string.Join(" or ", filter.Areas.Select(AbilitySelectionPhrase.Area));
+        else if (filter.OutOfPlay) yield return "in " + string.Join(" or ", filter.Areas.Select(area => area == AbilitySearchArea.Declared ? filter.DeclaredArea!.Phrase : AbilitySelectionPhrase.Area(area)));
         if (Qualifier(filter) is { } qualifier) yield return qualifier;
     }
 

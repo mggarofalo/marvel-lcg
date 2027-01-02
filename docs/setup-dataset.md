@@ -282,6 +282,12 @@ persistence, a penalty on refill — has no key and is refused as unknown.
 A game brings the areas of its scenario row, then of each encounter set in deal
 order, then of each seat's hero in seat order.
 
+The ability book is bound to these declarations when the datasets load
+(`DatasetGameFactory.Load`): a card row that writes `{"area": id}` for an id this
+file does not declare, or in a slot that does not fit the declared kind, refuses
+the book. Creating a game then raises if a card dealt into it names an area that
+game does not bring. [card-dsl.md](card-dsl.md#declared-areas) describes the word.
+
 ## Declared products
 
 What the repository offers is stated once, in a top-level `products` object. A
