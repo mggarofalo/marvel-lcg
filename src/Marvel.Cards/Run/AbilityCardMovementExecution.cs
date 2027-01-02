@@ -30,7 +30,7 @@ internal static class AbilityCardMovementExecution
             if (from.Host >= 0)
                 events.Add(new CardDetached(card.ObjectId, from.Host)
                 { Trigger = trigger, Verb = verb });
-        }, DepartureParts.Constants | DepartureParts.Attachments);
+        });
         return true;
     }
 

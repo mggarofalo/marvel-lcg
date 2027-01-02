@@ -66,6 +66,8 @@ internal static class AbilityShuffleIntoExecution
         {
             if (!SideSchemeDeparture.Allowed(context.World, card)) continue;
             var from = card.Area;
+            // rr:leaves-play.2: a card shuffled out of play leaves play like any other, so
+            // "Discard each card attached to or tucked under that card."
             Departure.Leave(context.World, card, context.Trigger, context.Events, () =>
             {
                 World.MoveToTop(card, deck);
@@ -73,7 +75,7 @@ internal static class AbilityShuffleIntoExecution
                     Places.Reference(from), Places.Reference(deck),
                     [new Landing(card.ObjectId, deck.Cards.Count - 1)])
                 { Trigger = context.Trigger, Verb = AbilityCardMoveExecution.Verb(AbilityMoveDestination.YourDeck, AbilityDeckPosition.Shuffled) });
-            }, DepartureParts.None);
+            });
             applied = true;
         }
         return applied;
