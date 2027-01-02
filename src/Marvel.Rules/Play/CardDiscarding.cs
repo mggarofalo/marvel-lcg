@@ -111,7 +111,8 @@ public static class CardDiscarding
     internal static bool Awaited(World world, PendingDiscard pending) =>
         Observed(world, pending) || Hosted(world, world.Cards[pending.Card], pending.Trigger) is not null;
 
-    private static PendingDiscard? Candidate(World world, Card card, string trigger, string verb, string? subject)
+    // The discard from play this would be, whether or not an interrupt waits for it.
+    internal static PendingDiscard? Candidate(World world, Card card, string trigger, string verb, string? subject)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(card);

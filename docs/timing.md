@@ -781,6 +781,15 @@ A discard waits for the window when it is a card effect's or the end of a defeat
 - the discard that ends a defeat (`rr:damage.step.8`), after which the damage or
   threat procedure resumes.
 
+Side schemes one removal defeats together are the cards of one effect
+(`rr:discard.3`). When an interrupt waits for the discard of any of them, their
+discards are scheduled together by `DefeatedDiscards.Move` and the
+ordering below applies: the first player orders them, as encounter cards. A
+scheme with Victory, or one that may not leave, is moved at once as it is
+unobserved. When a `rr:damage.step.7` ability suspended the defeats, each scheme
+is finalized by its own step and has its window in the engine's order; nobody
+is asked.
+
 `rr:discard.3`: "If multiple cards are discarded ... from play by a singular
 effect, place those cards in the appropriate discard pile in any order." The
 clause names nobody. The project owner chose who orders: each player orders the
@@ -873,7 +882,6 @@ round is ended by `PhaseEnd.EndVillainPhase` outside the agenda, a
 main scheme that a card effect advances, a flipped host, Kang and elimination, counters spent from a Uses card to prevent damage, a card
 returned to a hand as a cost, and cards stored beneath a host at random. Also
 raising: `cancelOccurrence` aimed at this occurrence (keeping the card in play),
-several side schemes defeated together when more than one waits for a window,
 and a host discarded again inside its own open window while an interrupt waits
 for one of its attachments.
 `tests/Marvel.Architecture.Tests/discard-callers.txt` lists every caller of the
