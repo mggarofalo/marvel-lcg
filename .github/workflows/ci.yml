@@ -41,7 +41,7 @@ jobs:
       run: ${{ inputs.exhaustive || (github.event_name != 'push' && github.event_name != 'pull_request') || steps.filter.outputs.non_markdown != 'false' || steps.filter.outputs.any != 'true' }}
       tla: ${{ inputs.exhaustive || (github.event_name != 'push' && github.event_name != 'pull_request') || steps.filter.outputs.tla == 'true' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
@@ -94,16 +94,16 @@ jobs:
     timeout-minutes: 120
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: |
             8.0.424
             10.0.400
 
       - name: Set up quality-tool Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.15'
 
@@ -156,7 +156,7 @@ jobs:
         os: [windows-latest, ubuntu-latest]
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 2
 
@@ -179,7 +179,7 @@ jobs:
         run: ./tools/native-shard-tests.ps1
 
       # Build with the pinned SDK and execute on the net8.0 runtime Godot hosts.
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: |
             8.0.424
@@ -187,7 +187,7 @@ jobs:
 
       - name: Set up quality-tool Python
         if: ${{ inputs.exhaustive }}
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.15'
 
@@ -368,7 +368,7 @@ jobs:
 
       - name: Retain Godot visual checkpoints
         if: ${{ inputs.exhaustive }}
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: godot-visual-qa-${{ runner.os }}
           path: ${{ runner.temp }}/godot-visual-qa/*.png
@@ -391,7 +391,7 @@ jobs:
 
       - name: Retain contextual table acceptance checkpoints
         if: ${{ always() && inputs.exhaustive }}
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: godot-redesign-qa-${{ runner.os }}
           path: ${{ runner.temp }}/godot-redesign-qa/**/*.png
@@ -431,9 +431,9 @@ jobs:
         os: [windows-latest, ubuntu-latest]
         shard: [0, 1]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: |
             8.0.424
@@ -494,7 +494,7 @@ jobs:
 
       - name: Retain native shard inputs and results
         if: ${{ always() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: native-evidence-${{ matrix.os }}-shard-${{ matrix.shard }}
           path: ${{ runner.temp }}/native-evidence-${{ matrix.shard }}
@@ -514,11 +514,11 @@ jobs:
         # certification repeats it on Windows.
         os: ${{ fromJSON(inputs.exhaustive && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest"]') }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       # tools/tla-check.ps1 verifies the vendor and major version against
       # models/tla/toolchain.lock, so this must stay Temurin 21.
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: '21'
@@ -533,7 +533,7 @@ jobs:
 
       # The cache only saves the download; the check verifies the jar's hash
       # on every run, restored or not.
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ runner.temp }}/tla-cache
           key: tla2tools-${{ runner.os }}-${{ steps.lock.outputs.sha256 }}
@@ -563,7 +563,7 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         if: ${{ needs.changes.outputs.run == 'true' }}
       - name: Require successful scope selection
         if: ${{ needs.changes.result != 'success' || (needs.changes.outputs.run != 'true' && needs.changes.outputs.run != 'false') }}
@@ -587,9 +587,9 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: |
             8.0.424
@@ -638,7 +638,7 @@ jobs:
             -Output "$env:RUNNER_TEMP\windows-community" `
             -Publisher 'CN=Marvel Champions Community'
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: windows-desktop-community-${{ github.sha }}
           path: |
