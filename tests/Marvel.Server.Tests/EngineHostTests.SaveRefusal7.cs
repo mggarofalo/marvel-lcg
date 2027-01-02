@@ -15,6 +15,7 @@ public sealed class EngineHostSaveRefusalTests : EngineHostTestBase
     [InlineData("cards")]
     [InlineData("setup")]
     [InlineData("abilities")]
+    [InlineData("a source that is not loaded")]
     public void ASaveUnderAnyOtherIdentityIsRefusedToItsOwnAuthorityOnly(string identity)
     {
         var store = new MemorySessionStore();
@@ -30,9 +31,13 @@ public sealed class EngineHostSaveRefusalTests : EngineHostTestBase
             "replay" => other with { ReplayContract = "engine-replay-v1" },
             "rng" => other with { RngContract = "other-rng" },
             "digest" => other with { StateDigest = "state-digest-v1" },
-            "cards" => other with { CardsSha256 = new string('a', 64) },
-            "setup" => other with { SetupSha256 = new string('a', 64) },
-            _ => other with { AbilitiesSha256 = new string('a', 64) },
+            "cards" => other with { Content = [other.Shipped with { CardsSha256 = new string('a', 64) }] },
+            "a source that is not loaded" => other with
+            {
+                Content = [other.Shipped, new("alpha", null, new string('a', 64), null)],
+            },
+            "setup" => other with { Content = [other.Shipped with { SetupSha256 = new string('a', 64) }] },
+            _ => other with { Content = [other.Shipped with { AbilitiesSha256 = new string('a', 64) }] },
         };
         StoredSession older = saved with { Save = saved.Save with { Compatibility = other } };
 
@@ -69,8 +74,8 @@ public sealed class EngineHostSaveRefusalTests : EngineHostTestBase
     }
 
     [Theory]
-    [InlineData(6, "Start a new game")]
-    [InlineData(8, "newer version")]
+    [InlineData(7, "Start a new game")]
+    [InlineData(9, "newer version")]
     public void ASaveUnderAnotherSchemaIsRefusedToItsHolderAndLeftUntouched(int schema, string advice)
     {
         string root = Path.Combine(Path.GetTempPath(), "marvel-schema-refusal-" + Guid.NewGuid().ToString("N"));
@@ -102,7 +107,7 @@ public sealed class EngineHostSaveRefusalTests : EngineHostTestBase
     [Fact]
     public void AnUnreadableSaveUnderTheCurrentSchemaIsNotCalledIncompatible()
     {
-        Assert.Null(SessionSchemaProbe.Refusal("{\"schema\":7,\"session\":{\"label\":\"t\"}}", "[]"));
+        Assert.Null(SessionSchemaProbe.Refusal("{\"schema\":8,\"session\":{\"label\":\"t\"}}", "[]"));
         Assert.Null(SessionSchemaProbe.Refusal("{\"schema\":6}", "[]"));
         Assert.Null(SessionSchemaProbe.Refusal("{\"schema\":6,\"session\":{\"label\":\"\"}}", "[]"));
         Assert.Null(SessionSchemaProbe.Refusal("[]", "[]"));

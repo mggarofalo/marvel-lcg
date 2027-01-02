@@ -91,7 +91,7 @@ internal static class CampaignCommands
             || query.Decks.IsDefault || query.Heroes.Length != query.Decks.Length)
             return CampaignHost.Failure(request, "invalid_request", "A supported campaign and complete player recipes are required.");
         var roster = query.Heroes.Select((hero, seat) => new CampaignRosterEntry(hero, query.Decks[seat], host.Factory.CampaignBaseHitPoints(hero))).ToImmutableArray();
-        var save = CampaignSave.Create(host.Factory.Compatibility,
+        var save = CampaignSave.Create(host.Factory.CompatibilityOf([]),
             new(EngineHostLifecycle.NewStorageId(), request.GameId, SessionLifecycle.Active),
             new(query.Product, query.Expert, query.Seed, roster), host.Factory.CampaignDefinition);
         RequireDecks(host.Factory, save.State);

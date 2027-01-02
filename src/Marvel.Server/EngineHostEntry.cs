@@ -19,11 +19,12 @@ internal static class EngineHostEntry
 
         var opened = host.factory.Create(request.Game!);
         string storageId = NewStorageId();
+        SessionSetup setup = ToSessionSetup(request.Game!);
         SessionSave save = SessionSave.Open(
-            host.compatibility,
+            host.CompatibilityOf(setup),
             storageId,
             request.GameId,
-            ToSessionSetup(request.Game!),
+            setup,
             opened.Game,
             opened.SetupEvents);
         var session = new HostedSession(request.GameId, opened.Game, save);

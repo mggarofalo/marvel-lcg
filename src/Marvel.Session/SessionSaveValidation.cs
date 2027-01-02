@@ -44,10 +44,7 @@ internal static class SessionSaveValidation
             && !string.IsNullOrWhiteSpace(compatibility.ReplayContract)
             && !string.IsNullOrWhiteSpace(compatibility.RngContract)
             && !string.IsNullOrWhiteSpace(compatibility.StateDigest);
-        bool datasetsAreIdentified = Sha256(compatibility.CardsSha256)
-            && Sha256(compatibility.SetupSha256)
-            && Sha256(compatibility.AbilitiesSha256);
-        if (!namesArePresent || !datasetsAreIdentified)
+        if (!namesArePresent || !ContentIdentityValidation.IsValid(compatibility.Content))
         {
             throw new SessionSaveException("save compatibility identity is invalid");
         }

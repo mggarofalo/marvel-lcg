@@ -125,7 +125,7 @@ public sealed class CampaignHost : IEngineEndpoint
     internal string Publish(StoredCampaign campaign)
     {
         // Every campaign commit stamps the current runtime, so its application is a downgrade floor.
-        campaign = campaign with { Save = campaign.Save with { Compatibility = Factory.Compatibility } };
+        campaign = campaign with { Save = campaign.Save with { Compatibility = CampaignContent.Of(Factory, campaign.Save) } };
         try
         {
             string generation = store.Commit(campaign);

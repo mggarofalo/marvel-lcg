@@ -187,12 +187,7 @@ public static class SessionReplay
         SessionCompatibility expected, SessionCompatibility actual)
     {
         RequireRuntimeCompatibility(expected, actual);
-        RequireIdentity(expected.CardsSha256, actual.CardsSha256,
-            "cards_dataset_mismatch");
-        RequireIdentity(expected.SetupSha256, actual.SetupSha256,
-            "setup_dataset_mismatch");
-        RequireIdentity(expected.AbilitiesSha256, actual.AbilitiesSha256,
-            "abilities_dataset_mismatch");
+        ContentCompatibility.Require(expected, actual);
     }
 
     internal static void RequireRuntimeCompatibility(

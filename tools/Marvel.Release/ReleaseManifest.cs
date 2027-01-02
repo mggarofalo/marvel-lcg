@@ -60,9 +60,9 @@ internal sealed record ReleaseManifest(
                 EngineProtocol.Version,
                 EngineBuildIdentity.SaveSchema),
             new ReleaseDatasetIdentity(
-                factory.Compatibility.CardsSha256,
-                factory.Compatibility.SetupSha256,
-                factory.Compatibility.AbilitiesSha256));
+                factory.Compatibility.Shipped.CardsSha256!,
+                factory.Compatibility.Shipped.SetupSha256!,
+                factory.Compatibility.Shipped.AbilitiesSha256!));
     }
 
     public string Json() => JsonSerializer.Serialize(this, Options) + "\n";

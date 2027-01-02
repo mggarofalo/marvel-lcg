@@ -17,11 +17,15 @@ public sealed class SessionPersistenceTests
         DatasetGameFactory factory = DatasetGameFactory.Load(
             Marvel.Tests.RepositoryPaths.Root);
 
-        Assert.Equal(Hash("cards", "cards.json"), factory.Compatibility.CardsSha256);
-        Assert.Equal(Hash("setup", "setup.json"), factory.Compatibility.SetupSha256);
+        Assert.Equal(Hash("cards", "cards.json"), factory.Compatibility.Shipped.CardsSha256);
+        Assert.Equal(Hash("setup", "setup.json"), factory.Compatibility.Shipped.SetupSha256);
         Assert.Equal(
             Hash("abilities", "abilities.json"),
-            factory.Compatibility.AbilitiesSha256);
+            factory.Compatibility.Shipped.AbilitiesSha256);
+        Assert.Equal([factory.Compatibility.Shipped], factory.Compatibility.Content);
+        Assert.Equal(
+            factory.Compatibility.Content,
+            factory.CompatibilityOf([new SessionSetup("rhino", ["spider_man"], [], 7)]).Content);
     }
 
     [Fact]
@@ -301,7 +305,7 @@ public sealed class SessionPersistenceTests
                     File.WriteAllText(
                         badSave,
                         File.ReadAllText(badSave).Replace(
-                            "\"schema\":7",
+                            "\"schema\":8",
                             "\"schema\":999999999999999999999",
                             StringComparison.Ordinal));
                     break;
@@ -371,9 +375,7 @@ public sealed class SessionPersistenceTests
                 "engine-replay-v1",
                 "mt19937-iso-cxx",
                 "state-digest-v2",
-                new string('a', 64),
-                new string('b', 64),
-                new string('c', 64)),
+                [new(ContentSourceIdentity.Shipped, new string('a', 64), new string('b', 64), new string('c', 64))]),
             new SessionIdentity(storageId ?? new string('d', 32), label, SessionLifecycle.Active),
             new SessionSetup("rhino", ["spider_man"], [], 7),
             new InitialRecord([], 0, "digest"),
