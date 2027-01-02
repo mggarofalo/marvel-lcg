@@ -11,7 +11,7 @@ admits a product without its complete face and recipe gates.
 | Kind | authored |
 | Declared products | Marvel Champions Core Set; Rise of Red Skull; The Wrecking Crew; Captain America; Ms. Marvel; Thor; Black Widow; Doctor Strange; Hulk; Ant-Man; Wasp; Quicksilver; Groot and Rocket Raccoon (The Galaxy's Most Wanted hero faces only); Green Goblin (both scenarios and four modular sets); Ronan Kree Fanatic modular set; The Once and Future Kang scenario and modular sets (declared, not admitted) |
 | Records | 41 scenario modes, 18 heroes, 18 encounter sets; candidate runtime admission exposes 39 modes, 18 heroes and 15 sets |
-| Gated by | `SetupDatasetTests`, `RiseOfRedSkullSetupDataTests`, `CaptainAmericaSetupTests`, `MsMarvelSetupTests`, `ThorSetupTests`, `BlackWidowSetupTests`, `MessOfThingsSetupTests`, `RiskyBusinessSetupTests`, `KreeFanaticAdmissionTests`, `KangModularSetupTests`, `KangRecipeSetupTests`, `KangRecipeAdmissionTests`, complete-product admission |
+| Gated by | `SetupDatasetTests`, `RiseOfRedSkullSetupDataTests`, `CaptainAmericaSetupTests`, `MsMarvelSetupTests`, `ThorSetupTests`, `BlackWidowSetupTests`, `MessOfThingsSetupTests`, `RiskyBusinessSetupTests`, `KreeFanaticAdmissionTests`, `KangModularSetupTests`, `KangRecipeSetupTests`, `KangRecipeAdmissionTests`, `PublishedStarterTests`, `PublishedModularSetTests`, `PublishedGreenGoblinScenarioTests`, `PublishedWreckingCrewRecipeTests`, complete-product admission |
 
 The `products` section states which faces each of 23 products holds and which
 rows it brings. It is authored repository policy with no printed source;
