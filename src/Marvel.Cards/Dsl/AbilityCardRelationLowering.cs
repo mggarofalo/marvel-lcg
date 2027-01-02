@@ -5,7 +5,7 @@ namespace Marvel.Cards.Dsl;
 
 /// <summary>Lowers the relations of the general card selector, and refuses a reference that is not evaluated before the candidate.</summary>
 /// <remarks>
-/// <c>notHosts</c> names a reference directly. <c>same</c> and <c>notSame</c> each hold one or both of the keys <c>set</c> and <c>copy</c>, and
+/// <c>hosts</c> and <c>notHosts</c> each name a reference directly. <c>same</c> and <c>notSame</c> each hold one or both of the keys <c>set</c> and <c>copy</c>, and
 /// each key names a reference: a card binding, a bound name, a receipt, <c>theVillain</c>,
 /// <c>theMainScheme</c>, or one <c>select</c>. A <c>select</c> used as a reference states no
 /// relation with a <c>select</c> of its own, so no relation is evaluated inside a relation, and
@@ -24,7 +24,8 @@ internal static class AbilityCardRelationLowering
         [
             .. Compared(fields, "same", AbilityCardRelationKind.SameSet, AbilityCardRelationKind.SameCopy, location, reference),
             .. Compared(fields, "notSame", AbilityCardRelationKind.NotSameSet, AbilityCardRelationKind.NotSameCopy, location, reference),
-            .. Hosting(fields, location, reference),
+            .. Hosting(fields, "notHosts", AbilityCardRelationKind.NotHosts, location, reference),
+            .. Hosting(fields, "hosts", AbilityCardRelationKind.Hosts, location, reference),
         ];
         // A filter that states no relation holds the one empty list, as its other empty criteria
         // do, so two lowerings of one row without relations compare equal as records.
@@ -45,16 +46,25 @@ internal static class AbilityCardRelationLowering
         if (keys.TryGetValue("copy", out var ofCopy)) yield return new(copy, Reference(ofCopy, at.Child("copy"), reference));
     }
 
+    /// <summary>Refuses a hosting relation in a filter that reads outside play.</summary>
+    /// <remarks>rr:attach-to.1: an attached card is in play, and so is what it is attached to.</remarks>
+    internal static void RefuseHostingOutOfPlay(IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location)
+    {
+        foreach (string word in (string[])["notHosts", "hosts"])
+            if (fields.ContainsKey(word))
+                throw location.Child(word).Error($"{word} keeps cards in play; no card is attached to a card outside play");
+    }
+
     // rr:attach-to.1: only a card in play is attached to another, so the reference reads play.
     private static IEnumerable<AbilityCardRelation> Hosting(
-        IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location, bool reference)
+        IReadOnlyDictionary<string, AbilityValue> fields, string word, AbilityCardRelationKind kind, AbilityLocation location, bool reference)
     {
-        if (!fields.TryGetValue("notHosts", out var value)) yield break;
-        var at = location.Child("notHosts");
+        if (!fields.TryGetValue(word, out var value)) yield break;
+        var at = location.Child(word);
         var attached = Reference(value, at, reference);
         if (attached is AbilityCardSelection.Filtered { Filter.OutOfPlay: true })
             throw at.Child("select").Child("in").Error("only a card in play is attached to another");
-        yield return new(AbilityCardRelationKind.NotHosts, attached);
+        yield return new(kind, attached);
     }
 
     private static AbilityCardSelection Reference(AbilityValue value, AbilityLocation location, bool nested)

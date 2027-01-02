@@ -308,6 +308,7 @@ structure same selector The slot of select and search keeping cards that share a
 structure notSame selector The slot of select and search leaving out the cards that share a printed characteristic, set or copy, with a card a reference names ("a different").
 structure copy selector The slot of same and notSame naming the cards whose printed title and subtitle are compared (rr:copy).
 structure notHosts selector The slot of select keeping cards in play that no card a reference names is attached to (rr:attach-to).
+structure hosts selector The slot of select keeping cards in play that at least one card a reference names is attached to (rr:attach-to).
 
 # Legacy
 legacy activatedOrEngagedPlayer

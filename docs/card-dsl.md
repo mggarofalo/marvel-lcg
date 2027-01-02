@@ -1359,6 +1359,7 @@ every card in play.
 | `same` | for each key it holds, it shares that printed characteristic with at least one card the key's reference names: `{"set": <reference>}`, `{"copy": <reference>}`, or both ("Relations to referenced cards") | rr:encounter-set, rr:identity-specific-card.2, rr:copy; comparing two cards is ours |
 | `notSame` | for each key it holds, it shares that printed characteristic with no card the key's reference names: "a different" | as `same` |
 | `notHosts` | no card its reference names is attached to it (rr:attach-to); it takes a reference as a key of `same` does: `"notHosts": {"select": {"same": {"copy": "this"}, "except": "this"}}` is "without another copy of this card attached" | cards in play |
+| `hosts` | at least one card its reference names is attached to it (rr:attach-to); it takes the references `notHosts` does: `"hosts": {"select": {"kind": "upgrade", "controller": "you"}}` is "with an upgrade you control attached" | cards in play |
 | `value` | it prints at least a written number of one statistic: `{"by": "health", "printed": "true", "atLeast": 6}`, `{"by": "cost", "atLeast": 2}`, `{"by": "printedResources", "resource": "energy", "atLeast": 1}` | rr:printed; the comparison is ours |
 
 **A title shared in play.** rr:referential-ability: "If an ability refers to a title
@@ -1462,8 +1463,8 @@ The contract:
   a characteristic without `printed`), `boostIcons`, `type` and `traits`
   (`kind` and `trait` say those), and an `atLeast` that is an amount. The only
   relations it reads between two game elements are `except`, `engagedWith`,
-  `attachedTo`, `correspondingTo`, and the tests `same`, `notSame` and
-  `notHosts` make against cards named before the candidate is read.
+  `attachedTo`, `correspondingTo`, and the tests `same`, `notSame`, `hosts`
+  and `notHosts` make against cards named before the candidate is read.
 - **Relations to referenced cards.** `same` and `notSame` compare a candidate
   with the cards a reference names, on one printed characteristic per key.
   `set` is the set a card is printed in, as the `set` criterion reads it; a
@@ -1491,9 +1492,11 @@ The contract:
   the referenced cards is attached to. rr:attach-to: an attached card is
   "placed beneath and slightly overlapped by" the game element it is attached
   to; a card stored beneath another is "not considered attached" (rr:tuck.1)
-  and never counts. With no card named it keeps every card. It reads where a
-  referenced card is, not what is printed on it, so a facedown referenced card
-  is read like any other.
+  and never counts. With no card named it keeps every card. `hosts` is the
+  other answer to the same question: it keeps a card in play that at least one
+  of the referenced cards is attached to, and with no card named it keeps
+  none. Both read where a referenced card is, not what is printed on it, so a
+  facedown referenced card is read like any other.
 
   ```json
   { "count": { "select": { "in": "beneath", "attachedTo": "you", "same": { "set": "trigger.target" } } } }
@@ -1508,7 +1511,7 @@ The contract:
   `copy`, and a reference that is a wrapper, a ranked selection, a named query,
   `union`, `topOf` or `atRandom`; a `select` reference that states a `select`
   in a relation of its own, or that names a hand, the status cards or a
-  set-aside area. `notHosts` with `in`, in a search's `for`, or over a `select`
+  set-aside area. `hosts` or `notHosts` with `in`, in a search's `for`, or over a `select`
   reference that states `in`: only a card in play is attached to another
   (rr:attach-to.1). `correspondingTo` loads only with `kind: "villain"` or
   `kind: "sideScheme"` alone, the two kinds a scenario pairs. A trait both
@@ -1532,8 +1535,8 @@ The contract:
   longer, unless its binding follows it there as `this` and `chosen` do
   (`this` until a projected step puts the source into play again as a new
   copy, rr:leaves-play.1); and the set, title and subtitle are those of the
-  face the projection holds. `notHosts` reads the host the projection holds
-  for each referenced card, as `attachedTo` does, and raises
+  face the projection holds. `hosts` and `notHosts` read the host the projection holds
+  for each referenced card, as `attachedTo` does, and raise
   `RulesNotImplementedException` for a referenced card a projected step put
   into play, whose host the projection does not record. `revealed` as a reference raises
   `RulesNotImplementedException` once an earlier step may have revealed a card
@@ -1554,7 +1557,7 @@ The contract:
   traced stages rather than read the board's. `same` and `notSame` read what
   is printed once; a `select` reference is asked of the trace card by card, and
   any other reference names the board's cards less those the trace discarded,
-  `this` and `chosen` excepted as on a projection. `notHosts` reads the board's
+  `this` and `chosen` excepted as on a projection. `hosts` and `notHosts` read the board's
   hosts as `attachedTo` does, with the same raise after a step that may attach
   a card and the same carry to a villain's next stage.
 - **Corresponding cards.** pack:mc03:additional-setup places "each side scheme

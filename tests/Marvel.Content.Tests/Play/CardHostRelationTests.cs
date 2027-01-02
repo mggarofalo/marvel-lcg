@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Marvel.Content.Tests.Play;
 
-/// <summary>The selector's <c>notHosts</c> relation, in every reading.</summary>
+/// <summary>The selector's <c>hosts</c> and <c>notHosts</c> relations, in every reading.</summary>
 public sealed class CardHostRelationTests
 {
     private const string AnotherCopy = "{\"select\":{\"same\":{\"copy\":\"this\"},\"except\":\"this\"}}";
@@ -28,6 +28,10 @@ public sealed class CardHostRelationTests
     [InlineData("{\"dealDamage\":{\"cards\":{\"select\":{\"notHosts\":{\"union\":[\"this\",\"chosen\"]}}},\"amount\":1}}", "select/notHosts")]
     [InlineData("{\"dealDamage\":{\"cards\":{\"select\":{\"same\":{\"set\":{\"select\":{\"notHosts\":{\"select\":{}}}}}}},\"amount\":1}}", "select/same/set/select/notHosts")]
     [InlineData("{\"search\":{\"in\":\"yourDeck\",\"for\":{\"notHosts\":\"this\"},\"then\":{\"moveCard\":{\"card\":\"chosen\",\"to\":\"yourHand\"}}}}", "notHosts")]
+    [InlineData("{\"dealDamage\":{\"cards\":{\"select\":{\"in\":\"yourDiscardPile\",\"hosts\":\"this\"}},\"amount\":1}}", "select/hosts")]
+    [InlineData("{\"dealDamage\":{\"cards\":{\"select\":{\"hosts\":{\"select\":{\"in\":\"yourDiscardPile\"}}}},\"amount\":1}}", "select/hosts/select/in")]
+    [InlineData("{\"dealDamage\":{\"cards\":{\"select\":{\"hosts\":{\"union\":[\"this\",\"chosen\"]}}},\"amount\":1}}", "select/hosts")]
+    [InlineData("{\"search\":{\"in\":\"yourDeck\",\"for\":{\"hosts\":\"this\"},\"then\":{\"moveCard\":{\"card\":\"chosen\",\"to\":\"yourHand\"}}}}", "hosts")]
     public void ASelectionOutsidePlayOrAnUnreadableReferenceIsRefusedAtLoad(string effect, string path)
     {
         // "While attached, the attached card remains in play": nothing is attached to a card outside play.
@@ -58,6 +62,27 @@ public sealed class CardHostRelationTests
         Assert.Equal([cat, hawkeye], Evaluate(world, source).Every(unoccupied));
     }
 
+    [Rule("rr:attach-to")]
+    [Fact]
+    public void ACardIsKeptWhenAReferencedCardIsAttachedToIt()
+    {
+        // "placed beneath and slightly overlapped by" the element it is attached to: that element hosts it.
+        var (world, source, cat, hawkeye) = Board();
+        var copy = world.CreateCard("01074", world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), host: cat.ObjectId));
+        var occupied = Select("{\"kind\":\"ally\",\"hosts\":" + AnotherCopy + "}");
+
+        Assert.Equal([cat], Evaluate(world, source).Every(occupied));
+
+        // The source in hand is attached to nothing; attached, it is the card "this" names.
+        Assert.Empty(Evaluate(world, source).Every(Select("{\"kind\":\"ally\",\"hosts\":\"this\"}")));
+        World.MoveToTop(source, world.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), host: hawkeye.ObjectId));
+        Assert.Equal([hawkeye], Evaluate(world, source).Every(Select("{\"kind\":\"ally\",\"hosts\":\"this\"}")));
+
+        // With no card named, no card is kept.
+        World.MoveToTop(copy, world.Seats[0].Hand);
+        Assert.Empty(Evaluate(world, source).Every(occupied));
+    }
+
     [Rule("rr:tuck.1")]
     [Fact]
     public void ACardStoredBeneathAnotherIsNotAttachedToIt()
@@ -73,8 +98,14 @@ public sealed class CardHostRelationTests
             Relations = [new(AbilityCardRelationKind.NotHosts, new AbilityCardSelection.Bound(AbilityCardBinding.Chosen))],
         });
 
+        var withIt = new AbilityCardSelection.Filtered(new AbilityCardFilter([CardKind.Ally])
+        {
+            Relations = [new(AbilityCardRelationKind.Hosts, new AbilityCardSelection.Bound(AbilityCardBinding.Chosen))],
+        });
+
         Assert.Equal(cat.ObjectId, copy.Area.Host);
         Assert.Equal([cat, hawkeye], new AbilitySelectorEvaluation(context).Every(withoutIt));
+        Assert.Empty(new AbilitySelectorEvaluation(context).Every(withIt));
     }
 
     [Rule("rr:attach-to.1")]
@@ -86,16 +117,20 @@ public sealed class CardHostRelationTests
         var context = Admission(world, source);
         var state = new AreaProjectionState(context);
         var unoccupied = Select("{\"kind\":\"ally\",\"notHosts\":" + AnotherCopy + "}");
+        var occupied = Select("{\"kind\":\"ally\",\"hosts\":" + AnotherCopy + "}");
 
         Assert.Equal([hawkeye], AbilityProjectedStateQueries.ProjectedEvery(unoccupied, state, context));
+        Assert.Equal([cat], AbilityProjectedStateQueries.ProjectedEvery(occupied, state, context));
 
         // A projected step moves the copy to the other ally.
         state.Hosts[copy.ObjectId] = hawkeye.ObjectId;
         Assert.Equal([cat], AbilityProjectedStateQueries.ProjectedEvery(unoccupied, state, context));
+        Assert.Equal([hawkeye], AbilityProjectedStateQueries.ProjectedEvery(occupied, state, context));
 
         // "If the element leaves play, the attachment is discarded": a copy that left hosts nothing.
         state.Departed.Add(copy.ObjectId);
         Assert.Equal([cat, hawkeye], AbilityProjectedStateQueries.ProjectedEvery(unoccupied, state, context));
+        Assert.Empty(AbilityProjectedStateQueries.ProjectedEvery(occupied, state, context));
         Assert.Equal([hawkeye], Evaluate(world, source).Every(unoccupied));
     }
 
@@ -134,12 +169,14 @@ public sealed class CardHostRelationTests
             });
         var scope = new AbilityAdmission.AbilityAdmissionScope(context);
         var unoccupied = Select("{\"kind\":\"ally\",\"notHosts\":" + AnotherCopy + "}");
+        var occupied = Select("{\"kind\":\"ally\",\"hosts\":" + AnotherCopy + "}");
         var still = new AbilitySelectorTraceContext(-1, scope, [], [], [], []);
         var discarded = new AbilitySelectorTraceContext(-1, scope, [copy.ObjectId], [], [], []);
 
         if (raises)
         {
             Assert.Throws<RulesNotImplementedException>(() => AbilitySelectorTrace.TraceSelectorMatches(unoccupied, cat, still));
+            Assert.Throws<RulesNotImplementedException>(() => AbilitySelectorTrace.TraceSelectorMatches(occupied, cat, still));
             // The step may have attached the first other copy, so no copy on the board proves nothing.
             World.MoveToTop(copy, world.Seats[0].Hand);
             Assert.Throws<RulesNotImplementedException>(() => AbilitySelectorTrace.TraceSelectorMatches(unoccupied, cat, still));
@@ -148,11 +185,16 @@ public sealed class CardHostRelationTests
         Assert.False(AbilitySelectorTrace.TraceSelectorMatches(unoccupied, cat, still));
         Assert.True(AbilitySelectorTrace.TraceSelectorMatches(unoccupied, hawkeye, still));
         Assert.True(AbilitySelectorTrace.TraceSelectorMatches(unoccupied, cat, discarded));
+        Assert.True(AbilitySelectorTrace.TraceSelectorMatches(occupied, cat, still));
+        Assert.False(AbilitySelectorTrace.TraceSelectorMatches(occupied, hawkeye, still));
+        Assert.False(AbilitySelectorTrace.TraceSelectorMatches(occupied, cat, discarded));
     }
 
     [Theory]
     [InlineData("{\"kind\":\"ally\",\"notHosts\":" + AnotherCopy + "}", "an ally without another copy attached in play")]
     [InlineData("{\"kind\":\"minion\",\"notHosts\":\"this\"}", "a minion with none of this card attached in play")]
+    [InlineData("{\"kind\":\"ally\",\"hosts\":" + AnotherCopy + "}", "an ally with another copy attached in play")]
+    [InlineData("{\"kind\":\"minion\",\"hosts\":\"this\"}", "a minion with this card attached in play")]
     public void ADescriptionStatesTheRelationFromItsRecord(string filter, string candidate) =>
         Assert.Equal(candidate, AbilityCardFilterPhrases.Candidate(Select(filter).Filter));
 
