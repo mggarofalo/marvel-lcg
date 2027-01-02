@@ -35,11 +35,11 @@ public sealed class MutagenEscalationTests : CoreCardTestBase
         var knight = world.CreateCard("02022", Engaged(world, players - 1));
         AssertPlacement(world, scheme, 3);
 
-        World.MoveToTop(soldier, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(soldier, world.AreaOf(DeckType.EncounterDiscardPile));
         AssertPlacement(world, scheme, 2);
         World.MoveToTop(villain, world.AreaOf(DeckType.VillainDeck));
         AssertPlacement(world, scheme, 1);
-        World.MoveToTop(knight, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(knight, world.AreaOf(DeckType.EncounterDiscardPile));
         AssertPlacement(world, scheme, 0);
     }
 

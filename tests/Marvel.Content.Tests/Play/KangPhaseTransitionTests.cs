@@ -43,7 +43,7 @@ public sealed class KangPhaseTransitionTests : CoreCardTestBase
         var delayedDiscard = world.CreateCard("01041", world.Seats[2].Hero);
         var captured = world.Agenda.KangTransitions.CaptureJoin(world, kang, 7, boundary);
         int incarnation = kang.Incarnation;
-        World.MoveToTop(kang, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(kang, world.AreaOf(DeckType.EncounterDiscardPile));
         World.MoveToTop(kang, world.AreaOf(DeckType.VillainArea, PlayArea.Of(0)));
         World.MoveToTop(kang, world.AreaOf(DeckType.RemovedArea));
         // rr:lasting-effects.5: effects lasting until the end of the phase expire.

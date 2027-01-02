@@ -186,7 +186,7 @@ internal static class CoreTranscriptSceneArrangement
         foreach (Card drone in context.World.Cards.Where(card => card.InstanceState.Profile?.Id == "effective-drone" && card.Area.PlayArea == PlayArea.Of(seat)))
         {
             drone.TurnFaceUp();
-            World.MoveToTop(drone, context.World.AreaOf(
+            CardPlacement.Arrange(drone, context.World.AreaOf(
                 DeckType.DiscardPile, PlayArea.Of(drone.Owner), cardOwner: drone.Owner));
         }
     }

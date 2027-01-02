@@ -74,7 +74,7 @@ public sealed class HulkBeatCopMeaningTests
         var f = new HulkFinalCardsFixture();
         var source = f.Support();
         f.Minion("01131");
-        World.MoveToTop(source, f.World.AreaOf(zone, PlayArea.Of(1), cardOwner: 1));
+        CardPlacement.Arrange(source, f.World.AreaOf(zone, PlayArea.Of(1), cardOwner: 1));
         source.TurnFaceDown();
         source.Exhaust();
         source.PlaceTokens("k_threat", 7);

@@ -50,7 +50,7 @@ public sealed class SelfPlayCostTests
         AddMinions(world, 0, 2);
         int[] paying = Resources(world, 0, 4);
         Assert.Equal("4", CardPayment.Price(world, world.Facts, world.Seats[0], ally)!.Cost);
-        World.MoveToTop(world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)).Cards[0],
+        CardPlacement.Arrange(world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)).Cards[0],
             world.AreaOf(DeckType.EncounterDiscardPile, PlayArea.Villains));
         string digest = world.Digest().Canonical();
         var rng = world.Random.Generator.GetState();
@@ -133,7 +133,7 @@ public sealed class SelfPlayCostTests
         var duplicate = world.CreateCard("06011", world.Seats[0].Hand);
         Assert.Null(CardPayment.Price(world, world.Facts, world.Seats[0], duplicate));
         Assert.Equal(1, CardPayment.CostOf(world, world.Facts, world.Seats[0], duplicate).Amount);
-        World.MoveToTop(ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        CardPlacement.Arrange(ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         foreach (string face in new[] { "01002", "01067", "01068" })
             world.CreateCard(face, world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0)));
         Assert.Equal("1", CardPayment.Price(world, world.Facts, world.Seats[0], duplicate)!.Cost);

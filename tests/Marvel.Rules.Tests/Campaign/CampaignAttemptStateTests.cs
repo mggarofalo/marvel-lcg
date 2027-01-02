@@ -19,7 +19,7 @@ public sealed class CampaignAttemptStateTests
         Assert.Empty(world.Campaign!.EnteredExperimentalWeapons);
         Assert.Equal(0, Fields(world, card)["campaign_entered_play"]);
         World.MoveToTop(card, world.AreaOf(DeckType.UpgradesArea));
-        World.MoveToTop(card, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(card, world.AreaOf(DeckType.EncounterDiscardPile));
         Assert.Equal([card], world.Campaign.EnteredExperimentalWeapons);
         Assert.Equal(1, Fields(world, card)["campaign_entered_play"]);
     }

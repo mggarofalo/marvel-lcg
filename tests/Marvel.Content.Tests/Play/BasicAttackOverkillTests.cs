@@ -74,7 +74,7 @@ public sealed class BasicAttackOverkillTests
         const string attack = """{"attack":{"target":{"titled":"Weapons Runner"},"effect":{"dealDamage":{"cards":{"titled":"Weapons Runner"},"amount":4}}}}""";
         var runner = Runner(after: attack);
         var (world, source, physical, other, minion) = Board(runner);
-        World.MoveToTop(minion, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(minion, world.AreaOf(DeckType.EncounterDiscardPile));
         minion = world.CreateCard("01121", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
         var villain = world.TheCardIn(DeckType.VillainArea)!;
         BasicPowerInitiation.BasicAttack(world, world.Facts, 0, villain, []);

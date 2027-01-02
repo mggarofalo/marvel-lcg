@@ -25,7 +25,7 @@ public sealed class RedHousePiercingToughTests
         if (!house)
         {
             var redHouse = f.World.AreaOf(DeckType.SideSchemesArea).Cards.Single(card => card.FaceId == "04139");
-            World.MoveToTop(redHouse, f.World.DeclaredArea("side_scheme_discard_pile"));
+            CardPlacement.Arrange(redHouse, f.World.DeclaredArea("side_scheme_discard_pile"));
         }
         Statuses.Give(f.World, f.Villain, Statuses.Tough);
         var knight = f.World.CreateCard("04012", f.World.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));

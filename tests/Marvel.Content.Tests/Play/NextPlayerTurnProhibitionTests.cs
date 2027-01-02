@@ -103,7 +103,7 @@ public sealed class NextPlayerTurnProhibitionTests
         world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
             FormChangePermissions.ProhibitedField, 1, source.ObjectId, world.Seats[0].IdentityCard.ObjectId,
             Duration.UntilNextTurnEnds(0)));
-        World.MoveToTop(source, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        CardPlacement.Arrange(source, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         Assert.False(FormChangePermissions.CanChange(world, world.Seats[0].IdentityCard));
         Assert.True(FormChangePermissions.CanChange(world, world.Seats[1].IdentityCard));
         game.Resolve(Decision.Decline);

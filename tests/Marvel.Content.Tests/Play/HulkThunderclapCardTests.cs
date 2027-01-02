@@ -80,7 +80,7 @@ public sealed class HulkThunderclapCardTests
         var events = new List<GameEvent>();
         var prompt = Begin(f.World, f.Runner, f.Source, f.Payment, events);
         var offer = Assert.Single(prompt.Affordances);
-        if (kind == "stale") World.MoveToTop(f.Targets[1], f.World.AreaOf(DeckType.EncounterDiscardPile));
+        if (kind == "stale") CardPlacement.Arrange(f.Targets[1], f.World.AreaOf(DeckType.EncounterDiscardPile));
         int[] chosen = kind switch
         {
             "duplicate" => [f.Targets[1].ObjectId, f.Targets[1].ObjectId],

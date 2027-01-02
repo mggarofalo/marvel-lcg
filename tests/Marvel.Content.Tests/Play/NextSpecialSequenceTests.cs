@@ -88,8 +88,8 @@ public sealed class NextSpecialSequenceTests
         Prompt choice = Begin(world, runner, events);
         Sequence.Answer(world, Cards, runner, choice, Decision.Take(claws.ObjectId), events);
         Prompt target = Sequence.Work(world, Cards, runner, events)!;
-        World.MoveToTop(daggers, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
-        World.MoveToTop(genius, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+        CardPlacement.Arrange(daggers, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+        CardPlacement.Arrange(genius, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         Sequence.Answer(world, Cards, runner, target,
             Decision.Take(world.TheCardIn(DeckType.VillainArea)!.ObjectId), events);
         Assert.Null(Sequence.Work(world, Cards, runner, events));

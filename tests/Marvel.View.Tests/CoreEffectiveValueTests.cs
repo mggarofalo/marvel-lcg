@@ -38,7 +38,7 @@ public sealed class CoreEffectiveValueTests
         Assert.Equal(training.ObjectId, step.Source.CardId);
         Assert.False(step.Source.Historical);
 
-        World.MoveToTop(training, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        CardPlacement.Arrange(training, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         value = Face(world, hero).EffectiveValues["ATK"];
         Assert.Equal(2, value.CurrentValue);
         Assert.False(value.IsModified);
@@ -77,7 +77,7 @@ public sealed class CoreEffectiveValueTests
                 Assert.Equal("Iron Man", maximum.Source!.Title);
                 Assert.Contains("maximum", maximum.Source.RulesText, StringComparison.OrdinalIgnoreCase);
             });
-        World.MoveToTop(reactor, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        CardPlacement.Arrange(reactor, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         Assert.Equal(7, Face(world, hero).EffectiveValues["HS"].CurrentValue);
     }
 
@@ -97,7 +97,7 @@ public sealed class CoreEffectiveValueTests
         Assert.Equal(11, face.Fields["health"]);
         Assert.Equal(4, face.Damage);
         Assert.Equal("Mark V Armor", Assert.Single(face.EffectiveValues["HP"].Calculation).Source!.Title);
-        World.MoveToTop(armor, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        CardPlacement.Arrange(armor, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         face = Face(world, hero);
         Assert.Equal(9, face.EffectiveValues["HP"].CurrentValue);
         Assert.Equal(5, face.Fields["health"]);
@@ -142,7 +142,7 @@ public sealed class CoreEffectiveValueTests
         Assert.Equal(2, face.EffectiveValues["HP"].CurrentValue);
         Assert.Equal(upgrade.ObjectId, Assert.Single(face.EffectiveValues["HP"].Calculation).Source!.CardId);
         Assert.Empty(Face(world, advanced).EffectiveValues["ATK"].Calculation);
-        World.MoveToTop(upgrade, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(upgrade, world.AreaOf(DeckType.EncounterDiscardPile));
         Assert.Equal(1, Face(world, drone).EffectiveValues["ATK"].CurrentValue);
     }
 

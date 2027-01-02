@@ -122,7 +122,7 @@ public sealed class ControlledCharacterPlayRestrictionTests : CoreCardTestBase
         for (int i = 0; i < 3; i++) Assert.NotNull(CardPayment.Price(world, Cards, world.Seats[0], card));
         Assert.Equal(before, Snapshot(world));
         Assert.Same(pending, game.Pending);
-        World.MoveToTop(spy, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        CardPlacement.Arrange(spy, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         before = Snapshot(world);
         var events = new List<GameEvent>();
         Assert.Null(CardPayment.Price(world, Cards, world.Seats[0], card));
@@ -131,7 +131,7 @@ public sealed class ControlledCharacterPlayRestrictionTests : CoreCardTestBase
         Assert.Equal(before, Snapshot(world));
         Assert.Empty(events);
         Assert.Same(pending, game.Pending);
-        World.MoveToTop(controlSpy, control.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        CardPlacement.Arrange(controlSpy, control.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         World.MoveToTop(spy, world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0)));
         World.MoveToTop(controlSpy, control.AreaOf(DeckType.AlliesArea, PlayArea.Of(0)));
         var expectedEvents = new List<GameEvent>();

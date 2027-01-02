@@ -28,7 +28,7 @@ public sealed class TriggerSubjectTests
 
         Assert.Equal([minion], Named(world, source, occurrence));
 
-        World.MoveToTop(minion, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(minion, world.AreaOf(DeckType.EncounterDiscardPile));
         Assert.Empty(Named(world, source, occurrence));
 
         // Back in play it is a new copy, which the occurrence was not about.

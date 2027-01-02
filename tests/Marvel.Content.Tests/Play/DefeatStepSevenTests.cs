@@ -302,7 +302,7 @@ public sealed class DefeatStepSevenTests
         // encounter discard pile -- so it says nothing.
         var world = Board(AttachmentInterrupt, out var minion, out var attachment);
         var scheme = world.TheCardIn(DeckType.MainSchemesArea)!;
-        World.MoveToTop(attachment, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(attachment, world.AreaOf(DeckType.EncounterDiscardPile));
         long before = scheme.Tokens.GetValueOrDefault("k_threat");
 
         Agendas.Happening(world);

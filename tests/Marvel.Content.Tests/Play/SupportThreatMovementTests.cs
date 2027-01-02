@@ -59,7 +59,7 @@ public sealed class SupportThreatMovementTests : CoreCardTestBase
             new(from, destination, 1, support, "synthetic", reason == "wrong-controller" ? 0 : 1));
         if (reason is "departed" or "reentered")
         {
-            World.MoveToTop(destination, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+            CardPlacement.Arrange(destination, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
             if (reason == "reentered")
                 World.MoveToTop(destination, world.AreaOf(DeckType.SupportsArea, PlayArea.Of(1)));
         }
@@ -89,7 +89,7 @@ public sealed class SupportThreatMovementTests : CoreCardTestBase
         var prompt = Assert.IsType<Prompt>(Sequence.Work(world, Cards, runner, []));
         Assert.Equal(2, receipt.Removed);
         Assert.Equal(0, support.Tokens.GetValueOrDefault("k_threat"));
-        World.MoveToTop(support, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        CardPlacement.Arrange(support, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         if (reenter) World.MoveToTop(support, world.AreaOf(DeckType.SupportsArea, PlayArea.Of(1)));
         Sequence.Answer(world, Cards, runner, prompt, Decision.Take(0), []);
         Assert.Null(Sequence.Work(world, Cards, runner, []));

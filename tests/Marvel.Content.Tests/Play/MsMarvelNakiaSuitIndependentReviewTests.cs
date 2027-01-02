@@ -46,7 +46,7 @@ public sealed class MsMarvelNakiaSuitIndependentReviewTests
         Assert.DoesNotContain(runner.Actions(world, 1), item => item.Card == nakia!.ObjectId);
         runner.ExecuteAction(world, new PlayerAction(Assert.Single(runner.Actions(world, 0),
             item => item.Card == nakia!.ObjectId), [], []));
-        if (depart) World.MoveToTop(nakia!, world.AreaOf(DeckType.DiscardPile,
+        if (depart) CardPlacement.Arrange(nakia!, world.AreaOf(DeckType.DiscardPile,
             PlayArea.Of(0), cardOwner: 0));
         var next = world.CreateCard("05003", world.Seats[0].Hand);
         var foreign = world.CreateCard("01018", world.Seats[1].Hand);

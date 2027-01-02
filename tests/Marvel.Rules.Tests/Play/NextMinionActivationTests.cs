@@ -78,11 +78,11 @@ public sealed class NextMinionActivationTests : VillainPhaseTestBase
             Completed.Add(result.Enemy);
             if (result.Enemy == selected && Completed.Count(id => id == selected) == 1)
             {
-                World.MoveToTop(world.Cards[departing], world.AreaOf(DeckType.EncounterDiscardPile));
+                CardPlacement.Arrange(world.Cards[departing], world.AreaOf(DeckType.EncounterDiscardPile));
                 var engaged = world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0));
                 if (samePhysicalCard)
                 {
-                    World.MoveToTop(world.Cards[selected], world.AreaOf(DeckType.EncounterDiscardPile));
+                    CardPlacement.Arrange(world.Cards[selected], world.AreaOf(DeckType.EncounterDiscardPile));
                     World.MoveToTop(world.Cards[selected], engaged);
                     Arriving = selected;
                 }

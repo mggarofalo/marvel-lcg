@@ -104,7 +104,7 @@ public sealed class AttackLifecycleTests
             Assert.True(++answers <= 20, prompt.Label);
             if (whirlwind.Area.Type == DeckType.EngagedEnemiesArea
                 && prompt.Asking == Question.Opportunity)
-                World.MoveToTop(whirlwind, world.AreaOf(DeckType.EncounterDiscardPile));
+                CardPlacement.Arrange(whirlwind, world.AreaOf(DeckType.EncounterDiscardPile));
             Sequence.Answer(world, Cards, runner, prompt,
                 prompt.Cancellable ? Decision.Decline : Decision.Take(prompt.Affordances[0].Id), events);
         }

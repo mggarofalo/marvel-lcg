@@ -66,7 +66,7 @@ public sealed class BoundedDamageRecipientTests
         game.Resolve(Decision.Take(Assert.Single(game.Pending!.Affordances,
             item => item.AnchorId == source.ObjectId).Id));
         var offer = Assert.Single(game.Pending!.Affordances);
-        if (kind == "stale") World.MoveToTop(targets[0], world.AreaOf(DeckType.EncounterDiscardPile));
+        if (kind == "stale") CardPlacement.Arrange(targets[0], world.AreaOf(DeckType.EncounterDiscardPile));
         int[] selected = kind switch
         {
             "duplicate" => [targets[0].ObjectId, targets[0].ObjectId],

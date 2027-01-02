@@ -221,7 +221,7 @@ public sealed class CounterattackReceiptTests
         var prompt = f.CounterPrompt();
         var offer = Assert.Single(prompt.Affordances, a => a.AnchorId == f.Counter.ObjectId);
         var area = f.Enemy.Area;
-        World.MoveToTop(f.Enemy, f.World.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(f.Enemy, f.World.AreaOf(DeckType.EncounterDiscardPile));
         World.MoveToTop(f.Enemy, area);
         string digest = f.World.Digest().Canonical();
         Assert.Throws<RulesNotImplementedException>(() => f.Answer(prompt, Decision.Take(offer.Id)));

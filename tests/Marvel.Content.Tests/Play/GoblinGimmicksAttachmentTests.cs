@@ -30,7 +30,7 @@ public sealed class GoblinGimmicksAttachmentTests : CoreCardTestBase
         Assert.Equal(attack + 1, Modified(f.World, f.Villain, "attack"));
         Assert.Empty(f.World.AreaOf(DeckType.DealtEncounterCardsDeck, PlayArea.Of(1)).Cards);
         // A same-title face from another encounter set also occupies that host.
-        World.MoveToTop(first, f.World.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(first, f.World.AreaOf(DeckType.EncounterDiscardPile));
         f.World.CreateCard("02019", f.World.AreaOf(DeckType.UpgradesArea, PlayArea.Villains, f.Villain.ObjectId));
         long minionAttack = Modified(f.World, minion, "attack");
         var second = f.Reveal(face, 1);

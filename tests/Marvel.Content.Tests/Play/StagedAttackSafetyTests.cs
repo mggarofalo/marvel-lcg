@@ -57,7 +57,7 @@ public sealed class StagedAttackSafetyTests
         if (stale)
         {
             var area = second!.Area;
-            World.MoveToTop(second, world.AreaOf(DeckType.EncounterDiscardPile));
+            CardPlacement.Arrange(second, world.AreaOf(DeckType.EncounterDiscardPile));
             World.MoveToTop(second, area);
         }
         if (probe)

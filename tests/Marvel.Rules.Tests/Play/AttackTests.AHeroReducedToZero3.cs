@@ -248,7 +248,7 @@ public sealed class AttackAHeroReducedToZeroTests : AttackTestBase
         var abilities = new CombatWindowObserver();
         var defend = Sequence.Work(world, facts, abilities, events)!;
         Sequence.Answer(world, facts, abilities, defend, Decision.Take(world.Seats[0].IdentityCard.ObjectId), events);
-        World.MoveToTop(minion, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(minion, world.AreaOf(DeckType.EncounterDiscardPile));
         Sequence.Finish(world, facts, abilities, events);
         Assert.NotNull(world.FinishedAttack);
         Assert.True(world.FinishedAttack!.IsDefended);

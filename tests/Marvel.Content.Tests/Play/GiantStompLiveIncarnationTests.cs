@@ -29,7 +29,7 @@ public sealed class GiantStompLiveIncarnationTests
         Assert.Contains(pending.Affordances, offer => offer.Id == minion.ObjectId);
         int incarnation = minion.Incarnation;
         var area = minion.Area;
-        World.MoveToTop(minion, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(minion, world.AreaOf(DeckType.EncounterDiscardPile));
         World.MoveToTop(minion, area);
         Assert.NotEqual(incarnation, minion.Incarnation);
         // The copy now in play is an enemy the attack may target, and the answer is judged on the

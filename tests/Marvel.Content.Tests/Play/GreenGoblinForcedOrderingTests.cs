@@ -20,7 +20,7 @@ public sealed class GreenGoblinForcedOrderingTests : SpiderManCardTestBase
         var world = Deal(hero: true);
         var runner = AuthoredCards.Runner();
         var rhino = world.TheCardIn(DeckType.VillainArea)!;
-        World.MoveToTop(rhino, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(rhino, world.AreaOf(DeckType.EncounterDiscardPile));
         var norman = world.CreateCard("02001a,02001b", world.AreaOf(DeckType.VillainArea));
         var environment = world.CreateCard("02006a,02006b",
             world.AreaOf(DeckType.EnvironmentArea));
@@ -53,7 +53,7 @@ public sealed class GreenGoblinForcedOrderingTests : SpiderManCardTestBase
         var world = Deal(hero: true);
         var runner = AuthoredCards.Runner();
         var rhino = world.TheCardIn(DeckType.VillainArea)!;
-        World.MoveToTop(rhino, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(rhino, world.AreaOf(DeckType.EncounterDiscardPile));
         var norman = world.CreateCard("02001a,02001b", world.AreaOf(DeckType.VillainArea));
         var environment = world.CreateCard("02006a,02006b",
             world.AreaOf(DeckType.EnvironmentArea));

@@ -165,7 +165,7 @@ public sealed class PreparationResourceTests
         var generator = Assert.Single(board.World.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0).Cards);
         Pay(board.Game, board.World, board.Target, [generator.ObjectId, board.First.ObjectId]);
         Assert.Equal(Question.Opportunity, board.Game.Pending!.Asking);
-        World.MoveToTop(board.First, board.World.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+        CardPlacement.Arrange(board.First, board.World.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         World.MoveToTop(board.First, board.World.AreaOf(DeckType.UpgradesArea, PlayArea.Of(0), cardOwner: 0));
         var error = Assert.Throws<RulesNotImplementedException>(() => board.Game.Resolve(Decision.Decline));
         Assert.Contains("accepted copy and contribution", error.Message, StringComparison.Ordinal);
