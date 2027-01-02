@@ -153,8 +153,7 @@ internal static class ActionAbilitySupportFixtures3
         { "seq": [
           { "discard": { "titled": "Vulture" } },
           { "putIntoPlay": {
-            "card": { "titled": "Vulture" },
-            "where": "engagedWithYou"
+            "card": { "titled": "Vulture" }
           } },
           { "dealDamage": {
             "cards": "theVillain", "amount": 100
@@ -174,8 +173,7 @@ internal static class ActionAbilitySupportFixtures3
             "card": { "select": {
               "in": [ "encounterDiscardPile" ],
               "title": "Hydra Mercenary"
-            } },
-            "where": "engagedWithYou"
+            } }
           } },
           { "dealDamage": {
             "cards": "theVillain", "amount": 100

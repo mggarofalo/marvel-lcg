@@ -59,7 +59,7 @@ public sealed class EmergencyTeleporterTests
         if (entryMove == 0) return AuthoredCards.Runner();
         // Synthetic entry response probes the real Teleporter's continuation binding.
         string effect = entryMove == 1 ? """{"moveCard":{"cards":"this","to":"ownerHand"}}""" : """
-            {"seq":[{"moveCard":{"cards": "this", "to": "ownerHand"}},{"putIntoPlay":{"card":"this","where":"yourPlayArea"}}]}
+            {"seq":[{"moveCard":{"cards": "this", "to": "ownerHand"}},{"putIntoPlay":{"card":"this"}}]}
             """;
         var entry = AbilityCatalog.Parse($$"""
         {"cards":[{"card":"01067","abilities":[{"trigger":{"timing":"ForcedResponse","event":"WhenCardEntersPlay","subject":"this"},"maxPerRound":1,"effect":{{effect}}}]}]}

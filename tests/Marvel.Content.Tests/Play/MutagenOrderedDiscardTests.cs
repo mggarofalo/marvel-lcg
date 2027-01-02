@@ -16,7 +16,7 @@ public sealed class MutagenOrderedDiscardTests
         {"and":[{"isKind":{"card":"that","kind":"minion"}},
           {"hasTrait":{"card":"that","trait":"GOBLIN"}}]}
         """;
-    private const string Enter = """{"putIntoPlay":{"card":"that","where":"engagedWithYou"}}""";
+    private const string Enter = """{"putIntoPlay":{"card":"that"}}""";
 
     [Theory]
     [InlineData(false)]

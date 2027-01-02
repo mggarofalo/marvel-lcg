@@ -1480,7 +1480,7 @@
             "timing": "WhenRevealed",
             "subject": "this"
           },
-          "effect": {"if": {"test": {"not": {"use": {"titleInPlay": {"title": "M.O.D.O.K."}}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "M.O.D.O.K."}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}
+          "effect": {"if": {"test": {"not": {"use": {"titleInPlay": {"title": "M.O.D.O.K."}}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "M.O.D.O.K."}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}
         }
       ]
     },
@@ -1831,7 +1831,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
-          "effect": { "putIntoPlay": { "card": "this", "where": "engagedWithYou" } }
+          "effect": { "putIntoPlay": { "card": "this" } }
         }
       ]
     },
@@ -2374,7 +2374,7 @@
         {
           "trigger": { "timing": "Setup", "subject": "this" },
           "effect": { "seq": [
-            { "putIntoPlay": { "card": { "select": { "in": "scenarioSetAside", "title": "Ultron Drones" } }, "where": "printedDestination" } },
+            { "putIntoPlay": { "card": { "select": { "in": "scenarioSetAside", "title": "Ultron Drones" } } } },
             { "shuffle": "encounterDeck" }
           ] }
         }
@@ -2489,7 +2489,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": {"seq": [{"if": {"test": {"not": {"use": {"titleInPlay": {"title": "Madame Hydra"}}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Madame Hydra"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}, {"placeThreat": {"scheme": "this", "amount": {"mul": [2, {"count": {"enemiesWithTrait": "HYDRA"}}]}}}]}
+          "effect": {"seq": [{"if": {"test": {"not": {"use": {"titleInPlay": {"title": "Madame Hydra"}}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Madame Hydra"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}, {"placeThreat": {"scheme": "this", "amount": {"mul": [2, {"count": {"enemiesWithTrait": "HYDRA"}}]}}}]}
         }
       ]
     },
@@ -2906,7 +2906,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": {"seq": [{"enemyAttacks": {"enemies": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "MASTERS_OF_EVIL"}}, "against": "engagedHero"}}, {"if": {"test": {"not": {"atLeast": {"value": {"result": "activationMade"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "MASTERS_OF_EVIL"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}]}
+          "effect": {"seq": [{"enemyAttacks": {"enemies": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "MASTERS_OF_EVIL"}}, "against": "engagedHero"}}, {"if": {"test": {"not": {"atLeast": {"value": {"result": "activationMade"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "MASTERS_OF_EVIL"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}]}
         }
       ]
     },
@@ -5359,7 +5359,7 @@
             "timing": "Setup",
             "subject": "this"
           },
-          "effect": {"seq": [{"search": {"in": "encounterDeck", "for": {"title": "Hydra Prison"}, "then": {"reveal": "chosen"}}}, {"eachPlayer": {"effect": {"search": {"in": "encounterDeck", "for": {"title": "Ultimate Bio-Servant"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}]}
+          "effect": {"seq": [{"search": {"in": "encounterDeck", "for": {"title": "Hydra Prison"}, "then": {"reveal": "chosen"}}}, {"eachPlayer": {"effect": {"search": {"in": "encounterDeck", "for": {"title": "Ultimate Bio-Servant"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}]}
         }
       ]
     },
@@ -6377,8 +6377,7 @@
           },
           "effect": {
             "putIntoPlay": {
-              "card": "this",
-              "where": "printedDestination"
+              "card": "this"
             }
           }
         }
@@ -6423,8 +6422,7 @@
           },
           "effect": {
             "putIntoPlay": {
-              "card": "this",
-              "where": "printedDestination"
+              "card": "this"
             }
           }
         }
@@ -6469,8 +6467,7 @@
           },
           "effect": {
             "putIntoPlay": {
-              "card": "this",
-              "where": "printedDestination"
+              "card": "this"
             }
           }
         }
@@ -6514,8 +6511,7 @@
           },
           "effect": {
             "putIntoPlay": {
-              "card": "this",
-              "where": "printedDestination"
+              "card": "this"
             }
           }
         }
@@ -7397,7 +7393,7 @@
             "timing": "Setup",
             "subject": "this"
           },
-          "effect": {"search": {"in": "encounterDeck", "for": {"title": "Hydra Patrol"}, "then": {"putIntoPlay": {"card": "chosen", "where": "printedDestination"}}}}
+          "effect": {"search": {"in": "encounterDeck", "for": {"title": "Hydra Patrol"}, "then": {"putIntoPlay": {"card": "chosen"}}}}
         }
       ]
     },
@@ -8091,7 +8087,7 @@
             "event": "WhenCardRevealed",
             "subject": "this"
           },
-          "effect": {"seq": [{"enemyAttacks": {"enemies": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "against": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}}}]}
+          "effect": {"seq": [{"enemyAttacks": {"enemies": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "against": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
         }
       ]
     },
@@ -8104,7 +8100,7 @@
             "event": "WhenCardRevealed",
             "subject": "this"
           },
-          "effect": {"seq": [{"enemyAttacks": {"enemies": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "against": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}}}]}
+          "effect": {"seq": [{"enemyAttacks": {"enemies": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "against": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
         }
       ]
     },
@@ -8117,7 +8113,7 @@
             "event": "WhenCardDefeated",
             "subject": "this"
           },
-          "effect": {"eachPlayer": {"player": "defeater", "effect": {"search": {"in": ["yourDeck", "yourDiscardPile"], "for": {"kind": "ally"}, "then": {"putIntoPlay": {"card": "chosen", "where": "yourPlayArea"}}}}}}
+          "effect": {"eachPlayer": {"player": "defeater", "effect": {"search": {"in": ["yourDeck", "yourDiscardPile"], "for": {"kind": "ally"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}
         }
       ],
       "name": "Prison Camps",
@@ -8690,7 +8686,7 @@
             "event": "WhenCardDefeated",
             "subject": "this"
           },
-          "effect": {"eachPlayer": {"effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}
+          "effect": {"eachPlayer": {"effect": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}
         }
       ]
     },
@@ -8706,7 +8702,7 @@
             "subject": "this",
             "form": "hero"
           },
-          "effect": {"search": {"in": ["yourDeck", "yourDiscardPile"], "for": {"kind": "ally"}, "then": {"seq": [{"putIntoPlay": {"card": "chosen", "where": "yourPlayArea"}}, {"giveStatus": {"card": "chosen", "status": "tough"}}]}}},
+          "effect": {"search": {"in": ["yourDeck", "yourDiscardPile"], "for": {"kind": "ally"}, "then": {"seq": [{"putIntoPlay": {"card": "chosen"}}, {"giveStatus": {"card": "chosen", "status": "tough"}}]}}},
           "cost": {
             "consumeCampaignCard": "this"
           }
@@ -8886,7 +8882,7 @@
             "timing": "Setup",
             "subject": "this"
           },
-          "effect": {"seq": [{"search": {"in": "encounterDeck", "for": {"title": "The Red House"}, "then": {"putIntoPlay": {"card": "chosen", "where": "printedDestination"}}}}, {"moveCard": {"cards": {"select": {"in": "encounterDeck", "kind": "sideScheme"}}, "to": {"area": "side_scheme_deck"}, "position": "shuffled"}}]}
+          "effect": {"seq": [{"search": {"in": "encounterDeck", "for": {"title": "The Red House"}, "then": {"putIntoPlay": {"card": "chosen"}}}}, {"moveCard": {"cards": {"select": {"in": "encounterDeck", "kind": "sideScheme"}}, "to": {"area": "side_scheme_deck"}, "position": "shuffled"}}]}
         }
       ]
     },
@@ -8947,7 +8943,7 @@
           "effect": {
             "putIntoPlay": {
               "card": "this",
-              "where": "engagedWithFirstPlayer"
+              "player": "firstPlayer"
             }
           }
         },
@@ -9349,7 +9345,7 @@
                   "title": "The Sleeper"
                 }
               },
-              "where": "printedDestination"
+              "player": "firstPlayer"
             }
           }
         },
@@ -11950,8 +11946,7 @@
                     "then": {
                       "effect": {
                         "putIntoPlay": {
-                          "card": "chosen",
-                          "where": "yourPlayArea"
+                          "card": "chosen"
                         }
                       },
                       "then": {
@@ -12377,7 +12372,7 @@
             "event": "WhenCardRevealed",
             "subject": "this"
           },
-          "effect": {"seq": [{"enemyAttacks": {"enemies": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "against": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}}}]}
+          "effect": {"seq": [{"enemyAttacks": {"enemies": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "against": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
         }
       ]
     },
@@ -13225,8 +13220,7 @@
                       "in": "scenarioSetAside",
                       "title": "Criminal Enterprise"
                     }
-                  },
-                  "where": "printedDestination"
+                  }
                 }
               },
               {
@@ -13718,7 +13712,7 @@
             "timing": "Setup",
             "subject": "this"
           },
-          "effect": {"eachPlayer": {"order": "playerOrder", "effect": {"search": {"in": "encounterDeck", "for": {"kind": "minion", "title": "Goblin Thrall"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}}}
+          "effect": {"eachPlayer": {"order": "playerOrder", "effect": {"search": {"in": "encounterDeck", "for": {"kind": "minion", "title": "Goblin Thrall"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}
         }
       ]
     },
@@ -14010,8 +14004,7 @@
           },
           "effect": {
             "putIntoPlay": {
-              "card": "this",
-              "where": "engagedWithYou"
+              "card": "this"
             }
           }
         }
@@ -14030,8 +14023,7 @@
           },
           "effect": {
             "putIntoPlay": {
-              "card": "this",
-              "where": "engagedWithYou"
+              "card": "this"
             }
           }
         }
@@ -14144,8 +14136,7 @@
           },
           "effect": {
             "putIntoPlay": {
-              "card": "this",
-              "where": "printedDestination"
+              "card": "this"
             }
           }
         }
@@ -14191,8 +14182,7 @@
                   },
                   "then": {
                     "putIntoPlay": {
-                      "card": "that",
-                      "where": "engagedWithYou"
+                      "card": "that"
                     }
                   }
                 }
@@ -14304,8 +14294,7 @@
                     },
                     {
                       "putIntoPlay": {
-                        "card": "that",
-                        "where": "engagedWithYou"
+                        "card": "that"
                       }
                     }
                   ]
@@ -16367,8 +16356,7 @@
                           },
                           "then": {
                             "putIntoPlay": {
-                              "card": "chosen",
-                              "where": "engagedWithYou"
+                              "card": "chosen"
                             }
                           }
                         }
@@ -17501,8 +17489,7 @@
                 "putIntoPlay": {
                   "card": {
                     "defeatedAllyInYourDiscardPile": "you"
-                  },
-                  "where": "yourPlayArea"
+                  }
                 }
               },
               {
@@ -19913,8 +19900,7 @@
                       },
                       "then": {
                         "putIntoPlay": {
-                          "card": "this",
-                          "where": "engagedWithYou"
+                          "card": "this"
                         }
                       }
                     }
@@ -19932,8 +19918,7 @@
           },
           "effect": {
             "putIntoPlay": {
-              "card": "this",
-              "where": "engagedWithYou"
+              "card": "this"
             }
           }
         }
@@ -20056,8 +20041,7 @@
           },
           "effect": {
             "putIntoPlay": {
-              "card": "this",
-              "where": "printedDestination"
+              "card": "this"
             }
           }
         }
@@ -21309,7 +21293,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": {"seq": [{"if": {"test": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"enemyAttacks": {"enemies": {"titled": "Kang (Master of Time)"}, "against": "you"}}, "else": {"enemySchemes": {"enemies": {"titled": "Kang (Master of Time)"}, "against": "you"}}}}}}, {"if": {"test": {"not": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Kang (Master of Time)"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}, "else": {"shuffle": "encounterDeck"}}}]}
+          "effect": {"seq": [{"if": {"test": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"enemyAttacks": {"enemies": {"titled": "Kang (Master of Time)"}, "against": "you"}}, "else": {"enemySchemes": {"enemies": {"titled": "Kang (Master of Time)"}, "against": "you"}}}}}}, {"if": {"test": {"not": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Kang (Master of Time)"}, "then": {"putIntoPlay": {"card": "chosen"}}}}, "else": {"shuffle": "encounterDeck"}}}]}
         }
       ]
     },
@@ -22390,7 +22374,7 @@
       "name": "Multiple Man",
       "note": "Response: after Multiple Man enters play, search your deck and hand for a copy of Multiple Man and put it into play, then shuffle your deck. Resolving the response always searches the deck, so the shuffle follows even when the copy came from hand or none was found (rr:search). The copy is put into play, not played: no cost is paid and its own entry response may chain (rr:play-put-into-play). The ally limit applies on entry (rr:ally-limit).",
       "abilities": [
-        {"trigger": {"event": "WhenCardEntersPlay", "timing": "Response", "subject": "this"}, "effect": {"search": {"in": ["yourDeck", "yourHand"], "for": {"title": "Multiple Man"}, "then": {"putIntoPlay": {"card": "chosen", "where": "yourPlayArea"}}}}}
+        {"trigger": {"event": "WhenCardEntersPlay", "timing": "Response", "subject": "this"}, "effect": {"search": {"in": ["yourDeck", "yourHand"], "for": {"title": "Multiple Man"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}
       ]
     },
     {
@@ -23150,7 +23134,7 @@
       "name": "Chaos Manipulation",
       "note": "When Revealed: Search the encounter deck and discard pile for Luminous and put her into play engaged with you. Discard the top card of the encounter deck. If 2 or more boost icons were discarded this way, Luminous activates against you. rr:activation.1 and .2: an attack against a hero, a scheme against an alter-ego. rr:search.3 shuffles the searched deck upon completion of the ability, so the discard reads the unshuffled deck. Luminous already in play still activates.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Luminous"}, "then": {"putIntoPlay": {"card": "chosen", "where": "engagedWithYou"}}}}, {"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"and": [{"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 2}}, {"use": {"titleInPlay": {"title": "Luminous"}}}]}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"enemyAttacks": {"enemies": {"titled": "Luminous"}, "against": "you"}}, "else": {"enemySchemes": {"enemies": {"titled": "Luminous"}, "against": "you"}}}}}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Luminous"}, "then": {"putIntoPlay": {"card": "chosen"}}}}, {"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"and": [{"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 2}}, {"use": {"titleInPlay": {"title": "Luminous"}}}]}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"enemyAttacks": {"enemies": {"titled": "Luminous"}, "against": "you"}}, "else": {"enemySchemes": {"enemies": {"titled": "Luminous"}, "against": "you"}}}}}}]}}
       ]
     },
     {
@@ -23255,7 +23239,7 @@
       "name": "Terrestrial Invasion",
       "note": "Setup: put the Badoon Ship environment and the Milano support into play. The scenario recipe sets the Badoon Ship aside and this setup puts it into its printed destination. The Milano's own Setup keyword already puts it into play under the first player's control (rr:setup-keyword.1), so this ability does not move it a second time. The contents list is scenario setup data, and rr:appendix-ii-setup.step.12.b performs the printed advance to 1B.",
       "abilities": [
-        {"trigger": {"timing": "Setup", "subject": "this"}, "effect": {"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Badoon Ship"}}, "where": "printedDestination"}}}
+        {"trigger": {"timing": "Setup", "subject": "this"}, "effect": {"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Badoon Ship"}}}}}
       ]
     },
     {
@@ -23380,7 +23364,7 @@
       "name": "The Art of Evasion",
       "note": "Setup: put the Nebula's Ship environment and the Milano support into play, attach the Power Stone to Nebula, then discard the top 2 per hero cards of the encounter deck and attach each Technique attachment discarded this way to Nebula. The scenario recipe sets Nebula's Ship aside and this setup puts it into its printed destination. The Milano's own Setup keyword already puts it into play under the first player's control, and the Power Stone's own Setup keyword already attaches it to the villain in setup step 11 (rr:setup-keyword.1), so this ability, resolved in step 12a (rr:appendix-ii-setup.step.12.a), moves neither a second time. 'Per hero' is per player. The discarded attachments enter play attached to Nebula without being revealed (rr:attach-to.3.1). Every attachment the recipe's encounter deck holds is a Technique, so the Technique test excludes nothing today; it follows the printed text. The contents list is scenario setup data, and rr:appendix-ii-setup.step.12.b performs the printed advance to 1B.",
       "abilities": [
-        {"trigger": {"timing": "Setup", "subject": "this"}, "effect": {"seq": [{"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Nebula's Ship"}}, "where": "printedDestination"}}, {"forEachDiscarded": {"effect": {"discardTop": {"from": "encounterDeck", "count": {"perPlayer": 2}}}, "when": {"and": [{"isKind": {"card": "that", "kind": "attachment"}}, {"hasTrait": {"card": "that", "trait": "TECHNIQUE"}}]}, "then": {"attach": {"cards": "that", "to": {"select": {"title": "Nebula"}}}}}}]}}
+        {"trigger": {"timing": "Setup", "subject": "this"}, "effect": {"seq": [{"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Nebula's Ship"}}}}, {"forEachDiscarded": {"effect": {"discardTop": {"from": "encounterDeck", "count": {"perPlayer": 2}}}, "when": {"and": [{"isKind": {"card": "that", "kind": "attachment"}}, {"hasTrait": {"card": "that", "trait": "TECHNIQUE"}}]}, "then": {"attach": {"cards": "that", "to": {"select": {"title": "Nebula"}}}}}}]}}
       ]
     },
     {
@@ -23540,7 +23524,7 @@
       "name": "Interception Imminent",
       "note": "Setup: put the Kree Command Ship environment and the Milano support into play, attach the Universal Weapon to Ronan the Accuser and attach the Power Stone to the first player. The scenario recipe sets the Kree Command Ship and the Universal Weapon aside, and this setup puts each into its printed destination; the Universal Weapon's is Ronan. The Milano's own Setup keyword already puts it into play under the first player's control (rr:setup-keyword.1). The Power Stone's Setup keyword attaches it to the villain in setup step 11, and this ability, resolved in step 12a (rr:appendix-ii-setup.step.12.a), moves it onto the first player's identity without it leaving play (rr:attach-to.3.1). The contents list is scenario setup data, and rr:appendix-ii-setup.step.12.b performs the printed advance to 1B.",
       "abilities": [
-        {"trigger": {"timing": "Setup", "subject": "this"}, "effect": {"seq": [{"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Kree Command Ship"}}, "where": "printedDestination"}}, {"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Universal Weapon"}}, "where": "printedDestination"}}, {"attach": {"cards": {"titled": "Power Stone"}, "to": {"inPlayerArea": {"area": "identity", "player": "firstPlayer"}}}}]}}
+        {"trigger": {"timing": "Setup", "subject": "this"}, "effect": {"seq": [{"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Kree Command Ship"}}}}, {"putIntoPlay": {"card": {"select": {"in": "scenarioSetAside", "title": "Universal Weapon"}}}}, {"attach": {"cards": {"titled": "Power Stone"}, "to": {"inPlayerArea": {"area": "identity", "player": "firstPlayer"}}}}]}}
       ]
     },
     {
@@ -23663,7 +23647,7 @@
       "note": "Forced Response: after Badoon Grunt engages you, if there are no other minions engaged with you, deal yourself 1 facedown encounter card. The dealt card is revealed in this round's villain phase (ruling 8dd7dbf8820fdcfb). Boost: put Badoon Grunt into play engaged with you, as for Weapons Runner (01121).",
       "abilities": [
         {"trigger": {"event": "WhenMinionEngaged", "timing": "ForcedResponse", "subject": "this"}, "effect": {"if": {"test": {"not": {"atLeast": {"value": {"count": {"use": {"minionsEngagedWithYou": {}}}}, "count": 2}}}, "then": {"dealEncounterCards": {"player": "you", "count": 1}}}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"putIntoPlay": {"card": "this", "where": "engagedWithYou"}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"putIntoPlay": {"card": "this"}}}
       ]
     },
     {
@@ -23881,7 +23865,7 @@
       "note": "When Revealed: you are confused; if you are already confused, take 1 damage. A character cannot have two confused status cards (rr:status-cards.1), so the condition is read before the status is given, as for False Alarm (01112). 'You' is the revealing player's identity in either form (rr:you-your.5). Boost: put Psionic Ghost into play engaged with the player the activation is against, as for Weapons Runner (01121).",
       "abilities": [
         {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"hasStatus": {"card": "you", "status": "confused"}}, "then": {"dealDamage": {"cards": "you", "amount": 1}}, "else": {"giveStatus": {"card": "you", "status": "confused"}}}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"putIntoPlay": {"card": "this", "where": "engagedWithYou"}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"putIntoPlay": {"card": "this"}}}
       ]
     },
     {

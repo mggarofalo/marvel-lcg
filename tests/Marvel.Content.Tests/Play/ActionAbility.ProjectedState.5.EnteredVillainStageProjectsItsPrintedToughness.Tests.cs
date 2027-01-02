@@ -56,8 +56,7 @@ public sealed class ActionAbilityProjectedStateEnteredVillainStageProjectsItsPri
         var runner = Runner(AuthoredCards.AuntMay, "Action", """
             { "seq": [
               { "putIntoPlay": {
-                "card": { "select": { "in": [ "scenarioSetAside" ], "title": "TITLE" } },
-                "where": "engagedWithYou"
+                "card": { "select": { "in": [ "scenarioSetAside" ], "title": "TITLE" } }
               } },
               { "attack": {
                 "target": "theVillain",

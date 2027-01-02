@@ -144,29 +144,30 @@ internal static class AbilityDeckAndRevealExecution
     {
         var card = Find(placement.Card, context) ?? throw new RulesNotImplementedException(
             $"'{context.Source.FaceId}' would put a card into play that is not there");
-        int player = placement.Where == AbilityPlayDestination.EngagedWithFirstPlayer
-            ? context.World.FirstPlayer : context.Player;
-        if (placement.Where == AbilityPlayDestination.YourGameArea)
+        var kind = EffectiveCards.Kind(card, context.World.Facts);
+        if (placement.IntoGameArea)
         {
-            GameAreaSetup.AddVillain(context.World, player, card, context.Trigger, context.Events);
+            GameAreaSetup.AddVillain(context.World, context.Player, card, context.Trigger, context.Events);
             return AbilityDeckAndRevealResult.Handled;
         }
-        if (placement.Where == AbilityPlayDestination.PrintedDestination)
+        // The encounter entry procedure places each of these types for the seat: a minion
+        // engaged with that player (rr:minion), an attachment on the host its attachTo gives
+        // (rr:attach-to), a side scheme or environment in the villain's play area
+        // (rr:villain-s-play-area.1), an obligation in that player's (rr:reveal.4). An ally
+        // is AbilityAllyEntry's. No row puts any other type into play, so none has a place.
+        if (kind is not (CardKind.Minion or CardKind.Attachment or CardKind.Obligation
+            or CardKind.EncounterSideScheme or CardKind.Environment))
         {
-            return AbilityDeckAndRevealResult.Handled with
-            {
-                Entry = EncounterEntryRequest.For(card, context.World.FirstPlayer,
-                    new CardEntryPlacement(Verb: "Put_Into_Play")),
-            };
+            throw new RulesNotImplementedException(
+                $"'{context.Source.FaceId}' would put '{card.FaceId}', a {kind}, into play, and where "
+                + "putIntoPlay places a card of that type is not implemented");
         }
-        if (EffectiveCards.Kind(card, context.World.Facts) == CardKind.Minion)
-            return AbilityDeckAndRevealResult.Handled with
-            {
-                Entry = EncounterEntryRequest.For(card, player,
-                    new CardEntryPlacement(Verb: "Put_Into_Play")),
-            };
-        AbilityCardStateExecution.PutIntoPlay(card, player, CardStateContext(context));
-        return AbilityDeckAndRevealResult.Handled;
+        int player = new AbilityExpressionEvaluation(context.Expressions,
+            new AbilitySelectorEvaluation(context.Expressions.Bindings)).EntrySeat(placement);
+        return AbilityDeckAndRevealResult.Handled with
+        {
+            Entry = EncounterEntryRequest.For(card, player, new CardEntryPlacement(Verb: "Put_Into_Play")),
+        };
     }
 
     private static AbilityCardStateContext CardStateContext(

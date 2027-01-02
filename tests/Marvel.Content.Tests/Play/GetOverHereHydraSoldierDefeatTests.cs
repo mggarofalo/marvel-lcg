@@ -71,10 +71,10 @@ public sealed class GetOverHereHydraSoldierDefeatTests
     // test of that card guards or reads the board after the engagement, so the power refuses
     // before the soldier is damaged.
     [Theory]
-    [InlineData("""{"if":{"test":{"hasTrait":{"card":"you","trait":"AERIAL"}},"then":{"putIntoPlay":{"card":"chosen","where":"engagedWithYou"}}}}""")]
-    [InlineData("""{"if":{"test":{"and":[{"hasTrait":{"card":"you","trait":"AERIAL"}},{"isInPlay":{"inForm":{"player":"you","form":"hero"}}}]},"then":{"putIntoPlay":{"card":"chosen","where":"engagedWithYou"}}}}""")]
-    [InlineData("""{"if":{"test":{"isInPlay":"chosen"},"then":{"putIntoPlay":{"card":"chosen","where":"engagedWithYou"}},"else":{"draw":{"player":"you","count":1}}}}""")]
-    [InlineData("""{"if":{"test":{"isInPlay":"theVillain"},"then":{"putIntoPlay":{"card":"theVillain","where":"engagedWithYou"}}}}""")]
+    [InlineData("""{"if":{"test":{"hasTrait":{"card":"you","trait":"AERIAL"}},"then":{"putIntoPlay":{"card":"chosen"}}}}""")]
+    [InlineData("""{"if":{"test":{"and":[{"hasTrait":{"card":"you","trait":"AERIAL"}},{"isInPlay":{"inForm":{"player":"you","form":"hero"}}}]},"then":{"putIntoPlay":{"card":"chosen"}}}}""")]
+    [InlineData("""{"if":{"test":{"isInPlay":"chosen"},"then":{"putIntoPlay":{"card":"chosen"}},"else":{"draw":{"player":"you","count":1}}}}""")]
+    [InlineData("""{"if":{"test":{"isInPlay":"theVillain"},"then":{"putIntoPlay":{"card":"theVillain"}}}}""")]
     [Rule("rr:deal-deal-an-encounter-card")]
     public void AnUnguardedPutIntoPlayAfterTheDealStillRaisesBeforeTheSoldierIsDamaged(string continuation)
     {
@@ -104,7 +104,7 @@ public sealed class GetOverHereHydraSoldierDefeatTests
     public void OnlyAnInPlayTestOfThePutCardGuardsTheLivePutIntoPlay(string test, bool resolves)
     {
         var node = Lowered("""{"if":{"test":""" + test
-            + ""","then":{"putIntoPlay":{"card":"chosen","where":"engagedWithYou"}}}}""");
+            + ""","then":{"putIntoPlay":{"card":"chosen"}}}}""");
 
         Assert.Equal(resolves, AbilityLiveGuardedPutIntoPlay.Resolves(node));
     }

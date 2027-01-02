@@ -69,8 +69,7 @@ public sealed class ActionAbilityProjectedMovementOutOfPlayMinionTests
                 { "putIntoPlay": {
                   "card": { "select": {
                     "in": [ "encounterDiscardPile" ], "title": "Titania"
-                  } },
-                  "where": "engagedWithYou"
+                  } }
                 } },
                 { "dealDamage": {
                   "cards": { "maxBy": {

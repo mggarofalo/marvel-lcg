@@ -30,7 +30,7 @@ public sealed class ThorEngagementSchedulingTests : CoreCardTestBase
               {"card":"06003","abilities":[{
                 "trigger":{"event":"WhenCardRevealed","timing":"WhenRevealed","subject":"this"},
                 "effect":{"seq":[
-                  {"putIntoPlay":{"card":PLACEMENT_TARGET,"where":"engagedWithYou"}},
+                  {"putIntoPlay":{"card":PLACEMENT_TARGET}},
                   {"placeCounters":{"card":"this","counter":"finished","count":1}}
                 ]}}]}
             ]}

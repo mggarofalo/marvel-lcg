@@ -47,17 +47,23 @@ internal static class AbilityProcedureLowering
 
     internal static AbilityEffect.PutIntoPlay PutIntoPlayEffect(AbilityValue value, AbilityLocation location)
     {
-        var fields = Fields(value, location, "card", "where");
-        var where = Text(Required(fields, "where", location), location.Child("where")) switch
+        var fields = Fields(value, location, "card", "player", "where");
+        bool intoGameArea = fields.TryGetValue("where", out var where)
+            && Text(where, location.Child("where")) switch
+            {
+                "yourGameArea" => true,
+                var name => throw location.Child("where").Error(
+                    $"'{name}' is not a place putIntoPlay names: a card enters where its type goes for 'player', "
+                    + "so omit 'where', or write 'yourGameArea' for a villain entering the resolving player's game area"),
+            };
+        AbilityPlayer? player = fields.TryGetValue("player", out var named)
+            ? AbilityConditionLowering.LowerPlayer(named, location.Child("player")) : null;
+        if (player is not null && intoGameArea)
         {
-            "printedDestination" => AbilityPlayDestination.PrintedDestination,
-            "engagedWithYou" => AbilityPlayDestination.EngagedWithYou,
-            "engagedWithFirstPlayer" => AbilityPlayDestination.EngagedWithFirstPlayer,
-            "yourPlayArea" => AbilityPlayDestination.YourPlayArea,
-            "yourGameArea" => AbilityPlayDestination.YourGameArea,
-            var name => throw location.Child("where").Error($"'{name}' is not a supported play destination"),
-        };
-        return new(Selected(fields, "card", location), where);
+            throw location.Child("player").Error(
+                "putIntoPlay into 'yourGameArea' is the resolving player's game area and takes no 'player'");
+        }
+        return new(Selected(fields, "card", location), player, intoGameArea);
     }
 
     private static bool TopRest(IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location) =>

@@ -229,8 +229,7 @@ public sealed class ActionAbilityRepeatedTraceEarlierTraitGrantChangesAMinionOnl
                   "then": { "putIntoPlay": {
                     "card": { "select": {
                       "in": [ "encounterDiscardPile" ], "title": "Sandman"
-                    } },
-                    "where": "engagedWithYou"
+                    } }
                   } }
                 } },
                 { "dealDamage": {

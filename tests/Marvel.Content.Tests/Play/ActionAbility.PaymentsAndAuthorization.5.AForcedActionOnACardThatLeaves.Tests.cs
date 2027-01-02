@@ -20,7 +20,7 @@ public sealed class ActionAbilityPaymentsAndAuthorizationAForcedActionOnACardTha
         var runner = Runner("01101", "ForcedAction", """
             { "seq": [
               { "discard": "this" },
-              { "putIntoPlay": { "card": "this", "where": "engagedWithYou" } },
+              { "putIntoPlay": { "card": "this" } },
               { "discard": "this" }
             ] }
             """, limit: 1);

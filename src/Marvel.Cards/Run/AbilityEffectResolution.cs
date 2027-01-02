@@ -44,7 +44,7 @@ internal static class AbilityEffectResolution
         AbilityEffect.ChangeForm => FormChange,
         AbilityEffect.Flip => AbilityFlips.Resolution,
         AbilityEffect.ReplaceStatus or AbilityEffect.RemoveStatuses => Statuses,
-        AbilityEffect.MoveCard or AbilityEffect.PutIntoPlay { AllyUnderYourControl: true } => Cards,
+        AbilityEffect.MoveCard or AbilityEffect.PutIntoPlay => Cards,
         AbilityCounterEffect.PlaceCounters or AbilityCounterEffect.RemoveCounters or AbilityCounterEffect.MoveCounters => Counters,
         AbilityEffect.ResolveInvocation => Invocation,
         AbilityEffect.Draw => Drawn,
@@ -91,7 +91,7 @@ internal static class AbilityEffectResolution
             or AbilityEffect.GrantTrait or AbilityEffect.GrantField or AbilityEffect.DefineBaseValue
             or AbilityEffect.DefineProfile or AbilityEffect.GrantTraitCharacters
             or AbilityEffect.GrantControlledCharacters or AbilityEffect.EngageTopAsMinion or AbilityEffect.DiscardTop
-            or AbilityEffect.DiscardUntil or AbilityEffect.Search or AbilityEffect.RecruitDiscarded or AbilityEffect.PutIntoPlay
+            or AbilityEffect.DiscardUntil or AbilityEffect.Search or AbilityEffect.RecruitDiscarded
             or AbilityEffect.DiscardHandWithResource or AbilityEffect.DiscardHandOfKind
             or AbilityEffect.RecoverDiscardedByResource or AbilityCostEffect.InvocationTop
             or AbilityCostEffect.DiscardUntilMinionEngaged or AbilityCostEffect.DealEncounterToYou

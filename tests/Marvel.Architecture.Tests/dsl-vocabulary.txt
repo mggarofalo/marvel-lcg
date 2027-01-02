@@ -70,6 +70,7 @@ kernel not condition rr:otherwise.1.1 True when its condition is not true.
 kernel this binding rr:this A card's own reference to itself.
 kernel chosen binding rr:choose-game-element The card the latest choice of this resolution named.
 kernel chosenPlayer binding rr:choose-game-element The owner of the card the latest choice of this resolution named.
+kernel firstPlayer binding rr:first-player The player holding the first player token.
 kernel bound binding rr:choose-game-element The cards something of this ability named with that name, read inside the effect of what named them: the card a choice was answered with, or the targets a power was aimed at (rr:target).
 kernel discarded binding rr:non-numerical-variable The cards this ability has discarded this way, as costs or effects: a measure reads every one, a card position those still that copy.
 kernel exhausted binding rr:non-numerical-variable The cards this ability has exhausted this way, as its chosen cost or by an effect: a measure reads every one, a card position those still that copy in play.
@@ -105,7 +106,7 @@ kernel moveCounters effect rr:move Counters move from one card to another.
 kernel giveStatus effect rr:status-cards A character is given a status card.
 kernel exhaust effect rr:exhausted A card is rotated to its exhausted state.
 kernel ready effect rr:ready A card is returned to its ready state.
-kernel putIntoPlay effect rr:play-put-into-play A card enters play without being played.
+kernel putIntoPlay effect rr:play-put-into-play A card enters play without being played, where the rules put its type, for the player named or else the resolving player.
 kernel moveCard effect rr:move An ability moves cards from where they are to a named area.
 kernel removedFromGame area rr:removed-from-the-game A removed card is set aside, out of play, for the rest of the game.
 kernel ownerHand area rr:ownership-and-control A card returns to the hand of the player who owns it.
@@ -243,7 +244,7 @@ structure timing trigger The ability type of a trigger: Action, Response, Interr
 structure subject trigger The game element a trigger's occurrence must be about.
 structure actor trigger The game element a trigger's occurrence must be performed by; also the slot of a class of activities under during naming whose they are.
 structure target trigger The target a trigger's occurrence must have, and the target slot of attack and thwart, one card as a binding or several as a selection; also the slot of a class of activities under during giving the criteria of the enemy or scheme attacked or thwarted.
-structure player trigger The player a trigger's occurrence concerns, and the player slot of draw, changeForm and the rest.
+structure player trigger The player a trigger's occurrence concerns, and the player slot of draw, changeForm and the rest; in putIntoPlay, the player the card enters play for (rr:engage).
 structure form trigger The form a trigger's bold timing word requires of the player: Hero or Alter-Ego; also the form slot of inForm, and the criterion of select keeping the faceup cards whose face grants a form of that type (rr:form-change-form.6).
 structure amount effect The quantity slot of dealDamage, heal, placeThreat, removeThreat and grant.
 structure cards effect The card-selection slot of dealDamage, moveCard, withTrait and the discard of every selected card.
@@ -265,7 +266,7 @@ structure ignores effect The slot of grant naming what the thwart in progress, o
 structure during effect The slot of grant and of delayUntil naming the activity in progress an effect lasts for: attack, thwart or activation (rr:lasting-effects: "until the end of this attack"); on grant, basicPower names the use of a basic power the ability answers, and a map of one activity to criteria names every activity of that kind meeting them.
 structure enemy effect The slot of giveAdditionalBoost naming the enemy that is dealt the card (rr:enemy: "a minion or villain"); any one-card selection stands in it.
 structure source trigger What a trigger's occurrence, or a class of activities under during, must be made with: the basic power, or for a class the criteria of the card whose labelled ability it is (rr:attack-player-ability-type.1 and .2, rr:thwart.1 and .2).
-structure where effect The entry-place slot of putIntoPlay.
+structure where effect The slot of putIntoPlay for the one place an ability states instead of the place the card's type gives (rr:play-put-into-play.5): yourGameArea.
 structure face effect The face slot of changeForm's destination.
 structure faceUp effect The slot saying which way a card lies: the destination of flip, the criterion of select keeping the faceup or the facedown cards in play (rr:flip), and how storeBeneath places and defeatedWithProfile found a card.
 structure value effect The value slot of defineBaseValue, and the measured slot of atLeast. Also the criterion of select, search and a trigger role keeping the cards whose printed value of one statistic reaches a written number (rr:printed); atLeast is that number, and by, printed and resource name the statistic.
@@ -422,8 +423,6 @@ legacy enemySchemes
 legacy engagedEnemies
 legacy engagedHero
 legacy engagedPlayer
-legacy engagedWithFirstPlayer
-legacy engagedWithYou
 legacy engageTopAsMinion
 legacy Event
 legacy eventDamage
@@ -436,7 +435,6 @@ legacy fields
 legacy finalStep
 legacy first
 legacy firstAvailable
-legacy firstPlayer
 legacy forEachDiscarded
 legacy form_change_prohibited
 legacy found
@@ -529,7 +527,6 @@ legacy preventThreatRemoval
 legacy preventThwarting
 legacy printedCostPlayed
 legacy printedCostResource
-legacy printedDestination
 legacy printedTextBlanked
 legacy profile
 legacy putIntoPlayEngaged
@@ -611,7 +608,6 @@ legacy WhenPreparationAbilityResolved
 legacy withMatchingPlayerArea
 legacy withoutTrait
 legacy withStatus
-legacy yourPlayArea
 
 # AbilityFixedInstruction members
 instruction PlayersWin
