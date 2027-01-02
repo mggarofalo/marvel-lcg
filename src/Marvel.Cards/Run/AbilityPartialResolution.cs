@@ -139,7 +139,7 @@ internal static class AbilityPartialResolution
                 or "search" or "giveStatus" or "declareDefender"
                 or "attach"
                 or "grantUntil" or "delayUntil" or "discard" or "enemyAttacks"
-                or "enemySchemes" or "putIntoPlay" or "shuffle" =>
+                or "enemySchemes" or "enemyActivates" or "putIntoPlay" or "shuffle" =>
                     HasPartialResolutionTargets(node, cast),
             _ => throw new RulesNotImplementedException(
                 $"'{cast.Source.FaceId}' uses '{node.OperationName()}' in an option whose partial "

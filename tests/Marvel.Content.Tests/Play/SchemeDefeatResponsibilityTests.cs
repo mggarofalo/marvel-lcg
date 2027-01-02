@@ -164,7 +164,8 @@ public sealed class SchemeDefeatResponsibilityTests : CoreCardTestBase
         Agendas.Happening(world);
         runner.ExecuteReveal(world, source, 1);
         var failure = Assert.Throws<RulesNotImplementedException>(() => Sequence.Finish(world, Cards, runner, []));
-        Assert.Contains("no defeating player", failure.Message, StringComparison.Ordinal);
+        // The row names the defeater once, as the activation's target, and that name is what is refused.
+        Assert.Contains("names the player who defeated a card, and no player did", failure.Message, StringComparison.Ordinal);
     }
 
     private static (World World, Card Villain, Card Scheme) Board(int player, bool hero)

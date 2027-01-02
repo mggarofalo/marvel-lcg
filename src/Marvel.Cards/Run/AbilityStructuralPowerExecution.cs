@@ -111,27 +111,41 @@ internal static class AbilityStructuralPowerExecution
     {
         Card? against = activation.Against is { } named ? Find(named, context) : null;
         int seat = ActivationSeat(context, activation, against);
-        if (SettledBeforeEnemies(context, activation, against, seat) is { } settled) return settled;
+        bool attack = seat >= 0 && Attacks(context, activation, seat);
+        if (SettledBeforeEnemies(context, activation, against, seat, attack) is { } settled) return settled;
 
         var enemies = ordered ?? ActivationCandidates(context, activation);
         if (enemies.Count > 1 && ordered is null)
             return AskFor(context, activation);
 
         var targets = ActivationTargets(context, activation, enemies, seat);
-        return new ScheduleActivationsCommand(
-            activation, targets, against?.ObjectId ?? -1,
-            activation.Dynamic);
+        return new ScheduleActivationsCommand(activation, attack, targets, against?.ObjectId ?? -1);
     }
+
+    // rr:activation.1: "If the player is in hero form, the villain attacks." rr:activation.2:
+    // "If the player is in alter-ego form, the villain schemes." An effect that names no kind
+    // reads the attacked player's form here, when it schedules its activations. Reading it at
+    // this moment and not as each activation begins is ours.
+    private static bool Attacks(
+        AbilityStructuralContext context, AbilityEffect.ActivateEnemies activation, int seat) =>
+        activation.Kind switch
+        {
+            AbilityActivationKind.Attack => true,
+            AbilityActivationKind.Scheme => false,
+            AbilityActivationKind.ByForm => Forms.In(context.Expressions.World,
+                context.Expressions.World.Seats[seat], context.Expressions.World.Facts, Forms.Hero),
+            _ => throw new InvalidOperationException("Unknown activation kind"),
+        };
 
     // The attacked player decides the activation before any enemy is chosen.
     private static AbilityStructuralTransition? SettledBeforeEnemies(AbilityStructuralContext context,
-        AbilityEffect.ActivateEnemies activation, Card? against, int seat)
+        AbilityEffect.ActivateEnemies activation, Card? against, int seat, bool attack)
     {
         if (seat < 0)
             return new Unsupported(
                 $"'{context.SourceFace}' initiates an enemy attack against a character with no attacked player");
-        if (AgainstEliminatedPlayer(context, activation, seat))
-            return new ScheduleActivationsCommand(activation, [], -1, activation.Dynamic);
+        if (attack && AgainstEliminatedPlayer(context, activation, seat))
+            return new ScheduleActivationsCommand(activation, attack, [], -1);
         return HasCurrentActivationTarget(activation, against) ? null
             : new Unsupported($"'{context.SourceFace}' cannot resolve its explicit attacked character");
     }
@@ -147,7 +161,7 @@ internal static class AbilityStructuralPowerExecution
     // scheme" while skipping the main scheme's "you" response.
     private static bool AgainstEliminatedPlayer(
         AbilityStructuralContext context, AbilityEffect.ActivateEnemies activation, int seat) =>
-        activation.Attack && !activation.EngagedHero && context.Expressions.World.Seats[seat].Eliminated;
+        !activation.EngagedHero && context.Expressions.World.Seats[seat].Eliminated;
 
     // An omitted target uses the attacked identity. A retained explicit target
     // must still be that in-play incarnation; it never authorizes a substitute.

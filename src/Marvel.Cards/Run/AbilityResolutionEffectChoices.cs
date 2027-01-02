@@ -185,7 +185,7 @@ internal static class AbilityResolutionEffectChoices
         foreach (var target in command.Targets)
         {
             var activation = new PhaseStep(
-                command.Effect.Attack ? new EnemyAttackOperation(command.Against)
+                command.Attack ? new EnemyAttackOperation(command.Against)
                     { DealBoostCards = command.Effect.DealBoostCards } : new EnemySchemeOperation(),
                 round, 2, Index: target.Seat, Subject: target.Enemy.ObjectId, Seat: target.Seat);
             if (command.Dynamic) cast.Results[$"dynamicActivation:{activation.Subject}"] = 1;
@@ -193,7 +193,7 @@ internal static class AbilityResolutionEffectChoices
             activationIds.Add(activationId);
             if (command.Effect.Modifier is { } modifier)
                 cast.World.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
-                    Kind: command.Effect.Attack ? "attack" : "scheme",
+                    Kind: command.Attack ? "attack" : "scheme",
                     Amount: execution.Amount(modifier, cast), Card: cast.Source.ObjectId,
                     Affects: target.Enemy.ObjectId, Lasts: Duration.During(Activity.OfEnemy(activationId))));
         }

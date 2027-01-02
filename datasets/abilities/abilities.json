@@ -5118,33 +5118,13 @@
             "event": "WhenCardDefeated"
           },
           "effect": {
-            "if": {
-              "test": {
-                "inForm": {
-                  "player": "defeater",
-                  "form": "hero"
-                }
-              },
-              "then": {
                 "activate": {
                   "enemy": {
                     "titled": "Crossbones"
                   },
-                  "kind": "attack",
-                  "target": "defeater"
-                }
-              },
-              "else": {
-                "activate": {
-                  "enemy": {
-                    "titled": "Crossbones"
-                  },
-                  "kind": "scheme",
                   "target": "defeater"
                 }
               }
-            }
-          }
         }
       ]
     },
@@ -20109,29 +20089,11 @@
                         "exists": {"select": {"kind": "minion", "title": "Ronan the Accuser", "engagedWith": "you"}}
                       },
                       "then": {
-                        "if": {
-                          "test": {
-                            "inForm": {
-                              "player": "you",
-                              "form": "hero"
-                            }
-                          },
-                          "then": {
                             "activate": {
                               "enemy": {"select": {"kind": "minion", "title": "Ronan the Accuser", "engagedWith": "you"}},
-                              "kind": "attack",
-                              "target": "you"
-                            }
-                          },
-                          "else": {
-                            "activate": {
-                              "enemy": {"select": {"kind": "minion", "title": "Ronan the Accuser", "engagedWith": "you"}},
-                              "kind": "scheme",
                               "target": "you"
                             }
                           }
-                        }
-                      }
                     }
                   }
                 }
@@ -21335,7 +21297,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": {"seq": [{"if": {"test": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"activate": {"enemy": {"titled": "Kang (Master of Time)"}, "kind": "attack", "target": "you"}}, "else": {"activate": {"enemy": {"titled": "Kang (Master of Time)"}, "kind": "scheme", "target": "you"}}}}}}, {"if": {"test": {"not": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Kang (Master of Time)"}, "then": {"putIntoPlay": {"card": "chosen"}}}}, "else": {"shuffle": "encounterDeck"}}}]}
+          "effect": {"seq": [{"if": {"test": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}, "then": {"activate": {"enemy": {"titled": "Kang (Master of Time)"}, "target": "you"}}}}, {"if": {"test": {"not": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Kang (Master of Time)"}, "then": {"putIntoPlay": {"card": "chosen"}}}}, "else": {"shuffle": "encounterDeck"}}}]}
         }
       ]
     },
@@ -23176,7 +23138,7 @@
       "name": "Chaos Manipulation",
       "note": "When Revealed: Search the encounter deck and discard pile for Luminous and put her into play engaged with you. Discard the top card of the encounter deck. If 2 or more boost icons were discarded this way, Luminous activates against you. rr:activation.1 and .2: an attack against a hero, a scheme against an alter-ego. rr:search.3 shuffles the searched deck upon completion of the ability, so the discard reads the unshuffled deck. Luminous already in play still activates.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Luminous"}, "then": {"putIntoPlay": {"card": "chosen"}}}}, {"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"and": [{"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 2}}, {"use": {"titleInPlay": {"title": "Luminous"}}}]}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"activate": {"enemy": {"titled": "Luminous"}, "kind": "attack", "target": "you"}}, "else": {"activate": {"enemy": {"titled": "Luminous"}, "kind": "scheme", "target": "you"}}}}}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Luminous"}, "then": {"putIntoPlay": {"card": "chosen"}}}}, {"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"and": [{"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 2}}, {"use": {"titleInPlay": {"title": "Luminous"}}}]}, "then": {"activate": {"enemy": {"titled": "Luminous"}, "target": "you"}}}}]}}
       ]
     },
     {

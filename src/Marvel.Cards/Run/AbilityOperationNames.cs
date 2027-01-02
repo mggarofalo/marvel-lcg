@@ -106,7 +106,13 @@ internal static class AbilityOperationNames
         AbilityEffect.Spend => "spend",
         AbilityEffect.GrantTrait grant => grant.Lasts is not null ? "grantUntil" : grant.EachCard ? "grantEach" : "grant",
         AbilityEffect.GrantField grant => grant.Lasts is not null ? "grantUntil" : grant.EachCard ? "grantEach" : "grant",
-        AbilityEffect.ActivateEnemies activation => activation.Attack ? "enemyAttacks" : "enemySchemes",
+        AbilityEffect.ActivateEnemies activation => activation.Kind switch
+        {
+            AbilityActivationKind.Attack => "enemyAttacks",
+            AbilityActivationKind.Scheme => "enemySchemes",
+            AbilityActivationKind.ByForm => "enemyActivates",
+            _ => throw new InvalidOperationException("Unknown activation kind"),
+        },
         AbilityEffect.Power power => power.Kind switch
         {
             AbilityPowerKind.Attack => "attack",

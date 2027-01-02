@@ -89,7 +89,7 @@ internal static class AbilityPowerSuspension
         (node.OperationName() == "and" && OrderedEffects(node).Skip(1).Any())
             || IsChoice(node)
             || node.OperationName() is "eachPlayer" or "attack" or "thwart" or "thwartSchemes"
-                or "placeThreat" or "enemyAttacks" or "enemySchemes"
+                or "placeThreat" or "enemyAttacks" or "enemySchemes" or "enemyActivates"
                 or "reveal"
                 or "search" or "discardUntil";
 

@@ -80,7 +80,8 @@ internal static class AbilityRepeatedEffectAnalysis
         }
         if (operation is "dealAttackDamage" or "moveAttackDamage")
             return RepeatedChange.CardsInPlay;
-        if (operation == "enemyAttacks")
+        // An activation whose kind the form decides may be an attack.
+        if (operation is "enemyAttacks" or "enemyActivates")
             return RepeatedChange.CardsInPlay | RepeatedChange.PlayerOrder;
         if (StableForCardsInPlay(
             node, cast, priorFrames, repeatedEffect, assumed, binding))

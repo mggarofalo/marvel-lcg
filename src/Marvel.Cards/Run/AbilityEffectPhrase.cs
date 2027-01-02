@@ -80,7 +80,7 @@ internal static class AbilityEffectPhrase
         AbilityEffect.DelayedStun => Rule<AbilityEffect.DelayedStun>(AbilityTokenPhrases.DelayedStun),
         AbilityEffect.Power => Rule<AbilityEffect.Power>(AbilityFramePhrases.Power),
         AbilityEffect.ThwartGroup => Rule<AbilityEffect.ThwartGroup>(AbilityFramePhrases.ThwartGroup),
-        AbilityEffect.ActivateEnemies => Rule<AbilityEffect.ActivateEnemies>(AbilityModifierPhrases.ActivateEnemies),
+        AbilityEffect.ActivateEnemies => Rule<AbilityEffect.ActivateEnemies>(AbilityActivationPhrases.ActivateEnemies),
         AbilityEffect.Heal => Rule<AbilityEffect.Heal>(AbilityTokenPhrases.Heal),
         AbilityEffect.SetHitPoints => Rule<AbilityEffect.SetHitPoints>(AbilityTokenPhrases.SetHitPoints),
         AbilityEffect.Damage => Rule<AbilityEffect.Damage>(AbilityTokenPhrases.Damage),

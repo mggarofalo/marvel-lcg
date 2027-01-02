@@ -126,10 +126,6 @@ internal static class AbilityModifierPhrases
     internal static string ReturnInvocation(AbilityEffect.ReturnInvocation back) =>
         "return the captured Invocation faceup to the top of your Invocation deck";
 
-    internal static string ActivateEnemies(AbilityEffect.ActivateEnemies activate) =>
-        $"make {(activate.ChooseOneEnemy ? "one of " : "")}{Of(activate.Enemies)} {(activate.Attack ? "attack" : "scheme")}"
-        + (activate.Against is { } against ? $" against {Of(against)}" : "");
-
     /// <summary>How long a lasting effect lasts, as the clause before it: "until the end of the turn".</summary>
     internal static string Until(string until) => until switch
     {
