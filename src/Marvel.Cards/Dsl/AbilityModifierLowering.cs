@@ -167,9 +167,23 @@ internal static class AbilityModifierLowering
         { Target = target is AbilityCardSelection.Bound ? null : target };
     }
 
+    // rr:delayed-effect: a delayed effect "specifies a future timing point". rr:activation.8: an
+    // activation resolves "to completion", with every ability it triggered, before the next. That
+    // the point is the end of the activation in progress, after those abilities, is ours.
+    private static AbilityEffect.AfterActivation AfterActivation(
+        IReadOnlyDictionary<string, AbilityValue> fields, AbilityValue after, AbilityLocation location)
+    {
+        FixedWord(after, location.Child("after"), "activation");
+        foreach (string other in (string[])["condition", "during"])
+            if (fields.ContainsKey(other))
+                throw location.Child(other).Error($"a delayed effect after an activation states no {other}");
+        return new(LowerEffect(Required(fields, "effect", location), location.Child("effect")));
+    }
+
     internal static AbilityEffect DelayedEffect(AbilityValue value, AbilityLocation location)
     {
-        var fields = Fields(value, location, "condition", "effect", "during");
+        var fields = Fields(value, location, "condition", "effect", "during", "after");
+        if (fields.TryGetValue("after", out var after)) return AfterActivation(fields, after, location);
         string condition = Text(Required(fields, "condition", location), location.Child("condition"));
         if (!StepConditions.EveryCondition.Contains(condition))
         {

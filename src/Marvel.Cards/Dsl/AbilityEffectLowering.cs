@@ -158,6 +158,7 @@ internal static class AbilityEffectLowering
             "attack" or "defense" or "thwart" => PowerEffect(argument, child, node.Kind switch
             { "attack" => AbilityPowerKind.Attack, "defense" => AbilityPowerKind.Defense, _ => AbilityPowerKind.Thwart }),
             "legalPractice" => GroupThwartEffect(argument, child, AbilityThwartSelection.LegalPractice),
+            "activate" => Activate(argument, child),
             "enemyAttacks" or "enemySchemes" => ActivationEffect(argument, child, node.Kind == "enemyAttacks"),
             _ => throw child.Error($"'{node.Kind}' is not a supported effect operation"),
         };

@@ -685,6 +685,27 @@ attachment host completes the instruction with zero applied entries.
 "Discard each other environment" is a `discard` of `cards` over a `select` that
 leaves out `trigger.subject`, the entering environment.
 
+`activate` makes enemies activate (rr:activation: "There are two types of enemy
+activations: an attack activation and a scheme activation"). Its slots: `enemy`,
+required, the enemy or enemies (rr:enemy); `kind`, required, `attack` or
+`scheme`; `target`, one character, whose controller is the attacked player, and
+when left out the resolving player's identity, which is ours; `amount`, added
+to ATK of an attack or SCH of a scheme for that activation only; and
+`dealBoostCards`, only `"false"` and only on an attack. The slot names are ours.
+`{"delayUntil": {"after": "activation", "effect": …}}` resolves its effect when
+the activation in progress has ended, after every ability it triggered
+(rr:delayed-effect; rr:activation.8); placing the point there is ours. `after`
+takes only `activation`, and no `condition` or `during` beside it.
+`enemyAttacks` and `enemySchemes` are the same effect with the kind in the
+word, `enemies` for `enemy`, `against` for `target` and `modifier` for `amount`;
+`afterActivation` is the same delay. Each pair lowers to one record, so what
+this section says of one spelling holds of the other.
+
+```json
+{ "activate": { "enemy": "theVillain", "kind": "attack", "target": "you", "amount": 1 } }
+{ "delayUntil": { "after": "activation", "effect": { "activate": { "enemy": "theVillain", "kind": "attack", "target": "you", "dealBoostCards": "false" } } } }
+```
+
 `enemyAttacks` and `enemySchemes` accept an optional numeric `modifier`, evaluated
 when each activation is scheduled. It modifies that activation's ATK or SCH and
 expires with its activation identity, including cancellation and nested activations.

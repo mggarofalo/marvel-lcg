@@ -147,6 +147,7 @@ kernel changeForm effect rr:form-change-form A player's identity flips between h
 kernel flip effect rr:flip A card is turned over, or turned faceup or facedown where it lies; the flip is an occurrence, and a form change when a player's forms then differ.
 kernel gainSurge effect rr:surge A card gains the surge keyword's effect.
 kernel giveAdditionalBoost effect rr:boost-boost-icon An enemy is dealt an additional boost card for its activation.
+kernel activate effect rr:activation Enemies activate, each making an attack or a scheme as kind says ("There are two types of enemy activations: an attack activation and a scheme activation"); the slots are enemy, kind, target, amount and dealBoostCards.
 kernel attack effect rr:attack-player-ability-type A character makes an attack.
 kernel thwart effect rr:thwart A character makes a thwart attempt.
 kernel defense effect rr:defend-defense A character defends against an enemy attack.
@@ -243,10 +244,10 @@ structure event trigger The occurrence a trigger listens for.
 structure timing trigger The ability type of a trigger: Action, Response, Interrupt and the rest.
 structure subject trigger The game element a trigger's occurrence must be about.
 structure actor trigger The game element a trigger's occurrence must be performed by; also the slot of a class of activities under during naming whose they are.
-structure target trigger The target a trigger's occurrence must have, and the target slot of attack and thwart, one card as a binding or several as a selection; also the slot of a class of activities under during giving the criteria of the enemy or scheme attacked or thwarted.
+structure target trigger The target a trigger's occurrence must have, and the target slot of attack and thwart, one card as a binding or several as a selection; also the slot of a class of activities under during giving the criteria of the enemy or scheme attacked or thwarted. Also the slot of activate naming the one character attacked, or whose controller is schemed against (rr:attack-enemy-activation.1).
 structure player trigger The player a trigger's occurrence concerns, and the player slot of draw, changeForm and the rest; in putIntoPlay, the player the card enters play for (rr:engage).
 structure form trigger The form a trigger's bold timing word requires of the player: Hero or Alter-Ego; also the form slot of inForm, and the criterion of select keeping the faceup cards whose face grants a form of that type (rr:form-change-form.6).
-structure amount effect The quantity slot of dealDamage, heal, placeThreat, removeThreat and grant.
+structure amount effect The quantity slot of dealDamage, heal, placeThreat, removeThreat and grant; on activate, the amount added to ATK or SCH for that activation only (rr:modifiers).
 structure cards effect The card-selection slot of dealDamage, moveCard, withTrait and the discard of every selected card.
 structure from effect The source slot of chooseCard and the card-moving effects.
 structure to effect The destination slot of moveCard, moveThreat, moveCounters, changeForm and flip, and the slot of attach naming the one card in play the cards are attached to.
@@ -264,7 +265,9 @@ structure status effect The status slot of giveStatus.
 structure keyword effect The keyword slot of grant.
 structure ignores effect The slot of grant naming what the thwart in progress, or with card the character performing, ignores, each a thing a rule of an attack or thwart reads (rr:ignore: "treats that ability, icon, or cost as not being in effect or present while that ability is resolving").
 structure during effect The slot of grant and of delayUntil naming the activity in progress an effect lasts for: attack, thwart or activation (rr:lasting-effects: "until the end of this attack"); on grant, basicPower names the use of a basic power the ability answers, and a map of one activity to criteria names every activity of that kind meeting them.
-structure enemy effect The slot of giveAdditionalBoost naming the enemy that is dealt the card (rr:enemy: "a minion or villain"); any one-card selection stands in it.
+structure enemy effect The slot of giveAdditionalBoost naming the enemy that is dealt the card, and of activate naming the enemy or enemies that activate (rr:enemy: "a minion or villain"); on giveAdditionalBoost any one-card selection stands in it.
+structure dealBoostCards effect The slot of activate whose only value, false, says the attack is dealt no boost card (printed: "Do not deal any boost cards for that attack"); the spelling is ours. The legacy enemyAttacks reads the word too.
+structure after effect The slot of delayUntil naming the activity whose end the effect waits for; its only value is activation (rr:activation.8: an activation resolves to completion, with the abilities it triggered, before the next).
 structure source trigger What a trigger's occurrence, or a class of activities under during, must be made with: the basic power, or for a class the criteria of the card whose labelled ability it is (rr:attack-player-ability-type.1 and .2, rr:thwart.1 and .2).
 structure where effect The slot of putIntoPlay for the one place an ability states instead of the place the card's type gives (rr:play-put-into-play.5): yourGameArea.
 structure face effect The face slot of changeForm's destination.
@@ -292,7 +295,7 @@ structure caption macro A macro's label template, for descriptions only.
 structure selector macro The parameter sort name for a card selection.
 structure duration macro The parameter sort name for a timing point that ends a lasting effect.
 structure word macro The parameter sort name for a bare word.
-structure kind selector The card-kind slot of select.
+structure kind selector The card-kind slot of select. Also the slot of activate naming the type of activation, attack or scheme (rr:activation).
 structure controller selector The slot of select keeping cards the resolving player controls.
 structure owner selector The slot of select keeping cards the resolving player owns.
 structure notTrait selector The slot of select keeping cards that lack a trait.
@@ -378,7 +381,6 @@ legacy countDiscardedInstead
 legacy damaged
 legacy damagedHero
 legacy damageFromAttack
-legacy dealBoostCards
 legacy dealEncounterCard
 legacy dealEncounterCards
 legacy dealt
