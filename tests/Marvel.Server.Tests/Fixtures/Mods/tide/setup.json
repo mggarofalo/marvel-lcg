@@ -1,0 +1,76 @@
+{
+  "heroes": {
+    "tide": {
+      "hero": [
+        "tide_01a,tide_01b"
+      ],
+      "hero_deck": [
+        "tide_02",
+        "tide_03",
+        "tide_03",
+        "tide_03",
+        "tide_04",
+        "tide_04",
+        "tide_04",
+        "tide_05",
+        "tide_05",
+        "tide_06",
+        "tide_07",
+        "tide_07",
+        "tide_07",
+        "tide_08",
+        "tide_08"
+      ],
+      "name": "Tide",
+      "nemesis_set_icon": "tide_nemesis",
+      "nemesis_set": [
+        "tide_10",
+        "tide_11",
+        "tide_12",
+        "tide_12",
+        "tide_13"
+      ],
+      "obligations": [
+        "tide_09"
+      ],
+      "player_deck": [
+        "01058",
+        "01059",
+        "01060",
+        "01060",
+        "01061",
+        "01061",
+        "01062",
+        "01062",
+        "01063",
+        "01063",
+        "01064",
+        "01064",
+        "01065",
+        "01065",
+        "01083",
+        "01084",
+        "01085",
+        "01086",
+        "01087",
+        "01088",
+        "01089",
+        "01090",
+        "01091",
+        "01092",
+        "01093"
+      ]
+    }
+  },
+  "products": {
+    "tide_fixture": {
+      "name": "Tide Fixture",
+      "packs": [
+        "tide"
+      ],
+      "heroes": [
+        "tide"
+      ]
+    }
+  }
+}

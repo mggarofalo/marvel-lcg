@@ -9,9 +9,9 @@ namespace Marvel.Server;
 /// <para>
 /// A folder's name is its source id: a lower-case letter followed by lower-case
 /// letters, digits or <c>_</c>, and not <c>shipped</c>. Inside it the runtime
-/// reads <c>setup.json</c> and <c>abilities.json</c>, in the shipped shapes,
-/// and needs at least one. There is no manifest, version or load order. All
-/// of this is the engine's choice; no rule decides it.
+/// reads <c>cards.json</c>, <c>setup.json</c> and <c>abilities.json</c>, in
+/// the shipped shapes, and needs at least one. There is no manifest, version
+/// or load order. All of this is the engine's choice; no rule decides it.
 /// </para>
 /// <para>
 /// A folder that cannot be a source is refused by name, never skipped, so the
@@ -68,19 +68,15 @@ internal static class ContentSourceReader
                 + "digits or '_', at most 64 characters, and not 'shipped'");
         }
 
-        if (File.Exists(Path.Combine(folder, Cards)))
-        {
-            throw new ArgumentException("the folder has a cards.json, and this runtime does not read card rows from a content source");
-        }
-
+        byte[]? cards = ReadFile(folder, Cards);
         byte[]? setup = ReadFile(folder, Setup);
         byte[]? abilities = ReadFile(folder, Abilities);
-        if (setup is null && abilities is null)
+        if (cards is null && setup is null && abilities is null)
         {
-            throw new ArgumentException("the folder has neither a setup.json nor an abilities.json");
+            throw new ArgumentException("the folder has none of cards.json, setup.json and abilities.json");
         }
 
-        return new(id, new(id, null, Hash(setup), Hash(abilities)), Text(setup), Text(abilities));
+        return new(id, new(id, Hash(cards), Hash(setup), Hash(abilities)), Text(cards), Text(setup), Text(abilities));
     }
 
     private static byte[]? ReadFile(string folder, string name)

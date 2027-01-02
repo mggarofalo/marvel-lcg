@@ -135,8 +135,7 @@ public sealed class ContentSourceTests : EngineHostTestBase, IDisposable
     {
         { "a folder name that is not a source id", "not a source id" },
         { "a folder named shipped", "not a source id" },
-        { "no dataset file", "neither a setup.json nor an abilities.json" },
-        { "a cards.json", "does not read card rows" },
+        { "no dataset file", "none of cards.json, setup.json and abilities.json" },
         { "text that is not JSON", "JSON" },
         { "an unknown section", "a setup fragment has unknown key 'notes'" },
         { "an unknown key on a row", "campaign 'museum_fixture' has unknown key 'notes'" },
@@ -255,10 +254,6 @@ public sealed class ContentSourceTests : EngineHostTestBase, IDisposable
         ["no dataset file"] = (folder, setup, abilities) =>
         {
             File.Delete(setup); File.Delete(abilities);
-        },
-        ["a cards.json"] = (folder, setup, abilities) =>
-        {
-            File.WriteAllText(Path.Combine(folder, "cards.json"), "{}");
         },
         ["text that is not JSON"] = (folder, setup, abilities) =>
         {

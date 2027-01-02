@@ -1,0 +1,157 @@
+{
+  "macros": {
+    "tideEnemies": {
+      "note": "Every enemy in play, under a name only this source defines.",
+      "body": {
+        "select": {
+          "kind": [
+            "villain",
+            "minion"
+          ]
+        }
+      }
+    }
+  },
+  "cards": [
+    {
+      "card": "tide_01a",
+      "name": "Tide",
+      "note": "A loading fixture: the card is invented for the tests, and this row is all it does.",
+      "abilities": []
+    },
+    {
+      "card": "tide_01b",
+      "name": "Mara Voss",
+      "note": "A loading fixture: the card is invented for the tests, and this row is all it does.",
+      "abilities": [
+        {
+          "name": "Tide Tables",
+          "trigger": {
+            "event": "WhenActionTriggered",
+            "timing": "Resource",
+            "subject": "this"
+          },
+          "limitPerRound": 1,
+          "printedResources": "mental",
+          "effect": {
+            "generate": "mental"
+          }
+        }
+      ]
+    },
+    {
+      "card": "tide_02",
+      "name": "Harbor Pilot",
+      "note": "A loading fixture: the card is invented for the tests, and this row is all it does.",
+      "abilities": []
+    },
+    {
+      "card": "tide_03",
+      "name": "Riptide",
+      "note": "A loading fixture: the card is invented for the tests, and this row is all it does.",
+      "abilities": [
+        {
+          "trigger": {
+            "event": "WhenActionTriggered",
+            "timing": "Action",
+            "subject": "this"
+          },
+          "effect": {
+            "chooseCard": {
+              "from": {
+                "use": {
+                  "tideEnemies": {}
+                }
+              },
+              "effect": {
+                "attack": {
+                  "target": "chosen",
+                  "effect": {
+                    "dealDamage": {
+                      "cards": "chosen",
+                      "amount": 2
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "card": "tide_04",
+      "name": "Sounding Line",
+      "note": "A loading fixture: the card is invented for the tests, and this row is all it does.",
+      "abilities": [
+        {
+          "trigger": {
+            "event": "WhenActionTriggered",
+            "timing": "Action",
+            "subject": "this"
+          },
+          "effect": {
+            "draw": {
+              "player": "you",
+              "count": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "card": "tide_05",
+      "name": "Storm Lantern",
+      "note": "A loading fixture: the card is invented for the tests, and this row is all it does.",
+      "abilities": []
+    },
+    {
+      "card": "tide_06",
+      "name": "The Gull's Rest",
+      "note": "A loading fixture: the card is invented for the tests, and this row is all it does.",
+      "abilities": []
+    },
+    {
+      "card": "tide_07",
+      "name": "Breakwater",
+      "note": "A loading fixture: the card is invented for the tests, and this row is all it does.",
+      "abilities": []
+    },
+    {
+      "card": "tide_08",
+      "name": "Sea Legs",
+      "note": "A loading fixture: the card is invented for the tests, and this row is all it does.",
+      "abilities": []
+    },
+    {
+      "card": "tide_09",
+      "name": "Overdue Charter",
+      "note": "A loading fixture: the card is invented for the tests, and this row is all it does.",
+      "abilities": []
+    },
+    {
+      "card": "tide_10",
+      "name": "Scuttled Fleet",
+      "note": "A loading fixture: the card is invented for the tests, and this row is all it does.",
+      "abilities": []
+    },
+    {
+      "card": "tide_11",
+      "name": "Wrecker",
+      "note": "A loading fixture: the card is invented for the tests, and this row is all it does.",
+      "abilities": []
+    },
+    {
+      "card": "tide_12",
+      "name": "False Light",
+      "note": "A loading fixture: the card is invented for the tests, and this row is all it does.",
+      "abilities": []
+    },
+    {
+      "card": "tide_13",
+      "name": "Low Water",
+      "note": "A loading fixture: the card is invented for the tests, and this row is all it does.",
+      "abilities": []
+    }
+  ]
+}
