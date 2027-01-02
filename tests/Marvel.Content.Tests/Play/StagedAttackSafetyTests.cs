@@ -108,7 +108,7 @@ public sealed class StagedAttackSafetyTests
               "trigger":{"event":"WhenDamageWouldBeDealt","timing":"ForcedInterrupt","target":{"kind":["villain","minion"]}},
               "effect":{"seq":[
                 {"discard":{"titled":"Whirlwind"}},
-                {"putIntoPlay":{"card":{"select":{"in":["encounterDiscardPile"],"title":"Whirlwind"}},"where":"engagedWithYou"}}
+                {"putIntoPlay":{"card":{"select":{"in":["encounterDiscardPile"],"title":"Whirlwind"}}}}
               ]}
             }]}]}
             """);

@@ -18,8 +18,9 @@ internal static class AbilityCardResolutionAdmission
             _ when AbilityTakenCards.Takes(node) => null,
             "moveActiveCounter" => AbilityActiveCounterExecution.CanMove(node, cast)
                 ? AdmissionResolution.Full : AdmissionResolution.None,
-            "putIntoPlay" when node is AbilityEffect.PutIntoPlay { AllyUnderYourControl: true } entry =>
-                AbilityAllyEntry.HasTarget(entry, cast) ? AdmissionResolution.Full : AdmissionResolution.None,
+            // An ally enters or it does not (rr:play-put-into-play); an entry the encounter
+            // procedure schedules has no decided answer and raises below.
+            "putIntoPlay" => AbilityAllyEntry.Resolution((AbilityEffect.PutIntoPlay)node, cast),
             "moveCard" => AbilityCardMovementAdmission.Resolution((AbilityEffect.MoveCard)node, cast),
             "exhaust" => ResolutionOfCards(
                 Every(EffectOf<AbilityEffect.CardAction>(node, cast).Selection, cast), card => card.Ready),

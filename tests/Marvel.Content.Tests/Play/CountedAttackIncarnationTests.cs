@@ -44,8 +44,7 @@ public sealed class CountedAttackIncarnationTests
                 "effect":{"choose":{"options":[
                   {"seq":[
                     {"discard":{"titled":"Whiplash"}},
-                    {"putIntoPlay":{"card":{"select":{"in":["encounterDiscardPile"],"title":"Whiplash"}},
-                                   "where":"engagedWithYou"}}
+                    {"putIntoPlay":{"card":{"select":{"in":["encounterDiscardPile"],"title":"Whiplash"}}}}
                   ]},
                   {"draw":{"player":"firstPlayer","count":1}}
                 ]}}

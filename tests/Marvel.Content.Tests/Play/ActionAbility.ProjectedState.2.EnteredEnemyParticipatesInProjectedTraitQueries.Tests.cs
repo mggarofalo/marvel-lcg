@@ -22,8 +22,7 @@ public sealed class ActionAbilityProjectedStateEnteredEnemyParticipatesInProject
               { "putIntoPlay": {
                 "card": { "select": {
                   "in": [ "scenarioSetAside" ], "title": "Hired Gun"
-                } },
-                "where": "engagedWithYou"
+                } }
               } },
               { "dealDamage": {
                 "cards": { "enemiesWithTrait": "CRIMINAL" }, "amount": 100

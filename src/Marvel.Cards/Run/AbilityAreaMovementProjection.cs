@@ -191,10 +191,11 @@ internal static class AbilityAreaMovementProjection
                     state.Departed.Remove(card.ObjectId);
                     state.Arrived.Remove(card.ObjectId);
                     state.Entered.Add(card.ObjectId);
-                    if (instruction.Engages)
+                    // rr:minion: a minion put into play engages the player it enters for.
+                    if (!instruction.IntoGameArea
+                        && EffectiveCards.Kind(card, projection.context.World.Facts) == CardKind.Minion)
                     {
-                        state.EngagedWith[card.ObjectId] = instruction.Where == AbilityPlayDestination.EngagedWithFirstPlayer
-                            ? projection.context.World.FirstPlayer : Resolver(projection.context);
+                        state.EngagedWith[card.ObjectId] = projection.context.Evaluator().EntrySeat(instruction);
                     }
                     if (StateFields.Modified(
                             projection.context.World, card, "toughness",

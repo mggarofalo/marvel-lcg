@@ -25,7 +25,7 @@ public sealed class SimultaneousAttackIncarnationReviewTests
             {"cards":[{"card":"01083","abilities":[{
               "trigger":{"event":"WhenCardWouldBeDefeated","timing":"ForcedInterrupt","subject":"this"},
               "effect":{"seq":[{"moveCard":{"cards":"this","to":"ownerHand"}},
-                {"putIntoPlay":{"card":"this","where":"yourPlayArea"}}]}
+                {"putIntoPlay":{"card":"this"}}]}
             }]}]}
             """));
         var area = world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0));

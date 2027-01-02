@@ -1271,7 +1271,7 @@
             "effect": {
              "putIntoPlay": {
               "card": "this",
-              "where": "engagedWithFirstPlayer"
+              "player": "firstPlayer"
              }
             }
            }
@@ -1474,7 +1474,7 @@
               "title": "Titania"
              }
             },
-            "where": "yourPlayArea"
+            "player": "defeater"
            }
           }
          }
@@ -2290,8 +2290,7 @@
             },
             "then": {
              "putIntoPlay": {
-              "card": "chosen",
-              "where": "engagedWithYou"
+              "card": "chosen"
              }
             }
            }
@@ -5401,8 +5400,7 @@
             },
             "then": {
              "putIntoPlay": {
-              "card": "chosen",
-              "where": "printedDestination"
+              "card": "chosen"
              }
             }
            }

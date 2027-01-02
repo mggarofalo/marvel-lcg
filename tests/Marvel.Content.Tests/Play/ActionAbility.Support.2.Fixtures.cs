@@ -91,8 +91,7 @@ internal static class ActionAbilitySupportFixtures2
                 "status": "stunned"
               } },
               { "putIntoPlay": {
-                "card": { "titled": "A.I.M. Scientist" },
-                "where": "engagedWithYou"
+                "card": { "titled": "A.I.M. Scientist" }
               } },
               { "giveStatus": {
                 "card": { "titled": "A.I.M. Scientist" },
@@ -124,8 +123,7 @@ internal static class ActionAbilitySupportFixtures2
             { "seq": [
               { "discard": { "titled": "Vulture" } },
               { "putIntoPlay": {
-                "card": { "titled": "Vulture" },
-                "where": "engagedWithYou"
+                "card": { "titled": "Vulture" }
               } },
               { "giveStatus": {
                 "card": { "titled": "Vulture" }, "status": "stunned"
@@ -227,8 +225,7 @@ internal static class ActionAbilitySupportFixtures2
             "card": { "select": {
               "in": [ "encounterDiscardPile" ],
               "title": "Hydra Mercenary"
-            } },
-            "where": "engagedWithYou"
+            } }
           } },
           { "dealDamage": {
             "cards": "theVillain", "amount": 100

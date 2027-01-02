@@ -18,8 +18,7 @@ internal static class ActionAbilitySupportFixtures4
             "card": { "select": {
               "in": [ "encounterDiscardPile" ],
               "title": "Hydra Mercenary"
-            } },
-            "where": "engagedWithYou"
+            } }
           } },
           { "dealDamage": {
             "cards": "theVillain", "amount": 100
@@ -109,8 +108,7 @@ internal static class ActionAbilitySupportFixtures4
                 "card": { "select": {
                   "in": [ "encounterDiscardPile" ],
                   "title": "Hydra Mercenary"
-                } },
-                "where": "engagedWithYou"
+                } }
               } },
               { "dealDamage": {
                 "cards": "theVillain", "amount": 100

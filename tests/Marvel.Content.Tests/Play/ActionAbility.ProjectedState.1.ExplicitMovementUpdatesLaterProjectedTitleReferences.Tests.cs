@@ -81,8 +81,7 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
               { "putIntoPlay": {
                 "card": { "select": {
                   "in": [ "scenarioSetAside" ], "title": "Hired Gun"
-                } },
-                "where": "engagedWithYou"
+                } }
               } },
               { "dealDamage": {
                 "cards": {"select": {"kind": "minion", "engagedWith": "you"}}, "amount": 100
@@ -115,8 +114,7 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
               { "putIntoPlay": {
                 "card": { "select": {
                   "in": [ "scenarioSetAside" ], "title": "Hired Gun"
-                } },
-                "where": "engagedWithYou"
+                } }
               } },
               { "dealDamage": {
                 "cards": { "minBy": {
@@ -153,8 +151,7 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
               { "putIntoPlay": {
                 "card": { "select": {
                   "in": [ "scenarioSetAside" ], "title": "Hired Gun"
-                } },
-                "where": "engagedWithYou"
+                } }
               } },
               { "giveStatus": {
                 "card": {"select": {"kind": "minion", "engagedWith": "you"}},
@@ -187,7 +184,7 @@ public sealed class ActionAbilityProjectedStateExplicitMovementUpdatesLaterProje
         var runner = Runner("02007", "Action", """
             { "seq": [
               { "moveCard": {"card": "this", "to": "removedFromGame"} },
-              { "putIntoPlay": { "card": "this", "where": "engagedWithYou" } },
+              { "putIntoPlay": { "card": "this" } },
               { "discard": "this" },
               { "moveCard": {"card": { "select": {
                 "in": "encounterDiscardPile", "title": "Hired Gun"

@@ -219,7 +219,7 @@ public sealed class BoostCancellationIndependentReviewTests : CoreCardTestBase
         var runner = Runner("""
             ,{"card":"02023","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
-              "effect":{"putIntoPlay":{"card":"this","where":"engagedWithYou"}}
+              "effect":{"putIntoPlay":{"card":"this"}}
             }]}
             """);
         var world = Board(runner);

@@ -67,8 +67,7 @@ public sealed class ActionAbilityContinuationsANoOpPlayerFramePreservesEarlierDa
                 "then": { "seq": [
                   { "discard": { "titled": "Hydra Mercenary" } },
                   { "putIntoPlay": {
-                    "card": { "titled": "Hydra Mercenary" },
-                    "where": "engagedWithYou"
+                    "card": { "titled": "Hydra Mercenary" }
                   } }
                 ] },
                 "else": { "seq": [

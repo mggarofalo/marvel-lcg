@@ -229,14 +229,17 @@ public abstract record AbilityEffect
         /// <summary>Select the first discarded minion with this printed trait.</summary>
         public string? Trait { get; init; }
     }
-    /// <summary>Put a selected card into play at the destination the ability names.</summary>
-    public sealed record PutIntoPlay(AbilityCardSelection Card, AbilityPlayDestination Where) : AbilityEffect
-    {
-        /// <summary>Whether the card enters engaged with a player.</summary>
-        public bool Engages => Where is AbilityPlayDestination.EngagedWithYou or AbilityPlayDestination.EngagedWithFirstPlayer;
-        /// <summary>Whether an ally enters under the resolving player's control.</summary>
-        public bool AllyUnderYourControl => Where == AbilityPlayDestination.YourPlayArea;
-    }
+    /// <summary>Put a selected card into play where the rules put its type, for one player.</summary>
+    /// <remarks>
+    /// <c>rr:play-put-into-play</c> names the act. The place follows the card's type:
+    /// <c>rr:minion</c> engages a minion with the player, and an ally enters that player's play
+    /// area under their control. <paramref name="Player"/> is the player the ability names; with
+    /// none named it is the resolving player, and the first player when no player resolves the
+    /// ability (<c>rr:first-player.2</c>). <paramref name="IntoGameArea"/> is the one place an
+    /// ability states instead: a villain added to the resolving player's own game area
+    /// (<c>pack:mc11:areas</c>). That the record carries no other place is ours.
+    /// </remarks>
+    public sealed record PutIntoPlay(AbilityCardSelection Card, AbilityPlayer? Player, bool IntoGameArea) : AbilityEffect;
     /// <summary>Choose one of the top cards for hand; the others are discarded or, with <paramref name="RestToBottom"/>, ordered onto the deck bottom.</summary>
     public sealed record ChooseTopForHand(int Count, bool RestToBottom = false) : AbilityEffect;
     /// <summary>Privately inspect encounter deck tops and retain the number of treacheries.</summary>

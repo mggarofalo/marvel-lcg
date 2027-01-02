@@ -92,8 +92,7 @@
                         },
                         "then": {
                           "putIntoPlay": {
-                            "card": "chosen",
-                            "where": "yourPlayArea"
+                            "card": "chosen"
                           }
                         }
                       }
@@ -1074,7 +1073,7 @@
                     "effect": {
                       "putIntoPlay": {
                         "card": "this",
-                        "where": "engagedWithFirstPlayer"
+                        "player": "firstPlayer"
                       }
                     }
                   },
@@ -1360,8 +1359,7 @@
                                         "trait": "MARAUDER"
                                       }
                                     }
-                                  },
-                                  "where": "engagedWithYou"
+                                  }
                                 }
                               }
                             ]
