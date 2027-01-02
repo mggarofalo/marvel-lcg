@@ -770,19 +770,40 @@ reading, not a ruling. A defeat is recorded before its discard is attempted
 (`rr:damage.step.7`), so "after [a card] is defeated" resolves for a redirected
 card too.
 
-Two callers wait for the window: a card effect's `discard` of one card, which
-suspends behind the step as a would-ready does, and the discard that ends a
-defeat (`rr:damage.step.8`), after which the damage or threat procedure resumes.
+A discard waits for the window when it is a card effect's or the end of a defeat:
+
+- a card effect's `discard` of one card, a discard of each of several cards, and
+  a `moveCard` from play to `ownerDiscardPile`, each of which suspends the
+  ability behind the steps as a would-ready does;
+- a discard paid as a cost, and the discard of a card that lost its last Uses
+  counter (`rr:uses-x-type`) as a cost or an effect: the payment waits for the
+  step, and the text after the arrow resolves once it is done;
+- the discard that ends a defeat (`rr:damage.step.8`), after which the damage or
+  threat procedure resumes.
+
+`rr:discard.3`: "If multiple cards are discarded ... from play by a singular
+effect, place those cards in the appropriate discard pile in any order." The
+clause names nobody. The project owner chose who orders: each player orders the
+cards they control and the first player orders the encounter cards. Engine
+choices: once an interrupt waits for one card of an instruction, every card of
+it that is a discard from play gets a step, so the instruction's discards stay
+together; nobody is asked unless an interrupt waits and there is more than one
+card; a player with one card is not asked; the first player's own cards and the
+encounter cards are one ordering; and the players' orderings follow one another
+in player order (`rr:in-player-order`). The question is an `OrderDiscards` step,
+asked once per player before any card of the instruction is taken, and a card
+an earlier interrupt has already moved is skipped when its turn comes.
+
 Every other discard from play goes through `Discard.Card`, which cannot wait and
 raises `RulesNotImplementedException` when an interrupt is waiting: the
-attachments of a leaving host (`rr:leaves-play.2`), a discard of each of several
-cards, a discard paid as a cost, the ally and Restricted limits, end-of-round
-cards, delayed discards, status replacement, stage inheritance, Kang and
-elimination. Also raising: `cancelOccurrence` aimed at this occurrence (keeping
-the card in play), a watched defeat of a host with a Victory attachment, and
-several side schemes defeated together when more than one waits for a window.
-`tests/Marvel.Architecture.Tests/discard-callers.txt` lists every caller of the
-entry that cannot wait.
+attachments of a leaving host (`rr:leaves-play.2`), the ally and Restricted
+limits, end-of-round cards, delayed discards, status replacement, stage
+inheritance, Kang and elimination, and counters spent from a Uses card to
+prevent damage. Also raising: `cancelOccurrence` aimed at this occurrence
+(keeping the card in play), a watched defeat of a host with a Victory
+attachment, and several side schemes defeated together when more than one waits
+for a window. `tests/Marvel.Architecture.Tests/discard-callers.txt` lists every
+caller of the entry that cannot wait.
 
 The pending discard lives on the step and its occurrence. Neither is saved or
 digested; replay rebuilds both.

@@ -4,6 +4,7 @@ src/Marvel.Cards/Run/AbilityCardDiscardExecution.cs:DiscardHandWhere
 src/Marvel.Cards/Run/AbilityCardDiscardExecution.cs:DiscardTaken
 src/Marvel.Cards/Run/AbilityCardMoveExecution.cs:ToOwnerDiscard
 src/Marvel.Cards/Run/AbilityCardOperations.cs:RemoveCounters
+src/Marvel.Cards/Run/AbilityCardOperations.cs:RemoveCountersThenWait
 src/Marvel.Cards/Run/AbilityCardStateExecution.cs:ChooseTopForHand
 src/Marvel.Cards/Run/AbilityCardStateExecution.cs:Discard
 src/Marvel.Cards/Run/AbilityCardStateExecution.cs:DiscardCards

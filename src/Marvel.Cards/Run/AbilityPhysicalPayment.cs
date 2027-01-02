@@ -28,36 +28,37 @@ internal sealed class AbilityPhysicalPayment(World world, Card source)
             throw new RulesNotImplementedException($"card {card.ObjectId} is exhausted and cannot pay its required exhaust cost");
     }
 
-    internal void Discard(Card target, string trigger, List<GameEvent> events)
+    /// <summary>Pays a discard, or returns it for the payment to schedule when an interrupt waits for it.</summary>
+    internal PendingDiscard? Discard(Card target, string trigger, List<GameEvent> events)
     {
         bool removableArea = DeckTypes.IsInPlay(target.Area.Type)
             || target.Area.Type is DeckType.BoostingArea
                 or DeckType.ProcessingArea or DeckType.RevealingArea;
         if (!removableArea || !Marvel.Rules.Play.Discard.EffectCanRemove(world, world.Facts, source, target))
             throw new RulesNotImplementedException($"card {target.ObjectId} cannot pay its required discard cost");
+        // rr:interrupt.3.1: an observed "would" interrupt resolves before the discard it answers.
+        if (CardDiscarding.Watched(world, target, trigger) is { } pending) return pending;
         Marvel.Rules.Play.Discard.CardFromEffect(world, world.Facts, source, target, trigger, events);
+        return null;
     }
 
     internal static bool CanConsumeCampaign(World world, Card source, Card target) =>
         world.Campaign?.CanRemove(target) == true && DeckTypes.IsInPlay(target.Area.Type)
         && Marvel.Rules.Play.Discard.EffectCanRemove(world, world.Facts, source, target);
 
-    internal void ConsumeCampaign(Card target, string trigger, List<GameEvent> events)
+    internal PendingDiscard? ConsumeCampaign(Card target, string trigger, List<GameEvent> events)
     {
         if (!CanConsumeCampaign(world, source, target))
             throw new RulesNotImplementedException("campaign TECH reward cannot pay its removal cost");
         // The printed arrow cost removes the physical reward from the campaign before its effect.
         world.Campaign!.Remove(target, trigger, events);
-        Discard(target, trigger, events);
+        return Discard(target, trigger, events);
     }
 
-    internal void RemoveCounters(
+    internal PendingDiscard? RemoveCounters(
         Card target, string counter, long count, ICardCounterPools pools,
-        string trigger, List<GameEvent> events)
-    {
-        AbilityCardOperations.RemoveCounters(
-            world, pools, target, counter, count, trigger, events);
-    }
+        string trigger, List<GameEvent> events) =>
+        AbilityCardOperations.RemoveCountersThenWait(world, pools, target, counter, count, trigger, events);
 
     internal long Heal(Card target, long amount, string trigger, List<GameEvent> events)
     {
