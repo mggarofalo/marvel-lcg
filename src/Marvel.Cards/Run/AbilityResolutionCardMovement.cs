@@ -30,6 +30,7 @@ internal static class AbilityResolutionCardMovement
             EncounterEntry.Schedule(cast.World, entry, completion, continuation);
             cast.Suspend();
         }
+        if (result.Discards is { } discards) execution.ScheduleDiscards(instruction, discards, cast);
         if (result.Reveal is { } reveal)
             execution.ScheduleReveal(instruction, reveal, cast);
         if (result.ResolveEffect)

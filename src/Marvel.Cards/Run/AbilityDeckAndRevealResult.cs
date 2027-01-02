@@ -11,6 +11,8 @@ internal sealed record AbilityDeckAndRevealResult(
     ImmutableDictionary<string, long> Values)
 {
     internal EncounterEntryRequest? Entry { get; init; }
+    /// <summary>Discards from play whose observed would-be-discarded windows the resolver must schedule.</summary>
+    internal ImmutableArray<PendingDiscard>? Discards { get; init; }
     internal static AbilityDeckAndRevealResult Handled =>
         new(true, false, null, ImmutableDictionary<string, long>.Empty);
     internal static AbilityDeckAndRevealResult NotHandled =>
