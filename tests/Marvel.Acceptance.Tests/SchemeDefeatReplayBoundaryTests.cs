@@ -78,6 +78,17 @@ public sealed class SchemeDefeatReplayBoundaryTests : SimulationHarnessTestBase
             var source = ReadStep(lines, index);
             var prompt = Assert.IsType<Marvel.Rules.Prompts.Prompt>(game.Pending);
             if (index == 31) Assert.Equal(79, game.State.Attack!.Enemy);
+            if (index == 54)
+            {
+                // 04147 Hail Hydra!: "Each Hydra minion engaged with a hero attacks that hero."
+                // Peter Parker is in alter-ego form, so no minion attacks and there is no order
+                // to choose. The recording asked for one; the current game goes straight to
+                // his search, which the next recorded decision answers.
+                Assert.Equal("04147: order enemy activations", source.Prompt.Label);
+                Assert.Equal("01001b", game.State.Seats[0].IdentityCard.FaceId);
+                Assert.Equal("04147: choose a card", prompt.Label);
+                continue;
+            }
             var durable = DecisionFor(game, source);
             var result = game.Resolve(durable.Resolve(prompt));
             journal.Record(game, prompt, durable, result.Events);
@@ -110,7 +121,8 @@ public sealed class SchemeDefeatReplayBoundaryTests : SimulationHarnessTestBase
         // intentions stop applying. The acting policy completes the current game.
         var header = SimulationRecordContract.Read<HeaderRecord>(lines[0], "header");
         journal.CompleteWithActingPolicy(game, RepositoryRoot(), header.PolicySeed, header.DecisionLimit);
-        Assert.Equal(77, journal.Count);
+        // One decision fewer than the recording's prefix: the order Hail Hydra! no longer asks.
+        Assert.Equal(76, journal.Count);
         Assert.Equal(Outcome.PlayersLose, game.State.Result);
         string currentTerminal = game.State.Digest().Canonical();
 

@@ -24,15 +24,23 @@ internal static class EachPlayerParts
     /// <remarks>
     /// <c>rr:each-player</c>: the players resolve the effect "one at a time", so the next
     /// player's frame is scheduled only when this player's part has finished. It starts from
-    /// what the ability held when the loop began. A keyword the card gained during this reveal
-    /// is the card's, not one player's (<c>rr:keywords.1</c>), so it reaches the next part.
+    /// what the ability held when the loop began, plus every activation the ability has made so
+    /// far (<see cref="AbilityActivationReceipts.Carry"/>). A keyword the card gained during
+    /// this reveal is the card's, not one player's (<c>rr:keywords.1</c>), so it reaches the
+    /// next part too.
     /// </remarks>
     internal static void ScheduleNext(AbilityResolutionState cast, EachPlayerFrame part)
     {
         var start = part.Start
             ?? throw new InvalidOperationException("an each-player part has no starting state");
         var next = start with
-        { Memory = start.Memory with { SurgeGained = cast.GainedKeywords.Contains("surge") } };
+        {
+            Memory = start.Memory with
+            {
+                SurgeGained = cast.GainedKeywords.Contains("surge"),
+                Results = AbilityActivationReceipts.Carry(start.Memory.Results, cast.Results),
+            },
+        };
         EachPlayerEffects.ScheduleNext(cast.World, AbilityContinuations.Step(
             next, AbilityContinuationStage.ResolvePlayer, cast.World.Agenda.Current?.Round ?? 0),
             part.Remaining);
