@@ -32,7 +32,11 @@ internal static class AbilityCardFilterAreas
 
     /// <summary>The area types an open selection outside play reads; a selection in play follows projected membership instead.</summary>
     internal static IEnumerable<DeckType> OpenAreasRead(AbilityCardFilter filter) =>
-        filter.ReadsHiddenArea ? [] : filter.Areas.Select(AbilitySelectorEvaluation.AreaType);
+        filter.ReadsHiddenArea ? [] : filter.Areas.Select(area => AreaType(filter, area));
+
+    /// <summary>The type of one area the filter names; a declared area's is its declaration's to say.</summary>
+    internal static DeckType AreaType(AbilityCardFilter filter, AbilitySearchArea area) =>
+        area == AbilitySearchArea.Declared ? filter.DeclaredArea!.Type : AbilitySelectorEvaluation.AreaType(area);
 
     /// <summary>The cards outside play the filter selects, which only the action that takes them reads.</summary>
     /// <remarks>
@@ -80,7 +84,7 @@ internal static class AbilityCardFilterAreas
             throw new RulesNotImplementedException(
                 $"'{context.Source.FaceId}' would take one of {matching} matching cards; rr:search.1 gives the player that choice and asking is not implemented");
         return matching + filter.Areas.Where(AbilityCardFilter.IsHidden)
-            .Sum(area => (long)AbilitySelectorEvaluation.AreaCards(context.World, Player(filter, area, context), area).Count);
+            .Sum(area => (long)AreaCards(filter, area, context).Count);
     }
 
     /// <summary>The areas a take of an out-of-play filter reads, or its deck's empty-deck rule changes.</summary>
@@ -91,7 +95,7 @@ internal static class AbilityCardFilterAreas
     /// </remarks>
     internal static DeckType[] TakenAreas(AbilityCardFilter filter) =>
     [
-        .. filter.Areas.Select(AbilitySelectorEvaluation.AreaType),
+        .. filter.Areas.Select(area => AreaType(filter, area)),
         .. filter.Areas.Contains(AbilitySearchArea.YourDeck)
             ? new[] { DeckType.DiscardPile, DeckType.EncounterDeck, DeckType.EncounterDiscardPile, DeckType.DealtEncounterCardsDeck } : [],
         .. filter.Areas.Contains(AbilitySearchArea.EncounterDeck) ? new[] { DeckType.EncounterDiscardPile } : [],
@@ -113,7 +117,8 @@ internal static class AbilityCardFilterAreas
     // The cards beneath a card are those of the host the filter names, in stored order
     // (rr:in-play-and-out-of-play.10); a host out of play has none. Every other area is its player's.
     private static IReadOnlyList<Card> AreaCards(AbilityCardFilter filter, AbilitySearchArea area, AbilityQueryContext context) =>
-        area != AbilitySearchArea.Beneath ? AbilitySelectorEvaluation.AreaCards(context.World, Player(filter, area, context), area)
+        area == AbilitySearchArea.Declared ? AbilityDeclaredAreas.Cards(context.World, filter.DeclaredArea!)
+            : area != AbilitySearchArea.Beneath ? AbilitySelectorEvaluation.AreaCards(context.World, Player(filter, area, context), area)
             : AbilityCardFilters.HostOf(filter, context) is { } host ? BeneathCards.Of(context.World, context.World.Cards[host]) : [];
 
     /// <summary>Refuses to say what is beneath a card once an earlier step of the ability may have changed it.</summary>

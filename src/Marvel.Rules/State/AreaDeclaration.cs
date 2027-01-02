@@ -42,4 +42,19 @@ public sealed record AreaDeclaration(string Id, string Name, AreaKind Kind, Area
             ? DeckType.DeclaredDiscardPile
             : throw new ArgumentException($"'{id}' is not an id of the declared area '{Id}'", nameof(id));
     }
+
+    /// <summary>The place with this id as a sentence names it: its article, when it has one, then its printed name.</summary>
+    /// <param name="id">This declaration's id or its discard pile's.</param>
+    public string NameInSentence(string id)
+    {
+        var (name, article) = TypeOf(id) == DeckType.DeclaredDiscardPile
+            ? (DiscardPile!.Name, DiscardPile.Article)
+            : (Name, Article);
+        return article is null ? name : article + " " + name;
+    }
+
+    /// <summary>The printed name of the place with this id, without its article.</summary>
+    /// <param name="id">This declaration's id or its discard pile's.</param>
+    public string NameOf(string id) =>
+        TypeOf(id) == DeckType.DeclaredDiscardPile ? DiscardPile!.Name : Name;
 }

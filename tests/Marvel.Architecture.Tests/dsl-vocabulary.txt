@@ -123,8 +123,9 @@ kernel scenarioSetAside area rr:set-aside-set-aside The cards a scenario sets as
 kernel yourNemesisSetAside area rr:nemesis-encounter-set The resolving player's nemesis set, which each player sets aside out of play; open information, which is ours.
 kernel statusCards area rr:status-cards The status cards placed on the characters in play, as an area the general selector reads; the engine holds them outside the areas in play.
 kernel reveal effect rr:reveal A card is revealed and its revelation abilities resolve.
-kernel topOf selector rr:deck The top card of a named deck, which only the action that takes it reads.
+kernel topOf selector rr:deck The top card of a named deck, a declared one by its area, which only the action that takes it reads.
 kernel auxiliaryDeck area rr:deck A scenario adds a deck of its own beside the four main decks.
+kernel area area rr:in-play-and-out-of-play.4 An out-of-play area a scenario, encounter set or identity declares by name in the setup dataset; an ability reaches it only by naming it. The legacy inPlayerArea reads the word too, as its slot, and marks its rows.
 kernel villainDeckOf area pack:mc03:additional-setup Each villain in a multi-villain scenario has its own encounter deck.
 kernel createGameArea effect pack:mc11:areas A player creates their own game area and places a scheme in it, in front of their play area.
 kernel yourGameArea area pack:mc11:areas A villain is added to the game area of the player resolving the ability.
@@ -269,10 +270,10 @@ structure face effect The face slot of changeForm's destination.
 structure faceUp effect The slot saying which way a card lies: the destination of flip, the criterion of select keeping the faceup or the facedown cards in play (rr:flip), and how storeBeneath places and defeatedWithProfile found a card.
 structure value effect The value slot of defineBaseValue, and the measured slot of atLeast. Also the criterion of select, search and a trigger role keeping the cards whose printed value of one statistic reaches a written number (rr:printed); atLeast is that number, and by, printed and resource name the statistic.
 structure field effect The printed-value slot of defineBaseValue.
-structure in effect The area slot of search, and of select when it reads areas outside play.
+structure in effect The area slot of search, and of select when it reads areas outside play or one declared area.
 structure top effect The slot of search that reads only a deck's top cards.
 structure for effect The criteria slot of search, and of the legacy discardUntil: the card that ends the discard.
-structure position effect The slot of moveCard saying where in a deck a card goes.
+structure position effect The slot of moveCard saying where in a deck a card goes; a declared deck takes shuffled alone.
 structure condition duration The occurrence slot of delayUntil.
 structure trait selector The trait slot of withTrait, select and grant.
 structure of amount The slot of measure naming the cards it reads: a selection or a receipt word.
@@ -330,7 +331,6 @@ legacy alsoAttackEachOtherHero
 legacy alsoHappened
 legacy any
 legacy anyDeck
-legacy area
 legacy arrowEvent
 legacy aspectCard
 legacy ATK
