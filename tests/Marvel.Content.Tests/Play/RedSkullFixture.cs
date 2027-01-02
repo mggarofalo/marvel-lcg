@@ -23,9 +23,11 @@ internal sealed record RedSkullFixture(World World, AbilityRunner Runner)
     {
         var runner = Abilities();
         string[] heroes = players == 1 ? ["spider_man"] : ["spider_man", "captain_marvel"];
-        var world = WorldSetup.Deal(CardCatalogData,
-            Blueprints.From(Dealer.DealOrder(SetupCatalogData, "red_skull", heroes), CardCatalogData),
-            [.. heroes.Select(name => SetupCatalogData.Hero(name).Name)], 12345, runner);
+        // The scenario's recipe, with the areas it declares, as game creation deals it.
+        var plan = ScenarioDealer.Prepare(SetupCatalogData, new DealRequest("red_skull", heroes), CardCatalogData);
+        var world = WorldSetup.DealConfigured(CardCatalogData, plan.Blueprints,
+            [.. heroes.Select(name => SetupCatalogData.Hero(name).Name)], 12345, runner,
+            new WorldSetupOptions(Expert: false, EncounterGroups: plan.EncounterGroups, Areas: plan.Areas));
         var game = Game.Begin(world, CardCatalogData, runner);
         while (game.Pending is { } prompt && prompt.Affordances.Any(option => option.Verb == Game.ResolveMulligans))
             game.Resolve(Decision.Take(prompt.Affordances.Single(option => option.Verb == Game.ResolveMulligans).Id));

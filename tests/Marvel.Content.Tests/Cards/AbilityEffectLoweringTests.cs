@@ -48,7 +48,7 @@ public sealed class AbilityEffectLoweringTests
                 var ability = authored;
                 Assert.IsAssignableFrom<AbilityEffect>(AbilityLowering.Effect(new AbilityValue.Map(
                     new Dictionary<string, AbilityValue>(StringComparer.Ordinal) { [effect.Kind] = effect.Argument }),
-                    new AbilityLocation(ability.Card, ordinal++, "effect")));
+                    new AbilityLocation(ability.Card, ordinal++, "effect") { Areas = Marvel.Cards.Binding.AbilityAreaBinder.Unbound() }));
             }
         }
     }

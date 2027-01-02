@@ -20,12 +20,23 @@ divergence, preserve the original evidence, and make any compatibility decision
 explicit. Running tests reads these files without modifying them.
 
 `FrozenDigestCompatibility` reads the current board in the state digest v3
-spelling these journals record. Version 4 adds an ally's remaining `health` and
+spelling these journals record. Version 4 added an ally's remaining `health` and
 the token and counter keys a card holds that its kind does not register; the
 projection removes exactly those and writes version 3, so each recorded state is
-still compared byte for byte. Production replay accepts version 4 only, and no
-recording is rewritten. The same projection reads
+still compared byte for byte. Production replay accepts the current version
+only, and no recording is rewritten. The same projection reads
 `retaliate-predecessor-91098022.jsonl.gz`.
+
+Both scheme-defeat journals record the Experimental Weapons deck as a zone of
+its own, `ExperimentalWeaponsDeck`, formed by moves with the verb `Setup`. The
+deck is now an area the setup dataset declares, so the current engine writes
+the digest zone `DeclaredDeck:experimental_weapons_deck`, the event zone
+`DeclaredDeck` and the verb `Shuffle_Into` (state digest v5).
+`FrozenAreaCompatibility` respells exactly those three in the current board and
+events before they are compared; every card, index, shuffle order, area id and
+RNG count is still compared as recorded. Each journal names the zone 13 times:
+four cards in the initial digest, five setup events, two later reveals and two
+cards in the terminal digest.
 
 The current replay records The Power of Justice (01062) as one {G} with a conditional {G}
 for Justice costs; both journals record the unconditional `GG` (first at seed-10

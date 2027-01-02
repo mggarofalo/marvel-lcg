@@ -21,7 +21,7 @@ internal static class AbilityTakenCardsLowering
         // the encounter deck or any other game area, this same resolution procedure applies."
         // rr:player-deck: a player's deck "contains the player cards".
         if (cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Yours })
-            throw location.Child("topOf").Error("a reveal takes the top of an encounter, villain or auxiliary deck");
+            throw location.Child("topOf").Error("a reveal takes the top of an encounter, villain or declared deck");
         // A hand holds the cards its player drew, so it holds no encounter card to reveal: our reading.
         if (cards is AbilityCardSelection.AtRandom)
             throw location.Child("atRandom").Error("a reveal takes an encounter card, and a hand holds none");
@@ -41,10 +41,6 @@ internal static class AbilityTakenCardsLowering
         // (rr:encounter-deck.3), so a discard does not take one.
         if (cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Encounter or AbilityDeck.VillainDeckOf })
             throw location.Child("topOf").Error("a discard does not take an encounter deck's top, which resets after the discard");
-        // pack:mc10:experimental-weapons-deck places a weapon in the encounter discard pile once it
-        // has entered play; where one discarded from its own deck goes is not stated, so this is our refusal.
-        if (cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Auxiliary })
-            throw location.Child("topOf").Error("a discard does not take an auxiliary deck's top");
         // Where a card discarded from a declared deck goes is its discard pile's to say, and a deck
         // declared without one has nowhere stated. Taking one is not implemented, which is our refusal.
         if (cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Declared })
@@ -118,10 +114,10 @@ internal static class AbilityTakenCardsLowering
     {
         // rr:ownership-and-control: "The scenario is considered to be the owner of the encounter
         // deck and each encounter card." rr:player-deck: a player's deck "contains the player cards
-        // ... owned by the player". A villain's own deck and an auxiliary deck hold encounter cards.
+        // ... owned by the player". A villain's own deck holds encounter cards.
         // A hand and a discard pile that belong to no owner are our choice. Beneath or
         // attached to a card is no player's area, so an encounter card may go there.
-        if (cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Encounter or AbilityDeck.Auxiliary or AbilityDeck.VillainDeckOf }
+        if (cards is AbilityCardSelection.TopOf { Deck: AbilityDeck.Encounter or AbilityDeck.VillainDeckOf }
             && to is not (AbilityMoveDestination.RemovedFromGame or AbilityMoveDestination.EncounterDeck
                 or AbilityMoveDestination.Beneath or AbilityMoveDestination.AttachedTo))
             throw location.Error("an encounter card does not move into a player's hand, deck or discard pile");

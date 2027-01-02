@@ -25,7 +25,6 @@ internal static class AbilityDeckAndRevealExecution
             AbilityEffect.Attach attach => AbilityAttachmentExecution.Run(attach, context),
             AbilityEffect.ReleaseBeneath release => AbilityBeneathReleaseExecution.Run(release, context),
             AbilityEffect.StoreBeneath store => AbilityBeneathExecution.Run(store, context),
-            AbilityEffect.InitializeAuxiliaryDeck initialize => AbilityAuxiliaryDeckExecution.Run(initialize, context),
             AbilityEffect.MoveCard move => AbilityCardMoveExecution.Run(move, context),
             AbilityEffect.Shuffle shuffle => Shuffle(shuffle, context),
             AbilityEffect.RecruitDiscarded recruit => AbilityDiscardedRecruitment.Run(recruit, context),

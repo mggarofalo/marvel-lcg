@@ -39,9 +39,6 @@ public abstract record AbilityEffect
     /// <summary>Store selected cards out of play beneath a host, optionally choosing a random subset.</summary>
     public sealed record StoreBeneath(AbilityCardSelection Cards, AbilityCardSelection Host, bool FaceUp, int? RandomCount) : AbilityEffect;
 
-    /// <summary>Move and shuffle the printed setup selection into a scenario auxiliary deck.</summary>
-    public sealed record InitializeAuxiliaryDeck(AuxiliaryDeckKind Deck, AbilityCardSelection Cards) : AbilityEffect;
-
     /// <summary>Resolve child effects in authored order; as one listed option, <paramref name="EverySentenceTargeted"/> requires each its own valid target.</summary>
     public sealed record Sequence(ImmutableArray<AbilityEffect> Effects, bool EverySentenceTargeted = false) : AbilityEffect;
     /// <summary>Resolve independent simultaneous effects in the permitted player order.</summary>

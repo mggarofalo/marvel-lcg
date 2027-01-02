@@ -179,8 +179,6 @@ public static class Discard
         var invocation = InvocationDeck.ForCard(world, card);
         if (invocation is not null) invocation.RefreshTop(trigger, events);
         else if (card.Owner >= 0) PlayerDeck.Reset(world, card.Owner, events);
-        if (pile.Type == DeckType.SideSchemeDiscardPile)
-            AuxiliaryDeck.ResetSideSchemes(world, trigger, events);
         DeclaredAreaMoves.Refill(world, pile, trigger, events);
     }
 

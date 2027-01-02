@@ -26,8 +26,8 @@ internal static class SoundnessShippedRows
     // a destination is probed too, and cannot fail.
     private static readonly HashSet<string> Pools = new(StringComparer.Ordinal)
     {
-        "in", "search", "topOf", "discardUntil", "discardUntilMinionEngaged", "anyDeck", "deck",
-        "yourDeck", "ownerDeck", "encounterDeck", "auxiliaryDeck", "villainDeckOf", "invocationDeck",
+        "in", "search", "topOf", "discardUntil", "discardUntilMinionEngaged", "anyDeck",
+        "yourDeck", "ownerDeck", "encounterDeck", "area", "villainDeckOf", "invocationDeck",
         "discardPile", "yourDiscardPile", "encounterDiscardPile", "defeatedAllyInYourDiscardPile",
         "scenarioSetAside", "yourNemesisSetAside",
     };

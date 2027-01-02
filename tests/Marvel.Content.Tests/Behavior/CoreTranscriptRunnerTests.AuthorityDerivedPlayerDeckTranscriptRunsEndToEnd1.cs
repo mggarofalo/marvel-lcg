@@ -15,7 +15,7 @@ public sealed class CoreTranscriptRunnerAuthorityDerivedPlayerDeckTranscriptRuns
         Assert.Equal("behavior:rr:player-deck.2:published-result", result.Obligation);
         Assert.Contains(result.Events, gameEvent => gameEvent.GetType().Name == "AreaReordered");
         Assert.Contains(result.Events, gameEvent => gameEvent.GetType().Name == "CardsMoved");
-        Assert.Equal("de8228361bc7464c4243b1a02179fbb82bc0545a8c23016816d5401169e99fed", result.Digest);
+        Assert.Equal("99f05b47984935dcc57d3bcbed2af4551cd59e3d1d862cc024e1ff355402fd4e", result.Digest);
     }
 
     [Fact]

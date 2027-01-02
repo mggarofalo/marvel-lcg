@@ -48,7 +48,6 @@ internal static class AbilityOperationNames
         AbilityEffect.ChooseCardsToHand => "chooseCardsToHand",
         AbilityEffect.ExhaustAnyNumber => "exhaustAnyNumber",
         AbilityEffect.StoreBeneath => "storeBeneath",
-        AbilityEffect.InitializeAuxiliaryDeck => "initializeAuxiliaryDeck",
         AbilityEffect.Shuffle => "shuffle",
         AbilityEffect.GrantTraitCharacters => "grantCharactersWithTrait",
         AbilityEffect.GrantControlledCharacters => "grantCharactersControlledBy",

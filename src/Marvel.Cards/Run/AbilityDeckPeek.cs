@@ -15,8 +15,8 @@ internal static class AbilityDeckPeek
 
     internal static IReadOnlyList<Area> Decks(World world) =>
         [.. world.Areas.Where(area => area.Cards.Count > 0 && area.Type is
-            DeckType.PlayerDeck or DeckType.EncounterDeck or DeckType.ExperimentalWeaponsDeck
-            or DeckType.SideSchemeDeck or DeckType.VillainArea or DeckType.MainSchemesArea or DeckType.DeclaredDeck)
+            DeckType.PlayerDeck or DeckType.EncounterDeck
+            or DeckType.VillainArea or DeckType.MainSchemesArea or DeckType.DeclaredDeck)
             .OrderBy(area => area.Id)];
 
     internal static Prompt Describe(AbilityStructuralContext context)
@@ -80,8 +80,6 @@ internal static class AbilityDeckPeek
     {
         DeckType.PlayerDeck => world.Seats[area.PlayArea.Player].Name + "'s deck",
         DeckType.EncounterDeck => "encounter deck",
-        DeckType.ExperimentalWeaponsDeck => "Experimental Weapons deck",
-        DeckType.SideSchemeDeck => "side-scheme deck",
         // A declared deck is named as its declaration prints it.
         DeckType.DeclaredDeck => world.AreaDeclarations().Find(area.DeclaredId!)!.Declaration.NameOf(area.DeclaredId!),
         // rr:deck: the villain/main scheme are decks whose current top card is

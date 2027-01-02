@@ -134,7 +134,6 @@ internal static class AbilityEffectPhrase
         AbilityRecipientEffect.ChooseHealRecipients => Rule<AbilityRecipientEffect.ChooseHealRecipients>(AbilityTokenPhrases.ChooseHealRecipients),
         AbilityEffect.ChooseCardsToHand => Rule<AbilityEffect.ChooseCardsToHand>(AbilityCardPhrases.ChooseCardsToHand),
         AbilityEffect.ExhaustAnyNumber => Rule<AbilityEffect.ExhaustAnyNumber>(AbilityCardPhrases.ExhaustAnyNumber),
-        AbilityEffect.InitializeAuxiliaryDeck => Rule<AbilityEffect.InitializeAuxiliaryDeck>(AbilityCardPhrases.InitializeAuxiliaryDeck),
         AbilityEffect.Shuffle => Rule<AbilityEffect.Shuffle>(AbilityCardPhrases.Shuffle),
         AbilityEffect.GrantTrait => Rule<AbilityEffect.GrantTrait>(AbilityModifierPhrases.GrantTrait),
         AbilityEffect.GrantField => Rule<AbilityEffect.GrantField>(AbilityModifierPhrases.GrantField),

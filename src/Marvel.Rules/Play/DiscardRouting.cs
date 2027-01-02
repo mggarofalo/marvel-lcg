@@ -18,8 +18,6 @@ internal static class DiscardRouting
             && world.GameAreaOf(PlayArea.Of(card.Owner)) is null)
             return world.AreaOf(DeckType.RemovedArea);
         if (InvocationDeck.ForCard(world, card) is { } invocation) return invocation.Discard;
-        if (AuxiliaryDeck.UsesSideSchemeDiscard(world, card))
-            return world.AreaOf(DeckType.SideSchemeDiscardPile);
         if (DeclaredAreaMoves.DiscardPileFor(world, card) is { } declared) return declared;
         if (card.Owner < 0) return world.EncounterTopology is { } topology
             ? topology.ForCard(card).Discard

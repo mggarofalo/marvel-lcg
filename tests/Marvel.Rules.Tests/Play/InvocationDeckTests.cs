@@ -62,7 +62,7 @@ public sealed class InvocationDeckTests
         var digest = world.Digest().Canonical();
         foreach (var card in cards)
             Assert.Contains($"\"id\":{card.ObjectId},\"card\":\"{card.FaceId}\",\"zone\":\"AdditionalDeck\",\"owner\":0", digest);
-        Assert.StartsWith("{\"v\":4,\"cards\":[", digest);
+        Assert.StartsWith("{\"v\":5,\"cards\":[", digest);
     }
 
     [Fact]

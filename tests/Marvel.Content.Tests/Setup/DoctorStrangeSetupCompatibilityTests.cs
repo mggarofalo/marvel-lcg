@@ -9,12 +9,12 @@ namespace Marvel.Content.Tests.Setup;
 public sealed class DoctorStrangeSetupCompatibilityTests
 {
     [Theory]
-    [InlineData("rhino", "spider_man", "c3ec33e6ac28775f582ba4a93a40352d17954461faf8bc1dcb84e03d6a3d98cc:100:3990082908")]
-    [InlineData("crossbones", "hawkeye", "31c94e4d06a8a4790bce12d9dd312b8e3263fbf13a83084289e68f1d1d7c31d6:110:1600414041")]
-    [InlineData("rhino", "captain_america", "455af7dcbac9a05ea1f58ec75e8135d7aff0f851673699e4eae0fdf102a5ba27:100:3990082908")]
-    [InlineData("rhino", "ms_marvel", "f7c5e6feda62d10494c8da262051882608b9633357f9646e18151238496fff26:100:3990082908")]
-    [InlineData("rhino", "thor", "aa7dd9e4a5c4f41fb5f23065f8cbbe7da111ba343f369def66556374489703dd:100:3990082908")]
-    [InlineData("rhino", "black_widow", "2d85567f8a10dee8fe57b8e9ad8177e42f3de83d585c61e5411411fb4be3f669:100:3990082908")]
+    [InlineData("rhino", "spider_man", "7c4352725bbd7470b39f09a3b7ca64f53b0bb4361c51358815e158b42359bdfb:100:3990082908")]
+    [InlineData("crossbones", "hawkeye", "677701a33497e9b2bf1696fa88406161d09d8344c9c0f6a7e08ead7402144951:110:1600414041")]
+    [InlineData("rhino", "captain_america", "c3fbdd7ae76167d4ae66ee1e891ac8006bb4197528aa6479b6b612729e53f98b:100:3990082908")]
+    [InlineData("rhino", "ms_marvel", "d585f0067a32faa9e80d4637703d6c776caa09473651430ef0bdee8f038daf2f:100:3990082908")]
+    [InlineData("rhino", "thor", "4e57dc15df10cb8acd6b3026e8da8488d0fe0233b29b206fe84c37509649b49c:100:3990082908")]
+    [InlineData("rhino", "black_widow", "0a9cd2068cca42203a284bf871fd3f4966f067d2fb1e2eb66cbc3ae4404c403d:100:3990082908")]
     public void AcceptedSetupRetainsPrePrerequisiteDigestAndRandomState(string scenario, string hero, string expected)
     {
         // Engine compatibility controls captured at de695836, before this prerequisite.

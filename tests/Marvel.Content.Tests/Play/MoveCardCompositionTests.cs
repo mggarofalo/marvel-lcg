@@ -18,7 +18,7 @@ public sealed class MoveCardCompositionTests
 {
     private const string Mover = "09013";
 
-    private const int This = 0, YourDeck = 1, Encounter = 2, Auxiliary = 3, Villain = 4, Random = 5;
+    private const int This = 0, YourDeck = 1, Encounter = 2, Declared = 3, Villain = 4, Random = 5;
 
     // The card each source names, as a moveCard field; discard and reveal take the selection alone.
     private static readonly (string Field, string Selection)[] Sources =
@@ -26,7 +26,7 @@ public sealed class MoveCardCompositionTests
         ("card", "\"this\""),
         ("card", "{\"topOf\":\"yourDeck\"}"),
         ("card", "{\"topOf\":\"encounterDeck\"}"),
-        ("card", "{\"topOf\":{\"auxiliaryDeck\":\"experimentalWeapons\"}}"),
+        ("card", "{\"topOf\":{\"area\":\"experimental_weapons_deck\"}}"),
         ("card", "{\"topOf\":{\"villainDeckOf\":\"theVillain\"}}"),
         ("cards", "{\"atRandom\":{\"player\":\"you\",\"count\":1}}"),
     ];
@@ -51,6 +51,17 @@ public sealed class MoveCardCompositionTests
 
     private const string EncounterOnly = "an encounter card does not move into a player's hand, deck or discard pile";
 
+    private const string OwnersOnly = "a card from a declared area does not move into your hand or deck; its owner's are named instead";
+
+    // rr:ownership-and-control: "The scenario is considered to be the owner of the encounter deck and
+    // each encounter card." Who owns the top card of a declared deck is not known when the book
+    // loads, so a move of it to its owner's hand, deck or discard pile loads, and raises when the
+    // card turns out to be the scenario's.
+    private static readonly HashSet<(int Source, string To, string? Position)> UnownedMoves =
+    [
+        (Declared, "ownerHand", null), (Declared, "ownerDiscardPile", null), (Declared, "ownerDeck", "shuffled"),
+    ];
+
     // The moves refused when the book loads, each by a rule the lowering cites or a choice it states.
     private static readonly Dictionary<(int Source, string To, string? Position), string> RefusedMoves = new()
     {
@@ -62,13 +73,11 @@ public sealed class MoveCardCompositionTests
         [(Encounter, "yourDeck", "bottom")] = EncounterOnly,
         [(Encounter, "yourDeck", "shuffled")] = EncounterOnly,
         [(Encounter, "ownerDeck", "shuffled")] = EncounterOnly,
-        [(Auxiliary, "yourHand", null)] = EncounterOnly,
-        [(Auxiliary, "ownerHand", null)] = EncounterOnly,
-        [(Auxiliary, "ownerDiscardPile", null)] = EncounterOnly,
-        [(Auxiliary, "yourDeck", "top")] = EncounterOnly,
-        [(Auxiliary, "yourDeck", "bottom")] = EncounterOnly,
-        [(Auxiliary, "yourDeck", "shuffled")] = EncounterOnly,
-        [(Auxiliary, "ownerDeck", "shuffled")] = EncounterOnly,
+        // Our choice: a declared area may hold any player's cards, so a card from one goes to its owner's.
+        [(Declared, "yourHand", null)] = OwnersOnly,
+        [(Declared, "yourDeck", "top")] = OwnersOnly,
+        [(Declared, "yourDeck", "bottom")] = OwnersOnly,
+        [(Declared, "yourDeck", "shuffled")] = OwnersOnly,
         [(Villain, "yourHand", null)] = EncounterOnly,
         [(Villain, "ownerHand", null)] = EncounterOnly,
         [(Villain, "ownerDiscardPile", null)] = EncounterOnly,
@@ -90,13 +99,13 @@ public sealed class MoveCardCompositionTests
         [Encounter] = "a discard does not take an encounter deck's top, which resets after the discard",
         [Villain] = "a discard does not take an encounter deck's top, which resets after the discard",
         // Our choice: pack:mc10:experimental-weapons-deck does not say where such a discard goes.
-        [Auxiliary] = "a discard does not take an auxiliary deck's top",
+        [Declared] = "a discard does not take a declared deck's top",
     };
 
     private static readonly Dictionary<int, string> RefusedReveals = new()
     {
         // rr:reveal.step.4: the reveal procedure is for an encounter card.
-        [YourDeck] = "a reveal takes the top of an encounter, villain or auxiliary deck",
+        [YourDeck] = "a reveal takes the top of an encounter, villain or declared deck",
         // Our reading: a hand holds no encounter card.
         [Random] = "a reveal takes an encounter card, and a hand holds none",
     };
@@ -120,12 +129,18 @@ public sealed class MoveCardCompositionTests
                     continue;
                 }
                 var (world, mover, moved) = Board(Runner(effect), source);
+                if (UnownedMoves.Contains((source, to, position)))
+                {
+                    Assert.Throws<RulesNotImplementedException>(() => Execute(world, mover));
+                    Assert.Equal(DeckType.DeclaredDeck, moved.Area.Type);
+                    continue;
+                }
                 Execute(world, mover);
                 Assert.True(area == moved.Area.Type, $"{Sources[source].Selection} to {to} {position}: {moved.Area.Type}");
                 ran++;
             }
         }
-        Assert.Equal(Sources.Length * Destinations.Length - RefusedMoves.Count, ran);
+        Assert.Equal(Sources.Length * Destinations.Length - RefusedMoves.Count - UnownedMoves.Count, ran);
     }
 
     [Rule("rr:discard.1")]
@@ -263,10 +278,10 @@ public sealed class MoveCardCompositionTests
     {
         // pack:mc10:side-scheme-deck: "If the side-scheme deck is ever empty, shuffle the
         // side-scheme discard pile into the side-scheme deck."
-        var effect = "{\"moveCard\":{\"card\":{\"topOf\":{\"auxiliaryDeck\":\"sideSchemes\"}},\"to\":\"removedFromGame\"}}";
-        var (world, mover, _) = Board(Runner(effect), Auxiliary);
-        var deck = world.AreaOf(DeckType.SideSchemeDeck);
-        var scheme = world.CreateCard(AuthoredCards.BombScare, world.AreaOf(DeckType.SideSchemeDiscardPile));
+        var effect = "{\"moveCard\":{\"card\":{\"topOf\":{\"area\":\"side_scheme_deck\"}},\"to\":\"removedFromGame\"}}";
+        var (world, mover, _) = Board(Runner(effect), Declared);
+        var deck = world.DeclaredArea("side_scheme_deck");
+        var scheme = world.CreateCard(AuthoredCards.BombScare, world.DeclaredArea("side_scheme_discard_pile"));
 
         Execute(world, mover);
 
@@ -275,9 +290,9 @@ public sealed class MoveCardCompositionTests
     }
 
     [Fact]
-    public void AnEmptyAuxiliaryDeckOffersNoMove()
+    public void AnEmptyDeclaredDeckOffersNoMove()
     {
-        var (world, mover, top) = Board(Runner(Move(Auxiliary, "removedFromGame", null)), Auxiliary);
+        var (world, mover, top) = Board(Runner(Move(Declared, "removedFromGame", null)), Declared);
         World.MoveToTop(top, world.AreaOf(DeckType.AsideDeck));
 
         var runner = (AbilityRunner)world.Abilities;
@@ -336,10 +351,10 @@ public sealed class MoveCardCompositionTests
         var local = AbilityCatalog.Parse("{\"cards\":[{\"card\":\"" + Mover + "\",\"abilities\":[{"
             + "\"trigger\":{\"event\":\"WhenActionTriggered\",\"timing\":\"Action\",\"subject\":\"this\"},"
             + "\"effect\":" + effect + "}]}]}");
-        if (!shipped) return new(local);
+        if (!shipped) return new(ShippedAreas.Lower(local));
         var book = AuthoredCards.Book;
-        return new(new AbilityBook([.. book.Abilities, .. local.Abilities],
-            book.Authored.Concat(local.Authored).ToHashSet(StringComparer.Ordinal), book.AttachTo) { Macros = book.Macros });
+        return new(ShippedAreas.Lower(new AbilityBook([.. book.Abilities, .. local.Abilities],
+            book.Authored.Concat(local.Authored).ToHashSet(StringComparer.Ordinal), book.AttachTo) { Macros = book.Macros }));
     }
 
     // The card the source takes: the mover itself, your deck's top, the top of the encounter
@@ -349,9 +364,10 @@ public sealed class MoveCardCompositionTests
     {
         var world = ThorActualFixture.Board(face, villain: source == Villain ? "07002" : "01094");
         world.Abilities = runner;
+        ShippedAreas.Bring(world);
         var mover = world.CreateCard(Mover, world.CreateArea(DeckType.AlliesArea, cardOwner: 0, playArea: PlayArea.Of(0)));
         var encounter = world.CreateCard("01101", world.AreaOf(DeckType.EncounterDeck));
-        var weapon = world.CreateCard("01101", world.AreaOf(DeckType.ExperimentalWeaponsDeck));
+        var weapon = world.CreateCard("01101", world.DeclaredArea("experimental_weapons_deck"));
         var held = world.CreateCard("01003", world.Seats[0].Hand);
         if (source == Villain) BindVillainDecks(world);
         var moved = source switch
@@ -359,7 +375,7 @@ public sealed class MoveCardCompositionTests
             This => mover,
             YourDeck => world.Seats[0].Deck.Cards[^1],
             Encounter or Villain => encounter,
-            Auxiliary => weapon,
+            Declared => weapon,
             _ => held,
         };
         return (world, mover, moved);

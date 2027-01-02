@@ -10,7 +10,7 @@ namespace Marvel.Content.Tests.State;
 /// <remarks>
 /// The digest is the comparison replay and determinism rest on, so a change it
 /// cannot see lets two different boards share one digest
-/// (<c>docs/state-digest-v4.md</c>).
+/// (<c>docs/state-digest-v5.md</c>).
 /// </remarks>
 public sealed class DigestCoverageTests
 {

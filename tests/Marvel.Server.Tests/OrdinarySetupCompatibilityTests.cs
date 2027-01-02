@@ -20,7 +20,7 @@ public sealed class OrdinarySetupCompatibilityTests
         var factory = DatasetGameFactory.Load(RepositoryPaths.Root);
         var setup = SetupCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("setup", "setup.json")));
         var cards = CardCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));
-        var abilities = AbilityLowering.Book(AbilityCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("abilities", "abilities.json"))));
+        var abilities = ShippedAreas.Program();
         var scenarios = factory.DiscoverSetup().Scenarios.Where(choice => choice.Name != "Wrecking Crew").ToArray();
         Assert.NotEmpty(scenarios);
         foreach (var scenario in scenarios)
@@ -28,9 +28,10 @@ public sealed class OrdinarySetupCompatibilityTests
             string[] heroes = ["spider_man", "captain_marvel"];
             var blueprints = Blueprints.From(Dealer.Deal(setup, new DealRequest(scenario.Key, heroes), cards), cards);
             var runner = new AbilityRunner(abilities);
-            var legacy = Game.Begin(WorldSetup.Deal(cards, blueprints,
+            var legacy = Game.Begin(WorldSetup.DealConfigured(cards, blueprints,
                 heroes.Select(hero => setup.Hero(hero).Name).ToArray(), 8123, runner,
-                expert: setup.Campaign(scenario.Key).Expert), cards, runner);
+                new WorldSetupOptions(setup.Campaign(scenario.Key).Expert, Areas: ShippedAreas.For(setup, cards, scenario.Key, heroes))),
+                cards, runner);
             var actual = factory.Create(new GameSpecification(scenario.Key, heroes, null, 8123)).Game;
             Assert.Null(actual.State.EncounterTopology);
             Assert.Equal(legacy.State.Digest().Canonical(), actual.State.Digest().Canonical());

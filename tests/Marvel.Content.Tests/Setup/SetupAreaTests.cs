@@ -10,9 +10,9 @@ namespace Marvel.Content.Tests.Setup;
 
 /// <summary>The <c>areas</c> block of the setup dataset: what it accepts, what it refuses, and who brings what.</summary>
 /// <remarks>
-/// The schema is the engine's choice (<c>docs/setup-dataset.md</c>). The shipped
-/// dataset declares no area; every declaration here is written into a copy of
-/// it in memory.
+/// The schema is the engine's choice (<c>docs/setup-dataset.md</c>). Every
+/// declaration a test changes is written into a copy of the shipped dataset in
+/// memory, in place of the areas that dataset declares.
 /// </remarks>
 public sealed class SetupAreaTests
 {
@@ -39,13 +39,25 @@ public sealed class SetupAreaTests
     private static readonly CardCatalog Cards = CardCatalog.Parse(CardsText);
 
     [Fact]
-    public void TheShippedDatasetDeclaresNoAreaAndItsGamesBringNone()
+    public void TheShippedDatasetDeclaresTheRiseOfRedSkullDecksAndOnlyTheirScenariosBringThem()
     {
+        // pack:mc10:experimental-weapons-deck and pack:mc10:side-scheme-deck define the two decks.
         var setup = SetupCatalog.Parse(SetupText);
 
-        Assert.Empty(setup.Areas.All);
+        Assert.Equal(["experimental_weapons_deck", "side_scheme_deck"], setup.Areas.All.Select(area => area.Declaration.Id));
+        Assert.Null(setup.Areas.Find("experimental_weapons_deck")!.Declaration.DiscardPile);
+        Assert.Equal("side_scheme_discard_pile", setup.Areas.Find("side_scheme_deck")!.Declaration.DiscardPile!.Id);
         Assert.Empty(SetupAreaGate.Violations(setup, CardsText));
-        Assert.Empty(ScenarioDealer.Prepare(setup, new DealRequest("red_skull", ["doctor_strange"]), Cards).Areas.All);
+        foreach (var (scenario, brought) in new (string, string[])[]
+        {
+            ("crossbones", ["experimental_weapons_deck"]), ("crossbones_expert", ["experimental_weapons_deck"]),
+            ("red_skull", ["side_scheme_deck"]), ("red_skull_expert", ["side_scheme_deck"]),
+            ("rhino", []), ("absorbing_man", []), ("taskmaster", []), ("zola", []),
+        })
+        {
+            Assert.Equal(brought, ScenarioDealer.Prepare(setup, new DealRequest(scenario, ["doctor_strange"]), Cards)
+                .Areas.All.Select(area => area.Declaration.Id));
+        }
     }
 
     [Fact]
@@ -228,10 +240,11 @@ public sealed class SetupAreaTests
 
     private static JsonObject Row(JsonObject root, string section, string name) => root[section]![name]!.AsObject();
 
-    /// <summary>The shipped dataset with three declarations added, then changed as a test asks.</summary>
+    /// <summary>The shipped dataset with its own declarations replaced by three, then changed as a test asks.</summary>
     private static SetupCatalog Declaring(Action<JsonObject>? change = null)
     {
         var root = JsonNode.Parse(SetupText)!.AsObject();
+        foreach (var row in root["campaigns"]!.AsObject()) row.Value!.AsObject().Remove("areas");
         root["areas"] = JsonNode.Parse("{" + Collection + "," + SideSchemes + "," + Invocations + "}");
         Row(root, "campaigns", "red_skull")["areas"] = new JsonArray("side_scheme_deck");
         Row(root, "encounter_sets", "hydra_patrol")["areas"] = new JsonArray("the_collection");

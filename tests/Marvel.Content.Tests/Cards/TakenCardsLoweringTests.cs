@@ -19,17 +19,6 @@ public sealed class TakenCardsLoweringTests
     }
 
     [Rule("rr:deck")]
-    [Theory]
-    [InlineData("experimentalWeapons", AuxiliaryDeckKind.ExperimentalWeapons)]
-    [InlineData("sideSchemes", AuxiliaryDeckKind.SideSchemes)]
-    public void ARevealTakesTheTopOfAnAuxiliaryDeck(string deck, AuxiliaryDeckKind kind)
-    {
-        // rr:deck: "Certain identities or scenarios may add other decks to the game."
-        Assert.Equal(Reveal(new AbilityDeck.Auxiliary(kind)),
-            Lower("""{"reveal":{"topOf":{"auxiliaryDeck":""" + "\"" + deck + "\"}}}"));
-    }
-
-    [Rule("rr:deck")]
     [Fact]
     public void ARevealTakesTheTopOfAVillainsOwnDeck()
     {
@@ -52,13 +41,13 @@ public sealed class TakenCardsLoweringTests
     {
         var error = Assert.Throws<AbilityException>(() => Lower("""{"reveal":{"topOf":"yourDeck"}}"""));
         Assert.Contains("effect/reveal/topOf", error.Message, StringComparison.Ordinal);
-        Assert.Contains("a reveal takes the top of an encounter, villain or auxiliary deck", error.Message, StringComparison.Ordinal);
+        Assert.Contains("a reveal takes the top of an encounter, villain or declared deck", error.Message, StringComparison.Ordinal);
     }
 
     [Theory]
     [InlineData("""{"topOf":"yourHand"}""", "'yourHand' is not a deck")]
     [InlineData("""{"topOf":{"discardPile":"you"}}""", "'discardPile' is not a deck")]
-    [InlineData("""{"topOf":{"auxiliaryDeck":"villains"}}""", "expected experimentalWeapons or sideSchemes")]
+    [InlineData("""{"topOf":{"auxiliaryDeck":"sideSchemes"}}""", "'auxiliaryDeck' is not a deck")]
     public void AnUnknownDeckIsRejected(string selection, string message)
     {
         var error = Assert.Throws<AbilityException>(() => Lower($$"""{"reveal":{{selection}}}"""));
@@ -76,12 +65,9 @@ public sealed class TakenCardsLoweringTests
 
     [Rule("rr:deck")]
     [Fact]
-    public void AMoveTakesTheTopOfAnAuxiliaryOrAVillainsOwnDeck()
+    public void AMoveTakesTheTopOfAVillainsOwnDeck()
     {
-        // rr:deck: "Certain identities or scenarios may add other decks to the game."
-        Assert.Equal(new AbilityEffect.MoveCard(new AbilityCardSelection.TopOf(new AbilityDeck.Auxiliary(AuxiliaryDeckKind.SideSchemes)),
-                AbilityMoveDestination.EncounterDeck, AbilityDeckPosition.Shuffled, false),
-            Lower("""{"moveCard":{"card":{"topOf":{"auxiliaryDeck":"sideSchemes"}},"to":"encounterDeck","position":"shuffled"}}"""));
+        // pack:mc03:additional-setup: "Each villain in The Wrecking Crew has its own encounter deck".
         Assert.Equal(new AbilityEffect.MoveCard(new AbilityCardSelection.TopOf(
                     new AbilityDeck.VillainDeckOf(new AbilityCardSelection.Bound(AbilityCardBinding.Chosen))),
                 AbilityMoveDestination.RemovedFromGame, null, false),
@@ -112,7 +98,6 @@ public sealed class TakenCardsLoweringTests
     [Theory]
     [InlineData("""{"discard":{"topOf":"encounterDeck"}}""", "effect/discard/topOf", "a discard does not take an encounter deck's top, which resets after the discard")]
     [InlineData("""{"discard":{"topOf":{"villainDeckOf":"chosen"}}}""", "effect/discard/topOf", "a discard does not take an encounter deck's top, which resets after the discard")]
-    [InlineData("""{"discard":{"topOf":{"auxiliaryDeck":"experimentalWeapons"}}}""", "effect/discard/topOf", "a discard does not take an auxiliary deck's top")]
     [InlineData("""{"reveal":{"atRandom":{"player":"you","count":1}}}""", "effect/reveal/atRandom", "a reveal takes an encounter card, and a hand holds none")]
     public void AnActionRefusesASourceItsRulesForbid(string effect, string at, string message)
     {

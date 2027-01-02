@@ -6,37 +6,35 @@ using Xunit;
 
 namespace Marvel.Content.Tests.Play;
 
-public sealed class AuxiliaryDeckAbilityTests
+public sealed class DeclaredDeckRevealTests
 {
     [Theory]
-    [InlineData("experimentalWeapons", DeckType.ExperimentalWeaponsDeck)]
-    [InlineData("sideSchemes", DeckType.SideSchemeDeck)]
+    [InlineData("experimental_weapons_deck")]
+    [InlineData("side_scheme_deck")]
     [Rule("rr:reveal.step.4")]
-    public void AuxiliaryTopUsesTheEncounterRevealProcedure(string deck, DeckType expected)
+    public void TheTopOfAShippedDeclaredDeckUsesTheEncounterRevealProcedure(string deck)
     {
-        // Synthetic Core cards isolate the scenario-deck primitive from expansion admission.
+        // Synthetic Core cards isolate the declared-deck forms from expansion admission.
         // rr:reveal.step.4: "If a player is instructed by card text to reveal an encounter card
         // from the encounter deck or any other game area, this same resolution procedure applies."
         Card? source = null;
         Card? encounter = null;
         Card? unrelated = null;
-        var runner = Runner(AuthoredCards.AuntMay, "Action", $$$$$"""
-            {"seq":[
-                {"initializeAuxiliaryDeck":{"deck":"{{{{{deck}}}}}","cards":{"select":{"in":"scenarioSetAside","title":"Bomb Scare"}}}},
-                {"reveal":{"topOf":{"auxiliaryDeck":"{{{{{deck}}}}}"}}}
-            ]}
-            """, cost: """{"exhaust":"this"}""", includeAuthored: true);
+        var runner = Runner(AuthoredCards.AuntMay, "Action", "{\"reveal\":{\"topOf\":{\"area\":\"" + deck + "\"}}}",
+            cost: """{"exhaust":"this"}""", includeAuthored: true);
         var (game, world) = Playing(board =>
         {
+            ShippedAreas.Bring(board);
             source = InPlay(board, AuthoredCards.AuntMay);
-            encounter = board.CreateCard(AuthoredCards.BombScare, board.AreaOf(DeckType.AsideDeck));
+            encounter = board.CreateCard(AuthoredCards.BombScare, board.DeclaredArea(deck));
             unrelated = board.CreateCard(AuthoredCards.HydraBomber, board.AreaOf(DeckType.AsideDeck));
         }, abilities: runner);
         var action = Assert.Single(game.Pending!.Affordances, offer => offer.AnchorId == source!.ObjectId);
 
         game.Resolve(Decision.Take(action.Id));
 
-        Assert.Empty(Assert.Single(world.Areas, area => area.Type == expected).Cards);
+        Assert.Empty(world.DeclaredArea(deck).Cards);
+        Assert.Equal(DeckType.DeclaredDeck, world.DeclaredArea(deck).Type);
         Assert.Equal(DeckType.AsideDeck, unrelated!.Area.Type);
         Assert.Equal(DeckType.SideSchemesArea, encounter!.Area.Type);
         Assert.True(encounter.FaceUp);
