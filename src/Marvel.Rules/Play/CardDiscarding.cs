@@ -1,0 +1,143 @@
+using Marvel.Rules.Events;
+using Marvel.Rules.Prompts;
+using Marvel.Rules.State;
+using Marvel.Rules.Timing;
+
+namespace Marvel.Rules.Play;
+
+/// <summary>Opens the would-be-discarded window in front of a discard from play that an ability observes.</summary>
+/// <remarks>
+/// <para>
+/// <c>rr:discard</c>: "Discarding is the act of attempting to move a card from a
+/// non-discard-pile play area to a discard pile." <c>rr:interrupt.3.1</c>:
+/// "Interrupts that use the word 'would' resolve before its triggering condition
+/// initiates, when that condition becomes imminent." <c>rr:replacement-effect</c>:
+/// "when [triggering condition] would happen, do [replacement effect] instead."
+/// </para>
+/// <para>
+/// Only a move from play into a discard pile is this condition
+/// (<c>ruling:6c77632d95782198</c>): a discard from a hand or a deck, and a move
+/// from play to anywhere else, open nothing.
+/// </para>
+/// <para>
+/// Engine choice: each card has its own step and occurrence, and the step exists
+/// only when an interrupt waits for it. An unobserved discard commits inline, so
+/// content without such an ability keeps its events, agenda and decisions.
+/// </para>
+/// </remarks>
+public static class CardDiscarding
+{
+    /// <summary>Engine spelling of the "when [a card] would be placed into a discard pile from play" triggering condition.</summary>
+    public const string WouldDiscard = "WhenCardWouldBeDiscardedFromPlay";
+
+    /// <summary>The discard of this card that an interrupt waits for, or null when nothing waits or it is no such discard.</summary>
+    /// <remarks>
+    /// Null for a card that is not in play, that cannot be discarded from play, whose
+    /// destination is not a discard pile, or whose copy already has an open
+    /// would-be-discarded window. The last is the engine's choice, resting on
+    /// <c>rr:triggering-condition.1</c>: one copy's discard is one condition, so an
+    /// interrupt that discards the copy again discards it there and then.
+    /// </remarks>
+    public static PendingDiscard? Watched(
+        World world, Card card, string trigger, string verb = "Discard", string? subject = null)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(card);
+        if (!DeckTypes.IsInPlay(card.Area.Type) || !Discard.CanDiscardFromPlay(world, card)) return null;
+        if (!DeckTypes.IsDiscardPile(DiscardRouting.PileFor(world, card).Type)) return null;
+        var pending = new PendingDiscard(card.ObjectId, card.Incarnation, trigger, verb, subject);
+        return !Outstanding(world, pending) && Observed(world, pending) ? pending : null;
+    }
+
+    /// <summary>Raises for a discard that cannot wait while an interrupt waits for it.</summary>
+    /// <remarks>
+    /// <c>rr:interrupt.3.1</c>: a "would" interrupt resolves before the discard it
+    /// answers. A caller that reaches the synchronous entry with one waiting has
+    /// no implementation of that wait.
+    /// </remarks>
+    internal static void RequireUnwatched(World world, Card card, string trigger, string verb, string? subject)
+    {
+        if (Watched(world, card, trigger, verb, subject) is null) return;
+        throw new RulesNotImplementedException(
+            $"card {card.ObjectId} would be discarded from play by '{trigger}' while an ability waits for "
+            + "that discard, and this discard cannot wait for its would-be-discarded window");
+    }
+
+    /// <summary>Whether an interrupt waits for this discard's would-be-discarded window.</summary>
+    /// <remarks>A read-only query: the candidate occurrence is never put on the agenda.</remarks>
+    public static bool Observed(World world, PendingDiscard pending)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(pending);
+        return world.WindowAbilities.Waiting(world, Occurrence(0, world, pending), WindowKind.Interrupt).Count > 0;
+    }
+
+    /// <summary>Schedule each discard's window and discard in the order given, then the continuation.</summary>
+    /// <param name="world">The board.</param>
+    /// <param name="pendings">The discards, in the instruction's order.</param>
+    /// <param name="completion">The containing ability's receipt, one part per card, or null.</param>
+    /// <param name="continuation">What resumes once every discard has resolved, or null.</param>
+    public static void Schedule(
+        World world, IReadOnlyList<PendingDiscard> pendings, EffectCompletion? completion, PhaseStep? continuation)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(pendings);
+        var current = world.Agenda.Current;
+        // Engine choice: a fresh dynamic id per card, as a would-ready step uses,
+        // keeps each discard an occurrence of its own (rr:triggering-condition.1).
+        var steps = pendings.Select((pending, part) => new PhaseStep(
+                new CardDiscardOperation(pending, completion, part),
+                current?.Round ?? 0, current?.Number ?? 0, Subject: pending.Card)
+            { OccurrenceId = world.Agenda.nextPlayerActionOccurrence-- }).ToList();
+        if (continuation is { } resume) steps.Add(resume);
+        if (current is not null) world.Agenda.Now([.. steps]);
+        else foreach (var step in steps) world.Agenda.Add(step);
+    }
+
+    /// <summary>The would-be-discarded occurrence of one discard.</summary>
+    /// <remarks>Its subject is captured as the copy in play whose discard this is.</remarks>
+    internal static Occurrence Occurrence(int id, World world, PendingDiscard pending) =>
+        new(id, [WouldDiscard], Subject: pending.Card)
+        {
+            SubjectFacts = OccurrenceRoleCapture.Capture(world, world.Cards[pending.Card])
+                with { Incarnation = pending.Incarnation, InPlay = true },
+        };
+
+    /// <summary>Whether the discard an occurrence precedes is still about to happen; true of any other occurrence.</summary>
+    /// <remarks>
+    /// <c>rr:leaves-play.1</c>: a card that leaves play "becomes a new copy of that
+    /// card". <c>rr:replacement-effect.1</c>: a replaced effect "is no longer
+    /// considered imminent and no further interrupts or responses to that effect can
+    /// be triggered".
+    /// </remarks>
+    public static bool Imminent(World world, Occurrence occurrence)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(occurrence);
+        return !occurrence.Is(WouldDiscard) || occurrence.SubjectFacts is { Incarnation: { } incarnation }
+            && new PendingDiscard(occurrence.Subject, incarnation, string.Empty, string.Empty, null).Imminent(world);
+    }
+
+    private static bool Outstanding(World world, PendingDiscard pending) =>
+        world.Windows.Occurrences.Any(open => open.Is(WouldDiscard)
+            && open.Subject == pending.Card && open.SubjectFacts?.Incarnation == pending.Incarnation);
+
+    internal static Prompt? Apply(World world, PhaseStep step, List<GameEvent> events)
+    {
+        var operation = step.Require<CardDiscardOperation>();
+        // rr:replacement-effect.1: a discard an interrupt replaced "is treated as
+        // if it did not occur", so nothing is moved and nothing is emitted for it.
+        var pending = operation.Pending;
+        if (pending.Imminent(world))
+        {
+            var card = world.Cards[pending.Card];
+            Discard.Commit(world, card, DiscardRouting.PileFor(world, card),
+                new(pending.Trigger, pending.Verb, pending.Subject), events);
+        }
+        // ruling:9abcb89111e37613: "Discarding is the act of attempting to place a
+        // card into a discard pile. Even if the [card] ends up in a different game
+        // area, the cost ... was still paid". The card has left play either way.
+        operation.Completion?.Complete(operation.Part, 1);
+        return null;
+    }
+}

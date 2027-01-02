@@ -129,6 +129,7 @@ public readonly record struct PhaseStep(
         BoostFaceupOperation boost => boost.Occurrence(id, world, Subject, Seat),
         HeroDefenseOperation defense => defense.Occurrence(id, world),
         CardReadyOperation ready => ready.Occurrence(id),
+        CardDiscardOperation discard => discard.Occurrence(id, world),
         BoostIconCountOperation count => count.Occurrence(id, Seat),
         EncounterEntryOperation entry => new Occurrence(id, EncounterEntry.IsCurrent(world, entry.Entry)
             && EncounterEntry.WillEnter(world, world.Cards[Subject], entry.Entry.Player, entry.Entry.Placement)
@@ -206,7 +207,7 @@ public readonly record struct PhaseStep(
     /// <summary>An occurrence that needs no live attack roles, or null.</summary>
     public Occurrence? ScheduledOccurrence => Operation is DirectDamagePreventionOperation prevention
         ? prevention.Prevention.Occurrence : Operation is CompletedCardEffectOperation { Occurrence: { } response }
-        ? response : Operation is EncounterEntryOperation or HeroDefenseOperation or BoostFaceupOperation or CardReadyOperation
+        ? response : Operation is EncounterEntryOperation or HeroDefenseOperation or BoostFaceupOperation or CardReadyOperation or CardDiscardOperation
             or BoostIconCountOperation ? null : What is
         Steps.Attack or Steps.CharacterAttacks or LateAttackRecipientOperation.Step or Steps.CharacterThwarts or Steps.EndAttack
             or Steps.PlaceThreat or Steps.SchemeThreat or Steps.PlaceThreatEffect

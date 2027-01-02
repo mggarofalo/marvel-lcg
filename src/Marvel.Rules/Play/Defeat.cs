@@ -151,9 +151,7 @@ public static class Defeat
             case CardKind.Minion:
                 // `rr:defeat.1` -- discarded, to its owner's pile, which for a
                 // minion is the encounter discard. Unless it is worth points.
-                VictoryDisplay.MoveDefeatedCard(world, facts, card, trigger, events);
-
-                return false;
+                return VictoryDisplay.MoveDefeatedCard(world, facts, card, trigger, events);
 
             case CardKind.Hero:
             case CardKind.AlterEgo:
@@ -222,12 +220,13 @@ public static class Defeat
             return Damage.Outcome.Suspended;
         }
 
-        FinalizeScheme(world, facts, scheme, trigger, events);
-        return Damage.Outcome.Defeated;
+        return FinalizeScheme(world, facts, scheme, trigger, events)
+            ? Damage.Outcome.Suspended : Damage.Outcome.Defeated;
     }
 
     /// <summary>Move a defeated side scheme after its step-7 abilities resolve.</summary>
-    public static void FinalizeScheme(
+    /// <returns>True when the scheme's discard waits behind its would-be-discarded window.</returns>
+    public static bool FinalizeScheme(
         World world, ICardFacts facts, Card scheme, string trigger, List<GameEvent> events)
     {
         ArgumentNullException.ThrowIfNull(world);
@@ -235,7 +234,7 @@ public static class Defeat
         ArgumentNullException.ThrowIfNull(scheme);
         ArgumentNullException.ThrowIfNull(events);
 
-        VictoryDisplay.MoveDefeatedCard(world, facts, scheme, trigger, events);
+        return VictoryDisplay.MoveDefeatedCard(world, facts, scheme, trigger, events);
     }
 
     /// <summary>

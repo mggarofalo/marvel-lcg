@@ -22,15 +22,23 @@ internal static class SideSchemeDefeats
         var containing = world.Agenda.Occurrence;
         var result = world.DamageAbilities.ExecuteDefeats(world, defeats, first.Trigger);
         ActivityBatches.Append(events, result.Events);
+        int scheduled = 0;
         foreach (var request in requests)
         {
             if (result.IsComplete)
-                Defeat.FinalizeScheme(world, world.Facts, request.Scheme, request.Trigger, events);
+            {
+                if (Defeat.FinalizeScheme(world, world.Facts, request.Scheme, request.Trigger, events)) scheduled++;
+            }
             else
                 DefeatScheduling.Finalize(world, owner, containing, request.Scheme,
                     new DefeatCompletionOperation(DefeatCompletionKind.FinalizeSchemeDefeat,
                         request.Trigger, request.Scheme.Incarnation), result.Invocation);
         }
-        return !result.IsComplete;
+        // rr:discard.3 lets several cards reach the pile "in any order" and names
+        // nobody to choose it; with a window in front of each, the order can matter.
+        if (scheduled > 1)
+            throw new RulesNotImplementedException(
+                "several side schemes defeated together each wait for a would-be-discarded window, and who orders them is not implemented");
+        return !result.IsComplete || scheduled > 0;
     }
 }

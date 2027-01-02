@@ -78,6 +78,7 @@ public static class StepConditions
         [EndVillainPhase] = [PhaseEnd.VillainPhaseEnds, PhaseEnd.RoundEnds],
         [EndPlayerPhase] = [PhaseEnd.PlayerPhaseEnds],
         [CardReadying.WouldReady] = [CardReadying.WouldReady],
+        [CardDiscarding.WouldDiscard] = [CardDiscarding.WouldDiscard],
         [BoostIconCounting.Counted] = [BoostIconCounting.Counted],
     });
 

@@ -218,6 +218,7 @@ kernel WhenCardEntersPlay trigger rr:enters-play A card transitions from an out-
 kernel Response trigger rr:response A Response ability may be triggered after its triggering condition resolves.
 kernel ForcedResponse trigger rr:forced.1 A Forced Response ability must resolve after its triggering condition does.
 kernel Special trigger rr:special A Special ability resolves only when another card ability instructs it.
+kernel WhenCardWouldBeDiscardedFromPlay trigger rr:discard A card is about to be placed into a discard pile from play, whatever instructed it: the would-be-discarded window a replacement answers.
 kernel WhenConsequentialDamageWouldBeDealt trigger rr:consequential-damage.1 Consequential damage is about to be dealt to an ally after it attacks or thwarts: the would-be-dealt condition of that damage, which an interrupt may qualify with damage as any other.
 kernel stunned value rr:status-cards.2 One of the three status card types; a value of the status slot of giveStatus.
 kernel confused value rr:status-cards.2 One of the three status card types; a value of the status slot of giveStatus.

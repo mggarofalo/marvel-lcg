@@ -28,6 +28,9 @@ internal static class AbilityTriggerRoleMatching
     private static bool Matches(World world, AbilityTrigger trigger, Card card, Occurrence occurrence,
         int? restricted, AbilityWindowAdmission.Candidate? instance) =>
         MadeWith(trigger.Source, occurrence)
+        // rr:replacement-effect.1: a replaced discard "is treated as if it did not occur",
+        // so its occurrence answers nothing once the copy has left play.
+        && CardDiscarding.Imminent(world, occurrence)
         && Subject(world, trigger.Subject, card, occurrence, restricted, instance?.TriggeringDefeat)
         && Role(world, trigger.Actor, card, instance?.TriggeringActor ?? occurrence.ActorFacts, restricted, occurrence)
         && Target(world, trigger, card, occurrence, restricted, instance?.TriggeringAttack)

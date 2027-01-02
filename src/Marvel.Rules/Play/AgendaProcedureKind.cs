@@ -36,6 +36,8 @@ public enum AgendaProcedureKind
     EncounterEntry,
     /// <summary>A ready instruction after its would-ready interrupt window.</summary>
     Readying,
+    /// <summary>One card's discard from play after its would-be-discarded interrupt window.</summary>
+    Discarding,
     /// <summary>A boost-icon count after its interrupt window.</summary>
     BoostCount,
 }
