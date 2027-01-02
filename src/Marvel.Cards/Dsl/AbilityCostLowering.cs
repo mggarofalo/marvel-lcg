@@ -44,6 +44,7 @@ internal static class AbilityCostLowering
             "consumeCampaignCard" => new AbilityCostEffect.ConsumeCampaignCard(CostCard(argument, child)),
             "spend" => AbilitySpendLowering.Lower(argument, child),
             "spendX" => PrintedXCost(argument, child),
+            "removeCounters" when ChoosesCount(argument) => AbilityCostShape.Paid(node.Kind, ChosenCountersCost(argument, child), child),
             "chooseCard" => AbilityCostShape.Paid(node.Kind, AbilityCostChoiceLowering.Lower(argument, child), child),
             // Every other word is an effect's, lowered as one and held to what a payment performs.
             _ => AbilityCostShape.Paid(node.Kind, AbilityEffectLowering.LowerEffect(value, location), child),
@@ -104,6 +105,19 @@ internal static class AbilityCostLowering
         // One payment decision carries one list of chosen cards, so it answers one choice.
         if (builder.Count(cost => cost is AbilityCostEffect.ChooseCards) > 1)
             throw new RulesNotImplementedException("two choices in one cost require a payment decision that answers each");
+        // One payment decision defines one number, and 'removed' reads one number: the count of
+        // a chosen removal is the only number of its cost, and its counters the only ones removed.
+        if (builder.Any(cost => cost is AbilityCostEffect.RemoveChosenCounters)
+            && builder.Count(cost => cost is AbilityCostEffect.RemoveChosenCounters or AbilityCostEffect.SpendChosen
+                or AbilityCounterEffect.RemoveCounters) > 1)
+            throw location.Error("a cost with a chosen number of counters chooses no other number and removes no other counters");
+        // Each number is admitted as the fixed removal it would be. The projections of a heal,
+        // of damage and of a card leaving play beside a removal follow a written count only.
+        if (builder.Any(cost => cost is AbilityCostEffect.RemoveChosenCounters) && builder.Any(cost => cost is not
+                (AbilityCostEffect.RemoveChosenCounters or AbilityEffect.Spend
+                    or AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Exhaust })))
+            throw new RulesNotImplementedException(
+                "a chosen number of counters is paid alone, or beside an exhaust or a resource price");
         if (builder.Any(cost => cost is AbilityCostEffect.ChooseCards { ExhaustsUpgradesOnYourHero: true }))
             throw new RulesNotImplementedException(
                 "attached-upgrade exhaustion in a compound arrow cost requires simultaneous payment");

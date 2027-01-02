@@ -89,8 +89,10 @@ internal static class AbilityWindowResolution
             throw new RulesNotImplementedException(
                 $"'{card.FaceId}' cannot initiate this ability while its printed condition is false");
         EnsureAvailable(execution, world, card, found, occurrence);
-        if (!CanPayAbility(execution, world, card, found, resolving)
-            || !CanInitiateAbility(execution, card, found, resolving, cast, answer))
+        var paid = Paid(world, card, found, resolving, answer);
+        cast = cast.ForReachability(cast.Reachability with { PaymentCost = paid.Cost });
+        if (!CanPayAbility(execution, world, card, paid, resolving)
+            || !CanInitiateAbility(execution, card, paid, resolving, cast, answer))
             return invocation => invocation.Finish(events);
 
         // `rr:initiating-abilities` keeps the steps apart, and step 5 pays
@@ -118,6 +120,13 @@ internal static class AbilityWindowResolution
             return invocation.Report(events);
         };
     }
+
+    // rr:cost.9: a number the payer defines makes the cost the removal of exactly that many,
+    // and that cost is the one checked and admitted (rr:cost.6). A mandatory ability has no
+    // payer's answer, and its cost is refused as one that needs a decision.
+    private static CompiledCardAbility Paid(World world, Card card, CompiledCardAbility found, int resolving, Decision answer) =>
+        AbilityTypes.IsMandatory(found.Trigger.Timing) || resolving < 0 ? found
+            : AbilityChosenCounters.Answered(world, card, resolving, found, answer.DefinedValues);
 
     private static AbilityResolutionState CreateAbilityState(
         World world, Card card, Occurrence occurrence, int resolving,

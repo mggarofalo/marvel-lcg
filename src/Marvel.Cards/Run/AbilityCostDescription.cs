@@ -54,6 +54,8 @@ internal static class AbilityCostDescription
             (counters.Every ? $"Remove each {Counter(counters.Counter)} counter "
                 : $"Remove {Number(AbilityCostShape.Amount(counters.Count))} {Counter(counters.Counter)} counter{Plural(AbilityCostShape.Amount(counters.Count))} ")
                 + $"from {Name(world, source, player, counters.Card)}",
+        AbilityCostEffect.RemoveChosenCounters counters =>
+            $"Remove {Range(counters.Count)} {Counter(counters.Counter)} counters from {Name(world, source, player, counters.Card)}",
         AbilityEffect.Heal heal => $"Heal {Number(AbilityCostShape.Amount(heal.Amount))} damage from {Name(world, source, player, heal.Card)}",
         AbilityEffect.Damage damage => Damage(world, source, player, damage),
         _ => null,

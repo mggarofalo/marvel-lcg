@@ -68,8 +68,10 @@ internal static class AbilityResolutionActions
         // that produced Actions before any cost moves a card or exhausts a
         // game element. `rr:cost.6` and `rr:event.3` make target availability
         // part of whether the cost may be paid at all.
+        // rr:cost.6: a number the payer defines is held to the same admission, asked of that number.
+        var number = AbilityChosenCounters.Answered(world, card, ability.Player, found.Cost, values);
         var admission = execution.offerQueries.ActionAdmission(
-            world, card, found, ability.Player, occurrence, chosen, reduction);
+            world, card, found, ability.Player, occurrence, new(chosen, reduction, number));
         if (admission is null)
         {
             throw new RulesNotImplementedException(

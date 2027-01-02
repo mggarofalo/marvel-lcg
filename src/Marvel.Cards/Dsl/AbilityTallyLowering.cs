@@ -35,8 +35,12 @@ internal static class AbilityTallyLowering
             .Concat(AbilityEffectStructure.EffectConditions(node).SelectMany(AbilityPaymentMeasureLowering.Leaves)))
             .Any(number => number is AbilityNumber.Tallied { Of: AbilityTally.Removed });
         if (!read) return;
-        string[] counters = [.. cost.Concat(nodes).OfType<AbilityCounterEffect.RemoveCounters>()
-            .Select(removal => removal.Counter).Distinct(StringComparer.Ordinal)];
+        string[] counters = [.. cost.Concat(nodes).Select(node => node switch
+            {
+                AbilityCounterEffect.RemoveCounters removal => removal.Counter,
+                AbilityCostEffect.RemoveChosenCounters removal => removal.Counter,
+                _ => null,
+            }).OfType<string>().Distinct(StringComparer.Ordinal)];
         if (counters.Length == 0)
             throw location.Error("'removed' is the number of counters this ability removed: no removeCounters stands in its cost or its effect");
         // One number cannot say how many of each kind left.

@@ -35,6 +35,9 @@ internal static class AbilityCostShape
             case AbilityCostEffect.ChooseCards choice:
                 Chosen(choice, location);
                 break;
+            case AbilityCostEffect.RemoveChosenCounters counters:
+                Fixed(counters.Card, location.Child("card"));
+                break;
             default:
                 throw new RulesNotImplementedException($"'{word}' before the arrow has no payment");
         }
@@ -117,6 +120,7 @@ internal static class AbilityCostShape
         AbilityEffect.CardAction { Selection: not AbilityCardSelection.AtRandom } action => action.Selection,
         AbilityEffect.MoveCard move => move.Cards,
         AbilityCounterEffect.RemoveCounters counters => counters.Card,
+        AbilityCostEffect.RemoveChosenCounters counters => counters.Card,
         AbilityEffect.Heal heal => heal.Card,
         AbilityEffect.Damage damage => damage.Cards,
         AbilityCostEffect.ConsumeCampaignCard consume => consume.Card,

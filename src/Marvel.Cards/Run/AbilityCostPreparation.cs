@@ -47,6 +47,9 @@ internal sealed class AbilityCostPreparation
     internal AbilityCostPayment Build(ImmutableArray<AbilityEffect> cost)
     {
         cost = AbilityInvocationPayment.Expand(world, player, cost);
+        // rr:cost.9: the payer has defined the number; the payment removes exactly that many.
+        if (AbilityChosenCounters.Answered(world, source, player, cost, variables) is { } number)
+            cost = AbilityChosenCounters.Numbered(cost, number);
         completeCost = cost;
         AttachedUpgradeCostBound.Validate(world, source, player, cost, paying);
         var price = AbilityPaymentPricing.Price(world, source, player, cost, resourceAbilities);
