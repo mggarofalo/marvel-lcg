@@ -1,15 +1,15 @@
 # The setup dataset
 
-`datasets/setup/setup.json` declares scenario and hero recipes. Complete-product
-admission determines which declared products the runtime can start; an incomplete
-expansion is excluded from public discovery as a whole.
+`datasets/setup/setup.json` declares scenario, hero and encounter-set recipes,
+and the products that offer them.
 
-`RuntimeProductAdmission` owns the closed accepted-product policy: Core Set,
-Rise of Red Skull, Captain America, Wrecking Crew and the complete Green Goblin,
-Ms. Marvel, Thor, Black Widow, Doctor Strange, Hulk and Ant-Man integration candidates. Merely adding an authored ability or setup
-recipe does not admit another product. Unaccepted product-owned recipes are excluded; a retained accepted recipe that references an unavailable face
-still fails validation. The same admitted face set controls discovery, research
-cards' runtime-support flags, deck assessment and game creation.
+`ProductAdmission.Admit` reads the `products` section ([below](#declared-products))
+and decides what a host offers: the setup rows some product brings and the faces
+some product holds. No product is named in C#. Adding an authored ability or setup
+row offers nothing until a product brings or holds it. A declaration that does not
+hold together fails the load; it never yields a quietly smaller offer. The same
+face set controls discovery, research cards' runtime-support flags, deck
+assessment and game creation.
 
 The dataset is authored. Scenario composition and starter-deck contents are
 printed in rules inserts, Learn to Play material and product lists rather than
@@ -21,21 +21,20 @@ sources, and `SetupDatasetTests` is the dataset gate.
 
 The file has 3 groups of rows, and a `products` section ([below](#declared-products)) saying which of them are offered:
 
-| Group | Admitted rows | Declared rows |
+| Group | Offered rows | Declared rows |
 |---|---:|---:|
-| `campaigns` | 39 Core Set, Rise of Red Skull, Wrecking Crew and Green Goblin scenario/mode combinations; the two declared Kang modes and the two declared modes each of Brotherhood of Badoon, Nebula and Ronan the Accuser are not admitted | 47 |
-| `heroes` | 14 Core Set, Rise of Red Skull, Captain America, Ms. Marvel, Thor, Black Widow, Doctor Strange, Hulk and Ant-Man starter decks | 14 |
-| `encounter_sets` | 20 Core Set, Rise of Red Skull, Green Goblin, Kree Fanatic and Galaxy's Most Wanted fixed/modular sets; the three declared Kang modular sets, Ship Command and Galactic Artifacts are not admitted | 25 |
+| `campaigns` | 39 scenario and mode rows; the Kang, Brotherhood of Badoon, Nebula and Ronan the Accuser rows, two modes each, are brought by no product | 47 |
+| `heroes` | 19 starter decks | 19 |
+| `encounter_sets` | 21 fixed and modular sets; Ship Command, Temporal, Anachronauts and Master of Time are brought by no product | 25 |
 
 Ms. Marvel is admitted as a complete integration candidate. Her 40-card starter,
 obligation and nemesis set follow the pinned FFG divider in
-`datasets/rules-packs/mc05/UPSTREAM.md`. Admission requires all 34 printed faces
-and the exact recipe; any missing face or changed required composition closes
-the complete pack. Public setup covers one through four seats in Core and Rise
-of Red Skull scenarios, legal custom decks, and a pending Morphogenetics response
-across session restart. These checks do not establish whole-game or native acceptance.
+`datasets/rules-packs/mc05/UPSTREAM.md`. Public setup covers one through four
+seats in Core and Rise of Red Skull scenarios, legal custom decks, and a pending
+Morphogenetics response across session restart. These checks do not establish
+whole-game or native acceptance.
 
-Four Green Goblin modular sets are also declared and admitted by the complete-product candidate policy: A Mess of Things contains 02037, 02038, 02039
+Four Green Goblin modular sets are also declared, and brought by the `gob` product: A Mess of Things contains 02037, 02038, 02039
 and two copies of 02040; Goblin Gimmicks contains two copies each of
 02033–02036; Power Drain contains one copy each of 02041–02045. Running Interference contains 02046, 02047, 02048 and two copies of 02049.
 All four sets require exact physical quantities and modular roles for admission.
@@ -338,17 +337,15 @@ The shipped section declares 23 products. It states what is offered; it is not
 evidence that a product is accepted. [scope.md](scope.md) says which products
 have complete, verified runtime content and what that evidence is.
 
-Hosts read the compiled `RuntimeProductAdmission`. `ProductAdmissionEquivalenceTests`
-holds the declared section to it on the shipped datasets: the same playable
-faces, the same hero, scenario and encounter-set keys in the same order, and the
-campaign. `SetupProductTests` holds the parser's refusals and each rule above to
+`DatasetGameFactory` deals from what `ProductAdmission.Admit` returns.
+`SetupProductTests` holds the parser's refusals and each rule above to
 declarations written into a copy of the shipped file.
 
 ## Dataset gates
 
 `SetupDatasetTests` checks that:
 
-- declared recipes resolve and runtime discovery respects complete-product admission;
+- declared recipes resolve and discovery offers only what the products bring;
 - every referenced card face resolves in the generated card catalog;
 - ordinary scenarios contain the required Standard or Expert set, while independent encounter groups use their own decks;
 - modular recommendations resolve and remain replaceable;
@@ -381,7 +378,7 @@ recipes, `kang` and `kang_expert`. Temporal has 11030×3, 11031×2, 11032 and
 `mot`, the printed set code) has 11047, 11048×2, 11049×2, 11050 and 11051×2.
 The pinned MarvelSDB `pack/toafk_encounter.json` supplies the quantities, and
 `pack:mc11:adjustable-difficulty` makes each set usable in other scenarios.
-Complete-product admission excludes the scenario and all three sets, even when
+No product brings the scenario or the three sets, so they are not offered though
 every face is authored. `KangModularSetupTests` and `KangRecipeAdmissionTests`
 gate composition and that exclusion.
 
@@ -435,75 +432,63 @@ Thor is a complete integration candidate, with all 35 printed faces and an exact
 40-card starter: 15 signature, 17 Aggression and 8 Basic. The pinned divider in
 `datasets/rules-packs/mc06/UPSTREAM.md` supplies the starter; numbered nemesis
 components resolve its quantity discrepancy as two Frost Giants and one Trickster.
-`ThorSetupTests` and `ThorAdmissionTests` pin composition and whole-pack closure.
+`ThorSetupTests` and `PublishedStarterTests` pin composition.
 Extra customization cards 06031–06034 are admitted but absent from the starter.
 This candidate remains on hold for independent Loki and Hammer Throw preflight
 review; setup evidence does not establish whole-game or native acceptance.
 
+Black Widow is admitted as a complete integration candidate. The pinned
+authority is `datasets/rules-packs/mc07/UPSTREAM.md`; extra customization cards
+08030–08033 are admitted separately from the starter. Public tests cover one
+through four seats in Core and Rise of Red Skull, custom-deck ownership, all
+four extra cards, and Natasha's pending Preparation-play response across strict
+JSON save and a fresh host. Admission and these focused journeys do not
+establish complete-game, native or platform acceptance.
 
-Black Widow is admitted as a complete integration candidate. All 34 printed faces
-(08001a/b and 08002–08033) and the exact 40-card divider starter, obligation
-and five-card nemesis set are required together. The pinned authority is
-`datasets/rules-packs/mc07/UPSTREAM.md`; extra customization cards 08030–08033
-are admitted separately from the starter. Public tests cover one through four
-seats in Core and Rise of Red Skull, custom-deck ownership, all four extra cards,
-and Natasha's pending Preparation-play response across strict JSON save and a
-fresh host. Admission and these focused journeys do not establish complete-game,
-native or platform acceptance.
-
-
-Doctor Strange has candidate public admission for all 40 printed faces
-(09001a/b and 09002-09039). The pinned mc08 divider in
+Doctor Strange has candidate public admission for all 40 printed faces (09001a/b
+and 09002-09039). The pinned mc08 divider in
 `datasets/rules-packs/mc08/UPSTREAM.md` supplies 15 signature, 17 Protection and
 8 Basic cards, a separate obligation, five nemesis cards and five Invocations.
 The typed Invocation recipe has one each of 09032-09036, outside the ordinary
-40-card deck. Missing any required face or changing the pinned recipe closes
-the entire product. Extra cards 09037-09039 remain outside the starter and enter
-legal custom decks at printed copy limits. Discovery now has fourteen heroes,
-39 scenario/mode recipes and fifteen encounter sets. Public setup and focused
-action evidence are recorded in `docs/content/doctor-strange-public-admission.md`;
-complete-game, fresh-host replay and final combined acceptance belong to the
-separate MARVEL-838 packet.
-
+40-card deck. Extra cards 09037-09039 remain outside the starter and enter legal
+custom decks at printed copy limits. Discovery now has fourteen heroes, 39
+scenario/mode recipes and fifteen encounter sets. Public setup and focused
+action evidence are recorded in
+`docs/content/doctor-strange-public-admission.md`; complete-game, fresh-host
+replay and final combined acceptance belong to the separate MARVEL-838 packet.
 
 Hulk has candidate public admission for all 33 printed faces (10001a/b and
 10002–10032). The pinned FFG divider in `datasets/rules-packs/mc09/UPSTREAM.md`
 supplies the exact 40-card starter: 15 signature, 17 Aggression and 8 Basic.
-Identity, Inner Demons (10025 ×1) and the five-card nemesis set
-(10026 ×1, 10027 ×1, 10028 ×3) are separate. Missing any required authored or
-catalog face, changed pack membership or an incorrect required recipe closes
-the complete pack. Extras 10029–10032 stay outside the starter and enter legal
-custom decks at printed copy limits. Public discovery has fourteen heroes,
-39 scenario/mode recipes and fifteen encounter sets. Focused setup/admission
-evidence is recorded in `docs/content/hulk-public-admission.md`; this candidate
-does not establish complete-game, native or final combined acceptance.
+Identity, Inner Demons (10025 ×1) and the five-card nemesis set (10026 ×1, 10027
+×1, 10028 ×3) are separate. Extras 10029–10032 stay outside the starter and
+enter legal custom decks at printed copy limits. Public discovery has fourteen
+heroes, 39 scenario/mode recipes and fifteen encounter sets. Focused
+setup/admission evidence is recorded in `docs/content/hulk-public-admission.md`;
+this candidate does not establish complete-game, native or final combined
+acceptance.
 
-
-Kree Fanatic has candidate public admission as a modular encounter set only.
-The pinned seven-page FFG PDF recorded in
+Kree Fanatic has candidate public admission as a modular encounter set only. The
+pinned seven-page FFG PDF recorded in
 `docs/content/research/remaining/ronan-source-pin.md` supplies one copy each of
-90001–90003 and two copies each of 90004–90005. All five authored/catalog faces,
-exact pack membership, modular role and the complete seven-copy recipe are required
-together. A missing face or malformed recipe closes the entire set while preserving
-predecessor products. Standard and Expert scenario slots accept its normal modular
-selection with starter or legal custom player decks. Recommended defaults remain
-scenario-owned. Discovery has nineteen heroes, 39 scenario/mode recipes and twenty
-encounter sets, eighteen of them modular. The separate Galaxy’s Most Wanted Ronan
-scenario remains unsupported. Focused evidence is in
-`docs/content/ronan-public-admission.md`; this gate does not establish complete-game,
-fresh-host or native acceptance.
+90001–90003 and two copies each of 90004–90005. Standard and Expert scenario
+slots accept its normal modular selection with starter or legal custom player
+decks. Recommended defaults remain scenario-owned. Discovery has nineteen
+heroes, 39 scenario/mode recipes and twenty encounter sets, eighteen of them
+modular. The separate Galaxy’s Most Wanted Ronan scenario remains unsupported.
+Focused evidence is in `docs/content/ronan-public-admission.md`; this gate does
+not establish complete-game, fresh-host or native acceptance.
 
 The Galaxy’s Most Wanted's Band of Badoon is admitted as a modular set of ten
 physical cards: two Badoon Assassin, three Badoon Grunt, one Badoon Lieutenant,
 two Badoon Sentry and two Badoon Warlord (16117–16121), the quantities of the
-vendored MarvelSDB snapshot. All five faces, exact pack membership, the modular
-role and the complete ten-copy recipe are required together. The Brotherhood of
-Badoon scenario declares Standard and Expert recipes: Drang (I)/(II) or
-(II)/(III), Terrestrial Invasion and Protect the Planet, the Standard (and Expert)
-and Ship Command sets, the seven Brotherhood of Badoon encounter cards and the
-Badoon Ship set aside for its main scheme's setup. The scenario's faces are not
-admitted, since the scenario waits for the withheld Ship Command set, so both
-recipes name closed faces and stay outside discovery. Evidence is in
+vendored MarvelSDB snapshot. The Brotherhood of Badoon scenario declares
+Standard and Expert recipes: Drang (I)/(II) or (II)/(III), Terrestrial Invasion
+and Protect the Planet, the Standard (and Expert) and Ship Command sets, the
+seven Brotherhood of Badoon encounter cards and the Badoon Ship set aside for
+its main scheme's setup. The scenario's faces are not admitted, since the
+scenario waits for the withheld Ship Command set, so both recipes name closed
+faces and stay outside discovery. Evidence is in
 `docs/content/brotherhood-of-badoon.md`.
 
 The Ronan the Accuser scenario declares Standard and Expert recipes: Ronan the
@@ -533,6 +518,6 @@ Artifacts, Kree Militants, Menagerie Medley and Space Pirates modular sets
 (ruling 408decdf6cd8c4b5) with the MarvelSDB snapshot's physical quantities:
 Galactic Artifacts one copy each of 16122–16130; Kree Militants one 16131, three
 16132, two 16133 and three 16134; Menagerie Medley four 16135, three 16136 and two
-16137; Space Pirates one 16138, four 16139, one 16140 and two 16141. Each set is
-admitted alone when every face is authored and its recipe is exact, in order, with
-the modular role (`GalaxyModularSetAdmission`).
+16137; Space Pirates one 16138, four 16139, one 16140 and two 16141. Each set is a product
+of its own; `PublishedModularSetTests` holds each recipe to these quantities, in
+order, with the modular role.

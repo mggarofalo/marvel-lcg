@@ -65,7 +65,7 @@ public sealed class MsMarvelSetupTests
     {
         var setup = SetupCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("setup", "setup.json")));
         var cards = CardCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));
-        var admitted = RuntimeProductAdmission.Discover(setup, cards,
+        var admitted = ProductAdmission.Admit(setup, cards,
             cards.Faces.ToHashSet(StringComparer.Ordinal));
 
         Assert.Contains("ms_marvel", setup.HeroNames);

@@ -28,19 +28,4 @@ public sealed class MessOfThingsSetupTests
             Assert.Equal("a_mess_of_things", Cards.EncounterSet(face));
         });
     }
-
-    [Fact]
-    public void IncompleteProductClosesModularRecipeDiscovery()
-    {
-        // Product admission requires every face, including faces outside this modular set.
-        var admitted = RuntimeProductAdmission.Discover(Setup, Cards,
-            Cards.Faces.Where(face => face != "02049").ToHashSet(StringComparer.Ordinal));
-
-        Assert.Contains("a_mess_of_things", Setup.EncounterSetNames);
-        Assert.DoesNotContain("a_mess_of_things", admitted.Setup.EncounterSetNames);
-        Assert.All(Setup.EncounterSet("a_mess_of_things"), face =>
-            Assert.DoesNotContain(face, admitted.Playable));
-        Assert.Contains("bomb_scare", admitted.Setup.EncounterSetNames);
-        Assert.Contains("hydra_patrol", admitted.Setup.EncounterSetNames);
-    }
 }

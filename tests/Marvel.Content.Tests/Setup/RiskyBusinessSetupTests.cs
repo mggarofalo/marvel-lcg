@@ -101,17 +101,4 @@ public sealed class RiskyBusinessSetupTests
         Assert.Equal(expected.Generator.GetState().Index, world.Random.Generator.GetState().Index);
         Assert.Equal(expected.Generator.GetState().Words, world.Random.Generator.GetState().Words);
     }
-
-    [Fact]
-    public void IncompleteProductRecipesRemainExcluded()
-    {
-        // Complete-product acceptance is repository policy, independent of authoring.
-        var admitted = RuntimeProductAdmission.Discover(Setup, Cards, Cards.Faces.Where(face => face != "02049").ToHashSet(StringComparer.Ordinal));
-        Assert.DoesNotContain("risky_business", admitted.Setup.CampaignNames);
-        Assert.DoesNotContain("risky_business_expert", admitted.Setup.CampaignNames);
-        Assert.DoesNotContain("goblin_gimmicks", admitted.Setup.EncounterSetNames);
-        Assert.DoesNotContain("02004b", admitted.Playable);
-        Assert.Contains("02033", AuthoredCards.Book.Authored);
-        Assert.Contains("rhino", admitted.Setup.CampaignNames);
-    }
 }

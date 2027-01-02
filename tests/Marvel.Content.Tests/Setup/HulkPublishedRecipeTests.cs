@@ -22,7 +22,7 @@ public sealed class HulkPublishedRecipeTests
         Assert.Equal(Signature, hero.HeroDeck);
         Assert.Equal(Customization, hero.PlayerDeck);
         Assert.Null(hero.InvocationDeck);
-        var admitted = RuntimeProductAdmission.Discover(setup, cards, AuthoredCards.Book.Authored);
+        var admitted = ProductAdmission.Admit(setup, cards, AuthoredCards.Book.Authored);
         Assert.Equal(33, admitted.Playable.Count(face => cards.Pack(face) == "hlk"));
         Assert.Equal(19, admitted.Setup.HeroNames.Count);
         Assert.Equal(39, admitted.Setup.CampaignNames.Count);

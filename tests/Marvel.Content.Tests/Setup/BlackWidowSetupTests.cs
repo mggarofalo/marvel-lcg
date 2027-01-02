@@ -38,7 +38,7 @@ public sealed class BlackWidowSetupTests
     {
         var setup = SetupCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("setup", "setup.json")));
         var cards = CardCatalog.Parse(File.ReadAllText(RepositoryPaths.Dataset("cards", "cards.json")));
-        var admitted = RuntimeProductAdmission.Discover(setup, cards, cards.Faces.ToHashSet(StringComparer.Ordinal));
+        var admitted = ProductAdmission.Admit(setup, cards, cards.Faces.ToHashSet(StringComparer.Ordinal));
         Assert.Contains("black_widow", setup.HeroNames);
         Assert.Contains("black_widow", admitted.Setup.HeroNames);
         Assert.Equal(34, admitted.Playable.Count(face => cards.Pack(face) == "bkw"));
