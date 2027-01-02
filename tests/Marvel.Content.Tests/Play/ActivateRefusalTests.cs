@@ -8,7 +8,6 @@ namespace Marvel.Content.Tests.Play;
 public sealed class ActivateRefusalTests
 {
     [Theory]
-    [InlineData("""{"activate":{"enemy":"theVillain"}}""", "kind")]
     [InlineData("""{"activate":{"enemy":"theVillain","kind":"defense"}}""", "activate/kind")]
     [InlineData("""{"activate":{"kind":"attack"}}""", "enemy")]
     [InlineData("""{"activate":{"enemy":"theVillain","kind":"scheme","dealBoostCards":"false"}}""", "dealBoostCards")]

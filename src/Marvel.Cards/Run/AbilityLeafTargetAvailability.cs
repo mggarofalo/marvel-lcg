@@ -42,7 +42,7 @@ internal static class AbilityLeafTargetAvailability
         "dealDamage" or "dealAttackDamage" => DamageTargets(DamageSelectionOf(node, cast), cast).Count > 0,
         "placeThreat" => ThreatHolders(node, cast).Count > 0,
         "placeAccelerationToken" => cast.World.TheCardIn(DeckType.MainSchemesArea) is not null,
-        "enemyAttacks" or "enemySchemes" => Every(ActivationOf(node, cast).Enemies, cast).Count > 0,
+        "enemyAttacks" or "enemySchemes" or "enemyActivates" => Every(ActivationOf(node, cast).Enemies, cast).Count > 0,
         "putIntoPlay" => AbilityAllyEntry.HasTarget(EffectOf<AbilityEffect.PutIntoPlay>(node, cast), cast),
         "search" => HasSearchableArea(node, cast),
         // Admission uses only the public deck count, never the hidden matching cards.

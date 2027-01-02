@@ -299,7 +299,7 @@ structure caption macro A macro's label template, for descriptions only.
 structure selector macro The parameter sort name for a card selection.
 structure duration macro The parameter sort name for a timing point that ends a lasting effect.
 structure word macro The parameter sort name for a bare word.
-structure kind selector The card-kind slot of select. Also the slot of activate naming the type of activation, attack or scheme (rr:activation). On a measure of defeats, the kinds of defeated character counted.
+structure kind selector The card-kind slot of select. Also the slot of activate naming the type of activation, attack or scheme (rr:activation); left out, the attacked player's form decides (rr:activation.1, rr:activation.2). On a measure of defeats, the kinds of defeated character counted.
 structure controller selector The slot of select keeping cards the resolving player controls.
 structure owner selector The slot of select keeping cards the resolving player owns.
 structure notTrait selector The slot of select keeping cards that lack a trait.

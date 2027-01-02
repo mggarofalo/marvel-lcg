@@ -27,7 +27,7 @@ internal sealed class AbilityChoiceAnswer(
             AbilityThreatMoveChoice.Answer(execution, cast, move, input);
             return cast.Events;
         }
-        if (operation is "and" or "enemyAttacks" or "enemySchemes")
+        if (operation is "and" or "enemyAttacks" or "enemySchemes" or "enemyActivates")
             return ApplyStructural(choice);
         if (SpecialOperations.Contains(operation)) return ApplySpecial(choice);
         if (choice is AbilityEffect.Choose options && input.Affordance >= 0 && input.Affordance < options.Options.Length
