@@ -101,11 +101,12 @@ public static class Discard
         // Status components use RemovedArea; encounter ownership is resolved
         // before departure so missing topology cannot partially mutate a card.
         var pile = DiscardRouting.PileFor(world, card);
+        CardDiscarding.RequireUnwatched(world, card, trigger, verb, subject);
         Commit(world, card, pile, new(trigger, verb, subject), events);
     }
 
     /// <summary>Carries out a discard that is allowed and whose pile is known.</summary>
-    private static void Commit(
+    internal static void Commit(
         World world, State.Card card, Area pile, DiscardCause cause, List<GameEvent> events)
     {
         string trigger = cause.Trigger;

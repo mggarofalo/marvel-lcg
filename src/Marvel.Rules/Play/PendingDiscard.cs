@@ -1,0 +1,26 @@
+using Marvel.Rules.State;
+
+namespace Marvel.Rules.Play;
+
+/// <summary>One card about to be placed into a discard pile from play.</summary>
+/// <param name="Card">The card.</param>
+/// <param name="Incarnation">The copy of it that was in play when the discard became imminent.</param>
+/// <param name="Trigger">What caused the discard, for the event stream.</param>
+/// <param name="Verb">The semantic reason the card moves.</param>
+/// <param name="Subject">Its effective public name before movement, when required.</param>
+public sealed record PendingDiscard(int Card, int Incarnation, string Trigger, string Verb, string? Subject)
+{
+    /// <summary>Whether this discard is still about to happen.</summary>
+    /// <remarks>
+    /// <c>rr:leaves-play.1</c>: a card that leaves play "becomes a new copy of that
+    /// card". <c>rr:replacement-effect.1</c>: "the original effect is treated as if
+    /// it did not occur". So a copy an interrupt moved out of play is not about to
+    /// be discarded any more.
+    /// </remarks>
+    public bool Imminent(World world)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        var card = world.Cards[Card];
+        return card.Incarnation == Incarnation && DeckTypes.IsInPlay(card.Area.Type);
+    }
+}

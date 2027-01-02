@@ -731,3 +731,58 @@ would-ready interrupts in one window are ordered by the first player
 attachment that leaves play before its turn no longer offers its interrupt.
 Status cards have no ready-replacement ability, so `rr:status-cards.2` priority
 does not arise in this window.
+
+## Would-discard replacement
+
+`rr:discard`: "Discarding is the act of attempting to move a card from a
+non-discard-pile play area to a discard pile." A discard from play has one
+triggering condition, `WhenCardWouldBeDiscardedFromPlay`, and `CardDiscarding`
+opens its interrupt window in front of the discard. Only a move from play into a
+discard pile is that condition (`ruling:6c77632d95782198`): a discard from a hand
+or a deck opens nothing, and neither does a move from play to anywhere else,
+including the Victory display and a move a defeated card's own ability makes
+before the discard is attempted.
+
+The window is a step only when an interrupt is waiting for it. Engine choice: an
+unobserved discard commits inline, so content without such an ability keeps its
+events, agenda and decisions. An observed discard schedules one
+`CardDiscardOperation` step per card, each with its own occurrence
+(`rr:triggering-condition.1`). The step's interrupt window is the ordinary one:
+one forced interrupt resolves unasked, several are ordered by the first player
+(`rr:forced.5`), a forced one precedes an optional one (`rr:forced.4`), and an
+optional one is an opportunity its controller may pass.
+
+A replacement is an ordinary effect that moves the card, such as `moveCard` of
+`trigger.subject`. The discard is imminent while the same copy is still in play
+(`rr:leaves-play.1`). Once an interrupt has moved it, the occurrence answers no
+further trigger (`rr:replacement-effect.1`: "no further interrupts or responses
+to that effect can be triggered"), the window closes, and the step moves nothing
+and emits nothing. An interrupt that discards the same copy again discards it at
+once, with no second window; that is the engine's choice, resting on
+`rr:triggering-condition.1`.
+
+`ruling:9abcb89111e37613`: "Discarding is the act of attempting to place a card
+into a discard pile. Even if the [card] ends up in a different game area, the
+cost ... was still paid". A card effect's `discard` therefore counts the card
+once it has left play, discarded or redirected, and text after `then` resolves.
+Applying that sentence to a discard that is an effect and not a cost is our
+reading, not a ruling. A defeat is recorded before its discard is attempted
+(`rr:damage.step.7`), so "after [a card] is defeated" resolves for a redirected
+card too.
+
+Two callers wait for the window: a card effect's `discard` of one card, which
+suspends behind the step as a would-ready does, and the discard that ends a
+defeat (`rr:damage.step.8`), after which the damage or threat procedure resumes.
+Every other discard from play goes through `Discard.Card`, which cannot wait and
+raises `RulesNotImplementedException` when an interrupt is waiting: the
+attachments of a leaving host (`rr:leaves-play.2`), a discard of each of several
+cards, a discard paid as a cost, the ally and Restricted limits, end-of-round
+cards, delayed discards, status replacement, stage inheritance, Kang and
+elimination. Also raising: `cancelOccurrence` aimed at this occurrence (keeping
+the card in play), a watched defeat of a host with a Victory attachment, and
+several side schemes defeated together when more than one waits for a window.
+`tests/Marvel.Architecture.Tests/discard-callers.txt` lists every caller of the
+entry that cannot wait.
+
+The pending discard lives on the step and its occurrence. Neither is saved or
+digested; replay rebuilds both.

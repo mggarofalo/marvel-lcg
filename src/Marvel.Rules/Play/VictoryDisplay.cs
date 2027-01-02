@@ -116,16 +116,27 @@ public static class VictoryDisplay
     }
 
     /// <summary>Moves Victory interrupts and their defeated host as one transaction.</summary>
-    internal static void MoveDefeatedCard(
+    /// <returns>Whether the host's discard was scheduled behind its would-be-discarded window.</returns>
+    internal static bool MoveDefeatedCard(
         World world, ICardFacts facts, Card host, string trigger,
         List<GameEvent> events)
     {
-        if (!SideSchemeDeparture.Allowed(world, host)) return;
+        if (!SideSchemeDeparture.Allowed(world, host)) return false;
         string? subject = EffectiveCards.HasProfile(host)
             ? EffectiveCards.Title(host, facts)
             : null;
         var victory = PreflightDefeatAttachments(world, facts, host);
         bool hostHasVictory = Timing.Keywords.Has(world, host, "victory", facts);
+        if (!hostHasVictory && CardDiscarding.Watched(world, host, trigger, "Defeat", subject) is { } pending)
+        {
+            // The scheduled discard ends the host's constants itself; a Victory
+            // attachment leaving ahead of it would need its own half of that.
+            if (victory.Count > 0)
+                throw new RulesNotImplementedException(
+                    $"card {host.ObjectId} has a Victory attachment and an ability waits for its discard");
+            CardDiscarding.Schedule(world, [pending], completion: null, continuation: null);
+            return true;
+        }
         var victoryRoots = victory.Select(card => card.ObjectId).ToHashSet();
         var constantsEnding = world.Effects.PreflightConstantsEnding(
             DefeatDepartureCards(world, [host]), victoryRoots);
@@ -143,6 +154,7 @@ public static class VictoryDisplay
         }
 
         constantsEnding.Complete(trigger, events);
+        return false;
     }
 
     /// <summary>The complete physical card set removed by one host defeat.</summary>

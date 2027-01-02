@@ -3003,6 +3003,18 @@ A trigger's `event` must be a condition the engine produces
 when it is read, so it cannot load and never fire. A resource ability and a
 Special are reached by a direct call and their `event` is that call's label.
 
+`WhenCardWouldBeDiscardedFromPlay` is the condition of a card about to be
+placed into a discard pile from play (`rr:discard`), whatever instructed it. Its
+`subject` is that card. It is read only with interrupt timing: nothing records a
+discard that happened, so a response to it is refused when the dataset is read.
+A replacement is an ordinary effect that moves `trigger.subject` somewhere else;
+once it has, the discard is no longer imminent (`rr:replacement-effect.1`) and no
+other interrupt to it is offered. `cancelOccurrence` of this occurrence raises.
+A discard from a hand or a deck is not this condition
+(`ruling:6c77632d95782198`). Which discards can wait for the window, and which
+raise when an interrupt is waiting, is in
+[timing.md](timing.md#would-discard-replacement).
+
 `WhenCardWouldReady` is the condition of every ready instruction: the end of
 the player phase, a card effect's `ready`, and a delayed ready. One instruction
 readies its cards together, so `subject: "attachedTo"` or `"this"` matches each

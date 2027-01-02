@@ -400,10 +400,10 @@ public sealed class CardsInWindowsTests
     }
 
     /// <summary>A board part-way through being set up for an attack.</summary>
-    private sealed record Board(World World, AbilityRunner Abilities, Card Charge);
+    internal sealed record Board(World World, AbilityRunner Abilities, Card Charge);
 
     /// <summary>A dealt board with Rhino about to attack a hero-form Spider-Man.</summary>
-    private static Board Attacking()
+    internal static Board Attacking()
     {
         var board = Prepare(Deal());
         var rhino = board.World.TheCardIn(DeckType.VillainArea)!;
