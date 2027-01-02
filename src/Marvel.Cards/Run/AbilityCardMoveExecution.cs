@@ -21,6 +21,9 @@ internal static class AbilityCardMoveExecution
             return new(true, false, null, ImmutableDictionary<string, long>.Empty);
         var cards = AbilityTakenCardsExecution.Take(
             move.Cards, move.Each, context.Expressions, context.Trigger, context.Events).ToArray();
+        if (move.To != AbilityMoveDestination.OwnerDiscardPile
+            && AbilityHostedDiscards.Of(Leaving(move, cards, context), context.World, context.Trigger) is { } hosted)
+            return AbilityHostedDiscards.Waits(hosted);
         var waiting = move.To == AbilityMoveDestination.OwnerDiscardPile ? Waiting(move, cards, context) : null;
         bool applied = Move(move, cards.Where(card => waiting?.Any(pending => pending.Card == card.ObjectId) != true), context);
         if (applied) AbilityTakenCardsExecution.Settle(move.Cards, context.Expressions, context.Trigger, context.Events);
@@ -35,6 +38,11 @@ internal static class AbilityCardMoveExecution
         foreach (var card in cards) Owner(card, move, context);
         return CardDiscarding.WatchedAmong(context.World, cards, context.Trigger, Verb(AbilityMoveDestination.OwnerDiscardPile, null));
     }
+
+    // A card the instruction may not remove from the game stays, and so do its attachments.
+    private static IEnumerable<Card> Leaving(AbilityEffect.MoveCard move, Card[] cards, AbilityDeckAndRevealContext context) =>
+        move.To != AbilityMoveDestination.RemovedFromGame ? cards
+            : cards.Where(card => new AbilitySelectorEvaluation(context.Expressions.Bindings).CanRemove(move.Cards, card));
 
     internal static bool Move(AbilityEffect.MoveCard move, IEnumerable<Card> cards, AbilityDeckAndRevealContext context)
     {
