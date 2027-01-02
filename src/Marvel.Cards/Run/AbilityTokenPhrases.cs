@@ -67,6 +67,11 @@ internal static class AbilityTokenPhrases
         remove.Every ? $"remove each {remove.Counter} counter from {Of(remove.Card)}"
             : $"remove {Count(remove.Count, remove.Counter + " counter")} from {Of(remove.Card)}";
 
+    internal static string RemoveChosenCounters(AbilityCostEffect.RemoveChosenCounters remove) =>
+        (remove.Ceiling is { } ceiling
+            ? $"remove up to {Count(new AbilityNumber.Constant(ceiling), remove.Counter + " counter")}"
+            : $"remove any number of {remove.Counter} counters") + $" from {Of(remove.Card)}";
+
     internal static string MoveCounters(AbilityCounterEffect.MoveCounters move) =>
         $"move {Count(move.Count, move.Counter + " counter")} from {Of(move.From)} to {Of(move.To)}";
 

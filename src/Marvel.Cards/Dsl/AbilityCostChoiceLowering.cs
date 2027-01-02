@@ -40,7 +40,7 @@ internal static class AbilityCostChoiceLowering
             : throw location.Child("effect").Error("a cost choice pays one part with 'chosen': an exhaust or a discard of it");
     }
 
-    private static AbilityCostRange Count(AbilityValue value, AbilityLocation location)
+    internal static AbilityCostRange Count(AbilityValue value, AbilityLocation location)
     {
         if (value is AbilityValue.Word { Value: AbilitySpendLowering.AnyNumber }) return new AbilityCostRange.Any();
         if (value is not AbilityValue.Map) return new AbilityCostRange.Exact(AbilityCostLowering.PositiveCount(value, location));

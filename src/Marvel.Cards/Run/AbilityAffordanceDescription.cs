@@ -22,7 +22,8 @@ internal static class AbilityAffordanceDescription
         // knowing what the ability does. One string does for both fields
         // because the engine carries one -- see the remarks on `Affordance.Id`.
         var price = DeclaredPrice(execution.offerQueries, world, card, found, ability.Player,
-            AbilityPaymentPricing.CombinedPrice(world, card, ability.Player, found, execution.resourceAbilities));
+            execution.offerQueries.AdmittedNumber(world, card, found, ability.Player,
+                AbilityPaymentPricing.CombinedPrice(world, card, ability.Player, found, execution.resourceAbilities)));
         TargetRequest? recipients = AbilityRecipientCommitment.Targets(execution, world, card, found, ability.Player, ability);
         string? contextual = AbilityReplacementDescription.Caption(execution, world, card, found, ability.Player);
         string? entry = AbilityEntryCounterDescription.Summary(execution, world, card, found, ability.Player);
@@ -79,7 +80,7 @@ internal static class AbilityAffordanceDescription
         // since this admission reads the chosen target rather than the price.
         return targets with { Legal = [.. targets.Legal.Where(id =>
             queries.ActionAdmission(world, card, ability, player,
-                world.Windows.Current?.Occurrence, [id], reduction) is not null)] };
+                world.Windows.Current?.Occurrence, new([id], reduction)) is not null)] };
     }
 
     // A captioned macro that wrote the ability's whole effect names what it does.

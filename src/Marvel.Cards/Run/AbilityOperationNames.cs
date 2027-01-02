@@ -98,6 +98,7 @@ internal static class AbilityOperationNames
         AbilityCostEffect.ConsumeCampaignCard => "consumeCampaignCard",
         AbilityCostEffect.SpendChosen { Resource: null } => "spendX",
         AbilityCostEffect.SpendChosen => "spend",
+        AbilityCostEffect.RemoveChosenCounters => "removeCounters",
         AbilityEffect.AfterActivation => "afterActivation",
         AbilityEffect.Dependent dependent => dependent.OnFull ? "then" : "otherwise",
         AbilityEffect.MoveThreat => "moveThreat",

@@ -91,6 +91,8 @@ internal static class AbilityPaymentRules
                     .SelectMany(source => source.Generates)),
                 1,
                 variable.Required(1)),
+            // rr:cost.9: the least number is one, so the card must hold one such counter.
+            AbilityCostEffect.RemoveChosenCounters => AbilityChosenCounters.Payable(world, card, player, [part]) is not null,
             // rr:cost.9: a choice of "any number" or "up to" a number is of at least one.
             AbilityCostEffect.ChooseCards choice => AbilityCostSelection.Candidates(world, card, player, choice).Count
                 >= AbilityCostSelection.Range(choice.Count, int.MaxValue).Min,
