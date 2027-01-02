@@ -38,7 +38,8 @@ internal static class AbilityDelayedExecution
         execution.RestorePersisted(cast, capture);
         cast.RestoreAbility(capture.Invocation.Address.Ordinal,
             capture.Cursor.Frames.Add(new AfterActivationFrame()), capture.Invocation.Address.Face);
-        AbilityContinuations.RecordImmediateActivationResult(cast.Results, result);
+        AbilityActivationReceipts.RecordWaited(cast.Results, result);
+        cast.Results["activationDamagePlaced"] = result.DamagePlaced;
         cast.Results["activationDamageToYou"] = result.DamageRecipients.Contains(
             world.Seats[capture.Cursor.Player].IdentityCard.ObjectId) ? 1 : 0;
         if (effect.Altered >= 0) cast.BindAlteration(world.Cards[effect.Altered]);

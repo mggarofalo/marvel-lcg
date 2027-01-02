@@ -131,7 +131,7 @@ public sealed class ActivationDefeatOutcomeTests
     public void QueuedActivationDefeatCannotQualifyTheOriginalActivation()
     {
         // The newly initiated activation resolves "after the current activation has finished resolving".
-        var runner = Runner(before: """{"enemyAttacks":{"enemies":{"select": {"kind": "minion"}},"against":"you"}},""");
+        var runner = Runner(before: """{"activate":{"enemy":{"select": {"kind": "minion"}},"kind":"attack","target":"you"}},""");
         var (world, ally) = Board(runner, survives: true);
         world.CreateCard("01102", world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0)));
         world.Seats[0].IdentityCard.TakeDamage(4);
@@ -214,8 +214,8 @@ public sealed class ActivationDefeatOutcomeTests
     {
         const string condition = """
             {"seq":[
-              {"placeCounters":{"card":"you","counter":"probeDefeats","count":{"result":"activationDefeatedCharacters"}}},
-              {"if":{"test":{"atLeast":{"value":{"result":"activationDefeatedCharacters"},"count":1}},
+              {"placeCounters":{"card":"you","counter":"probeDefeats","count":{"measure":{"of":"activation","total":"defeats"}}}},
+              {"if":{"test":{"atLeast":{"value":{"measure":{"of":"activation","total":"defeats"}},"count":1}},
                 "then":{"dealEncounterCards":{"player":"firstPlayer","count":1}}}}
             ]}
             """;
@@ -226,9 +226,9 @@ public sealed class ActivationDefeatOutcomeTests
             {"cards":[{"card":"90004","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
               "effect":{"seq":[
-                {"afterActivation":{"effect":{"seq":[
+                {"delayUntil":{"after":"activation","effect":{"seq":[
                   {"placeCounters":{"card":"you","counter":"probeCompleted","count":1}},
-                  {"placeCounters":{"card":"you","counter":"probeDamage","count":{"result":"activationDamage"}}},
+                  {"placeCounters":{"card":"you","counter":"probeDamage","count":{"measure":{"of":"activation","total":"damage"}}}},
                   BODY
                 ]}}}
                 BEFORE

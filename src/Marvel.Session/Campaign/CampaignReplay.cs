@@ -14,9 +14,9 @@ public static class CampaignReplay
         _ = CampaignSaveJson.Write(save);
         SessionReplay.RequireRuntimeCompatibility(compatibility, save.Compatibility);
         if (save.Configuration.Product != definition.Product
-            || CampaignSaveJson.Canonical(save.Compatibility with { Application = compatibility.Application })
-                != CampaignSaveJson.Canonical(compatibility))
+            || !ContentCompatibility.SameShipped(compatibility, save.Compatibility))
             throw new SessionCompatibilityException("campaign_compatibility", "campaign content or replay identity is unsupported");
+        ContentCompatibility.Require(compatibility, save.Compatibility);
         var state = CampaignRules.Create(definition, save.Configuration.Players,
             save.Configuration.Expert, save.Configuration.Seed);
         var proofs = new Dictionary<int, SessionSave>();

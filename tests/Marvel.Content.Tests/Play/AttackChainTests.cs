@@ -36,11 +36,12 @@ public sealed class AttackChainTests
                     "subject": "this"
                   },
                   "effect": {
-                    "enemySchemes": {
-                      "enemies": {
+                    "activate": {
+                      "enemy": {
                         "titled": "Piledriver"
                       },
-                      "against": "you"
+                      "kind": "scheme",
+                      "target": "you"
                     }
                   }
                 }
@@ -75,13 +76,15 @@ public sealed class AttackChainTests
                             "inAttackChain": "attack"
                           },
                           "then": {
-                            "afterActivation": {
+                            "delayUntil": {
+                              "after": "activation",
                               "effect": {
-                                "enemyAttacks": {
-                                  "enemies": {
+                                "activate": {
+                                  "enemy": {
                                     "titled": "Wrecker"
                                   },
-                                  "against": "you",
+                                  "kind": "attack",
+                                  "target": "you",
                                   "dealBoostCards": "false"
                                 }
                               }

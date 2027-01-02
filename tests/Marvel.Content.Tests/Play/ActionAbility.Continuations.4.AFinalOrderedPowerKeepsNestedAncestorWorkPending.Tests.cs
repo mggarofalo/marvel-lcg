@@ -112,9 +112,9 @@ public sealed class ActionAbilityContinuationsAFinalOrderedPowerKeepsNestedAnces
     }
 
     [Fact]
-    public void AFirstActivationResumesTheRestOfASequence()
+    public void AnActivationResumesTheRestOfASequence()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "WhenRevealed", """{ "seq": [ { "enemyAttacks": { "enemies": "theVillain", "first": "true" } }, { "draw": { "player": "you", "count": 1 } } ] }""", eventName: Steps.CardRevealed);
+        var runner = Runner(AuthoredCards.AuntMay, "WhenRevealed", """{ "seq": [ { "activate": { "enemy": "theVillain", "kind": "attack" } }, { "draw": { "player": "you", "count": 1 } } ] }""", eventName: Steps.CardRevealed);
         Card? source = null;
         var(_, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner);
         int held = world.Seats[0].Hand.Cards.Count;
@@ -129,7 +129,7 @@ public sealed class ActionAbilityContinuationsAFinalOrderedPowerKeepsNestedAnces
     [Fact]
     public void AFinalNestedSequenceEndpointDoesNotInventAThreatContinuation()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "WhenRevealed", """{ "seq": [ { "seq": [ { "enemyAttacks": { "enemies": "theVillain" } }, { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } } ] } ] }""", eventName: Steps.CardRevealed);
+        var runner = Runner(AuthoredCards.AuntMay, "WhenRevealed", """{ "seq": [ { "seq": [ { "activate": { "enemy": "theVillain", "kind": "attack" } }, { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } } ] } ] }""", eventName: Steps.CardRevealed);
         Card? source = null;
         var(_, world) = Playing(board => source = InPlay(board, AuthoredCards.AuntMay), abilities: runner);
         runner.ExecuteReveal(world, source!, 0);

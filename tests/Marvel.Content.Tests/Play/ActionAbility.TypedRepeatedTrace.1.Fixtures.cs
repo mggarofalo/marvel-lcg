@@ -19,7 +19,7 @@ internal static class ActionAbilityTypedRepeatedTraceFixtures
                 "test":{"inForm":{"player":"firstPlayer","form":"hero"}},
                 "then":{"seq":{{{{{{sequence}}}}}}},
                 "else":{"attack":{"target":"theVillain",
-                  "effect":{"enemyAttacks":{"enemies":"theVillain"}}}}
+                  "effect":{"activate":{"enemy":"theVillain","kind":"attack"}}}}
               }}}}
             }]}]}
             """);

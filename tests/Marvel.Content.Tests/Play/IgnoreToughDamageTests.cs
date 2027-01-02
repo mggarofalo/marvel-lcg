@@ -177,7 +177,7 @@ public sealed class IgnoreToughDamageTests
             {"eachPlayer":{"effect":{"if":{
               "test":{"inForm":{"player":"firstPlayer","form":"hero"}},
               "then":{"dealDamage":{"cards":{"titled":"Spider-Man"},"amount":1{{{{{{marker}}}}}}}},
-              "else":{"attack":{"target":"theVillain","effect":{"enemyAttacks":{"enemies":"theVillain"}}}}
+              "else":{"attack":{"target":"theVillain","effect":{"activate":{"enemy":"theVillain","kind":"attack"}}}}
             }}}}
             """, cost: """{"exhaust":"this"}""");
         Card? source = null;

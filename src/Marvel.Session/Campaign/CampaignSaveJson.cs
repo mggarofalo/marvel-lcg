@@ -61,6 +61,8 @@ public static class CampaignSaveJson
             throw new SessionSaveException("campaign save version is unsupported");
         if (save.Compatibility is null || save.Identity is null || save.Configuration is null || save.State is null)
             throw new SessionSaveException("campaign save lacks required records");
+        if (!ContentIdentityValidation.IsValid(save.Compatibility.Content))
+            throw new SessionSaveException("campaign save content identity is invalid");
         ValidateDimensions(save);
         ValidateState(save);
         ValidateHistory(save);

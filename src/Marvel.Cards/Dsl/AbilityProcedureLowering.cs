@@ -194,39 +194,26 @@ internal static class AbilityProcedureLowering
         string kind = Text(Required(fields, "kind", location), location.Child("kind"));
         if (kind is not ("attack" or "scheme"))
             throw location.Child("kind").Error("expected 'attack' or 'scheme'");
-        return Activation(fields, location, kind == "attack", ("enemy", "target", "amount"), first: false);
-    }
-
-    internal static AbilityEffect.ActivateEnemies ActivationEffect(AbilityValue value, AbilityLocation location, bool attack)
-    {
-        var fields = Fields(value, location, "enemies", "against", "first", "dynamic", "modifier", "dealBoostCards", "chooseEnemy");
-        return Activation(fields, location, attack, ("enemies", "against", "modifier"), Boolean(fields, "first", location));
-    }
-
-    private static AbilityEffect.ActivateEnemies Activation(
-        IReadOnlyDictionary<string, AbilityValue> fields, AbilityLocation location, bool attack,
-        (string Enemies, string Against, string Modifier) slots, bool first)
-    {
+        bool attack = kind == "attack";
         bool chooseOne = SelectOneAttacker(fields, location, attack);
         if (!attack && fields.ContainsKey("dealBoostCards"))
             throw location.Error("dealBoostCards is supported only for attacks");
         AbilityCardSelection? against = null;
         bool engagedHero = false;
-        if (fields.TryGetValue(slots.Against, out var target))
+        if (fields.TryGetValue("target", out var target))
         {
             engagedHero = target is AbilityValue.Word { Value: "engagedHero" };
             if (!engagedHero)
             {
-                against = SelectCards(target, location.Child(slots.Against));
+                against = SelectCards(target, location.Child("target"));
             }
         }
-        return new(attack, Selected(fields, slots.Enemies, location), against, engagedHero,
-            first, Boolean(fields, "dynamic", location))
+        return new(attack, Selected(fields, "enemy", location), against, engagedHero, Boolean(fields, "dynamic", location))
         {
             ChooseOneEnemy = chooseOne,
             DealBoostCards = !fields.ContainsKey("dealBoostCards") || Boolean(fields, "dealBoostCards", location),
-            Modifier = fields.TryGetValue(slots.Modifier, out var modifier)
-                ? Number(modifier, location.Child(slots.Modifier)) : null,
+            Modifier = fields.TryGetValue("amount", out var modifier)
+                ? Number(modifier, location.Child("amount")) : null,
         };
     }
 

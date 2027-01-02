@@ -335,11 +335,11 @@
               "test": { "inForm": { "player": "you", "form": "hero" } },
               "then": { "seq": [
                 { "activate": { "enemy": { "titled": "Ultron" }, "kind": "attack" } },
-                { "discardTop": { "from": "yourDeck", "count": { "result": "activationDamage" } } }
+                { "discardTop": { "from": "yourDeck", "count": { "measure": {"of": "activated", "total": "damage"} } } }
               ] },
               "else": { "seq": [
                 { "activate": { "enemy": { "titled": "Ultron" }, "kind": "scheme" } },
-                { "discardTop": { "from": "yourDeck", "count": { "result": "activationThreat" } } }
+                { "discardTop": { "from": "yourDeck", "count": { "measure": {"of": "activated", "total": "threat"} } } }
               ] }
             }
           }
@@ -649,7 +649,7 @@
                         "not": {
                           "atLeast": {
                             "value": {
-                              "result": "activationMade"
+                              "measure": {"of": "activated"}
                             },
                             "count": 1
                           }
@@ -1859,7 +1859,7 @@
               "test": { "inForm": { "player": "you", "form": "hero" } },
               "then": { "seq": [
                 { "activate": { "enemy": { "titled": "Klaw" }, "kind": "attack" } },
-                { "if": { "test": { "atLeast": { "value": { "result": "activationDamage" }, "count": 1 } }, "then": { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } } } }
+                { "if": { "test": { "atLeast": { "value": { "measure": {"of": "activated", "total": "damage"} }, "count": 1 } }, "then": { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } } } }
               ] },
               "else": { "discard": { "atRandom": { "player": "you", "count": 1 } } }
             }
@@ -2517,7 +2517,7 @@
               "test": { "inForm": { "player": "you", "form": "hero" } },
               "then": { "seq": [
                 { "activate": { "enemy": { "titled": "Titania" }, "kind": "attack" } },
-                { "if": { "test": { "not": { "atLeast": { "value": { "result": "activationMade" }, "count": 1 } } }, "then": { "seq": [
+                { "if": { "test": { "not": { "atLeast": { "value": { "measure": {"of": "activated"} }, "count": 1 } } }, "then": { "seq": [
                   { "heal": { "card": { "titled": "Titania" }, "amount": { "measure": {"of": {"titled": "Titania"}, "total": "damage"} } } },
                   { "gainSurge": 1 }
                 ] } } }
@@ -2907,7 +2907,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": {"seq": [{"activate": {"enemy": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "MASTERS_OF_EVIL"}}, "kind": "attack", "target": "engagedHero"}}, {"if": {"test": {"not": {"atLeast": {"value": {"result": "activationMade"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "MASTERS_OF_EVIL"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}]}
+          "effect": {"seq": [{"activate": {"enemy": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "MASTERS_OF_EVIL"}}, "kind": "attack", "target": "engagedHero"}}, {"if": {"test": {"not": {"atLeast": {"value": {"measure": {"of": "activated"}}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "MASTERS_OF_EVIL"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}]}
         }
       ]
     },
@@ -8096,7 +8096,7 @@
             "event": "WhenCardRevealed",
             "subject": "this"
           },
-          "effect": {"seq": [{"activate": {"enemy": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "kind": "attack", "target": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
+          "effect": {"seq": [{"activate": {"enemy": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "kind": "attack", "target": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"measure": {"of": "activated", "target": "you"}}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
         }
       ]
     },
@@ -8109,7 +8109,7 @@
             "event": "WhenCardRevealed",
             "subject": "this"
           },
-          "effect": {"seq": [{"activate": {"enemy": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "kind": "attack", "target": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
+          "effect": {"seq": [{"activate": {"enemy": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "kind": "attack", "target": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"measure": {"of": "activated", "target": "you"}}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
         }
       ]
     },
@@ -9831,7 +9831,7 @@
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero" },
           "effect": { "seq": [
             { "activate": { "enemy": { "titled": "Thunderball" }, "kind": "attack", "target": "you" } },
-            { "if": { "test": { "atLeast": { "value": { "result": "activationUndefended" }, "count": 1 } },
+            { "if": { "test": { "atLeast": { "value": { "measure": {"of": "activated", "total": "undefended"} }, "count": 1 } },
               "then": { "placeThreat": { "scheme": { "titled": "Thunderstruck" }, "amount": 3 } } } }
           ] }
         },
@@ -10626,7 +10626,7 @@
                     "discardTop": {
                       "from": "yourDeck",
                       "count": {
-                        "result": "activationDamage"
+                        "measure": {"of": "activated", "total": "damage"}
                       }
                     }
                   }
@@ -10646,7 +10646,7 @@
                     "discardTop": {
                       "from": "yourDeck",
                       "count": {
-                        "result": "activationThreat"
+                        "measure": {"of": "activated", "total": "threat"}
                       }
                     }
                   }
@@ -12399,7 +12399,7 @@
             "event": "WhenCardRevealed",
             "subject": "this"
           },
-          "effect": {"seq": [{"activate": {"enemy": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "kind": "attack", "target": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
+          "effect": {"seq": [{"activate": {"enemy": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "kind": "attack", "target": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"measure": {"of": "activated", "target": "you"}}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
         }
       ]
     },
@@ -12641,7 +12641,7 @@
             "then": { "seq": [
               { "activate": { "enemy": { "titled": "Scorpion" }, "kind": "attack" } },
               { "if": {
-                "test": { "not": { "atLeast": { "value": { "result": "activationMade" }, "count": 1 } } },
+                "test": { "not": { "atLeast": { "value": { "measure": {"of": "activated"} }, "count": 1 } } },
                 "then": { "giveStatus": { "card": "you", "status": "stunned" } }
               } }
             ] },
@@ -13186,7 +13186,7 @@
                                 "not": {
                                   "atLeast": {
                                     "value": {
-                                      "result": "activationMade"
+                                      "measure": {"of": "activated"}
                                     },
                                     "count": 1
                                   }
@@ -14692,7 +14692,7 @@
                   "test": {
                     "atLeast": {
                       "value": {
-                        "result": "activationThreat"
+                        "measure": {"of": "activated", "total": "threat"}
                       },
                       "count": 3
                     }
@@ -20156,7 +20156,7 @@
                   "test": {
                     "atLeast": {
                       "value": {
-                        "result": "activationDefeatedCharacters"
+                        "measure": {"of": "activation", "total": "defeats"}
                       },
                       "count": 1
                     }
@@ -21822,7 +21822,7 @@
       "note": "When Revealed (Alter-Ego): surge. When Revealed (Hero): Beetle attacks you with +1 ATK; if no attack was made this way (Beetle not in play, or stun replaced it), surge.",
       "abilities": [
         {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego"}, "effect": {"gainSurge": 1}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero"}, "effect": {"seq": [{"activate": {"enemy": {"titled": "Beetle"}, "kind": "attack", "target": "you", "amount": 1}}, {"if": {"test": {"not": {"atLeast": {"value": {"result": "activationMade"}, "count": 1}}}, "then": {"gainSurge": 1}}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero"}, "effect": {"seq": [{"activate": {"enemy": {"titled": "Beetle"}, "kind": "attack", "target": "you", "amount": 1}}, {"if": {"test": {"not": {"atLeast": {"value": {"measure": {"of": "activated"}}, "count": 1}}}, "then": {"gainSurge": 1}}}]}}
       ]
     },
     {
@@ -23528,8 +23528,8 @@
       "name": "Ruthless",
       "note": "When Revealed (Alter-Ego): Nebula schemes; if threat is placed by this activation, place 1 evasion counter on Nebula's Ship. When Revealed (Hero): Nebula attacks you; if damage is dealt by this activation, place 1 evasion counter on Nebula's Ship. Only the revealing player's current form resolves. Damage dealt counts whether or not it is taken (ruling ea69fd70a070ee2c), as the activation's damage receipt reads it for Bull Rush (07055); threat placed is the activation's threat receipt.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego"}, "effect": {"seq": [{"activate": {"enemy": {"titled": "Nebula"}, "kind": "scheme", "target": "you"}}, {"if": {"test": {"atLeast": {"value": {"result": "activationThreat"}, "count": 1}}, "then": {"placeCounters": {"card": {"titled": "Nebula's Ship"}, "counter": "evasion", "count": 1}}}}]}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero"}, "effect": {"seq": [{"activate": {"enemy": {"titled": "Nebula"}, "kind": "attack", "target": "you"}}, {"if": {"test": {"atLeast": {"value": {"result": "activationDamage"}, "count": 1}}, "then": {"placeCounters": {"card": {"titled": "Nebula's Ship"}, "counter": "evasion", "count": 1}}}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego"}, "effect": {"seq": [{"activate": {"enemy": {"titled": "Nebula"}, "kind": "scheme", "target": "you"}}, {"if": {"test": {"atLeast": {"value": {"measure": {"of": "activated", "total": "threat"}}, "count": 1}}, "then": {"placeCounters": {"card": {"titled": "Nebula's Ship"}, "counter": "evasion", "count": 1}}}}]}},
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero"}, "effect": {"seq": [{"activate": {"enemy": {"titled": "Nebula"}, "kind": "attack", "target": "you"}}, {"if": {"test": {"atLeast": {"value": {"measure": {"of": "activated", "total": "damage"}}, "count": 1}}, "then": {"placeCounters": {"card": {"titled": "Nebula's Ship"}, "counter": "evasion", "count": 1}}}}]}}
       ]
     },
     {
@@ -23652,7 +23652,7 @@
       "name": "Single-Minded Fury",
       "note": "When Revealed: Ronan the Accuser attacks the player who controls the Power Stone (even if that player is in alter-ego form). If no attack was made this way, this card gains surge. The player who controls the stone is the one in whose play area it is (see Ronan the Accuser, 16103). An ability may attack a player's alter-ego (rr:attack-enemy-activation.1.1). When the stone is attached to Ronan no player controls it, so no attack is made; a canceled attack, such as one a stunned Ronan replaces, is not made either (rr:activation.7), as for Mad Genius (02013). Boost: attach the Power Stone to Ronan the Accuser; a stone already on him stays.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "aPlayer"}}}, "then": {"eachPlayer": {"order": "playerOrder", "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "you"}}}, "then": {"seq": [{"activate": {"enemy": {"titled": "Ronan the Accuser"}, "kind": "attack", "target": "you"}}, {"if": {"test": {"not": {"atLeast": {"value": {"result": "activationMade"}, "count": 1}}}, "then": {"gainSurge": 1}}}]}}}}}, "else": {"gainSurge": 1}}}},
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "aPlayer"}}}, "then": {"eachPlayer": {"order": "playerOrder", "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "you"}}}, "then": {"seq": [{"activate": {"enemy": {"titled": "Ronan the Accuser"}, "kind": "attack", "target": "you"}}, {"if": {"test": {"not": {"atLeast": {"value": {"measure": {"of": "activated"}}, "count": 1}}}, "then": {"gainSurge": 1}}}]}}}}}, "else": {"gainSurge": 1}}}},
         {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"attach": {"cards": {"titled": "Power Stone"}, "to": {"select": {"title": "Ronan the Accuser"}}}}}
       ]
     },

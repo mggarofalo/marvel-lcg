@@ -126,12 +126,12 @@ public sealed class HailHydraTests
     }
 
     [Fact]
-    public void AnEmptyLaterActivationBatchDoesNotReuseEarlierAttackedPlayers()
+    public void AnEmptyLaterActivationBatchAddsNothingAndTheEarlierAttackStillCounts()
     {
         var book = System.Text.Json.Nodes.JsonNode.Parse(HailHydraFragment.Json)!;
         book["cards"]![1]!["abilities"]![0]!["effect"]!["seq"]!.AsArray().Insert(1,
             System.Text.Json.Nodes.JsonNode.Parse("""
-                {"enemyAttacks":{"enemies":{"enemiesWithTrait":"ABSENT"},"against":"you"}}
+                {"activate":{"enemy":{"enemiesWithTrait":"ABSENT"},"kind":"attack","target":"you"}}
                 """));
         var runner = new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString()));
         var (_, world) = Playing(_ => { }, hero: true, abilities: runner);
@@ -140,8 +140,8 @@ public sealed class HailHydraTests
         runner.ExecuteReveal(world, world.CreateCard("04147", world.AreaOf(DeckType.RevealingArea)), 0);
         int searches = 0;
         Finish(world, runner, prompt => { searches++; return Decision.Take(reserve.ObjectId); });
-        Assert.Equal(1, searches);
-        Assert.Equal(DeckType.EngagedEnemiesArea, reserve.Area.Type);
+        Assert.Equal(0, searches);
+        Assert.Equal(DeckType.EncounterDeck, reserve.Area.Type);
     }
 
     [Fact]

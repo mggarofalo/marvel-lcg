@@ -155,6 +155,8 @@ public sealed class OperationalLog
             or "setup_dataset_mismatch"
             or "abilities_dataset_mismatch"
             or "campaign_compatibility"
+            or "content_changed"
+            or "content_missing"
             or "save_schema_mismatch" => value,
         _ => "unknown_error",
     };

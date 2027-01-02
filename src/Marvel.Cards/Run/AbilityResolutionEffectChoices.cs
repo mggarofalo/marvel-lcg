@@ -159,14 +159,13 @@ internal static class AbilityResolutionEffectChoices
     {
         int round = cast.World.Agenda.Current?.Round ?? 0;
         bool duringActivation = cast.World.Agenda.EnclosingActivationId() >= 0;
-        AbilityActivationReceipts.Begin(cast.Results, command.Dynamic);
         var activationIds = EnqueueActivations(execution, command, cast, round);
 
         cast.World.Effects.BindScheduledActivations(
             cast.Occurrence.Id, cast.Source.ObjectId, activationIds);
         if (activationIds.Count > 0)
         {
-            if (duringActivation && !command.First && cast.Execution is { } invocation)
+            if (duringActivation && cast.Execution is { } invocation)
                 cast.World.Agenda.Executions.DeferActivation(invocation);
             int abilityOrdinal = execution.AbilityOrdinal(command.Effect, cast);
             var capture = AbilityContinuationScheduling.ForActivations(
@@ -176,11 +175,7 @@ internal static class AbilityResolutionEffectChoices
             cast.WaitFor(activationIds);
             cast.Suspend();
         }
-        else if (command.Dynamic)
-        {
-            AbilityContinuations.CompleteDynamicActivation(cast.Results);
-        }
-        else cast.CompletedOutcome = AbilityStructuralOutcome.None;
+        else if (!command.Dynamic) cast.CompletedOutcome = AbilityStructuralOutcome.None;
     }
 
     private static List<int> EnqueueActivations(AbilityResolutionExecution execution, ScheduleActivationsCommand command,
@@ -194,9 +189,7 @@ internal static class AbilityResolutionEffectChoices
                     { DealBoostCards = command.Effect.DealBoostCards } : new EnemySchemeOperation(),
                 round, 2, Index: target.Seat, Subject: target.Enemy.ObjectId, Seat: target.Seat);
             if (command.Dynamic) cast.Results[$"dynamicActivation:{activation.Subject}"] = 1;
-            int activationId = command.First
-                ? cast.World.Agenda.NowActivation(activation)
-                : cast.World.Agenda.ThenActivation(activation);
+            int activationId = cast.World.Agenda.ThenActivation(activation);
             activationIds.Add(activationId);
             if (command.Effect.Modifier is { } modifier)
                 cast.World.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,

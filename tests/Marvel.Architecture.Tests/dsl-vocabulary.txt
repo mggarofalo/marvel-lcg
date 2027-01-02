@@ -52,7 +52,7 @@ kernel forEach effect rr:for-each An effect repeats once per counted game elemen
 kernel eachPlayer effect rr:each-player Each player resolves the effect in turn, one at a time.
 kernel eachTime effect rr:each-time An effect resolves again each time its condition is met.
 kernel delayUntil effect rr:delayed-effect An effect waits for a stated future timing point.
-kernel activation duration rr:activation An enemy's attack or scheme, as the period an effect lasts for ("for this activation").
+kernel activation duration rr:activation An enemy's attack or scheme, as the period an effect lasts for ("for this activation"). Under of, the one finished activation a measure reads: the one a delayUntil after it waited for, or the enemy attack whose end triggered the ability.
 kernel if effect rr:otherwise.1.1 An effect with a condition resolves only when its condition is true; as an amount it takes one of two values.
 kernel canThwart condition rr:target A thwart has at least one scheme it may target, which rr:target.2 asks before it is initiated.
 kernel exists condition ours True when a selector selects at least one card; no rule names a test for existence.
@@ -74,6 +74,7 @@ kernel firstPlayer binding rr:first-player The player holding the first player t
 kernel bound binding rr:choose-game-element The cards something of this ability named with that name, read inside the effect of what named them: the card a choice was answered with, or the targets a power was aimed at (rr:target).
 kernel discarded binding rr:non-numerical-variable The cards this ability has discarded this way, as costs or effects: a measure reads every one, a card position those still that copy.
 kernel exhausted binding rr:non-numerical-variable The cards this ability has exhausted this way, as its chosen cost or by an effect: a measure reads every one, a card position those still that copy in play.
+kernel activated binding rr:activation.7 The enemy activations this ability's activate effects have made so far ("considered resolved after that activation has fully resolved"): a measure reads how many, how many against you, or one fact of them. One replaced by a status card was not made (rr:stun-stunned.7).
 kernel removed binding rr:non-numerical-variable The number of counters this ability has removed this way, as a cost or by an effect: what actually left, read by measure as one number.
 kernel paid binding rr:cost.3.1 The resources generated to pay are considered paid for that card: a measure reads whether one of a type was paid, or the number a chosen-number cost was paid with.
 kernel overpaid binding rr:cost.4.1 The resources generated beyond a cost were overpaid and not paid for it: a measure reads how many, or how many of one type, for a card entering play.
@@ -160,8 +161,10 @@ kernel preventThreat effect rr:prevent.2 "When threat is prevented, reduce the a
 kernel withTrait selector rr:traits A selection is narrowed to cards with a trait.
 kernel measure amount rr:non-numerical-variable A card ability defines X from cards: one statistic totalled or counted over the cards a selection names, or over those an earlier part of the ability acted on this way; over removed, the number of counters it removed.
 kernel star amount rr:star-icon A star icon in a card's boost field marks text to check; a measure can count the cards that print one.
-kernel threat amount rr:threat The threat on a card, as a statistic a measure totals and minBy and maxBy rank by.
-kernel damage amount rr:sustained-damage The damage a card has sustained, as a statistic a measure totals. The legacy damage slot of a trigger reads the word too, and its legacy values mark their rows.
+kernel threat amount rr:threat The threat on a card, as a statistic a measure totals and minBy and maxBy rank by; over finished activations, the threat their schemes placed (rr:scheme-enemy-activation.step.3).
+kernel damage amount rr:sustained-damage The damage a card has sustained, as a statistic a measure totals; over finished activations, the damage their attacks dealt (rr:attack-enemy-activation.step.5). The legacy damage slot of a trigger reads the word too, and its legacy values mark their rows.
+kernel defeats amount rr:attack-enemy-activation.7 The characters an enemy attack's own damage defeated, as a fact a measure totals over finished activations; kind keeps those of a kind.
+kernel undefended amount rr:attack-enemy-activation.4 The enemy attacks that ended with no declared defender ("the attack is considered undefended"), as a fact a measure totals over finished activations.
 kernel remainingHealth amount rr:remaining-hit-points The damage a character can take before reaching zero hit points, as a statistic a measure totals and minBy and maxBy rank by.
 kernel boostIcons amount rr:boost-boost-icon The boost icons counted on a card, as a statistic a measure totals.
 kernel printedResources amount rr:resource The resource icons a card prints, each its own value, as a statistic a measure totals or counts. The field of a Resource ability stating the icons its card prints (rr:printed.1) reads the word too.
@@ -215,6 +218,7 @@ kernel WhenDefeated trigger rr:when-defeated-abilities.1 A When Defeated ability
 kernel WhenCompleted trigger rr:when-completed-abilities.1 A When Completed ability is a Forced Interrupt to its own scheme's completion.
 kernel Boost trigger rr:boost-boost-icon A Boost ability resolves when its card is turned faceup as a boost card.
 kernel WhenRevealed trigger rr:when-revealed-abilities A When Revealed ability resolves when its card is revealed.
+kernel WhenAttackEnds trigger rr:attack-enemy-activation.step.6 "The attack finishes resolving": an attack has ended; the lowering names it where a row reads the finished enemy attack as its activation.
 kernel WhenCardEntersPlay trigger rr:enters-play A card transitions from an out-of-play area into play; the lowering names it where a row reads what was generated for the card that entered.
 kernel Response trigger rr:response A Response ability may be triggered after its triggering condition resolves.
 kernel ForcedResponse trigger rr:forced.1 A Forced Response ability must resolve after its triggering condition does.
@@ -244,7 +248,7 @@ structure event trigger The occurrence a trigger listens for.
 structure timing trigger The ability type of a trigger: Action, Response, Interrupt and the rest.
 structure subject trigger The game element a trigger's occurrence must be about.
 structure actor trigger The game element a trigger's occurrence must be performed by; also the slot of a class of activities under during naming whose they are.
-structure target trigger The target a trigger's occurrence must have, and the target slot of attack and thwart, one card as a binding or several as a selection; also the slot of a class of activities under during giving the criteria of the enemy or scheme attacked or thwarted. Also the slot of activate naming the one character attacked, or whose controller is schemed against (rr:attack-enemy-activation.1).
+structure target trigger The target a trigger's occurrence must have, and the target slot of attack and thwart, one card as a binding or several as a selection; also the slot of a class of activities under during giving the criteria of the enemy or scheme attacked or thwarted. Also the slot of activate naming the one character attacked, or whose controller is schemed against (rr:attack-enemy-activation.1). On a measure over activated, you: only the activations made against the resolving player are counted (rr:attack-enemy-activation.1).
 structure player trigger The player a trigger's occurrence concerns, and the player slot of draw, changeForm and the rest; in putIntoPlay, the player the card enters play for (rr:engage).
 structure form trigger The form a trigger's bold timing word requires of the player: Hero or Alter-Ego; also the form slot of inForm, and the criterion of select keeping the faceup cards whose face grants a form of that type (rr:form-change-form.6).
 structure amount effect The quantity slot of dealDamage, heal, placeThreat, removeThreat and grant; on activate, the amount added to ATK or SCH for that activation only (rr:modifiers).
@@ -266,7 +270,7 @@ structure keyword effect The keyword slot of grant.
 structure ignores effect The slot of grant naming what the thwart in progress, or with card the character performing, ignores, each a thing a rule of an attack or thwart reads (rr:ignore: "treats that ability, icon, or cost as not being in effect or present while that ability is resolving").
 structure during effect The slot of grant and of delayUntil naming the activity in progress an effect lasts for: attack, thwart or activation (rr:lasting-effects: "until the end of this attack"); on grant, basicPower names the use of a basic power the ability answers, and a map of one activity to criteria names every activity of that kind meeting them.
 structure enemy effect The slot of giveAdditionalBoost naming the enemy that is dealt the card, and of activate naming the enemy or enemies that activate (rr:enemy: "a minion or villain"); on giveAdditionalBoost any one-card selection stands in it.
-structure dealBoostCards effect The slot of activate whose only value, false, says the attack is dealt no boost card (printed: "Do not deal any boost cards for that attack"); the spelling is ours. The legacy enemyAttacks reads the word too.
+structure dealBoostCards effect The slot of activate whose only value, false, says the attack is dealt no boost card (printed: "Do not deal any boost cards for that attack"); the spelling is ours.
 structure after effect The slot of delayUntil naming the activity whose end the effect waits for; its only value is activation (rr:activation.8: an activation resolves to completion, with the abilities it triggered, before the next).
 structure source trigger What a trigger's occurrence, or a class of activities under during, must be made with: the basic power, or for a class the criteria of the card whose labelled ability it is (rr:attack-player-ability-type.1 and .2, rr:thwart.1 and .2).
 structure where effect The slot of putIntoPlay for the one place an ability states instead of the place the card's type gives (rr:play-put-into-play.5): yourGameArea.
@@ -282,7 +286,7 @@ structure condition duration The occurrence slot of delayUntil.
 structure trait selector The trait slot of withTrait, select and grant.
 structure of amount The slot of measure naming the cards it reads: a selection or a receipt word.
 structure divisor amount The written positive number floorDiv divides by.
-structure total amount The statistic measure totals; also the slot of dealDamage or removeThreat stating a total its player divides among the named targets of the attack or thwart it is the effect of.
+structure total amount The statistic measure totals; also the slot of dealDamage or removeThreat stating a total its player divides among the named targets of the attack or thwart it is the effect of. Over finished activations, the fact totalled: damage, threat, defeats or undefended.
 structure mostCommon amount The slot of measure reading the size of the largest group of cards that share one value of a statistic; counting the largest group is ours (ruling 650f96ee0ca7dda4 shows the computation).
 structure resource amount The resource-type slot of measure, of a spend of a chosen number, and of discardResourceIcons; in select, the slot keeping cards that print a resource of that type (rr:resource.1).
 structure distinct effect The slot of spend asking that each resource paid be declared a different type (rr:wild-resource.1.1); that marker is ours.
@@ -295,7 +299,7 @@ structure caption macro A macro's label template, for descriptions only.
 structure selector macro The parameter sort name for a card selection.
 structure duration macro The parameter sort name for a timing point that ends a lasting effect.
 structure word macro The parameter sort name for a bare word.
-structure kind selector The card-kind slot of select. Also the slot of activate naming the type of activation, attack or scheme (rr:activation).
+structure kind selector The card-kind slot of select. Also the slot of activate naming the type of activation, attack or scheme (rr:activation). On a measure of defeats, the kinds of defeated character counted.
 structure controller selector The slot of select keeping cards the resolving player controls.
 structure owner selector The slot of select keeping cards the resolving player owns.
 structure notTrait selector The slot of select keeping cards that lack a trait.
@@ -315,18 +319,10 @@ structure hosts selector The slot of select keeping cards in play that at least 
 
 # Legacy
 legacy activatedOrEngagedPlayer
-legacy activationAttacksAgainstYou
-legacy activationDamage
 legacy activationDamagePlaced
 legacy activationDamageToYou
-legacy activationDefeatedCharacters
-legacy activationMade
-legacy activationThreat
-legacy activationUndefended
 legacy additionalWhenRevealed
 legacy advanceMainScheme
-legacy afterActivation
-legacy against
 legacy all
 legacy allies
 legacy allowPlayBeneath
@@ -418,11 +414,8 @@ legacy EndOfPlayerPhase
 legacy EndOfRound
 legacy EndOfTurn
 legacy EndOfVillainPhase
-legacy enemies
 legacy enemiesWithTrait
-legacy enemyAttacks
 legacy enemyScheme
-legacy enemySchemes
 legacy engagedEnemies
 legacy engagedHero
 legacy engagedPlayer
@@ -436,7 +429,6 @@ legacy exhaustAnyNumber
 legacy expert
 legacy fields
 legacy finalStep
-legacy first
 legacy firstAvailable
 legacy forEachDiscarded
 legacy form_change_prohibited
@@ -493,7 +485,6 @@ legacy markThisRound
 legacy max
 legacy maximum
 legacy minionsInThisGameArea
-legacy modifier
 legacy modifyPlayedEvent
 legacy moveActiveCounter
 legacy moveAttackDamage

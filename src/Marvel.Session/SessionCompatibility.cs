@@ -1,18 +1,34 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
-using Marvel.Rules.Events;
-using Marvel.Rules.Play;
-using Marvel.Rules.Prompts;
-using Marvel.Rules.State;
 
 namespace Marvel.Session;
 
-/// <summary>Replay identities selected by this engine build and its datasets.</summary>
+/// <summary>Replay identities selected by this engine build, and the content sources a game was dealt from.</summary>
+/// <remarks>
+/// <see cref="Content"/> lists the shipped source first, then every other source
+/// in ordinal order of its id. A save lists the sources its own game used; a
+/// runtime lists every source it has loaded.
+/// </remarks>
 public sealed record SessionCompatibility(
     [property: JsonRequired] string Application,
     [property: JsonRequired] string ReplayContract,
     [property: JsonRequired] string RngContract,
     [property: JsonRequired] string StateDigest,
-    [property: JsonRequired] string CardsSha256,
-    [property: JsonRequired] string SetupSha256,
-    [property: JsonRequired] string AbilitiesSha256);
+    [property: JsonRequired] IReadOnlyList<ContentSourceIdentity> Content)
+{
+    /// <summary>The shipped source's fingerprints.</summary>
+    [JsonIgnore]
+    public ContentSourceIdentity Shipped => Content[0];
+
+    /// <summary>These identities with only the named sources, and always the shipped one.</summary>
+    public SessionCompatibility Using(IReadOnlySet<string> sources)
+    {
+        ArgumentNullException.ThrowIfNull(sources);
+        return this with
+        {
+            Content =
+            [
+                .. Content.Where((source, index) => index == 0 || sources.Contains(source.Source)),
+            ],
+        };
+    }
+}

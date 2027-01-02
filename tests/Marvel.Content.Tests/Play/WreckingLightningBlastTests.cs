@@ -86,20 +86,21 @@ public sealed class WreckingLightningBlastTests
     }
 
     [Fact]
-    public void ANewCanceledActivationCannotReuseThePreviousUndefendedReceipt()
+    public void ALaterCanceledActivationAddsNothingToTheUndefendedAttackAlreadyMade()
     {
-        // Synthetic second activation in the canonical hero sequence tests receipt lifetime.
+        // Synthetic second activation in the canonical hero sequence tests receipt lifetime:
+        // the receipt holds every activation the ability has made, and a replaced one is not made.
         var (world, groups, source) = WreckingEncounterCardFixture.Create("07030", 1);
         Statuses.Give(world, groups[0].Villain, Statuses.Stunned);
         var book = Book();
         Row(book, "07030")["abilities"]![0]!["effect"]!["seq"]!.AsArray().Insert(1, JsonNode.Parse("""
-        {"enemyAttacks":{"enemies":{"titled":"Wrecker"},"against":"you"}}
+        {"activate":{"enemy":{"titled":"Wrecker"},"kind":"attack","target":"you"}}
         """));
         var runner = new AbilityRunner(AbilityCatalog.Parse(book.ToJsonString()));
         world.Abilities = runner;
         runner.ExecuteReveal(world, source, 0);
         Finish(world, runner);
-        Assert.Equal(0, groups[1].Scheme.Tokens.GetValueOrDefault("k_threat"));
+        Assert.Equal(3, groups[1].Scheme.Tokens.GetValueOrDefault("k_threat"));
         Assert.True(world.Seats[0].IdentityCard.Damage > 0);
     }
 

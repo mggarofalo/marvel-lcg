@@ -86,7 +86,7 @@ internal static class AbilityNameScopes
         if (key is "chooseCard" or "attack" or "thwart" && child is AbilityValue.Map named)
             VisitChoice(named, nested, scope);
         else
-            Visit(child, nested, key is "delayUntil" or "eachTime" or "afterActivation" ? [] : scope);
+            Visit(child, nested, key is "delayUntil" or "eachTime" ? [] : scope);
     }
 
     private static void VisitChoice(AbilityValue.Map choice, AbilityLocation location, HashSet<string> scope)

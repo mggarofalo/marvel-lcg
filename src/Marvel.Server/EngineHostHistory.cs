@@ -47,7 +47,7 @@ internal static class EngineHostHistory
                 SessionReplay.VerifyAtCursor(save, host.compatibility, host.ReplayOpen, target));
             SessionSave proposed = save with
             {
-                Compatibility = host.compatibility,
+                Compatibility = host.CompatibilityOf(save.Setup),
                 Revision = save.Revision + 1,
                 Cursor = target,
                 CurrentPrompt = candidate.Pending is null
@@ -154,7 +154,7 @@ internal static class EngineHostHistory
                 save, host.compatibility, host.ReplayOpen, sourceOrder);
             SessionSave proposed = save with
             {
-                Compatibility = host.compatibility,
+                Compatibility = host.CompatibilityOf(save.Setup),
                 Revision = save.Revision + 1,
                 Cursor = trace.Units.Count,
                 EditFrontier = trace.EditFrontier,

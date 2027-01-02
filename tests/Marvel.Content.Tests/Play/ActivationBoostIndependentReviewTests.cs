@@ -16,12 +16,12 @@ public sealed class ActivationBoostIndependentReviewTests
     public void BoostKeepsItsCardAsDamageSourceWhileLegacyAttackDamageRemainsTwo()
     {
         var runner = Runner("""
-            {"enemyAttacks":{"enemies":"theVillain"}},
+            {"activate":{"enemy":"theVillain","kind":"attack"}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":1}},
               "then":{"draw":{"player":"you","count":1}}}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":2}},
               "then":{"draw":{"player":"you","count":3}}}},
-            {"if":{"test":{"atLeast":{"value":{"result":"activationDamage"},"count":2}},
+            {"if":{"test":{"atLeast":{"value":{"measure":{"of":"activated","total":"damage"}},"count":2}},
               "then":{"draw":{"player":"you","count":1}}}}
             """, Blast + """
             ,{"card":"01092","abilities":[{
@@ -43,7 +43,7 @@ public sealed class ActivationBoostIndependentReviewTests
     public void PaidInterruptEventInsideAttackDoesNotInheritBoostOwnership()
     {
         var runner = Runner("""
-            {"enemyAttacks":{"enemies":"theVillain"}},
+            {"activate":{"enemy":"theVillain","kind":"attack"}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":3}},
               "then":{"draw":{"player":"you","count":1}}}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":4}},
@@ -77,7 +77,7 @@ public sealed class ActivationBoostIndependentReviewTests
     public void BoostIndirectAssignmentRetainsOwnershipAndCountsOnlyUnpreventedShares(bool toughAlly, int drawn)
     {
         var runner = Runner("""
-            {"enemyAttacks":{"enemies":"theVillain"}},
+            {"activate":{"enemy":"theVillain","kind":"attack"}},
             {"if":{"test":{"atLeast":{"value":{"result":"activationDamagePlaced"},"count":4}},
               "then":{"draw":{"player":"you","count":1}}}}
             """, """

@@ -191,10 +191,45 @@ immediate deck reset or a suspended child choice. Nested discards do not join th
 receipt. This spelling and shared traversal representation are engine choices;
 printed "each time" timing continues to use `eachTime`.
 
-`result: "activationUndefended"` counts completed undefended enemy attacks in the
-most recent scheduled activation collection. Completion captures the final
-defender before attack-end responses; prevented damage still counts, while
-stun and other attack replacements do not. A new collection clears this receipt.
+A measure reads what finished enemy activations did (`rr:activation.7`: "An
+effect that initiates an enemy activation is considered resolved after that
+activation has fully resolved"). An activation is not a card, so the measure
+reads no card statistic; the two words, the facts and each limit are engine
+choices.
+
+```json
+{ "measure": { "of": "activated" } }
+{ "measure": { "of": "activated", "total": "damage" } }
+{ "measure": { "of": "activation", "total": "defeats", "kind": "ally" } }
+{ "measure": { "of": "activated", "target": "you" } }
+```
+
+`activated` is every activation this ability's `activate` effects have made so
+far. It grows as the ability resolves and is never reset, as `discarded` is not,
+so a later part of the ability reads all of them. It is refused in an ability
+with no `activate`. `activation` is the one finished activation the ability
+resolves after: inside the effect of `delayUntil` with `after: "activation"`, the
+activation waited for; in an ability whose trigger is `WhenAttackEnds` with an
+`actor`, that attack. Anywhere else it is refused.
+
+Without `total` the measure is the number of activations made. An activation a
+status card replaced was not made (`rr:stun-stunned.7`, `rr:confuse-confused.7`;
+ruling `a45c62ec7625827d`) and is no part of either receipt. `total` takes one
+fact:
+
+| `total` | Reads |
+|---|---|
+| `damage` | damage the attacks dealt (`rr:attack-enemy-activation.step.5`); a boost ability's damage is not the attack's (`rr:boost-boost-icon.3`) |
+| `threat` | threat the schemes placed (`rr:scheme-enemy-activation.step.3`) |
+| `defeats` | characters the attack's own damage defeated (`rr:attack-enemy-activation.7`); `kind` keeps those of one or more kinds, each read as the card's kind at defeat |
+| `undefended` | attacks that ended with no declared defender (`rr:attack-enemy-activation.4`); completion captures the defender before attack-end responses, so prevented damage still counts |
+
+`target: "you"` stands with `activated` and no `total`: the activations made
+against the resolving player (`rr:attack-enemy-activation.1`), which is how an
+`eachPlayer` asks "each player who was not attacked this way". Each player's
+part of an `eachPlayer` starts from what the ability held when the `eachPlayer`
+began, so an `activate` inside one player's part is read inside that part, and
+is not yet seen by another player's part or after the loop.
 
 `result: "activationDamagePlaced"` sums damage taken after prevention in the
 most recent scheduled attack collection. It includes owned Boost ability damage
@@ -204,10 +239,10 @@ placement, including excess beyond its remaining hit points (`rr:damage.2`).
 The exact activation id binds each share; unrelated damage is excluded.
 A boost continuation retains its original causal identity, but damage requested
 after that activation completes does not change its frozen receipt or join a
-subsequent activation (`rr:activation.8`). `activationDamage` retains its separate
-attack-step damage-dealt meaning.
+subsequent activation (`rr:activation.8`). The `damage` fact of an activation
+measure keeps its separate attack-step damage-dealt meaning.
 
-Static `enemyAttacks` and `enemySchemes` support a following `then`: every
+A static `activate` supports a following `then`: every
 requested activation must actually be made. Stun or confuse replacement does not
 complete an activation; an attack whose damage is prevented still does. The
 receipt survives suspension and waits for the activation and its responses.
@@ -253,7 +288,7 @@ legality excludes the current holder. A unique extreme at the current holder
 therefore leaves no destination. Subsequent text still resolves unless its DSL
 explicitly requires completed movement with `then`. Power, area and repeated
 projections carry the active relation independently of immutable group ownership.
-When a `chooseCard` body also schedules an `afterActivation` effect against the
+When a `chooseCard` body also schedules a `delayUntil` `after` an activation against the
 chosen villain, that effect participates in target admission. The current counter
 holder remains eligible if the deferred effect can affect it, even though the
 counter move itself cannot resolve.
@@ -696,37 +731,29 @@ to ATK of an attack or SCH of a scheme for that activation only; and
 the activation in progress has ended, after every ability it triggered
 (rr:delayed-effect; rr:activation.8); placing the point there is ours. `after`
 takes only `activation`, and no `condition` or `during` beside it.
-`enemyAttacks` and `enemySchemes` are the same effect with the kind in the
-word, `enemies` for `enemy`, `against` for `target` and `modifier` for `amount`;
-`afterActivation` is the same delay. Each pair lowers to one record, so what
-this section says of one spelling holds of the other.
 
 ```json
 { "activate": { "enemy": "theVillain", "kind": "attack", "target": "you", "amount": 1 } }
 { "delayUntil": { "after": "activation", "effect": { "activate": { "enemy": "theVillain", "kind": "attack", "target": "you", "dealBoostCards": "false" } } } }
 ```
 
-`enemyAttacks` and `enemySchemes` accept an optional numeric `modifier`, evaluated
+`amount` is evaluated
 when each activation is scheduled. It modifies that activation's ATK or SCH and
 expires with its activation identity, including cancellation and nested activations.
-`enemyAttacks` also accepts `dealBoostCards: "false"` for a printed no-boost
+`dealBoostCards: "false"` is a printed no-boost
 attack. This suppresses normal and additional deals for that activation only;
 boost cards assigned before the activation still resolve. The field defaults to
-`"true"` and is rejected on `enemySchemes`.
-An `enemyAttacks` against a player already eliminated activates no enemy and
+`"true"` and is rejected on a scheme.
+An attack against a player already eliminated activates no enemy and
 completes: `rr:player-elimination.5` resolves the rest of the ability, and
 `rr:player-elimination.step.5` says eliminated players no longer participate.
 Hydra Jet-Trooper's delayed attack on a player its boosted attack eliminated is
 the case. An `engagedHero` collection still activates each enemy against its
-remaining engaged hero. An `enemySchemes` with no `against` still schemes for an
+remaining engaged hero. A scheme with no `target` still schemes for an
 eliminated resolving player: `rr:scheme-enemy-activation.step.3` places threat
 without a player, as ruling `79c57a49f6e38fe0` has an eliminated player finish
-Metal Shards on the main scheme. A scheme whose explicit `against` character has
+Metal Shards on the main scheme. A scheme whose explicit `target` character has
 left play raises.
-`activationAttacksAgainstYou: "game"` counts completed attacks against the current
-player in the most recent scheduled activation collection. Canceled attacks do
-not count; a different defending player receives the attack receipt. Each-player
-continuations retain these receipts, and an empty new collection resets them.
 `undefendedAttack` reads the matching completed attack in an attack-end window.
 `{"minBy": {"of": {"select": {"kind": "villain"}}, "by": "threat", "on": "corresponding"}}`
 and its `maxBy` select every living villain tied at the least or most threat on
@@ -744,11 +771,11 @@ sole legal target without a prompt; multiple targets ask the first player.
 `you`, the original resolving player, and continuation bindings retain their
 meanings. Omission uses the resolving player and retains explicit target selection.
 Other chooser values are rejected.
-`enemyAttacks` accepts `chooseEnemy: "firstPlayer"` to select exactly one
+An attack accepts `chooseEnemy: "firstPlayer"` to select exactly one
 enemy from its selector, rather than activating the complete pool. A single
 candidate proceeds without a selection prompt; multiple candidates ask the first
 player under `rr:first-player.1`. The selection preserves the outer `chosen`
-character binding. This spelling is an engine choice; `enemySchemes`, dynamic
+character binding. This spelling is an engine choice; a scheme, dynamic
 collections and other chooser values reject it. Omission retains activation of
 every candidate and the existing activation-order rules.
 `isEnemyAttacker` accepts a singular card selector and tests whether that in-play
@@ -965,7 +992,7 @@ query, selector, and value names. This compact index is intentionally exhaustive
 language without documentation.
 
 ```text
-activation afterActivation allies alliesAndSupportsYouControl
+activation after allies alliesAndSupportsYouControl
 alsoAttackEachOtherHero among
 atLeast atRandom attachedThis attackDamageDealt attackDamaged
 automaticTarget canAutomaticThwart canLegalPractice canThwart
@@ -976,7 +1003,7 @@ bottom deck defeatedByYou delayUntil
 discardHandOfKind discardHandWithResource discardTop discardUntil discardable
 doubleResourceFor drawToPrintedHandSize dynamic
 eachPlayer else encounterDeck encounterDiscardPile enemies incomingDamage
-enemiesEngagedWithChosenPlayer enemiesWithTrait enemyAttacks enemySchemes exists
+enemiesEngagedWithChosenPlayer enemiesWithTrait exists
 finalStep generate generateTopDiscard giveAdditionalBoost
 chooseHealRecipients grantCharactersControlledBy grantEach grantUntil hasStatus hasTrait heroBasicDefended heroDefended
 identitiesWithinPerPlayerLimit inForm increaseBoostCount indirectDamage initiated isEnemyAttacker isFirstPlayer isKind isTitle
@@ -2037,8 +2064,8 @@ the player choose it), so every part of this is ours:
   its choice's `from`, not in a step after the choice, not in an `otherwise`
   beside it. So a read never meets a name no answer has filled. A choice nested
   in the effect reads the outer name, which is how two choices are told apart.
-  An effect that resolves at a later timing point (`delayUntil`, `eachTime`,
-  `afterActivation`) starts with no names.
+  An effect that resolves at a later timing point (`delayUntil`, `eachTime`)
+  starts with no names.
 - **One name, one choice.** A name may not be given again inside the effect of
   the choice that has it. A choice inside `forEach` or `eachPlayer` binds its
   name again each time round.
@@ -2420,24 +2447,20 @@ compiled program. Completing an activation consumes its ordered list before
 running the effects. Continuation result maps and card bindings remain local to
 their resolution; agenda continuations capture the data needed to resume them.
 
-An `afterActivation` effect receives `activationDamageToYou`: `1` when that
+An effect delayed `after` an activation receives `activationDamageToYou`: `1` when that
 activation dealt damage to the resolving player's identity, otherwise `0`.
 This is recipient evidence, not a damage quantity. Ally-only damage does not
 qualify; overkill dealt to the identity does. Damage dealt remains distinct from
-damage taken or prevented under `rr:damage.3.2`. `activationDamage` retains the
-activation's aggregate damage result.
+damage taken or prevented under `rr:damage.3.2`.
 
-An `afterActivation` effect also receives `activationDefeatedCharacters`, the
-number of character defeats in that exact activation's immutable completed attack
-receipt. `CompletedEnemyAttack.DefeatedCharacters` retains the defeated card and
-incarnation before departure or player elimination. The count survives delayed
-choices in the ordinary result memory. It is zero for surviving or prevented
-recipients, schemes and canceled attacks. Boost-ability damage is explicitly not
-damage dealt by the activation (`rr:boost-boost-icon.3`); a scheme's own final
-step places threat (`rr:scheme-enemy-activation.step.3`). A queued activation
-has its own identity (`rr:activation.8`) and cannot contribute to this receipt.
-The result spelling and count projection are engine choices. This result is
-supplied to `afterActivation`, not aggregated across an `enemyAttacks` collection.
+An effect delayed `after` an activation reads that activation through
+`{"measure": {"of": "activation", ...}}`. Its `defeats` are the character
+defeats in that exact activation's immutable completed attack receipt:
+`CompletedEnemyAttack.DefeatedCharacters` retains each defeated card, its kind
+and its incarnation before departure or player elimination. The count survives
+delayed choices in the ordinary result memory. It is zero for surviving or
+prevented recipients, schemes and canceled attacks. A queued activation has its
+own identity (`rr:activation.8`) and cannot contribute to this receipt.
 
 `wasDefeatedByDamage` takes a card selector and tests whether the most recent
 direct damage node in this resolution defeated that exact card incarnation.
@@ -3807,7 +3830,7 @@ standalone scheme is false even in hero form. The immutable historical attack
 origin survives completion and departure; unrelated later work has no origin.
 This spelling is an engine choice implementing ruling:8369361114d2929b's
 interpretation of "this attack". Combine it with the player's form condition and
-`afterActivation`; it neither moves the active counter nor schedules an attack.
+`delayUntil` `after` an activation; it neither moves the active counter nor schedules an attack.
 Activations remain sequential under rr:activation.8.
 
 `grantUntil` accepts `EndOfNextPlayerTurn` only for a unit
@@ -4627,7 +4650,7 @@ Direct unbounded instructions retain their existing public damage previews.
 ### Enemy activation within a labeled attack
 
 A labeled power body may contain the bounded sequence
-`enemyAttacks(enemies: chosen)` followed by fixed `dealDamage(cards: chosen)`.
+`activate(enemy: chosen, kind: attack)` followed by fixed `dealDamage(cards: chosen)`.
 The ordinary enemy activation procedure owns defense, boosts and timing windows;
 the existing power continuation retains the original attack occurrence, performer,
 modifier lifetime and exact chosen incarnation. Following damage is independent
