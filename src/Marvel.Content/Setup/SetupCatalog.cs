@@ -74,35 +74,6 @@ public sealed class SetupCatalog
     public IReadOnlyList<string> EncounterSetAreas(string name) =>
         Get(encounterSets, name, "encounter set").Areas;
 
-    /// <summary>Excludes one unavailable product while preserving validation of retained recipes.</summary>
-    public SetupCatalog WithoutPack(CardCatalog cards, string pack) =>
-        WithoutFaces(cards, face => cards.Pack(face) == pack);
-
-    /// <summary>Excludes recipes whose identities, villains or encounter sets name an unavailable face.</summary>
-    public SetupCatalog WithoutFaces(CardCatalog cards, Func<string, bool> unavailable)
-    {
-        ArgumentNullException.ThrowIfNull(cards);
-        ArgumentNullException.ThrowIfNull(unavailable);
-        bool ContainsPack(IEnumerable<string> specs) => specs.SelectMany(spec => spec.Split(','))
-            .Any(face => cards.Has(face) && unavailable(face));
-        // Product ownership follows identities and villains. A Core recipe that
-        // accidentally references an unavailable expansion still fails admission.
-        return new SetupCatalog(
-            campaigns.Where(item => !ContainsPack(item.Value.Villain))
-                .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal),
-            heroes.Where(item => !ContainsPack(item.Value.Hero))
-                .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal),
-            encounterSets.Where(item => !ContainsPack(item.Value.Cards))
-                .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal))
-        { Areas = Areas, Products = Products };
-    }
-
-    /// <summary>Excludes a named product recipe even when its composition is malformed.</summary>
-    internal SetupCatalog WithoutEncounterSet(string name) => new(campaigns, heroes,
-        encounterSets.Where(item => item.Key != name)
-            .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal))
-    { Areas = Areas, Products = Products };
-
     /// <summary>The rows with these keys and no others, in dataset order.</summary>
     internal SetupCatalog Only(
         IReadOnlySet<string> campaignKeys, IReadOnlySet<string> heroKeys, IReadOnlySet<string> encounterSetKeys) => new(
