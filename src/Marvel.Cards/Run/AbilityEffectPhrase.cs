@@ -70,6 +70,7 @@ internal static class AbilityEffectPhrase
         AbilityEffect.ChooseCard => Rule<AbilityEffect.ChooseCard>(AbilityFramePhrases.ChooseCard),
         AbilityCostEffect.ChooseCards => Rule<AbilityCostEffect.ChooseCards>(AbilityFramePhrases.ChooseCards),
         AbilityCostEffect.SpendChosen => Rule<AbilityCostEffect.SpendChosen>(AbilityCostPhrases.SpendChosen),
+        AbilityCostEffect.RemoveChosenCounters => Rule<AbilityCostEffect.RemoveChosenCounters>(AbilityTokenPhrases.RemoveChosenCounters),
         AbilityCostEffect.InvocationTop => Rule<AbilityCostEffect.InvocationTop>(AbilityCostPhrases.InvocationTop),
         AbilityCostEffect.DiscardUntilMinionEngaged => Rule<AbilityCostEffect.DiscardUntilMinionEngaged>(AbilityCostPhrases.DiscardUntilMinionEngaged),
         AbilityCostEffect.DealEncounterToYou => Rule<AbilityCostEffect.DealEncounterToYou>(AbilityCostPhrases.DealEncounterToYou),

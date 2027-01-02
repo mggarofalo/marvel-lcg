@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Marvel.Cards.Dsl;
 using Marvel.Rules.Play;
 using Marvel.Rules.Prompts;
@@ -9,8 +10,12 @@ namespace Marvel.Cards.Run;
 internal static class AbilityPaymentReceiptAdmission
 {
     internal static AbilityAdmissionResult? Admit(CompiledCardAbility ability,
-        AbilityAdmissionContext context, IReadOnlyList<int>? selected, ScopedCardCostReduction? reduction = null)
+        AbilityAdmissionContext context, IReadOnlyList<int>? selected, ScopedCardCostReduction? reduction = null,
+        long? number = null)
     {
+        if (AbilityChosenCounters.Part(ability.Cost) is not null)
+            return AbilityChosenCounters.Admit(ability, context,
+                (numbered, at) => Admit(numbered, at, selected, reduction), number);
         if (ability.Cost is [AbilityCostEffect.SpendChosen])
             return AdmitEnergy(ability, context, selected, reduction);
         if (!Applies(ability, context))
@@ -30,6 +35,15 @@ internal static class AbilityPaymentReceiptAdmission
         }
         return null;
     }
+
+    /// <summary>Whether the effect is admitted by asking each payment the cost's own choice allows.</summary>
+    /// <remarks>
+    /// rr:cost.6: a cost that defines a number, or chooses what it exhausts, is paid only with a
+    /// choice under which the effect can be initiated.
+    /// </remarks>
+    internal static bool AdmitsByPayment(ImmutableArray<AbilityEffect> cost) =>
+        cost is [AbilityCostEffect.SpendChosen or AbilityCostEffect.ChooseCards { Exhausts: true }]
+        || AbilityChosenCounters.Part(cost) is not null;
 
     /// <summary>
     /// The resource declarations that every admitted receipt of this event shares

@@ -85,6 +85,30 @@ internal static class AbilityProcedureLowering
         };
     }
 
+    /// <summary>Whether a removal's count is a number the payer chooses: <c>{"upTo": N}</c> or <c>"anyNumber"</c>.</summary>
+    internal static bool ChoosesCount(AbilityValue removal) =>
+        removal is AbilityValue.Map map && ChoosesCount(map.Entries);
+
+    private static bool ChoosesCount(IReadOnlyDictionary<string, AbilityValue> fields) =>
+        fields.TryGetValue("count", out var count)
+        && (count is AbilityValue.Word { Value: AbilitySpendLowering.AnyNumber }
+            || count is AbilityValue.Map range && range.Entries.ContainsKey(AbilityCostChoiceLowering.UpTo));
+
+    /// <summary>Lowers <c>removeCounters</c> whose count the payer chooses.</summary>
+    /// <remarks>
+    /// rr:choose-game-element.3 and .4 print "up to" a number and "any number"; rr:cost.9 makes
+    /// either at least one before the arrow. The count takes the spelling a cost choice of cards
+    /// takes, so the two chosen numbers of a cost are written one way.
+    /// </remarks>
+    internal static AbilityCostEffect.RemoveChosenCounters ChosenCountersCost(AbilityValue value, AbilityLocation location)
+    {
+        var fields = Fields(value, location, "card", "counter", "count");
+        string counter = Text(Required(fields, "counter", location), location.Child("counter"));
+        if (counter.Length == 0) throw location.Child("counter").Error("expected a nonempty counter name");
+        return new(Selected(fields, "card", location), counter,
+            AbilityCostChoiceLowering.Count(Required(fields, "count", location), location.Child("count")));
+    }
+
     internal static AbilityEffect CountersEffect(AbilityValue value, AbilityLocation location, bool remove)
     {
         var fields = Fields(value, location, "card", "counter", "count");
@@ -94,6 +118,10 @@ internal static class AbilityProcedureLowering
             throw location.Child("counter").Error("expected a nonempty counter name");
         }
         var card = Selected(fields, "card", location);
+        // No printed card chooses a number of counters after the arrow, so the engine has no
+        // prompt for one there; refusing it is ours.
+        if (remove && ChoosesCount(fields))
+            throw location.Child("count").Error("a chosen number of counters ('upTo', 'anyNumber') stands only before the arrow");
         var count = Numeric(fields, "count", location);
         // A written number of counters to remove is at least one; an amount is read when the
         // removal is paid or resolves.

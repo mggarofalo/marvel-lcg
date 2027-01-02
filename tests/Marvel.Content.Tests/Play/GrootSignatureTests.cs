@@ -115,39 +115,71 @@ public sealed class GrootSignatureTests : CoreCardTestBase
         Assert.Equal(minion, target.Area.Type == DeckType.EncounterDiscardPile);
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(3, 3)]
+    [InlineData(6, 4)]
     [Rule("rr:cost.9")]
+    [Rule("rr:cost-arrow-icon")]
     [Rule("rr:choose-game-element.3")]
-    public void WeAreGrootRemovesTheChosenCountOfCountersAndGivesThatManyTough()
+    public void WeAreGrootRemovesTheChosenCountOfCountersAndGivesThatManyTough(int held, int most)
     {
         // 16006: "Hero Action: Remove up to 4 growth counters from Groot → choose that
         // many friendly characters. Give each of those characters a tough status card."
-        // rr:cost.9 sets an "up to" cost's minimum at 1. With 3 counters only the first
-        // three counts are offered; choosing 2 toughens Groot and Starhawk.
+        // rr:cost.9: "a minimum of one such game element is required to pay the cost", and
+        // Groot gives no more than he holds. The removal stands before the arrow, so the
+        // counters are gone when the characters are chosen. Choosing 2 toughens Groot and Starhawk.
         var world = GrootBoards.Board();
         var groot = GrootBoards.Groot(world);
-        GrootBoards.Grow(groot, 3);
+        GrootBoards.Grow(groot, held);
         var starhawk = GrootBoards.InPlay(world, "16012", DeckType.AlliesArea);
         var card = GrootBoards.Hand(world, "16006");
-        var paying = new[] { GrootBoards.Hand(world, Genius) };
-        var offered = new List<int>();
+        var genius = GrootBoards.Hand(world, Genius);
+        var runner = GrootBoards.Runner(world);
+        var action = Assert.Single(runner.Actions(world, 0), a => a.Card == card.ObjectId);
+        var offer = runner.Describe(world, action);
+        var price = Assert.Single(offer.CostOptions);
+        var growthWhenChoosing = new List<long>();
 
-        GrootBoards.Play(world, card, paying);
+        Assert.Equal("1", price.Cost);
+        Assert.Equal(new VariableRequest("growth counters", 1, most), Assert.Single(price.VariableRequests));
+        Assert.Equal("Remove 1–4 growth counters from Groot", offer.CostDescription);
+        runner.ExecuteAction(world, new PlayerAction(action, [genius.ObjectId], [],
+            new Dictionary<string, long> { ["growth counters"] = 2 }));
         GrootBoards.Drive(world, prompt =>
         {
-            if (prompt.Affordances.Any(a => a.Description?.StartsWith("Remove 1 growth", StringComparison.Ordinal) == true))
-            {
-                offered.Add(prompt.Affordances.Count);
-                return Decision.Take(prompt.Affordances[1].Id);
-            }
-            return prompt.Affordances.FirstOrDefault(a => a.Targets is { Max: 2 }) is { } choose
-                ? Decision.Take(choose.Id) with { Targets = [groot.ObjectId, starhawk.ObjectId] } : null;
+            if (prompt.Affordances.FirstOrDefault(a => a.Targets is { Max: 2 }) is not { } choose) return null;
+            growthWhenChoosing.Add(GrootBoards.Growth(groot));
+            return Decision.Take(choose.Id) with { Targets = [groot.ObjectId, starhawk.ObjectId] };
         });
 
-        Assert.Equal([3], offered);
-        Assert.Equal(1, GrootBoards.Growth(groot));
+        Assert.Equal([held - 2], growthWhenChoosing);
+        Assert.Equal(held - 2, GrootBoards.Growth(groot));
         Assert.True(Statuses.Has(world, groot, Statuses.Tough));
         Assert.True(Statuses.Has(world, starhawk, Statuses.Tough));
+        Assert.Equal(DeckType.DiscardPile, card.Area.Type);
+    }
+
+    [Theory]
+    [InlineData(0L)]
+    [InlineData(3L)]
+    [Rule("rr:cost.10")]
+    public void WeAreGrootPaysNothingForANumberGrootCannotGive(long chosen)
+    {
+        // "A player must be able to pay all of the costs of a card or ability, or none of them."
+        var world = GrootBoards.Board();
+        var groot = GrootBoards.Groot(world);
+        GrootBoards.Grow(groot, 2);
+        var card = GrootBoards.Hand(world, "16006");
+        var genius = GrootBoards.Hand(world, Genius);
+        var runner = GrootBoards.Runner(world);
+        var action = Assert.Single(runner.Actions(world, 0), a => a.Card == card.ObjectId);
+
+        Assert.Throws<RulesNotImplementedException>(() => runner.ExecuteAction(world,
+            new PlayerAction(action, [genius.ObjectId], [], new Dictionary<string, long> { ["growth counters"] = chosen })));
+
+        Assert.Equal(2, GrootBoards.Growth(groot));
+        Assert.Equal(DeckType.HandsArea, card.Area.Type);
+        Assert.Equal(DeckType.HandsArea, genius.Area.Type);
     }
 
     [Fact]
