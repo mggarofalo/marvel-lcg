@@ -105,7 +105,9 @@ public sealed class ProjectedConditionTests
 
         Assert.True(areas.KeepsEveryCard);
         Assert.All(narrowed, filter => Assert.False(filter.KeepsEveryCard));
-        Assert.Equal(narrowed.Length + 1, typeof(AbilityCardFilter).GetProperties().Count(property => property.CanWrite));
+        // The areas, and the declared area they may name, say where the cards are and ask nothing of a card.
+        Assert.True((areas with { Areas = [AbilitySearchArea.Declared], DeclaredArea = new("the_vault", null) }).KeepsEveryCard);
+        Assert.Equal(narrowed.Length + 2, typeof(AbilityCardFilter).GetProperties().Count(property => property.CanWrite));
     }
 
     [Fact]

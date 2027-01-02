@@ -34,6 +34,9 @@ public sealed record AbilityCardFilter(ImmutableArray<CardKind> Kinds)
     /// </remarks>
     public ImmutableArray<AbilitySearchArea> Areas { get; init; } = [];
 
+    /// <summary>The declared area read, when <see cref="Areas"/> is <see cref="AbilitySearchArea.Declared"/> alone; otherwise null.</summary>
+    public AbilityDeclaredArea? DeclaredArea { get; init; }
+
     /// <summary>Among minions, keep only one its nemesis set designates as the nemesis minion.</summary>
     /// <remarks>
     /// rr:nemesis-encounter-set.3: "An identity’s “nemesis minion” is the minion belonging to that

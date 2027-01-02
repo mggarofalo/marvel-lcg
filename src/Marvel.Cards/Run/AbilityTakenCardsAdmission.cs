@@ -65,6 +65,9 @@ internal static class AbilityTakenCardsAdmission
         AbilityCardSelection.TopOf { Deck: AbilityDeck.Auxiliary } auxiliary =>
             Math.Min(1, Areas(auxiliary).Sum(type =>
                 cast.World.Areas.Where(area => area.Type == type).Sum(area => area.Cards.Count))),
+        // The declared deck's insert refills it from its discard pile, with no penalty.
+        AbilityCardSelection.TopOf { Deck: AbilityDeck.Declared declared } =>
+            Math.Min(1, AbilityDeclaredAreas.Reachable(cast.World, declared.Area)),
         AbilityCardSelection.AtRandom random => Amount(random.Count, cast) is var count and > 0
             ? Seats(random.Players, cast).Sum(seat => Math.Min(count, cast.World.Seats[seat].Hand.Cards.Count)) : 0,
         AbilityCardSelection.Filtered selected => OneStays(selected.Filter, cast, each)
@@ -91,6 +94,7 @@ internal static class AbilityTakenCardsAdmission
         AbilityCardSelection.TopOf { Deck: AbilityDeck.Auxiliary { Kind: AuxiliaryDeckKind.ExperimentalWeapons } } =>
             [DeckType.ExperimentalWeaponsDeck],
         AbilityCardSelection.TopOf { Deck: AbilityDeck.Auxiliary } => [DeckType.SideSchemeDeck, DeckType.SideSchemeDiscardPile],
+        AbilityCardSelection.TopOf { Deck: AbilityDeck.Declared declared } => AbilityDeclaredAreas.TakenTypes(declared.Area),
         AbilityCardSelection.TopOf => [DeckType.EncounterDeck, DeckType.EncounterDiscardPile],
         AbilityCardSelection.Filtered selected => AbilityCardFilterAreas.TakenAreas(selected.Filter),
         _ => [DeckType.HandsArea],
@@ -108,6 +112,10 @@ internal static class AbilityTakenCardsAdmission
     internal static TargetLegality Legality(AbilityEffect effect, AbilityAdmissionScope cast) => effect switch
     {
         AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Reveal, Selection: AbilityCardSelection.Filtered } =>
+            HasCards(effect, cast) ? TargetLegality.None : TargetLegality.Invalid,
+        // A declared deck with no card, and none in a discard pile to refill it, gives nothing to
+        // reveal (rr:move.2), so the reveal resolves only while one holds a card.
+        AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Reveal, Selection: AbilityCardSelection.TopOf { Deck: AbilityDeck.Declared } } =>
             HasCards(effect, cast) ? TargetLegality.None : TargetLegality.Invalid,
         AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Reveal } when !AbilityTakenCards.RevealsNamedDeck(effect) =>
             TargetLegality.None,

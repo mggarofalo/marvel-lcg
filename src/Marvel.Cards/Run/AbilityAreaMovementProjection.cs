@@ -35,7 +35,8 @@ internal static class AbilityAreaMovementProjection
     /// <remarks>
     /// A discard changes only the areas its take reads and the discard piles. A reveal
     /// from the encounter deck is opaque; one from an auxiliary deck moves nothing the
-    /// projection follows, which is our choice.
+    /// projection follows, which is our choice. One from a declared deck is opaque as the
+    /// encounter deck's is: the revealed card resolves (rr:reveal.step.4).
     /// </remarks>
     internal static List<AreaProjectionState>? TryTraceTakenCards(
         this AbilityAreaProjection projection, AbilityEffect effect, List<AreaProjectionState> states,
@@ -46,7 +47,7 @@ internal static class AbilityAreaMovementProjection
         if (effect is AbilityEffect.CardAction { Instruction: AbilityCardInstruction.Discard })
             projection.couldDiscard |= areas.Append(DeckType.DiscardPile).Append(DeckType.EncounterDiscardPile)
                 .Any(projection.queried.Contains);
-        else if (areas.Contains(DeckType.EncounterDeck))
+        else if (areas.Contains(DeckType.EncounterDeck) || taken is AbilityCardSelection.TopOf { Deck: AbilityDeck.Declared })
             projection.couldDiscard |= MayChangeAnyArea(effect, projection.queried, projection.context, baseMultiplier);
         return states;
     }
