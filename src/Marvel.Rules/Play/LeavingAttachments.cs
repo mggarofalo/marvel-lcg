@@ -25,22 +25,22 @@ internal static class LeavingAttachments
     /// <param name="world">The board.</param>
     /// <param name="host">The card about to leave play.</param>
     /// <param name="trigger">What caused the leaving, for the event stream.</param>
-    /// <param name="again">The step that applies the procedure again.</param>
+    /// <param name="again">Makes the step that applies the procedure again; called only when the leaving waits.</param>
     /// <returns>Whether the leaving waits; nothing has moved when it does.</returns>
-    internal static bool Wait(World world, Card host, string trigger, PhaseStep again)
+    internal static bool Wait(World world, Card host, string trigger, Func<PhaseStep> again)
     {
         if (CardDiscarding.Hosted(world, host, trigger) is not { } hosted) return false;
         Discard.PreflightAttachments(world, host);
         var owner = world.Agenda.Current;
         var containing = world.Agenda.Occurrence;
         CardDiscarding.Schedule(world, hosted, completion: null, continuation: null);
-        if (owner is { } frame && containing is not null) world.Agenda.ContinueBeforeOwner(containing, frame, again);
-        else world.Agenda.Add(again);
+        if (owner is { } frame && containing is not null) world.Agenda.ContinueBeforeOwner(containing, frame, again());
+        else world.Agenda.Add(again());
         return true;
     }
 
     /// <summary>The step that finalizes a defeated character again once its attachments have been discarded.</summary>
-    internal static PhaseStep DefeatAgain(World world, Card character, string trigger) =>
-        new(new DefeatCompletionOperation(DefeatCompletionKind.FinalizeCharacterDefeat, trigger, character.Incarnation),
+    internal static Func<PhaseStep> DefeatAgain(World world, Card character, string trigger) =>
+        () => new(new DefeatCompletionOperation(DefeatCompletionKind.FinalizeCharacterDefeat, trigger, character.Incarnation),
             world.Agenda.Current?.Round ?? 0, 8, Subject: character.ObjectId, Seat: character.Owner, Plan: true);
 }

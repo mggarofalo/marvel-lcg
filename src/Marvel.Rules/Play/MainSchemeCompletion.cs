@@ -102,7 +102,7 @@ internal static class MainSchemeCompletion
         // interrupt to one of those discards resolves first, and a plan step
         // with no window of its own then commits the completion.
         if (!local && advances
-            && LeavingAttachments.Wait(world, scheme, Advanced, Completion(world, scheme) with { Plan = true }))
+            && LeavingAttachments.Wait(world, scheme, Advanced, () => Completion(world, scheme) with { Plan = true }))
             return;
 
         scheme.PlaceTokens(Marker, 1);

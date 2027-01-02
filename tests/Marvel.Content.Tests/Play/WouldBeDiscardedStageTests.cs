@@ -214,6 +214,11 @@ public sealed class WouldBeDiscardedStageTests : CoreCardTestBase
         Assert.Equal(DeckType.RemovedArea, scheme.Area.Type);
         Assert.Equal(DeckType.MainSchemesArea, next.Area.Type);
         Assert.Single(events.OfType<FieldSet>(), change => change.Field == "is_completed");
+        if (watched) return;
+        // An advance that does not wait schedules no step, so the next dynamically
+        // numbered occurrence still takes the first id (the engine counts down from -1).
+        world.Agenda.NowEventPlayed(0, attached.ObjectId, 1);
+        Assert.Equal(-1, world.Agenda.Begin(world, world.Facts).Id);
         Assert.Equal([attached.ObjectId, scheme.ObjectId], Departures(events, attached, scheme));
     }
 
