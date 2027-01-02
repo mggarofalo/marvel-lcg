@@ -154,8 +154,8 @@ internal static class AbilityCardStateExecution
         // nothing defines is "equal to 0").
         long count = Math.Min(Amount(removal.Count, context), card.Tokens.GetValueOrDefault(key));
         if (count <= 0) return;
-        AbilityCardOperations.RemoveCounters(context.World, context.CardPlayAbilities, card, removal.Counter,
-            count, context.Trigger, context.Events);
+        if (AbilityCardOperations.RemoveCountersThenWait(context.World, context.CardPlayAbilities, card, removal.Counter,
+                count, context.Trigger, context.Events) is { } pending) context.Result.InterruptedDiscards = [pending];
         context.Result.Values[AbilityTallies.Removed] =
             checked(context.Expressions.Results.GetValueOrDefault(AbilityTallies.Removed) + count);
     }
@@ -197,7 +197,7 @@ internal static class AbilityCardStateExecution
         // The Permanent rule is asked first: a discard that may not happen is not imminent.
         if (Rules.Play.Discard.EffectCanRemove(context.World, context.World.Facts, context.Source, target)
             && CardDiscarding.Watched(context.World, target, context.Trigger) is { } pending)
-            context.Result.InterruptedDiscard = pending;
+            context.Result.InterruptedDiscards = [pending];
         else
             Rules.Play.Discard.CardFromEffect(context.World, context.World.Facts, context.Source, target,
                 context.Trigger, context.Events);
