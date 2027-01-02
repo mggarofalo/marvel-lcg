@@ -57,8 +57,8 @@ public sealed class RiflePlacementTests : CoreCardTestBase
         Assert.Contains("rr:first-player.1", Assert.Throws<RulesNotImplementedException>(
             () => runner.AttachesTo(world, rifle, 0)).Message);
 
-        World.MoveToTop(first, world.AreaOf(DeckType.EncounterDiscardPile));
-        World.MoveToTop(second, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(first, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(second, world.AreaOf(DeckType.EncounterDiscardPile));
         Assert.Equal([villain.ObjectId], runner.AttachmentTargets(world, rifle, 0));
     }
 

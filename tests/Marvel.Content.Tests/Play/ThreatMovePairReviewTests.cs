@@ -65,7 +65,7 @@ public sealed class ThreatMovePairReviewTests : CoreCardTestBase
         runner.ExecuteReveal(world, source, 0);
         var prompt = Assert.IsType<Prompt>(Sequence.Work(world, Cards, runner, []));
         var replaced = replaceDestination ? to : from;
-        World.MoveToTop(replaced, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(replaced, world.AreaOf(DeckType.EncounterDiscardPile));
         World.MoveToTop(replaced, world.AreaOf(DeckType.SideSchemesArea));
         replaced.PlaceTokens("k_threat", 2);
         string before = world.Digest().Canonical();

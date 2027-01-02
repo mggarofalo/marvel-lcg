@@ -90,6 +90,6 @@ public sealed class WreckingEnergyProjectilesTests : CoreCardTestBase
         if (mode == "finished") world.Activity.Restore(world.Activity.State with { FinishedAttack = attack });
         else world.Activity.Restore(world.Activity.State with { Attack = attack, Activation = new EnemyActivation(attack.Enemy, attack.Player, Attacking: true, Id: 1) });
         if (mode == "departed")
-            World.MoveToTop(ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+            CardPlacement.Arrange(ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
     }
 }

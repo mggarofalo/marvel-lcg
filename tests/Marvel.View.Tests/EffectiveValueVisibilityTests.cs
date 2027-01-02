@@ -55,7 +55,7 @@ public sealed class EffectiveValueVisibilityTests
         Card villain = world.AreaOf(DeckType.VillainArea).Cards[0];
         Card source = world.AreaOf(DeckType.AlliesArea, PlayArea.Of(1)).Cards[0];
         world.Effects.Register(new(EffectSource.LastingEffect, "scheme", 1, source.ObjectId, villain.ObjectId));
-        World.MoveToTop(source, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(1)));
+        CardPlacement.Arrange(source, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(1)));
         World.MoveToTop(source, world.AreaOf(DeckType.AlliesArea, PlayArea.Of(1)));
 
         CardValueSourceDescriptor origin = Assert.Single(Value(world, villain, Scope(world, 0)).Calculation).Source!;
@@ -87,7 +87,7 @@ public sealed class EffectiveValueVisibilityTests
 
         Card ally = world.AreaOf(DeckType.AlliesArea, PlayArea.Of(1)).Cards[0];
         world.Effects.Register(new(EffectSource.LastingEffect, "scheme", 1, ally.ObjectId, villain.ObjectId));
-        World.MoveToTop(ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(1)));
+        CardPlacement.Arrange(ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(1)));
         Assert.All(Value(world, villain, Scope(world, 1)).Calculation, step =>
         {
             Assert.True(step.Source!.Historical);

@@ -42,7 +42,7 @@ public sealed class ThorFamilyFeudIndependentReviewTests : CoreCardTestBase
         var scheme = fixture.Reveal("06027");
         fixture.Finish();
         Assert.Equal(4, scheme.Tokens["k_threat"]);
-        World.MoveToTop(scheme, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(scheme, world.AreaOf(DeckType.EncounterDiscardPile));
         World.MoveToTop(asgard, world.Seats[0].Hand);
         World.MoveToTop(scheme, world.AreaOf(DeckType.RevealingArea));
         world.Agenda.Add(new PhaseStep(new RevealStageOperation(RevealStageKind.RevealEncounterCard),

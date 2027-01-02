@@ -88,7 +88,7 @@ public sealed class OtherVillainAttackRestrictionTests
         Assert.Equal(host, Assert.Single(BasicPowers.Attackable(world, world.Facts, 0)));
         // Synthetic zone transition: the fixture's encounter groups contain no
         // members, so ordinary encounter-discard routing is outside this probe.
-        World.MoveToTop(attachment, groups[2].Discard);
+        CardPlacement.Arrange(attachment, groups[2].Discard);
         Assert.Equal(4, BasicPowers.Attackable(world, world.Facts, 0).Count);
         var replacement = groups[1].Villain;
         World.MoveToTop(attachment, world.AreaOf(DeckType.UpgradesArea, replacement.Area.PlayArea, replacement.ObjectId));

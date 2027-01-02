@@ -79,7 +79,7 @@ public sealed class EnemyAttackDefenderTests
         Sequence.Answer(world, facts, abilities, asked!, Decision.Decline, []);
         asked = Sequence.Work(world, facts, abilities, []);
         Sequence.Answer(world, facts, abilities, asked!, Decision.Take(ally.ObjectId), []);
-        World.MoveToTop(
+        CardPlacement.Arrange(
             ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(1), cardOwner: 1));
         Sequence.Finish(world, facts, abilities, []);
 
@@ -217,7 +217,7 @@ public sealed class EnemyAttackDefenderTests
         Attack.BeginDefenseAbility(world, 0, hero);
         Attack.DeclareByAbility(world, facts, ally, replaceableDefender: hero.ObjectId);
 
-        World.MoveToTop(
+        CardPlacement.Arrange(
             ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         Attack.RefreshDefender(world, facts);
 
@@ -253,7 +253,7 @@ public sealed class EnemyAttackDefenderTests
         Attack.DealDamage(world, facts, []);
         if (DeckTypes.IsInPlay(ally.Area.Type))
         {
-            World.MoveToTop(
+            CardPlacement.Arrange(
                 ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
         }
         Attack.RefreshDefender(world, facts);
@@ -292,7 +292,7 @@ public sealed class EnemyAttackDefenderTests
             Defender = ally.ObjectId,
             Target = ally.ObjectId,
         } });
-        World.MoveToTop(
+        CardPlacement.Arrange(
             ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(1), cardOwner: 1));
         Attack.RefreshDefender(world, facts);
 

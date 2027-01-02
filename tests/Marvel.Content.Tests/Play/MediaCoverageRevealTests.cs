@@ -28,7 +28,7 @@ public sealed class MediaCoverageRevealTests
         for (int index = 0; index < copies; index++)
         {
             var attachment = Attach(f, attachedSeat);
-            if (departed) World.MoveToTop(attachment, f.World.AreaOf(DeckType.EncounterDiscardPile));
+            if (departed) CardPlacement.Arrange(attachment, f.World.AreaOf(DeckType.EncounterDiscardPile));
             if (blank) attachment.AssignProfile(new EffectiveCardProfile("blank", "Blank", CardKind.Attachment,
                 [], ImmutableDictionary<string, long>.Empty));
         }

@@ -83,7 +83,7 @@ public sealed class CoreCorrectionEncounterTests : ChoosingCardsTestBase
         DamagePlacement.Resolve(world, Cards,
             new(world.Seats[0].IdentityCard, ultron, 3, "test", "test"), []);
         Assert.Equal(0, ultron.Damage);
-        World.MoveToTop(drone, world.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(drone, world.AreaOf(DeckType.EncounterDiscardPile));
         DamagePlacement.Resolve(world, Cards,
             new(world.Seats[0].IdentityCard, ultron, 3, "test", "test"), []);
         Assert.Equal(3, ultron.Damage);

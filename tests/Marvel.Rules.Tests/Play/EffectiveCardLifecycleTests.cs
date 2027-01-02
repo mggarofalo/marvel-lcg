@@ -70,7 +70,7 @@ public sealed class EffectiveCardLifecycleTests
         var previous = card.InstanceState;
         int incarnation = card.Incarnation;
 
-        World.MoveToTop(card, world.AreaOf(destination, PlayArea.Of(0), cardOwner: 0));
+        CardPlacement.Arrange(card, world.AreaOf(destination, PlayArea.Of(0), cardOwner: 0));
 
         Assert.NotSame(previous, card.InstanceState);
         Assert.Null(card.InstanceState.Profile);

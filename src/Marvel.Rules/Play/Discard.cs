@@ -101,6 +101,14 @@ public static class Discard
         // Status components use RemovedArea; encounter ownership is resolved
         // before departure so missing topology cannot partially mutate a card.
         var pile = DiscardRouting.PileFor(world, card);
+        Commit(world, card, pile, new(trigger, verb, subject), events);
+    }
+
+    /// <summary>Carries out a discard that is allowed and whose pile is known.</summary>
+    private static void Commit(
+        World world, State.Card card, Area pile, DiscardCause cause, List<GameEvent> events)
+    {
+        string trigger = cause.Trigger;
         var constantsEnding = world.Effects.PreflightConstantsEnding(card);
         using var departure = constantsEnding.Begin();
 
@@ -117,7 +125,7 @@ public static class Discard
         bool exposesIdentity = DeckTypes.IsConcealedPile(from.Type)
             || EffectiveCards.HasProfile(card);
         int host = from.Host;
-        World.MoveToTop(card, pile);
+        CardPlacement.Place(card, pile);
         if (exposesIdentity && card.FaceUp) world.RecordInformation(InformationKind.Reveal);
 
         events.Add(new CardsMoved(
@@ -125,11 +133,11 @@ public static class Discard
             [new Landing(card.ObjectId, pile.Cards.Count - 1)])
         {
             Trigger = trigger,
-            Verb = verb,
+            Verb = cause.Verb,
             SubjectFaces = OccurrenceFaces.For(card),
-            Subjects = subject is null
+            Subjects = cause.Subject is null
                 ? null
-                : new Dictionary<int, string> { [card.ObjectId] = subject },
+                : new Dictionary<int, string> { [card.ObjectId] = cause.Subject },
         });
 
         constantsEnding.Complete(trigger, events);

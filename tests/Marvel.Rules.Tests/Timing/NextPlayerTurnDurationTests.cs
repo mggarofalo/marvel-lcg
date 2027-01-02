@@ -24,7 +24,7 @@ public sealed class NextPlayerTurnDurationTests
         world.Effects.Register(new ContinuousEffect(EffectSource.LastingEffect,
             FormChangePermissions.ProhibitedField, 1, source.ObjectId, first.IdentityCard.ObjectId,
             Duration.UntilNextTurnEnds(0)));
-        World.MoveToTop(source, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        CardPlacement.Arrange(source, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         Assert.False(FormChangePermissions.CanChange(world, first.IdentityCard));
         Assert.True(FormChangePermissions.CanChange(world, second.IdentityCard));
         PhaseEnd.EndPlayerTurn(world, 0, []);

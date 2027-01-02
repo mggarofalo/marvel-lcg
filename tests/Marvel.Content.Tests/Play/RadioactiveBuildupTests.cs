@@ -70,7 +70,7 @@ public sealed class RadioactiveBuildupTests
         var runner = AuthoredCards.Runner();
         world.Abilities = runner;
         Reveal.Resolve(world, world.Facts, source, 0, []);
-        if (depart) World.MoveToTop(source, groups[1].Discard);
+        if (depart) CardPlacement.Arrange(source, groups[1].Discard);
         var ally = world.CreateCard("01083", world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
         ally.TakeDamage(2);
         var thunderball = groups[1].Villain;

@@ -40,7 +40,7 @@ public sealed class ContinuousEffectTests
 
         Assert.Single(effects.Active());
 
-        World.MoveToTop(ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        CardPlacement.Arrange(ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
 
         Assert.Empty(effects.Active());
         Assert.Single(effects.Registered);
@@ -207,7 +207,7 @@ public sealed class ContinuousEffectTests
             EffectSource.ConstantAbility, "attack", Amount: 1, Card: ally.ObjectId, Lasts: Duration.WhileInPlay));
 
         Assert.Single(effects.Active());
-        World.MoveToTop(ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        CardPlacement.Arrange(ally, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         Assert.Empty(effects.Active());
     }
 

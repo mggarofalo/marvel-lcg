@@ -135,7 +135,7 @@ public sealed class HulkToeToToeCardTests
         f.Answer(Decision.Take(enemy.ObjectId));
         Assert.Equal(Question.Defender, f.Pending!.Asking);
         int incarnation = enemy.Incarnation;
-        World.MoveToTop(enemy, f.World.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(enemy, f.World.AreaOf(DeckType.EncounterDiscardPile));
         if (reenter) World.MoveToTop(enemy, f.World.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(1)));
         f.Finish();
         if (reenter) Assert.NotEqual(incarnation, enemy.Incarnation);

@@ -20,7 +20,7 @@ public sealed class RapidResponseDepartureReviewTests
         fixture.Answer(fixture.Work(), fixture.Ally.ObjectId);
         var choice = fixture.Work();
         var area = fixture.World.AreaOf(destination, PlayArea.Of(0), cardOwner: 0);
-        World.MoveToTop(fixture.Ally, area);
+        CardPlacement.Arrange(fixture.Ally, area);
         int incarnation = fixture.Ally.Incarnation;
         Sequence.Answer(fixture.World, fixture.World.Facts, fixture.Runner, choice,
             Decision.Take(choice.Affordances[0].Id), fixture.Events);

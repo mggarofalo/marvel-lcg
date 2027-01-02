@@ -60,7 +60,7 @@ public sealed class KangJoinMatchingReviewTests : CoreCardTestBase
         Assert.Equal(new[] { (coreNick, reprintedNick) },
             Uniqueness.ConflictsAfterJoin(world, Cards, source, destination));
 
-        World.MoveToTop(reprintedNick, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(1)));
+        CardPlacement.Arrange(reprintedNick, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(1)));
         Assert.Empty(Uniqueness.ConflictsAfterJoin(world, Cards, source, destination));
     }
 }

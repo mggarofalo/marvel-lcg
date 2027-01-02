@@ -19,7 +19,7 @@ public sealed class RedSkullAttachmentTests
         f.Finish();
         Assert.Equal(f.Villain.ObjectId, attachment.Area.Host);
         Assert.True(Keywords.Has(f.World, f.Villain, keyword, f.World.Facts));
-        World.MoveToTop(attachment, f.World.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(attachment, f.World.AreaOf(DeckType.EncounterDiscardPile));
         Assert.False(Keywords.Has(f.World, f.Villain, keyword, f.World.Facts));
     }
 

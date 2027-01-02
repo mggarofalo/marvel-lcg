@@ -121,7 +121,7 @@ public sealed class RonanSelectedEngagementTests : CoreCardTestBase
         if (change == "form") hero.TurnTo("01001b");
         else
         {
-            World.MoveToTop(hero, world.AreaOf(change == "incarnation"
+            CardPlacement.Arrange(hero, world.AreaOf(change == "incarnation"
                 ? DeckType.DiscardPile : DeckType.RemovedArea, PlayArea.Of(2), cardOwner: 2));
             if (change == "incarnation") World.MoveToTop(hero, world.Seats[2].Hero);
         }

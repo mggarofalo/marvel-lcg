@@ -61,7 +61,7 @@ public sealed class SpentResourceNestedReviewTests
         // Synthetic movement isolates the window's copy identity check.
         var discard = second.Area;
         World.MoveToTop(second, world.AreaOf(DeckType.AlliesArea, PlayArea.Of(0), cardOwner: 0));
-        World.MoveToTop(second, discard);
+        CardPlacement.Arrange(second, discard);
         Assert.Null(Sequence.Work(world, world.Facts, runner, []));
         Assert.Equal(1, seat.IdentityCard.Tokens.GetValueOrDefault("c_spent_seen"));
         Assert.Equal(DeckType.AlliesArea, played.Area.Type);

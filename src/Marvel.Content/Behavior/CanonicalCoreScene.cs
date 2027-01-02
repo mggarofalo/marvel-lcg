@@ -273,7 +273,7 @@ public sealed class CanonicalCoreScene
 
         Area area = Destination(card, destination);
         bool entersPlay = inPlay && !DeckTypes.IsInPlay(card.Area.Type);
-        World.MoveToTop(card, area);
+        CardPlacement.Arrange(card, area);
         if (entersPlay)
         {
             Reveal.EnterPlay(World, World.Facts, card, [], abilities: World.Abilities);

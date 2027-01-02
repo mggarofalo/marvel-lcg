@@ -37,7 +37,7 @@ public sealed class PreparationContinuationIndependentTests
         var choice = Work(f);
         // Exercise legal movement while the damage procedure is suspended. The
         // source may finish its already paid ability after changing controller.
-        World.MoveToTop(f.Minion, f.World.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(f.Minion, f.World.AreaOf(DeckType.EncounterDiscardPile));
         if (reenter) World.MoveToTop(f.Minion,
             f.World.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(1)));
         World.MoveToTop(f.Bite,

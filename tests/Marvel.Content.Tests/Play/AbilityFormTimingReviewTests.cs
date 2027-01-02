@@ -100,7 +100,7 @@ public sealed class AbilityFormTimingReviewTests
         {
             var originalArea = identity.Area;
             int originalIncarnation = identity.Incarnation;
-            World.MoveToTop(identity, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+            CardPlacement.Arrange(identity, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
             World.MoveToTop(identity, originalArea);
             Assert.NotEqual(originalIncarnation, identity.Incarnation);
         }

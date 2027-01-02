@@ -178,7 +178,7 @@ public sealed class LabelledPowerActivationContinuationTests
         f.Start();
         Assert.Equal(Question.Defender, f.Pending!.Asking);
         int incarnation = f.Enemy.Incarnation;
-        World.MoveToTop(f.Enemy, f.World.AreaOf(DeckType.EncounterDiscardPile));
+        CardPlacement.Arrange(f.Enemy, f.World.AreaOf(DeckType.EncounterDiscardPile));
         if (reenter) World.MoveToTop(f.Enemy,
             f.World.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(1)));
         if (reenter) Assert.NotEqual(incarnation, f.Enemy.Incarnation);

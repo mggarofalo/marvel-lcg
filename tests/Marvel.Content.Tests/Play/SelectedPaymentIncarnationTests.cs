@@ -62,7 +62,7 @@ public sealed class SelectedPaymentIncarnationTests
         if (reenter)
         {
             var area = selected.Area;
-            World.MoveToTop(selected, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
+            CardPlacement.Arrange(selected, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0), cardOwner: 0));
             World.MoveToTop(selected, area);
             Assert.NotEqual(incarnation, selected.Incarnation);
         }

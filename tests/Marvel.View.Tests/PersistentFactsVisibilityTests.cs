@@ -56,7 +56,7 @@ public sealed class PersistentFactsVisibilityTests
         Card armor = world.CreateCard("01036", PersistentFixture.Controlled(world));
         world.Effects.Register(new(EffectSource.LastingEffect, "attack", 2, armor.ObjectId, hero.ObjectId,
             Duration.UntilEndOf(TimingPoints.EndOfRound)));
-        World.MoveToTop(armor, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
+        CardPlacement.Arrange(armor, world.AreaOf(DeckType.DiscardPile, PlayArea.Of(0)));
         Assert.Null(PersistentFixture.Card(world, armor).Persistent);
         World.MoveToTop(armor, PersistentFixture.Controlled(world));
         CardPersistentDescriptor live = PersistentFixture.Facts(world, armor);
