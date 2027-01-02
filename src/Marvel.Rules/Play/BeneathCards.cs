@@ -26,20 +26,15 @@ public static class BeneathCards
         bool revealsFace = faceUp && !card.FaceUp;
         var destination = world.AreaOf(faceUp ? DeckType.BeneathCardsArea : DeckType.BeneathCardsPile,
             host.Area.PlayArea, host: host.ObjectId, cardOwner: card.Owner);
-        var ending = world.Effects.PreflightConstantsEnding(card);
-        using var departure = ending.Begin();
-        if (DeckTypes.IsInPlay(from.Type))
+        Departure.Leave(world, card, trigger, events, () =>
         {
-            Discard.Attachments(world, card, trigger, events);
-            Discard.ResetLeavingState(world, card, trigger, events);
-        }
-        World.MoveToTop(card, destination);
-        if (revealsFace) world.RecordInformation(InformationKind.Reveal);
-        events.Add(new CardsMoved(Places.Reference(from), Places.Reference(destination),
-            [new Landing(card.ObjectId, destination.Cards.Count - 1)])
-        { Trigger = trigger, Verb = "Store_Beneath" });
-        events.Add(new CardAttached(card.ObjectId, host.ObjectId) { Trigger = trigger, Verb = "Store_Beneath" });
-        ending.Complete(trigger, events);
+            World.MoveToTop(card, destination);
+            if (revealsFace) world.RecordInformation(InformationKind.Reveal);
+            events.Add(new CardsMoved(Places.Reference(from), Places.Reference(destination),
+                [new Landing(card.ObjectId, destination.Cards.Count - 1)])
+            { Trigger = trigger, Verb = "Store_Beneath" });
+            events.Add(new CardAttached(card.ObjectId, host.ObjectId) { Trigger = trigger, Verb = "Store_Beneath" });
+        });
         InvocationDeck.RefreshAfterMovement(world, card, trigger, events);
     }
 
