@@ -16,7 +16,7 @@ public sealed class LabelledPowerActivationReviewTests
         // Engine receipt control: the same lethal followup without an enemy
         // activation suspension records defeat on the original attack window.
         var body = LabelledPowerActivationFixture.Body.Replace(
-            "{\"enemyAttacks\":{\"enemies\":\"chosen\"}},", "", StringComparison.Ordinal);
+            "{\"activate\":{\"enemy\":\"chosen\",\"kind\":\"attack\"}},", "", StringComparison.Ordinal);
         var f = new LabelledPowerActivationFixture(villain: false, body: body);
         f.Enemy.TakeDamage(8);
         int incarnation = f.Enemy.Incarnation;

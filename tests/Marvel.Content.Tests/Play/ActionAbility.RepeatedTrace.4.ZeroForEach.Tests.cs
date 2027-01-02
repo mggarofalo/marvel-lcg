@@ -146,7 +146,7 @@ public sealed class ActionAbilityRepeatedTraceZeroForEachTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """);
@@ -177,7 +177,7 @@ public sealed class ActionAbilityRepeatedTraceZeroForEachTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """);
@@ -211,7 +211,7 @@ public sealed class ActionAbilityRepeatedTraceZeroForEachTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """, includeAuthored: true);
@@ -252,7 +252,7 @@ public sealed class ActionAbilityRepeatedTraceZeroForEachTests
               ] },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """, includeAuthored: true);

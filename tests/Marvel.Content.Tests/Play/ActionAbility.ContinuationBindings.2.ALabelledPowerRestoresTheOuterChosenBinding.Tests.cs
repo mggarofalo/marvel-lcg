@@ -167,7 +167,7 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
     {
         // "Then" resolves only after its predecessor resolves in full. Binding
         // the threatened scheme makes that predecessor reachable and mutable.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "chooseCard": { "from": { "select": { "kind": ["mainScheme", "sideScheme"] } }, "effect": { "then": { "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } }, "then": { "attack": { "target": "theVillain", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } } } }""", cost: """{ "exhaust": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "chooseCard": { "from": { "select": { "kind": ["mainScheme", "sideScheme"] } }, "effect": { "then": { "effect": { "removeThreat": { "scheme": "chosen", "amount": 1 } }, "then": { "attack": { "target": "theVillain", "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } } } } } } } }""", cost: """{ "exhaust": "this" }""");
         Card? source = null;
         Card? scheme = null;
         long threat = -1;
@@ -188,7 +188,7 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
     {
         // The first player can remove the source before another player's frame
         // tests whether its title remains in play.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "exists": { "select": { "title": "Aunt May" } } }, "then": { "discard": "this" }, "else": { "attack": { "target": "theVillain", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "exists": { "select": { "title": "Aunt May" } } }, "then": { "discard": "this" }, "else": { "attack": { "target": "theVillain", "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } } } } } } } }""");
         Card? source = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board => source = InPlay(board, AuthoredCards.AuntMay), heroes: ["spider_man", "captain_marvel"], abilities: runner));
         Assert.Contains("suspends inside a labelled power", thrown.Message, StringComparison.Ordinal);
@@ -198,7 +198,7 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
     [Fact]
     public void EachPlayerDrawDoesNotDestabilizeEveryPlayersHeroForm()
     {
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "inForm": { "player": "you", "form": "hero" } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "attack": { "target": "theVillain", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } } } }""", cost: """{ "exhaust": "this" }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "inForm": { "player": "you", "form": "hero" } }, "then": { "draw": { "player": "you", "count": 1 } }, "else": { "attack": { "target": "theVillain", "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } } } } } } } }""", cost: """{ "exhaust": "this" }""");
         Card? source = null;
         var(game, _) = Playing(board =>
         {
@@ -218,7 +218,7 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
                 "test": { "exists": { "select": { "title": "Kang's Chosen" } } },
                 "then": { "attack": {
                   "target": "chosen",
-                  "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                  "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
                 } },
                 "else": { "draw": { "player": "you", "count": 1 } }
               } }
@@ -236,7 +236,7 @@ public sealed class ActionAbilityContinuationBindingsALabelledPowerRestoresTheOu
     {
         // Damage tokens equal to remaining hit points defeat a minion. A later
         // player's title test therefore sees a different in-play board.
-        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "exists": { "select": { "title": "Hydra Mercenary" } } }, "then": { "dealDamage": { "cards": { "titled": "Hydra Mercenary" }, "amount": 3 } }, "else": { "attack": { "target": "theVillain", "effect": { "enemyAttacks": { "enemies": "theVillain" } } } } } } } }""");
+        var runner = Runner(AuthoredCards.AuntMay, "Action", """{ "eachPlayer": { "effect": { "if": { "test": { "exists": { "select": { "title": "Hydra Mercenary" } } }, "then": { "dealDamage": { "cards": { "titled": "Hydra Mercenary" }, "amount": 3 } }, "else": { "attack": { "target": "theVillain", "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } } } } } } } }""");
         Card? minion = null;
         var thrown = Assert.Throws<RulesNotImplementedException>(() => Playing(board =>
         {

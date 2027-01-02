@@ -16,7 +16,7 @@ internal sealed class LabelledPowerActivationFixture
     internal const string Body = """
         {"chooseCard":{"from":{ "select": { "kind": ["villain", "minion"] } },"effect":{
           "attack":{"target":"chosen","effect":{"seq":[
-            {"enemyAttacks":{"enemies":"chosen"}},
+            {"activate":{"enemy":"chosen","kind":"attack"}},
             {"dealDamage":{"cards":"chosen","amount":5}}
           ]}}
         }}}

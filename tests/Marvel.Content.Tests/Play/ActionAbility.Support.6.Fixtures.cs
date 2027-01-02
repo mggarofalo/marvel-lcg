@@ -155,8 +155,9 @@ internal static class ActionAbilitySupportFixtures6
                 "then": { "dealDamage": {
                   "cards": "theVillain", "amount": 1
                 } },
-                "else": { "enemyAttacks": {
-                  "enemies": "theVillain"
+                "else": { "activate": {
+                  "enemy": "theVillain",
+                  "kind": "attack"
                 } }
               } }
             ] }
@@ -169,8 +170,9 @@ internal static class ActionAbilitySupportFixtures6
                 "then": {{sequence}},
                 "else": { "attack": {
                   "target": "theVillain",
-                  "effect": { "enemyAttacks": {
-                    "enemies": "theVillain"
+                  "effect": { "activate": {
+                    "enemy": "theVillain",
+                    "kind": "attack"
                   } }
                 } }
               } } } }
@@ -217,7 +219,7 @@ internal static class ActionAbilitySupportFixtures6
           ] },
           "else": { "attack": {
             "target": "theVillain",
-            "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+            "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
           } }
         } } } }
         """, includeAuthored: includeAuthored);

@@ -27,7 +27,7 @@ public sealed class ActionAbilityContinuationsANoOpPlayerFramePreservesEarlierDa
               } },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """, cost: """{ "exhaust": "this" }""");
@@ -81,7 +81,7 @@ public sealed class ActionAbilityContinuationsANoOpPlayerFramePreservesEarlierDa
               } },
               "else": { "attack": {
                 "target": "theVillain",
-                "effect": { "enemyAttacks": { "enemies": "theVillain" } }
+                "effect": { "activate": { "enemy": "theVillain", "kind": "attack" } }
               } }
             } } } }
             """);

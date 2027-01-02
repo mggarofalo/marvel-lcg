@@ -39,8 +39,8 @@ public sealed class WreckingActivationCompletionTests
         if (secondCancelled) Statuses.Give(world, groups[2].Villain, Statuses.Confused);
         var runner = WithEffect("""
         {"then":{"effect":{"seq":[
-          {"enemyAttacks":{"enemies":{"titled":"Wrecker"},"against":"you"}},
-          {"enemySchemes":{"enemies":{"titled":"Piledriver"},"against":"you"}}]},
+          {"activate":{"enemy":{"titled":"Wrecker"},"kind":"attack","target":"you"}},
+          {"activate":{"enemy":{"titled":"Piledriver"},"kind":"scheme","target":"you"}}]},
           "then":{"giveStatus":{"card":"you","status":"tough"}}}}
         """);
         Finish(world, source, runner);
@@ -61,7 +61,7 @@ public sealed class WreckingActivationCompletionTests
             world.AreaOf(DeckType.EngagedEnemiesArea, PlayArea.Of(0))))];
         foreach (var minion in minions.Take(cancelled)) Statuses.Give(world, minion, Statuses.Confused);
         var runner = WithEffect("""
-        {"then":{"effect":{"enemySchemes":{"enemies":{"select": {"kind": "minion", "engagedWith": "you"}}}},
+        {"then":{"effect":{"activate":{"enemy":{"select": {"kind": "minion", "engagedWith": "you"}},"kind":"scheme"}},
           "then":{"giveStatus":{"card":"you","status":"tough"}}}}
         """);
         world.Abilities = runner;

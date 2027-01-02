@@ -120,7 +120,7 @@ internal static class AbilityStructuralPowerExecution
         var targets = ActivationTargets(context, activation, enemies, seat);
         return new ScheduleActivationsCommand(
             activation, targets, against?.ObjectId ?? -1,
-            activation.First, activation.Dynamic);
+            activation.Dynamic);
     }
 
     // The attacked player decides the activation before any enemy is chosen.
@@ -131,7 +131,7 @@ internal static class AbilityStructuralPowerExecution
             return new Unsupported(
                 $"'{context.SourceFace}' initiates an enemy attack against a character with no attacked player");
         if (AgainstEliminatedPlayer(context, activation, seat))
-            return new ScheduleActivationsCommand(activation, [], -1, activation.First, activation.Dynamic);
+            return new ScheduleActivationsCommand(activation, [], -1, activation.Dynamic);
         return HasCurrentActivationTarget(activation, against) ? null
             : new Unsupported($"'{context.SourceFace}' cannot resolve its explicit attacked character");
     }

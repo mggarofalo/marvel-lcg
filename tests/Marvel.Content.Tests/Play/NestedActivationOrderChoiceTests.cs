@@ -23,8 +23,8 @@ public sealed class NestedActivationOrderChoiceTests
             {"cards":[{"card":"07017","abilities":[{
               "trigger":{"event":"WhenAttackEnds","timing":"ForcedResponse",
                 "actor":"this","player":"trigger.player"},
-              "effect":{"enemyAttacks":{"enemies":{"select": {"kind": "minion", "engagedWith": "you"}},
-                "against":"you"}}
+              "effect":{"activate":{"enemy":{"select": {"kind": "minion", "engagedWith": "you"}},"kind":"attack",
+                "target":"you"}}
             }]}]}
             """));
         world.Abilities = runner;
@@ -81,7 +81,7 @@ public sealed class NestedActivationOrderChoiceTests
         var runner = new AbilityRunner(AbilityCatalog.Parse("""
             {"cards":[{"card":"07024","abilities":[{
               "trigger":{"event":"WhenCardRevealed","timing":"Boost","subject":"this"},
-              "effect":{"enemyAttacks":{"enemies":{"select": {"kind": "minion"}},"against":"you"}}
+              "effect":{"activate":{"enemy":{"select": {"kind": "minion"}},"kind":"attack","target":"you"}}
             }]}]}
             """));
         world.Abilities = runner;

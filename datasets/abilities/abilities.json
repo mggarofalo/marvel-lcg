@@ -334,11 +334,11 @@
             "if": {
               "test": { "inForm": { "player": "you", "form": "hero" } },
               "then": { "seq": [
-                { "enemyAttacks": { "enemies": { "titled": "Ultron" } } },
+                { "activate": { "enemy": { "titled": "Ultron" }, "kind": "attack" } },
                 { "discardTop": { "from": "yourDeck", "count": { "result": "activationDamage" } } }
               ] },
               "else": { "seq": [
-                { "enemySchemes": { "enemies": { "titled": "Ultron" } } },
+                { "activate": { "enemy": { "titled": "Ultron" }, "kind": "scheme" } },
                 { "discardTop": { "from": "yourDeck", "count": { "result": "activationThreat" } } }
               ] }
             }
@@ -632,13 +632,14 @@
               "then": {
                 "seq": [
                   {
-                    "enemyAttacks": {
-                      "enemies": {
+                    "activate": {
+                      "enemy": {
                         "withTrait": {
                           "cards": {"use": {"minionsEngagedWithYou": {}}},
                           "trait": "DRONE"
                         }
                       },
+                      "kind": "attack",
                       "dynamic": "true"
                     }
                   },
@@ -906,7 +907,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": { "enemySchemes": { "enemies": "theVillain" } }
+          "effect": { "activate": { "enemy": "theVillain", "kind": "scheme" } }
         }
       ]
     },
@@ -920,7 +921,7 @@
           "effect": {
             "if": {
               "test": { "inForm": { "player": "you", "form": "hero" } },
-              "then": { "enemyAttacks": { "enemies": "theVillain" } },
+              "then": { "activate": { "enemy": "theVillain", "kind": "attack" } },
               "else": { "gainSurge": 1 }
             }
           }
@@ -939,8 +940,8 @@
               "test": { "inForm": { "player": "you", "form": "hero" } },
               "then": {
                 "seq": [
-                  { "enemyAttacks": { "enemies": "theVillain" } },
-                  { "enemyAttacks": { "enemies": {"use": {"minionsEngagedWithYou": {}}} } }
+                  { "activate": { "enemy": "theVillain", "kind": "attack" } },
+                  { "activate": { "enemy": {"use": {"minionsEngagedWithYou": {}}}, "kind": "attack" } }
                 ]
               },
               "else": { "gainSurge": 1 }
@@ -1236,7 +1237,7 @@
                       "effect": { "giveStatus": { "card": "damaged", "status": "stunned" } }
                     }
                   },
-                  { "enemyAttacks": { "enemies": "theVillain" } }
+                  { "activate": { "enemy": "theVillain", "kind": "attack" } }
                 ]
               },
               "else": { "gainSurge": 1 }
@@ -1757,7 +1758,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Interrupt", "subject": { "kind": "treachery" }, "form": "hero" },
-          "effect": { "seq": [ { "cancelWhenRevealed": "trigger.subject" }, { "enemyAttacks": { "enemies": "theVillain" } } ] }
+          "effect": { "seq": [ { "cancelWhenRevealed": "trigger.subject" }, { "activate": { "enemy": "theVillain", "kind": "attack" } } ] }
         }
       ]
     },
@@ -1857,7 +1858,7 @@
             "if": {
               "test": { "inForm": { "player": "you", "form": "hero" } },
               "then": { "seq": [
-                { "enemyAttacks": { "enemies": { "titled": "Klaw" } } },
+                { "activate": { "enemy": { "titled": "Klaw" }, "kind": "attack" } },
                 { "if": { "test": { "atLeast": { "value": { "result": "activationDamage" }, "count": 1 } }, "then": { "placeThreat": { "scheme": "theMainScheme", "amount": 1 } } } }
               ] },
               "else": { "discard": { "atRandom": { "player": "you", "count": 1 } } }
@@ -1877,7 +1878,7 @@
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "Boost", "subject": "this" },
-          "effect": { "afterActivation": { "effect": {
+          "effect": { "delayUntil": { "after": "activation", "effect": {
             "if": {
               "test": { "atLeast": { "value": { "result": "activationDamageToYou" }, "count": 1 } },
               "then": { "exhaust": { "inForm": { "player": "you", "form": "hero" } } }
@@ -2515,7 +2516,7 @@
             "if": {
               "test": { "inForm": { "player": "you", "form": "hero" } },
               "then": { "seq": [
-                { "enemyAttacks": { "enemies": { "titled": "Titania" } } },
+                { "activate": { "enemy": { "titled": "Titania" }, "kind": "attack" } },
                 { "if": { "test": { "not": { "atLeast": { "value": { "result": "activationMade" }, "count": 1 } } }, "then": { "seq": [
                   { "heal": { "card": { "titled": "Titania" }, "amount": { "measure": {"of": {"titled": "Titania"}, "total": "damage"} } } },
                   { "gainSurge": 1 }
@@ -2906,7 +2907,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": {"seq": [{"enemyAttacks": {"enemies": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "MASTERS_OF_EVIL"}}, "against": "engagedHero"}}, {"if": {"test": {"not": {"atLeast": {"value": {"result": "activationMade"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "MASTERS_OF_EVIL"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}]}
+          "effect": {"seq": [{"activate": {"enemy": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "MASTERS_OF_EVIL"}}, "kind": "attack", "target": "engagedHero"}}, {"if": {"test": {"not": {"atLeast": {"value": {"result": "activationMade"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "MASTERS_OF_EVIL"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}]}
         }
       ]
     },
@@ -5125,19 +5126,21 @@
                 }
               },
               "then": {
-                "enemyAttacks": {
-                  "enemies": {
+                "activate": {
+                  "enemy": {
                     "titled": "Crossbones"
                   },
-                  "against": "defeater"
+                  "kind": "attack",
+                  "target": "defeater"
                 }
               },
               "else": {
-                "enemySchemes": {
-                  "enemies": {
+                "activate": {
+                  "enemy": {
                     "titled": "Crossbones"
                   },
-                  "against": "defeater"
+                  "kind": "scheme",
+                  "target": "defeater"
                 }
               }
             }
@@ -5769,8 +5772,9 @@
               "then": {
                 "seq": [
                   {
-                    "enemySchemes": {
-                      "enemies": "theVillain"
+                    "activate": {
+                      "enemy": "theVillain",
+                      "kind": "scheme"
                     }
                   },
                   {
@@ -5784,8 +5788,9 @@
               "else": {
                 "seq": [
                   {
-                    "enemyAttacks": {
-                      "enemies": "theVillain"
+                    "activate": {
+                      "enemy": "theVillain",
+                      "kind": "attack"
                     }
                   },
                   {
@@ -6630,10 +6635,11 @@
             "form": "hero"
           },
           "effect": {
-            "enemyAttacks": {
-              "enemies": "theVillain",
-              "against": "you",
-              "modifier": {
+            "activate": {
+              "enemy": "theVillain",
+              "kind": "attack",
+              "target": "you",
+              "amount": {
                 "if": {
                   "test": {
                     "hasTrait": {
@@ -6656,10 +6662,11 @@
             "form": "alter-ego"
           },
           "effect": {
-            "enemySchemes": {
-              "enemies": "theVillain",
-              "against": "you",
-              "modifier": {
+            "activate": {
+              "enemy": "theVillain",
+              "kind": "scheme",
+              "target": "you",
+              "amount": {
                 "if": {
                   "test": {
                     "hasTrait": {
@@ -7716,10 +7723,11 @@
                     "atLeast": { "value": { "measure": { "of": "discarded", "total": "traits", "trait": "THWART" } }, "count": 1 }
                   },
                   "then": {
-                    "enemySchemes": {
-                      "enemies": {
+                    "activate": {
+                      "enemy": {
                         "titled": "Taskmaster"
-                      }
+                      },
+                      "kind": "scheme"
                     }
                   }
                 }
@@ -7748,10 +7756,11 @@
                     "atLeast": { "value": { "measure": { "of": "discarded", "total": "traits", "trait": "ATTACK" } }, "count": 1 }
                   },
                   "then": {
-                    "enemyAttacks": {
-                      "enemies": {
+                    "activate": {
+                      "enemy": {
                         "titled": "Taskmaster"
-                      }
+                      },
+                      "kind": "attack"
                     }
                   }
                 }
@@ -8087,7 +8096,7 @@
             "event": "WhenCardRevealed",
             "subject": "this"
           },
-          "effect": {"seq": [{"enemyAttacks": {"enemies": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "against": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
+          "effect": {"seq": [{"activate": {"enemy": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "kind": "attack", "target": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
         }
       ]
     },
@@ -8100,7 +8109,7 @@
             "event": "WhenCardRevealed",
             "subject": "this"
           },
-          "effect": {"seq": [{"enemyAttacks": {"enemies": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "against": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
+          "effect": {"seq": [{"activate": {"enemy": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "kind": "attack", "target": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
         }
       ]
     },
@@ -8490,11 +8499,13 @@
                 }
               },
               "then": {
-                "afterActivation": {
+                "delayUntil": {
+                  "after": "activation",
                   "effect": {
-                    "enemyAttacks": {
-                      "enemies": "theVillain",
-                      "against": "you",
+                    "activate": {
+                      "enemy": "theVillain",
+                      "kind": "attack",
+                      "target": "you",
                       "dealBoostCards": "false"
                     }
                   }
@@ -8724,9 +8735,10 @@
           "effect": {
             "seq": [
               {
-                "enemyAttacks": {
-                  "enemies": "theVillain",
-                  "against": "you"
+                "activate": {
+                  "enemy": "theVillain",
+                  "kind": "attack",
+                  "target": "you"
                 }
               },
               {
@@ -8757,9 +8769,10 @@
           "effect": {
             "seq": [
               {
-                "enemySchemes": {
-                  "enemies": "theVillain",
-                  "against": "you"
+                "activate": {
+                  "enemy": "theVillain",
+                  "kind": "scheme",
+                  "target": "you"
                 }
               },
               {
@@ -9235,10 +9248,11 @@
                 }
               },
               {
-                "enemySchemes": {
-                  "enemies": {
+                "activate": {
+                  "enemy": {
                     "titled": "Red Skull"
-                  }
+                  },
+                  "kind": "scheme"
                 }
               }
             ]
@@ -9262,11 +9276,12 @@
                 }
               },
               {
-                "enemyAttacks": {
-                  "enemies": {
+                "activate": {
+                  "enemy": {
                     "titled": "Red Skull"
                   },
-                  "against": "you"
+                  "kind": "attack",
+                  "target": "you"
                 }
               }
             ]
@@ -9671,16 +9686,18 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero" },
-          "effect": { "enemyAttacks": {
-            "enemies": { "titled": "Piledriver" }, "against": "you",
-            "modifier": { "if": { "test": { "hasStatus": { "card": { "titled": "Piledriver" }, "status": "tough" } }, "then": 2, "else": 0 } }
+          "effect": { "activate": {
+            "enemy": { "titled": "Piledriver" },
+            "kind": "attack", "target": "you",
+            "amount": { "if": { "test": { "hasStatus": { "card": { "titled": "Piledriver" }, "status": "tough" } }, "then": 2, "else": 0 } }
           } }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego" },
-          "effect": { "enemySchemes": {
-            "enemies": { "titled": "Piledriver" }, "against": "you",
-            "modifier": { "if": { "test": { "hasStatus": { "card": { "titled": "Piledriver" }, "status": "tough" } }, "then": 2, "else": 0 } }
+          "effect": { "activate": {
+            "enemy": { "titled": "Piledriver" },
+            "kind": "scheme", "target": "you",
+            "amount": { "if": { "test": { "hasStatus": { "card": { "titled": "Piledriver" }, "status": "tough" } }, "then": 2, "else": 0 } }
           } }
         }
       ]
@@ -9692,12 +9709,12 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero" },
           "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
-            "effect": { "enemyAttacks": { "enemies": "chosen", "against": "you" } } } }
+            "effect": { "activate": { "enemy": "chosen", "kind": "attack", "target": "you" } } } }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego" },
           "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "maxBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
-            "effect": { "enemySchemes": { "enemies": "chosen", "against": "you" } } } }
+            "effect": { "activate": { "enemy": "chosen", "kind": "scheme", "target": "you" } } } }
         }
       ]
     },
@@ -9708,12 +9725,12 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero" },
           "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
-            "effect": { "enemyAttacks": { "enemies": "chosen", "against": "you" } } } }
+            "effect": { "activate": { "enemy": "chosen", "kind": "attack", "target": "you" } } } }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego" },
           "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "maxBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
-            "effect": { "enemySchemes": { "enemies": "chosen", "against": "you" } } } }
+            "effect": { "activate": { "enemy": "chosen", "kind": "scheme", "target": "you" } } } }
         }
       ]
     },
@@ -9724,12 +9741,12 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero" },
           "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
-            "effect": { "enemyAttacks": { "enemies": "chosen", "against": "you" } } } }
+            "effect": { "activate": { "enemy": "chosen", "kind": "attack", "target": "you" } } } }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego" },
           "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "maxBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
-            "effect": { "enemySchemes": { "enemies": "chosen", "against": "you" } } } }
+            "effect": { "activate": { "enemy": "chosen", "kind": "scheme", "target": "you" } } } }
         }
       ]
     },
@@ -9740,12 +9757,12 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero" },
           "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
-            "effect": { "enemyAttacks": { "enemies": "chosen", "against": "you" } } } }
+            "effect": { "activate": { "enemy": "chosen", "kind": "attack", "target": "you" } } } }
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego" },
           "effect": { "chooseCard": { "chooser": "firstPlayer", "from": { "maxBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
-            "effect": { "enemySchemes": { "enemies": "chosen", "against": "you" } } } }
+            "effect": { "activate": { "enemy": "chosen", "kind": "scheme", "target": "you" } } } }
         }
       ]
     },
@@ -9780,7 +9797,7 @@
           "effect": { "seq": [
             { "chooseCard": { "chooser": "firstPlayer", "from": { "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
               "effect": { "moveActiveCounter": "chosen" } } },
-            { "enemySchemes": { "enemies": "theVillain", "against": "you" } }
+            { "activate": { "enemy": "theVillain", "kind": "scheme", "target": "you" } }
           ] }
         }
       ]
@@ -9801,7 +9818,7 @@
           "effect": { "seq": [
             { "chooseCard": { "chooser": "firstPlayer", "from": { "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
               "effect": { "moveActiveCounter": "chosen" } } },
-            { "enemySchemes": { "enemies": "theVillain", "against": "you" } }
+            { "activate": { "enemy": "theVillain", "kind": "scheme", "target": "you" } }
           ] }
         }
       ]
@@ -9813,7 +9830,7 @@
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero" },
           "effect": { "seq": [
-            { "enemyAttacks": { "enemies": { "titled": "Thunderball" }, "against": "you" } },
+            { "activate": { "enemy": { "titled": "Thunderball" }, "kind": "attack", "target": "you" } },
             { "if": { "test": { "atLeast": { "value": { "result": "activationUndefended" }, "count": 1 } },
               "then": { "placeThreat": { "scheme": { "titled": "Thunderstruck" }, "amount": 3 } } } }
           ] }
@@ -10097,7 +10114,7 @@
           "effect": { "seq": [
             { "chooseCard": { "chooser": "firstPlayer", "from": { "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
               "effect": { "moveActiveCounter": "chosen" } } },
-            { "enemySchemes": { "enemies": "theVillain", "against": "you" } }
+            { "activate": { "enemy": "theVillain", "kind": "scheme", "target": "you" } }
           ] }
         }
       ]
@@ -10111,8 +10128,8 @@
           "effect": { "then": {
             "effect": { "if": {
               "test": { "inForm": { "player": "you", "form": "hero" } },
-              "then": { "enemyAttacks": { "enemies": { "titled": "Wrecker" }, "against": "you" } },
-              "else": { "enemySchemes": { "enemies": { "titled": "Wrecker" }, "against": "you" } }
+              "then": { "activate": { "enemy": { "titled": "Wrecker" }, "kind": "attack", "target": "you" } },
+              "else": { "activate": { "enemy": { "titled": "Wrecker" }, "kind": "scheme", "target": "you" } }
             } },
             "then": { "chooseCard": { "chooser": "firstPlayer", "from": { "minBy": { "of": { "select": { "kind": "villain" } }, "by": "threat", "on": "corresponding" } },
               "effect": { "moveActiveCounter": "chosen" } } }
@@ -10128,7 +10145,7 @@
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
           "effect": { "if": {
             "test": { "hasStatus": { "card": "you", "status": "confused" } },
-            "then": { "enemySchemes": { "enemies": { "titled": "Piledriver" }, "against": "you" } },
+            "then": { "activate": { "enemy": { "titled": "Piledriver" }, "kind": "scheme", "target": "you" } },
             "else": { "giveStatus": { "card": "you", "status": "confused" } }
           } }
         },
@@ -10207,7 +10224,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "effect": { "then": {
-            "effect": { "enemyAttacks": { "enemies": { "select": { "kind": "villain", "correspondingTo": "attachedTo" } }, "against": "you" } },
+            "effect": { "activate": { "enemy": { "select": { "kind": "villain", "correspondingTo": "attachedTo" } }, "kind": "attack", "target": "you" } },
             "then": { "discard": "this" }
           } }
         }
@@ -10226,7 +10243,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "effect": { "then": {
-            "effect": { "enemyAttacks": { "enemies": { "select": { "kind": "villain", "correspondingTo": "attachedTo" } }, "against": "you" } },
+            "effect": { "activate": { "enemy": { "select": { "kind": "villain", "correspondingTo": "attachedTo" } }, "kind": "attack", "target": "you" } },
             "then": { "discard": "this" }
           } }
         }
@@ -10265,7 +10282,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "effect": { "then": {
-            "effect": { "enemyAttacks": { "enemies": { "select": { "kind": "villain", "correspondingTo": "attachedTo" } }, "against": "you" } },
+            "effect": { "activate": { "enemy": { "select": { "kind": "villain", "correspondingTo": "attachedTo" } }, "kind": "attack", "target": "you" } },
             "then": { "discard": "this" }
           } }
         }
@@ -10300,7 +10317,7 @@
         {
           "trigger": { "event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero" },
           "effect": { "then": {
-            "effect": { "enemyAttacks": { "enemies": { "select": { "kind": "villain", "correspondingTo": "attachedTo" } }, "against": "you" } },
+            "effect": { "activate": { "enemy": { "select": { "kind": "villain", "correspondingTo": "attachedTo" } }, "kind": "attack", "target": "you" } },
             "then": { "discard": "this" }
           } }
         }
@@ -10598,10 +10615,11 @@
               "then": {
                 "seq": [
                   {
-                    "enemyAttacks": {
-                      "enemies": {
+                    "activate": {
+                      "enemy": {
                         "titled": "Bulldozer"
-                      }
+                      },
+                      "kind": "attack"
                     }
                   },
                   {
@@ -10617,10 +10635,11 @@
               "else": {
                 "seq": [
                   {
-                    "enemySchemes": {
-                      "enemies": {
+                    "activate": {
+                      "enemy": {
                         "titled": "Bulldozer"
-                      }
+                      },
+                      "kind": "scheme"
                     }
                   },
                   {
@@ -12095,11 +12114,13 @@
                         ]
                       },
                       "then": {
-                        "afterActivation": {
+                        "delayUntil": {
+                          "after": "activation",
                           "effect": {
-                            "enemyAttacks": {
-                              "enemies": "chosen",
-                              "against": "you",
+                            "activate": {
+                              "enemy": "chosen",
+                              "kind": "attack",
+                              "target": "you",
                               "dealBoostCards": "false"
                             }
                           }
@@ -12152,11 +12173,13 @@
                         ]
                       },
                       "then": {
-                        "afterActivation": {
+                        "delayUntil": {
+                          "after": "activation",
                           "effect": {
-                            "enemyAttacks": {
-                              "enemies": "chosen",
-                              "against": "you",
+                            "activate": {
+                              "enemy": "chosen",
+                              "kind": "attack",
+                              "target": "you",
                               "dealBoostCards": "false"
                             }
                           }
@@ -12209,11 +12232,13 @@
                         ]
                       },
                       "then": {
-                        "afterActivation": {
+                        "delayUntil": {
+                          "after": "activation",
                           "effect": {
-                            "enemyAttacks": {
-                              "enemies": "chosen",
-                              "against": "you",
+                            "activate": {
+                              "enemy": "chosen",
+                              "kind": "attack",
+                              "target": "you",
                               "dealBoostCards": "false"
                             }
                           }
@@ -12266,11 +12291,13 @@
                         ]
                       },
                       "then": {
-                        "afterActivation": {
+                        "delayUntil": {
+                          "after": "activation",
                           "effect": {
-                            "enemyAttacks": {
-                              "enemies": "chosen",
-                              "against": "you",
+                            "activate": {
+                              "enemy": "chosen",
+                              "kind": "attack",
+                              "target": "you",
                               "dealBoostCards": "false"
                             }
                           }
@@ -12372,7 +12399,7 @@
             "event": "WhenCardRevealed",
             "subject": "this"
           },
-          "effect": {"seq": [{"enemyAttacks": {"enemies": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "against": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
+          "effect": {"seq": [{"activate": {"enemy": {"withTrait": {"cards": {"use": {"minions": {}}}, "trait": "HYDRA"}}, "kind": "attack", "target": "engagedHero"}}, {"eachPlayer": {"effect": {"if": {"test": {"not": {"atLeast": {"value": {"activationAttacksAgainstYou": "game"}, "count": 1}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"kind": "minion", "trait": "HYDRA"}, "then": {"putIntoPlay": {"card": "chosen"}}}}}}}}]}
         }
       ]
     },
@@ -12595,8 +12622,8 @@
         "effect": { "if": {
           "test": { "inForm": { "player": "you", "form": "hero" } },
           "then": { "seq": [
-            { "enemyAttacks": { "enemies": "theVillain" } },
-            { "enemyAttacks": { "enemies": {"use": {"minionsEngagedWithYou": {}}} } }
+            { "activate": { "enemy": "theVillain", "kind": "attack" } },
+            { "activate": { "enemy": {"use": {"minionsEngagedWithYou": {}}}, "kind": "attack" } }
           ] },
           "else": { "gainSurge": 1 }
         } }
@@ -12612,7 +12639,7 @@
           "effect": { "if": {
             "test": { "inForm": { "player": "you", "form": "hero" } },
             "then": { "seq": [
-              { "enemyAttacks": { "enemies": { "titled": "Scorpion" } } },
+              { "activate": { "enemy": { "titled": "Scorpion" }, "kind": "attack" } },
               { "if": {
                 "test": { "not": { "atLeast": { "value": { "result": "activationMade" }, "count": 1 } } },
                 "then": { "giveStatus": { "card": "you", "status": "stunned" } }
@@ -13145,11 +13172,12 @@
                       "effect": {
                         "seq": [
                           {
-                            "enemyAttacks": {
-                              "enemies": {
+                            "activate": {
+                              "enemy": {
                                 "titled": "Green Goblin"
                               },
-                              "against": "chosen"
+                              "kind": "attack",
+                              "target": "chosen"
                             }
                           },
                           {
@@ -13961,7 +13989,8 @@
             "subject": "this"
           },
           "effect": {
-            "afterActivation": {
+            "delayUntil": {
+              "after": "activation",
               "effect": {
                 "moveCard": {
                   "cards": "this",
@@ -14070,7 +14099,8 @@
             "subject": "this"
           },
           "effect": {
-            "afterActivation": {
+            "delayUntil": {
+              "after": "activation",
               "effect": {
                 "moveCard": {
                   "cards": "this",
@@ -14205,12 +14235,13 @@
             "form": "hero"
           },
           "effect": {
-            "enemyAttacks": {
-              "enemies": {
+            "activate": {
+              "enemy": {
                 "titled": "Green Goblin"
               },
-              "against": "you",
-              "modifier": {
+              "kind": "attack",
+              "target": "you",
+              "amount": {
                 "measure": {"of": {"titled": "Green Goblin"}, "total": "printed_stage"}
               }
             }
@@ -14224,12 +14255,13 @@
             "form": "alter-ego"
           },
           "effect": {
-            "enemySchemes": {
-              "enemies": {
+            "activate": {
+              "enemy": {
                 "titled": "Green Goblin"
               },
-              "against": "you",
-              "modifier": {
+              "kind": "scheme",
+              "target": "you",
+              "amount": {
                 "measure": {"of": {"titled": "Green Goblin"}, "total": "printed_stage"}
               }
             }
@@ -14325,20 +14357,22 @@
                 }
               },
               "then": {
-                "enemyAttacks": {
-                  "enemies": {
+                "activate": {
+                  "enemy": {
                     "titled": "Green Goblin"
                   },
-                  "against": "you",
+                  "kind": "attack",
+                  "target": "you",
                   "dealBoostCards": "false"
                 }
               },
               "else": {
-                "enemyAttacks": {
-                  "enemies": {
+                "activate": {
+                  "enemy": {
                     "titled": "Green Goblin"
                   },
-                  "against": "you"
+                  "kind": "attack",
+                  "target": "you"
                 }
               }
             }
@@ -14609,11 +14643,12 @@
           "effect": {
             "seq": [
               {
-                "enemyAttacks": {
-                  "enemies": {
+                "activate": {
+                  "enemy": {
                     "titled": "Green Goblin"
                   },
-                  "against": "you"
+                  "kind": "attack",
+                  "target": "you"
                 }
               },
               {
@@ -14644,11 +14679,12 @@
           "effect": {
             "seq": [
               {
-                "enemySchemes": {
-                  "enemies": {
+                "activate": {
+                  "enemy": {
                     "titled": "Green Goblin"
                   },
-                  "against": "you"
+                  "kind": "scheme",
+                  "target": "you"
                 }
               },
               {
@@ -15264,8 +15300,9 @@
                 "cancelWhenRevealed": "trigger.subject"
               },
               {
-                "enemyAttacks": {
-                  "enemies": "theVillain"
+                "activate": {
+                  "enemy": "theVillain",
+                  "kind": "attack"
                 }
               }
             ]
@@ -19728,14 +19765,15 @@
                     }
                   },
                   "effect": {
-                    "enemyAttacks": {
-                      "enemies": {
+                    "activate": {
+                      "enemy": {
                         "maxBy": {
                           "of": {"use": {"enemies": {}}},
                           "by": "attack"
                         }
                       },
-                      "against": "chosen",
+                      "kind": "attack",
+                      "target": "chosen",
                       "chooseEnemy": "firstPlayer"
                     }
                   }
@@ -19769,8 +19807,9 @@
                   "effect": {
                     "seq": [
                       {
-                        "enemyAttacks": {
-                          "enemies": "chosen"
+                        "activate": {
+                          "enemy": "chosen",
+                          "kind": "attack"
                         }
                       },
                       {
@@ -20078,15 +20117,17 @@
                             }
                           },
                           "then": {
-                            "enemyAttacks": {
-                              "enemies": {"select": {"kind": "minion", "title": "Ronan the Accuser", "engagedWith": "you"}},
-                              "against": "you"
+                            "activate": {
+                              "enemy": {"select": {"kind": "minion", "title": "Ronan the Accuser", "engagedWith": "you"}},
+                              "kind": "attack",
+                              "target": "you"
                             }
                           },
                           "else": {
-                            "enemySchemes": {
-                              "enemies": {"select": {"kind": "minion", "title": "Ronan the Accuser", "engagedWith": "you"}},
-                              "against": "you"
+                            "activate": {
+                              "enemy": {"select": {"kind": "minion", "title": "Ronan the Accuser", "engagedWith": "you"}},
+                              "kind": "scheme",
+                              "target": "you"
                             }
                           }
                         }
@@ -20108,7 +20149,8 @@
             "subject": "this"
           },
           "effect": {
-            "afterActivation": {
+            "delayUntil": {
+              "after": "activation",
               "effect": {
                 "if": {
                   "test": {
@@ -21293,7 +21335,7 @@
       "abilities": [
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this" },
-          "effect": {"seq": [{"if": {"test": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"enemyAttacks": {"enemies": {"titled": "Kang (Master of Time)"}, "against": "you"}}, "else": {"enemySchemes": {"enemies": {"titled": "Kang (Master of Time)"}, "against": "you"}}}}}}, {"if": {"test": {"not": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Kang (Master of Time)"}, "then": {"putIntoPlay": {"card": "chosen"}}}}, "else": {"shuffle": "encounterDeck"}}}]}
+          "effect": {"seq": [{"if": {"test": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"activate": {"enemy": {"titled": "Kang (Master of Time)"}, "kind": "attack", "target": "you"}}, "else": {"activate": {"enemy": {"titled": "Kang (Master of Time)"}, "kind": "scheme", "target": "you"}}}}}}, {"if": {"test": {"not": {"use": {"titleInPlay": {"title": "Kang (Master of Time)"}}}}, "then": {"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Kang (Master of Time)"}, "then": {"putIntoPlay": {"card": "chosen"}}}}, "else": {"shuffle": "encounterDeck"}}}]}
         }
       ]
     },
@@ -21552,7 +21594,7 @@
         },
         {
           "trigger": { "event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero" },
-          "effect": { "enemyAttacks": { "enemies": "theVillain", "against": "you" } }
+          "effect": { "activate": { "enemy": "theVillain", "kind": "attack", "target": "you" } }
         }
       ]
     },
@@ -21780,7 +21822,7 @@
       "note": "When Revealed (Alter-Ego): surge. When Revealed (Hero): Beetle attacks you with +1 ATK; if no attack was made this way (Beetle not in play, or stun replaced it), surge.",
       "abilities": [
         {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego"}, "effect": {"gainSurge": 1}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero"}, "effect": {"seq": [{"enemyAttacks": {"enemies": {"titled": "Beetle"}, "against": "you", "modifier": 1}}, {"if": {"test": {"not": {"atLeast": {"value": {"result": "activationMade"}, "count": 1}}}, "then": {"gainSurge": 1}}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero"}, "effect": {"seq": [{"activate": {"enemy": {"titled": "Beetle"}, "kind": "attack", "target": "you", "amount": 1}}, {"if": {"test": {"not": {"atLeast": {"value": {"result": "activationMade"}, "count": 1}}}, "then": {"gainSurge": 1}}}]}}
       ]
     },
     {
@@ -22989,7 +23031,7 @@
       "name": "Swift Retribution",
       "note": "Hero Action (attack): The villain schemes. Deal 4 damage to the villain. The villain is the declared target of the attack, initiated with the card (rr:initiating-abilities step 6). Rulings 6fd4652a06512d03 and 9817ecd3f1ac49d0: Guard or stun gained during the villain's scheme does not prevent the damage, so the attack is marked initiated. Engine choice, as for All for One (13032): the villain schemes immediately before the attack begins, because the engine does not suspend for an activation inside a labelled attack. rr:stun-stunned replaces the whole attack, so a hero stunned at initiation takes the else branch: the villain does not scheme and the attack removes the stun.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"if": {"test": {"not": {"hasStatus": {"card": "you", "status": "stunned"}}}, "then": {"seq": [{"enemySchemes": {"enemies": "theVillain"}}, {"attack": {"target": "theVillain", "effect": {"dealDamage": {"cards": "theVillain", "amount": 4}}, "initiated": 1}}]}, "else": {"attack": {"target": "theVillain", "effect": {"dealDamage": {"cards": "theVillain", "amount": 4}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["attack"], "effect": {"if": {"test": {"not": {"hasStatus": {"card": "you", "status": "stunned"}}}, "then": {"seq": [{"activate": {"enemy": "theVillain", "kind": "scheme"}}, {"attack": {"target": "theVillain", "effect": {"dealDamage": {"cards": "theVillain", "amount": 4}}, "initiated": 1}}]}, "else": {"attack": {"target": "theVillain", "effect": {"dealDamage": {"cards": "theVillain", "amount": 4}}}}}}}
       ]
     },
     {
@@ -23051,7 +23093,7 @@
       "name": "Bait and Switch",
       "note": "Hero Action (thwart): The villain attacks you. Remove 4 threat from the main scheme. The main scheme is the declared thwart target, initiated with the card (rr:initiating-abilities step 6); the removal does not depend on the attack. Ruling ca713a04a3ff5491: confusion or a patrol minion gained during the attack does not stop the thwart, so the thwart is marked initiated. Engine choice, as for All for One (13032): the villain attacks immediately before the thwart begins, because the engine does not suspend for an activation inside a labelled thwart. rr:confuse-confused replaces the whole thwart, so a hero confused at initiation takes the else branch: the villain does not attack and the thwart removes the confusion.",
       "abilities": [
-        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"if": {"test": {"not": {"hasStatus": {"card": "you", "status": "confused"}}}, "then": {"seq": [{"enemyAttacks": {"enemies": "theVillain", "against": "you"}}, {"thwart": {"target": "theMainScheme", "effect": {"removeThreat": {"scheme": "theMainScheme", "amount": 4}}, "initiated": 1}}]}, "else": {"thwart": {"target": "theMainScheme", "effect": {"removeThreat": {"scheme": "theMainScheme", "amount": 4}}}}}}}
+        {"trigger": {"event": "WhenActionTriggered", "timing": "Action", "subject": "this", "form": "hero"}, "labels": ["thwart"], "effect": {"if": {"test": {"not": {"hasStatus": {"card": "you", "status": "confused"}}}, "then": {"seq": [{"activate": {"enemy": "theVillain", "kind": "attack", "target": "you"}}, {"thwart": {"target": "theMainScheme", "effect": {"removeThreat": {"scheme": "theMainScheme", "amount": 4}}, "initiated": 1}}]}, "else": {"thwart": {"target": "theMainScheme", "effect": {"removeThreat": {"scheme": "theMainScheme", "amount": 4}}}}}}}
       ]
     },
     {
@@ -23134,7 +23176,7 @@
       "name": "Chaos Manipulation",
       "note": "When Revealed: Search the encounter deck and discard pile for Luminous and put her into play engaged with you. Discard the top card of the encounter deck. If 2 or more boost icons were discarded this way, Luminous activates against you. rr:activation.1 and .2: an attack against a hero, a scheme against an alter-ego. rr:search.3 shuffles the searched deck upon completion of the ability, so the discard reads the unshuffled deck. Luminous already in play still activates.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Luminous"}, "then": {"putIntoPlay": {"card": "chosen"}}}}, {"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"and": [{"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 2}}, {"use": {"titleInPlay": {"title": "Luminous"}}}]}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"enemyAttacks": {"enemies": {"titled": "Luminous"}, "against": "you"}}, "else": {"enemySchemes": {"enemies": {"titled": "Luminous"}, "against": "you"}}}}}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"seq": [{"search": {"in": ["encounterDeck", "encounterDiscardPile"], "for": {"title": "Luminous"}, "then": {"putIntoPlay": {"card": "chosen"}}}}, {"discardTop": {"from": "encounterDeck", "count": 1}}, {"if": {"test": {"and": [{"atLeast": {"value": {"measure": {"of": "discarded", "total": "boostIcons"}}, "count": 2}}, {"use": {"titleInPlay": {"title": "Luminous"}}}]}, "then": {"if": {"test": {"inForm": {"player": "you", "form": "hero"}}, "then": {"activate": {"enemy": {"titled": "Luminous"}, "kind": "attack", "target": "you"}}, "else": {"activate": {"enemy": {"titled": "Luminous"}, "kind": "scheme", "target": "you"}}}}}}]}}
       ]
     },
     {
@@ -23409,7 +23451,7 @@
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "attack_damage_maximum", "amount": 5}}},
         {"trigger": {"event": "ResolveSpecial", "timing": "Special", "subject": "this"}, "effect": {"placeThreat": {"scheme": "theMainScheme", "amount": 1}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"afterActivation": {"effect": {"seq": [{"attach": {"cards": "this", "to": {"select": {"title": "Nebula"}}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"delayUntil": {"after": "activation", "effect": {"seq": [{"attach": {"cards": "this", "to": {"select": {"title": "Nebula"}}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
       ]
     },
     {
@@ -23420,7 +23462,7 @@
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "stalwart", "amount": 1}}},
         {"trigger": {"event": "ResolveSpecial", "timing": "Special", "subject": "this"}, "effect": {"if": {"test": {"hasStatus": {"card": "you", "status": "stunned"}}, "then": {"giveAdditionalBoost": {"enemy": {"titled": "Nebula"}}}, "else": {"giveStatus": {"card": "you", "status": "stunned"}}}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"afterActivation": {"effect": {"seq": [{"attach": {"cards": "this", "to": {"select": {"title": "Nebula"}}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"delayUntil": {"after": "activation", "effect": {"seq": [{"attach": {"cards": "this", "to": {"select": {"title": "Nebula"}}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
       ]
     },
     {
@@ -23431,7 +23473,7 @@
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "stalwart", "amount": 1}}},
         {"trigger": {"event": "ResolveSpecial", "timing": "Special", "subject": "this"}, "effect": {"if": {"test": {"hasStatus": {"card": {"titled": "Nebula"}, "status": "tough"}}, "then": {"giveAdditionalBoost": {"enemy": {"titled": "Nebula"}}}, "else": {"giveStatus": {"card": {"titled": "Nebula"}, "status": "tough"}}}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"afterActivation": {"effect": {"seq": [{"attach": {"cards": "this", "to": {"select": {"title": "Nebula"}}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"delayUntil": {"after": "activation", "effect": {"seq": [{"attach": {"cards": "this", "to": {"select": {"title": "Nebula"}}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
       ]
     },
     {
@@ -23442,7 +23484,7 @@
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "retaliate", "amount": 1}}},
         {"trigger": {"event": "ResolveSpecial", "timing": "Special", "subject": "this"}, "effect": {"dealDamage": {"cards": "you", "amount": 1}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"afterActivation": {"effect": {"seq": [{"attach": {"cards": "this", "to": {"select": {"title": "Nebula"}}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"delayUntil": {"after": "activation", "effect": {"seq": [{"attach": {"cards": "this", "to": {"select": {"title": "Nebula"}}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
       ]
     },
     {
@@ -23453,7 +23495,7 @@
       "abilities": [
         {"trigger": {"timing": "Constant", "subject": "this"}, "effect": {"grant": {"card": "attachedTo", "keyword": "attack_damage_reduction", "amount": 1}}},
         {"trigger": {"event": "ResolveSpecial", "timing": "Special", "subject": "this"}, "effect": {"discard": { "atRandom": {"player": "you", "count": 1} }}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"afterActivation": {"effect": {"seq": [{"attach": {"cards": "this", "to": {"select": {"title": "Nebula"}}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"delayUntil": {"after": "activation", "effect": {"seq": [{"attach": {"cards": "this", "to": {"select": {"title": "Nebula"}}}}, {"resolveSpecials": {"cards": "attachedThis"}}]}}}}
       ]
     },
     {
@@ -23486,8 +23528,8 @@
       "name": "Ruthless",
       "note": "When Revealed (Alter-Ego): Nebula schemes; if threat is placed by this activation, place 1 evasion counter on Nebula's Ship. When Revealed (Hero): Nebula attacks you; if damage is dealt by this activation, place 1 evasion counter on Nebula's Ship. Only the revealing player's current form resolves. Damage dealt counts whether or not it is taken (ruling ea69fd70a070ee2c), as the activation's damage receipt reads it for Bull Rush (07055); threat placed is the activation's threat receipt.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego"}, "effect": {"seq": [{"enemySchemes": {"enemies": {"titled": "Nebula"}, "against": "you"}}, {"if": {"test": {"atLeast": {"value": {"result": "activationThreat"}, "count": 1}}, "then": {"placeCounters": {"card": {"titled": "Nebula's Ship"}, "counter": "evasion", "count": 1}}}}]}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero"}, "effect": {"seq": [{"enemyAttacks": {"enemies": {"titled": "Nebula"}, "against": "you"}}, {"if": {"test": {"atLeast": {"value": {"result": "activationDamage"}, "count": 1}}, "then": {"placeCounters": {"card": {"titled": "Nebula's Ship"}, "counter": "evasion", "count": 1}}}}]}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego"}, "effect": {"seq": [{"activate": {"enemy": {"titled": "Nebula"}, "kind": "scheme", "target": "you"}}, {"if": {"test": {"atLeast": {"value": {"result": "activationThreat"}, "count": 1}}, "then": {"placeCounters": {"card": {"titled": "Nebula's Ship"}, "counter": "evasion", "count": 1}}}}]}},
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero"}, "effect": {"seq": [{"activate": {"enemy": {"titled": "Nebula"}, "kind": "attack", "target": "you"}}, {"if": {"test": {"atLeast": {"value": {"result": "activationDamage"}, "count": 1}}, "then": {"placeCounters": {"card": {"titled": "Nebula's Ship"}, "counter": "evasion", "count": 1}}}}]}}
       ]
     },
     {
@@ -23610,7 +23652,7 @@
       "name": "Single-Minded Fury",
       "note": "When Revealed: Ronan the Accuser attacks the player who controls the Power Stone (even if that player is in alter-ego form). If no attack was made this way, this card gains surge. The player who controls the stone is the one in whose play area it is (see Ronan the Accuser, 16103). An ability may attack a player's alter-ego (rr:attack-enemy-activation.1.1). When the stone is attached to Ronan no player controls it, so no attack is made; a canceled attack, such as one a stunned Ronan replaces, is not made either (rr:activation.7), as for Mad Genius (02013). Boost: attach the Power Stone to Ronan the Accuser; a stone already on him stays.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "aPlayer"}}}, "then": {"eachPlayer": {"order": "playerOrder", "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "you"}}}, "then": {"seq": [{"enemyAttacks": {"enemies": {"titled": "Ronan the Accuser"}, "against": "you"}}, {"if": {"test": {"not": {"atLeast": {"value": {"result": "activationMade"}, "count": 1}}}, "then": {"gainSurge": 1}}}]}}}}}, "else": {"gainSurge": 1}}}},
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this"}, "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "aPlayer"}}}, "then": {"eachPlayer": {"order": "playerOrder", "effect": {"if": {"test": {"exists": {"select": {"title": "Power Stone", "playArea": "you"}}}, "then": {"seq": [{"activate": {"enemy": {"titled": "Ronan the Accuser"}, "kind": "attack", "target": "you"}}, {"if": {"test": {"not": {"atLeast": {"value": {"result": "activationMade"}, "count": 1}}}, "then": {"gainSurge": 1}}}]}}}}}, "else": {"gainSurge": 1}}}},
         {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"attach": {"cards": {"titled": "Power Stone"}, "to": {"select": {"title": "Ronan the Accuser"}}}}}
       ]
     },
@@ -23627,8 +23669,8 @@
       "name": "\"You Stand Accused!\"",
       "note": "When Revealed (Alter-Ego): Ronan the Accuser schemes with +1 SCH. When Revealed (Hero): Ronan the Accuser attacks you with +1 ATK. Only the revealing player's current form resolves, as for Special Delivery (16148). Boost: give the villain 1 additional boost card for this activation, only while the villain is the activating enemy (ruling fba0af85176f8559), as for Pirate Commander (16138).",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego"}, "effect": {"enemySchemes": {"enemies": {"titled": "Ronan the Accuser"}, "against": "you", "modifier": 1}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero"}, "effect": {"enemyAttacks": {"enemies": {"titled": "Ronan the Accuser"}, "against": "you", "modifier": 1}}},
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego"}, "effect": {"activate": {"enemy": {"titled": "Ronan the Accuser"}, "kind": "scheme", "target": "you", "amount": 1}}},
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero"}, "effect": {"activate": {"enemy": {"titled": "Ronan the Accuser"}, "kind": "attack", "target": "you", "amount": 1}}},
         {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"isKind": {"card": "activatingEnemy", "kind": "villain"}}, "then": {"giveAdditionalBoost": {"enemy": "activatingEnemy"}}}}}
       ]
     },
@@ -23637,7 +23679,7 @@
       "name": "Badoon Assassin",
       "note": "Forced Response: after Badoon Assassin engages your hero, it attacks you with +2 ATK. 'Your hero' is quickstrike's wording (rr:quickstrike), so it triggers only while the player it engaged is in hero form. The +2 belongs to that attack alone. Boost: if this activation is an attack, this attack gains overkill, piercing and ranged, until the attack ends, as for Crossfire (04027).",
       "abilities": [
-        {"trigger": {"event": "WhenMinionEngaged", "timing": "ForcedResponse", "subject": "this"}, "when": {"inForm": {"player": "engagedPlayer", "form": "hero"}}, "effect": {"enemyAttacks": {"enemies": "this", "against": "you", "modifier": 2}}},
+        {"trigger": {"event": "WhenMinionEngaged", "timing": "ForcedResponse", "subject": "this"}, "when": {"inForm": {"player": "engagedPlayer", "form": "hero"}}, "effect": {"activate": {"enemy": "this", "kind": "attack", "target": "you", "amount": 2}}},
         {"trigger": {"event": "WhenCardRevealed", "timing": "Boost", "subject": "this"}, "effect": {"if": {"test": {"activationIs": "attack"}, "then": {"seq": [{"grant": { "keyword": "overkill", "during": "attack" }}, {"grant": { "keyword": "piercing", "during": "attack" }}, {"grant": { "keyword": "ranged", "during": "attack" }}]}}}}
       ]
     },
@@ -23730,8 +23772,8 @@
       "name": "Special Delivery",
       "note": "When Revealed (Alter-Ego): you may exhaust the Milano; if you do not, the villain schemes with +1 SCH. When Revealed (Hero): you may exhaust the Milano; if you do not, the villain attacks you with +1 ATK. Only the revealing player's current form resolves. The choice is the revealing player's, who may exhaust the Milano without controlling it (ruling 65d0813b02e75e59); an exhausted Milano cannot be exhausted (rr:exhausted.1), so the activation follows.",
       "abilities": [
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero"}, "effect": {"choose": {"descriptions": ["Exhaust the Milano", "The villain attacks you with +1 ATK"], "options": [{"exhaust": {"titled": "Milano"}}, {"enemyAttacks": {"enemies": "theVillain", "against": "you", "modifier": 1}}]}}},
-        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego"}, "effect": {"choose": {"descriptions": ["Exhaust the Milano", "The villain schemes with +1 SCH"], "options": [{"exhaust": {"titled": "Milano"}}, {"enemySchemes": {"enemies": "theVillain", "against": "you", "modifier": 1}}]}}}
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "hero"}, "effect": {"choose": {"descriptions": ["Exhaust the Milano", "The villain attacks you with +1 ATK"], "options": [{"exhaust": {"titled": "Milano"}}, {"activate": {"enemy": "theVillain", "kind": "attack", "target": "you", "amount": 1}}]}}},
+        {"trigger": {"event": "WhenCardRevealed", "timing": "WhenRevealed", "subject": "this", "form": "alter-ego"}, "effect": {"choose": {"descriptions": ["Exhaust the Milano", "The villain schemes with +1 SCH"], "options": [{"exhaust": {"titled": "Milano"}}, {"activate": {"enemy": "theVillain", "kind": "scheme", "target": "you", "amount": 1}}]}}}
       ]
     },
     {

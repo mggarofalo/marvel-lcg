@@ -186,7 +186,7 @@ public sealed class ResolutionStatusAResolvedEffectResolvesItsAbilityTests : Res
     [InlineData(false, ResolutionStatus.Unresolved)]
     public void ActivationResolutionWaitsForWhetherTheActivationWasMade(bool made, ResolutionStatus expected)
     {
-        var(world, card, occurrence, runner) = Revealing(AuthoredCards.Assault, """{ "enemyAttacks": { "enemies": "theVillain" } }""");
+        var(world, card, occurrence, runner) = Revealing(AuthoredCards.Assault, """{ "activate": { "enemy": "theVillain", "kind": "attack" } }""");
         runner.ExecuteReveal(world, card, 0, occurrence);
         var ability = new PendingAbility(card.ObjectId, AbilityType.WhenRevealed, 0);
         Assert.Equal(ResolutionStatus.Pending, occurrence.Resolution.StatusOf(ability));

@@ -39,8 +39,9 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                   "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
-                  "else": { "enemyAttacks": {
-                    "enemies": "theVillain"
+                  "else": { "activate": {
+                    "enemy": "theVillain",
+                    "kind": "attack"
                   } }
                 } }
               ] }
@@ -75,8 +76,9 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                   "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
-                  "else": { "enemyAttacks": {
-                    "enemies": "theVillain"
+                  "else": { "activate": {
+                    "enemy": "theVillain",
+                    "kind": "attack"
                   } }
                 } }
               ] }
@@ -106,8 +108,9 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                   "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
-                  "else": { "enemyAttacks": {
-                    "enemies": "theVillain"
+                  "else": { "activate": {
+                    "enemy": "theVillain",
+                    "kind": "attack"
                   } }
                 } }
               ] }
@@ -137,8 +140,9 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                   "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
-                  "else": { "enemyAttacks": {
-                    "enemies": "theVillain"
+                  "else": { "activate": {
+                    "enemy": "theVillain",
+                    "kind": "attack"
                   } }
                 } }
               ] }
@@ -174,8 +178,9 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                   "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
-                  "else": { "enemyAttacks": {
-                    "enemies": "theVillain"
+                  "else": { "activate": {
+                    "enemy": "theVillain",
+                    "kind": "attack"
                   } }
                 } }
               ] }
@@ -211,8 +216,9 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                   "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
-                  "else": { "enemyAttacks": {
-                    "enemies": "theVillain"
+                  "else": { "activate": {
+                    "enemy": "theVillain",
+                    "kind": "attack"
                   } }
                 } }
               ] }
@@ -249,8 +255,9 @@ public sealed class ActionAbilityRepeatedEffectsInactiveEarlierBranchTests
                   "then": { "dealDamage": {
                     "cards": "theVillain", "amount": 1
                   } },
-                  "else": { "enemyAttacks": {
-                    "enemies": "theVillain"
+                  "else": { "activate": {
+                    "enemy": "theVillain",
+                    "kind": "attack"
                   } }
                 } }
               ] }

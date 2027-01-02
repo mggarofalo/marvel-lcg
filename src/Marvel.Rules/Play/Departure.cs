@@ -19,30 +19,28 @@ namespace Marvel.Rules.Play;
 /// </remarks>
 public static class Departure
 {
-    /// <summary>Moves a card out of its area, carrying out the named parts of leaving play if it is in play.</summary>
+    /// <summary>Moves a card out of its area, carrying out what leaving play brings if it is in play.</summary>
     /// <param name="world">The board.</param>
     /// <param name="card">The card that moves.</param>
     /// <param name="trigger">What caused it, for the event stream.</param>
     /// <param name="events">Where to record what happened.</param>
     /// <param name="place">Puts the card where it goes and records that move.</param>
-    /// <param name="parts">Which parts of leaving play this move carries out.</param>
     public static void Leave(
-        World world, Card card, string trigger, List<GameEvent> events, Action place,
-        DepartureParts parts = DepartureParts.All)
+        World world, Card card, string trigger, List<GameEvent> events, Action place)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(card);
         ArgumentNullException.ThrowIfNull(events);
         ArgumentNullException.ThrowIfNull(place);
-        var ending = parts.HasFlag(DepartureParts.Constants) ? world.Effects.PreflightConstantsEnding(card) : null;
-        using var departure = ending?.Begin();
+        var ending = world.Effects.PreflightConstantsEnding(card);
+        using var departure = ending.Begin();
         if (DeckTypes.IsInPlay(card.Area.Type))
         {
-            if (parts.HasFlag(DepartureParts.Attachments)) Discard.Attachments(world, card, trigger, events);
-            if (parts.HasFlag(DepartureParts.LeavingState)) Discard.ResetLeavingState(world, card, trigger, events);
+            Discard.Attachments(world, card, trigger, events);
+            Discard.ResetLeavingState(world, card, trigger, events);
         }
 
         place();
-        ending?.Complete(trigger, events);
+        ending.Complete(trigger, events);
     }
 }
