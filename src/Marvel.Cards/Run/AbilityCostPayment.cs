@@ -26,6 +26,7 @@ internal sealed class AbilityCostPayment
     private ResourcePaymentReceipt? resourcePayment;
     private readonly List<ResourcePaymentReceipt> resourceReceipts = [];
     internal IReadOnlyList<ResourcePaymentReceipt> ResourceReceipts => resourceReceipts;
+    private EffectCompletion? discardPayment;
     private DamageCostReceipt? damagePayment;
     private readonly List<DamageCostReceipt> damageCosts = [];
     private bool settled;
@@ -63,12 +64,7 @@ internal sealed class AbilityCostPayment
         outcome.Exhausted.Clear();
         // Each call reports the counters its own steps removed; a resumed payment adds to the tally.
         outcome.Removed = 0;
-        if (resourcePayment is { IsComplete: false })
-            throw new InvalidOperationException("resource payment resumed before its owned work completed");
-        resourcePayment = null;
-        CompleteDamagePayment();
-        if (minionEntry is { IsComplete: false })
-            throw new InvalidOperationException("minion entry cost resumed before entry completed");
+        CompleteOwnedWork();
         if (Unpaid) nextStep = steps.Length;
         while (nextStep < steps.Length)
         {
@@ -97,6 +93,19 @@ internal sealed class AbilityCostPayment
         }
         outcome.Suspended |= damageCosts.Any(damage => !damage.IsComplete);
         return new(outcome.Healed, outcome.Energy, outcome.Suspended) { Discarded = [.. outcome.Discarded], Exhausted = [.. outcome.Exhausted], Removed = outcome.Removed };
+    }
+
+    private void CompleteOwnedWork()
+    {
+        if (resourcePayment is { IsComplete: false })
+            throw new InvalidOperationException("resource payment resumed before its owned work completed");
+        resourcePayment = null;
+        CompleteDamagePayment();
+        if (discardPayment is { IsComplete: false })
+            throw new InvalidOperationException("discard cost resumed before its would-be-discarded window completed");
+        discardPayment = null;
+        if (minionEntry is { IsComplete: false })
+            throw new InvalidOperationException("minion entry cost resumed before entry completed");
     }
 
     private bool CommitImmediate(
@@ -191,6 +200,18 @@ internal sealed class AbilityCostPayment
         requiredTakenDamage = null;
     }
 
+    private void ObserveDiscardPayment(PendingDiscard? pending)
+    {
+        if (pending is null) return;
+        // ruling:9abcb89111e37613: "Discarding is the act of attempting to place a card
+        // into a discard pile. Even if the [card] ends up in a different game area, the
+        // cost ... was still paid". The payment waits for the card's window and is paid
+        // wherever an interrupt sends the card.
+        discardPayment = new EffectCompletion(1, 1);
+        CardDiscarding.Schedule(world, [pending], discardPayment, continuation: null);
+        outcome.Suspended = true;
+    }
+
     private void CommitBound(
         Step step, CommitOutcome outcome, AbilityExecution owner, ICardCounterPools pools,
         string trigger, List<GameEvent> events)
@@ -202,16 +223,16 @@ internal sealed class AbilityCostPayment
                 CommitExhaust(exhaust, trigger, events);
                 break;
             case ConsumeCampaignBound consume:
-                physical.ConsumeCampaign(consume.Target.RequireCurrent(), trigger, events);
+                ObserveDiscardPayment(physical.ConsumeCampaign(consume.Target.RequireCurrent(), trigger, events));
                 break;
             case DiscardBound discard:
-                physical.Discard(discard.Target.RequireCurrent(), trigger, events);
+                ObserveDiscardPayment(physical.Discard(discard.Target.RequireCurrent(), trigger, events));
                 break;
             case ReturnBound returned:
                 physical.ReturnToHand(returned.Target.RequireCurrent(), trigger, events);
                 break;
             case RemoveCounters removal:
-                physical.RemoveCounters(removal.Target.RequireCurrent(), removal.Counter, removal.Count, pools, trigger, events);
+                ObserveDiscardPayment(physical.RemoveCounters(removal.Target.RequireCurrent(), removal.Counter, removal.Count, pools, trigger, events));
                 // A cost is paid in full or not at all, so the whole count left.
                 outcome.Removed = checked(outcome.Removed + removal.Count);
                 break;

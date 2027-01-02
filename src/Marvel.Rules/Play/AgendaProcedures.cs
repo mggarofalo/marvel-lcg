@@ -145,6 +145,9 @@ public static class AgendaProcedures
             case AgendaProcedureKind.Activation:
                 ActivationProcedure.Answer(world, step, input);
                 break;
+            case AgendaProcedureKind.Discarding when step.Operation is CardDiscardOrderOperation:
+                CardDiscardOrder.Answer(world, step, input);
+                break;
             default:
                 throw new RulesNotImplementedException(
                     $"step '{step.What}' asked nothing and cannot take an answer");

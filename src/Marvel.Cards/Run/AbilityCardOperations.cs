@@ -19,7 +19,18 @@ internal static class AbilityCardOperations
         return true;
     }
 
+    /// <summary>Removes counters where the card's zero-counter discard cannot wait for a would-be-discarded window.</summary>
     internal static void RemoveCounters(
+        World world, ICardCounterPools pools, Card card, string type, long count,
+        string trigger, List<GameEvent> events)
+    {
+        // The entry that cannot wait raises for a watched discard.
+        if (RemoveCountersThenWait(world, pools, card, type, count, trigger, events) is not null)
+            Discard.Card(world, card, trigger, events);
+    }
+
+    /// <summary>Removes counters and returns the card's zero-counter discard when an interrupt waits for it.</summary>
+    internal static PendingDiscard? RemoveCountersThenWait(
         World world, ICardCounterPools pools, Card card, string type, long count,
         string trigger, List<GameEvent> events)
     {
@@ -30,9 +41,12 @@ internal static class AbilityCardOperations
 
         if (CounterRemovalDeparts(world, pools.CounterPool(world, card), card, card.InstanceState))
         {
-            if (!VictoryDisplay.ToVictoryDisplay(world, world.Facts, card, trigger, events))
-                Discard.Card(world, card, trigger, events);
+            if (VictoryDisplay.ToVictoryDisplay(world, world.Facts, card, trigger, events)) return null;
+            // rr:interrupt.3.1: an observed "would" interrupt resolves before the discard.
+            if (CardDiscarding.Watched(world, card, trigger) is { } pending) return pending;
+            Discard.Card(world, card, trigger, events);
         }
+        return null;
     }
 
     internal static bool CounterRemovalDeparts(
