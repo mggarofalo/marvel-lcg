@@ -30,4 +30,8 @@ public enum AbilityCardRelationKind
     /// stored beneath another never counts.
     /// </remarks>
     NotHosts,
+
+    /// <summary>Keep a card in play that at least one of the referenced cards is attached to.</summary>
+    /// <remarks>The same reading of rr:attach-to and rr:tuck.1 as <see cref="NotHosts"/>.</remarks>
+    Hosts,
 }

@@ -177,6 +177,8 @@ internal static class AbilityCardFilterPhrases
         AbilityCardRelationKind.NotSameCopy => $"that is not a copy of {Referenced(relation.Reference)}",
         AbilityCardRelationKind.NotHosts when IsAnotherCopy(relation.Reference) => "without another copy attached",
         AbilityCardRelationKind.NotHosts => $"with none of {AbilitySelectionPhrase.Of(relation.Reference)} attached",
+        AbilityCardRelationKind.Hosts when IsAnotherCopy(relation.Reference) => "with another copy attached",
+        AbilityCardRelationKind.Hosts => $"with {AbilitySelectionPhrase.Of(relation.Reference)} attached",
     };
 #pragma warning restore CS8524
 

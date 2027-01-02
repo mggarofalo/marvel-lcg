@@ -89,6 +89,7 @@ internal static class SoundnessGrammar
         ("yoursNotOfDiscardedSet", "{\"controller\":\"you\",\"notSame\":{\"set\":{\"select\":{\"in\":\"yourDiscardPile\"}}}}"),
         ("allyWithoutAnotherCopy", "{\"kind\":\"ally\",\"notHosts\":{\"select\":{\"same\":{\"copy\":\"this\"},\"except\":\"this\"}}}"),
         ("yoursWithoutYourUpgrade", "{\"kind\":[\"ally\",\"hero\"],\"controller\":\"you\",\"notHosts\":{\"select\":{\"kind\":\"upgrade\",\"controller\":\"you\"}}}"),
+        ("yoursWithYourUpgrade", "{\"kind\":[\"ally\",\"hero\"],\"controller\":\"you\",\"hosts\":{\"select\":{\"kind\":\"upgrade\",\"controller\":\"you\"}}}"),
         ("nestedReference", "{\"same\":{\"set\":{\"select\":{\"same\":{\"set\":{\"select\":{}}}}}}}"),
     ];
 

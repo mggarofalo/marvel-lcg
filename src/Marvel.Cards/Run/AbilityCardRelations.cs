@@ -20,8 +20,8 @@ namespace Marvel.Cards.Run;
 /// rule, which reads it by its face.
 /// </para>
 /// <para>
-/// <see cref="AbilityCardRelationKind.NotHosts"/> reads which card each referenced card is
-/// attached to, in play only (rr:attach-to.1), as the reading holds it.
+/// <see cref="AbilityCardRelationKind.Hosts"/> and <see cref="AbilityCardRelationKind.NotHosts"/>
+/// read which card each referenced card is attached to, in play only (rr:attach-to.1), as the reading holds it.
 /// </para>
 /// </remarks>
 internal static class AbilityCardRelations
@@ -50,7 +50,7 @@ internal static class AbilityCardRelations
     /// </remarks>
     internal static Func<Card, bool> Traced(AbilityCardFilter filter, AbilitySelectorTraceContext trace)
     {
-        if (filter.Relations.Any(relation => relation.Kind == AbilityCardRelationKind.NotHosts))
+        if (filter.Relations.Any(relation => relation.Kind is AbilityCardRelationKind.NotHosts or AbilityCardRelationKind.Hosts))
             AbilityCardFilterTraces.RequireHostsKnown(trace);
         return Test(filter, trace.Cast.World, trace.Cast.Source, new(
             reference => AbilityCardFilterReferences.TracedEvery(reference, trace), card => card.FaceId,
@@ -77,6 +77,7 @@ internal static class AbilityCardRelations
             AbilityCardRelationKind.SameCopy => Shares(named, source, reading, (face, other) => AbilityCardCopies.IsCopy(facts, face, other), kept: true),
             AbilityCardRelationKind.NotSameCopy => Shares(named, source, reading, (face, other) => AbilityCardCopies.IsCopy(facts, face, other), kept: false),
             AbilityCardRelationKind.NotHosts => card => !named.Any(attached => reading.Attached(attached, card)),
+            AbilityCardRelationKind.Hosts => card => named.Any(attached => reading.Attached(attached, card)),
         };
     }
 #pragma warning restore CS8524
