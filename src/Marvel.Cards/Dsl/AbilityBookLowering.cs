@@ -112,6 +112,13 @@ internal static class AbilityBookLowering
         AbilityExcessDamageLowering.Validate(ability, effect, location, nodes);
         var compiledCost = ability.Cost is { } syntaxCost
             ? LowerCost(Syntax(syntaxCost), location with { Path = "cost" }) : [];
+        // The number is the payer's answer to an offer of this ability. A resource ability is
+        // paid inside another card's payment and a forced ability is paid unasked, so neither
+        // has an answer to carry it.
+        if (compiledCost.Any(part => part is AbilityCostEffect.RemoveChosenCounters)
+            && (ability.Trigger.Timing == AbilityType.Resource || AbilityTypes.IsMandatory(ability.Trigger.Timing)))
+            throw new RulesNotImplementedException(
+                $"'{location.Card}' chooses a number of counters as the cost of a resource or forced ability, which no payment decision asks for");
         AbilityDiscardChoiceLowering.Validate(ability, compiledCost, effect, location);
         AbilityPaymentMeasureLowering.Validate(ability, compiledCost, location, nodes);
         AbilityTallyLowering.Validate(compiledCost, location, nodes);

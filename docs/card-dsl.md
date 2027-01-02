@@ -2854,7 +2854,8 @@ no `spend` of `anyNumber`, no second chosen removal and no other
 `removeCounters`, and is paid alone or beside an `exhaust` or a resource price;
 beside any other part it raises when the book loads, since the payment's
 projections of a heal, of damage and of a card leaving play follow a written
-count only. A chosen number after the arrow is refused at load, since no
+count only. It raises too as the cost of a resource ability or of a forced
+ability, which no payment decision offers. A chosen number after the arrow is refused at load, since no
 printed card chooses one there. The request's name is the counter's name
 followed by "counters".
 

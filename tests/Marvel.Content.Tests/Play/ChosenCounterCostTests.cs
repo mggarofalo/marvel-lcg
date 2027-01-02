@@ -212,6 +212,21 @@ public sealed class ChosenCounterCostTests : CoreCardTestBase
         Assert.Contains("paid alone, or beside an exhaust or a resource price", failure.Message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("Resource", """{"generate":"energy"}""")]
+    [InlineData("ForcedResponse", MarkRemoved)]
+    public void AChosenNumberOnAnAbilityNoPaymentDecisionOffersIsNotImplemented(string timing, string effect)
+    {
+        var failure = Assert.Throws<RulesNotImplementedException>(() => new AbilityRunner(AbilityCatalog.Parse("""
+            {"cards":[{"card":"01066","abilities":[{
+              "trigger":{"event":"WhenActionTriggered","timing":"TIMING"},
+              "cost":{"removeCounters":{"card":"this","counter":"test","count":"anyNumber"}},
+              "effect":EFFECT}]}]}
+            """.Replace("TIMING", timing, StringComparison.Ordinal).Replace("EFFECT", effect, StringComparison.Ordinal))));
+
+        Assert.Contains("which no payment decision asks for", failure.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     [Rule("rr:cost.5")]
     public void AChosenNumberIsPaidTogetherWithTheOtherPartsOfItsCost()
